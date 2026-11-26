@@ -43,7 +43,7 @@ public partial class TextBox
         public bool IsRightToLeft => _box.FlowDirection == FlowDirection.RightToLeft;
 
         /// <inheritdoc/>
-        public string Text => _box.Text;
+        public string Text => _box.EditingText;
 
         /// <inheritdoc/>
         public int Anchor => _box._anchor;
@@ -65,7 +65,7 @@ public partial class TextBox
         }
 
         /// <inheritdoc/>
-        public void MoveCaret(int position, bool extend) => _box.MoveCaret(_box.Boundary(Math.Clamp(position, 0, _box.Text.Length), position > _box._caret), extend);
+        public void MoveCaret(int position, bool extend) => _box.MoveCaret(_box.Boundary(Math.Clamp(position, 0, _box.EditingText.Length), position > _box._caret), extend);
 
         /// <inheritdoc/>
         public void MoveByCharacter(bool forward, bool extend) => _box.MoveHorizontal(extend, forward);

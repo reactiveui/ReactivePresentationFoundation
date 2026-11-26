@@ -91,6 +91,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../Shared/VisualParentTestExtensions.cs" Link="VisualParentTestExtensions.cs" />
+    <Compile Include="../../validation/TextChangeBlockContract/Shared/*.cs" Link="TextChangeBlockContract/%(Filename)%(Extension)" />
     <Compile Include="../../validation/OpenTypeGeometryOracle/Fixtures/ControlledTrueTypeFont*.cs" Link="%(Filename)%(Extension)" />
     <Using Include="RPF.Tests.Common" />
   </ItemGroup>

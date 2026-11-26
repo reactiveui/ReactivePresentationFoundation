@@ -68,7 +68,7 @@ public partial class TextBox : IImeCompositionEditor, IImeSurroundingTextEditor
     {
         if (step != ImeCompositionStep.Complete)
         {
-            _imeSnapshotText = Text;
+            _imeSnapshotText = EditingText;
             _imeSnapshotAnchor = _anchor;
             _imeSnapshotCaret = _caret;
         }
@@ -101,7 +101,7 @@ public partial class TextBox : IImeCompositionEditor, IImeSurroundingTextEditor
             return false;
         }
 
-        if (!string.Equals(_imeSnapshotText, Text, StringComparison.Ordinal) || _imeSnapshotAnchor != _anchor || _imeSnapshotCaret != _caret)
+        if (!string.Equals(_imeSnapshotText, EditingText, StringComparison.Ordinal) || _imeSnapshotAnchor != _anchor || _imeSnapshotCaret != _caret)
         {
             return true;
         }
@@ -130,14 +130,14 @@ public partial class TextBox : IImeCompositionEditor, IImeSurroundingTextEditor
         }
 
         var start = Boundary(Math.Max(0, SelectionStart - before), false);
-        var end = Boundary(Math.Min(Text.Length, SelectionStart + SelectionLength + after), true);
+        var end = Boundary(Math.Min(EditingText.Length, SelectionStart + SelectionLength + after), true);
         var selection = SelectionLength;
-        var updated = string.Concat(Text.AsSpan(0, start), Text.AsSpan(SelectionStart, selection), Text.AsSpan(end));
+        var updated = string.Concat(EditingText.AsSpan(0, start), EditingText.AsSpan(SelectionStart, selection), EditingText.AsSpan(end));
         RecordUndo(false);
         _isApplyingEdit = true;
         try
         {
-            SetCurrentValue(TextProperty, updated);
+            SetEditingText(updated, start, end - start, selection);
         }
         finally
         {
@@ -262,7 +262,7 @@ public partial class TextBox : IImeCompositionEditor, IImeSurroundingTextEditor
     /// <param name="host">The host of the window.</param>
     private void ReportImeSurroundingText(ITextInputWindowHost host)
     {
-        var text = Text;
+        var text = EditingText;
         var cursor = _caret;
         var anchor = _anchor;
         if (IsImeComposing)
@@ -293,7 +293,7 @@ public partial class TextBox : IImeCompositionEditor, IImeSurroundingTextEditor
             ReportImeSurroundingText(host);
         }
 
-        var caret = GetRectFromCharacterIndex(Math.Min(_caret, Text.Length));
+        var caret = GetRectFromCharacterIndex(Math.Min(_caret, EditingText.Length));
         var rectangle = TransformToAncestor(window).TransformBounds(new(caret.X, caret.Y, Math.Max(caret.Width, CaretWidth), caret.Height));
         if (rectangle == _imeReportedCaret)
         {
@@ -316,8 +316,8 @@ public partial class TextBox : IImeCompositionEditor, IImeSurroundingTextEditor
     /// <param name="caret">The caret after the edit.</param>
     private void ApplyImeEdit(int start, int length, string replacement, int caret)
     {
-        var updated = string.Concat(Text.AsSpan(0, start), replacement, Text.AsSpan(start + length));
-        if (!string.Equals(updated, Text, StringComparison.Ordinal))
+        var updated = string.Concat(EditingText.AsSpan(0, start), replacement, EditingText.AsSpan(start + length));
+        if (!string.Equals(updated, EditingText, StringComparison.Ordinal))
         {
             if (!_imeUndoRecorded)
             {
@@ -328,7 +328,7 @@ public partial class TextBox : IImeCompositionEditor, IImeSurroundingTextEditor
             _isApplyingEdit = true;
             try
             {
-                SetCurrentValue(TextProperty, updated);
+                SetEditingText(updated, start, length, replacement.Length);
             }
             finally
             {
@@ -352,7 +352,7 @@ public partial class TextBox : IImeCompositionEditor, IImeSurroundingTextEditor
 
         var start = _imeStart;
         var length = _imeLength;
-        var result = IsReadOnly ? Text.Substring(start, length) : FilterImeResult(composition.Text, length);
+        var result = IsReadOnly ? EditingText.Substring(start, length) : FilterImeResult(composition.Text, length);
         ClearImeRange();
         ApplyImeEdit(start, length, result, start + result.Length);
         _imeUndoRecorded = false;

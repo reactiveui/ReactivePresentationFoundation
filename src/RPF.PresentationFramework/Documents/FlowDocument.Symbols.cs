@@ -55,6 +55,7 @@ public partial class FlowDocument
     internal void PrepareRunEdit(Run run, string before, int offset, int removed, int inserted)
     {
         var snapshot = TextSymbolSnapshot.CreateBeforeRunEdit(this, run, before);
+        RecordRunChange(snapshot, run, offset, removed, inserted);
         foreach (var reference in _textPointers)
         {
             if (reference.TryGetTarget(out var pointer))

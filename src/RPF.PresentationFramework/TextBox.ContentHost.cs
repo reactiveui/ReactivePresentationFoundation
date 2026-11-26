@@ -52,7 +52,7 @@ public partial class TextBox
     /// <returns>The size of the text.</returns>
     internal Size MeasureView(Size availableSize)
     {
-        _lineLayout.Update(Text, TextWrapping, double.IsFinite(availableSize.Width) ? availableSize.Width : double.PositiveInfinity, FontSize);
+        _lineLayout.Update(EditingText, TextWrapping, double.IsFinite(availableSize.Width) ? availableSize.Width : double.PositiveInfinity, FontSize);
         return new(MaxLineWidth(_lineLayout.Lines) + CaretWidth, Math.Max(1, _lineLayout.Lines.Count) * LineHeight);
     }
 
@@ -78,7 +78,7 @@ public partial class TextBox
         var width = 0.0;
         foreach (var line in lines)
         {
-            width = Math.Max(width, WidthOf(Text.AsSpan(line.Start, line.Length)));
+            width = Math.Max(width, WidthOf(EditingText.AsSpan(line.Start, line.Length)));
         }
 
         return width;
@@ -102,12 +102,12 @@ public partial class TextBox
     private void DrawText(DrawingContext drawingContext, Rect clip, Point origin, double layoutWidth)
     {
         drawingContext.PushClip(clip);
-        _lineLayout.Update(Text, TextWrapping, layoutWidth, FontSize);
+        _lineLayout.Update(EditingText, TextWrapping, layoutWidth, FontSize);
         var row = 0;
         for (var lineIndex = 0; lineIndex < _lineLayout.Lines.Count; lineIndex++)
         {
             var visualLine = _lineLayout.Lines[lineIndex];
-            var line = Text.AsSpan(visualLine.Start, visualLine.Length);
+            var line = EditingText.AsSpan(visualLine.Start, visualLine.Length);
             var start = Math.Clamp(SelectionStart - visualLine.Start, 0, line.Length);
             var end = IsSelectionVisible ? Math.Clamp(SelectionStart + SelectionLength - visualLine.Start, 0, line.Length) : start;
             var y = origin.Y + (row * LineHeight);

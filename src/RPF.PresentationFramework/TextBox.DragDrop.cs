@@ -191,7 +191,7 @@ public partial class TextBox
             _dragSourceLength = 0;
         }
 
-        if (!IsReadOnly && effect == DragDropEffects.Move && !_dragMoveApplied && string.CompareOrdinal(Text, start, text, 0, length) == 0)
+        if (!IsReadOnly && effect == DragDropEffects.Move && !_dragMoveApplied && string.CompareOrdinal(EditingText, start, text, 0, length) == 0)
         {
             Select(start, length);
             ReplaceSelection(string.Empty, true);
@@ -318,7 +318,7 @@ public partial class TextBox
                 _dragMoveApplied = true;
             }
 
-            Select(Boundary(Math.Min(dropIndex, Text.Length), false), 0);
+            Select(Boundary(Math.Min(dropIndex, EditingText.Length), false), 0);
             ReplaceSelection(text, true);
         }
 
@@ -346,7 +346,7 @@ public partial class TextBox
     /// <param name="y">The vertical position of the line.</param>
     private void DrawDropCaret(DrawingContext drawingContext, TextBoxVisualLine visualLine, ReadOnlySpan<char> line, double x, double y)
     {
-        if (_dropCaret < visualLine.Start || _dropCaret > visualLine.End || (_dropCaret == visualLine.End && !visualLine.EndsParagraph && _dropCaret < Text.Length))
+        if (_dropCaret < visualLine.Start || _dropCaret > visualLine.End || (_dropCaret == visualLine.End && !visualLine.EndsParagraph && _dropCaret < EditingText.Length))
         {
             return;
         }

@@ -297,6 +297,12 @@ public partial class TextBoxBase
         }
 
         _changeBlockDepth--;
+        if (_changeBlockDepth != 0)
+        {
+            return;
+        }
+
+        CompleteChangeBlock();
     }
 
     /// <summary>Scrolls up by one line.</summary>
@@ -342,6 +348,12 @@ public partial class TextBoxBase
     public bool Redo()
     {
         VerifyAccess();
+        if (!CanRedoCore)
+        {
+            return false;
+        }
+
+        VerifyHistoryAccess();
         return RedoCore();
     }
 
@@ -387,6 +399,7 @@ public partial class TextBoxBase
     public bool Undo()
     {
         VerifyAccess();
+        VerifyHistoryAccess();
         return UndoCore();
     }
 

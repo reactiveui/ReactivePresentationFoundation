@@ -180,7 +180,7 @@ public sealed class TextChangedEventArgsTests
     /// <summary>Verifies actual text mutation dispatches the canonical payload and unrelated properties do not.</summary>
     /// <returns>A task representing the test.</returns>
     [Test]
-    public async Task TextBoxPublishesNoneAndEmptyUntilContentAuthorityExists()
+    public async Task TextBoxPublishesAssignmentChangesAndResetsSelection()
     {
         var box = new TextBox();
         var events = new List<TextChangedEventArgs>();
@@ -197,21 +197,34 @@ public sealed class TextChangedEventArgsTests
         box.Text = ReplacementText;
         await Assert.That(events.Count).IsEqualTo(ExpectedTextChangedEventCount);
         await Assert.That(sender).IsSameReferenceAs(box);
-        await Assert.That(box.SelectionStart).IsEqualTo(ExpectedSelectionStart);
+        await Assert.That(box.SelectionStart).IsEqualTo(ExpectedEmptyCount);
         await Assert.That(box.SelectionLength).IsEqualTo(ExpectedSelectionLength);
+        var addedLengths = new List<int>();
+        var removedLengths = new List<int>();
         foreach (var args in events)
         {
             await Assert.That(args.RoutedEvent).IsSameReferenceAs(TextBoxBase.TextChangedEvent);
             await Assert.That(args.Source).IsSameReferenceAs(box);
-            await Assert.That(args.UndoAction).IsEqualTo(UndoAction.None);
-            await Assert.That(args.Changes).IsSameReferenceAs(ReadOnlyCollection<TextChange>.Empty);
+            await Assert.That(args.UndoAction).IsEqualTo(UndoAction.Clear);
+            await Assert.That(args.Changes.Count).IsEqualTo(ExpectedChangedItemCount);
+            foreach (var change in args.Changes)
+            {
+                await Assert.That(change.Offset).IsEqualTo(ExpectedEmptyCount);
+                addedLengths.Add(change.AddedLength);
+                removedLengths.Add(change.RemovedLength);
+            }
         }
+
+        await Assert.That(addedLengths[0]).IsEqualTo(InitialText.Length);
+        await Assert.That(removedLengths[0]).IsEqualTo(ExpectedEmptyCount);
+        await Assert.That(addedLengths[1]).IsEqualTo(ReplacementText.Length);
+        await Assert.That(removedLengths[1]).IsEqualTo(InitialText.Length);
     }
 
     /// <summary>Verifies the rich text event uses the canonical argument constructor.</summary>
     /// <returns>A task representing the test.</returns>
     [Test]
-    public async Task RichTextBoxPublishesNoneAndEmptyChanges()
+    public async Task RichTextBoxPublishesCreatedContentChanges()
     {
         var box = new RichTextBox();
         TextChangedEventArgs? observed = null;
@@ -219,8 +232,15 @@ public sealed class TextChangedEventArgsTests
         box.AppendText(RichTextContent);
         await Assert.That(observed).IsNotNull();
         await Assert.That(observed!.RoutedEvent).IsSameReferenceAs(TextBoxBase.TextChangedEvent);
-        await Assert.That(observed.UndoAction).IsEqualTo(UndoAction.None);
-        await Assert.That(observed.Changes).IsSameReferenceAs(ReadOnlyCollection<TextChange>.Empty);
+        await Assert.That(observed.UndoAction).IsEqualTo(UndoAction.Create);
+        await Assert.That(observed.Changes.Count).IsGreaterThan(ExpectedEmptyCount);
+        var addedLength = 0;
+        foreach (var change in observed.Changes)
+        {
+            addedLength += change.AddedLength;
+        }
+
+        await Assert.That(addedLength).IsGreaterThanOrEqualTo(RichTextContent.Length);
     }
 
     /// <summary>Creates the internal payload type without expanding production friend access.</summary>

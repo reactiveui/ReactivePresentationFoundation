@@ -49,6 +49,9 @@ public partial class RichTextBox : Primitives.TextBoxBase
     /// <summary>Preserves explicit typing formatting while inserting text.</summary>
     private bool _editingSelection;
 
+    /// <summary>Suppresses the internal restoration of selection after an append.</summary>
+    private bool _restoringAppendSelection;
+
     /// <summary>Tracks the document created implicitly for an empty editor.</summary>
     private bool _implicitDocument;
 
@@ -92,7 +95,8 @@ public partial class RichTextBox : Primitives.TextBoxBase
             throw;
         }
 
-        _documentChangedHandler = (sender, _) => DocumentChanged(sender, 0);
+        _document.TrackTextChanges();
+        _documentChangedHandler = (sender, args) => DocumentChanged(sender, 0, args);
         _document.Changed += _documentChangedHandler;
         _selection.Changed += HandleSelectionChanged;
         _document.DocumentInteractionEnabled = false;
@@ -258,8 +262,48 @@ public partial class RichTextBox : Primitives.TextBoxBase
     /// <param name="text">The appended text.</param>
     internal override void AppendTextCore(string text)
     {
-        SelectOffsets(Text.Length, 0);
-        ReplaceSelection(text);
+        if (text.Length == 0)
+        {
+            return;
+        }
+
+        using var changeBlock = DeclareChangeBlock();
+        var attachmentVersion = _documentAttachmentVersion;
+        var start = SelectedStart;
+        var length = SelectedLength;
+        var anchor = _anchor;
+        var caret = _caret;
+        var insertion = GetAppendInsertion();
+        if (text.Contains('\r') || text.Contains('\n'))
+        {
+            VerifyAppendSplitTypes(insertion);
+        }
+
+        _previous = Capture();
+        if (_documentAttachmentVersion != attachmentVersion)
+        {
+            return;
+        }
+
+        InsertAppendedText(text, insertion);
+        if (_documentAttachmentVersion != attachmentVersion)
+        {
+            return;
+        }
+
+        _restoringAppendSelection = true;
+        try
+        {
+            SelectOffsets(start, length, true);
+        }
+        finally
+        {
+            _restoringAppendSelection = false;
+        }
+
+        _anchor = anchor;
+        _caret = caret;
+        _previous = Capture();
     }
 
     /// <summary>Copies selected text and formatted representations to the clipboard.</summary>
@@ -449,6 +493,16 @@ public partial class RichTextBox : Primitives.TextBoxBase
         e.Handled = true;
     }
 
+    /// <summary>Validates custom split metadata before an append can modify any existing content.</summary>
+    /// <param name="insertion">The insertion scope.</param>
+    private static void VerifyAppendSplitTypes(Documents.TextPointer insertion)
+    {
+        for (var parent = insertion.Parent as Documents.TextElement; parent is Documents.Run or Documents.Span; parent = parent.Parent as Documents.TextElement)
+        {
+            RPF.TextElementSplitTypeRegistry.VerifyCanSplit(parent.GetType());
+        }
+    }
+
     /// <summary>Toggles underline while retaining other text decorations.</summary>
     private void ToggleUnderline()
     {
@@ -510,6 +564,46 @@ public partial class RichTextBox : Primitives.TextBoxBase
         }
 
         _previous = Capture();
+    }
+
+    /// <summary>Gets the final insertion scope, leaving a final hyperlink before appended content.</summary>
+    /// <returns>The insertion position.</returns>
+    private Documents.TextPointer GetAppendInsertion()
+    {
+        var insertion = Documents.TextPointer.FromTextOffset(Document, Text.Length, Documents.LogicalDirection.Backward).GetInsertionPosition(Documents.LogicalDirection.Backward);
+        for (var parent = insertion.Parent as Documents.TextElement; parent is not null; parent = parent.Parent as Documents.TextElement)
+        {
+            if (parent is Documents.Hyperlink hyperlink)
+            {
+                insertion = hyperlink.ElementEnd;
+            }
+        }
+
+        return insertion;
+    }
+
+    /// <summary>Appends in a retained text scope without rebuilding unrelated document content.</summary>
+    /// <param name="text">The appended text.</param>
+    /// <param name="insertion">The insertion scope.</param>
+    private void InsertAppendedText(string text, Documents.TextPointer insertion)
+    {
+        if (!text.Contains('\r') && !text.Contains('\n'))
+        {
+            insertion.InsertTextInRun(text);
+            return;
+        }
+
+        var document = Document;
+        document.BeginChange();
+        try
+        {
+            insertion = insertion.EnsureEditorTextScope();
+            new Documents.TextRange(insertion, insertion).InsertEditorText(text);
+        }
+        finally
+        {
+            document.EndChange();
+        }
     }
 
     /// <summary>Replaces selected content and advances the insertion point.</summary>
@@ -686,7 +780,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
 
         _previous = _previous with { Start = SelectedStart, Length = SelectedLength, Caret = CaretOffset, TypingFormatting = CaptureTypingFormatting() };
         EnsureCaretVisible();
-        if (!Selection.IsFormattingChange)
+        if (!Selection.IsFormattingChange && !_restoringAppendSelection)
         {
             OnSelectionChanged(new());
         }
@@ -697,7 +791,8 @@ public partial class RichTextBox : Primitives.TextBoxBase
     /// <summary>Records document mutations and publishes the change event.</summary>
     /// <param name="sender">The document.</param>
     /// <param name="attachmentVersion">The subscription identity.</param>
-    private void DocumentChanged(object? sender, long attachmentVersion)
+    /// <param name="args">The mutation spans for this notification.</param>
+    private void DocumentChanged(object? sender, long attachmentVersion, EventArgs args)
     {
         if (sender is Documents.FlowDocument stranded &&
             _strandedDocumentHandlers?.TryGetValue(stranded, out var subscription) == true && subscription.Version == attachmentVersion)
@@ -722,10 +817,62 @@ public partial class RichTextBox : Primitives.TextBoxBase
             return;
         }
 
-        _undo.Push(_previous);
+        CompleteDocumentChange(previous, args);
+    }
+
+    /// <summary>Records a completed document mutation and publishes its immutable event spans.</summary>
+    /// <param name="previous">The new document snapshot.</param>
+    /// <param name="args">The event's mutation spans.</param>
+    private void CompleteDocumentChange(EditorState previous, EventArgs args)
+    {
+        var changes = (args as Documents.DocumentTextChangeEventArgs)?.Changes ?? [];
+        RecordDocumentUndo(changes);
         _redo.Clear();
         _previous = previous;
-        PublishChange();
+        PublishChange(IsUndoEnabled && UndoLimit != 0 ? UndoAction.Create : UndoAction.Clear, changes);
+    }
+
+    /// <summary>Records the first document snapshot of a change transaction.</summary>
+    /// <param name="changes">The current content spans.</param>
+    private void RecordDocumentUndo(TextChange[] changes)
+    {
+        if (!IsUndoEnabled || UndoLimit == 0)
+        {
+            return;
+        }
+
+        if (!IsInChangeBlock || !ChangeBlockRecordedUndo)
+        {
+            _undo.Push(_previous);
+        }
+
+        var state = _undo.Pop();
+        var accumulated = new TextChangeAccumulator(state.Changes);
+        foreach (var change in changes)
+        {
+            accumulated.Add(change.Offset, change.RemovedLength, change.AddedLength);
+        }
+
+        _undo.Push(state with { Changes = accumulated.Snapshot() });
+        TrimDocumentUndoHistory();
+        ChangeBlockRecordedUndo = IsInChangeBlock;
+    }
+
+    /// <summary>Keeps only the configured number of newest document history units.</summary>
+    private void TrimDocumentUndoHistory()
+    {
+        var limit = UndoLimit;
+        if (limit <= 0 || _undo.Count <= limit)
+        {
+            return;
+        }
+
+        var states = _undo.ToArray();
+        _undo.Clear();
+        for (var index = limit - 1; index >= 0; index--)
+        {
+            _undo.Push(states[index]);
+        }
     }
 
     /// <summary>Restores one document history entry.</summary>
@@ -749,7 +896,8 @@ public partial class RichTextBox : Primitives.TextBoxBase
             return true;
         }
 
-        destination.Push(reverse);
+        var changes = TextChangeAccumulator.Invert(state.Changes);
+        destination.Push(reverse with { Changes = changes });
         document.Changed -= _documentChangedHandler;
         try
         {
@@ -788,9 +936,15 @@ public partial class RichTextBox : Primitives.TextBoxBase
         }
 
         _previous = previous;
-        PublishChange();
+        PublishHistoryChange(source, changes);
         return true;
     }
+
+    /// <summary>Publishes the direction and spans of a restored history unit.</summary>
+    /// <param name="source">The source history stack.</param>
+    /// <param name="changes">The restored spans.</param>
+    private void PublishHistoryChange(Stack<EditorState> source, TextChange[] changes) =>
+        PublishChange(ReferenceEquals(source, _undo) ? UndoAction.Undo : UndoAction.Redo, changes);
 
     /// <summary>Reserves a document before any callback-capable editor preparation.</summary>
     /// <param name="document">The document to reserve.</param>
@@ -838,6 +992,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
         _document.SetFormattingOwnerWithoutNotification(null);
         _document.DocumentInteractionEnabled = null;
         _document = document;
+        document.TrackTextChanges();
         _selection = selection;
         _caret = 0;
         _anchor = 0;
@@ -848,7 +1003,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
         document.SetFormattingOwnerWithoutNotification(this);
         document.DocumentInteractionEnabled = IsDocumentEnabled;
         RemoveStrandedDocumentSubscription(document);
-        _documentChangedHandler = (sender, _) => DocumentChanged(sender, attachmentVersion);
+        _documentChangedHandler = (sender, args) => DocumentChanged(sender, attachmentVersion, args);
         document.Changed += _documentChangedHandler;
         selection.Changed += HandleSelectionChanged;
         try
@@ -879,7 +1034,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
             if (_documentAttachmentVersion == attachmentVersion && ReferenceEquals(_document, detached))
             {
                 detached.Changed -= _documentChangedHandler;
-                _documentChangedHandler = (sender, _) => DocumentChanged(sender, attachmentVersion);
+                _documentChangedHandler = (sender, args) => DocumentChanged(sender, attachmentVersion, args);
                 detached.Changed += _documentChangedHandler;
             }
 
@@ -945,12 +1100,13 @@ public partial class RichTextBox : Primitives.TextBoxBase
 
     /// <summary>Invalidates content layout and raises the routed text change.</summary>
     /// <param name="undoAction">The native history action associated with the notification.</param>
-    private void PublishChange(UndoAction undoAction = UndoAction.None)
+    /// <param name="changes">The public content spans.</param>
+    private void PublishChange(UndoAction undoAction = UndoAction.None, TextChange[]? changes = null)
     {
         InvalidateRichLayout();
         InvalidateContentMeasure();
         InvalidateContent();
-        OnTextChanged(new(TextChangedEvent, undoAction));
+        OnTextChanged(new(TextChangedEvent, undoAction, changes ?? []));
     }
 
     /// <summary>Stores a formatted document and its selection.</summary>
@@ -959,5 +1115,6 @@ public partial class RichTextBox : Primitives.TextBoxBase
     /// <param name="Length">The selection length.</param>
     /// <param name="Caret">The active endpoint.</param>
     /// <param name="TypingFormatting">The future input formatting.</param>
-    private sealed record EditorState(Documents.FlowDocument Document, int Start, int Length, int Caret, Dictionary<DependencyProperty, object?> TypingFormatting);
+    /// <param name="Changes">The edits recorded since this snapshot.</param>
+    private sealed record EditorState(Documents.FlowDocument Document, int Start, int Length, int Caret, Dictionary<DependencyProperty, object?> TypingFormatting, TextChange[]? Changes = null);
 }

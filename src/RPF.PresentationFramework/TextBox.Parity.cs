@@ -170,7 +170,7 @@ public partial class TextBox
         var lines = UpdateLines();
         ValidateLineIndex(lines, lineIndex);
         var start = lines[lineIndex].Start;
-        return Text[start..LineSpanEnd(lines, lineIndex)];
+        return EditingText[start..LineSpanEnd(lines, lineIndex)];
     }
 
     /// <summary>Gets the rectangle of the leading edge of a character.</summary>
@@ -186,10 +186,10 @@ public partial class TextBox
     {
         ValidateCharacterIndex(charIndex);
         var lines = UpdateLines();
-        var index = trailingEdge && charIndex < Text.Length ? Boundary(charIndex + 1, true) : charIndex;
+        var index = trailingEdge && charIndex < EditingText.Length ? Boundary(charIndex + 1, true) : charIndex;
         var row = LineOfCharacter(lines, charIndex);
         var visualLine = lines[row];
-        var line = Text.AsSpan(visualLine.Start, visualLine.Length);
+        var line = EditingText.AsSpan(visualLine.Start, visualLine.Length);
         var column = Math.Clamp(index - visualLine.Start, 0, line.Length);
         var origin = TextOrigin;
         var x = origin.X + (PlaceLine(visualLine) is { Count: > 0 } runs ? GetRunCaretX(runs, visualLine.Start + column) : AlignmentOffset(WidthOf(line)) + WidthOf(line[..column]));
@@ -232,13 +232,29 @@ public partial class TextBox
     }
 
     /// <inheritdoc/>
-    internal override void SelectAllCore() => Select(0, Text.Length);
+    internal override void SelectAllCore() => Select(0, EditingText.Length);
 
     /// <inheritdoc/>
     internal override void AppendTextCore(string text)
     {
-        Select(Text.Length, 0);
-        ReplaceSelection(text, false);
+        if (text.Length == 0)
+        {
+            return;
+        }
+
+        RecordUndo(false);
+        _isApplyingEdit = true;
+        try
+        {
+            SetEditingText(string.Concat(EditingText, text), EditingText.Length, 0, text.Length);
+        }
+        finally
+        {
+            _isApplyingEdit = false;
+        }
+
+        RaisePendingTextChanged();
+        InvalidateContent();
     }
 
     /// <inheritdoc/>
@@ -296,8 +312,8 @@ public partial class TextBox
 
         var state = _undoStates[^1];
         _undoStates.RemoveAt(_undoStates.Count - 1);
-        _redoStates.Add(new(Text, _anchor, _caret));
-        Restore(state);
+        _redoStates.Add(new(EditingText, _anchor, _caret, TextChangeAccumulator.Invert(state.Changes)));
+        Restore(state, UndoAction.Undo);
         return true;
     }
 
@@ -311,8 +327,8 @@ public partial class TextBox
 
         var state = _redoStates[^1];
         _redoStates.RemoveAt(_redoStates.Count - 1);
-        _undoStates.Add(new(Text, _anchor, _caret));
-        Restore(state);
+        _undoStates.Add(new(EditingText, _anchor, _caret, TextChangeAccumulator.Invert(state.Changes)));
+        Restore(state, UndoAction.Redo);
         return true;
     }
 
@@ -349,7 +365,7 @@ public partial class TextBox
     /// <returns>The visual lines.</returns>
     private IReadOnlyList<TextBoxVisualLine> UpdateLines()
     {
-        _lineLayout.Update(Text, TextWrapping, InputLayoutWidth(), FontSize);
+        _lineLayout.Update(EditingText, TextWrapping, InputLayoutWidth(), FontSize);
         return _lineLayout.Lines;
     }
 
@@ -392,7 +408,7 @@ public partial class TextBox
             return placed;
         }
 
-        var line = Text.AsSpan(visualLine.Start, visualLine.Length);
+        var line = EditingText.AsSpan(visualLine.Start, visualLine.Length);
         var lineWidth = WidthOf(line);
         var x = position.X - (origin.X + AlignmentOffset(lineWidth));
         if (!snapToText && (x < 0 || x > lineWidth))
@@ -434,14 +450,14 @@ public partial class TextBox
     /// <param name="lineIndex">The line index.</param>
     /// <returns>The exclusive end offset.</returns>
     private int LineSpanEnd(IReadOnlyList<TextBoxVisualLine> lines, int lineIndex) =>
-        lineIndex + 1 < lines.Count ? lines[lineIndex + 1].Start : Text.Length;
+        lineIndex + 1 < lines.Count ? lines[lineIndex + 1].Start : EditingText.Length;
 
     /// <summary>Checks a character index.</summary>
     /// <param name="charIndex">The index to check.</param>
     private void ValidateCharacterIndex(int charIndex)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(charIndex);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(charIndex, Text.Length);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(charIndex, EditingText.Length);
     }
 
     /// <summary>Records the current state before an edit.</summary>
@@ -450,11 +466,20 @@ public partial class TextBox
     {
         if (!CanRecordUndo(mergeable))
         {
+            var recordedAction = IsInChangeBlock ? UndoAction.Create : UndoAction.Merge;
+            _nextTextUndoAction = !IsUndoEnabled || UndoLimit == 0 ? UndoAction.Clear : recordedAction;
             return;
         }
 
-        _undoStates.Add(new(Text, _anchor, _caret));
+        _nextTextUndoAction = UndoAction.Create;
+        _undoStates.Add(new(EditingText, _anchor, _caret));
         _redoStates.Clear();
+        TrimUndoHistory();
+    }
+
+    /// <summary>Applies the configured limit to recorded history.</summary>
+    private void TrimUndoHistory()
+    {
         if (UndoLimit <= 0 || _undoStates.Count <= UndoLimit)
         {
             return;
@@ -489,21 +514,25 @@ public partial class TextBox
 
     /// <summary>Restores a recorded state.</summary>
     /// <param name="state">The state to restore.</param>
-    private void Restore(EditState state)
+    /// <param name="action">The history direction.</param>
+    private void Restore(EditState state, UndoAction action)
     {
+        _pendingTextChanges = TextChangeAccumulator.Invert(state.Changes);
+        _pendingTextUndoAction = action;
+        _isTextChangePending = true;
         _typingCaret = -1;
         _isApplyingEdit = true;
         try
         {
-            SetCurrentValue(TextProperty, state.Text);
+            SetEditingText(state.Text);
         }
         finally
         {
             _isApplyingEdit = false;
         }
 
-        _anchor = Boundary(Math.Min(state.Anchor, Text.Length), false);
-        _caret = Boundary(Math.Min(state.Caret, Text.Length), false);
+        _anchor = Boundary(Math.Min(state.Anchor, EditingText.Length), false);
+        _caret = Boundary(Math.Min(state.Caret, EditingText.Length), false);
         RaisePendingTextChanged();
         OnSelectionChanged(new());
         InvalidateContent();
@@ -513,5 +542,6 @@ public partial class TextBox
     /// <param name="Text">The text.</param>
     /// <param name="Anchor">The selection anchor.</param>
     /// <param name="Caret">The caret.</param>
-    private readonly record struct EditState(string Text, int Anchor, int Caret);
+    /// <param name="Changes">The edits recorded since this state.</param>
+    private readonly record struct EditState(string Text, int Anchor, int Caret, TextChange[] Changes = null);
 }

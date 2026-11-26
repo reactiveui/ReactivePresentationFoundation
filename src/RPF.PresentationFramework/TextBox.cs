@@ -96,11 +96,14 @@ public partial class TextBox : Primitives.TextBoxBase
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public string SelectedText
     {
-        get => Text.Substring(SelectionStart, SelectionLength);
+        get => EditingText.Substring(SelectionStart, SelectionLength);
         set
         {
             ArgumentNullException.ThrowIfNull(value);
+            using var changeBlock = DeclareChangeBlock();
+            var start = SelectionStart;
             ReplaceSelection(value, false);
+            Select(start, value.Length);
         }
     }
 
@@ -115,8 +118,8 @@ public partial class TextBox : Primitives.TextBoxBase
         VerifyAccess();
         ArgumentOutOfRangeException.ThrowIfNegative(start);
         ArgumentOutOfRangeException.ThrowIfNegative(length);
-        _anchor = Boundary(Math.Min(start, Text.Length), false);
-        _caret = length == 0 ? _anchor : Boundary((int)Math.Min((long)start + length, Text.Length), true);
+        _anchor = Boundary(Math.Min(start, EditingText.Length), false);
+        _caret = length == 0 ? _anchor : Boundary((int)Math.Min((long)start + length, EditingText.Length), true);
         _caretHasUpstreamAffinity = false;
         OnSelectionChanged(new());
         InvalidateContent();
@@ -149,7 +152,7 @@ public partial class TextBox : Primitives.TextBoxBase
         }
 
         var contentWidth = ContentWidth(constraint.Width);
-        _lineLayout.Update(Text, TextWrapping, contentWidth, FontSize);
+        _lineLayout.Update(EditingText, TextWrapping, contentWidth, FontSize);
         var width = MaxLineWidth(_lineLayout.Lines);
 
         var visibleLines = Math.Min(Math.Max(_lineLayout.Lines.Count, MinLines), MaxLines);
@@ -220,7 +223,7 @@ public partial class TextBox : Primitives.TextBoxBase
             return;
         }
 
-        var replaced = OvertypeLength(Text, _caret, SelectionLength, text);
+        var replaced = OvertypeLength(EditingText, _caret, SelectionLength, text);
         if (replaced > 0)
         {
             MoveCaret(Boundary(_caret + replaced, true), true);
@@ -261,25 +264,30 @@ public partial class TextBox : Primitives.TextBoxBase
             return;
         }
 
-        if (!_isApplyingEdit)
+        var assignedText = IsAssignedTextChange(e);
+        if (assignedText)
         {
+            var previousText = _changeBlockText ?? e.OldValue as string ?? string.Empty;
+            RecordAssignedText(previousText);
+            _changeBlockText = null;
             AbandonImeComposition();
-            _undoStates.Clear();
-            _redoStates.Clear();
             _typingCaret = -1;
+            _anchor = 0;
+            _caret = 0;
         }
 
-        _anchor = Boundary(Math.Min(_anchor, Text.Length), false);
-        _caret = Boundary(Math.Min(_caret, Text.Length), false);
+        _anchor = Boundary(Math.Min(_anchor, EditingText.Length), false);
+        _caret = Boundary(Math.Min(_caret, EditingText.Length), false);
         _caretHasUpstreamAffinity = false;
-        if (_isApplyingEdit)
+        if (_isApplyingEdit && !assignedText)
         {
             // The edit moves the caret next and then publishes the change, as WPF does, so a handler sees the final selection.
             _isTextChangePending = true;
             return;
         }
 
-        OnTextChanged(new(TextChangedEvent, UndoAction.None));
+        _isTextChangePending = true;
+        RaisePendingTextChanged();
         OnSelectionChanged(new());
     }
 
@@ -313,13 +321,13 @@ public partial class TextBox : Primitives.TextBoxBase
     /// <returns>The safe offset.</returns>
     private int Boundary(int position, bool forward)
     {
-        if (position == Text.Length)
+        if (position == EditingText.Length)
         {
             return position;
         }
 
         var previous = 0;
-        foreach (var boundary in System.Globalization.StringInfo.ParseCombiningCharacters(Text))
+        foreach (var boundary in System.Globalization.StringInfo.ParseCombiningCharacters(EditingText))
         {
             if (boundary == position)
             {
@@ -334,7 +342,7 @@ public partial class TextBox : Primitives.TextBoxBase
             previous = boundary;
         }
 
-        return forward ? Text.Length : previous;
+        return forward ? EditingText.Length : previous;
     }
 
     /// <summary>Moves the active caret and optionally retains the anchor.</summary>
@@ -364,7 +372,12 @@ public partial class TextBox : Primitives.TextBoxBase
         }
 
         _isTextChangePending = false;
-        OnTextChanged(new(TextChangedEvent, UndoAction.None));
+        var changes = _pendingTextChanges;
+        var action = _pendingTextUndoAction;
+        _pendingTextChanges = null;
+        _pendingTextUndoAction = UndoAction.None;
+        _nextTextUndoAction = UndoAction.None;
+        OnTextChanged(new(TextChangedEvent, action, changes ?? []));
     }
 
     /// <summary>Moves horizontally through source positions and both visual positions at a soft wrap.</summary>
@@ -384,7 +397,7 @@ public partial class TextBox : Primitives.TextBoxBase
             return;
         }
 
-        var target = Boundary(Math.Clamp(_caret + (forward ? 1 : -1), 0, Text.Length), forward);
+        var target = Boundary(Math.Clamp(_caret + (forward ? 1 : -1), 0, EditingText.Length), forward);
         MoveCaret(target, extend, forward && IsSoftBoundary(target));
     }
 
@@ -408,7 +421,7 @@ public partial class TextBox : Primitives.TextBoxBase
     /// <returns>The line start.</returns>
     private int LineStart(int position)
     {
-        _lineLayout.Update(Text, TextWrapping, InputLayoutWidth(), FontSize);
+        _lineLayout.Update(EditingText, TextWrapping, InputLayoutWidth(), FontSize);
         return _lineLayout.Lines[FindVisualLine(position)].Start;
     }
 
@@ -417,7 +430,7 @@ public partial class TextBox : Primitives.TextBoxBase
     /// <returns>The line end.</returns>
     private int LineEnd(int position)
     {
-        _lineLayout.Update(Text, TextWrapping, InputLayoutWidth(), FontSize);
+        _lineLayout.Update(EditingText, TextWrapping, InputLayoutWidth(), FontSize);
         return _lineLayout.Lines[FindVisualLine(position)].End;
     }
 
@@ -426,7 +439,7 @@ public partial class TextBox : Primitives.TextBoxBase
     /// <param name="extend">Whether to extend selection.</param>
     private void MoveVertical(int direction, bool extend)
     {
-        _lineLayout.Update(Text, TextWrapping, InputLayoutWidth(), FontSize);
+        _lineLayout.Update(EditingText, TextWrapping, InputLayoutWidth(), FontSize);
         var currentRow = FindVisualLine(_caret);
         var current = _lineLayout.Lines[currentRow];
         var targetRow = Math.Clamp(currentRow + direction, 0, _lineLayout.Lines.Count - 1);
@@ -458,7 +471,7 @@ public partial class TextBox : Primitives.TextBoxBase
     /// <returns>True when the offset is a soft-wrap boundary.</returns>
     private bool IsSoftBoundary(int position)
     {
-        _lineLayout.Update(Text, TextWrapping, InputLayoutWidth(), FontSize);
+        _lineLayout.Update(EditingText, TextWrapping, InputLayoutWidth(), FontSize);
         foreach (var line in _lineLayout.Lines)
         {
             if (line.End == position && !line.EndsParagraph)
@@ -496,7 +509,7 @@ public partial class TextBox : Primitives.TextBoxBase
     {
         if (SelectionLength == 0)
         {
-            var other = Boundary(backwards ? Math.Max(0, _caret - 1) : Math.Min(Text.Length, _caret + 1), !backwards);
+            var other = Boundary(backwards ? Math.Max(0, _caret - 1) : Math.Min(EditingText.Length, _caret + 1), !backwards);
             Select(Math.Min(other, _caret), Math.Abs(other - _caret));
         }
 
@@ -531,16 +544,16 @@ public partial class TextBox : Primitives.TextBoxBase
             value = LimitToMaxLength(value, length);
         }
 
-        var updated = string.Concat(Text.AsSpan(0, start), value, Text.AsSpan(start + length));
+        var updated = string.Concat(EditingText.AsSpan(0, start), value, EditingText.AsSpan(start + length));
         var typing = false;
-        if (!string.Equals(updated, Text, StringComparison.Ordinal))
+        if (!string.Equals(updated, EditingText, StringComparison.Ordinal))
         {
             typing = userInput && value.Length > 0 && length == 0;
             RecordUndo(typing);
             _isApplyingEdit = true;
             try
             {
-                SetCurrentValue(TextProperty, updated);
+                SetEditingText(updated, start, length, value.Length);
             }
             finally
             {
@@ -558,7 +571,7 @@ public partial class TextBox : Primitives.TextBoxBase
     /// <returns>The permitted prefix of the replacement text.</returns>
     private string LimitToMaxLength(string value, int replacedLength)
     {
-        var available = Math.Max(0, MaxLength - Text.Length + replacedLength);
+        var available = Math.Max(0, MaxLength - EditingText.Length + replacedLength);
         if (value.Length <= available)
         {
             return value;

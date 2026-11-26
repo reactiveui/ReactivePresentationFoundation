@@ -39,7 +39,7 @@ public partial class TextBox
         var anchor = _pointerAnchor;
         if (ExpandsPointerSelectionByWords)
         {
-            (anchor, caret) = TextEditorWordBreaker.ExpandToWords(Text, anchor, caret);
+            (anchor, caret) = TextEditorWordBreaker.ExpandToWords(EditingText, anchor, caret);
         }
 
         _anchor = Boundary(anchor, false);

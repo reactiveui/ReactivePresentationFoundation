@@ -68,6 +68,12 @@ public abstract partial class TextBoxBase : Control
     protected virtual void OnSelectionChanged(RoutedEventArgs e)
     {
         ArgumentNullException.ThrowIfNull(e);
+        if (IsInChangeBlock)
+        {
+            _changeBlockSelectionChanged = true;
+            return;
+        }
+
         e.RoutedEvent = SelectionChangedEvent;
         e.Source = this;
         RaiseEvent(e);
@@ -80,6 +86,17 @@ public abstract partial class TextBoxBase : Control
     protected virtual void OnTextChanged(TextChangedEventArgs e)
     {
         ArgumentNullException.ThrowIfNull(e);
+        if (IsInChangeBlock)
+        {
+            _changeBlockTextChanged ??= e;
+            foreach (var change in e.Changes)
+            {
+                (_changeBlockChanges ??= new()).Add(change.Offset, change.RemovedLength, change.AddedLength);
+            }
+
+            return;
+        }
+
         _spellSession?.NotifyTextChanged();
         e.RoutedEvent = TextChangedEvent;
         e.Source = this;

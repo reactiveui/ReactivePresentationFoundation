@@ -237,6 +237,7 @@ public partial class FlowDocument : TextElement
     internal void NotifyDocumentChanged()
     {
         InvalidateSnapshot();
+        CollectTextChanges();
         _changePending = true;
         if (_changeDepth != 0)
         {
@@ -246,7 +247,7 @@ public partial class FlowDocument : TextElement
         FreezeRemovedEmbeddedSnapshots();
         _changePending = false;
         Revision++;
-        Changed?.Invoke(this, EventArgs.Empty);
+        Changed?.Invoke(this, TakeTextChanges());
     }
 
     /// <summary>Prevents snapshot reuse while a property change is being published.</summary>

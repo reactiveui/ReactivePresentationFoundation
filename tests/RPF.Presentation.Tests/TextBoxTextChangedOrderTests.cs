@@ -27,7 +27,7 @@ public sealed class TextBoxTextChangedOrderTests
         await Assert.That(seen[0]).IsEqualTo((AfterTyped, 0, "ab"));
     }
 
-    /// <summary>Verifies a handler sees the caret behind text that replaced the selection.</summary>
+    /// <summary>Verifies a handler sees the inserted text retained as the selected range.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task ReplacingTheSelectionRaisesTextChangedAfterTheCaretMoved()
@@ -40,7 +40,7 @@ public sealed class TextBoxTextChangedOrderTests
         box.SelectedText = "xy";
 
         await Assert.That(seen.Count).IsEqualTo(1);
-        await Assert.That(seen[0]).IsEqualTo((AfterTyped, 0, "xy"));
+        await Assert.That(seen[0]).IsEqualTo((0, AfterTyped, "xy"));
     }
 
     /// <summary>Verifies a handler sees the caret where deleting left it.</summary>
@@ -91,7 +91,7 @@ public sealed class TextBoxTextChangedOrderTests
         box.Text = "ab";
 
         await Assert.That(seen.Count).IsEqualTo(1);
-        await Assert.That(seen[0]).IsEqualTo((AfterTyped, 0, "ab"));
+        await Assert.That(seen[0]).IsEqualTo((0, 0, "ab"));
     }
 
     /// <summary>Dispatches a physical key.</summary>

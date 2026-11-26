@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType><TargetFramework>net11.0</TargetFramework><IsPackable>false</IsPackable><AssemblyName>RPF.Presentation.Tests</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
+    <ProjectReference Include="../../../src/RPF.PresentationFramework.Aero2/RPF.PresentationFramework.Aero2.csproj" Aliases="Aero2Theme" />
+    <PackageReference Include="TUnit" />
+    <Using Include="TUnit.Core" /><Using Include="TUnit.Assertions" /><Using Include="TUnit.Assertions.Extensions" />
+    <Using Include="System.Windows" /><Using Include="System.Windows.Controls" /><Using Include="System.Windows.Controls.Primitives" /><Using Include="System.Windows.Data" />
+    <Using Include="System.Windows.Media" /><Using Include="System.ComponentModel" /><Using Include="RPF.Core" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/TextBoxTests.cs" Link="TextBoxTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/TextBoxParityTests.cs" Link="TextBoxParityTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/TextBoxTextChangedOrderTests.cs" Link="TextBoxTextChangedOrderTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/RichTextBoxTests.cs" Link="RichTextBoxTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/BrowserTestTextMeasurer.cs" Link="BrowserTestTextMeasurer.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/DocumentTextPositions.cs" Link="DocumentTextPositions.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/Observer.cs" Link="Observer.cs" />
+  </ItemGroup>
+</Project>

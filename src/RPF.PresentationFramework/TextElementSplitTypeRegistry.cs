@@ -41,6 +41,18 @@ public static class TextElementSplitTypeRegistry
         ? CreateWithReflection(type)
         : Activator.CreateInstance(GetRegisteredType(type));
 
+    /// <summary>Checks registered-only constructor availability without constructing or modifying an element.</summary>
+    /// <param name="type">The exact type that an edit will split.</param>
+    internal static void VerifyCanSplit(Type type)
+    {
+        if (RuntimeTypeRegistry.ReflectionFallbackEnabled)
+        {
+            return;
+        }
+
+        _ = GetRegisteredType(type);
+    }
+
     /// <summary>Constructs a text element through the reflection-enabled path.</summary>
     /// <param name="type">The runtime type being split.</param>
     /// <returns>The new instance.</returns>

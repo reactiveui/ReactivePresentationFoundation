@@ -134,6 +134,7 @@ public sealed class RichTextBoxTests
     {
         var box = new RichTextBox();
         box.AppendText("normal");
+        box.CaretPosition = box.Document.ContentEnd;
         Press(box, System.Windows.Input.Key.B, System.Windows.Input.ModifierKeys.Control);
         Insert(box, "bold");
         Press(box, System.Windows.Input.Key.Home, System.Windows.Input.ModifierKeys.Control);

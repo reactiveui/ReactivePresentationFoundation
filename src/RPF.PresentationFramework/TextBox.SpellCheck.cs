@@ -13,7 +13,7 @@ public partial class TextBox
     private const double SquiggleInset = 1;
 
     /// <inheritdoc/>
-    internal override string SpellText => Text;
+    internal override string SpellText => EditingText;
 
     /// <inheritdoc/>
     internal override (int Start, int Length) SpellSelection => (SelectionStart, SelectionLength);
@@ -52,7 +52,7 @@ public partial class TextBox
     public int GetNextSpellingErrorCharacterIndex(int charIndex, LogicalDirection direction)
     {
         ValidateSpellingIndex(charIndex);
-        return Text.Length == 0 ? -1 : SpellSession?.GetNextErrorStart(charIndex, direction) ?? -1;
+        return EditingText.Length == 0 ? -1 : SpellSession?.GetNextErrorStart(charIndex, direction) ?? -1;
     }
 
     /// <inheritdoc/>
@@ -124,6 +124,6 @@ public partial class TextBox
     private void ValidateSpellingIndex(int charIndex)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(charIndex);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(charIndex, Text.Length);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(charIndex, EditingText.Length);
     }
 }

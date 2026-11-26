@@ -58,7 +58,7 @@ public partial class TextBox
     /// <returns>The levels.</returns>
     private byte[] GetTextLevels()
     {
-        var text = Text;
+        var text = EditingText;
         if (ReferenceEquals(text, _levelText) && _levelDirection == FlowDirection)
         {
             return _levels;
@@ -113,9 +113,9 @@ public partial class TextBox
         }
 
         var runs = new List<TextBoxRun>();
-        foreach (var segment in SplitLine(Text, line, levels, justify))
+        foreach (var segment in SplitLine(EditingText, line, levels, justify))
         {
-            runs.Add(new(segment.Start, segment.Length, segment.Level, 0, WidthOf(Text.AsSpan(segment.Start, segment.Length))));
+            runs.Add(new(segment.Start, segment.Length, segment.Level, 0, WidthOf(EditingText.AsSpan(segment.Start, segment.Length))));
         }
 
         if (justify)
@@ -139,7 +139,7 @@ public partial class TextBox
             all.AsSpan(line.Start, line.Length).CopyTo(levels);
         }
 
-        Bidi.ResetWhitespaceLevels(Text.AsSpan(line.Start, line.Length), levels, paragraphLevel);
+        Bidi.ResetWhitespaceLevels(EditingText.AsSpan(line.Start, line.Length), levels, paragraphLevel);
         return levels;
     }
 
@@ -150,7 +150,7 @@ public partial class TextBox
     {
         var width = 0.0;
         var spaces = 0;
-        var visibleEnd = line.Start + Text.AsSpan(line.Start, line.Length).TrimEnd().Length;
+        var visibleEnd = line.Start + EditingText.AsSpan(line.Start, line.Length).TrimEnd().Length;
         foreach (var run in runs)
         {
             width += run.Start < visibleEnd ? run.Width : 0;
@@ -177,7 +177,7 @@ public partial class TextBox
     /// <param name="line">The visual line.</param>
     /// <returns>Whether justification widens the run.</returns>
     private bool IsJustificationSpace(in TextBoxRun run, TextBoxVisualLine line) =>
-        run.Start > line.Start && run.End < line.End && Text.AsSpan(run.Start, run.Length).IndexOfAnyExcept(' ', '　') < 0;
+        run.Start > line.Start && run.End < line.End && EditingText.AsSpan(run.Start, run.Length).IndexOfAnyExcept(' ', '　') < 0;
 
     /// <summary>Assigns positions in visual order from the leading edge, after the alignment offset.</summary>
     /// <param name="runs">The runs in logical order.</param>
@@ -216,7 +216,7 @@ public partial class TextBox
         {
             if (index <= run.Start || index < run.End)
             {
-                var prefix = WidthOf(Text.AsSpan(run.Start, Math.Max(0, index - run.Start)));
+                var prefix = WidthOf(EditingText.AsSpan(run.Start, Math.Max(0, index - run.Start)));
                 prefix = run.Length == 0 ? 0 : Math.Min(prefix, run.Width);
                 return IsForward(run, rightToLeft) ? run.X + prefix : run.X + run.Width - prefix;
             }
@@ -252,7 +252,7 @@ public partial class TextBox
 
         var clamped = Math.Clamp(x, nearest.X, nearest.X + nearest.Width);
         var relative = IsForward(nearest, rightToLeft) ? clamped - nearest.X : nearest.X + nearest.Width - clamped;
-        var column = ColumnAt(Text.AsSpan(nearest.Start, nearest.Length), relative, nearest.Width);
+        var column = ColumnAt(EditingText.AsSpan(nearest.Start, nearest.Length), relative, nearest.Width);
         return nearest.Start + column;
     }
 
@@ -311,7 +311,7 @@ public partial class TextBox
         }
 
         DrawPlacedSpellingErrors(drawingContext, runs, originX, y);
-        DrawImeUnderline(drawingContext, visualLine, Text.AsSpan(visualLine.Start, visualLine.Length), originX + runs[0].X, y);
+        DrawImeUnderline(drawingContext, visualLine, EditingText.AsSpan(visualLine.Start, visualLine.Length), originX + runs[0].X, y);
         if (!IsCaretVisible || !IsCaretOnLine(lineIndex))
         {
             return true;
