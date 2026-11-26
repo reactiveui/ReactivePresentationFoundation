@@ -26,6 +26,12 @@ internal sealed partial class LineBreaker
     /// <summary>The distance from the start edge of the paragraph to the start of the text in ideal units.</summary>
     private readonly int _textStart;
 
+    /// <summary>The number of characters of the line the breaker must produce, or null.</summary>
+    private readonly int? _forcedLength;
+
+    /// <summary>Whether words may be hyphenated on this line.</summary>
+    private readonly bool _hyphenates;
+
     /// <summary>The advance consumed so far.</summary>
     private int _x;
 
@@ -41,8 +47,23 @@ internal sealed partial class LineBreaker
     /// <summary>The last position at which the line may break, or null.</summary>
     private (int Segment, int Cluster)? _lastBreak;
 
+    /// <summary>The hyphen to append when the last break is a hyphenation opportunity.</summary>
+    private List<LineSegment>? _lastHyphen;
+
+    /// <summary>The number of characters after the last break that decided it.</summary>
+    private int _lastDependent;
+
+    /// <summary>The properties the cached hyphen was shaped for.</summary>
+    private TextRunProperties? _hyphenProperties;
+
+    /// <summary>The cached hyphen.</summary>
+    private List<LineSegment>? _hyphenSegments;
+
     /// <summary>Whether a word overflowed a line that does not break inside words.</summary>
     private bool _overflowPending;
+
+    /// <summary>The number of characters of the segments before the one being processed.</summary>
+    private int _consumed;
 
     /// <summary>Initializes a new instance of the <see cref="LineBreaker"/> class.</summary>
     /// <param name="context">The line context.</param>
@@ -54,6 +75,8 @@ internal sealed partial class LineBreaker
         _available = context.AvailableWidth;
         _wrap = _available != int.MaxValue && context.Wrapping != TextWrapping.NoWrap;
         _textStart = context.ParagraphIndent + context.TextIndent;
+        _forcedLength = context.ForcedLength;
+        _hyphenates = context.Hyphenator is not null && (_wrap || _forcedLength.HasValue);
     }
 
     /// <summary>Measures an embedded object once.</summary>
@@ -99,6 +122,8 @@ internal sealed partial class LineBreaker
             {
                 return result;
             }
+
+            _consumed += segment.Length;
         }
 
         return Take(_segments.Count, 0, false) with { ReachedEnd = true };
@@ -109,14 +134,16 @@ internal sealed partial class LineBreaker
     /// <param name="cluster">The cluster index.</param>
     /// <returns>The information.</returns>
     private static BreakInfo GetInfo(LineSegment segment, int cluster) =>
-        new(LineBreakClasses.GetClassAt(segment.Text, segment.GetClusterStart(cluster)), null, null);
+        BreakInfo.ForCluster(segment.Text, segment.GetClusterStart(cluster), segment.GetClusterStart(cluster + 1));
 
     /// <summary>Builds the result for a line that ends at a position.</summary>
     /// <param name="segment">The index of the segment where the line ends.</param>
     /// <param name="cluster">The number of clusters of that segment the line keeps.</param>
     /// <param name="terminated">Whether the line ends with a terminator.</param>
+    /// <param name="dependent">The number of characters after the line end that the decision depended on.</param>
+    /// <param name="hyphen">The hyphen to append to the line, or null.</param>
     /// <returns>The result.</returns>
-    private BreakResult Take(int segment, int cluster, bool terminated)
+    private BreakResult Take(int segment, int cluster, bool terminated, int dependent = 0, List<LineSegment>? hyphen = null)
     {
         List<LineSegment> included = [with(segment + 1)];
         for (var index = 0; index < segment && index < _segments.Count; index++)
@@ -129,7 +156,7 @@ internal sealed partial class LineBreaker
             included.Add(_segments[segment].Slice(0, cluster));
         }
 
-        return new(included, terminated);
+        return new(included, terminated, false, dependent, hyphen);
     }
 
     /// <summary>Processes the clusters of a text segment.</summary>
@@ -138,6 +165,7 @@ internal sealed partial class LineBreaker
     /// <returns>The result when the line ends inside or before the segment.</returns>
     private BreakResult? ProcessText(int index, LineSegment segment)
     {
+        PrepareHyphenation(segment);
         for (var cluster = 0; cluster < segment.ClusterCount; cluster++)
         {
             if (ProcessCluster(index, cluster, GetInfo(segment, cluster), segment.GetClusterWidth(cluster)) is { } ended)
@@ -176,16 +204,21 @@ internal sealed partial class LineBreaker
     /// <param name="clusterInfo">The class information of the cluster.</param>
     /// <param name="width">The advance of the cluster.</param>
     /// <returns>The result when the line ends before the cluster.</returns>
-    private BreakResult? ProcessCluster(int segment, int cluster, BreakInfo clusterInfo, int width)
+    private BreakResult? ProcessCluster(int segment, int cluster, in BreakInfo clusterInfo, int width)
     {
         var current = clusterInfo.Follow(_previous, _hasPrevious);
+        if (IsForcedPosition(segment, cluster))
+        {
+            return TakeForced(segment, cluster, current);
+        }
+
         if (NoteBreakOpportunity(segment, cluster, current) is { } forced)
         {
             return forced;
         }
 
         var whitespace = LineBreakClasses.IsWhitespace(current.Class);
-        if (!whitespace && _wrap && _hasContent && (long)_x + width > _available && ResolveOverflow(segment, cluster) is { } ended)
+        if (!whitespace && ExceedsLine(width) && ResolveOverflow(segment, cluster) is { } ended)
         {
             return ended;
         }
@@ -197,26 +230,55 @@ internal sealed partial class LineBreaker
         return null;
     }
 
+    /// <summary>Gets whether a cluster of a width does not fit on the line.</summary>
+    /// <param name="width">The advance of the cluster.</param>
+    /// <returns>True when the line wraps, has content and the cluster passes its end.</returns>
+    private bool ExceedsLine(int width) => _wrap && _forcedLength is null && _hasContent && (long)_x + width > _available;
+
+    /// <summary>Gets whether the line must end before a cluster because it has reached its forced length.</summary>
+    /// <param name="segment">The index of the segment of the cluster.</param>
+    /// <param name="cluster">The index of the cluster.</param>
+    /// <returns>True when the line has its forced length before the cluster.</returns>
+    private bool IsForcedPosition(int segment, int cluster) =>
+        _forcedLength is > 0 and var length
+        && _consumed + (_segments[segment].Kind == LineSegmentKind.Text ? _segments[segment].GetClusterStart(cluster) : 0) == length;
+
     /// <summary>Records a break opportunity before a cluster, or ends the line there when the break is forced or a word overflowed.</summary>
     /// <param name="segment">The index of the segment of the cluster.</param>
     /// <param name="cluster">The index of the cluster.</param>
     /// <param name="current">The class information of the cluster.</param>
     /// <returns>The result when the line ends before the cluster, or null.</returns>
-    private BreakResult? NoteBreakOpportunity(int segment, int cluster, BreakInfo current)
+    private BreakResult? NoteBreakOpportunity(int segment, int cluster, in BreakInfo current)
     {
         var decision = _hasPrevious && _hasContent ? BreakInfo.Decide(_previous, current) : BreakDecision.No;
         if (decision == BreakDecision.No)
         {
+            NoteHyphenation(segment, cluster);
             return null;
         }
 
         if (decision == BreakDecision.Forced || _overflowPending)
         {
-            return Take(segment, cluster, false);
+            return Take(segment, cluster, false, decision == BreakDecision.Forced ? 0 : LookAhead(segment, cluster));
         }
 
-        _lastBreak = _context.BreakAlways ? _lastBreak : (segment, cluster);
+        RecordBreak(segment, cluster);
         return null;
+    }
+
+    /// <summary>Remembers a break opportunity before a cluster as the place to end the line when the line overflows.</summary>
+    /// <param name="segment">The index of the segment of the cluster.</param>
+    /// <param name="cluster">The index of the cluster.</param>
+    private void RecordBreak(int segment, int cluster)
+    {
+        if (_context.BreakAlways)
+        {
+            return;
+        }
+
+        _lastBreak = (segment, cluster);
+        _lastHyphen = null;
+        _lastDependent = LookAhead(segment, cluster);
     }
 
     /// <summary>Decides what to do when a cluster does not fit.</summary>
@@ -227,7 +289,7 @@ internal sealed partial class LineBreaker
     {
         if (_lastBreak is { } lastBreak)
         {
-            return Take(lastBreak.Segment, lastBreak.Cluster, false);
+            return Take(lastBreak.Segment, lastBreak.Cluster, false, _lastDependent, _lastHyphen);
         }
 
         if (_context.Wrapping == TextWrapping.Wrap)

@@ -4,16 +4,45 @@
 
 namespace System.Windows.Media.TextFormatting;
 
-/// <summary>What the line breaker knows about the cluster on one side of a possible break.</summary>
-/// <param name="Class">The line breaking class; an embedded object counts as an ideograph.</param>
-/// <param name="Before">The condition for a break before an embedded object, or null for other content.</param>
-/// <param name="After">The condition for a break after an embedded object, or null for other content.</param>
-/// <param name="Anchor">The class of the last cluster that is not a space at or before this one, which the rules that look through spaces need.</param>
-internal readonly record struct BreakInfo(LineBreakClass Class, LineBreakCondition? Before, LineBreakCondition? After, LineBreakClass Anchor = LineBreakClass.Other)
+/// <summary>The line breaking state of one cluster: its class and what the pair rules need to know about the clusters before it.</summary>
+/// <param name="Class">The class of the cluster, after the rules LB9 and LB10 resolved combining marks.</param>
+/// <param name="Before">The break condition before the cluster (embedded objects only).</param>
+/// <param name="After">The break condition after the cluster (embedded objects only).</param>
+internal readonly record struct BreakInfo(LineBreakClass Class, LineBreakCondition? Before, LineBreakCondition? After)
 {
-    /// <summary>Decides whether a line may break, must break or may not break between two clusters.</summary>
-    /// <param name="previous">The cluster before the position.</param>
-    /// <param name="current">The cluster after the position.</param>
+    /// <summary>Gets the class of the last cluster that is not a space (the class a run of spaces stands behind).</summary>
+    internal LineBreakClass Anchor { get; init; }
+
+    /// <summary>Gets the class of the cluster before this one.</summary>
+    internal LineBreakClass Prior { get; init; }
+
+    /// <summary>Gets the number of regional indicators that end at this cluster.</summary>
+    internal int RegionalCount { get; init; }
+
+    /// <summary>Gets whether the cluster ends with a zero width joiner.</summary>
+    internal bool AfterJoiner { get; init; }
+
+    /// <summary>Gets whether the character of the cluster has a wide East Asian width.</summary>
+    internal bool Wide { get; init; }
+
+    /// <summary>Creates the information of a cluster of text.</summary>
+    /// <param name="text">The text of the segment.</param>
+    /// <param name="start">The index of the first character of the cluster.</param>
+    /// <param name="end">The index after the last character of the cluster.</param>
+    /// <returns>The information.</returns>
+    internal static BreakInfo ForCluster(string text, int start, int end)
+    {
+        var codePoint = LineBreakClasses.CodePointAt(text, start);
+        return new(LineBreakClasses.GetClass(codePoint), null, null)
+        {
+            Wide = LineBreakClasses.IsWide(codePoint),
+            AfterJoiner = LineBreakClasses.EndsWithJoiner(text, start, end),
+        };
+    }
+
+    /// <summary>Decides whether a line may end between two clusters.</summary>
+    /// <param name="previous">The cluster before the position, already followed.</param>
+    /// <param name="current">The cluster after the position, already followed.</param>
     /// <returns>The decision.</returns>
     internal static BreakDecision Decide(in BreakInfo previous, in BreakInfo current)
     {
@@ -22,25 +51,46 @@ internal readonly record struct BreakInfo(LineBreakClass Class, LineBreakConditi
             return BreakDecision.Forced;
         }
 
-        if (previous.After == LineBreakCondition.BreakRestrained || current.Before == LineBreakCondition.BreakRestrained)
-        {
-            return BreakDecision.No;
-        }
-
-        return LineBreakClasses.CanBreak(previous.Class, current.Class, previous.Anchor) ? BreakDecision.Yes : BreakDecision.No;
+        return previous.After == LineBreakCondition.BreakRestrained || current.Before == LineBreakCondition.BreakRestrained ? BreakDecision.No : LineBreakRules.Decide(previous, current);
     }
 
-    /// <summary>Records the class the spaces before a cluster follow.</summary>
-    /// <param name="previous">The cluster before this one, when there is one.</param>
+    /// <summary>Resolves the cluster against the one before it (combining marks, runs of spaces, regional indicator pairs).</summary>
+    /// <param name="previous">The cluster before this one.</param>
     /// <param name="hasPrevious">Whether there is a cluster before this one.</param>
-    /// <returns>This cluster with its anchor set.</returns>
+    /// <returns>The resolved information.</returns>
     internal BreakInfo Follow(in BreakInfo previous, bool hasPrevious)
     {
-        if (Class != LineBreakClass.Space)
+        var joiner = AfterJoiner || Class == LineBreakClass.ZeroWidthJoiner;
+        if (Class is not (LineBreakClass.CombiningMark or LineBreakClass.ZeroWidthJoiner))
         {
-            return this with { Anchor = Class };
+            return Resolve(Class, previous, hasPrevious, joiner);
         }
 
-        return this with { Anchor = hasPrevious ? previous.Anchor : LineBreakClass.Other };
+        return !hasPrevious || !LineBreakRules.IsAttachable(previous.Class)
+            ? Resolve(LineBreakClass.Other, previous, hasPrevious, joiner)
+            : this with
+            {
+                Class = previous.Class,
+                Anchor = previous.Anchor,
+                Prior = previous.Prior,
+                RegionalCount = previous.RegionalCount,
+                AfterJoiner = joiner,
+                Wide = previous.Wide,
+            };
     }
+
+    /// <summary>Gives the cluster its own class and the state that follows from the cluster before it.</summary>
+    /// <param name="resolved">The class of the cluster.</param>
+    /// <param name="previous">The cluster before this one.</param>
+    /// <param name="hasPrevious">Whether there is a cluster before this one.</param>
+    /// <param name="joiner">Whether the cluster ends with a zero width joiner.</param>
+    /// <returns>The resolved information.</returns>
+    private BreakInfo Resolve(LineBreakClass resolved, in BreakInfo previous, bool hasPrevious, bool joiner) => this with
+    {
+        Class = resolved,
+        Anchor = resolved == LineBreakClass.Space && hasPrevious ? previous.Anchor : resolved,
+        Prior = hasPrevious ? previous.Class : LineBreakClass.Other,
+        RegionalCount = resolved == LineBreakClass.RegionalIndicator ? (hasPrevious ? previous.RegionalCount : 0) + 1 : 0,
+        AfterJoiner = joiner,
+    };
 }

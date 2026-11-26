@@ -124,4 +124,7 @@ public abstract class TextParagraphProperties
             return null;
         }
     }
+
+    /// <summary>Gets or sets the lexical service that hyphenates the text of the paragraph (internal in WPF).</summary>
+    internal virtual TextLexicalService Hyphenator { get; set; }
 }

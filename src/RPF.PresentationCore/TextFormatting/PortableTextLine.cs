@@ -35,7 +35,7 @@ internal sealed partial class PortableTextLine : TextLine
     public override int TrailingWhitespaceLength => _layout.TrailingLength;
 
     /// <inheritdoc/>
-    public override int DependentLength => 0;
+    public override int DependentLength => _layout.DependentLength;
 
     /// <inheritdoc/>
     public override int NewlineLength => _layout.NewlineLength;

@@ -289,6 +289,8 @@ public partial class RichTextBox
             _exactLineHeight = exactLineHeight && !double.IsNaN(lineHeight);
             var owner = segments[from].Paragraph;
             _alignment = alignment;
+            EnterParagraph(owner);
+            PlanParagraph(segments, from, to);
             for (var index = from; index < to; index++)
             {
                 if (ConsumeAnchored(segments, ref index, owner))
@@ -566,7 +568,7 @@ public partial class RichTextBox
         private void AppendToken(string text, int start, Documents.TextElement element, Typeface face, bool canSplit, int symbolStart, TextEffectSnapshot[] effects)
         {
             var size = MeasureGlyph(text, element, face, _width);
-            if (!_isCurrent())
+            if (TryBreakToken(text, start, (element, face), (symbolStart, effects), (canSplit, size.Width)))
             {
                 return;
             }

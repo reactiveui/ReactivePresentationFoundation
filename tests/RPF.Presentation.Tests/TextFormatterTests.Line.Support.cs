@@ -223,6 +223,9 @@ public sealed partial class TextFormatterTests
         /// <summary>Gets the typography properties, or null.</summary>
         public TextRunTypographyProperties? Typography { get; init; }
 
+        /// <summary>Gets the culture of the text.</summary>
+        public CultureInfo Locale { get; init; } = CultureInfo.InvariantCulture;
+
         /// <inheritdoc/>
         public override Typeface Typeface => Face;
 
@@ -242,7 +245,7 @@ public sealed partial class TextFormatterTests
         public override Brush BackgroundBrush => Background!;
 
         /// <inheritdoc/>
-        public override CultureInfo CultureInfo => CultureInfo.InvariantCulture;
+        public override CultureInfo CultureInfo => Locale;
 
         /// <inheritdoc/>
         public override TextEffectCollection TextEffects => Effects!;

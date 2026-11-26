@@ -46,6 +46,12 @@ internal sealed class LineContext(TextSource source, TextParagraphProperties par
     /// <summary>Gets a value indicating whether the line breaks between any two clusters instead of at word boundaries.</summary>
     internal bool BreakAlways { get; init; }
 
+    /// <summary>Gets the number of characters the line must have (the line is broken there whatever its width), or null.</summary>
+    internal int? ForcedLength { get; init; }
+
+    /// <summary>Gets the lexical service that hyphenates the text of lines that wrap, or null.</summary>
+    internal TextLexicalService? Hyphenator => ForceWrap || BreakAlways || CollapsingSymbol is not null ? null : paragraph.Hyphenator;
+
     /// <summary>Gets the width in ideal units that replaces the paragraph width when breaking the line, or null.</summary>
     internal int? FormatWidth { get; init; }
 

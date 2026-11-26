@@ -99,4 +99,40 @@ public abstract class TextFormatter : IDisposable
     /// <param name="textRunCache">The client-owned run cache.</param>
     /// <returns>The paragraph width limits.</returns>
     public abstract MinMaxParagraphWidth FormatMinMaxParagraphWidth(TextSource textSource, int firstCharIndex, TextParagraphProperties paragraphProperties, TextRunCache textRunCache);
+
+    /// <summary>Formats the line of a paragraph that has an exact length (internal in WPF, where it re-creates the line of a breakpoint).</summary>
+    /// <param name="textSource">The text source.</param>
+    /// <param name="firstCharIndex">The first source index of the line.</param>
+    /// <param name="lineLength">The number of source positions the line must have.</param>
+    /// <param name="paragraphWidth">The width of the paragraph.</param>
+    /// <param name="paragraphProperties">The paragraph properties.</param>
+    /// <param name="previousLineBreak">The break record of the previous line.</param>
+    /// <param name="textRunCache">The client-owned run cache.</param>
+    /// <returns>The line.</returns>
+    internal virtual TextLine RecreateLine(
+        TextSource textSource,
+        int firstCharIndex,
+        int lineLength,
+        double paragraphWidth,
+        TextParagraphProperties paragraphProperties,
+        TextLineBreak previousLineBreak,
+        TextRunCache textRunCache) =>
+        throw new NotSupportedException();
+
+    /// <summary>Breaks a paragraph into lines of the least total demerits (internal in WPF, where it needs the native paragraph breaking session).</summary>
+    /// <param name="textSource">The text source.</param>
+    /// <param name="firstCharIndex">The first source index of the paragraph.</param>
+    /// <param name="paragraphWidth">The width of the paragraph.</param>
+    /// <param name="paragraphProperties">The paragraph properties.</param>
+    /// <param name="previousLineBreak">The break record of the previous line.</param>
+    /// <param name="textRunCache">The client-owned run cache.</param>
+    /// <returns>The paragraph cache that holds the lengths of the lines.</returns>
+    internal virtual TextParagraphCache CreateParagraphCache(
+        TextSource textSource,
+        int firstCharIndex,
+        double paragraphWidth,
+        TextParagraphProperties paragraphProperties,
+        TextLineBreak previousLineBreak,
+        TextRunCache textRunCache) =>
+        throw new NotSupportedException();
 }

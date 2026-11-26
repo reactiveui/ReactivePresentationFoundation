@@ -78,4 +78,55 @@ internal enum LineBreakClass
 
     /// <summary>A mandatory break: carriage return, line feed, next line, line separator, paragraph separator, form feed or vertical tab.</summary>
     Newline,
+
+    /// <summary>The zero width joiner: no break after it (ZWJ).</summary>
+    ZeroWidthJoiner,
+
+    /// <summary>A combining mark, which attaches to the character before it (CM).</summary>
+    CombiningMark,
+
+    /// <summary>A contingent break opportunity such as the object replacement character (CB).</summary>
+    ContingentBreak,
+
+    /// <summary>An emoji that takes a modifier (EB).</summary>
+    EmojiBase,
+
+    /// <summary>An emoji modifier (EM).</summary>
+    EmojiModifier,
+
+    /// <summary>A Hangul syllable without a trailing consonant (H2).</summary>
+    HangulLv,
+
+    /// <summary>A Hangul syllable with a trailing consonant (H3).</summary>
+    HangulLvt,
+
+    /// <summary>A Hebrew letter (HL).</summary>
+    HebrewLetter,
+
+    /// <summary>A leading Hangul jamo (JL).</summary>
+    JamoLeading,
+
+    /// <summary>A Hangul vowel jamo (JV).</summary>
+    JamoVowel,
+
+    /// <summary>A trailing Hangul jamo (JT).</summary>
+    JamoTrailing,
+
+    /// <summary>A regional indicator, which pairs with another one (RI).</summary>
+    RegionalIndicator,
+
+    /// <summary>An aksara letter of a Brahmic script, or the dotted circle (AK).</summary>
+    Aksara,
+
+    /// <summary>A prebase aksara (AP).</summary>
+    AksaraPrebase,
+
+    /// <summary>The start of an aksara, as the Tibetan letter a (AS).</summary>
+    AksaraStart,
+
+    /// <summary>A virama that ends a syllable (VF).</summary>
+    ViramaFinal,
+
+    /// <summary>A virama that joins consonants (VI).</summary>
+    Virama,
 }

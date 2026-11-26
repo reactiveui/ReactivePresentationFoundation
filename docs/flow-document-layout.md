@@ -96,5 +96,5 @@ Source: `MS/Internal/PtsHost/FloaterParagraph.cs`, `FigureParagraph.cs`, `Figure
 
 ## Not implemented
 
-* `IsOptimalParagraphEnabled` and `IsHyphenationEnabled` (stored only, no effect on layout).
+* `IsHyphenationEnabled` of the document and of a block hyphenates words in `RichTextBox`: a word that does not fit is broken at a pattern hyphenation opportunity (7 to 80 letters, the culture of the `Language` of the element) and the line ends with a hyphen that is drawn but not part of the text. It needs patterns, which the application registers with `RPF.Text.HyphenationPatterns.Register` (no patterns ship with RPF). `IsOptimalParagraphEnabled` makes `RichTextBox` plan the lines of a paragraph with total-fit breaking (Knuth and Plass, see text-formatter-lines.md) when the paragraph has no floaters or figures; lines of paragraphs with floaters, figures or an unlimited width are broken greedily. Neither property is used by the paginator or by `FlowDocumentPageViewer` and the page modes of `FlowDocumentReader`, which have their own line layout.
 * The page and column properties are not used by the scroll viewer and `RichTextBox`, which lay the document out in one column.

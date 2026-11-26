@@ -137,6 +137,7 @@ internal sealed partial class PortableTextLine
         {
             LineSegmentKind.Text => RenderText(drawingContext, segment, index, origin),
             LineSegmentKind.Embedded => RenderEmbedded(drawingContext, segment, origin),
+            LineSegmentKind.Tab => RenderTabLeader(drawingContext, segment, origin),
             _ => Rect.Empty,
         };
     }
@@ -170,6 +171,34 @@ internal sealed partial class PortableTextLine
     /// <returns>The left edge of the stretch.</returns>
     private double GetPhysicalLeft(int flowStart, int width, double originX) =>
         originX + _layout.Units.ToReal(_layout.IsRightToLeft ? _layout.ParagraphWidth - flowStart - width : flowStart);
+
+    /// <summary>Draws the leader characters that fill a tab.</summary>
+    /// <param name="drawingContext">The drawing context, or null.</param>
+    /// <param name="segment">The tab segment.</param>
+    /// <param name="origin">The top left of the line.</param>
+    /// <returns>The ink bounds of the leader.</returns>
+    private Rect RenderTabLeader(DrawingContext? drawingContext, LineSegment segment, Point origin)
+    {
+        if (LineTabLeaders.Create(segment, _layout, true) is not { } leader || segment.Properties is not { } properties)
+        {
+            return Rect.Empty;
+        }
+
+        var baselineOrigin = GetBaselineOrigin(segment, origin);
+        var glyphRun = LineGlyphRuns.Create(leader, PixelsPerDip, baselineOrigin);
+        if (glyphRun is null)
+        {
+            return Rect.Empty;
+        }
+
+        if (drawingContext is not null && properties.ForegroundBrush is { } foreground)
+        {
+            DrawGlyphsWithEffects(drawingContext, segment.Effects, foreground, glyphRun);
+        }
+
+        var ink = glyphRun.ComputeInkBoundingBox();
+        return ink.IsEmpty ? Rect.Empty : new(baselineOrigin.X + ink.X, baselineOrigin.Y + ink.Y, ink.Width, ink.Height);
+    }
 
     /// <summary>Draws a text segment: background, glyphs and decorations.</summary>
     /// <param name="drawingContext">The drawing context, or null.</param>

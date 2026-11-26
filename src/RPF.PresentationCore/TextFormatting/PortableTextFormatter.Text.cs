@@ -58,6 +58,7 @@ internal sealed partial class PortableTextFormatter
     /// <param name="paragraphProperties">The paragraph properties.</param>
     /// <param name="previousLineBreak">The break of the previous line, or null.</param>
     /// <param name="textRunCache">The run cache.</param>
+    /// <param name="forcedLength">The number of source positions the line must have, or null to break where the width requires.</param>
     /// <returns>The line.</returns>
     private PortableTextLine FormatTextLine(
         TextSource textSource,
@@ -65,7 +66,8 @@ internal sealed partial class PortableTextFormatter
         double paragraphWidth,
         TextParagraphProperties paragraphProperties,
         TextLineBreak? previousLineBreak,
-        TextRunCache textRunCache)
+        TextRunCache textRunCache,
+        int? forcedLength = null)
     {
         if (GetUnsupportedReason(paragraphProperties) is { } reason)
         {
@@ -82,6 +84,7 @@ internal sealed partial class PortableTextFormatter
             paragraphWidth > 0 ? LineUnits.ToIdealFloor(paragraphWidth) : 0)
         {
             Marker = LineMarkers.Create(paragraphProperties, units),
+            ForcedLength = forcedLength,
         };
         var layout = BuildLayout(context, previousLineBreak);
         return new(layout);

@@ -69,14 +69,14 @@ internal sealed class LineMinMax
 
         for (var cluster = 0; cluster < segment.ClusterCount; cluster++)
         {
-            Add(new(LineBreakClasses.GetClassAt(segment.Text, segment.GetClusterStart(cluster)), null, null), segment.GetClusterWidth(cluster));
+            Add(BreakInfo.ForCluster(segment.Text, segment.GetClusterStart(cluster), segment.GetClusterStart(cluster + 1)), segment.GetClusterWidth(cluster));
         }
     }
 
     /// <summary>Adds a cluster, ending the current unit first when the line may break before the cluster.</summary>
     /// <param name="info">The class information of the cluster.</param>
     /// <param name="width">The advance of the cluster.</param>
-    private void Add(BreakInfo info, int width)
+    private void Add(in BreakInfo info, int width)
     {
         var current = info.Follow(_previous, _hasPrevious);
         if (_hasPrevious && _hasContent && BreakInfo.Decide(_previous, current) != BreakDecision.No)

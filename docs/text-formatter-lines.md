@@ -23,6 +23,10 @@ Fetching and line building:
 - Line breaking follows the pair rules of Unicode Standard Annex 14 (see "Line breaking rules" below).
 - Tabs: `TextParagraphProperties.Tabs` with left, right, center and character (decimal) alignment and
   `DefaultIncrementalTab`. Tab positions are measured from the start edge of the paragraph and include the indents.
+  A tab stop with a leader character (`TextTabProperties.TabLeader`) fills the tab with as many leader characters as fit, drawn from the
+  start of the tab with the properties of the run, and `GetIndexedGlyphRuns` lists one glyph run of a single leader character for
+  the tab, as `EnumTab` of the line services does. WPF draws the leaders in the line services; where the first leader stands in
+  the tab and how the rest of the width is used could not be compared with native output.
 - `Indent` moves the start of the text of every line the formatter formats, as WPF does: `FormatSettings` applies the
   indent of the paragraph properties to each line that `FormatLine` formats, whatever `FirstLineInParagraph` says
   (`FirstLineInParagraph` only decides whether a marker is formatted). `ParagraphIndent` moves the start of every line.
@@ -164,34 +168,48 @@ the glyph positions of mixed-direction lines.
   to turn it on; the default typography passes none) and passed to the shaper as `TextShapingOptions.Features`: the
   renderer provider (`ITextGlyphProvider`) and a measurer that implements `ITextRunShaper` receive it. The managed font
   file shaper has no feature support and ignores it. `FontHintingEmSize` is not used.
-- `DependentLength` is always zero. WPF reports the characters after the line end that influenced the break from the
-  line services (`dcpDepend`, together with the look-ahead of the hyphenator). The formatter breaks lines with its own
-  rules, which can look at the next cluster, but it has no equivalent of that count, so a value would be invented.
+- `DependentLength` is the number of characters after the end of the line that the decision to end the line looked at.
+  The formatter keeps no line services dependency count, so the value is defined by its own rules: a line that ends at a
+  break opportunity of the pair rules depends on the first cluster of the next line (the rules compare it with the last
+  cluster of the line), so the value is the length of that cluster in characters. A line that ends at a terminator, at the
+  end of the text, at an emergency break (a word that does not fit) or because the next cluster forces the break has
+  none. A line that ends at a hyphenation opportunity depends on the rest of the word the hyphenator analyzed, so the
+  value is the number of characters from the break to the end of the word, as the look-ahead of the hyphenator does in
+  WPF. The native values were not compared.
 
 ## Line breaking rules
 
-The classes are those of UAX 14 for the characters that matter for Latin and CJK text, from compact tables in
-`LineBreakClasses` (ASCII, single characters, ranges for ideographs, kana, Hangul syllables and fullwidth forms, and the
-Unicode category for decimal digits). Characters without a listed class are alphabetic (AL). The pair rules are held in
-static tables and applied as follows (rule numbers of UAX 14):
+The classes and pair rules are those of Unicode Standard Annex 14 for Unicode 15.0 (rules LB4 to LB31). The Unicode line
+break data file is not available to the build, so the class of a code point is generated: the general category of the
+runtime (`Rune.GetUnicodeCategory`) gives the default (marks, controls and format characters are combining marks, decimal
+digits are digits, opening, closing, quotation and dash punctuation and currency symbols have their classes) and ranges
+written as code in `LineBreakClasses.Ranges.cs` assign the rest: spaces and glue, the break classes, Hangul jamo and
+syllables (LV and LVT by arithmetic), Hebrew letters, regional indicators, emoji bases and modifiers, ideographs by block,
+and a few Brahmic aksara and virama classes. The ranges were written from the Unicode 15.0 assignments without the data
+file, so a character outside the ranges that UAX 14 gives a class of its own (many symbols, emoji outside the listed
+blocks and scripts that need a dictionary, such as Thai, Lao, Khmer and Myanmar) is a letter (AL, the LB1 default).
+The Unicode line break test file is not available either, so the rules are verified by the unit tests of this repository,
+not against that file.
 
-LB6 and the mandatory breaks (CR, LF, CRLF, VT, FF, NEL, LS, PS) end the line; LB7 (no break before spaces and zero
-width space), LB8 (break after zero width space, also through spaces), LB11 and LB12 (no break next to a word joiner
-or after a no-break character), LB12a (no break before a no-break character unless after a space, BA or HY),
-LB13 (no break before CL, CP, EX, IS, SY, also after spaces), LB14 (no break after an opening punctuation, also through
-spaces), LB15 (QU SP* x OP), LB16 ((CL|CP) SP* x NS), LB17 (B2 SP* x B2), LB18 (break after spaces and tabs), LB19
-(no break around quotation marks), LB21 (no break before BA, HY, NS and after BB), LB22 (no break before leaders),
-LB23 and LB23a (letters and digits, prefixes before ideographs, ideographs before postfixes), LB24 (prefixes and
-postfixes with letters), LB25 (CL, CP and NU before PO and PR; PO and PR before OP and NU; HY, IS, SY and NU before NU),
-LB28 (AL x AL), LB29 (IS x AL), LB30 (AL and NU before OP, CP before AL and NU) and LB31 (break everywhere else). Hangul
-syllables are ideographs (a break between any two); the conjoining jamo rules LB26 and LB27 are not implemented.
+The rules are held as pairs of class sets (bit masks) and evaluated in the order of UAX 14: LB4 to LB6 (mandatory breaks:
+CR, LF, CRLF, VT, FF, NEL, LS, PS), LB7 and LB8 (no break before spaces and zero width space; break after a zero width
+space, also through spaces), LB8a (a zero width joiner allows no break after it), LB9 and LB10 (a combining mark or joiner
+takes the class of the cluster before it, after a space, a zero width space or a terminator it is a letter), LB11 to
+LB13, LB14 to LB17 (opening punctuation, quotation marks and the other classes that forbid a break through spaces), LB18
+(break after spaces), LB19, LB20 (contingent breaks around the object replacement character), LB21 to LB21b (including
+Hebrew letter followed by a hyphen or break-after character), LB22, LB23 and LB23a, LB24, LB25 (as the pair rules of the
+standard), LB26 and LB27 (Hangul syllable blocks), LB28 and LB28a (the first three pairs of the aksara rule), LB29, LB30
+(letters and digits before opening brackets and closing brackets before letters and digits, unless the bracket has a wide
+East Asian width), LB30a (regional indicators pair up), LB30b (emoji base before emoji modifier) and LB31. A tab breaks as
+a break-after character (UAX 14 class BA) but still hangs at the end of a line like a space.
 
-Not implemented: LB8a (a joiner is a no-break character), LB9 and LB10 (combining marks attach to the cluster before
-them, as the shapers and the cluster rules do, an isolated mark is alphabetic), LB20 (contingent breaks), LB21a, LB21b
-and LB30a and LB30b (Hebrew letters, regional indicators and emoji are alphabetic or ideographic by range), the class
-of characters outside the tables (for example most symbols and scripts that break by dictionary, such as Thai) and the
-tailorings of quotation marks. Spaces other than those of the table (for example the en quad family, which UAX 14 lists
-as break-after) keep the behavior of spaces: a break after them, hanging past the end of the line.
+Not implemented: LB15a, LB15b and LB19a (Unicode 15.1 and 16 rules for initial and final quotation marks and East Asian
+quotation marks; they look two clusters ahead), the second form of LB28a (`AK x AK VF`), the aksara classes AP, AS and VF
+(no code points are assigned to them), dictionary breaking of Thai, Lao, Khmer and Myanmar, and the line breaking
+tailorings of quotation marks. The ranges do not cover every class of UAX 14: they can differ from the data file for
+characters that are rare in text. Spaces other than U+0020 that UAX 14 lists as break-after (U+1680, U+2000 to U+2006,
+U+2008 to U+200A, U+205F and U+3000) keep the behavior of spaces: a break after them, hanging past the end of the line.
+Lines are broken between clusters of the shaper; a combining mark inside a cluster never starts a line.
 
 ## How shaping is chosen
 
@@ -202,8 +220,8 @@ time:
    the run. Its glyph ids, advances, clusters and font fallback are used; the font file of each shaped run is opened
    the way `XpsVisualWriter` opens it (font file, else family name through `SystemFontCatalog`). The typography features
    of the run are passed in the options. A shaped run of a face of a font collection names the face in `ShapedTextRun.FaceIndex`, and the glyph typeface opens
-   that face (`file.ttc#1`). A shaped run whose face cannot be opened (for example a face of `wqy-zenhei.ttc`, which the
-   strict font reader refuses because its table offsets are not multiples of four) keeps the advances and clusters of the provider, so it has widths and hit testing, but
+   that face (`file.ttc#1`). A shaped run whose face cannot be opened (a damaged font file; the faces of `wqy-zenhei.ttc` open, although their table offsets are not
+   multiples of four) keeps the advances and clusters of the provider, so it has widths and hit testing, but
    it has no glyph run: `GetIndexedGlyphRuns` skips it and drawing uses `FormattedText` for it.
 2. Otherwise a managed shaper uses the font file the typeface resolves to (`Typeface.TryGetGlyphTypeface`, then the
    installed fonts): one glyph per code point from the character map, advances from `GlyphTypeface.AdvanceWidths`,
@@ -223,18 +241,59 @@ time:
 Line height and baseline come from the family metrics (`FontFamily.Baseline` and `LineSpacing`, rounded to 1/300 em
 units); when the family cannot supply them, the metrics of the resolved face are used.
 
+## Hyphenation
+
+`TextParagraphProperties.Hyphenator` (internal in WPF, as `TextLexicalService` and `TextLexicalBreaks`) takes a lexical
+service. The formatter follows `FullTextState.FindNextHyphenBreak`: for a line that wraps, every word of letters and
+apostrophes of 7 to 80 characters inside a text segment is given to `AnalyzeText` of the service when the service supports
+the culture of the run, and each position it returns (a break before the character) that falls on a cluster boundary is
+a hyphenation opportunity. A word that crosses a run or font boundary is not analyzed. When the line is full, the
+formatter breaks at the last break opportunity, which can be a hyphenation opportunity: the hyphen (U+002D, shaped
+with the properties of the run) is added at the end of the line, counts in its width and is checked against the paragraph
+width, and a hyphenation opportunity is used only when the head of the word plus the hyphen still fits. The hyphen is
+not part of the source text: it is drawn after the content like the collapsing symbol, `Length` does not count it and it
+has no caret stop. Justify widens the spaces of a hyphenated line to the width without the hyphen's room, so the hyphen
+ends at the right edge. Lines that collapse, and the measurement of the minimum and maximum paragraph width, do not
+hyphenate.
+
+The hyphenator for `IsHyphenationEnabled` is `RPF.Text.HyphenationPatterns` (an RPF addition, in the namespace `RPF.Text`
+beside the spell check dictionaries): it implements Liang's algorithm for patterns in the format of the TeX hyphenation
+pattern files (patterns such as `hy3ph` and `.ab2c`, optionally in `\patterns{}` and `\hyphenation{}` blocks, with exception
+words written with hyphens, comments after `%`). The application registers the pattern file of each language with
+`HyphenationPatterns.Register(culture, stream)` (a culture also serves its sub cultures; the fewest characters before and
+after a hyphen default to 2 and can be given). No patterns ship with RPF: no pattern files were available on the machine
+the code was written on, none was downloaded, and the pattern files of the TeX hyphenation project have their own licenses
+that an application should honor. Without a registered pattern set nothing is hyphenated. The component of Windows that
+WPF uses (`NaturalLanguageHyphenator`) is not portable and is not used.
+
+## Total-fit paragraphs
+
+`TextFormatter.CreateParagraphCache` (internal in WPF, with `TextParagraphCache`, and public there only with the
+`OPTIMALBREAK_API` build switch) breaks a paragraph into lines of the least total demerits with the algorithm of Knuth
+and Plass instead of filling each line: every hard line (the text up to a `TextEndOfLine`) is formatted without a width
+limit, its clusters become boxes and spaces (a space stretches by half its width and does not shrink), the break
+opportunities of the line breaking rules and of the hyphenator become the possible breaks, and the set of breaks with the
+least total demerits (line penalty 10, badness 100 times the cube of the adjustment ratio up to 10,000, hyphen penalty 50,
+3,000 more for two hyphens in a row, as in TeX) is chosen. A line that cannot be made to fit takes a large penalty so a
+word that is too long overflows alone. `TextParagraphCache.LineLengths` holds the number of source positions of each line;
+`TextFormatter.RecreateLine` formats one line with exactly such a length (the line ends there whatever its width, with a
+hyphen when the position is a hyphenation opportunity). A hard line that holds a tab is broken greedily, because the width of
+a tab depends on where it ends up. The text indent applies to the first line of the paragraph only; a text marker is not
+taken into account except for the width of the first line. The native engine is not in the sources, so its demerits are not
+reproduced.
+
 ## Deviations from WPF
 
 Line services features that are not reproduced, and anything else that differs:
 
-- No hyphenation (`TextLexicalService`) and no optimal paragraph breaking (`CreateFromSource`,
-  `FormatParagraphBreakpoints`).
+- Hyphenation needs registered patterns (no pattern data is part of RPF) and works inside one text segment; the hyphenation of the
+  line services (Windows component) is not used. Total-fit breaking is the algorithm of Knuth and Plass, not the native one.
 - No East Asian compression, no kashida justification, no inter-character justification. Justify only stretches spaces.
-- Line breaking implements the rules listed above, not the full UAX 14 tables.
+- Line breaking implements the rules of UAX 14 listed above with generated class tables, not the data file.
 - The managed shaper has no contextual shaping, ligatures, kerning or mirroring of paired punctuation in right-to-left
   runs; it maps one glyph to one code point. The renderer provider does the real shaping.
 - `FontHintingEmSize` is not used for shaping.
-- `DependentLength` is always zero.
+- `DependentLength` follows the definition above, not native values.
 - `FormatMinMaxParagraphWidth` measures the first line only and the marker geometry is an interpretation (see above).
 - Line height and the content of very long lines: a line fetches at most 4,194,304 source positions (hidden ones
   included) and throws `NotSupportedException` beyond that. Long paragraphs are shaped lazily, a few hundred characters

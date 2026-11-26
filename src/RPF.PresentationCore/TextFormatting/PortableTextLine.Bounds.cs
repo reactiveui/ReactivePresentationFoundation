@@ -60,6 +60,10 @@ internal sealed partial class PortableTextLine
             {
                 runs.Add(new(segment.Index, segment.Length, glyphRun));
             }
+            else if (segment.Kind == LineSegmentKind.Tab && LineTabLeaders.Create(segment, _layout, false) is { } leader && LineGlyphRuns.Create(leader, PixelsPerDip, origin) is { } leaderRun)
+            {
+                runs.Add(new(segment.Index, 1, leaderRun));
+            }
         }
 
         return runs;

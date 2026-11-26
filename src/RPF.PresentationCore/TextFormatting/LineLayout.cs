@@ -28,6 +28,9 @@ internal sealed class LineLayout
     /// <summary>Gets or sets the number of positions of the newline that ends the line.</summary>
     internal int NewlineLength { get; set; }
 
+    /// <summary>Gets or sets the number of characters after the line end whose class or hyphenation opportunity decided where the line ended.</summary>
+    internal int DependentLength { get; set; }
+
     /// <summary>Gets or sets the number of positions of trailing white space, including the newline.</summary>
     internal int TrailingLength { get; set; }
 

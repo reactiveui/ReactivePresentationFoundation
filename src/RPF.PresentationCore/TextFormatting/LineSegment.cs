@@ -64,6 +64,9 @@ internal sealed class LineSegment
     /// <summary>Gets or sets the leader character of a tab.</summary>
     internal int TabLeader { get; set; }
 
+    /// <summary>Gets the number of characters from each cluster to the end of its word when a hyphen may stand before it, or 0; null before the segment is analyzed.</summary>
+    internal int[]? HyphenDependent { get; private set; }
+
     /// <summary>Gets or sets the baseline alignment shift of the segment relative to the line baseline, in ideal units; positive moves it down.</summary>
     internal int BaselineShift { get; set; }
 
@@ -75,6 +78,10 @@ internal sealed class LineSegment
 
     /// <summary>Gets a value indicating whether the clusters of the segment run from right to left.</summary>
     internal bool IsRightToLeft => Bidi.IsRightToLeft(Level);
+
+    /// <summary>Creates the table of hyphenation opportunities of the segment, with no opportunity marked.</summary>
+    /// <returns>The table, one entry for each cluster and one more.</returns>
+    internal int[] CreateHyphenTable() => HyphenDependent = new int[ClusterCount + 1];
 
     /// <summary>Gets the first character of a cluster relative to the segment.</summary>
     /// <param name="cluster">The cluster index.</param>

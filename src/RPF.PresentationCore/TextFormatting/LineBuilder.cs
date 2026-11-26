@@ -23,13 +23,9 @@ internal static partial class LineBuilder
         AssignMarkerLevels(segments, paragraphLevel);
         var trailing = MeasureTrailing(segments);
         var contentWidth = SumWidths(segments) - trailing.Width;
-        var symbolWidth = SumWidths(context.CollapsingSymbol);
-        if (context.Paragraph.TextAlignment == TextAlignment.Justify && !result.IsTerminated && context.AvailableWidth != int.MaxValue)
-        {
-            contentWidth += Justify(segments, trailing, context.AvailableWidth - contentWidth);
-        }
-
-        contentWidth += symbolWidth;
+        var symbol = context.CollapsingSymbol ?? result.Hyphen;
+        var symbolWidth = SumWidths(symbol);
+        contentWidth += JustifyWidth(context, result, trailing, contentWidth + (result.Hyphen is null ? 0 : symbolWidth)) + symbolWidth;
         SplitTrailing(segments, ref trailing, paragraphLevel);
         var layout = new LineLayout
         {
@@ -46,7 +42,8 @@ internal static partial class LineBuilder
             TrailingSegment = trailing.Segment,
             PixelsPerDip = context.Source.PixelsPerDip,
             Marker = context.Marker,
-            Symbol = context.CollapsingSymbol,
+            Symbol = symbol,
+            DependentLength = result.DependentLength,
             SymbolWidth = symbolWidth,
         };
         foreach (var segment in segments)
@@ -75,6 +72,30 @@ internal static partial class LineBuilder
         }
 
         return total;
+    }
+
+    /// <summary>Computes the modifier scopes that are open at the end of the line.</summary>
+    /// <param name="segments">The segments of the line.</param>
+    /// <param name="initialScopes">The scopes open at the start of the line.</param>
+    /// <param name="terminated">Whether the line ends with a terminator.</param>
+    /// <returns>The line break, or null when no scope continues.</returns>
+    internal static TextLineBreak? GetBreak(List<LineSegment> segments, TextModifier[] initialScopes, bool terminated)
+    {
+        List<TextModifier> open = [.. initialScopes];
+        foreach (var segment in segments)
+        {
+            if (segment.Kind == LineSegmentKind.Modifier)
+            {
+                open.Add((TextModifier)segment.Run);
+            }
+            else if (segment.Kind == LineSegmentKind.EndOfSegment && open.Count > 0)
+            {
+                open.RemoveAt(open.Count - 1);
+            }
+        }
+
+        var endsParagraph = terminated && segments.Count > 0 && segments[^1].Run is TextEndOfParagraph;
+        return open.Count == 0 || endsParagraph ? null : new([.. open]);
     }
 
     /// <summary>Gives zero width segments the level of the content before them so they do not split a reordered run.</summary>
@@ -116,27 +137,15 @@ internal static partial class LineBuilder
         };
     }
 
-    /// <summary>Computes the modifier scopes that are open at the end of the line.</summary>
-    /// <param name="segments">The segments of the line.</param>
-    /// <param name="initialScopes">The scopes open at the start of the line.</param>
-    /// <param name="terminated">Whether the line ends with a terminator.</param>
-    /// <returns>The line break, or null when no scope continues.</returns>
-    private static TextLineBreak? GetBreak(List<LineSegment> segments, TextModifier[] initialScopes, bool terminated)
+    /// <summary>Widens the spaces of a justified line that ended by wrapping and returns how much wider the line became.</summary>
+    /// <param name="context">The line context.</param>
+    /// <param name="result">The segments of the line.</param>
+    /// <param name="trailing">The trailing white space of the line.</param>
+    /// <param name="used">The width the line takes before justification, including a hyphen.</param>
+    /// <returns>The added width in ideal units.</returns>
+    private static int JustifyWidth(LineContext context, BreakResult result, TrailingInfo trailing, int used)
     {
-        List<TextModifier> open = [.. initialScopes];
-        foreach (var segment in segments)
-        {
-            if (segment.Kind == LineSegmentKind.Modifier)
-            {
-                open.Add((TextModifier)segment.Run);
-            }
-            else if (segment.Kind == LineSegmentKind.EndOfSegment && open.Count > 0)
-            {
-                open.RemoveAt(open.Count - 1);
-            }
-        }
-
-        var endsParagraph = terminated && segments.Count > 0 && segments[^1].Run is TextEndOfParagraph;
-        return open.Count == 0 || endsParagraph ? null : new([.. open]);
+        var justify = context.Paragraph.TextAlignment == TextAlignment.Justify && !result.IsTerminated && context.AvailableWidth != int.MaxValue;
+        return justify ? Justify(result.Segments, trailing, context.AvailableWidth - used) : 0;
     }
 }
