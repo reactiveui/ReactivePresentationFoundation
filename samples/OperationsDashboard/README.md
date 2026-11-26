@@ -248,6 +248,16 @@ A separate French date picker inherits `fr-FR` from its containing panel, demons
 
 The maintenance-planner application smoke checks the French labels, both calendar and item direction, a synthetic Right-arrow selection, the labels after replacing the calendar template, the decade heading and restoration of the original selection and direction. It passed on Windows with Microsoft WPF 11 and portable RPF, and on Fedora 45 WSL under headless Weston, using .NET 11.0.0. The portable runs used the 0.1.0-preview.0.2202 package set with a separately source-built PresentationFramework candidate; they do not verify a complete package set built from current source. The checks use programmatic input and do not establish physical keyboard input or visual parity.
 
+On 26 November 2026, the planner smoke was repeated against a fresh 40-package
+feed built from commit `d25e2de40`, with NuGet auditing enabled. Windows and
+Fedora 45 each published the portable application and passed the focused test
+on .NET 11.0.0; Fedora built and ran its consumer under headless Weston. Each
+consumer's 38 restored RPF packages matched the fresh feed's SHA-512 hashes.
+The package build also compiled macOS targets, but macOS execution, physical
+input and pixel-level visual parity were not tested. The feed predates later
+commits, including the calendar boundary changes. Evidence is retained under
+`C:/Temp/rpf-showcase-d25e2de40-fresh` and its adjacent pack and publish logs.
+
 Reserve the selected day to add one maintenance slot, then highlight a reservation and cancel it to release the day. Duplicate reservations are disabled. Reservations remain in memory for that planner window only; no operations are sent to equipment or a service. The ordered scheduling model independently enforces range, blackout, duplicate and cancellation rules. Focused TUnit tests cover these rules on Windows and Fedora.
 
 **Next free day** moves forward from the selected day, skipping both the production outage and existing reservations, and requests that the selected item be brought into view. It stops at the end of November without wrapping. The summary shows remaining slots, and cancellation is enabled only when a reservation is highlighted. The scheduling model also supports inclusive next-free-day searches and reports no result when capacity is exhausted. These additions have Windows and Fedora 45 .NET 10/11 TUnit coverage and a clean Windows packaged portable build; fresh desktop interaction verification remains pending.
