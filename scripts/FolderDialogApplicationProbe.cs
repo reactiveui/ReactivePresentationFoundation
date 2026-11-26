@@ -234,8 +234,8 @@ internal static partial class FolderDialogApplicationProbe
                 _cancel.Start();
             }
 
-            choose.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, choose));
-            _cancel?.Stop();
+            try { choose.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, choose)); }
+            finally { _cancel?.Stop(); CancelGtkMultiple(); }
             await CompleteAccessibleActivationAsync(accessibleRoot);
             if (Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_RECENT_WAIT") == "1")
                 await Task.Delay(TimeSpan.FromSeconds(3));
@@ -261,7 +261,8 @@ internal static partial class FolderDialogApplicationProbe
                 nativeAttempt = lastAttemptText.Text == ExpectedAttempt(paths, false);
             }
             var lastAttempt = lastAttemptText.Text.Replace(Environment.NewLine, " | ", StringComparison.Ordinal);
-            Write($"{diagnostics}native-cancel={result == "Selection cancelled."}{Environment.NewLine}cancelled-state={cancelledState}{Environment.NewLine}gtk-native-seen={_gtkNativeSeen}{Environment.NewLine}responses={_responses}{Environment.NewLine}probe-cancelled={_probeCancelled}{Environment.NewLine}ticks={_ticks}{Environment.NewLine}rpf-accessible={_rpfAccessible}{Environment.NewLine}gtk-accessible={_gtkAccessible}{Environment.NewLine}accessible-activated={_accessibleActivated}{Environment.NewLine}accessible-mode={_accessibleClientMode}{Environment.NewLine}accessible-error={_accessibleError}{Environment.NewLine}denied-alert={_deniedAlert}{Environment.NewLine}invalid-warning={_invalidWarning}{Environment.NewLine}contacts-shortcut={_contactsSeen}{Environment.NewLine}native-safe-names={nativeNames}{Environment.NewLine}native-last-attempt={nativeAttempt}{Environment.NewLine}veto-displayed={_vetoDisplayed}{Environment.NewLine}last-attempt={lastAttempt}{Environment.NewLine}{attempts}{Environment.NewLine}result={result}{Environment.NewLine}");
+            var multipleWitness = autoMulti ? $"gtk-multiple-owner={_gtkMultipleOwnerVerified}{Environment.NewLine}gtk-multiple-cancelled={_gtkMultipleCancellationVerified}{Environment.NewLine}gtk-multiple-entered-cancelled={_gtkMultipleEnteredCancellationVerified}{Environment.NewLine}gtk-multiple-pending={Volatile.Read(ref _gtkMultipleHandles)}{Environment.NewLine}" : string.Empty;
+            Write($"{diagnostics}{multipleWitness}native-cancel={result == "Selection cancelled."}{Environment.NewLine}cancelled-state={cancelledState}{Environment.NewLine}gtk-native-seen={_gtkNativeSeen}{Environment.NewLine}responses={_responses}{Environment.NewLine}probe-cancelled={_probeCancelled}{Environment.NewLine}ticks={_ticks}{Environment.NewLine}rpf-accessible={_rpfAccessible}{Environment.NewLine}gtk-accessible={_gtkAccessible}{Environment.NewLine}accessible-activated={_accessibleActivated}{Environment.NewLine}accessible-mode={_accessibleClientMode}{Environment.NewLine}accessible-error={_accessibleError}{Environment.NewLine}denied-alert={_deniedAlert}{Environment.NewLine}invalid-warning={_invalidWarning}{Environment.NewLine}contacts-shortcut={_contactsSeen}{Environment.NewLine}native-safe-names={nativeNames}{Environment.NewLine}native-last-attempt={nativeAttempt}{Environment.NewLine}veto-displayed={_vetoDisplayed}{Environment.NewLine}last-attempt={lastAttempt}{Environment.NewLine}{attempts}{Environment.NewLine}result={result}{Environment.NewLine}");
         }
         catch (Exception error)
         {
@@ -461,6 +462,7 @@ internal static partial class FolderDialogApplicationProbe
         finally
         {
             _cancel!.Stop();
+            CancelGtkMultiple();
             _reopeningAccepted = false;
         }
         if (!ReferenceEquals(original, lab.LastDialog) || !original.FolderNames.Order(StringComparer.Ordinal).SequenceEqual(paths.Order(StringComparer.Ordinal)) ||
@@ -498,6 +500,7 @@ internal static partial class FolderDialogApplicationProbe
         finally
         {
             _cancel!.Stop();
+            CancelGtkMultiple();
             dialog.FolderOk -= retained;
         }
     }
@@ -893,39 +896,172 @@ internal static partial class FolderDialogApplicationProbe
         finally { NativeMethods.FreeList(children); }
     }
 
+    private static GtkMultipleRequest? _gtkMultiplePending;
+    private static int _gtkMultipleHandles;
+    private static int _gtkMultipleCancelledExecutions;
+    private static bool _gtkMultipleCancellationVerified;
+    private static bool _gtkMultipleEnteredCancellationVerified;
+    private static int _gtkMultipleOwnerThread;
+    private static readonly GtkDestroyCallback MultipleDestroyCallback = ReleaseGtkMultiple;
+    private static bool _gtkMultiplePendingVeto;
+    private static bool _gtkMultipleOwnerVerified;
+    private static readonly GtkIdleCallback MultipleIdleCallback = RunGtkMultipleIdle;
+
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    private delegate int GtkIdleCallback(nint data);
+
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    private delegate void GtkDestroyCallback(nint data);
+
+    private sealed class GtkMultipleRequest(string root, int callerThread, int cancellationProbe = 0) : IDisposable
+    {
+        private nint _source;
+        private int _cancelled;
+        internal string Root { get; } = root;
+        internal int CallerThread { get; } = callerThread;
+        internal int CancellationProbe { get; } = cancellationProbe;
+        internal TaskCompletionSource<bool> Completion { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        internal bool IsCancelled => Volatile.Read(ref _cancelled) != 0;
+        internal bool Released { get; set; }
+
+        internal void Queue()
+        {
+            _source = NativeMethods.NewGtkIdleSource();
+            if (_source == 0) throw new InvalidOperationException("Could not create GTK selection source.");
+            var handle = GCHandle.Alloc(this);
+            Interlocked.Increment(ref _gtkMultipleHandles);
+            NativeMethods.SetGtkSourceCallback(_source, Marshal.GetFunctionPointerForDelegate(MultipleIdleCallback),
+                GCHandle.ToIntPtr(handle), Marshal.GetFunctionPointerForDelegate(MultipleDestroyCallback));
+            if (NativeMethods.AttachGtkSource(_source, 0) == 0)
+            {
+                Dispose();
+                throw new InvalidOperationException("Could not attach GTK selection source.");
+            }
+        }
+
+        public void Dispose()
+        {
+            Interlocked.Exchange(ref _cancelled, 1);
+            var source = Interlocked.Exchange(ref _source, 0);
+            if (source == 0) return;
+            // GSource destruction is thread-safe; the owned reference avoids reused source IDs.
+            NativeMethods.DestroyGtkSource(source);
+            NativeMethods.UnrefGtkSource(source);
+        }
+    }
+
+    private static void CancelGtkMultiple()
+    {
+        _gtkMultiplePending?.Dispose();
+        _gtkMultiplePending = null;
+    }
+
+    private static void ReleaseGtkMultiple(nint data)
+    {
+        var handle = GCHandle.FromIntPtr(data);
+        var request = (GtkMultipleRequest)handle.Target!;
+        request.Released = true;
+        request.Completion.TrySetResult(false);
+        Interlocked.Decrement(ref _gtkMultipleHandles);
+        handle.Free();
+    }
+
     private static void AcceptGtkMultiple(object? sender, EventArgs e)
     {
         if (++_ticks > 200) throw new TimeoutException("GTK multi-selection did not become ready.");
+        if (_ticks == 1) CancelGtkMultiple();
+        if (_gtkMultiplePending is { } pending)
+        {
+            if (!pending.Completion.Task.IsCompleted) return;
+            var submitted = pending.Completion.Task.GetAwaiter().GetResult();
+            CancelGtkMultiple();
+            if (submitted)
+            {
+                if (_gtkMultiplePendingVeto) _vetoSubmitted = true;
+                else { _cancel!.Stop(); return; }
+            }
+        }
+
+        var veto = !_reopeningAccepted && Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_VETO_ONCE") == "1";
+        if (veto && _vetoSubmitted)
+        {
+            var texts = ((MainWindow)Application.Current.MainWindow).LiveViews.OfType<FolderDialogWindow>()
+                .SelectMany(Descendants).OfType<TextBlock>().Select(t => t.Text).ToArray();
+            if (!texts.Contains("FolderOk attempts: 1")) return;
+            var root = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_MULTI_ROOT")!;
+            var text = texts.Single(t => t.StartsWith("Last FolderOk:", StringComparison.Ordinal));
+            var paths = text.Split(Environment.NewLine).Skip(1).Take(2).ToArray();
+            _vetoDisplayed = paths.Order(StringComparer.Ordinal).SequenceEqual(
+                new[] { Path.Combine(root, "First"), Path.Combine(root, "Second") }.Order(StringComparer.Ordinal)) &&
+                text == ExpectedAttempt(paths, true);
+        }
+
+        _gtkMultiplePendingVeto = veto && !_vetoSubmitted;
+        var request = new GtkMultipleRequest(Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_MULTI_ROOT")!, Environment.CurrentManagedThreadId,
+            cancellationProbe: _gtkMultipleEnteredCancellationVerified ? 0 : 2);
+        _gtkMultiplePending = request;
+        request.Queue();
+    }
+
+    private static int RunGtkMultipleIdle(nint data)
+    {
+        var handle = GCHandle.FromIntPtr(data);
+        var request = (GtkMultipleRequest)handle.Target!;
+        try
+        {
+            var thread = Environment.CurrentManagedThreadId;
+            var previousOwner = Interlocked.CompareExchange(ref _gtkMultipleOwnerThread, thread, 0);
+            _gtkMultipleOwnerVerified = thread != request.CallerThread && (previousOwner == 0 || previousOwner == thread) &&
+                Thread.CurrentThread.Name == "RPF GTK dialog dispatcher";
+            if (!_gtkMultipleOwnerVerified) throw new InvalidOperationException("GTK multi-selection ran outside its owner dispatcher.");
+            if (request.IsCancelled) return 0;
+            if (request.CancellationProbe == 2)
+            {
+                // Cancel an already-entered source from another thread, without retaining GTK widgets.
+                Task.Run(request.Dispose).GetAwaiter().GetResult();
+                _gtkMultipleEnteredCancellationVerified = request.IsCancelled;
+                if (!_gtkMultipleEnteredCancellationVerified) throw new InvalidOperationException("Entered GTK source did not observe cancellation.");
+                return 0;
+            }
+            if (request.CancellationProbe == 1)
+            {
+                Interlocked.Increment(ref _gtkMultipleCancelledExecutions);
+                throw new InvalidOperationException("Cancelled GTK selection source executed.");
+            }
+            if (!_gtkMultipleCancellationVerified)
+            {
+                using var cancelled = new GtkMultipleRequest(request.Root, request.CallerThread, cancellationProbe: 1);
+                // The same owner cannot dispatch this source between attaching and destroying it.
+                cancelled.Queue();
+                cancelled.Dispose();
+                _gtkMultipleCancellationVerified = cancelled.Released && cancelled.Completion.Task.IsCompletedSuccessfully &&
+                    !cancelled.Completion.Task.Result && Volatile.Read(ref _gtkMultipleCancelledExecutions) == 0;
+                if (!_gtkMultipleCancellationVerified) throw new InvalidOperationException("Cancelled GTK selection source was not released.");
+            }
+            request.Completion.TrySetResult(SubmitGtkMultiple(request));
+        }
+        catch (Exception error) { request.Completion.TrySetException(error); }
+        return 0;
+    }
+
+    private static bool SubmitGtkMultiple(GtkMultipleRequest request)
+    {
+        var root = request.Root;
         var windows = NativeMethods.GtkWindows();
         try
         {
             for (var node = windows; node != 0; node = Marshal.ReadIntPtr(node, IntPtr.Size))
             {
+                if (request.IsCancelled) return false;
                 var window = Marshal.ReadIntPtr(node);
                 if (NativeMethods.GtkVisible(window) == 0 || Marshal.PtrToStringUTF8(NativeMethods.GtkTitle(window)) != "Choose a folder") continue;
                 var chooser = FindChooser(window);
-                if (chooser == 0) continue;
-                var veto = !_reopeningAccepted && Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_VETO_ONCE") == "1";
-                if (veto && _vetoSubmitted && !(Application.Current.MainWindow is MainWindow main && main.LiveViews
-                    .OfType<FolderDialogWindow>().SelectMany(Descendants).OfType<TextBlock>().Any(t => t.Text == "FolderOk attempts: 1"))) continue;
-                if (veto && _vetoSubmitted)
-                {
-                    var root = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_MULTI_ROOT")!;
-                    var text = ((MainWindow)Application.Current.MainWindow).LiveViews.OfType<FolderDialogWindow>()
-                        .SelectMany(Descendants).OfType<TextBlock>().Select(t => t.Text)
-                        .Single(t => t.StartsWith("Last FolderOk:", StringComparison.Ordinal));
-                    var paths = text.Split(Environment.NewLine).Skip(1).Take(2).ToArray();
-                    _vetoDisplayed = paths.Order(StringComparer.Ordinal).SequenceEqual(
-                        new[] { Path.Combine(root, "First"), Path.Combine(root, "Second") }.Order(StringComparer.Ordinal)) &&
-                        text == ExpectedAttempt(paths, true);
-                }
+                var accept = NativeMethods.WidgetForResponse(window, 1);
+                if (chooser == 0 || accept == 0 || NativeMethods.GtkVisible(accept) == 0 || NativeMethods.WidgetSensitive(accept) == 0) continue;
                 var current = NativeMethods.CurrentFolder(chooser);
-                try
-                {
-                    if (Marshal.PtrToStringUTF8(current) != Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_MULTI_ROOT")) continue;
-                }
+                try { if (Marshal.PtrToStringUTF8(current) != root) continue; }
                 finally { NativeMethods.Free(current); }
-
+                if (request.IsCancelled) return false;
                 NativeMethods.SelectAll(chooser);
                 var selected = NativeMethods.SelectedFiles(chooser);
                 try
@@ -937,23 +1073,15 @@ internal static partial class FolderDialogApplicationProbe
                         try { paths.Add(Marshal.PtrToStringUTF8(path)!); }
                         finally { NativeMethods.Free(path); }
                     }
-
-                    var root = Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_MULTI_ROOT")!;
                     if (paths.Count != 2 || !paths.Contains(Path.Combine(root, "First")) || !paths.Contains(Path.Combine(root, "Second"))) continue;
                 }
                 finally { NativeMethods.FreeSList(selected); }
-
+                if (request.IsCancelled) return false;
                 _gtkNativeSeen = true;
-                if (veto && !_vetoSubmitted)
-                {
-                    _vetoSubmitted = true;
-                    NativeMethods.GtkRespond(window, 1);
-                    return;
-                }
-                _cancel!.Stop();
                 NativeMethods.GtkRespond(window, 1);
-                return;
+                return true;
             }
+            return false;
         }
         finally { NativeMethods.FreeList(windows); }
     }
@@ -1089,6 +1217,21 @@ internal static partial class FolderDialogApplicationProbe
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_dialog_response")]
         internal static partial void GtkRespond(nint dialog, int response);
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libglib-2.0.so.0", EntryPoint = "g_idle_source_new")]
+        internal static partial nint NewGtkIdleSource();
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libglib-2.0.so.0", EntryPoint = "g_source_set_callback")]
+        internal static partial void SetGtkSourceCallback(nint source, nint callback, nint data, nint destroy);
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libglib-2.0.so.0", EntryPoint = "g_source_attach")]
+        internal static partial uint AttachGtkSource(nint source, nint context);
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libglib-2.0.so.0", EntryPoint = "g_source_destroy")]
+        internal static partial void DestroyGtkSource(nint source);
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libglib-2.0.so.0", EntryPoint = "g_source_unref")]
+        internal static partial void UnrefGtkSource(nint source);
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         [LibraryImport("libglib-2.0.so.0", EntryPoint = "g_list_free")]
         internal static partial void FreeList(nint list);

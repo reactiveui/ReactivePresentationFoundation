@@ -677,6 +677,10 @@ public sealed class FolderDialogApplicationTests
         }
 
         var contents = await RunFolderLabAsync(application, root, cancellationToken, vetoOnce: true);
+        await Assert.That(contents).Contains("gtk-multiple-owner=True");
+        await Assert.That(contents).Contains("gtk-multiple-cancelled=True");
+        await Assert.That(contents).Contains("gtk-multiple-entered-cancelled=True");
+        await Assert.That(contents).Contains("gtk-multiple-pending=0");
         await Assert.That(contents).Contains(LauncherWitness);
         await Assert.That(contents).Contains(AcceptedWitness);
         await Assert.That(contents).Contains("FolderOk attempts: 2");

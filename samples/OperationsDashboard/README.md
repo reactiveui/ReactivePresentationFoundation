@@ -155,8 +155,40 @@ The retained cancellation state passed a Fedora 45 headless Wayland showcase smo
 The latest `FolderOk` display includes the tentative `FolderName`, `FolderNames`,
 `SafeFolderName`, `SafeFolderNames` and `Tag`, as well as the veto status. A
 Fedora X11 synthetic-input retry test checked these values during veto and
-acceptance. The corresponding Wayland run timed out before its native
-multi-selection became ready, and Windows native interaction was not tested.
+acceptance. On 26 November 2026, the retry smoke also passed with GTK on
+Wayland under private headless Weston with `--fake-seat`, including reopening
+the accepted dialog and retaining its handler after reset. The probe waits for
+the native accept button to be visible and sensitive before submitting a
+selection; the chooser can be visible while startup still disables acceptance.
+The previous probe submitted during that startup phase and then timed out
+waiting for a veto callback that had never run. The instrumented portable
+showcase compiled on Windows and Fedora with analyzers enabled, using the
+existing isolated dependency fixture. Windows native interaction, physical
+input and macOS verification remain untested.
+
+An earlier X11 run terminated with signal 11 inside `libgtk-3.so.0.2420.32`.
+A debugger confirmed that the old multi-selection probe called GTK from the
+RPF caller thread while GTK had a separate owner dispatcher. The probe now
+queues native discovery, selection, responses and native-memory cleanup on
+the exact named GTK owner, verifies its thread identity across chooser scopes,
+and leaves RPF control-tree reads on the caller. No GTK widget pointers cross
+those threads. The original crash has no native stack beyond its kernel
+record, so its precise origin remains unproved.
+
+On 26 November 2026, three separate processes per backend passed
+`FolderLabRetriesAfterFirstVeto`, with accepted-dialog reopening and retained
+handlers after reset: GTK Wayland under private headless Weston `--fake-seat`,
+and GTK X11 under private Xvfb with a private Weston owner. The TUnit regression
+also verifies cancellation before queued dispatch, cancellation of an entered
+source from another thread before native access, and zero pending callback
+handles after all chooser scopes. Owned GLib sources are destroyed in caller
+`finally` blocks and their callback roots are released by destroy notification.
+Cancellation removes queued work; it cannot undo a response that has already
+begun. Already-entered native work and dialog teardown share the GTK owner,
+and each callback ends its GTK work with its single response rather than
+retaining pointers for another scope. These checks cover the automatic
+multi-selection probe only. Other probe modes, physical input, native Windows
+interaction and macOS execution were not verified in this batch.
 
 The ordered-place editor's parser and collection ordering passed 12 focused
 tests on both Windows and Fedora 45. An instrumented portable showcase smoke
