@@ -7,25 +7,6 @@ namespace System.Windows.Controls.Primitives;
 /// <summary>Provides bounded calendar arithmetic for the month, year and decade presentations.</summary>
 public sealed partial class CalendarItem
 {
-    /// <summary>Finds a selected day within a displayed tile.</summary>
-    /// <param name="start">The first represented day.</param>
-    /// <param name="end">The last represented day.</param>
-    /// <param name="owner">The owning calendar.</param>
-    /// <returns>Whether the tile contains any selected day.</returns>
-    private static bool IsPeriodSelected(DateOnly start, DateOnly end, Calendar owner)
-    {
-        foreach (var selection in owner.SelectedDates)
-        {
-            var day = DateOnly.FromDateTime(selection);
-            if (day >= start && day <= end)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
     /// <summary>Toggles a day without replacing other selected ranges.</summary>
     /// <param name="day">The clicked day.</param>
     /// <param name="owner">The owning calendar.</param>
@@ -88,14 +69,13 @@ public sealed partial class CalendarItem
     private void UpdatePeriod(CalendarButton button, Calendar owner, int year, int index)
     {
         button.Owner = owner;
-        button.Style = owner.CalendarButtonStyle;
         if (year is < 1 or > MaximumYear)
         {
             button.DataContext = null;
-            button.Content = null;
-            button.Visibility = Visibility.Hidden;
+
+            // WPF leaves the recycled label and states intact for an unrepresentable year.
             button.IsEnabled = false;
-            button.SetButtonState(false, true);
+            button.Opacity = 0;
             return;
         }
 
@@ -105,9 +85,14 @@ public sealed partial class CalendarItem
             ? new(year, MonthsPerYear, LastDecemberDay)
             : new(year, period.Month, DateTime.DaysInMonth(year, period.Month));
         button.DataContext = period.ToDateTime(TimeOnly.MinValue);
-        button.Content = owner.DisplayMode == CalendarMode.Decade ? year.ToString(CalendarDateCulture.GetCulture(this)) : CalendarDateCulture.GetDateFormat(this).AbbreviatedMonthNames[index];
+        var content = owner.DisplayMode == CalendarMode.Decade ? year.ToString(CalendarDateCulture.GetCulture(this)) : CalendarDateCulture.GetDateFormat(this).AbbreviatedMonthNames[index];
+        button.SetCurrentValue(ContentControl.ContentProperty, content);
         button.Visibility = Visibility.Visible;
-        button.IsEnabled = PeriodIntersectsRange(period, end, owner);
-        button.SetButtonState(IsPeriodSelected(period, end, owner), owner.DisplayMode == CalendarMode.Decade && (year < decade || year > decade + LastYearOffset));
+        var displayDate = DateOnly.FromDateTime(owner.DisplayDate);
+        button.SetHasSelectedDays(displayDate >= period && displayDate <= end);
+        var inRange = PeriodIntersectsRange(period, end, owner);
+        button.IsEnabled = inRange;
+        button.Opacity = inRange ? 1 : 0;
+        button.SetInactive(owner.DisplayMode == CalendarMode.Decade && (year < decade || year > decade + LastYearOffset));
     }
 }

@@ -2,6 +2,8 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Windows.Data;
+
 namespace System.Windows.Controls.Primitives;
 
 /// <summary>Composes the portable month, year and decade presentations.</summary>
@@ -85,9 +87,14 @@ public sealed partial class CalendarItem
 
         var date = DateOnly.FromDateTime(owner.DisplayDate);
         UpdateNavigation(date, owner);
-        if (_monthView is not null)
+        if (owner.DisplayMode == CalendarMode.Month)
         {
-            UpdateMonth(date, owner);
+            if (_monthView is not null)
+            {
+                UpdateMonth(date, owner);
+            }
+
+            return;
         }
 
         if (_yearView is null)
@@ -198,6 +205,7 @@ public sealed partial class CalendarItem
         for (var index = 0; index < DayCount; index++)
         {
             var button = new CalendarDayButton { Owner = Owner };
+            _ = BindingOperations.SetBinding(button, StyleProperty, new Binding(nameof(Calendar.CalendarDayButtonStyle)) { Source = Owner });
             Grid.SetColumn(button, index % DaysPerWeek);
             Grid.SetRow(button, (index / DaysPerWeek) + 1);
             button.Click += OnDayClick;
@@ -220,6 +228,7 @@ public sealed partial class CalendarItem
         for (var index = 0; index < MonthsPerYear; index++)
         {
             var button = new CalendarButton { Owner = Owner };
+            _ = BindingOperations.SetBinding(button, StyleProperty, new Binding(nameof(Calendar.CalendarButtonStyle)) { Source = Owner });
             Grid.SetColumn(button, index % YearColumns);
             Grid.SetRow(button, index / YearColumns);
             button.Click += OnPeriodClick;
@@ -255,14 +264,13 @@ public sealed partial class CalendarItem
             var button = (CalendarDayButton)_monthView.Children[index + DaysPerWeek];
             var dayNumber = first.DayNumber - preceding + index;
             button.Owner = owner;
-            button.Style = owner.CalendarDayButtonStyle;
             if (dayNumber < DateOnly.MinValue.DayNumber || dayNumber > DateOnly.MaxValue.DayNumber)
             {
-                button.DataContext = null;
-                button.Content = null;
                 button.Visibility = Visibility.Hidden;
                 button.IsEnabled = false;
                 button.SetDayState(false, false, true, false, false);
+                button.DataContext = null;
+                button.SetCurrentValue(ContentControl.ContentProperty, string.Empty);
                 continue;
             }
 
@@ -273,11 +281,20 @@ public sealed partial class CalendarItem
             var inactive = day.Month != date.Month;
             var today = day == DateOnly.FromDateTime(TimeProvider.System.GetLocalNow().Date);
             var inRange = IsInRange(day, owner);
+            button.Visibility = Visibility.Visible;
+            if (inRange)
+            {
+                button.IsEnabled = true;
+                button.SetDayState(blackedOut, false, inactive, selected, today);
+            }
+            else
+            {
+                button.IsEnabled = false;
+                button.Visibility = Visibility.Hidden;
+            }
+
             button.DataContext = value;
-            button.Content = day.Day.ToString(CalendarDateCulture.GetCulture(this));
-            button.Visibility = inRange ? Visibility.Visible : Visibility.Hidden;
-            button.IsEnabled = inRange;
-            button.SetDayState(blackedOut, false, inactive, selected, today);
+            button.SetCurrentValue(ContentControl.ContentProperty, day.Day.ToString(CalendarDateCulture.GetCulture(this)));
             button.NotifyNeedsVisualStateUpdate();
         }
     }

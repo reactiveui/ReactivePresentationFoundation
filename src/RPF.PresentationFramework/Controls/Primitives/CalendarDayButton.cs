@@ -145,8 +145,8 @@ public sealed class CalendarDayButton : Button
         SetValue(IsBlackedOutPropertyKey, isBlackedOut);
         SetValue(IsHighlightedPropertyKey, isHighlighted);
         SetValue(IsInactivePropertyKey, isInactive);
-        SetValue(IsSelectedPropertyKey, isSelected);
         SetValue(IsTodayPropertyKey, isToday);
+        SetValue(IsSelectedPropertyKey, isSelected);
     }
 
     /// <summary>Creates the automation peer of the day, which is the calendar button peer.</summary>

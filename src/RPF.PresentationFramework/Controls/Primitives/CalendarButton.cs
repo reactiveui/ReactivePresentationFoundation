@@ -79,14 +79,13 @@ public sealed class CalendarButton : Button
         base.ChangeVisualState(useTransitions);
     }
 
-    /// <summary>Sets the state of the button as the calendar reports it.</summary>
+    /// <summary>Sets selection before the calendar updates the tile's availability.</summary>
     /// <param name="hasSelectedDays">Whether the range has selected days.</param>
+    internal void SetHasSelectedDays(bool hasSelectedDays) => SetValue(HasSelectedDaysPropertyKey, hasSelectedDays);
+
+    /// <summary>Sets the inactive state after the calendar updates the tile's availability.</summary>
     /// <param name="isInactive">Whether the range is outside the displayed range.</param>
-    internal void SetButtonState(bool hasSelectedDays, bool isInactive)
-    {
-        SetValue(HasSelectedDaysPropertyKey, hasSelectedDays);
-        SetValue(IsInactivePropertyKey, isInactive);
-    }
+    internal void SetInactive(bool isInactive) => SetValue(IsInactivePropertyKey, isInactive);
 
     /// <summary>Creates the automation peer of the button, which is the calendar button peer.</summary>
     /// <returns>The calendar button peer.</returns>

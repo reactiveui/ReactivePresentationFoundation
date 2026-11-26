@@ -1,5 +1,15 @@
 # Calendar default presentation
 
+On 26 November 2026, shared calendar tests were expanded around the minimum and
+maximum supported dates, range-bound cells, active-view refresh, content and
+style bindings, and property-notification order. Genuine WPF 11 passed 35
+cases on Windows; RPF passed 40 cases on Windows and Fedora 45. The RPF
+presentation assembly was freshly built on each platform with no warnings or
+errors. Fedora used the same Windows-built managed test runner with its fresh
+Fedora presentation assembly. These detached-control tests do not establish
+physical input, complete hover or reentrant visual-state behavior, pixel-level
+parity, macOS behavior, or Native AOT support.
+
 On 26 November 2026, six shared `CalendarVisualLanguageTests` passed against
 genuine WPF 11 on Windows and RPF on Windows and Fedora 45, using .NET 11.0.0.
 The added cases verify that a calendar item's own language controls weekday,
