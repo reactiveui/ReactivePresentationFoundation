@@ -152,8 +152,8 @@ internal sealed partial class OpenTypeGlyphOutline
         /// <summary>Gets whether missing glyph records become singleton contours when used as components.</summary>
         internal bool SynthesizeAbsentComponents { get; }
 
-        /// <summary>Gets whether the caller selected signed-word intermediate coordinate limits.</summary>
-        internal bool SignedWordRange => Policy != CoordinatePolicy.Mathematical;
+        /// <summary>Gets whether the caller selected signed-word intermediate coordinate limits; geometry assembly has no such limit.</summary>
+        internal bool SignedWordRange => Policy is CoordinatePolicy.SignedWordRange or CoordinatePolicy.SignedWordRangeWithIntegralProducts;
 
         /// <summary>Gets the uniquely cached assembled shapes.</summary>
         internal Dictionary<ushort, Shape> Shapes { get; } = [];

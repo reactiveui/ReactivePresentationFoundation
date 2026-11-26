@@ -167,6 +167,44 @@ public sealed class FontsAotTests
         }
     }
 
+    /// <summary>Reads CFF outlines, a general font matrix, host-dependent name languages, bold simulation and a CFF subset in a native executable.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ReadsCffOutlinesNamesAndSubsets()
+    {
+        const double size = 1000;
+        const double halfUnit = 0.5;
+        const double horizontalScale = 0.0005;
+        const double verticalScale = 0.001;
+        const ushort glyph = 1;
+        const string notice = "Aot Notice";
+        byte[] program = [189, 139, 21, 239, 139, 139, 239, 5, 14];
+        var directory = Path.Combine(Path.GetTempPath(), $"rpf-aot-cff-{Guid.NewGuid():N}");
+        _ = Directory.CreateDirectory(directory);
+        try
+        {
+            var path = Path.Combine(directory, "cff.otf");
+            await File.WriteAllBytesAsync(path, ControlledTrueTypeFont.CreateCff(program, topDictionary: ControlledTrueTypeFont.CffFontMatrix(horizontalScale, verticalScale)));
+            var face = new GlyphTypeface(new Uri(path));
+            var outline = face.GetGlyphOutline(glyph, size, size);
+            await Assert.That(outline.IsEmpty()).IsFalse();
+            var bold = new GlyphTypeface(new Uri(path), StyleSimulations.BoldSimulation).GetGlyphOutline(glyph, size, size);
+            await Assert.That(bold.Bounds.Width).IsGreaterThan(outline.Bounds.Width);
+            var subsetPath = Path.Combine(directory, "subset.otf");
+            await File.WriteAllBytesAsync(subsetPath, face.ComputeSubset([glyph]));
+            var subset = new GlyphTypeface(new Uri(subsetPath));
+            await Assert.That(subset.GetGlyphOutline(glyph, size, size).Bounds.Width).IsEqualTo(outline.Bounds.Width).Within(halfUnit);
+            var namesPath = Path.Combine(directory, "names.ttf");
+            await File.WriteAllBytesAsync(namesPath, ControlledTrueTypeFont.CreateFamilyNames([new(0, notice, Language: 0)]));
+            var copyrights = new GlyphTypeface(new Uri(namesPath)).Copyrights;
+            await Assert.That(copyrights.Count).IsEqualTo(1);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
     /// <summary>Checks signed-gap typographic family metrics in a native executable.</summary>
     /// <param name="directory">The fixture directory.</param>
     /// <returns>The asynchronous assertions.</returns>

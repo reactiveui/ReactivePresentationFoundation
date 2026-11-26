@@ -36,9 +36,6 @@ internal sealed partial class OpenTypeFontMetrics
     /// <summary>The length field position in a table directory entry.</summary>
     private const int TableLengthPosition = 12;
 
-    /// <summary>The mask of bits forbidden by four-byte table alignment.</summary>
-    private const int AlignmentMask = 3;
-
     /// <summary>The minimum head table length.</summary>
     private const int HeadTableSize = 54;
 
@@ -171,7 +168,7 @@ internal sealed partial class OpenTypeFontMetrics
     private static int GetMapRank(ushort platform, ushort encoding, ushort format)
     {
         var unicode = (platform == 0 && encoding <= DWordSize) || (platform == WindowsPlatform && encoding is WindowsBmpEncoding or WindowsFullEncoding);
-        return unicode ? format switch { FullMapFormat => WordSize, BmpMapFormat => 1, _ => 0 } : 0;
+        return unicode ? format switch { FullMapFormat or TrimmedArrayFormat => WordSize, BmpMapFormat or TrimmedMapFormat => 1, _ => 0 } : 0;
     }
 
     /// <summary>Identifies the Unicode encoding records with verified precedence alongside format 13.</summary>

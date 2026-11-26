@@ -51,7 +51,6 @@ internal sealed partial class OpenTypeFontMetadata
     /// <param name="directoryOffset">The selected SFNT directory offset in the font bytes.</param>
     /// <returns>The immutable metadata snapshot.</returns>
     /// <exception cref="InvalidDataException">A required table or consumed field is truncated or malformed.</exception>
-    /// <exception cref="NotSupportedException">The container or an optional table version is unsupported.</exception>
     internal static OpenTypeFontMetadata Parse(ReadOnlySpan<byte> data, int directoryOffset = 0)
     {
         var tables = OpenTypeFontMetrics.ReadDirectory(data, directoryOffset);
@@ -65,7 +64,7 @@ internal sealed partial class OpenTypeFontMetadata
         return new(head, hhea, os2, post);
     }
 
-    /// <summary>Reads OS/2 fields present in the declared supported version.</summary>
+    /// <summary>Reads OS/2 fields present in the declared version; later versions are read as version 5.</summary>
     /// <param name="table">The complete OS/2 table.</param>
     /// <returns>The raw metadata.</returns>
     private static OpenTypeOs2Metadata ReadOs2(ReadOnlySpan<byte> table)
@@ -83,7 +82,7 @@ internal sealed partial class OpenTypeFontMetadata
             ? new(I16(table, TypoAscentOffset), I16(table, TypoDescentOffset), I16(table, TypoLineGapOffset), U16(table, WinAscentOffset), U16(table, WinDescentOffset))
             : null;
         OpenTypeLetterHeights? heights = version >= Os2LetterHeightVersion ? new(I16(table, XHeightOffset), I16(table, CapHeightOffset)) : null;
-        OpenTypeOpticalSizes? optical = version == Os2OpticalSizeVersion ? new(U16(table, LowerOpticalOffset), U16(table, UpperOpticalOffset)) : null;
+        OpenTypeOpticalSizes? optical = version >= Os2OpticalSizeVersion ? new(U16(table, LowerOpticalOffset), U16(table, UpperOpticalOffset)) : null;
         return new(
             version,
             U16(table, WeightOffset),
@@ -104,22 +103,16 @@ internal sealed partial class OpenTypeFontMetadata
         0 => LegacyOs2Length,
         1 => Os2VersionOneLength,
         Os2LetterHeightVersion or Os2VersionThree or Os2VersionFour => Os2VersionTwoLength,
-        Os2OpticalSizeVersion => Os2VersionFiveLength,
-        _ => throw new NotSupportedException("The OS/2 table version is unsupported."),
+        _ => Os2VersionFiveLength,
     };
 
-    /// <summary>Reads the common header of a supported OpenType post format.</summary>
+    /// <summary>Reads the common header shared by every post format.</summary>
     /// <param name="table">The complete post table.</param>
     /// <returns>The raw post header.</returns>
     private static OpenTypePostMetadata ReadPost(ReadOnlySpan<byte> table)
     {
         Require(table.Length >= PostHeaderLength);
         var version = U32(table, 0);
-        if (version is not (0x00010000 or 0x00020000 or 0x00025000 or 0x00030000))
-        {
-            throw new NotSupportedException("The post table version is unsupported.");
-        }
-
         return new(version, I32(table, ItalicAngleOffset), new(I16(table, UnderlinePositionOffset), I16(table, UnderlineThicknessOffset)), U32(table, FixedPitchOffset));
     }
 

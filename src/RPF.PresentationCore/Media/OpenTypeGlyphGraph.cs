@@ -46,15 +46,11 @@ internal sealed partial class OpenTypeGlyphGraph
     /// <param name="directoryOffset">The selected SFNT directory offset in the font bytes.</param>
     /// <returns>The immutable raw graph.</returns>
     /// <exception cref="InvalidDataException">A table, reachable glyph, graph edge or resource limit is invalid.</exception>
-    /// <exception cref="NotSupportedException">The outline container or loca/glyph-data format is unsupported.</exception>
     internal static OpenTypeGlyphGraph Read(ReadOnlySpan<byte> data, int glyphId, ReadLimits limits, int directoryOffset = 0)
     {
         ValidateLimits(limits);
         var tables = OpenTypeFontMetrics.ReadDirectory(data, directoryOffset);
-        if (U32(data, directoryOffset) != TrueTypeVersion)
-        {
-            throw new NotSupportedException("Only TrueType glyf/loca outlines are supported.");
-        }
+        Require(U32(data, directoryOffset) is TrueTypeVersion or AppleTrueTypeVersion);
 
         var head = OpenTypeFontMetrics.GetTable(data, tables, HeadTag, HeadLength);
         var maxp = OpenTypeFontMetrics.GetTable(data, tables, MaxpTag, MaxpLength);
@@ -98,17 +94,14 @@ internal sealed partial class OpenTypeGlyphGraph
     /// <returns>The monotonic, bounded glyph-data offsets.</returns>
     private static int[] ReadLocations(ReadOnlySpan<byte> data, Dictionary<uint, OpenTypeFontMetrics.TableRange> tables, ReadOnlySpan<byte> head, int glyphCount, int glyfLength)
     {
-        if (I16(head, GlyphDataFormatOffset) != 0)
-        {
-            throw new NotSupportedException("The TrueType glyph-data format is unsupported.");
-        }
+        Require(I16(head, GlyphDataFormatOffset) == 0);
 
         var format = I16(head, LocaFormatOffset);
         var entrySize = format switch
         {
             0 => WordSize,
             1 => DoubleWordSize,
-            _ => throw new NotSupportedException("The TrueType loca format is unsupported."),
+            _ => throw new InvalidDataException("The TrueType loca format is not 0 or 1."),
         };
         var loca = OpenTypeFontMetrics.GetTable(data, tables, LocaTag, (glyphCount + 1) * entrySize);
         var offsets = new int[glyphCount + 1];

@@ -339,7 +339,7 @@ public class FontFamily
     /// <summary>Gets the baseline and line spacing of a named family from its installed fonts or from its one explicit font file.</summary>
     /// <returns>The metrics in em units.</returns>
     private (double Baseline, double LineSpacing) GetNamedMetrics() =>
-        UsesSystemFonts ? GetSystemMetrics() : Fonts.ResolvePhysicalFamilyFace(Source, BaseUri).ReadTypographicFamilyMetrics();
+        UsesSystemFonts ? GetSystemMetrics() : Fonts.ResolvePhysicalFamilyFace(Source, BaseUri).ReadSingleFaceFamilyMetrics();
 
     /// <summary>Gets the typefaces of a named family from its installed fonts or from its one explicit font file.</summary>
     /// <returns>The typefaces.</returns>

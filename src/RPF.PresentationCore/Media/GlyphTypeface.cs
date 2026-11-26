@@ -11,24 +11,16 @@ namespace System.Windows.Media;
 
 /// <summary>Represents a physical font face and its glyph metrics.</summary>
 /// <remarks>
-/// The current implementation supports standalone SFNT fonts and TrueType collection faces with a Unicode cmap in format 4 or 12.
-/// TrueType faces also support symbol maps in formats 4 and 12, including verified mixed Unicode directories.
-/// Format 13 at Unicode platform 0 encoding 6 is supported alone or alongside format 4 records at
-/// platform 0 encoding 3 or platform 3 encoding 1, and format 12 records at platform 0 encoding 4
-/// or platform 3 encoding 10. In verified mixed TrueType directories these records may also
-/// accompany symbol maps and Unicode platform 0 BMP records in encodings 0 through 3.
-/// Full-repertoire formats 12 and 13 take precedence; ties use the first record.
-/// Format 13 includes direct mappings for surrogate code points. Other mixed directories remain incomplete.
-/// Font collection validation covers the header and table ranges for the selected face.
-/// Error behavior for malformed collections is partially verified.
-/// Bounded name-keyed and CID-keyed CFF1 faces support Type 2 paths and metrics. The tested matrix
-/// profiles include omitted and exact reciprocal matrices, selected uniform Top DICT multiples, and
-/// selected per-Font DICT multiples at up to 6553 units per em. Paint and stroke values are ignored.
-/// Tested high-design-unit fallback faces use table metrics and empty outlines. Unsupported profiles
-/// or charstring operators are rejected, and other CFF matrix and CID behaviors remain incomplete.
-/// Tested TrueType and CFF1 profiles support italic simulation. Bold simulation widens each advance by 1/50 em (the one value
-/// observed from DirectWrite) and reports the bold weight; outlines are not emboldened and the side bearings are those of the regular face.
-/// CFF2, other CFF collection profiles, additional font sources and other WPF members remain incomplete.
+/// The implementation reads standalone SFNT fonts and collection faces with TrueType, CFF1 or CFF2 outlines. The character map is read in the
+/// formats 4, 6, 10, 12 and 13 (and 0 for Macintosh Roman records), with Windows symbol maps and verified mixed Unicode directories;
+/// a font without a usable map has an empty one. Tables of a collection face need not start on four-byte boundaries.
+/// The names are read from Windows, Unicode platform and Macintosh English records. Composite glyphs have no profile restriction.
+/// CFF1 and CFF2 faces support any FontMatrix (the Top DICT and Font DICT matrices are concatenated), CID-keyed fonts with several Font DICTs,
+/// the Type 2 operators and, for CFF2, the default instance. Faces with more than 13107 units per em and an expanding matrix use table
+/// metrics and empty outlines, as the native scaler does.
+/// Italic simulation shears outlines. Bold simulation widens each advance by 1/50 em (the one value observed from DirectWrite), reports the
+/// bold weight and emboldens the outline by an algorithm that is RPF's own; the side bearings are those of the regular face.
+/// Variable-font instances other than the default and additional font sources remain incomplete.
 /// </remarks>
 [SuppressMessage("Design", "RCS1225:Make class sealed", Justification = "WPF exposes GlyphTypeface as a nonsealed class.")]
 public class GlyphTypeface : ISupportInitialize
@@ -173,63 +165,48 @@ public class GlyphTypeface : ISupportInitialize
     public FontStretch Stretch => FontStretch.FromOpenTypeStretch(Font.FaceTraits.Stretch);
 
     /// <summary>Gets the version parsed from supported font naming records.</summary>
-    /// <exception cref="NotSupportedException">A user-dependent locale prevents selection among distinct version strings.</exception>
     public double Version => Font.Version;
 
     /// <summary>Gets the localized version strings in the font.</summary>
-    /// <exception cref="NotSupportedException">A version string's locale depends on host settings.</exception>
     public IDictionary<CultureInfo, string> VersionStrings => Font.ReadVersionStrings();
 
     /// <summary>Gets preferred localized family names, or legacy family names when preferred names are absent.</summary>
-    /// <exception cref="NotSupportedException">A family name's locale depends on host settings.</exception>
     public IDictionary<CultureInfo, string>? FamilyNames => Font.ReadPreferredNames(PreferredFamilyNameId, Win32FamilyNameId);
 
     /// <summary>Gets preferred localized face names, or legacy face names when preferred names are absent.</summary>
-    /// <exception cref="NotSupportedException">A face name's locale depends on host settings.</exception>
     public IDictionary<CultureInfo, string>? FaceNames => Font.ReadPreferredNames(PreferredFaceNameId, Win32FaceNameId);
 
     /// <summary>Gets localized Win32 family names.</summary>
-    /// <exception cref="NotSupportedException">A family name's locale depends on host settings.</exception>
     public IDictionary<CultureInfo, string> Win32FamilyNames => Font.ReadLocalizedNames(Win32FamilyNameId);
 
     /// <summary>Gets localized Win32 face names.</summary>
-    /// <exception cref="NotSupportedException">A face name's locale depends on host settings.</exception>
     public IDictionary<CultureInfo, string> Win32FaceNames => Font.ReadLocalizedNames(Win32FaceNameId);
 
     /// <summary>Gets the font's localized copyright notices.</summary>
-    /// <exception cref="NotSupportedException">A notice's locale depends on host settings.</exception>
     public IDictionary<CultureInfo, string> Copyrights => Font.ReadLocalizedNames(CopyrightNameId);
 
     /// <summary>Gets the font's localized trademark notices.</summary>
-    /// <exception cref="NotSupportedException">A notice's locale depends on host settings.</exception>
     public IDictionary<CultureInfo, string> Trademarks => Font.ReadLocalizedNames(TrademarkNameId);
 
     /// <summary>Gets the font's localized manufacturer names.</summary>
-    /// <exception cref="NotSupportedException">A name's locale depends on host settings.</exception>
     public IDictionary<CultureInfo, string> ManufacturerNames => Font.ReadLocalizedNames(ManufacturerNameId);
 
     /// <summary>Gets the typeface's localized designer names.</summary>
-    /// <exception cref="NotSupportedException">A name's locale depends on host settings.</exception>
     public IDictionary<CultureInfo, string> DesignerNames => Font.ReadLocalizedNames(DesignerNameId);
 
     /// <summary>Gets the typeface's localized descriptions.</summary>
-    /// <exception cref="NotSupportedException">A description's locale depends on host settings.</exception>
     public IDictionary<CultureInfo, string> Descriptions => Font.ReadLocalizedNames(DescriptionNameId);
 
     /// <summary>Gets the font vendor's localized URLs.</summary>
-    /// <exception cref="NotSupportedException">A URL's locale depends on host settings.</exception>
     public IDictionary<CultureInfo, string> VendorUrls => Font.ReadLocalizedNames(VendorUrlNameId);
 
     /// <summary>Gets the typeface designer's localized URLs.</summary>
-    /// <exception cref="NotSupportedException">A URL's locale depends on host settings.</exception>
     public IDictionary<CultureInfo, string> DesignerUrls => Font.ReadLocalizedNames(DesignerUrlNameId);
 
     /// <summary>Gets the font's localized license descriptions.</summary>
-    /// <exception cref="NotSupportedException">A description's locale depends on host settings.</exception>
     public IDictionary<CultureInfo, string> LicenseDescriptions => Font.ReadLocalizedNames(LicenseDescriptionNameId);
 
     /// <summary>Gets localized sample text for the font.</summary>
-    /// <exception cref="NotSupportedException">A sample's locale depends on host settings.</exception>
     public IDictionary<CultureInfo, string> SampleTexts => Font.ReadLocalizedNames(SampleTextNameId);
 
     /// <summary>Gets the character cell height in em units.</summary>
@@ -238,21 +215,7 @@ public class GlyphTypeface : ISupportInitialize
     /// <summary>Gets the distance from the cell top to the baseline in em units.</summary>
     public double Baseline => (double)Font.LineMetrics.Ascent / Font.Metrics.UnitsPerEm;
 
-    /// <summary>Gets supported physical-family baseline and line spacing values.</summary>
-    /// <returns>The family metrics in em units.</returns>
-    [SuppressMessage("Ordering", "SST1202", Justification = "The family metric helper stays alongside the corresponding glyph metrics.")]
-    internal (double Baseline, double LineSpacing) ReadTypographicFamilyMetrics()
-    {
-        if (!Style.Equals(FontStyles.Normal) || !Weight.Equals(FontWeights.Normal) || !Stretch.Equals(FontStretches.Normal))
-        {
-            throw new NotSupportedException("Only normal-style, normal-weight, normal-stretch family metrics are currently supported.");
-        }
-
-        return Font.ReadTypographicFamilyMetrics();
-    }
-
     /// <summary>Gets the capital height in em units.</summary>
-    [SuppressMessage("Ordering", "SST1201", Justification = "The family metric helper remains beside the corresponding glyph metrics.")]
     public double CapsHeight => (double)Font.CapsHeight / Font.Metrics.UnitsPerEm;
 
     /// <summary>Gets the x-height in em units.</summary>
@@ -343,11 +306,12 @@ public class GlyphTypeface : ISupportInitialize
     /// <exception cref="ArgumentNullException"><paramref name="glyphs"/> is null.</exception>
     /// <exception cref="ArgumentException"><paramref name="glyphs"/> is empty or has more than 65535 elements.</exception>
     /// <exception cref="ArgumentOutOfRangeException">A glyph index is not in the face.</exception>
-    /// <exception cref="NotSupportedException">The face does not use TrueType outlines.</exception>
     /// <exception cref="InvalidDataException">The font tables are malformed.</exception>
     /// <remarks>
     /// Glyph indices are preserved and trailing unused glyphs are removed. The subset keeps the tables needed to render
-    /// the retained outlines, so character maps and names are omitted.
+    /// the retained outlines, so character maps are omitted. A TrueType face keeps its glyph data; a face with CFF or CFF2
+    /// outlines becomes a new CID-keyed CFF font whose charstrings are written from the outlines of the retained glyphs.
+    /// The result is a valid font, not a byte-identical copy of what WPF writes.
     /// </remarks>
 #pragma warning disable CS3021 // Preserve WPF's CLSCompliant(false) metadata on this public method.
     [CLSCompliant(false)]
@@ -377,16 +341,14 @@ public class GlyphTypeface : ISupportInitialize
     /// <exception cref="InvalidOperationException">The glyph typeface is uninitialized.</exception>
     /// <exception cref="ArgumentException">The rendering size is zero, negative, NaN or rounds to zero in single precision.</exception>
     /// <exception cref="NotSupportedException">
-    /// The outline is outside the supported subset, or an infinite size or subnormal or zero scale is used for an
-    /// outline format other than CFF1.
+    /// An infinite size or a subnormal or zero scale is used for an outline format other than CFF1 or CFF2.
     /// </exception>
     /// <exception cref="InvalidDataException">The outline data is malformed, exceeds a resource limit or produces a nonfinite TrueType coordinate.</exception>
     /// <remarks>
-    /// RPF supports TrueType outlines with signed-word coordinates and a subset of
-    /// composite glyphs. Individual transform products are rounded to 1/64 design unit at
+    /// RPF reads TrueType outlines with every kind of composite glyph; individual transform products are rounded to 1/64 design unit at
     /// each component edge. Decoding and expansion use bounded glyph,
-    /// point, contour, instruction, segment and component budgets. Supported CFF1 charstrings use
-    /// independent operand, subroutine, token and segment budgets.
+    /// point, contour, instruction, segment and component budgets. CFF1 and CFF2 charstrings use
+    /// independent operand, subroutine, token and segment budgets. A face with bold simulation returns the emboldened outline.
     /// </remarks>
 #pragma warning disable CS3021 // Preserve WPF's CLSCompliant(false) metadata on this public method.
     [CLSCompliant(false)]
@@ -409,7 +371,8 @@ public class GlyphTypeface : ISupportInitialize
         }
 
         var glyphId = glyphIndex < font.Metrics.GlyphCount ? glyphIndex : 0;
-        return PathGeometry.CreateFromGeometry(font.ReadGlyphGeometry(glyphId, size, HasItalicSimulation));
+        var outline = PathGeometry.CreateFromGeometry(font.ReadGlyphGeometry(glyphId, size, HasItalicSimulation));
+        return HasBoldSimulation ? OpenTypeBoldSimulation.Apply(outline, renderingEmSize) : outline;
     }
 #pragma warning restore CS3021
 
@@ -428,6 +391,10 @@ public class GlyphTypeface : ISupportInitialize
     {
         return FontUri.GetHashCode() ^ (int)StyleSimulations;
     }
+
+    /// <summary>Reads the baseline and line spacing of a family whose only face is this one.</summary>
+    /// <returns>The family metrics in em units.</returns>
+    internal (double Baseline, double LineSpacing) ReadSingleFaceFamilyMetrics() => Font.ReadSingleFaceFamilyMetrics();
 
     /// <summary>Reads the baseline and line spacing that describe a whole family when this is its regular face.</summary>
     /// <returns>The family metrics in em units.</returns>
@@ -488,6 +455,11 @@ public class GlyphTypeface : ISupportInitialize
         ushort glyphIndex,
         (int Minimum, int Maximum)? bounds = null)
     {
+        if (font.ReadVerticalOrigin(glyphIndex) is { } vorgOrigin)
+        {
+            return GetVerticalMetricsFromOrigin(font, glyphIndex, vorgOrigin, bounds);
+        }
+
         var vertical = font.VerticalMetrics;
         if (vertical is null)
         {
@@ -503,6 +475,25 @@ public class GlyphTypeface : ISupportInitialize
         var top = vertical.GetTopSideBearing(glyphIndex);
         var origin = unchecked((short)(top + maximumY));
         var bottom = unchecked((short)(advance - top - (maximumY - minimumY)));
+        return (advance, origin, top, bottom);
+    }
+
+    /// <summary>Combines the vertical origin of a VORG table with the vertical advance and the glyph bounds.</summary>
+    /// <param name="font">The initialized font snapshot.</param>
+    /// <param name="glyphIndex">The validated glyph index.</param>
+    /// <param name="origin">The y coordinate of the vertical origin from the VORG table.</param>
+    /// <param name="bounds">The vertical bounds when already available.</param>
+    /// <returns>The design-unit advance, vertical origin and side bearings.</returns>
+    private static (int Advance, int Origin, int Top, int Bottom) GetVerticalMetricsFromOrigin(
+        OpenTypeFontData font,
+        ushort glyphIndex,
+        int origin,
+        (int Minimum, int Maximum)? bounds)
+    {
+        var (minimum, maximum) = bounds ?? font.ReadGlyphYBounds(glyphIndex);
+        var advance = font.VerticalMetrics?.GetAdvanceHeight(glyphIndex) ?? (font.VerticalFallback.Ascent + font.VerticalFallback.Descent);
+        var top = unchecked((short)(origin - maximum));
+        var bottom = unchecked((short)(advance - top - (maximum - minimum)));
         return (advance, origin, top, bottom);
     }
 
@@ -738,6 +729,11 @@ public class GlyphTypeface : ISupportInitialize
     {
         var font = Font;
         CheckGlyphIndex(glyphIndex, font.Metrics.GlyphCount);
+        if (font.ReadVerticalOrigin(glyphIndex) is not null)
+        {
+            return (double)GetVerticalGlyphMetrics(font, glyphIndex).Top / font.Metrics.UnitsPerEm;
+        }
+
         var vertical = font.VerticalMetrics;
         var top = vertical is null
             ? unchecked((short)(font.VerticalFallback.Ascent - font.ReadGlyphYMax(glyphIndex)))

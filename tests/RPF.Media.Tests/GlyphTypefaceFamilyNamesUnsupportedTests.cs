@@ -7,10 +7,10 @@ using RPF.FontOracle;
 
 namespace RPF.Media.Tests;
 
-/// <summary>Checks the host-dependent locale boundary for family and face names.</summary>
+/// <summary>Checks the family and face names whose language depends on the host.</summary>
 public sealed class GlyphTypefaceFamilyNamesUnsupportedTests
 {
-    /// <summary>A user-dependent locale is not replaced by an unrelated fixed culture.</summary>
+    /// <summary>A name whose language is the user default is reported once, under the host locale.</summary>
     /// <param name="nameId">The preferred or legacy name identifier.</param>
     /// <returns>The asynchronous assertion.</returns>
     [Test]
@@ -18,12 +18,16 @@ public sealed class GlyphTypefaceFamilyNamesUnsupportedTests
     [Arguments(2)]
     [Arguments(16)]
     [Arguments(17)]
-    public async Task UserDependentNameLocalesReportUnsupportedSelection(int nameId)
+    public async Task UserDefaultNameLanguageResolvesToTheHostLocale(int nameId)
     {
         const int preferredFamilyNameId = 16;
         var bytes = ControlledTrueTypeFont.CreateFamilyNames([new(nameId, "Name", Language: 0)]);
         var face = new GlyphTypeface(new GlyphTypefaceContractTests.FontFixture(bytes).Uri);
 
-        await Assert.That(() => nameId is 1 or preferredFamilyNameId ? face.FamilyNames : face.FaceNames).ThrowsExactly<NotSupportedException>();
+        var names = nameId is 1 or preferredFamilyNameId ? face.FamilyNames : face.FaceNames;
+        await Assert.That(names).IsNotNull();
+        await Assert.That(names!.Count).IsEqualTo(1);
+        await Assert.That(GlyphTypefaceHostLocale.GetFirstText(names)).IsEqualTo("Name");
+        await Assert.That(names.ContainsKey(GlyphTypefaceHostLocale.GetUserDefaultCulture())).IsTrue();
     }
 }

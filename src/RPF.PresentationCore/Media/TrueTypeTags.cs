@@ -44,4 +44,7 @@ internal static class TrueTypeTags
 
     /// <summary>The PostScript table.</summary>
     internal const uint Post = 0x706F7374;
+
+    /// <summary>The compact font format table.</summary>
+    internal const uint Cff = 0x43464620;
 }

@@ -17,6 +17,15 @@ public sealed class GlyphTypefaceCffCidValidationTests
     /// <summary>A glyph that uses the second private context.</summary>
     private const ushort SecondGlyph = 2;
 
+    /// <summary>The tolerance of an outline coordinate, in device-independent units.</summary>
+    private const double OutlineTolerance = 0.02;
+
+    /// <summary>An off-diagonal matrix operand that adds the horizontal coordinate to the vertical one.</summary>
+    private const double ShearOperand = 0.001;
+
+    /// <summary>One half, the scale that undoes a doubling.</summary>
+    private const double Half = 0.5;
+
     /// <summary>Rejects malformed FDSelect data when first decoding a glyph.</summary>
     /// <param name="hex">The complete replacement FDSelect bytes.</param>
     /// <param name="reason">The intended structural fault.</param>
@@ -116,72 +125,88 @@ public sealed class GlyphTypefaceCffCidValidationTests
         await Assert.That(() => face.GetGlyphOutline(SecondGlyph, UnitsPerEm, 0)).ThrowsExactly<InvalidDataException>();
     }
 
-    /// <summary>Rejects FDSelect formats other than 0 or 3.</summary>
+    /// <summary>Rejects FDSelect formats that a CFF1 font does not have.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task UnsupportedSelectionFormatFailsAtFirstCffUse()
+    public async Task UnknownSelectionFormatFailsAtFirstCffUse()
     {
         byte[] format = [4];
         var face = CreateFace(CreateCffCid(useRanges: false, tableOverrides: (format, null, null)));
 
-        await Assert.That(() => face.AdvanceWidths[FirstGlyph]).ThrowsExactly<NotSupportedException>();
-        await Assert.That(() => face.GetGlyphOutline(FirstGlyph, UnitsPerEm, 0)).ThrowsExactly<NotSupportedException>();
+        await Assert.That(() => face.AdvanceWidths[FirstGlyph]).ThrowsExactly<InvalidDataException>();
+        await Assert.That(() => face.GetGlyphOutline(FirstGlyph, UnitsPerEm, 0)).ThrowsExactly<InvalidDataException>();
     }
 
-    /// <summary>Rejects Encoding entries in CID Top DICTs.</summary>
+    /// <summary>Reads CID fonts that carry an Encoding entry, which has no use in an OpenType font.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task EncodingEntryFailsAtFirstCffUse()
+    public async Task EncodingEntryIsIgnored()
     {
         var face = CreateFace(CreateCffCid(useRanges: false, options: new(IncludeEncoding: true)));
 
-        await Assert.That(() => face.AdvanceWidths[SecondGlyph]).ThrowsExactly<NotSupportedException>();
-        await Assert.That(() => face.GetGlyphOutline(SecondGlyph, UnitsPerEm, 0)).ThrowsExactly<NotSupportedException>();
+        await Assert.That(face.AdvanceWidths[SecondGlyph]).IsGreaterThan(0);
+        await Assert.That(face.GetGlyphOutline(SecondGlyph, UnitsPerEm, 0).IsEmpty()).IsFalse();
     }
 
-    /// <summary>Rejects Font DICT matrices outside RPF's bounded uniform profile.</summary>
+    /// <summary>Applies any Font DICT matrix, alone or combined with the Top DICT matrix, to the outline of a glyph.</summary>
     /// <param name="unitsPerEm">The head table's design units.</param>
     /// <param name="horizontalFactor">The horizontal matrix multiplier of the reciprocal design scale.</param>
     /// <param name="verticalFactor">The vertical matrix multiplier of the reciprocal design scale.</param>
-    /// <param name="shear">An off-diagonal matrix operand.</param>
-    /// <param name="translate">A translation matrix operand.</param>
-    /// <param name="explicitTop">Whether to emit an explicit identity Top DICT matrix.</param>
+    /// <param name="translate">The horizontal translation, in em.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments(6554, 1D, 1D, 0D, 0D, false)]
-    [Arguments(6554, .25, .25, 0D, 0D, false)]
-    [Arguments(1000, .5, .5, 0D, 0D, true)]
-    [Arguments(1000, 1D, .5, 0D, 0D, false)]
-    [Arguments(1000, 1D, 1D, .001, 0D, false)]
-    [Arguments(1000, 1D, 1D, 0D, 1D, false)]
-    [Arguments(1000, .50001, .50001, 0D, 0D, false)]
-    [Arguments(1000, 3D, 3D, 0D, 0D, false)]
-    public async Task UnsupportedFontDictionaryMatrixFailsAtFirstCffUse(
-        int unitsPerEm,
-        double horizontalFactor,
-        double verticalFactor,
-        double shear,
-        double translate,
-        bool explicitTop)
+    [Arguments(6554, 1D, 1D, 0D)]
+    [Arguments(6554, .25, .25, 0D)]
+    [Arguments(1000, 1D, .5, 0D)]
+    [Arguments(1000, 1D, 1D, 1D)]
+    [Arguments(1000, .50001, .50001, 0D)]
+    [Arguments(1000, 3D, 3D, 0D)]
+    public async Task FontDictionaryMatrixScalesAndTranslatesTheOutline(int unitsPerEm, double horizontalFactor, double verticalFactor, double translate)
     {
-        const byte zero = 139;
-        const byte escape = 12;
-        const byte fontMatrix = 7;
         var reciprocal = 1D / unitsPerEm;
-        var top = explicitTop ? CffFontMatrix(reciprocal, reciprocal) : null;
-        byte[] matrix =
-        [
-            .. CffReal(horizontalFactor * reciprocal), .. CffReal(shear), zero,
-            .. CffReal(verticalFactor * reciprocal), .. CffReal(translate), zero, escape, fontMatrix,
-        ];
-        var face = CreateFace(CreateCffCid(useRanges: false, options: new(Matrices: (top, null, matrix), DesignUnits: unitsPerEm)));
+        var baseline = CreateFace(CreateCffCid(useRanges: false, options: new(DesignUnits: unitsPerEm))).GetGlyphOutline(SecondGlyph, unitsPerEm, 0).Bounds;
+        var matrix = CreateFontMatrix(horizontalFactor * reciprocal, 0, verticalFactor * reciprocal, translate);
+        var face = CreateFace(CreateCffCid(useRanges: false, options: new(Matrices: (null, null, matrix), DesignUnits: unitsPerEm)));
 
-        await Assert.That(face.GlyphCount).IsEqualTo(GlyphCount);
-        await Assert.That(() => face.AdvanceWidths[SecondGlyph]).ThrowsExactly<NotSupportedException>();
-        await Assert.That(() => face.GetGlyphOutline(SecondGlyph, unitsPerEm, 0)).ThrowsExactly<NotSupportedException>();
+        var bounds = face.GetGlyphOutline(SecondGlyph, unitsPerEm, 0).Bounds;
+        await Assert.That(bounds.Width).IsEqualTo(baseline.Width * horizontalFactor).Within(OutlineTolerance);
+        await Assert.That(bounds.Height).IsEqualTo(baseline.Height * verticalFactor).Within(OutlineTolerance);
+        await Assert.That(bounds.X).IsEqualTo((baseline.X * horizontalFactor) + (translate * unitsPerEm)).Within(OutlineTolerance);
     }
 
-    /// <summary>Rejects explicit CID Top DICT shrink and expansion matrices at high design scales.</summary>
+    /// <summary>Shears the outline of a glyph with a Font DICT matrix that has an off-diagonal entry.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task FontDictionaryMatrixMayShearTheOutline()
+    {
+        const int unitsPerEm = 1000;
+        const double reciprocal = 1D / unitsPerEm;
+        var baseline = CreateFace(CreateCffCid(useRanges: false)).GetGlyphOutline(SecondGlyph, unitsPerEm, 0).Bounds;
+        var face = CreateFace(CreateCffCid(useRanges: false, options: new(Matrices: (null, null, CreateFontMatrix(reciprocal, ShearOperand, reciprocal, 0)))));
+
+        var bounds = face.GetGlyphOutline(SecondGlyph, unitsPerEm, 0).Bounds;
+        await Assert.That(bounds.Height).IsNotEqualTo(baseline.Height);
+        await Assert.That(bounds.Width).IsEqualTo(baseline.Width).Within(OutlineTolerance);
+    }
+
+    /// <summary>Concatenates the Font DICT matrix with the Top DICT matrix, so that two halves make the reciprocal of the design units.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task TopAndFontDictionaryMatricesAreConcatenated()
+    {
+        const int unitsPerEm = 1000;
+        const double reciprocal = 1D / unitsPerEm;
+        const double doubled = reciprocal + reciprocal;
+        var baseline = CreateFace(CreateCffCid(useRanges: false)).GetGlyphOutline(SecondGlyph, unitsPerEm, 0).Bounds;
+        var fontDictionary = CreateFontMatrix(Half, 0, Half, 0);
+        var face = CreateFace(CreateCffCid(useRanges: false, options: new(Matrices: (CffFontMatrix(doubled, doubled), null, fontDictionary))));
+
+        var bounds = face.GetGlyphOutline(SecondGlyph, unitsPerEm, 0).Bounds;
+        await Assert.That(bounds.Width).IsEqualTo(baseline.Width).Within(OutlineTolerance);
+        await Assert.That(bounds.Height).IsEqualTo(baseline.Height).Within(OutlineTolerance);
+    }
+
+    /// <summary>Reads a CID font with a Top DICT matrix at a high design scale through the table metrics, as for a font without a matrix.</summary>
     /// <param name="factor">The matrix's multiplier of the reciprocal design scale.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -191,15 +216,15 @@ public sealed class GlyphTypefaceCffCidValidationTests
     [Arguments(1.5)]
     [Arguments(2D)]
     [Arguments(4D)]
-    public async Task HighDesignScaleTopDictionaryMatrixFailsAtFirstCffUse(double factor)
+    public async Task HighDesignScaleTopDictionaryMatrixUsesTableMetrics(double factor)
     {
         const int unitsPerEm = 13_108;
         var diagonal = factor / unitsPerEm;
         var face = CreateFace(CreateCffCid(useRanges: true, options: new(Matrices: (CffFontMatrix(diagonal, diagonal), null, null), DesignUnits: unitsPerEm)));
 
         await Assert.That(face.GlyphCount).IsEqualTo(GlyphCount);
-        await Assert.That(() => face.AdvanceWidths[SecondGlyph]).ThrowsExactly<NotSupportedException>();
-        await Assert.That(() => face.GetGlyphOutline(SecondGlyph, unitsPerEm, 0)).ThrowsExactly<NotSupportedException>();
+        await Assert.That(face.AdvanceWidths[SecondGlyph]).IsGreaterThanOrEqualTo(0);
+        await Assert.That(face.GetGlyphOutline(SecondGlyph, unitsPerEm, 0).IsEmpty()).IsTrue();
     }
 
     /// <summary>Preserves the matrix-free CID profile above the Font DICT matrix limit.</summary>
@@ -252,5 +277,23 @@ public sealed class GlyphTypefaceCffCidValidationTests
         }
 
         return bytes;
+    }
+
+    /// <summary>Encodes a Font DICT matrix with a diagonal, a vertical shear and a horizontal translation.</summary>
+    /// <param name="horizontal">The horizontal scale.</param>
+    /// <param name="shear">The off-diagonal operand that shears the horizontal axis vertically.</param>
+    /// <param name="vertical">The vertical scale.</param>
+    /// <param name="translate">The horizontal translation, in em.</param>
+    /// <returns>The encoded FontMatrix entry.</returns>
+    private static byte[] CreateFontMatrix(double horizontal, double shear, double vertical, double translate)
+    {
+        const byte zero = 139;
+        const byte escape = 12;
+        const byte fontMatrix = 7;
+        return
+        [
+            .. CffReal(horizontal), .. CffReal(shear), zero,
+            .. CffReal(vertical), .. CffReal(translate), zero, escape, fontMatrix,
+        ];
     }
 }

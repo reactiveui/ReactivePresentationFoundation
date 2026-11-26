@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Globalization;
 
 namespace System.Windows.Media;
 
@@ -9,6 +10,33 @@ internal static class OpenTypeWindowsLocaleNames
 {
     /// <summary>The low ten bits that identify the primary Windows language.</summary>
     private const int PrimaryLanguageMask = 0x03FF;
+
+    /// <summary>The neutral language ID, which stands for the user default.</summary>
+    private const int NeutralLanguage = 0x0000;
+
+    /// <summary>The user default language ID.</summary>
+    private const int UserDefaultLanguage = 0x0400;
+
+    /// <summary>The system default language ID.</summary>
+    private const int SystemDefaultLanguage = 0x0800;
+
+    /// <summary>The default language ID of a custom locale.</summary>
+    private const int CustomDefaultLanguage = 0x0C00;
+
+    /// <summary>The user interface default language ID of a custom locale.</summary>
+    private const int CustomUiDefaultLanguage = 0x1400;
+
+    /// <summary>The first transient language ID.</summary>
+    private const int FirstTransientLanguage = 0x2000;
+
+    /// <summary>The last transient language ID.</summary>
+    private const int LastTransientLanguage = 0x4C00;
+
+    /// <summary>The locale name of an undetermined language.</summary>
+    private const string UndeterminedLocale = "und";
+
+    /// <summary>The locale name of an invariant host locale.</summary>
+    private const string InvariantHostLocale = "en-us";
 
     /// <summary>The ordinal first lowercase locale name for each corresponding entry in <see cref="LocaleIds"/>.</summary>
     private static readonly string[] Names =
@@ -133,19 +161,40 @@ internal static class OpenTypeWindowsLocaleNames
 
     /// <summary>Gets the first locale name used when DirectWrite orders a Windows name record.</summary>
     /// <param name="lcid">The Windows language ID from the name record.</param>
-    /// <param name="name">The fixed locale name, or <c>und</c> for an unrecognized ID.</param>
-    /// <returns>Whether the locale name is independent of the host locale.</returns>
-    internal static bool TryGetName(ushort lcid, out string name)
+    /// <returns>The locale name, <c>und</c> for an unrecognized or custom ID, or the name of the host locale for a default ID.</returns>
+    /// <remarks>
+    /// The language IDs that stand for a host setting (user default, system default, custom default and UI default) resolve against the
+    /// host locales of the process, as Windows resolves them; this rule is RPF's, because the result of DirectWrite for them cannot depend on the font.
+    /// An invariant host locale resolves to en-us.
+    /// </remarks>
+    internal static string GetName(ushort lcid)
     {
-        // Default, custom and transient locale IDs can depend on host settings.
-        if ((lcid & PrimaryLanguageMask) == 0 && lcid is <= 0x1400 or >= 0x2000 and <= 0x4C00)
+        if ((lcid & PrimaryLanguageMask) == 0 && lcid is <= CustomUiDefaultLanguage or >= FirstTransientLanguage and <= LastTransientLanguage)
         {
-            name = string.Empty;
-            return false;
+            return GetHostName(lcid);
         }
 
         var index = LocaleIds.BinarySearch(lcid);
-        name = index >= 0 ? Names[index] : "und";
-        return true;
+        return index >= 0 ? Names[index] : UndeterminedLocale;
+    }
+
+    /// <summary>Resolves a language ID that depends on the host settings.</summary>
+    /// <param name="lcid">The default, custom or transient language ID.</param>
+    /// <returns>The lowercase locale name.</returns>
+    private static string GetHostName(ushort lcid)
+    {
+        var culture = lcid switch
+        {
+            SystemDefaultLanguage => CultureInfo.InstalledUICulture,
+            CustomDefaultLanguage or CustomUiDefaultLanguage => CultureInfo.CurrentUICulture,
+            UserDefaultLanguage or NeutralLanguage => CultureInfo.CurrentCulture,
+            _ => null,
+        };
+        if (culture is null)
+        {
+            return UndeterminedLocale;
+        }
+
+        return culture.Name.Length == 0 ? InvariantHostLocale : culture.Name.ToLowerInvariant();
     }
 }

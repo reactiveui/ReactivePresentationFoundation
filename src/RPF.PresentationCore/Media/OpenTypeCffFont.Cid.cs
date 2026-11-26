@@ -26,7 +26,7 @@ internal sealed partial class OpenTypeCffFont
     /// <param name="charStrings">The CharStrings INDEX range.</param>
     /// <param name="charsetOffset">The custom CID charset offset.</param>
     /// <param name="metrics">The validated SFNT metrics.</param>
-    /// <param name="topDesignScale">The scale of an explicit Top DICT FontMatrix, when present.</param>
+    /// <param name="topMatrix">The explicit Top DICT FontMatrix, when present.</param>
     /// <returns>The selected Font DICT settings for each glyph.</returns>
     private static CidDictionaries ReadCidDictionaries(
         ReadOnlySpan<byte> data,
@@ -35,7 +35,7 @@ internal sealed partial class OpenTypeCffFont
         (int Start, int End) charStrings,
         int charsetOffset,
         OpenTypeFontMetrics metrics,
-        double? topDesignScale)
+        EmMatrix? topMatrix)
     {
         const int maximumDictionaries = byte.MaxValue + 1;
         var arrayEnd = cid.ArrayOffset;
@@ -53,14 +53,15 @@ internal sealed partial class OpenTypeCffFont
         Dictionary<int, Index> localSubroutines = [];
         for (var i = 0; i < dictionaries.Length; i++)
         {
-            var (range, designScale) = ReadFontDict(fontDictionaries.Get(data, i), dataStart, data.Length, cid.MaximumSid, metrics.UnitsPerEm, topDesignScale);
+            var (range, fontMatrix) = ReadFontDict(fontDictionaries.Get(data, i), dataStart, data.Length, cid.MaximumSid);
             ref var dictionary = ref CollectionsMarshal.GetValueRefOrAddDefault(privateDictionaries, range, out var exists);
             if (!exists)
             {
                 dictionary = ReadCidPrivateDictionary(data, range, ranges, localSubroutines);
             }
 
-            dictionaries[i] = new(dictionary.LocalSubroutines, dictionary.Settings, designScale);
+            var design = ResolveDesign(topMatrix, fontMatrix, metrics.UnitsPerEm, omittedIsDesignUnits: true);
+            dictionaries[i] = new(dictionary.LocalSubroutines, dictionary.Settings, design.Scale, design.Matrix);
         }
 
         return new(selection, dictionaries);
@@ -71,22 +72,17 @@ internal sealed partial class OpenTypeCffFont
     /// <param name="dataStart">The first byte after the initial indexes.</param>
     /// <param name="dataLength">The length of the CFF table.</param>
     /// <param name="maximumSid">The highest valid string identifier.</param>
-    /// <param name="unitsPerEm">The units per em from the OpenType head table.</param>
-    /// <param name="topDesignScale">The scale of an explicit Top DICT FontMatrix, when present.</param>
-    /// <returns>The validated Private DICT range and the effective glyph scale.</returns>
-    private static ((int Offset, int Length) PrivateRange, double DesignScale) ReadFontDict(
+    /// <returns>The validated Private DICT range and the explicit Font DICT matrix, when present.</returns>
+    private static ((int Offset, int Length) PrivateRange, EmMatrix? Matrix) ReadFontDict(
         ReadOnlySpan<byte> data,
         int dataStart,
         int dataLength,
-        int maximumSid,
-        ushort unitsPerEm,
-        double? topDesignScale)
+        int maximumSid)
     {
-        const int maximumFontMatrixUnitsPerEm = 6_553;
         Span<double> operands = stackalloc double[MaximumOperands];
         var reader = new DictReader(data);
         (int Offset, int Length) range = default;
-        var designScale = topDesignScale ?? 1;
+        EmMatrix? matrix = null;
         while (reader.TryRead(operands, out var operation, out var count))
         {
             if (operation == DictOperator.Private)
@@ -104,20 +100,12 @@ internal sealed partial class OpenTypeCffFont
 
             if (operation == DictOperator.FontMatrix)
             {
-                if (topDesignScale.HasValue || unitsPerEm > maximumFontMatrixUnitsPerEm)
-                {
-                    throw new NotSupportedException("CFF Font DICT matrices require an omitted Top DICT matrix and at most 6553 units per em.");
-                }
-
-                designScale = ReadFontMatrixScale(operands[..count], unitsPerEm);
-                continue;
+                matrix = ReadEmMatrix(operands[..count]);
             }
-
-            throw new NotSupportedException("Unsupported CFF Font DICT operator.");
         }
 
         Require(range.Offset != 0, "Missing CFF Font DICT Private entry.");
-        return (range, designScale);
+        return (range, matrix);
     }
 
     /// <summary>Reads a CID Private DICT and its optional local subroutine INDEX.</summary>
@@ -206,7 +194,7 @@ internal sealed partial class OpenTypeCffFont
     /// <param name="dictionaryCount">The number of Font DICTs.</param>
     /// <param name="length">The validated byte length of FDSelect.</param>
     /// <returns>The Font DICT index for each glyph.</returns>
-    private static byte[] ReadFdSelect(ReadOnlySpan<byte> data, int glyphCount, int dictionaryCount, out int length)
+    private static ushort[] ReadFdSelect(ReadOnlySpan<byte> data, int glyphCount, int dictionaryCount, out int length)
     {
         const int rangeFormat = 3;
         var format = ReadByte(ref data);
@@ -217,18 +205,20 @@ internal sealed partial class OpenTypeCffFont
 
         if (format != 0)
         {
-            throw new NotSupportedException("Only CFF FDSelect formats 0 and 3 are supported.");
+            throw new InvalidDataException("A CFF1 FDSelect has format 0 or 3.");
         }
 
         Require(data.Length >= glyphCount, "Truncated CFF FDSelect.");
         var glyphs = data[..glyphCount];
-        foreach (var dictionary in glyphs)
+        var selected = new ushort[glyphCount];
+        for (var i = 0; i < selected.Length; i++)
         {
-            Require(dictionary < dictionaryCount, "Invalid CFF FDSelect dictionary index.");
+            Require(glyphs[i] < dictionaryCount, "Invalid CFF FDSelect dictionary index.");
+            selected[i] = glyphs[i];
         }
 
         length = sizeof(byte) + glyphCount;
-        return glyphs.ToArray();
+        return selected;
     }
 
     /// <summary>Expands contiguous format 3 ranges into a bounded lookup by glyph ID.</summary>
@@ -237,7 +227,7 @@ internal sealed partial class OpenTypeCffFont
     /// <param name="dictionaryCount">The number of Font DICTs.</param>
     /// <param name="length">The total length of FDSelect, including its format byte.</param>
     /// <returns>The Font DICT index for each glyph.</returns>
-    private static byte[] ReadFdSelectRanges(ReadOnlySpan<byte> data, int glyphCount, int dictionaryCount, out int length)
+    private static ushort[] ReadFdSelectRanges(ReadOnlySpan<byte> data, int glyphCount, int dictionaryCount, out int length)
     {
         const int rangeSize = sizeof(ushort) + sizeof(byte);
         Require(data.Length >= sizeof(ushort), "Truncated CFF FDSelect range count.");
@@ -249,7 +239,7 @@ internal sealed partial class OpenTypeCffFont
 
         var range = data[sizeof(ushort)..];
         Require(BinaryPrimitives.ReadUInt16BigEndian(range) == 0, "CFF FDSelect ranges must start at glyph 0.");
-        var selection = new byte[glyphCount];
+        var selection = new ushort[glyphCount];
         var firstGlyph = 0;
         for (var i = 0; i < rangeCount; i++)
         {
@@ -322,19 +312,12 @@ internal sealed partial class OpenTypeCffFont
             {
                 _hasMetadata = true;
             }
-            else
-            {
-                throw new NotSupportedException("Unsupported CFF CID Top DICT operator.");
-            }
         }
 
         /// <summary>Checks the required CID entries after reading the Top DICT.</summary>
         /// <param name="charsetOffset">The charset selector.</param>
         /// <param name="privateOffset">The Top DICT Private offset.</param>
-        /// <param name="hasEncoding">Whether the Top DICT supplies an Encoding entry.</param>
-        /// <param name="unitsPerEm">The units per em from the OpenType head table.</param>
-        /// <param name="designScale">The scale of an explicit Top DICT FontMatrix, when present.</param>
-        internal readonly void Validate(int charsetOffset, int privateOffset, bool hasEncoding, ushort unitsPerEm, double? designScale)
+        internal readonly void Validate(int charsetOffset, int privateOffset)
         {
             var hasFontDictionaries = ArrayOffset != 0 || SelectOffset != 0;
             if (!hasFontDictionaries && !_hasRos && !_hasMetadata)
@@ -342,38 +325,13 @@ internal sealed partial class OpenTypeCffFont
                 return;
             }
 
-            if (!hasFontDictionaries)
-            {
-                throw new NotSupportedException("CID-keyed CFF requires FDArray and FDSelect.");
-            }
-
             Require(_hasRos && ArrayOffset != 0 && SelectOffset != 0, "Missing CFF ROS, FDArray, or FDSelect.");
             Require(charsetOffset > LastPredefinedCharset && privateOffset == 0, "Invalid CFF CID charset or Top DICT Private entry.");
-            ValidateProfile(hasEncoding, unitsPerEm, designScale);
-        }
-
-        /// <summary>Checks the supported CID Top DICT encoding and matrix profiles.</summary>
-        /// <param name="hasEncoding">Whether the Top DICT supplies an Encoding entry.</param>
-        /// <param name="unitsPerEm">The units per em from the OpenType head table.</param>
-        /// <param name="designScale">The scale of an explicit Top DICT FontMatrix, when present.</param>
-        private static void ValidateProfile(bool hasEncoding, ushort unitsPerEm, double? designScale)
-        {
-            if (hasEncoding)
-            {
-                throw new NotSupportedException("CFF CID fonts with an explicit Encoding are unsupported.");
-            }
-
-            if (designScale is null or 1 || unitsPerEm <= MaximumOutlineUnitsPerEm)
-            {
-                return;
-            }
-
-            throw new NotSupportedException("High units per em with a nonidentity CFF Top DICT matrix require a name-keyed font.");
         }
     }
 
     /// <summary>The Font DICT selection and its validated glyph settings.</summary>
     /// <param name="GlyphSelection">The Font DICT index for each glyph ID.</param>
     /// <param name="Dictionaries">The glyph settings for each Font DICT.</param>
-    private sealed record CidDictionaries(byte[] GlyphSelection, GlyphDictionary[] Dictionaries);
+    private sealed record CidDictionaries(ushort[] GlyphSelection, GlyphDictionary[] Dictionaries);
 }

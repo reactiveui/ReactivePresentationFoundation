@@ -88,12 +88,13 @@ internal sealed partial class OpenTypeFontMetrics
             bearings[i] = BinaryPrimitives.ReadInt16BigEndian(hmtx[bearingOffset..]);
         }
 
-        var cmap = SelectCharacterMap(GetTable(data, tables, 0x636D6170, DWordSize), U32(data, directoryOffset) == TrueTypeSignature, out var symbolMap);
-        var format = U16(cmap, 0);
-        var constantGroups = format == ConstantMapFormat;
-        return format == BmpMapFormat
-            ? new(unitsPerEm, advances, bearings, ReadBmp(cmap, glyphCount, symbolMap), [], symbolMap, false)
-            : new(unitsPerEm, advances, bearings, null, ReadGroups(cmap, glyphCount, symbolMap, constantGroups), symbolMap, constantGroups);
+        if (!tables.TryGetValue(CmapTag, out var cmapRange) || cmapRange.Length < DWordSize)
+        {
+            return new(unitsPerEm, advances, bearings, null, [], false, false);
+        }
+
+        var cmap = SelectCharacterMap(data.Slice(cmapRange.Offset, cmapRange.Length), U32(data, directoryOffset) is TrueTypeSignature or AppleTrueTypeSignature, out var symbolMap, out var macintosh);
+        return CreateWithCharacterMap(unitsPerEm, advances, bearings, cmap, glyphCount, symbolMap, macintosh);
     }
 
     /// <summary>Reads and bounds-checks the SFNT table directory.</summary>
@@ -195,9 +196,11 @@ internal sealed partial class OpenTypeFontMetrics
     /// <param name="cmap">The complete cmap table.</param>
     /// <param name="isTrueType">Whether the standalone font has a TrueType signature.</param>
     /// <param name="symbolMap">Whether the selected map uses Windows symbol aliases.</param>
+    /// <param name="macintosh">Whether the selected map assigns Macintosh Roman codes.</param>
     /// <returns>The selected subtable, limited to its declared size.</returns>
-    private static ReadOnlySpan<byte> SelectCharacterMap(ReadOnlySpan<byte> cmap, bool isTrueType, out bool symbolMap)
+    private static ReadOnlySpan<byte> SelectCharacterMap(ReadOnlySpan<byte> cmap, bool isTrueType, out bool symbolMap, out bool macintosh)
     {
+        macintosh = false;
         Require(U16(cmap, 0) == 0);
         var count = U16(cmap, WordSize);
         var recordsEnd = CmapHeaderSize + (EncodingRecordSize * count);
@@ -211,12 +214,12 @@ internal sealed partial class OpenTypeFontMetrics
             var selected = mixedMap.Format == ConstantMapFormat
                 ? GetConstantMapSpan(cmap, recordsEnd, mixedMap.Offset)
                 : cmap[mixedMap.Offset..];
-            return ValidateSelectedCharacterMap(selected, symbolMap);
+            return ValidateSelectedCharacterMap(selected);
         }
 
         if (directory.HasConstant && FindPreferredConstantMap(cmap, recordsEnd) is int constantOffset)
         {
-            return ValidateSelectedCharacterMap(GetConstantMapSpan(cmap, recordsEnd, constantOffset), symbolMap);
+            return ValidateSelectedCharacterMap(GetConstantMapSpan(cmap, recordsEnd, constantOffset));
         }
 
         var selectedOffset = directory.UnicodeOffset;
@@ -226,10 +229,10 @@ internal sealed partial class OpenTypeFontMetrics
         }
         else if (selectedOffset == 0)
         {
-            throw new NotSupportedException("A supported Unicode cmap in format 4, 12 or 13 is required.");
+            return SelectAlternateCharacterMap(cmap, recordsEnd, out macintosh);
         }
 
-        return ValidateSelectedCharacterMap(cmap[selectedOffset..], symbolMap);
+        return ValidateSelectedCharacterMap(cmap[selectedOffset..]);
     }
 
     /// <summary>Validates the directory and records the candidates for character map selection.</summary>
@@ -349,19 +352,21 @@ internal sealed partial class OpenTypeFontMetrics
 
     /// <summary>Validates a selected character map and limits it to its declared length.</summary>
     /// <param name="selected">The selected subtable and any trailing table data.</param>
-    /// <param name="symbolMap">Whether the selected subtable is a Windows symbol map.</param>
     /// <returns>The selected subtable, limited to its declared size.</returns>
-    private static ReadOnlySpan<byte> ValidateSelectedCharacterMap(ReadOnlySpan<byte> selected, bool symbolMap)
+    private static ReadOnlySpan<byte> ValidateSelectedCharacterMap(ReadOnlySpan<byte> selected)
     {
+        Require(selected.Length >= WordSize);
         var selectedFormat = U16(selected, 0);
-        if (selectedFormat is not (BmpMapFormat or FullMapFormat) && (symbolMap || selectedFormat != ConstantMapFormat))
+        if (!IsKnownMapFormat(selectedFormat))
         {
-            throw new NotSupportedException("A Windows symbol cmap in format 4 or 12 is required.");
+            // A subtable in a format without a character-to-glyph meaning (such as format 14) leaves the face without a character map.
+            return default;
         }
 
-        Require(selected.Length >= (selectedFormat == BmpMapFormat ? DWordSize : TwoDWordSize));
-        var length = selectedFormat == BmpMapFormat ? U16(selected, WordSize) : U32(selected, DWordSize);
-        Require(length >= GroupArrayOffset && length <= selected.Length);
+        var wordLength = selectedFormat is BmpMapFormat or ByteMapFormat or TrimmedMapFormat;
+        Require(selected.Length >= (wordLength ? DWordSize : TwoDWordSize));
+        var length = wordLength ? U16(selected, WordSize) : U32(selected, DWordSize);
+        Require(length >= GetMapHeaderSize(selectedFormat) && length <= selected.Length);
         return selected[..(int)length];
     }
 
@@ -469,10 +474,7 @@ internal sealed partial class OpenTypeFontMetrics
     {
         Require(directoryOffset >= 0 && directoryOffset <= data.Length - SfntHeaderSize);
         var signature = U32(data, directoryOffset);
-        if (signature is not (TrueTypeSignature or OpenTypeCffSignature))
-        {
-            throw new NotSupportedException("Only TrueType and OpenType SFNT faces are supported.");
-        }
+        Require(signature is TrueTypeSignature or AppleTrueTypeSignature or OpenTypeCffSignature);
 
         var count = U16(data, directoryOffset + DWordSize);
         var entriesStart = directoryOffset + SfntHeaderSize;

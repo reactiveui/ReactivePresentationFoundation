@@ -48,7 +48,6 @@ internal sealed partial class OpenTypeFontNames
     /// <param name="decodeMacRoman">Whether to decode the supported subset of Macintosh Roman names.</param>
     /// <returns>The immutable naming snapshot; absence is distinguished from an empty table.</returns>
     /// <exception cref="InvalidDataException">Consumed data is malformed or the decoded-text budget is exceeded.</exception>
-    /// <exception cref="NotSupportedException">The container or name format is unsupported.</exception>
     internal static OpenTypeFontNames Parse(ReadOnlySpan<byte> data, int maximumDecodedCharacters, int directoryOffset = 0, bool decodeMacRoman = false)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumDecodedCharacters);
@@ -61,10 +60,7 @@ internal sealed partial class OpenTypeFontNames
         var table = data.Slice(range.Offset, range.Length);
         Require(table.Length >= HeaderLength);
         var format = U16(table, 0);
-        if (format > 1)
-        {
-            throw new NotSupportedException("The OpenType name table format is unsupported.");
-        }
+        Require(format <= 1);
 
         var count = U16(table, CountOffset);
         var recordsEnd = HeaderLength + (RecordLength * count);

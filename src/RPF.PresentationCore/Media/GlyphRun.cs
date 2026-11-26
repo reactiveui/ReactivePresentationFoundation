@@ -92,19 +92,17 @@ public class GlyphRun : ISupportInitialize
     /// <summary>The optional device font name.</summary>
     private string _deviceFontName;
 
-    /// <summary>Initializes a new instance of the <see cref="GlyphRun"/> class.</summary>
+    /// <summary>Initializes a new instance of the <see cref="GlyphRun"/> class with the system display scale.</summary>
     [SuppressMessage("Style", "SST2310", Justification = "WPF retains this obsolete constructor for compatibility.")]
     [Obsolete("Use the PixelsPerDip override", false)]
-    public GlyphRun()
-    {
-    }
+    public GlyphRun() => _pixelsPerDip = (float)TextDpi.DefaultPixelsPerDip;
 
     /// <summary>Initializes a new instance of the <see cref="GlyphRun"/> class.</summary>
     /// <param name="pixelsPerDip">The display scale.</param>
     public GlyphRun(float pixelsPerDip) => _pixelsPerDip = pixelsPerDip;
 
     /// <summary>Initializes a new instance of the <see cref="GlyphRun"/> class from caller-owned glyph and text lists.</summary>
-    /// <remarks>RPF currently uses a display scale of one for this legacy overload rather than querying system desktop DPI.</remarks>
+    /// <remarks>The display scale is the system scale the platform published for the process, or one before a platform did.</remarks>
     /// <param name="glyphTypeface">The font face.</param>
     /// <param name="bidiLevel">The bidirectional nesting level.</param>
     /// <param name="isSideways">Whether the glyphs use sideways positioning.</param>
@@ -137,7 +135,21 @@ public class GlyphRun : ISupportInitialize
         IList<ushort> clusterMap,
         IList<bool> caretStops,
         XmlLanguage language)
-        : this(glyphTypeface, bidiLevel, isSideways, renderingEmSize, 1, glyphIndices, baselineOrigin, advanceWidths, glyphOffsets, characters, deviceFontName, clusterMap, caretStops, language)
+        : this(
+            glyphTypeface,
+            bidiLevel,
+            isSideways,
+            renderingEmSize,
+            (float)TextDpi.DefaultPixelsPerDip,
+            glyphIndices,
+            baselineOrigin,
+            advanceWidths,
+            glyphOffsets,
+            characters,
+            deviceFontName,
+            clusterMap,
+            caretStops,
+            language)
     {
     }
 
@@ -627,12 +639,11 @@ public class GlyphRun : ISupportInitialize
     /// <summary>Obtains the combined vector outlines of the glyphs at their baseline positions.</summary>
     /// <returns>A nonzero-fill geometry group, or <see cref="Geometry.Empty"/> when the run has no outlines.</returns>
     /// <remarks>
-    /// Glyph outlines retain the supported font-format limits of <see cref="GlyphTypeface.GetGlyphOutline"/>.
-    /// Vector normalization approximates curves and uses finite coordinate precision. Nonempty source outlines that normalize to empty are unsupported,
-    /// including degenerate or cancelling contours.
+    /// Glyph outlines are those of <see cref="GlyphTypeface.GetGlyphOutline"/>.
+    /// Vector normalization approximates curves and uses finite coordinate precision. Outlines that normalize to empty, such as
+    /// degenerate or cancelling contours, add nothing to the geometry.
     /// </remarks>
     /// <exception cref="InvalidOperationException">The glyph run is not fully initialized.</exception>
-    /// <exception cref="NotSupportedException">An outline is outside the supported subset.</exception>
     public Geometry BuildGeometry()
     {
         const double relativeFlatteningTolerance = 0.01;
@@ -674,7 +685,8 @@ public class GlyphRun : ISupportInitialize
             var outlinedGeometry = geometry.GetOutlinedPathGeometry(relativeFlatteningTolerance, ToleranceType.Relative);
             if (outlinedGeometry.IsEmpty())
             {
-                throw new NotSupportedException("A nonempty glyph outline that normalizes to empty is not supported.");
+                // A degenerate or cancelling contour leaves no area; the glyph adds nothing to the run geometry.
+                continue;
             }
 
             accumulatedGeometry ??= new GeometryGroup { FillRule = FillRule.Nonzero };

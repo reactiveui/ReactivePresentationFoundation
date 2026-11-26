@@ -40,6 +40,9 @@ internal static class OpenTypeFontVersionStrings
     /// <summary>The storage-relative string offset field within a name record.</summary>
     private const int StringOffsetOffset = 10;
 
+    /// <summary>The Unicode platform identifier.</summary>
+    private const int UnicodePlatform = 0;
+
     /// <summary>The Macintosh platform identifier.</summary>
     private const int MacintoshPlatform = 1;
 
@@ -67,7 +70,6 @@ internal static class OpenTypeFontVersionStrings
     /// <param name="directoryOffset">The selected SFNT directory offset in the font bytes.</param>
     /// <returns>The matching strings with their locale names, or an empty array when none are present.</returns>
     /// <exception cref="InvalidDataException">The SFNT directory or name record array is malformed.</exception>
-    /// <exception cref="NotSupportedException">The font container is unsupported or a locale depends on host settings.</exception>
     internal static (string LocaleName, string Text)[] Parse(ReadOnlySpan<byte> data, ushort nameId, int directoryOffset = 0)
     {
         var tables = OpenTypeFontMetrics.ReadDirectory(data, directoryOffset);
@@ -91,6 +93,7 @@ internal static class OpenTypeFontVersionStrings
         var storage = ReadWord(table, StorageOffset);
         var names = new SortedDictionary<string, string>(StringComparer.Ordinal);
         string? macintoshName = null;
+        string? unicodeName = null;
         for (var offset = HeaderLength; offset < recordsEnd; offset += RecordLength)
         {
             var record = table.Slice(offset, RecordLength);
@@ -99,13 +102,14 @@ internal static class OpenTypeFontVersionStrings
                 continue;
             }
 
-            macintoshName = CollectName(names, record, bytes, macintoshName);
+            CollectName(names, record, bytes, ref macintoshName, ref unicodeName);
         }
 
-        // The first Macintosh English record is a fallback for Windows English (United States).
-        if (macintoshName is not null)
+        // The first Macintosh English record, or else the first Unicode platform record, is a fallback for Windows English (United States).
+        var fallbackName = macintoshName ?? unicodeName;
+        if (fallbackName is not null)
         {
-            _ = names.TryAdd(MacintoshEnglishLocale, macintoshName);
+            _ = names.TryAdd(MacintoshEnglishLocale, fallbackName);
         }
 
         var result = new (string LocaleName, string Text)[names.Count];
@@ -119,31 +123,43 @@ internal static class OpenTypeFontVersionStrings
         return result;
     }
 
-    /// <summary>Collects a supported name and preserves the first Macintosh English fallback.</summary>
+    /// <summary>Collects a supported name and preserves the first Macintosh English and Unicode platform fallbacks.</summary>
     /// <param name="names">The names already collected in physical record order.</param>
     /// <param name="record">The complete name record.</param>
     /// <param name="bytes">The encoded name.</param>
-    /// <param name="macintoshName">The previously collected Macintosh English name.</param>
-    /// <returns>The first Macintosh English name, if found.</returns>
-    private static string? CollectName(
+    /// <param name="macintoshName">The first Macintosh English name found so far, updated when this record is the first.</param>
+    /// <param name="unicodeName">The first Unicode platform name found so far, updated when this record is the first.</param>
+    private static void CollectName(
         SortedDictionary<string, string> names,
         ReadOnlySpan<byte> record,
         ReadOnlySpan<byte> bytes,
-        string? macintoshName)
+        ref string? macintoshName,
+        ref string? unicodeName)
     {
         var platform = ReadWord(record, 0);
         var encoding = ReadWord(record, EncodingOffset);
         var language = ReadWord(record, LanguageOffset);
-        if (platform == WindowsPlatform && encoding is <= WindowsLastLegacyEncoding or WindowsFullEncoding && language != InvariantWindowsLanguage)
+        if (IsWindowsName(platform, encoding, language))
         {
             AddWindowsName(names, language, bytes);
-            return macintoshName;
         }
-
-        return platform == MacintoshPlatform && encoding == 0 && language == 0
-            ? macintoshName ?? DecodeMacintoshName(bytes)
-            : macintoshName;
+        else if (platform == MacintoshPlatform && encoding == 0 && language == 0)
+        {
+            macintoshName ??= DecodeMacintoshName(bytes);
+        }
+        else if (platform == UnicodePlatform)
+        {
+            unicodeName ??= DecodeWindowsName(bytes);
+        }
     }
+
+    /// <summary>Checks whether the record identifies a name that DirectWrite considers for Windows locales.</summary>
+    /// <param name="platform">The record platform identifier.</param>
+    /// <param name="encoding">The record encoding identifier.</param>
+    /// <param name="language">The record language identifier.</param>
+    /// <returns>Whether the record is a Windows name.</returns>
+    private static bool IsWindowsName(ushort platform, ushort encoding, ushort language) =>
+        platform == WindowsPlatform && encoding is <= WindowsLastLegacyEncoding or WindowsFullEncoding && language != InvariantWindowsLanguage;
 
     /// <summary>Adds the first supported Windows record for each of its locale names.</summary>
     /// <param name="names">The names already collected in physical record order.</param>
@@ -151,11 +167,7 @@ internal static class OpenTypeFontVersionStrings
     /// <param name="bytes">The encoded name.</param>
     private static void AddWindowsName(SortedDictionary<string, string> names, ushort language, ReadOnlySpan<byte> bytes)
     {
-        if (!OpenTypeWindowsLocaleNames.TryGetName(language, out var locale))
-        {
-            throw new NotSupportedException("The OpenType font contains a name whose locale depends on host settings.");
-        }
-
+        var locale = OpenTypeWindowsLocaleNames.GetName(language);
         var alias = OpenTypeWindowsLocaleAliases.GetAlias(language);
         if (alias is not null && names.ContainsKey(alias))
         {

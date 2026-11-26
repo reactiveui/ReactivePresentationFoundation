@@ -57,9 +57,9 @@ internal sealed class TrueTypeTableDirectory
     /// <summary>Copies a required table.</summary>
     /// <param name="tag">The table tag.</param>
     /// <returns>The table bytes.</returns>
-    /// <exception cref="NotSupportedException">The font has no such table.</exception>
+    /// <exception cref="InvalidDataException">The font has no such table.</exception>
     internal byte[] Require(uint tag) =>
-        Find(tag) ?? throw new NotSupportedException("Only fonts with TrueType outlines can be subset.");
+        Find(tag) ?? throw new InvalidDataException("The font lacks a table that a subset needs.");
 
     /// <summary>Reads and validates one table record.</summary>
     /// <param name="record">The record offset.</param>

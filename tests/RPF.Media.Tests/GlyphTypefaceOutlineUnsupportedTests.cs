@@ -10,16 +10,19 @@ namespace RPF.Media.Tests;
 /// <summary>Checks the documented boundary of bounded glyph outline support.</summary>
 public sealed class GlyphTypefaceOutlineUnsupportedTests
 {
-    /// <summary>Scaled offsets with nonidentity composite transforms fail explicitly.</summary>
+    /// <summary>Scaled offsets with nonidentity composite transforms pass through the component matrix and draw the component.</summary>
     /// <param name="glyphIndex">The composite glyph index.</param>
     /// <returns>The asynchronous assertion.</returns>
     [Test]
     [Arguments(3)]
     [Arguments(4)]
-    public async Task ScaledOffsetsOnNonidentityCompositesReportTheirBoundary(ushort glyphIndex)
+    public async Task ScaledOffsetsOnNonidentityCompositesDrawTheComponent(ushort glyphIndex)
     {
         var face = new GlyphTypeface(new GlyphTypefaceContractTests.FontFixture(ControlledTrueTypeFont.Create()).Uri);
-        await Assert.That(() => face.GetGlyphOutline(glyphIndex, 1, 0)).ThrowsExactly<NotSupportedException>();
+        var outline = face.GetGlyphOutline(glyphIndex, ControlledTrueTypeFont.UnitsPerEm, 0);
+        await Assert.That(outline.IsEmpty()).IsFalse();
+        await Assert.That(outline.Bounds.Width).IsGreaterThan(0);
+        await Assert.That(outline.Bounds.Height).IsGreaterThan(0);
     }
 
     /// <summary>Positive sizes outside the verified finite normal-scale range fail explicitly.</summary>

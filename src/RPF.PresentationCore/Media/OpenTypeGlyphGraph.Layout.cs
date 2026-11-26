@@ -11,6 +11,9 @@ internal sealed partial class OpenTypeGlyphGraph
     /// <summary>The required TrueType SFNT and maximum-profile version.</summary>
     private const uint TrueTypeVersion = 0x00010000;
 
+    /// <summary>The Apple TrueType SFNT signature.</summary>
+    private const uint AppleTrueTypeVersion = 0x74727565;
+
     /// <summary>The head table tag.</summary>
     private const uint HeadTag = 0x68656164;
 

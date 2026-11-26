@@ -90,7 +90,6 @@ internal sealed class OpenTypeFontGlyphBounds
     /// <param name="glyphCount">The number of glyphs in the font.</param>
     /// <param name="directoryOffset">The selected SFNT directory offset in the font bytes.</param>
     /// <returns>A reader with cached table ranges.</returns>
-    /// <exception cref="NotSupportedException">The font is not a supported TrueType font.</exception>
     /// <exception cref="InvalidDataException">The directory or required header is malformed.</exception>
     internal static OpenTypeFontGlyphBounds Create(byte[] data, int glyphCount, int directoryOffset = 0)
     {
@@ -99,7 +98,7 @@ internal sealed class OpenTypeFontGlyphBounds
         var tables = OpenTypeFontMetrics.ReadDirectory(data, directoryOffset);
         if (BinaryPrimitives.ReadUInt32BigEndian(data.AsSpan(directoryOffset)) == CffSignature)
         {
-            throw new NotSupportedException("CFF glyph bounds are not supported.");
+            throw new InvalidDataException("A font with PostScript outlines has no CFF or CFF2 table that describes its glyph bounds.");
         }
 
         var head = OpenTypeFontMetrics.GetTable(data, tables, HeadTag, LocationFormatOffset + WordSize);

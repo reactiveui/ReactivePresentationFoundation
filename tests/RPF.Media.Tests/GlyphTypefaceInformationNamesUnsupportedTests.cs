@@ -9,12 +9,12 @@ using InformationNameId = RPF.FontOracle.ControlledTrueTypeFont.InformationNameI
 
 namespace RPF.Media.Tests;
 
-/// <summary>Checks the host-dependent locale boundary for informational names.</summary>
+/// <summary>Checks the names of the informational records whose language depends on the host.</summary>
 public sealed class GlyphTypefaceInformationNamesUnsupportedTests
 {
-    /// <summary>A user-dependent locale does not silently acquire an unrelated fixed key.</summary>
+    /// <summary>A record whose language is the user default is reported once, under the host locale.</summary>
     /// <param name="nameId">The informational OpenType name identifier.</param>
-    /// <returns>The asynchronous assertion.</returns>
+    /// <returns>The asynchronous assertions.</returns>
     [Test]
     [Arguments(0)]
     [Arguments(7)]
@@ -25,12 +25,15 @@ public sealed class GlyphTypefaceInformationNamesUnsupportedTests
     [Arguments(12)]
     [Arguments(13)]
     [Arguments(19)]
-    public async Task UserDependentLocalesReportUnsupportedSelection(int nameId)
+    public async Task UserDefaultLanguageResolvesToTheHostLocale(int nameId)
     {
         var bytes = ControlledTrueTypeFont.CreateFamilyNames([new(nameId, "Name", Language: 0)]);
         var face = new GlyphTypeface(new GlyphTypefaceContractTests.FontFixture(bytes).Uri);
 
-        await Assert.That(() => GetNames(face, nameId)).ThrowsExactly<NotSupportedException>();
+        var names = GetNames(face, nameId);
+        await Assert.That(names.Count).IsEqualTo(1);
+        await Assert.That(GlyphTypefaceHostLocale.GetFirstText(names)).IsEqualTo("Name");
+        await Assert.That(names.ContainsKey(GlyphTypefaceHostLocale.GetUserDefaultCulture())).IsTrue();
     }
 
     /// <summary>Chooses the WPF property corresponding to the independent name identifier.</summary>

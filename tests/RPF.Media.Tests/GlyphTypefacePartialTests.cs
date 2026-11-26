@@ -14,10 +14,10 @@ public sealed class GlyphTypefacePartialTests
     /// <summary>A simulation value outside the four WPF combinations.</summary>
     private const int UndefinedSimulation = 4;
 
-    /// <summary>CFF bearing lookup fails explicitly while other supported font metrics remain available.</summary>
+    /// <summary>A PostScript-outline font without a CFF or CFF2 table is damaged and fails at the glyph bounds, while the table metrics remain available.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task CffRightBearingsAreExplicitlyUnsupported()
+    public async Task PostScriptFontWithoutCffTableFailsAtGlyphBounds()
     {
         const double expectedAdvance = 0.6;
         var bytes = ControlledTrueTypeFont.Create();
@@ -27,16 +27,16 @@ public sealed class GlyphTypefacePartialTests
 
         await Assert.That(bearings.Count).IsEqualTo(ControlledTrueTypeFont.GlyphCount);
         await Assert.That(face.AdvanceWidths[1]).IsEqualTo(expectedAdvance);
-        await Assert.That(() => bearings[1]).ThrowsExactly<NotSupportedException>();
+        await Assert.That(() => bearings[1]).ThrowsExactly<InvalidDataException>();
     }
 
-    /// <summary>Valid CFF metadata remains available when the other letter height needs an unsupported outline fallback.</summary>
+    /// <summary>Valid metadata remains available when the other letter height needs glyph bounds that a PostScript-outline font without CFF data lacks.</summary>
     /// <param name="validCaps">Whether the capital height is the valid metadata field.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     [Arguments(false)]
     [Arguments(true)]
-    public async Task CffLetterHeightsAreResolvedIndependently(bool validCaps)
+    public async Task LetterHeightsAreResolvedIndependently(bool validCaps)
     {
         const int validCapitalHeight = 700;
         const int validXHeight = 500;
@@ -52,12 +52,12 @@ public sealed class GlyphTypefacePartialTests
         if (validCaps)
         {
             await Assert.That(face.CapsHeight).IsEqualTo(expectedCapitalHeight);
-            await Assert.That(() => face.XHeight).ThrowsExactly<NotSupportedException>();
+            await Assert.That(() => face.XHeight).ThrowsExactly<InvalidDataException>();
         }
         else
         {
             await Assert.That(face.XHeight).IsEqualTo(expectedXHeight);
-            await Assert.That(() => face.CapsHeight).ThrowsExactly<NotSupportedException>();
+            await Assert.That(() => face.CapsHeight).ThrowsExactly<InvalidDataException>();
         }
     }
 

@@ -23,6 +23,9 @@ public sealed class GlyphTypefaceCffRoundedMatrixTests
     /// <summary>The number of significant digits that is too coarse to be read as the reciprocal.</summary>
     private const int CoarseDigits = 3;
 
+    /// <summary>The tolerance of an outline coordinate, in device-independent units.</summary>
+    private const double MatrixTolerance = 0.02;
+
     /// <summary>A matrix written with fewer digits than the exact reciprocal gives the outlines, metrics and ink of the exact reciprocal.</summary>
     /// <param name="unitsPerEm">The head table's design units.</param>
     /// <param name="digits">The number of significant digits the matrix is written with.</param>
@@ -58,23 +61,27 @@ public sealed class GlyphTypefaceCffRoundedMatrixTests
         await AssertSame(Open(unitsPerEm, rounded, rounded), Open(unitsPerEm, exact, exact), unitsPerEm);
     }
 
-    /// <summary>A rounded matrix that is not uniform, or is too coarse to be the reciprocal, is still refused.</summary>
+    /// <summary>A rounded matrix that is not uniform, or is too coarse to be the reciprocal, is applied as written.</summary>
     /// <param name="coarse">Whether both operands are too coarse; otherwise only the horizontal one is rounded.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     [Arguments(false)]
     [Arguments(true)]
-    public async Task RoundedMatrixThatIsNotAUniformReciprocalIsRefused(bool coarse)
+    public async Task RoundedMatrixThatIsNotAUniformReciprocalIsApplied(bool coarse)
     {
         const int unitsPerEm = 2048;
         const int digits = 6;
-        const double exact = 1D / unitsPerEm;
-        var horizontal = RoundToDigits(exact, coarse ? CoarseDigits : digits);
-        var face = Open(unitsPerEm, horizontal, coarse ? horizontal : exact);
+        const double reciprocal = 1D / unitsPerEm;
+        var horizontal = RoundToDigits(reciprocal, coarse ? CoarseDigits : digits);
+        var vertical = coarse ? horizontal : reciprocal;
+        var face = Open(unitsPerEm, horizontal, vertical);
+        var reference = Open(unitsPerEm, reciprocal, reciprocal).GetGlyphOutline(TestGlyph, unitsPerEm, 0).Bounds;
 
+        var bounds = face.GetGlyphOutline(TestGlyph, unitsPerEm, 0).Bounds;
         await Assert.That(face.GlyphCount).IsGreaterThan(TestGlyph);
-        await Assert.That(() => face.AdvanceWidths[TestGlyph]).ThrowsExactly<NotSupportedException>();
-        await Assert.That(() => face.GetGlyphOutline(TestGlyph, unitsPerEm, 0)).ThrowsExactly<NotSupportedException>();
+        await Assert.That(face.AdvanceWidths[TestGlyph]).IsGreaterThan(0);
+        await Assert.That(bounds.Width).IsEqualTo(reference.Width * horizontal / reciprocal).Within(MatrixTolerance);
+        await Assert.That(bounds.Height).IsEqualTo(reference.Height * vertical / reciprocal).Within(MatrixTolerance);
     }
 
     /// <summary>Opens a face with the fixture outline and a diagonal matrix.</summary>

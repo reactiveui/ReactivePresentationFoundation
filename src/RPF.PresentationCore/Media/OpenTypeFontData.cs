@@ -101,6 +101,9 @@ internal sealed class OpenTypeFontData
     /// <summary>The synthesized vertical metrics for fonts without usable vertical tables.</summary>
     private readonly Lazy<OpenTypeFontVerticalFallback> _verticalFallback;
 
+    /// <summary>The lazily read vertical origins of a face with PostScript outlines.</summary>
+    private readonly Lazy<OpenTypeVerticalOrigins?> _verticalOrigins;
+
     /// <summary>The lazily interpreted version naming record.</summary>
     private readonly Lazy<double> _version;
 
@@ -125,6 +128,7 @@ internal sealed class OpenTypeFontData
         _faceTraits = new(ReadFaceTraits);
         _verticalMetrics = new(CreateVerticalMetrics);
         _verticalFallback = new(CreateVerticalFallback);
+        _verticalOrigins = new(CreateVerticalOrigins);
         _version = new(ReadVersion);
     }
 
@@ -143,21 +147,14 @@ internal sealed class OpenTypeFontData
     /// <summary>Gets the line metrics derived from the retained font snapshot.</summary>
     internal OpenTypeFontLineMetrics LineMetrics => _lineMetrics.Value;
 
-    /// <summary>Reads bounded physical-family metrics using a typographic line gap.</summary>
+    /// <summary>Reads the family metrics of the only face of an explicit font location, with the signed typographic line gap when the face selects typographic metrics.</summary>
     /// <returns>The baseline and line spacing in em units.</returns>
-    [SuppressMessage("Style", "SST1471", Justification = "WPF's baseline formula explicitly uses one half of the line gap.")]
-    internal (double Baseline, double LineSpacing) ReadTypographicFamilyMetrics()
+    internal (double Baseline, double LineSpacing) ReadSingleFaceFamilyMetrics()
     {
-        const ushort useTypographicMetrics = 0x0080;
         var metadata = OpenTypeFontMetadata.Parse(_bytes, _directoryOffset);
-        var os2 = metadata.Os2;
-        if (os2 is null || (os2.SelectionFlags & useTypographicMetrics) == 0
-            || os2.Typographic is not { } typo || typo.Ascent < 0 || typo.Descent > 0)
-        {
-            throw new NotSupportedException("Only supported typographic family metrics are currently available.");
-        }
-
-        return ((typo.Ascent + (typo.LineGap * 0.5)) / metadata.UnitsPerEm, (double)(typo.Ascent - typo.Descent + typo.LineGap) / metadata.UnitsPerEm);
+        return metadata.Os2 is { Typographic: { } typo } os2 && (os2.SelectionFlags & UseTypographicMetricsFlag) != 0 && typo.Ascent >= 0 && typo.Descent <= 0
+            ? ((typo.Ascent + ((double)typo.LineGap / LineGapDivisor)) / metadata.UnitsPerEm, (double)(typo.Ascent - typo.Descent + typo.LineGap) / metadata.UnitsPerEm)
+            : ReadFamilyMetrics();
     }
 
     /// <summary>Reads the baseline and line spacing of a family from its regular face, as DirectWrite reports them.</summary>
@@ -205,6 +202,11 @@ internal sealed class OpenTypeFontData
     /// <summary>Inspects raw face metadata without applying platform-specific metric fallbacks.</summary>
     /// <returns>The validated metadata present in the retained source snapshot.</returns>
     internal OpenTypeFontMetadata ReadMetadata() => OpenTypeFontMetadata.Parse(_bytes, _directoryOffset);
+
+    /// <summary>Reads the vertical origin that the VORG table of a face with PostScript outlines gives a glyph.</summary>
+    /// <param name="glyphIndex">The glyph index.</param>
+    /// <returns>The y coordinate in design units, or null when the face has no VORG table or has TrueType outlines.</returns>
+    internal int? ReadVerticalOrigin(ushort glyphIndex) => _verticalOrigins.Value?.GetOrigin(glyphIndex);
 
     /// <summary>Reads the OS/2 embedding flags independently of other metadata fields.</summary>
     /// <returns>The flags, or null when the table does not contain enough data.</returns>
@@ -292,10 +294,12 @@ internal sealed class OpenTypeFontData
         _cffFont.Value?.ReadGlyphGeometry(glyphId, renderingEmSize, italicSimulation)
         ?? OpenTypeGlyphGeometry.Read(_bytes, glyphId, renderingEmSize, GlyphGeometryReadLimits, GlyphGeometryExpansionLimits, _directoryOffset, italicSimulation);
 
-    /// <summary>Creates a TrueType subset of the selected face.</summary>
+    /// <summary>Creates a subset of the selected face with TrueType or CFF outlines.</summary>
     /// <param name="glyphs">The glyph indices to keep.</param>
     /// <returns>The subset font file.</returns>
-    internal byte[] ComputeSubset(IEnumerable<ushort> glyphs) => TrueTypeSubsetter.Compute(_bytes, _directoryOffset, glyphs);
+    internal byte[] ComputeSubset(IEnumerable<ushort> glyphs) => _cffFont.Value is { } cff
+        ? OpenTypeCffSubsetter.Compute(_bytes, _directoryOffset, glyphs, Metrics, cff)
+        : TrueTypeSubsetter.Compute(_bytes, _directoryOffset, glyphs);
 
     /// <summary>Reads the embedding flags from the selected OS/2 table.</summary>
     /// <param name="bytes">The complete font bytes.</param>
@@ -322,6 +326,10 @@ internal sealed class OpenTypeFontData
     /// <summary>Reads the optional WPF-style vertical metrics.</summary>
     /// <returns>The explicit metrics, or null for synthesized metrics.</returns>
     private OpenTypeFontVerticalMetrics? CreateVerticalMetrics() => OpenTypeFontVerticalMetrics.Parse(_bytes, Metrics.GlyphCount, _directoryOffset);
+
+    /// <summary>Reads the VORG table of a face with PostScript outlines.</summary>
+    /// <returns>The vertical origins, or null.</returns>
+    private OpenTypeVerticalOrigins? CreateVerticalOrigins() => _cffFont.Value is null ? null : OpenTypeVerticalOrigins.Parse(_bytes, _directoryOffset);
 
     /// <summary>Reads the WPF-style synthesized vertical metrics.</summary>
     /// <returns>The ascent and descent in design units.</returns>

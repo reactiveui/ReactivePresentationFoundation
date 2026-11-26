@@ -5,42 +5,28 @@ namespace System.Windows.Media;
 
 /// <summary>Converts bounded simple and composite TrueType contours into frozen geometry.</summary>
 /// <remarks>
-/// This internal subset uses native-WPF-observed separately rounded single-precision scaling, baseline
+/// This reader uses native-WPF-observed separately rounded single-precision scaling, baseline
 /// y inversion and the declared xMin/left-side-bearing origin. Empty glyphs are supported.
-/// Raw x/y and horizontally corrected x must remain in the inclusive signed-word range.
-/// Out-of-range base coordinates fail explicitly. Italic simulation wraps the corrected
-/// coordinates after applying the shear to real points.
+/// Italic simulation wraps the corrected coordinates after applying the shear to real points.
 /// Quadratic conversion uses empirically verified native float weights after exact
 /// design-space implied-point construction. Each component transform rounds its individual
 /// coefficient products to the nearest 1/64 design unit with ties away from zero. Components may
-/// use default or unscaled integer offsets, scaled offsets with identity matrices, or
-/// ordinary real-point attachments.
-/// A present zero-contour component anywhere in a composite clears the entire outline
-/// after graph validation, bounded assembly and root-range validation, including when
-/// other components use ordinary real-point attachments or inherited metrics. Singleton
-/// contours retain their attachment points and emit no figures. Composites with singleton
-/// contours, absent components, inherited metrics or fractional transforms must declare
-/// sufficient point, contour and depth limits. Simple and composite point declarations up to 65526 and
-/// direct component declarations up to 65531 are empirically verified. The flattened
-/// root point limit is 32758 for graphs with absent components, metric flags or fractional
-/// transforms, and 32767 for other composites with singleton contours. Graphs with absent
-/// components or metric flags may have up to three component edges per path and up to two
-/// direct components per glyph. Graphs with fractional transforms may have up to 20 component edges per path.
-/// Every flagged component must have an identity transform. The unplaced
+/// use default or unscaled integer offsets, scaled offsets (the offset passes through the component matrix)
+/// or ordinary real-point attachments; when both offset flags are set the unscaled offset wins.
+/// A present zero-contour component anywhere in a composite clears the entire outline,
+/// including when other components use ordinary real-point attachments or inherited metrics. Singleton
+/// contours retain their attachment points and emit no figures. The unplaced
 /// horizontal origin comes from the last flagged direct component at each level, stopping
 /// at the current glyph when none is flagged. An absent component supplies a singleton
 /// contour at (0, 0) before placement and uses zero as xMin when it supplies the metric
-/// origin. Phantom points, conflicting offset flags and scaled offsets with nonidentity
-/// matrices are rejected. Every product, transformed point and translated point must remain in
-/// the selected signed-word domain.
+/// origin. An attachment to a phantom point is rejected as malformed. Composite depth, point count and
+/// component count are bounded only by the resource limits of the caller; the declarations of the
+/// maximum profile are not enforced.
 /// Instructions and variations are not applied. This is not the
 /// public GlyphTypeface.GetGlyphOutline contract.
 /// </remarks>
 internal static partial class OpenTypeGlyphGeometry
 {
-    /// <summary>The verified maximum component-edge depth for graphs with fractional transforms.</summary>
-    private const int MaximumFractionalTransformDepth = 20;
-
     /// <summary>The fixed-point factor used by native WPF when computing the em scale.</summary>
     private const float NativeEmScaleFactor = 65_536F;
 
@@ -58,7 +44,6 @@ internal static partial class OpenTypeGlyphGeometry
     /// <returns>A frozen nonzero-winding geometry with closed filled figures.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The size, glyph index or limits are outside the supported domain.</exception>
     /// <exception cref="InvalidDataException">Font data, a resource budget or a scaled coordinate is invalid.</exception>
-    /// <exception cref="NotSupportedException">The font format, coordinate range or composite outline is unsupported.</exception>
     internal static StreamGeometry Read(ReadOnlySpan<byte> data, int glyphId, double renderingEmSize, OpenTypeGlyphGraph.ReadLimits limits)
         => Read(data, glyphId, renderingEmSize, limits, new(limits.MaximumPoints, limits.MaximumPoints, limits.MaximumPoints, limits.MaximumComponents, limits.MaximumDepth));
 
@@ -73,7 +58,6 @@ internal static partial class OpenTypeGlyphGeometry
     /// <returns>The complete frozen geometry.</returns>
     /// <exception cref="ArgumentOutOfRangeException">A size, glyph index or limit is unsupported.</exception>
     /// <exception cref="InvalidDataException">Font data, a coordinate conversion or a work/storage budget is invalid.</exception>
-    /// <exception cref="NotSupportedException">A component policy or coordinate lies outside the verified subset.</exception>
     internal static StreamGeometry Read(
         ReadOnlySpan<byte> data,
         int glyphId,
@@ -85,19 +69,13 @@ internal static partial class OpenTypeGlyphGeometry
     {
         var (metrics, scale) = ReadMetricsAndScale(data, renderingEmSize, directoryOffset);
         var graph = OpenTypeGlyphGraph.Read(data, glyphId, limits, directoryOffset);
-        var (clearsOutline, hasRestrictedPointCount, metricGlyphId) = ValidateGraph(graph);
+        var (clearsOutline, metricGlyphId) = ValidateGraph(graph);
         var metricGlyph = graph.Glyphs[metricGlyphId];
         var origin = (metricGlyph.Bounds?.XMin ?? 0) - metrics.GetLeftSideBearing(metricGlyph.GlyphId);
         var outline = OpenTypeGlyphOutline.CreateForGeometry(
             graph,
             expansionLimits,
             italicSimulation ? CreateItalicTransform(origin) : null);
-        ValidateCompositeProfile(graph, outline, hasRestrictedPointCount);
-        if (!italicSimulation)
-        {
-            ValidateRootRange(outline, origin);
-        }
-
         var geometry = new StreamGeometry { FillRule = FillRule.Nonzero };
         if (!clearsOutline)
         {
@@ -147,7 +125,6 @@ internal static partial class OpenTypeGlyphGeometry
     private static OpenTypeGlyphOutline.OutlinePoint SimulateItalicPoint(OpenTypeGlyphOutline.OutlinePoint point, int origin)
     {
         const int fractionScale = 64;
-        ValidateCorrectedPoint(point, origin);
         return point with { X = OpenTypeItalicSimulation.GetOutlineX(point.X - origin, point.Y, fractionScale) };
     }
 

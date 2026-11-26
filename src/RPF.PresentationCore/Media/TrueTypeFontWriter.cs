@@ -44,7 +44,13 @@ internal static class TrueTypeFontWriter
     /// <summary>Builds a font file from tables.</summary>
     /// <param name="tables">The tables, which are ordered by tag before writing.</param>
     /// <returns>The font file.</returns>
-    internal static byte[] Build(List<TrueTypeTable> tables)
+    internal static byte[] Build(List<TrueTypeTable> tables) => Build(tables, TrueTypeVersion);
+
+    /// <summary>Builds a font file from tables.</summary>
+    /// <param name="tables">The tables, which are ordered by tag before writing.</param>
+    /// <param name="version">The SFNT version: the TrueType version, or OTTO for PostScript outlines.</param>
+    /// <returns>The font file.</returns>
+    internal static byte[] Build(List<TrueTypeTable> tables, uint version)
     {
         tables.Sort(static (left, right) => left.Tag.CompareTo(right.Tag));
         var length = HeaderSize + (tables.Count * RecordSize);
@@ -54,7 +60,7 @@ internal static class TrueTypeFontWriter
         }
 
         var font = new byte[length];
-        WriteHeader(font, tables.Count);
+        WriteHeader(font, tables.Count, version);
         var position = HeaderSize + (tables.Count * RecordSize);
         var headOffset = -1;
         for (var index = 0; index < tables.Count; index++)
@@ -99,7 +105,8 @@ internal static class TrueTypeFontWriter
     /// <summary>Writes the offset table.</summary>
     /// <param name="font">The output.</param>
     /// <param name="count">The table count.</param>
-    private static void WriteHeader(byte[] font, int count)
+    /// <param name="version">The SFNT version.</param>
+    private static void WriteHeader(byte[] font, int count, uint version)
     {
         var selector = 0;
         while ((1 << (selector + 1)) <= count)
@@ -108,7 +115,7 @@ internal static class TrueTypeFontWriter
         }
 
         var searchRange = (1 << selector) * RecordSize;
-        BinaryPrimitives.WriteUInt32BigEndian(font, TrueTypeVersion);
+        BinaryPrimitives.WriteUInt32BigEndian(font, version);
         BinaryPrimitives.WriteUInt16BigEndian(font.AsSpan(sizeof(uint)), (ushort)count);
         BinaryPrimitives.WriteUInt16BigEndian(font.AsSpan(SearchRangeField), (ushort)searchRange);
         BinaryPrimitives.WriteUInt16BigEndian(font.AsSpan(SearchRangeField + sizeof(ushort)), (ushort)selector);

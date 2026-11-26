@@ -74,7 +74,7 @@ public sealed class GlyphTypefaceCollectionValidationTests
         await Assert.That(error.ActualValue).IsEqualTo((object)1U);
     }
 
-    /// <summary>Rejects an unsupported signature or an OTTO face without CFF1 data.</summary>
+    /// <summary>Rejects an unknown signature or an OTTO face without CFF or CFF2 data as a damaged font.</summary>
     /// <param name="signature">The replacement SFNT signature.</param>
     /// <returns>The asynchronous assertion.</returns>
     [Test]
@@ -85,13 +85,13 @@ public sealed class GlyphTypefaceCollectionValidationTests
         var bytes = ControlledTrueTypeFont.CreateCollection(version2: false, Guid.NewGuid().ToString("N"));
         BinaryPrimitives.WriteUInt32BigEndian(bytes.AsSpan(GetSecondFaceDirectoryOffset(bytes)), signature);
         var source = WriteSource(bytes);
-        await Assert.That(() => new GlyphTypeface(source)).ThrowsExactly<NotSupportedException>();
+        await Assert.That(() => new GlyphTypeface(source)).ThrowsExactly<FileFormatException>();
     }
 
-    /// <summary>Rejects a collection face with only a CFF2 outline table.</summary>
+    /// <summary>Opens a collection face with a CFF2 outline table, whose data is read at first use.</summary>
     /// <returns>The asynchronous assertion.</returns>
     [Test]
-    public async Task CollectionRejectsCff2OnlyFace()
+    public async Task CollectionFaceWithCff2TableIsReadAtFirstUse()
     {
         const uint cffTag = 0x43464620;
         const uint cff2Tag = 0x43464632;
@@ -115,17 +115,16 @@ public sealed class GlyphTypefaceCollectionValidationTests
         await Assert.That(cffRecord).IsGreaterThanOrEqualTo(0);
         BinaryPrimitives.WriteUInt32BigEndian(bytes.AsSpan(cffRecord), cff2Tag);
 
-        var source = WriteSource(bytes);
-        await Assert.That(() => new GlyphTypeface(source)).ThrowsExactly<NotSupportedException>();
+        var face = new GlyphTypeface(WriteSource(bytes));
+        await Assert.That(() => face.AdvanceWidths[1]).ThrowsExactly<InvalidDataException>();
     }
 
-    /// <summary>Leaves SFNT metadata usable when a selected CFF face's profile is unsupported.</summary>
-    /// <param name="hex">The unsupported CFF DICT operator and operands.</param>
+    /// <summary>Leaves SFNT metadata usable when the CFF data of a selected face is malformed.</summary>
+    /// <param name="hex">The malformed CFF DICT operator and operands.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments("8B8B8B0C1E")] // CID-keyed ROS.
-    [Arguments("8C8B8B8C8B8B0C07")] // Out-of-range FontMatrix scale.
-    public async Task CollectionRejectsUnsupportedProfileAtFirstCffUse(string hex)
+    [Arguments("8B8B8B0C1E")] // CID-keyed ROS without FDArray.
+    public async Task CollectionRejectsMalformedProfileAtFirstCffUse(string hex)
     {
         const ushort glyphIndex = 2;
         const double em = ControlledTrueTypeFont.UnitsPerEm;
@@ -136,8 +135,8 @@ public sealed class GlyphTypefaceCollectionValidationTests
         var face = new GlyphTypeface(WriteSource(bytes));
 
         await Assert.That(face.CharacterToGlyphMap['A']).IsEqualTo(glyphIndex);
-        await Assert.That(() => face.AdvanceWidths[glyphIndex]).ThrowsExactly<NotSupportedException>();
-        await Assert.That(() => face.GetGlyphOutline(glyphIndex, em, em)).ThrowsExactly<NotSupportedException>();
+        await Assert.That(() => face.AdvanceWidths[glyphIndex]).ThrowsExactly<InvalidDataException>();
+        await Assert.That(() => face.GetGlyphOutline(glyphIndex, em, em)).ThrowsExactly<InvalidDataException>();
     }
 
     /// <summary>Accepts a version-two signature descriptor that points to a bounded payload.</summary>
@@ -151,6 +150,20 @@ public sealed class GlyphTypefaceCollectionValidationTests
         await Assert.That(face.CharacterToGlyphMap['A']).IsEqualTo(secondFaceLetterAGlyph);
     }
 
+    /// <summary>Accepts a signature descriptor whose payload does not start on a four-byte boundary.</summary>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    public async Task SignatureDescriptorMayStartOffAFourByteBoundary()
+    {
+        const int signatureOffsetOffset = 28;
+        const uint unalignedOffset = 33;
+        const ushort secondFaceLetterAGlyph = 2;
+        var bytes = CreateCollectionWithSignatureDescriptor();
+        BinaryPrimitives.WriteUInt32BigEndian(bytes.AsSpan(signatureOffsetOffset), unalignedOffset);
+        var face = new GlyphTypeface(WriteSource(bytes));
+        await Assert.That(face.CharacterToGlyphMap['A']).IsEqualTo(secondFaceLetterAGlyph);
+    }
+
     /// <summary>Rejects inconsistent or out-of-bounds version-two signature descriptors.</summary>
     /// <param name="fieldOffset">The changed byte offset in the collection header.</param>
     /// <param name="value">The invalid field value.</param>
@@ -161,7 +174,6 @@ public sealed class GlyphTypefaceCollectionValidationTests
     [Arguments(24, 0U)]
     [Arguments(24, uint.MaxValue)]
     [Arguments(28, 16U)]
-    [Arguments(28, 33U)]
     [Arguments(28, uint.MaxValue)]
     public async Task InvalidSignatureDescriptorThrowsFileFormatException(int fieldOffset, uint value)
     {

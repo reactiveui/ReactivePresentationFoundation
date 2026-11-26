@@ -42,7 +42,6 @@ internal sealed partial class OpenTypeVerticalMetrics
     /// <param name="directoryOffset">The selected SFNT directory offset in the font bytes.</param>
     /// <returns>The immutable metrics, or null when both vertical tables are absent.</returns>
     /// <exception cref="InvalidDataException">A table pair, glyph count, layout or metric array is malformed.</exception>
-    /// <exception cref="NotSupportedException">The container or vhea version is unsupported.</exception>
     internal static OpenTypeVerticalMetrics? Parse(ReadOnlySpan<byte> data, int directoryOffset = 0)
     {
         var tables = OpenTypeFontMetrics.ReadDirectory(data, directoryOffset);
@@ -99,11 +98,7 @@ internal sealed partial class OpenTypeVerticalMetrics
     private static VerticalHeader ReadHeader(ReadOnlySpan<byte> vhea)
     {
         var version = U32(vhea, 0);
-        if (version is not (VersionOne or VersionOnePointOne))
-        {
-            throw new NotSupportedException("The vhea table version is unsupported.");
-        }
-
+        Require(version is VersionOne or VersionOnePointOne);
         Require(version != VersionOne || I16(vhea, LineGapOffset) == 0);
         for (var offset = ReservedStart; offset <= MetricFormatOffset; offset += WordSize)
         {

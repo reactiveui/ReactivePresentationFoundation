@@ -18,6 +18,9 @@ internal sealed partial class OpenTypeCffFont
     /// <summary>The number of transient storage slots in a Type 2 glyph program.</summary>
     private const int TransientSlotCount = 32;
 
+    /// <summary>The CFF2 limit on the operand stack of a charstring.</summary>
+    private const int MaximumCff2Operands = 513;
+
     /// <summary>The supported single-byte Type 2 opcodes.</summary>
     private enum Type2Operator
     {
@@ -56,6 +59,12 @@ internal sealed partial class OpenTypeCffFont
 
         /// <summary>The endchar opcode.</summary>
         EndChar = 14,
+
+        /// <summary>The CFF2 vsindex opcode.</summary>
+        VariationIndex = 15,
+
+        /// <summary>The CFF2 blend opcode.</summary>
+        Blend = 16,
 
         /// <summary>The hstemhm opcode.</summary>
         HorizontalStemMask = 18,
@@ -184,7 +193,8 @@ internal sealed partial class OpenTypeCffFont
     {
         if (!UsesGlyphFallback && Decode(glyphId, null, 0, italicSimulation: false) is { } decoded)
         {
-            return decoded;
+            // A CFF2 charstring has no width; the advance is the one of the hmtx table.
+            return _isCff2 ? decoded with { Advance = metrics.GetAdvanceWidth(glyphId) } : decoded;
         }
 
         // The native fallback uses hmtx with a zero-width, zero-height glyph box.
@@ -225,10 +235,10 @@ internal sealed partial class OpenTypeCffFont
     /// <returns>The decoded design metrics, or null when the glyph requires fallback.</returns>
     private GlyphMetrics? Decode(int glyphId, StreamGeometryContext? context, float fixedScale, bool italicSimulation)
     {
-        Span<double> operands = stackalloc double[MaximumOperands];
+        Span<double> operands = stackalloc double[MaximumCff2Operands];
         Span<double> transientValues = stackalloc double[TransientSlotCount];
         transientValues.Clear();
-        var decoder = new Decoder(this, GetGlyphDictionary(glyphId), operands, transientValues, context, fixedScale, italicSimulation);
+        var decoder = new Decoder(this, GetGlyphDictionary(glyphId), operands[..(_isCff2 ? MaximumCff2Operands : MaximumOperands)], transientValues, context, fixedScale, italicSimulation);
         try
         {
             _ = decoder.Execute(_charStrings.Get(_data.Span, glyphId), 0);
@@ -346,13 +356,16 @@ internal sealed partial class OpenTypeCffFont
         private int _segments;
 
         /// <summary>Whether the first width-bearing operator has run.</summary>
-        private bool _readWidth;
+        private bool _readWidth = font._isCff2;
 
         /// <summary>The glyph's unrounded advance width.</summary>
         private double _advance = dictionary.Private.DefaultWidth;
 
         /// <summary>The random sequence state shared by the glyph, its subroutines and its components.</summary>
         private uint _randomState = dictionary.Private.InitialRandomSeed;
+
+        /// <summary>The CFF2 item variation data whose regions the next blend operator uses.</summary>
+        private int _variationIndex = dictionary.Private.VariationIndex;
 
         /// <summary>The root endchar request, retained while both components execute.</summary>
         private CompositeEndChar? _composite;
@@ -382,7 +395,7 @@ internal sealed partial class OpenTypeCffFont
         /// <returns>The design metrics, with zero bounds for a glyph without segments.</returns>
         internal GlyphMetrics GetMetrics()
         {
-            var width = TransformDesignValue(_advance);
+            var width = dictionary.Matrix is { } matrix ? RoundFixed(matrix.A * _advance) : TransformDesignValue(_advance);
             var advance = unchecked((ushort)(int)Math.Floor(width + HalfUnit));
             return _segments == 0
                 ? new(advance, 0, 0, 0, 0)
@@ -422,6 +435,18 @@ internal sealed partial class OpenTypeCffFont
                 {
                     return true;
                 }
+            }
+
+            if (font._isCff2)
+            {
+                // A CFF2 charstring ends with its data, and a subroutine returns when its data ends.
+                if (depth > 0)
+                {
+                    return false;
+                }
+
+                Finish();
+                return true;
             }
 
             throw MalformedGlyph("CFF charstring or subroutine has no terminator.");
@@ -485,6 +510,12 @@ internal sealed partial class OpenTypeCffFont
         /// <param name="value">The unwrapped sum in charstring units.</param>
         /// <returns>The wrapped sum.</returns>
         private static double WrapFixedSum(double value) => unchecked((int)(long)(value * FractionScale)) / (double)FractionScale;
+
+        /// <summary>Rounds a design-space value to signed 16.16 precision, saturating at its limits.</summary>
+        /// <param name="value">The design-space value.</param>
+        /// <returns>The rounded value.</returns>
+        private static double RoundFixed(double value) =>
+            Math.Clamp(Math.Round(value * FractionScale, MidpointRounding.AwayFromZero), int.MinValue, int.MaxValue) / FractionScale;
 
         /// <summary>Offsets a charstring point, wrapping both signed 16.16 coordinates.</summary>
         /// <param name="point">The current charstring point.</param>
@@ -584,6 +615,12 @@ internal sealed partial class OpenTypeCffFont
         /// <param name="program">The remaining program bytes.</param>
         private void ExecutePathOperator(Type2Operator operation, ref ReadOnlySpan<byte> program)
         {
+            if (font._isCff2 && operation is Type2Operator.VariationIndex or Type2Operator.Blend)
+            {
+                ExecuteVariationOperator(operation);
+                return;
+            }
+
             if (operation == Type2Operator.Escape)
             {
                 RequireGlyphData(!program.IsEmpty, "Truncated CFF escaped operator.");
@@ -605,6 +642,28 @@ internal sealed partial class OpenTypeCffFont
             }
 
             Draw(operation);
+        }
+
+        /// <summary>Executes vsindex or blend at the default instance, where every delta has the weight zero.</summary>
+        /// <param name="operation">The CFF2 variation opcode.</param>
+        private void ExecuteVariationOperator(Type2Operator operation)
+        {
+            if (operation == Type2Operator.VariationIndex)
+            {
+                RequireGlyphData(_count > 0 && _stack[_count - 1] >= 0 && double.IsInteger(_stack[_count - 1]), "Invalid CFF2 vsindex operand.");
+                _variationIndex = (int)_stack[_count - 1];
+                _count = 0;
+                return;
+            }
+
+            RequireGlyphData(_count > 0, StackUnderflowMessage);
+            var blended = _stack[_count - 1];
+            RequireGlyphData(blended >= 0 && double.IsInteger(blended), "Invalid CFF2 blend operand count.");
+            _count--;
+            RequireGlyphData(font.TryGetRegionCount(_variationIndex, out var regions), "Invalid CFF2 vsindex.");
+            var deltas = (long)blended * regions;
+            RequireGlyphData(blended + deltas <= _count, "Truncated CFF2 blend operands.");
+            _count -= (int)deltas;
         }
 
         /// <summary>Executes an escaped Type 2 operator.</summary>
@@ -916,6 +975,12 @@ internal sealed partial class OpenTypeCffFont
         /// <summary>Checks the final operands and captures an optional composite outline request.</summary>
         private void Finish()
         {
+            if (font._isCff2)
+            {
+                _count = 0;
+                return;
+            }
+
             const int compositeOperands = 4;
             const int explicitCompositeOperands = compositeOperands + 1;
             if (_count is compositeOperands or explicitCompositeOperands)
@@ -939,7 +1004,7 @@ internal sealed partial class OpenTypeCffFont
             _count = 0;
             _transientValues.Clear();
             _stems = 0;
-            _readWidth = false;
+            _readWidth = font._isCff2;
             _advance = dictionary.Private.DefaultWidth;
             _startedContour = false;
             _current = origin;
@@ -1006,7 +1071,7 @@ internal sealed partial class OpenTypeCffFont
             }
 
             RequireGlyphData(operation != Type2Operator.ReservedZero, "Invalid CFF Type 2 opcode 0.");
-            throw new NotSupportedException("Unsupported CFF Type 2 operator.");
+            throw MalformedGlyph("Unsupported CFF Type 2 operator.");
         }
 
         /// <summary>Draws consecutive lines with alternating horizontal and vertical displacements.</summary>
@@ -1126,7 +1191,7 @@ internal sealed partial class OpenTypeCffFont
             }
             else
             {
-                throw new NotSupportedException("Unsupported escaped CFF Type 2 operator.");
+                throw MalformedGlyph("Unsupported escaped CFF Type 2 operator.");
             }
 
             _count = 0;
@@ -1184,7 +1249,13 @@ internal sealed partial class OpenTypeCffFont
         /// <returns>The transformed point shared by geometry and metrics.</returns>
         private Point Include(Point point)
         {
-            if (dictionary.DesignScale is not 1)
+            if (dictionary.Matrix is { } matrix)
+            {
+                point = new(
+                    RoundFixed((matrix.A * point.X) + (matrix.C * point.Y) + matrix.E),
+                    RoundFixed((matrix.B * point.X) + (matrix.D * point.Y) + matrix.F));
+            }
+            else if (dictionary.DesignScale is not 1)
             {
                 point = new(TransformDesignValue(point.X), TransformDesignValue(point.Y));
             }
@@ -1199,11 +1270,8 @@ internal sealed partial class OpenTypeCffFont
         /// <summary>Applies the uniform matrix, rounding and saturating to signed 16.16 precision.</summary>
         /// <param name="value">The untransformed coordinate or advance.</param>
         /// <returns>The transformed design-space value.</returns>
-        private double TransformDesignValue(double value)
-        {
-            var fixedValue = Math.Round(value * FractionScale * dictionary.DesignScale, MidpointRounding.AwayFromZero);
-            return Math.Clamp(fixedValue, int.MinValue, int.MaxValue) / FractionScale;
-        }
+        private double TransformDesignValue(double value) =>
+            Math.Clamp(Math.Round(value * FractionScale * dictionary.DesignScale, MidpointRounding.AwayFromZero), int.MinValue, int.MaxValue) / FractionScale;
 
         /// <summary>Applies the rendering scale and inverts the baseline y axis.</summary>
         /// <param name="point">The design-space point.</param>

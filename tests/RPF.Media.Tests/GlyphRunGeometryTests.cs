@@ -194,7 +194,7 @@ public sealed class GlyphRunGeometryTests
         await Assert.That(offsets.Reads).IsEqualTo(initialReads);
     }
 
-    /// <summary>Tiny positive outlines fail explicitly when vector normalization cannot retain them.</summary>
+    /// <summary>Tiny positive outlines that vector normalization cannot retain add nothing to the geometry of the run.</summary>
     /// <param name="glyph">The straight or curved fixture glyph.</param>
     /// <param name="sideways">Whether the glyph is rotated.</param>
     /// <returns>The asynchronous assertions.</returns>
@@ -203,13 +203,13 @@ public sealed class GlyphRunGeometryTests
     [Arguments((ushort)2, false)]
     [Arguments((ushort)1, true)]
     [Arguments((ushort)2, true)]
-    public async Task TinyOutlinesReportPrecisionBoundary(ushort glyph, bool sideways)
+    public async Task TinyOutlinesNormalizedToNothingAreLeftOutOfTheGeometry(ushort glyph, bool sideways)
     {
         const double renderingSize = 1e-8;
         var face = new GlyphTypeface(new GlyphTypefaceContractTests.FontFixture(ControlledTrueTypeFont.Create()).Uri);
         var run = new GlyphRun(face, 0, sideways, renderingSize, 1, [glyph], default, [1], null!, null!, null!, null!, null!, null!);
         await Assert.That(face.GetGlyphOutline(glyph, renderingSize, 0).IsEmpty()).IsFalse();
-        await Assert.That(run.BuildGeometry).ThrowsExactly<NotSupportedException>();
+        await Assert.That(run.BuildGeometry().IsEmpty()).IsTrue();
     }
 
     /// <summary>Observes calls to an externally retained offset indexer.</summary>

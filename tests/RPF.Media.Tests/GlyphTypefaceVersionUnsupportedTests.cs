@@ -16,21 +16,26 @@ public sealed class GlyphTypefaceVersionUnsupportedTests
     /// <summary>The number represented by the shared version text.</summary>
     private const double ExpectedVersion = 2.5;
 
-    /// <summary>Distinct strings using a user-default language do not silently depend on the host locale.</summary>
-    /// <param name="language">The user-dependent language identifier.</param>
+    /// <summary>The language ID of an unspecified custom locale, whose culture the host may not know.</summary>
+    private const int CustomUnspecifiedLanguage = 0x1000;
+
+    /// <summary>A version string with a host-dependent language takes its place in the locale order under the host locale.</summary>
+    /// <param name="language">The host-dependent language identifier.</param>
     /// <returns>The asynchronous assertion.</returns>
     [Test]
     [Arguments(0x0000)]
     [Arguments(0x1000)]
     [Arguments(0x1400)]
-    public async Task DistinctLocalizedVersionsReportUnsupportedSelection(int language)
+    public async Task HostDependentVersionLanguageJoinsTheLocaleOrder(int language)
     {
         var bytes = ControlledTrueTypeFont.CreateVersion(
             0x00010000,
             [new(VersionText), new("Version 3.5", Language: language)]);
         var face = new GlyphTypeface(new GlyphTypefaceContractTests.FontFixture(bytes).Uri);
 
-        await Assert.That(() => face.Version).ThrowsExactly<NotSupportedException>();
+        const double otherVersion = 3.5;
+        var firstIsHostLocale = string.CompareOrdinal(GlyphTypefaceHostLocale.GetLocaleName(language), "en-us") < 0;
+        await Assert.That(face.Version).IsEqualTo(firstIsHostLocale ? otherVersion : ExpectedVersion);
     }
 
     /// <summary>Identical user-default and fixed-locale strings have the same value regardless of locale order.</summary>
@@ -46,18 +51,28 @@ public sealed class GlyphTypefaceVersionUnsupportedTests
         await Assert.That(face.Version).IsEqualTo(ExpectedVersion);
     }
 
-    /// <summary>Host-dependent language identifiers do not silently acquire an unrelated locale key.</summary>
-    /// <param name="language">The user-dependent language identifier.</param>
+    /// <summary>Host-dependent language identifiers are reported under the host locale.</summary>
+    /// <param name="language">The host-dependent language identifier.</param>
     /// <returns>The asynchronous assertion.</returns>
     [Test]
     [Arguments(0x0000)]
     [Arguments(0x1000)]
     [Arguments(0x1400)]
-    public async Task UserDependentVersionStringLocalesReportUnsupportedSelection(int language)
+    public async Task HostDependentVersionStringLanguagesAreReportedUnderTheHostLocale(int language)
     {
         var bytes = ControlledTrueTypeFont.CreateVersion(0x00010000, [new(VersionText, Language: language)]);
         var face = new GlyphTypeface(new GlyphTypefaceContractTests.FontFixture(bytes).Uri);
 
-        await Assert.That(() => face.VersionStrings).ThrowsExactly<NotSupportedException>();
+        var strings = face.VersionStrings;
+        await Assert.That(strings.Count).IsEqualTo(1);
+        await Assert.That(GlyphTypefaceHostLocale.GetFirstText(strings)).IsEqualTo(VersionText);
+        var enumerator = strings.Keys.GetEnumerator();
+        await Assert.That(enumerator.MoveNext()).IsTrue();
+        if (language == CustomUnspecifiedLanguage)
+        {
+            return;
+        }
+
+        await Assert.That(enumerator.Current.Name.ToLowerInvariant()).IsEqualTo(GlyphTypefaceHostLocale.GetLocaleName(language));
     }
 }

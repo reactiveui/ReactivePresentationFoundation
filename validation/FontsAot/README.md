@@ -4,12 +4,12 @@ This TUnit fixture publishes a Linux Native AOT executable and exercises control
 
 The optional RPF runtime-registration generator is disabled for this focused fixture. A generator-enabled full-project publish in the Linux environment reported existing IL3050 and trim-analysis errors in generated registrations and reflection fallback paths. The focused fixture does not validate that configuration.
 
-On Linux x64, a publish using SDK `11.0.100-rc.3.26522.148` produced a native ELF executable, and its two TUnit tests passed. Windows and macOS were not tested.
+On Linux x64, a publish using SDK `11.0.100` produced a native ELF executable with no trim or AOT warnings, and its four TUnit tests passed. The fourth test reads CFF outlines with a general font matrix, a bold-simulated outline, a CFF subset, and a name record with a host-dependent language. Windows and macOS were not tested.
 
 From the repository root, using a working .NET 10 Native AOT toolchain:
 
 ```sh
 artifact_dir=$(mktemp -d "${TMPDIR:-/tmp}/rpf-fonts-aot.XXXXXX")
 dotnet publish validation/FontsAot/FontsAot.csproj --artifacts-path "$artifact_dir" -c Release -r linux-x64 -p:RPFEnableRuntimeRegistrationGenerator=false
-"$artifact_dir/publish/FontsAot/release_linux-x64/FontsAot" --progress off --minimum-expected-tests 2
+"$artifact_dir/publish/FontsAot/release_linux-x64/FontsAot" --progress off --minimum-expected-tests 4
 ```

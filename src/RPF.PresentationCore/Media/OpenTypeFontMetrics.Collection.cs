@@ -22,6 +22,12 @@ internal sealed partial class OpenTypeFontMetrics
     /// <summary>The size of the version-two digital-signature descriptor.</summary>
     private const int SignatureDescriptorSize = 12;
 
+    /// <summary>The Apple TrueType SFNT signature.</summary>
+    private const uint AppleTrueTypeSignature = 0x74727565;
+
+    /// <summary>The CFF version 2 table tag.</summary>
+    private const uint Cff2TableTag = 0x43464632;
+
     /// <summary>The tag of a present collection digital-signature table.</summary>
     private const uint DigitalSignatureTag = 0x44534947;
 
@@ -41,7 +47,7 @@ internal sealed partial class OpenTypeFontMetrics
         var signature = U32(data, 0);
         if (signature != CollectionSignature)
         {
-            if (signature is TrueTypeSignature or OpenTypeCffSignature)
+            if (signature is TrueTypeSignature or AppleTrueTypeSignature or OpenTypeCffSignature)
             {
                 ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(faceIndex, 1U);
             }
@@ -52,13 +58,11 @@ internal sealed partial class OpenTypeFontMetrics
         var headerEnd = ReadCollectionHeader(data, out var faceCount);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(faceIndex, faceCount);
         var offset = U32(data, CollectionPrefixSize + (DWordSize * (int)faceIndex));
-        Require(offset >= headerEnd && (offset & AlignmentMask) == 0 && offset <= data.Length - SfntHeaderSize);
+
+        // Real collections (for example wqy-zenhei.ttc) place tables off four-byte boundaries; every shipping rasterizer loads them.
+        Require(offset >= headerEnd && offset <= data.Length - SfntHeaderSize);
         var faceSignature = U32(data, (int)offset);
-        if (faceSignature != TrueTypeSignature &&
-            (faceSignature != OpenTypeCffSignature || FindTableRange(data, (int)offset, CffTableTag) is null))
-        {
-            throw new NotSupportedException("Only TrueType and CFF faces in font collections are supported.");
-        }
+        Require(IsSupportedFaceSignature(data, faceSignature, (int)offset));
 
         return (int)offset;
     }
@@ -94,8 +98,17 @@ internal sealed partial class OpenTypeFontMetrics
     /// <param name="dataLength">The complete font length.</param>
     /// <returns>Whether the table has a bounded, aligned range.</returns>
     internal static bool IsTableRangeValid(uint offset, uint length, int minimumOffset, int directoryStart, int directoryEnd, int dataLength) =>
-        offset >= minimumOffset && (offset & AlignmentMask) == 0 && offset <= dataLength && length <= dataLength - offset &&
+        offset >= minimumOffset && offset <= dataLength && length <= dataLength - offset &&
         (offset >= directoryEnd || offset + length <= directoryStart);
+
+    /// <summary>Checks that a collection face starts with a TrueType, Apple TrueType or OpenType signature and that an OpenType face has a CFF or CFF2 table.</summary>
+    /// <param name="data">The complete collection bytes.</param>
+    /// <param name="signature">The face signature.</param>
+    /// <param name="offset">The face directory offset.</param>
+    /// <returns>Whether the face can be read.</returns>
+    private static bool IsSupportedFaceSignature(ReadOnlySpan<byte> data, uint signature, int offset) =>
+        signature is TrueTypeSignature or AppleTrueTypeSignature ||
+        (signature == OpenTypeCffSignature && (FindTableRange(data, offset, CffTableTag) is not null || FindTableRange(data, offset, Cff2TableTag) is not null));
 
     /// <summary>Validates the optional digital-signature range without interpreting its contents.</summary>
     /// <param name="data">The complete collection bytes.</param>
@@ -111,7 +124,7 @@ internal sealed partial class OpenTypeFontMetrics
             return;
         }
 
-        Require(tag == DigitalSignatureTag && length != 0 && offset >= headerEnd && (offset & AlignmentMask) == 0 &&
+        Require(tag == DigitalSignatureTag && length != 0 && offset >= headerEnd &&
             offset <= data.Length && length <= data.Length - offset);
     }
 }

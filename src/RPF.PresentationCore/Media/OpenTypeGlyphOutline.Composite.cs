@@ -64,7 +64,7 @@ internal sealed partial class OpenTypeGlyphOutline
         var parentIndex = component.Argument1;
         var childIndex = component.Argument2;
         Require(parentIndex >= 0 && childIndex >= 0);
-        if (policy != CoordinatePolicy.Mathematical)
+        if (policy is CoordinatePolicy.SignedWordRange or CoordinatePolicy.SignedWordRangeWithIntegralProducts)
         {
             ValidateOrdinaryAttachment(parentIndex, parentPointCount, childIndex, child.Points.Length);
         }
@@ -72,7 +72,7 @@ internal sealed partial class OpenTypeGlyphOutline
         Require(parentIndex < (long)parentPointCount + PhantomPointCount && childIndex < (long)child.Points.Length + PhantomPointCount);
         if (parentIndex >= parentPointCount || childIndex >= child.Points.Length)
         {
-            throw new NotSupportedException("Phantom-point component attachment requires effective font metrics and is not supported by the design-space contour assembler.");
+            throw new InvalidDataException("A component is attached to a phantom point, which only exist in a hinted outline.");
         }
 
         var parentPoint = parentPoints[parentIndex].Position;
@@ -125,7 +125,7 @@ internal sealed partial class OpenTypeGlyphOutline
             second = new(RoundComponentProduct(second.X), RoundComponentProduct(second.Y));
         }
 
-        var signedWordRange = policy != CoordinatePolicy.Mathematical;
+        var signedWordRange = policy is CoordinatePolicy.SignedWordRange or CoordinatePolicy.SignedWordRangeWithIntegralProducts;
         if (signedWordRange)
         {
             ValidateSignedWordPoint(first);

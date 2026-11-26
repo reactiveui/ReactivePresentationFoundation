@@ -172,9 +172,12 @@ public class Typeface
         }
 
         var face = Fonts.ResolvePhysicalFamilyFace(sourceFamily.Source, sourceFamily.BaseUri);
-        if (face.Style != Style || face.Weight != Weight || face.Stretch != Stretch)
+
+        // The only face of the location is the nearest one; it is simulated bold or oblique by the rule of installed faces.
+        var simulations = SystemFontMatcher.GetSimulations(Style, Weight, face.Weight, face.Style);
+        if (simulations != StyleSimulations.None)
         {
-            throw new NotSupportedException("Typeface matching and simulations are not yet supported.");
+            face = new(face.FontUri, simulations);
         }
 
         _physicalFace = face;
