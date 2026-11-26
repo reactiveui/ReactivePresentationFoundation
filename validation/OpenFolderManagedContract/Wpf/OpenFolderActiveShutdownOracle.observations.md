@@ -21,6 +21,29 @@ Raw independent journals remain at `%TEMP%\rpf-active-shutdown-11464-True.log` a
 
 Acceptance after ownerless shutdown remains unverified. A separate exploratory run left a surviving chooser visible but not foreground; Computer Run `activate_window` and `find_ui_elements` returned generic errors, and a bounded task switch did not foreground it. No accept input or FolderOk event was observed. Its 25-second watchdog cancelled the chooser. That exploratory acceptance case was removed from the retained cancellation tests. No inference about post-shutdown acceptance or callback thread affinity is warranted.
 
+On 26 November 2026, read-only native metadata was added at chooser discovery,
+immediately after `InvokeShutdown` returns, and once at least one second after
+observation start when the chooser survives shutdown. In process 31388, the
+ownerless chooser `0x8204BC` was alive, visible and enabled both immediately
+after shutdown and at the one-second sample. Its native owner `0x520674` was
+alive, invisible and disabled, and belonged to the same process. Thus the
+ownerless WPF call nevertheless had a native owner. In a prior run (process
+27012), the immediate chooser visibility flag was false while the enabled flag
+was true, demonstrating that the immediate sample depends on native dialog
+timing. These are individual `IsWindow`, `IsWindowVisible`, `IsWindowEnabled`
+and `GetWindow(GW_OWNER)` snapshots, not a guarantee of input accessibility.
+
+Computer Run verified the exact surviving chooser in process 31388 as not
+foreground; `find_ui_elements` returned a generic error. No focus or acceptance
+input was attempted. The exact-window watchdog requested cancellation at 25.2 s;
+`ShowDialog` returned false and no `FolderOk` was observed. The owned chooser
+was gone immediately after shutdown. Both TUnit cases passed with no skips;
+the build completed with zero warnings and errors. The runtime configuration
+pins both .NET and Windows Desktop to 11.0.0 with roll-forward disabled. The
+TRX is `bin/Debug/net11.0-windows/TestResults/active-shutdown-metadata-settled-20261126.trx`;
+the journals are `%TEMP%\rpf-active-shutdown-31388-{True,False}.log`. No
+post-shutdown acceptance, callback affinity, Linux or macOS behavior was tested.
+
 Run through Computer Run with executable `C:\Temp\rpf-dotnet-11-ga\dotnet.exe` and these separate arguments:
 
 ```text

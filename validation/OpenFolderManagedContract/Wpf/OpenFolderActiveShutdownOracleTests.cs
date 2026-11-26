@@ -31,6 +31,12 @@ public sealed partial class OpenFolderActiveShutdownOracleTests
     /// <summary>Probe interval.</summary>
     private const int ProbeMilliseconds = 200;
 
+    /// <summary>Native GetWindow command for the owner.</summary>
+    private const uint GetWindowOwner = 4;
+
+    /// <summary>Delay before sampling a surviving chooser.</summary>
+    private const int SettledProbeMilliseconds = 1_000;
+
     /// <summary>Runs an opt-in isolated STA observation with an exact-window watchdog.</summary>
     /// <param name="owned">Whether the chooser has a visible WPF owner.</param>
     /// <returns>The assertion task.</returns>
@@ -82,6 +88,10 @@ public sealed partial class OpenFolderActiveShutdownOracleTests
         await Assert.That(observed[dialogReturned].Contains("started=True finished=True ShowDialog-return result=False", StringComparison.Ordinal)).IsTrue();
         await Assert.That(Array.Exists(observed, static line => line.Contains(" FolderOk ", StringComparison.Ordinal))).IsFalse();
         await Assert.That(Array.Exists(observed, static line => line.Contains("exception=", StringComparison.Ordinal))).IsFalse();
+        if (!owned)
+        {
+            await Assert.That(Array.Exists(observed, static line => line.Contains(" chooser-after-shutdown ", StringComparison.Ordinal))).IsTrue();
+        }
     }
 
     /// <summary>Journals ordering without assuming a native shutdown outcome.</summary>
@@ -129,7 +139,10 @@ public sealed partial class OpenFolderActiveShutdownOracleTests
     /// <param name="record">Journal sink.</param>
     /// <param name="trigger">One-time trigger.</param>
     /// <returns>The watchdog timer.</returns>
-    private static Timer CreateWatchdog(Dispatcher dispatcher, string title, long began, Action<string> record, Func<int> trigger) => new(
+    private static Timer CreateWatchdog(Dispatcher dispatcher, string title, long began, Action<string> record, Func<int> trigger)
+    {
+        var sampledAfterShutdown = 0;
+        return new(
         _ =>
         {
             var chooser = NativeMethods.FindWindow(null, title);
@@ -146,8 +159,14 @@ public sealed partial class OpenFolderActiveShutdownOracleTests
 
             if (trigger() == 0)
             {
-                record("chooser-observed");
+                record($"chooser-observed {DescribeWindow(chooser)}");
                 _ = dispatcher.BeginInvoke(() => InvokeShutdown(dispatcher, chooser, record));
+            }
+
+            if (dispatcher.HasShutdownFinished && Environment.TickCount64 - began >= SettledProbeMilliseconds &&
+                Interlocked.Exchange(ref sampledAfterShutdown, 1) == 0)
+            {
+                record($"chooser-after-shutdown {DescribeWindow(chooser)}");
             }
 
             if (Environment.TickCount64 - began <= WatchdogMilliseconds)
@@ -161,6 +180,7 @@ public sealed partial class OpenFolderActiveShutdownOracleTests
         null,
         ProbeMilliseconds,
         ProbeMilliseconds);
+    }
 
     /// <summary>Runs the chooser.</summary>
     /// <param name="dispatcher">Chooser dispatcher.</param>
@@ -201,12 +221,24 @@ public sealed partial class OpenFolderActiveShutdownOracleTests
         try
         {
             dispatcher.InvokeShutdown();
-            record($"InvokeShutdown-return chooserAlive={NativeMethods.IsWindow(chooser)}");
+            record($"InvokeShutdown-return chooserAlive={NativeMethods.IsWindow(chooser)} {DescribeWindow(chooser)}");
         }
         catch (Exception exception)
         {
             record($"InvokeShutdown-exception={exception.GetType().FullName}:{exception.Message}");
         }
+    }
+
+    /// <summary>Reads native window state without modifying or activating either window.</summary>
+    /// <param name="chooser">The exact chooser handle.</param>
+    /// <returns>The chooser and owner state.</returns>
+    private static string DescribeWindow(nint chooser)
+    {
+        var owner = NativeMethods.GetWindow(chooser, GetWindowOwner);
+        _ = NativeMethods.GetWindowThreadProcessId(owner, out var ownerProcessId);
+        return $"chooserHandle=0x{chooser:X} visible={NativeMethods.IsWindowVisible(chooser)} enabled={NativeMethods.IsWindowEnabled(chooser)} " +
+            $"ownerHandle=0x{owner:X} ownerAlive={NativeMethods.IsWindow(owner)} ownerVisible={NativeMethods.IsWindowVisible(owner)} " +
+            $"ownerEnabled={NativeMethods.IsWindowEnabled(owner)} ownerProcessId={ownerProcessId}";
     }
 
     /// <summary>Native observation and bounded exact-window cancellation.</summary>
@@ -227,6 +259,26 @@ public sealed partial class OpenFolderActiveShutdownOracleTests
         [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
         [return: MarshalAs(UnmanagedType.Bool)]
         internal static partial bool IsWindow(nint window);
+
+        /// <summary>Reads the native owner handle.</summary>
+        /// <param name="window">The native window.</param>
+        /// <param name="command">The requested relationship.</param>
+        /// <returns>The related window handle, or zero.</returns>
+        [LibraryImport("user32.dll")]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        internal static partial nint GetWindow(nint window, uint command);
+
+        /// <summary>Reads the visibility flag.</summary>
+        [LibraryImport("user32.dll")]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        internal static partial bool IsWindowVisible(nint window);
+
+        /// <summary>Reads the enabled flag.</summary>
+        [LibraryImport("user32.dll")]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        internal static partial bool IsWindowEnabled(nint window);
 
         /// <summary>Requests cancellation of this exact oracle chooser.</summary>
         [LibraryImport("user32.dll", EntryPoint = "PostMessageW")]
