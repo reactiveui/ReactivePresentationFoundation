@@ -118,7 +118,7 @@ public sealed class FrameNavigationTests
             e.Handled = true;
         };
 
-        Uri missing = new("http://localhost/missing.xaml");
+        Uri missing = new("missing.xaml", UriKind.Relative);
         var result = frame.Navigate(missing);
 
         await Assert.That(result).IsFalse();

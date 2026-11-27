@@ -148,12 +148,14 @@ public partial class Application
     public static object LoadComponent(Uri resourceLocator)
     {
         ArgumentNullException.ThrowIfNull(resourceLocator);
-        var info = GetResourceStream(resourceLocator) ?? GetContentStream(resourceLocator)
-            ?? throw new IOException("The component resource was not found.");
-        using (info.Stream)
+        if (resourceLocator.IsAbsoluteUri)
         {
-            return Markup.XamlReader.Load(info.Stream);
+            throw new ArgumentException("An absolute URI is not allowed; use a URI relative to the application.", nameof(resourceLocator));
         }
+
+        var root = Navigation.NavigationContentLoader.LoadLocal(Navigation.NavigationDestination.Resolve(resourceLocator, null), false, out var response, out _);
+        response?.Close();
+        return root;
     }
 
     /// <summary>Gets a stream for a content file that is deployed beside the application.</summary>
@@ -199,6 +201,12 @@ public partial class Application
     public static StreamResourceInfo GetRemoteStream(Uri uriRemote)
     {
         ArgumentNullException.ThrowIfNull(uriRemote);
+        if (uriRemote.IsAbsoluteUri && Navigation.NavigationDestination.Resolve(uriRemote, null) is { Kind: Navigation.NavigationDestinationKind.SiteOfOrigin } siteOfOrigin)
+        {
+            var siteFile = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, siteOfOrigin.Path));
+            return File.Exists(siteFile) ? new(File.OpenRead(siteFile), ContentTypeOf(siteFile)) : null;
+        }
+
         if (!uriRemote.IsAbsoluteUri || uriRemote.IsFile)
         {
             return uriRemote.IsAbsoluteUri

@@ -63,7 +63,7 @@ public class NavigatingCancelEventArgs : CancelEventArgs
     public bool IsNavigationInitiator { get; } = true;
 
     /// <summary>Gets the web request associated with the navigation, when available.</summary>
-    public WebRequest? WebRequest { get; }
+    public WebRequest? WebRequest { get; internal set; }
 
     /// <summary>Gets or sets the history state to save for the leaving content.</summary>
     public CustomContentState? ContentStateToSave { get; set; }

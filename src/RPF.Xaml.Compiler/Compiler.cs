@@ -79,6 +79,7 @@ internal static class Compiler
             if (page.Root.Name.LocalName == ApplicationElement)
             {
                 RegisterWindows(emitter, pages);
+                RegisterCompiledRoots(emitter, pages, assemblyName);
             }
 
             var source = CreateSource(page.Root, className, emitter, pages.Exists(static page => page.Root.Name.LocalName == DictionaryElement));
@@ -205,6 +206,35 @@ internal static class Compiler
         }
 
         return className;
+    }
+
+    /// <summary>Adds the registration of a compiled root, which navigation and <c>Application.LoadComponent</c> use to create it without reflection.</summary>
+    /// <param name="roots">The registration statements.</param>
+    /// <param name="page">The page.</param>
+    /// <param name="className">The qualified class name of the root.</param>
+    /// <param name="assemblyName">The assembly that holds the resource.</param>
+    private static void AppendRootRegistration(StringBuilder roots, CompilerPage page, string className, string assemblyName)
+    {
+        _ = roots.AppendLine(
+            CultureInfo.InvariantCulture,
+            $"global::RPF.Presentation.CompiledRoots.Register({XamlSyntax.Quote(assemblyName)}, {XamlSyntax.Quote(page.LogicalPath)}, "
+            + $"static () => {{ var root = new global::{className}(); root.InitializeComponent(); return root; }}, "
+            + $"static root => ((global::{className})root).InitializeComponent());");
+    }
+
+    /// <summary>Adds the registration of every compiled root of the project to the application's initialization, next to the window registrations.</summary>
+    /// <param name="emitter">The application's statement emitter.</param>
+    /// <param name="pages">All parsed project pages.</param>
+    /// <param name="assemblyName">The assembly that holds the resources.</param>
+    private static void RegisterCompiledRoots(XamlEmitter emitter, List<CompilerPage> pages, string assemblyName)
+    {
+        foreach (var page in pages)
+        {
+            if (page.Root.Name.LocalName != ApplicationElement && page.Root.Attribute(XamlSyntax.Language + ClassAttribute) is not null)
+            {
+                AppendRootRegistration(emitter.Statements, page, GetClassName(page.Root, new(page.File)), assemblyName);
+            }
+        }
     }
 
     /// <summary>Adds factories for application window pages.</summary>

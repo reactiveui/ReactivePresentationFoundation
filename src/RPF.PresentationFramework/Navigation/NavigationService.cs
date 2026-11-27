@@ -28,6 +28,18 @@ public sealed partial class NavigationService
     /// <summary>Stores whether <see cref="StopLoading"/> was called during the current navigation.</summary>
     private bool _stopRequested;
 
+    /// <summary>Stores whether XAML outside the application is shown in a browser instead of being parsed.</summary>
+    private bool _sandboxExternalContent;
+
+    /// <summary>Stores the web navigation whose request is in flight.</summary>
+    private PendingNavigation? _pending;
+
+    /// <summary>Stores the resolved destination of the current content, or null for content that was not loaded from a URI.</summary>
+    private NavigationDestination? _currentTarget;
+
+    /// <summary>Stores the absolute URI of the current content, including its fragment.</summary>
+    private Uri? _currentResolved;
+
     /// <summary>Initializes a new instance of the <see cref="NavigationService"/> class.</summary>
     /// <param name="host">The element that presents the navigated content.</param>
     internal NavigationService(INavigatorHost host) => _host = host;
@@ -168,11 +180,12 @@ public sealed partial class NavigationService
     /// <summary>Navigates to a URI, optionally sandboxing external content.</summary>
     /// <param name="source">The destination.</param>
     /// <param name="navigationState">The data passed to the navigation events.</param>
-    /// <param name="sandboxExternalContent">Whether external content is sandboxed; ignored because only local content is loaded.</param>
+    /// <param name="sandboxExternalContent">Whether XAML outside the application is shown in a <see cref="Controls.WebBrowser"/> instead of being parsed.</param>
     /// <returns><see langword="true"/> when navigation was not canceled.</returns>
     public bool Navigate(Uri source, object? navigationState, bool sandboxExternalContent)
     {
         ArgumentNullException.ThrowIfNull(source);
+        _sandboxExternalContent = sandboxExternalContent;
         return NavigateCore(source, null, navigationState, NavigationMode.New, null);
     }
 
@@ -184,7 +197,7 @@ public sealed partial class NavigationService
             return;
         }
 
-        _ = NavigateCore(_currentSource, _currentSource is null ? _content : null, null, NavigationMode.Refresh, null);
+        _ = NavigateCore(_currentResolved ?? _currentSource, _currentSource is null ? _content : null, null, NavigationMode.Refresh, null);
     }
 
     /// <summary>Removes the nearest back entry.</summary>
@@ -192,7 +205,16 @@ public sealed partial class NavigationService
     public JournalEntry? RemoveBackEntry() => Journal?.Back.Pop();
 
     /// <summary>Stops a navigation that is in progress.</summary>
-    public void StopLoading() => _stopRequested |= _navigating;
+    public void StopLoading()
+    {
+        _stopRequested |= _navigating;
+        if (_pending is not { } pending)
+        {
+            return;
+        }
+
+        CancelPending(pending);
+    }
 
     /// <summary>Gets the nearest visual or logical parent.</summary>
     /// <param name="current">The element.</param>
@@ -201,4 +223,10 @@ public sealed partial class NavigationService
         (current as Visual is { } visual ? VisualTreeHelper.GetParent(visual) : null)
         ?? LogicalTreeHelper.GetParent(current)
         ?? (current as FrameworkElement)?.TemplatedParent;
+
+    /// <summary>Presents content that was loaded from a URI, as if the navigation service had loaded it.</summary>
+    /// <param name="source">The URI of the content.</param>
+    /// <param name="content">The loaded content.</param>
+    /// <returns><see langword="true"/> when navigation was not canceled.</returns>
+    internal bool NavigateToLoaded(Uri source, object content) => NavigateCore(source, content, null, NavigationMode.New, null);
 }

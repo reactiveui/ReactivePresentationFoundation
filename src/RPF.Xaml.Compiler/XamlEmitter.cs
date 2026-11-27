@@ -20,7 +20,7 @@ internal sealed partial class XamlEmitter
     private static readonly HashSet<string> ContentTypes =
     [
         with(comparer: StringComparer.Ordinal),
-        "Window", "Button", "ContentPresenter", "UserControl", "ContentControl", "Label", "CheckBox",
+        "Window", "Page", "Button", "ContentPresenter", "UserControl", "ContentControl", "Label", "CheckBox",
         "HeaderedContentControl", "GroupBox", "Expander", "RadioButton", "ScrollViewer", "ListBoxItem", "ComboBoxItem", "TabItem", "RepeatButton", "ToolTip",
     ];
 

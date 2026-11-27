@@ -1,16 +1,21 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Net;
+
 namespace System.Windows.Navigation;
 
 /// <summary>Navigation pipeline of <see cref="NavigationService"/>.</summary>
 public sealed partial class NavigationService
 {
+    /// <summary>The marker that starts a fragment-only destination.</summary>
+    private const char FragmentMarker = '#';
+
     /// <summary>Navigates to a journal entry.</summary>
     /// <param name="entry">The entry.</param>
     /// <param name="mode">The history direction.</param>
     internal void NavigateToEntry(JournalEntry entry, NavigationMode mode) =>
-        NavigateCore(entry.Source, entry.Content, null, mode, entry);
+        NavigateCore(entry.Content is null ? entry.ResolvedSource ?? entry.Source : entry.Source, entry.Content, null, mode, entry);
 
     /// <summary>Gets the state to replay once the content of a journal entry is presented again.</summary>
     /// <param name="mode">The navigation mode.</param>
@@ -18,6 +23,17 @@ public sealed partial class NavigationService
     /// <returns>The state of a back or forward target, otherwise null.</returns>
     private static CustomContentState? GetReplayState(NavigationMode mode, JournalEntry? target) =>
         mode is NavigationMode.Back or NavigationMode.Forward ? target?.CustomContentState : null;
+
+    /// <summary>Gets the absolute URI of a destination including its fragment.</summary>
+    /// <param name="target">The destination, or null.</param>
+    /// <returns>The URI, or null for no destination.</returns>
+    private static Uri? GetResolvedWithFragment(NavigationDestination? target) =>
+        target is null || target.Fragment.Length == 0 ? target?.Resolved : new(target.Resolved.OriginalString + FragmentMarker + target.Fragment);
+
+    /// <summary>Gets whether a destination names only a fragment of the current content.</summary>
+    /// <param name="uri">The destination.</param>
+    /// <returns><see langword="true"/> for a relative URI that starts with a fragment marker.</returns>
+    private static bool IsFragmentOnly(Uri uri) => !uri.IsAbsoluteUri && uri.OriginalString.StartsWith(FragmentMarker);
 
     /// <summary>Gets whether leaving content is recorded in the journal.</summary>
     /// <param name="content">The leaving content.</param>
@@ -50,18 +66,23 @@ public sealed partial class NavigationService
         stack.Push(leaving);
     }
 
-    /// <summary>Runs one navigation to completion.</summary>
+    /// <summary>Runs one navigation to completion, or to the point where a web request is pending.</summary>
     /// <param name="uri">The destination URI.</param>
     /// <param name="content">The destination content, when already loaded.</param>
     /// <param name="extraData">The application data.</param>
     /// <param name="mode">The navigation mode.</param>
     /// <param name="target">The journal entry being navigated to.</param>
-    /// <returns><see langword="true"/> when the navigation completed.</returns>
+    /// <returns><see langword="true"/> when the navigation completed or is pending.</returns>
     private bool NavigateCore(Uri? uri, object? content, object? extraData, NavigationMode mode, JournalEntry? target)
     {
         if (_navigating)
         {
             return false;
+        }
+
+        if (_pending is { } pending)
+        {
+            CancelPending(pending);
         }
 
         _navigating = true;
@@ -82,32 +103,52 @@ public sealed partial class NavigationService
     /// <param name="extraData">The application data.</param>
     /// <param name="mode">The navigation mode.</param>
     /// <param name="target">The journal entry being navigated to.</param>
-    /// <returns><see langword="true"/> when the navigation completed.</returns>
+    /// <returns><see langword="true"/> when the navigation completed or is pending.</returns>
     private bool Run(Uri? uri, object? content, object? extraData, NavigationMode mode, JournalEntry? target)
     {
-        var element = _host.Element;
-        var args = RaiseNavigating(uri, content, extraData, mode, target);
+        var destination = ResolveDestination(uri, content);
+        var request = destination is { Kind: NavigationDestinationKind.Web } ? CreateRequest(destination) : null;
+        var shown = destination?.DisplayUri ?? uri;
+        var args = RaiseNavigating(shown, content, extraData, mode, target, request);
         if (args.Cancel || _stopRequested)
         {
-            NavigationStopped?.Invoke(element, new(uri, content, extraData, null, element, true));
-            Application.ForwardNavigationStopped(element, new(uri, content, extraData, null, element, true));
-            return false;
+            return RaiseStopped(shown, content, extraData);
         }
 
-        if (TryRaiseFragment(uri) || TryReplay(mode, target, args))
+        if (TryRaiseFragment(uri, destination, mode, args) || TryReplay(mode, target, args))
         {
             return true;
         }
 
-        if (content is null && uri is not null && !TryLoad(uri, extraData, out content))
+        if (content is null && destination is not null)
         {
-            return false;
+            return LoadDestination(new(destination, shown!, request, extraData, mode, target, args.ContentStateToSave));
         }
 
         CommitJournal(mode, target, args.ContentStateToSave);
-        Present(uri, content, extraData, mode, GetReplayState(mode, target));
+        Present(shown, content, extraData, mode, GetReplayState(mode, target), null, null);
         return true;
     }
+
+    /// <summary>Raises <see cref="NavigationStopped"/> for a navigation that was canceled before it loaded content.</summary>
+    /// <param name="shown">The URI shown to the application.</param>
+    /// <param name="content">The destination content, when already loaded.</param>
+    /// <param name="extraData">The application data.</param>
+    /// <returns>Always <see langword="false"/>.</returns>
+    private bool RaiseStopped(Uri? shown, object? content, object? extraData)
+    {
+        var element = _host.Element;
+        NavigationStopped?.Invoke(element, new(shown, content, extraData, null, element, true));
+        Application.ForwardNavigationStopped(element, new(shown, content, extraData, null, element, true));
+        return false;
+    }
+
+    /// <summary>Resolves a destination against the base URI of the navigator.</summary>
+    /// <param name="uri">The destination.</param>
+    /// <param name="content">The destination content, when already loaded.</param>
+    /// <returns>The resolved destination, or null for loaded content and fragment-only destinations.</returns>
+    private NavigationDestination? ResolveDestination(Uri? uri, object? content) =>
+        content is null && uri is not null && !IsFragmentOnly(uri) ? NavigationDestination.Resolve(uri, _host.BaseUri) : null;
 
     /// <summary>Raises <see cref="Navigating"/>.</summary>
     /// <param name="uri">The destination URI.</param>
@@ -115,38 +156,57 @@ public sealed partial class NavigationService
     /// <param name="extraData">The application data.</param>
     /// <param name="mode">The navigation mode.</param>
     /// <param name="target">The journal entry being navigated to.</param>
+    /// <param name="request">The web request that fetches the destination, or null.</param>
     /// <returns>The event data.</returns>
-    private NavigatingCancelEventArgs RaiseNavigating(Uri? uri, object? content, object? extraData, NavigationMode mode, JournalEntry? target)
+    private NavigatingCancelEventArgs RaiseNavigating(Uri? uri, object? content, object? extraData, NavigationMode mode, JournalEntry? target, WebRequest? request)
     {
         var element = _host.Element;
-        var args = new NavigatingCancelEventArgs(uri, content, target?.CustomContentState, null, mode, extraData, element);
+        var args = new NavigatingCancelEventArgs(uri, content, target?.CustomContentState, null, mode, extraData, element) { WebRequest = request };
         Navigating?.Invoke(element, args);
         Application.ForwardNavigating(element, args);
         return args;
     }
 
-    /// <summary>Raises <see cref="FragmentNavigation"/> for a fragment-only URI.</summary>
+    /// <summary>Raises <see cref="FragmentNavigation"/> for a fragment-only destination or a fragment of the content that is already presented.</summary>
     /// <param name="uri">The destination URI.</param>
-    /// <returns><see langword="true"/> when the URI was a fragment.</returns>
-    private bool TryRaiseFragment(Uri? uri)
+    /// <param name="destination">The resolved destination, or null for a fragment-only URI or content.</param>
+    /// <param name="mode">The navigation mode.</param>
+    /// <param name="args">The navigating event data.</param>
+    /// <returns><see langword="true"/> when the destination was a fragment of the current content.</returns>
+    private bool TryRaiseFragment(Uri? uri, NavigationDestination? destination, NavigationMode mode, NavigatingCancelEventArgs args)
     {
-        if (uri is not { IsAbsoluteUri: false } relative || !relative.OriginalString.StartsWith('#'))
+        var fragment = GetCurrentContentFragment(uri, destination);
+        if (fragment is null)
         {
             return false;
         }
 
-        var args = new FragmentNavigationEventArgs(relative.OriginalString[1..], _host.Element);
-        FragmentNavigation?.Invoke(_host.Element, args);
-        Application.ForwardFragmentNavigation(_host.Element, new(relative.OriginalString[1..], _host.Element));
-
-        // WPF subscribes FixedHyperLink.FragmentHandler for hosted fixed documents; it navigates to the named element last.
-        if (args.Handled || _content is not (Documents.FixedDocument or Documents.FixedDocumentSequence))
+        if (RaiseFragment(fragment) && mode == NavigationMode.New)
         {
-            return true;
+            CommitJournal(mode, null, args.ContentStateToSave);
+            _currentSource = destination?.DisplayUri ?? uri;
+            _source = _currentSource;
+            _currentResolved = GetResolvedWithFragment(destination) ?? _currentResolved;
         }
 
-        Documents.FixedHyperLink.FragmentHandler(this, args);
+        RaiseCompletion(_currentSource, _content, null, mode, null, null);
         return true;
+    }
+
+    /// <summary>Gets the fragment of a destination that names the content that is already presented.</summary>
+    /// <param name="uri">The destination URI.</param>
+    /// <param name="destination">The resolved destination, or null.</param>
+    /// <returns>The fragment, or null when the destination is another document.</returns>
+    private string? GetCurrentContentFragment(Uri? uri, NavigationDestination? destination)
+    {
+        if (uri is not null && IsFragmentOnly(uri))
+        {
+            return uri.OriginalString[1..];
+        }
+
+        return destination is { Fragment.Length: > 0 } && _currentTarget is { } current && destination.IsSameDocument(current)
+            ? destination.Fragment
+            : null;
     }
 
     /// <summary>Replays custom content state for an entry whose content is still presented.</summary>
@@ -162,7 +222,7 @@ public sealed partial class NavigationService
         }
 
         CommitJournal(mode, target, args.ContentStateToSave);
-        RaiseCompletion(_currentSource, _content, null, mode, replay);
+        RaiseCompletion(_currentSource, _content, null, mode, replay, null);
         return true;
     }
 
@@ -172,14 +232,50 @@ public sealed partial class NavigationService
     /// <param name="extraData">The application data.</param>
     /// <param name="mode">The navigation mode.</param>
     /// <param name="replay">The state saved with the journal entry that is navigated to, replayed after the navigated event.</param>
-    private void Present(Uri? uri, object? content, object? extraData, NavigationMode mode, CustomContentState? replay)
+    /// <param name="target">The resolved destination, or null for content that was not loaded from a URI.</param>
+    /// <param name="response">The response that delivered the content, or null.</param>
+    private void Present(Uri? uri, object? content, object? extraData, NavigationMode mode, CustomContentState? replay, NavigationDestination? target, WebResponse? response)
     {
         _content = content;
         _currentSource = uri;
         _source = uri;
+        _currentTarget = target;
+        _currentResolved = GetResolvedWithFragment(target);
         _host.PresentContent(content);
         _host.OnSourceChanged(uri);
-        RaiseCompletion(uri, content, extraData, mode, replay);
+        RaiseCompletion(uri, content, extraData, mode, replay, response);
+        RaiseLoadedFragment(target);
+    }
+
+    /// <summary>Raises <see cref="FragmentNavigation"/> for the fragment of a destination that has just been loaded.</summary>
+    /// <param name="target">The loaded destination, or null.</param>
+    private void RaiseLoadedFragment(NavigationDestination? target)
+    {
+        if (target is not { Fragment.Length: > 0 })
+        {
+            return;
+        }
+
+        _ = RaiseFragment(target.Fragment);
+    }
+
+    /// <summary>Raises <see cref="FragmentNavigation"/> and lets a hosted fixed document navigate to the named element.</summary>
+    /// <param name="fragment">The fragment without its marker.</param>
+    /// <returns><see langword="true"/> when the navigation was handled.</returns>
+    private bool RaiseFragment(string fragment)
+    {
+        var element = _host.Element;
+        var raised = new FragmentNavigationEventArgs(fragment, element);
+        FragmentNavigation?.Invoke(element, raised);
+        Application.ForwardFragmentNavigation(element, new(fragment, element));
+
+        // WPF subscribes FixedHyperLink.FragmentHandler for hosted fixed documents; it navigates to the named element last.
+        if (!raised.Handled && _content is Documents.FixedDocument or Documents.FixedDocumentSequence)
+        {
+            Documents.FixedHyperLink.FragmentHandler(this, raised);
+        }
+
+        return raised.Handled;
     }
 
     /// <summary>Raises the navigated event, replays the saved state, starts a page function and raises the load completed event.</summary>
@@ -188,10 +284,11 @@ public sealed partial class NavigationService
     /// <param name="extraData">The application data.</param>
     /// <param name="mode">The navigation mode.</param>
     /// <param name="replay">The state to replay after the navigated event, or null.</param>
-    private void RaiseCompletion(Uri? uri, object? content, object? extraData, NavigationMode mode, CustomContentState? replay)
+    /// <param name="response">The response that delivered the content, closed once the load completed event was raised, or null.</param>
+    private void RaiseCompletion(Uri? uri, object? content, object? extraData, NavigationMode mode, CustomContentState? replay, WebResponse? response)
     {
         var element = _host.Element;
-        var completed = new NavigationEventArgs(uri, content, extraData, null, element, true);
+        var completed = new NavigationEventArgs(uri, content, extraData, response, element, true);
         Navigated?.Invoke(element, completed);
         Application.ForwardNavigated(element, completed);
         replay?.Replay(this, mode);
@@ -202,6 +299,7 @@ public sealed partial class NavigationService
 
         LoadCompleted?.Invoke(element, completed);
         Application.ForwardLoadCompleted(element, completed);
+        response?.Close();
     }
 
     /// <summary>Moves the leaving content between the history stacks.</summary>
@@ -239,7 +337,7 @@ public sealed partial class NavigationService
     /// <returns>The entry.</returns>
     private JournalEntry CreateEntry(CustomContentState? state)
     {
-        var entry = new JournalEntry { Source = _currentSource, Service = this, CustomContentState = state };
+        var entry = new JournalEntry { Source = _currentSource, ResolvedSource = _currentResolved, Service = this, CustomContentState = state };
         var name = state?.JournalEntryName;
         if (_content is DependencyObject element)
         {
@@ -256,51 +354,5 @@ public sealed partial class NavigationService
 
         entry.Name = string.IsNullOrEmpty(name) ? _currentSource?.OriginalString ?? string.Empty : name;
         return entry;
-    }
-
-    /// <summary>Loads content for a URI, raising <c>NavigationFailed</c> on error.</summary>
-    /// <param name="uri">The URI.</param>
-    /// <param name="extraData">The application data.</param>
-    /// <param name="content">The loaded content.</param>
-    /// <returns><see langword="true"/> when the content was loaded or the failure was handled.</returns>
-    private bool TryLoad(Uri uri, object? extraData, out object? content)
-    {
-        var element = _host.Element;
-        try
-        {
-            content = Load(uri);
-            return true;
-        }
-        catch (Exception exception) when (exception is not OutOfMemoryException)
-        {
-            var failure = new NavigationFailedEventArgs(uri, extraData, element, null, null, exception);
-            NavigationFailed?.Invoke(element, failure);
-            Application.ForwardNavigationFailed(element, failure);
-            if (!failure.Handled)
-            {
-                throw;
-            }
-
-            content = null;
-            return false;
-        }
-    }
-
-    /// <summary>Loads a loose XAML file.</summary>
-    /// <param name="uri">The absolute or base-relative URI.</param>
-    /// <returns>The loaded root.</returns>
-    private object? Load(Uri uri)
-    {
-        var baseUri = _host.BaseUri is { IsAbsoluteUri: true } host ? host : new Uri(AppContext.BaseDirectory);
-        var resolved = uri.IsAbsoluteUri ? uri : new Uri(baseUri, uri);
-        if (!resolved.IsFile || !string.Equals(Path.GetExtension(resolved.LocalPath), ".xaml", StringComparison.OrdinalIgnoreCase))
-        {
-            throw new NotSupportedException($"Navigation to '{uri}' is not supported; only loose .xaml files can be loaded.");
-        }
-
-        using var stream = File.OpenRead(resolved.LocalPath);
-        NavigationProgress?.Invoke(_host.Element, new(uri, stream.Length, stream.Length, _host.Element));
-        Application.ForwardNavigationProgress(_host.Element, new(uri, stream.Length, stream.Length, _host.Element));
-        return Markup.XamlReader.Load(stream);
     }
 }

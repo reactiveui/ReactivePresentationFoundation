@@ -52,6 +52,9 @@ public class JournalEntry : DependencyObject, ISerializable
     /// <summary>Gets or sets the URI of the journaled content.</summary>
     public Uri? Source { get; set; }
 
+    /// <summary>Gets or sets the absolute URI of the journaled content, including its fragment, which a journal navigation loads again.</summary>
+    internal Uri? ResolvedSource { get; set; }
+
     /// <summary>Gets or sets the retained content, when the content is journaled by reference.</summary>
     internal object? Content { get; set; }
 

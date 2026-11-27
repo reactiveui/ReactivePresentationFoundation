@@ -222,6 +222,12 @@ public partial class Application : Threading.DispatcherObject
     {
         ArgumentNullException.ThrowIfNull(component);
         ArgumentNullException.ThrowIfNull(resourceLocator);
+        var path = RPF.Presentation.CompiledRoots.SplitLocator(resourceLocator.IsAbsoluteUri ? resourceLocator.AbsolutePath : resourceLocator.OriginalString, out var assemblyName);
+        if (RPF.Presentation.CompiledRoots.TryInitialize(component, assemblyName, path))
+        {
+            return;
+        }
+
         var loader = RPF.Presentation.PresentationRuntime.ComponentLoader
             ?? throw new InvalidOperationException("No compiled component loader has been registered.");
         loader.LoadComponent(component, resourceLocator);
@@ -563,8 +569,7 @@ public partial class Application : Threading.DispatcherObject
         window ??= _mainWindow;
         if (window is null && StartupUri is { } uri)
         {
-            var key = uri.OriginalString;
-            window = _pages.TryGetValue(key, out var factory) ? factory() : throw new InvalidOperationException($"No compiled page is registered for '{key}'.");
+            window = CreateStartupWindow(uri);
             _mainWindow ??= window;
         }
 
