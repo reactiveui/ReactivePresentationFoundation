@@ -15,9 +15,6 @@ namespace System.Windows.Media;
 /// </remarks>
 internal sealed partial class OpenTypeFontNames
 {
-    /// <summary>The .NET code page for Macintosh Roman.</summary>
-    private const int MacintoshRomanCodePage = 10_000;
-
     /// <summary>Strict big-endian UTF-16 decoding, independent of installed code pages.</summary>
     private static readonly UnicodeEncoding Utf16 = new(bigEndian: true, byteOrderMark: false, throwOnInvalidBytes: true);
 
@@ -108,7 +105,7 @@ internal sealed partial class OpenTypeFontNames
     /// <param name="count">The naming record count.</param>
     /// <param name="storage">The start of string storage.</param>
     /// <param name="tags">The validated language tags.</param>
-    /// <param name="decodeMacRoman">Whether to decode supported Macintosh Roman records.</param>
+    /// <param name="decodeMacRoman">Whether to decode supported Macintosh records.</param>
     /// <param name="remaining">The remaining decoded-text budget.</param>
     /// <returns>The naming records in source order.</returns>
     private static NameRecord[] ReadRecords(ReadOnlySpan<byte> table, ushort format, int count, int storage, string[] tags, bool decodeMacRoman, ref int remaining)
@@ -138,7 +135,7 @@ internal sealed partial class OpenTypeFontNames
         return records;
     }
 
-    /// <summary>Decodes supported Unicode and Macintosh Roman records.</summary>
+    /// <summary>Decodes supported Unicode and Macintosh script records.</summary>
     /// <param name="bytes">The raw record bytes.</param>
     /// <param name="platform">The platform identifier.</param>
     /// <param name="encoding">The platform encoding identifier.</param>
@@ -152,14 +149,14 @@ internal sealed partial class OpenTypeFontNames
             return Decode(bytes, ref remaining);
         }
 
-        if (!decodeMacRoman || platform != 1 || encoding != 0)
+        if (!decodeMacRoman || platform != OpenTypeLegacyEncodings.MacintoshPlatform || OpenTypeLegacyEncodings.GetMacintoshNameEncoding(encoding) is not { } script)
         {
             return null;
         }
 
         Require(bytes.Length <= remaining);
         remaining -= bytes.Length;
-        return CodePagesEncodingProvider.Instance.GetEncoding(MacintoshRomanCodePage)!.GetString(bytes);
+        return script.GetString(bytes);
     }
 
     /// <summary>Resolves only format-1 tag references, leaving platform-specific language IDs raw.</summary>

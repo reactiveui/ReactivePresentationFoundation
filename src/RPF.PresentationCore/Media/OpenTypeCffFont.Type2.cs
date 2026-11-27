@@ -644,7 +644,7 @@ internal sealed partial class OpenTypeCffFont
             Draw(operation);
         }
 
-        /// <summary>Executes vsindex or blend at the default instance, where every delta has the weight zero.</summary>
+        /// <summary>Executes vsindex or blend: a blend adds the deltas of the active regions, weighted by the scalars of the instance, to the default values.</summary>
         /// <param name="operation">The CFF2 variation opcode.</param>
         private void ExecuteVariationOperator(Type2Operator operation)
         {
@@ -663,6 +663,19 @@ internal sealed partial class OpenTypeCffFont
             RequireGlyphData(font.TryGetRegionCount(_variationIndex, out var regions), "Invalid CFF2 vsindex.");
             var deltas = (long)blended * regions;
             RequireGlyphData(blended + deltas <= _count, "Truncated CFF2 blend operands.");
+            var scalars = font.GetBlendScalars(_variationIndex);
+            if (scalars.Length == regions)
+            {
+                var first = _count - (int)blended - (int)deltas;
+                for (var value = 0; value < (int)blended; value++)
+                {
+                    for (var region = 0; region < regions; region++)
+                    {
+                        _stack[first + value] += scalars[region] * _stack[first + (int)blended + (value * regions) + region];
+                    }
+                }
+            }
+
             _count -= (int)deltas;
         }
 

@@ -71,6 +71,9 @@ internal sealed class OpenTypeFontData
     /// <summary>The selected face's SFNT directory offset in the font bytes.</summary>
     private readonly int _directoryOffset;
 
+    /// <summary>The normalized variation coordinates the outlines of a CFF2 face are evaluated at, or null for the default instance.</summary>
+    private readonly double[]? _variation;
+
     /// <summary>The lazily inspected TrueType glyph bounds.</summary>
     private readonly Lazy<OpenTypeFontGlyphBounds> _glyphBounds;
 
@@ -112,8 +115,10 @@ internal sealed class OpenTypeFontData
     /// <param name="bytes">The exclusively owned decoded SFNT bytes.</param>
     /// <param name="metrics">The validated metric snapshot.</param>
     /// <param name="directoryOffset">The selected SFNT directory offset in the font bytes.</param>
-    internal OpenTypeFontData(Uri sourceUri, byte[] bytes, OpenTypeFontMetrics metrics, int directoryOffset = 0)
+    /// <param name="variation">The normalized variation coordinates the outlines of a CFF2 face are evaluated at, or null for the default instance.</param>
+    internal OpenTypeFontData(Uri sourceUri, byte[] bytes, OpenTypeFontMetrics metrics, int directoryOffset = 0, double[]? variation = null)
     {
+        _variation = variation;
         SourceUri = sourceUri;
         _bytes = bytes;
         _directoryOffset = directoryOffset;
@@ -321,7 +326,7 @@ internal sealed class OpenTypeFontData
 
     /// <summary>Creates the CFF1 reader only when outlines or dependent metrics are requested.</summary>
     /// <returns>The parsed CFF1 font, or null for another format.</returns>
-    private OpenTypeCffFont? CreateCffFont() => OpenTypeCffFont.TryCreate(_bytes, Metrics, _directoryOffset);
+    private OpenTypeCffFont? CreateCffFont() => OpenTypeCffFont.TryCreate(_bytes, Metrics, _directoryOffset, _variation);
 
     /// <summary>Reads the optional WPF-style vertical metrics.</summary>
     /// <returns>The explicit metrics, or null for synthesized metrics.</returns>

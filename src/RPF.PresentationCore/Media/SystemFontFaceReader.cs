@@ -28,6 +28,9 @@ internal static class SystemFontFaceReader
     /// <summary>The 'head' table tag.</summary>
     private const uint HeadTag = 0x68656164;
 
+    /// <summary>The number of bits of the face index that hold the index of a face within a file; the bits above select a named instance.</summary>
+    private const int InstanceShift = 16;
+
     /// <summary>The size of the SFNT header and the collection header prefix.</summary>
     private const int HeaderSize = 12;
 
@@ -64,11 +67,11 @@ internal static class SystemFontFaceReader
     /// <summary>The number of bytes of the 'head' table that classification needs.</summary>
     private const int HeadPrefixBytes = 54;
 
-    /// <summary>The number of tables in the image of a font without an OS/2 table.</summary>
-    private const int TablesWithoutOs2 = 2;
+    /// <summary>The largest number of tables in the image of a font.</summary>
+    private const int TablesWithFvar = 4;
 
-    /// <summary>The number of tables in the image of a font with an OS/2 table.</summary>
-    private const int TablesWithOs2 = 3;
+    /// <summary>The largest variation table that is read.</summary>
+    private const int MaximumVariationTableBytes = 64 * 1024;
 
     /// <summary>The alignment of table data in the image given to the shared parsers.</summary>
     private const int TableAlignment = 4;
@@ -147,12 +150,22 @@ internal static class SystemFontFaceReader
                 return (int)Math.Min(BinaryPrimitives.ReadUInt32BigEndian(header[FaceCountOffset..]), MaximumCollectionFaces);
             }
 
-            return signature is TrueTypeSignature or CffSignature ? 1 : 0;
+            return signature is TrueTypeSignature or CffSignature ? GetSingleFontFaceCount(path) : 0;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             return 0;
         }
+    }
+
+    /// <summary>Counts the faces of a font file that is not a collection: one, or the number of named instances of a variable font.</summary>
+    /// <param name="path">The font file.</param>
+    /// <returns>The number of faces, at least one.</returns>
+    private static int GetSingleFontFaceCount(string path)
+    {
+        var faces = new List<SystemFontFace>();
+        ReadFile(path, faces);
+        return Math.Max(faces.Count, 1);
     }
 
     /// <summary>Reads the bytes at an offset into a span.</summary>
@@ -244,8 +257,19 @@ internal static class SystemFontFaceReader
             return false;
         }
 
-        ReadOnlySpan<(uint Tag, (long Offset, int Length) Range)> tables = [(HeadTag, head), (NameTag, name), (Os2Tag, os2)];
-        var count = os2.Length == 0 ? TablesWithoutOs2 : TablesWithOs2;
+        var fvar = FindTable(entries, length, OpenTypeFontVariations.FvarTag, MaximumVariationTableBytes);
+        var tables = new List<(uint Tag, (long Offset, int Length) Range)>(TablesWithFvar) { (HeadTag, head), (NameTag, name) };
+        if (os2.Length != 0)
+        {
+            tables.Add((Os2Tag, os2));
+        }
+
+        if (fvar.Length != 0)
+        {
+            tables.Add((OpenTypeFontVariations.FvarTag, fvar));
+        }
+
+        var count = tables.Count;
         var size = HeaderSize + (count * DirectoryEntrySize);
         for (var i = 0; i < count; i++)
         {
@@ -327,7 +351,41 @@ internal static class SystemFontFaceReader
             return;
         }
 
-        faces.Add(new(path, faceIndex, traits, familyNames, faceNames));
+        var variations = OpenTypeFontVariations.TryReadImage(image);
+        if (variations is null || variations.Instances.Length == 0)
+        {
+            faces.Add(new(path, faceIndex, traits, familyNames, faceNames));
+            return;
+        }
+
+        AddInstances(image, variations, new(path, faceIndex, traits, familyNames, faceNames), faces);
+    }
+
+    /// <summary>Adds the named instances of a variable font as faces; the face of the default instance stays when no named instance has the default coordinates.</summary>
+    /// <param name="image">The small font image.</param>
+    /// <param name="variations">The axes and named instances of the font.</param>
+    /// <param name="defaultFace">The face of the default instance.</param>
+    /// <param name="faces">The list that receives the faces.</param>
+    private static void AddInstances(byte[] image, OpenTypeFontVariations variations, SystemFontFace defaultFace, List<SystemFontFace> faces)
+    {
+        var hasDefault = false;
+        for (var index = 0; index < variations.Instances.Length; index++)
+        {
+            var instance = variations.Instances[index];
+            var isDefault = variations.IsDefault(instance.Coordinates);
+            hasDefault |= isDefault;
+            var names = instance.SubfamilyNameId == OpenTypeFontVariations.NoName ? [] : ReadNames(image, instance.SubfamilyNameId);
+            var traits = variations.GetTraits(instance.Coordinates, defaultFace.Traits);
+            var faceIndex = isDefault ? defaultFace.FaceIndex : defaultFace.FaceIndex | ((uint)(index + 1) << InstanceShift);
+            faces.Add(new(defaultFace.Path, faceIndex, traits, defaultFace.FamilyNames, names.Length == 0 ? defaultFace.FaceNames : names));
+        }
+
+        if (hasDefault)
+        {
+            return;
+        }
+
+        faces.Add(defaultFace);
     }
 
     /// <summary>Selects the family and face names with the precedence DirectWrite uses.</summary>

@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 using System.Buffers.Binary;
 using System.Runtime.InteropServices;
-using System.Text;
 
 namespace System.Windows.Media;
 
@@ -61,9 +60,6 @@ internal static class OpenTypeFontVersionStrings
     /// <summary>The locale DirectWrite assigns to Macintosh English.</summary>
     private const string MacintoshEnglishLocale = "en-us";
 
-    /// <summary>The Macintosh Roman code page.</summary>
-    private const int MacintoshRomanCodePage = 10_000;
-
     /// <summary>Reads the font's localized text for a single name identifier in ordinal locale order.</summary>
     /// <param name="data">The complete standalone SFNT font.</param>
     /// <param name="nameId">The OpenType name identifier to read.</param>
@@ -94,6 +90,7 @@ internal static class OpenTypeFontVersionStrings
         var names = new SortedDictionary<string, string>(StringComparer.Ordinal);
         string? macintoshName = null;
         string? unicodeName = null;
+        List<(string Locale, string Text)>? scripts = null;
         for (var offset = HeaderLength; offset < recordsEnd; offset += RecordLength)
         {
             var record = table.Slice(offset, RecordLength);
@@ -102,7 +99,7 @@ internal static class OpenTypeFontVersionStrings
                 continue;
             }
 
-            CollectName(names, record, bytes, ref macintoshName, ref unicodeName);
+            CollectName(names, record, bytes, ref macintoshName, ref unicodeName, ref scripts);
         }
 
         // The first Macintosh English record, or else the first Unicode platform record, is a fallback for Windows English (United States).
@@ -110,6 +107,15 @@ internal static class OpenTypeFontVersionStrings
         if (fallbackName is not null)
         {
             _ = names.TryAdd(MacintoshEnglishLocale, fallbackName);
+        }
+
+        // A Macintosh record of another script or language is listed under the locale of its language unless a Windows record or an earlier record has it.
+        if (scripts is not null)
+        {
+            foreach (var (locale, text) in scripts)
+            {
+                _ = names.TryAdd(locale, text);
+            }
         }
 
         var result = new (string LocaleName, string Text)[names.Count];
@@ -129,12 +135,14 @@ internal static class OpenTypeFontVersionStrings
     /// <param name="bytes">The encoded name.</param>
     /// <param name="macintoshName">The first Macintosh English name found so far, updated when this record is the first.</param>
     /// <param name="unicodeName">The first Unicode platform name found so far, updated when this record is the first.</param>
+    /// <param name="scripts">The names of Macintosh records of other scripts or languages, created on first use.</param>
     private static void CollectName(
         SortedDictionary<string, string> names,
         ReadOnlySpan<byte> record,
         ReadOnlySpan<byte> bytes,
         ref string? macintoshName,
-        ref string? unicodeName)
+        ref string? unicodeName,
+        ref List<(string Locale, string Text)>? scripts)
     {
         var platform = ReadWord(record, 0);
         var encoding = ReadWord(record, EncodingOffset);
@@ -145,7 +153,11 @@ internal static class OpenTypeFontVersionStrings
         }
         else if (platform == MacintoshPlatform && encoding == 0 && language == 0)
         {
-            macintoshName ??= DecodeMacintoshName(bytes);
+            macintoshName ??= DecodeMacintoshName(bytes, encoding);
+        }
+        else if (platform == MacintoshPlatform)
+        {
+            AddMacintoshScriptName(ref scripts, encoding, language, bytes);
         }
         else if (platform == UnicodePlatform)
         {
@@ -233,13 +245,30 @@ internal static class OpenTypeFontVersionStrings
         });
     }
 
-    /// <summary>Decodes a Macintosh Roman name up to its first NUL.</summary>
+    /// <summary>Adds the name of a Macintosh record of a script and language other than English Roman.</summary>
+    /// <param name="scripts">The names collected so far, created on first use.</param>
+    /// <param name="encoding">The Macintosh script identifier.</param>
+    /// <param name="language">The Macintosh language identifier.</param>
+    /// <param name="bytes">The encoded name.</param>
+    private static void AddMacintoshScriptName(ref List<(string Locale, string Text)>? scripts, ushort encoding, ushort language, ReadOnlySpan<byte> bytes)
+    {
+        if (OpenTypeMacintoshLanguages.GetLocale(language) is not { } locale || OpenTypeLegacyEncodings.GetMacintoshNameEncoding(encoding) is null)
+        {
+            return;
+        }
+
+        scripts ??= [];
+        scripts.Add((locale, DecodeMacintoshName(bytes, encoding)));
+    }
+
+    /// <summary>Decodes a Macintosh name up to its first NUL.</summary>
     /// <param name="bytes">The encoded Macintosh name.</param>
+    /// <param name="encoding">The Macintosh script identifier.</param>
     /// <returns>The visible text.</returns>
-    private static string DecodeMacintoshName(ReadOnlySpan<byte> bytes)
+    private static string DecodeMacintoshName(ReadOnlySpan<byte> bytes, ushort encoding)
     {
         var terminator = bytes.IndexOf((byte)0);
-        return CodePagesEncodingProvider.Instance.GetEncoding(MacintoshRomanCodePage)!
+        return OpenTypeLegacyEncodings.GetMacintoshNameEncoding(encoding)!
             .GetString(terminator < 0 ? bytes : bytes[..terminator]);
     }
 

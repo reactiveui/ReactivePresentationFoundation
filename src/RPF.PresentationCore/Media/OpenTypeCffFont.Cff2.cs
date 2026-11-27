@@ -66,6 +66,11 @@ internal sealed partial class OpenTypeCffFont
     /// <summary>The FDSelect format with 32-bit ranges, available only in CFF2.</summary>
     private const int FontDictionarySelectWideRanges = 4;
 
+    /// <summary>Gets the scalars of the active regions of an item variation data table at the instance.</summary>
+    /// <param name="index">The item variation data index.</param>
+    /// <returns>The scalars, or an empty array at the default instance.</returns>
+    internal double[] GetBlendScalars(int index) => (uint)index < (uint)_blendScalars.Length ? _blendScalars[index] : [];
+
     /// <summary>Gets the number of active regions of an item variation data table of the variation store.</summary>
     /// <param name="index">The item variation data index.</param>
     /// <param name="count">The number of regions the table activates.</param>
@@ -85,8 +90,9 @@ internal sealed partial class OpenTypeCffFont
     /// <summary>Parses a CFF2 table.</summary>
     /// <param name="data">The immutable CFF2 table.</param>
     /// <param name="metrics">The validated SFNT metrics.</param>
+    /// <param name="variation">The normalized coordinates of the instance, or null for the default instance.</param>
     /// <returns>The validated CFF2 snapshot.</returns>
-    private static OpenTypeCffFont ParseCff2(ReadOnlyMemory<byte> data, OpenTypeFontMetrics metrics)
+    private static OpenTypeCffFont ParseCff2(ReadOnlyMemory<byte> data, OpenTypeFontMetrics metrics, double[]? variation)
     {
         var bytes = data.Span;
         Require(bytes.Length >= Cff2HeaderSize && bytes[0] == Cff2MajorVersion, "Invalid CFF2 header.");
@@ -112,7 +118,8 @@ internal sealed partial class OpenTypeCffFont
         }
 
         var regionCounts = top.StoreOffset == 0 ? [] : ReadRegionCounts(bytes, top.StoreOffset);
-        return new(data, (charStrings, globalSubroutines), default, metrics.UnitsPerEm, default, new(selection, dictionaries), regionCounts);
+        var blendScalars = variation is null || top.StoreOffset == 0 ? null : ReadBlendScalars(bytes, top.StoreOffset, variation);
+        return new(data, (charStrings, globalSubroutines), default, metrics.UnitsPerEm, default, new(selection, dictionaries), new(regionCounts, blendScalars ?? []));
     }
 
     /// <summary>Reads the entries of a CFF2 Top DICT.</summary>
@@ -248,6 +255,29 @@ internal sealed partial class OpenTypeCffFont
         }
 
         return counts;
+    }
+
+    /// <summary>Computes the scalar of each active region of each item variation data table of a CFF2 variation store at an instance.</summary>
+    /// <param name="table">The CFF2 table.</param>
+    /// <param name="offset">The offset of the variation store.</param>
+    /// <param name="variation">The normalized coordinates of the instance.</param>
+    /// <returns>The scalars of each item variation data table, empty when the store is malformed.</returns>
+    private static double[][] ReadBlendScalars(ReadOnlySpan<byte> table, int offset, double[] variation)
+    {
+        var length = BinaryPrimitives.ReadUInt16BigEndian(table[offset..]);
+        if (OpenTypeVariationStore.TryRead(table.Slice(offset + sizeof(ushort), length)) is not { } store)
+        {
+            return [];
+        }
+
+        var regions = store.GetRegionScalars(variation);
+        var result = new double[store.DataCount][];
+        for (var index = 0; index < result.Length; index++)
+        {
+            result[index] = store.GetDataScalars(index, regions);
+        }
+
+        return result;
     }
 
     /// <summary>Reads one Font DICT index per glyph from an FDSelect table of format 0, 3 or 4.</summary>

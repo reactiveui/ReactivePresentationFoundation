@@ -184,7 +184,7 @@ internal static class SyntheticCff2
         var private1 = BuildPrivate(false, 0);
         var locals = spec.LocalSubroutines is null ? [] : Index(spec.LocalSubroutines);
         var select = spec.SecondDictionary ? BuildSelect(spec.CharStrings.Length) : [];
-        var store = spec.RegionCounts is null ? [] : BuildStore(spec.RegionCounts);
+        var store = spec.RegionCounts is null ? [] : BuildStore(spec.RegionCounts, spec.Regions);
         var charStringsOffset = HeaderSize + topLength + globalSubroutines.Length;
         var selectOffset = charStringsOffset + charStrings.Length;
         var storeOffset = selectOffset + select.Length;
@@ -327,8 +327,9 @@ internal static class SyntheticCff2
 
     /// <summary>Builds a variation store with an item variation data table for each region count.</summary>
     /// <param name="regionCounts">The number of regions of each table.</param>
+    /// <param name="regions">The regions of the first axis, or null for a store without a region list.</param>
     /// <returns>The store with its length.</returns>
-    private static byte[] BuildStore(int[] regionCounts)
+    private static byte[] BuildStore(int[] regionCounts, (double Start, double Peak, double End)[]? regions)
     {
         var store = new List<byte> { 0, 1, 0, 0, 0, 0, (byte)(regionCounts.Length >> ByteBits), (byte)regionCounts.Length };
         var dataStart = StoreHeaderSize + (OffsetSize * regionCounts.Length);
@@ -350,7 +351,31 @@ internal static class SyntheticCff2
         // The region list offset points at the end of the data: the list itself is not read.
         var bytes = store.ToArray();
         BinaryPrimitives.WriteUInt32BigEndian(bytes.AsSpan(StoreRegionListOffset), (uint)bytes.Length);
+        if (regions is not null)
+        {
+            bytes = [.. bytes, .. BuildRegionList(regions)];
+        }
+
         return [(byte)(bytes.Length >> ByteBits), (byte)bytes.Length, .. bytes];
+    }
+
+    /// <summary>Builds the region list of a store with one axis.</summary>
+    /// <param name="regions">The start, peak and end of each region.</param>
+    /// <returns>The region list.</returns>
+    private static byte[] BuildRegionList((double Start, double Peak, double End)[] regions)
+    {
+        const double fixedScale = 16384.0;
+        var list = new List<byte> { 0, 1, (byte)(regions.Length >> ByteBits), (byte)regions.Length };
+        foreach (var (start, peak, end) in regions)
+        {
+            foreach (var value in new[] { start, peak, end })
+            {
+                var scaled = (int)Math.Round(value * fixedScale);
+                list.AddRange([(byte)(scaled >> ByteBits), (byte)scaled]);
+            }
+        }
+
+        return [.. list];
     }
 
     /// <summary>Builds a CFF2 INDEX with 32-bit counts.</summary>
@@ -390,11 +415,13 @@ internal static class SyntheticCff2
     /// <param name="VariationIndex">The variation index of the Private DICT.</param>
     /// <param name="FontMatrix">The scale of the Top DICT matrix, or zero to omit the matrix.</param>
     /// <param name="SecondDictionary">Whether to add a second Font DICT and an FDSelect format 4 table that gives glyph one to it.</param>
+    /// <param name="Regions">The regions of the first axis in the region list of the variation store, or null for a store without a region list.</param>
     internal sealed record Spec(
         byte[][] CharStrings,
         byte[][]? LocalSubroutines = null,
         int[]? RegionCounts = null,
         int VariationIndex = 0,
         double FontMatrix = 0,
-        bool SecondDictionary = false);
+        bool SecondDictionary = false,
+        (double Start, double Peak, double End)[]? Regions = null);
 }

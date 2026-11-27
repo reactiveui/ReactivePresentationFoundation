@@ -13,6 +13,7 @@
   <ItemGroup>
     <ProjectReference Include="../../src/RPF.PresentationCore/RPF.PresentationCore.csproj" AdditionalProperties="RPFEnableRuntimeRegistrationGenerator=false" />
     <Compile Include="../OpenTypeGeometryOracle/Fixtures/ControlledTrueTypeFont*.cs" Link="Fixtures/%(Filename)%(Extension)" />
+    <Compile Include="../../tests/RPF.Media.Tests/SyntheticSfnt.cs;../../tests/RPF.Media.Tests/SyntheticCmap.cs;../../tests/RPF.Media.Tests/SyntheticVariations.cs;../../tests/RPF.Media.Tests/VariableFontFixture.cs" Link="Fixtures/%(Filename)%(Extension)" />
     <PackageReference Include="TUnit" />
     <Using Include="TUnit.Core" />
     <Using Include="TUnit.Assertions" />

@@ -66,6 +66,9 @@ internal sealed partial class OpenTypeCffFont
     /// <summary>The number of active regions of each item variation data of a CFF2 variation store.</summary>
     private readonly int[] _regionCounts;
 
+    /// <summary>The scalar of each active region of each item variation data of a CFF2 variation store at the instance, empty for the default instance.</summary>
+    private readonly double[][] _blendScalars;
+
     /// <summary>Initializes a new instance of the <see cref="OpenTypeCffFont"/> class.</summary>
     /// <param name="data">The immutable CFF1 table.</param>
     /// <param name="indexes">The indexes of glyph charstrings and global subroutines.</param>
@@ -73,7 +76,7 @@ internal sealed partial class OpenTypeCffFont
     /// <param name="unitsPerEm">The units per em from the OpenType head table.</param>
     /// <param name="glyphDictionary">The glyph settings for a name-keyed font.</param>
     /// <param name="cidDictionaries">The per-glyph selection and glyph settings for a CID-keyed font.</param>
-    /// <param name="regionCounts">The active region counts of a CFF2 font, or null for CFF1.</param>
+    /// <param name="variation">The region counts and region scalars of a CFF2 font, or null for CFF1.</param>
     private OpenTypeCffFont(
         ReadOnlyMemory<byte> data,
         (Index CharStrings, Index GlobalSubroutines) indexes,
@@ -81,10 +84,11 @@ internal sealed partial class OpenTypeCffFont
         ushort unitsPerEm,
         in GlyphDictionary glyphDictionary,
         CidDictionaries? cidDictionaries,
-        int[]? regionCounts = null)
+        Cff2Variation? variation = null)
     {
-        _isCff2 = regionCounts is not null;
-        _regionCounts = regionCounts ?? [];
+        _blendScalars = variation?.BlendScalars ?? [];
+        _isCff2 = variation is not null;
+        _regionCounts = variation?.RegionCounts ?? [];
         _data = data;
         _charStrings = indexes.CharStrings;
         _globalSubroutines = indexes.GlobalSubroutines;
@@ -242,8 +246,9 @@ internal sealed partial class OpenTypeCffFont
     /// <param name="data">The immutable SFNT bytes.</param>
     /// <param name="metrics">The retained SFNT metrics.</param>
     /// <param name="directoryOffset">The selected face's SFNT directory offset.</param>
+    /// <param name="variation">The normalized variation coordinates the outlines of a CFF2 table are evaluated at, or null for its default instance.</param>
     /// <returns>The validated CFF table, or null for an SFNT without CFF outlines.</returns>
-    internal static OpenTypeCffFont? TryCreate(ReadOnlyMemory<byte> data, OpenTypeFontMetrics metrics, int directoryOffset)
+    internal static OpenTypeCffFont? TryCreate(ReadOnlyMemory<byte> data, OpenTypeFontMetrics metrics, int directoryOffset, double[]? variation = null)
     {
         if (BinaryPrimitives.ReadUInt32BigEndian(data.Span[directoryOffset..]) != OttoSignature)
         {
@@ -256,7 +261,7 @@ internal sealed partial class OpenTypeCffFont
             return Parse(data.Slice(range.Offset, range.Length), metrics);
         }
 
-        return tables.TryGetValue(Cff2Tag, out var range2) ? ParseCff2(data.Slice(range2.Offset, range2.Length), metrics) : null;
+        return tables.TryGetValue(Cff2Tag, out var range2) ? ParseCff2(data.Slice(range2.Offset, range2.Length), metrics, variation) : null;
     }
 
     /// <summary>Parses the leading INDEX structures and the selected Top and Private DICTs.</summary>
@@ -807,6 +812,11 @@ internal sealed partial class OpenTypeCffFont
     /// <param name="InitialRandomSeed">The starting 16.16 random state.</param>
     /// <param name="VariationIndex">The CFF2 item variation data selected for the glyphs of the dictionary.</param>
     private readonly record struct PrivateDictionary(double DefaultWidth, double NominalWidth, int? SubroutineOffset, uint InitialRandomSeed, int VariationIndex = 0);
+
+    /// <summary>The variation data of a CFF2 font.</summary>
+    /// <param name="RegionCounts">The number of active regions of each item variation data of the variation store.</param>
+    /// <param name="BlendScalars">The scalar of each active region of each item variation data at the instance, empty for the default instance.</param>
+    private readonly record struct Cff2Variation(int[] RegionCounts, double[][] BlendScalars);
 
     /// <summary>The settings shared by a glyph and all of its subroutines.</summary>
     /// <param name="LocalSubroutines">The local subroutines INDEX.</param>

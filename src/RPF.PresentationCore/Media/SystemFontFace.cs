@@ -39,6 +39,7 @@ internal sealed class SystemFontFace
     {
         Path = path;
         FaceIndex = faceIndex;
+        Traits = traits;
         Weight = FontWeight.FromOpenTypeWeight(traits.Weight);
         Stretch = FontStretch.FromOpenTypeStretch(traits.Stretch);
         Style = new(traits.Style);
@@ -51,6 +52,9 @@ internal sealed class SystemFontFace
 
     /// <summary>Gets the zero-based face index within the font file.</summary>
     internal uint FaceIndex { get; }
+
+    /// <summary>Gets the classification of the face from the font tables.</summary>
+    internal OpenTypeFontFaceTraits Traits { get; }
 
     /// <summary>Gets the weight of the face.</summary>
     internal FontWeight Weight { get; }

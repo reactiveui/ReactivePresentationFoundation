@@ -400,6 +400,17 @@ public class GlyphTypeface : ISupportInitialize
     /// <returns>The family metrics in em units.</returns>
     internal (double Baseline, double LineSpacing) ReadFamilyMetrics() => Font.ReadFamilyMetrics();
 
+    /// <summary>Maps a base character followed by a variation selector to the glyph the font lists for that sequence.</summary>
+    /// <param name="baseCharacter">The Unicode code point of the base character.</param>
+    /// <param name="selector">The Unicode code point of the variation selector.</param>
+    /// <param name="glyph">The glyph of a non-default sequence.</param>
+    /// <returns>Whether the font lists the sequence as a non-default one; a default sequence and an unlisted one show the glyph of the base character.</returns>
+    internal bool TryMapVariationSequence(int baseCharacter, int selector, out ushort glyph)
+    {
+        glyph = Font.Metrics.MapVariationSequence(baseCharacter, selector, out var isDefault);
+        return glyph != 0 && !isDefault;
+    }
+
     /// <summary>Reads bounded raw naming records from the initialized font snapshot.</summary>
     /// <param name="maximumDecodedCharacters">The decoded-text budget.</param>
     /// <returns>The raw naming records.</returns>

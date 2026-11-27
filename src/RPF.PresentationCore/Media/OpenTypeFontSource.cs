@@ -21,6 +21,12 @@ internal sealed class OpenTypeFontSource
     /// <summary>The stack buffer size used by bounded reads.</summary>
     private const int ReadBufferSize = 4096;
 
+    /// <summary>The mask of the index of a face within a font file; the bits above it select a named instance of a variable font.</summary>
+    private const uint CollectionIndexMask = 0xFFFF;
+
+    /// <summary>The number of bits of the index of a face within a font file.</summary>
+    private const int InstanceShift = 16;
+
     /// <summary>The exact XPS MIME type that requests font deobfuscation.</summary>
     private const string ObfuscatedContentType = "application/vnd.ms-package.obfuscated-opentype";
 
@@ -105,7 +111,7 @@ internal sealed class OpenTypeFontSource
         var bytes = ReadPackageSnapshot();
         try
         {
-            var directoryOffset = OpenTypeFontMetrics.GetFaceDirectoryOffset(bytes, faceIndex);
+            var directoryOffset = OpenTypeFontMetrics.GetFaceDirectoryOffset(bytes, faceIndex & CollectionIndexMask);
             return OpenTypeFontData.ReadPackageEmbeddingFlags(bytes, directoryOffset);
         }
         catch (Exception exception) when (exception is InvalidDataException or ArgumentOutOfRangeException or NotSupportedException)
@@ -176,6 +182,22 @@ internal sealed class OpenTypeFontSource
             }
 
             result.Write(buffer[..read]);
+        }
+    }
+
+    /// <summary>Finds the table directory of a face; an index beyond the faces of the file is reported with the whole requested index.</summary>
+    /// <param name="bytes">The font bytes.</param>
+    /// <param name="faceIndex">The index of the face in the low 16 bits and the instance in the high 16 bits.</param>
+    /// <returns>The offset of the table directory.</returns>
+    private static int GetDirectoryOffset(byte[] bytes, uint faceIndex)
+    {
+        try
+        {
+            return OpenTypeFontMetrics.GetFaceDirectoryOffset(bytes, faceIndex & CollectionIndexMask);
+        }
+        catch (ArgumentOutOfRangeException) when (faceIndex > CollectionIndexMask)
+        {
+            return OpenTypeFontMetrics.GetFaceDirectoryOffset(bytes, faceIndex);
         }
     }
 
@@ -368,11 +390,18 @@ internal sealed class OpenTypeFontSource
 
     /// <summary>Combines source bytes with their validated, independent metric data.</summary>
     /// <param name="bytes">The privately owned font bytes.</param>
-    /// <param name="faceIndex">The zero-based face index in the source.</param>
+    /// <param name="faceIndex">The index of the face in the low 16 bits; the high 16 bits are zero for the default instance or one more than the index of a named instance.</param>
     /// <returns>The source snapshot.</returns>
     private OpenTypeFontData CreateSnapshot(byte[] bytes, uint faceIndex)
     {
-        var directoryOffset = OpenTypeFontMetrics.GetFaceDirectoryOffset(bytes, faceIndex);
-        return new(SourceUri, bytes, OpenTypeFontMetrics.Parse(bytes, directoryOffset), directoryOffset);
+        var directoryOffset = GetDirectoryOffset(bytes, faceIndex);
+        var instance = (int)(faceIndex >> InstanceShift) - 1;
+        if (instance < 0)
+        {
+            return new(SourceUri, bytes, OpenTypeFontMetrics.Parse(bytes, directoryOffset), directoryOffset);
+        }
+
+        var image = OpenTypeVariationInstancer.CreateImage(bytes, directoryOffset, instance, out var coordinates);
+        return new(SourceUri, image, OpenTypeFontMetrics.Parse(image), 0, coordinates);
     }
 }

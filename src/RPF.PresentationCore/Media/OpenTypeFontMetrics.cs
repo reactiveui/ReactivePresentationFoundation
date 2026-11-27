@@ -56,6 +56,9 @@ internal sealed partial class OpenTypeFontMetrics
     /// <summary>Gets a value indicating whether the selected map uses Windows symbol aliases.</summary>
     internal bool UsesSymbolMap { get; }
 
+    /// <summary>Gets the Unicode variation sequences of the cmap table, or null when the face has none.</summary>
+    internal OpenTypeVariationSelectors? VariationSelectors { get; private set; }
+
     /// <summary>Parses the supported SFNT tables without retaining caller-owned memory.</summary>
     /// <param name="data">The complete font bytes.</param>
     /// <param name="directoryOffset">The selected SFNT directory offset in the font bytes.</param>
@@ -93,8 +96,10 @@ internal sealed partial class OpenTypeFontMetrics
             return new(unitsPerEm, advances, bearings, null, [], false, false);
         }
 
-        var cmap = SelectCharacterMap(data.Slice(cmapRange.Offset, cmapRange.Length), U32(data, directoryOffset) is TrueTypeSignature or AppleTrueTypeSignature, out var symbolMap, out var macintosh);
-        return CreateWithCharacterMap(unitsPerEm, advances, bearings, cmap, glyphCount, symbolMap, macintosh);
+        var cmap = SelectCharacterMap(data.Slice(cmapRange.Offset, cmapRange.Length), U32(data, directoryOffset) is TrueTypeSignature or AppleTrueTypeSignature, out var symbolMap, out var codePage);
+        var metrics = CreateWithCharacterMap(unitsPerEm, advances, bearings, cmap, glyphCount, symbolMap, codePage);
+        metrics.VariationSelectors = OpenTypeVariationSelectors.TryRead(data.Slice(cmapRange.Offset, cmapRange.Length), glyphCount);
+        return metrics;
     }
 
     /// <summary>Reads and bounds-checks the SFNT table directory.</summary>
@@ -172,6 +177,28 @@ internal sealed partial class OpenTypeFontMetrics
         };
     }
 
+    /// <summary>Maps a base character followed by a variation selector to the glyph of the variation sequence.</summary>
+    /// <param name="baseCharacter">The Unicode code point of the base character.</param>
+    /// <param name="selector">The Unicode code point of the variation selector.</param>
+    /// <param name="isDefault">Whether the sequence is a default sequence, which shows the glyph of the base character.</param>
+    /// <returns>The glyph ID, or zero when the face does not list the sequence.</returns>
+    internal ushort MapVariationSequence(int baseCharacter, int selector, out bool isDefault)
+    {
+        isDefault = false;
+        if (VariationSelectors is not { } selectors || (uint)baseCharacter > 0x10FFFF)
+        {
+            return 0;
+        }
+
+        var glyph = selectors.Find(baseCharacter, selector, out isDefault);
+        if (isDefault)
+        {
+            return MapCharacter(baseCharacter);
+        }
+
+        return glyph < GlyphCount ? glyph : (ushort)0;
+    }
+
     /// <summary>Gets an unscaled horizontal advance in design units.</summary>
     /// <param name="glyphId">The glyph index.</param>
     /// <returns>The advance width.</returns>
@@ -196,11 +223,11 @@ internal sealed partial class OpenTypeFontMetrics
     /// <param name="cmap">The complete cmap table.</param>
     /// <param name="isTrueType">Whether the standalone font has a TrueType signature.</param>
     /// <param name="symbolMap">Whether the selected map uses Windows symbol aliases.</param>
-    /// <param name="macintosh">Whether the selected map assigns Macintosh Roman codes.</param>
+    /// <param name="codePage">The .NET code page of the character codes of the selected map, or zero for a Unicode map.</param>
     /// <returns>The selected subtable, limited to its declared size.</returns>
-    private static ReadOnlySpan<byte> SelectCharacterMap(ReadOnlySpan<byte> cmap, bool isTrueType, out bool symbolMap, out bool macintosh)
+    private static ReadOnlySpan<byte> SelectCharacterMap(ReadOnlySpan<byte> cmap, bool isTrueType, out bool symbolMap, out int codePage)
     {
-        macintosh = false;
+        codePage = 0;
         Require(U16(cmap, 0) == 0);
         var count = U16(cmap, WordSize);
         var recordsEnd = CmapHeaderSize + (EncodingRecordSize * count);
@@ -229,7 +256,7 @@ internal sealed partial class OpenTypeFontMetrics
         }
         else if (selectedOffset == 0)
         {
-            return SelectAlternateCharacterMap(cmap, recordsEnd, out macintosh);
+            return SelectAlternateCharacterMap(cmap, recordsEnd, out codePage);
         }
 
         return ValidateSelectedCharacterMap(cmap[selectedOffset..]);
@@ -363,7 +390,7 @@ internal sealed partial class OpenTypeFontMetrics
             return default;
         }
 
-        var wordLength = selectedFormat is BmpMapFormat or ByteMapFormat or TrimmedMapFormat;
+        var wordLength = selectedFormat is BmpMapFormat or ByteMapFormat or TrimmedMapFormat or HighByteMapFormat;
         Require(selected.Length >= (wordLength ? DWordSize : TwoDWordSize));
         var length = wordLength ? U16(selected, WordSize) : U32(selected, DWordSize);
         Require(length >= GetMapHeaderSize(selectedFormat) && length <= selected.Length);

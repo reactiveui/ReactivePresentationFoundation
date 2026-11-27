@@ -8,6 +8,7 @@ using System.Windows;
 using System.Windows.Markup;
 using System.Windows.Media;
 using RPF.FontOracle;
+using RPF.Media.Tests;
 
 [assembly: System.Windows.Resources.AssemblyAssociatedContentFile("fonts/fixture.ttf")]
 
@@ -198,6 +199,54 @@ public sealed class FontsAotTests
             await File.WriteAllBytesAsync(namesPath, ControlledTrueTypeFont.CreateFamilyNames([new(0, notice, Language: 0)]));
             var copyrights = new GlyphTypeface(new Uri(namesPath)).Copyrights;
             await Assert.That(copyrights.Count).IsEqualTo(1);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    /// <summary>Reads the named instances and outlines of a variable font, a variation sequence map and a legacy code page map in a native executable.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ReadsVariableFontsVariationSequencesAndLegacyMaps()
+    {
+        const double size = 1000;
+        const double tolerance = 0.01;
+        const int heavyInstance = 3;
+        const int instanceCount = 4;
+        const int hiraganaA = 0x3042;
+        const ushort mappedGlyph = 1;
+        const int shiftJisHiraganaA = 0x82A0;
+        const int variationSelector = 0xFE00;
+        const int unicodeEncoding = 1;
+        const int variationEncoding = 5;
+        const int shiftJisEncoding = 2;
+        var directory = Path.Combine(Path.GetTempPath(), $"rpf-aot-variable-{Guid.NewGuid():N}");
+        _ = Directory.CreateDirectory(directory);
+        try
+        {
+            var path = Path.Combine(directory, "variable.ttf");
+            await File.WriteAllBytesAsync(path, VariableFontFixture.Create("Aot Variable"));
+            var location = new Uri(path).AbsoluteUri;
+            await Assert.That(Fonts.GetTypefaces(location).Count).IsEqualTo(instanceCount);
+            var heavy = new GlyphTypeface(new Uri($"{location}#{VariableFontFixture.InstanceFaceIndex(heavyInstance)}"));
+            var bounds = heavy.GetGlyphOutline(VariableFontFixture.SquareGlyph, size, 0).Bounds;
+            await Assert.That(bounds.Width).IsEqualTo(VariableFontFixture.SquareWidth + VariableFontFixture.SquareWidening).Within(tolerance);
+            await Assert.That(heavy.Weight.ToOpenTypeWeight()).IsEqualTo(VariableFontFixture.HeavyWeight);
+
+            var sequences = SyntheticCmap.Format14((variationSelector, [(VariableFontFixture.FirstCharacter, 0)], [(VariableFontFixture.FirstCharacter, 1)]));
+            var unicode = SyntheticSfnt.CmapFormat6(VariableFontFixture.FirstCharacter, 1);
+            var cmap = SyntheticSfnt.Cmap((SyntheticSfnt.WindowsPlatform, unicodeEncoding, unicode), (SyntheticSfnt.UnicodePlatform, variationEncoding, sequences));
+            var variationPath = Path.Combine(directory, "variation.ttf");
+            await File.WriteAllBytesAsync(variationPath, SyntheticSfnt.WithTable(VariableFontFixture.Create("Aot Sequences"), SyntheticSfnt.CmapTag, cmap));
+            await Assert.That(new GlyphTypeface(new Uri(variationPath)).CharacterToGlyphMap[VariableFontFixture.FirstCharacter]).IsEqualTo(mappedGlyph);
+
+            var legacy = SyntheticCmap.Format2(new Dictionary<int, int>(), new Dictionary<int, int> { [shiftJisHiraganaA] = 1 });
+            var legacyCmap = SyntheticSfnt.Cmap((SyntheticSfnt.WindowsPlatform, shiftJisEncoding, legacy));
+            var legacyPath = Path.Combine(directory, "legacy.ttf");
+            await File.WriteAllBytesAsync(legacyPath, SyntheticSfnt.WithTable(VariableFontFixture.Create("Aot Legacy"), SyntheticSfnt.CmapTag, legacyCmap));
+            await Assert.That(new GlyphTypeface(new Uri(legacyPath)).CharacterToGlyphMap[hiraganaA]).IsEqualTo(mappedGlyph);
         }
         finally
         {

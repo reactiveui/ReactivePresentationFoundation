@@ -39,6 +39,12 @@ internal sealed class FaceRunShaper : IRunShaper
         foreach (var rune in text.EnumerateRunes())
         {
             var attaches = segment.ClusterCount > 0 && IsCombining(rune);
+            if (attaches && IsVariationSelector(rune.Value))
+            {
+                segment.AttachSelector(rune, units, properties.FontRenderingEmSize, Caches.GetValue(segment.Face, static key => new(key)));
+                continue;
+            }
+
             var face = attaches ? segment.Face : ChooseFace(primary, segment.Face, properties, rune);
             if (!ReferenceEquals(face, segment.Face))
             {
@@ -55,6 +61,11 @@ internal sealed class FaceRunShaper : IRunShaper
         segment.AddTo(output, rightToLeft, output.Count == first);
         return true;
     }
+
+    /// <summary>Determines whether a code point is a variation selector: a standardized or ideographic one, or one of Mongolian.</summary>
+    /// <param name="codePoint">The code point.</param>
+    /// <returns>Whether it selects a variant of the character before it.</returns>
+    private static bool IsVariationSelector(int codePoint) => codePoint is >= 0xFE00 and <= 0xFE0F or >= 0xE0100 and <= 0xE01EF or >= 0x180B and <= 0x180D;
 
     /// <summary>Determines whether a code point attaches to the cluster before it.</summary>
     /// <param name="rune">The code point.</param>
@@ -93,6 +104,9 @@ internal sealed class FaceRunShaper : IRunShaper
     /// <param name="face">The face of the characters.</param>
     private sealed class Segment(GlyphTypeface face)
     {
+        /// <summary>The value of the base character when the last character did not start a cluster.</summary>
+        private const int NoBase = -1;
+
         /// <summary>The first character of each cluster, relative to the start of the segment.</summary>
         private readonly List<int> _starts = [];
 
@@ -111,6 +125,15 @@ internal sealed class FaceRunShaper : IRunShaper
         /// <summary>The number of characters added so far.</summary>
         private int _length;
 
+        /// <summary>The code point that started the last cluster when no other character was added after it, otherwise <see cref="NoBase"/>.</summary>
+        private int _baseCharacter = NoBase;
+
+        /// <summary>The index of the glyph of the base character.</summary>
+        private int _baseGlyphIndex;
+
+        /// <summary>The ideal advance of the base character.</summary>
+        private int _baseIdeal;
+
         /// <summary>Gets the face of the segment.</summary>
         internal GlyphTypeface Face => face;
 
@@ -124,6 +147,9 @@ internal sealed class FaceRunShaper : IRunShaper
         /// <param name="attaches">Whether the character joins the cluster before it.</param>
         internal void Add(Rune rune, ushort glyph, int ideal, bool attaches)
         {
+            _baseCharacter = attaches ? NoBase : rune.Value;
+            _baseGlyphIndex = _glyphs.Count;
+            _baseIdeal = ideal;
             if (!attaches)
             {
                 _starts.Add(_length);
@@ -135,6 +161,25 @@ internal sealed class FaceRunShaper : IRunShaper
             _advances.Add(ideal / LineUnits.IdealPerDip);
             _glyphClusters.Add(_starts.Count - 1);
             _length += rune.Utf16SequenceLength;
+        }
+
+        /// <summary>Adds a variation selector to the cluster before it: a listed sequence replaces the glyph of the base character, and the selector has no glyph.</summary>
+        /// <param name="selector">The variation selector.</param>
+        /// <param name="units">The line units.</param>
+        /// <param name="renderingSize">The rendering size.</param>
+        /// <param name="cache">The glyph and advance cache of the face.</param>
+        internal void AttachSelector(Rune selector, in LineUnits units, double renderingSize, FaceAdvanceCache cache)
+        {
+            if (_baseCharacter != NoBase && face.TryMapVariationSequence(_baseCharacter, selector.Value, out var glyph))
+            {
+                var ideal = units.ToIdealAdvance(cache.GetAdvance(glyph) * renderingSize);
+                _glyphs[_baseGlyphIndex] = glyph;
+                _advances[_baseGlyphIndex] = ideal / LineUnits.IdealPerDip;
+                _widths[^1] += ideal - _baseIdeal;
+            }
+
+            _baseCharacter = NoBase;
+            _length += selector.Utf16SequenceLength;
         }
 
         /// <summary>Adds the shaped run of the segment to a list, unless the segment is empty and another run was added.</summary>
