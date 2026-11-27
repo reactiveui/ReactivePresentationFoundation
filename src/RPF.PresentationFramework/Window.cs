@@ -212,6 +212,7 @@ public partial class Window : ContentControl
         _host?.Pump();
         SynchronizeNativeWindowState();
         SynchronizeNativePosition();
+        TrackRestoreBounds();
         if (_host?.IsOpen != false)
         {
             return;
@@ -345,7 +346,7 @@ public partial class Window : ContentControl
             return;
         }
 
-        if (IsClientDimensionPublication(e.Property, value))
+        if (IsClientDimensionPublication(e.Property, value) || IsDeferredUntilRestore(e.Property, value))
         {
             return;
         }
@@ -358,6 +359,24 @@ public partial class Window : ContentControl
         {
             resizeHost.RequestSize(double.NaN, value);
         }
+    }
+
+    /// <summary>
+    /// Records a dimension that the application set while the window is minimized or maximized in the restore bounds, and tells whether the host
+    /// cannot keep it for the restore, in which case the window sends it when it is restored and the property holds it until then.
+    /// </summary>
+    /// <param name="property">The changed property.</param>
+    /// <param name="value">The new value.</param>
+    /// <returns>Whether the request to the host waits for the restore.</returns>
+    private bool IsDeferredUntilRestore(DependencyProperty property, double value)
+    {
+        if (IsNativeStateNormal)
+        {
+            return false;
+        }
+
+        UpdateRestoreBounds(property, value);
+        return !HostReportsRestoreBounds;
     }
 
     /// <summary>Determines whether a change came from the native geometry currently being published.</summary>

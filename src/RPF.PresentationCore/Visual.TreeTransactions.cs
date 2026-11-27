@@ -51,6 +51,7 @@ public partial class Visual
     /// <param name="child">The proposed child.</param>
     internal void PrepareChildAttachment(Visual child)
     {
+        System.Windows.Diagnostics.VisualDiagnostics.VerifyVisualTreeChange();
         ValidateChildAttachment(child);
         _ = _children.EnsureCapacity(_children.Count + 1);
     }
@@ -77,6 +78,7 @@ public partial class Visual
     internal VisualParentChange? CommitChildDetachment(Visual child)
     {
         VerifyAccess();
+        System.Windows.Diagnostics.VisualDiagnostics.VerifyVisualTreeChange();
         var index = IndexOfChildIdentity(child);
         if (index < 0)
         {
@@ -99,6 +101,7 @@ public partial class Visual
     internal void NotifyChildChange(Visual child, Visual? parent, ulong version, bool joint = false)
     {
         VerifyAccess();
+        System.Windows.Diagnostics.VisualDiagnostics.OnVisualChildChanged(this, child, parent is not null);
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         try
         {

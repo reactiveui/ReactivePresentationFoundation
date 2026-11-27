@@ -226,6 +226,7 @@ public abstract partial class Visual : DependencyObject
     protected void AttachVisual(Visual child, int index)
     {
         VerifyAccess();
+        System.Windows.Diagnostics.VisualDiagnostics.VerifyVisualTreeChange();
         ArgumentNullException.ThrowIfNull(child);
         ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(index, _children.Count);
@@ -285,6 +286,7 @@ public abstract partial class Visual : DependencyObject
     protected void DetachVisual(Visual child)
     {
         VerifyAccess();
+        System.Windows.Diagnostics.VisualDiagnostics.VerifyVisualTreeChange();
         var index = IndexOfChildIdentity(child);
         if (index < 0)
         {

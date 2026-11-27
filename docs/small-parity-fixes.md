@@ -86,3 +86,53 @@ Verified on Linux (mapping tests, compile check). Not verified on Windows or mac
 - `PixelShader.InvalidPixelShaderEncountered` is left to the work on shaders.
 
 Verified on Linux. Not verified on Windows or macOS.
+
+## TreeView keys
+
+`TreeViewItem` handles `Add` (expand) and `Subtract` (collapse) when it has items and is enabled, and handles the arrow keys with the flow direction of the item (in a right-to-left tree `Left` expands and `Right` collapses). `TreeView` handles `Multiply` through the overridable `ExpandSubtree` for the selected item, `PageUp` and `PageDown`, and the scrolling keys with `Control` held, as `TreeViewItem.OnKeyDown` and `TreeView.OnKeyDown` do in WPF.
+
+- Line and edge navigation (`Up`, `Down`, `Home`, `End`) walks the tree structurally and realizes the container of the next item through the items host when a virtualizing panel has not realized it, so it reaches items that scrolled out of the realized range.
+- `PageUp` and `PageDown` with a selection move to the last (first) header that fits the viewport, or, when the selection is already there, scroll a page and take the last (first) header of the new page. Without a scroll viewer in the template the page is the whole tree. Without a selection they select the first item.
+- With `Control` held the arrow, `Home`, `End` and page keys scroll the scroll viewer of the template and leave the selection alone; a page key scrolls vertically while the content is taller than the viewport and horizontally otherwise.
+- Not ported: WPF moves to a header focus first when `Left` is pressed on an expanded item whose header does not have the focus (`IsFocused` check); here `Left` collapses at once. `Left` on a collapsed item selects the parent item instead of moving by directional focus navigation.
+
+Verified on Linux. Not verified on Windows or macOS.
+
+## KeyGesture display strings
+
+`KeyGesture.GetDisplayStringForCulture` takes the text from the key and modifier converters as WPF does: `Ctrl+1`, `Backspace`, `Esc`, `Shift+F5`, with the modifiers in the order `Ctrl+Alt+Windows+Shift`. An explicit display string wins. `KeyGestureConverter` writes the display string after a comma and reads it back (`Ctrl+Backspace,Erase`). `MenuItem.InputGestureText` takes the text of the first `KeyGesture` of the `InputGestures` of a `RoutedCommand` while no text was set (an explicit empty string counts as set), and again when `Command` changes, as `MenuItem.CoerceInputGestureText` does.
+
+Verified on Linux. Not verified on Windows or macOS.
+
+## ComboBox prefix completion and intermediate mouse points
+
+`ComboBox` completes the text typed into an editable combo box with the first item whose text starts with it, as `ComboBox.TextUpdated` does: only when text search is enabled, the caret is at the end and the selection start moved forward (so deleting does not complete). The completion is selected, the item is selected, and `Text` takes the completed text. `ShouldPreserveUserEnteredPrefix` keeps the letters the user typed and takes only the rest from the item (typing `ap` for `Apple` gives `apple`). Text that matches no item clears the selection. The completion is synchronous; WPF defers it with the dispatcher while an input method composition is open, which this implementation does not track.
+
+`Mouse.GetIntermediatePoints` returns the last 64 distinct positions the framework dispatched, newest first, relative to the element. An RPF extension in `RPF.Presentation.Input` lets a host that merges native motion events supply a finer list: set `HostMouseHistory.Provider` to an `IHostMouseHistory`, which fills the array with positions relative to the root of the visual tree; a provider that returns zero leaves the answer to the framework. The Wayland backend pushes every motion event of a frame as its own packet and each is dispatched, so the dispatched history already holds every motion event and no provider is installed there. Windows has `GetMouseMovePointsEx` for a provider, which was not written.
+
+Verified on Linux. Not verified on Windows or macOS.
+
+## Window restore bounds and state
+
+- `RestoreBounds` is empty before the window is shown and after it is closed. While a host reports the bounds of the normal state (Windows and macOS do) it returns them. A host that cannot report them (Linux) gets the bounds the window recorded while it was in its normal state, updated by `Left`, `Top`, `Width` and `Height` set by the application while the window is minimized or maximized.
+- The position of the native window is not copied into `Left` and `Top` while the window is not in its normal state, and a window that the user maximizes keeps the restore bounds in `Left`, `Top`, `Width` and `Height`.
+- `StateChanged` is raised after the host changed the state of the native window, once for each state (`_previousWindowState` as in `WmSizeChanged`). A state set before the window is shown raises no event.
+- `Left`, `Top`, `Width` and `Height` set while the window is not normal apply when it is restored: hosts that keep a restore rectangle (Windows, macOS) get them at once; for other hosts the window sends them when the state returns to normal.
+- Differences from WPF: `Width` and `Height` hold the client size in RPF, so the restore bounds of a host without bounds are made of the client size.
+
+Verified on Linux. Not verified on Windows or macOS.
+
+## Diagnostics events
+
+- `VisualDiagnostics.VisualTreeChanged` is raised when a visual child (and a `Visual3D` child) is added to or removed from a parent while `EnableVisualTreeChanged` was called and a handler is attached. The arguments are those of WPF: the index of an added child, -1 for a removed child. A change of a visual tree inside a handler throws `InvalidOperationException`, unless the application switch `Switch.System.Windows.Diagnostics.AllowChangesDuringVisualTreeChanged` is set. With no handler or notifications disabled the cost is a flag test. `EnableVisualTreeChanged` is allowed on every platform (WPF requires the debugger, developer mode or an environment variable). The exemption of WPF for changes in another presentation source is not ported.
+- `BindingDiagnostics.BindingFailed` is raised, while diagnostics are on (a debugger is attached and `ENABLE_XAML_DIAGNOSTICS_SOURCE_INFO` is set, as in WPF), for a path that does not resolve (code 40), a source named by `ElementName` or `RelativeSource` that is not found (4), a converter that rejects a value on the way to the target (6) or back (7), and a source setter that throws (8), with the codes and message texts of the trace of WPF, the binding expression and the exception in the arguments; a binding with a fallback value reports a warning. The other trace sites of WPF (data providers, XML bindings, multi and priority bindings, binding groups, `BadValueAtTransfer`) are not ported; the message text has the prefix, code and message of WPF followed by the path, target element and target property, not the full text of the trace.
+- `VisualDiagnostics.GetXamlSourceInfo` stays null: the loader does not record the source of the objects it creates.
+- `RenderCapability.TierChanged` is never raised: the tier is fixed (software rendering) and cannot change at run time.
+
+Verified on Linux. Not verified on Windows or macOS.
+
+## XamlReader.LoadAsync
+
+`LoadAsync` loads as WPF does. The document is read on the calling thread up to the end, or, when the root sets `x:SynchronousMode="Async"`, only up to the creation of the root object, which is returned at once. The rest is read in dispatcher work items at background priority, each limited to 200 ms or to `x:AsyncRecords` nodes; `LoadCompleted` is raised at normal priority when the document is read, a work item failed (the error is in `Error`) or the load was canceled. `CancelAsync` is asynchronous: it sets a flag that the next work item sees, so some content can still be added first, and the completion event reports `Cancelled`. A document without the directive is read completely before the call returns, and `LoadCompleted` follows through the dispatcher.
+
+Verified on Linux. Not verified on Windows or macOS.

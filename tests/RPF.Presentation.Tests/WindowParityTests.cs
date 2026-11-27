@@ -33,7 +33,7 @@ public sealed class WindowParityTests
         await Assert.That(double.IsNaN(window.Left)).IsTrue();
     }
 
-    /// <summary>Verifies location and state changes raise their events.</summary>
+    /// <summary>Verifies a location change raises its event, and that a state set before the window is shown raises none, as in WPF.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task LocationAndStateChangesRaiseEvents()
@@ -48,7 +48,8 @@ public sealed class WindowParityTests
         window.WindowState = WindowState.Maximized;
 
         await Assert.That(locations).IsEqualTo(1);
-        await Assert.That(states).IsEqualTo(1);
+        await Assert.That(states).IsEqualTo(0);
+        await Assert.That(window.WindowState).IsEqualTo(WindowState.Maximized);
     }
 
     /// <summary>Verifies the invalid-use exceptions.</summary>

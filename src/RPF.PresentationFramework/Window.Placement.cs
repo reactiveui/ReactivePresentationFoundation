@@ -97,6 +97,12 @@ public partial class Window
             return;
         }
 
+        if (!IsNativeStateNormal)
+        {
+            UpdateRestoreBounds(LeftProperty, Left);
+            UpdateRestoreBounds(TopProperty, Top);
+        }
+
         if (!TryResolveRequestedPosition(host, out var position))
         {
             return;
@@ -129,7 +135,8 @@ public partial class Window
     /// <summary>Copies a move of the native window, made by the user or the system, into <see cref="Left"/> and <see cref="Top"/>.</summary>
     private void SynchronizeNativePosition()
     {
-        if (_host is not IWindowPlacementHost host || !host.TryGetNativeBounds(out var bounds))
+        // As in WPF the position of a window that is minimized or maximized is not its position when restored, so Left and Top keep the restored one.
+        if (WindowState != WindowState.Normal || !IsNativeStateNormal || _host is not IWindowPlacementHost host || !host.TryGetNativeBounds(out var bounds))
         {
             return;
         }

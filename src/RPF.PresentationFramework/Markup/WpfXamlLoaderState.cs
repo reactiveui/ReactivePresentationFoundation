@@ -110,6 +110,9 @@ internal sealed partial class WpfXamlLoaderState
     /// <summary>Gets the object writer associated with this load session.</summary>
     internal XamlObjectWriter Writer { get; }
 
+    /// <summary>Gets the first object the writer created, which is the root of the document, or null before it exists.</summary>
+    internal object RootInstance { get; private set; }
+
     /// <summary>Gets the reader's current line information provider.</summary>
     internal IXamlLineInfo LineInfo { get; }
 
@@ -191,6 +194,7 @@ internal sealed partial class WpfXamlLoaderState
             XmlAttributeProperties.SetXmlnsDictionary(dependencyObject, dictionary);
         }
 
+        RootInstance ??= args.Instance;
         CurrentFrame.Instance = args.Instance;
         _ = sender;
     }

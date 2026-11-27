@@ -188,6 +188,7 @@ public partial class ComboBox : Primitives.Selector
         _editableTextBoxSite = GetTemplateChild(EditableTextBoxTemplateName) as TextBox;
         _popupPart = GetTemplateChild(PopupTemplateName) as Primitives.Popup;
         _editableTextBoxSite?.TextChanged += HandleEditorTextChanged;
+        _editableTextBoxSite?.SelectionChanged += HandleEditorSelectionChanged;
         RefreshSelectionBox();
     }
 
@@ -391,7 +392,11 @@ public partial class ComboBox : Primitives.Selector
     {
         ComboItems.Synchronize();
         _dropDown?.RevealSelectedItem();
-        SetCurrentValue(TextProperty, GetItemText(SelectedItem));
+        if (!_isUpdatingText)
+        {
+            SetCurrentValue(TextProperty, GetItemText(SelectedItem));
+        }
+
         RefreshSelectionBox();
         base.OnSelectionChanged(e);
     }
@@ -482,6 +487,7 @@ public partial class ComboBox : Primitives.Selector
     private void DetachTemplateParts()
     {
         _editableTextBoxSite?.TextChanged -= HandleEditorTextChanged;
+        _editableTextBoxSite?.SelectionChanged -= HandleEditorSelectionChanged;
         _editableTextBoxSite = null;
         _popupPart = null;
     }
@@ -514,18 +520,14 @@ public partial class ComboBox : Primitives.Selector
     /// <returns>Whether an item was selected.</returns>
     private bool TrySelectText(string searchText, StringComparison comparison)
     {
-        for (var index = 0; index < Items.Count; index++)
+        var index = FindPrefixMatch(searchText, comparison);
+        if (index < 0)
         {
-            if (!IsEligibleItem(index) || !GetItemText(Items[index]).StartsWith(searchText, comparison))
-            {
-                continue;
-            }
-
-            SetCurrentValue(SelectedIndexProperty, index);
-            return true;
+            return false;
         }
 
-        return false;
+        SetCurrentValue(SelectedIndexProperty, index);
+        return true;
     }
 
     /// <summary>Updates the dropdown when its open state changes.</summary>
@@ -581,12 +583,20 @@ public partial class ComboBox : Primitives.Selector
         SetValue(SelectionBoxItemPropertyKey, ProjectSelectionContent(content, template, templateSelector) ?? string.Empty);
         SetValue(SelectionBoxItemTemplatePropertyKey, template);
         SetValue(SelectionBoxItemStringFormatPropertyKey, ItemStringFormat);
-        if (_editableTextBoxSite is not { } site || site.Text == Text)
+        if (_isUpdatingText || _editableTextBoxSite is not { } site || site.Text == Text)
         {
             return;
         }
 
-        site.Text = Text;
+        _isUpdatingText = true;
+        try
+        {
+            site.Text = Text;
+        }
+        finally
+        {
+            _isUpdatingText = false;
+        }
     }
 
     /// <summary>Gets selected content using explicit-container and display-path precedence.</summary>
@@ -725,17 +735,4 @@ public partial class ComboBox : Primitives.Selector
     /// <returns>Whether input may select this occurrence.</returns>
     private bool IsEligibleItem(int index) => Items[index] is not ComboBoxItem container ||
         (container.IsEnabled && container.Visibility == Visibility.Visible && ReferenceEquals(container.ComboBoxOwner, this));
-
-    /// <summary>Commits editable text changes.</summary>
-    /// <param name="sender">The text editor.</param>
-    /// <param name="args">The text change.</param>
-    private void HandleEditorTextChanged(object? sender, TextChangedEventArgs args)
-    {
-        if (!IsEditable || sender is not TextBox editor || Text == editor.Text)
-        {
-            return;
-        }
-
-        SetCurrentValue(TextProperty, editor.Text);
-    }
 }

@@ -362,8 +362,10 @@ public abstract partial class Visual3D : DependencyObject
     /// <param name="child">The edited default collection.</param>
     protected void AddVisual3DChild(Visual3D child)
     {
+        System.Windows.Diagnostics.VisualDiagnostics.VerifyVisualTreeChange();
         ValidateChild(this, child);
         var previous = child.CommitParent(this);
+        System.Windows.Diagnostics.VisualDiagnostics.OnVisualChildChanged(this, child, true);
         SceneCallbacks.Run(() => child.NotifyParentChanged(previous), () => OnVisualChildrenChanged(child, null), InvalidateScene);
     }
 
@@ -398,7 +400,9 @@ public abstract partial class Visual3D : DependencyObject
             throw new InvalidOperationException("The visual is not owned by this parent.");
         }
 
+        System.Windows.Diagnostics.VisualDiagnostics.VerifyVisualTreeChange();
         var previous = child.CommitParent(null);
+        System.Windows.Diagnostics.VisualDiagnostics.OnVisualChildChanged(this, child, false);
         SceneCallbacks.Run(() => child.NotifyParentChanged(previous), () => OnVisualChildrenChanged(null, child), InvalidateScene);
     }
 

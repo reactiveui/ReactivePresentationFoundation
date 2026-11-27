@@ -116,6 +116,7 @@ public partial class MenuItem : ICommandSource
             AttachCommandSubscription(subscription, version);
         }
 
+        CoerceValue(InputGestureTextProperty);
         RefreshCommandState();
     }
 

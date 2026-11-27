@@ -15,13 +15,21 @@ internal static class GestureText
     /// <summary>The character that separates the modifiers from the key or mouse action.</summary>
     private const char Separator = '+';
 
+    /// <summary>The character that separates a key gesture from its display string.</summary>
+    private const char DisplayStringSeparator = ',';
+
+    /// <summary>Reads the names of keys.</summary>
+    private static readonly KeyConverter KeyNames = new();
+
     /// <summary>Parses the text of a key gesture. Empty text, or text that ends with a separator, has no key.</summary>
     /// <param name="text">The gesture text.</param>
     /// <returns>The key gesture.</returns>
     internal static KeyGesture ParseKeyGesture(string text)
     {
-        var parts = text.Split(Separator);
-        return new(ParseKey(parts[^1].Trim()), ParseModifiers(parts));
+        var displayStart = text.IndexOf(DisplayStringSeparator, StringComparison.Ordinal);
+        var display = displayStart < 0 ? string.Empty : text[(displayStart + 1)..].Trim();
+        var parts = (displayStart < 0 ? text : text[..displayStart]).Split(Separator);
+        return new(ParseKey(parts[^1].Trim()), ParseModifiers(parts), display);
     }
 
     /// <summary>Parses the text of a mouse gesture. Empty text, or text that ends with a separator, has no action.</summary>
@@ -39,9 +47,9 @@ internal static class GestureText
     /// <returns>The gesture text.</returns>
     internal static string FormatKeyGesture(KeyGesture gesture, CultureInfo culture)
     {
-        return gesture.Key == Key.None && gesture.Modifiers == ModifierKeys.None
-            ? string.Empty
-            : gesture.GetDisplayStringForCulture(culture);
+        // As in WPF the text is the modifiers and the key from the converters, followed by the display string after a comma when one was given.
+        var text = new KeyGesture(gesture.Key, gesture.Modifiers, string.Empty, validate: false).GetDisplayStringForCulture(culture);
+        return text.Length == 0 || gesture.DisplayString.Length == 0 ? text : text + DisplayStringSeparator + gesture.DisplayString;
     }
 
     /// <summary>Writes a mouse gesture as its text, such as Ctrl+LeftDoubleClick. A gesture with no action omits it.</summary>
@@ -88,6 +96,24 @@ internal static class GestureText
         _ => throw new NotSupportedException($"'{name}' is not a valid modifier."),
     };
 
+    /// <summary>Converts a key name with the key converter.</summary>
+    /// <param name="name">The key name.</param>
+    /// <param name="key">Receives the key.</param>
+    /// <returns>Whether the name is a key name.</returns>
+    private static bool TryConvertKey(string name, out Key key)
+    {
+        try
+        {
+            key = (Key)KeyNames.ConvertFromString(name)!;
+            return true;
+        }
+        catch (Exception exception) when (exception is ArgumentException or NotSupportedException or FormatException or InvalidCastException)
+        {
+            key = Key.None;
+            return false;
+        }
+    }
+
     /// <summary>Reads a key name, ignoring case. An empty name is the key none.</summary>
     /// <param name="name">The key name.</param>
     /// <returns>The key.</returns>
@@ -98,7 +124,8 @@ internal static class GestureText
             return Key.None;
         }
 
-        if (!Enum.TryParse(name, true, out Key key) || !Enum.IsDefined(key))
+        // The key converter knows the names the display text uses, such as Backspace, Esc and the digits.
+        if (!TryConvertKey(name, out var key) || !Enum.IsDefined(key))
         {
             throw new ArgumentException($"'{name}' is not a valid key.", nameof(name));
         }

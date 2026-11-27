@@ -241,6 +241,26 @@ public partial class TreeViewItem : HeaderedItemsControl
             return;
         }
 
+        if (e.Key is Key.Add or Key.Subtract)
+        {
+            e.Handled = ExpandOnKey(e.Key == Key.Add);
+            return;
+        }
+
         TreeOwner?.Navigate(this, e);
+    }
+
+    /// <summary>Expands or collapses the item for the numeric pad keys when it has items and is enabled, as WPF does.</summary>
+    /// <param name="expand">Whether to expand instead of collapse.</param>
+    /// <returns>Whether the expansion changed.</returns>
+    private bool ExpandOnKey(bool expand)
+    {
+        if (!HasItems || !IsEnabled || IsExpanded == expand)
+        {
+            return false;
+        }
+
+        SetCurrentValue(IsExpandedProperty, expand);
+        return true;
     }
 }

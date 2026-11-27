@@ -257,13 +257,13 @@ public partial class Window
         }
     }
 
-    /// <summary>Gets the size and location of the window before it was minimized or maximized.</summary>
+    /// <summary>Gets the size and location of the window before it was minimized or maximized, or an empty rectangle before the window is shown and after it is closed.</summary>
     public Rect RestoreBounds
     {
         get
         {
             VerifyAccess();
-            return new(Finite(Left, 0), Finite(Top, 0), Finite(Width, ActualWidth), Finite(Height, ActualHeight));
+            return ComputeRestoreBounds();
         }
     }
 

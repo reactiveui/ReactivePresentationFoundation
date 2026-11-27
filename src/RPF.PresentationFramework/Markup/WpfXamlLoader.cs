@@ -52,7 +52,7 @@ internal static class WpfXamlLoader
     /// <summary>Creates the final XML namespace map property on a dependency object root.</summary>
     /// <param name="rootObject">The loaded root object.</param>
     /// <param name="schemaContext">The schema context used to resolve the XAML types.</param>
-    private static void EnsureXmlNamespaceMaps(object rootObject, XamlSchemaContext schemaContext)
+    internal static void EnsureXmlNamespaceMaps(object rootObject, XamlSchemaContext schemaContext)
     {
         if (rootObject is not DependencyObject dependencyObject)
         {

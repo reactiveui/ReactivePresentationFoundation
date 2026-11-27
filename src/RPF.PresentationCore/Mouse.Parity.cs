@@ -69,7 +69,7 @@ public static partial class Mouse
     /// <summary>Fills an array with the pointer positions reported since the previous mouse event.</summary>
     /// <param name="relativeTo">The element that the positions are relative to.</param>
     /// <param name="points">The array that receives the positions.</param>
-    /// <returns>The number of positions written, which is zero for an empty array and otherwise the current position only.</returns>
+    /// <returns>The number of positions written, newest first: zero for an empty array, otherwise at most 64 recent positions, or the current position only when none were recorded.</returns>
     public static int GetIntermediatePoints(IInputElement relativeTo, Point[] points)
     {
         ArgumentNullException.ThrowIfNull(relativeTo);
@@ -77,6 +77,27 @@ public static partial class Mouse
         if (points.Length == 0)
         {
             return 0;
+        }
+
+        var device = PrimaryDevice;
+        if (RPF.Presentation.Input.HostMouseHistory.Provider is { } provider && device.HistoryRoot() is { } root)
+        {
+            var supplied = provider.GetIntermediatePoints(root, points);
+            for (var index = 0; index < supplied; index++)
+            {
+                points[index] = MouseGeometry.FromRoot(points[index], relativeTo);
+            }
+
+            if (supplied > 0)
+            {
+                return supplied;
+            }
+        }
+
+        var recorded = device.CopyHistory(relativeTo, points);
+        if (recorded > 0)
+        {
+            return recorded;
         }
 
         points[0] = GetPosition(relativeTo);

@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.ComponentModel;
+using System.Windows.Input;
 
 #nullable disable annotations
 
@@ -18,7 +19,7 @@ public partial class MenuItem
         nameof(InputGestureText),
         typeof(string),
         typeof(MenuItem),
-        new FrameworkPropertyMetadata(string.Empty));
+        new FrameworkPropertyMetadata(string.Empty, FrameworkPropertyMetadataOptions.None, propertyChangedCallback: null, static (owner, value) => CoerceInputGestureText((MenuItem)owner, value)));
 
     /// <summary>Identifies the property that holds the icon of the item.</summary>
     public static readonly DependencyProperty IconProperty = DependencyProperty.Register(
@@ -109,6 +110,34 @@ public partial class MenuItem
     /// <summary>Gets whether popup animation is suspended.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public bool IsSuspendingPopupAnimation => (bool)GetValue(IsSuspendingPopupAnimationProperty);
+
+    /// <summary>Takes the text of the first key gesture of a routed command as the gesture text while none was set, as WPF does.</summary>
+    /// <param name="menuItem">The item.</param>
+    /// <param name="value">The value that was set.</param>
+    /// <returns>The gesture text.</returns>
+    private static object CoerceInputGestureText(MenuItem menuItem, object value)
+    {
+        if (value is not (null or "") || menuItem.Command is not RoutedCommand command)
+        {
+            return value;
+        }
+
+        if (DependencyPropertyHelper.GetValueSource(menuItem, InputGestureTextProperty).BaseValueSource != BaseValueSource.Default)
+        {
+            return value;
+        }
+
+        var gestures = command.InputGestures;
+        for (var index = 0; index < gestures.Count; index++)
+        {
+            if (gestures[index] is KeyGesture gesture)
+            {
+                return gesture.GetDisplayStringForCulture(Globalization.CultureInfo.CurrentCulture);
+            }
+        }
+
+        return value;
+    }
 
     /// <summary>
     /// Derives the role from where the item is and what it holds, as WPF does: an item of a menu is a top-level one, any other a

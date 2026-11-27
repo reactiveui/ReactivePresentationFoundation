@@ -233,6 +233,7 @@ public abstract partial class MouseDevice : InputDevice
         _target = target;
         _hoverRoot = MouseGeometry.TopVisual(host);
         _rootPosition = MouseGeometry.ToRoot(host, hostPosition);
+        RecordHistory(_hoverRoot, _rootPosition);
         if (ReferenceEquals(previous, over))
         {
             return;

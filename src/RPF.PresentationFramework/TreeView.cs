@@ -192,25 +192,14 @@ public partial class TreeView : ItemsControl
     /// <param name="e">The e used for the operation.</param>
     internal void Navigate(TreeViewItem? current, KeyEventArgs e)
     {
-        RefreshItemContainers();
-        var visible = new List<TreeViewItem>();
-        AppendVisible(this, visible);
-        if (visible.Count == 0)
+        if (NavigateSpecial(current, e))
         {
             return;
         }
 
-        var index = current is null ? -1 : visible.IndexOf(current);
-        var target = e.Key switch
-        {
-            Key.Home => visible[0],
-            Key.End => visible[^1],
-            Key.Down => visible[Math.Min(index + 1, visible.Count - 1)],
-            Key.Up => visible[Math.Max(index - 1, 0)],
-            Key.Left or Key.Right when current is not null => NavigateBranch(current, ToLogicalHorizontalKey(e.Key, current.FlowDirection)),
-            _ => null,
-        };
-        if (target is null && e.Key is not Key.Left and not Key.Right)
+        RefreshItemContainers();
+        var target = FindNavigationTarget(current, e.Key);
+        if (target is null && !IsBranchKey(current, e.Key))
         {
             return;
         }
@@ -377,5 +366,24 @@ public partial class TreeView : ItemsControl
 
         current.SetCurrentValue(TreeViewItem.IsExpandedProperty, false);
         return null;
+    }
+
+    /// <summary>Finds the container that a navigation key selects.</summary>
+    /// <param name="current">The selected container, or null.</param>
+    /// <param name="key">The key.</param>
+    /// <returns>The container to select, or null when the key selects none.</returns>
+    private TreeViewItem? FindNavigationTarget(TreeViewItem? current, Key key)
+    {
+        if (key == Key.End)
+        {
+            return LastVisible();
+        }
+
+        if (key == Key.Home || current is null)
+        {
+            return SelectsFirstWithoutSelection(key) ? FirstVisible() : null;
+        }
+
+        return FindRelativeTarget(current, key);
     }
 }

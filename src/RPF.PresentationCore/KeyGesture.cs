@@ -12,8 +12,14 @@ namespace System.Windows.Input;
 [ValueSerializer(typeof(KeyGestureValueSerializer))]
 public class KeyGesture : InputGesture
 {
-    /// <summary>Allocates space for four modifiers and one key.</summary>
-    private const int ExpectedPartCapacity = 5;
+    /// <summary>Separates the modifiers from the key in display text.</summary>
+    private const char ModifiersDelimiter = '+';
+
+    /// <summary>Converts keys to their display names.</summary>
+    private static readonly KeyConverter KeysConverter = new();
+
+    /// <summary>Converts modifier combinations to their display names.</summary>
+    private static readonly ModifierKeysConverter ModifiersConverter = new();
 
     /// <summary>Initializes a new instance of the <see cref="KeyGesture"/> class.</summary>
     /// <param name="key">The key to match.</param>
@@ -87,13 +93,15 @@ public class KeyGesture : InputGesture
             return DisplayString;
         }
 
-        var parts = new List<string>(ExpectedPartCapacity);
-        AddModifier(parts, Modifiers, ModifierKeys.Control, "Ctrl");
-        AddModifier(parts, Modifiers, ModifierKeys.Alt, "Alt");
-        AddModifier(parts, Modifiers, ModifierKeys.Shift, "Shift");
-        AddModifier(parts, Modifiers, ModifierKeys.Windows, "Windows");
-        parts.Add(Key.ToString());
-        return string.Join('+', parts);
+        // As WPF does, the text comes from the key and modifier converters, which spell Backspace, Esc and the digits as users read them.
+        if (Key == Key.None)
+        {
+            return string.Empty;
+        }
+
+        var modifiers = (string)ModifiersConverter.ConvertTo(null, culture, Modifiers, typeof(string));
+        var key = (string)KeysConverter.ConvertTo(null, culture, Key, typeof(string));
+        return modifiers.Length == 0 ? key : modifiers + ModifiersDelimiter + key;
     }
 
     /// <inheritdoc/>
@@ -141,19 +149,4 @@ public class KeyGesture : InputGesture
     /// <returns>Whether the key is an alphabetic or top-row numeric key.</returns>
     private static bool IsAlphanumericKey(Key key) =>
         key is >= Key.D0 and <= Key.D9 or >= Key.A and <= Key.Z;
-
-    /// <summary>Adds display text when one modifier is present.</summary>
-    /// <param name="values">The display parts.</param>
-    /// <param name="actual">The held modifiers.</param>
-    /// <param name="candidate">The modifier being checked.</param>
-    /// <param name="text">The display text.</param>
-    private static void AddModifier(List<string> values, ModifierKeys actual, ModifierKeys candidate, string text)
-    {
-        if ((actual & candidate) == 0)
-        {
-            return;
-        }
-
-        values.Add(text);
-    }
 }

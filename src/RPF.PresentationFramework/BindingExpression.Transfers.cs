@@ -290,6 +290,7 @@ public sealed partial class BindingExpression
         }
         catch (Exception exception) when (exception is not RPF.RuntimeTypeRegistrationException && !IsCriticalException(exception))
         {
+            System.Windows.Diagnostics.BindingTrace.BadConverterForUpdate(this, value, exception);
             PublishExceptionValidationError(exception);
             return DependencyProperty.UnsetValue;
         }
@@ -327,6 +328,7 @@ public sealed partial class BindingExpression
         }
         catch (Exception exception) when (!IsCriticalException(exception))
         {
+            System.Windows.Diagnostics.BindingTrace.WorkerUpdateFailed(this, UnwrapException(exception));
             PublishExceptionValidationError(exception);
             if (!IsDetached)
             {
@@ -541,7 +543,9 @@ public sealed partial class BindingExpression
             return;
         }
 
+        var reportPath = hasPathError && _transferStatus != BindingStatus.PathError;
         _transferStatus = hasPathError ? BindingStatus.PathError : BindingStatus.Active;
+        ReportPathFailure(reportPath);
     }
 
     /// <summary>Retains the current transfer's outcome independently of later one-time source notifications.</summary>
@@ -566,7 +570,9 @@ public sealed partial class BindingExpression
 
         if (hasPathError)
         {
+            var reportPath = _transferStatus != BindingStatus.PathError;
             _transferStatus = BindingStatus.PathError;
+            ReportPathFailure(reportPath);
             return;
         }
 
@@ -582,7 +588,9 @@ public sealed partial class BindingExpression
             return;
         }
 
-        _transferStatus = GetResolvedTransferStatus(sourceValue, convertedValue, value);
+        var resolved = GetResolvedTransferStatus(sourceValue, convertedValue, value);
+        ReportTransferFailure(resolved == BindingStatus.UpdateTargetError && _transferStatus != BindingStatus.UpdateTargetError, sourceValue, convertedValue);
+        _transferStatus = resolved;
     }
 
     /// <summary>Determines whether an unavailable result originated in conversion or source resolution.</summary>
