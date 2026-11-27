@@ -60,6 +60,12 @@ internal sealed class FlowBlockBox
     /// <summary>Gets or sets the place of a table cell in its table, or null for other boxes.</summary>
     internal FlowTableSpan? Span { get; set; }
 
+    /// <summary>Gets or sets the UTF-16 offset of the anchor of a floater or figure, which identifies it between layouts of the same document.</summary>
+    internal int AnchorOffset { get; set; }
+
+    /// <summary>Gets or sets the top of the line that holds the anchor of a floater or figure.</summary>
+    internal double AnchorTop { get; set; }
+
     /// <summary>Gets the child boxes in document order.</summary>
     internal List<FlowBlockBox> Children { get; } = [];
 

@@ -28,6 +28,9 @@ public class DocumentPageView : FrameworkElement, IServiceProvider, IDisposable
         typeof(DocumentPageView),
         new FrameworkPropertyMetadata(StretchDirection.Both, FrameworkPropertyMetadataOptions.AffectsMeasure));
 
+    /// <summary>The difference below which two page sizes or zooms are the same.</summary>
+    private const double PageZoomTolerance = 0.0000001;
+
     /// <summary>Hosts the page visual and applies the scale of the page.</summary>
     private readonly ContainerVisual _host = new();
 
@@ -39,6 +42,9 @@ public class DocumentPageView : FrameworkElement, IServiceProvider, IDisposable
 
     /// <summary>Stores whether the view has been disposed.</summary>
     private bool _isDisposed;
+
+    /// <summary>Stores the zoom of the page, which scales the page and divides the room that reflowing content gets.</summary>
+    private double _pageZoom = 1;
 
     /// <summary>Initializes a new instance of the <see cref="DocumentPageView"/> class.</summary>
     public DocumentPageView() => AddVisualChild(_host);
@@ -66,12 +72,14 @@ public class DocumentPageView : FrameworkElement, IServiceProvider, IDisposable
             if (_paginator is not null)
             {
                 _paginator.PagesChanged -= OnPagesChanged;
+                _paginator.GetPageCompleted -= OnGetPageCompleted;
             }
 
             _paginator = value;
             if (_paginator is not null)
             {
                 _paginator.PagesChanged += OnPagesChanged;
+                _paginator.GetPageCompleted += OnGetPageCompleted;
             }
 
             DisconnectPage();
@@ -94,6 +102,9 @@ public class DocumentPageView : FrameworkElement, IServiceProvider, IDisposable
     /// <inheritdoc/>
     protected sealed override int VisualChildrenCount => 1;
 
+    /// <summary>Gets a value indicating whether the paginator lays a flow document out for the room the view has.</summary>
+    private bool IsReflowingContent => _paginator?.Source is FlowDocument;
+
     /// <inheritdoc/>
     void IDisposable.Dispose()
     {
@@ -103,6 +114,19 @@ public class DocumentPageView : FrameworkElement, IServiceProvider, IDisposable
 
     /// <inheritdoc/>
     object? IServiceProvider.GetService(Type serviceType) => GetService(serviceType);
+
+    /// <summary>Sets the zoom of the page: the page is shown at that scale and reflowing content gets the room divided by it.</summary>
+    /// <param name="pageZoom">The zoom, where one is the natural size.</param>
+    internal void SetPageZoom(double pageZoom)
+    {
+        if (Math.Abs(_pageZoom - pageZoom) < PageZoomTolerance)
+        {
+            return;
+        }
+
+        _pageZoom = pageZoom;
+        InvalidateMeasure();
+    }
 
     /// <summary>Gets the service of a type from the paginator.</summary>
     /// <param name="serviceType">The service type.</param>
@@ -124,14 +148,16 @@ public class DocumentPageView : FrameworkElement, IServiceProvider, IDisposable
     /// <param name="availableSize">The space available to the view.</param>
     protected override Size MeasureOverride(Size availableSize)
     {
+        ReflowContent(availableSize);
         ConnectPage();
         if (_page is null)
         {
             return default;
         }
 
-        var scale = ComputeScale(availableSize, _page.Size);
-        return new(_page.Size.Width * scale.Width, _page.Size.Height * scale.Height);
+        var zoomed = GetZoomedSize(_page.Size);
+        var scale = ComputeScale(availableSize, zoomed);
+        return new(zoomed.Width * scale.Width, zoomed.Height * scale.Height);
     }
 
     /// <inheritdoc/>
@@ -143,9 +169,10 @@ public class DocumentPageView : FrameworkElement, IServiceProvider, IDisposable
             return finalSize;
         }
 
-        var scale = ComputeScale(finalSize, _page.Size);
-        _host.Transform = new ScaleTransform(scale.Width, scale.Height);
-        return new(_page.Size.Width * scale.Width, _page.Size.Height * scale.Height);
+        var zoomed = GetZoomedSize(_page.Size);
+        var scale = ComputeScale(finalSize, zoomed);
+        _host.Transform = new ScaleTransform(scale.Width * _pageZoom, scale.Height * _pageZoom);
+        return new(zoomed.Width * scale.Width, zoomed.Height * scale.Height);
     }
 
     /// <summary>Releases the page and the paginator subscription.</summary>
@@ -209,7 +236,124 @@ public class DocumentPageView : FrameworkElement, IServiceProvider, IDisposable
             return;
         }
 
+        if (_page is not null && IsReflowingContent)
+        {
+            // While the viewer prints, the paginator has the page size of the printer: the page that is shown stays until the print job restored the size.
+            if (GetHostViewer() is not { IsPrintInProgress: true })
+            {
+                RequestRefresh();
+            }
+
+            InvalidateMeasure();
+            return;
+        }
+
         DisconnectPage();
+        InvalidateMeasure();
+    }
+
+    /// <summary>Gets the size of a page after the zoom.</summary>
+    /// <param name="page">The size of the page.</param>
+    /// <returns>The zoomed size.</returns>
+    private Size GetZoomedSize(Size page) => new(page.Width * _pageZoom, page.Height * _pageZoom);
+
+    /// <summary>Gets the viewer that hosts the view, found through the template or the visual tree.</summary>
+    /// <returns>The viewer, or null when the view is not hosted by one.</returns>
+    private DocumentViewerBase? GetHostViewer()
+    {
+        if (TemplatedParent is DocumentViewerBase templated)
+        {
+            return templated;
+        }
+
+        var parent = VisualTreeHelper.GetParent(this);
+        while (parent is not null)
+        {
+            if (parent is DocumentViewerBase viewer)
+            {
+                return viewer;
+            }
+
+            parent = VisualTreeHelper.GetParent(parent);
+        }
+
+        return null;
+    }
+
+    /// <summary>Gives the paginator the room of a master view that shows reflowing content: the available size divided by the page zoom.</summary>
+    /// <param name="availableSize">The space available to the view.</param>
+    private void ReflowContent(Size availableSize)
+    {
+        if (_paginator is not { } paginator || (double.IsInfinity(availableSize.Width) && double.IsInfinity(availableSize.Height)) || !IsReflowMaster())
+        {
+            return;
+        }
+
+        var current = paginator.PageSize;
+        var next = GetReflowSize(availableSize, current);
+        if (Math.Abs(current.Width - next.Width) <= PageZoomTolerance && Math.Abs(current.Height - next.Height) <= PageZoomTolerance)
+        {
+            return;
+        }
+
+        paginator.PageSize = next;
+    }
+
+    /// <summary>Checks whether this view is the master page view of a viewer that is not printing, which is the view that gives the paginator its room.</summary>
+    /// <returns>Whether the view reflows the content.</returns>
+    private bool IsReflowMaster() =>
+        IsReflowingContent && DocumentViewerBase.GetIsMasterPage(this) && GetHostViewer() is { IsPrintInProgress: false } viewer && viewer.IsMasterPageView(this);
+
+    /// <summary>Computes the page size that reflowing content gets.</summary>
+    /// <param name="availableSize">The space available to the view.</param>
+    /// <param name="current">The page size the paginator has.</param>
+    /// <returns>The new page size.</returns>
+    private Size GetReflowSize(Size availableSize, Size current)
+    {
+        if (double.IsInfinity(availableSize.Width))
+        {
+            var height = availableSize.Height / _pageZoom;
+            return new(height * (current.Width / current.Height), height);
+        }
+
+        if (double.IsInfinity(availableSize.Height))
+        {
+            var width = availableSize.Width / _pageZoom;
+            return new(width, width * (current.Height / current.Width));
+        }
+
+        return new(availableSize.Width / _pageZoom, availableSize.Height / _pageZoom);
+    }
+
+    /// <summary>Requests a new page in the background and keeps the shown page until it arrives.</summary>
+    private void RequestRefresh()
+    {
+        if (_paginator is null || _isDisposed)
+        {
+            return;
+        }
+
+        _paginator.CancelAsync(this);
+        _paginator.GetPageAsync(PageNumber, this);
+    }
+
+    /// <summary>Replaces the shown page with the page a background request produced.</summary>
+    /// <param name="sender">The paginator.</param>
+    /// <param name="e">The completion data.</param>
+    private void OnGetPageCompleted(object sender, GetPageCompletedEventArgs e)
+    {
+        if (!ReferenceEquals(e.UserState, this) || e.Cancelled || e.Error is not null || _isDisposed)
+        {
+            return;
+        }
+
+        var page = e.DocumentPage;
+        DisconnectPage();
+        if (page is not null && page != DocumentPage.Missing)
+        {
+            AttachPage(page);
+        }
+
         InvalidateMeasure();
     }
 
@@ -233,6 +377,13 @@ public class DocumentPageView : FrameworkElement, IServiceProvider, IDisposable
             return;
         }
 
+        AttachPage(page);
+    }
+
+    /// <summary>Shows a page and raises <see cref="PageConnected"/>.</summary>
+    /// <param name="page">The page.</param>
+    private void AttachPage(DocumentPage page)
+    {
         _page = page;
         if (page.Visual is { } visual)
         {

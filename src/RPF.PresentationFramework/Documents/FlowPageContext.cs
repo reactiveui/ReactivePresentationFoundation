@@ -15,6 +15,9 @@ internal readonly record struct FlowPageContext(double PageWidth, double PageHei
     /// <summary>The height of the page of a document that is not shown in pages: the height of the default page.</summary>
     private const double DefaultPageHeight = 1056;
 
+    /// <summary>Gets the positions the paginator found for figures, or null when the page gives none.</summary>
+    internal FlowFigureHints? Hints { get; init; }
+
     /// <summary>Gets the width of the content area of the page: the columns and the gaps between them.</summary>
     internal double ContentWidth => (ColumnWidth * Columns) + (Gap * (Columns - 1));
 

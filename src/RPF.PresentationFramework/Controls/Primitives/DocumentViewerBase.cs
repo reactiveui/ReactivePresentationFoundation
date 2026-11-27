@@ -191,6 +191,11 @@ public abstract class DocumentViewerBase : Control, IAddChild, IServiceProvider
         (pageNumber > 0 && pageNumber <= PageCount) ||
         (_document is not null && pageNumber - 1 == PageCount && !_document.DocumentPaginator.IsPageCountValid);
 
+    /// <summary>Gets whether a view is the master page view of the viewer.</summary>
+    /// <param name="pageView">The view.</param>
+    /// <returns>True when the view is the master page view.</returns>
+    internal bool IsMasterPageView(DocumentPageView pageView) => ReferenceEquals(pageView, GetMasterPageView());
+
     /// <inheritdoc/>
     void IAddChild.AddChild(object value)
     {
@@ -519,11 +524,13 @@ public abstract class DocumentViewerBase : Control, IAddChild, IServiceProvider
         _document = newDocument;
         if (oldDocument is not null)
         {
+            (oldDocument.DocumentPaginator as DynamicDocumentPaginator)?.PaginationCompleted -= HandlePaginationCompleted;
             RemoveLogicalChild(oldDocument);
         }
 
         if (newDocument is not null)
         {
+            (newDocument.DocumentPaginator as DynamicDocumentPaginator)?.PaginationCompleted += HandlePaginationCompleted;
             AddLogicalChild(newDocument);
             (newDocument as FlowDocument)?.SetDpi(new(1, 1));
         }
@@ -534,6 +541,11 @@ public abstract class DocumentViewerBase : Control, IAddChild, IServiceProvider
         OnDocumentChanged();
         CommandManager.InvalidateRequerySuggested();
     }
+
+    /// <summary>Updates the page count and the navigation properties after the document was paginated again.</summary>
+    /// <param name="sender">The paginator.</param>
+    /// <param name="e">The event data.</param>
+    private void HandlePaginationCompleted(object? sender, EventArgs e) => UpdateReadOnlyProperties(true, false);
 
     /// <summary>Tells the annotation service how to reach the viewer from the document, and which processor describes its content.</summary>
     /// <param name="document">The document, or null.</param>

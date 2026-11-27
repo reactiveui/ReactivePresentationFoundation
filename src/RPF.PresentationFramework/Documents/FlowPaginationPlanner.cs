@@ -46,7 +46,37 @@ internal static class FlowPaginationPlanner
             first = end;
         }
 
+        AddTrailingObstacleBand(model, slabs);
         return slabs;
+    }
+
+    /// <summary>Adds a band for the floaters and figures that start below the last band, so that a figure that moved to the column after the text is shown.</summary>
+    /// <param name="model">The laid out document.</param>
+    /// <param name="slabs">The bands, to which the band is added.</param>
+    private static void AddTrailingObstacleBand(FlowPaginationModel model, List<FlowSlab> slabs)
+    {
+        if (slabs.Count == 0)
+        {
+            return;
+        }
+
+        var last = slabs[^1];
+        var reach = last.Bottom;
+        var obstacles = model.Obstacles;
+        for (var index = 0; index + 1 < obstacles.Count; index += PairStride)
+        {
+            if (obstacles[index] >= last.Bottom - Tolerance && obstacles[index + 1] > reach)
+            {
+                reach = obstacles[index + 1];
+            }
+        }
+
+        if (reach <= last.Bottom + Tolerance)
+        {
+            return;
+        }
+
+        slabs.Add(new(last.Bottom, reach, last.TextEnd, last.TextEnd, FlowBreakKind.None));
     }
 
     /// <summary>Extends the bottom of a band so that it holds the floaters and figures that start in it.</summary>

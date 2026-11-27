@@ -170,6 +170,7 @@ public partial class FlowDocumentPageViewer : DocumentViewerBase
     /// <inheritdoc/>
     protected override void OnPageViewsChanged()
     {
+        _contentPosition = null;
         ApplyZoom(PageViews);
         base.OnPageViewsChanged();
     }
@@ -294,7 +295,7 @@ public partial class FlowDocumentPageViewer : DocumentViewerBase
         var scale = Zoom / Percent;
         for (var i = 0; i < views.Count; i++)
         {
-            views[i].LayoutTransform = new ScaleTransform(scale, scale);
+            views[i].SetPageZoom(scale);
         }
     }
 

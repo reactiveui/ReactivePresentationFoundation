@@ -125,6 +125,12 @@ public partial class RichTextBox
     /// <returns>Whether the key indented, otherwise it enters a tab.</returns>
     private bool TryIndentOnTab(bool forward)
     {
+        if (CanIndent(this) && TextEditorTables.TryGetTabTarget(Document, SelectedStart, forward, out var start, out var length))
+        {
+            SelectOffsets(start, length);
+            return true;
+        }
+
         if (!CanIndent(this) || (SelectedLength == 0 && !TextEditorLists.IsAtParagraphStart(Document, CaretOffset)))
         {
             return false;

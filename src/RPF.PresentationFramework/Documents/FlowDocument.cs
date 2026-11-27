@@ -430,12 +430,27 @@ public partial class FlowDocument : TextElement
         }
     }
 
+    /// <summary>Copies hyphenation, total-fit breaking and the language that selects the patterns, so that a copy breaks lines like the document.</summary>
+    /// <param name="target">The copy.</param>
+    internal void CopyLineBreakingTo(FlowDocument target)
+    {
+        target.IsHyphenationEnabled = IsHyphenationEnabled;
+        target.IsOptimalParagraphEnabled = IsOptimalParagraphEnabled;
+        if (ReadLocalValue(LanguageProperty) == DependencyProperty.UnsetValue)
+        {
+            return;
+        }
+
+        target.Language = Language;
+    }
+
     /// <summary>Provides Clone.</summary>
     /// <returns>The operation result.</returns>
     internal FlowDocument Clone()
     {
         var clone = new FlowDocument { FragmentLength = FragmentLength };
         CopyLocalFormattingTo(clone);
+        CopyLineBreakingTo(clone);
         foreach (var block in Blocks)
         {
             clone.Blocks.Add(CloneBlock(block, container => CaptureEmbeddedInline(container, clone)));

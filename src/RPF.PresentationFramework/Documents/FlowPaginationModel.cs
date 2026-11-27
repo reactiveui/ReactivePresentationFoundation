@@ -3,8 +3,9 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows.Documents;
 
-/// <summary>The parts of a laid out document that pagination distributes.</summary>
-/// <param name="Units">The movable parts in vertical order.</param>
-/// <param name="Obstacles">The vertical ranges that a page break must not fall into, as pairs of top and bottom.</param>
+/// <summary>A document laid out in one column, as the planner needs it to cut it into pages.</summary>
+/// <param name="Units">The lines, table rows and block containers in order.</param>
+/// <param name="Obstacles">The top and bottom of each floater and figure, as pairs.</param>
 /// <param name="Height">The height of the document.</param>
-internal sealed record FlowPaginationModel(List<FlowPaginationUnit> Units, List<double> Obstacles, double Height);
+/// <param name="Figures">The figures with the place the layout gave them.</param>
+internal sealed record FlowPaginationModel(List<FlowPaginationUnit> Units, List<double> Obstacles, double Height, List<FlowFigureInfo> Figures);

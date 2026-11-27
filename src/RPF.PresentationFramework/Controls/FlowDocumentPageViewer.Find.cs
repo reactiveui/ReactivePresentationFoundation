@@ -32,6 +32,7 @@ public partial class FlowDocumentPageViewer
     /// <inheritdoc/>
     protected override void OnDocumentChanged()
     {
+        ResetContentPosition();
         base.OnDocumentChanged();
         SelectionController.UpdateAppearance();
         FindController.CloseIfUnavailable();

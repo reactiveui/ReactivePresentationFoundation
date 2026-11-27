@@ -96,6 +96,14 @@ public partial class RichTextBox
             return index;
         }
 
+        /// <summary>Gets the top of the margin box of a floater or figure before its vertical offset: the line of its anchor, or the place the paginator found for a figure.</summary>
+        /// <param name="block">The floater or figure.</param>
+        /// <param name="markerIndex">The index of the segment of the anchor.</param>
+        /// <param name="anchorTop">The top of the line that holds the anchor.</param>
+        /// <returns>The top.</returns>
+        private double GetAnchoredTop(AnchoredBlock block, int markerIndex, double anchorTop) =>
+            block is Figure && _page.Hints is { } hints && hints.TryGetTop(_segments[markerIndex].Start, out var hinted) ? Math.Max(anchorTop, hinted) : anchorTop;
+
         /// <summary>Lays out a floater or figure: its size and place, its content and the area text flows around.</summary>
         /// <param name="context">The paragraph the block is anchored in.</param>
         /// <param name="block">The floater or figure.</param>
@@ -112,7 +120,8 @@ public partial class RichTextBox
             var marginWidth = margin.Left + margin.Right;
             var insetWidth = border.Left + border.Right + padding.Left + padding.Right;
             var placement = FlowAnchorPlacement.Resolve(block, _page, context.ContentX, context.ContentWidth, marginWidth, insetWidth, margin.Top + margin.Bottom);
-            var top = context.ContentY + localTop + placement.OffsetY;
+            var anchorTop = context.ContentY + localTop;
+            var top = GetAnchoredTop(block, markerIndex, anchorTop) + placement.OffsetY;
             var width = double.IsNaN(placement.ContentWidth) ? MeasureAnchoredWidth(block, placement.MaxContentWidth, markerIndex) : placement.ContentWidth;
             var total = width + insetWidth + marginWidth;
             var left = placement.GetLeft(total);
@@ -123,6 +132,8 @@ public partial class RichTextBox
             MoveGlyphs(context, glyphStart, markerIndex);
             var height = double.IsNaN(placement.Height) ? contentBottom + padding.Bottom + border.Bottom - boxTop : placement.Height;
             box.Bounds = new(boxLeft, boxTop, width + insetWidth, height);
+            box.AnchorOffset = _segments[markerIndex].Start;
+            box.AnchorTop = anchorTop;
             context.ParagraphBox.Children.Add(box);
             var bottom = boxTop + height + margin.Bottom;
             _anchoredBottom = Math.Max(_anchoredBottom, bottom);

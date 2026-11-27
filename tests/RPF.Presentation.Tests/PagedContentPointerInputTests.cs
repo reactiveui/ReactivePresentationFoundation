@@ -119,7 +119,9 @@ public sealed class PagedContentPointerInputTests
             var point = PointOverLinkOfFlowPage(viewer);
             viewer.DispatchPointerMoved(point);
             var over = host.Last;
-            viewer.DispatchPointerMoved(new(1, 1));
+
+            // The page fills the room above the tool bar, so the point that is away from the text is on the tool bar.
+            viewer.DispatchPointerMoved(new(1, viewer.ActualHeight - 1));
             var away = host.Last;
             window.Close();
             return (over, away);

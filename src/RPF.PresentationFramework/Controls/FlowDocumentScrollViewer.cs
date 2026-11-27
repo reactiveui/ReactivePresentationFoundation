@@ -430,6 +430,7 @@ public partial class FlowDocumentScrollViewer : Control
         }
 
         _host.Document = newDocument?.Clone() ?? new FlowDocument();
+        ApplyPageGeometry(newDocument);
         FindController.CloseIfUnavailable();
         InvalidateMeasure();
     }

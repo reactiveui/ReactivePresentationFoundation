@@ -11,8 +11,8 @@ public partial class RichTextBox
     /// <summary>Lays the blocks of a document out one below the other and each paragraph with the line layout.</summary>
     private sealed partial class FlowBlockLayoutBuilder
     {
-        /// <summary>The width a table gets when the document is measured without a width limit.</summary>
-        private const double UnboundedTableWidth = 816;
+        /// <summary>The page width a document gets when it is measured without a width limit and sets no page width (FlowDocumentFormatter._defaultWidth).</summary>
+        private const double DefaultFormatWidth = 500;
 
         /// <summary>The first visual line identity of the content of floaters and figures, which keeps it apart from the lines of paragraphs.</summary>
         private const int AnchoredLineBase = 16_000_000;

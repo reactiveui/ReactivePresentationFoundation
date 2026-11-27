@@ -123,7 +123,7 @@ public partial class RichTextBox
             }
 
             var insets = new FlowTableInsets(spacing, margin.Left + margin.Right, border.Left + padding.Left, border.Right + padding.Right);
-            var widths = FlowTableColumns.Calculate(user, double.IsFinite(width) ? width : UnboundedTableWidth, in insets, out var offsets, out var tableWidth);
+            var widths = FlowTableColumns.Calculate(user, double.IsFinite(width) ? width : GetUnboundedWidth(), in insets, out var offsets, out var tableWidth);
             var rightToLeft = IsRightToLeft(table);
             var tableLeft = rightToLeft && double.IsFinite(width) ? x + width - margin.Right - tableWidth : x + margin.Left;
             var geometry = new TableGeometry(tableLeft, y, tableWidth, spacing, rightToLeft, widths, offsets);
@@ -238,6 +238,18 @@ public partial class RichTextBox
             }
 
             return _segments.Count == 0 ? 0 : _segments[^1].Start + _segments[^1].Text.Length;
+        }
+
+        /// <summary>Gets the width a table gets without a width limit: the page width of the document, or 500 pixels.</summary>
+        /// <returns>The width.</returns>
+        private double GetUnboundedWidth()
+        {
+            if (double.IsFinite(_document.PageWidth))
+            {
+                return _document.PageWidth;
+            }
+
+            return double.IsFinite(_document.MaxPageWidth) ? Math.Max(_document.MinPageWidth, _document.MaxPageWidth) : DefaultFormatWidth;
         }
 
         /// <summary>The rows of a table while they are laid out.</summary>

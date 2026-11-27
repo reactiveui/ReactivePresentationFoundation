@@ -18,6 +18,9 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
     /// <summary>The share of the width that a page margin adjustment gives back to avoid a column that is one pixel too narrow (FlowDocumentPage.FormatFinite).</summary>
     private const double MarginAdjustmentDrift = 100;
 
+    /// <summary>The number of times the layout is repeated at most to find the vertical place of figures.</summary>
+    private const int MaxFigurePasses = 3;
+
     /// <summary>The name of the template part that hosts the document.</summary>
     private const string ContentHostName = "PART_ContentHost";
 
@@ -39,9 +42,6 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
     /// <summary>Stores the document revision the pages were computed for.</summary>
     private long _paginatedRevision = -1;
 
-    /// <summary>Stores the page size the pages were computed for.</summary>
-    private Size _paginatedSize;
-
     /// <summary>Stores the page properties of the document the pages were computed for.</summary>
     private PageKey _paginatedKey;
 
@@ -59,6 +59,9 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
 
     /// <summary>Stores the height of the document laid out in one column.</summary>
     private double _documentHeight;
+
+    /// <summary>Stores the vertical places that the last pagination found for figures, or null when no figure needs one.</summary>
+    private FlowFigureHints? _hints;
 
     /// <summary>Initializes a new instance of the <see cref="FlowDocumentPaginator"/> class.</summary>
     /// <param name="document">The document to paginate.</param>
@@ -88,13 +91,7 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
         get => _pageSize;
         set
         {
-            if (_pageSize == value)
-            {
-                return;
-            }
-
-            _pageSize = value;
-            OnPagesChanged(new(0, int.MaxValue));
+            SetPageSize(value);
         }
     }
 
@@ -184,6 +181,26 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
         return root;
     }
 
+    /// <summary>Stores the size the viewer offers: an unset side is the default page, and the pages are reported as changed only when the size of the pages changes.</summary>
+    /// <param name="value">The size the viewer offers.</param>
+    private void SetPageSize(Size value)
+    {
+        var newSize = new Size(double.IsNaN(value.Width) ? DefaultPageWidth : value.Width, double.IsNaN(value.Height) ? DefaultPageHeight : value.Height);
+        if (_pageSize == newSize)
+        {
+            return;
+        }
+
+        var oldActual = ComputePageSize();
+        _pageSize = newSize;
+        if (oldActual == ComputePageSize())
+        {
+            return;
+        }
+
+        OnPagesChanged(new(0, int.MaxValue));
+    }
+
     /// <summary>Discards the computed pages after the document changed.</summary>
     /// <param name="sender">The document.</param>
     /// <param name="e">The event data.</param>
@@ -237,7 +254,8 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
     private void Paginate()
     {
         var key = GetKey();
-        if (_paginatedRevision == _document.Revision && _paginatedSize == _pageSize && _paginatedKey == key)
+        var actual = ComputePageSize();
+        if (_paginatedRevision == _document.Revision && _actualSize == actual && _paginatedKey == key)
         {
             return;
         }
@@ -245,9 +263,8 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
         _slabs.Clear();
         _pages.Clear();
         _paginatedRevision = _document.Revision;
-        _paginatedSize = _pageSize;
         _paginatedKey = key;
-        _actualSize = ComputePageSize();
+        _actualSize = actual;
         ResolveGeometry();
         if (_document.PlainText.Length > 0)
         {
@@ -278,6 +295,28 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
     /// <summary>Lays the whole document out in the width of one column and cuts it into columns.</summary>
     private void FindColumns()
     {
+        _hints = null;
+        var model = LayoutDocument();
+        var slabs = FlowPaginationPlanner.Plan(model, _contentHeight);
+        for (var pass = 0; pass < MaxFigurePasses && model.Figures.Count > 0; pass++)
+        {
+            if (FlowFigurePlacement.ComputeHints(model.Figures, slabs, GetPageContext()) is not { } next || next.IsSameAs(_hints))
+            {
+                break;
+            }
+
+            _hints = next;
+            model = LayoutDocument();
+            slabs = FlowPaginationPlanner.Plan(model, _contentHeight);
+        }
+
+        _slabs.AddRange(slabs);
+    }
+
+    /// <summary>Lays the whole document out in the width of one column with the figure places found so far.</summary>
+    /// <returns>The laid out document.</returns>
+    private FlowPaginationModel LayoutDocument()
+    {
         var width = _columns.ColumnWidth;
         var host = CreateDocumentHost();
         host.PageContext = GetPageContext();
@@ -285,12 +324,12 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
         host.Arrange(new(0, 0, width, Math.Max(1, host.DesiredSize.Height)));
         var model = host.BuildPaginationModel(width);
         _documentHeight = Math.Max(1, Math.Max(model.Height, host.DesiredSize.Height));
-        _slabs.AddRange(FlowPaginationPlanner.Plan(model, _contentHeight));
+        return model;
     }
 
     /// <summary>Gets the page that the editors of the columns lay the document out for.</summary>
     /// <returns>The page.</returns>
-    private FlowPageContext GetPageContext() => new(_actualSize.Width, _actualSize.Height, _margin, _columns.Count, _columns.ColumnWidth, _columns.Gap);
+    private FlowPageContext GetPageContext() => new(_actualSize.Width, _actualSize.Height, _margin, _columns.Count, _columns.ColumnWidth, _columns.Gap) { Hints = _hints };
 
     /// <summary>Puts the columns on pages: a page holds as many columns as fit next to each other, and a forced page break ends a page early.</summary>
     private void GroupPages()

@@ -25,12 +25,13 @@ public partial class RichTextBox
 
         var units = new List<FlowPaginationUnit>();
         var obstacles = new List<double>();
+        var figures = new List<FlowFigureInfo>();
         if (layout.Root is { } root)
         {
-            new PaginationCollector(lines, units, obstacles).Collect(root);
+            new PaginationCollector(lines, units, obstacles, figures).Collect(root);
         }
 
-        return new(units, obstacles, layout.Height);
+        return new(units, obstacles, layout.Height, figures);
     }
 
     /// <summary>Widens the extent of the line of a glyph so that it covers the glyph.</summary>
@@ -55,7 +56,8 @@ public partial class RichTextBox
     /// <param name="lines">The extents of the visual lines by identity.</param>
     /// <param name="units">Receives the units in vertical order.</param>
     /// <param name="obstacles">Receives the vertical ranges of floaters and figures, as pairs of top and bottom.</param>
-    private sealed class PaginationCollector(Dictionary<int, PaginationLine> lines, List<FlowPaginationUnit> units, List<double> obstacles)
+    /// <param name="figures">Receives the figures with the place the layout gave them.</param>
+    private sealed class PaginationCollector(Dictionary<int, PaginationLine> lines, List<FlowPaginationUnit> units, List<double> obstacles, List<FlowFigureInfo> figures)
     {
         /// <summary>The break that the next unit starts with.</summary>
         private FlowBreakKind _pending;
@@ -257,6 +259,18 @@ public partial class RichTextBox
             return unit;
         }
 
+        /// <summary>Records a figure with the place the layout gave it.</summary>
+        /// <param name="box">The box of the floater or figure.</param>
+        private void AddFigure(FlowBlockBox box)
+        {
+            if (box.Kind != FlowBlockKind.Figure || box.Source is not Figure figure)
+            {
+                return;
+            }
+
+            figures.Add(new(box.AnchorOffset, box.AnchorTop, box.MarginBounds.Height, figure.CanDelayPlacement));
+        }
+
         /// <summary>Records the vertical ranges of the floaters and figures anchored in a paragraph.</summary>
         /// <param name="box">The paragraph box.</param>
         private void AddObstacles(FlowBlockBox box)
@@ -267,6 +281,7 @@ public partial class RichTextBox
                 {
                     obstacles.Add(child.MarginBounds.Y);
                     obstacles.Add(child.MarginBounds.Bottom);
+                    AddFigure(child);
                 }
             }
         }

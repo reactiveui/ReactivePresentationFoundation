@@ -728,6 +728,11 @@ public partial class RichTextBox : Primitives.TextBoxBase
     private int VerticalTarget(int direction)
     {
         var caret = CaretOffset;
+        if (TryGetCellVerticalTarget(caret, direction, out var cellTarget))
+        {
+            return cellTarget;
+        }
+
         var start = LineStart(caret);
         var end = LineEnd(caret);
         var delimiter = Text.AsSpan(end).StartsWith("\r\n", StringComparison.Ordinal) ? "\r\n".Length : 1;
