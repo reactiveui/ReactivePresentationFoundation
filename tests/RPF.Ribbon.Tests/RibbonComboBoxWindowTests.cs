@@ -238,9 +238,12 @@ public sealed class RibbonComboBoxWindowTests
         var (plainWindow, plain) = ShowCombo(false);
         _ = editable.Focus();
         var editableDown = PressPreview(editable, Key.Down);
+
+        // The drop down is read before the focus moves to the other window, which takes the menu mode and the capture of the first combo box away.
+        var editableOpened = editable.IsDropDownOpen;
         _ = plain.Focus();
         var plainDown = PressPreview(plain, Key.Down);
-        var states = (editable.IsDropDownOpen, plain.IsDropDownOpen);
+        var states = (editableOpened, plain.IsDropDownOpen);
         editableWindow.Close();
         plainWindow.Close();
 

@@ -97,10 +97,10 @@ public abstract partial class MouseDevice
         ChangeProviderCapture(null, null, null, CaptureMode.None);
     }
 
-    /// <summary>Queues reevaluation only for capture owned by a native provider.</summary>
+    /// <summary>Queues reevaluation of the current capture, which is released when its owner is no longer eligible.</summary>
     internal void ScheduleProviderCaptureReevaluation()
     {
-        if (_captureProvider is null || _providerCaptureReevaluation?.Status == DispatcherOperationStatus.Pending || _captured is not DependencyObject owner)
+        if (_providerCaptureReevaluation?.Status == DispatcherOperationStatus.Pending || _captured is not DependencyObject owner)
         {
             return;
         }
@@ -331,7 +331,7 @@ public abstract partial class MouseDevice
     private void ReevaluateProviderCapture()
     {
         _providerCaptureReevaluation = null;
-        if (_captureProvider is null || _captured is null)
+        if (_captured is null)
         {
             return;
         }
@@ -341,7 +341,7 @@ public abstract partial class MouseDevice
             _ = Capture(null);
         }
 
-        if (_captureProvider is null)
+        if (_captured is null)
         {
             return;
         }
@@ -355,7 +355,7 @@ public abstract partial class MouseDevice
     {
         var visual = ContainingCaptureVisual(_captured);
         var source = visual is null ? null : PresentationSource.FromVisual(visual);
-        if (source?.IsDisposed != false || !ReferenceEquals(source, _activeCaptureSource) || !CanAcquireProviderCapture(_captured))
+        if (source?.IsDisposed != false || (_captureProvider is not null && !ReferenceEquals(source, _activeCaptureSource)) || !CanAcquireProviderCapture(_captured))
         {
             return false;
         }

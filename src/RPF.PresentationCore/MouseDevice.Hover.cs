@@ -83,12 +83,24 @@ public abstract partial class MouseDevice
 
     /// <summary>
     /// Finds the element under the last position of the pointer again and moves the mouse over state to it, when a content element is
-    /// involved: the pointer was over one, or is over one now. Nothing changes while an element has captured the mouse.
+    /// involved: the pointer was over one, or is over one now. While an element has captured the mouse, the element the capture redirects input to is the one the pointer is over.
     /// </summary>
     private void SynchronizeOver()
     {
-        if (_captured is not null || _hoverRoot is not UIElement root)
+        if (_hoverRoot is not UIElement root)
         {
+            return;
+        }
+
+        if (_captured is not null)
+        {
+            SynchronizeCapturedOver(root);
+            return;
+        }
+
+        if (_overFromCapture)
+        {
+            SynchronizeReleasedOver(root);
             return;
         }
 

@@ -49,9 +49,34 @@ internal sealed partial class WindowInputDispatcher
         target.DispatchPointerReleased(LocalPosition(target, position), button);
     }
 
+    /// <summary>Focuses the element that is pressed, except while the mouse is captured, when the element that receives the press decides about the focus.</summary>
+    /// <param name="target">The pressed element.</param>
+    private static void FocusPressTarget(UIElement target)
+    {
+        if (Mouse.Captured is not null)
+        {
+            return;
+        }
+
+        _ = target.Focus();
+    }
+
     /// <summary>Finds the element that raises a press or release of a non-primary button: the element under the pointer, or the window while the mouse is captured.</summary>
     /// <param name="position">The root-local point.</param>
     /// <returns>The element that raises the input, which sends it to the element that holds the mouse capture.</returns>
-    private UIElement? FindButtonTarget(Point position) =>
-        FindWheelTarget(position) ?? (Mouse.Captured is { } captured && BelongsToRoot(captured) ? root : null);
+    private UIElement? FindButtonTarget(Point position) => FindWheelTarget(position) ?? FindCaptureTarget();
+
+    /// <summary>Publishes the hover of the element under the pointer, and finds the element a press goes to: that element, or the window while the mouse is captured.</summary>
+    /// <param name="position">The root-local point.</param>
+    /// <returns>The element that raises the press, or null when there is none.</returns>
+    private UIElement? HoverAndFindPressTarget(Point position)
+    {
+        var hovered = FindPointerTarget(position);
+        UpdateHover(hovered, position);
+        return hovered ?? FindCaptureTarget();
+    }
+
+    /// <summary>Finds the element that raises input no element is under the pointer for while the mouse is captured, so that the capture still receives it.</summary>
+    /// <returns>The window, which sends the input to the element that holds the mouse capture, or null when no element of this window holds it.</returns>
+    private UIElement? FindCaptureTarget() => Mouse.Captured is { } captured && BelongsToRoot(captured) ? root : null;
 }

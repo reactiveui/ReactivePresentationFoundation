@@ -322,7 +322,7 @@ public sealed class ContentPointerInputTests
         await Assert.That(requested).IsEqualTo(expected);
     }
 
-    /// <summary>Releasing the button away from the link does not click it, and the link is not under the pointer while the pointer is away.</summary>
+    /// <summary>Releasing the button away from the link does not click it; the captured link stays under the pointer until the capture ends, as in WPF.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task ReleasingAwayFromTheLinkDoesNotClick()
@@ -333,8 +333,9 @@ public sealed class ContentPointerInputTests
         block.DispatchPointerMoved(OverLink);
         block.DispatchPointerPressed(OverLink);
         block.DispatchPointerMoved(OverNothing);
-        await Assert.That(link.IsMouseOver).IsFalse();
+        await Assert.That(link.IsMouseOver).IsTrue();
         block.DispatchPointerReleased(OverNothing);
+        await Assert.That(link.IsMouseOver).IsFalse();
         await Assert.That(clicks).IsEqualTo(0);
         await Assert.That(link.IsMouseCaptured).IsFalse();
     }

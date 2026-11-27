@@ -42,6 +42,34 @@ public sealed partial class NativeHostMouseButtonTests
         await Assert.That(first[0]).IsEqualTo("PreviewMouseDown Right Pressed");
     }
 
+    /// <summary>A left press and release over an element that takes no focus go to the element that holds the capture, which is told that the input was outside it.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CapturedElementReceivesLeftButtonOverAnElementThatTakesNoFocus()
+    {
+        var first = new List<string>();
+        var second = new List<string>();
+        var outside = 0;
+        WithHost(
+            static () => CreateColumns(),
+            (host, content) =>
+            {
+                var panel = (Grid)content;
+                Record(panel.Children[0], first);
+                Record(panel.Children[1], second);
+                Mouse.AddPreviewMouseDownOutsideCapturedElementHandler(panel.Children[0], (_, _) => outside++);
+                _ = Mouse.Capture((IInputElement)panel.Children[0]);
+                Send(host, PressKind, LeftButton, SecondHalf);
+                Send(host, ReleaseKind, LeftButton, SecondHalf);
+                _ = Mouse.Capture(null);
+            });
+
+        await Assert.That(second.Count).IsEqualTo(0);
+        await Assert.That(first[0]).IsEqualTo("PreviewMouseDown Left Pressed");
+        await Assert.That(first[^1]).IsEqualTo("MouseUp Left Released");
+        await Assert.That(outside).IsEqualTo(1);
+    }
+
     /// <summary>Middle button presses and releases go to the captured element as well.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

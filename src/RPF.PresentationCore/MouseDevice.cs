@@ -122,23 +122,17 @@ public abstract partial class MouseDevice : InputDevice
     /// <returns>Whether the capture was applied.</returns>
     public bool Capture(IInputElement element, CaptureMode captureMode)
     {
+        if (captureMode is not (CaptureMode.None or CaptureMode.Element or CaptureMode.SubTree))
+        {
+            throw new System.ComponentModel.InvalidEnumArgumentException(nameof(captureMode), (int)captureMode, typeof(CaptureMode));
+        }
+
         if (TryProviderCapture(element, captureMode, out var providerResult))
         {
             return providerResult;
         }
 
-        var previous = _captured;
-        _captured = captureMode == CaptureMode.None ? null : element;
-        CaptureMode = _captured is null ? CaptureMode.None : captureMode;
-        if (ReferenceEquals(previous, _captured))
-        {
-            return true;
-        }
-
-        ApplyCaptureState(previous, _captured);
-        RaiseCaptureEvent(previous, Mouse.LostMouseCaptureEvent);
-        RaiseCaptureEvent(_captured, Mouse.GotMouseCaptureEvent);
-        SynchronizeOver();
+        ChangeProviderCapture(captureMode == CaptureMode.None ? null : element, null, null, captureMode);
         return true;
     }
 
@@ -222,9 +216,12 @@ public abstract partial class MouseDevice : InputDevice
     /// <param name="over">The element the pointer is directly over, or null when it is over none.</param>
     /// <param name="host">The visual element the position is local to.</param>
     /// <param name="hostPosition">The position of the pointer in the coordinates of the host.</param>
-    internal void RecordPointer(IInputElement target, IInputElement over, UIElement host, Point hostPosition)
+    /// <param name="physicallyOver">Whether the pointer is physically over the element that receives the events, which is false when a capture redirects them.</param>
+    internal void RecordPointer(IInputElement target, IInputElement over, UIElement host, Point hostPosition, bool physicallyOver = true)
     {
         RecordPortableCaptureSource(host);
+        IsPhysicallyOver = physicallyOver;
+        _overFromCapture = _captured is not null;
         var previous = _directlyOver;
         LastSource = host;
         LastLocalPosition = hostPosition;
@@ -268,32 +265,6 @@ public abstract partial class MouseDevice : InputDevice
     /// <param name="mouseButton">The button.</param>
     /// <returns>The button state.</returns>
     protected MouseButtonState GetButtonState(MouseButton mouseButton) => _buttons[ButtonIndex(mouseButton)];
-
-    /// <summary>Publishes the capture state of the elements that lost and gained the mouse.</summary>
-    /// <param name="previous">The element that had the capture, or null.</param>
-    /// <param name="current">The element that now has the capture, or null.</param>
-    private static void ApplyCaptureState(IInputElement previous, IInputElement current)
-    {
-        var previousChain = CaptureChain(previous);
-        var currentChain = CaptureChain(current);
-        SetCaptured(previous, false);
-        SetCaptured(current, true);
-        for (var index = 0; index < previousChain.Count; index++)
-        {
-            if (!currentChain.Contains(previousChain[index]))
-            {
-                SetCaptureWithin(previousChain[index], false);
-            }
-        }
-
-        for (var index = 0; index < currentChain.Count; index++)
-        {
-            if (!previousChain.Contains(currentChain[index]))
-            {
-                SetCaptureWithin(currentChain[index], true);
-            }
-        }
-    }
 
     /// <summary>Publishes whether the mouse is captured by an element or by an element inside it.</summary>
     /// <param name="element">The element.</param>

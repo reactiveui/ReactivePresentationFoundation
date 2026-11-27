@@ -148,6 +148,14 @@ public abstract partial class MenuBase
         }
 
         _isMenuMode = true;
+
+        // Take the capture so that all mouse input stays below the menu; without it the menu cannot be in menu mode.
+        if (!TakeMenuCapture())
+        {
+            _isMenuMode = false;
+            return;
+        }
+
         OpenOnMouseEnter = true;
         PushMenuMode(false);
         InternalMenuModeChanged?.Invoke(this, EventArgs.Empty);
@@ -176,6 +184,7 @@ public abstract partial class MenuBase
             }
 
             InternalMenuModeChanged?.Invoke(this, EventArgs.Empty);
+            ReleaseMenuCapture();
             RestorePreviousFocus();
         }
     }
@@ -199,8 +208,8 @@ public abstract partial class MenuBase
         var previous = _focusBeforeMenuMode;
         _focusBeforeMenuMode = null;
 
-        // Only restore the focus if it is still within the menu; focus that has moved elsewhere is not disturbed.
-        if (!IsFocusWithinMenu(Keyboard.FocusedElement))
+        // Only restore the focus if it is still within the menu, or was cleared when a popup of the menu closed; focus that has moved elsewhere is not disturbed.
+        if (Keyboard.FocusedElement is { } focused && !IsFocusWithinMenu(focused))
         {
             return;
         }

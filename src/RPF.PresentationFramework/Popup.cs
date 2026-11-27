@@ -259,6 +259,10 @@ public partial class Popup : FrameworkElement
         {
             ReplaceChild(args.OldValue as UIElement);
         }
+        else if (args.Property == StaysOpenProperty)
+        {
+            ApplyStaysOpenChange();
+        }
         else if (IsSizeProperty(args.Property))
         {
             ApplySizeChange();
@@ -328,6 +332,7 @@ public partial class Popup : FrameworkElement
                 }
 
                 host.ConfigurePopup(PresentationBounds, false);
+                EstablishPopupCapture();
             }
         }
         catch
@@ -586,6 +591,7 @@ public partial class Popup : FrameworkElement
     /// <param name="fade">Whether the surface fades out and is hidden when the fade ends, instead of at once.</param>
     private void ReleaseSurface(Window window, bool notify, bool fade = false)
     {
+        ReleasePopupCapture(window);
         _window = null;
         RemoveLogicalChild(window);
         RPF.Presentation.PopupPresentationRuntime.Unregister(window);

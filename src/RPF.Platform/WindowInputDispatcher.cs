@@ -160,7 +160,7 @@ internal sealed partial class WindowInputDispatcher(UIElement root)
         ValidateWheelPacket(input);
 
         var position = new Point(input.X, input.Y);
-        if (FindWheelTarget(position) is not { } target)
+        if ((FindWheelTarget(position) ?? FindCaptureTarget()) is not { } target)
         {
             return;
         }
@@ -204,8 +204,7 @@ internal sealed partial class WindowInputDispatcher(UIElement root)
             return;
         }
 
-        var target = FindPointerTarget(position);
-        UpdateHover(target, position);
+        var target = HoverAndFindPressTarget(position);
         if (epoch != _pointerEpoch || (target is not null && !CanReceivePointer(target)))
         {
             return;
@@ -228,7 +227,7 @@ internal sealed partial class WindowInputDispatcher(UIElement root)
                 ScheduleCaptureReevaluation(target);
             }
 
-            _ = target.Focus();
+            FocusPressTarget(target);
             if (epoch != _pointerEpoch)
             {
                 return;
@@ -281,12 +280,13 @@ internal sealed partial class WindowInputDispatcher(UIElement root)
 
         var hovered = FindPointerTarget(position);
         UpdateHover(hovered, position);
-        if (epoch != _pointerEpoch || hovered is null || !CanReceivePointer(hovered))
+        var mover = hovered ?? FindCaptureTarget();
+        if (epoch != _pointerEpoch || mover is null || !CanReceivePointer(mover))
         {
             return;
         }
 
-        hovered.DispatchPointerMoved(LocalPosition(hovered, position));
+        mover.DispatchPointerMoved(LocalPosition(mover, position));
     }
 
     /// <summary>Cancels native capture loss without producing a release click.</summary>

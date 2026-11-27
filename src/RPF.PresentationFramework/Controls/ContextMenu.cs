@@ -300,13 +300,29 @@ public partial class ContextMenu : MenuBase
     /// <summary>Publishes the opened notification.</summary>
     /// <param name="sender">The transient presenter.</param>
     /// <param name="args">The open notification.</param>
-    private void HandlePopupOpened(object? sender, EventArgs args) => OnOpened(new(OpenedEvent, this));
+    private void HandlePopupOpened(object? sender, EventArgs args)
+    {
+        if (CurrentSelection is not null)
+        {
+            CurrentSelection = null;
+        }
+
+        IsMenuMode = true;
+
+        // A button that is down when the menu opens must not close it when it is released.
+        IgnoreNextLeftRelease = Mouse.LeftButton == MouseButtonState.Pressed;
+        IgnoreNextRightRelease = Mouse.RightButton == MouseButtonState.Pressed;
+        OnOpened(new(OpenedEvent, this));
+    }
 
     /// <summary>Synchronizes native dismissal, then publishes the closed notifications.</summary>
     /// <param name="sender">The transient presenter.</param>
     /// <param name="args">The close notification.</param>
     private void HandlePopupClosed(object? sender, EventArgs args)
     {
+        IgnoreNextLeftRelease = false;
+        IgnoreNextRightRelease = false;
+        IsMenuMode = false;
         _synchronizing = true;
         try
         {

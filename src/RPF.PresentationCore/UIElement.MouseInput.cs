@@ -206,7 +206,7 @@ public partial class UIElement
     internal static void RaiseMouseMove(in PointerRoute route)
     {
         var mouse = Input.Mouse.PrimaryDevice;
-        mouse.RecordPointer(route.Target, route.Over, route.Host, route.HostPosition);
+        mouse.RecordPointer(route.Target, route.Over, route.Host, route.HostPosition, route.PhysicallyOver);
         var timestamp = Environment.TickCount;
         var preview = new MouseEventArgs(mouse, timestamp, Input.StylusPromotion.Current) { RoutedEvent = Input.Mouse.PreviewMouseMoveEvent };
         route.Target.RaiseEvent(preview);
@@ -223,10 +223,11 @@ public partial class UIElement
     {
         var mouse = Input.Mouse.PrimaryDevice;
         var route = ResolvePointerRoute(position);
-        mouse.RecordPointer(route.Target, route.Over, route.Host, route.HostPosition);
+        mouse.RecordPointer(route.Target, route.Over, route.Host, route.HostPosition, route.PhysicallyOver);
         mouse.SetButtonState(button, pressed ? MouseButtonState.Pressed : MouseButtonState.Released);
         var timestamp = Environment.TickCount;
         var clickCount = Input.MouseClickTracker.Register(button, position, timestamp, pressed);
+        RaiseOutsideCapturedElement(mouse, timestamp, button, pressed, route.PhysicallyOver);
         var preview = CreateButtonArgs(mouse, timestamp, button, pressed ? Input.Mouse.PreviewMouseDownEvent : Input.Mouse.PreviewMouseUpEvent, false, clickCount);
         StageInput(preview, route.Target);
         var handled = preview.Handled;
@@ -366,6 +367,23 @@ public partial class UIElement
     /// <param name="e">The cursor query.</param>
     protected virtual void OnQueryCursor(QueryCursorEventArgs e)
     {
+    }
+
+    /// <summary>Raises the tunneling event for a button pressed or released outside the captured element, on the capture element, before the press or release itself.</summary>
+    /// <param name="mouse">The mouse that produced the transition.</param>
+    /// <param name="timestamp">The input timestamp.</param>
+    /// <param name="button">The button that changed.</param>
+    /// <param name="pressed">Whether the button is now down.</param>
+    /// <param name="physicallyOver">Whether the pointer is over the element that receives the transition.</param>
+    private static void RaiseOutsideCapturedElement(MouseDevice mouse, int timestamp, MouseButton button, bool pressed, bool physicallyOver)
+    {
+        if (physicallyOver || mouse.Captured is not { } captured)
+        {
+            return;
+        }
+
+        var routedEvent = pressed ? Input.Mouse.PreviewMouseDownOutsideCapturedElementEvent : Input.Mouse.PreviewMouseUpOutsideCapturedElementEvent;
+        StageInput(CreateButtonArgs(mouse, timestamp, button, routedEvent, false, 0), captured);
     }
 
     /// <summary>Creates the event data for one button route stage.</summary>

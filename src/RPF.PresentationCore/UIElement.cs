@@ -331,9 +331,7 @@ public partial class UIElement : Media.Visual, IInputElement, IAnimatable
         }
 
         Input.Keyboard.NotifyPointerInput();
-        _ = Focus();
-        RaiseButtonTransition(Input.MouseButton.Left, position, true);
-        OnPointerPressed(position);
+        PressLeftButton(position);
     }
 
     /// <summary>Dispatches the press of a mouse button in element-local coordinates; only the left button also starts a control gesture.</summary>
@@ -348,8 +346,9 @@ public partial class UIElement : Media.Visual, IInputElement, IAnimatable
         }
 
         VerifyAccess();
-        if (TryRaiseButtonOnCapturedElement(button, position, true))
+        if (Input.Mouse.Captured is not null)
         {
+            RaiseButtonTransition(button, position, true);
             return;
         }
 
@@ -407,11 +406,6 @@ public partial class UIElement : Media.Visual, IInputElement, IAnimatable
         }
 
         VerifyAccess();
-        if (TryRaiseButtonOnCapturedElement(button, position, false))
-        {
-            return;
-        }
-
         RaiseButtonTransition(button, position, false);
     }
 
