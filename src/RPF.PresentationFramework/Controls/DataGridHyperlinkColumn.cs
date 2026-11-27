@@ -93,9 +93,7 @@ public class DataGridHyperlinkColumn : DataGridBoundColumn
     /// <inheritdoc/>
     protected override bool CommitCellEdit(FrameworkElement editingElement)
     {
-        var expression = editingElement is TextBox textBox ? BindingOperations.GetBindingExpression(textBox, TextBox.TextProperty) : null;
-        expression?.UpdateSource();
-        return expression?.HasError != true;
+        return CommitBindingExpression(editingElement is TextBox textBox ? BindingOperations.GetBindingExpression(textBox, TextBox.TextProperty) : null);
     }
 
     /// <inheritdoc/>

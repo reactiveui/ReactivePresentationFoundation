@@ -4,6 +4,7 @@
 
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
+using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
@@ -12,8 +13,8 @@ namespace System.Windows.Controls;
 
 /// <summary>Displays the items of a data source in rows and columns.</summary>
 /// <remarks>
-/// RPF has no XAML default theme, so the grid composes its column headers and <see cref="DataGridRow"/> containers in code.
-/// Rows and columns are always fully realized: there is no scrolling, virtualization or column resizing and reordering by dragging.
+/// The grid generates a <see cref="DataGridRow"/> container for each item and a cell for each visible column.
+/// Columns are always fully realized: <see cref="EnableColumnVirtualization"/> is stored and ignored. See docs/datagrid.md for the new item row, column reordering and row validation.
 /// </remarks>
 public partial class DataGrid : MultiSelector
 {
@@ -53,6 +54,7 @@ public partial class DataGrid : MultiSelector
         NonFrozenColumnsViewportHorizontalOffsetProperty = NonFrozenColumnsViewportHorizontalOffsetPropertyKey.DependencyProperty;
         RowHeaderActualWidthProperty = RowHeaderActualWidthPropertyKey.DependencyProperty;
         RegisterCommands();
+        IsEnabledProperty.OverrideMetadata(typeof(DataGrid), new UIPropertyMetadata(true, OnIsEnabledChanged));
 
         // As in WPF, the rows are hosted in a rows presenter that recycles them; EnableRowVirtualization switches virtualization.
         var template = new ItemsPanelTemplate { StandaloneFactory = static () => new DataGridRowsPresenter() };
@@ -112,6 +114,8 @@ public partial class DataGrid : MultiSelector
     /// <param name="e">The change that caused the rebuild, or null for a reset.</param>
     internal void RefreshColumns(NotifyCollectionChangedEventArgs? e = null)
     {
+        CoerceValue(FrozenColumnCountProperty);
+        UpdateFrozenColumns();
         _visibleColumns.Clear();
         foreach (var column in _columns)
         {
@@ -257,7 +261,9 @@ public partial class DataGrid : MultiSelector
             return;
         }
 
+        row.SetIsNewItem(IsNewItemPlaceholder(item) || (IsAddingNewItem && Items is IEditableCollectionView { CurrentAddItem: { } added } && ReferenceEquals(added, item)));
         row.PrepareRow(this, item);
+        EnsureRowBindingGroup(row);
         _syncingRows = true;
         try
         {
@@ -278,6 +284,7 @@ public partial class DataGrid : MultiSelector
         if (element is DataGridRow row)
         {
             ForgetEditing(row);
+            row.SetIsNewItem(false);
             OnUnloadingRow(new(row));
             row.ClearRow();
         }

@@ -51,7 +51,7 @@ public partial class DataGrid
     public static IValueConverter RowDetailsScrollingConverter => SharedRowDetailsScrollingConverter;
 
     /// <summary>Gets the rules that validate a row.</summary>
-    public ObservableCollection<ValidationRule> RowValidationRules => _rowValidationRules ??= [];
+    public ObservableCollection<ValidationRule> RowValidationRules => EnsureRowValidationRules();
 
     /// <summary>Gets a value indicating whether the grid scrolls its own content.</summary>
     protected internal override bool HandlesScrolling => true;
@@ -141,7 +141,10 @@ public partial class DataGrid
 
         foreach (var item in new List<object>(GetSelectionSnapshot()))
         {
-            view.Remove(item);
+            if (!IsNewItemPlaceholder(item))
+            {
+                view.Remove(item);
+            }
         }
     }
 
@@ -149,7 +152,18 @@ public partial class DataGrid
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
-        if (e.Handled || _editingCell is not null || !TryGetMove(e.Key, out var rowDelta, out var columnDelta))
+        if (e.Handled)
+        {
+            return;
+        }
+
+        if (HandleColumnDragKey(e) || HandleEditingKey(e))
+        {
+            e.Handled = true;
+            return;
+        }
+
+        if (_editingCell is not null || !TryGetMove(e.Key, out var rowDelta, out var columnDelta))
         {
             return;
         }

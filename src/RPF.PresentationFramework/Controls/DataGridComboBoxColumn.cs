@@ -187,9 +187,7 @@ public class DataGridComboBoxColumn : DataGridColumn
         var valid = true;
         foreach (var property in new[] { Selector.SelectedItemProperty, Selector.SelectedValueProperty, ComboBox.TextProperty })
         {
-            var expression = BindingOperations.GetBindingExpression(comboBox, property);
-            expression?.UpdateSource();
-            valid &= expression?.HasError != true;
+            valid &= CommitBindingExpression(BindingOperations.GetBindingExpression(comboBox, property));
         }
 
         return valid;

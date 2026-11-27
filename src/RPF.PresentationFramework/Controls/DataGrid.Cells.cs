@@ -258,7 +258,7 @@ public partial class DataGrid
     /// <param name="d">The grid.</param>
     /// <param name="e">The change.</param>
     private static void OnCurrentCellPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
-        ((DataGrid)d).CurrentCellChangedCore((DataGridCellInfo)e.NewValue!);
+        ((DataGrid)d).CurrentCellChangedCore((DataGridCellInfo)e.OldValue!, (DataGridCellInfo)e.NewValue!);
 
     /// <summary>Gets the cells of an item for every visible column.</summary>
     /// <param name="item">The item.</param>
@@ -272,9 +272,11 @@ public partial class DataGrid
     }
 
     /// <summary>Copies a changed current cell to the current item and column and raises the change event.</summary>
+    /// <param name="previous">The previous current cell.</param>
     /// <param name="cell">The new current cell.</param>
-    private void CurrentCellChangedCore(DataGridCellInfo cell)
+    private void CurrentCellChangedCore(DataGridCellInfo previous, DataGridCellInfo cell)
     {
+        CommitEditOnRowChange(previous.Item, cell.Item);
         if (!_syncingCurrent)
         {
             _syncingCurrent = true;

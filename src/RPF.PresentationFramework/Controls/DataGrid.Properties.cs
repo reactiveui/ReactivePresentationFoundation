@@ -20,7 +20,8 @@ public partial class DataGrid
     public static readonly DependencyProperty AutoGenerateColumnsProperty = Register(nameof(AutoGenerateColumns), true, OnAutoGenerateColumnsChanged);
 
     /// <summary>Identifies the <see cref="CanUserAddRows"/> property.</summary>
-    public static readonly DependencyProperty CanUserAddRowsProperty = Register(nameof(CanUserAddRows), true);
+    public static readonly DependencyProperty CanUserAddRowsProperty =
+        DependencyProperty.Register(nameof(CanUserAddRows), typeof(bool), typeof(DataGrid), new FrameworkPropertyMetadata(true, OnCanUserAddRowsChanged, CoerceCanUserAddRows));
 
     /// <summary>Identifies the <see cref="CanUserDeleteRows"/> property.</summary>
     public static readonly DependencyProperty CanUserDeleteRowsProperty = Register(nameof(CanUserDeleteRows), true);
@@ -65,7 +66,12 @@ public partial class DataGrid
     public static readonly DependencyProperty EnableRowVirtualizationProperty = Register(nameof(EnableRowVirtualization), true, OnEnableRowVirtualizationChanged);
 
     /// <summary>Identifies the <see cref="FrozenColumnCount"/> property.</summary>
-    public static readonly DependencyProperty FrozenColumnCountProperty = Register(nameof(FrozenColumnCount), 0);
+    public static readonly DependencyProperty FrozenColumnCountProperty = DependencyProperty.Register(
+        nameof(FrozenColumnCount),
+        typeof(int),
+        typeof(DataGrid),
+        new FrameworkPropertyMetadata(0, OnFrozenColumnCountChanged, static (d, baseValue) => CoerceFrozenColumnCount(d, (int)baseValue!)),
+        ValidateFrozenColumnCount);
 
     /// <summary>Identifies the <see cref="GridLinesVisibility"/> property.</summary>
     public static readonly DependencyProperty GridLinesVisibilityProperty = Register(nameof(GridLinesVisibility), DataGridGridLinesVisibility.All, OnRowsChanged);
@@ -81,7 +87,7 @@ public partial class DataGrid
         ScrollViewer.HorizontalScrollBarVisibilityProperty.AddOwner(typeof(DataGrid), new FrameworkPropertyMetadata(ScrollBarVisibility.Auto));
 
     /// <summary>Identifies the <see cref="IsReadOnly"/> property.</summary>
-    public static readonly DependencyProperty IsReadOnlyProperty = Register(nameof(IsReadOnly), false, OnRowsChanged);
+    public static readonly DependencyProperty IsReadOnlyProperty = Register(nameof(IsReadOnly), false, OnIsReadOnlyChanged);
 
     /// <summary>Identifies the <see cref="MaxColumnWidth"/> property.</summary>
     public static readonly DependencyProperty MaxColumnWidthProperty = Register(nameof(MaxColumnWidth), double.PositiveInfinity);
@@ -126,7 +132,7 @@ public partial class DataGrid
     public static readonly DependencyProperty RowStyleSelectorProperty = Register<StyleSelector?>(nameof(RowStyleSelector), null, OnRowsChanged);
 
     /// <summary>Identifies the <see cref="RowValidationErrorTemplate"/> property.</summary>
-    public static readonly DependencyProperty RowValidationErrorTemplateProperty = Register<ControlTemplate?>(nameof(RowValidationErrorTemplate), null);
+    public static readonly DependencyProperty RowValidationErrorTemplateProperty = Register<ControlTemplate?>(nameof(RowValidationErrorTemplate), null, OnRowValidationErrorTemplateChanged);
 
     /// <summary>Identifies the <see cref="SelectionMode"/> property.</summary>
     public static readonly DependencyProperty SelectionModeProperty = Register(nameof(SelectionMode), DataGridSelectionMode.Extended, OnSelectionModeChanged);

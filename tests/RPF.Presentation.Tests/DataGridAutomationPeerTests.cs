@@ -5,6 +5,7 @@ using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
 using System.Windows.Controls.Primitives;
+using System.Windows.Media;
 
 namespace RPF.Presentation.Tests;
 
@@ -121,6 +122,54 @@ public sealed class DataGridAutomationPeerTests
         await Assert.That(header.GetAutomationControlType()).IsEqualTo(AutomationControlType.HeaderItem);
         await Assert.That(grid.Columns[0].Width.Value).IsEqualTo(Hundred);
         await Assert.That(() => transform.Move(0, 0)).Throws<InvalidOperationException>();
+    }
+
+    /// <summary>The grid peer supplies the scroll pattern of the scroll viewer of its template, and its events come from the grid peer.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task GridPeerSuppliesTheScrollPattern()
+    {
+        var grid = CreateGrid();
+        var peer = UIElementAutomationPeer.CreatePeerForElement(grid)!;
+
+        var scroll = peer.GetPattern(PatternInterface.Scroll) as IScrollProvider;
+
+        await Assert.That(scroll).IsNotNull();
+        await Assert.That(scroll!.VerticallyScrollable || scroll.HorizontallyScrollable || scroll.VerticalViewSize > 0).IsTrue();
+        await Assert.That(new DataGridAutomationPeer(new DataGrid()).GetPattern(PatternInterface.Scroll)).IsNull();
+    }
+
+    /// <summary>The column headers presenter peer has the scroll pattern only where its items are in a scroll viewer, like the WPF peer.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task HeadersPresenterPeerFollowsTheItemsControlRule()
+    {
+        var grid = CreateGrid();
+        var presenter = FindPresenter(grid)!;
+        var peer = UIElementAutomationPeer.CreatePeerForElement(presenter)!;
+
+        var scroll = peer.GetPattern(PatternInterface.Scroll);
+
+        await Assert.That(peer).IsTypeOf<DataGridColumnHeadersPresenterAutomationPeer>();
+        await Assert.That(peer.GetPattern(PatternInterface.ItemContainer)).IsNotNull();
+        await Assert.That(scroll).IsNull();
+    }
+
+    /// <summary>Finds the presenter of the column headers in the template of a grid.</summary>
+    /// <param name="root">The root of the search.</param>
+    /// <returns>The presenter, or null.</returns>
+    private static DataGridColumnHeadersPresenter? FindPresenter(DependencyObject root)
+    {
+        for (var index = 0; index < VisualTreeHelper.GetChildrenCount(root); index++)
+        {
+            var child = VisualTreeHelper.GetChild(root, index);
+            if ((child as DataGridColumnHeadersPresenter ?? FindPresenter(child)) is { } found)
+            {
+                return found;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>Creates a grid with two columns and two rows, in a panel, so that it takes its theme template and its parts exist.</summary>

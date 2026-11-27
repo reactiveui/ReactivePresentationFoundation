@@ -5,7 +5,7 @@
 namespace System.Windows.Controls.Primitives;
 
 /// <summary>Displays the header row of a <see cref="DataGrid"/>, one <see cref="DataGridColumnHeader"/> per visible column.</summary>
-public class DataGridColumnHeadersPresenter : ItemsControl
+public partial class DataGridColumnHeadersPresenter : ItemsControl
 {
     /// <summary>Initializes static members of the <see cref="DataGridColumnHeadersPresenter"/> class: the type is the default style key, as in WPF.</summary>
     static DataGridColumnHeadersPresenter()

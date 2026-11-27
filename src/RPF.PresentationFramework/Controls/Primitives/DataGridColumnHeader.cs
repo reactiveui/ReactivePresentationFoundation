@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.ComponentModel;
+using System.Windows.Input;
 using System.Windows.Media;
 
 namespace System.Windows.Controls.Primitives;
@@ -96,6 +97,26 @@ public class DataGridColumnHeader : ButtonBase
     /// <summary>Gets the sort direction of the column.</summary>
     public ListSortDirection? SortDirection => (ListSortDirection?)GetValue(SortDirectionProperty);
 
+    /// <summary>Gets or sets a value indicating whether a click is not raised, which is the case while the header is dragged.</summary>
+    internal bool SuppressClickEvent { get; set; }
+
+    /// <summary>Gets the presenter that shows the header, or null for a header outside of a presenter.</summary>
+    private DataGridColumnHeadersPresenter? ParentPresenter
+    {
+        get
+        {
+            for (var parent = VisualTreeHelper.GetParent(this); parent is not null; parent = VisualTreeHelper.GetParent(parent))
+            {
+                if (parent is DataGridColumnHeadersPresenter presenter)
+                {
+                    return presenter;
+                }
+            }
+
+            return null;
+        }
+    }
+
     /// <summary>Finds the grippers of the template and lets them resize the columns.</summary>
     public override void OnApplyTemplate()
     {
@@ -107,6 +128,17 @@ public class DataGridColumnHeader : ButtonBase
         HookGripper(_leftGripper);
         HookGripper(_rightGripper);
         UpdateGripperVisibility();
+    }
+
+    /// <summary>Releases the mouse capture that the press of the header took, after a drag was canceled.</summary>
+    internal void ReleaseDragCapture()
+    {
+        if (!IsMouseCaptured)
+        {
+            return;
+        }
+
+        ReleaseMouseCapture();
     }
 
     /// <summary>Binds the header to a column.</summary>
@@ -173,8 +205,75 @@ public class DataGridColumnHeader : ButtonBase
     /// <inheritdoc/>
     protected override void OnClick()
     {
+        if (SuppressClickEvent)
+        {
+            return;
+        }
+
         base.OnClick();
         Column?.Owner?.ColumnHeaderClicked(Column);
+    }
+
+    /// <inheritdoc/>
+    protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
+    {
+        base.OnMouseLeftButtonDown(e);
+        if (ParentPresenter is not { } presenter)
+        {
+            return;
+        }
+
+        if (ClickMode == ClickMode.Hover && e.ButtonState == MouseButtonState.Pressed)
+        {
+            _ = CaptureMouse();
+        }
+
+        presenter.OnHeaderMouseLeftButtonDown(e);
+        e.Handled = true;
+    }
+
+    /// <inheritdoc/>
+    protected override void OnMouseMove(MouseEventArgs e)
+    {
+        base.OnMouseMove(e);
+        if (ParentPresenter is not { } presenter)
+        {
+            return;
+        }
+
+        presenter.OnHeaderMouseMove(e);
+        e.Handled = true;
+    }
+
+    /// <inheritdoc/>
+    protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
+    {
+        base.OnMouseLeftButtonUp(e);
+        if (ParentPresenter is not { } presenter)
+        {
+            return;
+        }
+
+        if (ClickMode == ClickMode.Hover && IsMouseCaptured)
+        {
+            ReleaseMouseCapture();
+        }
+
+        presenter.OnHeaderMouseLeftButtonUp(e);
+        e.Handled = true;
+    }
+
+    /// <inheritdoc/>
+    protected override void OnLostMouseCapture(MouseEventArgs e)
+    {
+        base.OnLostMouseCapture(e);
+        if (ParentPresenter is not { } presenter)
+        {
+            return;
+        }
+
+        presenter.OnHeaderLostMouseCapture();
+        e.Handled = true;
     }
 
     /// <summary>Connects a gripper to the resizing.</summary>

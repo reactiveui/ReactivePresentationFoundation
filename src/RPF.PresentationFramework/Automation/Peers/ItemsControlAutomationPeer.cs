@@ -126,12 +126,12 @@ public abstract class ItemsControlAutomationPeer : FrameworkElementAutomationPee
     /// <inheritdoc/>
     protected override string GetClassNameCore() => nameof(ItemsControl);
 
-    /// <summary>Finds the scroll viewer that scrolls the items of a control: the nearest one above the panel that holds the items.</summary>
+    /// <summary>Finds the scroll viewer that scrolls the items of a control: the nearest one above the panel that holds the items and below the control, as WPF searches.</summary>
     /// <param name="owner">The items control.</param>
     /// <returns>The scroll viewer, or null when the items are not in one.</returns>
     private static ScrollViewer? FindScrollHost(ItemsControl owner)
     {
-        for (var visual = owner.ItemsHostPanel as Visual; visual is not null; visual = visual.ParentVisual)
+        for (var visual = owner.ItemsHostPanel as Visual; visual is not null && !ReferenceEquals(visual, owner); visual = visual.ParentVisual)
         {
             if (visual is ScrollViewer viewer)
             {

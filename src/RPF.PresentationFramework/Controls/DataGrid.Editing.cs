@@ -10,7 +10,7 @@ namespace System.Windows.Controls;
 /// <summary>Editing of the cells and rows of the <see cref="DataGrid"/>.</summary>
 /// <remarks>
 /// A cell is edited through the editing element of its column. The item edit is started and ended through the
-/// <see cref="IEditableCollectionView"/> of the items. Adding new rows is not supported because RPF has no new item placeholder row.
+/// <see cref="IEditableCollectionView"/> of the items.
 /// </remarks>
 public partial class DataGrid
 {
@@ -48,15 +48,13 @@ public partial class DataGrid
         }
 
         var args = editingEventArgs ?? new RoutedEventArgs();
-        var beginning = new DataGridBeginningEditEventArgs(column, row, args);
-        OnBeginningEdit(beginning);
-        if (beginning.Cancel)
+        var added = IsNewItemPlaceholder(row.Item);
+        if (added && !TryBeginAddingRow(column, out row, out cell))
         {
             return false;
         }
 
-        EnterEditMode(row, cell, column, args);
-        return true;
+        return EnterEditAfterBeginning(row, cell, column, args, added);
     }
 
     /// <summary>Commits the edit of the cell and of the row.</summary>
@@ -108,6 +106,40 @@ public partial class DataGrid
         _uneditedValue = null;
     }
 
+    /// <summary>Cancels the edit of an item, or only ends it when the item cannot restore its values.</summary>
+    /// <param name="view">The view that edits the item.</param>
+    private static void CancelOrEndItemEdit(IEditableCollectionView view)
+    {
+        if (view.CanCancelEdit)
+        {
+            view.CancelEdit();
+            return;
+        }
+
+        view.CommitEdit();
+    }
+
+    /// <summary>Raises <see cref="BeginningEdit"/> and puts the cell into edit mode unless the event is canceled, which also cancels a new item that was added for the edit.</summary>
+    /// <param name="row">The row of the cell.</param>
+    /// <param name="cell">The cell.</param>
+    /// <param name="column">The column of the cell.</param>
+    /// <param name="args">The event that started the edit.</param>
+    /// <param name="added">True when the row was added for this edit.</param>
+    /// <returns>True when the cell is in edit mode.</returns>
+    private bool EnterEditAfterBeginning(DataGridRow row, DataGridCell cell, DataGridColumn column, RoutedEventArgs args, bool added)
+    {
+        var beginning = new DataGridBeginningEditEventArgs(column, row, args);
+        OnBeginningEdit(beginning);
+        if (!beginning.Cancel)
+        {
+            EnterEditMode(row, cell, column, args);
+            return true;
+        }
+
+        _ = added && AbortNewItem(column);
+        return false;
+    }
+
     /// <summary>Finds the realized row, cell and column of the current cell.</summary>
     /// <param name="row">The row.</param>
     /// <param name="cell">The cell.</param>
@@ -131,7 +163,7 @@ public partial class DataGrid
     {
         if (!row.IsEditing)
         {
-            if (row.Item is { } item && Items is IEditableCollectionView view)
+            if (row.Item is { } item && Items is IEditableCollectionView { IsAddingNew: false } view)
             {
                 view.EditItem(item);
             }
@@ -226,6 +258,10 @@ public partial class DataGrid
         {
             view.CommitEdit();
         }
+        else
+        {
+            CommitNewItem();
+        }
 
         LeaveRowEdit(row);
         return true;
@@ -248,9 +284,13 @@ public partial class DataGrid
         }
 
         row.BindingGroup?.CancelEdit();
-        if (Items is IEditableCollectionView { IsEditingItem: true, CanCancelEdit: true } view)
+        if (Items is IEditableCollectionView { IsEditingItem: true } view)
         {
-            view.CancelEdit();
+            CancelOrEndItemEdit(view);
+        }
+        else
+        {
+            _ = CancelNewItem();
         }
 
         LeaveRowEdit(row);

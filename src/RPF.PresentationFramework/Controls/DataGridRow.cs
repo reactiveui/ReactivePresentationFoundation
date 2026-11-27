@@ -6,6 +6,7 @@ using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.Diagnostics.CodeAnalysis;
 using System.Windows.Controls.Primitives;
+using System.Windows.Data;
 using System.Windows.Media;
 
 namespace System.Windows.Controls;
@@ -69,7 +70,7 @@ public class DataGridRow : Control
 
     /// <summary>Identifies the <see cref="ValidationErrorTemplate"/> property.</summary>
     public static readonly DependencyProperty ValidationErrorTemplateProperty =
-        DependencyProperty.Register(nameof(ValidationErrorTemplate), typeof(ControlTemplate), typeof(DataGridRow), new(null));
+        DependencyProperty.Register(nameof(ValidationErrorTemplate), typeof(ControlTemplate), typeof(DataGridRow), new FrameworkPropertyMetadata(null, null, CoerceValidationErrorTemplate));
 
     /// <summary>Identifies the <see cref="Selected"/> event.</summary>
     public static readonly RoutedEvent SelectedEvent = Selector.SelectedEvent;
@@ -105,6 +106,7 @@ public class DataGridRow : Control
         AlternationIndexProperty = AlternationIndexPropertyKey.DependencyProperty;
         IsEditingProperty = IsEditingPropertyKey.DependencyProperty;
         IsNewItemProperty = IsNewItemPropertyKey.DependencyProperty;
+        VisibilityProperty.OverrideMetadata(typeof(DataGridRow), new FrameworkPropertyMetadata(Visibility.Visible, null, CoerceVisibility));
     }
 
     /// <summary>Occurs when the row becomes selected.</summary>
@@ -166,6 +168,9 @@ public class DataGridRow : Control
     /// <summary>Gets or sets the grid that owns the row.</summary>
     internal DataGrid? Owner { get; set; }
 
+    /// <summary>Gets or sets the binding group that the grid made for the row from its row validation rules, or null.</summary>
+    internal BindingGroup? GridBindingGroup { get; set; }
+
     /// <summary>Gets the presenter of the cells.</summary>
     internal DataGridCellsPresenter? CellsPresenter => _cells;
 
@@ -216,6 +221,7 @@ public class DataGridRow : Control
     internal void PrepareRow(DataGrid owner, object? item)
     {
         Owner = owner;
+        CoerceValue(ValidationErrorTemplateProperty);
         Item = item;
         DataContext = item;
         _cells?.SetColumns(owner.VisibleColumns);
@@ -225,6 +231,12 @@ public class DataGridRow : Control
     /// <summary>Releases the grid and the item.</summary>
     internal void ClearRow()
     {
+        if (GridBindingGroup is not null)
+        {
+            ClearValue(BindingGroupProperty);
+            GridBindingGroup = null;
+        }
+
         Owner = null;
         Item = null;
         ClearValue(DataContextProperty);
@@ -242,6 +254,19 @@ public class DataGridRow : Control
     /// <summary>Sets whether the row is being edited.</summary>
     /// <param name="isEditing">True while the row is being edited.</param>
     internal void SetEditing(bool isEditing) => IsEditing = isEditing;
+
+    /// <summary>Sets or clears <see cref="IsNewItem"/>, which the grid sets for the row of the new item placeholder and of the item that is being added.</summary>
+    /// <param name="isNewItem">True when the row shows a new item.</param>
+    internal void SetIsNewItem(bool isNewItem)
+    {
+        if (isNewItem)
+        {
+            SetValue(IsNewItemPropertyKey, true);
+            return;
+        }
+
+        ClearValue(IsNewItemPropertyKey);
+    }
 
     /// <summary>Selects this row only, as a click on its header does.</summary>
     internal void SelectFromHeader() => Owner?.SelectRowFromHeader(this);
@@ -352,10 +377,38 @@ public class DataGridRow : Control
         return null;
     }
 
+    /// <summary>Gives the row the validation error template of the grid when the grid has a value of a higher precedence than the row.</summary>
+    /// <param name="d">The row.</param>
+    /// <param name="baseValue">The value that was set.</param>
+    /// <returns>The effective template.</returns>
+    private static object? CoerceValidationErrorTemplate(DependencyObject d, object? baseValue)
+    {
+        if (d is not DataGridRow { Owner: { } owner } row)
+        {
+            return baseValue;
+        }
+
+        var gridSource = DependencyPropertyHelper.GetValueSource(owner, DataGrid.RowValidationErrorTemplateProperty).BaseValueSource;
+        var rowSource = DependencyPropertyHelper.GetValueSource(row, ValidationErrorTemplateProperty).BaseValueSource;
+        return gridSource > rowSource ? owner.RowValidationErrorTemplate : baseValue;
+    }
+
+    /// <summary>Gives the row the visibility that the grid wants, and every other row the visibility that was set.</summary>
+    /// <param name="d">The row.</param>
+    /// <param name="baseValue">The value that was set.</param>
+    /// <returns>The effective visibility.</returns>
+    private static object CoerceVisibility(DependencyObject d, object? baseValue) =>
+        d is DataGridRow { Owner: { } owner } row && DataGrid.IsNewItemPlaceholder(row.Item) ? owner.PlaceholderVisibility : baseValue!;
+
     /// <summary>Forwards an item change.</summary>
     /// <param name="d">The row.</param>
     /// <param name="e">The change.</param>
-    private static void OnItemChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((DataGridRow)d).OnItemChanged(e.OldValue, e.NewValue);
+    private static void OnItemChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        var row = (DataGridRow)d;
+        row.OnItemChanged(e.OldValue, e.NewValue);
+        row.CoerceValue(VisibilityProperty);
+    }
 
     /// <summary>Forwards a header change.</summary>
     /// <param name="d">The row.</param>

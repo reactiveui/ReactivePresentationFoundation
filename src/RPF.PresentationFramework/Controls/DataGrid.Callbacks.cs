@@ -27,6 +27,20 @@ public partial class DataGrid
         grid.InvalidateMeasure();
     }
 
+    /// <summary>Applies a change of <see cref="IsReadOnly"/>: a read-only grid cannot add rows.</summary>
+    /// <param name="d">The grid.</param>
+    /// <param name="e">The change.</param>
+    private static void OnIsReadOnlyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        OnRowsChanged(d, e);
+        ((DataGrid)d).RefreshNewItemPlaceholder();
+    }
+
+    /// <summary>Applies a change of the enabled state: a disabled grid cannot add rows.</summary>
+    /// <param name="d">The grid.</param>
+    /// <param name="e">The change.</param>
+    private static void OnIsEnabledChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((DataGrid)d).RefreshNewItemPlaceholder();
+
     /// <summary>Refreshes the headers after a header setting changed.</summary>
     /// <param name="d">The grid.</param>
     /// <param name="e">The change.</param>
