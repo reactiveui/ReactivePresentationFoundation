@@ -1,26 +1,52 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-using System.ComponentModel;
+// Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Data/XmlDataProvider.cs.
+using System.Diagnostics;
+using System.IO.Packaging;
+using System.Net;
 using System.Threading;
 using System.Windows.Markup;
 using System.Xml;
 using System.Xml.Schema;
 using System.Xml.Serialization;
+using System.Xml.XPath;
 
 namespace System.Windows.Data;
 
 #nullable disable
 
 /// <summary>Supplies an XML document, or the nodes an XPath query selects from it, as the data of a binding source.</summary>
+[Localizability(LocalizationCategory.None, Readability = Readability.Unreadable)]
 [ContentProperty("XmlSerializer")]
 public class XmlDataProvider : DataSourceProvider, IUriContext
 {
-    /// <summary>Serializes the document the provider holds, created on first use.</summary>
+    /// <summary>The XPath query that selects the document node.</summary>
+    private const string DocumentXPath = "/";
+
+    /// <summary>The trace event identifier of an XPath query that failed.</summary>
+    private const int SelectNodesFailedEventId = 1;
+
+    /// <summary>The trace event identifier of an inline document that failed to load.</summary>
+    private const int InlineDocumentFailedEventId = 2;
+
+    /// <summary>The trace event identifier of a source document that failed to load.</summary>
+    private const int SourceDocumentFailedEventId = 3;
+
+    /// <summary>Holds no nodes, which is what an empty document or an invalid query selects.</summary>
+    private static readonly XmlNodeList NoNodes = new XmlDocument().CreateDocumentFragment().ChildNodes;
+
+    /// <summary>Serializes the inline document, created on first use.</summary>
     private IXmlSerializable _xmlSerializer;
 
-    /// <summary>Stores the document supplied directly or loaded from <see cref="Source"/>.</summary>
+    /// <summary>Stores the active document: the document that was set, loaded from the source, or read inline.</summary>
     private XmlDocument _document;
+
+    /// <summary>Stores the document that the user assigned.</summary>
+    private XmlDocument _domSetDocument;
+
+    /// <summary>Stores a copy of the inline document, which a refresh uses.</summary>
+    private XmlDocument _savedDocument;
 
     /// <summary>Stores the location the document is loaded from.</summary>
     private Uri _source;
@@ -33,6 +59,12 @@ public class XmlDataProvider : DataSourceProvider, IUriContext
 
     /// <summary>Stores whether the query runs on a thread-pool thread.</summary>
     private bool _isAsynchronous = true;
+
+    /// <summary>Stores whether an inline document can still be read.</summary>
+    private bool _tryInlineDoc = true;
+
+    /// <summary>Stores whether initialization is ending, when the inline document has already been published.</summary>
+    private bool _inEndInit;
 
     /// <summary>Stores the base URI that a relative <see cref="Source"/> is resolved against.</summary>
     private Uri _baseUri;
@@ -48,20 +80,7 @@ public class XmlDataProvider : DataSourceProvider, IUriContext
     public XmlDocument Document
     {
         get => _document;
-        set
-        {
-            if (ReferenceEquals(_document, value) && _source is null)
-            {
-                return;
-            }
-
-            DetachLiveResult();
-            _document = value;
-            _source = null;
-            OnPropertyChanged(new(nameof(Source)));
-            OnPropertyChanged(new(nameof(Document)));
-            RefreshWhenReady();
-        }
+        set => AssignDocument(value);
     }
 
     /// <summary>Gets or sets a value that indicates whether the query runs asynchronously.</summary>
@@ -69,16 +88,7 @@ public class XmlDataProvider : DataSourceProvider, IUriContext
     public bool IsAsynchronous
     {
         get => _isAsynchronous;
-        set
-        {
-            if (_isAsynchronous == value)
-            {
-                return;
-            }
-
-            _isAsynchronous = value;
-            OnPropertyChanged(new(nameof(IsAsynchronous)));
-        }
+        set => _isAsynchronous = value;
     }
 
     /// <summary>Gets or sets the location the document is loaded from.</summary>
@@ -87,15 +97,16 @@ public class XmlDataProvider : DataSourceProvider, IUriContext
         get => _source;
         set
         {
-            if (_source == value)
+            if (_domSetDocument is null && _source == value)
             {
                 return;
             }
 
             DetachLiveResult();
+            _domSetDocument = null;
             _source = value;
             OnPropertyChanged(new(nameof(Source)));
-            RefreshWhenReady();
+            RefreshUnlessDeferred();
         }
     }
 
@@ -113,13 +124,14 @@ public class XmlDataProvider : DataSourceProvider, IUriContext
 
             _namespaceManager = value;
             OnPropertyChanged(new(nameof(XmlNamespaceManager)));
-            RefreshWhenReady();
+            RefreshUnlessDeferred();
         }
     }
 
-    /// <summary>Gets the serializer for the document that the provider holds.</summary>
+    /// <summary>Gets the serializer for the inline document that the provider holds.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-    public IXmlSerializable XmlSerializer => _xmlSerializer ??= new DocumentSerializer(this);
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public IXmlSerializable XmlSerializer => _xmlSerializer ??= new XmlIslandSerializer(this);
 
     /// <summary>Gets or sets the XPath query that selects the data from the document.</summary>
     [DesignerSerializationOptions(DesignerSerializationOptions.SerializeAsAttribute)]
@@ -135,7 +147,7 @@ public class XmlDataProvider : DataSourceProvider, IUriContext
 
             _xpathExpression = value;
             OnPropertyChanged(new(nameof(XPath)));
-            RefreshWhenReady();
+            RefreshUnlessDeferred();
         }
     }
 
@@ -153,42 +165,85 @@ public class XmlDataProvider : DataSourceProvider, IUriContext
         set => BaseUri = value;
     }
 
+    /// <summary>Gets a value indicating whether a document is held that the provider serializes.</summary>
+    private bool CanSerializeDocument => (_tryInlineDoc || _savedDocument is not null || _domSetDocument is not null) && _document is not null;
+
     /// <summary>Determines whether the source should be serialized.</summary>
-    /// <returns>Whether a source is set.</returns>
-    public bool ShouldSerializeSource() => _source is not null;
+    /// <returns>Whether a source is set and no document was assigned.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public bool ShouldSerializeSource() => _domSetDocument is null && _source is not null;
 
     /// <summary>Determines whether the XML serializer should be serialized.</summary>
     /// <returns>Whether a document is held.</returns>
-    public bool ShouldSerializeXmlSerializer() => _document is not null;
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public bool ShouldSerializeXmlSerializer() => CanSerializeDocument;
 
     /// <summary>Determines whether the XPath query should be serialized.</summary>
     /// <returns>Whether an XPath query is set.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
     public bool ShouldSerializeXPath() => !string.IsNullOrEmpty(_xpathExpression);
 
-    /// <summary>Resolves a relative source against the parser base URI once the object is initialized.</summary>
+    /// <summary>Ends initialization without querying the inline document again.</summary>
     protected override void EndInit()
     {
-        if (_source is { IsAbsoluteUri: false } relative && _baseUri is not null)
+        try
         {
-            Source = new(_baseUri, relative);
+            _inEndInit = true;
+            base.EndInit();
         }
-
-        base.EndInit();
+        finally
+        {
+            _inEndInit = false;
+        }
     }
 
     /// <summary>Starts the query with the current settings.</summary>
     protected override void BeginQuery()
     {
         DetachLiveResult();
-        var query = new XmlQuery(_document, _source, _xpathExpression, _namespaceManager, _queryVersion);
-        if (_isAsynchronous)
+        if (_source is not null)
         {
-            _ = ThreadPool.QueueUserWorkItem(PublishQuery, (this, query), false);
+            DiscardInline();
+            LoadFromSource();
             return;
         }
 
-        PublishQuery((this, query));
+        XmlDocument document;
+        if (_domSetDocument is not null)
+        {
+            DiscardInline();
+            document = _domSetDocument;
+        }
+        else
+        {
+            if (_inEndInit)
+            {
+                return;
+            }
+
+            document = _savedDocument;
+        }
+
+        if (document is null && Data is null)
+        {
+            return;
+        }
+
+        Start(new(document, null, _xpathExpression, _namespaceManager, _queryVersion), document is not null && _isAsynchronous);
     }
+
+    /// <summary>Determines whether an exception must not be turned into a query error.</summary>
+    /// <param name="exception">The exception.</param>
+    /// <returns>Whether the exception is critical.</returns>
+    private static bool IsCritical(Exception exception) =>
+        exception is NullReferenceException or OutOfMemoryException or StackOverflowException or AccessViolationException
+            or System.Runtime.InteropServices.SEHException;
+
+    /// <summary>Writes an error to the data binding trace source.</summary>
+    /// <param name="eventId">The identifier of the event.</param>
+    /// <param name="message">The message.</param>
+    private static void TraceError(int eventId, string message) =>
+        PresentationTraceSources.DataBindingSource.TraceEvent(TraceEventType.Error, eventId, message);
 
     /// <summary>Runs a query and publishes its result through the provider.</summary>
     /// <param name="state">The provider and the settings captured when the query started.</param>
@@ -217,28 +272,25 @@ public class XmlDataProvider : DataSourceProvider, IUriContext
         state.Provider.PublishResult(result, state.Query);
     }
 
-    /// <summary>Keeps a document that a query loaded from the source, so that <see cref="Document"/> reflects it.</summary>
-    /// <param name="state">The provider and the loaded document, or null when no document was loaded.</param>
+    /// <summary>Adopts the document that a query used and starts observing it.</summary>
+    /// <param name="state">The provider, the query result and the query.</param>
     /// <returns>Always null.</returns>
-    private static object AdoptLoadedDocument(object state)
+    private static object AdoptDocument(object state)
     {
         var (provider, result, query) = ((XmlDataProvider, QueryResult, XmlQuery))state;
-        if (result.Loaded is not null)
-        {
-            provider._document = result.Loaded;
-        }
-
-        if (result.Data is not XmlDataProviderLiveResult liveResult)
+        var document = result.Error is null ? result.Loaded ?? query.Document : null;
+        provider.ChangeDocument(document);
+        if (result.Data is not XmlDataProviderLiveResult liveResult || document is null)
         {
             return null;
         }
 
         provider._liveResult = liveResult;
-        liveResult.Start(provider._document, query.XPath, query.NamespaceManager);
+        liveResult.Start(document, query.XPath, query.NamespaceManager);
         return null;
     }
 
-    /// <summary>Loads the document when a source is set, then selects the data.</summary>
+    /// <summary>Loads the document from the request when there is one, then selects the data.</summary>
     /// <param name="query">The settings captured when the query started.</param>
     /// <returns>The query result.</returns>
     private static QueryResult Execute(XmlQuery query)
@@ -247,30 +299,124 @@ public class XmlDataProvider : DataSourceProvider, IUriContext
         {
             XmlDocument loaded = null;
             var document = query.Document;
-            if (query.Source is not null)
+            if (query.Request is not null)
             {
-                if (!query.Source.IsAbsoluteUri)
-                {
-                    throw new InvalidOperationException("The source must be an absolute URI or be resolved against a base URI.");
-                }
-
-                loaded = new();
-                loaded.Load(query.Source.IsFile ? query.Source.LocalPath : query.Source.AbsoluteUri);
+                loaded = LoadDocument(query.Request);
                 document = loaded;
             }
 
-            if (document is null)
-            {
-                return new(null, null, null);
-            }
-
-            var data = new XmlDataProviderLiveResult(document.SelectNodes(string.IsNullOrEmpty(query.XPath) ? "/" : query.XPath, query.NamespaceManager));
-            return new(data, null, loaded);
+            return document is null
+                ? new(null, null, null)
+                : new(new XmlDataProviderLiveResult(SelectNodes(document, query.XPath, query.NamespaceManager)), null, loaded);
         }
-        catch (Exception exception)
+        catch (Exception exception) when (!IsCritical(exception))
         {
+            TraceError(SourceDocumentFailedEventId, $"Cannot load the XML document of the data provider: {exception.Message}");
             return new(null, exception, null);
         }
+    }
+
+    /// <summary>Reads the document that a request returns.</summary>
+    /// <param name="request">The request for the source.</param>
+    /// <returns>The document.</returns>
+    private static XmlDocument LoadDocument(WebRequest request)
+    {
+        var document = new XmlDocument();
+        using var response = request.GetResponse();
+        using var stream = response.GetResponseStream();
+        document.Load(stream);
+        return document;
+    }
+
+    /// <summary>Selects the nodes of the document, as WPF does: an invalid query selects nothing.</summary>
+    /// <param name="document">The document.</param>
+    /// <param name="xpath">The XPath query, or null or empty for the document node.</param>
+    /// <param name="namespaces">The namespaces of the query, or null.</param>
+    /// <returns>The nodes, or none when the document is empty or the query is invalid.</returns>
+    private static XmlNodeList SelectNodes(XmlDocument document, string xpath, XmlNamespaceManager namespaces)
+    {
+        if (document.DocumentElement is null)
+        {
+            return NoNodes;
+        }
+
+        var expression = string.IsNullOrEmpty(xpath) ? DocumentXPath : xpath;
+        try
+        {
+            return namespaces is null ? document.SelectNodes(expression) : document.SelectNodes(expression, namespaces);
+        }
+        catch (XPathException exception)
+        {
+            TraceError(SelectNodesFailedEventId, $"Cannot select nodes with XPath '{expression}': {exception.Message}");
+            return NoNodes;
+        }
+    }
+
+    /// <summary>Assigns the document, which replaces the source and is returned at once.</summary>
+    /// <param name="value">The document.</param>
+    private void AssignDocument(XmlDocument value)
+    {
+        if (_domSetDocument is not null && _source is null && ReferenceEquals(_document, value))
+        {
+            return;
+        }
+
+        DetachLiveResult();
+        _domSetDocument = value;
+        _source = null;
+        OnPropertyChanged(new(nameof(Source)));
+        ChangeDocument(value);
+        RefreshUnlessDeferred();
+    }
+
+    /// <summary>Writes the document when one is held.</summary>
+    /// <param name="writer">The writer.</param>
+    private void WriteDocument(XmlWriter writer)
+    {
+        if (!CanSerializeDocument)
+        {
+            return;
+        }
+
+        _document.Save(writer);
+    }
+
+    /// <summary>Refreshes the provider unless the refresh is deferred.</summary>
+    private void RefreshUnlessDeferred()
+    {
+        if (IsRefreshDeferred)
+        {
+            return;
+        }
+
+        Refresh();
+    }
+
+    /// <summary>Runs a query, on a thread-pool thread when requested.</summary>
+    /// <param name="query">The settings captured when the query started.</param>
+    /// <param name="onThreadPool">Whether to run the query on a thread-pool thread.</param>
+    private void Start(XmlQuery query, bool onThreadPool)
+    {
+        if (onThreadPool)
+        {
+            _ = ThreadPool.QueueUserWorkItem(PublishQuery, (this, query), false);
+            return;
+        }
+
+        PublishQuery((this, query));
+    }
+
+    /// <summary>Creates the request for the source, which is resolved against the base URI when relative, then runs the query.</summary>
+    private void LoadFromSource()
+    {
+        var sourceUri = _source;
+        if (!sourceUri.IsAbsoluteUri)
+        {
+            sourceUri = new(_baseUri ?? BaseUriHelper.BaseUri, sourceUri);
+        }
+
+        var request = PackWebRequestFactory.CreateWebRequest(sourceUri);
+        Start(new(null, request, _xpathExpression, _namespaceManager, _queryVersion), _isAsynchronous);
     }
 
     /// <summary>Publishes only the completion belonging to the current query settings.</summary>
@@ -283,21 +429,66 @@ public class XmlDataProvider : DataSourceProvider, IUriContext
             return;
         }
 
-        OnQueryFinished(result.Data, result.Error, AdoptLoadedDocument, (this, result, query));
+        OnQueryFinished(result.Data, result.Error, AdoptDocument, (this, result, query));
     }
 
-    /// <summary>Refreshes changed query settings when initialization is not deferred.</summary>
-    private void RefreshWhenReady()
+    /// <summary>Makes a document the active one, and raises the change notification when it differs.</summary>
+    /// <param name="document">The document.</param>
+    private void ChangeDocument(XmlDocument document)
     {
-        if (IsRefreshDeferred)
+        if (ReferenceEquals(_document, document))
         {
             return;
         }
 
-        Refresh();
+        _document = document;
+        OnPropertyChanged(new(nameof(Document)));
     }
 
-    /// <summary>Retires event subscriptions before the provider changes its active input.</summary>
+    /// <summary>Stops reading an inline document, because a source or a document was assigned.</summary>
+    private void DiscardInline()
+    {
+        _tryInlineDoc = false;
+        _savedDocument = null;
+    }
+
+    /// <summary>Reads the inline XML of the XAML parser, saves a copy of it and publishes the nodes that the XPath query selects.</summary>
+    /// <param name="xmlReader">The reader positioned at the inline XML.</param>
+    private void ParseInline(XmlReader xmlReader)
+    {
+        if (_source is not null || _domSetDocument is not null || !_tryInlineDoc)
+        {
+            return;
+        }
+
+        XmlDocument document = null;
+        Exception error = null;
+        try
+        {
+            document = new();
+            _ = document.AppendChild(document.ReadNode(xmlReader));
+            _savedDocument = (XmlDocument)document.Clone();
+            ChangeDocument(document);
+        }
+        catch (XmlException exception)
+        {
+            TraceError(InlineDocumentFailedEventId, $"Cannot read the inline XML of the data provider: {exception.Message}");
+            error = exception;
+        }
+
+        if (error is not null)
+        {
+            QueryResult failure = new(null, error, null);
+            XmlQuery failedQuery = new(null, null, null, null, _queryVersion);
+            OnQueryFinished(null, error, AdoptDocument, (this, failure, failedQuery));
+            return;
+        }
+
+        DetachLiveResult();
+        Start(new(document, null, _xpathExpression, _namespaceManager, _queryVersion), _isAsynchronous);
+    }
+
+    /// <summary>Retires the observation of the current selection and the queries that are still running.</summary>
     private void DetachLiveResult()
     {
         ++_queryVersion;
@@ -311,35 +502,30 @@ public class XmlDataProvider : DataSourceProvider, IUriContext
     /// <param name="Loaded">The document the query loaded from the source, or null.</param>
     private readonly record struct QueryResult(object Data, Exception Error, XmlDocument Loaded);
 
-    /// <summary>Reads and writes the document as the root element that the provider holds.</summary>
-    /// <param name="owner">The provider that holds the document.</param>
-    private sealed class DocumentSerializer(XmlDataProvider owner) : IXmlSerializable
+    /// <summary>Reads and writes the inline document.</summary>
+    /// <param name="host">The provider that holds the document.</param>
+    private sealed class XmlIslandSerializer(XmlDataProvider host) : IXmlSerializable
     {
         /// <summary>Returns no schema, because the document carries its own.</summary>
         /// <returns>Null.</returns>
         public XmlSchema GetSchema() => null;
 
-        /// <summary>Reads the current element as the document root.</summary>
+        /// <summary>Reads the current element as the inline document.</summary>
         /// <param name="reader">The reader positioned at the element.</param>
-        public void ReadXml(XmlReader reader)
-        {
-            var document = new XmlDocument();
-            _ = document.AppendChild(document.ReadNode(reader));
-            owner._document = document;
-        }
+        public void ReadXml(XmlReader reader) => host.ParseInline(reader);
 
-        /// <summary>Writes the document root element.</summary>
+        /// <summary>Writes the document.</summary>
         /// <param name="writer">The writer.</param>
-        public void WriteXml(XmlWriter writer) => owner._document?.DocumentElement?.WriteTo(writer);
+        public void WriteXml(XmlWriter writer) => host.WriteDocument(writer);
     }
 
     /// <summary>Captures the settings of one query.</summary>
-    /// <param name="Document">The document to query when no source is set.</param>
-    /// <param name="Source">The location to load the document from.</param>
+    /// <param name="Document">The document to query when no request is set.</param>
+    /// <param name="Request">The request for the source document, or null.</param>
     /// <param name="XPath">The XPath query.</param>
     /// <param name="NamespaceManager">The namespaces that the query uses.</param>
     /// <param name="Version">The generation identifying the active query.</param>
-    private sealed record XmlQuery(XmlDocument Document, Uri Source, string XPath, XmlNamespaceManager NamespaceManager, int Version);
+    private sealed record XmlQuery(XmlDocument Document, WebRequest Request, string XPath, XmlNamespaceManager NamespaceManager, int Version);
 }
 
 #nullable restore

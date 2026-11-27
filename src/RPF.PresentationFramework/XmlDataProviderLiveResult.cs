@@ -81,6 +81,26 @@ internal sealed class XmlDataProviderLiveResult : ReadOnlyObservableCollection<X
         document.NodeChanged -= OnNodeChanged;
     }
 
+    /// <summary>Selects the current nodes of the document; an empty document or an invalid query selects nothing.</summary>
+    /// <param name="document">The observed document.</param>
+    /// <returns>The selected nodes, or null.</returns>
+    private XmlNodeList? SelectCurrentNodes(XmlDocument document)
+    {
+        if (document.DocumentElement is null)
+        {
+            return null;
+        }
+
+        try
+        {
+            return _namespaces is null ? document.SelectNodes(_xpath!) : document.SelectNodes(_xpath!, _namespaces);
+        }
+        catch (System.Xml.XPath.XPathException)
+        {
+            return null;
+        }
+    }
+
     /// <summary>Determines whether the selection still observes its input.</summary>
     /// <returns>Whether an input document is active.</returns>
     private bool IsActive() => _document is not null;
@@ -100,9 +120,7 @@ internal sealed class XmlDataProviderLiveResult : ReadOnlyObservableCollection<X
         {
             if (_document is not null)
             {
-                var selected = _namespaces is null ? _document.SelectNodes(_xpath!) : _document.SelectNodes(_xpath!, _namespaces);
-                var selection = Snapshot(selected);
-                Synchronize(selection);
+                Synchronize(Snapshot(SelectCurrentNodes(_document)));
             }
         }
         finally

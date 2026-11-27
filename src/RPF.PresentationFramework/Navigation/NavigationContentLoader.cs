@@ -90,7 +90,7 @@ internal static class NavigationContentLoader
             ?? throw new FileNotFoundException($"The navigation destination '{target.Resolved}' was not found.", target.Path);
         var kind = ClassifyPath(target.Path);
         length = stream.CanSeek ? stream.Length : 0;
-        response = new PackWebResponse(target.Resolved, KindToContentType(kind), stream);
+        response = PackWebResponse.FromStream(target.Resolved, KindToContentType(kind), stream);
         return Convert(stream, kind, target, localPath, sandboxExternalContent);
     }
 

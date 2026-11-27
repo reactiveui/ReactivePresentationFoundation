@@ -1,10 +1,11 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-using System.Collections;
-using System.Collections.ObjectModel;
-using System.ComponentModel;
+// Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Data/ObjectDataProvider.cs.
+using System.Diagnostics;
+using System.Globalization;
 using System.Reflection;
+using System.Runtime.ExceptionServices;
 using System.Threading;
 
 namespace System.Windows.Data;
@@ -12,262 +13,426 @@ namespace System.Windows.Data;
 #nullable disable
 
 /// <summary>Creates an object, or calls a method on an object, to supply the data of a binding source.</summary>
-/// <remarks>Method lookup and construction use reflection, so this provider is not Native AOT compatible.</remarks>
+/// <remarks>Construction and method lookup use reflection, as in WPF, so the type that is queried must be preserved when trimming.</remarks>
+[Localizability(LocalizationCategory.NeverLocalize)]
 public class ObjectDataProvider : DataSourceProvider
 {
-    /// <summary>Stores the constructor arguments used when the provider creates the object.</summary>
-    private readonly ObservableCollection<object> _constructorParameters = new();
+    /// <summary>The message of the exception that refuses a second kind of source.</summary>
+    private const string OnlyOneSourceMessage = "ObjectDataProvider can only be assigned an ObjectType or an ObjectInstance, not both.";
 
-    /// <summary>Stores the arguments passed to the method.</summary>
-    private readonly ObservableCollection<object> _methodParameters = new();
+    /// <summary>The message of the error that a query without a source reports.</summary>
+    private const string HasNoSourceMessage = "ObjectDataProvider needs either an ObjectType or ObjectInstance.";
 
-    /// <summary>Stores the object the method is called on.</summary>
-    private object _objectInstance;
+    /// <summary>The trace event identifier of a failed construction.</summary>
+    private const int CreateFailedEventId = 1;
 
-    /// <summary>Stores the type the provider creates when no object instance is set.</summary>
+    /// <summary>The trace event identifier of a failed method call.</summary>
+    private const int InvokeFailedEventId = 2;
+
+    /// <summary>The trace event identifier of a query without a source.</summary>
+    private const int NoSourceEventId = 3;
+
+    /// <summary>The binding flags that WPF passes to <see cref="Type.InvokeMember(string, BindingFlags, Binder, object, object[], CultureInfo)"/>.</summary>
+    private const BindingFlags InvokeMethodFlags =
+        BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.InvokeMethod | BindingFlags.FlattenHierarchy | BindingFlags.OptionalParamBinding;
+
+    /// <summary>Holds the constructor arguments.</summary>
+    private readonly ObjectDataProviderParameters _constructorParameters;
+
+    /// <summary>Holds the method arguments.</summary>
+    private readonly ObjectDataProviderParameters _methodParameters;
+
+    /// <summary>Handles the data change of the provider that is used as the object instance.</summary>
+    private readonly EventHandler _sourceDataChangedHandler;
+
+    /// <summary>Stores the type of the object instance.</summary>
     private Type _objectType;
 
-    /// <summary>Stores the method to call, or null to publish the object itself.</summary>
-    private string _methodName;
+    /// <summary>Stores the effective object instance.</summary>
+    private object _objectInstance;
 
-    /// <summary>Stores whether the query runs on a thread-pool thread.</summary>
-    private bool _isAsynchronous;
+    /// <summary>Stores the provider whose data is the object instance, if one was assigned.</summary>
+    private DataSourceProvider _instanceProvider;
 
-    /// <summary>Gets the arguments used to construct the object when <see cref="ObjectType"/> is used.</summary>
-    public IList ConstructorParameters => _constructorParameters;
+    /// <summary>Stores which kind of source the user assigned.</summary>
+    private SourceMode _mode;
 
-    /// <summary>Gets or sets a value that indicates whether the query runs asynchronously.</summary>
-    [DefaultValue(false)]
-    public bool IsAsynchronous
+    /// <summary>Stores whether the object must be created again, which is true after the type or the constructor arguments changed.</summary>
+    private bool _needNewInstance = true;
+
+    /// <summary>Initializes a new instance of the <see cref="ObjectDataProvider"/> class.</summary>
+    public ObjectDataProvider()
     {
-        get => _isAsynchronous;
+        _constructorParameters = new(OnParametersChanged);
+        _methodParameters = new(OnParametersChanged);
+        _sourceDataChangedHandler = OnSourceDataChanged;
+    }
+
+    /// <summary>Identifies which kind of source the user assigned.</summary>
+    private enum SourceMode
+    {
+        /// <summary>Either an object type or an object instance can be assigned.</summary>
+        NoSource,
+
+        /// <summary>Only the object type can be assigned.</summary>
+        FromType,
+
+        /// <summary>Only the object instance can be assigned.</summary>
+        FromInstance,
+    }
+
+    /// <summary>Gets or sets the type to create for the object instance.</summary>
+    /// <exception cref="InvalidOperationException">An object instance was assigned.</exception>
+    public Type ObjectType
+    {
+        get => _objectType;
         set
         {
-            if (_isAsynchronous == value)
+            if (_mode == SourceMode.FromInstance)
+            {
+                throw new InvalidOperationException(OnlyOneSourceMessage);
+            }
+
+            _mode = value is null ? SourceMode.NoSource : SourceMode.FromType;
+            _constructorParameters.SetReadOnly(false);
+            _needNewInstance = SetObjectType(value);
+            if (!_needNewInstance)
             {
                 return;
             }
 
-            _isAsynchronous = value;
-            OnPropertyChanged(new(nameof(IsAsynchronous)));
+            RefreshUnlessDeferred();
         }
+    }
+
+    /// <summary>Gets or sets the object, or the provider whose data is the object, that the method is called on.</summary>
+    /// <exception cref="InvalidOperationException">An object type was assigned.</exception>
+    public object ObjectInstance
+    {
+        get => _instanceProvider ?? _objectInstance;
+        set => AssignObjectInstance(value);
     }
 
     /// <summary>Gets or sets the name of the method to call.</summary>
     [DefaultValue(null)]
     public string MethodName
     {
-        get => _methodName;
+        get;
         set
         {
-            if (_methodName == value)
-            {
-                return;
-            }
-
-            _methodName = value;
+            field = value;
             OnPropertyChanged(new(nameof(MethodName)));
+            RefreshUnlessDeferred();
         }
     }
 
-    /// <summary>Gets the arguments passed to the method.</summary>
+    /// <summary>Gets the arguments of the constructor.</summary>
+    public IList ConstructorParameters => _constructorParameters;
+
+    /// <summary>Gets the arguments of the method.</summary>
     public IList MethodParameters => _methodParameters;
 
-    /// <summary>Gets or sets the object the method is called on.</summary>
-    public object ObjectInstance
+    /// <summary>Gets or sets a value that indicates whether the query runs on a thread-pool thread.</summary>
+    [DefaultValue(false)]
+    public bool IsAsynchronous
     {
-        get => _objectInstance;
+        get;
         set
         {
-            if (ReferenceEquals(_objectInstance, value))
-            {
-                return;
-            }
-
-            _objectInstance = value;
-            OnPropertyChanged(new(nameof(ObjectInstance)));
+            field = value;
+            OnPropertyChanged(new(nameof(IsAsynchronous)));
         }
     }
-
-    /// <summary>Gets or sets the type the provider creates when no object instance is set.</summary>
-    public Type ObjectType
-    {
-        get => _objectType;
-        set
-        {
-            if (_objectType == value)
-            {
-                return;
-            }
-
-            _objectType = value;
-            OnPropertyChanged(new(nameof(ObjectType)));
-        }
-    }
-
-    /// <summary>Determines whether the constructor parameters should be serialized.</summary>
-    /// <returns>Whether at least one constructor parameter is present.</returns>
-    public bool ShouldSerializeConstructorParameters() => _constructorParameters.Count > 0;
-
-    /// <summary>Determines whether the method parameters should be serialized.</summary>
-    /// <returns>Whether at least one method parameter is present.</returns>
-    public bool ShouldSerializeMethodParameters() => _methodParameters.Count > 0;
-
-    /// <summary>Determines whether the object instance should be serialized.</summary>
-    /// <returns>Whether an object instance is set.</returns>
-    public bool ShouldSerializeObjectInstance() => _objectInstance is not null;
 
     /// <summary>Determines whether the object type should be serialized.</summary>
-    /// <returns>Whether an object type is set.</returns>
-    public bool ShouldSerializeObjectType() => _objectType is not null;
+    /// <returns>Whether the user assigned an object type.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public bool ShouldSerializeObjectType() => _mode == SourceMode.FromType && ObjectType is not null;
 
-    /// <summary>Starts the query with the current settings.</summary>
+    /// <summary>Determines whether the object instance should be serialized.</summary>
+    /// <returns>Whether the user assigned an object instance.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public bool ShouldSerializeObjectInstance() => _mode == SourceMode.FromInstance && ObjectInstance is not null;
+
+    /// <summary>Determines whether the constructor parameters should be serialized.</summary>
+    /// <returns>Whether an object type is assigned and has constructor arguments.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public bool ShouldSerializeConstructorParameters() => _mode == SourceMode.FromType && _constructorParameters.Count > 0;
+
+    /// <summary>Determines whether the method parameters should be serialized.</summary>
+    /// <returns>Whether at least one method argument is present.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public bool ShouldSerializeMethodParameters() => _methodParameters.Count > 0;
+
+    /// <summary>Starts the query, on a thread-pool thread when <see cref="IsAsynchronous"/> is set.</summary>
     protected override void BeginQuery()
     {
-        var query = new QuerySnapshot(_objectInstance, _objectType, _methodName, CopyOf(_constructorParameters), CopyOf(_methodParameters));
-        if (_isAsynchronous)
+        if (IsAsynchronous)
         {
-            _ = ThreadPool.QueueUserWorkItem(PublishQuery, (this, query), false);
-            return;
+            _ = ThreadPool.QueueUserWorkItem(static provider => provider.QueryWorker(), this, false);
         }
-
-        var result = Execute(query);
-        OnQueryFinished(result.Data, result.Error, null, null);
-    }
-
-    /// <summary>Copies a parameter collection so that a query is unaffected by later changes.</summary>
-    /// <param name="parameters">The parameters to copy.</param>
-    /// <returns>The copied parameters.</returns>
-    private static object[] CopyOf(IList parameters)
-    {
-        var copy = new object[parameters.Count];
-        for (var index = 0; index < copy.Length; index++)
+        else
         {
-            copy[index] = parameters[index];
-        }
-
-        return copy;
-    }
-
-    /// <summary>Runs a query on a thread-pool thread and publishes its result through the provider.</summary>
-    /// <param name="state">The provider and the settings captured when the query started.</param>
-    private static void PublishQuery((ObjectDataProvider Provider, QuerySnapshot Snapshot) state)
-    {
-        var result = Execute(state.Snapshot);
-        state.Provider.OnQueryFinished(result.Data, result.Error, null, null);
-    }
-
-    /// <summary>Runs a query and captures its result or error. Failures are published through Error, as WPF does.</summary>
-    /// <param name="query">The settings captured when the query started.</param>
-    /// <returns>The query result.</returns>
-    private static QueryResult Execute(QuerySnapshot query)
-    {
-        try
-        {
-            var target = query.Instance ?? (query.Type is null ? null : CreateInstance(query.Type, query.ConstructorArguments));
-            if (string.IsNullOrEmpty(query.MethodName))
-            {
-                return new(target, null);
-            }
-
-            if (target is null)
-            {
-                return new(null, null);
-            }
-
-            var method = FindMethod(target.GetType(), query.MethodName, query.MethodArguments)
-                ?? throw new MissingMethodException(target.GetType().FullName, query.MethodName);
-            return new(method.Invoke(method.IsStatic ? null : target, query.MethodArguments), null);
-        }
-        catch (TargetInvocationException exception)
-        {
-            return new(null, exception.InnerException ?? exception);
-        }
-        catch (Exception exception)
-        {
-            return new(null, exception);
+            QueryWorker();
         }
     }
 
-    /// <summary>Creates an object with the public constructor that accepts the arguments.</summary>
-    /// <param name="type">The type to create.</param>
-    /// <param name="arguments">The constructor arguments.</param>
-    /// <returns>The new object.</returns>
-    private static object CreateInstance(Type type, object[] arguments)
+    /// <summary>Determines whether an exception must not be turned into a query error.</summary>
+    /// <param name="exception">The exception.</param>
+    /// <returns>Whether the exception is critical.</returns>
+    private static bool IsCritical(Exception exception) =>
+        exception is OutOfMemoryException or StackOverflowException or System.Security.SecurityException;
+
+    /// <summary>Determines whether an exception from a method call is one that WPF reports through the trace and the error without rethrowing.</summary>
+    /// <param name="exception">The exception.</param>
+    /// <returns>Whether the exception is a known failure.</returns>
+    private static bool IsKnownInvokeFailure(Exception exception) =>
+        exception is ArgumentException or MethodAccessException or MissingMethodException or TargetException or AmbiguousMatchException;
+
+    /// <summary>Determines whether an exception from a construction is one that WPF reports through the trace and the error without rethrowing.</summary>
+    /// <param name="exception">The exception.</param>
+    /// <returns>Whether the exception is a known failure.</returns>
+    private static bool IsKnownCreateFailure(Exception exception) =>
+        exception is ArgumentException or System.Runtime.InteropServices.COMException or MissingMethodException;
+
+    /// <summary>Writes an error to the data binding trace source.</summary>
+    /// <param name="eventId">The identifier of the event.</param>
+    /// <param name="message">The message.</param>
+    private static void TraceError(int eventId, string message) =>
+        PresentationTraceSources.DataBindingSource.TraceEvent(TraceEventType.Error, eventId, message);
+
+    /// <summary>Stops listening to the previous provider and starts listening to the new one, if the value is a provider.</summary>
+    /// <param name="value">The assigned value.</param>
+    /// <returns>The data of the provider, or the value when it is not a provider.</returns>
+    private object TryInstanceProvider(object value)
     {
-        var constructors = type.GetConstructors(BindingFlags.Public | BindingFlags.Instance);
-        for (var index = 0; index < constructors.Length; index++)
+        if (_instanceProvider is not null)
         {
-            var constructor = constructors[index];
-            var parameters = constructor.GetParameters();
-            if (parameters.Length == arguments.Length && ArgumentsMatch(parameters, arguments))
-            {
-                return constructor.Invoke(arguments);
-            }
+            _instanceProvider.DataChanged -= _sourceDataChangedHandler;
         }
 
-        throw new MissingMethodException(type.FullName, ".ctor");
+        _instanceProvider = value as DataSourceProvider;
+        if (_instanceProvider is null)
+        {
+            return value;
+        }
+
+        _instanceProvider.DataChanged += _sourceDataChangedHandler;
+        return _instanceProvider.Data;
     }
 
-    /// <summary>Finds a public method by name whose parameters accept the arguments.</summary>
-    /// <param name="type">The type that declares the method.</param>
-    /// <param name="name">The method name.</param>
-    /// <param name="arguments">The method arguments.</param>
-    /// <returns>The method, or null when none matches.</returns>
-    private static MethodInfo FindMethod(Type type, string name, object[] arguments)
+    /// <summary>Stores the object instance and the type of it, and raises the change notification.</summary>
+    /// <param name="value">The new object instance.</param>
+    /// <returns>Whether the object instance changed.</returns>
+    private bool SetObjectInstance(object value)
     {
-        var methods = type.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static);
-        for (var index = 0; index < methods.Length; index++)
+        if (ReferenceEquals(_objectInstance, value))
         {
-            var method = methods[index];
-            var parameters = method.GetParameters();
-            if (method.Name == name && parameters.Length == arguments.Length && ArgumentsMatch(parameters, arguments))
-            {
-                return method;
-            }
+            return false;
         }
 
-        return null;
-    }
-
-    /// <summary>Checks that each argument can be passed to its parameter.</summary>
-    /// <param name="parameters">The parameters.</param>
-    /// <param name="arguments">The arguments.</param>
-    /// <returns>Whether every argument matches its parameter.</returns>
-    private static bool ArgumentsMatch(ParameterInfo[] parameters, object[] arguments)
-    {
-        for (var index = 0; index < parameters.Length; index++)
-        {
-            var parameterType = parameters[index].ParameterType;
-            var argument = arguments[index];
-            if (argument is null)
-            {
-                if (parameterType.IsValueType && Nullable.GetUnderlyingType(parameterType) is null)
-                {
-                    return false;
-                }
-            }
-            else if (!parameterType.IsInstanceOfType(argument))
-            {
-                return false;
-            }
-        }
-
+        _objectInstance = value;
+        _ = SetObjectType(value?.GetType());
+        OnPropertyChanged(new(nameof(ObjectInstance)));
         return true;
     }
 
-    /// <summary>Carries the outcome of one query.</summary>
-    /// <param name="Data">The value the query produced.</param>
-    /// <param name="Error">The failure, or null.</param>
-    private readonly record struct QueryResult(object Data, Exception Error);
+    /// <summary>Stores the object type and raises the change notification.</summary>
+    /// <param name="newType">The new object type.</param>
+    /// <returns>Whether the object type changed.</returns>
+    private bool SetObjectType(Type newType)
+    {
+        if (_objectType == newType)
+        {
+            return false;
+        }
 
-    /// <summary>Captures the settings of one query.</summary>
-    /// <param name="Instance">The object the method is called on.</param>
-    /// <param name="Type">The type to create when no instance is set.</param>
-    /// <param name="MethodName">The method name.</param>
-    /// <param name="ConstructorArguments">The constructor arguments.</param>
-    /// <param name="MethodArguments">The method arguments.</param>
-    private sealed record QuerySnapshot(object Instance, Type Type, string MethodName, object[] ConstructorArguments, object[] MethodArguments);
+        _objectType = newType;
+        OnPropertyChanged(new(nameof(ObjectType)));
+        return true;
+    }
+
+    /// <summary>Runs the query and reports its result to the provider.</summary>
+    private void QueryWorker()
+    {
+        object data = null;
+        Exception error = null;
+        if (_mode == SourceMode.NoSource || _objectType is null)
+        {
+            TraceError(NoSourceEventId, HasNoSourceMessage);
+            error = new InvalidOperationException(HasNoSourceMessage);
+        }
+        else
+        {
+            data = QueryObject(out error);
+        }
+
+        OnQueryFinished(data, error, null, null);
+    }
+
+    /// <summary>Creates the object when needed, then publishes it or the result of the method.</summary>
+    /// <param name="error">Receives the failure of the method call, or of the construction when the method call failed too.</param>
+    /// <returns>The data.</returns>
+    private object QueryObject(out Exception error)
+    {
+        error = null;
+        Exception creationError = null;
+        if (_needNewInstance && _mode == SourceMode.FromType)
+        {
+            if (_objectType.GetConstructors().Length != 0)
+            {
+                _objectInstance = CreateObjectInstance(out creationError);
+            }
+
+            _needNewInstance = false;
+        }
+
+        if (string.IsNullOrEmpty(MethodName))
+        {
+            return _objectInstance;
+        }
+
+        var data = InvokeMethodOnInstance(out error);
+        if (error is not null && creationError is not null)
+        {
+            error = creationError;
+        }
+
+        return data;
+    }
+
+    /// <summary>Creates the object with the constructor that best matches the constructor arguments.</summary>
+    /// <param name="error">Receives the failure, or null.</param>
+    /// <returns>The new object, or null when the construction failed.</returns>
+    [RequiresUnreferencedCode("The constructors of the object type might have been trimmed.")]
+    private object CreateObjectInstance(out Exception error)
+    {
+        object instance = null;
+        error = null;
+        var known = false;
+        try
+        {
+            var parameters = new object[_constructorParameters.Count];
+            _constructorParameters.CopyTo(parameters, 0);
+            instance = Activator.CreateInstance(_objectType, 0, null, parameters, CultureInfo.InvariantCulture);
+            OnPropertyChanged(new(nameof(ObjectInstance)));
+        }
+        catch (Exception exception) when (!IsCritical(exception))
+        {
+            error = exception;
+            known = IsKnownCreateFailure(exception);
+        }
+
+        if (error is not null)
+        {
+            TraceError(CreateFailedEventId, $"Cannot create an object of type '{_objectType.Name}': {error.Message}");
+            if (!IsAsynchronous && !known)
+            {
+                ExceptionDispatchInfo.Throw(error);
+            }
+        }
+
+        return instance;
+    }
+
+    /// <summary>Calls the method with the method arguments, using the same binding rules as WPF.</summary>
+    /// <param name="error">Receives the failure, or null.</param>
+    /// <returns>The result of the method, or null when the call failed.</returns>
+    [RequiresUnreferencedCode("The methods of the object type might have been trimmed.")]
+    private object InvokeMethodOnInstance(out Exception error)
+    {
+        object data = null;
+        error = null;
+        var known = false;
+        var parameters = new object[_methodParameters.Count];
+        _methodParameters.CopyTo(parameters, 0);
+        try
+        {
+            data = _objectType.InvokeMember(MethodName, InvokeMethodFlags, null, _objectInstance, parameters, CultureInfo.InvariantCulture);
+        }
+        catch (Exception exception) when (!IsCritical(exception))
+        {
+            error = exception;
+            known = IsKnownInvokeFailure(exception);
+        }
+
+        if (error is not null)
+        {
+            TraceError(InvokeFailedEventId, $"Cannot call method '{MethodName}' of type '{_objectType.Name}': {error.Message}");
+            if (!IsAsynchronous && !known)
+            {
+                ExceptionDispatchInfo.Throw(error);
+            }
+        }
+
+        return data;
+    }
+
+    /// <summary>Refreshes after an argument collection changed, and creates the object again when the constructor arguments changed.</summary>
+    /// <param name="sender">The collection that changed.</param>
+    private void OnParametersChanged(ObjectDataProviderParameters sender)
+    {
+        if (ReferenceEquals(sender, _constructorParameters))
+        {
+            _needNewInstance = true;
+        }
+
+        RefreshUnlessDeferred();
+    }
+
+    /// <summary>Uses the new data of the provider that is the object instance.</summary>
+    /// <param name="sender">The provider.</param>
+    /// <param name="args">The event data.</param>
+    private void OnSourceDataChanged(object sender, EventArgs args)
+    {
+        if (!SetObjectInstance(_instanceProvider.Data))
+        {
+            return;
+        }
+
+        RefreshUnlessDeferred();
+    }
+
+    /// <summary>Assigns the object instance, or the provider whose data is the object instance.</summary>
+    /// <param name="value">The assigned value.</param>
+    /// <exception cref="InvalidOperationException">An object type was assigned.</exception>
+    private void AssignObjectInstance(object value)
+    {
+        if (_mode == SourceMode.FromType)
+        {
+            throw new InvalidOperationException(OnlyOneSourceMessage);
+        }
+
+        _mode = value is null ? SourceMode.NoSource : SourceMode.FromInstance;
+        if (ReferenceEquals(ObjectInstance, value))
+        {
+            return;
+        }
+
+        _constructorParameters.SetReadOnly(value is not null);
+        if (value is not null)
+        {
+            _constructorParameters.ClearInternal();
+        }
+
+        if (!SetObjectInstance(TryInstanceProvider(value)))
+        {
+            return;
+        }
+
+        RefreshUnlessDeferred();
+    }
+
+    /// <summary>Refreshes the provider unless the refresh is deferred.</summary>
+    private void RefreshUnlessDeferred()
+    {
+        if (IsRefreshDeferred)
+        {
+            return;
+        }
+
+        Refresh();
+    }
 }
 
 #nullable restore

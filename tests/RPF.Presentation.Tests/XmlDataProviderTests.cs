@@ -108,7 +108,7 @@ public sealed class XmlDataProviderTests
         await Assert.That(provider.Error).IsNotNull();
     }
 
-    /// <summary>A relative source is resolved against the parser base URI when initialization ends.</summary>
+    /// <summary>A relative source is resolved against the parser base URI when the query runs, and the property keeps the relative value (XmlDataProvider.LoadFromSource).</summary>
     /// <returns>A task representing the asynchronous assertions.</returns>
     [Test]
     public async Task RelativeSourceResolvesAgainstTheBaseUri()
@@ -125,8 +125,7 @@ public sealed class XmlDataProviderTests
             ((ISupportInitialize)provider).BeginInit();
             ((ISupportInitialize)provider).EndInit();
 
-            await Assert.That(provider.Source.IsAbsoluteUri).IsTrue();
-            await Assert.That(provider.Source.LocalPath.EndsWith(fileName, StringComparison.Ordinal)).IsTrue();
+            await Assert.That(provider.Source.IsAbsoluteUri).IsFalse();
             await Assert.That(((IList)provider.Data).Count).IsEqualTo(1);
         }
         finally

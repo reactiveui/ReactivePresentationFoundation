@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.ComponentModel;
+using System.Reflection;
 using System.Windows.Data;
 
 namespace RPF.Presentation.Tests;
@@ -105,21 +106,20 @@ public sealed class ObjectDataProviderTests
         await Assert.That(provider.Error).IsTypeOf<MissingMethodException>();
     }
 
-    /// <summary>An exception thrown by the method is published as the error, not as the thrown wrapper.</summary>
+    /// <summary>An exception thrown by the method of a synchronous provider reaches the caller of Refresh, as ObjectDataProvider.InvokeMethodOnInstance does for unknown failures.</summary>
     /// <returns>A task representing the asynchronous assertions.</returns>
     [Test]
-    public async Task MethodFailurePublishesTheInnerException()
+    public async Task MethodFailureOfASynchronousProviderReachesTheCaller()
     {
         var provider = new ObjectDataProvider
         {
+            IsInitialLoadEnabled = false,
             ObjectInstance = new ObjectDataSource(),
             MethodName = nameof(ObjectDataSource.Fail),
         };
 
-        provider.Refresh();
-
+        await Assert.That(() => provider.Refresh()).Throws<TargetInvocationException>();
         await Assert.That(provider.Data).IsNull();
-        await Assert.That(provider.Error).IsTypeOf<InvalidOperationException>();
     }
 
     /// <summary>The initial load runs the query once, however often it is requested.</summary>

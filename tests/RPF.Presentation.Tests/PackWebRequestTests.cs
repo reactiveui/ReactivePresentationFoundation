@@ -74,7 +74,7 @@ public sealed class PackWebRequestTests
             await Assert.That(await reader.ReadToEndAsync()).IsEqualTo(PartText);
             await Assert.That(response.ContentType).IsEqualTo(PartContentType);
             await Assert.That(response.ResponseUri).IsEqualTo(requestUri);
-            await Assert.That(response.IsFromCache).IsFalse();
+            await Assert.That(response.IsFromCache).IsTrue();
         }
         finally
         {
@@ -142,25 +142,14 @@ public sealed class PackWebRequestTests
         await Assert.That(() => request.GetRequestStream()).Throws<NotSupportedException>();
     }
 
-    /// <summary>A request that uses a method other than GET is refused.</summary>
+    /// <summary>A request for a package at a file location has the file request as its inner request, as PackWebRequest.GetInnerRequest does.</summary>
     /// <returns>A task representing the asynchronous assertions.</returns>
     [Test]
-    public async Task NonGetMethodIsRefused()
-    {
-        var request = CreateRequest(PackUri(UniqueUri(), PartName));
-        request.Method = "POST";
-
-        await Assert.That(() => request.GetResponse()).Throws<NotSupportedException>();
-    }
-
-    /// <summary>A request has no inner request.</summary>
-    /// <returns>A task representing the asynchronous assertions.</returns>
-    [Test]
-    public async Task RequestHasNoInnerRequest()
+    public async Task FileLocationHasAnInnerRequest()
     {
         var request = CreateRequest(PackUri(UniqueUri(), PartName));
 
-        await Assert.That(() => request.GetInnerRequest()).Throws<NotSupportedException>();
+        await Assert.That(request.GetInnerRequest()).IsNotNull();
     }
 
     /// <summary>Closing a response closes the part stream.</summary>
