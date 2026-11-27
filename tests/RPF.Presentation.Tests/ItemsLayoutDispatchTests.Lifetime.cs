@@ -12,6 +12,9 @@ public sealed partial class ItemsLayoutDispatchTests
     /// <summary>The bounded number of forced full collections.</summary>
     private const int CollectionAttempts = 12;
 
+    /// <summary>The bound on the owner thread waiting while the observer runs its full collections, which take longer than the ordinary wait on a loaded machine.</summary>
+    private const int CollectionWaitSeconds = 300;
+
     /// <summary>Released owner and generated container collect while their physical owner thread remains alive.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -70,14 +73,14 @@ public sealed partial class ItemsLayoutDispatchTests
         {
             CaptureLifetime(state);
             ready.Set();
-            if (!release.Wait(TimeSpan.FromSeconds(TimeoutSeconds)))
+            if (!release.Wait(TimeSpan.FromSeconds(CollectionWaitSeconds)))
             {
                 throw new TimeoutException("Item owner release was not requested.");
             }
 
             ReleaseLifetime(state);
             released.Set();
-            if (!finish.Wait(TimeSpan.FromSeconds(TimeoutSeconds)))
+            if (!finish.Wait(TimeSpan.FromSeconds(CollectionWaitSeconds)))
             {
                 throw new TimeoutException("Item owner observation did not complete.");
             }

@@ -4,6 +4,7 @@
     <Compile Include="../../validation/OpenTypeGeometryOracle/Fixtures/ControlledTrueTypeFont*.cs" Link="FontFixtures/%(Filename)%(Extension)" />
     <Compile Include="../RPF.Media.Tests/ControlledTrueTypeFont.SystemFonts.cs" Link="FontFixtures/ControlledTrueTypeFont.SystemFonts.cs" />
     <Compile Include="../../validation/OpenTypeGeometryOracle/Genuine/FixtureFileLifetime.cs" Link="FontFixtures/FixtureFileLifetime.cs" />
+    <Compile Include="../RPF.Platform.Tests/LayoutIsolation.cs" Link="LayoutIsolation.cs" />
     <ProjectReference Include="../../validation/BitmapComponentResources/BitmapComponentResources.csproj" />
     <ProjectReference Include="../../validation/BitmapSignedComponentResources/BitmapSignedComponentResources.csproj" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/BitmapComponentAssemblyContractTests.cs" Link="BitmapComponentAssemblyContractTests.cs" />
