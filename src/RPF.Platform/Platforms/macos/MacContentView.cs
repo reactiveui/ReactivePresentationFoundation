@@ -13,7 +13,7 @@ namespace RPF.Platform.MacOS;
 /// <summary>The content view of a window, which answers the <c>NSTextInputClient</c> protocol from the state of the window so that the input methods of macOS can compose text.</summary>
 [Register("RpfContentView")]
 [Adopts("NSTextInputClient")]
-internal sealed class MacContentView : NSView
+internal sealed partial class MacContentView : NSView
 {
     /// <summary>The name of the attribute that holds the underline style of marked text.</summary>
     private const string UnderlineAttribute = "NSUnderline";

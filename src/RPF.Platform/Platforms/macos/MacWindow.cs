@@ -121,6 +121,7 @@ internal sealed partial class MacWindow : IDisposable
         {
             _window.Delegate = null;
             _closeDelegate.Dispose();
+            _dragSource?.Dispose();
             _view?.Dispose();
         }
     }
@@ -339,10 +340,15 @@ internal sealed partial class MacWindow : IDisposable
         view.AddTrackingArea(area);
     }
 
-    /// <summary>Queues the input an event carries.</summary>
+    /// <summary>Queues the input an event carries, unless an edge drag or a drag session of the window follows the pointer.</summary>
     /// <param name="nativeEvent">The event.</param>
     /// <returns>Whether the event was input this window consumes.</returns>
-    private bool HandleInput(NSEvent nativeEvent) => nativeEvent.Type switch
+    private bool HandleInput(NSEvent nativeEvent) => TrackEdgeResize(nativeEvent) || IsDraggedPointerEvent(nativeEvent) || InputOf(nativeEvent);
+
+    /// <summary>Converts an event to the input it carries.</summary>
+    /// <param name="nativeEvent">The event.</param>
+    /// <returns>Whether the event was input this window consumes.</returns>
+    private bool InputOf(NSEvent nativeEvent) => nativeEvent.Type switch
     {
         NSEventType.LeftMouseDown => ButtonChanged(nativeEvent, LeftButton, pressed: true),
         NSEventType.LeftMouseUp => ButtonChanged(nativeEvent, LeftButton, pressed: false),

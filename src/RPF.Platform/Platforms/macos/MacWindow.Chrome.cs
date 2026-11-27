@@ -43,23 +43,13 @@ internal sealed partial class MacWindow
     /// <returns>The style mask.</returns>
     private static NSWindowStyle StyleMaskOf(NativeWindowChrome chrome, bool tool)
     {
-        if (chrome.Style == WindowStyle.None)
-        {
-            return NSWindowStyle.Borderless;
-        }
-
-        var mask = NSWindowStyle.Titled | NSWindowStyle.Closable;
-        if (tool)
-        {
-            mask |= NSWindowStyle.Utility;
-        }
-
-        return chrome.ResizeMode switch
-        {
-            ResizeMode.NoResize => mask,
-            ResizeMode.CanMinimize => mask | NSWindowStyle.Miniaturizable,
-            _ => mask | NSWindowStyle.Miniaturizable | NSWindowStyle.Resizable,
-        };
+        var plan = MacWindowStyle.Of(chrome.Style, chrome.ResizeMode, tool);
+        var mask = plan.Titled ? NSWindowStyle.Titled : NSWindowStyle.Borderless;
+        mask |= plan.Closable ? NSWindowStyle.Closable : 0;
+        mask |= plan.Miniaturizable ? NSWindowStyle.Miniaturizable : 0;
+        mask |= plan.Resizable ? NSWindowStyle.Resizable : 0;
+        mask |= plan.Utility ? NSWindowStyle.Utility : 0;
+        return mask;
     }
 
     /// <summary>Applies the parts of a chrome that are not in the style mask.</summary>

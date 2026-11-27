@@ -7,7 +7,7 @@ using RPF.Presentation;
 namespace RPF.Platform;
 
 /// <summary>Connects the drag and drop of the operating system to the window.</summary>
-public sealed partial class PlatformWpfWindow : INativeDropSink, INativeDragSource
+public sealed partial class PlatformWpfWindow : INativeDropSink, INativeDragSource, INativeDropKeyStates
 {
     /// <summary>Raises the drag events on the elements of the window, or null when the backend has no drag and drop.</summary>
     private NativeDropTarget? _dropTarget;
@@ -15,12 +15,15 @@ public sealed partial class PlatformWpfWindow : INativeDropSink, INativeDragSour
     /// <summary>The data of the drag that is over the window.</summary>
     private NativeDropSession? _dropSession;
 
+    /// <summary>The keys and buttons the backend reported with the drag, or null to read the keyboard.</summary>
+    private DragDropKeyStates? _nativeKeyStates;
+
     /// <summary>Gets whether a new native callback must be ignored.</summary>
     private bool IsNativeDropSuppressed => IsDialogInputSuppressed || !_window.IsEnabled;
 
     /// <summary>Gets the keys and buttons held down during a drag.</summary>
     /// <returns>The left button, since a drag runs while it is held, and the modifier keys.</returns>
-    private static DragDropKeyStates GetDragKeyStates()
+    private static DragDropKeyStates ReadKeyboardDragKeyStates()
     {
         var states = DragDropKeyStates.LeftMouseButton;
         var modifiers = Keyboard.Modifiers;
@@ -60,6 +63,9 @@ public sealed partial class PlatformWpfWindow : INativeDropSink, INativeDragSour
 
         return records;
     }
+
+    /// <inheritdoc/>
+    void INativeDropKeyStates.SetNativeKeyStates(DragDropKeyStates? states) => _nativeKeyStates = states;
 
     /// <inheritdoc/>
     DragDropEffects INativeDropSink.DragEnter(INativeDropData data, Point point, DragDropEffects allowedEffects)
@@ -216,6 +222,10 @@ public sealed partial class PlatformWpfWindow : INativeDropSink, INativeDragSour
             session.Target.Retire(_dropSession?.Target);
         }
     }
+
+    /// <summary>Gets the keys and buttons of the drag: the ones the backend reported, else the ones of the keyboard.</summary>
+    /// <returns>The states.</returns>
+    private DragDropKeyStates GetDragKeyStates() => _nativeKeyStates ?? ReadKeyboardDragKeyStates();
 
     /// <inheritdoc/>
     bool INativeDragSource.TryBegin(IDataObject data, DragDropEffects allowedEffects, INativeDragProgress progress)
