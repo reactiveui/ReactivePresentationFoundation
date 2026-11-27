@@ -55,7 +55,7 @@ public sealed class DispatcherWindowLifetimeTests
         await Assert.That(result.Retired).IsTrue();
     }
 
-    /// <summary>Dispatcher shutdown ignores Closing cancellation and unloads the real shown tree without queueing new work.</summary>
+    /// <summary>Dispatcher shutdown destroys a shown window without raising Closing or Closed and unloads the real shown tree without queueing new work.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task DispatcherShutdownClosesAHostShownWithoutAnApplication()
@@ -67,7 +67,11 @@ public sealed class DispatcherWindowLifetimeTests
             var child = new Button();
             var window = new Window { Content = child };
             var events = new EventCounts();
-            window.Closing += static (_, args) => args.Cancel = true;
+            window.Closing += (_, args) =>
+            {
+                events.OnClosing();
+                args.Cancel = true;
+            };
             window.Closed += events.OnClosed;
             window.Unloaded += events.OnUnloaded;
             child.Unloaded += events.OnChildUnloaded;
@@ -75,7 +79,7 @@ public sealed class DispatcherWindowLifetimeTests
             var originallyLoaded = window.IsLoaded && child.IsLoaded;
             var failure = CaptureFailure(window.Dispatcher.InvokeShutdown);
             return (Clean: failure is null, originallyLoaded, factory.Created, factory.Shown, factory.Disposed,
-                events.Closed, events.Unloaded, events.ChildUnloaded,
+                events.Closing, events.Closed, events.Unloaded, events.ChildUnloaded,
                 Retired: !window.IsVisible && window.NativeHost is null && !window.IsLoaded && !child.IsLoaded,
                 Finished: window.Dispatcher.HasShutdownFinished);
         });
@@ -84,7 +88,8 @@ public sealed class DispatcherWindowLifetimeTests
         await Assert.That(result.Created).IsEqualTo(1);
         await Assert.That(result.Shown).IsEqualTo(1);
         await Assert.That(result.Disposed).IsEqualTo(1);
-        await Assert.That(result.Closed).IsEqualTo(1);
+        await Assert.That(result.Closing).IsEqualTo(0);
+        await Assert.That(result.Closed).IsEqualTo(0);
         await Assert.That(result.Unloaded).IsEqualTo(1);
         await Assert.That(result.ChildUnloaded).IsEqualTo(1);
         await Assert.That(result.Retired).IsTrue();
@@ -118,7 +123,7 @@ public sealed class DispatcherWindowLifetimeTests
         await Assert.That(result.ChildLoaded).IsEqualTo(0);
         await Assert.That(result.Unloaded).IsEqualTo(1);
         await Assert.That(result.ChildUnloaded).IsEqualTo(1);
-        await Assert.That(result.Closed).IsEqualTo(1);
+        await Assert.That(result.Closed).IsEqualTo(0);
         await Assert.That(result.Retired).IsTrue();
         await Assert.That(result.Finished).IsTrue();
     }
@@ -274,7 +279,7 @@ public sealed class DispatcherWindowLifetimeTests
         await Assert.That(result.Cleared).IsTrue();
     }
 
-    /// <summary>Earlier shutdown, unload, Closing, and host failures cannot skip other hosts or subtree state retirement.</summary>
+    /// <summary>Earlier shutdown, unload, and host failures cannot skip other hosts or subtree state retirement, and dispatcher shutdown raises neither Closing nor Closed.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task ShutdownCallbackFailuresPreserveTheFirstErrorAndReleaseAllHosts()
@@ -314,14 +319,14 @@ public sealed class DispatcherWindowLifetimeTests
         });
         await Assert.That(result.First).IsTrue();
         await Assert.That(result.Disposed).IsEqualTo(ExpectedFailureHostCount);
-        await Assert.That(result.Closed).IsEqualTo(ExpectedFailureHostCount);
+        await Assert.That(result.Closed).IsEqualTo(0);
         await Assert.That(result.Unloaded).IsEqualTo(1);
         await Assert.That(result.ChildUnloaded).IsEqualTo(1);
         await Assert.That(result.Retired).IsTrue();
         await Assert.That(result.Finished).IsTrue();
     }
 
-    /// <summary>Repeated close requests from shutdown callbacks cannot reopen or redispose the host.</summary>
+    /// <summary>Repeated close, shutdown and show requests from the shutdown unload callback cannot reopen or redispose the host, and neither Closing nor Closed is raised.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task ReentrantShutdownCallbacksCloseOnlyOnce()
@@ -332,25 +337,25 @@ public sealed class DispatcherWindowLifetimeTests
             PresentationRuntime.HostFactory = factory;
             var window = new Window();
             var events = new EventCounts();
-            window.Closing += (_, _) =>
+            window.Closing += (_, _) => events.OnClosing();
+            window.Closed += events.OnClosed;
+            window.Unloaded += (_, _) =>
             {
+                events.OnUnloaded(window, new(FrameworkElement.UnloadedEvent));
                 window.Close();
-                events.ShowRejection = CaptureFailure(window.Show);
-            };
-            window.Closed += (_, _) =>
-            {
-                events.OnClosed(window, EventArgs.Empty);
                 window.Dispatcher.InvokeShutdown();
-                window.Close();
+                events.ShowRejection = CaptureFailure(window.Show);
             };
             window.Show();
             var failure = CaptureFailure(window.Dispatcher.InvokeShutdown);
             return (Clean: failure is null, RejectedShow: events.ShowRejection is InvalidOperationException,
-                events.Closed, factory.Created, factory.Disposed);
+                events.Closing, events.Closed, events.Unloaded, factory.Created, factory.Disposed);
         });
         await Assert.That(result.Clean).IsTrue();
         await Assert.That(result.RejectedShow).IsTrue();
-        await Assert.That(result.Closed).IsEqualTo(1);
+        await Assert.That(result.Closing).IsEqualTo(0);
+        await Assert.That(result.Closed).IsEqualTo(0);
+        await Assert.That(result.Unloaded).IsEqualTo(1);
         await Assert.That(result.Created).IsEqualTo(1);
         await Assert.That(result.Disposed).IsEqualTo(1);
     }
@@ -519,6 +524,9 @@ public sealed class DispatcherWindowLifetimeTests
     /// <summary>Records actual public lifecycle notifications.</summary>
     private sealed class EventCounts
     {
+        /// <summary>Gets the actual Closing event count.</summary>
+        internal int Closing { get; private set; }
+
         /// <summary>Gets the actual Closed event count.</summary>
         internal int Closed { get; private set; }
 
@@ -533,6 +541,9 @@ public sealed class DispatcherWindowLifetimeTests
 
         /// <summary>Gets or sets the actual reentrant Show rejection.</summary>
         internal Exception? ShowRejection { get; set; }
+
+        /// <summary>Counts a real Closing callback.</summary>
+        internal void OnClosing() => Closing++;
 
         /// <summary>Counts a real Closed callback.</summary>
         /// <param name="sender">The actual window.</param>

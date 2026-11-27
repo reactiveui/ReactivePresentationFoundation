@@ -65,7 +65,7 @@ Application.Run restores the caller's synchronization context and attempts appli
 
 ## Windows shown before application activation
 
-A Window can acquire a host before an Application has been activated, provided its presentation host factory and owner dispatcher are already available. Its host remains tied to that dispatcher and is retired at dispatcher shutdown even if it was never registered in Application.Windows. Application.Shutdown itself visits its registered windows; standalone windows still need explicit Close or owner-dispatcher retirement.
+A Window can acquire a host before an Application has been activated, provided its presentation host factory and owner dispatcher are already available. Its host remains tied to that dispatcher and is retired at dispatcher shutdown even if it was never registered in Application.Windows. Dispatcher retirement disposes the host without raising Closing or Closed, as WPF does when HwndSource disposal detaches the Window before WM_DESTROY (Window.OnSourceWindowDisposed and WmDestroy skip the Closed event); only an explicit Close or Application.Shutdown raises them. Application.Shutdown itself visits its registered windows; standalone windows still need explicit Close or owner-dispatcher retirement.
 
 Dispatcher lifetime registration does not independently keep a Window's visual tree alive. If the window is otherwise collectible while its host survives, owner-dispatcher shutdown still attempts that host's disposal once. Explicit references held by an application, host or event subscriber retain their usual lifetime. Ordinary close detaches its dispatcher cleanup registration, so that registration does not retain a closed tree or tooltip target. This is a cleanup backstop, not a substitute for explicitly closing windows.
 
@@ -86,3 +86,5 @@ These transitions also reach real MediaElement session ownership. With `Unloaded
 ## Validation scope
 
 The final receipt records the exact published source/fixture hashes and completed combined matrix; the historical foundation receipt remains separate and unchanged. Scenarios cover both Run overloads on genuinely distinct owner threads, normal cancellation, accepted-close callback failures, all registered hosts, first-exception identity, shutdown reentrancy, illegal reparenting, pre-activation hosts, weak ownership, pending/detached/reconnected unloads and actual media-session retirement. No lifecycle test is described as a native OS-window or device-output proof, and no type is marked completely compatible by these fixes.
+
+Verified on Linux. Not verified on Windows or macOS.
