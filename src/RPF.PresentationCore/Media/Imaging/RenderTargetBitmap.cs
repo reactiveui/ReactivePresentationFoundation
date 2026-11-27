@@ -9,6 +9,9 @@ public sealed class RenderTargetBitmap : BitmapSource
     /// <summary>The number of bytes in a pixel.</summary>
     private const int BytesPerPixel = 4;
 
+    /// <summary>The smallest resolution that counts as different from zero.</summary>
+    private const double DpiEpsilon = 2.2204460492503131e-16;
+
     /// <summary>The width in pixels.</summary>
     private int _width;
 
@@ -32,20 +35,25 @@ public sealed class RenderTargetBitmap : BitmapSource
     /// <param name="pixelHeight">The height in pixels.</param>
     /// <param name="dpiX">The horizontal resolution.</param>
     /// <param name="dpiY">The vertical resolution.</param>
-    /// <param name="pixelFormat">The pixel format; only <see cref="PixelFormats.Pbgra32"/> is supported.</param>
+    /// <param name="pixelFormat">The pixel format: <see cref="PixelFormats.Pbgra32"/>, or <see cref="PixelFormats.Default"/>, which means the same.</param>
     public RenderTargetBitmap(int pixelWidth, int pixelHeight, double dpiX, double dpiY, PixelFormat pixelFormat)
     {
+        if (pixelFormat == PixelFormats.Default)
+        {
+            pixelFormat = PixelFormats.Pbgra32;
+        }
+        else if (pixelFormat != PixelFormats.Pbgra32)
+        {
+            throw new ArgumentException($"'{pixelFormat}' PixelFormat is not supported for this operation.", nameof(pixelFormat));
+        }
+
         ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(pixelWidth, 0);
         ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(pixelHeight, 0);
-        if (pixelFormat != PixelFormats.Pbgra32)
-        {
-            throw new NotSupportedException("Only the Pbgra32 pixel format is supported by this render target.");
-        }
 
         _width = pixelWidth;
         _height = pixelHeight;
-        _dpiX = dpiX <= 0 ? BitmapPixelOperations.DefaultDpi : dpiX;
-        _dpiY = dpiY <= 0 ? BitmapPixelOperations.DefaultDpi : dpiY;
+        _dpiX = dpiX < DpiEpsilon ? BitmapPixelOperations.DefaultDpi : dpiX;
+        _dpiY = dpiY < DpiEpsilon ? BitmapPixelOperations.DefaultDpi : dpiY;
         _pixels = new byte[checked(pixelWidth * pixelHeight * BytesPerPixel)];
     }
 

@@ -111,6 +111,7 @@ public static partial class ToolTipService
     {
         IsOpenPropertyKey = DependencyProperty.RegisterAttachedReadOnly("IsOpen", typeof(bool), typeof(ToolTipService), new(false));
         IsOpenProperty = IsOpenPropertyKey.DependencyProperty;
+        RegisterKeyboardHandlers();
     }
 
     /// <summary>Gets the explanatory content.</summary>

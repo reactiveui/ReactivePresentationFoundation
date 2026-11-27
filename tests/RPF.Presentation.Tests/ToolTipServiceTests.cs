@@ -5,7 +5,7 @@ namespace RPF.Presentation.Tests;
 
 /// <summary>Verifies host hover scheduling with an explicitly advanced dispatcher clock.</summary>
 [NotInParallel]
-public sealed class ToolTipServiceTests
+public sealed partial class ToolTipServiceTests
 {
     /// <summary>The logical width of each explanatory target.</summary>
     private const double TargetWidth = 80;

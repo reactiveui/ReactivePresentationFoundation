@@ -326,7 +326,16 @@ public partial class Window
             Show();
             if (!_closed && Application.CurrentOrNull?.IsApplicationShutdownAdmitted != true)
             {
-                Dispatcher.PushFrame(frame);
+                // Components on the thread, such as hosted interop, learn that the thread is modal while the dialog is shown.
+                try
+                {
+                    Interop.ComponentDispatcher.PushModal();
+                    Dispatcher.PushFrame(frame);
+                }
+                finally
+                {
+                    Interop.ComponentDispatcher.PopModal();
+                }
             }
         }
         finally

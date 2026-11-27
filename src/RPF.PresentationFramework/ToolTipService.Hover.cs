@@ -204,7 +204,7 @@ public static partial class ToolTipService
     }
 
     /// <summary>Schedules hover deadlines while keeping pending source and owner references weak.</summary>
-    private sealed class HoverSession
+    private sealed partial class HoverSession
     {
         /// <summary>Stores the dispatcher-owned timer.</summary>
         private readonly Threading.DispatcherTimer _timer;
@@ -265,6 +265,13 @@ public static partial class ToolTipService
             TrackOwner(owner);
             _position = position;
             var candidate = FindCandidate(owner, position);
+
+            // A tool tip that the keyboard opened stays while the pointer is over something without a tool tip.
+            if (_fromKeyboard && candidate is null)
+            {
+                return;
+            }
+
             if (_target is not null && _target.TryGetTarget(out var previous) && ReferenceEquals(previous, candidate))
             {
                 Validate();
@@ -309,7 +316,15 @@ public static partial class ToolTipService
                 return;
             }
 
+            var fromKeyboard = _fromKeyboard;
             CancelTarget();
+
+            if (fromKeyboard)
+            {
+                BeginFromKeyboard(target, shortcut: false);
+                return;
+            }
+
             Move(owner, _position);
         }
 
@@ -439,6 +454,13 @@ public static partial class ToolTipService
                 return;
             }
 
+            var opening = new ToolTipEventArgs(true);
+            target.RaiseEvent(opening);
+            if (opening.Handled)
+            {
+                return;
+            }
+
             try
             {
                 var content = GetToolTip(target);
@@ -466,6 +488,7 @@ public static partial class ToolTipService
         /// <param name="target">Its source target.</param>
         private void PrepareTooltip(ToolTip tooltip, UIElement target)
         {
+            tooltip.FromKeyboard = _fromKeyboard;
             AssignDefault(tooltip, ToolTip.PlacementProperty, GetPlacement(target));
             AssignDefault(tooltip, ToolTip.PlacementTargetProperty, GetPlacementTarget(target) ?? target);
             AssignDefault(tooltip, ToolTip.PlacementRectangleProperty, GetPlacementRectangle(target));
@@ -528,6 +551,11 @@ public static partial class ToolTipService
             tooltip.Closed -= OnTooltipClosed;
             if (_target?.TryGetTarget(out var target) == true)
             {
+                if (tooltip.IsOpen)
+                {
+                    target.RaiseEvent(new ToolTipEventArgs(false));
+                }
+
                 target.SetValue(IsOpenPropertyKey, false);
             }
 
@@ -540,6 +568,7 @@ public static partial class ToolTipService
             finally
             {
                 RestoreTooltipValues(tooltip, contextBinding, assignedValues);
+                tooltip.FromKeyboard = false;
             }
         }
 
@@ -553,6 +582,7 @@ public static partial class ToolTipService
             finally
             {
                 _waitingToShow = false;
+                _fromKeyboard = false;
                 _target = null;
                 foreach (var weak in _observations)
                 {

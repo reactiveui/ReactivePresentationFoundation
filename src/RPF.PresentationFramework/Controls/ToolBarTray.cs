@@ -1,9 +1,11 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+// Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Controls/ToolBarTray.cs.
 using System.Collections;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Markup;
 using System.Windows.Media;
@@ -12,12 +14,10 @@ namespace System.Windows.Controls;
 
 /// <summary>Arranges tool bars in bands, where each band is a row of tool bars along the tray orientation.</summary>
 [ContentProperty("ToolBars")]
-public class ToolBarTray : FrameworkElement, IAddChild
+public partial class ToolBarTray : FrameworkElement, IAddChild
 {
     /// <summary>Identifies the Background dependency property.</summary>
-    public static readonly DependencyProperty BackgroundProperty = DependencyProperty.Register(
-        nameof(Background),
-        typeof(Brush),
+    public static readonly DependencyProperty BackgroundProperty = Panel.BackgroundProperty.AddOwner(
         typeof(ToolBarTray),
         new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
@@ -33,18 +33,26 @@ public class ToolBarTray : FrameworkElement, IAddChild
         nameof(Orientation),
         typeof(Orientation),
         typeof(ToolBarTray),
-        new FrameworkPropertyMetadata(Orientation.Horizontal, FrameworkPropertyMetadataOptions.AffectsMeasure, OnOrientationChanged));
+        new FrameworkPropertyMetadata(Orientation.Horizontal, FrameworkPropertyMetadataOptions.AffectsMeasure, OnOrientationChanged),
+        ScrollBar.IsValidOrientation);
 
-    /// <summary>The thickness of each band of the last measure, in the order of the bands.</summary>
-    private readonly List<double> _bandThicknesses = [];
+    /// <summary>The band number that stands for no band: before the first band, or the position before the first tool bar of a band.</summary>
+    private const int NoBand = -1;
+
+    /// <summary>The bands of the tray, generated from the band and the position of each tool bar.</summary>
+    private readonly List<ToolBarBand> _bands = [];
 
     /// <summary>The tool bars of the tray, which are its visual and logical children, created on first use.</summary>
     private ToolBarCollection? _toolBars;
+
+    /// <summary>Whether the bands must be generated again, which a drag to another band sets.</summary>
+    private bool _bandsDirty = true;
 
     /// <summary>Initializes static members of the <see cref="ToolBarTray"/> class.</summary>
     static ToolBarTray()
     {
         DefaultStyleKeyProperty.OverrideMetadata(typeof(ToolBarTray), new FrameworkPropertyMetadata(typeof(ToolBarTray)));
+        EventManager.RegisterClassHandler(typeof(ToolBarTray), Thumb.DragDeltaEvent, new DragDeltaEventHandler(OnThumbDragDelta));
         KeyboardNavigation.ControlTabNavigationProperty.OverrideMetadata(typeof(ToolBarTray), new FrameworkPropertyMetadata(KeyboardNavigationMode.Cycle));
     }
 
@@ -140,13 +148,13 @@ public class ToolBarTray : FrameworkElement, IAddChild
     /// <returns>The desired size of the tray.</returns>
     protected override Size MeasureOverride(Size availableSize)
     {
+        GenerateBands();
         var horizontal = Orientation == Orientation.Horizontal;
         var desiredSize = default(Size);
-        _bandThicknesses.Clear();
-        foreach (var band in GetBands())
+        foreach (var band in _bands)
         {
-            var (bandLength, bandThickness) = MeasureBand(band, horizontal, horizontal ? availableSize.Width : availableSize.Height);
-            _bandThicknesses.Add(bandThickness);
+            var (bandLength, bandThickness) = MeasureBand(band.ToolBars, horizontal, horizontal ? availableSize.Width : availableSize.Height);
+            band.Thickness = bandThickness;
             desiredSize = horizontal
                 ? new(Math.Max(desiredSize.Width, bandLength), desiredSize.Height + bandThickness)
                 : new(desiredSize.Width + bandThickness, Math.Max(desiredSize.Height, bandLength));
@@ -162,12 +170,11 @@ public class ToolBarTray : FrameworkElement, IAddChild
     {
         var horizontal = Orientation == Orientation.Horizontal;
         var offset = 0D;
-        var bandIndex = 0;
-        foreach (var band in GetBands())
+        foreach (var band in _bands)
         {
-            var bandThickness = bandIndex < _bandThicknesses.Count ? _bandThicknesses[bandIndex] : 0D;
+            var bandThickness = band.Thickness;
             var position = 0D;
-            foreach (var toolBar in band)
+            foreach (var toolBar in band.ToolBars)
             {
                 var size = toolBar.DesiredSize;
                 Rect bounds = horizontal
@@ -178,7 +185,6 @@ public class ToolBarTray : FrameworkElement, IAddChild
             }
 
             offset += bandThickness;
-            bandIndex++;
         }
 
         return finalSize;
@@ -217,7 +223,7 @@ public class ToolBarTray : FrameworkElement, IAddChild
         foreach (var toolBar in band)
         {
             remainingLength -= toolBar.MinLength;
-            if (remainingLength < 0)
+            if (ScrollDoubleUtil.LessThan(remainingLength, 0))
             {
                 remainingLength = 0;
                 break;
@@ -234,7 +240,11 @@ public class ToolBarTray : FrameworkElement, IAddChild
             var toolBarLength = horizontal ? size.Width : size.Height;
             thickness = Math.Max(thickness, horizontal ? size.Height : size.Width);
             length += toolBarLength;
-            remainingLength = Math.Max(0, remainingLength - toolBarLength);
+            remainingLength -= toolBarLength;
+            if (ScrollDoubleUtil.LessThan(remainingLength, 0))
+            {
+                remainingLength = 0;
+            }
         }
 
         return (length, thickness);
@@ -249,27 +259,5 @@ public class ToolBarTray : FrameworkElement, IAddChild
         {
             toolBar.UpdateOrientation();
         }
-    }
-
-    /// <summary>Groups the tool bars into bands ordered by band and then by position within the band.</summary>
-    /// <returns>The bands, each a list of tool bars.</returns>
-    private List<List<ToolBar>> GetBands()
-    {
-        List<ToolBar> ordered = [.. Bars];
-        ordered.Sort(static (left, right) =>
-            left.Band != right.Band ? left.Band.CompareTo(right.Band) : left.BandIndex.CompareTo(right.BandIndex));
-
-        List<List<ToolBar>> bands = [];
-        foreach (var toolBar in ordered)
-        {
-            if (bands.Count == 0 || bands[^1][0].Band != toolBar.Band)
-            {
-                bands.Add([]);
-            }
-
-            bands[^1].Add(toolBar);
-        }
-
-        return bands;
     }
 }

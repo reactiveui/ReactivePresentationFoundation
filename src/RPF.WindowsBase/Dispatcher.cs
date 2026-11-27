@@ -599,6 +599,7 @@ public sealed partial class Dispatcher
             }
 
             ExistingHooks?.RaiseInactive();
+            Interop.ComponentDispatcher.RaiseIdle();
         }
     }
 

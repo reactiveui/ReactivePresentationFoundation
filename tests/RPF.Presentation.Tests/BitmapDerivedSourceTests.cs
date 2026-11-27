@@ -144,7 +144,7 @@ public sealed class BitmapDerivedSourceTests
         target.CopyPixels(pixels, Height * Bpp, 0);
         await Assert.That(pixels[Width]).IsEqualTo((byte)0);
         await Assert.That(target.Format).IsEqualTo(PixelFormats.Pbgra32);
-        await Assert.That(static () => new RenderTargetBitmap(1, 1, Dpi, Dpi, PixelFormats.Gray8)).Throws<NotSupportedException>();
+        await Assert.That(static () => new RenderTargetBitmap(1, 1, Dpi, Dpi, PixelFormats.Gray8)).Throws<ArgumentException>();
     }
 
     /// <summary>Creates a 3x2 Bgra32 source whose first byte of each pixel is its index.</summary>
