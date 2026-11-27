@@ -127,6 +127,53 @@ public sealed class NativeDragDropTests
         await Assert.That(result.Cancels).IsEqualTo(1);
     }
 
+    /// <summary>Verifies a drag loop of the operating system can ask the source whether to continue and for feedback, with the escape key and key states in the events.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task NativeDragProgressAsksTheSourceForContinuationAndFeedback()
+    {
+        var result = await PopupTests.OnUiThread(static unusedFactory =>
+        {
+            var source = new Border { Width = Extent, Height = Extent, Background = Brushes.Blue };
+            var window = new Window { Width = WindowSize, Height = WindowSize, Content = source };
+            window.Show();
+            var answers = new List<DragAction>();
+            var feedback = new List<bool>();
+            var service = new FakeDragSource(
+                progress =>
+                {
+                    answers.Add(progress.QueryContinueDrag(false, DragDropKeyStates.LeftMouseButton));
+                    answers.Add(progress.QueryContinueDrag(false, DragDropKeyStates.None));
+                    answers.Add(progress.QueryContinueDrag(true, DragDropKeyStates.LeftMouseButton | DragDropKeyStates.ControlKey));
+                    feedback.Add(progress.GiveFeedback(DragDropEffects.Copy));
+                    feedback.Add(progress.GiveFeedback(DragDropEffects.Move));
+                    progress.Completed(DragDropEffects.Copy);
+                });
+            NativeDragDropHost.Register(window, service);
+            var queries = new List<(bool Escape, DragDropKeyStates Keys)>();
+            source.QueryContinueDrag += (_, e) => queries.Add((e.EscapePressed, e.KeyStates));
+            source.GiveFeedback += static (_, e) =>
+            {
+                e.UseDefaultCursors = e.Effects != DragDropEffects.Move;
+                e.Handled = e.Effects == DragDropEffects.Move;
+            };
+            var effect = DragDrop.DoDragDrop(source, Text, DragDropEffects.Copy | DragDropEffects.Move);
+            NativeDragDropHost.Unregister(window);
+            window.Close();
+            return (effect, answers, feedback, queries);
+        });
+
+        await Assert.That(result.effect).IsEqualTo(DragDropEffects.Copy);
+        await Assert.That(result.answers).IsEquivalentTo([DragAction.Continue, DragAction.Drop, DragAction.Cancel]);
+        await Assert.That(result.feedback).IsEquivalentTo([true, false]);
+        await Assert.That(result.queries).IsEquivalentTo(
+        [
+            (false, DragDropKeyStates.LeftMouseButton),
+            (false, DragDropKeyStates.None),
+            (true, DragDropKeyStates.LeftMouseButton | DragDropKeyStates.ControlKey),
+        ]);
+    }
+
     /// <summary>Verifies the drag runs inside the process when the service declines it.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

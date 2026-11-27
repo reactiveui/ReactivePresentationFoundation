@@ -36,6 +36,22 @@ public sealed class ModalNativeDropTests
     [After(Test)]
     public void AfterTest() => TextServices.Measurer = _previousMeasurer;
 
+    /// <summary>The key states an operating system reports with a drag event reach the drag events, and drags that report none use the left button and the modifier keys.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task ReportedKeyStatesReachTheDragEvents()
+    {
+        using var fixture = new DropFixture();
+        List<DragDropKeyStates> seen = [];
+        fixture.Editor.AddHandler(DragDrop.DragEnterEvent, new DragEventHandler((_, e) => seen.Add(e.KeyStates)), true);
+        fixture.Editor.AddHandler(DragDrop.DragOverEvent, new DragEventHandler((_, e) => seen.Add(e.KeyStates)), true);
+        _ = fixture.Enter();
+        ((INativeDropKeyStates)fixture.Sink).SetNativeKeyStates(DragDropKeyStates.ControlKey | DragDropKeyStates.RightMouseButton);
+        _ = fixture.Over();
+        await Assert.That(seen[0]).IsEqualTo(DragDropKeyStates.LeftMouseButton);
+        await Assert.That(seen[1]).IsEqualTo(DragDropKeyStates.ControlKey | DragDropKeyStates.RightMouseButton);
+    }
+
     /// <summary>New callbacks are suppressed through nested leases and do not resume an old hover.</summary>
     /// <returns>The assertions.</returns>
     [Test]

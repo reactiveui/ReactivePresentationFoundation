@@ -54,6 +54,13 @@ internal sealed class NativeDragSession : INativeDragProgress
     }
 
     /// <inheritdoc/>
+    public DragAction QueryContinueDrag(bool escapePressed, DragDropKeyStates keyStates) =>
+        _ended ? DragAction.Cancel : _source.QueryContinueDrag(escapePressed, keyStates);
+
+    /// <inheritdoc/>
+    public bool GiveFeedback(DragDropEffects effect) => _ended || _source.GiveFeedback(effect);
+
+    /// <inheritdoc/>
     public void Completed(DragDropEffects effect) => End(effect);
 
     /// <inheritdoc/>

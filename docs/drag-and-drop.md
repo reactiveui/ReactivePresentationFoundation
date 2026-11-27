@@ -8,7 +8,8 @@
 | --- | --- |
 | Drag inside the process, between the windows of the process | Works on every platform. No operating system service is involved. |
 | Drag to or from other applications on Wayland | Implemented (protocol, backend and window wiring); not run against a real compositor. |
-| Drag to or from other applications on Windows (OLE) and macOS (NSDragging) | Not implemented. |
+| Drag to or from other applications on Windows (OLE) | Implemented (drop target, drag source, data objects); compiled for Windows and tested through its own function tables on Linux; never run on Windows. |
+| Drag to or from other applications on macOS (NSDragging) | Implemented (`NSDraggingDestination` and `NSDraggingSession`, see [macOS host](macos-host.md)); compiled against the macOS reference, never run on a Mac. |
 | Text drag and drop in `TextBox` and `RichTextBox` | Works inside the process. |
 
 Verified on Linux with fakes and recorded protocol bytes. Not verified on Windows or macOS, and not verified against a real Wayland compositor.
@@ -61,13 +62,31 @@ When the compositor offers `wl_data_device_manager`, drags to and from other app
 - Link and scroll effects have no Wayland action, and are not offered.
 - The `INativeDragDropBackend` contract in `RPF.Platform` is what a Windows or macOS backend has to implement; `NativeDragDropHost` and `NativeDropTarget` (namespace `RPF.Presentation`, additive RPF API) connect a backend to the events. A backend that does not implement it keeps the in-process drag.
 
-### Windows and macOS
+### Windows (OLE)
 
-Not implemented. A drag in these applications works inside the process only.
+`WindowsNativeWindowBackend` implements `INativeDragDropBackend` on top of the OLE drag and drop services (`OleInitialize`, `RegisterDragDrop`, `RevokeDragDrop`, `DoDragDrop`). The COM objects are written by hand for Native AOT: a native block holds the address of a static function table (`[UnmanagedCallersOnly]` functions) and a `GCHandle` of the managed object, with a reference count; system objects are called through their function tables. No built-in COM interop, no reflection and no `Marshal.GetObjectForIUnknown` is used. The code is in `src/RPF.Platform/Platforms/windows/DragDrop`.
+
+- Apartment: OLE is initialized on the thread that registers the first window (the UI thread). The thread has to be a single-threaded apartment, as it has to be for WPF; on a multi-threaded apartment thread registration fails and the window keeps the in-process drag.
+- Drop target: every top-level window with a native handle is registered. `DragEnter`, `DragOver`, `DragLeave` and `Drop` are fed to the same drop pipeline that Wayland feeds. The screen point is converted to the client area in device pixels (`ScreenToClient`), the `MK_*` key state is mapped to `DragDropKeyStates` (so Ctrl, Shift and Alt choose the default effect as in WPF; the window reports it to the drag events through the internal `INativeDropKeyStates`), the allowed `DROPEFFECT_*` flags are mapped to `DragDropEffects`, and the effect the handlers chose is written back. `RevokeDragDrop` runs when the window is closed or the backend is disposed.
+- Dropped data: the system `IDataObject` is listed with `EnumFormatEtc` when the drag enters and each format is read when a handler asks for it (`GetData`, then `ReleaseStgMedium`). `TYMED_HGLOBAL`, `TYMED_ISTREAM` and (for bitmaps) `TYMED_GDI` are read. Mapping: `CF_UNICODETEXT` is `UnicodeText`, `CF_TEXT` is `Text` (system ANSI code page), `CF_OEMTEXT` is `OEMText` (OEM code page), `CF_HDROP` is `FileDrop` (the list of paths, decoded with the DROPFILES decoder shared with the clipboard), `CF_DIB`, `CF_DIBV5` and `CF_BITMAP` are `Bitmap` (delivered as the bytes of a BMP file; the clipboard backend delivers PNG), `HTML Format` is `HTML Format` (the fragment is extracted), `Rich Text Format` and `Xaml` lose their terminator, every other registered format is delivered with its name and raw bytes.
+- Drag source: `DoDragDrop` calls the system `DoDragDrop` with a managed `IDataObject` over the dragged data and a managed `IDropSource`. The data is rendered into global memory when a target asks (`GetData`): text is offered as `CF_UNICODETEXT`, `CF_TEXT` and `CF_OEMTEXT`, a file list as `CF_HDROP`, HTML with the `CF_HTML` header, `Rich Text Format` and `Xaml` with a terminator, a bitmap as `CF_DIB` (a BMP file loses its file header, other encodings are decoded to 32-bit pixels), other formats by their registered name. `SetData` accepts the shell's private formats (the drag image, `Performed DropEffect` and the like) as global memory, keeps them and offers them again. `GetDataHere`, advise connections and `TYMED_ISTREAM` rendering are not supported (they answer `E_NOTIMPL` or `OLE_E_ADVISENOTSUPPORTED`).
+- `IDropSource` follows WPF's `OleDragSource`: `QueryContinueDrag` raises the preview and bubbling `QueryContinueDrag` events with the escape flag and the key states and returns `S_OK`, `DRAGDROP_S_DROP` or `DRAGDROP_S_CANCEL`; `GiveFeedback` raises the `GiveFeedback` events and returns `DRAGDROP_S_USEDEFAULTCURSORS` unless a handler handled the event, so the system shows the standard cursors (they are not set through `Mouse.OverrideCursor`). The result of `DoDragDrop` maps back to `DragDropEffects`; `DRAGDROP_S_CANCEL` returns `None`. When the system cannot start the drag the drag runs inside the process.
+- The system `DoDragDrop` runs its own modal loop; the framework's nested dispatcher frame is not pushed, because the drag has ended when `DoDragDrop` returns.
+
+What was not done on Windows: the shell drag image (`IDragSourceHelper`/`IDropTargetHelper`), `FileGroupDescriptor` virtual files, `Shell IDList Array`, `CF_METAFILEPICT`, `CF_ENHMETAFILE`, serialized .NET objects (`PersistentObject`), bitmaps as `BitmapSource` values (the data is delivered as bytes), and the optimized-move protocol (`Performed DropEffect` is stored but not used for the result). A drop target does not scroll the window while a drag is over its edge.
+
+What was verified: the layout of `FORMATETC` and `STGMEDIUM` for the pointer sizes of x86, x64 and arm64, the format and effect mapping, text, file, HTML, RTF, XAML and bitmap conversion, the managed `IDataObject`, `IEnumFORMATETC`, `IDropTarget` and `IDropSource` driven through their own function tables in-process with a replaced memory service, and the reference counting. The `OleInitialize`, `RegisterDragDrop`, `DoDragDrop` and `ReleaseStgMedium` calls and the GDI bitmap read were compiled for Windows but never run on Windows, so the interaction with Explorer and other applications is unverified.
+
+### macOS
+
+The content view is an `NSDraggingDestination` that feeds the native drop pipeline and `DoDragDrop` starts an `NSDraggingSession`; see [macOS host](macos-host.md). The macOS destination reports the key states through the same internal `INativeDropKeyStates.SetNativeKeyStates` that the Windows drop target uses, and the macOS source reports progress through `EffectChanged`.
 
 ## Differences from WPF
 
 - `DragDropEffects` validation messages are not localized.
 - The standard drag cursors are the arrow and the no-drop cursor.
-- The cursor is shown through `Mouse.OverrideCursor`.
+- The cursor is shown through `Mouse.OverrideCursor`; a drag that Windows runs shows the system cursors.
 - A drag on Wayland runs through the compositor even between the windows of this application; QueryContinueDrag does not see key states or the pointer position there.
+- `INativeDragProgress` (`RPF.Presentation`, additive RPF API) has two members with default implementations, `QueryContinueDrag` and `GiveFeedback`, for drag loops that the operating system runs.
+
+Verified on Linux. Not verified on Windows or macOS.

@@ -1,0 +1,258 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+using RPF.Platform.Windows.Interop;
+
+namespace RPF.Platform.Windows;
+
+/// <summary>An <c>IDataObject</c> over the dragged data, callable from native code; formats are rendered into global memory on request and <c>SetData</c> stores the shell's private formats.</summary>
+internal sealed unsafe partial class ManagedDataObject : IComTarget
+{
+    /// <summary>The function table shared by every data object.</summary>
+    private static readonly nint* Vtable = BuildVtable();
+
+    /// <summary>The operating system services.</summary>
+    private readonly IOleServices _services;
+
+    /// <summary>The dragged data.</summary>
+    private readonly List<(string Name, byte[] Data)> _records;
+
+    /// <summary>The formats that the data is offered in.</summary>
+    private readonly List<OfferedFormat> _offered;
+
+    /// <summary>The data that targets set, by clipboard format: the shell's drag image and drop effect formats.</summary>
+    private readonly Dictionary<ushort, byte[]> _private = [];
+
+    /// <summary>The object that native code calls through, created when it is first needed.</summary>
+    private ComCallable? _callable;
+
+    /// <summary>Initializes a new instance of the <see cref="ManagedDataObject"/> class.</summary>
+    /// <param name="records">The dragged data.</param>
+    /// <param name="services">The operating system services.</param>
+    internal ManagedDataObject(List<(string Name, byte[] Data)> records, IOleServices services)
+    {
+        _records = records;
+        _services = services;
+        _offered = OleFormatMap.Offer(records, services);
+    }
+
+    /// <summary>Gets the object that native code calls through; the first caller owns its first reference.</summary>
+    internal ComCallable Callable => _callable ??= new(this, Vtable);
+
+    /// <inheritdoc/>
+    public bool Implements(in Guid iid) => iid == OleConstants.IUnknown || iid == OleConstants.IDataObject;
+
+    /// <summary>Gets the data that a target set in a clipboard format.</summary>
+    /// <param name="format">The clipboard format id.</param>
+    /// <returns>A copy of the memory, or null when none was set.</returns>
+    internal byte[]? PrivateData(ushort format) => _private.TryGetValue(format, out var data) ? data : null;
+
+    /// <summary>Renders a format into global memory.</summary>
+    /// <param name="format">The format asked for.</param>
+    /// <param name="medium">Receives the memory.</param>
+    /// <returns>The <c>HRESULT</c>.</returns>
+    internal int GetData(FormatEtc* format, StgMedium* medium)
+    {
+        var check = Check(format);
+        if (OleConstants.Failed(check))
+        {
+            return check;
+        }
+
+        var payload = Render(format->Format);
+        if (payload is null)
+        {
+            return OleConstants.InvalidFormat;
+        }
+
+        var handle = Store(payload);
+        if (handle == 0)
+        {
+            return OleConstants.OutOfMemory;
+        }
+
+        *medium = new() { Medium = OleConstants.MediumGlobal, Handle = handle, Owner = 0 };
+        return OleConstants.Ok;
+    }
+
+    /// <summary>Tells whether a format can be rendered.</summary>
+    /// <param name="format">The format asked about.</param>
+    /// <returns><c>S_OK</c> or the reason the format is not offered.</returns>
+    internal int QueryGetData(FormatEtc* format) => Check(format);
+
+    /// <summary>Stores data that a target sets in a format.</summary>
+    /// <param name="format">The format of the data.</param>
+    /// <param name="medium">The data.</param>
+    /// <param name="release">Whether this object releases the medium.</param>
+    /// <returns>The <c>HRESULT</c>.</returns>
+    internal int SetData(FormatEtc* format, StgMedium* medium, bool release)
+    {
+        if (format is null || medium is null)
+        {
+            return OleConstants.InvalidPointer;
+        }
+
+        if (medium->Medium != OleConstants.MediumGlobal || medium->Handle == 0)
+        {
+            return OleConstants.InvalidMedium;
+        }
+
+        var copy = CopyGlobal(medium->Handle);
+        if (copy is null)
+        {
+            return OleConstants.InvalidArgument;
+        }
+
+        _private[format->Format] = copy;
+        if (release)
+        {
+            _services.ReleaseMedium(medium);
+        }
+
+        return OleConstants.Ok;
+    }
+
+    /// <summary>Creates an enumerator of the formats.</summary>
+    /// <param name="direction">The direction, which must be <c>DATADIR_GET</c>.</param>
+    /// <param name="enumerator">Receives the enumerator.</param>
+    /// <returns>The <c>HRESULT</c>.</returns>
+    internal int EnumFormatEtc(uint direction, nint* enumerator)
+    {
+        if (enumerator is null)
+        {
+            return OleConstants.InvalidPointer;
+        }
+
+        *enumerator = 0;
+        if (direction != OleConstants.DirectionGet)
+        {
+            return OleConstants.NotImplemented;
+        }
+
+        var formats = new FormatEtc[_offered.Count + _private.Count];
+        var index = 0;
+        foreach (var offered in _offered)
+        {
+            formats[index] = FormatEtc.ForContent(offered.Format, OleConstants.MediumGlobal);
+            index++;
+        }
+
+        foreach (var format in _private.Keys)
+        {
+            formats[index] = FormatEtc.ForContent(format, OleConstants.MediumGlobal);
+            index++;
+        }
+
+        *enumerator = new FormatEnumerator(formats, 0).Callable.Pointer;
+        return OleConstants.Ok;
+    }
+
+    /// <summary>Validates a request for a format.</summary>
+    /// <param name="format">The request.</param>
+    /// <returns><c>S_OK</c> when the format can be rendered in global memory, otherwise the <c>DV_E_</c> result.</returns>
+    private int Check(FormatEtc* format)
+    {
+        if (format is null)
+        {
+            return OleConstants.InvalidPointer;
+        }
+
+        if (!IsOffered(format->Format))
+        {
+            return OleConstants.InvalidFormat;
+        }
+
+        if (format->Aspect != OleConstants.AspectContent)
+        {
+            return OleConstants.InvalidAspect;
+        }
+
+        return (format->Medium & OleConstants.MediumGlobal) == 0 ? OleConstants.InvalidMedium : OleConstants.Ok;
+    }
+
+    /// <summary>Gets whether a format is offered or was set by a target.</summary>
+    /// <param name="format">The clipboard format id.</param>
+    /// <returns><see langword="true"/> when it can be read.</returns>
+    private bool IsOffered(ushort format)
+    {
+        foreach (var offered in _offered)
+        {
+            if (offered.Format == format)
+            {
+                return true;
+            }
+        }
+
+        return _private.ContainsKey(format);
+    }
+
+    /// <summary>Renders a format.</summary>
+    /// <param name="format">The clipboard format id.</param>
+    /// <returns>The memory contents, or null.</returns>
+    private byte[]? Render(ushort format)
+    {
+        foreach (var offered in _offered)
+        {
+            if (offered.Format != format)
+            {
+                continue;
+            }
+
+            foreach (var (name, data) in _records)
+            {
+                if (name == offered.Record)
+                {
+                    return OleDataConverter.ToPayload(format, name, data, _services);
+                }
+            }
+        }
+
+        return PrivateData(format);
+    }
+
+    /// <summary>Copies bytes into new global memory.</summary>
+    /// <param name="payload">The bytes.</param>
+    /// <returns>The handle, or zero.</returns>
+    private nint Store(byte[] payload)
+    {
+        var handle = _services.AllocateGlobal((nuint)Math.Max(payload.Length, 1));
+        if (handle == 0)
+        {
+            return 0;
+        }
+
+        var address = _services.LockGlobal(handle);
+        if (address == 0)
+        {
+            _services.FreeGlobal(handle);
+            return 0;
+        }
+
+        payload.CopyTo(new Span<byte>((void*)address, payload.Length));
+        _services.UnlockGlobal(handle);
+        return handle;
+    }
+
+    /// <summary>Copies the contents of global memory.</summary>
+    /// <param name="handle">The handle.</param>
+    /// <returns>The bytes, or null when the memory cannot be locked.</returns>
+    private byte[]? CopyGlobal(nint handle)
+    {
+        var size = (int)_services.GlobalSize(handle);
+        var address = _services.LockGlobal(handle);
+        if (address == 0)
+        {
+            return null;
+        }
+
+        try
+        {
+            return new ReadOnlySpan<byte>((void*)address, size).ToArray();
+        }
+        finally
+        {
+            _services.UnlockGlobal(handle);
+        }
+    }
+}

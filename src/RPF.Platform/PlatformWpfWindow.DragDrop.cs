@@ -305,7 +305,7 @@ public sealed partial class PlatformWpfWindow : INativeDropSink, INativeDragSour
 
     /// <summary>Hands the progress of a native drag to the framework.</summary>
     /// <param name="progress">Receives the progress.</param>
-    private sealed class DragProgress(INativeDragProgress progress) : INativeDragSourceSink
+    private sealed class DragProgress(INativeDragProgress progress) : INativeDragSourceSink, INativeDragSourceCallbacks
     {
         /// <inheritdoc/>
         public void EffectChanged(DragDropEffects effect) => progress.EffectChanged(effect);
@@ -315,5 +315,11 @@ public sealed partial class PlatformWpfWindow : INativeDropSink, INativeDragSour
 
         /// <inheritdoc/>
         public void Cancelled() => progress.Cancelled();
+
+        /// <inheritdoc/>
+        public DragAction QueryContinueDrag(bool escapePressed, DragDropKeyStates keyStates) => progress.QueryContinueDrag(escapePressed, keyStates);
+
+        /// <inheritdoc/>
+        public bool GiveFeedback(DragDropEffects effect) => progress.GiveFeedback(effect);
     }
 }

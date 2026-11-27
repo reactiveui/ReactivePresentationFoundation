@@ -9,7 +9,7 @@ namespace RPF.Platform.Windows;
 /// <summary>Provides the host's window services over Win32.</summary>
 internal sealed partial class WindowsNativeWindowBackend : INativeWindowBackend, IHiddenNativeWindowBackend, IWin32OwnedHiddenWindowBackend,
     IWin32WindowHandleProvider, IWin32WindowOwnerBackend, INativeWindowSizeConstraintsBackend, INativeWindowResizeBackend, INativeCursorBackend, INativeWindowStateBackend,
-    INativeInputLanguageBackend, IDisposable
+    INativeInputLanguageBackend, INativeDragDropBackend, IDisposable
 {
     /// <summary>The status for an unknown window handle.</summary>
     private const int InvalidHandle = -1;
@@ -44,6 +44,7 @@ internal sealed partial class WindowsNativeWindowBackend : INativeWindowBackend,
     /// <inheritdoc />
     public void Dispose()
     {
+        ShutDownDragDrop();
         foreach (var window in _windows.Values)
         {
             window.Dispose();
