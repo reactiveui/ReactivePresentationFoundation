@@ -180,6 +180,7 @@ internal static class WindowsMetricMapping
         SystemMetric.WheelScrollLines => new(WindowsMetricKind.ParameterInteger, SPI.GetWheelScrollLines),
         SystemMetric.KeyboardDelay => new(WindowsMetricKind.ParameterInteger, SPI.GetKeyboardDelay),
         SystemMetric.KeyboardSpeed => new(WindowsMetricKind.ParameterInteger, SPI.GetKeyboardSpeed),
+        SystemMetric.KeyboardCues => new(WindowsMetricKind.ParameterBoolean, SPI.GetKeyboardCues),
         SystemMetric.MouseHoverTime => new(WindowsMetricKind.ParameterInteger, SPI.GetMouseHoverTime),
         SystemMetric.MouseHoverWidth => new(WindowsMetricKind.ParameterPixels, SPI.GetMouseHoverWidth),
         SystemMetric.MouseHoverHeight => new(WindowsMetricKind.ParameterPixels, SPI.GetMouseHoverHeight),
@@ -284,6 +285,9 @@ internal static class WindowsMetricMapping
 
         /// <summary>The action SPI_GETKEYBOARDDELAY of SystemParametersInfo.</summary>
         internal const uint GetKeyboardDelay = 0x0016;
+
+        /// <summary>The action SPI_GETKEYBOARDCUES of SystemParametersInfo.</summary>
+        internal const uint GetKeyboardCues = 0x100A;
 
         /// <summary>The action SPI_GETICONTITLELOGFONT of SystemParametersInfo.</summary>
         internal const uint GetIconTitleLogFont = 0x001F;

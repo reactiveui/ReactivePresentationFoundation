@@ -113,6 +113,22 @@ public abstract partial class MenuBase
         return false;
     }
 
+    /// <inheritdoc/>
+    protected override void OnIsKeyboardFocusWithinChanged(DependencyPropertyChangedEventArgs e)
+    {
+        base.OnIsKeyboardFocusWithinChanged(e);
+
+        // As WPF does: the cues show when the keyboard moved focus into the menu, and go when focus leaves it.
+        if (!IsKeyboardFocusWithin)
+        {
+            KeyboardNavigation.EnableKeyboardCues(this, enable: false);
+        }
+        else if (KeyboardNavigation.IsKeyboardMostRecentInputDevice())
+        {
+            KeyboardNavigation.EnableKeyboardCues(this, enable: true);
+        }
+    }
+
     /// <summary>Determines whether an element is the window of a popup, such as the window that shows a submenu.</summary>
     /// <param name="element">The element.</param>
     /// <returns>Whether the element is a popup window.</returns>

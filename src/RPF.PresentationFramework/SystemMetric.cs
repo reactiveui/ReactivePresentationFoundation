@@ -84,6 +84,9 @@ public enum SystemMetric
     /// <summary>The speed of a repeating key, as the keyboard speed setting of Windows: 0 (about 2.5 per second) to 31 (about 30 per second).</summary>
     KeyboardSpeed,
 
+    /// <summary>Whether the cues of the keyboard, such as the underlined access keys and the focus visual, are always shown.</summary>
+    KeyboardCues,
+
     /// <summary>The width of the text caret.</summary>
     CaretWidth,
 

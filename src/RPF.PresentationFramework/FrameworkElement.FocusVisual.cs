@@ -25,6 +25,7 @@ public partial class FrameworkElement : RPF.Presentation.IFocusVisualProvider
         CursorQuery.Register(typeof(FrameworkElement));
         EventManager.RegisterClassHandler(typeof(FrameworkElement), ToolTipOpeningEvent, new ToolTipEventHandler(static (sender, e) => ((FrameworkElement)sender).OnToolTipOpening(e)));
         EventManager.RegisterClassHandler(typeof(FrameworkElement), ToolTipClosingEvent, new ToolTipEventHandler(static (sender, e) => ((FrameworkElement)sender).OnToolTipClosing(e)));
+        KeyboardNavigation.RegisterClassHandlers(typeof(FrameworkElement));
         AllowDropProperty.OverrideMetadata(typeof(FrameworkElement), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
         FocusVisualStyleProperty = DependencyProperty.Register(
             nameof(FocusVisualStyle),
@@ -53,8 +54,7 @@ public partial class FrameworkElement : RPF.Presentation.IFocusVisualProvider
     /// <returns>The cue visual, or null when the current modality or style suppresses it.</returns>
     Visual? RPF.Presentation.IFocusVisualProvider.CreateFocusVisual()
     {
-        if ((!Input.Keyboard.MostRecentInputWasKeyboard && !SystemParameters.KeyboardCues) ||
-            !IsKeyboardFocused || ResolveFocusVisualStyle() is not { } style)
+        if (!KeyboardNavigation.IsFocusVisualShown(this) || !IsKeyboardFocused || ResolveFocusVisualStyle() is not { } style)
         {
             return null;
         }

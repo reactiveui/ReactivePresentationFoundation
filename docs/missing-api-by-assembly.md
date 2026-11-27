@@ -1411,7 +1411,7 @@ The ReachFramework `PrintTicket` prerequisite supports XML and its strongly type
 
 ### System.Windows.Interop
 - `System.Windows.Interop.ActiveXHost` (class) - 0 members (partial: the type exists; hosting an ActiveX control throws `PlatformNotSupportedException`, also on Windows)
-- `System.Windows.Interop.HwndHost` (class) - 0 members (partial: the element and its virtual members exist; no native child window is created or hosted on any platform)
+- `System.Windows.Interop.HwndHost` (class) - 0 members (partial: the element and its virtual members exist; no native child window is created or hosted on any platform. The navigation side is done: as the next tab stop an element that implements IKeyboardInputSink gets TabInto (First, Last, or the direction with Wrapped set), a site gets OnNoMoreTabStops before Tab wraps, and the HwndSource site of a nested sink element moves focus on from it; verification only against Windows.)
 
 ### System.Windows.Markup
 

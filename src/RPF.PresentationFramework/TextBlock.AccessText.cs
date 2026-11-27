@@ -26,7 +26,7 @@ public partial class TextBlock
             return CaptureInlineDecorations(run.TextDecorations, run.Foreground, decorations);
         }
 
-        if (!(bool)run.GetValue(KeyboardNavigation.ShowKeyboardCuesProperty)!)
+        if (!KeyboardNavigation.GetShowKeyboardCues(run))
         {
             return decorations;
         }
@@ -74,7 +74,7 @@ public partial class TextBlock
         var keyDecorations = decorations;
         var ownDecorations = mnemonic.TextDecorations;
         if (!mnemonic.HasNonDefaultValueSource(Inline.TextDecorationsProperty) &&
-            (bool)mnemonic.GetValue(KeyboardNavigation.ShowKeyboardCuesProperty)!)
+            KeyboardNavigation.GetShowKeyboardCues(mnemonic))
         {
             ownDecorations = System.Windows.TextDecorations.Underline;
         }

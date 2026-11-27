@@ -84,6 +84,9 @@ public static partial class Keyboard
     [ThreadStatic]
     private static bool _mostRecentInputWasKeyboard;
 
+    /// <summary>Occurs when pointer input becomes the most recent input modality, on the thread that received it.</summary>
+    internal static event EventHandler? PointerInputDetected;
+
     /// <summary>Gets the element with keyboard focus.</summary>
 #nullable disable annotations
     public static IInputElement FocusedElement => _focusedElement;
@@ -161,6 +164,7 @@ public static partial class Keyboard
     {
         _mostRecentInputWasKeyboard = false;
         InvalidateFocusedVisual();
+        PointerInputDetected?.Invoke(null, EventArgs.Empty);
     }
 
     /// <summary>Checks focus eligibility through enabled visual ancestors.</summary>
@@ -531,7 +535,7 @@ public static partial class Keyboard
         {
             if (element is UIElement visual)
             {
-                visual.InvalidateVisual();
+                visual.InvalidateRenderOnly();
             }
         }
         catch (Exception exception)
@@ -641,7 +645,7 @@ public static partial class Keyboard
             return;
         }
 
-        visual.InvalidateVisual();
+        visual.InvalidateRenderOnly();
     }
 
     /// <summary>Clears a still-current target invalidated by any focus callback.</summary>

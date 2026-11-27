@@ -64,15 +64,15 @@ public sealed class KeyboardNavigationDirectionalTests
         await Assert.That(fixture.First.PredictFocus(FocusNavigationDirection.Up)).IsSameReferenceAs(fixture.Last);
     }
 
-    /// <summary>Verifies navigation from inside a container without directional navigation returns null and its content is skipped.</summary>
+    /// <summary>MoveNext of WPF: a container without directional navigation excludes its own subtree only, so its content navigates inside and out, and is not entered from outside.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task NoneNeitherLeavesNorIsEntered()
+    public async Task NoneExcludesItsOwnSubtreeOnly()
     {
         var fixture = new Fixture(KeyboardNavigationMode.None);
 
-        await Assert.That(fixture.First.PredictFocus(FocusNavigationDirection.Down)).IsNull();
-        await Assert.That(fixture.Last.PredictFocus(FocusNavigationDirection.Down)).IsNull();
+        await Assert.That(fixture.First.PredictFocus(FocusNavigationDirection.Down)).IsSameReferenceAs(fixture.Middle);
+        await Assert.That(fixture.Last.PredictFocus(FocusNavigationDirection.Down)).IsSameReferenceAs(fixture.OutsideFirst);
         await Assert.That(fixture.OutsideFirst.PredictFocus(FocusNavigationDirection.Up)).IsNull();
     }
 

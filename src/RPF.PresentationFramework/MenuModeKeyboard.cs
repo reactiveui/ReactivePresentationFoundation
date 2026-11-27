@@ -121,6 +121,7 @@ internal static class MenuModeKeyboard
             return;
         }
 
+        KeyboardNavigation.EnableKeyboardCues(key.Source as DependencyObject, enable: true);
         var source = key.Source is Visual visual ? PresentationSource.FromVisual(visual) : null;
         for (var index = menus.Count - 1; index >= 0; index--)
         {

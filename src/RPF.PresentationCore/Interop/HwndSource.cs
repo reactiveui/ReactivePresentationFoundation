@@ -19,6 +19,18 @@ public class HwndSource : PresentationSource, IDisposable, IWin32Window, IKeyboa
     /// <summary>Stores the distance between synthetic window handles.</summary>
     private const int HandleStep = 4;
 
+    /// <summary>The message WM_CHAR.</summary>
+    private const int WindowMessageChar = 0x102;
+
+    /// <summary>The message WM_DEADCHAR.</summary>
+    private const int WindowMessageDeadChar = 0x103;
+
+    /// <summary>The message WM_SYSCHAR.</summary>
+    private const int WindowMessageSysChar = 0x106;
+
+    /// <summary>The message WM_SYSDEADCHAR.</summary>
+    private const int WindowMessageSysDeadChar = 0x107;
+
     /// <summary>Stores the last synthetic window handle that was issued.</summary>
     private static long _lastHandle = 0x10000;
 
@@ -191,6 +203,9 @@ public class HwndSource : PresentationSource, IDisposable, IWin32Window, IKeyboa
     /// <summary>Gets or sets the site that connects this source to its parent sink.</summary>
     protected IKeyboardInputSite? KeyboardInputSiteCore { get; set; }
 
+    /// <summary>Gets whether the element that has keyboard focus is presented by this source.</summary>
+    private bool HasFocus => Keyboard.GetContainingVisual(Keyboard.FocusedElement) is { } focused && ReferenceEquals(FromVisual(focused), this);
+
     /// <summary>Finds the source of a window handle.</summary>
     /// <param name="hwnd">The window handle.</param>
     /// <returns>The source, or null when no live source owns the handle.</returns>
@@ -287,22 +302,68 @@ public class HwndSource : PresentationSource, IDisposable, IWin32Window, IKeyboa
         return site;
     }
 
-    /// <summary>Offers an accelerator to the window. No native message source exists, so nothing handles it.</summary>
+    /// <summary>Offers an accelerator to the nested sink that has keyboard focus. The window has no native message source, so only the nested sinks can take it.</summary>
     /// <param name="msg">The keyboard message.</param>
     /// <param name="modifiers">The active modifier keys.</param>
-    /// <returns>Always false.</returns>
-    protected virtual bool TranslateAcceleratorCore(ref MSG msg, ModifierKeys modifiers) => false;
+    /// <returns>Whether the nested sink with focus handled the accelerator.</returns>
+    protected virtual bool TranslateAcceleratorCore(ref MSG msg, ModifierKeys modifiers)
+    {
+        if (HasFocus)
+        {
+            return false;
+        }
 
-    /// <summary>Moves focus into the window. No native focus exists, so nothing takes it.</summary>
+        foreach (var site in _childSites)
+        {
+            if (site.Sink.HasFocusWithin())
+            {
+                return site.Sink.TranslateAccelerator(ref msg, modifiers);
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Moves focus into the root element of the window, to its first or last stop for a first or last request.</summary>
     /// <param name="request">The traversal request.</param>
-    /// <returns>Always false.</returns>
-    protected virtual bool TabIntoCore(TraversalRequest request) => false;
+    /// <returns>Whether the root element took focus.</returns>
+    protected virtual bool TabIntoCore(TraversalRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return base.RootVisual is UIElement root && root.MoveFocus(request);
+    }
 
-    /// <summary>Offers an access key to the window.</summary>
+    /// <summary>Offers an access key to the window, and then to the nested sinks.</summary>
     /// <param name="msg">The keyboard message.</param>
     /// <param name="modifiers">The active modifier keys.</param>
-    /// <returns>Always false.</returns>
-    protected virtual bool OnMnemonicCore(ref MSG msg, ModifierKeys modifiers) => false;
+    /// <returns>Whether an access key of the window or of a nested sink took the key.</returns>
+    /// <exception cref="ArgumentException">The message is not a key message.</exception>
+    protected virtual bool OnMnemonicCore(ref MSG msg, ModifierKeys modifiers)
+    {
+        if (msg.message is WindowMessageSysChar or WindowMessageSysDeadChar)
+        {
+            var text = new string((char)msg.wParam, 1);
+            if (AccessKeyManager.IsKeyRegistered(this, text))
+            {
+                _ = AccessKeyManager.ProcessKey(this, text, isMultiple: false);
+                return true;
+            }
+        }
+        else if (msg.message is not (WindowMessageChar or WindowMessageDeadChar))
+        {
+            throw new ArgumentException("The message is not a key message.", nameof(msg));
+        }
+
+        foreach (var site in _childSites)
+        {
+            if (site.Sink.OnMnemonic(ref msg, modifiers))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     /// <summary>Offers a character to the window.</summary>
     /// <param name="msg">The keyboard message.</param>
@@ -310,9 +371,25 @@ public class HwndSource : PresentationSource, IDisposable, IWin32Window, IKeyboa
     /// <returns>Always false.</returns>
     protected virtual bool TranslateCharCore(ref MSG msg, ModifierKeys modifiers) => false;
 
-    /// <summary>Reports whether keyboard focus is inside the window.</summary>
-    /// <returns>Always false.</returns>
-    protected virtual bool HasFocusWithinCore() => false;
+    /// <summary>Reports whether keyboard focus is inside the window or inside one of its nested sinks.</summary>
+    /// <returns>Whether keyboard focus is inside.</returns>
+    protected virtual bool HasFocusWithinCore()
+    {
+        if (HasFocus)
+        {
+            return true;
+        }
+
+        foreach (var site in _childSites)
+        {
+            if (site.Sink.HasFocusWithin())
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     /// <summary>Applies the window creation values to parameters.</summary>
     /// <param name="parameters">The parameters to fill.</param>
@@ -364,6 +441,6 @@ public class HwndSource : PresentationSource, IDisposable, IWin32Window, IKeyboa
         }
 
         /// <inheritdoc/>
-        public bool OnNoMoreTabStops(TraversalRequest request) => false;
+        public bool OnNoMoreTabStops(TraversalRequest request) => sink is UIElement element && element.MoveFocus(request);
     }
 }

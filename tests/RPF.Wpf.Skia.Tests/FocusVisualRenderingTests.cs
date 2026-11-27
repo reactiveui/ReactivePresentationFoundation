@@ -33,7 +33,9 @@ public sealed class FocusVisualRenderingTests
         _ = target.Focus();
 
         using var programmatic = Render(target, extent);
-        target.RaiseEvent(new KeyEventArgs(Key.Tab) { RoutedEvent = UIElement.KeyDownEvent });
+
+        // A key reaches keyboard navigation through the input manager, as input from a host does.
+        _ = InputManager.Current.ProcessInput(new KeyEventArgs(Key.Tab) { RoutedEvent = Keyboard.KeyDownEvent, Source = target });
         using var keyboard = Render(target, extent);
         target.FocusVisualStyle = null;
         using var suppressed = Render(target, extent);

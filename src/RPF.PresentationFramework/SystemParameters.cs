@@ -173,6 +173,9 @@ public static class SystemParameters
     /// <summary>The portable default for <see cref="KanjiWindowHeight"/>.</summary>
     private const double KanjiWindowHeightDefault = 0;
 
+    /// <summary>The portable default for <see cref="KeyboardCues"/>.</summary>
+    private const bool KeyboardCuesDefault = false;
+
     /// <summary>The portable default for <see cref="KeyboardDelay"/>.</summary>
     private const int KeyboardDelayDefault = 1;
 
@@ -396,8 +399,8 @@ public static class SystemParameters
     public static ResourceKey FocusVisualStyleKey { get; } = new SystemResourceKey(nameof(FocusVisualStyleKey));
 
     /// <summary>Gets whether focus cues should remain visible independently of the latest input device.</summary>
-    /// <remarks>Portable backends default to input-modality behavior because no Windows system setting exists on Linux.</remarks>
-    public static bool KeyboardCues => false;
+    /// <remarks>A platform that has the setting supplies it; the others default to input-modality behavior.</remarks>
+    public static bool KeyboardCues => SystemMetrics.GetBoolean(RPF.Presentation.SystemMetric.KeyboardCues, KeyboardCuesDefault);
 
     /// <summary>Gets the value of Border.</summary>
     public static int Border => BorderDefault;

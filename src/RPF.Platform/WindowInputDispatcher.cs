@@ -935,7 +935,9 @@ internal sealed partial class WindowInputDispatcher(UIElement root)
             Handled = preview.Handled,
         };
         Stage(target, args);
-        if (input.Kind != 1 || key != Key.Tab || args.Handled)
+
+        // A framework element that received the key was navigated by the key driver of the keyboard navigation in the post-process stage of the input manager.
+        if (input.Kind != 1 || key != Key.Tab || args.Handled || target is FrameworkElement or FrameworkContentElement)
         {
             return;
         }

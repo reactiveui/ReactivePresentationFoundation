@@ -160,20 +160,6 @@ public partial class ScrollViewer
         return visual;
     }
 
-    /// <summary>Gets the bounds of an element in the coordinates of its visual root.</summary>
-    /// <param name="element">The element.</param>
-    /// <returns>The bounds, or empty when the element is not a visual.</returns>
-    private static Rect GetRectangle(DependencyObject element)
-    {
-        if (element is not UIElement visual)
-        {
-            return Rect.Empty;
-        }
-
-        var origin = ScrollMetrics.OffsetWithin(GetVisualRoot(visual)!, visual);
-        return new(origin.X, origin.Y, visual.RenderSize.Width, visual.RenderSize.Height);
-    }
-
     /// <summary>Moves the focus to the element in the direction of an arrow key when it is in the viewport, scrolling to reach it otherwise.</summary>
     /// <param name="e">The key event.</param>
     /// <param name="viewport">The scroll content presenter of the template.</param>
@@ -238,6 +224,6 @@ public partial class ScrollViewer
             elementRoot = GetVisualRoot(element);
         }
 
-        return element is not null && GetRectangle(scp).IntersectsWith(GetRectangle(element));
+        return element is not null && KeyboardNavigation.GetRectangle(scp).IntersectsWith(KeyboardNavigation.GetRectangle(element));
     }
 }

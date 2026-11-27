@@ -54,6 +54,7 @@ internal static partial class SystemMetrics
         SystemMetric.WheelScrollLines => nameof(SystemParameters.WheelScrollLines),
         SystemMetric.KeyboardDelay => nameof(SystemParameters.KeyboardDelay),
         SystemMetric.KeyboardSpeed => nameof(SystemParameters.KeyboardSpeed),
+        SystemMetric.KeyboardCues => nameof(SystemParameters.KeyboardCues),
         SystemMetric.CaretWidth => nameof(SystemParameters.CaretWidth),
         SystemMetric.SwapButtons => nameof(SystemParameters.SwapButtons),
         SystemMetric.IsMousePresent => nameof(SystemParameters.IsMousePresent),

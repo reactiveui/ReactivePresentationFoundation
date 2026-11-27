@@ -4,7 +4,7 @@
 namespace System.Windows.Input;
 
 /// <summary>Provides attached properties and services for keyboard focus navigation.</summary>
-public sealed class KeyboardNavigation
+public sealed partial class KeyboardNavigation
 {
     /// <summary>Identifies the attached tab-order property.</summary>
     public static readonly DependencyProperty TabIndexProperty = DependencyProperty.RegisterAttached(
@@ -56,21 +56,7 @@ public sealed class KeyboardNavigation
         "ShowKeyboardCues",
         typeof(bool),
         typeof(KeyboardNavigation),
-        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits | FrameworkPropertyMetadataOptions.AffectsRender, OnKeyboardCuesChanged));
-
-    /// <summary>Divides dimensions into center coordinates.</summary>
-    private const double CenterDivisor = 2;
-
-    /// <summary>Stores the process-local navigation service.</summary>
-    private static readonly KeyboardNavigation Current = new();
-
-    /// <summary>Remembers the most recently traversed target of Once containers without retaining containers.</summary>
-    private readonly Runtime.CompilerServices.ConditionalWeakTable<DependencyObject, ActiveElement> _activeElements = new();
-
-    /// <summary>Initializes a new instance of the <see cref="KeyboardNavigation"/> class.</summary>
-    private KeyboardNavigation()
-    {
-    }
+        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits | FrameworkPropertyMetadataOptions.AffectsRender, OnKeyboardCuesChanged, CoerceKeyboardCues));
 
     /// <summary>Gets the tab-order value assigned to an element.</summary>
     /// <param name="element">The element.</param>
@@ -165,14 +151,7 @@ public sealed class KeyboardNavigation
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(request);
         source.VerifyAccess();
-        var target = Select(source, request.FocusNavigationDirection, request.Wrapped);
-        if (target is null)
-        {
-            return false;
-        }
-
-        var focused = Keyboard.Focus(target);
-        return ReferenceEquals(focused, target) || IsWithin(target, Keyboard.GetContainingVisual(focused));
+        return Current.Navigate(source, request, Keyboard.Modifiers, firstElement: null);
     }
 
     /// <summary>Predicts a directional focus target without modifying focus.</summary>
@@ -184,7 +163,7 @@ public sealed class KeyboardNavigation
         ArgumentNullException.ThrowIfNull(source);
         source.VerifyAccess();
         ValidateDirectional(direction);
-        return SelectDirectional(source, direction);
+        return Current.PredictFocusedElement(source, direction);
     }
 
     /// <summary>Refreshes the retained text geometry when inherited keyboard cues change.</summary>
@@ -202,26 +181,25 @@ public sealed class KeyboardNavigation
         }
     }
 
-    /// <summary>Selects a target for the requested navigation operation.</summary>
+    /// <summary>Selects a logical target for the modifiers of the key that asked for it.</summary>
     /// <param name="source">The navigation origin.</param>
-    /// <param name="direction">The requested direction.</param>
+    /// <param name="direction">The requested logical direction.</param>
     /// <param name="wrapped">Whether the request has already crossed a boundary.</param>
+    /// <param name="modifiers">The modifier keys; Control selects Ctrl+Tab navigation.</param>
     /// <returns>The selected target, or null.</returns>
-    private static IInputElement? Select(DependencyObject source, FocusNavigationDirection direction, bool wrapped) => direction switch
+    private static IInputElement? SelectLogical(DependencyObject source, FocusNavigationDirection direction, bool wrapped, ModifierKeys modifiers)
     {
-        FocusNavigationDirection.Next or FocusNavigationDirection.Previous or FocusNavigationDirection.First or FocusNavigationDirection.Last =>
-            SelectLogical(source, direction, wrapped),
-        FocusNavigationDirection.Left or FocusNavigationDirection.Right or FocusNavigationDirection.Up or FocusNavigationDirection.Down =>
-            SelectDirectional(source, direction),
-        _ => throw new InvalidEnumArgumentException(nameof(direction), (int)direction, typeof(FocusNavigationDirection)),
-    };
+        var property = (modifiers & ModifierKeys.Control) != 0 ? ControlTabNavigationProperty : TabNavigationProperty;
+        return SelectLogical(source, direction, wrapped, property);
+    }
 
     /// <summary>Selects a target in stable tab-index and visual order.</summary>
     /// <param name="source">The navigation origin.</param>
     /// <param name="direction">The requested logical direction.</param>
     /// <param name="wrapped">Whether the request has already crossed a boundary.</param>
+    /// <param name="property">The active navigation-mode property.</param>
     /// <returns>The selected target, or null.</returns>
-    private static IInputElement? SelectLogical(DependencyObject source, FocusNavigationDirection direction, bool wrapped)
+    private static IInputElement? SelectLogical(DependencyObject source, FocusNavigationDirection direction, bool wrapped, DependencyProperty property)
     {
         var sourceVisual = ContainingVisual(source);
         if (sourceVisual is null)
@@ -231,9 +209,6 @@ public sealed class KeyboardNavigation
 
         var current = source as IInputElement;
         var backwards = direction is FocusNavigationDirection.Previous or FocusNavigationDirection.Last;
-        var property = (Keyboard.Modifiers & ModifierKeys.Control) != 0 ? ControlTabNavigationProperty : TabNavigationProperty;
-        RememberOnceAncestors(current, property);
-
         if (direction is FocusNavigationDirection.First or FocusNavigationDirection.Last)
         {
             var descendants = BuildSequence(sourceVisual, property, current, backwards, includeContainer: true);
@@ -399,12 +374,18 @@ public sealed class KeyboardNavigation
         var mode = boundary is null ? GetMode(root, property) : GetMode(boundary, property);
         if (mode == KeyboardNavigationMode.Cycle || boundary is null)
         {
+            Current._passedLogicalEdge = mode != KeyboardNavigationMode.Cycle;
             return backwards ? sequence[^1] : sequence[0];
         }
 
-        return mode == KeyboardNavigationMode.Contained
-            ? SelectContainedEdge(root, property, current, backwards, wrapped)
-            : SelectOuterEdge(root, property, current, backwards);
+        if (mode != KeyboardNavigationMode.Contained)
+        {
+            return SelectOuterEdge(root, property, current, backwards);
+        }
+
+        var contained = SelectContainedEdge(root, property, current, backwards, wrapped);
+        Current._passedLogicalEdge = contained is not null;
+        return contained;
     }
 
     /// <summary>Selects the root fallback used by an unwrapped Contained request.</summary>
@@ -442,75 +423,6 @@ public sealed class KeyboardNavigation
         var outerIndex = IndexOf(outer, current);
         var next = backwards ? outerIndex - 1 : outerIndex + 1;
         return (uint)next < (uint)outer.Count ? outer[next] : null;
-    }
-
-    /// <summary>Selects a target from arranged geometry.</summary>
-    /// <param name="source">The navigation origin.</param>
-    /// <param name="direction">The requested directional movement.</param>
-    /// <returns>The selected element, or null.</returns>
-    private static UIElement? SelectDirectional(DependencyObject source, FocusNavigationDirection direction)
-    {
-        ValidateDirectional(direction);
-        var sourceVisual = ContainingVisual(source);
-        if (sourceVisual is null)
-        {
-            return null;
-        }
-
-        if (sourceVisual is not UIElement current)
-        {
-            return null;
-        }
-
-        if (IsInsideContainerWithoutDirectionalNavigation(sourceVisual))
-        {
-            return null;
-        }
-
-        var root = Root(sourceVisual);
-        var boundary = FindRestrictingAncestor(sourceVisual, DirectionalNavigationProperty);
-        var container = boundary ?? root;
-        var candidates = new List<UIElement>();
-        CollectDirectional(container, candidates, includeContainer: true);
-        var selected = FindDirectionalCandidate(candidates, current, direction);
-        return selected is not null || GetMode(container, DirectionalNavigationProperty) != KeyboardNavigationMode.Cycle
-            ? selected
-            : SelectDirectionalWrap(candidates, current, direction);
-    }
-
-    /// <summary>Finds the best candidate in the requested half-plane.</summary>
-    /// <param name="candidates">The eligible candidates.</param>
-    /// <param name="current">The current element.</param>
-    /// <param name="direction">The requested direction.</param>
-    /// <returns>The best candidate, or null.</returns>
-    private static UIElement? FindDirectionalCandidate(List<UIElement> candidates, UIElement current, FocusNavigationDirection direction)
-    {
-        var origin = AbsoluteBounds(current);
-        UIElement? selected = null;
-        var best = (Primary: double.PositiveInfinity, Perpendicular: double.PositiveInfinity, Distance: double.PositiveInfinity, Order: int.MaxValue);
-        for (var order = 0; order < candidates.Count; order++)
-        {
-            var candidate = candidates[order];
-            if (ReferenceEquals(candidate, current))
-            {
-                continue;
-            }
-
-            var bounds = AbsoluteBounds(candidate);
-            if (!TryDirectionalScore(origin, bounds, direction, out var primary, out var perpendicular, out var distance))
-            {
-                continue;
-            }
-
-            var score = (primary, perpendicular, distance, order);
-            if (score.CompareTo(best) < 0)
-            {
-                best = score;
-                selected = candidate;
-            }
-        }
-
-        return selected;
     }
 
     /// <summary>Builds one logical navigation sequence using container boundaries.</summary>
@@ -613,99 +525,35 @@ public sealed class KeyboardNavigation
         var inner = BuildSequence(group, property, current, backwards, includeContainer: own is not null);
         return mode != KeyboardNavigationMode.Once || inner.Count == 0
             ? inner
-            : [SelectOnceTarget(group, inner, current, backwards)];
+            : [SelectOnceTarget(group, property, inner, current, backwards)];
     }
 
     /// <summary>Selects the sole representative of a Once group.</summary>
     /// <param name="group">The Once group.</param>
+    /// <param name="property">The active navigation-mode property.</param>
     /// <param name="inner">The eligible group targets.</param>
     /// <param name="current">The current focused element.</param>
     /// <param name="backwards">Whether the group is entered backwards.</param>
     /// <returns>The group representative.</returns>
-    private static IInputElement SelectOnceTarget(Visual group, List<IInputElement> inner, IInputElement? current, bool backwards)
+    private static IInputElement SelectOnceTarget(Visual group, DependencyProperty property, List<IInputElement> inner, IInputElement? current, bool backwards)
     {
         if (current is not null && IndexOf(inner, current) >= 0)
         {
             return current;
         }
 
-        return TryGetRememberedTarget(group, inner) ?? (backwards ? inner[^1] : inner[0]);
+        return TryGetRememberedTarget(group, property, inner) ?? (backwards ? inner[^1] : inner[0]);
     }
 
     /// <summary>Gets a still-valid remembered target for a Once group.</summary>
     /// <param name="group">The Once group.</param>
+    /// <param name="property">The active navigation-mode property.</param>
     /// <param name="inner">The current eligible targets.</param>
     /// <returns>The remembered target, or null.</returns>
-    private static IInputElement? TryGetRememberedTarget(Visual group, List<IInputElement> inner)
+    private static IInputElement? TryGetRememberedTarget(Visual group, DependencyProperty property, List<IInputElement> inner)
     {
-        if (!Current._activeElements.TryGetValue(group, out var active) || !active.Target.TryGetTarget(out var remembered))
-        {
-            return null;
-        }
-
+        var remembered = GetActiveElement(group, property) as IInputElement;
         return IndexOf(inner, remembered) >= 0 ? remembered : null;
-    }
-
-    /// <summary>Remembers a target when traversal leaves a Once container.</summary>
-    /// <param name="current">The focused element.</param>
-    /// <param name="property">The active navigation-mode property.</param>
-    private static void RememberOnceAncestors(IInputElement? current, DependencyProperty property)
-    {
-        for (var visual = Keyboard.GetContainingVisual(current); visual is not null; visual = visual.ParentVisual)
-        {
-            if (GetMode(visual, property) != KeyboardNavigationMode.Once || current is null)
-            {
-                continue;
-            }
-
-            Current._activeElements.GetValue(visual, static _ => new()).Target.SetTarget(current);
-        }
-    }
-
-    /// <summary>Collects eligible directional targets in visual order.</summary>
-    /// <param name="parent">The current visual.</param>
-    /// <param name="targets">The collected targets.</param>
-    /// <param name="includeContainer">Whether the current visual may be a target.</param>
-    private static void CollectDirectional(Visual parent, List<UIElement> targets, bool includeContainer)
-    {
-        if (parent is UIElement element)
-        {
-            if (element.Visibility != Visibility.Visible || !element.IsEnabled)
-            {
-                return;
-            }
-
-            if (includeContainer && IsCandidate(element))
-            {
-                targets.Add(element);
-            }
-
-            if (GetDirectionalNavigation(element) == KeyboardNavigationMode.None)
-            {
-                return;
-            }
-        }
-
-        foreach (var child in parent.VisualChildren)
-        {
-            CollectDirectional(child, targets, includeContainer: true);
-        }
-    }
-
-    /// <summary>Determines whether a container above a visual has <see cref="KeyboardNavigationMode.None"/> as its directional navigation, which forbids navigating inside it.</summary>
-    /// <param name="start">The visual that starts the navigation.</param>
-    /// <returns>Whether an ancestor of the visual forbids directional navigation.</returns>
-    private static bool IsInsideContainerWithoutDirectionalNavigation(Visual start)
-    {
-        for (var current = start.ParentVisual; current is not null; current = current.ParentVisual)
-        {
-            if (GetMode(current, DirectionalNavigationProperty) == KeyboardNavigationMode.None)
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /// <summary>Finds the nearest restricting container.</summary>
@@ -724,6 +572,11 @@ public sealed class KeyboardNavigation
 
         return null;
     }
+
+    /// <summary>Finds the root of the visual tree of an element.</summary>
+    /// <param name="element">The element.</param>
+    /// <returns>The root visual, or null when the element is not a visual.</returns>
+    private static Visual? TopVisual(DependencyObject element) => ContainingVisual(element) is { } visual ? Root(visual) : null;
 
     /// <summary>Finds the visual root.</summary>
     /// <param name="visual">The starting visual.</param>
@@ -788,108 +641,6 @@ public sealed class KeyboardNavigation
         return false;
     }
 
-    /// <summary>Gets absolute arranged bounds in root coordinates.</summary>
-    /// <param name="element">The arranged element.</param>
-    /// <returns>The root-relative bounds.</returns>
-    private static Rect AbsoluteBounds(UIElement element)
-    {
-        var x = element.Bounds.X;
-        var y = element.Bounds.Y;
-        for (var parent = element.ParentVisual; parent is not null; parent = parent.ParentVisual)
-        {
-            x += parent.Bounds.X;
-            y += parent.Bounds.Y;
-        }
-
-        return new(x, y, element.Bounds.Width, element.Bounds.Height);
-    }
-
-    /// <summary>Calculates deterministic directional ranking values.</summary>
-    /// <param name="origin">The origin bounds.</param>
-    /// <param name="candidate">The candidate bounds.</param>
-    /// <param name="direction">The requested direction.</param>
-    /// <param name="primary">The primary-axis distance.</param>
-    /// <param name="perpendicular">The perpendicular-axis distance.</param>
-    /// <param name="distance">The squared center distance.</param>
-    /// <returns>Whether the candidate is in the requested direction.</returns>
-    private static bool TryDirectionalScore(
-        Rect origin,
-        Rect candidate,
-        FocusNavigationDirection direction,
-        out double primary,
-        out double perpendicular,
-        out double distance)
-    {
-        var originX = origin.X + (origin.Width / CenterDivisor);
-        var originY = origin.Y + (origin.Height / CenterDivisor);
-        var candidateX = candidate.X + (candidate.Width / CenterDivisor);
-        var candidateY = candidate.Y + (candidate.Height / CenterDivisor);
-        var dx = candidateX - originX;
-        var dy = candidateY - originY;
-        var horizontal = direction is FocusNavigationDirection.Left or FocusNavigationDirection.Right;
-        primary = direction switch
-        {
-            FocusNavigationDirection.Left => -dx,
-            FocusNavigationDirection.Right => dx,
-            FocusNavigationDirection.Up => -dy,
-            _ => dy,
-        };
-        perpendicular = Math.Abs(horizontal ? dy : dx);
-        distance = (dx * dx) + (dy * dy);
-        return primary > 0 && double.IsFinite(primary) && double.IsFinite(perpendicular) && double.IsFinite(distance);
-    }
-
-    /// <summary>Selects the opposite extreme for a directional Cycle container.</summary>
-    /// <param name="candidates">The available candidates.</param>
-    /// <param name="current">The current element.</param>
-    /// <param name="direction">The requested direction.</param>
-    /// <returns>The wrapped target, or null.</returns>
-    private static UIElement? SelectDirectionalWrap(List<UIElement> candidates, UIElement current, FocusNavigationDirection direction)
-    {
-        UIElement? result = null;
-        var preferMaximum = PrefersMaximumWrap(direction);
-        var best = preferMaximum ? double.NegativeInfinity : double.PositiveInfinity;
-        foreach (var candidate in candidates)
-        {
-            if (ReferenceEquals(candidate, current))
-            {
-                continue;
-            }
-
-            var bounds = AbsoluteBounds(candidate);
-            var value = DirectionalCenter(bounds, direction);
-            if (IsBetterWrap(value, best, preferMaximum))
-            {
-                best = value;
-                result = candidate;
-            }
-        }
-
-        return result;
-    }
-
-    /// <summary>Gets the center coordinate on the active navigation axis.</summary>
-    /// <param name="bounds">The candidate bounds.</param>
-    /// <param name="direction">The requested direction.</param>
-    /// <returns>The active-axis center.</returns>
-    private static double DirectionalCenter(Rect bounds, FocusNavigationDirection direction) =>
-        direction is FocusNavigationDirection.Left or FocusNavigationDirection.Right
-            ? bounds.X + (bounds.Width / CenterDivisor)
-            : bounds.Y + (bounds.Height / CenterDivisor);
-
-    /// <summary>Checks whether wrapping seeks the greatest coordinate.</summary>
-    /// <param name="direction">The requested direction.</param>
-    /// <returns>Whether the greatest coordinate is preferred.</returns>
-    private static bool PrefersMaximumWrap(FocusNavigationDirection direction) =>
-        direction is FocusNavigationDirection.Left or FocusNavigationDirection.Up;
-
-    /// <summary>Checks whether a wrapped coordinate is preferable.</summary>
-    /// <param name="value">The candidate coordinate.</param>
-    /// <param name="best">The current best coordinate.</param>
-    /// <param name="preferMaximum">Whether the greatest coordinate wins.</param>
-    /// <returns>Whether the candidate wins.</returns>
-    private static bool IsBetterWrap(double value, double best, bool preferMaximum) => preferMaximum ? value > best : value < best;
-
     /// <summary>Gets one validated navigation mode.</summary>
     /// <param name="element">The property owner.</param>
     /// <param name="property">The navigation-mode property.</param>
@@ -938,17 +689,5 @@ public sealed class KeyboardNavigation
 
         /// <summary>Gets the targets represented by the entry.</summary>
         internal List<IInputElement> Targets { get; } = targets;
-    }
-
-    /// <summary>Stores one weak active-descendant reference.</summary>
-    private sealed class ActiveElement
-    {
-        /// <summary>Initializes a new instance of the <see cref="ActiveElement"/> class.</summary>
-        internal ActiveElement()
-        {
-        }
-
-        /// <summary>Gets the weak active target.</summary>
-        internal WeakReference<IInputElement> Target { get; } = new(null!);
     }
 }
