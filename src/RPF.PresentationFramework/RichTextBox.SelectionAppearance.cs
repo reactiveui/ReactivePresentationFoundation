@@ -22,7 +22,10 @@ public partial class RichTextBox
     private int _pointerAnchor;
 
     /// <summary>Gets the brush that fills the selection, which is the built-in highlight unless the selection brush or opacity was changed.</summary>
-    private Brush SelectionDrawBrush
+    private Brush SelectionDrawBrush => PageSelection?.Fill ?? OwnSelectionBrush;
+
+    /// <summary>Gets the brush that fills the selection of the text box itself.</summary>
+    private Brush OwnSelectionBrush
     {
         get
         {

@@ -13,7 +13,8 @@ namespace System.Windows.Controls;
 /// <summary>Displays paginated documents with zoom, scrolling and page navigation.</summary>
 /// <remarks>
 /// The style of the theme gives the viewer a scroll viewer named PART_ContentHost, which shows a grid of the pages scaled by <see cref="Zoom"/> and scrolled by the offsets.
-/// Thumbnail layout and printing are not available on this platform. For a fixed document, the viewer selects text with the mouse, copies it, and finds it with the find tool bar.
+/// Thumbnail layout and printing are not available on this platform.
+/// For a fixed document and for a flow document, the viewer selects text with the mouse and the keyboard, copies it, and finds it with the find tool bar.
 /// </remarks>
 public partial class DocumentViewer : DocumentViewerBase
 {

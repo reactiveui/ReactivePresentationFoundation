@@ -115,6 +115,7 @@ internal sealed class DocumentTextSurface(FlowDocument document, DocumentAutomat
     {
         FlowDocumentPageViewer viewer => viewer.Selection,
         FlowDocumentReader reader => reader.Selection,
+        DocumentViewer documentViewer => documentViewer.FlowSelection?.Selection,
         _ => null,
     };
 }

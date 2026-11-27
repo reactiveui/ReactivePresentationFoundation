@@ -1742,7 +1742,7 @@ These types exist in RPF but differ from the WPF 11.0.0 reference declaration. E
 - PresentationFramework: `System.Windows.Automation.Peers.ItemsControlAutomationPeer` - kind: `expected abstract class, found class`
 - PresentationFramework: `System.Windows.Automation.Peers.ItemsControlAutomationPeer` - modifier: `C .ctor(System.Windows.Controls.ItemsControl) ~protected`
 - PresentationFramework: `System.Windows.Automation.Peers.ItemsControlAutomationPeer` - modifier: `M System.Windows.Automation.Peers.ItemAutomationPeer CreateItemAutomationPeer(System.Object) ~protected abstract`
-- PresentationFramework: `System.Windows.Controls.FlowDocumentPageViewer` - partial: `Selection` returns a selection that code can read and change; it is not drawn and pointer input does not change it
+- PresentationFramework: `System.Windows.Controls.FlowDocumentPageViewer` - verification only: `Selection` is the live selection of the document, drawn by the page columns and changed by the mouse, the keyboard, find, annotations and the automation text pattern (also in the page modes of `FlowDocumentReader` and for a flow document in a `DocumentViewer`); pages are not turned while a selection is dragged past the viewer edge, as in WPF; not compared on Windows or macOS. See docs/flow-page-selection.md
 - PresentationFramework: `System.Windows.Controls.Primitives.DocumentPageView` - modifier: `M System.Void Dispose() ~protected`
 - PresentationFramework: `System.Windows.Controls.Primitives.DocumentPageView` - modifier: `P System.Boolean IsDisposed[] get ~protected`
 - PresentationFramework: `System.Windows.Data.CollectionContainer` - modifier: `E System.Collections.Specialized.NotifyCollectionChangedEventHandler CollectionChanged ~protected`

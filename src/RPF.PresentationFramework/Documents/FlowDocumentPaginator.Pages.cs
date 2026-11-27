@@ -45,6 +45,9 @@ internal sealed partial class FlowDocumentPaginator
         host.HighlightContainer = _document.TextContainer;
         host.HighlightRangeStart = slab.TextStart;
         host.HighlightRangeEnd = slab.TextEnd;
+        host.PageSelection = _document.PageSelection;
+        host.SelectionEnabled = false;
+        host.Focusable = false;
         Canvas.SetTop(host, -slab.Top);
         var column = new Canvas { Width = _columns.ColumnWidth, Height = Math.Max(1, slab.Height), ClipToBounds = true };
         _ = column.Children.Add(host);

@@ -30,7 +30,7 @@ public partial class DocumentViewer
     internal FindToolBarController FindController => field ??= new(new FixedFindTarget(this));
 
     /// <summary>Gets a value indicating whether text of the document is selected.</summary>
-    internal bool HasFixedSelection => FixedText?.Selection is not null;
+    internal bool HasFixedSelection => FixedText?.Selection is not null || FlowSelection?.HasSelection == true;
 
     /// <summary>Gets the pages that are in view.</summary>
     /// <returns>The page indices, in order.</returns>
@@ -70,6 +70,12 @@ public partial class DocumentViewer
     /// <summary>Copies the selected text of the document to the clipboard.</summary>
     internal void CopyFixedSelection()
     {
+        if (FlowSelection is { } flow)
+        {
+            flow.Copy();
+            return;
+        }
+
         if (FixedText is not { Selection: { } selection } container)
         {
             return;
@@ -192,7 +198,7 @@ public partial class DocumentViewer
     private sealed class FixedFindTarget(DocumentViewer viewer) : IFindTarget
     {
         /// <inheritdoc/>
-        public bool CanFind => viewer.FixedText is not null;
+        public bool CanFind => viewer.FixedText is not null || viewer.FlowSelection is not null;
 
         /// <inheritdoc/>
         public void FocusForFind() => viewer.Focus();
@@ -200,6 +206,11 @@ public partial class DocumentViewer
         /// <inheritdoc/>
         public bool FindAndShow(FindToolBar findToolBar)
         {
+            if (viewer.FlowSelection is { } flow)
+            {
+                return new FlowFindTarget(new FlowViewerFindSurface(viewer, flow)).FindAndShow(findToolBar);
+            }
+
             if (viewer.FixedText is not { } container || container.GetAllRange() is not { } whole)
             {
                 return false;

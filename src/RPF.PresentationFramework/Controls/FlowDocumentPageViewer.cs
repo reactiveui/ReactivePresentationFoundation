@@ -12,7 +12,6 @@ using System.Windows.Media;
 namespace System.Windows.Controls;
 
 /// <summary>Displays a flow document one page at a time.</summary>
-/// <remarks>Pointer input does not select text.</remarks>
 public partial class FlowDocumentPageViewer : DocumentViewerBase
 {
     /// <summary>Identifies the <see cref="Zoom"/> property.</summary>
@@ -52,14 +51,14 @@ public partial class FlowDocumentPageViewer : DocumentViewerBase
         nameof(SelectionBrush),
         typeof(Brush),
         typeof(FlowDocumentPageViewer),
-        new FrameworkPropertyMetadata(SystemColors.HighlightBrush));
+        new FrameworkPropertyMetadata(SystemColors.HighlightBrush, static (d, _) => ((FlowDocumentPageViewer)d).OnSelectionAppearanceChanged()));
 
     /// <summary>Identifies the <see cref="SelectionOpacity"/> property.</summary>
     public static readonly DependencyProperty SelectionOpacityProperty = DependencyProperty.Register(
         nameof(SelectionOpacity),
         typeof(double),
         typeof(FlowDocumentPageViewer),
-        new FrameworkPropertyMetadata(DefaultSelectionOpacity),
+        new FrameworkPropertyMetadata(DefaultSelectionOpacity, static (d, _) => ((FlowDocumentPageViewer)d).OnSelectionAppearanceChanged()),
         static v => v is double opacity && double.IsFinite(opacity) && opacity is >= 0 and <= 1);
 
     /// <summary>Identifies the <see cref="IsSelectionActive"/> property.</summary>
@@ -74,7 +73,7 @@ public partial class FlowDocumentPageViewer : DocumentViewerBase
         nameof(IsInactiveSelectionHighlightEnabled),
         typeof(bool),
         typeof(FlowDocumentPageViewer),
-        new FrameworkPropertyMetadata(false));
+        new FrameworkPropertyMetadata(false, static (d, _) => ((FlowDocumentPageViewer)d).OnSelectionAppearanceChanged()));
 
     /// <summary>Identifies the <see cref="CanIncreaseZoom"/> property.</summary>
     public static readonly DependencyProperty CanIncreaseZoomProperty;
@@ -119,6 +118,7 @@ public partial class FlowDocumentPageViewer : DocumentViewerBase
         Bind(NavigationCommands.IncreaseZoom, static v => v.OnIncreaseZoomCommand(), static v => v.CanIncreaseZoom);
         Bind(NavigationCommands.DecreaseZoom, static v => v.OnDecreaseZoomCommand(), static v => v.CanDecreaseZoom);
         Bind(ApplicationCommands.Find, static v => v.OnFindCommand(), static v => v.FindController.CanShow);
+        RegisterSelectionCommands();
     }
 
     /// <summary>Gets or sets the zoom percentage.</summary>

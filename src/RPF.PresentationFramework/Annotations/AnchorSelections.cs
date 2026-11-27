@@ -16,6 +16,7 @@ internal static class AnchorSelections
         FlowDocumentReader { ActiveViewer: { } active } => Get(active),
         FlowDocumentScrollViewer { Selection: { } scroll } => new FlowAnchorSelection(scroll),
         FlowDocumentPageViewer { Document: not null, Selection: { } page } => new FlowAnchorSelection(page),
+        DocumentViewer documentViewer when documentViewer.FlowSelection?.Selection is { } flowSelection => new FlowAnchorSelection(flowSelection),
         DocumentViewer { FixedText: { } container } => new FixedAnchorSelection(container),
         _ => null,
     };

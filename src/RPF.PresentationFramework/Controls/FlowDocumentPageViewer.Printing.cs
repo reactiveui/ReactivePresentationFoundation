@@ -43,6 +43,7 @@ public partial class FlowDocumentPageViewer
         }
 
         _printingState = new(job, document, false);
+        SelectionController.SetPrinting(true);
         CommandManager.InvalidateRequerySuggested();
         CommandManager.AddPreviewCanExecuteHandler(this, HandlePreviewCanExecute);
         try
@@ -91,6 +92,7 @@ public partial class FlowDocumentPageViewer
         }
 
         _printingState = null;
+        SelectionController.SetPrinting(false);
         CommandManager.RemovePreviewCanExecuteHandler(this, HandlePreviewCanExecute);
         if (Document is FlowDocument document)
         {

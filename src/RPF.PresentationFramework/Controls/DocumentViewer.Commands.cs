@@ -4,6 +4,7 @@
 
 using System.Collections.ObjectModel;
 using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 
@@ -189,6 +190,11 @@ public partial class DocumentViewer
             return;
         }
 
+        if (BeginFlowSelection(e))
+        {
+            return;
+        }
+
         _ = Focus();
         BeginFixedSelection(e.GetPosition(this), e.ClickCount);
         if (_selectionAnchor is null)
@@ -204,6 +210,7 @@ public partial class DocumentViewer
     {
         ArgumentNullException.ThrowIfNull(e);
         base.OnMouseMove(e);
+        FlowSelection?.ExtendSelection(e.GetPosition(this));
         ExtendFixedSelection(e.GetPosition(this));
     }
 
@@ -212,6 +219,7 @@ public partial class DocumentViewer
     {
         ArgumentNullException.ThrowIfNull(e);
         base.OnMouseLeftButtonUp(e);
+        FlowSelection?.EndSelection();
         _selectionAnchor = null;
         if (!IsMouseCaptured)
         {
@@ -226,6 +234,7 @@ public partial class DocumentViewer
     {
         ArgumentNullException.ThrowIfNull(e);
         base.OnLostMouseCapture(e);
+        FlowSelection?.EndSelection();
         _selectionAnchor = null;
     }
 
@@ -278,6 +287,7 @@ public partial class DocumentViewer
         Bind(ApplicationCommands.Copy, static v => v.CopyFixedSelection(), static v => v.HasFixedSelection);
         Bind(ApplicationCommands.SelectAll, static v => v.SelectAllFixedText(), static v => v.FixedText?.GetAllRange() is not null);
         RegisterSelectionCommands();
+        TextEditorCommands.RegisterSelectionCommands(typeof(DocumentViewer));
         Bind(ScrollBar.LineUpCommand, static v => v.OnMoveUpCommand(), static v => v.CanMoveUp);
         Bind(ScrollBar.LineDownCommand, static v => v.OnMoveDownCommand(), static v => v.CanMoveDown);
         Bind(ScrollBar.LineLeftCommand, static v => v.OnMoveLeftCommand(), static v => v.CanMoveLeft);

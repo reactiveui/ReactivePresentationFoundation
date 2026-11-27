@@ -15,10 +15,17 @@ internal static partial class TextEditorCommands
     /// <param name="controlType">The control class.</param>
     internal static void RegisterCaretCommands(Type controlType)
     {
-        CommandManager.RegisterClassCommandBinding(controlType, new(ApplicationCommands.SelectAll, OnSelectAll, OnQueryKeyboardSelection));
-        RegisterMoves(controlType);
+        RegisterSelectionCommands(controlType);
         RegisterDeletions(controlType);
         RegisterBreaksAndTabs(controlType);
+    }
+
+    /// <summary>Registers the commands that select text, which a viewer of a document that cannot be edited handles.</summary>
+    /// <param name="controlType">The control class.</param>
+    internal static void RegisterSelectionCommands(Type controlType)
+    {
+        CommandManager.RegisterClassCommandBinding(controlType, new(ApplicationCommands.SelectAll, OnSelectAll, OnQueryKeyboardSelection));
+        RegisterMoves(controlType);
     }
 
     /// <summary>Gets the editing surface of a text control.</summary>
@@ -28,6 +35,8 @@ internal static partial class TextEditorCommands
     {
         TextBoxBase textBox => textBox.EditSurface,
         PasswordBox passwordBox => passwordBox.EditSurface,
+        FlowDocumentPageViewer pageViewer => pageViewer.SelectionController.Surface,
+        DocumentViewer documentViewer => documentViewer.FlowSelection?.Surface,
         _ => null,
     };
 

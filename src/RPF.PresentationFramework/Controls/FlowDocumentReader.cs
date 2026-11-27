@@ -92,14 +92,14 @@ public partial class FlowDocumentReader : Control
         nameof(SelectionBrush),
         typeof(Brush),
         typeof(FlowDocumentReader),
-        new FrameworkPropertyMetadata(SystemColors.HighlightBrush));
+        new FrameworkPropertyMetadata(SystemColors.HighlightBrush, static (d, _) => ((FlowDocumentReader)d).SyncSelectionAppearance()));
 
     /// <summary>Identifies the <see cref="SelectionOpacity"/> property.</summary>
     public static readonly DependencyProperty SelectionOpacityProperty = DependencyProperty.Register(
         nameof(SelectionOpacity),
         typeof(double),
         typeof(FlowDocumentReader),
-        new FrameworkPropertyMetadata(DefaultSelectionOpacity),
+        new FrameworkPropertyMetadata(DefaultSelectionOpacity, static (d, _) => ((FlowDocumentReader)d).SyncSelectionAppearance()),
         IsOpacity);
 
     /// <summary>Identifies the <see cref="IsSelectionActive"/> property.</summary>
@@ -114,7 +114,7 @@ public partial class FlowDocumentReader : Control
         nameof(IsInactiveSelectionHighlightEnabled),
         typeof(bool),
         typeof(FlowDocumentReader),
-        new FrameworkPropertyMetadata(false));
+        new FrameworkPropertyMetadata(false, static (d, _) => ((FlowDocumentReader)d).SyncSelectionAppearance()));
 
     /// <summary>Identifies the <see cref="PageNumber"/> property.</summary>
     public static readonly DependencyProperty PageNumberProperty;
@@ -293,8 +293,8 @@ public partial class FlowDocumentReader : Control
         set => SetValue(IsInactiveSelectionHighlightEnabledProperty, value);
     }
 
-    /// <summary>Gets the text selection of the scroll viewing mode, or <see langword="null"/> in the page modes or without a document.</summary>
-    public TextSelection? Selection => ViewingMode == FlowDocumentReaderViewingMode.Scroll ? ScrollViewer.Selection : null;
+    /// <summary>Gets the text selection of the displayed document in the viewing mode, or <see langword="null"/> without a document.</summary>
+    public TextSelection? Selection => ViewingMode == FlowDocumentReaderViewingMode.Scroll ? ScrollViewer.Selection : PageViewer.Selection;
 
     /// <summary>Gets the visible composed viewer.</summary>
     internal FrameworkElement? ActiveViewer => _active;
@@ -763,6 +763,7 @@ public partial class FlowDocumentReader : Control
     /// <summary>Shows the viewer for the current viewing mode.</summary>
     private void UpdateActiveViewer()
     {
+        var kept = CaptureSelection();
         FrameworkElement target = ViewingMode == FlowDocumentReaderViewingMode.Scroll ? ScrollViewer : PageViewer;
         PageViewer.SetResourceReference(StyleProperty, ViewingMode == FlowDocumentReaderViewingMode.TwoPage ? TwoPageViewStyleKey : PageViewStyleKey);
         ScrollViewer.SetResourceReference(StyleProperty, ScrollViewStyleKey);
@@ -778,6 +779,7 @@ public partial class FlowDocumentReader : Control
         AttachActive();
         SyncZoom();
         AttachDocument();
+        RestoreSelection(kept);
         InvalidateMeasure();
     }
 

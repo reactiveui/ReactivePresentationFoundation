@@ -456,7 +456,9 @@ public partial class RichTextBox
     /// <summary>Checks whether a cluster intersects the selection.</summary>
     /// <param name = "glyph">The shaped cluster.</param>
     /// <returns>Whether the cluster is selected.</returns>
-    private bool IsSelected(RichGlyph glyph) => IsSelectionVisible && SelectedLength > 0 && glyph.Start < SelectedStart + SelectedLength && glyph.Start + glyph.Length > SelectedStart;
+    private bool IsSelected(RichGlyph glyph) => PageSelection is { } page
+        ? page.Covers(glyph.Start - HighlightOffset, glyph.Length)
+        : IsSelectionVisible && SelectedLength > 0 && glyph.Start < SelectedStart + SelectedLength && glyph.Start + glyph.Length > SelectedStart;
 
     /// <summary>Gets the maximum horizontal document offset.</summary>
     /// <param name = "layout">The current document layout.</param>
