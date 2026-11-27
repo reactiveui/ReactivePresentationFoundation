@@ -265,30 +265,47 @@ public partial class TextBox
             return;
         }
 
-        Clipboard.SetText(SelectedText);
+        _ = TryCopySelection();
     }
 
     /// <inheritdoc/>
     internal override void CutCore()
     {
-        if (IsReadOnly || SelectionLength == 0)
+        if (IsReadOnly || SelectionLength == 0 || !TryCopySelection())
         {
             return;
         }
 
-        CopyCore();
         ReplaceSelection(string.Empty, true);
     }
 
     /// <inheritdoc/>
     internal override void PasteCore()
     {
-        if (IsReadOnly || !Clipboard.ContainsText())
+        if (IsReadOnly)
         {
             return;
         }
 
-        var text = Clipboard.GetText();
+        var source = Clipboard.GetDataObject();
+        var format = source.GetDataPresent(DataFormats.UnicodeText) ? DataFormats.UnicodeText : DataFormats.Text;
+        DataObjectPastingEventArgs pasting;
+        try
+        {
+            pasting = new(source, false, format);
+        }
+        catch (ArgumentException)
+        {
+            // No text is on the clipboard, or it changed while the event was prepared.
+            return;
+        }
+
+        RaiseEvent(pasting);
+        if (pasting.CommandCancelled || pasting.DataObject.GetData(pasting.FormatToApply, true) is not string text)
+        {
+            return;
+        }
+
         if (!AcceptsReturn)
         {
             text = text.Replace("\r", string.Empty, StringComparison.Ordinal).Replace("\n", string.Empty, StringComparison.Ordinal);
@@ -536,6 +553,44 @@ public partial class TextBox
         RaisePendingTextChanged();
         OnSelectionChanged(new());
         InvalidateContent();
+    }
+
+    /// <summary>Publishes the selected text, asking the SettingData and Copying events first.</summary>
+    /// <returns>Whether the text was published, which a handler cancelling the command prevents.</returns>
+    private bool TryCopySelection()
+    {
+        var data = new DataObject();
+        var text = SelectedText;
+        if (ConfirmFormat(data, DataFormats.UnicodeText))
+        {
+            data.SetData(DataFormats.UnicodeText, text, true);
+        }
+
+        if (ConfirmFormat(data, DataFormats.Text))
+        {
+            data.SetData(DataFormats.Text, text, true);
+        }
+
+        var copying = new DataObjectCopyingEventArgs(data, false);
+        RaiseEvent(copying);
+        if (copying.CommandCancelled)
+        {
+            return false;
+        }
+
+        Clipboard.SetDataObject(data, true);
+        return true;
+    }
+
+    /// <summary>Raises the SettingData event for a format about to be added to the copied data.</summary>
+    /// <param name="data">The data object.</param>
+    /// <param name="format">The format.</param>
+    /// <returns>Whether no handler cancelled the format.</returns>
+    private bool ConfirmFormat(IDataObject data, string format)
+    {
+        var setting = new DataObjectSettingDataEventArgs(data, format);
+        RaiseEvent(setting);
+        return !setting.CommandCancelled;
     }
 
     /// <summary>Captures the text and selection of an edit state.</summary>

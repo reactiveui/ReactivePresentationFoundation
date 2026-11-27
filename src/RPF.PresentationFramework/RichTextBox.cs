@@ -309,12 +309,12 @@ public partial class RichTextBox : Primitives.TextBoxBase
     /// <summary>Copies selected text and formatted representations to the clipboard.</summary>
     internal override void CopyCore()
     {
-        if (SelectedLength == 0)
+        if (SelectedLength == 0 || CreateCopyData() is not { } data)
         {
             return;
         }
 
-        Clipboard.SetDataObject(Documents.RichDocumentFormats.CopySelection(Selection));
+        Clipboard.SetDataObject(data, true);
     }
 
     /// <summary>Copies and removes selected text when editing is enabled.</summary>
@@ -325,7 +325,12 @@ public partial class RichTextBox : Primitives.TextBoxBase
             return;
         }
 
-        CopyCore();
+        if (CreateCopyData() is not { } data)
+        {
+            return;
+        }
+
+        Clipboard.SetDataObject(data, true);
         ReplaceSelection(string.Empty);
     }
 
@@ -343,16 +348,30 @@ public partial class RichTextBox : Primitives.TextBoxBase
             return;
         }
 
-        if (data.GetDataPresent(DataFormats.XamlPackage, false) || data.GetDataPresent(DataFormats.Xaml, false)
-            || data.GetDataPresent(DataFormats.Rtf, false) || data.GetDataPresent(DataFormats.Html, false)
-            || data.GetDataPresent(DataFormats.Bitmap, false))
+        DataObjectPastingEventArgs pasting;
+        try
         {
-            PasteFormatted(data);
+            pasting = new(data, false, Documents.RichDocumentFormats.GetPasteApplyFormat(data, true));
         }
-        else if (Clipboard.ContainsText())
+        catch (ArgumentException)
         {
-            ReplaceSelection(FilterInput(Clipboard.GetText()));
+            // Nothing recognizable is on the clipboard, or it changed while the event was prepared.
+            return;
         }
+
+        RaiseEvent(pasting);
+        if (pasting.CommandCancelled)
+        {
+            return;
+        }
+
+        var format = pasting.FormatToApply;
+        if (format != DataFormats.UnicodeText && format != DataFormats.Text && TryPasteFormatted(pasting.DataObject, format, true))
+        {
+            return;
+        }
+
+        PasteText(pasting.DataObject);
     }
 
     /// <summary>Restores the preceding formatted document snapshot.</summary>
@@ -546,14 +565,23 @@ public partial class RichTextBox : Primitives.TextBoxBase
 
     /// <summary>Loads a formatted selection while preserving edit history and typing state.</summary>
     /// <param name="data">The clipboard representations.</param>
-    private void PasteFormatted(IDataObject data)
+    private void PasteFormatted(IDataObject data) => _ = TryPasteFormatted(data, null, false);
+
+    /// <summary>Loads a formatted selection while preserving edit history and typing state.</summary>
+    /// <param name="data">The clipboard representations.</param>
+    /// <param name="format">The first format to try, or null for the richest.</param>
+    /// <param name="richOnly">Whether the plain text formats are left to the caller.</param>
+    /// <returns>Whether a representation was inserted.</returns>
+    private bool TryPasteFormatted(IDataObject data, string? format, bool richOnly)
     {
         VerifyAccess();
         _previous = Capture();
         _editingSelection = true;
+        var pasted = false;
         try
         {
-            if (Documents.RichDocumentFormats.TryLoadSelection(Selection, data))
+            pasted = Documents.RichDocumentFormats.TryLoadSelection(Selection, data, format, richOnly);
+            if (pasted)
             {
                 SelectOffsets(Selection.End.Utf16Offset, 0, true);
             }
@@ -564,6 +592,41 @@ public partial class RichTextBox : Primitives.TextBoxBase
         }
 
         _previous = Capture();
+        return pasted;
+    }
+
+    /// <summary>Creates the clipboard representations of the selection, asking the SettingData and Copying events.</summary>
+    /// <returns>The data object, or null when an event cancelled the command.</returns>
+    private IDataObject? CreateCopyData()
+    {
+        var data = Documents.RichDocumentFormats.CopySelection(Selection, ConfirmDataFormat);
+        var copying = new DataObjectCopyingEventArgs(data, false);
+        RaiseEvent(copying);
+        return copying.CommandCancelled ? null : data;
+    }
+
+    /// <summary>Raises the SettingData event for a format about to be added to the copied data.</summary>
+    /// <param name="data">The data object.</param>
+    /// <param name="format">The format.</param>
+    /// <returns>Whether no handler cancelled the format.</returns>
+    private bool ConfirmDataFormat(IDataObject data, string format)
+    {
+        var setting = new DataObjectSettingDataEventArgs(data, format);
+        RaiseEvent(setting);
+        return !setting.CommandCancelled;
+    }
+
+    /// <summary>Inserts the plain text of a data object, filtered for the editor.</summary>
+    /// <param name="data">The data to paste.</param>
+    private void PasteText(IDataObject data)
+    {
+        var text = data.GetData(DataFormats.UnicodeText, true) as string ?? data.GetData(DataFormats.Text, true) as string;
+        if (text is null)
+        {
+            return;
+        }
+
+        ReplaceSelection(FilterInput(text));
     }
 
     /// <summary>Gets the final insertion scope, leaving a final hyperlink before appended content.</summary>

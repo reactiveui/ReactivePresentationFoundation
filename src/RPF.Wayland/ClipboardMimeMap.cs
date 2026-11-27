@@ -10,6 +10,12 @@ internal static class ClipboardMimeMap
     /// <summary>The MIME type carrying the complete host data object, so copies between host windows lose nothing.</summary>
     internal const string PrivatePacketMime = "application/x-rpf-data-object;version=1";
 
+    /// <summary>The MIME type of a list of file URIs.</summary>
+    private const string UriListMime = "text/uri-list";
+
+    /// <summary>The MIME type GNOME file managers use for copied files: an action line followed by the URIs.</summary>
+    private const string GnomeFilesMime = "x-special/gnome-copied-files";
+
     /// <summary>The MIME type for an encoded bitmap the host wrote.</summary>
     private const string EncodedBitmapMime = "application/x-rpf-bitmap-encoded";
 
@@ -42,6 +48,7 @@ internal static class ClipboardMimeMap
         "Xaml" => ["application/xaml+xml"],
         "XamlPackage" => ["application/vnd.ms-wpf.xaml.package"],
         "Bitmap" => BitmapMimes(data),
+        "FileDrop" => [UriListMime, GnomeFilesMime],
         _ when name.Contains('/') && !name.Contains('\0') => [name],
         _ => [],
     };
@@ -66,9 +73,48 @@ internal static class ClipboardMimeMap
             "application/xaml+xml" => "Xaml",
             "application/vnd.ms-wpf.xaml.package" => "XamlPackage",
             EncodedBitmapMime => "Bitmap",
+            UriListMime or GnomeFilesMime => "FileDrop",
             _ when lower.StartsWith("image/", StringComparison.Ordinal) => "Bitmap",
             _ => mime,
         };
+    }
+
+    /// <summary>Gets the bytes to serve for a MIME type of a format: file lists are written as URI lists, everything else is served as it is.</summary>
+    /// <param name="name">The host format name.</param>
+    /// <param name="mime">The MIME type.</param>
+    /// <param name="data">The host record data.</param>
+    /// <returns>The bytes for the MIME type.</returns>
+    internal static byte[] ExternalPayload(string name, string mime, byte[] data)
+    {
+        if (name != ClipboardFileList.RecordName)
+        {
+            return data;
+        }
+
+        var uris = ClipboardFileList.ToUriList(ClipboardFileList.DecodeRecord(data));
+        if (mime != GnomeFilesMime)
+        {
+            return uris;
+        }
+
+        var lines = Encoding.UTF8.GetString(uris).Replace("\r\n", "\n", StringComparison.Ordinal).TrimEnd('\n');
+        return Encoding.UTF8.GetBytes($"copy\n{lines}");
+    }
+
+    /// <summary>Gets the host record data for the bytes received for a MIME type: URI lists become file lists, everything else is kept.</summary>
+    /// <param name="mime">The MIME type.</param>
+    /// <param name="data">The received bytes.</param>
+    /// <returns>The host record data.</returns>
+    internal static byte[] InternalPayload(string mime, byte[] data)
+    {
+        var lower = mime.ToLowerInvariant();
+        if (lower is not (UriListMime or GnomeFilesMime))
+        {
+            return data;
+        }
+
+        var paths = ClipboardFileList.FromUriList(lower == GnomeFilesMime ? SkipActionLine(data) : data);
+        return ClipboardFileList.EncodeRecord(paths);
     }
 
     /// <summary>Orders offered MIME types so richer representations are read first.</summary>
@@ -95,6 +141,15 @@ internal static class ClipboardMimeMap
         return ordered;
     }
 
+    /// <summary>Removes the leading action line of the GNOME copied files format.</summary>
+    /// <param name="data">The received bytes.</param>
+    /// <returns>The URIs.</returns>
+    private static ReadOnlySpan<byte> SkipActionLine(ReadOnlySpan<byte> data)
+    {
+        var newline = data.IndexOf((byte)'\n');
+        return newline < 0 ? data : data[(newline + 1)..];
+    }
+
     /// <summary>Ranks a MIME type; lower ranks are read first.</summary>
     /// <param name="mime">The MIME type.</param>
     /// <returns>The rank.</returns>
@@ -104,6 +159,7 @@ internal static class ClipboardMimeMap
         return lower switch
         {
             EncodedBitmapMime => MimeRank.EncodedBitmap,
+            UriListMime or GnomeFilesMime => MimeRank.FileList,
             "text/plain;charset=utf-8" or "text/plain;charset=utf8" => MimeRank.Utf8Text,
             "text/rtf" or "application/rtf" => MimeRank.RichText,
             "text/html" => MimeRank.Html,

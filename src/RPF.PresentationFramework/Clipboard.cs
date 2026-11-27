@@ -21,7 +21,11 @@ public static partial class Clipboard
     }
 
     /// <summary>Clears the clipboard.</summary>
-    public static void Clear() => Backend.Clear();
+    public static void Clear()
+    {
+        Backend.Clear();
+        _lastPublished = null;
+    }
 
     /// <summary>Reads the clipboard representations.</summary>
     /// <returns>A snapshot of the clipboard.</returns>
@@ -34,7 +38,13 @@ public static partial class Clipboard
     /// <summary>Publishes all representations together.</summary>
     /// <param name="data">Text or an IDataObject.</param>
     /// <param name="copy">Whether persistence after exit is required.</param>
-    public static void SetDataObject(object data, bool copy) => Backend.SetDataObject(new DataObject(data), copy);
+    public static void SetDataObject(object data, bool copy)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        IDataObject published = data as DataObject ?? new DataObject(data);
+        Backend.SetDataObject(published, copy);
+        _lastPublished = published;
+    }
 
     /// <summary>Checks for a representation.</summary>
     /// <param name="format">The format name.</param>
@@ -101,18 +111,19 @@ public static partial class Clipboard
 
     /// <summary>Reads and decodes the clipboard image.</summary>
     /// <returns>The image, or null when absent.</returns>
-    public static System.Windows.Media.Imaging.BitmapSource? GetImage()
+    public static System.Windows.Media.Imaging.BitmapSource? GetImage() => GetDataObject().GetData(DataFormats.Bitmap, true) switch
     {
-        var data = GetData(DataFormats.Bitmap);
-        return data is byte[] bytes ? System.Windows.Media.Imaging.BitmapSource.Decode(bytes) : null;
-    }
+        System.Windows.Media.Imaging.BitmapSource image => image,
+        byte[] bytes => System.Windows.Media.Imaging.BitmapSource.Decode(bytes),
+        _ => null,
+    };
 
-    /// <summary>Publishes an image using its encoded bytes.</summary>
+    /// <summary>Publishes an image.</summary>
     /// <param name="image">The image.</param>
     public static void SetImage(System.Windows.Media.Imaging.BitmapSource image)
     {
         ArgumentNullException.ThrowIfNull(image);
-        SetData(DataFormats.Bitmap, image.GetEncodedBytes());
+        SetData(DataFormats.Bitmap, image);
     }
 
     /// <summary>Maps the text representation to its format name.</summary>

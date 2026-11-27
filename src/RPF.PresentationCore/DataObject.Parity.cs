@@ -139,7 +139,7 @@ public sealed partial class DataObject : ITypedDataObject
 
     /// <summary>Checks for a file drop list.</summary>
     /// <returns>Whether a list is available.</returns>
-    public bool ContainsFileDropList() => GetDataPresent(DataFormats.FileDrop, true);
+    public bool ContainsFileDropList() => GetDataPresent(DataFormats.FileDrop, false);
 
     /// <summary>Reads the file drop list.</summary>
     /// <returns>The paths; empty when none.</returns>
@@ -150,6 +150,10 @@ public sealed partial class DataObject : ITypedDataObject
         {
             result.AddRange(paths);
         }
+        else if (GetData(DataFormats.FileDrop, true) is string path)
+        {
+            _ = result.Add(path);
+        }
 
         return result;
     }
@@ -159,16 +163,32 @@ public sealed partial class DataObject : ITypedDataObject
     public void SetImage(BitmapSource image)
     {
         ArgumentNullException.ThrowIfNull(image);
-        SetData(DataFormats.Bitmap, image.GetEncodedBytes(), true);
+        SetData(DataFormats.Bitmap, image, true);
     }
 
     /// <summary>Checks for an image.</summary>
     /// <returns>Whether an image is available.</returns>
-    public bool ContainsImage() => GetDataPresent(DataFormats.Bitmap, true);
+    public bool ContainsImage() => GetDataPresent(DataFormats.Bitmap, false);
 
     /// <summary>Reads and decodes the image.</summary>
     /// <returns>The image, or null.</returns>
-    public BitmapSource GetImage() => GetData(DataFormats.Bitmap, true) is byte[] bytes ? BitmapSource.Decode(bytes) : null;
+    public BitmapSource GetImage() => GetData(DataFormats.Bitmap, true) switch
+    {
+        BitmapSource image => image,
+        byte[] bytes => BitmapSource.Decode(bytes),
+        Stream stream => BitmapSource.Decode(ReadAll(stream)),
+        _ => null,
+    };
+
+    /// <summary>Reads a stream to its end.</summary>
+    /// <param name="stream">The stream.</param>
+    /// <returns>The bytes.</returns>
+    private static byte[] ReadAll(Stream stream)
+    {
+        using var buffer = new MemoryStream();
+        stream.CopyTo(buffer);
+        return buffer.ToArray();
+    }
 
     /// <summary>Gets the format name of a type.</summary>
     /// <param name="format">The type.</param>

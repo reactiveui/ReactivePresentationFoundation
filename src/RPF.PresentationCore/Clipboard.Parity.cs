@@ -56,7 +56,13 @@ public static partial class Clipboard
     public static bool IsCurrent(IDataObject data)
     {
         ArgumentNullException.ThrowIfNull(data);
-        return ReferenceEquals(data, _lastPublished);
+        if (!ReferenceEquals(data, _lastPublished))
+        {
+            return false;
+        }
+
+        var current = Backend.GetDataObject();
+        return ReferenceEquals(current, data) || SameFormats(current, data);
     }
 
     /// <summary>Publishes wave audio bytes.</summary>
@@ -121,6 +127,16 @@ public static partial class Clipboard
         ArgumentException.ThrowIfNullOrEmpty(format);
         ArgumentNullException.ThrowIfNull(resolver);
         return GetDataObject().TryGetData(format, resolver, true, out data);
+    }
+
+    /// <summary>Compares the formats of two data objects.</summary>
+    /// <param name="first">The first data object.</param>
+    /// <param name="second">The second data object.</param>
+    /// <returns>Whether both hold the same set of formats.</returns>
+    private static bool SameFormats(IDataObject first, IDataObject second)
+    {
+        var left = new HashSet<string>(first.GetFormats(false), StringComparer.Ordinal);
+        return left.SetEquals(second.GetFormats(false));
     }
 
     /// <summary>Publishes a data object and remembers it as current.</summary>

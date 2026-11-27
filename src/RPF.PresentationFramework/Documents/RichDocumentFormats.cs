@@ -11,20 +11,57 @@ internal static class RichDocumentFormats
     /// <summary>The bounded stream transfer buffer length.</summary>
     private const int StreamBufferLength = 8_192;
 
+    /// <summary>The formats paste tries, richest first; the HTML reader is an RPF addition between RTF and text.</summary>
+    private static readonly string[] PasteFormats =
+    [
+        DataFormats.XamlPackage,
+        DataFormats.Xaml,
+        DataFormats.Rtf,
+        DataFormats.Html,
+        DataFormats.UnicodeText,
+        DataFormats.Text,
+    ];
+
     /// <summary>Creates independently owned clipboard representations of the selection.</summary>
     /// <param name = "range">The selection.</param>
+    /// <param name = "confirm">Asks whether a format may be added to the data object, as the SettingData event does; null adds every format.</param>
     /// <returns>The data object.</returns>
-    internal static IDataObject CopySelection(TextRange range)
+    internal static IDataObject CopySelection(TextRange range, Func<IDataObject, string, bool>? confirm = null)
     {
         var data = new DataObject();
-        data.SetData(DataFormats.UnicodeText, range.Text, true);
-        data.SetData(DataFormats.Text, range.Text, true);
-        var fragment = range.Start.Document.ExtractRange(range.Start.Utf16Offset, range.End.Utf16Offset - range.Start.Utf16Offset);
-        data.SetData(DataFormats.Html, Encoding.UTF8.GetString(RichHtmlCodec.Write(fragment)), false);
-        var xamlFragment = range.Start.Document.ExtractRange(range.Start.Utf16Offset, range.End.Utf16Offset - range.Start.Utf16Offset, preserveLists: true);
-        data.SetData(DataFormats.Rtf, Encoding.UTF8.GetString(RichRtfCodec.Write(xamlFragment)), false);
-        data.SetData(DataFormats.XamlPackage, RichXamlPackageCodec.Write(xamlFragment), false);
-        data.SetData(DataFormats.Xaml, RichXamlCodec.Write(xamlFragment), false);
+        var offset = range.Start.Utf16Offset;
+        var length = range.End.Utf16Offset - offset;
+        var document = range.Start.Document;
+        if (Allowed(data, DataFormats.UnicodeText, confirm))
+        {
+            data.SetData(DataFormats.UnicodeText, range.Text, true);
+        }
+
+        if (Allowed(data, DataFormats.Text, confirm))
+        {
+            data.SetData(DataFormats.Text, range.Text, true);
+        }
+
+        if (Allowed(data, DataFormats.Html, confirm))
+        {
+            data.SetData(DataFormats.Html, Encoding.UTF8.GetString(RichHtmlCodec.Write(document.ExtractRange(offset, length))), false);
+        }
+
+        if (Allowed(data, DataFormats.Rtf, confirm))
+        {
+            data.SetData(DataFormats.Rtf, Encoding.UTF8.GetString(RichRtfCodec.Write(document.ExtractRange(offset, length, preserveLists: true))), false);
+        }
+
+        if (Allowed(data, DataFormats.XamlPackage, confirm))
+        {
+            data.SetData(DataFormats.XamlPackage, RichXamlPackageCodec.Write(document.ExtractRange(offset, length, preserveLists: true)), false);
+        }
+
+        if (Allowed(data, DataFormats.Xaml, confirm))
+        {
+            data.SetData(DataFormats.Xaml, RichXamlCodec.Write(document.ExtractRange(offset, length, preserveLists: true)), false);
+        }
+
         return data;
     }
 
@@ -42,7 +79,8 @@ internal static class RichDocumentFormats
     /// <param name = "range">The selection.</param>
     /// <param name = "stream">The readable source.</param>
     /// <param name = "format">The format name.</param>
-    internal static void Load(TextRange range, Stream stream, string format)
+    /// <param name = "tolerantHtml">Whether HTML is read leniently, as clipboard HTML from other applications needs.</param>
+    internal static void Load(TextRange range, Stream stream, string format, bool tolerantHtml = false)
     {
         ArgumentNullException.ThrowIfNull(stream);
         EnsureSupported(format);
@@ -53,7 +91,7 @@ internal static class RichDocumentFormats
         }
         else
         {
-            range.ReplaceFragment(Read(bytes, format));
+            range.ReplaceFragment(Read(bytes, format, tolerantHtml));
         }
     }
 
@@ -102,60 +140,130 @@ internal static class RichDocumentFormats
         stream.Write(bytes);
     }
 
-    /// <summary>Reads the most expressive explicitly advertised clipboard representation.</summary>
+    /// <summary>Reads the most expressive clipboard representation that parses, starting at the format paste selected.</summary>
     /// <param name = "range">The selection.</param>
     /// <param name = "data">The clipboard representations.</param>
-    /// <returns>Whether a supported representation was found.</returns>
-    internal static bool TryLoadSelection(TextRange range, IDataObject data)
+    /// <param name = "startFormat">The first format to try, or null to start with the richest one; formats before it are not tried.</param>
+    /// <param name = "richOnly">Whether the plain text formats are left to the caller, which filters text for the destination.</param>
+    /// <returns>Whether a representation was inserted.</returns>
+    internal static bool TryLoadSelection(TextRange range, IDataObject data, string? startFormat = null, bool richOnly = false)
     {
         ArgumentNullException.ThrowIfNull(data);
-        foreach (var format in new[]
+        var started = startFormat is null;
+        foreach (var format in PasteFormats)
         {
-            DataFormats.XamlPackage,
-            DataFormats.Xaml,
-            DataFormats.Rtf,
-            DataFormats.Html,
-            DataFormats.UnicodeText,
-            DataFormats.Text
-        }
-
-        )
-        {
-            if (!data.GetDataPresent(format, false))
+            started |= format == startFormat;
+            if (richOnly && (format == DataFormats.UnicodeText || format == DataFormats.Text))
             {
                 continue;
             }
 
-            var value = data.GetData(format, false);
-            var bytes = value switch
+            if (started && data.GetDataPresent(format, false) && TryLoadFormat(range, data, format))
+            {
+                return true;
+            }
+        }
+
+        return (started || startFormat == DataFormats.Bitmap) && TryLoadImage(range, data);
+    }
+
+    /// <summary>Gets the format paste applies by default.</summary>
+    /// <param name = "data">The clipboard representations.</param>
+    /// <param name = "acceptsRichContent">Whether the destination takes formatted content.</param>
+    /// <returns>The format name, or an empty string when nothing recognizable is present.</returns>
+    internal static string GetPasteApplyFormat(IDataObject data, bool acceptsRichContent)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        foreach (var format in PasteFormats)
+        {
+            var rich = format != DataFormats.UnicodeText && format != DataFormats.Text;
+            if ((acceptsRichContent || !rich) && data.GetDataPresent(format, false))
+            {
+                return format;
+            }
+        }
+
+        return acceptsRichContent && data.GetDataPresent(DataFormats.Bitmap, true) ? DataFormats.Bitmap : string.Empty;
+    }
+
+    /// <summary>Loads one representation, reporting a failure to parse it instead of throwing.</summary>
+    /// <param name = "range">The selection.</param>
+    /// <param name = "data">The clipboard representations.</param>
+    /// <param name = "format">The format to read.</param>
+    /// <returns>Whether the representation was inserted.</returns>
+    private static bool TryLoadFormat(TextRange range, IDataObject data, string format)
+    {
+        try
+        {
+            var bytes = data.GetData(format, false) switch
             {
                 byte[] payload => payload,
                 string text => Encoding.UTF8.GetBytes(text),
                 Stream source => ReadBounded(source),
-                _ => throw new FormatException("The clipboard representation must be text, bytes, or a readable stream."),
+                _ => null,
             };
+            if (bytes is null)
+            {
+                return false;
+            }
+
             using var stream = new MemoryStream(bytes, false);
-            Load(range, stream, format);
+            Load(range, stream, format, true);
             return true;
         }
-
-        if (!data.GetDataPresent(DataFormats.Bitmap, false))
+        catch (Exception exception) when (IsRecoverable(exception))
         {
             return false;
         }
-
-        var image = data.GetData(DataFormats.Bitmap, false) switch
-        {
-            System.Windows.Media.Imaging.BitmapSource bitmap => bitmap,
-            byte[] encoded => System.Windows.Media.Imaging.BitmapSource.Decode(encoded),
-            Stream source => System.Windows.Media.Imaging.BitmapSource.Decode(ReadBounded(source)),
-            _ => throw new FormatException("The clipboard image must be a bitmap snapshot or encoded image bytes."),
-        };
-        var fragment = new FlowDocument(new Paragraph(new InlineUIContainer(new Image { Source = image })));
-        fragment.FragmentLength = 1;
-        range.ReplaceFragment(fragment);
-        return true;
     }
+
+    /// <summary>Inserts a bitmap representation as an inline image.</summary>
+    /// <param name = "range">The selection.</param>
+    /// <param name = "data">The clipboard representations.</param>
+    /// <returns>Whether an image was inserted.</returns>
+    private static bool TryLoadImage(TextRange range, IDataObject data)
+    {
+        try
+        {
+            if (!data.GetDataPresent(DataFormats.Bitmap, true))
+            {
+                return false;
+            }
+
+            var image = data.GetData(DataFormats.Bitmap, true) switch
+            {
+                System.Windows.Media.Imaging.BitmapSource bitmap => bitmap,
+                byte[] encoded => System.Windows.Media.Imaging.BitmapSource.Decode(encoded),
+                Stream source => System.Windows.Media.Imaging.BitmapSource.Decode(ReadBounded(source)),
+                _ => null,
+            };
+            if (image is null)
+            {
+                return false;
+            }
+
+            var fragment = new FlowDocument(new Paragraph(new InlineUIContainer(new Image { Source = image })));
+            fragment.FragmentLength = 1;
+            range.ReplaceFragment(fragment);
+            return true;
+        }
+        catch (Exception exception) when (IsRecoverable(exception))
+        {
+            return false;
+        }
+    }
+
+    /// <summary>Asks whether a format may be added.</summary>
+    /// <param name = "data">The data object.</param>
+    /// <param name = "format">The format.</param>
+    /// <param name = "confirm">The confirmation, or null to allow.</param>
+    /// <returns>Whether the format is added.</returns>
+    private static bool Allowed(IDataObject data, string format, Func<IDataObject, string, bool>? confirm) => confirm is null || confirm(data, format);
+
+    /// <summary>Tells a failure to read foreign content from a failure of the process itself.</summary>
+    /// <param name = "exception">The exception.</param>
+    /// <returns>Whether paste can go on with the next format.</returns>
+    private static bool IsRecoverable(Exception exception) => exception is not (OutOfMemoryException or StackOverflowException or AccessViolationException or ThreadAbortException);
 
     /// <summary>Extracts the content a save writes.</summary>
     /// <param name = "range">The selection.</param>
@@ -229,8 +337,9 @@ internal static class RichDocumentFormats
     /// <summary>Decodes a rich representation.</summary>
     /// <param name = "bytes">The payload.</param>
     /// <param name = "format">The format name.</param>
+    /// <param name = "tolerantHtml">Whether HTML is read leniently.</param>
     /// <returns>The parsed content.</returns>
-    private static FlowDocument Read(byte[] bytes, string format)
+    private static FlowDocument Read(byte[] bytes, string format, bool tolerantHtml)
     {
         if (format == DataFormats.Rtf)
         {
@@ -239,7 +348,7 @@ internal static class RichDocumentFormats
 
         if (format == DataFormats.Html)
         {
-            return RichHtmlCodec.Read(bytes);
+            return tolerantHtml ? RichHtmlCodec.ReadTolerant(bytes) : RichHtmlCodec.Read(bytes);
         }
 
         return format == DataFormats.XamlPackage ? RichXamlPackageCodec.Read(bytes) : RichXamlCodec.Read(DecodeText(bytes));

@@ -511,6 +511,11 @@ internal static partial class RichXamlCodec
         // As the XAML parser of WPF does, the codec initializes the element, which takes its theme style, before it reads the values the markup sets.
         inline.CompleteInitialization();
         ReadFormatting(node, inline);
+        if (node.Attribute(nameof(Inline.BaselineAlignment)) is { } baseline && Enum.TryParse<BaselineAlignment>(baseline.Value, true, out var alignment))
+        {
+            inline.BaselineAlignment = alignment;
+        }
+
         if (inline is Span span)
         {
             ReadInlines(node, span.Inlines, imageReader, depth + 1);

@@ -28,6 +28,9 @@ internal enum MimeRank
     /// <summary>A XAML package.</summary>
     XamlPackage,
 
+    /// <summary>A list of file URIs.</summary>
+    FileList,
+
     /// <summary>A standard image type.</summary>
     Image,
 

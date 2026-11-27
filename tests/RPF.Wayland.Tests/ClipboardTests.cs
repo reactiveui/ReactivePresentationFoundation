@@ -7,6 +7,15 @@ namespace RPF.Wayland.Tests;
 /// <summary>Checks the clipboard packet codec and the format-to-MIME mapping against the host's rules.</summary>
 public class ClipboardTests
 {
+    /// <summary>The host format name of a file list.</summary>
+    private const string FileDropName = "FileDrop";
+
+    /// <summary>The MIME type of a URI list.</summary>
+    private const string UriListMime = "text/uri-list";
+
+    /// <summary>The MIME type GNOME file managers use for copied files.</summary>
+    private const string GnomeFilesMime = "x-special/gnome-copied-files";
+
     /// <summary>A packet decodes to the records it was encoded from.</summary>
     /// <returns>A task that completes when the assertions finish.</returns>
     [Test]
@@ -108,6 +117,42 @@ public class ClipboardTests
         var mimes = ClipboardMimeMap.ExternalMimes("Bitmap", data);
 
         await Assert.That(mimes.Contains(expected)).IsTrue();
+    }
+
+    /// <summary>A file list is offered as a URI list and as the GNOME copied files type, with percent-encoded file URIs.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task FileListIsOfferedAsUriList()
+    {
+        var record = ClipboardFileList.EncodeRecord(["/tmp/a b.txt", "/tmp/c.txt"]);
+
+        var mimes = ClipboardMimeMap.ExternalMimes(FileDropName, record);
+
+        await Assert.That(mimes[0]).IsEqualTo(UriListMime);
+        await Assert.That(mimes.Contains(GnomeFilesMime)).IsTrue();
+        await Assert.That(Encoding.UTF8.GetString(ClipboardMimeMap.ExternalPayload(FileDropName, UriListMime, record)))
+            .IsEqualTo("file:///tmp/a%20b.txt\r\nfile:///tmp/c.txt\r\n");
+        await Assert.That(Encoding.UTF8.GetString(ClipboardMimeMap.ExternalPayload(FileDropName, GnomeFilesMime, record)))
+            .IsEqualTo("copy\nfile:///tmp/a%20b.txt\nfile:///tmp/c.txt");
+        await Assert.That(ClipboardMimeMap.ExternalPayload("Csv", "text/csv", "ab"u8.ToArray())).IsEquivalentTo("ab"u8.ToArray());
+    }
+
+    /// <summary>URI lists received from other clients become file list records, and other types are kept as they are.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task ReceivedUriListsBecomeFileLists()
+    {
+        await Assert.That(ClipboardMimeMap.CanonicalName(UriListMime)).IsEqualTo(FileDropName);
+        await Assert.That(ClipboardMimeMap.CanonicalName(GnomeFilesMime)).IsEqualTo(FileDropName);
+        var uris = "# files\r\nfile:///tmp/a%20b.txt\r\nhttps://example.org/\r\n"u8.ToArray();
+        var paths = ClipboardFileList.DecodeRecord(ClipboardMimeMap.InternalPayload(UriListMime, uris));
+        await Assert.That(paths.Count).IsEqualTo(1);
+        await Assert.That(paths[0]).IsEqualTo("/tmp/a b.txt");
+        var gnome = "cut\nfile:///tmp/x"u8.ToArray();
+        await Assert.That(ClipboardFileList.DecodeRecord(ClipboardMimeMap.InternalPayload(GnomeFilesMime, gnome))[0]).IsEqualTo("/tmp/x");
+        await Assert.That(ClipboardMimeMap.InternalPayload("text/css", "x"u8.ToArray())).IsEquivalentTo("x"u8.ToArray());
+        var ordered = ClipboardMimeMap.Ordered(["application/x-other", UriListMime, "image/png"]);
+        await Assert.That(ordered[0]).IsEqualTo(UriListMime);
     }
 
     /// <summary>Richer representations are read first and equal ranks keep their original order.</summary>

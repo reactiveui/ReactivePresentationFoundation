@@ -15,6 +15,15 @@ public sealed class PlatformClipboardBackend : IClipboardBackend
     /// <summary>Supplies the platform clipboard services.</summary>
     private readonly INativeWindowBackend _backend;
 
+    /// <summary>Guards the published data object and its packet.</summary>
+    private readonly Lock _gate = new();
+
+    /// <summary>The data object this backend last published, with its custom objects, until the clipboard changes.</summary>
+    private IDataObject? _published;
+
+    /// <summary>The packet of the last publication, to tell whether the clipboard still holds it.</summary>
+    private byte[] _publishedPacket = [];
+
     /// <summary>Initializes a new instance of the <see cref="PlatformClipboardBackend"/> class over a specific platform backend.</summary>
     /// <param name="backend">The native clipboard services.</param>
     internal PlatformClipboardBackend(INativeWindowBackend backend)
@@ -27,63 +36,62 @@ public sealed class PlatformClipboardBackend : IClipboardBackend
     public IDataObject GetDataObject()
     {
         Check(_backend.GetClipboard(out var bytes));
-        using var stream = new MemoryStream(bytes!, false);
-        using var reader = new BinaryReader(stream, Encoding.UTF8);
-        var count = reader.ReadUInt32();
-        if (count > MaximumFormats)
+        var packet = bytes!;
+        lock (_gate)
         {
-            throw new InvalidDataException("Invalid clipboard format count.");
+            if (_published is not null && packet.AsSpan().SequenceEqual(_publishedPacket))
+            {
+                return _published;
+            }
         }
 
+        var records = ClipboardPacket.Decode(packet) ?? throw new InvalidDataException("Invalid clipboard packet.");
         var result = new DataObject();
-        for (var index = 0U; index < count; index++)
+        foreach (var (name, data) in records)
         {
-            var names = checked((int)reader.ReadUInt32());
-            var size = checked((int)reader.ReadUInt32());
-            var name = Encoding.UTF8.GetString(Read(reader, names));
-            var data = Read(reader, size);
-            result.SetData(name, IsText(name) ? Encoding.UTF8.GetString(data) : data);
-        }
-
-        if (stream.Position != stream.Length)
-        {
-            throw new InvalidDataException("Invalid clipboard packet length.");
+            result.SetData(name, Decode(name, data), true);
         }
 
         return result;
     }
 
     /// <inheritdoc />
+    /// <remarks>
+    /// Formats whose value is text, bytes, a stream, a file list or an image cross the process boundary. Any other object is kept in this process
+    /// and returned to it as long as the clipboard is unchanged. The operating system renders the formats eagerly when this is called, so
+    /// <paramref name="copy"/> only matters for platforms that need a clipboard manager to keep the content after exit.
+    /// </remarks>
     public void SetDataObject(IDataObject data, bool copy)
     {
         ArgumentNullException.ThrowIfNull(data);
-        var formats = data.GetFormats(false);
-        using var stream = new MemoryStream();
-        using var writer = new BinaryWriter(stream, Encoding.UTF8, true);
-        writer.Write(checked((uint)formats.Length));
-        foreach (var format in formats)
+        List<(string Name, byte[] Data)> records = [];
+        foreach (var format in data.GetFormats(false))
         {
-            var name = Encoding.UTF8.GetBytes(format);
-            var value = data.GetData(format, false);
-            var bytes = value switch
+            if (TryEncode(format, data.GetData(format, false), out var name, out var bytes) && records.Count < MaximumFormats)
             {
-                string text when IsText(format) => Encoding.UTF8.GetBytes(text),
-                byte[] buffer => buffer,
-                _ => throw new NotSupportedException($"Clipboard format '{format}' requires text or byte array data."),
-            };
-            writer.Write(checked((uint)name.Length));
-            writer.Write(checked((uint)bytes.Length));
-            writer.Write(name);
-            writer.Write(bytes);
+                records.Add((name, bytes));
+            }
         }
 
-        writer.Flush();
-        var packet = stream.ToArray();
+        var packet = ClipboardPacket.Encode(records);
         Check(_backend.SetClipboard(packet, copy));
+        lock (_gate)
+        {
+            _published = data;
+            _publishedPacket = packet;
+        }
     }
 
     /// <inheritdoc />
-    public void Clear() => Check(_backend.ClearClipboard());
+    public void Clear()
+    {
+        Check(_backend.ClearClipboard());
+        lock (_gate)
+        {
+            _published = null;
+            _publishedPacket = [];
+        }
+    }
 
     /// <summary>Identifies UTF-8 text representations.</summary>
     /// <param name="format">The format name.</param>
@@ -91,18 +99,87 @@ public sealed class PlatformClipboardBackend : IClipboardBackend
     private static bool IsText(string format) => format == DataFormats.Text || format == DataFormats.UnicodeText
         || format == DataFormats.Rtf || format == DataFormats.Html || format == DataFormats.CommaSeparatedValue || format == DataFormats.Xaml;
 
-    /// <summary>Reads a bounded payload from the native packet.</summary>
-    /// <param name="reader">The packet reader.</param>
-    /// <param name="length">The requested payload length.</param>
-    /// <returns>The payload.</returns>
-    private static byte[] Read(BinaryReader reader, int length)
+    /// <summary>Encodes one value as a packet record.</summary>
+    /// <param name="format">The format name.</param>
+    /// <param name="value">The value.</param>
+    /// <param name="name">The record name.</param>
+    /// <param name="bytes">The record data.</param>
+    /// <returns>Whether the value has a form another process can read.</returns>
+    private static bool TryEncode(string format, object? value, out string name, out byte[] bytes)
     {
-        if (length < 0 || length > reader.BaseStream.Length - reader.BaseStream.Position)
+        name = format;
+        bytes = [];
+        if (value is System.Windows.Media.Imaging.BitmapSource image)
         {
-            throw new InvalidDataException("Invalid clipboard payload length.");
+            name = DataFormats.Bitmap;
+            bytes = image.GetEncodedBytes();
+            return true;
         }
 
-        return reader.ReadBytes(length);
+        var files = format == DataFormats.FileDrop;
+        var encoded = value switch
+        {
+            string[] paths when files => ClipboardFileList.EncodeRecord(paths),
+            string path when files => ClipboardFileList.EncodeRecord([path]),
+            string text => Encoding.UTF8.GetBytes(text),
+            byte[] buffer => buffer,
+            Stream { CanRead: true } stream => ReadStream(stream),
+            _ => null,
+        };
+        if (encoded is null)
+        {
+            return false;
+        }
+
+        bytes = encoded;
+        return true;
+    }
+
+    /// <summary>Decodes one packet record into the value its format stands for.</summary>
+    /// <param name="name">The record name.</param>
+    /// <param name="data">The record data.</param>
+    /// <returns>Text for text formats, a path array for file lists, an image for bitmaps that decode, otherwise the bytes.</returns>
+    private static object Decode(string name, byte[] data)
+    {
+        if (IsText(name))
+        {
+            return Encoding.UTF8.GetString(data);
+        }
+
+        if (name == DataFormats.FileDrop)
+        {
+            return ClipboardFileList.DecodeRecord(data).ToArray();
+        }
+
+        if (name == DataFormats.Bitmap)
+        {
+            try
+            {
+                return System.Windows.Media.Imaging.BitmapSource.Decode(data);
+            }
+            catch (Exception exception) when (exception is NotSupportedException or InvalidOperationException or ArgumentException or FormatException or IOException)
+            {
+                return data;
+            }
+        }
+
+        return data;
+    }
+
+    /// <summary>Reads a stream from its current position, restoring the position of a seekable stream.</summary>
+    /// <param name="stream">The stream.</param>
+    /// <returns>The bytes.</returns>
+    private static byte[] ReadStream(Stream stream)
+    {
+        var position = stream.CanSeek ? stream.Position : 0;
+        using var buffer = new MemoryStream();
+        stream.CopyTo(buffer);
+        if (stream.CanSeek)
+        {
+            stream.Position = position;
+        }
+
+        return buffer.ToArray();
     }
 
     /// <summary>Converts a native status into the managed clipboard error.</summary>

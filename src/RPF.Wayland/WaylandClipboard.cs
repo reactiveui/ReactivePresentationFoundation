@@ -212,7 +212,7 @@ internal sealed unsafe class WaylandClipboard
         {
             foreach (var mime in ClipboardMimeMap.ExternalMimes(name, data))
             {
-                _ = payloads.TryAdd(mime, data);
+                _ = payloads.TryAdd(mime, ClipboardMimeMap.ExternalPayload(name, mime, data));
             }
         }
 
@@ -319,7 +319,7 @@ internal sealed unsafe class WaylandClipboard
                 return null;
             }
 
-            records.Add((name, data));
+            records.Add((name, ClipboardMimeMap.InternalPayload(mime, data)));
         }
 
         return records.Count == 0 ? null : records;

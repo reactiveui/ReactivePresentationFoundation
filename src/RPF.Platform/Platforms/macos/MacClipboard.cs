@@ -32,6 +32,9 @@ internal static class MacClipboard
     /// <summary>The host format name for bitmaps.</summary>
     private const string BitmapName = "Bitmap";
 
+    /// <summary>The pasteboard reading option that restricts URL objects to file URLs.</summary>
+    private const string FileUrlsOnlyKey = "NSPasteboardURLReadingFileURLsOnlyKey";
+
     /// <summary>The quality passed to the PNG encoder; PNG is lossless, so the value only has to be valid.</summary>
     private const int PngQuality = 100;
 
@@ -47,6 +50,14 @@ internal static class MacClipboard
         foreach (var (name, data) in records)
         {
             published &= Publish(pasteboard, name, data);
+        }
+
+        foreach (var (name, data) in records)
+        {
+            if (name == ClipboardFileList.RecordName)
+            {
+                published &= PublishFiles(pasteboard, data);
+            }
         }
 
         return published;
@@ -82,7 +93,80 @@ internal static class MacClipboard
             AddBytes(records, pasteboard, BitmapName, TypeName(NSPasteboardType.Png));
         }
 
+        if (!records.Exists(static record => record.Name == BitmapName))
+        {
+            AddTiff(records, pasteboard);
+        }
+
+        AddFiles(records, pasteboard);
+
         return records.Count == 0 ? null : records;
+    }
+
+    /// <summary>Publishes the files of a file list as file URL items, which Finder and other applications read as dropped files.</summary>
+    /// <param name="pasteboard">The pasteboard.</param>
+    /// <param name="data">The file list record.</param>
+    /// <returns>Whether the files were published.</returns>
+    private static bool PublishFiles(NSPasteboard pasteboard, byte[] data)
+    {
+        var paths = ClipboardFileList.DecodeRecord(data);
+        var urls = new INSPasteboardWriting[paths.Count];
+        for (var index = 0; index < urls.Length; index++)
+        {
+            urls[index] = NSUrl.FromFilename(paths[index]);
+        }
+
+        return urls.Length == 0 || pasteboard.WriteObjects(urls);
+    }
+
+    /// <summary>Adds the file URLs on the pasteboard as a file list record.</summary>
+    /// <param name="records">The records.</param>
+    /// <param name="pasteboard">The pasteboard.</param>
+    private static void AddFiles(List<(string Name, byte[] Data)> records, NSPasteboard pasteboard)
+    {
+        var options = NSDictionary.FromObjectAndKey(NSNumber.FromBoolean(true), new NSString(FileUrlsOnlyKey));
+        var objects = pasteboard.ReadObjectsForClasses([new ObjCRuntime.Class(typeof(NSUrl))], options);
+        if (objects is null)
+        {
+            return;
+        }
+
+        List<string> paths = [];
+        foreach (var item in objects)
+        {
+            if (item is NSUrl { Path: { Length: > 0 } path })
+            {
+                paths.Add(path);
+            }
+        }
+
+        if (paths.Count == 0)
+        {
+            return;
+        }
+
+        records.Add((ClipboardFileList.RecordName, ClipboardFileList.EncodeRecord(paths)));
+    }
+
+    /// <summary>Adds a TIFF image of the pasteboard as a PNG bitmap record, because the image decoders of the host read PNG but not every TIFF.</summary>
+    /// <param name="records">The records.</param>
+    /// <param name="pasteboard">The pasteboard.</param>
+    private static void AddTiff(List<(string Name, byte[] Data)> records, NSPasteboard pasteboard)
+    {
+        var tiff = pasteboard.GetDataForType(TypeName(NSPasteboardType.Tiff));
+        if (tiff is null)
+        {
+            return;
+        }
+
+        using var representation = new NSBitmapImageRep(tiff);
+        var png = representation.RepresentationUsingTypeProperties(NSBitmapImageFileType.Png, new());
+        if (png is null)
+        {
+            return;
+        }
+
+        records.Add((BitmapName, png.ToArray()));
     }
 
     /// <summary>Gets the string value of a standard pasteboard type.</summary>
@@ -97,6 +181,7 @@ internal static class MacClipboard
     /// <returns>Whether it was published.</returns>
     private static bool Publish(NSPasteboard pasteboard, string name, byte[] data) => name switch
     {
+        ClipboardFileList.RecordName => true,
         UnicodeTextName or TextName => pasteboard.SetStringForType(Encoding.UTF8.GetString(data), TypeName(NSPasteboardType.String)),
         RichTextName => pasteboard.SetDataForType(NSData.FromArray(data), TypeName(NSPasteboardType.Rtf)),
         HtmlName => pasteboard.SetDataForType(NSData.FromArray(data), TypeName(NSPasteboardType.Html)),

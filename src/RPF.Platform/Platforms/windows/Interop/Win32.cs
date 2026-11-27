@@ -238,6 +238,12 @@ internal static class Win32
     /// <summary>The CF_DIB constant.</summary>
     internal const uint ClipboardDib = 8;
 
+    /// <summary>The CF_HDROP constant.</summary>
+    internal const uint ClipboardHDrop = 15;
+
+    /// <summary>The CF_DIBV5 constant.</summary>
+    internal const uint ClipboardDibV5 = 17;
+
     /// <summary>The GMEM_MOVEABLE constant.</summary>
     internal const uint GlobalMoveable = 0x0002;
 

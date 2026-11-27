@@ -142,9 +142,11 @@ public sealed class BgraBitmapRenderingTests
             field.SetValue(null, original);
         }
 
-        var bytes = await Assert.That(backend.Data.GetData(DataFormats.Bitmap)).IsTypeOf<byte[]>();
-        ArgumentNullException.ThrowIfNull(bytes);
-        var result = new SkiaImageDecoder().DecodeBgra32(bytes, out int width, out int height);
+        // The data object keeps the bitmap, as in WPF; the platform backend publishes its encoded bytes.
+        var published = backend.Data.GetData(DataFormats.Bitmap) as BitmapSource;
+        await Assert.That(published).IsNotNull();
+        ArgumentNullException.ThrowIfNull(published);
+        var result = new SkiaImageDecoder().DecodeBgra32(published.GetEncodedBytes(), out int width, out int height);
         await Assert.That(width).IsEqualTo(Width);
         await Assert.That(height).IsEqualTo(1);
         await Assert.That(result.SequenceEqual(pixels)).IsTrue();

@@ -59,7 +59,37 @@ framework element whitelist and does not resolve types by name, which keeps it t
 
 ## HTML
 
-WPF has no HTML converter in `TextRange`; `DataFormats.Html` here is an RPF addition (a bounded subset of HTML with inline styles and embedded
-PNG and JPEG images). It does not read or write tables or lists and is left as it is.
+WPF has no HTML converter in `TextRange`; `DataFormats.Html` here is an RPF addition. Two readers exist.
+
+`TextRange.Load(stream, DataFormats.Html)` and the strict `RichHtmlCodec.Read` accept only the passive subset RPF writes (a bounded set of
+inline tags and styles and embedded PNG and JPEG images) and throw for anything else.
+
+Paste uses a second, tolerant reader (`RichHtmlCodec.ReadTolerant`, `RichHtmlImporter`), because the HTML other applications put on the
+clipboard is arbitrary markup. It never throws for the content: unknown elements are transparent, unknown attributes and `class` are ignored,
+entities are decoded, and `script`, `style`, `head`, `svg`, `iframe`, form controls and elements hidden by `hidden` or `display:none` are
+skipped. It converts paragraphs, `div`/`section` and the other block containers (a container without formatting adds no `Section`),
+headings (bold, sized), `pre` (monospace, whitespace and line breaks kept), `blockquote`, `hr` (an empty paragraph), ordered and unordered
+lists (`start`, `type`, `list-style-type`, nesting), tables (`thead`/`tbody`/`tfoot`, `th`, `colspan`, `rowspan`, `border`, captions become
+paragraphs), `br`, `a` (relative, HTTP(S) and `mailto` destinations; any other `href` leaves plain text), `b`/`strong`, `i`/`em`, `u`,
+`s`/`strike`/`del`, `sub`/`sup` (`BaselineAlignment`), `code`/`kbd`/`samp`/`tt` (monospace), `mark`, and `font` (`color`, `face`, `size`).
+Inline `style` declarations for colour (names, `#rgb`, `#rrggbb`, `#rrggbbaa`, `rgb()`, `rgba()`), `background`/`background-color`,
+`font-family` (the first usable family), `font-size` (px, pt, em, rem, %), `font-weight`, `font-style`, `text-decoration`, `text-align`
+and `vertical-align: sub|super` are applied; a declaration that does not parse is skipped. `img` is kept only when its `src` is a PNG or
+JPEG data URI that decodes; any other image is skipped. The reader honours the clipboard HTML header (`StartFragment`/`EndFragment` byte
+offsets) and, without a usable header, the `<!--StartFragment-->` comments. Nesting deeper than 96 levels is flattened to text.
+
+Not converted: stylesheets and CSS classes, floats and positioning, image formats other than PNG and JPEG, `colgroup` widths, nested
+inline `display:block`.
+
+## Paste order
+
+`ApplicationCommands.Paste` and `EditingCommands.PasteFormat` of `RichTextBox` follow `TextEditorCopyPaste.PasteContentData`: the formats
+are tried in the order XAML package, XAML, RTF, (RPF addition: HTML), Unicode text, text, and an image when nothing else is present, and
+the `DataObject.Pasting` event can cancel the paste, replace the data object or choose another first format
+(`DataObjectPastingEventArgs.FormatToApply`). A format that is present but cannot be read (for XAML that WPF's reader rejects too, RTF
+that does not parse, HTML without content) falls through to the next format; the chain ends at plain text, filtered for
+`AcceptsReturn` and `AcceptsTab`. `Copy` and `Cut` raise `DataObject.SettingData` for each format before it is added and
+`DataObject.Copying` before the data reaches the clipboard; a cancelled `Cut` leaves the text in place. `TextBox` raises the same events
+for its two text formats.
 
 Verified on Linux. Not verified on Windows or macOS.

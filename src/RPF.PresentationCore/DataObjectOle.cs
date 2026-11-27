@@ -150,7 +150,7 @@ internal static partial class DataObjectOle
         var result = new List<FORMATETC>(names.Length);
         foreach (var name in names)
         {
-            if (data.GetData(name, true) is { } value && IsTransferable(value))
+            if (name != DataFormats.StringFormat && data.GetData(name, true) is { } value && IsTransferable(value))
             {
                 result.Add(new FORMATETC
                 {
