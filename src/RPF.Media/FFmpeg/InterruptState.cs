@@ -47,6 +47,9 @@ internal sealed class InterruptState : IDisposable
     /// <summary>Gets a value indicating whether the epoch has moved on.</summary>
     internal bool Interrupted => _epoch.Value != Volatile.Read(ref _expected);
 
+    /// <summary>Gets a value indicating whether blocking work must give up: the epoch moved on or the deadline passed.</summary>
+    internal bool Expired => Interrupted || Environment.TickCount64 - _origin >= Volatile.Read(ref _deadline);
+
     /// <inheritdoc />
     public void Dispose()
     {
@@ -77,6 +80,6 @@ internal sealed class InterruptState : IDisposable
     private static int Callback(nint opaque)
     {
         var state = (InterruptState)GCHandle.FromIntPtr(opaque).Target!;
-        return state.Interrupted || Environment.TickCount64 - state._origin >= Volatile.Read(ref state._deadline) ? 1 : 0;
+        return state.Expired ? 1 : 0;
     }
 }

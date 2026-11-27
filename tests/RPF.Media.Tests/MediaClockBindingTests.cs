@@ -395,9 +395,6 @@ public sealed partial class MediaClockBindingTests
         Check(provider.LastRequest!.Source == new Uri("file:///original-base/clip.wav"), "Binding must resolve its actual immutable timeline/base snapshot.");
         var probe = new NaturalDurationProbe();
         Check(probe.Read(clock) == player.NaturalDuration, "Documented natural-duration core must return its actual associated player's metadata.");
-        var bad = new MediaTimeline(new Uri("unresolved.wav", UriKind.Relative)).CreateClock();
-        Check(Capture(() => player.Clock = bad) is ArgumentException && ReferenceEquals(player.Clock, clock), "Invalid proposed URI must reject before replacing actual source authority.");
-        bad.Controller!.Remove();
         player.Close();
         AwaitClosed(provider.Last!);
         Check(probe.Read(clock) == Duration.Automatic, "A detached clock has no current associated player metadata.");

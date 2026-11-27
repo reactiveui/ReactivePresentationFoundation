@@ -78,6 +78,38 @@ internal static unsafe partial class UnsafeNativeMethods
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
     internal static partial void CloseInput(nint* context);
 
+    /// <summary>Allocates a custom I/O context (avio_alloc_context).</summary>
+    /// <param name="buffer">The av_malloc buffer the context owns.</param>
+    /// <param name="bufferSize">The buffer size.</param>
+    /// <param name="writeFlag">Zero for a read-only context.</param>
+    /// <param name="opaque">The pointer passed to the callbacks.</param>
+    /// <param name="read">The read callback.</param>
+    /// <param name="write">The write callback; zero.</param>
+    /// <param name="seek">The seek callback, or zero when the source cannot seek.</param>
+    /// <returns>The context, or zero.</returns>
+    [LibraryImport(FFmpegLibraries.Format, EntryPoint = "avio_alloc_context")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    internal static partial nint AllocateIo(nint buffer, int bufferSize, int writeFlag, nint opaque, nint read, nint write, nint seek);
+
+    /// <summary>Frees a custom I/O context without its buffer (avio_context_free).</summary>
+    /// <param name="context">The context pointer, which is cleared.</param>
+    [LibraryImport(FFmpegLibraries.Format, EntryPoint = "avio_context_free")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    internal static partial void FreeIo(nint* context);
+
+    /// <summary>Allocates memory FFmpeg may free (av_malloc).</summary>
+    /// <param name="size">The size in bytes.</param>
+    /// <returns>The block, or zero.</returns>
+    [LibraryImport(FFmpegLibraries.Util, EntryPoint = "av_malloc")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    internal static partial nint Allocate(nuint size);
+
+    /// <summary>Frees memory from FFmpeg (av_free).</summary>
+    /// <param name="block">The block.</param>
+    [LibraryImport(FFmpegLibraries.Util, EntryPoint = "av_free")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    internal static partial void Free(nint block);
+
     /// <summary>Guesses the sample aspect ratio (av_guess_sample_aspect_ratio).</summary>
     /// <param name="context">The context.</param>
     /// <param name="stream">The stream.</param>

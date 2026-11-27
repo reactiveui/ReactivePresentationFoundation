@@ -252,7 +252,7 @@ internal sealed partial class MediaWorker
         MediaDecoder decoder;
         try
         {
-            decoder = MediaDecoder.Open(open.Path, _session.Epoch, open.Epoch, (int)_session.Budget.DecodeThreads, _session.Budget.VideoBytes);
+            decoder = MediaDecoder.Open(open.Path, _session.Epoch, open.Epoch, (int)_session.Budget.DecodeThreads, _session.Budget.VideoBytes, PublishNetwork);
         }
         catch (InvalidOperationException error)
         {
@@ -277,6 +277,20 @@ internal sealed partial class MediaWorker
         }
 
         PublishOpened(decoder);
+    }
+
+    /// <summary>Publishes the download state of a network source into the session state.</summary>
+    /// <param name="progress">The furthest byte received as a fraction of the length, or null when unknown.</param>
+    /// <param name="buffering">Whether the source is waiting for data.</param>
+    private void PublishNetwork(double? progress, bool buffering)
+    {
+        var parts = progress is { } value ? (uint)Math.Round(value * NativeProtocol.DownloadComplete) : 0U;
+        var flags = (buffering ? NativeProtocol.BufferingFlag : 0U) | (progress.HasValue ? NativeProtocol.DownloadKnownFlag : 0U);
+        _session.UpdateState(_generation, (ref NativeState state) =>
+        {
+            state.Flags = (state.Flags & ~NativeProtocol.NetworkFlagMask) | flags;
+            state.DownloadParts = parts;
+        });
     }
 
     /// <summary>Opens the audio device for a source with audio.</summary>
@@ -311,7 +325,7 @@ internal sealed partial class MediaWorker
         var desired = _desired;
         _session.UpdateState(_generation, (ref NativeState state) =>
         {
-            state.Flags = flags;
+            state.Flags = flags | (state.Flags & NativeProtocol.NetworkFlagMask);
             state.DurationKind = meta.Duration is null ? 0U : 1U;
             state.Duration = meta.Duration ?? 0;
             state.Width = (uint)meta.Width;

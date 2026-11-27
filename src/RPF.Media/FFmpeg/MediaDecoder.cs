@@ -4,7 +4,7 @@
 
 namespace RPF.Media.FFmpeg;
 
-/// <summary>Opens a local media file with FFmpeg and decodes it to RGBA pictures and float PCM. Use it from one thread.</summary>
+/// <summary>Opens a local media file or an http or https source with FFmpeg and decodes it to RGBA pictures and float PCM. Use it from one thread.</summary>
 internal sealed unsafe partial class MediaDecoder : IDisposable
 {
     /// <summary>The AVMediaType of video.</summary>
@@ -55,8 +55,14 @@ internal sealed unsafe partial class MediaDecoder : IDisposable
     /// <summary>The cancellation state shared with FFmpeg's I/O callback.</summary>
     private readonly InterruptState _interrupt;
 
+    /// <summary>The receiver of download progress for a network source, or null.</summary>
+    private readonly NetworkProgressHandler? _progress;
+
     /// <summary>The byte budget for retained pictures.</summary>
     private readonly ulong _maximumVideoBytes;
+
+    /// <summary>The managed download serving a network source, or null for a file.</summary>
+    private NetworkSource? _network;
 
     /// <summary>The demuxer.</summary>
     private nint _format;
@@ -129,8 +135,10 @@ internal sealed unsafe partial class MediaDecoder : IDisposable
     /// <param name="layout">The field offsets.</param>
     /// <param name="interrupt">The cancellation state.</param>
     /// <param name="maximumVideoBytes">The byte budget for retained pictures.</param>
-    private MediaDecoder(string path, AvLayout layout, InterruptState interrupt, ulong maximumVideoBytes)
+    /// <param name="progress">The download progress receiver for a network source.</param>
+    private MediaDecoder(string path, AvLayout layout, InterruptState interrupt, ulong maximumVideoBytes, NetworkProgressHandler? progress)
     {
+        _progress = progress;
         _path = path;
         _layout = layout;
         _interrupt = interrupt;
@@ -157,6 +165,8 @@ internal sealed unsafe partial class MediaDecoder : IDisposable
         var format = _format;
         UnsafeNativeMethods.CloseInput(&format);
         _format = 0;
+        _network?.Dispose();
+        _network = null;
         _interrupt.Dispose();
     }
 
@@ -166,21 +176,22 @@ internal sealed unsafe partial class MediaDecoder : IDisposable
     /// <param name="expected">The epoch value the open is valid under.</param>
     /// <param name="threads">The decoder thread count.</param>
     /// <param name="videoBytes">The byte budget for retained pictures.</param>
+    /// <param name="progress">The download progress receiver for a network source.</param>
     /// <returns>The decoder.</returns>
     /// <exception cref="InvalidOperationException">The file cannot be opened or decoded.</exception>
-    internal static MediaDecoder Open(string path, EpochCounter epoch, long expected, int threads, ulong videoBytes)
+    internal static MediaDecoder Open(string path, EpochCounter epoch, long expected, int threads, ulong videoBytes, NetworkProgressHandler? progress = null)
     {
         if (!FFmpegLibraries.TryInitialize() || FFmpegLibraries.Layout is not { } layout)
         {
             throw new InvalidOperationException("FFmpeg is not installed or its version is not supported");
         }
 
-        if (!File.Exists(path))
+        if (!NetworkSource.IsNetwork(path) && !File.Exists(path))
         {
-            throw new InvalidOperationException("Provider v1 accepts local regular files only");
+            throw new InvalidOperationException("The media source is neither a local file nor an http or https address");
         }
 
-        var decoder = new MediaDecoder(path, layout, new(epoch, expected), videoBytes);
+        var decoder = new MediaDecoder(path, layout, new(epoch, expected), videoBytes, progress);
         try
         {
             decoder.Initialize(threads);
@@ -286,10 +297,16 @@ internal sealed unsafe partial class MediaDecoder : IDisposable
         // The cancellation callback is installed before open and probe so a stalled open can be interrupted.
         AvMemory.WritePointer(_format, _layout.FormatInterruptCallback, InterruptState.CallbackAddress);
         AvMemory.WritePointer(_format, _layout.FormatInterruptCallback + sizeof(nint), _interrupt.Opaque);
+        if (NetworkSource.IsNetwork(_path))
+        {
+            _network = NetworkSource.Open(_path, _interrupt, _progress);
+            AvMemory.WritePointer(_format, AvLayout.FormatIo, _network.Io);
+        }
+
         OpenInput();
         if (UnsafeNativeMethods.FindStreamInfo(_format, 0) < 0)
         {
-            throw new InvalidOperationException("Cannot probe local media");
+            throw new InvalidOperationException("Cannot probe media");
         }
 
         var start = AvMemory.ReadInt64(_format, _layout.FormatStartTime);
@@ -366,7 +383,7 @@ internal sealed unsafe partial class MediaDecoder : IDisposable
             return;
         }
 
-        throw new InvalidOperationException(_interrupt.Interrupted ? "Media open cancelled" : "Cannot open local media");
+        throw new InvalidOperationException(_interrupt.Interrupted ? "Media open cancelled" : "Cannot open media");
     }
 
     /// <summary>Opens the video decoder if the source has video.</summary>

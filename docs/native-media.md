@@ -29,7 +29,7 @@ If the libraries are missing or too old, opening a file fails with an error. The
 
 ## Behavior and limits
 
-- Sources must be local regular files. Network URLs, directories, FIFOs and devices are rejected, and only the `file` protocol is allowed inside FFmpeg.
+- Sources are local regular files, or `http` and `https` addresses served by a managed download (see [media sources](media-sources.md)). Directories, FIFOs, devices and other schemes are rejected, and only the `file` protocol is allowed inside FFmpeg.
 - One worker thread owns demuxing and decoding. Seeking flushes buffered state and decodes forward from the previous keyframe to the requested position.
 - Video is converted to full-range SDR RGBA with straight alpha. Rotated media and HDR content fail with an explicit error.
 - Audio is converted to 32-bit float PCM at the device rate and channel count. Playback rates other than 1 mute audio while video keeps its rate. Rate 0 freezes position.
@@ -46,3 +46,5 @@ Linux has been run end to end with a real FFmpeg and the decode tests above. The
 ## Licensing
 
 The engine is MIT-licensed. FFmpeg is not bundled. Its license (LGPL, or GPL when built with GPL components) depends on the build you install. Check the build you ship or depend on.
+
+Verified on Linux. Not verified on Windows or macOS.

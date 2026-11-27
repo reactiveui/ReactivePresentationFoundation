@@ -20,7 +20,7 @@ Run either bounded scenario to schedule 120 owner-thread mutation/layout updates
 
 Enter a local file path and choose **Open both**. `MediaElement` and the independent `MediaPlayer` open separate sessions. Transport buttons invoke their real play/pause/seek/close APIs; seek waits for both actual `MediaOpened` callbacks. Each surface reports its own opening, failure, end, natural dimensions/duration and acknowledged source position. **Detach / reattach element** and **Manual / loaded Play** exercise the element's load policy. The second surface retains `DrawingContext.DrawVideo`; it does not invent frames or advance a fake playback clock.
 
-The portable provider currently accepts local absolute file URIs. Missing modules, unavailable dependencies and invalid files report actual failures. A failure before the decoder loads does not test corrupt-file decoding. This sample does not add audio-clock synchronization or establish physical audio output.
+The portable provider accepts absolute file, http and https URIs; the framework resolves relative and site-of-origin sources first ([media sources](media-sources.md)). Missing modules, unavailable dependencies and invalid files report actual failures. A failure before the decoder loads does not test corrupt-file decoding. This sample does not add audio-clock synchronization or establish physical audio output.
 
 ## Counters and cleanup
 
@@ -51,3 +51,5 @@ The lab owns Window-scoped styles for its text, command buttons and editable inp
 ## Separate actual native execution
 
 The [native execution record](validation/dashboard-native-execution/README.md) verifies actual Linux PlatformWpfWindow hosts, software-Vulkan geometry, two independent decoded video surfaces, camera changes, clock-driven geometry, picking, owner-thread updates, errors and retained pixels after close. It deliberately identifies historical preview.0.132 managed packages alongside current locked-source optional Rust engines. Its engine exports and actual X11 window captures are separate artifacts. The earlier managed-only composition and its missing-engine negatives remain historical evidence with their original scope. The subsequent light-surface comparison verifies the changed sample's pixels and builds separately. Hardware, physical audio, Windows/macOS runtime and complete WPF parity are not established.
+
+Verified on Linux. Not verified on Windows or macOS.

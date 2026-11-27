@@ -130,11 +130,6 @@ internal sealed class MediaPlaybackController : IDisposable
     {
         VerifyWritable();
         ArgumentNullException.ThrowIfNull(source);
-        if (!source.IsAbsoluteUri)
-        {
-            throw new ArgumentException("The owner must resolve a relative media URI against its base URI.", nameof(source));
-        }
-
         var generation = _allocateGeneration?.Invoke() ?? MediaServices.AllocateSourceGeneration();
         if (generation == 0)
         {
@@ -329,6 +324,7 @@ internal sealed class MediaPlaybackController : IDisposable
     /// <returns>The opened session.</returns>
     private async ValueTask<IMediaSession> OpenSessionAsync(OpenLifetime lifetime, MediaOpenRequest request)
     {
+        request = request with { Source = MediaSourceResolver.Resolve(request.Source) };
         if (_provider is null)
         {
             throw new NotSupportedException("No desktop media provider is registered. Install the platform media runtime to open this source.");

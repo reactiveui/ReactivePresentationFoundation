@@ -206,25 +206,14 @@ internal sealed class MediaClockBinding : IDisposable
         binding.OnShutdown();
     };
 
-    /// <summary>Resolves only explicit immutable source/base input rather than guessing a filesystem or pack URI.</summary>
+    /// <summary>
+    /// Combines a relative source with the base URI of the timeline. A source that is still relative afterwards is resolved against the
+    /// application directory when the player opens it, as WPF's media player state does.
+    /// </summary>
     /// <param name="timeline">The actual frozen clock description.</param>
-    /// <returns>The resolved source URI, or null.</returns>
-    private static Uri? ResolveSource(MediaTimeline timeline)
-    {
-        var source = timeline.Source;
-        if (source?.IsAbsoluteUri != false)
-        {
-            return source;
-        }
-
-        var baseUri = ((IUriContext)timeline).BaseUri;
-        if (baseUri?.IsAbsoluteUri != true)
-        {
-            throw new ArgumentException("A relative MediaTimeline source requires an explicit absolute BaseUri.", nameof(timeline));
-        }
-
-        return new(baseUri, source);
-    }
+    /// <returns>The source URI, or null.</returns>
+    private static Uri? ResolveSource(MediaTimeline timeline) =>
+        timeline.Source is { } source ? RPF.Media.MediaSourceResolver.CombineWithBase(source, ((IUriContext)timeline).BaseUri) : null;
 
     /// <summary>Applies changed forward rates only, avoiding commands and allocations on unchanged timing ticks.</summary>
     /// <param name="player">The current mutable player.</param>

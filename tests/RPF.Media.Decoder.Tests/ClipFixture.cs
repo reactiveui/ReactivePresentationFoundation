@@ -21,8 +21,14 @@ internal sealed class ClipFixture : IDisposable
     /// <summary>The generated picture height.</summary>
     internal const int Height = 180;
 
+    /// <summary>The width of the large clip, whose file is bigger than a network read buffer.</summary>
+    internal const int LargeWidth = 640;
+
     /// <summary>The video source, which is a test pattern.</summary>
     private const string VideoSource = "-f lavfi -i testsrc=duration=2:size=320x180:rate=30";
+
+    /// <summary>The large video source, whose random pixels make the file bigger than the network read buffer.</summary>
+    private const string LargeVideoSource = "-f lavfi -i color=c=black:s=640x360:d=2:r=30 -vf geq=random(1)*255:128:128";
 
     /// <summary>The audio source, which is a sine tone.</summary>
     private const string AudioSource = "-f lavfi -i sine=frequency=440:duration=2";
@@ -41,6 +47,12 @@ internal sealed class ClipFixture : IDisposable
 
     /// <summary>Gets the path of a clip with video only.</summary>
     internal string VideoOnlyPath => Path.Combine(_directory, "video.mp4");
+
+    /// <summary>Gets the path of a video-only clip larger than the network read buffer, with its index at the end of the file.</summary>
+    internal string LargePath => Path.Combine(_directory, "large.mp4");
+
+    /// <summary>Gets the path of an audio-only waveform file, which can be read from the front without seeking.</summary>
+    internal string WavePath => Path.Combine(_directory, "tone.wav");
 
     /// <summary>Gets the path of a file that is not media.</summary>
     internal string TextPath => Path.Combine(_directory, "note.txt");
@@ -69,7 +81,9 @@ internal sealed class ClipFixture : IDisposable
         _ = Directory.CreateDirectory(fixture._directory);
         await File.WriteAllTextAsync(fixture.TextPath, "not media");
         var made = await RunAsync($"-v error -y {VideoSource} {AudioSource} {VideoCodec} -c:a aac \"{fixture.AudioVideoPath}\"")
-            && await RunAsync($"-v error -y {VideoSource} {VideoCodec} \"{fixture.VideoOnlyPath}\"");
+            && await RunAsync($"-v error -y {VideoSource} {VideoCodec} \"{fixture.VideoOnlyPath}\"")
+            && await RunAsync($"-v error -y {LargeVideoSource} -c:v libx264 -crf 28 -pix_fmt yuv420p -g 15 \"{fixture.LargePath}\"")
+            && await RunAsync($"-v error -y {AudioSource} \"{fixture.WavePath}\"");
         if (made)
         {
             return fixture;

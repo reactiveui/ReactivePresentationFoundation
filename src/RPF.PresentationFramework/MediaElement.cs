@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.ComponentModel;
 using System.Windows.Markup;
+using RPF.Media;
 using RPF.Presentation;
 using WpfMediaPlayer = System.Windows.Media.MediaPlayer;
 
@@ -426,7 +427,7 @@ public class MediaElement : FrameworkElement, IUriContext
                 throw new ArgumentException("BaseUri must be absolute.", nameof(value));
             }
 
-            _baseUri = value;
+            _baseUri = MediaSourceResolver.IgnorePackBase(value);
             if (Source is not { IsAbsoluteUri: false })
             {
                 return;
@@ -583,23 +584,7 @@ public class MediaElement : FrameworkElement, IUriContext
             return;
         }
 
-        Uri uri;
-        try
-        {
-            uri = ResolveSource(source);
-        }
-        catch (Exception error) when (error is ArgumentException or InvalidOperationException or UriFormatException)
-        {
-            _player.Close();
-            if (revision != _policyRevision)
-            {
-                return;
-            }
-
-            RaiseEvent(new ExceptionRoutedEventArgs(MediaFailedEvent, error) { Source = this });
-            return;
-        }
-
+        var uri = MediaSourceResolver.CombineWithBase(source, _baseUri);
         if (_player.Source != uri)
         {
             // Desired transport precedes open, including first-frame paused preroll.
@@ -733,19 +718,5 @@ public class MediaElement : FrameworkElement, IUriContext
         }
 
         throw new InvalidOperationException("Source can be set only while MediaElement.Clock is null.");
-    }
-
-    /// <summary>Resolves relative source identity against this element's immutable absolute content base.</summary>
-    /// <param name="source">The source requested by the element.</param>
-    /// <returns>The absolute provider source URI.</returns>
-    private Uri ResolveSource(Uri source)
-    {
-        if (source.IsAbsoluteUri)
-        {
-            return source;
-        }
-
-        var baseUri = _baseUri ?? throw new InvalidOperationException("Relative media Source requires an absolute IUriContext.BaseUri.");
-        return new(baseUri, source);
     }
 }

@@ -145,7 +145,7 @@ public class MediaPlayer : Animatable
         }
     }
 
-    /// <summary>Gets the selected absolute URI, or null while closed.</summary>
+    /// <summary>Gets the selected URI as it was given to <c>Open</c>, or null while closed.</summary>
     public Uri? Source
     {
         get
@@ -367,18 +367,13 @@ public class MediaPlayer : Animatable
     /// <summary>Gets immutable committed metadata, or the explicit empty closed state.</summary>
     private MediaMetadata Metadata => _controller?.Metadata ?? MediaMetadata.Empty;
 
-    /// <summary>Asynchronously opens an absolute URI and replaces the previous source.</summary>
-    /// <param name="source">The absolute source URI.</param>
+    /// <summary>Asynchronously opens a relative, file, site-of-origin pack or network URI and replaces the previous source.</summary>
+    /// <param name="source">The source URI; relative sources resolve against the application directory.</param>
     public void Open(Uri source)
     {
         WritePreamble();
         VerifyIndependentControl();
         ArgumentNullException.ThrowIfNull(source);
-        if (!source.IsAbsoluteUri)
-        {
-            throw new ArgumentException("MediaPlayer.Open requires an absolute URI; resolve relative content through its owner's BaseUri.", nameof(source));
-        }
-
         var controller = _controller ??= CreateController();
         controller.Open(source);
         WritePostscript();

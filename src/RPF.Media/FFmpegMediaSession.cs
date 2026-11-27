@@ -348,7 +348,8 @@ internal sealed class FFmpegMediaSession : IMediaSession, IFFmpegMediaDiagnostic
     {
         var state = new NativeState { ByteSize = NativeState.PacketBytes, AbiVersion = NativeMethods.AbiVersion };
         NativeMethods.RequireSuccess(NativeMethods.State(handle, ref state), "state snapshot");
-        if (state.ByteSize != NativeState.PacketBytes || state.AbiVersion != NativeMethods.AbiVersion || state.Reserved != 0 || (state.Flags & ~NativeProtocol.StateFlagMask) != 0)
+        if (state.ByteSize != NativeState.PacketBytes || state.AbiVersion != NativeMethods.AbiVersion ||
+            state.DownloadParts > NativeProtocol.DownloadComplete || (state.Flags & ~NativeProtocol.StateFlagMask) != 0)
         {
             throw new InvalidDataException("The native provider returned an incompatible state packet.");
         }
@@ -1154,7 +1155,7 @@ internal sealed class FFmpegMediaSession : IMediaSession, IFFmpegMediaDiagnostic
         return true;
     }
 
-    /// <summary>Converts one acknowledged native snapshot without inventing buffering/progress.</summary>
+    /// <summary>Converts one acknowledged native snapshot; buffering and download progress come only from network sources.</summary>
     /// <param name="state">The consistent source-native state.</param>
     /// <returns>The validated managed acknowledged snapshot.</returns>
     [SuppressMessage(
@@ -1180,7 +1181,9 @@ internal sealed class FFmpegMediaSession : IMediaSession, IFFmpegMediaDiagnostic
             NativeProtocol.StateFailed => MediaPlaybackState.Failed,
             _ => throw new InvalidDataException("The native snapshot has an unknown transport state."),
         };
-        var snapshot = new MediaSnapshot(state.SourceGeneration, state.AcceptedSerial, _traversal, actual, TimeSpan.FromTicks(state.Position), false, null, null);
+        var buffering = (state.Flags & NativeProtocol.BufferingFlag) != 0;
+        double? download = (state.Flags & NativeProtocol.DownloadKnownFlag) != 0 ? state.DownloadParts / (double)NativeProtocol.DownloadComplete : null;
+        var snapshot = new MediaSnapshot(state.SourceGeneration, state.AcceptedSerial, _traversal, actual, TimeSpan.FromTicks(state.Position), buffering, null, download);
         snapshot.Validate();
         return snapshot;
     }

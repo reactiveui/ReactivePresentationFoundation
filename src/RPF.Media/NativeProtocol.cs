@@ -84,8 +84,20 @@ internal static class NativeProtocol
     /// <summary>The EstimatedAudioClockFlag native protocol identity.</summary>
     internal const uint EstimatedAudioClockFlag = 32;
 
+    /// <summary>Set while a network source waits for data and playback may stall.</summary>
+    internal const uint BufferingFlag = 64;
+
+    /// <summary>Set when the download progress field of the state packet holds a value.</summary>
+    internal const uint DownloadKnownFlag = 128;
+
+    /// <summary>The flags a network source owns inside the state packet.</summary>
+    internal const uint NetworkFlagMask = BufferingFlag | DownloadKnownFlag;
+
+    /// <summary>The largest value of the download progress field, which stands for a completed download.</summary>
+    internal const uint DownloadComplete = 1_000_000;
+
     /// <summary>The StateFlagMask native protocol identity.</summary>
-    internal const uint StateFlagMask = 63;
+    internal const uint StateFlagMask = 255;
 
     /// <summary>The PixelRgba8888 native protocol identity.</summary>
     internal const uint PixelRgba8888 = 1;

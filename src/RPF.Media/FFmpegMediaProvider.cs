@@ -3,10 +3,13 @@
 // See the LICENSE file in the project root for full license information.
 namespace RPF.Media;
 
-/// <summary>Opens local desktop media through the optional FFmpeg/audio Rust runtime.</summary>
+/// <summary>Opens local and network desktop media through the optional FFmpeg/audio Rust runtime.</summary>
 /// <remarks>Register with MediaServices.Provider. No library or audio device is loaded by the constructor.</remarks>
 public sealed class FFmpegMediaProvider : IMediaProvider, IAsyncDisposable
 {
+    /// <summary>The failure for sources the provider cannot open.</summary>
+    private const string UnsupportedMessage = "The media provider supports absolute file, http and https URIs without credentials only.";
+
     /// <summary>Serializes source admission with provider disposal.</summary>
     private readonly MediaAdapterLock _gate = new();
 
@@ -40,7 +43,7 @@ public sealed class FFmpegMediaProvider : IMediaProvider, IAsyncDisposable
         ArgumentNullException.ThrowIfNull(request);
         cancellationToken.ThrowIfCancellationRequested();
         ValidateConfiguration(request);
-        var path = ResolveLocalPath(request.Source);
+        var path = ResolveSource(request.Source);
         FFmpegMediaSession session;
         lock (_gate)
         {
@@ -75,15 +78,27 @@ public sealed class FFmpegMediaProvider : IMediaProvider, IAsyncDisposable
         throw new ArgumentException("The media open configuration is invalid.", nameof(request));
     }
 
-    /// <summary>Resolves supported local sources without disclosing credentials in failure diagnostics.</summary>
+    /// <summary>Resolves the supported sources without disclosing credentials in failure diagnostics.</summary>
     /// <param name="source">The absolute source URI.</param>
-    /// <returns>The absolute local file path copied by native opening.</returns>
+    /// <returns>The absolute local file path, or the http or https address, copied by native opening.</returns>
+    private static string ResolveSource(Uri source)
+    {
+        if (!source.IsAbsoluteUri || source.UserInfo.Length != 0)
+        {
+            throw new NotSupportedException(UnsupportedMessage);
+        }
+
+        return source.Scheme == Uri.UriSchemeHttp || source.Scheme == Uri.UriSchemeHttps ? source.AbsoluteUri : ResolveLocalPath(source);
+    }
+
+    /// <summary>Resolves a file URI to an absolute local path; UNC shares are accepted on Windows only.</summary>
+    /// <param name="source">The absolute file URI.</param>
+    /// <returns>The absolute local file path.</returns>
     private static string ResolveLocalPath(Uri source)
     {
-        if (!source.IsAbsoluteUri || !source.IsFile || source.UserInfo.Length != 0 ||
-            (source.Host.Length != 0 && !source.IsLoopback))
+        if (!source.IsFile || (source.Host.Length != 0 && !source.IsLoopback && !(OperatingSystem.IsWindows() && source.IsUnc)))
         {
-            throw new NotSupportedException("The initial Rust media provider supports local absolute file URIs only.");
+            throw new NotSupportedException(UnsupportedMessage);
         }
 
         var path = source.LocalPath;

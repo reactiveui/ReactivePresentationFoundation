@@ -66,6 +66,6 @@ internal struct NativeState
     /// <summary>The PendingCommands ABI field.</summary>
     internal uint PendingCommands;
 
-    /// <summary>The Reserved ABI field.</summary>
-    internal uint Reserved;
+    /// <summary>The download progress in millionths of the source length; valid only with the download-known flag.</summary>
+    internal uint DownloadParts;
 }
