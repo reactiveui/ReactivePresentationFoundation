@@ -6,9 +6,10 @@ namespace System.Windows.Shell;
 
 /// <summary>Represents the customization of a window's non-client area.</summary>
 /// <remarks>
-/// The chrome description is stored and validated like WPF, but RPF has no Win32 non-client frame to apply it to,
-/// so setting <see cref="WindowChromeProperty"/> only records the value. Defaults are the static values and are not
-/// bound to system parameters.
+/// The chrome description is stored and validated like WPF. The window hosts use the caption height, the resize border and the
+/// attached properties to move and resize the window; the Windows host also applies <see cref="GlassFrameThickness"/>,
+/// <see cref="NonClientFrameEdges"/> and <see cref="UseAeroCaptionButtons"/> to the native frame, while macOS and Wayland have no frame
+/// of the system to change. Defaults are the static values and are not bound to system parameters.
 /// </remarks>
 public class WindowChrome : Freezable
 {
@@ -17,7 +18,7 @@ public class WindowChrome : Freezable
         nameof(WindowChrome),
         typeof(WindowChrome),
         typeof(WindowChrome),
-        new(null));
+        new(null, OnWindowChromeChanged));
 
     /// <summary>Identifies the IsHitTestVisibleInChrome attached property.</summary>
     public static readonly DependencyProperty IsHitTestVisibleInChromeProperty = DependencyProperty.RegisterAttached(
@@ -171,6 +172,19 @@ public class WindowChrome : Freezable
     /// <summary>Creates a new instance of the chrome.</summary>
     /// <returns>A new <see cref="WindowChrome"/>.</returns>
     protected override Freezable CreateInstanceCore() => new WindowChrome();
+
+    /// <summary>Tells a window that its chrome changed. A change inside the same chrome has equal old and new values and is left to the repaint event.</summary>
+    /// <param name="target">The object the chrome was set on.</param>
+    /// <param name="args">The change description.</param>
+    private static void OnWindowChromeChanged(DependencyObject target, DependencyPropertyChangedEventArgs args)
+    {
+        if (target is not Window window || ReferenceEquals(args.OldValue, args.NewValue))
+        {
+            return;
+        }
+
+        window.OnWindowChromeChanged(args.NewValue as WindowChrome);
+    }
 
     /// <summary>Raises the repaint notification when a frame property changes.</summary>
     /// <param name="target">The chrome whose property changed.</param>

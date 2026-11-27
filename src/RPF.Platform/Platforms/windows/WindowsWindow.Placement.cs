@@ -245,6 +245,11 @@ internal sealed unsafe partial class WindowsWindow
     /// <returns>The width and height of the frame in physical pixels.</returns>
     private NativePoint FrameSize()
     {
+        if (_customFrame is { } custom)
+        {
+            return WindowsChromeFrame.FrameSize(custom.NonClientFrameEdges, SizingBorder(Scale));
+        }
+
         NativeRect rect = default;
         var dpi = (uint)Math.Round(Scale * Win32.DefaultDpi);
         _ = UnsafeNativeMethods.AdjustWindowRectExForDpi(&rect, (uint)ReadStyle(StyleIndex), 0, (uint)ReadStyle(ExtendedStyleIndex), dpi);

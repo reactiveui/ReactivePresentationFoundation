@@ -5,13 +5,20 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Windows.Shell;
 
-namespace RPF.Platform.Linux;
+namespace RPF.Platform;
 
-/// <summary>Runs the item of a jump list that the user chose on the launcher.</summary>
+/// <summary>Runs the item of a jump list that the user chose on the launcher or the dock: it starts a task or opens a path, the same way on Linux and macOS.</summary>
 internal static class JumpItemLauncher
 {
-    /// <summary>The program that opens a file with the application the user prefers for it.</summary>
-    private const string FileOpener = "xdg-open";
+    /// <summary>The program that opens a file with the application the user prefers for it on Linux.</summary>
+    internal const string LinuxFileOpener = "xdg-open";
+
+    /// <summary>The program that opens a file with the application the user prefers for it on macOS.</summary>
+    internal const string MacFileOpener = "open";
+
+    /// <summary>Gets the program that opens a file on this operating system.</summary>
+    /// <returns>The macOS opener on macOS, else the freedesktop opener.</returns>
+    internal static string FileOpener() => OperatingSystem.IsMacOS() ? MacFileOpener : LinuxFileOpener;
 
     /// <summary>Starts a task as a new process with its arguments and working directory, or opens a file or folder.</summary>
     /// <param name="item">The item.</param>
@@ -20,7 +27,7 @@ internal static class JumpItemLauncher
         var info = item switch
         {
             JumpTask task => ForTask(task),
-            JumpPath path => ForPath(path),
+            JumpPath path => ForPath(path, FileOpener()),
             _ => null,
         };
         if (info is null)
@@ -60,10 +67,11 @@ internal static class JumpItemLauncher
 
     /// <summary>Describes the process that opens a file or folder.</summary>
     /// <param name="path">The path item.</param>
+    /// <param name="opener">The program that opens the path.</param>
     /// <returns>The start information.</returns>
-    private static ProcessStartInfo ForPath(JumpPath path)
+    internal static ProcessStartInfo ForPath(JumpPath path, string opener)
     {
-        var info = new ProcessStartInfo(FileOpener) { UseShellExecute = false };
+        var info = new ProcessStartInfo(opener) { UseShellExecute = false };
         info.ArgumentList.Add(path.Path);
         return info;
     }

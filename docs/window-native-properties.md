@@ -41,10 +41,12 @@ How each member behaves:
 - `WindowStartupLocation.CenterOwner` over an owner that is a native window (`WindowInteropHelper.Owner`) is not implemented; only an owner that is a `Window` centers.
 - The monitor is chosen with the DPI scale of the window, so on a system whose monitors have different scales a position that lies on another monitor is approximate.
 
-`TaskbarItemInfo` (progress, overlay, thumbnail buttons, jump lists) has no effect on the native window.
+`TaskbarItemInfo` and `JumpList` reach the taskbar, the dock tile or the launcher through backends: see [shell integration](shell-integration.md). `GlassFrameThickness`, `NonClientFrameEdges` and `UseAeroCaptionButtons` of `WindowChrome` are applied on Windows only: see [window chrome](window-chrome.md).
 
 `WindowChrome`: `RPF.Presentation.WindowChromeHitTester` ports the hit test of `WindowChromeWorker` (an element with `IsHitTestVisibleInChrome` is client area, an element with `ResizeGripDirection` resizes, the caption height and the resize border give the rest, and the grip directions mirror in right-to-left windows). The host asks it for each press of the left button on a window that has a `WindowChrome` and, instead of passing the press to the content, starts the move or resize of the operating system. What is not ported: the removal of the standard frame (`WM_NCCALCSIZE`), the glass frame (`GlassFrameThickness`, `UseAeroCaptionButtons`, `NonClientFrameEdges`, `CornerRadius`), the system menu on a right click of the caption, the double click of the caption that maximizes, and the resize cursors on the borders. A window that has a `WindowChrome` and a standard frame therefore still shows its title bar; the usual use is `WindowStyle.None`.
 
 The mouse cursor is described in `cursor.md`.
 
-Verified on Linux (unit tests with a scripted backend and recorded Wayland requests). Not verified on Windows or macOS, and not on a real Wayland compositor. The macOS code was not compiled.
+The checks used a scripted backend and recorded Wayland requests; nothing ran on a real Wayland compositor, and the macOS code compiles against the binding reference only.
+
+Verified on Linux. Not verified on Windows or macOS.

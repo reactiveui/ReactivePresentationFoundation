@@ -41,6 +41,10 @@ What has no equivalent:
 - A drag session cannot be stopped from the source. When `QueryContinueDrag` answers cancel, the source offers no operation from then on, so destinations refuse the drop, and the drag ends as cancelled when the user releases the button.
 - The image that follows the pointer is the icon of the file or a generic document image, not a rendering of the dragged element.
 
+## Dock tile and dock menu
+
+The taskbar item of a window is drawn on the dock tile and the jump list is the dock menu: see [shell integration](shell-integration.md). The pure rules (bar geometry, stripes, badge text, menu layout and the rejection of items) are plain types under `Platforms/macos-keys` with tests in `tests/RPF.Platform.Tests`; the Cocoa part (`MacDockTileView`, `MacDockTileController`, `MacApplicationDelegate`, `MacDockMenuBuilder`) was never run on a Mac.
+
 ## Not verified
 
 The Cocoa parts were never run: they compile against the macOS reference only, and which AppKit events arrive during a drag session, the behaviour of borderless windows with the resizable mask, the edge zone width and the timing of the input source notifications are as documented by Apple and not observed.

@@ -204,7 +204,18 @@ internal sealed unsafe partial class WindowsWindow : IDisposable
             (style, extendedStyle) = WindowsChromeStyles.Compute(requested);
         }
 
-        _ = UnsafeNativeMethods.AdjustWindowRectExForDpi(&rect, style, 0, extendedStyle, dpi);
+        if (chrome is { Frame: { } framed })
+        {
+            // The client area of a window with a chrome is the whole window except the edges that keep the frame of the system.
+            var frameSize = WindowsChromeFrame.FrameSize(framed.NonClientFrameEdges, SizingBorder(scale));
+            rect.Right += frameSize.X;
+            rect.Bottom += frameSize.Y;
+        }
+        else
+        {
+            _ = UnsafeNativeMethods.AdjustWindowRectExForDpi(&rect, style, 0, extendedStyle, dpi);
+        }
+
         window.Handle = UnsafeNativeMethods.CreateWindowEx(
             extendedStyle,
             ClassName,
@@ -222,6 +233,7 @@ internal sealed unsafe partial class WindowsWindow : IDisposable
         {
             window.Register();
             window._explicitOwner = owner;
+            window.SetFrame(window._chrome.Frame);
             if (chrome is { ShowInTaskbar: false })
             {
                 _ = window.ApplyOwner();
@@ -714,6 +726,7 @@ internal sealed unsafe partial class WindowsWindow : IDisposable
     private nint ProcessMessage(nint window, uint message, nuint wordParameter, nint longParameter) => message switch
     {
         _ when IsEnvironmentMessage(message) => EnvironmentChanged(window, message, wordParameter, longParameter),
+        _ when _customFrame is not null && WindowsChromeFrame.IsFrameMessage(message) => FrameMessage(window, message, wordParameter, longParameter),
         Win32.WmClose => Close(),
         Win32.WmQueryEndSession => QueryEndSession(longParameter),
         Win32.WmGetMinMaxInfo => GetMinMaxInfo(window, message, wordParameter, longParameter),

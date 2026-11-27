@@ -9,21 +9,6 @@ namespace RPF.Platform.MacOS;
 /// <summary>Reads and sets the position of the window, shows it with or without activation and sets the icon of the application.</summary>
 internal sealed partial class MacWindow
 {
-    /// <summary>The bytes in one pixel of an icon image.</summary>
-    private const int IconBytesPerPixel = 4;
-
-    /// <summary>The largest value of a colour component.</summary>
-    private const int MaximumComponent = 255;
-
-    /// <summary>The byte offset of the green component in a pixel.</summary>
-    private const int GreenOffset = 1;
-
-    /// <summary>The byte offset of the red component in a pixel.</summary>
-    private const int RedOffset = 2;
-
-    /// <summary>The byte offset of the alpha component in a pixel.</summary>
-    private const int AlphaOffset = 3;
-
     /// <summary>The frame the window had when it was last seen neither zoomed nor miniaturized.</summary>
     private CGRect? _normalFrame;
 
@@ -62,25 +47,13 @@ internal sealed partial class MacWindow
             return true;
         }
 
-        var pixels = new byte[bgra.Length];
-        for (var offset = 0; offset + IconBytesPerPixel <= bgra.Length; offset += IconBytesPerPixel)
-        {
-            var alpha = bgra[offset + AlphaOffset];
-            pixels[offset] = (byte)((bgra[offset] * alpha) / MaximumComponent);
-            pixels[offset + GreenOffset] = (byte)((bgra[offset + GreenOffset] * alpha) / MaximumComponent);
-            pixels[offset + RedOffset] = (byte)((bgra[offset + RedOffset] * alpha) / MaximumComponent);
-            pixels[offset + AlphaOffset] = alpha;
-        }
-
-        using var space = CGColorSpace.CreateDeviceRGB();
-        using CGBitmapContext context = new(pixels, width, height, BitsPerComponent, width * IconBytesPerPixel, space, CGBitmapFlags.PremultipliedFirst | CGBitmapFlags.ByteOrder32Little);
-        using var image = context.ToImage();
+        var image = MacBgraImage.Create(width, height, bgra);
         if (image is null)
         {
             return false;
         }
 
-        NSApplication.SharedApplication.ApplicationIconImage = new(image, new CGSize(width, height));
+        NSApplication.SharedApplication.ApplicationIconImage = image;
         return true;
     }
 

@@ -69,6 +69,7 @@ internal sealed unsafe partial class WindowsWindow
             return;
         }
 
+        SetFrame(chrome.Frame);
         var taskbarChanged = chrome.ShowInTaskbar != _chrome.ShowInTaskbar;
         _chrome = chrome with { AllowsTransparency = _chrome.AllowsTransparency };
         if (!taskbarChanged)

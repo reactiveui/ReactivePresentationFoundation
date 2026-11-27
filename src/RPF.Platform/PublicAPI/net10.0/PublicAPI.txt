@@ -32,6 +32,8 @@ namespace RPF.Platform
         public void Dispose() { }
         public void Invalidate() { }
         public void Pump() { }
+        bool RPF.Platform.INativeChromeHitTester.ElementDecides(System.Windows.Point position) { }
+        RPF.Presentation.WindowChromeRegion RPF.Platform.INativeChromeHitTester.HitTest(System.Windows.Point position, out System.Windows.Shell.ResizeGripDirection direction) { }
         void RPF.Platform.INativeDropKeyStates.SetNativeKeyStates(System.Windows.DragDropKeyStates? states) { }
         System.Windows.DragDropEffects RPF.Platform.INativeDropSink.DragEnter(RPF.Platform.INativeDropData data, System.Windows.Point point, System.Windows.DragDropEffects allowedEffects) { }
         void RPF.Platform.INativeDropSink.DragLeave() { }

@@ -9,7 +9,7 @@ This page describes what `Window.TaskbarItemInfo` and `JumpList` do on each plat
 - `TaskbarItemBackend` (`ITaskbarItemBackend`) opens one `ITaskbarItemSession` for a window that is shown.
 - `JumpListBackend` (`IJumpListBackend`) begins an `IJumpListSession` that receives the categories of a jump list, and records recent files.
 
-The interfaces are public because the framework and the platform hosts are separate assemblies. They are additive and are not part of the WPF API surface. A platform host installs its backends when it initializes (`WindowsWpfBootstrap.Initialize`, `LinuxWpfBootstrap.Initialize`); a backend that is already set is kept.
+The interfaces are public because the framework and the platform hosts are separate assemblies. They are additive and are not part of the WPF API surface. A platform host installs its backends when it initializes (`WindowsWpfBootstrap.Initialize`, `LinuxWpfBootstrap.Initialize`, `MacWpfBootstrap.Initialize`); a backend that is already set is kept.
 
 ### Framework behaviour (all platforms)
 
@@ -44,10 +44,42 @@ The launcher entry specification `com.canonical.Unity.LauncherEntry` is used ove
 
 ## macOS
 
-Not implemented. The macOS bindings (`Microsoft.macOS`) are not available on the machine this work was done on, so `NSDockTile`, the dock menu and the recent documents list could not be compiled, and code that was never compiled is not delivered. On macOS no backend is installed: `Window.TaskbarItemInfo` keeps its value and does nothing, and `JumpList.Apply` rejects every item.
+The dock backends are installed by `MacWpfBootstrap.Initialize` (`MacShellIntegration`) unless the host already set its own. They compile against the macOS binding reference like the rest of the Cocoa host and have not run on a Mac. Every rule that needs no operating system is a plain type under `Platforms/macos-keys` with tests on Linux; see also [macOS host](macos-host.md).
+
+### Taskbar item: the dock tile
+
+`MacTaskbarBackend` opens one `MacTaskbarSession` per window. All windows share the one `NSDockTile` of the application, so the last change wins, and a session that ends takes back only what it applied.
+
+- Progress: a bar is drawn into the `contentView` of the dock tile (`MacDockTileView`), over the icon of the application, along the bottom edge. The mapping (`MacDockProgress`):
+
+  | `TaskbarItemProgressState` | Bar |
+  | --- | --- |
+  | `None` | no bar |
+  | `Normal` | the value, in the system blue (the green of Windows has no macOS counterpart) |
+  | `Paused` | the value, in the system yellow |
+  | `Error` | the value, in the system red, and the dock icon bounces once (`requestUserAttention:` with the critical type) until the application becomes active; the request is withdrawn when the state changes |
+  | `Indeterminate` | the whole track filled with moving diagonal stripes (a timer redraws the tile 20 times per second while this state is shown) |
+
+  `ProgressValue` is limited to 0 to 1 (NaN is 0). `MacDockGeometry` places the track and the fill, and `MacStripes` the stripes.
+- Overlay: the image is read with the same conversion as the window icon (raster images only) and drawn over the application icon in the bottom right corner, above the progress bar, at 40 percent of the tile.
+- Description: the description is a long tooltip on Windows, which a badge cannot show. It becomes the `badgeLabel` of the dock tile only when it is a count or other short text, at most six text elements after trimming (`MacBadgeText`); anything longer, and an empty description, removes the badge. A sentence clipped to six characters would mislead, so it is not shown.
+- No equivalent: thumbnail clip and thumbnail buttons. The dock shows no thumbnail of a window, so `ThumbButtonClicked` and `ReapplyRequested` are never raised.
+
+### Jump list: the dock menu
+
+`MacJumpListBackend` installs an application delegate (`MacApplicationDelegate`) whose `applicationDockMenu:` returns the menu built from the last committed jump list. AppKit adds its own commands below it.
+
+- Layout (`MacDockMenuPlan`): custom categories appear inline, each as a disabled heading row followed by its items, in the order they were declared; the tasks come last; groups are separated by lines; a task without a title is a line. Submenus were not used because every item stays one click away when the menu opens, and the Linux quicklist uses the same layout.
+- A row for a task shows its title, a row for a path shows the name of the file or folder. Icons are not drawn.
+- Choosing a row starts the task as a new process with its arguments and working directory, or opens the path with `/usr/bin/open`. The process start code is shared with the Linux backend (`RPF.Platform.JumpItemLauncher`, which picks `open` or `xdg-open`).
+- Rejected items: a task without a title in a custom category is `InvalidItem`; a path that no application can open (`NSWorkspace` finds no application for its URL, and it is not a folder) is `NoRegisteredHandler`. Items removed by the user cannot be detected, so `JumpItemsRemovedByUser` is never raised.
+- Recent files: `AddToRecentCategory(string)` and `JumpList.AddToRecentCategory` call `NSDocumentController.noteNewRecentDocumentURL:`. Where macOS shows that list (the Open Recent menu, the recent items of the Apple menu) is decided by the system. A recent task has no place in that list and is ignored. `AppendKnownCategories` adds nothing, because the dock keeps no frequent or recent category of its own.
+- If the host application already set an `NSApplication` delegate, no method can be added to it: `Begin` then returns no session and `JumpList.Apply` rejects every item with `InvalidItem`.
+
+Not verified on a Mac: the appearance of the bar and the badge, the bounce, the menu in the dock, and the notification when the delegate is set after the application started.
 
 ## Not done
 
-- `WindowChrome`: `GlassFrameThickness`, `NonClientFrameEdges`, `UseAeroCaptionButtons` and `SacrificialEdge` still do not reach any window host. The caption height, resize border, corner radius and non-client hit testing are as before.
+- `WindowChrome` is covered by [window chrome](window-chrome.md).
 
 Verified on Linux. Not verified on Windows or macOS.
