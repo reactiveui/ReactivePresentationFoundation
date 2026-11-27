@@ -7,14 +7,18 @@ using System.Windows.Threading;
 namespace System.Windows;
 
 /// <summary>
-/// Raises <see cref="SystemParameters.StaticPropertyChanged"/>. WPF learns about a changed setting from a window message; without one,
-/// the settings that can change are read once a second while anyone listens, and at once when the host reports a change. Every listener
-/// is called on the thread it subscribed on when that thread has a dispatcher.
+/// Raises <see cref="SystemParameters.StaticPropertyChanged"/>. WPF learns about a changed setting from a window message; where the
+/// platform host reports a change (Windows) nothing polls, and where it cannot, the settings that can change are looked at once a
+/// second while anyone listens, which costs a few file system calls and nothing else while they did not change. Every listener is
+/// called on the thread it subscribed on when that thread has a dispatcher.
 /// </summary>
 internal static class SystemParameterChanges
 {
     /// <summary>Guards the listeners and the watcher.</summary>
     private static readonly Lock Gate = new();
+
+    /// <summary>Guards the names of one refresh, which the timer, the platform and a host can start at the same time.</summary>
+    private static readonly Lock NamesGate = new();
 
     /// <summary>The time between two reads of the settings while there are listeners.</summary>
     private static readonly TimeSpan WatchInterval = TimeSpan.FromSeconds(1);
@@ -22,8 +26,14 @@ internal static class SystemParameterChanges
     /// <summary>The listeners in the order they subscribed.</summary>
     private static readonly List<Listener> Listeners = [];
 
+    /// <summary>The names of the properties the current refresh found changed; reused so that a refresh that finds nothing allocates nothing.</summary>
+    private static readonly List<string> ChangedNames = [];
+
     /// <summary>The timer that reads the settings while there are listeners.</summary>
     private static Timer? _watcher;
+
+    /// <summary>The number of font changes the listeners were told about.</summary>
+    private static int _fontVersionSeen;
 
     /// <summary>Adds a listener and starts watching the settings.</summary>
     /// <param name="handler">The handler.</param>
@@ -35,18 +45,21 @@ internal static class SystemParameterChanges
             return;
         }
 
+        Timer? retired;
         lock (Gate)
         {
             Listeners.Add(new(handler, sender, Dispatcher.FromThread(Thread.CurrentThread)));
-            _watcher ??= new(static _ => NotifySettingsChanged(), null, WatchInterval, WatchInterval);
+            retired = UpdateWatcher();
         }
+
+        retired?.Dispose();
     }
 
     /// <summary>Removes a listener and stops watching the settings when it was the last one.</summary>
     /// <param name="handler">The handler.</param>
     internal static void Remove(PropertyChangedEventHandler? handler)
     {
-        Timer? retired = null;
+        Timer? retired;
         lock (Gate)
         {
             var index = Listeners.FindLastIndex(listener => listener.Handler == handler);
@@ -56,11 +69,7 @@ internal static class SystemParameterChanges
             }
 
             Listeners.RemoveAt(index);
-            if (Listeners.Count == 0)
-            {
-                retired = _watcher;
-                _watcher = null;
-            }
+            retired = UpdateWatcher();
         }
 
         retired?.Dispose();
@@ -69,28 +78,84 @@ internal static class SystemParameterChanges
     /// <summary>Reads the settings that can change and tells the listeners and the resource references about the ones that did.</summary>
     internal static void NotifySettingsChanged()
     {
-        List<string> names = [];
-        var highContrastChanged = SystemHighContrast.Refresh();
-        var metricsChanged = SystemMetrics.Refresh(names);
-        if (!highContrastChanged && !metricsChanged)
+        string[] names;
+        bool fontsChanged;
+        bool metricsChanged;
+        bool highContrastChanged;
+        lock (NamesGate)
         {
-            return;
+            ChangedNames.Clear();
+            highContrastChanged = SystemHighContrast.Refresh();
+            metricsChanged = SystemMetrics.Refresh(ChangedNames);
+            Timer? retired;
+            lock (Gate)
+            {
+                retired = UpdateWatcher();
+            }
+
+            retired?.Dispose();
+            if (!highContrastChanged && !metricsChanged)
+            {
+                return;
+            }
+
+            if (highContrastChanged)
+            {
+                ChangedNames.Insert(0, nameof(SystemParameters.HighContrast));
+            }
+
+            names = [.. ChangedNames];
+            var fontVersion = SystemMetrics.FontVersion;
+            fontsChanged = fontVersion != _fontVersionSeen;
+            _fontVersionSeen = fontVersion;
         }
 
+        ApplyChanges(metricsChanged, highContrastChanged);
+        Raise(names, fontsChanged);
+    }
+
+    /// <summary>Starts or stops the timer according to whether anyone listens and the platform cannot report a change itself.</summary>
+    /// <returns>The timer that was stopped, which the caller disposes outside the lock; null when none was.</returns>
+    private static Timer? UpdateWatcher()
+    {
+        var wanted = Listeners.Count > 0 && (SystemMetrics.NeedsPolling || SystemHighContrast.Source is not null);
+        if (wanted)
+        {
+            _watcher ??= new(static _ => NotifySettingsChanged(), null, WatchInterval, WatchInterval);
+            return null;
+        }
+
+        var retired = _watcher;
+        _watcher = null;
+        return retired;
+    }
+
+    /// <summary>Gives the layers below the framework and the palette what changed.</summary>
+    /// <param name="metricsChanged">Whether a metric or font changed.</param>
+    /// <param name="highContrastChanged">Whether the high contrast setting changed.</param>
+    private static void ApplyChanges(bool metricsChanged, bool highContrastChanged)
+    {
         if (metricsChanged)
         {
             SystemMetrics.Apply();
         }
 
-        if (highContrastChanged)
+        if (!highContrastChanged)
         {
-            SystemColorPalette.NotifyHighContrastChanged();
-
-            // High contrast turns the visual style off, which selects other theme dictionaries.
-            SystemResources.OnThemeChanged();
-            names.Insert(0, nameof(SystemParameters.HighContrast));
+            return;
         }
 
+        SystemColorPalette.NotifyHighContrastChanged();
+
+        // High contrast turns the visual style off, which selects other theme dictionaries.
+        SystemResources.OnThemeChanged();
+    }
+
+    /// <summary>Calls the listeners with each changed name and refreshes the resource references of their threads.</summary>
+    /// <param name="names">The names of the properties that changed.</param>
+    /// <param name="fontsChanged">Whether a system font changed, which the roots of the windows take again.</param>
+    private static void Raise(string[] names, bool fontsChanged)
+    {
         Listener[] listeners;
         lock (Gate)
         {
@@ -118,6 +183,22 @@ internal static class SystemParameterChanges
         foreach (var dispatcher in dispatchers)
         {
             Run(dispatcher, ResourceDictionary.NotifyChanged);
+        }
+
+        if (!fontsChanged)
+        {
+            return;
+        }
+
+        // The roots of the windows of the thread that reports the change, which is the thread of the host, and of every listening thread.
+        if (Dispatcher.FromThread(Thread.CurrentThread) is { } current)
+        {
+            _ = dispatchers.Add(current);
+        }
+
+        foreach (var dispatcher in dispatchers)
+        {
+            Run(dispatcher, FrameworkElement.RefreshSystemFonts);
         }
     }
 

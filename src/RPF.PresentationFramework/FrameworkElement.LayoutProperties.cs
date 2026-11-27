@@ -136,9 +136,16 @@ public partial class FrameworkElement
     private static bool NeedsPropertyMeasure(DependencyProperty property, FrameworkPropertyMetadata? metadata) =>
         ReferenceEquals(property, IsVisibleProperty) || ReferenceEquals(property, ClipProperty)
             ? metadata?.AffectsMeasure == true
-            : !ReferenceEquals(property, OpacityProperty) && !ReferenceEquals(property, ClipToBoundsProperty) &&
+            : !IsInputState(property, metadata) && !ReferenceEquals(property, OpacityProperty) && !ReferenceEquals(property, ClipToBoundsProperty) &&
                 !ReferenceEquals(property, VisibilityProperty) && !ReferenceEquals(property, FocusableProperty) &&
                 !ReferenceEquals(property, SnapsToDevicePixelsProperty) && NeedsMeasure(metadata);
+
+    /// <summary>Checks whether a property is the read-only input state of an element, which WPF registers without framework metadata and which never changes layout.</summary>
+    /// <param name="property">The changed dependency property.</param>
+    /// <param name="metadata">The property metadata.</param>
+    /// <returns>Whether the property is a read-only property of the input system.</returns>
+    private static bool IsInputState(DependencyProperty property, FrameworkPropertyMetadata? metadata) =>
+        metadata is null && property.ReadOnly && property.OwnerType == typeof(UIElement);
 
     /// <summary>Holds the read-only size registrations until their public identifiers are initialized.</summary>
     private static class ActualSizeProperties

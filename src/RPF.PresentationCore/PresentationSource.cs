@@ -224,6 +224,7 @@ public abstract class PresentationSource : Threading.DispatcherObject
 
         System.Windows.Input.Mouse.ScheduleProviderCaptureReevaluation();
         NotifyRoot(_rootVisual, false);
+        UIElement.DropRootLayoutRequests(_rootVisual);
     }
 
     /// <summary>Releases the content-rendered subscribers.</summary>
@@ -237,6 +238,9 @@ public abstract class PresentationSource : Threading.DispatcherObject
         System.Windows.Input.Mouse.ScheduleProviderCaptureReevaluation();
         NotifyRoot(oldRoot, false);
         NotifyRoot(newRoot, true);
+
+        // A tree nobody presents has no layout to do: its pending requests must not be measured by the next window of the thread.
+        UIElement.DropRootLayoutRequests(oldRoot);
     }
 
     /// <summary>Collects the elements of a subtree that have a handler for the source changed event, before any handler can change the tree.</summary>

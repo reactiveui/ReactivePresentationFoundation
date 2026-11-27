@@ -27,8 +27,23 @@ internal sealed class GnomeHighContrastSource : IHighContrastSource, IDisposable
     /// <summary>The settings object; null when the schema is not installed or GLib is not available.</summary>
     private readonly GSettingsHandle? _settings = OpenSettings();
 
+    /// <summary>The directory of the configuration files, whose modification times tell that the setting may have changed.</summary>
+    private readonly string _configDirectory = LinuxDesktopSettings.FindConfigDirectory();
+
+    /// <summary>Guards the last value of the setting.</summary>
+    private readonly Lock _gate = new();
+
+    /// <summary>The change stamp the setting was last read at.</summary>
+    private long _stamp;
+
+    /// <summary>Whether the setting was read at all.</summary>
+    private bool _known;
+
+    /// <summary>The setting as it was last read.</summary>
+    private bool _value;
+
     /// <inheritdoc/>
-    public bool IsHighContrast => (_settings?.ReadBoolean(Key) ?? false) || IsHighContrastThemeForced;
+    public bool IsHighContrast => ReadSetting() || IsHighContrastThemeForced;
 
     /// <summary>Gets a value indicating whether the environment forces a high contrast GTK theme.</summary>
     private static bool IsHighContrastThemeForced =>
@@ -56,6 +71,30 @@ internal sealed class GnomeHighContrastSource : IHighContrastSource, IDisposable
         {
             // A desktop without GLib has no such setting.
             return null;
+        }
+    }
+
+    /// <summary>Reads the setting of GNOME, again only when the files the settings live in were written to.</summary>
+    /// <returns>True when the setting is on.</returns>
+    private bool ReadSetting()
+    {
+        if (_settings is null)
+        {
+            return false;
+        }
+
+        var stamp = LinuxChangeStamp.Read(_configDirectory);
+        lock (_gate)
+        {
+            if (_known && _stamp == stamp)
+            {
+                return _value;
+            }
+
+            _value = _settings.ReadBoolean(Key);
+            _stamp = stamp;
+            _known = true;
+            return _value;
         }
     }
 }

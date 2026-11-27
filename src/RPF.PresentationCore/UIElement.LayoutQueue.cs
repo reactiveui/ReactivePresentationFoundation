@@ -52,6 +52,29 @@ public partial class UIElement
         }
     }
 
+    /// <summary>Drops the pending layout requests of a tree that no presentation source presents any more, so that the next window of the thread does not lay it out.</summary>
+    /// <param name="root">The root visual of the source; null when it had none.</param>
+    /// <remarks>The tree keeps its dirty flags: it is laid out again when somebody asks, as a visual brush or a new source does.</remarks>
+    internal static void DropRootLayoutRequests(Media.Visual? root)
+    {
+        if (root is null)
+        {
+            return;
+        }
+
+        if (root is UIElement element)
+        {
+            var layout = element.GetLayoutState();
+            layout.RemoveMeasure(element);
+            layout.RemoveArrange(element);
+        }
+
+        for (var index = 0; index < root.VisualChildren.Count; index++)
+        {
+            DropRootLayoutRequests(root.VisualChildren[index]);
+        }
+    }
+
     /// <summary>Resumes dirty visual descendants before reattachment callbacks can request layout.</summary>
     /// <param name="parent">The committed physical parent.</param>
     /// <param name="visual">The committed physical child.</param>

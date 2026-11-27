@@ -2,6 +2,8 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 #if !NATIVE_WPF
+using System.Reflection;
+
 namespace RPF.Presentation.Tests;
 
 /// <summary>Verifies the system fonts follow the fonts of the desktop and resolve to families that are installed.</summary>
@@ -28,6 +30,74 @@ public sealed class SystemFontsProviderTests
 
     /// <summary>The size of the message font the tests report.</summary>
     private const double MessageSize = 14;
+
+    /// <summary>Verifies a refresh reports a font only when what a consumer sees of it changed: two families that are not installed are the same font.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RefreshReportsAFontOnlyWhenWhatIsSeenOfItChanged()
+    {
+        var refresh = typeof(Window).Assembly.GetType("System.Windows.SystemMetrics")!.GetMethod(
+            "Refresh",
+            BindingFlags.Static | BindingFlags.NonPublic)!;
+        var source = new FakeMetricsSource();
+        source.SetFont(SystemFontRole.Message, new(MissingFamily, MessageSize, FontWeights.Normal, FontStyles.Normal));
+        bool sameFont;
+        bool otherFamily;
+        bool otherSize;
+        try
+        {
+            PresentationRuntime.SystemMetricsSource = source;
+            _ = refresh.Invoke(null, [new List<string>()]);
+            sameFont = (bool)refresh.Invoke(null, [new List<string>()])!;
+            source.SetFont(SystemFontRole.Message, new($"{MissingFamily} Two", MessageSize, FontWeights.Normal, FontStyles.Normal));
+            otherFamily = (bool)refresh.Invoke(null, [new List<string>()])!;
+            source.SetFont(SystemFontRole.Message, new($"{MissingFamily} Two", CaptionSize, FontWeights.Normal, FontStyles.Normal));
+            otherSize = (bool)refresh.Invoke(null, [new List<string>()])!;
+        }
+        finally
+        {
+            PresentationRuntime.SystemMetricsSource = null;
+        }
+
+        await Assert.That(sameFont).IsFalse();
+        await Assert.That(otherFamily).IsFalse();
+        await Assert.That(otherSize).IsTrue();
+    }
+
+    /// <summary>Verifies the default font of the controls of a shown window follows a later change of the message font of the desktop.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DefaultFontOfAShownWindowFollowsALaterChange()
+    {
+        var sizes = await PopupTests.OnUiThread(static factory =>
+        {
+            _ = factory;
+            var source = new FakeMetricsSource();
+            source.SetFont(SystemFontRole.Message, new(InstalledFamily, MessageSize, FontWeights.Normal, FontStyles.Normal));
+            try
+            {
+                PresentationRuntime.SystemMetricsSource = source;
+                var content = new Border();
+                var window = new Window { Content = content };
+                window.Show();
+                var first = System.Windows.Documents.TextElement.GetFontSize(content);
+                source.SetFont(SystemFontRole.Message, new(InstalledFamily, CaptionSize, FontWeights.Bold, FontStyles.Normal));
+                PresentationRuntime.NotifySystemSettingsChanged();
+                var second = System.Windows.Documents.TextElement.GetFontSize(content);
+                var weight = System.Windows.Documents.TextElement.GetFontWeight(content);
+                window.Close();
+                return (first, second, weight);
+            }
+            finally
+            {
+                PresentationRuntime.SystemMetricsSource = null;
+            }
+        });
+
+        await Assert.That(sizes.first).IsEqualTo(MessageSize);
+        await Assert.That(sizes.second).IsEqualTo(CaptionSize);
+        await Assert.That(sizes.weight).IsEqualTo(FontWeights.Bold);
+    }
 
     /// <summary>Verifies each font follows its description: family, size, weight, style and decorations.</summary>
     /// <returns>The asynchronous assertions.</returns>

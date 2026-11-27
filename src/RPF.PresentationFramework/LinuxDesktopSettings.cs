@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 namespace System.Windows;
 
 /// <summary>Reads the settings of the running Linux desktop: GSettings, the configuration files of KDE and the settings file of GTK.</summary>
-internal sealed class LinuxDesktopSettings : ILinuxSettings
+internal sealed class LinuxDesktopSettings : ILinuxSettings, ILinuxChangeStamp
 {
     /// <summary>The variable that names the desktop the session runs.</summary>
     private const string DesktopVariable = "XDG_CURRENT_DESKTOP";
@@ -48,6 +48,9 @@ internal sealed class LinuxDesktopSettings : ILinuxSettings
     public bool IsKde { get; } = DesktopNamesContain(["KDE"]) || !string.IsNullOrEmpty(Environment.GetEnvironmentVariable(KdeSessionVariable));
 
     /// <inheritdoc/>
+    public long ChangeStamp => LinuxChangeStamp.Read(_configDirectory);
+
+    /// <inheritdoc/>
     public string? ReadGSetting(string schema, string key)
     {
         GSettingsValues? values;
@@ -82,6 +85,16 @@ internal sealed class LinuxDesktopSettings : ILinuxSettings
         return null;
     }
 
+    /// <summary>Finds the directory of the configuration files of the user.</summary>
+    /// <returns>The directory; the .config directory of the home directory when the variable is not set.</returns>
+    internal static string FindConfigDirectory()
+    {
+        var configured = Environment.GetEnvironmentVariable(ConfigVariable);
+        return configured is { Length: > 0 } && Path.IsPathRooted(configured)
+            ? configured
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config");
+    }
+
     /// <summary>Checks whether the current desktop is one of the named ones.</summary>
     /// <param name="names">The names, as they appear in the colon-separated list of the variable.</param>
     /// <returns>True when the desktop is one of them.</returns>
@@ -104,16 +117,6 @@ internal sealed class LinuxDesktopSettings : ILinuxSettings
         }
 
         return false;
-    }
-
-    /// <summary>Finds the directory of the configuration files of the user.</summary>
-    /// <returns>The directory; the .config directory of the home directory when the variable is not set.</returns>
-    private static string FindConfigDirectory()
-    {
-        var configured = Environment.GetEnvironmentVariable(ConfigVariable);
-        return configured is { Length: > 0 } && Path.IsPathRooted(configured)
-            ? configured
-            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config");
     }
 
     /// <summary>Reads and parses a settings file.</summary>
@@ -140,7 +143,8 @@ internal sealed class LinuxDesktopSettings : ILinuxSettings
         lock (_gate)
         {
             var now = Environment.TickCount64;
-            if (_files.TryGetValue(relativePath, out var cached) && now - cached.CheckedAt < RecheckInterval)
+            var signal = ChangeStamp;
+            if (_files.TryGetValue(relativePath, out var cached) && now - cached.CheckedAt < RecheckInterval && cached.Signal == signal)
             {
                 return cached.File;
             }
@@ -149,12 +153,12 @@ internal sealed class LinuxDesktopSettings : ILinuxSettings
             var stamp = File.Exists(path) ? File.GetLastWriteTimeUtc(path) : DateTime.MinValue;
             if (cached is not null && cached.Stamp == stamp)
             {
-                _files[relativePath] = cached with { CheckedAt = now };
+                _files[relativePath] = cached with { CheckedAt = now, Signal = signal };
                 return cached.File;
             }
 
             var file = stamp == DateTime.MinValue ? DesktopIniFile.Empty : Load(path);
-            _files[relativePath] = new(file, stamp, now);
+            _files[relativePath] = new(file, stamp, now, signal);
             return file;
         }
     }
@@ -163,5 +167,6 @@ internal sealed class LinuxDesktopSettings : ILinuxSettings
     /// <param name="File">The settings.</param>
     /// <param name="Stamp">The modification time the settings were read at; the minimum time when the file did not exist.</param>
     /// <param name="CheckedAt">The time in milliseconds the modification time was last looked at.</param>
-    private sealed record CachedFile(DesktopIniFile File, DateTime Stamp, long CheckedAt);
+    /// <param name="Signal">The change stamp of the settings places at that time.</param>
+    private sealed record CachedFile(DesktopIniFile File, DateTime Stamp, long CheckedAt, long Signal);
 }

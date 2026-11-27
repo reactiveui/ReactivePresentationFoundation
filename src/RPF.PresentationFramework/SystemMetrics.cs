@@ -66,6 +66,9 @@ internal static partial class SystemMetrics
     /// <summary>Whether a notification refresh has compared the values once, which gives later refreshes something to differ from.</summary>
     private static bool _hasBaseline;
 
+    /// <summary>The number of refreshes that found a font changed.</summary>
+    private static int _fontVersion;
+
     /// <summary>Gets or sets the source that replaces the one of the running desktop.</summary>
     internal static ISystemMetricsSource? Source
     {
@@ -96,6 +99,24 @@ internal static partial class SystemMetrics
             lock (Gate)
             {
                 return _desktop ??= CreateDesktopSource();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether the settings have to be looked at regularly. On Windows the host reports a change of a setting through
+    /// a window message, so nothing polls; where it cannot, and for a source a host or a test supplied, the settings are looked at once a second.
+    /// </summary>
+    internal static bool NeedsPolling => !OperatingSystem.IsWindows() || Source is not null;
+
+    /// <summary>Gets the number of refreshes that found a font changed, which tells a consumer of the fonts to take them again.</summary>
+    internal static int FontVersion
+    {
+        get
+        {
+            lock (Gate)
+            {
+                return _fontVersion;
             }
         }
     }
@@ -209,10 +230,15 @@ internal static partial class SystemMetrics
             }
         }
 
-        changed |= RefreshFonts(hadBaseline);
+        var fontsChanged = RefreshFonts(hadBaseline);
+        changed |= fontsChanged;
         lock (Gate)
         {
             _hasBaseline = true;
+            if (fontsChanged)
+            {
+                _fontVersion++;
+            }
         }
 
         return changed;
@@ -232,13 +258,28 @@ internal static partial class SystemMetrics
                 Fonts[index] = font;
                 FontPresent[index] = present;
                 FontReadAt[index] = Math.Max(1, Environment.TickCount64);
-                changed |= hadBaseline && (present != NotifiedFontPresent[index] || (present && font != NotifiedFonts[index]));
+                changed |= hadBaseline && FontDiffers(index, present, in font);
                 NotifiedFonts[index] = font;
                 NotifiedFontPresent[index] = present;
             }
         }
 
         return changed;
+    }
+
+    /// <summary>Checks whether a font differs from the one a notification refresh last compared, in what a consumer of the font can see.</summary>
+    /// <param name="index">The index of the font.</param>
+    /// <param name="present">Whether the source has the font.</param>
+    /// <param name="font">The font as the source reports it now.</param>
+    /// <returns>True when the font appeared, vanished or resolves to another family, size, weight, style or decoration.</returns>
+    private static bool FontDiffers(int index, bool present, in SystemFontDescription font)
+    {
+        if (present != NotifiedFontPresent[index])
+        {
+            return true;
+        }
+
+        return present && font != NotifiedFonts[index] && !ObservablyEqual(in NotifiedFonts[index], in font);
     }
 
     /// <summary>Reads a metric from the source in use.</summary>

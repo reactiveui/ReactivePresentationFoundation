@@ -48,6 +48,15 @@ internal static class MouseClickTracker
         Volatile.Write(ref _doubleClickHeight, height);
     }
 
+    /// <summary>Forgets the clicks of the calling thread, so that the next press counts as the first.</summary>
+    internal static void Reset()
+    {
+        _lastCount = 0;
+        _lastTimestamp = 0;
+        _lastPosition = default;
+        _lastButton = default;
+    }
+
     /// <summary>Returns the click count for a button transition.</summary>
     /// <param name="button">The button that changed.</param>
     /// <param name="position">The pointer position.</param>

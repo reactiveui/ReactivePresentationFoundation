@@ -26,6 +26,9 @@ public sealed class ContentPointerDispatchTests
     /// <summary>The measurer that was registered before the test.</summary>
     private ITextMeasurer? _previous;
 
+    /// <summary>The root the test created, whose pending layout work is finished before the measurer goes away.</summary>
+    private Grid? _root;
+
     /// <summary>Installs deterministic text metrics.</summary>
     [Before(Test)]
     public void BeforeTest()
@@ -36,7 +39,13 @@ public sealed class ContentPointerDispatchTests
 
     /// <summary>Restores the text metrics of the process.</summary>
     [After(Test)]
-    public void AfterTest() => TextServices.Measurer = _previous;
+    public void AfterTest()
+    {
+        // A request left in the layout queue of the thread would be measured by the next window that thread shows, without this measurer.
+        _root?.UpdateLayout();
+        _root = null;
+        TextServices.Measurer = _previous;
+    }
 
     /// <summary>Hovering a link in plain text turns it red, and moving off it restores its color, as the theme style says.</summary>
     /// <returns>The assertion task.</returns>
@@ -122,7 +131,7 @@ public sealed class ContentPointerDispatchTests
 
     /// <summary>Creates a root with a text block with plain text and a link, and a dispatcher for it.</summary>
     /// <returns>The root, the dispatcher, the text block and the link.</returns>
-    private static (Grid Root, WindowInputDispatcher Input, TextBlock Block, Hyperlink Link) Create()
+    private (Grid Root, WindowInputDispatcher Input, TextBlock Block, Hyperlink Link) Create()
     {
         var link = new Hyperlink(new Run("link"));
         var block = new TextBlock { FontSize = Em, Width = Extent, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
@@ -132,6 +141,7 @@ public sealed class ContentPointerDispatchTests
         _ = root.Children.Add(block);
         root.Measure(new(Extent, Extent));
         root.Arrange(new(0, 0, Extent, Extent));
+        _root = root;
         return (root, new(root), block, link);
     }
 

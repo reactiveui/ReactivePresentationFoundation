@@ -699,6 +699,8 @@ public partial class Window : ContentControl
     /// <returns>Whether the acquired host may continue showing.</returns>
     private bool PrepareShowPresentationSource()
     {
+        // The default font of a window that is shown is the one the desktop has now, not the one it had when the framework started.
+        CoerceSystemFonts();
         InitializeSubtree(this);
         LayoutInitialClientSurface();
         if (_closed && !Dispatcher.HasShutdownStarted)

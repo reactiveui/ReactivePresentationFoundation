@@ -14,6 +14,8 @@
     <Compile Include="../../src/RPF.PresentationFramework/ILinuxSettings.cs" Link="ILinuxSettings.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/LinuxMetricsSource.cs" Link="LinuxMetricsSource.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/LinuxMetricsSource.Fonts.cs" Link="LinuxMetricsSource.Fonts.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/LinuxMetricsSource.Snapshot.cs" Link="LinuxMetricsSource.Snapshot.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/ILinuxChangeStamp.cs" Link="ILinuxChangeStamp.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/WindowsMetricCall.cs" Link="WindowsMetricCall.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/WindowsMetricKind.cs" Link="WindowsMetricKind.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/WindowsMetricMapping.cs" Link="WindowsMetricMapping.cs" />

@@ -14,6 +14,9 @@ internal static partial class SystemMetrics
     /// <summary>The size, in device-independent units, of the portable default font.</summary>
     private const double DefaultFontSize = 12;
 
+    /// <summary>The largest difference between two sizes that are the same size.</summary>
+    private const double SizeTolerance = 0.0001;
+
     /// <summary>The fonts as they were last resolved, with the description they were resolved from.</summary>
     private static readonly ResolvedEntry?[] Resolved = new ResolvedEntry?[FontCount];
 
@@ -47,6 +50,20 @@ internal static partial class SystemMetrics
             return font;
         }
     }
+
+    /// <summary>Checks whether two descriptions give the same font once their families are resolved to installed ones.</summary>
+    /// <param name="first">The first description.</param>
+    /// <param name="second">The second description.</param>
+    /// <returns>True when a consumer of the font cannot tell them apart.</returns>
+    private static bool ObservablyEqual(in SystemFontDescription first, in SystemFontDescription second) =>
+        Math.Abs(first.Size - second.Size) < SizeTolerance && first.Weight == second.Weight && first.Style == second.Style &&
+        first.IsUnderlined == second.IsUnderlined && first.IsStrikethrough == second.IsStrikethrough &&
+        string.Equals(ResolveFamilyName(first.Family), ResolveFamilyName(second.Family), StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Gets the family a font description resolves to.</summary>
+    /// <param name="family">The family the source named.</param>
+    /// <returns>The family when the system has it, otherwise the portable default family.</returns>
+    private static string ResolveFamilyName(string family) => HasFamily(family) ? family : DefaultFontFamily;
 
     /// <summary>Resolves a description to a font whose family is installed.</summary>
     /// <param name="description">The font of the source.</param>

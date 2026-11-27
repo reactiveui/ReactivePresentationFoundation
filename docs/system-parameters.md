@@ -10,7 +10,11 @@ A value is looked up in this order, and the first source that has it wins:
 2. The desktop RPF is running on: Windows, macOS, or GNOME, KDE and GTK on Linux.
 3. The portable constant.
 
-A value is read when first used and again when it is older than a second. `SystemParameters.StaticPropertyChanged` is raised for each parameter that differs when the platform reports a change, and the `SystemParameters.*Key` and `SystemFonts.*Key` dynamic resources are refreshed. `PresentationRuntime.NotifySystemSettingsChanged()` reads everything now and announces what differs; while anyone listens, the settings are also read once a second. Every listener is called on the thread it subscribed on.
+A value is read when first used and again when it is older than a second. `SystemParameters.StaticPropertyChanged` is raised for each parameter that differs when the platform reports a change, and the `SystemParameters.*Key` and `SystemFonts.*Key` dynamic resources are refreshed. `PresentationRuntime.NotifySystemSettingsChanged()` reads everything now and announces what differs. Every listener is called on the thread it subscribed on.
+
+## Refresh cost
+
+A refresh reports a change only when a value a consumer can see changed: the first refresh only takes the values as its baseline, and a font whose family is not installed before and after the change, with the same size, weight, style and decorations, is the same font. Nothing polls where the host reports changes itself (Windows: `WM_SETTINGCHANGE`, which the host turns into `PresentationRuntime.NotifySystemSettingsChanged()`). Where it cannot (Linux, macOS, a source a host or a test supplied), the settings are looked at once a second while anyone listens. On Linux that look is the modification times of the files the settings live in (the dconf user database that GSettings writes, the KDE `kdeglobals` and `kcminputrc`, the GTK `settings.ini` files): five file system calls and no allocation while none was written to. When one was, the settings are read once, each setting once, into a snapshot that answers every later question until the next change. A host-driven refresh of an unchanged Linux desktop therefore reads no setting either. Measured on the Linux test machine (no GSettings schemas, no KDE or GTK files installed, so there was little to read): one refresh of the watcher cost 8.7 microseconds and 32 bytes before this change and costs 6.0 microseconds and no allocation now (43 metric and 6 font questions to the source, as before); the dconf, KDE and GTK reads of a real desktop are what the stamp saves. A host-driven `PresentationRuntime.NotifySystemSettingsChanged()` costs about 570 microseconds and 227 KB, almost all of it the capture of the system color palette (`SystemColorPalette.Refresh`), which builds a brush for each color on every call; that is not part of the watcher and is left as it is.
 
 Listeners get the name of the parameter that changed with a null sender, as in WPF. The four edges of `WorkArea` are announced once, as `WorkArea`. `MenuPopupAnimation`, `ToolTipPopupAnimation` and `ComboBoxPopupAnimation` are derived from the animation switches, as in WPF, and announced with them.
 
@@ -35,7 +39,7 @@ Listeners get the name of the parameter that changed with a null sender, as in W
 | `MinimizeAnimation` | `SPI_GETANIMATION` | constant | the animation switch | the animation switch |
 | System fonts | `SPI_GETNONCLIENTMETRICS`, `SPI_GETICONTITLELOGFONT` | the desktop below | see below | `NSFont` sizes with Helvetica Neue |
 
-Every other `SystemParameters` property, including the window frame, scroll bar, caption button, menu and icon metrics, `PowerLineStatus` and `UxThemeName`, is a constant on every platform except `HighContrast`.
+Every other `SystemParameters` property, including the window frame, scroll bar, caption button, menu and icon metrics, `PowerLineStatus` and `UxThemeName`, is a constant on every platform except `HighContrast`. For the Linux desktops this is a finding, not an omission: GNOME (GSettings), KDE (`kdeglobals`, `kcminputrc`) and GTK (`settings.ini`) do not store the width of a scroll bar, the height of a title bar, the width of a window border, the height of a menu bar or the size of an icon in a place RPF can read; they come from the drawing of the theme (GTK CSS, the window decoration theme) which RPF does not evaluate. They stay constant until RPF reads a theme.
 
 The double click interval and size are not part of the WPF surface. RPF reads them and gives them to its own double click detection: Windows `GetDoubleClickTime` and `SM_CXDOUBLECLK`; GNOME `double-click`; KDE `DoubleClickInterval`; GTK `gtk-double-click-time` and `gtk-double-click-distance`; macOS `NSEvent.doubleClickInterval`. The caret blink time is read the same way (`GetCaretBlinkTime`, GNOME `cursor-blink-time`, GTK `gtk-cursor-blink-time`) and no framework code reads it yet.
 
@@ -47,7 +51,7 @@ Linux screens come from the Wayland compositor. RPF has no X11 display server cl
 
 ## Fonts
 
-`SystemFonts` has the six fonts of WPF. The message font is the font of the interface: GNOME `font-name` scaled by `text-scaling-factor`, KDE `General/font`, GTK `gtk-font-name`. The caption font is the title bar font (GNOME `titlebar-font`, KDE `WM/activeFont`), the menu font is the one of KDE `General/menuFont`, and the others use the interface font. Sizes in points become device-independent units at 96 per 72. The family is the one of the desktop when the system font collection has it and Segoe UI, as before, when it does not. A font is the same object until the desktop changes it. The default font of controls is taken when the framework starts and does not follow a later change; the `SystemFonts.*Key` resources do.
+`SystemFonts` has the six fonts of WPF. The message font is the font of the interface: GNOME `font-name` scaled by `text-scaling-factor`, KDE `General/font`, GTK `gtk-font-name`. The caption font is the title bar font (GNOME `titlebar-font`, KDE `WM/activeFont`), the menu font is the one of KDE `General/menuFont`, and the others use the interface font. Sizes in points become device-independent units at 96 per 72. The family is the one of the desktop when the system font collection has it and Segoe UI, as before, when it does not. A font is the same object until the desktop changes it. The default font of controls (`FontFamily`, `FontSize`, `FontStyle` and `FontWeight` of an element that sets none, which is the message font) follows the desktop: the root of a window takes the message font when the window is shown, and again whenever a refresh finds a font changed, on the thread of the host that reported the change and of every listening thread; the elements below inherit it. A root that has a font of its own keeps it. The `SystemFonts.*Key` resources follow as well.
 
 ## Input language
 
@@ -64,6 +68,14 @@ A layout whose name is not one of the known languages is the invariant culture. 
 ## RPF additions
 
 The following public types in `RPF.Presentation` are RPF-only: `ISystemMetricsSource`, `SystemMetric`, `SystemFontRole`, `SystemFontDescription`, `PresentationRuntime.SystemMetricsSource` and `PresentationRuntime.DesktopMetricsSource`. They are the seam through which a platform host adds what only it knows and a test simulates a change.
+
+## Layout of closed windows
+
+When a presentation source is disposed or loses its root (a window closes), the pending measure and arrange requests of its tree are dropped from the layout queue of the thread, which belongs to the dispatcher and not to the window. Before, the next window shown on that thread laid the closed tree out, which needs a text measurer when the tree has text. The tree keeps its dirty flags and is laid out again when something asks (a visual brush of the window, a new source). The read-only input state of an element (`IsMouseOver` and the like), which WPF registers without framework metadata, no longer invalidates measure.
+
+## Not done
+
+The macOS input language (`TISCopyCurrentKeyboardInputSource`), dropping a removed Wayland output from the screens, and fractional scale and xdg-output logical sizes are not implemented.
 
 ## Verification
 

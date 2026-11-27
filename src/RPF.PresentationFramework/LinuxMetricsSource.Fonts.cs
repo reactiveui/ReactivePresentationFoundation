@@ -17,8 +17,11 @@ internal sealed partial class LinuxMetricsSource
     /// <summary>The group of the KDE settings that holds the window manager.</summary>
     private const string KdeWindowGroup = "WM";
 
-    /// <inheritdoc/>
-    public bool TryGetFont(SystemFontRole role, out SystemFontDescription font) => role switch
+    /// <summary>Reads the font of a role from the settings of the desktop.</summary>
+    /// <param name="role">The role the font has.</param>
+    /// <param name="font">The font.</param>
+    /// <returns>True when a setting has the font.</returns>
+    private bool ReadFont(SystemFontRole role, out SystemFontDescription font) => role switch
     {
         SystemFontRole.Caption or SystemFontRole.SmallCaption => TryGetCaptionFont(out font) || TryGetInterfaceFont(out font),
         SystemFontRole.Menu => TryGetMenuFont(out font) || TryGetInterfaceFont(out font),

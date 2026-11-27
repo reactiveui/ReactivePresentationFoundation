@@ -269,6 +269,10 @@ public sealed partial class NativeHostMouseButtonTests
     /// <param name="scenario">The scenario.</param>
     private static void WithHost(Func<UIElement> create, Action<NativeHostButtonDispatchTests.ManagedHostScope, UIElement> scenario)
     {
+        // The click count continues the last press of the thread, which an earlier test of any class may have made a moment ago.
+        _ = typeof(Mouse).Assembly.GetType("System.Windows.Input.MouseClickTracker")!
+            .GetMethod("Reset", BindingFlags.Static | BindingFlags.NonPublic)!
+            .Invoke(null, null);
         var previous = Dispatcher.CurrentDispatcher;
         var dispatcher = new Dispatcher();
         CurrentDispatcherField.SetValue(null, dispatcher);

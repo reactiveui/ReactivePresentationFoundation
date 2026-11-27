@@ -77,29 +77,6 @@ internal sealed partial class LinuxMetricsSource : ISystemMetricsSource
     /// <param name="settings">The settings of the desktop.</param>
     internal LinuxMetricsSource(ILinuxSettings settings) => _settings = settings;
 
-    /// <inheritdoc/>
-    public bool TryGetMetric(SystemMetric metric, out double value)
-    {
-        // The animation switches are the last metrics of the enumeration.
-        if (metric is >= SystemMetric.ClientAreaAnimation and <= SystemMetric.UIEffects)
-        {
-            return TryGetAnimationMetric(out value);
-        }
-
-        if (IsPointerMetric(metric))
-        {
-            return TryGetPointerMetric(metric, out value);
-        }
-
-        if (IsKeyboardMetric(metric))
-        {
-            return TryGetKeyboardMetric(metric, out value);
-        }
-
-        value = 0;
-        return false;
-    }
-
     /// <summary>Converts the delay before a key repeats to the keyboard delay setting of Windows.</summary>
     /// <param name="milliseconds">The delay.</param>
     /// <returns>0 for 250 ms up to 3 for 1000 ms.</returns>
