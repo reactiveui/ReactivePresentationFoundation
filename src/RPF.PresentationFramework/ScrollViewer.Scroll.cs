@@ -332,13 +332,14 @@ public partial class ScrollViewer
         var visible = scrollInfo is ScrollContentPresenter presenter
             ? presenter.MakeVisible(child, targetRect, false)
             : scrollInfo.MakeVisible(child, targetRect);
+        if (!visible.IsEmpty && visual is UIElement scrollElement)
+        {
+            visible.Intersect(new(scrollElement.RenderSize));
+        }
+
+        // A rectangle outside the scrolling component leaves nothing visible; an empty rectangle cannot be moved.
         if (!visible.IsEmpty)
         {
-            if (visual is UIElement scrollElement)
-            {
-                visible.Intersect(new(scrollElement.RenderSize));
-            }
-
             var origin = ScrollMetrics.OffsetWithin(this, visual);
             visible.Offset(origin.X, origin.Y);
         }
