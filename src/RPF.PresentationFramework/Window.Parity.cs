@@ -99,7 +99,7 @@ public partial class Window
         nameof(TaskbarItemInfo),
         typeof(TaskbarItemInfo),
         typeof(Window),
-        new FrameworkPropertyMetadata(null));
+        new FrameworkPropertyMetadata(null, static (d, e) => ((Window)d).OnTaskbarItemInfoChanged(e)));
 
     /// <summary>Identifies the IsActive dependency property.</summary>
     public static readonly DependencyProperty IsActiveProperty = RegisterIsActive();

@@ -8,5 +8,9 @@ namespace RPF.Platform.Windows;
 public static class WindowsWpfBootstrap
 {
     /// <summary>Installs text, image, clipboard and window services that use Win32 directly.</summary>
-    public static void Initialize() => PlatformWpfBootstrap.Initialize(new WindowsNativeWindowBackend());
+    public static void Initialize()
+    {
+        PlatformWpfBootstrap.Initialize(new WindowsNativeWindowBackend());
+        RPF.Platform.Windows.Shell.WindowsShellIntegration.Install();
+    }
 }

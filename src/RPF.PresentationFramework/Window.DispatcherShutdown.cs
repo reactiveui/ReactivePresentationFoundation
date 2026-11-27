@@ -45,6 +45,7 @@ public partial class Window
     /// <returns>The application whose window registration remains to be removed.</returns>
     private Application? RetirePresentation(ref ExceptionDispatchInfo? failure)
     {
+        CaptureCleanup(ReleaseTaskbarItem, ref failure);
         NotifyNativeSourceRetiring(ref failure);
         CaptureCleanup(() => RPF.Presentation.BrowserRuntimeRegistry.For(Dispatcher).CloseWindow(this), ref failure);
         CaptureCleanup(UnregisterAutomationRoot, ref failure);

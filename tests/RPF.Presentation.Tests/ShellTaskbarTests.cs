@@ -61,26 +61,34 @@ public sealed class ShellTaskbarTests
         await Assert.That(buttons[0]).IsSameReferenceAs(button);
     }
 
-    /// <summary>The rejected-items event data exposes the items and the reasons it was created with.</summary>
+    /// <summary>The rejected-items event data exposes read-only copies of the items and the reasons it was created with, and refuses lists of different length.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task RejectedItemsEventDataExposesItsLists()
+    public async Task RejectedItemsEventDataExposesReadOnlyCopies()
     {
-        IList<JumpItem> items = [new JumpTask { Title = TaskTitle }];
-        IList<JumpItemRejectionReason> reasons = [];
+        var task = new JumpTask { Title = TaskTitle };
+        IList<JumpItem> items = [task];
+        IList<JumpItemRejectionReason> reasons = [JumpItemRejectionReason.InvalidItem];
         var args = new JumpItemsRejectedEventArgs(items, reasons);
-        await Assert.That(args.RejectedItems).IsSameReferenceAs(items);
-        await Assert.That(args.RejectionReasons).IsSameReferenceAs(reasons);
+        items.Clear();
+        await Assert.That(args.RejectedItems[0]).IsSameReferenceAs(task);
+        await Assert.That(args.RejectionReasons[0]).IsEqualTo(JumpItemRejectionReason.InvalidItem);
+        await Assert.That(args.RejectedItems.IsReadOnly).IsTrue();
+        await Assert.That(() => new JumpItemsRejectedEventArgs(items, reasons)).Throws<ArgumentException>();
+        await Assert.That(new JumpItemsRejectedEventArgs().RejectedItems.Count).IsEqualTo(0);
     }
 
-    /// <summary>The removed-items event data exposes the list it was created with, and the default constructor starts empty.</summary>
+    /// <summary>The removed-items event data exposes a read-only copy of the list it was created with, and the default constructor starts empty.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task RemovedItemsEventDataExposesItsList()
+    public async Task RemovedItemsEventDataExposesAReadOnlyCopy()
     {
-        IList<JumpItem> items = [new JumpTask { Title = TaskTitle }];
+        var task = new JumpTask { Title = TaskTitle };
+        IList<JumpItem> items = [task];
         var args = new JumpItemsRemovedEventArgs(items);
-        await Assert.That(args.RemovedItems).IsSameReferenceAs(items);
+        items.Clear();
+        await Assert.That(args.RemovedItems[0]).IsSameReferenceAs(task);
+        await Assert.That(args.RemovedItems.IsReadOnly).IsTrue();
         await Assert.That(new JumpItemsRemovedEventArgs().RemovedItems.Count).IsEqualTo(0);
     }
 

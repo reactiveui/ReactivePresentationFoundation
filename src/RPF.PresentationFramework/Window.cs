@@ -668,7 +668,7 @@ public partial class Window : ContentControl
             host.Show();
             if (!_closed)
             {
-                ApplyInitialWindowState(host);
+                ApplyShownState(host);
                 SynchronizeNativePosition();
                 RegisterAutomationRoot();
                 notifyingSource = true;

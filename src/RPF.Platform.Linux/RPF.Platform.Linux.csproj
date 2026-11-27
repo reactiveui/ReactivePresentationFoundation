@@ -9,6 +9,8 @@
     <ProjectReference Include="../RPF.Platform/RPF.Platform.csproj" />
     <ProjectReference Include="../RPF.Wayland/RPF.Wayland.csproj" />
     <ProjectReference Include="../RPF.Platform.Input/RPF.Platform.Input.csproj" />
+    <ProjectReference Include="../RPF.Linux.DBus/RPF.Linux.DBus.csproj" />
+    <PackageReference Include="Tmds.DBus.Protocol" />
     <InternalsVisibleTo Include="RPF.Platform.Linux.Tests" />
     <Using Include="RPF.Platform" />
     <Using Include="RPF.Wayland" />
