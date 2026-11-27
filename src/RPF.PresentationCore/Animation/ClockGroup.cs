@@ -102,6 +102,10 @@ public class ClockGroup : Clock
             {
                 group.ValidateSlipSettings(false);
             }
+            else
+            {
+                child.ValidateTree();
+            }
         }
     }
 

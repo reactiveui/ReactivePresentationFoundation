@@ -78,6 +78,12 @@ internal static partial class SkiaBrushPaintFactory
         var resolution = Math.Min(1, MaximumTileEdge / Math.Max(viewport.Width, viewport.Height));
         var width = Math.Clamp((int)Math.Ceiling(viewport.Width * resolution), 1, MaximumTileEdge);
         var height = Math.Clamp((int)Math.Ceiling(viewport.Height * resolution), 1, MaximumTileEdge);
+        var cacheable = IsTileCacheable(brush, drawing);
+        if (cacheable && TryGetCachedTile(brush, viewbox, viewport) is { } cached)
+        {
+            return CreateImageBrushPaint(cached, brush, bounds, viewport);
+        }
+
         var pixels = (long)width * height;
         if (pixels > MaximumDrawingTilePixels - _activeDrawingTilePixels)
         {
@@ -87,13 +93,43 @@ internal static partial class SkiaBrushPaintFactory
         _activeDrawingTilePixels += pixels;
         try
         {
-            using var tile = new SKBitmap(width, height, SKColorType.Rgba8888, SKAlphaType.Premul);
-            PaintDrawingBrushTile(tile, brush, drawing, viewbox, viewport);
-            return CreateImageBrushPaint(tile, brush, bounds, viewport);
+            return PaintDrawingTile(brush, drawing, new(width, height), viewbox, viewport, bounds, cacheable);
         }
         finally
         {
             _activeDrawingTilePixels -= pixels;
+        }
+    }
+
+    /// <summary>Paints a tile and creates its paint, handing the tile to the cache when it may be kept.</summary>
+    /// <param name="brush">The retained drawing brush.</param>
+    /// <param name="drawing">The retained vector content.</param>
+    /// <param name="size">The tile size in pixels.</param>
+    /// <param name="viewbox">The source rectangle.</param>
+    /// <param name="viewport">The target rectangle.</param>
+    /// <param name="bounds">The painted bounds.</param>
+    /// <param name="cacheable">Whether the tile is kept for the next frame.</param>
+    /// <returns>The owned paint.</returns>
+    private static SKPaint PaintDrawingTile(TileBrush brush, Drawing drawing, SKSizeI size, Rect viewbox, Rect viewport, Rect bounds, bool cacheable)
+    {
+        SKBitmap? tile = new(size.Width, size.Height, SKColorType.Rgba8888, SKAlphaType.Premul);
+        try
+        {
+            PaintDrawingBrushTile(tile, brush, drawing, viewbox, viewport);
+            CountDrawingTileRender();
+            if (!cacheable)
+            {
+                return CreateImageBrushPaint(tile, brush, bounds, viewport);
+            }
+
+            var kept = tile;
+            tile = null;
+            CacheTile(brush, kept, viewbox, viewport);
+            return CreateImageBrushPaint(kept, brush, bounds, viewport);
+        }
+        finally
+        {
+            tile?.Dispose();
         }
     }
 

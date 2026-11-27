@@ -125,8 +125,11 @@ public class MediaPlayer : Animatable
         }
     }
 
-    /// <summary>Reports media-embedded commands when supported by a future provider.</summary>
-    /// <remarks>The initial local-media provider does not parse script-command tracks.</remarks>
+    /// <summary>Reports media-embedded commands when the provider reports them.</summary>
+    /// <remarks>
+    /// A provider reports a command with a ScriptCommand lifecycle event. The FFmpeg provider never does: WPF script commands are the
+    /// script-command objects of ASF files, which FFmpeg does not expose as streams or packets.
+    /// </remarks>
     public event EventHandler<MediaScriptCommandEventArgs> ScriptCommand
     {
         add
@@ -537,31 +540,11 @@ public class MediaPlayer : Animatable
         throw new NotSupportedException("Cloning an open media session requires verified shared-resource semantics; close the source before cloning this independent-mode player.");
     }
 
-    /// <summary>Applies the existing independently configured player settings before any source is opened.</summary>
-    /// <param name="controller">The genuinely created source controller.</param>
-    private void ConfigureController(MediaPlaybackController controller)
+    /// <summary>Forwards the lifecycle edges of a source controller to the events of the player without rooting the player.</summary>
+    /// <param name="controller">The source controller.</param>
+    /// <param name="weak">The weak reference to the player.</param>
+    private static void AttachForwardedEvents(MediaPlaybackController controller, WeakReference<MediaPlayer> weak)
     {
-        controller.SetMix(_mix);
-        controller.SetRate(_speedRatio);
-        controller.SetScrubbing(_scrubbing);
-        controller.SetTransport(_desired);
-    }
-
-    /// <summary>Creates independent session ownership with weak player event targets.</summary>
-    /// <returns>The configured mutable source controller.</returns>
-    private MediaPlaybackController CreateController()
-    {
-        var controller = new MediaPlaybackController(new DispatcherMediaDispatcher(Dispatcher), MediaServices.Provider);
-        var weak = new WeakReference<MediaPlayer>(this);
-        controller.Opened += (_, _) =>
-        {
-            if (!weak.TryGetTarget(out var player))
-            {
-                return;
-            }
-
-            player.OnControllerOpened(controller);
-        };
         controller.Ended += (_, _) =>
         {
             if (!weak.TryGetTarget(out var player))
@@ -589,6 +572,43 @@ public class MediaPlayer : Animatable
 
             player._bufferingEnded?.Invoke(player, EventArgs.Empty);
         };
+        controller.ScriptCommand += (_, command) =>
+        {
+            if (!weak.TryGetTarget(out var player))
+            {
+                return;
+            }
+
+            player._script?.Invoke(player, new(command.Type, command.Parameter));
+        };
+    }
+
+    /// <summary>Applies the existing independently configured player settings before any source is opened.</summary>
+    /// <param name="controller">The genuinely created source controller.</param>
+    private void ConfigureController(MediaPlaybackController controller)
+    {
+        controller.SetMix(_mix);
+        controller.SetRate(_speedRatio);
+        controller.SetScrubbing(_scrubbing);
+        controller.SetTransport(_desired);
+    }
+
+    /// <summary>Creates independent session ownership with weak player event targets.</summary>
+    /// <returns>The configured mutable source controller.</returns>
+    private MediaPlaybackController CreateController()
+    {
+        var controller = new MediaPlaybackController(new DispatcherMediaDispatcher(Dispatcher), MediaServices.Provider);
+        var weak = new WeakReference<MediaPlayer>(this);
+        controller.Opened += (_, _) =>
+        {
+            if (!weak.TryGetTarget(out var player))
+            {
+                return;
+            }
+
+            player.OnControllerOpened(controller);
+        };
+        AttachForwardedEvents(controller, weak);
         controller.Failed += (_, error) =>
         {
             if (!weak.TryGetTarget(out var player))

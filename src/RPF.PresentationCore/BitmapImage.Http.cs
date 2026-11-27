@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Net;
+using System.Net.Cache;
 using System.Net.Http;
 using System.Windows.Threading;
 
@@ -42,7 +43,7 @@ public sealed partial class BitmapImage
 
         _initializing = false;
         _initialized = true;
-        var download = new HttpBitmapDownload(Dispatcher ?? System.Windows.Threading.Dispatcher.CurrentDispatcher, uri);
+        var download = new HttpBitmapDownload(Dispatcher ?? System.Windows.Threading.Dispatcher.CurrentDispatcher, uri, UriCachePolicy);
         _download = download;
         download.Add(this);
         if (!IsFrozen && (_createOptions & BitmapCreateOptions.DelayCreation) == 0)
@@ -137,6 +138,9 @@ public sealed partial class BitmapImage
         /// <summary>The requested URI.</summary>
         private readonly Uri _uri;
 
+        /// <summary>The cache policy of the request, or null.</summary>
+        private readonly RequestCachePolicy? _policy;
+
         /// <summary>Protects listener registration and completion publication.</summary>
         private readonly Lock _gate = new();
 
@@ -155,10 +159,12 @@ public sealed partial class BitmapImage
         /// <summary>Initializes a new instance of the <see cref="HttpBitmapDownload"/> class.</summary>
         /// <param name="dispatcher">The owner dispatcher.</param>
         /// <param name="uri">The requested image.</param>
-        internal HttpBitmapDownload(Dispatcher dispatcher, Uri uri)
+        /// <param name="policy">The cache policy of the request, or null.</param>
+        internal HttpBitmapDownload(Dispatcher dispatcher, Uri uri, RequestCachePolicy? policy)
         {
             _dispatcher = dispatcher;
             _uri = uri;
+            _policy = policy;
         }
 
         /// <summary>Adds a bitmap without extending its lifetime.</summary>
@@ -223,7 +229,8 @@ public sealed partial class BitmapImage
             Exception? error = null;
             try
             {
-                using var response = await Client.GetAsync(_uri, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false);
+                using var request = BitmapRequestPolicy.CreateRequest(_uri, _policy);
+                using var response = await Client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false);
                 _ = response.EnsureSuccessStatusCode();
                 await using var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
                 await using var output = new MemoryStream();
@@ -241,6 +248,10 @@ public sealed partial class BitmapImage
                 }
 
                 bytes = output.ToArray();
+            }
+            catch (WebException exception)
+            {
+                error = exception;
             }
             catch (HttpRequestException exception)
             {

@@ -4,7 +4,10 @@
 namespace System.Windows.Media;
 
 /// <summary>Runs a source-bearing media timeline as an independent leaf clock.</summary>
-/// <remarks>This clock drives genuine forward source/transport requests using leaf timing. Actual provider acknowledgements remain separate; audio slip synchronization is not implemented.</remarks>
+/// <remarks>
+/// This clock drives the source and transport requests of its player using leaf timing. Actual provider acknowledgements remain separate.
+/// The clock slips: while the provider reports that the media is buffering, the clock holds its time until the media plays again.
+/// </remarks>
 public class MediaClock : Clock
 {
     /// <summary>Fences actual begins and seeks independently of ordinary animation ticks.</summary>
@@ -72,7 +75,26 @@ public class MediaClock : Clock
     }
 
     /// <inheritdoc/>
-    protected override bool GetCanSlip() => false;
+    internal override double ApplySlip(double advanceTicks)
+    {
+        if (_bindings is null)
+        {
+            return advanceTicks;
+        }
+
+        for (var index = _bindings.Count - 1; index >= 0; index--)
+        {
+            if (_bindings[index].TryGetTarget(out var binding) && binding.IsBuffering)
+            {
+                return 0;
+            }
+        }
+
+        return advanceTicks;
+    }
+
+    /// <inheritdoc/>
+    protected override bool GetCanSlip() => true;
 
     /// <inheritdoc/>
     [global::System.Diagnostics.CodeAnalysis.SuppressMessage(

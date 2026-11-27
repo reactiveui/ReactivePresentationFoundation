@@ -88,6 +88,9 @@ internal sealed class MediaPlaybackController : IDisposable
     /// <summary>Occurs after a buffering-end edge is committed.</summary>
     internal event EventHandler? BufferingEnded;
 
+    /// <summary>Occurs when the source reports an embedded command that is due.</summary>
+    internal event EventHandler<(string Type, string Parameter)>? ScriptCommand;
+
     /// <summary>Occurs after the current source commits terminal failure.</summary>
     internal event EventHandler<System.Windows.Media.ExceptionEventArgs>? Failed;
 
@@ -256,7 +259,8 @@ internal sealed class MediaPlaybackController : IDisposable
         record.Snapshot.Validate();
         var validEnd = record.Kind != MediaEventKind.Ended || (record.Snapshot.State == MediaPlaybackState.Ended && !record.Snapshot.IsBuffering);
         var validFailure = record.Kind != MediaEventKind.Failed || record.Snapshot.State == MediaPlaybackState.Failed;
-        if (Enum.IsDefined(record.Kind) && (record.Kind == MediaEventKind.Failed) == (record.Error is not null) && validEnd && validFailure)
+        var validScript = (record.Kind == MediaEventKind.ScriptCommand) == (record.ScriptCommandType is not null);
+        if (Enum.IsDefined(record.Kind) && (record.Kind == MediaEventKind.Failed) == (record.Error is not null) && validEnd && validFailure && validScript)
         {
             return;
         }
@@ -439,6 +443,14 @@ internal sealed class MediaPlaybackController : IDisposable
             return;
         }
 
+        PublishKind(lifetime, record);
+    }
+
+    /// <summary>Raises the notification that belongs to the kind of a record that changed no failure or buffering state.</summary>
+    /// <param name="lifetime">The source lifetime.</param>
+    /// <param name="record">The validated provider record.</param>
+    private void PublishKind(OpenLifetime lifetime, MediaEvent record)
+    {
         if (record.Kind == MediaEventKind.FrameAvailable)
         {
             PublishFrame(lifetime);
@@ -446,6 +458,10 @@ internal sealed class MediaPlaybackController : IDisposable
         else if (record.Kind == MediaEventKind.Ended)
         {
             PublishEnded();
+        }
+        else if (record.Kind == MediaEventKind.ScriptCommand)
+        {
+            ScriptCommand?.Invoke(this, (record.ScriptCommandType!, record.ScriptCommandParameter ?? string.Empty));
         }
     }
 

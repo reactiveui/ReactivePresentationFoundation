@@ -10,6 +10,12 @@ namespace System.Windows.Media.Animation;
 /// <summary>Runs an immutable timeline on its creating dispatcher, independently or within a clock tree.</summary>
 public class Clock : DispatcherObject
 {
+    /// <summary>The message of the failure for a slipping clock whose own timeline reverses or eases.</summary>
+    private const string CanSlipOnlySimpleTimelines = "CanSlip is supported only on timelines without AutoReverse, AccelerationRatio, or DecelerationRatio.";
+
+    /// <summary>The message of the failure for a slipping clock below a timeline that reverses or eases.</summary>
+    private const string SlipOnlyWithSimpleParents = "Clocks with CanSlip cannot have parents or ancestors with AutoReverse, AccelerationRatio, or DecelerationRatio.";
+
     /// <summary>Defines the number of halves in a reversing cycle.</summary>
     private const int ReverseCycleMultiplier = 2;
 
@@ -404,13 +410,29 @@ public class Clock : DispatcherObject
     /// <summary>Validates synchronized timing support before activation.</summary>
     internal virtual void ValidateTree()
     {
-        if (!GetCanSlip())
+        if (!GetCanSlip() || (_parent is not null && !_timeline.BeginTime.HasValue) || _iterationTicks == 0)
         {
             return;
         }
 
-        throw new NotSupportedException("Synchronized clock slipping requires a supported media time source.");
+        if (HasComplexTiming(_timeline))
+        {
+            throw new NotSupportedException(CanSlipOnlySimpleTimelines);
+        }
+
+        for (var current = _parent; current is not null; current = current._parent)
+        {
+            if (HasComplexTiming(current._timeline))
+            {
+                throw new InvalidOperationException(SlipOnlyWithSimpleParents);
+            }
+        }
     }
+
+    /// <summary>Lets a clock that can slip hold back the time it advances when its media source falls behind, as <c>Clock.ComputeSyncSlip</c> does for a synchronized clock.</summary>
+    /// <param name="advanceTicks">The ticks the monotonic timer advanced since the previous tick, scaled by the interactive speed.</param>
+    /// <returns>The ticks the clock advances; the argument unless the clock slips.</returns>
+    internal virtual double ApplySlip(double advanceTicks) => advanceTicks;
 
     /// <summary>Publishes timing to descendants when present.</summary>
     /// <param name="failure">The first callback failure.</param>
@@ -665,6 +687,11 @@ public class Clock : DispatcherObject
         AnimationScheduler.Get(Dispatcher).Unregister(this);
     }
 
+    /// <summary>Tells whether a timeline reverses or eases, which a clock that slips does not support.</summary>
+    /// <param name="timeline">The timeline.</param>
+    /// <returns>Whether the timeline has <c>AutoReverse</c>, an acceleration ratio or a deceleration ratio.</returns>
+    private static bool HasComplexTiming(Timeline timeline) => timeline.AutoReverse || timeline.AccelerationRatio > 0 || timeline.DecelerationRatio > 0;
+
     /// <summary>Calculates the total active interval from repetition mode.</summary>
     /// <param name="repeat">The repetition mode.</param>
     /// <param name="cycleTicks">The complete forward and reverse cycle.</param>
@@ -751,7 +778,7 @@ public class Clock : DispatcherObject
         }
         else if (!restart && _running && !_paused)
         {
-            _position = Math.Min(double.MaxValue, _position + (Dispatcher.TimeProvider.GetElapsedTime(_lastTimestamp, now).Ticks * _interactiveSpeed));
+            _position = Math.Min(double.MaxValue, _position + ApplySlip(Dispatcher.TimeProvider.GetElapsedTime(_lastTimestamp, now).Ticks * _interactiveSpeed));
         }
 
         ApplyPendingControls();

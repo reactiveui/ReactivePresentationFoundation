@@ -7,4 +7,6 @@ namespace RPF.Media;
 /// <param name="Kind">The notification kind.</param>
 /// <param name="Snapshot">State visible before the managed event is raised.</param>
 /// <param name="Error">Required for Failed, otherwise absent.</param>
-public sealed record MediaEvent(MediaEventKind Kind, MediaSnapshot Snapshot, Exception? Error = null);
+/// <param name="ScriptCommandType">Required for ScriptCommand: the type of the embedded command, such as TEXT or URL; otherwise absent.</param>
+/// <param name="ScriptCommandParameter">The parameter of the embedded command for ScriptCommand; otherwise absent.</param>
+public sealed record MediaEvent(MediaEventKind Kind, MediaSnapshot Snapshot, Exception? Error = null, string? ScriptCommandType = null, string? ScriptCommandParameter = null);

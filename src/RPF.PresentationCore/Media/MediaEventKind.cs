@@ -17,4 +17,7 @@ public enum MediaEventKind
 
     /// <summary>A terminal generation failure occurred.</summary>
     Failed,
+
+    /// <summary>The media carries a command that is due at the current position; the event holds its type and parameter.</summary>
+    ScriptCommand,
 }

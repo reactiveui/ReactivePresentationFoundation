@@ -9,6 +9,9 @@ public abstract partial class BitmapSource : ImageSource, RPF.Presentation.IBgra
     /// <summary>The device independent resolution.</summary>
     private const double DefaultDpi = 96;
 
+    /// <summary>Serializes the decoding of encoded bytes on first use.</summary>
+    private readonly Lock _decodeGate = new();
+
     /// <summary>Stores initialization state or image data.</summary>
     private byte[] _encodedBytes = [];
 
@@ -165,6 +168,7 @@ public abstract partial class BitmapSource : ImageSource, RPF.Presentation.IBgra
         {
             ReadPreamble();
             EnsureImageCreated();
+            EnsureDecodedPixels();
             return _bgraPixels is not null;
         }
     }
@@ -225,6 +229,7 @@ public abstract partial class BitmapSource : ImageSource, RPF.Presentation.IBgra
     {
         ReadPreamble();
         EnsureImageCreated();
+        EnsureDecodedPixels();
         (_bgraPixels ?? throw new InvalidOperationException("This bitmap snapshot stores encoded data.")).CopyTo(destination);
     }
 
@@ -347,5 +352,49 @@ public abstract partial class BitmapSource : ImageSource, RPF.Presentation.IBgra
         _dpiX = source._dpiX;
         _dpiY = source._dpiY;
         _hasData = source._hasData;
+    }
+
+    /// <summary>Decodes the encoded bytes of a snapshot that holds no pixels yet, so that the pixel format, palette and pixels can be read.</summary>
+    private void EnsureDecodedPixels()
+    {
+        if (_bgraPixels is not null || _encodedBytes.Length == 0)
+        {
+            return;
+        }
+
+        lock (_decodeGate)
+        {
+            if (Volatile.Read(ref _bgraPixels) is not null)
+            {
+                return;
+            }
+
+            var decoded = TryDecodeEncodedBytes();
+            if (decoded?._bgraPixels is null || decoded._pixelWidth != _pixelWidth || decoded._pixelHeight != _pixelHeight)
+            {
+                return;
+            }
+
+            _nativePixels = decoded._nativePixels;
+            _nativeFormat = decoded._nativeFormat;
+            _nativePalette = decoded._nativePalette;
+            _bgraPixels = decoded._bgraPixels;
+        }
+    }
+
+    /// <summary>Decodes the encoded bytes with the registered decoder.</summary>
+    /// <returns>The decoded snapshot, or null when no decoder is registered or it rejects the data.</returns>
+    private BitmapSource? TryDecodeEncodedBytes()
+    {
+        try
+        {
+            var decoded = ImageServices.Decoder.Decode(_encodedBytes);
+            decoded.VerifySnapshotInitialized();
+            return decoded;
+        }
+        catch (Exception failure) when (failure is InvalidOperationException or NotSupportedException or InvalidDataException or ArgumentException or FormatException or IOException)
+        {
+            return null;
+        }
     }
 }

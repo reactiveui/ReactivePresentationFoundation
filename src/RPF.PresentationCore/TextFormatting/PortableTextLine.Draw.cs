@@ -224,8 +224,10 @@ internal sealed partial class PortableTextLine
         var ink = box;
         if (glyphRun is not null)
         {
+            // White space leaves no ink box; other glyphs without ink (a font without outlines) are measured by their layout box.
             var glyphInk = glyphRun.ComputeInkBoundingBox();
-            ink = glyphInk.IsEmpty ? box : new(baselineOrigin.X + glyphInk.X, baselineOrigin.Y + glyphInk.Y, glyphInk.Width, glyphInk.Height);
+            var inkless = segment.Text.AsSpan().IsWhiteSpace() ? Rect.Empty : box;
+            ink = glyphInk.IsEmpty ? inkless : new(baselineOrigin.X + glyphInk.X, baselineOrigin.Y + glyphInk.Y, glyphInk.Width, glyphInk.Height);
         }
 
         if (drawingContext is null || properties.ForegroundBrush is null)

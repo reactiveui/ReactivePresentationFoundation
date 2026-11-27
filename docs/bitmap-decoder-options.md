@@ -16,7 +16,7 @@ Not implemented (the WPF sources do not decide them, or they depend on the host)
 
 - The exceptions WPF gives for empty, truncated and unknown data come from the native WIC error codes (`WINCODEC_ERR_COMPONENTNOTFOUND`, `WINCODEC_ERR_BADHEADER`) that the managed sources only forward. RPF keeps what the host throws.
 - `BitmapCacheOption.None` has no observable effect because decoded frames are always independent snapshots.
-- `BitmapCreateOptions.PreservePixelFormat` is applied by the host decoder (covered by the Skia decoder tests); `IgnoreImageCache` has no effect because RPF has no decoder cache.
+- `BitmapCreateOptions.PreservePixelFormat` is applied by the host decoder (covered by the Skia decoder tests); `IgnoreImageCache` removes the image cache entry of the URI (see "Image cache" below).
 - `IgnoreColorProfile` only controls whether WPF converts the pixels with the embedded profile. RPF never applies the profile while decoding, so the option changes nothing. `BitmapFrame.ColorContexts` is not affected by it, as in WPF (`BitmapFrameDecode.ColorContexts` reads the codec regardless of the options).
 
 ## Stream lifetime
@@ -46,6 +46,16 @@ The PNG `iCCP` chunk is also exposed as the metadata items `/iCCP/ProfileName` a
 ## CachedBitmap
 
 `CachedBitmap(source, createOptions, cacheOption)` takes a snapshot of the pixels of an initialized source at construction. In WPF (`CachedBitmap.cs`) the two options are stored, `IsSourceCached` is derived from the cache option, clones of an `OnDemand` cache become `OnLoad`, and a `BitmapFrame` source is cached through the codec with the creation options. RPF frames and snapshots are always independent copies, so none of these has an observable effect on the public surface and the options are accepted and ignored. Pixel format and color conversion with the creation options (`IgnoreColorProfile`, `PreservePixelFormat`) depend on the decoder host and are not applied by the cache.
+
+## Image cache
+
+`BitmapImage` has the process image cache of WPF (`ImagingCache`): a `BitmapImage` that was decoded from a local file, resource or package URI is entered in a table keyed by the resolved URI, held weakly (as WPF does, so that the bits are not kept alive by the cache), at most 300 entries. A second `BitmapImage` of the same URI takes the decoded data of the first and decodes nothing when the first is still alive, on the same thread, and `SourceRect`, `DecodePixelWidth`, `DecodePixelHeight`, `Rotation`, `IgnoreColorProfile` and `PreservePixelFormat` are equal (WPF compares the first five; `PreservePixelFormat` is added because RPF keeps native pixels with it). `BitmapCreateOptions.IgnoreImageCache` removes the entry of the URI and decodes again. Images from a stream, HTTP downloads and images whose decode failed are not entered. The WPF decoder cache (`BitmapDecoder` objects by URI) has no counterpart, because RPF decoders are not kept.
+
+`BitmapSource.Format`, `Palette` and the pixel copy of a snapshot that holds only encoded bytes decode them with the registered image decoder on first use instead of throwing `NotSupportedException`; they still throw when no decoder is registered, the decoder rejects the data or the size differs.
+
+`BitmapImage.UriCachePolicy` is applied to the HTTP request of a download as request cache directives: `BypassCache` and `Reload` send `Cache-Control: no-cache` and `Pragma: no-cache`, `NoCacheNoStore` adds `no-store`, `Revalidate` and the HTTP `Refresh` level send `max-age=0`, and `HttpRequestCachePolicy` sends its `MaxAge`, `MinFresh` and `MaxStale`. `CacheOnly` fails the download with a `WebException` (`CacheEntryNotFound`) because RPF keeps no download cache. An intermediate HTTP cache decides what it does with the directives.
+
+`BitmapCacheOption` is not implemented beyond what was there: the bytes are read and the pixels are decoded when `EndInit` runs for every option, so `OnDemand` and `Default` do not defer decoding and `None` keeps the decoded snapshot like the others.
 
 ## Damaged data in a BitmapImage
 

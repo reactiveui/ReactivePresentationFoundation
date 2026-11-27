@@ -310,6 +310,34 @@ Line services features that are not reproduced, and anything else that differs:
 - A collapsing symbol that is not a `TextCharacters` run.
 - A line of more than 4,194,304 source positions.
 
+## FormattedText
+
+`FormattedText` takes its metrics from the lines of this formatter, as WPF does (`FormattedText.DrawAndCalculateMetrics`): the
+text is formatted line by line with a text source that serves one run for each stretch of identical style, the paragraph
+properties carry the flow direction, the alignment (including `Justify`), the line height and `WrapWithOverflow`, the width of
+each line is `MaxTextWidth` or the entry of `SetMaxTextWidths`, and the line enumeration of WPF decides how many lines fit
+(`MaxLineCount`, `MaxTextHeight`). When a line is cut, it is formatted again without wrapping and collapsed with a trailing
+character or word ellipsis (`Trimming`). From the lines come `Width`, `WidthIncludingTrailingWhitespace`, `Height`, `Baseline`
+of the first line, `Extent`, `OverhangAfter`, `OverhangLeading` (relative to the smallest `Start` of the lines),
+`OverhangTrailing` and `MinWidth` (`FormatMinMaxParagraphWidth`).
+
+Which layout is used depends on the registered text measurer:
+
+- With no measurer registered, and when every typeface resolves to a font file, the formatter describes the whole layout.
+  Without it these properties would throw because there is no measurer.
+- With a measurer that provides glyphs (`ITextGlyphProvider`, the Skia measurer), `Extent`, `OverhangAfter`, `OverhangLeading`
+  and `OverhangTrailing` come from the formatter lines; the sizes and the line breaking of the layout that is drawn still come
+  from the measurer.
+- With any other measurer (the fixed-advance measurers of headless tests) the measurer decides everything, `OverhangAfter`,
+  `OverhangLeading` and `OverhangTrailing` are zero, and `Extent` equals `Height`.
+
+Differences that remain: the formatter always formats in `Ideal` mode (the `TextFormattingMode` of the constructor is not
+used); drawing and the geometries are still made from the single-style pieces of the measurer layout, not from the lines of
+the formatter, so a drawn line can break at another place than the line of the formatter; `TextAlignment.Justify` widens the
+inner spaces of every wrapped line in the drawn layout and in `BuildHighlightGeometry` (the last line of a paragraph and
+trimmed lines are not justified), and the formatter's own justification is used for the metrics. The shaping options of the
+internal bidirectional drawing path make the formatter unavailable (the measurer layout is used).
+
 The line tests also run in a [Native AOT fixture](../validation/TextFormatterLinesAot/README.md) that publishes without trim or AOT warnings and passes on Linux x64 (Windows and macOS were not tested).
 
 Verified on Linux. Not verified on Windows or macOS.

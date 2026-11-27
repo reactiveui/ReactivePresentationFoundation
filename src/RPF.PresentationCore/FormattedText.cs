@@ -5,8 +5,10 @@ namespace System.Windows.Media;
 
 /// <summary>Describes text with a font face and brush.</summary>
 /// <remarks>
-/// Metrics come from the registered text measurer. Overhangs are always zero and <see cref="Extent"/> equals <see cref="Height"/>
-/// because RPF does not compute per-glyph black boxes; <see cref="TextAlignment.Justify"/> lays out like left alignment.
+/// The ink metrics (<see cref="Extent"/>, overhangs) come from the lines of the managed text formatter when the typefaces resolve to
+/// font files and the registered measurer is absent or a glyph provider; the sizes (width, height, baseline, minimum width) come from the
+/// formatter when no measurer is registered. With another registered measurer the measurer decides the layout, the overhangs are zero and
+/// <see cref="Extent"/> equals <see cref="Height"/>.
 /// </remarks>
 public partial class FormattedText
 {
@@ -307,34 +309,39 @@ public partial class FormattedText
     }
 
     /// <summary>Gets the measured width, excluding trailing whitespace on wrapped lines.</summary>
-    public double Width => GetLayout().Width;
+    public double Width => GetFullFormatterMetrics()?.Width ?? GetLayout().Width;
 
     /// <summary>Gets the width including trailing whitespace.</summary>
-    public double WidthIncludingTrailingWhitespace => GetLayout().WidthIncludingTrailingWhitespace;
+    public double WidthIncludingTrailingWhitespace => GetFullFormatterMetrics()?.WidthIncludingTrailingWhitespace ?? GetLayout().WidthIncludingTrailingWhitespace;
 
     /// <summary>Gets the measured height.</summary>
-    public double Height => GetLayout().Height;
+    public double Height => GetFullFormatterMetrics()?.Height ?? GetLayout().Height;
 
     /// <summary>Gets the distance from the top of the first line to the bottom of the last line.</summary>
-    public double Extent => GetLayout().Height;
+    public double Extent => GetFormatterMetrics()?.Extent ?? GetLayout().Height;
 
     /// <summary>Gets the distance from the line's top to its baseline.</summary>
-    public double Baseline => GetLayout().Baseline;
+    public double Baseline => GetFullFormatterMetrics()?.Baseline ?? GetLayout().Baseline;
 
     /// <summary>Gets the distance from the bottom of the last line to the extent bottom.</summary>
-    public double OverhangAfter => 0;
+    public double OverhangAfter => GetFormatterMetrics()?.OverhangAfter ?? 0;
 
     /// <summary>Gets the leading overhang of the lines.</summary>
-    public double OverhangLeading => 0;
+    public double OverhangLeading => GetFormatterMetrics()?.OverhangLeading ?? 0;
 
     /// <summary>Gets the trailing overhang of the lines.</summary>
-    public double OverhangTrailing => 0;
+    public double OverhangTrailing => GetFormatterMetrics()?.OverhangTrailing ?? 0;
 
     /// <summary>Gets the minimum line width that can be used without breaking any word.</summary>
     public double MinWidth
     {
         get
         {
+            if (GetFormatterMinWidth() is { } formatterWidth)
+            {
+                return formatterWidth;
+            }
+
             _ = GetLayout();
             return _minWidth ??= MeasureLongestWord();
         }
@@ -613,6 +620,8 @@ public partial class FormattedText
     {
         _layout = null;
         _minWidth = null;
+        _formatterMetricsKnown = false;
+        _formatterMinWidth = null;
         _levelsResolved = false;
     }
 }

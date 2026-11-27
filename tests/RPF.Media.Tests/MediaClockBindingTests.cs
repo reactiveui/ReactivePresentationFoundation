@@ -9,7 +9,7 @@ namespace RPF.Media.Tests;
 
 /// <summary>Observes genuine clock controls and independent provider requests/acknowledgements, never synthetic native playback state.</summary>
 [NotInParallel]
-public sealed class MediaClockBindingTests
+public sealed partial class MediaClockBindingTests
 {
     /// <summary>The deterministic known selected audio duration.</summary>
     private const int StreamSeconds = 4;
@@ -350,26 +350,6 @@ public sealed class MediaClockBindingTests
         Check(current.NaturalDuration == player.NaturalDuration && player.Source == source, "Only current accepted metadata may resolve the actual associated duration.");
         oldClock.Controller!.SeekAlignedToLastTick(TimeSpan.FromSeconds(1), TimeSeekOrigin.BeginTime);
         Check(provider.Sessions.Count == 2 && ReferenceEquals(player.Clock, current), "Detached callbacks cannot reopen the old source.");
-        player.Close();
-        AwaitClosed(provider.Last!);
-    });
-
-    /// <summary>The current provider protocol explicitly rejects reverse binding before replacing existing actual forward ownership.</summary>
-    /// <returns>Completion of real unsupported-direction assertions.</returns>
-    [Test]
-    public Task ReverseBindingRejectsBeforeRetiringExistingForwardSource() => Run(static (_, dispatcher) =>
-    {
-        var provider = InstallProvider();
-        var old = CreateClock();
-        var player = new MediaPlayer { Clock = old };
-        AwaitOpened(provider, dispatcher);
-        var reverse = new MediaTimeline(ClockSource) { AutoReverse = true }.CreateClock();
-        var failure = Capture(() => player.Clock = reverse);
-        Check(failure is NotSupportedException, "Unsupported reverse direction must be explicit.");
-        Check(
-            ReferenceEquals(player.Clock, old) && player.Source == ClockSource && provider.Sessions.Count == 1 && !provider.Last!.Disposed,
-            "Unsupported proposed binding must preserve actual old source/session authority.");
-        reverse.Controller!.Remove();
         player.Close();
         AwaitClosed(provider.Last!);
     });
@@ -1109,6 +1089,12 @@ public sealed class MediaClockBindingTests
         /// <summary>The finite independent lifecycle event capacity.</summary>
         private const int EventCapacity = 16;
 
+        /// <summary>The buffering progress the fixture reports.</summary>
+        private const double BufferingFraction = 0.25;
+
+        /// <summary>The download progress the fixture reports.</summary>
+        private const double DownloadFraction = 0.5;
+
         /// <summary>The independently produced ordered event channel.</summary>
         private readonly Channel<MediaEvent> _events = Channel.CreateBounded<MediaEvent>(EventCapacity);
 
@@ -1185,6 +1171,17 @@ public sealed class MediaClockBindingTests
             }
 
             return found ?? throw new InvalidOperationException("Expected real provider command was not received.");
+        }
+
+        /// <summary>Publishes a lifecycle record the test chooses, with the snapshot of its current source.</summary>
+        /// <param name="kind">The kind of the record.</param>
+        /// <param name="buffering">Whether the snapshot reports buffering.</param>
+        /// <param name="scriptType">The script command type, or null.</param>
+        /// <param name="scriptParameter">The script command parameter, or null.</param>
+        internal void PublishRecord(MediaEventKind kind, bool buffering, string? scriptType = null, string? scriptParameter = null)
+        {
+            var snapshot = new MediaSnapshot(generation, 0, _traversal, MediaPlaybackState.Playing, TimeSpan.Zero, buffering, buffering ? BufferingFraction : null, DownloadFraction);
+            Check(_events.Writer.TryWrite(new(kind, snapshot, null, scriptType, scriptParameter)), "Independent bounded driver event queue must accept the actual record.");
         }
 
         /// <summary>Publishes a deliberately independent driver acknowledgement only when the test tells its provider to apply a real received seek.</summary>

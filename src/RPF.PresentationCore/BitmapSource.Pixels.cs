@@ -12,6 +12,7 @@ public partial class BitmapSource
         get
         {
             VerifySnapshotInitialized();
+            EnsureDecodedPixels();
             if (_bgraPixels is null)
             {
                 throw new NotSupportedException("The encoded image's native pixel format is not available.");
@@ -27,6 +28,7 @@ public partial class BitmapSource
         get
         {
             VerifySnapshotInitialized();
+            EnsureDecodedPixels();
             return _bgraPixels is not null ? _nativePalette : throw new NotSupportedException("The encoded image's native palette is not available.");
         }
     }
@@ -392,7 +394,11 @@ public partial class BitmapSource
 
     /// <summary>Gets native bytes for a raw snapshot.</summary>
     /// <returns>The internal pixel data.</returns>
-    private byte[] GetRawPixels() => _nativePixels ?? _bgraPixels ?? throw new NotSupportedException("Copying encoded image pixels in their native format is not yet supported.");
+    private byte[] GetRawPixels()
+    {
+        EnsureDecodedPixels();
+        return _nativePixels ?? _bgraPixels ?? throw new NotSupportedException("Copying encoded image pixels in their native format is not yet supported.");
+    }
 
     /// <summary>Copies one region row, repacking a non-byte-aligned indexed start.</summary>
     /// <param name="y">The source row.</param>

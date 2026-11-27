@@ -513,27 +513,133 @@ public partial class FormattedText
                 continue;
             }
 
-            var x = origin.X + GetAlignmentOffset(line, lineIndex);
-            var runs = line.Length == 0 ? [(line.Start, 0)] : GetRuns(line.Start, line.Length);
-            for (var runIndex = 0; runIndex < runs.Count; runIndex++)
-            {
-                var (runStart, runLength) = runs[runIndex];
-                var text = Text.Substring(runStart, runLength);
-                if (line.Ellipsis && runIndex == runs.Count - 1)
-                {
-                    text += Ellipsis;
-                }
-
-                var style = StyleAt(runStart);
-                var width = TextRunServices.Measure(text, style.Size, style.Face, ShapingOptions).Width;
-                pieces.Add(new(text, style, x, y, width, line.Height, line.Baseline));
-                x += width;
-            }
-
+            AppendLinePieces(pieces, line, origin.X + GetAlignmentOffset(line, lineIndex), y, GetJustifyGap(line, lineIndex));
             y += line.Height;
         }
 
         return pieces;
+    }
+
+    /// <summary>Appends the pieces of a line that is not reordered, splitting it after its inner spaces when it is justified.</summary>
+    /// <param name="pieces">The destination.</param>
+    /// <param name="line">The line.</param>
+    /// <param name="left">The left edge of the line.</param>
+    /// <param name="y">The line top.</param>
+    /// <param name="gap">The width added after each inner space.</param>
+    private void AppendLinePieces(List<Piece> pieces, in Line line, double left, double y, double gap)
+    {
+        var x = left;
+        var frame = new PieceFrame(y, gap, line.Start + GetTrimmedLength(line));
+        var runs = line.Length == 0 ? [(line.Start, 0)] : GetRuns(line.Start, line.Length);
+        for (var runIndex = 0; runIndex < runs.Count; runIndex++)
+        {
+            var (runStart, runLength) = runs[runIndex];
+            var ellipsis = line.Ellipsis && runIndex == runs.Count - 1;
+            x = AppendRunPieces(pieces, line, (runStart, runStart + runLength), ellipsis, frame, x);
+        }
+    }
+
+    /// <summary>Appends the pieces of one run of a line.</summary>
+    /// <param name="pieces">The destination.</param>
+    /// <param name="line">The line.</param>
+    /// <param name="run">The first character of the run and the end of the run.</param>
+    /// <param name="ellipsis">Whether the ellipsis of the line follows the run.</param>
+    /// <param name="frame">The vertical position and the justification of the line.</param>
+    /// <param name="left">The left edge of the run.</param>
+    /// <returns>The right edge of the run.</returns>
+    private double AppendRunPieces(List<Piece> pieces, in Line line, (int Start, int End) run, bool ellipsis, in PieceFrame frame, double left)
+    {
+        var x = left;
+        var style = StyleAt(run.Start);
+        var segmentStart = run.Start;
+        do
+        {
+            var segmentEnd = frame.Gap > 0 ? NextSegmentEnd(segmentStart, run.End) : run.End;
+            var text = Text.Substring(segmentStart, segmentEnd - segmentStart);
+            if (ellipsis && segmentEnd == run.End)
+            {
+                text += Ellipsis;
+            }
+
+            var width = TextRunServices.Measure(text, style.Size, style.Face, ShapingOptions).Width;
+            if (frame.Gap > 0 && segmentEnd <= frame.Inner && segmentEnd > segmentStart && char.IsWhiteSpace(Text[segmentEnd - 1]))
+            {
+                width += frame.Gap;
+            }
+
+            pieces.Add(new(text, style, x, frame.Y, width, line.Height, line.Baseline));
+            x += width;
+            segmentStart = segmentEnd;
+        }
+        while (segmentStart < run.End);
+        return x;
+    }
+
+    /// <summary>Finds the end of the segment that starts at an index: just after the next whitespace character, or the end of the run.</summary>
+    /// <param name="start">The segment start.</param>
+    /// <param name="runEnd">The end of the run.</param>
+    /// <returns>The segment end.</returns>
+    private int NextSegmentEnd(int start, int runEnd)
+    {
+        for (var index = start; index < runEnd; index++)
+        {
+            if (char.IsWhiteSpace(Text[index]))
+            {
+                return index + 1;
+            }
+        }
+
+        return runEnd;
+    }
+
+    /// <summary>Gets the number of characters of a line without its trailing whitespace.</summary>
+    /// <param name="line">The line.</param>
+    /// <returns>The length.</returns>
+    private int GetTrimmedLength(in Line line)
+    {
+        var trimmed = line.Length;
+        while (trimmed > 0 && char.IsWhiteSpace(Text[line.Start + trimmed - 1]))
+        {
+            trimmed--;
+        }
+
+        return trimmed;
+    }
+
+    /// <summary>Gets the width a justified line adds after each of its inner spaces.</summary>
+    /// <param name="line">The line.</param>
+    /// <param name="lineIndex">The line index.</param>
+    /// <returns>The width, or zero when the line is not justified: the last line of a paragraph, a trimmed line, or a line without inner spaces.</returns>
+    private double GetJustifyGap(in Line line, int lineIndex)
+    {
+        var limit = GetLimit(lineIndex);
+        var end = line.Start + line.Length;
+        if (TextAlignment != TextAlignment.Justify || limit <= 0 || line.Ellipsis || end >= Text.Length || Text[end] is '\r' or '\n')
+        {
+            return 0;
+        }
+
+        var spaces = CountSpaces(line.Start, line.Start + GetTrimmedLength(line));
+        var remaining = limit - line.Width;
+        return spaces == 0 || remaining <= 0 ? 0 : remaining / spaces;
+    }
+
+    /// <summary>Counts the whitespace characters of a range.</summary>
+    /// <param name="start">The first character.</param>
+    /// <param name="end">The end of the range.</param>
+    /// <returns>The number of whitespace characters.</returns>
+    private int CountSpaces(int start, int end)
+    {
+        var spaces = 0;
+        for (var index = start; index < end; index++)
+        {
+            if (char.IsWhiteSpace(Text[index]))
+            {
+                spaces++;
+            }
+        }
+
+        return spaces;
     }
 
     /// <summary>Builds glyph outlines and decoration rectangles.</summary>
@@ -605,7 +711,11 @@ public partial class FormattedText
             if (from < to)
             {
                 var left = origin.X + GetAlignmentOffset(line, lineIndex);
-                var rectangle = new Rect(left + Measure(line.Start, from - line.Start), y, Measure(from, to - from), line.Height);
+                var gap = GetJustifyGap(line, lineIndex);
+                var inner = line.Start + GetTrimmedLength(line);
+                var before = Measure(line.Start, from - line.Start) + (gap * CountSpaces(line.Start, Math.Min(from, inner)));
+                var covered = Measure(from, to - from) + (gap * CountSpaces(from, Math.Min(to, inner)));
+                var rectangle = new Rect(left + before, y, covered, line.Height);
                 RectangleGeometry geometry = new(rectangle);
                 result = result is null ? PathGeometry.CreateFromGeometry(geometry) : Geometry.Combine(result, geometry, GeometryCombineMode.Union, null);
             }
@@ -625,6 +735,12 @@ public partial class FormattedText
     /// <param name="Baseline">The baseline offset.</param>
     /// <param name="Ellipsis">Whether the line ends with an ellipsis.</param>
     private readonly record struct Line(int Start, int Length, double Width, double Full, double Height, double Baseline, bool Ellipsis);
+
+    /// <summary>The vertical position and the justification of a line.</summary>
+    /// <param name="Y">The line top.</param>
+    /// <param name="Gap">The width added after each inner space.</param>
+    /// <param name="Inner">The end of the line without its trailing whitespace.</param>
+    private readonly record struct PieceFrame(double Y, double Gap, int Inner);
 
     /// <summary>A positioned single-style piece of a line.</summary>
     /// <param name="Text">The piece text.</param>

@@ -59,11 +59,6 @@ internal sealed class MediaClockBinding : IDisposable
             throw new InvalidOperationException("A media clock requires the player's same live owner dispatcher.");
         }
 
-        if (clock.Timeline.AutoReverse)
-        {
-            throw new NotSupportedException("The current provider command protocol has no reverse media rate; AutoReverse media binding is unsupported.");
-        }
-
         _player = new(player);
         _clock = clock;
         _source = ResolveSource(clock.Timeline);
@@ -71,6 +66,9 @@ internal sealed class MediaClockBinding : IDisposable
 
     /// <summary>Gets the actual clock associated with this player.</summary>
     internal MediaClock Clock => _clock;
+
+    /// <summary>Gets a value indicating whether the provider reports that the media waits for data, which makes the clock slip.</summary>
+    internal bool IsBuffering => TryGetController(out _, out var controller) && controller.Snapshot.IsBuffering;
 
     /// <summary>Gets the desired positive forward timing rate without pretending provider acknowledgement.</summary>
     internal double RequestedSpeed => _clock.Timeline.SpeedRatio * (_clock.Controller?.SpeedRatio ?? 1);

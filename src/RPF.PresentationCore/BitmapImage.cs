@@ -140,25 +140,14 @@ public sealed partial class BitmapImage : BitmapSource, ISupportInitialize
             return;
         }
 
-        byte[] bytes;
-        if (_streamSource is { } stream)
-        {
-            using var buffer = new MemoryStream();
-            stream.CopyTo(buffer);
-            bytes = buffer.ToArray();
-        }
-        else
-        {
-            var uri = ResolveAgainstBase(_uriSource!);
-            bytes = ReadUriBytes(uri, _xpsOrigin);
-        }
-
-        InitializeDecoded(DecodeBytes(bytes));
+        var cacheKey = LoadSnapshot(false);
+        var failed = _decodeFailure is not null;
         _streamSource = null;
         _initializing = false;
         _initialized = true;
         WritePostscript();
         PublishDecodeFailure();
+        InsertInImageCache(cacheKey, failed);
     }
 
     /// <summary>Creates a modifiable copy of this image, making deep copies of its values.</summary>

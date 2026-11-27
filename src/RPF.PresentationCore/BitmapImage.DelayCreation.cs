@@ -61,24 +61,6 @@ public sealed partial class BitmapImage
             return;
         }
 
-        byte[] bytes;
-        if (_streamSource is { } stream)
-        {
-            using var buffer = new MemoryStream();
-            stream.CopyTo(buffer);
-            bytes = buffer.ToArray();
-        }
-        else
-        {
-            bytes = ReadUriBytes(_uriSource!, _xpsOrigin);
-        }
-
-        SetDeferredSnapshot(DecodeBytes(bytes));
-        if ((_createOptions & BitmapCreateOptions.PreservePixelFormat) == 0)
-        {
-            return;
-        }
-
-        PreserveDeferredBmpNativeFormat();
+        InsertInImageCache(LoadSnapshot(true), _decodeFailure is not null);
     }
 }
