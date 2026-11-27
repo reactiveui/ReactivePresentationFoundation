@@ -262,7 +262,7 @@ public partial class UIElement
     {
         if (_isVisibleChangedHandlers is not null || _focusableChangedHandlers is not null || _isEnabledChangedHandlers is not null ||
             _isHitTestVisibleChangedHandlers is not null || _isKeyboardFocusedChangedHandlers is not null ||
-            _frameworkEventHandlerKeyCount != 0 || _handlers.Count != 0)
+            _frameworkEventHandlerKeyCount != 0 || _handlers is { Count: not 0 })
         {
             return;
         }

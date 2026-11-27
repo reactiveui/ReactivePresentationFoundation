@@ -7,8 +7,14 @@ namespace System.Windows.Media;
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1496", Justification = "WPF declares Visual abstract with only virtual members.")]
 public abstract partial class Visual : DependencyObject
 {
+    /// <summary>Counts the changes of the parent of any visual.</summary>
+    private static int _parentChangeCount;
+
     /// <summary>Stores the children.</summary>
     private readonly List<Visual> _children = [];
+
+    /// <summary>Stores the physical visual parent.</summary>
+    private Visual? _parentVisual;
 
     /// <summary>Retains the affine mapping from local coordinates to the parent before offset.</summary>
     private Transform? _localTransform;
@@ -37,8 +43,19 @@ public abstract partial class Visual : DependencyObject
     /// <summary>Gets the bounds.</summary>
     public Rect Bounds { get; protected set; }
 
+    /// <summary>Gets the number of parent changes of any visual so far; layout queues use it to know that cached tree depths may be stale.</summary>
+    internal static int ParentChangeCount => Volatile.Read(ref _parentChangeCount);
+
     /// <summary>Gets the physical visual parent for framework code that must read it outside derived instances.</summary>
-    internal Visual? ParentVisual { get; private set; }
+    internal Visual? ParentVisual
+    {
+        get => _parentVisual;
+        private set
+        {
+            _parentVisual = value;
+            _ = Interlocked.Increment(ref _parentChangeCount);
+        }
+    }
 
     /// <summary>Gets or sets whether actual visual detachment suspended layout for this subtree.</summary>
     internal bool IsLayoutSuspended { get; set; }

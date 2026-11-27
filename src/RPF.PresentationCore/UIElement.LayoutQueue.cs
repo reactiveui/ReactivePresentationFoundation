@@ -331,6 +331,12 @@ public partial class UIElement
         /// <summary>Arrangement requests, with newest requests at the head like native layout.</summary>
         private readonly LinkedList<UIElement> _arranges = new();
 
+        /// <summary>Chooses the next measurement without scanning the whole queue again after every request.</summary>
+        private readonly TopMostSelector _measureSelector = new(true);
+
+        /// <summary>Chooses the next arrangement without scanning the whole queue again after every request.</summary>
+        private readonly TopMostSelector _arrangeSelector = new(false);
+
         /// <summary>The elements with LayoutUpdated subscribers, held weakly.</summary>
         private readonly List<WeakReference<UIElement>> _layoutUpdatedElements = [];
 
@@ -413,7 +419,12 @@ public partial class UIElement
                 return;
             }
 
-            element._measureRequest ??= _measures.AddFirst(element);
+            if (element._measureRequest is null)
+            {
+                element._measureRequest = _measures.AddFirst(element);
+                _measureSelector.Invalidate();
+            }
+
             Schedule();
         }
 
@@ -426,7 +437,12 @@ public partial class UIElement
                 return;
             }
 
-            element._arrangeRequest ??= _arranges.AddFirst(element);
+            if (element._arrangeRequest is null)
+            {
+                element._arrangeRequest = _arranges.AddFirst(element);
+                _arrangeSelector.Invalidate();
+            }
+
             Schedule();
         }
 
@@ -534,44 +550,6 @@ public partial class UIElement
             }
         }
 
-        /// <summary>Chooses the first highest ancestor in native newest-first request order.</summary>
-        /// <param name="queue">The newest-first native request list.</param>
-        /// <returns>The highest ancestor still awaiting layout.</returns>
-        private static UIElement? GetTopMost(LinkedList<UIElement> queue)
-        {
-            UIElement? result = null;
-            var minimumDepth = int.MaxValue;
-            for (var node = queue.First; node is not null; node = node.Next)
-            {
-                var depth = GetDepth(node.Value);
-                if (depth < minimumDepth)
-                {
-                    minimumDepth = depth;
-                    result = node.Value;
-                }
-            }
-
-            return result;
-        }
-
-        /// <summary>Counts actual visual ancestry without invoking application equality callbacks.</summary>
-        /// <param name="element">The pending layout element.</param>
-        /// <returns>The visual tree depth.</returns>
-        private static int GetDepth(UIElement element)
-        {
-            var depth = 0;
-            for (var parent = element.ParentVisual; parent is not null; parent = parent.ParentVisual)
-            {
-                depth++;
-                if (parent.IsLayoutIslandRoot)
-                {
-                    break;
-                }
-            }
-
-            return depth;
-        }
-
         /// <summary>Preserves explicit root slots except content-sized unbounded dimensions.</summary>
         /// <param name="element">The pending arrangement element.</param>
         /// <returns>The native accepted arrangement slot.</returns>
@@ -676,17 +654,20 @@ public partial class UIElement
             while (remaining > 0 && HasLayoutRequests)
             {
                 remaining--;
-                if (GetTopMost(_measures) is { } measure)
+                if (_measureSelector.Select(_measures) is { } measure)
                 {
                     currentElement = measure;
                     measure.Measure(measure._previousAvailableSize);
                     continue;
                 }
 
-                var arrange = GetTopMost(_arranges)!;
+                var arrange = _arrangeSelector.Select(_arranges)!;
                 currentElement = arrange;
                 arrange.Arrange(GetArrangeRect(arrange));
             }
+
+            _measureSelector.Release();
+            _arrangeSelector.Release();
         }
 
         /// <summary>Delivers size changes until a callback requests further layout.</summary>
@@ -816,6 +797,109 @@ public partial class UIElement
         {
             _ = _scheduled?.Abort();
             _scheduled = null;
+        }
+
+        /// <summary>
+        /// Chooses the first highest ancestor in native newest-first request order. One pass collects every request at the smallest depth;
+        /// later choices read that batch until a request is added or any visual changes its parent, which are the only events that can change the answer.
+        /// </summary>
+        /// <param name="measure">Whether the selector serves the measurement queue.</param>
+        private sealed class TopMostSelector(bool measure)
+        {
+            /// <summary>The requests at the smallest depth, newest first.</summary>
+            private readonly List<UIElement> _batch = [];
+
+            /// <summary>The position in the batch of the next candidate.</summary>
+            private int _index;
+
+            /// <summary>The parent change count the batch was collected at.</summary>
+            private int _parentChanges;
+
+            /// <summary>Whether the batch can still answer.</summary>
+            private bool _valid;
+
+            /// <summary>Drops the batch after a request was added to the queue.</summary>
+            internal void Invalidate() => _valid = false;
+
+            /// <summary>Drops the batch and the references it holds once a drain has finished.</summary>
+            internal void Release()
+            {
+                _batch.Clear();
+                _valid = false;
+            }
+
+            /// <summary>Gets the highest request still queued.</summary>
+            /// <param name="queue">The newest-first request list.</param>
+            /// <returns>The highest ancestor still awaiting layout, or null when the queue is empty.</returns>
+            internal UIElement? Select(LinkedList<UIElement> queue)
+            {
+                if (_valid && _parentChanges == ParentChangeCount)
+                {
+                    while (_index < _batch.Count)
+                    {
+                        var candidate = _batch[_index];
+                        if (IsQueued(candidate))
+                        {
+                            return candidate;
+                        }
+
+                        _index++;
+                    }
+                }
+
+                return Collect(queue);
+            }
+
+            /// <summary>Counts actual visual ancestry without invoking application equality callbacks.</summary>
+            /// <param name="element">The pending layout element.</param>
+            /// <returns>The visual tree depth.</returns>
+            private static int GetDepth(UIElement element)
+            {
+                var depth = 0;
+                for (var parent = element.ParentVisual; parent is not null; parent = parent.ParentVisual)
+                {
+                    depth++;
+                    if (parent.IsLayoutIslandRoot)
+                    {
+                        break;
+                    }
+                }
+
+                return depth;
+            }
+
+            /// <summary>Tells whether an element still has a request in the queue of this selector.</summary>
+            /// <param name="element">The element.</param>
+            /// <returns>Whether the request exists.</returns>
+            private bool IsQueued(UIElement element) => measure ? element._measureRequest is not null : element._arrangeRequest is not null;
+
+            /// <summary>Scans the queue once and keeps the requests of the smallest depth.</summary>
+            /// <param name="queue">The newest-first request list.</param>
+            /// <returns>The first of them, or null when the queue is empty.</returns>
+            private UIElement? Collect(LinkedList<UIElement> queue)
+            {
+                _batch.Clear();
+                _index = 0;
+                var minimumDepth = int.MaxValue;
+                for (var node = queue.First; node is not null; node = node.Next)
+                {
+                    var depth = GetDepth(node.Value);
+                    if (depth < minimumDepth)
+                    {
+                        minimumDepth = depth;
+                        _batch.Clear();
+                    }
+
+                    if (depth == minimumDepth)
+                    {
+                        _batch.Add(node.Value);
+                    }
+                }
+
+                _parentChanges = ParentChangeCount;
+                _valid = true;
+                return _batch.Count == 0 ? null : _batch[0];
+            }
         }
     }
 }

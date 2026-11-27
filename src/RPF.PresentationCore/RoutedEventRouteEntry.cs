@@ -6,6 +6,10 @@ namespace System.Windows;
 /// <summary>Retains a route target and its complete pre-dispatch handler snapshots.</summary>
 internal readonly record struct RoutedEventRouteEntry
 {
+    /// <summary>The cleared route list of the previous dispatch on this thread, reused to avoid one list allocation per raised event.</summary>
+    [ThreadStatic]
+    private static List<RoutedEventRouteEntry>? _pooledRoute;
+
     /// <summary>The target reported as the handler sender.</summary>
     private readonly DependencyObject _element;
 
@@ -50,16 +54,12 @@ internal readonly record struct RoutedEventRouteEntry
     /// <returns>The complete route in dispatch order.</returns>
     internal static List<RoutedEventRouteEntry> CaptureRoute(DependencyObject source, RoutedEvent? routedEvent)
     {
-        var route = new List<RoutedEventRouteEntry>();
-        var visited = new HashSet<DependencyObject>(ReferenceEqualityComparer.Instance);
+        var route = _pooledRoute ?? [];
+        _pooledRoute = null;
+        var cycle = new CycleDetector(source);
         for (DependencyObject? current = source; current is ContentElement or UIElement or UIElement3D;)
         {
             current.VerifyAccess();
-            if (!visited.Add(current))
-            {
-                throw new InvalidOperationException("The routed event parent chain contains a cycle.");
-            }
-
             route.Add(CaptureEntry(current, routedEvent));
             if (routedEvent?.RoutingStrategy == RoutingStrategy.Direct)
             {
@@ -67,6 +67,7 @@ internal readonly record struct RoutedEventRouteEntry
             }
 
             current = GetNextRouteElement(current, routedEvent);
+            cycle.Advance(current);
         }
 
         if (routedEvent?.RoutingStrategy == RoutingStrategy.Tunnel)
@@ -75,6 +76,14 @@ internal readonly record struct RoutedEventRouteEntry
         }
 
         return route;
+    }
+
+    /// <summary>Returns a route list that has been dispatched so the next dispatch on this thread can reuse it.</summary>
+    /// <param name="route">The list returned by <see cref="CaptureRoute"/>.</param>
+    internal static void ReleaseRoute(List<RoutedEventRouteEntry> route)
+    {
+        route.Clear();
+        _pooledRoute = route;
     }
 
     /// <summary>Gets the drag route parent for non-input feedback cleanup.</summary>
@@ -223,6 +232,48 @@ internal readonly record struct RoutedEventRouteEntry
             {
                 e.InvokeHandler(registration.OriginalHandler, _element, registration.Handler);
             }
+        }
+    }
+
+    /// <summary>Detects a repeated element of the route chain in constant space by remembering one earlier element and moving it at doubling intervals.</summary>
+    private struct CycleDetector
+    {
+        /// <summary>The earlier element the following elements are compared with.</summary>
+        private DependencyObject? _marker;
+
+        /// <summary>The number of elements passed since the marker moved.</summary>
+        private int _steps;
+
+        /// <summary>The number of elements to pass before the marker moves again.</summary>
+        private int _span;
+
+        /// <summary>Initializes a new instance of the <see cref="CycleDetector"/> struct.</summary>
+        /// <param name="start">The first element of the chain.</param>
+        internal CycleDetector(DependencyObject start)
+        {
+            _marker = start;
+            _steps = 0;
+            _span = 1;
+        }
+
+        /// <summary>Records the next element of the chain.</summary>
+        /// <param name="next">The element the chain continues with, or null at its end.</param>
+        internal void Advance(DependencyObject? next)
+        {
+            if (next is not null && ReferenceEquals(next, _marker))
+            {
+                throw new InvalidOperationException("The routed event parent chain contains a cycle.");
+            }
+
+            _steps++;
+            if (_steps < _span)
+            {
+                return;
+            }
+
+            _marker = next;
+            _steps = 0;
+            _span <<= 1;
         }
     }
 }

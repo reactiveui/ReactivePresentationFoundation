@@ -122,11 +122,11 @@ public partial class UIElement : Media.Visual, IInputElement, IAnimatable
     /// <summary>Caches invocation callbacks for additional routed-event delegate types.</summary>
     private static readonly Collections.Concurrent.ConcurrentDictionary<Type, Action<Delegate, object, RoutedEventArgs>> DelegateInvokers = new();
 
-    /// <summary>Stores the handlers.</summary>
-    private readonly Dictionary<RoutedEvent, List<RoutedEventHandlerRegistration>> _handlers = [];
-
     /// <summary>Stores typed delegate identities and their registration adapters.</summary>
     private readonly Dictionary<RoutedEvent, List<TypedHandlerRegistration>> _typedHandlers = [];
+
+    /// <summary>Stores the handlers, created when the first handler registers.</summary>
+    private Dictionary<RoutedEvent, List<RoutedEventHandlerRegistration>>? _handlers;
 
     /// <summary>Stores the constraint from the last measurement.</summary>
     private Size _previousAvailableSize;
@@ -750,28 +750,6 @@ public partial class UIElement : Media.Visual, IInputElement, IAnimatable
         StageInput(args, source);
     }
 
-    /// <summary>Performs the raise event operation.</summary>
-    /// <param name = "e">The e value.</param>
-    public void RaiseEvent(RoutedEventArgs e)
-    {
-        VerifyAccess();
-        ArgumentNullException.ThrowIfNull(e);
-        e.BeginRoute();
-        try
-        {
-            UpdateInputModifiers(e);
-            e.Source ??= this;
-            foreach (var entry in RoutedEventRouteEntry.CaptureRoute(this, e.RoutedEvent))
-            {
-                entry.InvokeHandlers(e);
-            }
-        }
-        finally
-        {
-            e.EndRoute();
-        }
-    }
-
     /// <summary>Uses the existing delegate signature policy for class registrations.</summary>
     /// <param name="type">The registered delegate type.</param>
     /// <returns>The typed invocation adapter.</returns>
@@ -810,20 +788,10 @@ public partial class UIElement : Media.Visual, IInputElement, IAnimatable
         InvokeRouteObservers(e);
     }
 
-    /// <summary>Captures this element's instance and class registrations before dispatch.</summary>
-    /// <param name="routedEvent">The routed event identifier.</param>
-    /// <returns>The immutable route entry.</returns>
-    internal RoutedEventRouteEntry CaptureRouteEntry(RoutedEvent? routedEvent)
-    {
-        var handlers = routedEvent is not null && _handlers.TryGetValue(routedEvent, out var registrations) ? registrations.ToArray() : [];
-        var classHandlers = routedEvent is null ? [] : EventManager.GetClassHandlers(GetType(), routedEvent);
-        return new(this, classHandlers, handlers);
-    }
-
     /// <summary>Tells whether a handler is registered for a routed event on this element.</summary>
     /// <param name="routedEvent">The routed event.</param>
     /// <returns>Whether a handler is registered.</returns>
-    internal bool HasHandlersFor(RoutedEvent routedEvent) => _handlers.ContainsKey(routedEvent);
+    internal bool HasHandlersFor(RoutedEvent routedEvent) => _handlers?.ContainsKey(routedEvent) == true;
 
     /// <summary>Prepares presentation even when retained drawing commands can be replayed.</summary>
     internal virtual void OnPresentationStarting()
@@ -1319,8 +1287,9 @@ public partial class UIElement : Media.Visual, IInputElement, IAnimatable
         }
 
         _eventHandlersStoreExists = true;
-        ref var registrations = ref Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(_handlers, routedEvent, out _);
+        ref var registrations = ref Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(_handlers ??= [], routedEvent, out _);
         registrations ??= [];
+        _ = _handlerSnapshots?.Remove(routedEvent);
 
         foreach (var entry in handler.GetInvocationList())
         {
@@ -1368,7 +1337,7 @@ public partial class UIElement : Media.Visual, IInputElement, IAnimatable
     /// <param name="handler">The callback sequence to remove.</param>
     private void RemoveHandlerRegistrationCore(RoutedEvent routedEvent, EventHandler<RoutedEventArgs> handler)
     {
-        if (!_handlers.TryGetValue(routedEvent, out var handlers))
+        if (_handlers is null || !_handlers.TryGetValue(routedEvent, out var handlers))
         {
             ReclaimEventHandlersStore();
             return;
@@ -1390,6 +1359,7 @@ public partial class UIElement : Media.Visual, IInputElement, IAnimatable
             if (match)
             {
                 handlers.RemoveRange(start, entries.Length);
+                _ = _handlerSnapshots?.Remove(routedEvent);
                 if (handlers.Count == 0)
                 {
                     _ = _handlers.Remove(routedEvent);

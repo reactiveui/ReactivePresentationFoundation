@@ -9,6 +9,9 @@ public static partial class EventManager
     /// <summary>Indexes class registrations by exact type and event identity.</summary>
     private static readonly Dictionary<Type, Dictionary<RoutedEvent, List<ClassHandlerRegistration>>> ClassHandlers = [];
 
+    /// <summary>Holds the flattened snapshot of each concrete type and event until the next class registration replaces it.</summary>
+    private static System.Collections.Concurrent.ConcurrentDictionary<(Type ClassType, RoutedEvent Event), ClassHandlerRegistration[]> _snapshotCache = new();
+
     /// <summary>Registers a class handler for a routed event.</summary>
     /// <param name="classType">The class declaring class handling.</param>
     /// <param name="routedEvent">The routed event identifier.</param>
@@ -52,6 +55,8 @@ public static partial class EventManager
                 EventHandler<RoutedEventArgs> adapter = (sender, e) => invoke(entry, sender!, e);
                 registrations.Add(new(entry, adapter, handledEventsToo));
             }
+
+            Volatile.Write(ref _snapshotCache, new());
         }
     }
 
@@ -60,6 +65,23 @@ public static partial class EventManager
     /// <param name="routedEvent">The routed event identifier.</param>
     /// <returns>Registrations in derived-before-base and registration order.</returns>
     internal static ClassHandlerRegistration[] GetClassHandlers(Type classType, RoutedEvent routedEvent)
+    {
+        var cache = Volatile.Read(ref _snapshotCache);
+        if (cache.TryGetValue((classType, routedEvent), out var cached))
+        {
+            return cached;
+        }
+
+        var snapshot = BuildClassHandlers(classType, routedEvent);
+        cache[(classType, routedEvent)] = snapshot;
+        return snapshot;
+    }
+
+    /// <summary>Flattens the registrations of the concrete type and its base classes.</summary>
+    /// <param name="classType">The route element's concrete type.</param>
+    /// <param name="routedEvent">The routed event identifier.</param>
+    /// <returns>Registrations in derived-before-base and registration order.</returns>
+    private static ClassHandlerRegistration[] BuildClassHandlers(Type classType, RoutedEvent routedEvent)
     {
         lock (RegistryLock)
         {

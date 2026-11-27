@@ -1350,12 +1350,10 @@ public partial class DependencyObject : DispatcherObject
     private void PublishEffectiveValue(DependencyPropertyChangedEventArgs change, in ValuePublication publication, object? expressionBase, bool template)
     {
         var publicationScope = PreparePropertyPublication(change);
-        object? state = null;
-        var began = false;
+        var intrinsicEqual = GetIntrinsicChangeEquality(change);
+        var progress = new ChangeProgress { IntrinsicEqual = intrinsicEqual };
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         var committed = false;
-        var changed = false;
-        var intrinsicEqual = GetIntrinsicChangeEquality(change);
         try
         {
             try
@@ -1364,24 +1362,11 @@ public partial class DependencyObject : DispatcherObject
                 {
                     if (intrinsicEqual == false)
                     {
-                        state = BeginPropertyChange(change);
-                        began = true;
+                        progress.State = BeginPropertyChange(change);
+                        progress.Began = true;
                     }
 
-                    var preparation = new ChangePreparation(
-                        intrinsicEqual,
-                        () =>
-                        {
-                            changed = true;
-                            if (began)
-                            {
-                                return;
-                            }
-
-                            state = BeginPropertyChange(change);
-                            began = true;
-                        });
-                    CommitAndNotifyEffectiveValue(change, publication, expressionBase, template, publicationScope, preparation, ref committed);
+                    CommitAndNotifyEffectiveValue(change, publication, expressionBase, template, publicationScope, ref progress, ref committed);
                 }
             }
             catch (Exception exception)
@@ -1389,9 +1374,9 @@ public partial class DependencyObject : DispatcherObject
                 failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
             }
 
-            if (began)
+            if (progress.Began)
             {
-                CompletePropertyPublication(change, state, ref failure, publication, committed && changed);
+                CompletePropertyPublication(change, progress.State, ref failure, publication, committed && progress.Changed);
             }
         }
         finally
@@ -1430,7 +1415,7 @@ public partial class DependencyObject : DispatcherObject
     /// <param name="expressionBase">The pending raw expression value.</param>
     /// <param name="template">Whether the pending value occupies the template layer.</param>
     /// <param name="publicationScope">The optional prepared internal scope.</param>
-    /// <param name="preparation">The callback-free decision and change-recording action.</param>
+    /// <param name="progress">The equality decision, scope and change record updated when a real change is accepted.</param>
     /// <param name="committed">Whether this publication reached actual effective storage.</param>
     private void CommitAndNotifyEffectiveValue(
         DependencyPropertyChangedEventArgs change,
@@ -1438,7 +1423,7 @@ public partial class DependencyObject : DispatcherObject
         object? expressionBase,
         bool template,
         object? publicationScope,
-        ChangePreparation preparation,
+        ref ChangeProgress progress,
         ref bool committed)
     {
         if (!CanPublishValue(change.Property, publication))
@@ -1456,7 +1441,7 @@ public partial class DependencyObject : DispatcherObject
             EnterPropertyCommit(change, publicationScope);
         }
 
-        var changed = CommitEffectiveStorage(change, publication, preparation, ref committed);
+        var changed = CommitEffectiveStorage(change, publication, ref progress, ref committed);
         NotifyCommittedEffectiveValue(change, publication, changed);
     }
 

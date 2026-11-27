@@ -322,10 +322,10 @@ public partial class DependencyObject
     /// <summary>Records effective acceptance even when post-write comparison or observer delivery throws.</summary>
     /// <param name="change">The prepared effective change.</param>
     /// <param name="publication">The exact owning attempt.</param>
-    /// <param name="preparation">The callback-free decision and change-recording action.</param>
+    /// <param name="progress">The equality decision, scope and change record updated when a real change is accepted.</param>
     /// <param name="committed">Whether Core accepted the effective write.</param>
     /// <returns>Whether the accepted owner pair changed.</returns>
-    private bool CommitEffectiveStorage(DependencyPropertyChangedEventArgs change, in ValuePublication publication, ChangePreparation preparation, ref bool committed)
+    private bool CommitEffectiveStorage(DependencyPropertyChangedEventArgs change, in ValuePublication publication, ref ChangeProgress progress, ref bool committed)
     {
         if (!CanPublishValue(change.Property, publication))
         {
@@ -346,8 +346,7 @@ public partial class DependencyObject
         var acceptedValue = SelectAcceptedStorageValue(change.Property, change.NewValue, publication.Phase);
         MarkUnchangedAcceptance(change.Property, publication.Phase, actualPrevious, acceptedValue);
         AcceptEffectiveEntry(change.Property, acceptedValue, publication.Phase);
-        var acceptedPublication = publication;
-        var changed = false;
+        var commit = new EffectiveCommit(this, change, publication, progress, acceptedValue, observerPrevious);
         if (publication.Phase is { } acceptingPhase)
         {
             acceptingPhase.AcceptsMetadataCoercion = true;
@@ -355,29 +354,11 @@ public partial class DependencyObject
 
         try
         {
-            store.SetValue(change.Property.Storage, acceptedValue, observerPrevious, ref committed, () =>
-            {
-                var previous = change.OldValueIdentity;
-                var equal = preparation.IntrinsicEqual ?? (ReferenceEquals(previous, change.NewValue) ||
-                    (previous is not DeferredPropertyValue && change.Property.Storage.Comparer.Equals(previous, change.NewValue)));
-                changed = !equal;
-                if (changed)
-                {
-                    preparation.RecordChange();
-                }
-
-                // Native context callbacks (including Initialized) observe the accepted owner value.
-                // Equality can reenter, so an obsolete publication must not offer its former child.
-                if (CanPublishValue(change.Property, acceptedPublication))
-                {
-                    SynchronizeFreezableChild(change.Property, acceptedValue);
-                }
-
-                return ReferenceEquals(previous, observerPrevious) ? equal : null;
-            });
+            store.SetValue(change.Property.Storage, acceptedValue, observerPrevious, ref committed, ref commit, static (ref EffectiveCommit state) => state.Compare());
         }
         finally
         {
+            progress = commit.Progress;
             if (publication.Phase is { } acceptedPhase)
             {
                 acceptedPhase.AcceptsMetadataCoercion = false;
@@ -396,7 +377,7 @@ public partial class DependencyObject
             }
         }
 
-        return changed;
+        return commit.Changed;
     }
 
     /// <summary>Records on an attempt whether it only accepts the value that an enclosing attempt already committed and is delivering.</summary>
@@ -700,10 +681,109 @@ public partial class DependencyObject
         return CanPublishValue(property, publication);
     }
 
-    /// <summary>Composes callback-free planning with the post-storage owner decision.</summary>
-    /// <param name="IntrinsicEqual">The intrinsic comparison, absent when application equality must run after storage.</param>
-    /// <param name="RecordChange">The action recording a real change before typed delivery can throw.</param>
-    private readonly record struct ChangePreparation(bool? IntrinsicEqual, Action RecordChange);
+    /// <summary>Records whether a prepared effective change has opened its property-change scope and has been accepted as a real change.</summary>
+    private struct ChangeProgress
+    {
+        /// <summary>Gets or sets whether the property-change scope has begun.</summary>
+        internal bool Began { get; set; }
+
+        /// <summary>Gets or sets whether a real change was accepted.</summary>
+        internal bool Changed { get; set; }
+
+        /// <summary>Gets or sets the callback-free equality decision, or null when application equality must run after storage.</summary>
+        internal bool? IntrinsicEqual { get; set; }
+
+        /// <summary>Gets or sets the scope state returned by the begin hook.</summary>
+        internal object? State { get; set; }
+    }
+
+    /// <summary>Carries the owner pair comparison of one storage write without allocating a closure.</summary>
+    private struct EffectiveCommit
+    {
+        /// <summary>The owner of the property.</summary>
+        private readonly DependencyObject _owner;
+
+        /// <summary>The exact accepting publication.</summary>
+        private readonly ValuePublication _publication;
+
+        /// <summary>The accepted storage value.</summary>
+        private readonly object? _acceptedValue;
+
+        /// <summary>The typed previous value captured for observers.</summary>
+        private readonly object? _observerPrevious;
+
+        /// <summary>The prepared effective change.</summary>
+        private DependencyPropertyChangedEventArgs _change;
+
+        /// <summary>Initializes a new instance of the <see cref="EffectiveCommit"/> struct.</summary>
+        /// <param name="owner">The owner of the property.</param>
+        /// <param name="change">The prepared effective change.</param>
+        /// <param name="publication">The exact accepting publication.</param>
+        /// <param name="progress">The scope and change record at the start of the write.</param>
+        /// <param name="acceptedValue">The accepted storage value.</param>
+        /// <param name="observerPrevious">The typed previous value captured for observers.</param>
+        internal EffectiveCommit(
+            DependencyObject owner,
+            DependencyPropertyChangedEventArgs change,
+            in ValuePublication publication,
+            ChangeProgress progress,
+            object? acceptedValue,
+            object? observerPrevious)
+        {
+            _owner = owner;
+            _change = change;
+            _publication = publication;
+            Progress = progress;
+            _acceptedValue = acceptedValue;
+            _observerPrevious = observerPrevious;
+            Changed = false;
+        }
+
+        /// <summary>Gets the scope and change record, updated when a real change is accepted.</summary>
+        internal ChangeProgress Progress { get; private set; }
+
+        /// <summary>Gets whether the accepted owner pair changed.</summary>
+        internal bool Changed { get; private set; }
+
+        /// <summary>Compares the accepted owner pair, records a real change before typed delivery can throw and offers the new child.</summary>
+        /// <returns>Whether the pair is equal, or null when the typed values must be compared.</returns>
+        internal bool? Compare()
+        {
+            var previous = _change.OldValueIdentity;
+            var equal = Progress.IntrinsicEqual ?? (ReferenceEquals(previous, _change.NewValue) ||
+                (previous is not DeferredPropertyValue && _change.Property.Storage.Comparer.Equals(previous, _change.NewValue)));
+            Changed = !equal;
+            if (Changed)
+            {
+                RecordChange();
+            }
+
+            // Native context callbacks (including Initialized) observe the accepted owner value.
+            // Equality can reenter, so an obsolete publication must not offer its former child.
+            if (_owner.CanPublishValue(_change.Property, _publication))
+            {
+                _owner.SynchronizeFreezableChild(_change.Property, _acceptedValue);
+            }
+
+            return ReferenceEquals(previous, _observerPrevious) ? equal : null;
+        }
+
+        /// <summary>Records a real change and opens the property-change scope when it is not open yet.</summary>
+        private void RecordChange()
+        {
+            var progress = Progress;
+            progress.Changed = true;
+            Progress = progress;
+            if (progress.Began)
+            {
+                return;
+            }
+
+            progress.State = _owner.BeginPropertyChange(_change);
+            progress.Began = true;
+            Progress = progress;
+        }
+    }
 
     /// <summary>Holds one exact expression publication history.</summary>
     private sealed class ExpressionPublicationHistory : IDisposable

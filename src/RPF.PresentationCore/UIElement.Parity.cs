@@ -577,7 +577,7 @@ public partial class UIElement
             route.Add(this, classHandler.Handler, classHandler.HandledEventsToo);
         }
 
-        if (!_handlers.TryGetValue(e.RoutedEvent, out var registrations))
+        if (_handlers is null || !_handlers.TryGetValue(e.RoutedEvent, out var registrations))
         {
             return;
         }

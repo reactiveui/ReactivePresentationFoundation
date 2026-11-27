@@ -187,7 +187,19 @@ public sealed partial class ReactivePropertyStore
     /// <param name="previous">The prior typed projection, without installing it into effective storage.</param>
     /// <param name="committed">Whether the actual storage write occurred.</param>
     /// <param name="compare">Optional owner comparison after storage; null results require a separate typed comparison.</param>
-    internal void SetValue<T>(ReactiveProperty<T> property, T value, T previous, ref bool committed, Func<bool?>? compare = null)
+    internal void SetValue<T>(ReactiveProperty<T> property, T value, T previous, ref bool committed, Func<bool?>? compare = null) =>
+        SetValue(property, value, previous, ref committed, ref compare, static (ref Func<bool?>? comparison) => comparison?.Invoke());
+
+    /// <summary>Commits storage and compares the accepted owner pair through a caller-owned state, without allocating a closure.</summary>
+    /// <typeparam name="T">The property's value type.</typeparam>
+    /// <typeparam name="TState">The caller state passed to the comparison.</typeparam>
+    /// <param name="property">The property identity.</param>
+    /// <param name="value">The accepted new value.</param>
+    /// <param name="previous">The prior typed projection, without installing it into effective storage.</param>
+    /// <param name="committed">Whether the actual storage write occurred.</param>
+    /// <param name="state">The state the comparison reads and updates.</param>
+    /// <param name="compare">The owner comparison after storage; null results require a separate typed comparison.</param>
+    internal void SetValue<T, TState>(ReactiveProperty<T> property, T value, T previous, ref bool committed, ref TState state, OwnerComparison<TState> compare)
     {
         committed = false;
         VerifyAccess();
@@ -198,7 +210,7 @@ public sealed partial class ReactivePropertyStore
         (_values ??= [])[property] = value;
         committed = true;
         _acceptedStorage?.Invoke(property, acceptedPrevious, value);
-        Notify(property, previous, value, compare);
+        Notify(property, previous, value, ref state, compare);
     }
 
     /// <summary>Caches an already accepted deferred value without publishing a new change.</summary>
@@ -300,11 +312,23 @@ public sealed partial class ReactivePropertyStore
     /// <param name = "current">The current value.</param>
     /// <param name="compare">An optional comparison for the accepted owner pair.</param>
     /// <param name="publishEqualValues">Whether this explicit publication includes equal typed values.</param>
-    private void Notify<T>(ReactiveProperty<T> property, T previous, T current, Func<bool?>? compare = null, bool publishEqualValues = false)
+    private void Notify<T>(ReactiveProperty<T> property, T previous, T current, Func<bool?>? compare = null, bool publishEqualValues = false) =>
+        Notify(property, previous, current, ref compare, static (ref Func<bool?>? comparison) => comparison?.Invoke(), publishEqualValues);
+
+    /// <summary>Notifies a captured subscriber snapshot of an effective-value change, comparing the owner pair through a caller state.</summary>
+    /// <typeparam name="T">The property type.</typeparam>
+    /// <typeparam name="TState">The caller state passed to the comparison.</typeparam>
+    /// <param name="property">The property value.</param>
+    /// <param name="previous">The previous value.</param>
+    /// <param name="current">The current value.</param>
+    /// <param name="state">The state the comparison reads and updates.</param>
+    /// <param name="compare">The comparison for the accepted owner pair.</param>
+    /// <param name="publishEqualValues">Whether this explicit publication includes equal typed values.</param>
+    private void Notify<T, TState>(ReactiveProperty<T> property, T previous, T current, ref TState state, OwnerComparison<TState> compare, bool publishEqualValues = false)
     {
         var transaction = _notificationTransactions?.GetValueOrDefault(property) as NotificationTransaction<T>;
         transaction?.Record(previous, current, publishEqualValues);
-        if (!publishEqualValues && (compare?.Invoke() ?? property.Comparer.Equals(previous, current)))
+        if (!publishEqualValues && (compare(ref state) ?? property.Comparer.Equals(previous, current)))
         {
             return;
         }

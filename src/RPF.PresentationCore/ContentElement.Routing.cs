@@ -98,11 +98,13 @@ public partial class ContentElement
         VerifyAccess();
         ArgumentNullException.ThrowIfNull(e);
         e.BeginRoute();
+        List<RoutedEventRouteEntry>? route = null;
         try
         {
             UIElement.PrepareRoutedInput(e);
             e.Source ??= this;
-            foreach (var entry in RoutedEventRouteEntry.CaptureRoute(this, e.RoutedEvent))
+            route = RoutedEventRouteEntry.CaptureRoute(this, e.RoutedEvent);
+            foreach (var entry in route)
             {
                 entry.InvokeHandlers(e);
             }
@@ -110,6 +112,10 @@ public partial class ContentElement
         finally
         {
             e.EndRoute();
+            if (route is not null)
+            {
+                RoutedEventRouteEntry.ReleaseRoute(route);
+            }
         }
     }
 
