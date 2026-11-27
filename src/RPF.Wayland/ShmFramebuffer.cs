@@ -88,6 +88,32 @@ internal sealed unsafe class ShmFramebuffer : IDisposable
         _memory.Dispose();
     }
 
+    /// <summary>Creates a sized anonymous memory file.</summary>
+    /// <param name="size">The size in bytes.</param>
+    /// <returns>The descriptor.</returns>
+    internal static int CreateMemoryFile(int size)
+    {
+        int descriptor;
+        fixed (byte* name = "rpf-wayland\0"u8)
+        {
+            descriptor = LibC.CreateMemoryFile(name, LibC.MemfdCloexec);
+        }
+
+        if (descriptor < 0)
+        {
+            throw new WaylandProtocolException($"Creating a memory file failed with errno {Marshal.GetLastPInvokeError()}.");
+        }
+
+        if (LibC.Truncate(descriptor, size) == 0)
+        {
+            return descriptor;
+        }
+
+        var error = Marshal.GetLastPInvokeError();
+        _ = LibC.Close(descriptor);
+        throw new WaylandProtocolException($"Sizing the memory file failed with errno {error}.");
+    }
+
     /// <summary>Finds a buffer the compositor has released.</summary>
     /// <returns>The slot, or minus one when all are in use.</returns>
     internal int AcquireFree()
@@ -115,32 +141,6 @@ internal sealed unsafe class ShmFramebuffer : IDisposable
     {
         _busy[slot] = true;
         return _buffers[slot];
-    }
-
-    /// <summary>Creates a sized anonymous memory file.</summary>
-    /// <param name="size">The size in bytes.</param>
-    /// <returns>The descriptor.</returns>
-    private static int CreateMemoryFile(int size)
-    {
-        int descriptor;
-        fixed (byte* name = "rpf-wayland\0"u8)
-        {
-            descriptor = LibC.CreateMemoryFile(name, LibC.MemfdCloexec);
-        }
-
-        if (descriptor < 0)
-        {
-            throw new WaylandProtocolException($"Creating a memory file failed with errno {Marshal.GetLastPInvokeError()}.");
-        }
-
-        if (LibC.Truncate(descriptor, size) == 0)
-        {
-            return descriptor;
-        }
-
-        var error = Marshal.GetLastPInvokeError();
-        _ = LibC.Close(descriptor);
-        throw new WaylandProtocolException($"Sizing the memory file failed with errno {error}.");
     }
 
     /// <summary>Creates the callback that frees a slot when the compositor releases it.</summary>

@@ -14,6 +14,9 @@ namespace System.Windows;
 /// <summary>Reads the image resources of a splash screen from the generated resources of an assembly.</summary>
 internal static class SplashScreenResources
 {
+    /// <summary>The text between the assembly name and the lower-case relative path in the manifest resource name that the RPF SDK gives a splash screen image.</summary>
+    internal const string SplashResourceInfix = ".splash.";
+
     /// <summary>The base that relative resource paths are resolved against.</summary>
     private static readonly Uri BaseUri = new("http://foo/");
 
@@ -91,6 +94,12 @@ internal static class SplashScreenResources
     /// <summary>Reads resources through the <see cref="ResourceManager"/> of an assembly.</summary>
     private sealed class ResourceManagerProvider : IProvider
     {
+        /// <summary>The assembly that holds the resources.</summary>
+        private readonly Assembly _assembly;
+
+        /// <summary>The prefix of the manifest resource names that the RPF SDK gives the images of <c>SplashScreen</c> build items.</summary>
+        private readonly string _splashPrefix;
+
         /// <summary>The resource manager for the assembly's generated resources.</summary>
         private readonly ResourceManager _resourceManager;
 
@@ -98,11 +107,15 @@ internal static class SplashScreenResources
         /// <param name="resourceAssembly">The assembly whose generated resources hold the image.</param>
         public ResourceManagerProvider(Assembly resourceAssembly)
         {
-            _resourceManager = new($"{GetSimpleName(resourceAssembly.FullName)}.g", resourceAssembly);
+            var simpleName = GetSimpleName(resourceAssembly.FullName);
+            _assembly = resourceAssembly;
+            _splashPrefix = $"{simpleName}{SplashResourceInfix}";
+            _resourceManager = new($"{simpleName}.g", resourceAssembly);
         }
 
         /// <inheritdoc/>
-        public Stream? GetStream(string resourceName, CultureInfo culture) => _resourceManager.GetStream(resourceName, culture);
+        public Stream? GetStream(string resourceName, CultureInfo culture) =>
+            _assembly.GetManifestResourceStream(_splashPrefix + resourceName) ?? _resourceManager.GetStream(resourceName, culture);
 
         /// <inheritdoc/>
         public void ReleaseAllResources() => _resourceManager.ReleaseAllResources();

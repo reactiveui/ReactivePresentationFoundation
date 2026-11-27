@@ -1,11 +1,22 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Windows;
+
 namespace RPF.Presentation;
 
 /// <summary>Provides presentation runtime behavior.</summary>
 public static class PresentationRuntime
 {
+    /// <summary>
+    /// Installs the portable splash screen presenter. The platform bootstrap reaches this type before any application exists, so a splash
+    /// screen shown first still has a presenter.
+    /// </summary>
+    static PresentationRuntime()
+    {
+        SplashScreenPresentation.Presenter ??= new PortableSplashScreenPresenter();
+    }
+
     /// <summary>Gets or sets the compiled component loader.</summary>
     public static ICompiledComponentLoader? ComponentLoader { get; set; }
 

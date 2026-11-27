@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Reflection;
 using System.Runtime.ExceptionServices;
 using System.Windows;
 using System.Windows.Threading;
@@ -22,6 +23,9 @@ namespace RPF.Sdk.Internal;
 /// <summary>Owns optional portable desktop providers for one generated application lifetime.</summary>
 internal static class WpfBootstrap
 {
+    /// <summary>The assembly metadata key under which the SplashScreen build action records the resource name of the splash screen image.</summary>
+    private const string SplashScreenMetadataKey = "RPF.SplashScreen";
+
     /// <summary>Bounds caller waiting without force-freeing independently held native frames.</summary>
     private const int ShutdownSeconds = 10;
 
@@ -121,6 +125,7 @@ internal static class WpfBootstrap
         {
             construction = PresentationRuntime.BeginApplicationConstruction();
             Initialize();
+            ShowSplashScreen();
             var application = construction.Create(create);
             PresentationRuntime.ActivateApplication(application);
             initialize(application);
@@ -146,6 +151,25 @@ internal static class WpfBootstrap
 
         failure?.Throw();
         return exitCode;
+    }
+
+    /// <summary>Shows the splash screen that the SplashScreen build action recorded in the entry assembly, which closes once the first window loads.</summary>
+    private static void ShowSplashScreen()
+    {
+        var assembly = Assembly.GetEntryAssembly();
+        if (assembly is null)
+        {
+            return;
+        }
+
+        foreach (var metadata in assembly.GetCustomAttributes<AssemblyMetadataAttribute>())
+        {
+            if (metadata.Key == SplashScreenMetadataKey && !string.IsNullOrEmpty(metadata.Value))
+            {
+                new SplashScreen(assembly, metadata.Value).Show(autoClose: true);
+                return;
+            }
+        }
     }
 
     /// <summary>Installs the window, input, clipboard and text services of the operating system the app runs on.</summary>

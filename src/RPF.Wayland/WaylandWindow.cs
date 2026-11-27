@@ -252,6 +252,7 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
         _popup?.Destroy();
         _decoration?.Destroy();
         _toplevel?.Destroy();
+        _icon?.Dispose();
         _xdgSurface.Destroy();
         _surface.Destroy();
         _client.Connection.Flush();

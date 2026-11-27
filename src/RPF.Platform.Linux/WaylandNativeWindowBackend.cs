@@ -6,7 +6,7 @@ namespace RPF.Platform.Linux;
 
 /// <summary>Provides the host's window services over a pure managed Wayland client.</summary>
 internal sealed partial class WaylandNativeWindowBackend : INativeWindowBackend, INativeTextInputBackend, INativeWindowSizeConstraintsBackend, INativeWindowResizeBackend, IWaylandDialogParentBackend,
-    IDialogOwnerFocusBackend, IInputSuppressionBackend, IDialogModalBackend, INativeMetricsBackend, INativeInputLanguageBackend, IDisposable
+    IDialogOwnerFocusBackend, IInputSuppressionBackend, IDialogModalBackend, INativeMetricsBackend, INativeInputLanguageBackend, INativeWindowIconBackend, IDisposable
 {
     /// <summary>The status for an unknown window handle.</summary>
     private const int InvalidHandle = -1;
@@ -115,9 +115,6 @@ internal sealed partial class WaylandNativeWindowBackend : INativeWindowBackend,
         _windows[handle] = window;
         return handle;
     }
-
-    /// <inheritdoc />
-    public int SetIconPath(ulong handle, ReadOnlySpan<byte> path) => _windows.ContainsKey(handle) ? 0 : InvalidHandle;
 
     /// <inheritdoc />
     public int Poll(ulong handle, out NativeWindowState state)

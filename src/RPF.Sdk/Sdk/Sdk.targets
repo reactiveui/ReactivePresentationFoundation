@@ -296,6 +296,24 @@
       <Compile Include="$(RPFGeneratedDirectory)/*.g.cs" RPFGeneratedXaml="true" />
     </ItemGroup>
   </Target>
+  <!-- The SplashScreen build action: each item is embedded as <assembly>.splash.<lower-case relative path>, which the splash screen
+       reads before the generated resources, and the first item is recorded as AssemblyMetadata("RPF.SplashScreen", <path>) so that the
+       generated bootstrap shows it before the application is created, as the WPF build does with the call it adds to Main. -->
+  <Target Name="RPFSplashScreen" BeforeTargets="AssignTargetPaths;CreateGeneratedAssemblyInfoInputsCacheFile"
+          Condition="'$(RPFPortableWpf)' == 'true' and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe') and '@(SplashScreen)' != ''">
+    <PropertyGroup>
+      <_RPFSplashList>@(SplashScreen->'%(Identity)')</_RPFSplashList>
+      <_RPFSplashFirst>$([System.String]::Copy('$(_RPFSplashList)').Split(';')[0].Replace('\', '/').ToLowerInvariant())</_RPFSplashFirst>
+    </PropertyGroup>
+    <ItemGroup>
+      <EmbeddedResource Include="@(SplashScreen)" Type="Non-Resx" WithCulture="false"
+                        LogicalName="$(AssemblyName).splash.$([System.String]::Copy('%(Identity)').Replace('\', '/').ToLowerInvariant())" />
+      <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+        <_Parameter1>RPF.SplashScreen</_Parameter1>
+        <_Parameter2>$(_RPFSplashFirst)</_Parameter2>
+      </AssemblyAttribute>
+    </ItemGroup>
+  </Target>
   <Target Name="RPFValidateCompatibility" BeforeTargets="PrepareForBuild">
     <Error Condition="'$(RPFEnableLinuxDbus)' == 'true' and '$(RPFEffectiveBackend)' != 'Portable'" Code="RPF0007" Text="RPFEnableLinuxDbus requires RPFBackend=Portable. Reference RPF.Linux.DBus explicitly for a standalone Linux service." />
     <Error Condition="'$(RPFEnableLinuxAtSpi)' == 'true' and '$(RPFEffectiveBackend)' != 'Portable'" Code="RPF0010" Text="RPFEnableLinuxAtSpi requires RPFBackend=Portable. The native WindowsWpf backend uses Windows UI Automation." />
