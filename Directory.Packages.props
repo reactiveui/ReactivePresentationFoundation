@@ -19,8 +19,8 @@
     <PackageVersion Include="Roslynator.Analyzers" Version="5.0.1" />
     <PackageVersion Include="ReactiveUI.Primitives" Version="10.2.3" />
     <PackageVersion Include="AngleSharp" Version="1.10.3" />
-    <PackageVersion Include="TUnit" Version="1.85.0" Condition="'$(RPFRelativeSourceOracle)' != 'True'" />
-    <PackageVersion Include="TUnit" Version="1.85.0" Condition="'$(RPFRelativeSourceOracle)' == 'True'" />
+    <PackageVersion Include="TUnit" Version="1.87.12" Condition="'$(RPFRelativeSourceOracle)' != 'True'" />
+    <PackageVersion Include="TUnit" Version="1.87.12" Condition="'$(RPFRelativeSourceOracle)' == 'True'" />
     <PackageVersion Include="SafeSign.Signing" Version="1.2.0" />
     <PackageVersion Include="SafeSign.Providers" Version="1.2.0" />
     <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="11.0.0" />
