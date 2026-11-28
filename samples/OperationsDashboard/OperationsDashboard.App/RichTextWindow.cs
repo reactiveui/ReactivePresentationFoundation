@@ -376,6 +376,8 @@ public sealed class RichTextWindow : Window
     {
         var results = new List<string>();
         var range = new TextRange(_editor.Document.ContentStart, _editor.Document.ContentEnd);
+        var transfer = new DataObject();
+        transfer.SetData(DataFormats.UnicodeText, range.Text, false);
         foreach (var format in new[] { DataFormats.Text, DataFormats.UnicodeText, DataFormats.Rtf, DataFormats.Html, DataFormats.Xaml, DataFormats.XamlPackage })
         {
             if (!range.CanSave(format))
@@ -387,9 +389,21 @@ public sealed class RichTextWindow : Window
             using var stream = new MemoryStream();
             range.Save(stream, format);
             stream.Position = 0;
+            if (format == DataFormats.Rtf)
+            {
+                using var reader = new StreamReader(stream, System.Text.Encoding.ASCII, true, 1024, leaveOpen: true);
+                transfer.SetData(format, reader.ReadToEnd(), false);
+                stream.Position = 0;
+            }
+
             var copy = new FlowDocument();
             new TextRange(copy.ContentStart, copy.ContentEnd).Load(stream, format);
             results.Add($"{format}: {stream.Length:N0} bytes, loaded {new TextRange(copy.ContentStart, copy.ContentEnd).Text.Length:N0} characters");
+        }
+
+        if (transfer.TryGetData<string>(DataFormats.UnicodeText, false, out var plainText))
+        {
+            results.Add($"Transfer formats {string.Join(", ", transfer.GetFormats(false))} · plain text {plainText.Length:N0} characters");
         }
 
         _status.Text = string.Join(" · ", results);

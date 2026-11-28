@@ -38,6 +38,13 @@ public sealed partial class DashboardApplicationTests
     public Task PublishedDashboardDisplaysListContent(CancellationToken cancellationToken) =>
         RunDashboard("rich-list", cancellationToken);
 
+    /// <summary>Checks the rich editor's in-memory text and RTF transfer.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public Task PublishedDashboardInspectsTransferFormats(CancellationToken cancellationToken) =>
+        RunDashboard("rich-transfer", cancellationToken);
+
     /// <summary>Checks the plain and rich text spelling example.</summary>
     /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertion task.</returns>
@@ -710,6 +717,7 @@ public sealed partial class DashboardApplicationTests
         return phase switch
         {
             "rich-list" => ["content", "roundtrip", "validation", "inherited-alignment", "alignment-roundtrip", "inset", "right-inset", "vertical-inset"],
+            "rich-transfer" => ["formats", "text"],
             "spell-check" => [standard[0], "enabled", "errors", "direction", "output", "suggestions", "correct", "ignore", "reset", "photo", "overlap", "utf8", "related", "budget", standard[3]],
             "data-grid" => [.. standard, "boolean", "enum", "style", "value", "cancel", "group-commit", "nullable"],
             "value-serialization" => [.. standard, "resource", "binding", "multi-binding", "priority-binding", "template-binding", "property-provider",
@@ -828,6 +836,7 @@ public sealed partial class DashboardApplicationTests
             "rich-hyperlink-foreground=True", "rich-hyperlink-decoration=True",
             "rich-transfer-label-contrast=True", "rich-format-contrast=True", "rich-save-contrast=True", "rich-load-contrast=True",
             "rich-inspect-contrast=True", "rich-status-contrast=True",
+            "rich-transfer-formats=True", "rich-transfer-text=True",
             "rich-stream-Text=True", "rich-stream-Rich Text Format=True", "rich-stream-Xaml=True", "rich-stream-XamlPackage=True",
             "rich-clipboard=True",
             "rich-report-text-Rich Text Format=True", "rich-report-image-Rich Text Format=True", "rich-report-link-Rich Text Format=True", "rich-report-bold-Rich Text Format=True",
