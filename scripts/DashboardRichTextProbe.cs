@@ -56,6 +56,7 @@ internal static class DashboardRichTextProbe
         values.Add($"rich-hyperlink-decoration={links.Length > 0 && links.All(link => link.GetValue(System.Windows.Documents.Inline.TextDecorationsProperty) is System.Windows.TextDecorationCollection decorations && decorations.Any(decoration => decoration.Location == System.Windows.TextDecorationLocation.Underline))}");
 
         var report = new System.Windows.Documents.TextRange(editor.Document.ContentStart, editor.Document.ContentEnd);
+        CheckTransfer(window, values);
         DashboardApplicationProbe.Mark("rich text: report streams");
         foreach (var format in new[] { System.Windows.DataFormats.Rtf, System.Windows.DataFormats.XamlPackage })
         {
@@ -122,6 +123,26 @@ internal static class DashboardRichTextProbe
         values.Add($"rich-clipboard={new System.Windows.Documents.TextRange(editor.Document.ContentStart, editor.Document.ContentEnd).Text.Contains("Future input", StringComparison.Ordinal)}");
         window.Close();
         DashboardApplicationProbe.Mark("rich text: closed");
+    }
+
+    internal static void RunTransferExample(MainWindow owner, List<string> values)
+    {
+        var window = new RichTextWindow { Owner = owner };
+        window.Show();
+        window.UpdateLayout();
+        CheckTransfer(window, values);
+        window.Close();
+    }
+
+    private static void CheckTransfer(RichTextWindow window, List<string> values)
+    {
+        Click(window, "Inspect all formats");
+        var status = Descendants(window).OfType<System.Windows.Controls.TextBlock>().Single(item => item.Name == "RichTextStatus");
+        var transfer = status.Text.Split("Transfer formats ", StringSplitOptions.None);
+        var document = window.ReportEditor.Document;
+        var length = new System.Windows.Documents.TextRange(document.ContentStart, document.ContentEnd).Text.Length;
+        values.Add($"rich-transfer-formats={transfer.Length == 2 && transfer[1].Contains(System.Windows.DataFormats.UnicodeText, StringComparison.Ordinal) && transfer[1].Contains(System.Windows.DataFormats.Rtf, StringComparison.Ordinal)}");
+        values.Add($"rich-transfer-text={status.Text.EndsWith($"plain text {length:N0} characters", StringComparison.Ordinal)}");
     }
 
     internal static void RunListExample(MainWindow owner, List<string> values)
