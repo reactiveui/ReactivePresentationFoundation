@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 using System.Globalization;
 using System.Text;
-using System.Xml.Linq;
 
 namespace System.Windows.Documents;
 
@@ -37,7 +36,7 @@ internal static partial class RichHtmlCodec
         }
 
         var root = RichHtmlImporter.Import(ExtractFragment(bytes));
-        var document = RichXamlCodec.Read(root.ToString(SaveOptions.DisableFormatting), ReadImage);
+        var document = RichXamlCodec.ReadTree(root, ReadImage);
         if (string.IsNullOrWhiteSpace(document.PlainText))
         {
             throw new FormatException("The HTML fragment holds no content.");

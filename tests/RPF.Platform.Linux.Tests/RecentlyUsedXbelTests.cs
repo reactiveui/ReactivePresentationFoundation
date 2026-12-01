@@ -23,6 +23,9 @@ public sealed class RecentlyUsedXbelTests
     /// <summary>The name of the application element.</summary>
     private const string ApplicationName = "application";
 
+    /// <summary>The attribute for an application's use count.</summary>
+    private const string CountAttribute = "count";
+
     /// <summary>The time of the checks as a bookmark writes it.</summary>
     private const string Stamp = "2026-03-04T05:06:07Z";
 
@@ -61,7 +64,7 @@ public sealed class RecentlyUsedXbelTests
         await Assert.That(applications.Count).IsEqualTo(1);
         await Assert.That((string?)applications[0].Attribute("name")).IsEqualTo(AppName);
         await Assert.That((string?)applications[0].Attribute("exec")).IsEqualTo($"'{ViewerExec}'");
-        await Assert.That((string?)applications[0].Attribute("count")).IsEqualTo("1");
+        await Assert.That((string?)applications[0].Attribute(CountAttribute)).IsEqualTo("1");
         await Assert.That((string?)root.Attribute("version")).IsEqualTo("1.0");
     }
 
@@ -81,7 +84,7 @@ public sealed class RecentlyUsedXbelTests
 
         var bookmarks = BookmarksOf(XDocument.Load(list).Root!);
         await Assert.That(bookmarks.Count).IsEqualTo(1);
-        await Assert.That((string?)ApplicationsOf(bookmarks[0])[0].Attribute("count")).IsEqualTo("2");
+        await Assert.That((string?)ApplicationsOf(bookmarks[0])[0].Attribute(CountAttribute)).IsEqualTo("2");
         await Assert.That((string?)bookmarks[0].Attribute("added")).IsEqualTo(Stamp);
         await Assert.That((string?)bookmarks[0].Attribute("visited")).IsEqualTo("2026-03-04T06:06:07Z");
     }
@@ -114,6 +117,31 @@ public sealed class RecentlyUsedXbelTests
         await File.WriteAllTextAsync(list, "<xbel><bookmark");
         new RecentlyUsedXbel(list, AppName, ViewerExec, new FixedTimeProvider(Moment)).Add(Path.Combine(folder.Path, FirstFile));
         await Assert.That(BookmarksOf(XDocument.Load(list).Root!).Count).IsEqualTo(1);
+    }
+
+    /// <summary>Updating a bookmark leaves unrelated namespaced metadata and comments intact.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RewritePreservesUnrelatedMetadata()
+    {
+        using TemporaryFolder folder = new();
+        var list = Path.Combine(folder.Path, ListName);
+        var file = Path.Combine(folder.Path, FirstFile);
+        var store = new RecentlyUsedXbel(list, AppName, ViewerExec, new FixedTimeProvider(Moment));
+        store.Add(file);
+
+        var seeded = XDocument.Load(list);
+        var root = seeded.Root!;
+        XNamespace custom = "urn:other-application";
+        root.Add(new XElement(custom + "private", new XAttribute("favorite", true), "preserve me"));
+        seeded.AddFirst(new XComment("leave this comment alone"));
+        seeded.Save(list);
+        store.Add(file);
+
+        var updated = XDocument.Load(list);
+        await Assert.That(updated.Root!.Element(custom + "private")?.Value).IsEqualTo("preserve me");
+        await Assert.That(updated.FirstNode is XComment { Value: "leave this comment alone" }).IsTrue();
+        await Assert.That((string?)ApplicationsOf(BookmarksOf(updated.Root!)[0])[0].Attribute(CountAttribute)).IsEqualTo("2");
     }
 
     /// <summary>The list is below XDG_DATA_HOME when it is set to an absolute path, and below the home folder otherwise.</summary>

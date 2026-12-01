@@ -103,7 +103,7 @@ public sealed class SkiaImageDecoder : IImageFrameThumbnailDecoder, IImageContai
                 throw new NotSupportedException("Multiple frames are currently supported only for GIF containers.");
             }
 
-            var single = Decode(encodedBytes, options);
+            var single = DecodeNonIcon(codec, encodedBytes, options);
             single.Freeze();
             return [single];
         }
@@ -268,7 +268,16 @@ public sealed class SkiaImageDecoder : IImageFrameThumbnailDecoder, IImageContai
         }
 
         ValidateCodec(codec);
+        return DecodeNonIcon(codec, encodedBytes, options);
+    }
 
+    /// <summary>Decodes a snapshot from its validated codec.</summary>
+    /// <param name="codec">The already opened codec.</param>
+    /// <param name="encodedBytes">The encoded image data.</param>
+    /// <param name="options">The bitmap creation options.</param>
+    /// <returns>The decoded snapshot.</returns>
+    private BitmapSource DecodeNonIcon(SKCodec codec, ReadOnlySpan<byte> encodedBytes, BitmapCreateOptions options)
+    {
         if (codec.EncodedFormat == SKEncodedImageFormat.Gif && GifIndexedFrame.TryDecode(encodedBytes, out var frame))
         {
             var (gifDpiX, gifDpiY) = BitmapResolutionReader.Read(encodedBytes, codec.EncodedFormat);
@@ -286,9 +295,9 @@ public sealed class SkiaImageDecoder : IImageFrameThumbnailDecoder, IImageContai
 
         using var bitmap = SKBitmap.Decode(codec) ?? throw new FormatException(PixelDecodeError);
         var (dpiX, dpiY) = BitmapResolutionReader.Read(encodedBytes, codec.EncodedFormat);
-        var resultBitmap = RPF.Presentation.BitmapSourceHost.CreateEncoded(encodedBytes, bitmap.Width, bitmap.Height, dpiX, dpiY);
         if (GrayKeyPng.TryGetKey(encodedBytes, out int depth, out int key))
         {
+            var resultBitmap = RPF.Presentation.BitmapSourceHost.CreateEncoded(encodedBytes, bitmap.Width, bitmap.Height, dpiX, dpiY);
             byte[] pixels = DecodeBgra32(encodedBytes, out _, out _);
             return GrayKeyPng.Create(resultBitmap, encodedBytes, pixels, depth, key);
         }
@@ -302,12 +311,18 @@ public sealed class SkiaImageDecoder : IImageFrameThumbnailDecoder, IImageContai
             return RPF.Presentation.BitmapSourceHost.CreateEncodedSnapshot(encodedBytes, decoded);
         }
 
-        if ((options & BitmapCreateOptions.PreservePixelFormat) == 0 && WideAlphaPng.IsSupported(encodedBytes))
+        if (WideAlphaPng.IsSupported(encodedBytes))
         {
+            var resultBitmap = RPF.Presentation.BitmapSourceHost.CreateEncoded(encodedBytes, bitmap.Width, bitmap.Height, dpiX, dpiY);
+            if ((options & BitmapCreateOptions.PreservePixelFormat) != 0)
+            {
+                return resultBitmap;
+            }
+
             byte[] pixels = DecodeBgra32(encodedBytes, out _, out _);
             return WideAlphaPng.Create(resultBitmap, encodedBytes, pixels);
         }
 
-        return resultBitmap;
+        return RPF.Presentation.BitmapSourceHost.CreateEncodedOnly(encodedBytes, bitmap.Width, bitmap.Height, dpiX, dpiY, this);
     }
 }

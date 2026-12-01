@@ -65,7 +65,7 @@ internal static partial class RichHtmlCodec
             }
         }
 
-        var document = RichXamlCodec.Read(root.ToString(SaveOptions.DisableFormatting), ReadImage);
+        var document = RichXamlCodec.ReadTree(root, ReadImage);
         MaterializeHtmlFormatting(document, null, null);
         return document;
     }
@@ -76,7 +76,7 @@ internal static partial class RichHtmlCodec
     internal static byte[] Write(FlowDocument document)
     {
         ArgumentNullException.ThrowIfNull(document);
-        var xaml = XElement.Parse(RichXamlCodec.Write(document, WriteImage));
+        var xaml = RichXamlCodec.WriteTree(document, WriteImage);
         if (xaml.Attribute("HasTrailingParagraphBreakOnPaste")?.Value == "false" && LastParagraph(xaml) is { } last)
         {
             var wrapper = Xaml(nameof(Section));

@@ -10,11 +10,12 @@ namespace System.Windows;
 /// <summary>Holds process-wide compatibility preferences for package signing.</summary>
 public static partial class BaseCompatibilityPreferences
 {
-    /// <summary>Initializes the package signature preference from configuration.</summary>
-    static BaseCompatibilityPreferences() => MatchPackageSignatureMethodToPackagePartDigestMethod = PackageSignaturePreference.Read();
-
     /// <summary>Gets or sets whether package signature methods match their part digest methods.</summary>
-    internal static bool MatchPackageSignatureMethodToPackagePartDigestMethod { get; set; }
+    internal static bool MatchPackageSignatureMethodToPackagePartDigestMethod
+    {
+        get => PackageSignaturePreference.MatchDigestMethod;
+        set => PackageSignaturePreference.MatchDigestMethod = value;
+    }
 
     /// <summary>Reads the WPF package signature compatibility setting.</summary>
     internal static class PackageSignaturePreference
@@ -24,6 +25,9 @@ public static partial class BaseCompatibilityPreferences
 
         /// <summary>The current-user registry key containing packaging settings.</summary>
         private const string RegistryPath = @"Software\Microsoft\Avalon.Packaging\";
+
+        /// <summary>Gets or sets the preference initialized by the first signing operation.</summary>
+        internal static bool MatchDigestMethod { get; set; } = Read();
 
         /// <summary>Reads the application setting and, on Windows, the current-user registry setting.</summary>
         /// <returns>The configured preference, or true when no valid setting exists.</returns>

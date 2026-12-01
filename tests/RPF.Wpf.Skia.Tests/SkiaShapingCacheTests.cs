@@ -172,7 +172,7 @@ public sealed class SkiaShapingCacheTests
         var creations = 0;
         using var pool = new SkiaShaperPool(1, face =>
         {
-            var shaper = new SkiaSharp.HarfBuzz.SKShaper(face);
+            var shaper = new SkiaFeatureShaper(face);
             if (Interlocked.Increment(ref creations) == 1)
             {
                 entered.Set();
@@ -560,33 +560,34 @@ public sealed class SkiaShapingCacheTests
     /// <param name="actual">The reused result.</param>
     /// <param name="font">The rendering font.</param>
     /// <returns>A task representing the asynchronous test.</returns>
-    private static async Task AssertResult(SkiaSharp.HarfBuzz.SKShaper.Result expected, SkiaSharp.HarfBuzz.SKShaper.Result actual, SKFont font)
+    private static async Task AssertResult(SkiaSharp.HarfBuzz.SKShaper.Result expected, SkiaShapingResult actual, SKFont font)
     {
         await Assert.That(actual.Width).IsEqualTo(expected.Width);
         await Assert.That(actual.Codepoints.SequenceEqual(expected.Codepoints)).IsTrue();
         await Assert.That(actual.Clusters.SequenceEqual(expected.Clusters)).IsTrue();
         await Assert.That(actual.Points.SequenceEqual(expected.Points)).IsTrue();
-        await Assert.That(Render(actual, font).SequenceEqual(Render(expected, font))).IsTrue();
+        await Assert.That(Render(actual.Codepoints, actual.Points, font).SequenceEqual(Render(expected.Codepoints, expected.Points, font))).IsTrue();
     }
 
     /// <summary>Renders positioned glyphs into a deterministic pixel buffer.</summary>
-    /// <param name="result">The shaped run.</param>
+    /// <param name="codepoints">The glyph identifiers.</param>
+    /// <param name="points">The glyph positions.</param>
     /// <param name="font">The rendering font.</param>
     /// <returns>The encoded raster.</returns>
-    private static byte[] Render(SkiaSharp.HarfBuzz.SKShaper.Result result, SKFont font)
+    private static byte[] Render(uint[] codepoints, SKPoint[] points, SKFont font)
     {
         using var bitmap = new SKBitmap(RasterWidth, RasterHeight);
         using var canvas = new SKCanvas(bitmap);
         canvas.Clear(SKColors.White);
         using var paint = new SKPaint { Color = SKColors.Black, IsAntialias = true };
         using var builder = new SKTextBlobBuilder();
-        var glyphs = new ushort[result.Codepoints.Length];
+        var glyphs = new ushort[codepoints.Length];
         for (var index = 0; index < glyphs.Length; index++)
         {
-            glyphs[index] = checked((ushort)result.Codepoints[index]);
+            glyphs[index] = checked((ushort)codepoints[index]);
         }
 
-        builder.AddPositionedRun(glyphs, font, result.Points);
+        builder.AddPositionedRun(glyphs, font, points);
         using var blob = builder.Build();
         canvas.DrawText(blob, RasterOrigin, RasterBaseline, paint);
         using var image = SKImage.FromBitmap(bitmap);

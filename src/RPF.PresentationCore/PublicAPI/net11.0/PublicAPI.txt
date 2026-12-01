@@ -258,6 +258,7 @@ namespace RPF.Presentation
     {
         public static System.Windows.Media.Imaging.BitmapSource CreateEncoded(System.ReadOnlySpan<byte> encodedBytes, int pixelWidth, int pixelHeight) { }
         public static System.Windows.Media.Imaging.BitmapSource CreateEncoded(System.ReadOnlySpan<byte> encodedBytes, int pixelWidth, int pixelHeight, double dpiX, double dpiY) { }
+        public static System.Windows.Media.Imaging.BitmapSource CreateEncodedOnly(System.ReadOnlySpan<byte> encodedBytes, int pixelWidth, int pixelHeight, double dpiX, double dpiY, System.Windows.Media.IImageDecoder decoder) { }
         public static System.Windows.Media.Imaging.BitmapSource CreateEncodedSnapshot(System.ReadOnlySpan<byte> encodedBytes, System.Windows.Media.Imaging.BitmapSource decodedPixels) { }
     }
     public static class DpiEventFactory

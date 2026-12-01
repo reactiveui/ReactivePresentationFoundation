@@ -389,7 +389,7 @@ internal sealed partial class SkiaTextLayout : IDisposable
     /// <param name="Font">The selected face and rendering adjustments.</param>
     /// <param name="Result">The positioned native glyphs.</param>
     /// <param name="X">The visual span origin.</param>
-    private readonly record struct ShapedRun(int Start, int Length, SkiaResolvedFont Font, SkiaSharp.HarfBuzz.SKShaper.Result Result, double X);
+    private readonly record struct ShapedRun(int Start, int Length, SkiaResolvedFont Font, SkiaShapingResult Result, double X);
 
     /// <summary>Stores a cluster's visual advance bounds.</summary>
     /// <param name="Start">The visual start.</param>

@@ -7,7 +7,7 @@
   <ItemGroup>
     <ProjectReference Include="../RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
     <PackageReference Include="SkiaSharp" />
-    <PackageReference Include="SkiaSharp.HarfBuzz" />
+    <PackageReference Include="HarfBuzzSharp" />
     <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" />
     <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" />
     <Using Include="SkiaSharp" />

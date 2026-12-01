@@ -12,8 +12,11 @@ public abstract partial class BitmapSource : ImageSource, RPF.Presentation.IBgra
     /// <summary>Serializes the decoding of encoded bytes on first use.</summary>
     private readonly Lock _decodeGate = new();
 
-    /// <summary>Stores initialization state or image data.</summary>
+    /// <summary>Stores privately owned encoded data, which snapshots can share without exposing it.</summary>
     private byte[] _encodedBytes = [];
+
+    /// <summary>The decoder known to return an encoded-only result for this snapshot.</summary>
+    private IImageDecoder? _encodedOnlyDecoder;
 
     /// <summary>The optional tightly packed, straight-alpha BGRA snapshot.</summary>
     private byte[]? _bgraPixels;
@@ -223,6 +226,17 @@ public abstract partial class BitmapSource : ImageSource, RPF.Presentation.IBgra
         return result;
     }
 
+    /// <summary>Creates a snapshot whose decoder has already attempted to produce native pixels.</summary>
+    /// <param name="encodedBytes">The validated encoded image.</param>
+    /// <param name="pixelWidth">The pixel width.</param>
+    /// <param name="pixelHeight">The pixel height.</param>
+    /// <param name="dpiX">The horizontal resolution.</param>
+    /// <param name="dpiY">The vertical resolution.</param>
+    /// <param name="decoder">The decoder which returned only encoded data.</param>
+    /// <returns>The encoded snapshot.</returns>
+    internal static BitmapSource CreateEncodedOnly(ReadOnlySpan<byte> encodedBytes, int pixelWidth, int pixelHeight, double dpiX, double dpiY, IImageDecoder decoder) =>
+        new SnapshotBitmapSource(encodedBytes, pixelWidth, pixelHeight, dpiX, dpiY) { _encodedOnlyDecoder = decoder };
+
     /// <summary>Copies the internal tightly packed pixel snapshot.</summary>
     /// <param name="destination">The destination pixel buffer.</param>
     void RPF.Presentation.IBgraBitmapPixels.CopyBgra32Pixels(Span<byte> destination)
@@ -342,7 +356,8 @@ public abstract partial class BitmapSource : ImageSource, RPF.Presentation.IBgra
     {
         source.ReadPreamble();
         source.EnsureImageCreated();
-        _encodedBytes = (byte[])source._encodedBytes.Clone();
+        _encodedBytes = source._encodedBytes;
+        _encodedOnlyDecoder = source._encodedOnlyDecoder;
         _bgraPixels = source._bgraPixels is null ? null : (byte[])source._bgraPixels.Clone();
         _nativePixels = source._nativePixels is null ? null : (byte[])source._nativePixels.Clone();
         _nativeFormat = source._nativeFormat;
@@ -388,7 +403,13 @@ public abstract partial class BitmapSource : ImageSource, RPF.Presentation.IBgra
     {
         try
         {
-            var decoded = ImageServices.Decoder.Decode(_encodedBytes);
+            var decoder = ImageServices.Decoder;
+            if (ReferenceEquals(decoder, _encodedOnlyDecoder))
+            {
+                return null;
+            }
+
+            var decoded = decoder.Decode(_encodedBytes);
             decoded.VerifySnapshotInitialized();
             return decoded;
         }

@@ -89,6 +89,15 @@ public static class LinuxSystemColors
         /// <summary>The hidden widget supplying a theme style context.</summary>
         private readonly nint _widget;
 
+        /// <summary>Collects the next palette without mutating a snapshot visible to callers.</summary>
+        private readonly Dictionary<string, Color> _scratchColors = [with(capacity: GtkSystemColorRoles.Mappings.Length, comparer: StringComparer.Ordinal)];
+
+        /// <summary>Resolves a color from the current worker-owned style context.</summary>
+        private readonly Func<string, Color?> _lookup;
+
+        /// <summary>The borrowed GTK style context for the current capture.</summary>
+        private nint _styleContext;
+
         /// <summary>The immutable managed palette.</summary>
         private Dictionary<string, Color> _colors = [with(comparer: StringComparer.Ordinal)];
 
@@ -106,6 +115,7 @@ public static class LinuxSystemColors
         internal GtkSystemColorSource(Dispatcher dispatcher)
         {
             _dispatcher = dispatcher;
+            _lookup = LookupColor;
             _widget = GtkNative.CreateWindow(0);
             try
             {
@@ -269,24 +279,23 @@ public static class LinuxSystemColors
         /// <returns>Whether any role changed.</returns>
         private bool Refresh()
         {
-            var context = GtkNative.GetStyleContext(_widget);
-            var colors = GtkSystemColorRoles.Capture(Lookup);
-            Color? Lookup(string symbol)
-            {
-                return GtkNative.LookupColor(context, symbol, out var rgba) != 0
-                    ? Color.FromArgb(Channel(rgba.Alpha), Channel(rgba.Red), Channel(rgba.Green), Channel(rgba.Blue))
-                    : null;
-            }
-
-            var previous = _colors;
-            if (SameColors(previous, colors))
+            _styleContext = GtkNative.GetStyleContext(_widget);
+            GtkSystemColorRoles.Capture(_lookup, _scratchColors);
+            if (SameColors(_colors, _scratchColors))
             {
                 return false;
             }
 
-            Volatile.Write(ref _colors, colors);
+            Volatile.Write(ref _colors, new(_scratchColors, StringComparer.Ordinal));
             return true;
         }
+
+        /// <summary>Reads one optional color from the current style context.</summary>
+        /// <param name="symbol">The GTK color name.</param>
+        /// <returns>The resolved color, or null when absent.</returns>
+        private Color? LookupColor(string symbol) => GtkNative.LookupColor(_styleContext, symbol, out var rgba) != 0
+            ? Color.FromArgb(Channel(rgba.Alpha), Channel(rgba.Red), Channel(rgba.Green), Channel(rgba.Blue))
+            : null;
 
         /// <summary>Releases the timer and widget on their shared native dispatcher.</summary>
         private void DisposeNative()

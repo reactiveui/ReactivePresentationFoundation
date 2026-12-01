@@ -30,9 +30,6 @@ internal sealed class SkiaShapingCache
     /// <summary>Reuses exclusive shapers only for process-lifetime faces.</summary>
     private static readonly SkiaShaperPool Shapers = new(ShaperCapacity);
 
-    /// <summary>Reuses exclusive feature shapers only for process-lifetime faces.</summary>
-    private static readonly SkiaFeatureShaperPool FeatureShapers = new(ShaperCapacity);
-
     /// <summary>Serializes only managed cache access.</summary>
     private readonly FontCacheLock _gate = new();
 
@@ -80,7 +77,7 @@ internal sealed class SkiaShapingCache
     /// <param name="features">The OpenType features, or null for the defaults of the font.</param>
     /// <param name="featureKey">The canonical text of the features, which is part of the cache identity.</param>
     /// <returns>The internally read only managed shaping result.</returns>
-    internal SkiaSharp.HarfBuzz.SKShaper.Result Shape(
+    internal SkiaShapingResult Shape(
         string text,
         HarfBuzzSharp.Buffer buffer,
         SKFont font,
@@ -132,8 +129,8 @@ internal sealed class SkiaShapingCache
     /// <param name="canReuse">Whether the face has process lifetime ownership.</param>
     /// <param name="features">The OpenType features, or null.</param>
     /// <returns>The managed glyph result.</returns>
-    private static SkiaSharp.HarfBuzz.SKShaper.Result ShapeNative(HarfBuzzSharp.Buffer buffer, SKFont font, bool canReuse, HarfBuzzSharp.Feature[]? features) =>
-        features is { Length: > 0 } ? FeatureShapers.Shape(buffer, font, features, canReuse) : Shapers.Shape(buffer, font, canReuse);
+    private static SkiaShapingResult ShapeNative(HarfBuzzSharp.Buffer buffer, SKFont font, bool canReuse, HarfBuzzSharp.Feature[]? features) =>
+        Shapers.Shape(buffer, font, canReuse, features);
 
     /// <summary>Shapes a miss and excludes unexpectedly expanded glyph results.</summary>
     /// <param name="key">The pre-shape configuration.</param>
@@ -141,7 +138,7 @@ internal sealed class SkiaShapingCache
     /// <param name="font">The call's native font.</param>
     /// <param name="features">The OpenType features, or null.</param>
     /// <returns>The managed glyph result.</returns>
-    private SkiaSharp.HarfBuzz.SKShaper.Result ShapeAndAdmit(in ShapeKey key, HarfBuzzSharp.Buffer buffer, SKFont font, HarfBuzzSharp.Feature[]? features)
+    private SkiaShapingResult ShapeAndAdmit(in ShapeKey key, HarfBuzzSharp.Buffer buffer, SKFont font, HarfBuzzSharp.Feature[]? features)
     {
         var result = ShapeNative(buffer, font, true, features);
         return result.Codepoints.Length > MaximumGlyphCount || result.Clusters.Length > MaximumGlyphCount || result.Points.Length > MaximumGlyphCount
@@ -152,7 +149,7 @@ internal sealed class SkiaShapingCache
     /// <summary>Looks up managed glyph data under a short gate.</summary>
     /// <param name="key">The complete shaping identity.</param>
     /// <returns>The retained result, or null on a miss.</returns>
-    private SkiaSharp.HarfBuzz.SKShaper.Result? Find(in ShapeKey key)
+    private SkiaShapingResult? Find(in ShapeKey key)
     {
         lock (_gate)
         {
@@ -164,7 +161,7 @@ internal sealed class SkiaShapingCache
     /// <param name="key">The complete shaping identity.</param>
     /// <param name="result">The newly shaped managed glyphs.</param>
     /// <returns>The retained or newly shaped result.</returns>
-    private SkiaSharp.HarfBuzz.SKShaper.Result Admit(in ShapeKey key, SkiaSharp.HarfBuzz.SKShaper.Result result)
+    private SkiaShapingResult Admit(in ShapeKey key, SkiaShapingResult result)
     {
         var bytes = EntryOverhead + (key.Text.Length * sizeof(char))
             + (result.Codepoints.Length * sizeof(uint)) + (result.Clusters.Length * sizeof(uint)) + (result.Points.Length * sizeof(float) * PointCoordinates);
@@ -242,5 +239,5 @@ internal sealed class SkiaShapingCache
     /// <summary>Stores only a managed shaping result and its accounted size.</summary>
     /// <param name="Result">The internally read only managed arrays.</param>
     /// <param name="Bytes">The conservative retained storage estimate.</param>
-    private readonly record struct Entry(SkiaSharp.HarfBuzz.SKShaper.Result Result, int Bytes);
+    private readonly record struct Entry(SkiaShapingResult Result, int Bytes);
 }

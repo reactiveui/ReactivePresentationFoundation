@@ -6,16 +6,16 @@ namespace RPF.Wpf.Skia;
 /// <summary>Retains a bounded number of exclusively leased shapers for process-lifetime faces.</summary>
 /// <param name="capacity">The maximum number of idle shapers to retain.</param>
 /// <param name="factory">An optional factory for native shapers.</param>
-internal sealed class SkiaShaperPool(int capacity, Func<SKTypeface, SkiaSharp.HarfBuzz.SKShaper>? factory = null) : IDisposable
+internal sealed class SkiaShaperPool(int capacity, Func<SKTypeface, SkiaFeatureShaper>? factory = null) : IDisposable
 {
     /// <summary>Synchronizes the idle shaper collection.</summary>
     private readonly FontCacheLock _gate = new();
 
     /// <summary>Creates shapers when no idle instance is available.</summary>
-    private readonly Func<SKTypeface, SkiaSharp.HarfBuzz.SKShaper> _factory = factory ?? CreateShaper;
+    private readonly Func<SKTypeface, SkiaFeatureShaper> _factory = factory ?? CreateShaper;
 
     /// <summary>Stores idle shapers by the identity of their process-lifetime typeface.</summary>
-    private readonly Dictionary<SKTypeface, Stack<SkiaSharp.HarfBuzz.SKShaper>> _idle = [with(comparer: ReferenceEqualityComparer.Instance)];
+    private readonly Dictionary<SKTypeface, Stack<SkiaFeatureShaper>> _idle = [with(comparer: ReferenceEqualityComparer.Instance)];
 
     /// <summary>Tracks retained shapers across all faces.</summary>
     private int _retainedCount;
@@ -58,11 +58,12 @@ internal sealed class SkiaShaperPool(int capacity, Func<SKTypeface, SkiaSharp.Ha
     /// <param name="buffer">The unshaped caller-owned buffer.</param>
     /// <param name="font">The caller-owned font.</param>
     /// <param name="canReuse">Whether the font face has process-lifetime ownership.</param>
+    /// <param name="features">The optional OpenType features.</param>
     /// <returns>The shaped managed result.</returns>
-    internal SkiaSharp.HarfBuzz.SKShaper.Result Shape(HarfBuzzSharp.Buffer buffer, SKFont font, bool canReuse)
+    internal SkiaShapingResult Shape(HarfBuzzSharp.Buffer buffer, SKFont font, bool canReuse, HarfBuzzSharp.Feature[]? features = null)
     {
         var face = font.Typeface;
-        SkiaSharp.HarfBuzz.SKShaper? shaper = null;
+        SkiaFeatureShaper? shaper = null;
         lock (_gate)
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
@@ -81,7 +82,7 @@ internal sealed class SkiaShaperPool(int capacity, Func<SKTypeface, SkiaSharp.Ha
         var completed = false;
         try
         {
-            var result = shaper.Shape(buffer, font);
+            var result = shaper.Shape(buffer, font, features);
             completed = true;
             return result;
         }
@@ -94,13 +95,13 @@ internal sealed class SkiaShaperPool(int capacity, Func<SKTypeface, SkiaSharp.Ha
     /// <summary>Creates a native shaper for the requested face.</summary>
     /// <param name="face">The requested face.</param>
     /// <returns>The newly owned shaper.</returns>
-    private static SkiaSharp.HarfBuzz.SKShaper CreateShaper(SKTypeface face) => new(face);
+    private static SkiaFeatureShaper CreateShaper(SKTypeface face) => new(face);
 
     /// <summary>Retains an eligible idle shaper or disposes it when the pool is full or closed.</summary>
     /// <param name="face">The process-lifetime face used by the shaper.</param>
     /// <param name="shaper">The returned exclusive lease.</param>
     /// <param name="canReuse">Whether the face can safely be retained.</param>
-    private void Return(SKTypeface face, SkiaSharp.HarfBuzz.SKShaper shaper, bool canReuse)
+    private void Return(SKTypeface face, SkiaFeatureShaper shaper, bool canReuse)
     {
         lock (_gate)
         {

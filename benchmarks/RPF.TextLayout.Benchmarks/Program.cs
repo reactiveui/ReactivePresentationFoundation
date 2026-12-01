@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Diagnostics;
 using BenchmarkDotNet.Running;
 
 namespace RPF.TextLayout.Benchmarks;
@@ -10,5 +11,73 @@ internal static class Program
 {
     /// <summary>Runs the selected benchmarks.</summary>
     /// <param name="args">BenchmarkDotNet arguments.</param>
-    private static void Main(string[] args) => BenchmarkSwitcher.FromAssembly(typeof(Program).Assembly).Run(args);
+    private static void Main(string[] args)
+    {
+        if (args is ["--desktop-observation", var size, var output] && int.TryParse(size, out var width))
+        {
+            ObserveDesktop(width, output);
+            return;
+        }
+
+        _ = BenchmarkSwitcher.FromAssembly(typeof(Program).Assembly).Run(args);
+    }
+
+    /// <summary>Records process memory while a freshly presented window remains open.</summary>
+    /// <param name="width">The requested window width.</param>
+    /// <param name="output">The output CSV file.</param>
+    private static void ObserveDesktop(int width, string output)
+    {
+        using var process = Process.GetCurrentProcess();
+        var before = process.WorkingSet64;
+        var start = Stopwatch.GetTimestamp();
+        var desktop = new DesktopRenderingBenchmarks { Width = width };
+        desktop.SetUpUpdate();
+        try
+        {
+            var elapsed = Stopwatch.GetElapsedTime(start);
+            process.Refresh();
+            string[] measurement =
+            [
+                "width,first-present-ms,working-set-before,working-set-after,private-bytes,gpu-surface",
+                FormattableString.Invariant($"{width},{elapsed.TotalMilliseconds:F3},{before},{process.WorkingSet64},{process.PrivateMemorySize64},{desktop.HasGpuSurface}"),
+            ];
+            File.WriteAllLines(output, measurement);
+            if (OperatingSystem.IsLinux())
+            {
+                RecordDrmClients(Path.ChangeExtension(output, ".fdinfo"));
+            }
+        }
+        finally
+        {
+            desktop.CloseWindow();
+        }
+    }
+
+    /// <summary>Records available native driver counters without counting them as managed memory.</summary>
+    /// <param name="output">The output path beside the process memory observation.</param>
+    private static void RecordDrmClients(string output)
+    {
+        using var writer = File.CreateText(output);
+        foreach (var descriptor in Directory.EnumerateFiles("/proc/self/fdinfo"))
+        {
+            string[] lines;
+            try
+            {
+                lines = File.ReadAllLines(descriptor);
+            }
+            catch (IOException)
+            {
+                // A descriptor can close between enumeration and reading its counters.
+                continue;
+            }
+
+            foreach (var line in lines)
+            {
+                if (line.StartsWith("drm-", StringComparison.Ordinal))
+                {
+                    writer.WriteLine($"{Path.GetFileName(descriptor)} {line}");
+                }
+            }
+        }
+    }
 }

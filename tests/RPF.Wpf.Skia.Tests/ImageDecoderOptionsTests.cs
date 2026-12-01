@@ -60,6 +60,31 @@ public sealed class ImageDecoderOptionsTests
         }
     }
 
+    /// <summary>Does not repeat an encoded-only decode, but lets a replacement host provide pixels.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EncodedSnapshotOnlyRetriesWithADifferentDecoder()
+    {
+        var original = new EncodedOnlyDecoder();
+        var replacement = new LegacyDecoder();
+        ImageServices.Decoder = original;
+        try
+        {
+            var bitmap = original.Decode([1]);
+            var pixels = (RPF.Presentation.IBgraBitmapPixels)bitmap.Clone();
+            await Assert.That(pixels.HasBgra32Pixels).IsFalse();
+            await Assert.That(original.Calls).IsEqualTo(1);
+
+            ImageServices.Decoder = replacement;
+            await Assert.That(pixels.HasBgra32Pixels).IsTrue();
+            await Assert.That(replacement.Calls).IsEqualTo(1);
+        }
+        finally
+        {
+            ImageServices.Decoder = new SkiaImageDecoder();
+        }
+    }
+
     /// <summary>Creates a small initialized bitmap for decoder probes.</summary>
     /// <returns>The decoded snapshot.</returns>
     private static BitmapSource Snapshot()
@@ -81,6 +106,21 @@ public sealed class ImageDecoderOptionsTests
         {
             Calls++;
             return Snapshot();
+        }
+    }
+
+    /// <summary>A decoder that only validates its input and retains encoded data.</summary>
+    private sealed class EncodedOnlyDecoder : IImageDecoder
+    {
+        /// <summary>Gets the number of calls.</summary>
+        public int Calls { get; private set; }
+
+        /// <inheritdoc/>
+        public BitmapSource Decode(ReadOnlySpan<byte> encodedBytes)
+        {
+            const int Dpi = 96;
+            Calls++;
+            return RPF.Presentation.BitmapSourceHost.CreateEncodedOnly(encodedBytes, 1, 1, Dpi, Dpi, this);
         }
     }
 

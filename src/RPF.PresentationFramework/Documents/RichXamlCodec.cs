@@ -102,7 +102,15 @@ internal static partial class RichXamlCodec
             MaxCharactersInDocument = MaximumBytes,
             MaxCharactersFromEntities = 0,
         });
-        var root = XElement.Load(reader, LoadOptions.PreserveWhitespace);
+        return ReadTree(XElement.Load(reader, LoadOptions.PreserveWhitespace), imageReader);
+    }
+
+    /// <summary>Materializes an already parsed flow fragment.</summary>
+    /// <param name="root">The presentation element tree.</param>
+    /// <param name="imageReader">The optional image reader.</param>
+    /// <returns>The parsed document.</returns>
+    internal static FlowDocument ReadTree(XElement root, Func<string, BitmapSource>? imageReader = null)
+    {
         CheckElement(root, 0);
         var document = new FlowDocument();
         if (root.Name.LocalName is nameof(Span) or nameof(Run) or nameof(Bold) or nameof(Italic) or nameof(Underline) or nameof(Hyperlink))
@@ -141,7 +149,15 @@ internal static partial class RichXamlCodec
     /// <param name = "imageWriter">The optional package image writer.</param>
     /// <param name = "preserveTextElements">Whether custom text element types are written under their own name instead of their closest standard base type.</param>
     /// <returns>The presentation XAML.</returns>
-    internal static string Write(FlowDocument document, Func<BitmapSource, string>? imageWriter = null, bool preserveTextElements = false)
+    internal static string Write(FlowDocument document, Func<BitmapSource, string>? imageWriter = null, bool preserveTextElements = false) =>
+        WriteTree(document, imageWriter, preserveTextElements).ToString(SaveOptions.DisableFormatting);
+
+    /// <summary>Builds the tree for a flow fragment without serializing it.</summary>
+    /// <param name="document">The fragment.</param>
+    /// <param name="imageWriter">The optional image writer.</param>
+    /// <param name="preserveTextElements">Whether to preserve custom element names.</param>
+    /// <returns>The presentation element tree.</returns>
+    internal static XElement WriteTree(FlowDocument document, Func<BitmapSource, string>? imageWriter = null, bool preserveTextElements = false)
     {
         var inlineFragment = document.Blocks.Count == 1 && document.Blocks[0] is Paragraph && document.FragmentLength < document.PlainText.Length;
         var root = new XElement(XName.Get(inlineFragment ? nameof(Span) : nameof(Section), PresentationNamespace), new XAttribute(XNamespace.Xml + "space", "preserve"));
@@ -166,7 +182,7 @@ internal static partial class RichXamlCodec
             }
         }
 
-        return root.ToString(SaveOptions.DisableFormatting);
+        return root;
     }
 
     /// <summary>Rejects foreign namespaces and excessive nesting.</summary>

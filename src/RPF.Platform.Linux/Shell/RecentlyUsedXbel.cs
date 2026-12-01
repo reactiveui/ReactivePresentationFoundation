@@ -34,6 +34,9 @@ internal sealed class RecentlyUsedXbel
     /// <summary>The name of the attribute with the name of an application.</summary>
     private const string NameAttribute = "name";
 
+    /// <summary>The XML reader's entity expansion limit for this desktop file.</summary>
+    private const long MaximumEntityCharacters = 10_000_000;
+
     /// <summary>The namespace of the application list in a bookmark.</summary>
     private static readonly XNamespace Bookmark = "http://www.freedesktop.org/standards/desktop-bookmarks";
 
@@ -86,38 +89,53 @@ internal sealed class RecentlyUsedXbel
         var stamp = _time.GetUtcNow().UtcDateTime.ToString(TimeFormat, CultureInfo.InvariantCulture);
         lock (WriteLock)
         {
-            var document = Load();
-            var root = document.Root!;
-            var bookmark = Find(root, href);
-            if (bookmark is null)
+            _ = Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
+            var temporary = $"{_path}.{Environment.ProcessId}.tmp";
+            try
             {
-                bookmark = NewBookmark(href, stamp);
-                root.Add(bookmark);
-            }
+                if (!TryRewrite(temporary, href, stamp))
+                {
+                    using var writer = XmlWriter.Create(temporary);
+                    writer.WriteStartElement("xbel");
+                    writer.WriteAttributeString("version", "1.0");
+                    writer.WriteAttributeString("xmlns", "bookmark", null, Bookmark.NamespaceName);
+                    writer.WriteAttributeString("xmlns", "mime", null, Mime.NamespaceName);
+                    WriteNewBookmark(writer, href, stamp);
+                    writer.WriteEndElement();
+                }
 
-            Touch(bookmark, stamp);
-            Save(document);
+                File.Move(temporary, _path, true);
+            }
+            finally
+            {
+                File.Delete(temporary);
+            }
         }
     }
 
-    /// <summary>Finds the bookmark of a file.</summary>
-    /// <param name="root">The root of the list.</param>
-    /// <param name="href">The URI of the file.</param>
-    /// <returns>The bookmark, or null when the file is not listed.</returns>
-    private static XElement? Find(XElement root, string href)
+    /// <summary>Copies optional document metadata and finds the root element.</summary>
+    /// <param name="reader">The source list.</param>
+    /// <param name="writer">The temporary list.</param>
+    /// <returns>Whether this is a desktop bookmark list.</returns>
+    private static bool ReadRoot(XmlReader reader, XmlWriter writer)
     {
-        foreach (var bookmark in root.Elements(BookmarkElement))
+        _ = reader.Read();
+        while (!reader.EOF && reader.NodeType != XmlNodeType.Element)
         {
-            if ((string?)bookmark.Attribute(HrefAttribute) == href)
+            if (reader.NodeType == XmlNodeType.XmlDeclaration)
             {
-                return bookmark;
+                _ = reader.Read();
+            }
+            else
+            {
+                writer.WriteNode(reader, true);
             }
         }
 
-        return null;
+        return reader.NodeType == XmlNodeType.Element && reader.LocalName == "xbel";
     }
 
-    /// <summary>Creates the bookmark of a file.</summary>
+    /// <summary>Creates a bookmark with the standard desktop metadata.</summary>
     /// <param name="href">The URI of the file.</param>
     /// <param name="stamp">The time the file was added.</param>
     /// <returns>The bookmark.</returns>
@@ -135,30 +153,116 @@ internal sealed class RecentlyUsedXbel
                 new XElement(Mime + "mime-type", new XAttribute("type", UnknownType)),
                 new XElement(Bookmark + "applications"))));
 
-    /// <summary>Reads the list, or starts an empty one when there is none or it cannot be read.</summary>
-    /// <returns>The document.</returns>
-    private XDocument Load()
+    /// <summary>Rewrites a valid list, reading only the matching bookmark into memory.</summary>
+    /// <param name="temporary">The temporary output path.</param>
+    /// <param name="href">The URI of the file.</param>
+    /// <param name="stamp">The time the bookmark was used.</param>
+    /// <returns>Whether the input was a valid bookmark list.</returns>
+    private bool TryRewrite(string temporary, string href, string stamp)
     {
+        FileStream input;
         try
         {
-            if (File.Exists(_path))
-            {
-                var loaded = XDocument.Load(_path);
-                if (loaded.Root?.Name.LocalName == "xbel")
-                {
-                    return loaded;
-                }
-            }
+            input = File.OpenRead(_path);
         }
-        catch (Exception ex) when (ex is XmlException or IOException or UnauthorizedAccessException)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            // A list that cannot be read is replaced rather than left to block every later addition.
+            return false;
         }
 
-        var root = new XElement("xbel", new XAttribute("version", "1.0"));
-        root.Add(new XAttribute(XNamespace.Xmlns + "bookmark", Bookmark.NamespaceName));
-        root.Add(new XAttribute(XNamespace.Xmlns + "mime", Mime.NamespaceName));
-        return new(new XDeclaration("1.0", "UTF-8", null), root);
+        using (input)
+        {
+            using var reader = XmlReader.Create(input, new()
+            {
+                DtdProcessing = DtdProcessing.Parse,
+                MaxCharactersFromEntities = MaximumEntityCharacters,
+                XmlResolver = null,
+            });
+            using var writer = XmlWriter.Create(temporary);
+            try
+            {
+                return Rewrite(reader, writer, href, stamp);
+            }
+            catch (XmlException)
+            {
+                return false;
+            }
+        }
+    }
+
+    /// <summary>Copies metadata and bookmarks, updating the first matching entry.</summary>
+    /// <param name="reader">The source list.</param>
+    /// <param name="writer">The temporary list.</param>
+    /// <param name="href">The URI of the file.</param>
+    /// <param name="stamp">The time the bookmark was used.</param>
+    /// <returns>Whether the source had a valid root.</returns>
+    private bool Rewrite(XmlReader reader, XmlWriter writer, string href, string stamp)
+    {
+        if (!ReadRoot(reader, writer))
+        {
+            return false;
+        }
+
+        writer.WriteStartElement(reader.Prefix, reader.LocalName, reader.NamespaceURI);
+        writer.WriteAttributes(reader, true);
+        var empty = reader.IsEmptyElement;
+        _ = reader.Read();
+        if (empty || !RewriteBookmarks(reader, writer, href, stamp))
+        {
+            WriteNewBookmark(writer, href, stamp);
+        }
+
+        writer.WriteEndElement();
+        if (!empty)
+        {
+            _ = reader.Read();
+        }
+
+        while (!reader.EOF)
+        {
+            writer.WriteNode(reader, true);
+        }
+
+        return true;
+    }
+
+    /// <summary>Streams unmodified entries and updates only the first matching bookmark.</summary>
+    /// <param name="reader">The source list.</param>
+    /// <param name="writer">The temporary list.</param>
+    /// <param name="href">The URI of the file.</param>
+    /// <param name="stamp">The time the bookmark was used.</param>
+    /// <returns>Whether the matching bookmark was found.</returns>
+    private bool RewriteBookmarks(XmlReader reader, XmlWriter writer, string href, string stamp)
+    {
+        var updated = false;
+        while (reader.NodeType != XmlNodeType.EndElement)
+        {
+            if (!updated && reader.NodeType == XmlNodeType.Element && reader.Name == BookmarkElement &&
+                reader.NamespaceURI.Length == 0 && reader.GetAttribute(HrefAttribute) == href)
+            {
+                var bookmark = (XElement)XNode.ReadFrom(reader);
+                Touch(bookmark, stamp);
+                bookmark.WriteTo(writer);
+                updated = true;
+            }
+            else
+            {
+                writer.WriteNode(reader, true);
+            }
+        }
+
+        return updated;
+    }
+
+    /// <summary>Writes a single newly used bookmark.</summary>
+    /// <param name="writer">The temporary list.</param>
+    /// <param name="href">The URI of the file.</param>
+    /// <param name="stamp">The time the bookmark was used.</param>
+    private void WriteNewBookmark(XmlWriter writer, string href, string stamp)
+    {
+        var bookmark = NewBookmark(href, stamp);
+        Touch(bookmark, stamp);
+        bookmark.WriteTo(writer);
     }
 
     /// <summary>Records a use of the file by this application.</summary>
@@ -206,14 +310,4 @@ internal sealed class RecentlyUsedXbel
         new XAttribute("exec", $"'{_exec}'"),
         new XAttribute(ModifiedAttribute, stamp),
         new XAttribute(CountAttribute, 1));
-
-    /// <summary>Writes the list through a temporary file, so that a reader never sees half of it.</summary>
-    /// <param name="document">The document.</param>
-    private void Save(XDocument document)
-    {
-        _ = Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-        var temporary = $"{_path}.{Environment.ProcessId}.tmp";
-        document.Save(temporary);
-        File.Move(temporary, _path, true);
-    }
 }

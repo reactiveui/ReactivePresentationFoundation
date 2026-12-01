@@ -49,10 +49,10 @@ internal static class GtkSystemColorRoles
 
     /// <summary>Resolves supported roles, leaving missing theme symbols to the system fallback.</summary>
     /// <param name="lookup">Looks up an optional native color by name.</param>
-    /// <returns>The resolved role snapshot.</returns>
-    internal static Dictionary<string, Color> Capture(Func<string, Color?> lookup)
+    /// <param name="colors">The caller-owned palette to refill.</param>
+    internal static void Capture(Func<string, Color?> lookup, Dictionary<string, Color> colors)
     {
-        Dictionary<string, Color> colors = [with(comparer: StringComparer.Ordinal)];
+        colors.Clear();
         foreach (var (role, symbols) in Mappings)
         {
             foreach (var symbol in symbols)
@@ -64,7 +64,5 @@ internal static class GtkSystemColorRoles
                 }
             }
         }
-
-        return colors;
     }
 }

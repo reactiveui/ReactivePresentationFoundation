@@ -59,6 +59,7 @@
     <!-- The controls take their default templates from the theme assembly, as in WPF. -->
     <ProjectReference Include="../../src/RPF.PresentationFramework.Aero2/RPF.PresentationFramework.Aero2.csproj" Aliases="Aero2Theme" />
     <PackageReference Include="TUnit" />
+    <PackageReference Include="SkiaSharp.HarfBuzz" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
     <Using Include="RPF.Wpf.Skia" />
     <Using Include="SkiaSharp" />
