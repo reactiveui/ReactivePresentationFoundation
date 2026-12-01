@@ -3,6 +3,8 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
     <CentralPackageVersionOverrideEnabled>false</CentralPackageVersionOverrideEnabled>
+    <!-- Single-target projects may set TargetFramework after NuGet imports this file. -->
+    <CustomBeforeMicrosoftCommonTargets Condition="'$(CustomBeforeMicrosoftCommonTargets)' == ''">$(MSBuildThisFileDirectory)build/TargetFrameworkPackageVersions.targets</CustomBeforeMicrosoftCommonTargets>
     <RoslynAnalyserVersion>5.2.0</RoslynAnalyserVersion>
     <!-- Keep the standalone genuine-WPF oracle reproducible when test tooling is upgraded. -->
     <RPFRelativeSourceOracle>$([System.String]::Copy('$(MSBuildProjectFullPath)').Replace('\', '/').Contains('/validation/RelativeSourceReparentingOracle/'))</RPFRelativeSourceOracle>
@@ -23,13 +25,8 @@
     <PackageVersion Include="TUnit" Version="1.87.12" Condition="'$(RPFRelativeSourceOracle)' == 'True'" />
     <PackageVersion Include="SafeSign.Signing" Version="1.2.0" />
     <PackageVersion Include="SafeSign.Providers" Version="1.2.0" />
-    <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="11.0.0" />
-    <PackageVersion Include="System.Security.Cryptography.Xml" Version="11.0.0" />
     <PackageVersion Include="Tmds.DBus.Protocol" Version="0.95.2" />
     <PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
-    <PackageVersion Include="System.Configuration.ConfigurationManager" Version="11.0.0" />
-    <PackageVersion Include="System.IO.Packaging" Version="11.0.0" />
-    <PackageVersion Include="System.Reflection.MetadataLoadContext" Version="11.0.0" />
     <!-- These two projects consume the reviewed 10.0.13 implementation as a
          private build input. The WPF 11 ownership migration is tracked separately. -->
     <PackageVersion Include="System.Windows.Extensions" Version="[10.0.13]" Condition="'$(MSBuildProjectName)' == 'RPF.System.Xaml' or '$(MSBuildProjectName)' == 'RPF.WindowsBase'" />
