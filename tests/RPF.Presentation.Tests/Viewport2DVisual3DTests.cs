@@ -241,11 +241,11 @@ public sealed class Viewport2DVisual3DTests
         group.Children.Add(new EmissiveMaterial(Brushes.Blue));
         group.Children.Add(host);
         var (viewport, _) = CreateTexturedViewport(group);
-        var layers = ViewportSource(viewport).Prepare(1, 1)!.Materials.Span[0].Layers.Span;
+        var layers = ViewportSource(viewport).Prepare(1, 1)!.Materials.Span[0].Layers;
 
         await Assert.That(layers.Length).IsEqualTo(GroupLayers);
-        await Assert.That(layers[0].Texture).IsNull();
-        await Assert.That(layers[1].Texture).IsNotNull();
+        await Assert.That(layers.Span[0].Texture).IsNull();
+        await Assert.That(layers.Span[1].Texture).IsNotNull();
     }
 
     /// <summary>A material group or several materials cannot be the visual host.</summary>

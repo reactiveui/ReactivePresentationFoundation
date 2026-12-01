@@ -143,15 +143,15 @@ public sealed class DecorationProtocolTests
 
         constraints.Resend(toplevel, surface);
         var written = connection.Writer.Written.ToArray();
-        var resent = written.AsSpan(before);
+        var resent = written.AsMemory(before);
 
-        await Assert.That(BinaryPrimitives.ReadUInt32LittleEndian(resent.Slice(WordBytes)) & OpcodeMask).IsEqualTo(SetMinSizeOpcode);
-        await Assert.That(BinaryPrimitives.ReadInt32LittleEndian(resent.Slice(HeaderBytes))).IsEqualTo(MinimumWidth);
-        await Assert.That(BinaryPrimitives.ReadInt32LittleEndian(resent.Slice(HeaderBytes + WordBytes))).IsEqualTo(MinimumHeight);
-        await Assert.That(BinaryPrimitives.ReadUInt32LittleEndian(resent.Slice(SizeRequestBytes + WordBytes)) & OpcodeMask).IsEqualTo(SetMaxSizeOpcode);
-        await Assert.That(BinaryPrimitives.ReadInt32LittleEndian(resent.Slice(SizeRequestBytes + HeaderBytes))).IsEqualTo(MaximumWidth);
-        await Assert.That(BinaryPrimitives.ReadInt32LittleEndian(resent.Slice(SizeRequestBytes + HeaderBytes + WordBytes))).IsEqualTo(MaximumHeight);
-        await Assert.That(BinaryPrimitives.ReadUInt32LittleEndian(resent.Slice((TwoArguments * SizeRequestBytes) + WordBytes)) & OpcodeMask).IsEqualTo(CommitOpcode);
+        await Assert.That(BinaryPrimitives.ReadUInt32LittleEndian(resent.Span.Slice(WordBytes)) & OpcodeMask).IsEqualTo(SetMinSizeOpcode);
+        await Assert.That(BinaryPrimitives.ReadInt32LittleEndian(resent.Span.Slice(HeaderBytes))).IsEqualTo(MinimumWidth);
+        await Assert.That(BinaryPrimitives.ReadInt32LittleEndian(resent.Span.Slice(HeaderBytes + WordBytes))).IsEqualTo(MinimumHeight);
+        await Assert.That(BinaryPrimitives.ReadUInt32LittleEndian(resent.Span.Slice(SizeRequestBytes + WordBytes)) & OpcodeMask).IsEqualTo(SetMaxSizeOpcode);
+        await Assert.That(BinaryPrimitives.ReadInt32LittleEndian(resent.Span.Slice(SizeRequestBytes + HeaderBytes))).IsEqualTo(MaximumWidth);
+        await Assert.That(BinaryPrimitives.ReadInt32LittleEndian(resent.Span.Slice(SizeRequestBytes + HeaderBytes + WordBytes))).IsEqualTo(MaximumHeight);
+        await Assert.That(BinaryPrimitives.ReadUInt32LittleEndian(resent.Span.Slice((TwoArguments * SizeRequestBytes) + WordBytes)) & OpcodeMask).IsEqualTo(CommitOpcode);
     }
 
     /// <summary>The resize request carries the seat, the serial of the press and the edge.</summary>

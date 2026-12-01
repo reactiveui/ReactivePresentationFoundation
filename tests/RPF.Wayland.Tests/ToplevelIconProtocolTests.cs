@@ -175,14 +175,14 @@ public sealed class ToplevelIconProtocolTests
         icon.AddBuffer(buffer, 1);
         var first = connection.Writer.Written.ToArray();
         icon.SetName(IconName);
-        var second = connection.Writer.Written.ToArray().AsSpan(first.Length);
+        var second = connection.Writer.Written.ToArray().AsMemory(first.Length);
 
         await Assert.That(BinaryPrimitives.ReadUInt32LittleEndian(first.AsSpan(WordBytes)) & OpcodeMask).IsEqualTo(AddBufferOpcode);
         await Assert.That(BinaryPrimitives.ReadUInt32LittleEndian(first.AsSpan(HeaderBytes))).IsEqualTo(buffer.Id);
         await Assert.That(BinaryPrimitives.ReadInt32LittleEndian(first.AsSpan(HeaderBytes + WordBytes))).IsEqualTo(1);
-        await Assert.That(BinaryPrimitives.ReadUInt32LittleEndian(second.Slice(WordBytes)) & OpcodeMask).IsEqualTo(SetNameOpcode);
-        await Assert.That(BinaryPrimitives.ReadUInt32LittleEndian(second.Slice(HeaderBytes))).IsEqualTo((uint)IconName.Length + 1);
-        await Assert.That(System.Text.Encoding.UTF8.GetString(second.Slice(HeaderBytes + WordBytes, IconName.Length))).IsEqualTo(IconName);
+        await Assert.That(BinaryPrimitives.ReadUInt32LittleEndian(second.Span.Slice(WordBytes)) & OpcodeMask).IsEqualTo(SetNameOpcode);
+        await Assert.That(BinaryPrimitives.ReadUInt32LittleEndian(second.Span.Slice(HeaderBytes))).IsEqualTo((uint)IconName.Length + 1);
+        await Assert.That(System.Text.Encoding.UTF8.GetString(second.Span.Slice(HeaderBytes + WordBytes, IconName.Length))).IsEqualTo(IconName);
     }
 
     /// <summary>An icon sends one square shared-memory buffer for each announced side and adds each of them to the icon.</summary>

@@ -17,9 +17,9 @@
     <PackageVersion Include="PerformanceSharp.Analyzers" Version="$(RoslynAnalyserVersion)" />
     <PackageVersion Include="SecuritySharp.Analyzers" Version="$(RoslynAnalyserVersion)" />
     <PackageVersion Include="PublicApiSharp.Analyzers" Version="2.2.0" />
-    <PackageVersion Include="ReactiveUI.Primitives" Version="10.2.3" />
+    <PackageVersion Include="ReactiveUI.Primitives" Version="10.4.0" />
     <PackageVersion Include="AngleSharp" Version="1.11.0" />
-    <PackageVersion Include="TUnit" Version="1.87.12" Condition="'$(RPFRelativeSourceOracle)' != 'True'" />
+    <PackageVersion Include="TUnit" Version="1.90.1" Condition="'$(RPFRelativeSourceOracle)' != 'True'" />
     <PackageVersion Include="TUnit" Version="1.87.12" Condition="'$(RPFRelativeSourceOracle)' == 'True'" />
     <PackageVersion Include="SafeSign.Signing" Version="1.2.0" />
     <PackageVersion Include="SafeSign.Providers" Version="1.2.0" />
@@ -35,10 +35,10 @@
     <PackageVersion Include="System.Windows.Extensions" Version="[10.0.13]" Condition="'$(MSBuildProjectName)' == 'RPF.System.Xaml' or '$(MSBuildProjectName)' == 'RPF.WindowsBase'" />
     <PackageVersion Include="System.Windows.Extensions" Version="[11.0.0]" Condition="'$(MSBuildProjectName)' != 'RPF.System.Xaml' and '$(MSBuildProjectName)' != 'RPF.WindowsBase'" />
     <PackageVersion Include="Clipper2" Version="2.0.0" />
-    <PackageVersion Include="SkiaSharp" Version="4.157.0" />
-    <PackageVersion Include="SkiaSharp.HarfBuzz" Version="4.157.0" />
-    <PackageVersion Include="HarfBuzzSharp.NativeAssets.Linux" Version="14.4.0.200" />
-    <PackageVersion Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.157.0" />
+    <PackageVersion Include="SkiaSharp" Version="4.158.0" />
+    <PackageVersion Include="SkiaSharp.HarfBuzz" Version="4.158.0" />
+    <PackageVersion Include="HarfBuzzSharp.NativeAssets.Linux" Version="15.0.0" />
+    <PackageVersion Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.158.0" />
     <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
     <PackageVersion Include="RPF.Accessibility" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.Baml" Version="$(RPFPackageVersion)" />
@@ -49,12 +49,10 @@
     <PackageVersion Include="RPF.Linux.AtSpi" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.Linux.DBus" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.Media" Version="$(RPFPackageVersion)" />
-    <PackageVersion Include="RPF.Media.Rust" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.Native" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.Platform" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.Platform.Input" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.Platform.Linux" Version="$(RPFPackageVersion)" />
-    <PackageVersion Include="RPF.Platform.Rust" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.PresentationCore" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.PresentationFramework" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.PresentationFramework.Aero" Version="$(RPFPackageVersion)" />
@@ -77,7 +75,6 @@
     <PackageVersion Include="RPF.UIAutomationProvider" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.UIAutomationTypes" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.Viewport" Version="$(RPFPackageVersion)" />
-    <PackageVersion Include="RPF.Viewport.Rust" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.Wayland" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.WindowsBase" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.WindowsBase.Canonical" Version="$(RPFPackageVersion)" />
