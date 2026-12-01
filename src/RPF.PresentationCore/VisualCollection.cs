@@ -352,6 +352,22 @@ public sealed partial class VisualCollection : ICollection
         return _owner.CommitChildDetachment(child);
     }
 
+    /// <summary>Moves a nonempty slot without detaching it from its parent.</summary>
+    /// <param name="source">The current slot.</param>
+    /// <param name="destination">The final slot.</param>
+    internal void MoveChild(int source, int destination)
+    {
+        _owner.VerifyVisualWriteAccess();
+        ValidateIndex(source);
+        ValidateIndex(destination);
+        var child = _items[source] ?? throw new InvalidOperationException("An empty visual slot cannot be moved.");
+        child.VerifyAccess();
+        _items.RemoveAt(source);
+        _items.Insert(destination, child);
+        IncrementVersion();
+        _owner.MoveRetainedChild(child, RetainedIndex(destination));
+    }
+
     /// <summary>Fills a previously empty slot before notifying the visual parent hook.</summary>
     /// <param name="index">The existing slot to fill.</param>
     /// <param name="child">The proposed unparented visual.</param>

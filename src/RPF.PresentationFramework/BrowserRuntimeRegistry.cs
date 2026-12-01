@@ -30,6 +30,9 @@ internal sealed class BrowserRuntimeRegistry
     /// <summary>Guards final shutdown and reentrant cleanup.</summary>
     private bool _shutdown;
 
+    /// <summary>Gets whether an embedded browser still needs periodic pumping.</summary>
+    internal bool RequiresPolling => _views.Count != 0;
+
     /// <summary>Gets whether any initialized view is presenting a synchronous dialog.</summary>
     internal bool HasPresentingDialogs
     {

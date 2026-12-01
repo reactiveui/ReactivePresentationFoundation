@@ -100,6 +100,24 @@ public sealed class SkiaTextLayoutScratchTests
         await Assert.That(longBoundsBytes).IsLessThanOrEqualTo(shortBoundsBytes + AllocationTolerance);
     }
 
+    /// <summary>Verifies that reusing a disposed layout does not expose shared cluster storage.</summary>
+    /// <returns>The asynchronous test.</returns>
+    [Test]
+    [NotInParallel]
+    public async Task RepeatedShortLayoutKeepsClusterResultsIndependent()
+    {
+        const string label = "Pump station online";
+        var request = SkiaFontProvider.DefaultTypeface;
+        using var first = SkiaTextLayout.Create(label, FontSize, request);
+        var clusters = first.GetClusters(label);
+        var expected = clusters.ToArray();
+        clusters.Clear();
+        first.Dispose();
+        using var second = SkiaTextLayout.Create(label, FontSize, request);
+        await Assert.That(ReferenceEquals(first, second)).IsTrue();
+        await Assert.That(second.GetClusters(label).SequenceEqual(expected)).IsTrue();
+    }
+
     /// <summary>Verifies that one allocation spike is excluded while repeated allocation growth remains visible.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]

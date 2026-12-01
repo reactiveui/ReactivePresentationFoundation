@@ -2,7 +2,6 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Globalization;
-using System.Xml.Linq;
 using AngleSharp.Dom;
 
 namespace System.Windows.Documents;
@@ -17,28 +16,25 @@ internal sealed partial class RichHtmlImporter
     private const int MaximumColumns = 128;
 
     /// <summary>The thickness of the borders of a table that asks for a border.</summary>
-    private const string CellBorderThickness = "1";
-
-    /// <summary>The color of the borders of a table that asks for a border.</summary>
-    private const string CellBorderColor = "#FF000000";
+    private const double CellBorderThickness = 1;
 
     /// <summary>Sets the numbering of an ordered list.</summary>
     /// <param name="element">The HTML list.</param>
-    /// <param name="list">The XAML list.</param>
-    private static void SetOrdered(IElement element, XElement list)
+    /// <param name="list">The flow list.</param>
+    private static void SetOrdered(IElement element, List list)
     {
         if (element.LocalName != "ol")
         {
             return;
         }
 
-        list.SetAttributeValue(nameof(List.MarkerStyle), "Decimal");
+        list.MarkerStyle = TextMarkerStyle.Decimal;
         if (!int.TryParse(element.GetAttribute("start"), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var start) || start < 0)
         {
             return;
         }
 
-        list.SetAttributeValue(nameof(List.StartIndex), start.ToString(CultureInfo.InvariantCulture));
+        list.StartIndex = start;
     }
 
     /// <summary>Tests whether a node is text of whitespace only.</summary>
@@ -48,12 +44,12 @@ internal sealed partial class RichHtmlImporter
 
     /// <summary>Sets the marker style named by a <c>type</c> attribute or <c>list-style-type</c> declaration.</summary>
     /// <param name="element">The HTML list.</param>
-    /// <param name="list">The XAML list.</param>
-    private static void SetMarker(IElement element, XElement list)
+    /// <param name="list">The flow list.</param>
+    private static void SetMarker(IElement element, List list)
     {
         if (element.GetAttribute("type") is { } type && RichHtmlStyle.TryMarker(type, out var marker))
         {
-            list.SetAttributeValue(nameof(List.MarkerStyle), marker);
+            list.MarkerStyle = Enum.Parse<TextMarkerStyle>(marker, true);
         }
 
         var style = element.GetAttribute("style");
@@ -68,18 +64,18 @@ internal sealed partial class RichHtmlImporter
             if (colon > 0 && declaration[..colon].Trim().Equals("list-style-type", StringComparison.OrdinalIgnoreCase)
                 && RichHtmlStyle.TryMarker(declaration[(colon + 1)..], out marker))
             {
-                list.SetAttributeValue(nameof(List.MarkerStyle), marker);
+                list.MarkerStyle = Enum.Parse<TextMarkerStyle>(marker, true);
             }
         }
     }
 
     /// <summary>Adds an item for content that sits directly in a list without an item element.</summary>
-    /// <param name="list">The XAML list.</param>
+    /// <param name="list">The flow list.</param>
     /// <returns>The new item.</returns>
-    private static XElement AddLooseItem(XElement list)
+    private static ListItem AddLooseItem(List list)
     {
-        var item = Xaml(nameof(ListItem));
-        list.Add(item);
+        var item = new ListItem();
+        list.ListItems.Add(item);
         return item;
     }
 
@@ -124,25 +120,25 @@ internal sealed partial class RichHtmlImporter
 
     /// <summary>Sets the span, weight and border attributes of a table cell.</summary>
     /// <param name="source">The HTML cell.</param>
-    /// <param name="cell">The XAML cell.</param>
+    /// <param name="cell">The table cell.</param>
     /// <param name="bordered">Whether the cell gets a border.</param>
     /// <param name="columnSpan">The column span.</param>
     /// <param name="rowSpan">The row span.</param>
-    private static void SetCellAttributes(IElement source, XElement cell, bool bordered, int columnSpan, int rowSpan)
+    private static void SetCellAttributes(IElement source, TableCell cell, bool bordered, int columnSpan, int rowSpan)
     {
         if (source.LocalName == "th")
         {
-            cell.SetAttributeValue(nameof(TextElement.FontWeight), BoldWeight);
+            cell.FontWeight = FontWeights.Bold;
         }
 
         if (columnSpan > 1)
         {
-            cell.SetAttributeValue(nameof(TableCell.ColumnSpan), columnSpan.ToString(CultureInfo.InvariantCulture));
+            cell.ColumnSpan = columnSpan;
         }
 
         if (rowSpan > 1)
         {
-            cell.SetAttributeValue(nameof(TableCell.RowSpan), rowSpan.ToString(CultureInfo.InvariantCulture));
+            cell.RowSpan = rowSpan;
         }
 
         if (!bordered)
@@ -150,23 +146,23 @@ internal sealed partial class RichHtmlImporter
             return;
         }
 
-        cell.SetAttributeValue(nameof(TableCell.BorderThickness), CellBorderThickness);
-        cell.SetAttributeValue(nameof(TableCell.BorderBrush), CellBorderColor);
+        cell.BorderThickness = new(CellBorderThickness);
+        cell.BorderBrush = new SolidColorBrush(Colors.Black);
     }
 
     /// <summary>Converts an ordered or unordered list.</summary>
     /// <param name="element">The HTML list.</param>
-    /// <param name="target">The XAML parent.</param>
+    /// <param name="target">The destination block collection.</param>
     /// <param name="depth">The nesting depth.</param>
     /// <param name="preserve">Whether whitespace is preserved.</param>
-    private void ReadList(IElement element, XElement target, int depth, bool preserve)
+    private void ReadList(IElement element, BlockCollection target, int depth, bool preserve)
     {
-        var list = Xaml(nameof(List));
+        var list = new List();
         SetOrdered(element, list);
         SetMarker(element, list);
-        RichHtmlStyle.Apply(element, list, true);
+        _ = RichHtmlStyle.Apply(element, list, true);
         ReadListChildren(element, list, depth, preserve);
-        if (!list.HasElements)
+        if (list.ListItems.Count == 0)
         {
             return;
         }
@@ -177,12 +173,12 @@ internal sealed partial class RichHtmlImporter
 
     /// <summary>Converts the items of a list and the loose content between them.</summary>
     /// <param name="element">The HTML list.</param>
-    /// <param name="list">The XAML list.</param>
+    /// <param name="list">The flow list.</param>
     /// <param name="depth">The nesting depth.</param>
     /// <param name="preserve">Whether whitespace is preserved.</param>
-    private void ReadListChildren(IElement element, XElement list, int depth, bool preserve)
+    private void ReadListChildren(IElement element, List list, int depth, bool preserve)
     {
-        XElement? loose = null;
+        ListItem? loose = null;
         foreach (var child in element.ChildNodes)
         {
             if (IsSkipped(child))
@@ -207,60 +203,57 @@ internal sealed partial class RichHtmlImporter
 
     /// <summary>Converts content that sits directly in a list into a paragraph of its item.</summary>
     /// <param name="child">The HTML node.</param>
-    /// <param name="item">The XAML item.</param>
+    /// <param name="item">The list item.</param>
     /// <param name="depth">The nesting depth.</param>
     /// <param name="preserve">Whether whitespace is preserved.</param>
-    private void ReadLooseChild(INode child, XElement item, int depth, bool preserve)
+    private void ReadLooseChild(INode child, ListItem item, int depth, bool preserve)
     {
-        if (item.LastNode is not XElement { Name.LocalName: nameof(Paragraph) } paragraph)
+        if (item.Blocks.LastBlock is not Paragraph paragraph)
         {
-            paragraph = Xaml(nameof(Paragraph));
-            item.Add(paragraph);
+            paragraph = new();
+            item.Blocks.Add(paragraph);
         }
 
-        ReadInline(child, paragraph, depth + 1, preserve);
+        ReadInline(child, paragraph.Inlines, depth + 1, preserve);
     }
 
     /// <summary>Converts a list item.</summary>
-    /// <param name="list">The XAML list.</param>
+    /// <param name="list">The flow list.</param>
     /// <param name="source">The HTML item.</param>
     /// <param name="depth">The nesting depth.</param>
     /// <param name="preserve">Whether whitespace is preserved.</param>
-    private void AddListItem(XElement list, IElement source, int depth, bool preserve)
+    private void AddListItem(List list, IElement source, int depth, bool preserve)
     {
-        var item = Xaml(nameof(ListItem));
-        RichHtmlStyle.Apply(source, item, true);
-        list.Add(item);
-        ReadBlocks(source, item, depth + 1, preserve || RichHtmlStyle.PreservesWhitespace(source));
-        if (item.HasElements)
+        var item = new ListItem();
+        _ = RichHtmlStyle.Apply(source, item, true);
+        ReadBlocks(source, item.Blocks, depth + 1, preserve || RichHtmlStyle.PreservesWhitespace(source));
+        if (item.Blocks.Count == 0)
         {
-            return;
+            item.Blocks.Add(new Paragraph());
         }
 
-        item.Add(Xaml(nameof(Paragraph)));
+        list.ListItems.Add(item);
     }
 
     /// <summary>Converts a table with its columns, row groups, rows and cells.</summary>
     /// <param name="element">The HTML table.</param>
-    /// <param name="target">The XAML parent.</param>
+    /// <param name="target">The destination block collection.</param>
     /// <param name="depth">The nesting depth.</param>
     /// <param name="preserve">Whether whitespace is preserved.</param>
-    private void ReadTable(IElement element, XElement target, int depth, bool preserve)
+    private void ReadTable(IElement element, BlockCollection target, int depth, bool preserve)
     {
-        var table = Xaml(nameof(Table));
-        var columns = new XElement(XName.Get("Table.Columns", RichXamlCodec.PresentationNamespace));
-        table.Add(columns);
+        var table = new Table();
         var layout = new List<int>();
         ReadTableSections(element, table, target, layout, depth, preserve);
         var count = Math.Min(layout.Count, MaximumColumns);
-        if (count == 0 || ReferenceEquals(table.LastNode, columns))
+        if (count == 0 || table.RowGroups.Count == 0)
         {
             return;
         }
 
         for (var index = 0; index < count; index++)
         {
-            columns.Add(Xaml(nameof(TableColumn)));
+            table.Columns.Add(new());
         }
 
         target.Add(table);
@@ -269,12 +262,12 @@ internal sealed partial class RichHtmlImporter
 
     /// <summary>Converts the captions and row groups of a table.</summary>
     /// <param name="element">The HTML table.</param>
-    /// <param name="table">The XAML table.</param>
-    /// <param name="target">The XAML parent, which receives the captions as paragraphs.</param>
+    /// <param name="table">The flow table.</param>
+    /// <param name="target">The destination block collection, which receives the captions as paragraphs.</param>
     /// <param name="layout">The remaining row span of every column.</param>
     /// <param name="depth">The nesting depth.</param>
     /// <param name="preserve">Whether whitespace is preserved.</param>
-    private void ReadTableSections(IElement element, XElement table, XElement target, List<int> layout, int depth, bool preserve)
+    private void ReadTableSections(IElement element, Table table, BlockCollection target, List<int> layout, int depth, bool preserve)
     {
         var bordered = HasBorder(element);
         foreach (var section in element.Children)
@@ -291,15 +284,15 @@ internal sealed partial class RichHtmlImporter
     }
 
     /// <summary>Converts the rows of a table section into a row group.</summary>
-    /// <param name="table">The XAML table.</param>
+    /// <param name="table">The flow table.</param>
     /// <param name="section">The HTML section.</param>
     /// <param name="bordered">Whether cells get borders.</param>
     /// <param name="layout">The remaining row span of every column.</param>
     /// <param name="depth">The nesting depth.</param>
     /// <param name="preserve">Whether whitespace is preserved.</param>
-    private void AddRowGroup(XElement table, IElement section, bool bordered, List<int> layout, int depth, bool preserve)
+    private void AddRowGroup(Table table, IElement section, bool bordered, List<int> layout, int depth, bool preserve)
     {
-        var group = Xaml(nameof(TableRowGroup));
+        var group = new TableRowGroup();
         foreach (var row in section.Children)
         {
             if (row.LocalName != "tr" || IsSkipped(row))
@@ -307,15 +300,15 @@ internal sealed partial class RichHtmlImporter
                 continue;
             }
 
-            group.Add(ReadRow(row, bordered, layout, depth + 1, preserve));
+            group.Rows.Add(ReadRow(row, bordered, layout, depth + 1, preserve));
         }
 
-        if (!group.HasElements)
+        if (group.Rows.Count == 0)
         {
             return;
         }
 
-        table.Add(group);
+        table.RowGroups.Add(group);
     }
 
     /// <summary>Converts a table row.</summary>
@@ -324,10 +317,10 @@ internal sealed partial class RichHtmlImporter
     /// <param name="layout">The remaining row span of every column.</param>
     /// <param name="depth">The nesting depth.</param>
     /// <param name="preserve">Whether whitespace is preserved.</param>
-    /// <returns>The XAML row.</returns>
-    private XElement ReadRow(IElement source, bool bordered, List<int> layout, int depth, bool preserve)
+    /// <returns>The table row.</returns>
+    private TableRow ReadRow(IElement source, bool bordered, List<int> layout, int depth, bool preserve)
     {
-        var row = Xaml(nameof(TableRow));
+        var row = new TableRow();
         var column = 0;
         foreach (var cell in source.Children)
         {
@@ -339,7 +332,7 @@ internal sealed partial class RichHtmlImporter
             var columnSpan = ReadSpan(cell, "colspan");
             var rowSpan = ReadSpan(cell, "rowspan");
             column = PlaceCell(layout, column, columnSpan, rowSpan);
-            row.Add(ReadCell(cell, bordered, columnSpan, rowSpan, depth + 1, preserve));
+            row.Cells.Add(ReadCell(cell, bordered, columnSpan, rowSpan, depth + 1, preserve));
             column += columnSpan;
         }
 
@@ -358,16 +351,16 @@ internal sealed partial class RichHtmlImporter
     /// <param name="rowSpan">The row span.</param>
     /// <param name="depth">The nesting depth.</param>
     /// <param name="preserve">Whether whitespace is preserved.</param>
-    /// <returns>The XAML cell.</returns>
-    private XElement ReadCell(IElement source, bool bordered, int columnSpan, int rowSpan, int depth, bool preserve)
+    /// <returns>The table cell.</returns>
+    private TableCell ReadCell(IElement source, bool bordered, int columnSpan, int rowSpan, int depth, bool preserve)
     {
-        var cell = Xaml(nameof(TableCell));
+        var cell = new TableCell();
         SetCellAttributes(source, cell, bordered, columnSpan, rowSpan);
-        RichHtmlStyle.Apply(source, cell, true);
-        ReadBlocks(source, cell, depth + 1, preserve || RichHtmlStyle.PreservesWhitespace(source));
-        if (!cell.HasElements)
+        _ = RichHtmlStyle.Apply(source, cell, true);
+        ReadBlocks(source, cell.Blocks, depth + 1, preserve || RichHtmlStyle.PreservesWhitespace(source));
+        if (cell.Blocks.Count == 0)
         {
-            cell.Add(Xaml(nameof(Paragraph)));
+            cell.Blocks.Add(new Paragraph());
         }
 
         return cell;

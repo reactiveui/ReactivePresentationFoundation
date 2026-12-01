@@ -37,6 +37,7 @@ public sealed partial class Dispatcher
             return;
         }
 
+        WakePresentationLoop();
         ExistingHooks?.RaisePriorityChanged(operation);
     }
 

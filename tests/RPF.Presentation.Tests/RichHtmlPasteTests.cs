@@ -91,6 +91,19 @@ public sealed class RichHtmlPasteTests
         await Assert.That(text.Contains("hidden", StringComparison.Ordinal)).IsFalse();
     }
 
+    /// <summary>Checks styled blocks and the pasted inline tail keep their distinct formatting.</summary>
+    /// <returns>The test task.</returns>
+    [Test]
+    public async Task ClipboardHtmlKeepsAncestorAlignmentAndInlineFormatting()
+    {
+        var box = Paste(Html("<div style='text-align:right'><p><em>first</em></p></div><p>second</p>tail"));
+        var section = First<Section>(box);
+        var paragraph = (Paragraph)section.Blocks.FirstBlock!;
+        await Assert.That(paragraph.TextAlignment).IsEqualTo(TextAlignment.Right);
+        await Assert.That(paragraph.Inlines.FirstInline).IsTypeOf<Italic>();
+        await Assert.That(Text(box)).Contains("tail");
+    }
+
     /// <summary>Converts ordered and unordered lists with nested lists.</summary>
     /// <returns>The test task.</returns>
     [Test]

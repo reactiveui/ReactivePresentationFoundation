@@ -35,6 +35,9 @@ public partial class RichTextBox
         /// <summary>The text segments of the document in order.</summary>
         private readonly List<FlowDocument.DocumentSegment> _segments;
 
+        /// <summary>The immutable symbol positions shared by all paragraphs in the layout pass.</summary>
+        private readonly TextSymbolSnapshot _symbols;
+
         /// <summary>The page that the columns of the document sit on.</summary>
         private readonly FlowPageContext _page;
 
@@ -89,6 +92,7 @@ public partial class RichTextBox
             _page = page ?? FlowPageContext.ForColumn(document, width);
             _generation = document.LayoutGeneration;
             _segments = document.GetSegments();
+            _symbols = document.GetSymbolSnapshot();
             _endHeight = document.FontSize * FlowBlockMetrics.LineHeightRatio;
         }
 

@@ -275,28 +275,7 @@ public abstract partial class Visual : DependencyObject
     /// <param name="child">The attached child.</param>
     /// <param name="index">The child's final visual position.</param>
     protected void MoveVisualChild(Visual child, int index)
-    {
-        VerifyAccess();
-        ArgumentNullException.ThrowIfNull(child);
-        ArgumentOutOfRangeException.ThrowIfNegative(index);
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, _children.Count);
-        child.VerifyAccess();
-        var previousIndex = IndexOfChildIdentity(child);
-        if (!ReferenceEquals(child.ParentVisual, this) || previousIndex < 0)
-        {
-            throw new InvalidOperationException("The visual is not a child of this parent.");
-        }
-
-        if (previousIndex == index)
-        {
-            return;
-        }
-
-        _children.RemoveAt(previousIndex);
-        _children.Insert(index, child);
-        InvalidateEmptyPrecompute();
-        OnVisualChildrenChanged();
-    }
+        => MoveRetainedChild(child, index);
 
     /// <summary>Performs the detach visual operation.</summary>
     /// <param name = "child">The child value.</param>

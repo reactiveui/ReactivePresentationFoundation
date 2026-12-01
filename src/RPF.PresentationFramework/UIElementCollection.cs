@@ -196,6 +196,11 @@ public class UIElementCollection : IList
         _visualParent.InvalidateMeasure();
     }
 
+    /// <summary>Reorders an attached generated child without changing its ownership.</summary>
+    /// <param name="source">The existing index.</param>
+    /// <param name="destination">The final index.</param>
+    internal void MoveInternal(int source, int destination) => _visualChildren.MoveChild(source, destination);
+
     /// <summary>Removes an internally generated child's visual and logical ownership.</summary>
     /// <param name="element">The child.</param>
     internal void RemoveInternal(UIElement element)

@@ -33,9 +33,6 @@ internal sealed class TextSymbolSnapshot
     /// <summary>The captured run text.</summary>
     private readonly Dictionary<Run, string> _texts = [];
 
-    /// <summary>The captured Unicode caret boundaries.</summary>
-    private readonly Dictionary<Run, int[]> _caretStops = [];
-
     /// <summary>The runs whose physical content contains a private mnemonic scope.</summary>
     private readonly HashSet<Run> _accessTextRuns = [];
 
@@ -157,6 +154,12 @@ internal sealed class TextSymbolSnapshot
     /// <param name="offsets">The boundaries.</param>
     /// <returns>Whether it belongs to this snapshot.</returns>
     internal bool TryGetElementOffsets(TextElement element, out ElementOffsets offsets) => _elements.TryGetValue(element, out offsets);
+
+    /// <summary>Checks that a captured run still has the expected physical text.</summary>
+    /// <param name="run">The edited run.</param>
+    /// <param name="text">The text immediately before editing.</param>
+    /// <returns>Whether this snapshot can stand in for the pre-edit snapshot.</returns>
+    internal bool HasCapturedRunText(Run run, string text) => _texts.TryGetValue(run, out var captured) && ReferenceEquals(captured, text);
 
     /// <summary>Gets the containing scope.</summary>
     /// <param name="offset">The boundary.</param>
@@ -360,7 +363,7 @@ internal sealed class TextSymbolSnapshot
             var local = _accessTextRuns.Contains(run)
                 ? _textOffsets[offset] - _textOffsets[_elements[run].ContentStart]
                 : offset - _elements[run].ContentStart;
-            return local == _texts[run].Length || Array.BinarySearch(_caretStops[run], local) >= 0;
+            return IsRunCaretBoundary(_texts[run], local);
         }
 
         if (_parents[offset] is LineBreak or InlineUIContainer)
@@ -436,24 +439,12 @@ internal sealed class TextSymbolSnapshot
         return found is { } candidate && direction == LogicalDirection.Backward ? NormalizePreviousInsertion(candidate) : found;
     }
 
-    /// <summary>Captures run-local caret units used by native text pointers.</summary>
-    /// <param name="text">The captured run text.</param>
-    /// <returns>The legal starts, with the run end handled separately.</returns>
-    private static int[] GetCaretStops(string text)
-    {
-        List<int> stops = [];
-        for (var index = 0; index < text.Length; index++)
-        {
-            if (index > 0 && IsCaretContinuation(text[index - 1], text[index]))
-            {
-                continue;
-            }
-
-            stops.Add(index);
-        }
-
-        return [.. stops];
-    }
+    /// <summary>Checks whether a captured run permits a caret at a local offset.</summary>
+    /// <param name="text">The captured physical text.</param>
+    /// <param name="offset">The run-local offset.</param>
+    /// <returns>Whether the offset lies on a caret boundary.</returns>
+    private static bool IsRunCaretBoundary(string text, int offset) => offset == 0 || offset == text.Length ||
+        (offset > 0 && offset < text.Length && !IsCaretContinuation(text[offset - 1], text[offset]));
 
     /// <summary>Checks whether a UTF-16 unit continues the preceding native caret unit.</summary>
     /// <param name="previous">The preceding UTF-16 unit.</param>
@@ -798,7 +789,6 @@ internal sealed class TextSymbolSnapshot
         {
             var text = ReferenceEquals(run, _changingRun) ? _previousText! : run.PhysicalText;
             _texts.Add(run, text);
-            _caretStops.Add(run, GetCaretStops(text));
             if (run.GetAccessTextMnemonic(out var marker, out var length) is { } mnemonic)
             {
                 AppendAccessTextRun(run, text, mnemonic, marker, length);
@@ -849,7 +839,6 @@ internal sealed class TextSymbolSnapshot
         var contentStart = SymbolCount;
         var key = text.Substring(marker + 1, length);
         _texts.Add(mnemonic, key);
-        _caretStops.Add(mnemonic, GetCaretStops(key));
         for (var index = 0; index < key.Length; index++)
         {
             AppendSymbol(new(TextPointerContext.Text, mnemonic, null, key[index], index == 0), mnemonic, index == 0 ? MarkedCharacterLength : 1);

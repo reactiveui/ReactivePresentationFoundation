@@ -93,6 +93,33 @@ public partial class Visual
         return new(this, child, null, child._parentChangeVersion);
     }
 
+    /// <summary>Moves a child without altering its visual ownership.</summary>
+    /// <param name="child">The attached child.</param>
+    /// <param name="index">The child's final retained visual position.</param>
+    internal void MoveRetainedChild(Visual child, int index)
+    {
+        VerifyAccess();
+        ArgumentNullException.ThrowIfNull(child);
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, _children.Count);
+        child.VerifyAccess();
+        var previousIndex = IndexOfChildIdentity(child);
+        if (!ReferenceEquals(child.ParentVisual, this) || previousIndex < 0)
+        {
+            throw new InvalidOperationException("The visual is not a child of this parent.");
+        }
+
+        if (previousIndex == index)
+        {
+            return;
+        }
+
+        _children.RemoveAt(previousIndex);
+        _children.Insert(index, child);
+        InvalidateEmptyPrecompute();
+        OnVisualChildrenChanged();
+    }
+
     /// <summary>Attempts parent and layout notifications while preserving the first original failure.</summary>
     /// <param name="child">The changed child.</param>
     /// <param name="parent">The committed parent, or null after removal.</param>

@@ -4,13 +4,15 @@
 using System.Globalization;
 using System.Text;
 using System.Xml;
-using System.Xml.Linq;
 
 namespace System.Windows.Documents;
 
 /// <summary>Reads the CSS and legacy attribute values of pasted HTML, dropping every value it does not understand.</summary>
 internal static class RichHtmlStyle
 {
+    /// <summary>The flow value for normal font style or weight.</summary>
+    private const string NormalFormatting = nameof(FontStyles.Normal);
+
     /// <summary>The device independent pixels per typographic point.</summary>
     private const double PixelsPerPoint = 96D / 72D;
 
@@ -137,28 +139,59 @@ internal static class RichHtmlStyle
     /// <returns>Whether the value was understood.</returns>
     private delegate bool TryConvert(string value, out string result);
 
-    /// <summary>Applies the inline style and the legacy presentation attributes of an element to its XAML counterpart.</summary>
+    /// <summary>Applies passive CSS and legacy presentation attributes to a detached flow element.</summary>
     /// <param name="source">The HTML element.</param>
-    /// <param name="target">The XAML element.</param>
-    /// <param name="block">Whether the XAML element is a block, which takes alignment.</param>
-    internal static void Apply(AngleSharp.Dom.IElement source, XElement target, bool block)
+    /// <param name="target">The flow element.</param>
+    /// <param name="block">Whether alignment is allowed.</param>
+    /// <returns>Whether any declarations were applied.</returns>
+    internal static bool Apply(AngleSharp.Dom.IElement source, TextElement target, bool block)
     {
+        var applied = false;
         if (block && source.GetAttribute("align") is { } align && TryAlignment(align, out var alignment))
         {
-            target.SetAttributeValue(nameof(TextAlignment), alignment);
+            SetFormatting(target, nameof(TextAlignment), alignment);
+            applied = true;
         }
 
         if (source.GetAttribute(StyleAttribute) is not { } style)
         {
-            return;
+            return applied;
         }
 
         foreach (var declaration in style.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
             if (SplitDeclaration(declaration, out var name, out var value) && !value.Equals("inherit", StringComparison.OrdinalIgnoreCase))
             {
-                ApplyDeclaration(name, value, target, block);
+                applied |= ApplyDeclaration(name, value, target, block);
             }
+        }
+
+        return applied;
+    }
+
+    /// <summary>Assigns a normalized, whitelisted HTML formatting value.</summary>
+    /// <param name="target">The detached flow element.</param>
+    /// <param name="name">The formatting property.</param>
+    /// <param name="value">The validated scalar value.</param>
+    internal static void SetFormatting(TextElement target, string name, string value)
+    {
+        (DependencyProperty? Property, object? Value) formatting = name switch
+        {
+            nameof(FontFamily) => (TextElement.FontFamilyProperty, new FontFamily(value)),
+            nameof(TextElement.FontSize) => (TextElement.FontSizeProperty, double.Parse(value, CultureInfo.InvariantCulture)),
+            nameof(TextElement.FontWeight) => (TextElement.FontWeightProperty, new FontWeightConverter().ConvertFromInvariantString(value)),
+            nameof(TextElement.FontStyle) => (TextElement.FontStyleProperty, ReadFontStyle(value)),
+            nameof(TextElement.Foreground) => (TextElement.ForegroundProperty, new SolidColorBrush(Color.Parse(value))),
+            nameof(TextElement.Background) => (TextElement.BackgroundProperty, new SolidColorBrush(Color.Parse(value))),
+            nameof(TextDecorations) => (TextElement.TextDecorationsProperty, ReadDecorations(value)),
+            nameof(Inline.BaselineAlignment) when target is Inline => (Inline.BaselineAlignmentProperty, Enum.Parse<BaselineAlignment>(value, true)),
+            nameof(TextAlignment) when target is TableCell => (TableCell.TextAlignmentProperty, Enum.Parse<TextAlignment>(value, true)),
+            nameof(TextAlignment) => (Block.TextAlignmentProperty, Enum.Parse<TextAlignment>(value, true)),
+            _ => default,
+        };
+        if (formatting.Property is { } property)
+        {
+            target.SetValue(property, formatting.Value);
         }
     }
 
@@ -388,43 +421,71 @@ internal static class RichHtmlStyle
     /// <summary>Applies one declaration.</summary>
     /// <param name="name">The lower case property name.</param>
     /// <param name="value">The value.</param>
-    /// <param name="target">The XAML element.</param>
-    /// <param name="block">Whether the XAML element is a block.</param>
-    private static void ApplyDeclaration(string name, string value, XElement target, bool block)
+    /// <param name="target">The flow element.</param>
+    /// <param name="block">Whether the flow element permits alignment.</param>
+    /// <returns>Whether the declaration was recognized.</returns>
+    private static bool ApplyDeclaration(string name, string value, TextElement target, bool block)
     {
         if (name is "background-color" or "background")
         {
-            SetBackground(target, value);
-            return;
+            return SetBackground(target, value);
         }
 
         if ((name == "text-align" && !block) || !Declarations.TryGetValue(name, out var declaration) || !declaration.Convert(value, out var result))
         {
-            return;
+            return false;
         }
 
-        target.SetAttributeValue(declaration.Property, result);
+        SetFormatting(target, declaration.Property, result);
+        return true;
     }
 
     /// <summary>Sets the background from a <c>background</c> shorthand or color.</summary>
-    /// <param name="target">The XAML element.</param>
+    /// <param name="target">The flow element.</param>
     /// <param name="value">The CSS value.</param>
-    private static void SetBackground(XElement target, string value)
+    /// <returns>Whether the declaration contained a supported color.</returns>
+    private static bool SetBackground(TextElement target, string value)
     {
         if (TryColor(value, out var color))
         {
-            target.SetAttributeValue(nameof(TextElement.Background), color);
-            return;
+            SetFormatting(target, nameof(TextElement.Background), color);
+            return true;
         }
 
         foreach (var token in value.Split(' ', StringSplitOptions.RemoveEmptyEntries))
         {
             if (TryColor(token, out color))
             {
-                target.SetAttributeValue(nameof(TextElement.Background), color);
-                return;
+                SetFormatting(target, nameof(TextElement.Background), color);
+                return true;
             }
         }
+
+        return false;
+    }
+
+    /// <summary>Converts a previously normalized CSS font style.</summary>
+    /// <param name="value">The normalized style name.</param>
+    /// <returns>The flow font style.</returns>
+    private static FontStyle ReadFontStyle(string value) => value switch
+    {
+        NormalFormatting => FontStyles.Normal,
+        nameof(Italic) => FontStyles.Italic,
+        _ => FontStyles.Oblique,
+    };
+
+    /// <summary>Creates the flow decorations for normalized CSS locations.</summary>
+    /// <param name="value">The comma-separated locations.</param>
+    /// <returns>The local decorations to publish.</returns>
+    private static TextDecorationCollection ReadDecorations(string value)
+    {
+        var decorations = new TextDecorationCollection();
+        foreach (var location in value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            decorations.Add(new TextDecoration { Location = Enum.Parse<TextDecorationLocation>(location, true) });
+        }
+
+        return decorations;
     }
 
     /// <summary>Reads a CSS length as the text of a pixel size.</summary>
@@ -472,7 +533,7 @@ internal static class RichHtmlStyle
     {
         weight = value.Trim().ToLowerInvariant() switch
         {
-            NormalKeyword or "lighter" => "Normal",
+            NormalKeyword or "lighter" => NormalFormatting,
             "bold" or "bolder" => BoldWeight,
             _ => string.Empty,
         };
@@ -498,7 +559,7 @@ internal static class RichHtmlStyle
     {
         style = value.Trim().ToLowerInvariant() switch
         {
-            NormalKeyword => "Normal",
+            NormalKeyword => NormalFormatting,
             "italic" => "Italic",
             "oblique" => "Oblique",
             _ => string.Empty,

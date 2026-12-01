@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Buffers;
 using System.Diagnostics.CodeAnalysis;
 
 namespace System.Windows;
@@ -385,13 +386,15 @@ public sealed partial class DependencyProperty
     /// <returns>The current applicable metadata defaults.</returns>
     internal static Dictionary<DependencyProperty, object?> CaptureApplicableDefaults(Type ownerType)
     {
-        (DependencyProperty Property, bool RegisteredOwner)[] registrations;
+        DependencyProperty[] registrations;
+        bool[] registeredOwners;
         lock (RegistrationGate)
         {
-            registrations = new (DependencyProperty, bool)[RegisteredProperties.Count];
-            for (var index = RegisteredProperties.Count - 1; index >= 0; index--)
+            registrations = _registeredSnapshot ??= RegisteredProperties.ToArray();
+            registeredOwners = ArrayPool<bool>.Shared.Rent(registrations.Length);
+            for (var index = registrations.Length - 1; index >= 0; index--)
             {
-                var property = RegisteredProperties[index];
+                var property = registrations[index];
                 var registeredOwner = property.OwnerType.IsAssignableFrom(ownerType);
                 for (var type = ownerType; !registeredOwner && type is not null; type = type.BaseType)
                 {
@@ -399,23 +402,30 @@ public sealed partial class DependencyProperty
                         && ReferenceEquals(namedProperty, property);
                 }
 
-                registrations[index] = (property, registeredOwner);
+                registeredOwners[index] = registeredOwner;
             }
         }
 
         // Metadata application can call back into the registry while holding a metadata lock.
         // Retain the registration snapshot, but release its lock before any metadata access.
-        var defaults = new Dictionary<DependencyProperty, object?>();
-        for (var index = registrations.Length - 1; index >= 0; index--)
+        try
         {
-            var (property, registeredOwner) = registrations[index];
-            if (property.AppliesTo(ownerType, registeredOwner))
+            var defaults = new Dictionary<DependencyProperty, object?>();
+            for (var index = registrations.Length - 1; index >= 0; index--)
             {
-                defaults.Add(property, property.GetMetadata(ownerType).DefaultValue);
+                var property = registrations[index];
+                if (property.AppliesTo(ownerType, registeredOwners[index]))
+                {
+                    defaults.Add(property, property.GetMetadata(ownerType).DefaultValue);
+                }
             }
-        }
 
-        return defaults;
+            return defaults;
+        }
+        finally
+        {
+            ArrayPool<bool>.Shared.Return(registeredOwners);
+        }
     }
 
     /// <summary>Reads the complete immutable registration inventory without executing metadata callbacks.</summary>

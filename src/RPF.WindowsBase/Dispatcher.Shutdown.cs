@@ -136,8 +136,9 @@ public sealed partial class Dispatcher
             // The same gate protects admission. No callback can enqueue after this drain.
             _shutdownFinished = true;
             operations = DrainShutdownOperations();
-            timers = _timers.ToArray();
+            timers = _timerSnapshot ?? _timers.ToArray();
             _timers.Clear();
+            _timerSnapshot = null;
         }
 
         firstError = AbortShutdownOperations(operations, firstError);

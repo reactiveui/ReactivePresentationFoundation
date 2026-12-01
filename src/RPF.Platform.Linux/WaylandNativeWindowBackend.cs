@@ -2,11 +2,14 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using RPF.Presentation;
+
 namespace RPF.Platform.Linux;
 
 /// <summary>Provides the host's window services over a pure managed Wayland client.</summary>
 internal sealed partial class WaylandNativeWindowBackend : INativeWindowBackend, INativeTextInputBackend, INativeWindowSizeConstraintsBackend, INativeWindowResizeBackend, IWaylandDialogParentBackend,
-    IDialogOwnerFocusBackend, IInputSuppressionBackend, IDialogModalBackend, INativeMetricsBackend, INativeInputLanguageBackend, INativeWindowIconBackend, INativeGpuFrameBackend, IDisposable
+    IDialogOwnerFocusBackend, IInputSuppressionBackend, IDialogModalBackend, INativeMetricsBackend, INativeInputLanguageBackend, INativeWindowIconBackend,
+    INativeGpuFrameBackend, IPresentationEventLoop, IDisposable
 {
     /// <summary>The status for an unknown window handle.</summary>
     private const int InvalidHandle = -1;
@@ -48,6 +51,32 @@ internal sealed partial class WaylandNativeWindowBackend : INativeWindowBackend,
     private ulong _nextHandle = 1;
 
     /// <inheritdoc />
+    public bool SupportsEventWait => Client().Connection.EnableIdleWait();
+
+    /// <inheritdoc />
+    public void SignalPresentationWork() => Volatile.Read(ref _client)?.Connection.SignalIdleWait();
+
+    /// <inheritdoc />
+    public void WaitForPresentationWork(int timeoutMilliseconds)
+    {
+        foreach (var window in _windows.Values)
+        {
+            var repeat = window.KeyRepeatTimeout;
+            if (repeat >= 0 && (timeoutMilliseconds < 0 || repeat < timeoutMilliseconds))
+            {
+                timeoutMilliseconds = repeat;
+            }
+        }
+
+        var client = Client();
+        client.Connection.WaitForWork(timeoutMilliseconds);
+        if (_windows.Count == 0)
+        {
+            _ = client.Pump();
+        }
+    }
+
+    /// <inheritdoc />
     public void Dispose()
     {
         DisposeGpuFrames();
@@ -57,8 +86,9 @@ internal sealed partial class WaylandNativeWindowBackend : INativeWindowBackend,
         }
 
         _windows.Clear();
-        _client?.Dispose();
-        _client = null;
+        var client = _client;
+        Volatile.Write(ref _client, null);
+        client?.Dispose();
     }
 
     /// <inheritdoc />
@@ -352,5 +382,15 @@ internal sealed partial class WaylandNativeWindowBackend : INativeWindowBackend,
 
     /// <summary>Gets the compositor connection, opening it on first use.</summary>
     /// <returns>The client.</returns>
-    private WaylandClient Client() => _client ??= WaylandClient.Connect();
+    private WaylandClient Client()
+    {
+        if (_client is { } client)
+        {
+            return client;
+        }
+
+        client = WaylandClient.Connect();
+        Volatile.Write(ref _client, client);
+        return client;
+    }
 }

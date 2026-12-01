@@ -289,6 +289,7 @@ public partial class Application : Threading.DispatcherObject
         {
             CreateParkingWindow();
             StartHost(window);
+            var eventLoop = RegisterPresentationWait(dispatcher);
             while (!_shutdown && !dispatcher.HasShutdownStarted)
             {
                 dispatcher.Pump();
@@ -296,7 +297,14 @@ public partial class Application : Threading.DispatcherObject
                 if (!_shutdown && !dispatcher.HasShutdownStarted)
                 {
                     PumpWindows();
-                    Thread.Sleep(1);
+                    if (eventLoop is null)
+                    {
+                        Thread.Sleep(1);
+                    }
+                    else if (!_shutdown && !dispatcher.HasShutdownStarted)
+                    {
+                        WaitForPresentationWork(dispatcher, eventLoop);
+                    }
                 }
             }
         }
@@ -306,6 +314,7 @@ public partial class Application : Threading.DispatcherObject
         }
         finally
         {
+            dispatcher.SetPresentationWake(null);
             CaptureCleanup(ThrowParkingFailure, ref failure);
             CaptureCleanup(CompleteParkingShutdown, ref failure);
             CaptureCleanup(CompleteRunShutdown, ref failure);

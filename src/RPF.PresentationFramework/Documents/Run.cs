@@ -111,10 +111,11 @@ public partial class Run : Inline
         var deferredHost = GetDeferredTextRangeHost(publishRunBeforeHost);
         var publishHostAfterRun = deferredHost is not null;
         _physicalMutation = new(offset, removed, inserted.Length);
+        var beforeMutation = document?.CachedSymbolSnapshot;
         document?.BeginMutation();
         try
         {
-            PreparePhysicalTextRangeEdit(document, physicalText, _physicalMutation.Value);
+            PreparePhysicalTextRangeEdit(document, physicalText, _physicalMutation.Value, beforeMutation);
 
             _physicalText = replacement;
             UpdateAccessTextOuterEdit(offset, removed, inserted.Length);
@@ -197,11 +198,12 @@ public partial class Run : Inline
     /// <param name="document">The document captured for the mutation, if attached.</param>
     /// <param name="physicalText">The physical text before the edit.</param>
     /// <param name="edit">The physical edit to prepare.</param>
-    private void PreparePhysicalTextRangeEdit(FlowDocument? document, string physicalText, TextEdit edit)
+    /// <param name="beforeMutation">The cached topology from before editing.</param>
+    private void PreparePhysicalTextRangeEdit(FlowDocument? document, string physicalText, TextEdit edit, TextSymbolSnapshot? beforeMutation)
     {
         if (document is not null)
         {
-            document.PrepareRunEdit(this, physicalText, edit.Offset, edit.Removed, edit.Inserted);
+            document.PrepareRunEdit(this, physicalText, edit.Offset, edit.Removed, edit.Inserted, beforeMutation);
             return;
         }
 

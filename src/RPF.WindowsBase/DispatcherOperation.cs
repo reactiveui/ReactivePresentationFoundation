@@ -382,6 +382,7 @@ public partial class DispatcherOperation
 
         _ = Interlocked.Exchange(ref _action, null);
         UnregisterCancellation();
+        Dispatcher.WakePresentationLoop();
 
         CompleteCanceled(cancellationToken);
         Exception? failure = null;

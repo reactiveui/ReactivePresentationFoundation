@@ -486,10 +486,12 @@ public partial class VirtualizingStackPanel
             var current = children.IndexOf(container);
             if (current >= 0)
             {
-                children.RemoveAtInternal(current);
+                children.MoveInternal(current, realized);
             }
-
-            children.InsertInternal(Math.Min(realized, children.Count), container);
+            else
+            {
+                children.InsertInternal(Math.Min(realized, children.Count), container);
+            }
         }
     }
 

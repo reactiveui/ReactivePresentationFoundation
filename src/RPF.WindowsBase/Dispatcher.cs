@@ -31,6 +31,9 @@ public sealed partial class Dispatcher
     /// <summary>Stores timers.</summary>
     private readonly List<DispatcherTimer> _timers = [];
 
+    /// <summary>Captures the timer order until a timer is registered or removed.</summary>
+    private DispatcherTimer[]? _timerSnapshot;
+
     /// <summary>Stores sequence.</summary>
     private long _sequence;
 
@@ -409,6 +412,7 @@ public sealed partial class Dispatcher
             }
 
             _timers.Add(timer);
+            _timerSnapshot = null;
         }
     }
 
@@ -424,6 +428,7 @@ public sealed partial class Dispatcher
                 if (ReferenceEquals(_timers[index], timer))
                 {
                     _timers.RemoveAt(index);
+                    _timerSnapshot = null;
                 }
             }
         }
@@ -501,7 +506,7 @@ public sealed partial class Dispatcher
         DispatcherTimer[] timers;
         lock (_gate)
         {
-            timers = _timers.ToArray();
+            timers = _timerSnapshot ??= _timers.ToArray();
         }
 
         foreach (var timer in timers)

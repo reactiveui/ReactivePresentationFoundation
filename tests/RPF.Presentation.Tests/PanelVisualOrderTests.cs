@@ -122,6 +122,25 @@ public sealed class PanelVisualOrderTests
         await Assert.That(moved.ParentChangeCount).IsEqualTo(ReinsertedTransitions);
     }
 
+    /// <summary>Checks the recycling move keeps the child attached and updates both ordered lists.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task RecyclingMoveDoesNotRepublishParentChanges()
+    {
+        var panel = new StackPanel();
+        var first = new LifecycleElement();
+        var second = new LifecycleElement();
+        var moved = new LifecycleElement();
+        _ = panel.Children.Add(first);
+        _ = panel.Children.Add(second);
+        _ = panel.Children.Add(moved);
+        var move = typeof(UIElementCollection).GetMethod("MoveInternal", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+        _ = move.Invoke(panel.Children, [ThirdIndex, FirstIndex]);
+
+        await AssertPanelOrder(panel, [moved, first, second]);
+        await Assert.That(moved.ParentChangeCount).IsEqualTo(AttachedTransitions);
+    }
+
     /// <summary>Verifies retained visual reordering changes traversal without publishing parent transitions.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]

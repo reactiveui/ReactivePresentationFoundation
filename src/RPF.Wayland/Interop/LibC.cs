@@ -56,6 +56,9 @@ internal static unsafe partial class LibC
     /// <summary>Close the descriptors on exec (O_CLOEXEC).</summary>
     internal const int CloseOnExec = 1 << 19;
 
+    /// <summary>Opens a descriptor in nonblocking mode (O_NONBLOCK).</summary>
+    internal const int NonBlocking = 1 << 11;
+
     /// <summary>Creates a pipe.</summary>
     /// <param name="descriptors">Receives the read end then the write end.</param>
     /// <param name="flags">The creation flags.</param>

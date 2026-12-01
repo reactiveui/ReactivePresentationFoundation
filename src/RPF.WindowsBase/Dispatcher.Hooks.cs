@@ -58,6 +58,7 @@ public sealed partial class Dispatcher
 
         if (accepted)
         {
+            WakePresentationLoop();
             try
             {
                 operation.PublishHooks(abortedBeforePublication);

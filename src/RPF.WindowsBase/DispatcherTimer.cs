@@ -118,6 +118,12 @@ public class DispatcherTimer
         }
     }
 
+    /// <summary>Gets the deadline of a timer that has not already queued its tick.</summary>
+    internal long? NextPresentationTick => _isEnabled && _priority != DispatcherPriority.Inactive && !HasPendingPresentationTick ? _next : null;
+
+    /// <summary>Gets whether a queued timer operation still owns the next tick.</summary>
+    private bool HasPendingPresentationTick => _pending?.Status is DispatcherOperationStatus.Pending or DispatcherOperationStatus.Executing;
+
     /// <summary>Starts the timer.</summary>
     public void Start()
     {

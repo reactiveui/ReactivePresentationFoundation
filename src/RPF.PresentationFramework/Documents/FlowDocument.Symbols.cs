@@ -21,6 +21,9 @@ public partial class FlowDocument
     /// <summary>Gets the document's text container.</summary>
     internal TextContainer TextContainer => _textContainer ??= new(this);
 
+    /// <summary>Gets the stable topology, if already captured, before a physical run mutation.</summary>
+    internal TextSymbolSnapshot? CachedSymbolSnapshot => HasActiveMutation ? null : _symbolSnapshot;
+
     /// <summary>Registers a live pointer without extending its lifetime.</summary>
     /// <param name="pointer">The position.</param>
     internal void RegisterPointer(TextPointer pointer)
@@ -52,9 +55,15 @@ public partial class FlowDocument
     /// <param name="offset">The changed interval start.</param>
     /// <param name="removed">The removed count.</param>
     /// <param name="inserted">The inserted count.</param>
-    internal void PrepareRunEdit(Run run, string before, int offset, int removed, int inserted)
+    /// <param name="beforeMutation">The unchanged document snapshot saved before entering a mutation.</param>
+    internal void PrepareRunEdit(Run run, string before, int offset, int removed, int inserted, TextSymbolSnapshot? beforeMutation = null)
     {
-        var snapshot = TextSymbolSnapshot.CreateBeforeRunEdit(this, run, before);
+        var snapshot = beforeMutation ?? CachedSymbolSnapshot;
+        if (snapshot is null || !snapshot.HasCapturedRunText(run, before))
+        {
+            snapshot = TextSymbolSnapshot.CreateBeforeRunEdit(this, run, before);
+        }
+
         RecordRunChange(snapshot, run, offset, removed, inserted);
         foreach (var reference in _textPointers)
         {

@@ -239,6 +239,11 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
     /// <summary>Gets the ordered input waiting for the host.</summary>
     internal InputQueue Input { get; } = new();
 
+    /// <summary>Gets the delay before a synthetic key repeat, or minus one for no repeat.</summary>
+    internal int KeyRepeatTimeout => _repeatCode == 0 || _client.RepeatRate <= 0
+        ? Timeout.Infinite
+        : (int)Math.Clamp(Math.Ceiling(_nextRepeat - ElapsedMilliseconds()), 0, int.MaxValue);
+
     /// <inheritdoc />
     public void Dispose()
     {
@@ -484,7 +489,12 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
     /// <summary>Applies pending events and generates key repeats.</summary>
     internal void Update()
     {
-        _ = _client.Pump();
+        if (_client.Pump())
+        {
+            // Pumping one window can enqueue work for another window already visited this pass.
+            _client.Connection.SignalIdleWait();
+        }
+
         FlushScroll();
         PumpRepeat();
     }

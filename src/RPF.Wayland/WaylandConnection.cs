@@ -12,8 +12,8 @@ using RPF.Wayland.Wire;
 namespace RPF.Wayland;
 
 /// <summary>Owns the compositor socket, the object table and the message pump for one client.</summary>
-/// <remarks>All members must be used from a single thread, and event handlers must not pump the connection.</remarks>
-internal sealed unsafe class WaylandConnection : IDisposable
+/// <remarks>Only the idle-wake signal is cross-thread. Event handlers must not pump the connection.</remarks>
+internal sealed unsafe partial class WaylandConnection : IDisposable
 {
     /// <summary>The id of the singleton display object.</summary>
     internal const uint DisplayId = 1;
@@ -108,6 +108,7 @@ internal sealed unsafe class WaylandConnection : IDisposable
         }
 
         _disposed = true;
+        CloseIdleWait();
         while (_descriptors.Count > 0)
         {
             _ = LibC.Close(_descriptors.Dequeue());

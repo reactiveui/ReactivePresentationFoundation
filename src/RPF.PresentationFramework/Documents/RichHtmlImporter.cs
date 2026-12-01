@@ -1,13 +1,12 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-using System.Xml.Linq;
 using AngleSharp.Dom;
 using AngleSharp.Html.Parser;
 
 namespace System.Windows.Documents;
 
-/// <summary>Maps arbitrary pasted HTML onto the flow document XAML grammar, ignoring whatever it cannot represent.</summary>
+/// <summary>Maps pasted HTML to flow content, ignoring unsupported markup.</summary>
 internal sealed partial class RichHtmlImporter
 {
     /// <summary>The deepest HTML nesting that is converted structurally; deeper content becomes plain text.</summary>
@@ -33,9 +32,6 @@ internal sealed partial class RichHtmlImporter
 
     /// <summary>The font size of a sixth level heading.</summary>
     private const double Heading6Size = 11D;
-
-    /// <summary>The bold weight name.</summary>
-    private const string BoldWeight = "Bold";
 
     /// <summary>The monospace family used for preformatted text and code.</summary>
     private const string MonospaceFamily = "Consolas";
@@ -147,31 +143,61 @@ internal sealed partial class RichHtmlImporter
     /// <summary>Whether the last block of the root came from loose inline content, so that it joins the paragraph it is pasted into.</summary>
     private bool _endsInline;
 
-    /// <summary>Converts an HTML fragment or document to flow document XAML.</summary>
+    /// <summary>Converts an HTML fragment or document directly into flow content.</summary>
     /// <param name="html">The HTML text.</param>
-    /// <returns>The XAML section holding the converted blocks.</returns>
-    internal static XElement Import(string html)
+    /// <returns>The converted document.</returns>
+    internal static FlowDocument Import(string html)
     {
         using var parsed = new HtmlParser().ParseDocument(html);
         var importer = new RichHtmlImporter();
-        var root = Xaml(nameof(Section));
+        var document = new FlowDocument();
         if (parsed.Body is { } body)
         {
-            RichHtmlStyle.Apply(body, root, true);
-            importer.ReadBlocks(body, root, 0, RichHtmlStyle.PreservesWhitespace(body));
+            _ = RichHtmlStyle.Apply(body, document, true);
+            var alignment = document.ReadLocalValue(Block.TextAlignmentProperty) is TextAlignment rootAlignment ? rootAlignment : (TextAlignment?)null;
+            if (alignment is not null)
+            {
+                document.ClearValue(Block.TextAlignmentProperty);
+            }
+
+            importer.ReadBlocks(body, document.Blocks, 0, RichHtmlStyle.PreservesWhitespace(body));
+            ApplyBlockAlignment(document, alignment, false);
             if (importer._endsInline)
             {
-                root.SetAttributeValue("HasTrailingParagraphBreakOnPaste", false);
+                document.FragmentLength = Math.Max(0, document.PlainText.Length - "\r\n".Length);
             }
         }
 
-        return root;
+        return document;
     }
 
-    /// <summary>Creates a presentation element.</summary>
-    /// <param name="name">The element name.</param>
-    /// <returns>The element.</returns>
-    private static XElement Xaml(string name) => new(XName.Get(name, RichXamlCodec.PresentationNamespace));
+    /// <summary>Applies explicit ancestor alignment to blocks outside a list item.</summary>
+    /// <param name="element">The element being visited.</param>
+    /// <param name="alignment">The nearest explicit ancestor alignment.</param>
+    /// <param name="inListItem">Whether a list item supplies its own alignment behavior.</param>
+    private static void ApplyBlockAlignment(TextElement element, TextAlignment? alignment, bool inListItem)
+    {
+        if (element is Inline)
+        {
+            return;
+        }
+
+        var property = element is TableCell ? TableCell.TextAlignmentProperty : Block.TextAlignmentProperty;
+        if (element.ReadLocalValue(property) is TextAlignment local)
+        {
+            alignment = local;
+        }
+        else if (!inListItem && element is Block block && alignment is { } inherited)
+        {
+            block.TextAlignment = inherited;
+        }
+
+        inListItem |= element is ListItem;
+        foreach (var child in element.Children)
+        {
+            ApplyBlockAlignment(child, alignment, inListItem);
+        }
+    }
 
     /// <summary>Tests whether an element starts a block.</summary>
     /// <param name="element">The HTML element.</param>
@@ -231,8 +257,8 @@ internal sealed partial class RichHtmlImporter
 
     /// <summary>Adds the text of an element that is nested too deeply to convert structurally.</summary>
     /// <param name="element">The HTML element.</param>
-    /// <param name="target">The XAML parent.</param>
-    private static void AddFlattened(IElement element, XElement target)
+    /// <param name="target">The destination blocks.</param>
+    private static void AddFlattened(IElement element, BlockCollection target)
     {
         var text = RichHtmlStyle.XmlSafe(PlainText(element));
         if (string.IsNullOrWhiteSpace(text))
@@ -240,19 +266,28 @@ internal sealed partial class RichHtmlImporter
             return;
         }
 
-        var paragraph = Xaml(nameof(Paragraph));
-        paragraph.Add(new XText(text));
-        target.Add(paragraph);
+        target.Add(new Paragraph(new Run(text)));
+    }
+
+    /// <summary>Appends an implicit paragraph once all its inline children have been built.</summary>
+    /// <param name="target">The destination blocks.</param>
+    /// <param name="paragraph">The pending paragraph, if any.</param>
+    private static void CompleteParagraph(BlockCollection target, Paragraph? paragraph)
+    {
+        if (paragraph is not null)
+        {
+            target.Add(paragraph);
+        }
     }
 
     /// <summary>Groups adjacent inline content into paragraphs and converts block elements.</summary>
     /// <param name="source">The HTML parent.</param>
-    /// <param name="target">The XAML section, list item or cell.</param>
+    /// <param name="target">The destination blocks.</param>
     /// <param name="depth">The nesting depth.</param>
     /// <param name="preserve">Whether whitespace is preserved.</param>
-    private void ReadBlocks(INode source, XElement target, int depth, bool preserve)
+    private void ReadBlocks(INode source, BlockCollection target, int depth, bool preserve)
     {
-        XElement? paragraph = null;
+        Paragraph? paragraph = null;
         foreach (var child in source.ChildNodes)
         {
             if (IsSkipped(child))
@@ -262,34 +297,36 @@ internal sealed partial class RichHtmlImporter
 
             if (child is IElement element && IsBlock(element))
             {
+                CompleteParagraph(target, paragraph);
                 paragraph = null;
                 ReadBlockElement(element, target, depth, preserve);
                 _endsInline = false;
                 continue;
             }
 
-            if (paragraph is null && !preserve && child is IText { Data: var data } && string.IsNullOrWhiteSpace(data))
+            if (paragraph is null && !preserve && IsBlankText(child))
             {
                 continue;
             }
 
             if (paragraph is null)
             {
-                paragraph = Xaml(nameof(Paragraph));
-                target.Add(paragraph);
+                paragraph = new();
                 _endsInline = true;
             }
 
-            ReadInline(child, paragraph, depth + 1, preserve);
+            ReadInline(child, paragraph.Inlines, depth + 1, preserve);
         }
+
+        CompleteParagraph(target, paragraph);
     }
 
     /// <summary>Converts one block level element.</summary>
     /// <param name="element">The HTML element.</param>
-    /// <param name="target">The XAML parent.</param>
+    /// <param name="target">The destination blocks.</param>
     /// <param name="depth">The nesting depth.</param>
     /// <param name="preserve">Whether whitespace is preserved.</param>
-    private void ReadBlockElement(IElement element, XElement target, int depth, bool preserve)
+    private void ReadBlockElement(IElement element, BlockCollection target, int depth, bool preserve)
     {
         if (depth >= MaximumDepth)
         {
@@ -309,7 +346,7 @@ internal sealed partial class RichHtmlImporter
         }
         else if (tag == RuleTag)
         {
-            target.Add(Xaml(nameof(Paragraph)));
+            target.Add(new Paragraph());
         }
         else if (ParagraphTags.Contains(tag))
         {
@@ -323,46 +360,46 @@ internal sealed partial class RichHtmlImporter
 
     /// <summary>Converts a paragraph, heading or preformatted block.</summary>
     /// <param name="element">The HTML element.</param>
-    /// <param name="target">The XAML parent.</param>
+    /// <param name="target">The destination blocks.</param>
     /// <param name="depth">The nesting depth.</param>
     /// <param name="preserve">Whether whitespace is preserved.</param>
-    private void ReadParagraph(IElement element, XElement target, int depth, bool preserve)
+    private void ReadParagraph(IElement element, BlockCollection target, int depth, bool preserve)
     {
-        var paragraph = Xaml(nameof(Paragraph));
+        var paragraph = new Paragraph();
         var size = HeadingSize(element.LocalName);
         if (size > 0)
         {
-            paragraph.SetAttributeValue(nameof(TextElement.FontSize), size.ToString(Globalization.CultureInfo.InvariantCulture));
+            paragraph.FontSize = size;
         }
 
         if (size > 0 || BoldBlockTags.Contains(element.LocalName))
         {
-            paragraph.SetAttributeValue(nameof(TextElement.FontWeight), BoldWeight);
+            paragraph.FontWeight = FontWeights.Bold;
         }
 
         if (element.LocalName == PreTag)
         {
-            paragraph.SetAttributeValue(nameof(FontFamily), MonospaceFamily);
+            paragraph.FontFamily = new(MonospaceFamily);
         }
 
-        RichHtmlStyle.Apply(element, paragraph, true);
+        _ = RichHtmlStyle.Apply(element, paragraph, true);
+        ReadInlines(element, paragraph.Inlines, depth + 1, preserve);
         target.Add(paragraph);
-        ReadInlines(element, paragraph, depth + 1, preserve);
     }
 
     /// <summary>Converts a generic container; a container without formatting adds no section of its own.</summary>
     /// <param name="element">The HTML element.</param>
-    /// <param name="target">The XAML parent.</param>
+    /// <param name="target">The destination blocks.</param>
     /// <param name="depth">The nesting depth.</param>
     /// <param name="preserve">Whether whitespace is preserved.</param>
-    private void ReadContainer(IElement element, XElement target, int depth, bool preserve)
+    private void ReadContainer(IElement element, BlockCollection target, int depth, bool preserve)
     {
-        var section = Xaml(nameof(Section));
-        RichHtmlStyle.Apply(element, section, true);
-        if (element.LocalName is QuoteTag or "dd" || section.HasAttributes)
+        var section = new Section();
+        var styled = RichHtmlStyle.Apply(element, section, true);
+        if (element.LocalName is QuoteTag or "dd" || styled)
         {
+            ReadBlocks(element, section.Blocks, depth + 1, preserve);
             target.Add(section);
-            ReadBlocks(element, section, depth + 1, preserve);
             return;
         }
 

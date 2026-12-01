@@ -431,6 +431,12 @@ namespace RPF.Presentation
         System.Windows.Rect WorkArea { get; }
         void ConfigurePopup(System.Windows.Rect bounds, bool activate) { }
     }
+    public interface IPresentationEventLoop
+    {
+        bool SupportsEventWait { get; }
+        void SignalPresentationWork() { }
+        void WaitForPresentationWork(int timeoutMilliseconds) { }
+    }
     public interface IPresentationHostFactory
     {
         RPF.Presentation.IWindowHost Create(System.Windows.Window window) { }

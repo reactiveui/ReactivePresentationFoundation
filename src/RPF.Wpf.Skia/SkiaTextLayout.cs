@@ -49,6 +49,11 @@ internal sealed partial class SkiaTextLayout : IDisposable
     /// <inheritdoc/>
     public void Dispose()
     {
+        if (_ownedFaces.Count == 0)
+        {
+            return;
+        }
+
         foreach (var face in _ownedFaces)
         {
             face.Dispose();
@@ -65,19 +70,20 @@ internal sealed partial class SkiaTextLayout : IDisposable
     /// <returns>The owned layout.</returns>
     internal static SkiaTextLayout Create(string text, double fontSize, Typeface request, RPF.Media.TextShapingOptions options = default)
     {
-        var layout = new SkiaTextLayout();
-        try
+        var resolved = SkiaFontProvider.ResolveFont(request);
+        if (resolved.CanCacheShape && text.Length <= MaximumRetainedTextLength && (options.Features?.Length ?? 0) <= MaximumRetainedTextLength)
         {
-            layout._features = SkiaFeatureParser.Parse(options.Features);
-            layout._featureKey = layout._features is null ? null : options.Features;
-            layout.Initialize(text, fontSize, request, options.IsRightToLeft);
-            return layout;
+            var key = new LayoutKey(text, fontSize, resolved, options.IsRightToLeft, options.Features);
+            if (FindLayout(key) is { } cached)
+            {
+                return cached;
+            }
+
+            var candidate = CreateUncached(text, fontSize, request, resolved, options);
+            return candidate.CanRetain ? RetainLayout(key, candidate) : candidate;
         }
-        catch
-        {
-            layout.Dispose();
-            throw;
-        }
+
+        return CreateUncached(text, fontSize, request, resolved, options);
     }
 
     /// <summary>Projects native clusters into complete logical UTF-16 ranges.</summary>
@@ -85,36 +91,20 @@ internal sealed partial class SkiaTextLayout : IDisposable
     /// <returns>The logical clusters with positioned advances.</returns>
     internal List<TextCluster> GetClusters(string text)
     {
-        var clusters = new List<TextCluster>();
-        foreach (var run in _runs)
+        if (!_isRetained)
         {
-            var offsets = GetUtf8Offsets(text.AsSpan(run.Start, run.Length));
-            var positions = new SortedDictionary<int, ClusterBounds>();
-            for (var index = 0; index < run.Result.Clusters.Length; index++)
-            {
-                var start = offsets[(int)run.Result.Clusters[index]];
-                var x = run.Result.Points[index].X;
-                var end = index + 1 < run.Result.Points.Length ? run.Result.Points[index + 1].X : run.Result.Width;
-                if (positions.TryGetValue(start, out var bounds))
-                {
-                    positions[start] = new(Math.Min(bounds.Start, x), Math.Max(bounds.End, end));
-                }
-                else
-                {
-                    positions.Add(start, new(x, end));
-                }
-            }
-
-            var logical = new List<KeyValuePair<int, ClusterBounds>>(positions);
-            for (var index = 0; index < logical.Count; index++)
-            {
-                var entry = logical[index];
-                var end = index + 1 < logical.Count ? logical[index + 1].Key : run.Length;
-                clusters.Add(new(run.Start + entry.Key, end - entry.Key, run.X + entry.Value.Start, Math.Max(0, entry.Value.End - entry.Value.Start), IsRightToLeft));
-            }
+            return BuildClusters(text);
         }
 
-        return clusters;
+        var clusters = Volatile.Read(ref _retainedClusters);
+        if (clusters is null)
+        {
+            clusters = BuildClusters(text);
+            clusters = Interlocked.CompareExchange(ref _retainedClusters, clusters, null) ?? clusters;
+        }
+
+        // Each caller continues to own its returned list, even when layout data was shared.
+        return new(clusters);
     }
 
     /// <summary>Gets the glyph identifiers of every run, in run order and, within a run, in visual order.</summary>
@@ -282,10 +272,10 @@ internal sealed partial class SkiaTextLayout : IDisposable
     /// <param name="text">The complete text run.</param>
     /// <param name="fontSize">The font size.</param>
     /// <param name="request">The requested font.</param>
+    /// <param name="resolved">The resolved primary face.</param>
     /// <param name="rightToLeft">The forced direction, or null to guess it from the text.</param>
-    private void Initialize(string text, double fontSize, Typeface request, bool? rightToLeft)
+    private void Initialize(string text, double fontSize, Typeface request, SkiaResolvedFont resolved, bool? rightToLeft)
     {
-        var resolved = SkiaFontProvider.ResolveFont(request);
         using var primary = resolved.CreateFont((float)fontSize);
         Ascent = -primary.Metrics.Ascent;
         _descent = primary.Metrics.Descent;
@@ -302,6 +292,7 @@ internal sealed partial class SkiaTextLayout : IDisposable
         IsRightToLeft = direction.Direction == HarfBuzzSharp.Direction.RightToLeft;
         if (SkiaFontProvider.Covers(primary, text))
         {
+            _isSinglePrimaryRun = true;
             _runs.Add(new(0, text.Length, resolved, SkiaShapingCache.Shared.Shape(text, direction, primary, true, _features, _featureKey), 0));
         }
         else

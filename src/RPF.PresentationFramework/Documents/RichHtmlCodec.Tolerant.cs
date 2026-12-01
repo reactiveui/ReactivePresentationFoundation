@@ -35,8 +35,7 @@ internal static partial class RichHtmlCodec
             throw new FormatException("The HTML fragment exceeds the size limit.");
         }
 
-        var root = RichHtmlImporter.Import(ExtractFragment(bytes));
-        var document = RichXamlCodec.ReadTree(root, ReadImage);
+        var document = RichHtmlImporter.Import(ExtractFragment(bytes));
         if (string.IsNullOrWhiteSpace(document.PlainText))
         {
             throw new FormatException("The HTML fragment holds no content.");
@@ -46,17 +45,20 @@ internal static partial class RichHtmlCodec
         return document;
     }
 
-    /// <summary>Tests whether a source is an embedded image that RPF decodes.</summary>
+    /// <summary>Decodes one embedded image without reading remote or local files.</summary>
     /// <param name="source">The image source.</param>
+    /// <param name="bitmap">The decoded bitmap when available.</param>
     /// <returns>Whether the source is a PNG or JPEG data URI that decodes.</returns>
-    internal static bool CanDecodeImage(string source)
+    internal static bool TryReadEmbeddedImage(string source, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out Media.Imaging.BitmapSource? bitmap)
     {
         try
         {
-            return ReadImage(source.Trim()).PixelWidth > 0;
+            bitmap = ReadImage(source.Trim());
+            return bitmap.PixelWidth > 0;
         }
         catch (Exception exception) when (exception is NotSupportedException or FormatException or ArgumentException or InvalidOperationException or IOException or OverflowException)
         {
+            bitmap = null;
             return false;
         }
     }

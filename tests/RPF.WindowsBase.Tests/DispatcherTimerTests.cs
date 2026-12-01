@@ -12,6 +12,34 @@ public sealed class DispatcherTimerTests
     /// <summary>The explicitly advanced timer interval.</summary>
     private static readonly TimeSpan Cadence = TimeSpan.FromMilliseconds(10);
 
+    /// <summary>A presentation wait observes timer deadlines and wakes after a post.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task PresentationWaitTracksTimerDeadlineAndPostedWork()
+    {
+        var clock = new ManualClock();
+        var dispatcher = new Dispatcher(clock);
+        var signalCount = 0;
+        dispatcher.SetPresentationWake(() => signalCount++);
+        var timer = new DispatcherTimer(DispatcherPriority.Normal, dispatcher) { Interval = Cadence };
+        timer.Start();
+
+        var beforeDue = dispatcher.GetPresentationWaitTimeout();
+        clock.Advance(Cadence);
+        var whenDue = dispatcher.GetPresentationWaitTimeout();
+        timer.Stop();
+        var withoutWork = dispatcher.GetPresentationWaitTimeout();
+        _ = dispatcher.BeginInvoke(static () => { });
+        var queuedWork = dispatcher.GetPresentationWaitTimeout();
+        dispatcher.SetPresentationWake(null);
+
+        await Assert.That(beforeDue).IsEqualTo((int)Cadence.TotalMilliseconds);
+        await Assert.That(whenDue).IsEqualTo(0);
+        await Assert.That(withoutWork).IsEqualTo(Timeout.Infinite);
+        await Assert.That(queuedWork).IsEqualTo(0);
+        await Assert.That(signalCount).IsEqualTo(1);
+    }
+
     /// <summary>Repeated due checks retain only one inactive queued tick until cancellation.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

@@ -1,9 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-using System.Globalization;
 using System.Text;
-using System.Xml.Linq;
 using AngleSharp.Dom;
 
 namespace System.Windows.Documents;
@@ -17,7 +15,7 @@ internal sealed partial class RichHtmlImporter
     /// <summary>The flow text decoration that strikes text through.</summary>
     private const string StrikethroughValue = "Strikethrough";
 
-    /// <summary>The XAML inline element of the tags that map to one.</summary>
+    /// <summary>The flow inline element of the tags that map to one.</summary>
     private static readonly Dictionary<string, string> InlineNames = new(StringComparer.Ordinal)
     {
         ["b"] = nameof(Bold),
@@ -46,15 +44,20 @@ internal sealed partial class RichHtmlImporter
         ["mark"] = (nameof(TextElement.Background), MarkColor),
     };
 
-    /// <summary>Creates the XAML inline of an HTML element with the formatting its tag implies.</summary>
+    /// <summary>Creates the flow inline of an HTML element with the formatting its tag implies.</summary>
     /// <param name="element">The HTML element.</param>
-    /// <returns>The XAML inline.</returns>
-    private static XElement CreateInline(IElement element)
+    /// <returns>The flow inline.</returns>
+    private static Span CreateInline(IElement element)
     {
         var tag = element.LocalName;
         if (InlineNames.TryGetValue(tag, out var name))
         {
-            return Xaml(name);
+            return name switch
+            {
+                nameof(Bold) => InitializeInline(new Bold()),
+                nameof(Italic) => InitializeInline(new Italic()),
+                _ => InitializeInline(new Underline()),
+            };
         }
 
         if (tag == "a")
@@ -67,10 +70,10 @@ internal sealed partial class RichHtmlImporter
             return CreateFont(element);
         }
 
-        var span = Xaml(nameof(Span));
+        var span = InitializeInline(new Span());
         if (TagFormatting.TryGetValue(tag, out var formatting))
         {
-            span.SetAttributeValue(formatting.Name, formatting.Value);
+            RichHtmlStyle.SetFormatting(span, formatting.Name, formatting.Value);
         }
 
         return span;
@@ -79,18 +82,18 @@ internal sealed partial class RichHtmlImporter
     /// <summary>Creates the hyperlink of an anchor, or a span when its destination is unusable.</summary>
     /// <param name="element">The HTML anchor.</param>
     /// <returns>The hyperlink or span.</returns>
-    private static XElement CreateAnchor(IElement element)
+    private static Span CreateAnchor(IElement element)
     {
         if (element.GetAttribute("href") is not { } href || !TryNavigationUri(href, out var uri))
         {
-            return Xaml(nameof(Span));
+            return InitializeInline(new Span());
         }
 
-        var link = Xaml(nameof(Hyperlink));
-        link.SetAttributeValue("NavigateUri", uri);
+        var link = InitializeInline(new Hyperlink());
+        link.NavigateUri = uri;
         if (element.GetAttribute("target") is { Length: > 0 } name)
         {
-            link.SetAttributeValue("TargetName", RichHtmlStyle.XmlSafe(name));
+            link.TargetName = RichHtmlStyle.XmlSafe(name);
         }
 
         return link;
@@ -98,23 +101,23 @@ internal sealed partial class RichHtmlImporter
 
     /// <summary>Creates the span of a legacy font element.</summary>
     /// <param name="element">The HTML font element.</param>
-    /// <returns>The XAML span.</returns>
-    private static XElement CreateFont(IElement element)
+    /// <returns>The flow span.</returns>
+    private static Span CreateFont(IElement element)
     {
-        var span = Xaml(nameof(Span));
+        var span = InitializeInline(new Span());
         if (element.GetAttribute("color") is { } color && RichHtmlStyle.TryColor(color, out var foreground))
         {
-            span.SetAttributeValue(nameof(TextElement.Foreground), foreground);
+            RichHtmlStyle.SetFormatting(span, nameof(TextElement.Foreground), foreground);
         }
 
         if (element.GetAttribute("face") is { } face && RichHtmlStyle.TryFontFamily(face, out var family))
         {
-            span.SetAttributeValue(nameof(FontFamily), family);
+            span.FontFamily = new(family);
         }
 
         if (element.GetAttribute("size") is { } size && RichHtmlStyle.TryLegacyFontSize(size, out var pixels))
         {
-            span.SetAttributeValue(nameof(TextElement.FontSize), pixels.ToString(CultureInfo.InvariantCulture));
+            span.FontSize = pixels;
         }
 
         return span;
@@ -124,13 +127,13 @@ internal sealed partial class RichHtmlImporter
     /// <param name="href">The href attribute.</param>
     /// <param name="uri">The destination text.</param>
     /// <returns>Whether the destination is relative, HTTP, HTTPS or mailto.</returns>
-    private static bool TryNavigationUri(string href, out string uri)
+    private static bool TryNavigationUri(string href, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out Uri? uri)
     {
-        uri = string.Empty;
+        uri = null;
         try
         {
-            uri = RichXamlCodec.ReadNavigationUri(RichHtmlStyle.XmlSafe(href.Trim())).OriginalString;
-            return uri.Length != 0;
+            uri = RichXamlCodec.ReadNavigationUri(RichHtmlStyle.XmlSafe(href.Trim()));
+            return uri.OriginalString.Length != 0;
         }
         catch (Exception exception) when (exception is FormatException or UriFormatException or ArgumentException)
         {
@@ -140,43 +143,44 @@ internal sealed partial class RichHtmlImporter
 
     /// <summary>Adds an embedded image, or nothing when the source is not an image RPF decodes.</summary>
     /// <param name="element">The HTML image.</param>
-    /// <param name="target">The XAML destination.</param>
-    private static void AddImage(IElement element, XElement target)
+    /// <param name="target">The destination inlines.</param>
+    private static void AddImage(IElement element, InlineCollection target)
     {
-        if (element.GetAttribute("src") is not { } source || !RichHtmlCodec.CanDecodeImage(source))
+        if (element.GetAttribute("src") is not { } source || !RichHtmlCodec.TryReadEmbeddedImage(source, out var bitmap))
         {
             return;
         }
 
-        var image = Xaml(nameof(Controls.Image));
-        image.SetAttributeValue(nameof(Controls.Image.Source), source.Trim());
-        SetDimension(element, image, "width", nameof(Controls.Image.Width));
-        SetDimension(element, image, "height", nameof(Controls.Image.Height));
-        var container = Xaml(nameof(InlineUIContainer));
-        container.Add(image);
-        target.Add(container);
+        var image = new Image { Source = bitmap };
+        if (element.GetAttribute("width") is { } width && RichHtmlStyle.TryLength(width, out var pixelWidth))
+        {
+            image.Width = pixelWidth;
+        }
+
+        if (element.GetAttribute("height") is { } height && RichHtmlStyle.TryLength(height, out var pixelHeight))
+        {
+            image.Height = pixelHeight;
+        }
+
+        target.Add(InitializeInline(new InlineUIContainer(image)));
     }
 
-    /// <summary>Copies a valid image dimension.</summary>
-    /// <param name="element">The HTML image.</param>
-    /// <param name="image">The XAML image.</param>
-    /// <param name="attribute">The HTML attribute.</param>
-    /// <param name="property">The XAML property.</param>
-    private static void SetDimension(IElement element, XElement image, string attribute, string property)
+    /// <summary>Applies the theme style before assigning explicit HTML formatting.</summary>
+    /// <typeparam name="TInline">The built-in inline type.</typeparam>
+    /// <param name="inline">The detached inline.</param>
+    /// <returns>The initialized inline.</returns>
+    private static TInline InitializeInline<TInline>(TInline inline)
+        where TInline : Inline
     {
-        if (element.GetAttribute(attribute) is not { } value || !RichHtmlStyle.TryLength(value, out var pixels))
-        {
-            return;
-        }
-
-        image.SetAttributeValue(property, pixels.ToString(CultureInfo.InvariantCulture));
+        inline.CompleteInitialization();
+        return inline;
     }
 
     /// <summary>Adds text, collapsing whitespace as HTML renders it unless it is preserved.</summary>
-    /// <param name="target">The XAML destination.</param>
+    /// <param name="target">The destination inlines.</param>
     /// <param name="value">The text.</param>
     /// <param name="preserve">Whether whitespace and line breaks are kept.</param>
-    private static void AddText(XElement target, string value, bool preserve)
+    private static void AddText(InlineCollection target, string value, bool preserve)
     {
         var text = RichHtmlStyle.XmlSafe(value);
         if (preserve)
@@ -186,7 +190,7 @@ internal sealed partial class RichHtmlImporter
         }
 
         text = CollapseWhitespace(text);
-        if (target.LastNode is null or XElement { Name.LocalName: nameof(LineBreak) })
+        if (target.LastInline is null or LineBreak)
         {
             text = text.TrimStart(' ');
         }
@@ -196,25 +200,25 @@ internal sealed partial class RichHtmlImporter
             return;
         }
 
-        target.Add(new XText(text));
+        target.Add(new Run(text));
     }
 
     /// <summary>Adds text that keeps its spaces, turning line breaks into line break elements.</summary>
-    /// <param name="target">The XAML destination.</param>
+    /// <param name="target">The destination inlines.</param>
     /// <param name="text">The text.</param>
-    private static void AddPreformatted(XElement target, string text)
+    private static void AddPreformatted(InlineCollection target, string text)
     {
         var lines = text.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n').Split('\n');
         for (var index = 0; index < lines.Length; index++)
         {
             if (index > 0)
             {
-                target.Add(Xaml(nameof(LineBreak)));
+                target.Add(InitializeInline(new LineBreak()));
             }
 
             if (lines[index].Length != 0)
             {
-                target.Add(new XText(lines[index]));
+                target.Add(new Run(lines[index]));
             }
         }
     }
@@ -242,10 +246,10 @@ internal sealed partial class RichHtmlImporter
 
     /// <summary>Converts the children of an element as inline content.</summary>
     /// <param name="source">The HTML parent.</param>
-    /// <param name="target">The XAML destination.</param>
+    /// <param name="target">The destination inlines.</param>
     /// <param name="depth">The nesting depth.</param>
     /// <param name="preserve">Whether whitespace is preserved.</param>
-    private void ReadInlines(INode source, XElement target, int depth, bool preserve)
+    private void ReadInlines(INode source, InlineCollection target, int depth, bool preserve)
     {
         foreach (var child in source.ChildNodes)
         {
@@ -255,10 +259,10 @@ internal sealed partial class RichHtmlImporter
 
     /// <summary>Converts one node as inline content.</summary>
     /// <param name="source">The HTML node.</param>
-    /// <param name="target">The XAML destination.</param>
+    /// <param name="target">The destination inlines.</param>
     /// <param name="depth">The nesting depth.</param>
     /// <param name="preserve">Whether whitespace is preserved.</param>
-    private void ReadInline(INode source, XElement target, int depth, bool preserve)
+    private void ReadInline(INode source, InlineCollection target, int depth, bool preserve)
     {
         if (source is IText text)
         {
@@ -280,7 +284,7 @@ internal sealed partial class RichHtmlImporter
         var tag = element.LocalName;
         if (tag == "br")
         {
-            target.Add(Xaml(nameof(LineBreak)));
+            target.Add(InitializeInline(new LineBreak()));
             return;
         }
 
@@ -300,22 +304,22 @@ internal sealed partial class RichHtmlImporter
 
     /// <summary>Converts an element with inline or flattened block content.</summary>
     /// <param name="element">The HTML element.</param>
-    /// <param name="target">The XAML destination.</param>
+    /// <param name="target">The destination inlines.</param>
     /// <param name="depth">The nesting depth.</param>
     /// <param name="preserve">Whether whitespace is preserved.</param>
-    private void ReadInlineElement(IElement element, XElement target, int depth, bool preserve)
+    private void ReadInlineElement(IElement element, InlineCollection target, int depth, bool preserve)
     {
         preserve |= RichHtmlStyle.PreservesWhitespace(element);
         if (IsBlock(element))
         {
             ReadInlines(element, target, depth + 1, preserve || element.LocalName == PreTag);
-            target.Add(Xaml(nameof(LineBreak)));
+            target.Add(InitializeInline(new LineBreak()));
             return;
         }
 
         var node = CreateInline(element);
-        RichHtmlStyle.Apply(element, node, false);
+        _ = RichHtmlStyle.Apply(element, node, false);
+        ReadInlines(element, node.Inlines, depth + 1, preserve);
         target.Add(node);
-        ReadInlines(element, node, depth + 1, preserve);
     }
 }

@@ -172,6 +172,9 @@ public partial class RichTextBox
     /// <summary>Provides RichLayoutBuilder.</summary>
     private sealed partial class RichLayoutBuilder
     {
+        /// <summary>The symbol positions captured for the current layout pass.</summary>
+        private readonly Documents.TextSymbolSnapshot _symbols;
+
         /// <summary>Stores document.</summary>
         private readonly Documents.FlowDocument _document;
 
@@ -228,14 +231,23 @@ public partial class RichTextBox
 
         /// <summary>Initializes a new instance of the <see cref = "RichLayoutBuilder"/> class.</summary>
         /// <param name = "document">The document value.</param>
+        /// <param name="symbols">The symbol positions captured for the layout.</param>
         /// <param name = "width">The width value.</param>
         /// <param name="isCurrent">The publication authority check.</param>
         /// <param name="firstLine">The identity of the first visual line.</param>
         /// <param name="exclusions">The areas of floaters and figures that text flows around, relative to the content of the paragraph, or null.</param>
         /// <param name="anchors">The host that lays out the floaters and figures that are anchored in the text, or null when there are none.</param>
-        internal RichLayoutBuilder(Documents.FlowDocument document, double width, Func<bool> isCurrent, int firstLine, Documents.FlowExclusion[]? exclusions = null, IAnchorHost? anchors = null)
+        internal RichLayoutBuilder(
+            Documents.FlowDocument document,
+            Documents.TextSymbolSnapshot symbols,
+            double width,
+            Func<bool> isCurrent,
+            int firstLine,
+            Documents.FlowExclusion[]? exclusions = null,
+            IAnchorHost? anchors = null)
         {
             _document = document;
+            _symbols = symbols;
             _isCurrent = isCurrent;
             _width = width;
             _baseLineHeight = document.FontSize * RichLineHeightRatio;
@@ -447,7 +459,7 @@ public partial class RichTextBox
         /// <param name="terminalParagraph">Whether this is the document's terminal paragraph break.</param>
         private void AppendSegment(Documents.FlowDocument.DocumentSegment segment, bool terminalParagraph)
         {
-            var symbolStart = _document.GetSymbolSnapshot().GetElementOffsets(segment.Element).ContentStart;
+            var symbolStart = _symbols.GetElementOffsets(segment.Element).ContentStart;
             var collection = segment.Element is Documents.Run ? segment.Element.TextEffects : null;
             if (collection is null || collection.Count == 0)
             {

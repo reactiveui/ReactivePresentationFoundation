@@ -74,10 +74,19 @@ internal static class PlatformWpfBootstrap
 
     /// <summary>Provides rust presentation host factory behavior.</summary>
     /// <param name="backend">The native window services each host uses.</param>
-    internal sealed class RustPresentationHostFactory(INativeWindowBackend backend) : IPresentationHostFactory, IHiddenWindowHostFactory
+    internal sealed class RustPresentationHostFactory(INativeWindowBackend backend) : IPresentationHostFactory, IHiddenWindowHostFactory, IPresentationEventLoop
     {
         /// <summary>Shares one GPU context between the windows of the thread that creates the first window.</summary>
         private readonly GpuRendering _gpu = new();
+
+        /// <inheritdoc />
+        public bool SupportsEventWait => backend is IPresentationEventLoop { SupportsEventWait: true };
+
+        /// <inheritdoc />
+        public void WaitForPresentationWork(int timeoutMilliseconds) => (backend as IPresentationEventLoop)?.WaitForPresentationWork(timeoutMilliseconds);
+
+        /// <inheritdoc />
+        public void SignalPresentationWork() => (backend as IPresentationEventLoop)?.SignalPresentationWork();
 
         /// <summary>Performs the create operation.</summary>
         /// <param name="window">The window value.</param>

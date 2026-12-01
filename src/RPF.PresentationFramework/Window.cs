@@ -788,7 +788,11 @@ public partial class Window : ContentControl
     /// <summary>Performs the handle invalidated operation.</summary>
     /// <param name = "sender">The sender value.</param>
     /// <param name = "args">The args value.</param>
-    private void HandleInvalidated(object? sender, EventArgs args) => _host?.Invalidate();
+    private void HandleInvalidated(object? sender, EventArgs args)
+    {
+        _host?.Invalidate();
+        Dispatcher.WakePresentationLoop();
+    }
 
     /// <summary>Owns a host shutdown backstop with a weak reference to its optional surviving Window.</summary>
     private sealed class DispatcherHostRegistration

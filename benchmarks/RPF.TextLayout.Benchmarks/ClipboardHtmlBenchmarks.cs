@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.Text;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Documents;
 using AngleSharp.Html.Parser;
 using BenchmarkDotNet.Attributes;
@@ -32,6 +33,7 @@ public class ClipboardHtmlBenchmarks
     [GlobalSetup]
     public void Setup()
     {
+        Clipboard.Backend = new BenchmarkClipboard();
         var builder = new StringBuilder(Fragment.Length * Fragments);
         for (var index = 0; index < Fragments; index++)
         {
@@ -64,6 +66,17 @@ public class ClipboardHtmlBenchmarks
         return document.Blocks.Count;
     }
 
+    /// <summary>Pastes the formatted HTML through the editor's tolerant clipboard path.</summary>
+    /// <returns>The number of materialized blocks.</returns>
+    [Benchmark]
+    public int PasteClipboardHtml()
+    {
+        var editor = new RichTextBox { IsUndoEnabled = false };
+        Clipboard.SetDataObject(new DataObject(DataFormats.Html, _html));
+        editor.Paste();
+        return editor.Document.Blocks.Count;
+    }
+
     /// <summary>Saves the prepared rich text through the public codec.</summary>
     /// <returns>The number of bytes serialized.</returns>
     [Benchmark]
@@ -80,5 +93,21 @@ public class ClipboardHtmlBenchmarks
     {
         using var stream = new MemoryStream(_encoded, writable: false);
         new TextRange(document.ContentStart, document.ContentEnd).Load(stream, DataFormats.Html);
+    }
+
+    /// <summary>Supplies the clipboard payload without desktop or clipboard-manager overhead.</summary>
+    private sealed class BenchmarkClipboard : IClipboardBackend
+    {
+        /// <summary>The currently published payload.</summary>
+        private IDataObject _data = new DataObject();
+
+        /// <inheritdoc/>
+        public IDataObject GetDataObject() => _data;
+
+        /// <inheritdoc/>
+        public void SetDataObject(IDataObject data, bool copy) => _data = data;
+
+        /// <inheritdoc/>
+        public void Clear() => _data = new DataObject();
     }
 }
