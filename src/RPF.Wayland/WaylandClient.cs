@@ -72,6 +72,9 @@ internal sealed partial class WaylandClient : IDisposable
     /// <summary>The optional foreign-surface exporter, bound on first use.</summary>
     private XdgExporter? _exporter;
 
+    /// <summary>The optional GPU buffer importer.</summary>
+    private ZwpLinuxDmabuf? _dmabuf;
+
     /// <summary>The text input protocol state of the seat, created on first use.</summary>
     private WaylandTextInput? _textInput;
 
@@ -296,6 +299,19 @@ internal sealed partial class WaylandClient : IDisposable
     /// <param name="interfaceName">The interface name.</param>
     /// <returns>The bound version, or zero when the global was not bound.</returns>
     internal uint BoundVersion(string interfaceName) => _boundVersions.GetValueOrDefault(interfaceName);
+
+    /// <summary>Binds the optional DMA-BUF global and consumes its advertised format pairs.</summary>
+    /// <returns>The manager, or null when the compositor cannot import DMA-BUFs.</returns>
+    internal ZwpLinuxDmabuf? GetDmaBufferManager()
+    {
+        if (_dmabuf is null && TryBindGlobal("zwp_linux_dmabuf_v1"u8, ZwpLinuxDmabuf.InterfaceName, ZwpLinuxDmabuf.Version, static connection => new ZwpLinuxDmabuf(connection), out var manager))
+        {
+            _dmabuf = manager;
+            Connection.Roundtrip();
+        }
+
+        return _dmabuf;
+    }
 
     /// <summary>Gets the clipboard, or null when the compositor offers no data device.</summary>
     /// <returns>The clipboard.</returns>

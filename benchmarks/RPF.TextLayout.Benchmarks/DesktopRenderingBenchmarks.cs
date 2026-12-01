@@ -22,6 +22,9 @@ public class DesktopRenderingBenchmarks
     /// <summary>The maximum wait for compositor feedback.</summary>
     private static readonly TimeSpan PresentTimeout = TimeSpan.FromSeconds(5);
 
+    /// <summary>The direct presentation result, when supported by the build under test.</summary>
+    private static readonly PropertyInfo? NativeGpuFrame = typeof(PlatformWpfWindow).GetProperty("PresentedNativeGpuFrame", BindingFlags.Instance | BindingFlags.NonPublic);
+
     /// <summary>The representative dark and light update states.</summary>
     private readonly Border _content = new() { Background = Brushes.CornflowerBlue };
 
@@ -37,6 +40,9 @@ public class DesktopRenderingBenchmarks
 
     /// <summary>Gets whether the measured window allocated a GPU surface.</summary>
     internal bool HasGpuSurface => typeof(PlatformWpfWindow).GetField("_gpuSurface", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(_host) is not null;
+
+    /// <summary>Gets whether the compositor received a GPU buffer directly.</summary>
+    internal bool HasDirectGpuFrame => NativeGpuFrame?.GetValue(_host) is true;
 
     /// <summary>Shows and presents a new window for cold-process comparisons.</summary>
     /// <returns>The number of observed presentations.</returns>
@@ -62,6 +68,11 @@ public class DesktopRenderingBenchmarks
         LinuxWpfBootstrap.Initialize();
         _window = NewWindow(_content);
         _host = Show(_window);
+        if (Environment.GetEnvironmentVariable("RPF_BENCHMARK_REQUIRE_DMABUF") == "1" && !HasDirectGpuFrame)
+        {
+            CloseWindow();
+            throw new InvalidOperationException("The compositor did not accept direct GPU frames.");
+        }
     }
 
     /// <summary>Closes the retained window on its owner thread.</summary>

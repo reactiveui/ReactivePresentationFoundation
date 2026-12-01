@@ -27,6 +27,12 @@ internal sealed class GpuRendering
     /// <summary>The shared context, or null when none could be created.</summary>
     private GpuContext? _context;
 
+    /// <summary>Gets whether window presentation may use GPU rendering.</summary>
+    internal bool IsEnabled { get; } = !string.Equals(Environment.GetEnvironmentVariable(RendererVariable), Cpu, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Gets whether the renderer may use a software GPU implementation.</summary>
+    internal bool AllowSoftware { get; } = string.Equals(Environment.GetEnvironmentVariable(RendererVariable), Gpu, StringComparison.OrdinalIgnoreCase);
+
     /// <summary>Returns the context for a window created on the current thread.</summary>
     /// <returns>The shared context, or <see langword="null"/> to render on the CPU.</returns>
     internal GpuContext? ForCurrentThread()
@@ -35,19 +41,9 @@ internal sealed class GpuRendering
         {
             _attempted = true;
             _ownerThread = Environment.CurrentManagedThreadId;
-            _context = TryCreateContext();
+            _context = IsEnabled ? GpuContextFactory.TryCreate(AllowSoftware) : null;
         }
 
         return _ownerThread == Environment.CurrentManagedThreadId ? _context : null;
-    }
-
-    /// <summary>Creates the context the environment allows.</summary>
-    /// <returns>The context, or null for CPU rendering.</returns>
-    private static GpuContext? TryCreateContext()
-    {
-        var mode = Environment.GetEnvironmentVariable(RendererVariable);
-        return string.Equals(mode, Cpu, StringComparison.OrdinalIgnoreCase)
-            ? null
-            : GpuContextFactory.TryCreate(string.Equals(mode, Gpu, StringComparison.OrdinalIgnoreCase));
     }
 }

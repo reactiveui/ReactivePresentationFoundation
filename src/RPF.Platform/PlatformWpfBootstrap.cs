@@ -85,7 +85,7 @@ internal static class PlatformWpfBootstrap
         public IWindowHost Create(Window window)
         {
             InputLanguageRegistration.EnsureRegistered(backend);
-            return new PlatformWpfWindow(window, backend, _gpu.ForCurrentThread());
+            return new PlatformWpfWindow(window, backend, null, _gpu);
         }
 
         /// <inheritdoc />
@@ -98,7 +98,7 @@ internal static class PlatformWpfBootstrap
             }
 
             InputLanguageRegistration.EnsureRegistered(backend);
-            var host = new PlatformWpfWindow(window, backend, _gpu.ForCurrentThread());
+            var host = new PlatformWpfWindow(window, backend, null, _gpu);
             try
             {
                 host.PrepareHidden(new System.Windows.Interop.WindowInteropHelper(window).Owner);

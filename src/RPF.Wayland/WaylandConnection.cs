@@ -18,11 +18,11 @@ internal sealed unsafe class WaylandConnection : IDisposable
     /// <summary>The id of the singleton display object.</summary>
     internal const uint DisplayId = 1;
 
+    /// <summary>The first id the compositor allocates for server-created objects.</summary>
+    internal const uint FirstServerId = 0xFF000000;
+
     /// <summary>The default socket name when WAYLAND_DISPLAY is unset.</summary>
     private const string DefaultSocketName = "wayland-0";
-
-    /// <summary>The first id the compositor allocates for server-created objects.</summary>
-    private const uint FirstServerId = 0xFF000000;
 
     /// <summary>The first id a client may allocate, after the display.</summary>
     private const uint FirstClientId = 2;

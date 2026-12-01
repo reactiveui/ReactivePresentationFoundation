@@ -74,6 +74,9 @@ public static class LinuxSystemColors
         /// <summary>The native work budget per dispatcher tick.</summary>
         private const int NativeEventBurst = 32;
 
+        /// <summary>Runs the signal handler after GTK's default style handler.</summary>
+        private const int ConnectAfter = 1;
+
         /// <summary>Protects cleanup retained after an application's dispatcher has already finished.</summary>
         private static readonly Lock CleanupGate = new();
 
@@ -88,6 +91,21 @@ public static class LinuxSystemColors
 
         /// <summary>The hidden widget supplying a theme style context.</summary>
         private readonly nint _widget;
+
+        /// <summary>Keeps the native signal delegate alive until disconnected.</summary>
+        private readonly StyleUpdatedHandler _styleUpdated;
+
+        /// <summary>The hidden widget's style-update subscription.</summary>
+        private readonly nuint _styleSignal;
+
+        /// <summary>The borrowed settings object that reports theme preference changes.</summary>
+        private readonly nint _settings;
+
+        /// <summary>Keeps the settings callback alive while connected.</summary>
+        private readonly SettingsChangedHandler _settingsChanged;
+
+        /// <summary>The preference change subscription.</summary>
+        private readonly nuint _settingsSignal;
 
         /// <summary>Collects the next palette without mutating a snapshot visible to callers.</summary>
         private readonly Dictionary<string, Color> _scratchColors = [with(capacity: GtkSystemColorRoles.Mappings.Length, comparer: StringComparer.Ordinal)];
@@ -104,6 +122,9 @@ public static class LinuxSystemColors
         /// <summary>Prevents native pump reentrancy when GTK dispatches managed callbacks.</summary>
         private bool _pumping;
 
+        /// <summary>Whether GTK invalidated the published palette since the last capture.</summary>
+        private bool _paletteDirty;
+
         /// <summary>Prevents refreshes and queued notifications after application shutdown.</summary>
         private int _stopped;
 
@@ -116,9 +137,18 @@ public static class LinuxSystemColors
         {
             _dispatcher = dispatcher;
             _lookup = LookupColor;
+            _styleUpdated = OnStyleUpdated;
+            _settingsChanged = OnSettingsChanged;
             _widget = GtkNative.CreateWindow(0);
             try
             {
+                _styleSignal = NativeMethods.Connect(_widget, "style-updated", Marshal.GetFunctionPointerForDelegate(_styleUpdated), 0, 0, ConnectAfter);
+                _settings = NativeMethods.GetDefaultGtkSettings();
+                if (_settings != 0)
+                {
+                    _settingsSignal = NativeMethods.Connect(_settings, "notify", Marshal.GetFunctionPointerForDelegate(_settingsChanged), 0, 0, ConnectAfter);
+                }
+
                 _ = Refresh();
                 _timer.Tick += OnTick;
                 _timer.Start();
@@ -129,6 +159,19 @@ public static class LinuxSystemColors
                 throw;
             }
         }
+
+        /// <summary>Matches GtkWidget's style-updated signal.</summary>
+        /// <param name="widget">The styled widget.</param>
+        /// <param name="data">The unused signal data.</param>
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate void StyleUpdatedHandler(nint widget, nint data);
+
+        /// <summary>Matches GtkSettings' GObject notify signal.</summary>
+        /// <param name="settings">The settings object.</param>
+        /// <param name="property">The changed property.</param>
+        /// <param name="data">The unused signal data.</param>
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate void SettingsChangedHandler(nint settings, nint property, nint data);
 
         /// <inheritdoc />
         public bool TryGetColor(string name, out Color color) => Volatile.Read(ref _colors).TryGetValue(name, out color);
@@ -229,6 +272,17 @@ public static class LinuxSystemColors
             return true;
         }
 
+        /// <summary>Marks a palette for capture after the current native event burst.</summary>
+        /// <param name="widget">The widget whose style changed.</param>
+        /// <param name="data">The unused user data.</param>
+        private void OnStyleUpdated(nint widget, nint data) => _paletteDirty = true;
+
+        /// <summary>Marks the palette dirty when settings change, even for an unmapped widget.</summary>
+        /// <param name="settings">The settings object.</param>
+        /// <param name="property">The changed property.</param>
+        /// <param name="data">The unused signal data.</param>
+        private void OnSettingsChanged(nint settings, nint property, nint data) => _paletteDirty = true;
+
         /// <summary>Pumps a bounded native burst on the GTK owner thread.</summary>
         /// <param name="sender">The timer.</param>
         /// <param name="args">The event data.</param>
@@ -251,14 +305,21 @@ public static class LinuxSystemColors
                     }
                 }
 
-                if (Volatile.Read(ref _stopped) == 0 && Refresh() && Interlocked.CompareExchange(ref _notificationPending, 1, 0) == 0)
-                {
-                    _ = _dispatcher.BeginInvoke(NotifyChanged);
-                }
+                RefreshIfDirty();
             }
             finally
             {
                 _pumping = false;
+            }
+        }
+
+        /// <summary>Captures changes coalesced during the native pump.</summary>
+        private void RefreshIfDirty()
+        {
+            if (Volatile.Read(ref _stopped) == 0 && (_paletteDirty || _styleSignal == 0) &&
+                Refresh() && Interlocked.CompareExchange(ref _notificationPending, 1, 0) == 0)
+            {
+                _ = _dispatcher.BeginInvoke(NotifyChanged);
             }
         }
 
@@ -279,6 +340,7 @@ public static class LinuxSystemColors
         /// <returns>Whether any role changed.</returns>
         private bool Refresh()
         {
+            _paletteDirty = false;
             _styleContext = GtkNative.GetStyleContext(_widget);
             GtkSystemColorRoles.Capture(_lookup, _scratchColors);
             if (SameColors(_colors, _scratchColors))
@@ -302,6 +364,16 @@ public static class LinuxSystemColors
         {
             _timer.Stop();
             _timer.Tick -= OnTick;
+            if (_styleSignal != 0)
+            {
+                NativeMethods.Disconnect(_widget, _styleSignal);
+            }
+
+            if (_settingsSignal != 0)
+            {
+                NativeMethods.Disconnect(_settings, _settingsSignal);
+            }
+
             NativeMethods.Destroy(_widget);
         }
     }

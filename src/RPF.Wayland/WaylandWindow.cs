@@ -218,6 +218,9 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
     /// <summary>Gets whether the window is open.</summary>
     internal bool IsOpen { get; private set; }
 
+    /// <summary>Gets whether the window blends its framebuffer with the desktop.</summary>
+    internal bool UsesAlpha => _chrome.Transparent;
+
     /// <summary>Gets whether the window has keyboard activation.</summary>
     internal bool IsActive { get; private set; }
 
@@ -455,18 +458,27 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
 
         ReadOnlySpan<byte> frame = new((void*)pixels, _framebuffer.FrameSize);
         frame.CopyTo(_framebuffer.Pixels(slot));
+        CommitFrame(_framebuffer.Submit(slot), width, height);
+        return true;
+    }
+
+    /// <summary>Attaches pixel content already owned by a Wayland buffer.</summary>
+    /// <param name="buffer">The ready-to-display buffer.</param>
+    /// <param name="width">The width in pixels.</param>
+    /// <param name="height">The height in pixels.</param>
+    internal void CommitFrame(WlBuffer buffer, int width, int height)
+    {
         if (_committedScale != Scale)
         {
             _surface.SetBufferScale(Scale);
             _committedScale = Scale;
         }
 
-        _surface.Attach(_framebuffer.Submit(slot));
+        _surface.Attach(buffer);
         _surface.DamageBuffer(0, 0, width, height);
         _surface.Commit();
         RetirePresentedRequests(width, height);
         _client.Connection.Flush();
-        return true;
     }
 
     /// <summary>Applies pending events and generates key repeats.</summary>

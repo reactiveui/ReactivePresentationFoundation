@@ -18,7 +18,15 @@ internal sealed class WlBuffer : WaylandObject
     /// <summary>Initializes a new instance of the <see cref="WlBuffer"/> class.</summary>
     /// <param name="connection">The owning connection.</param>
     internal WlBuffer(WaylandConnection connection)
-        : base(connection, connection.AllocateId())
+        : this(connection, connection.AllocateId())
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="WlBuffer"/> class.</summary>
+    /// <param name="connection">The owning connection.</param>
+    /// <param name="id">The assigned object id.</param>
+    internal WlBuffer(WaylandConnection connection, uint id)
+        : base(connection, id)
     {
     }
 
@@ -30,6 +38,10 @@ internal sealed class WlBuffer : WaylandObject
     {
         var writer = Request(DestroyRequest);
         writer.End();
+        if (Id >= WaylandConnection.FirstServerId)
+        {
+            Connection.Unregister(Id);
+        }
     }
 
     /// <inheritdoc />

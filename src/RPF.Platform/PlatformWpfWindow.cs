@@ -96,6 +96,12 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
     /// <summary>Caches left-button release dispatch without allocating per packet.</summary>
     private readonly Action<NativePointerEvent> _pointerReleased;
 
+    /// <summary>The renderer invoked by the backend while the frame's graphics context is current.</summary>
+    private readonly Action<SKCanvas>? _renderNativeFrame;
+
+    /// <summary>Whether software drivers can be selected for direct presentation.</summary>
+    private readonly bool _allowSoftwareGpu;
+
     /// <summary>Stores the handle.</summary>
     private ulong _handle;
 
@@ -110,6 +116,9 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
 
     /// <summary>Stores the GPU surface frames are drawn on before they are read back into the bitmap.</summary>
     private SKSurface? _gpuSurface;
+
+    /// <summary>Supplies the readback context only if direct presentation is not available.</summary>
+    private GpuRendering? _gpuFallback;
 
     /// <summary>Stores the bitmap.</summary>
     private SKBitmap? _bitmap;
@@ -156,13 +165,21 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
     /// <param name="window">The window value.</param>
     /// <param name="backend">The native window services.</param>
     /// <param name="gpu">The GPU context shared by the windows of this thread, or null to render on the CPU.</param>
-    internal PlatformWpfWindow(Window window, INativeWindowBackend backend, GpuContext? gpu)
+    /// <param name="gpuFallback">The optional context factory for this window's renderer preference.</param>
+    internal PlatformWpfWindow(Window window, INativeWindowBackend backend, GpuContext? gpu, GpuRendering? gpuFallback = null)
     {
         ArgumentNullException.ThrowIfNull(window);
         ArgumentNullException.ThrowIfNull(backend);
         _window = window;
         _backend = backend;
         _gpu = gpu;
+        _gpuFallback = gpuFallback;
+        if (gpuFallback is { IsEnabled: true } && backend is INativeGpuFrameBackend)
+        {
+            _renderNativeFrame = RenderFrame;
+            _allowSoftwareGpu = gpuFallback.AllowSoftware;
+        }
+
         _input = new(window);
         _input.ResetNativeTextInput = ResetNativeTextInput;
         _pointerCanceled = _ => _input.PointerCanceled();
@@ -338,6 +355,9 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
     /// <summary>Gets whether dialog-owner input suppression is active.</summary>
     internal bool IsDialogInputSuppressed => _dialogInputDepth != 0;
 
+    /// <summary>Gets whether the most recent frame was handed directly to the native compositor.</summary>
+    internal bool PresentedNativeGpuFrame { get; private set; }
+
     /// <summary>Gets whether callbacks have left a valid open host to pump.</summary>
     private bool CanPump => IsOpen && _handle != 0 && !_prepared;
 
@@ -463,8 +483,14 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
 
         try
         {
-            Present(state.Width, state.Height);
-            _presentationInvalidation.Complete(state.Width, state.Height);
+            if (Present(state.Width, state.Height))
+            {
+                _presentationInvalidation.Complete(state.Width, state.Height);
+            }
+            else
+            {
+                _presentationInvalidation.Invalidate();
+            }
         }
         catch
         {
@@ -1149,21 +1175,51 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
     /// <summary>Performs the present operation.</summary>
     /// <param name="width">The width value.</param>
     /// <param name="height">The height value.</param>
-    private void Present(uint width, uint height)
+    /// <returns>Whether a new frame reached the window.</returns>
+    private bool Present(uint width, uint height)
     {
+        _window.UpdateLayout();
+        var status = PresentDirect(width, height);
+        if (status == NativeGpuFrameStatus.Presented)
+        {
+            PresentedNativeGpuFrame = true;
+            _bitmap?.Dispose();
+            _bitmap = null;
+            _gpuSurface?.Dispose();
+            _gpuSurface = null;
+            PresentedFrames++;
+            return true;
+        }
+
+        return status != NativeGpuFrameStatus.Busy && PresentWithBitmap(width, height);
+    }
+
+    /// <summary>Tries the preferred GPU handoff without constructing a readback device.</summary>
+    /// <param name="width">The frame width.</param>
+    /// <param name="height">The frame height.</param>
+    /// <returns>The native handoff result.</returns>
+    private NativeGpuFrameStatus PresentDirect(uint width, uint height) =>
+        _renderNativeFrame is not null && _backend is INativeGpuFrameBackend direct
+            ? direct.PresentGpu(_handle, checked((int)width), checked((int)height), _renderNativeFrame, _allowSoftwareGpu)
+            : NativeGpuFrameStatus.Unsupported;
+
+    /// <summary>Renders into the bitmap used by the portable presentation path.</summary>
+    /// <param name="width">The frame width.</param>
+    /// <param name="height">The frame height.</param>
+    /// <returns>Whether the frame was presented.</returns>
+    private bool PresentWithBitmap(uint width, uint height)
+    {
+        PresentedNativeGpuFrame = false;
         if (_bitmap is null || _bitmap.Width != width || _bitmap.Height != height)
         {
             _bitmap?.Dispose();
             _bitmap = new(checked((int)width), checked((int)height), SKColorType.Bgra8888, _window.AllowsTransparency ? SKAlphaType.Premul : SKAlphaType.Opaque);
         }
 
-        _window.UpdateLayout();
         if (!TryRenderOnGpu(_bitmap))
         {
             using var canvas = new SKCanvas(_bitmap);
-            canvas.Clear(SKColors.Transparent);
-            canvas.Scale((float)_scale);
-            _renderer.Render(_window, canvas);
+            RenderFrame(canvas);
             canvas.Flush();
         }
 
@@ -1173,6 +1229,24 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
         }
 
         PresentedFrames++;
+        return true;
+    }
+
+    /// <summary>Draws one frame without retaining its scale transform on a reused canvas.</summary>
+    /// <param name="canvas">The canvas for this frame.</param>
+    private void RenderFrame(SKCanvas canvas)
+    {
+        var saved = canvas.Save();
+        try
+        {
+            canvas.Clear(SKColors.Transparent);
+            canvas.Scale((float)_scale);
+            _renderer.Render(_window, canvas);
+        }
+        finally
+        {
+            canvas.RestoreToCount(saved);
+        }
     }
 
     /// <summary>Draws the frame on the GPU and reads it back into the bitmap that the platform presents.</summary>
@@ -1180,6 +1254,12 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
     /// <returns>Whether the GPU drew the frame; false means the caller must draw it on the CPU.</returns>
     private bool TryRenderOnGpu(SKBitmap target)
     {
+        if (_gpuFallback is { } fallback)
+        {
+            _gpuFallback = null;
+            _gpu ??= fallback.ForCurrentThread();
+        }
+
         var gpu = _gpu;
         if (gpu is null)
         {
@@ -1203,9 +1283,7 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
         }
 
         var canvas = _gpuSurface.Canvas;
-        canvas.Clear(SKColors.Transparent);
-        canvas.Scale((float)_scale);
-        _renderer.Render(_window, canvas);
+        RenderFrame(canvas);
         canvas.Flush();
         gpu.Context.Flush();
         return _gpuSurface.ReadPixels(target.Info, target.GetPixels(), target.RowBytes, 0, 0);
