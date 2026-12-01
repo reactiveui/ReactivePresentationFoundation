@@ -1,0 +1,50 @@
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("RPF.Wpf.Skia.Tests")]
+namespace RPF.Wpf.Skia;
+
+public sealed class SkiaImageDecoder : System.Windows.Media.IImageFrameThumbnailDecoder, System.Windows.Media.IPngImageEncoder, System.Windows.Media.IUnmanagedColorImageDecoder, System.Windows.Media.Imaging.IImageContainerOnLoadValidator
+{
+    public SkiaImageDecoder() { }
+    public System.Windows.Media.Imaging.BitmapSource Decode(System.ReadOnlySpan<byte> encodedBytes) { }
+    public System.Windows.Media.Imaging.BitmapSource Decode(System.ReadOnlySpan<byte> encodedBytes, System.Windows.Media.Imaging.BitmapCreateOptions options) { }
+    public byte[] DecodeBgra32(System.ReadOnlySpan<byte> encodedBytes, out int width, out int height) { }
+    public System.Windows.Media.Imaging.BitmapSource? DecodeFrameThumbnail(System.ReadOnlySpan<byte> encodedBytes, int frameIndex, System.Windows.Media.Imaging.BitmapSource frame, System.Windows.Media.Imaging.BitmapCreateOptions options) { }
+    public System.Collections.Generic.IReadOnlyList<System.Windows.Media.Imaging.BitmapSource> DecodeFrames(System.ReadOnlySpan<byte> encodedBytes, System.Windows.Media.Imaging.BitmapCreateOptions options) { }
+    public byte[] EncodePng(System.ReadOnlySpan<byte> encodedBytes) { }
+    public void ValidateOnLoad(System.ReadOnlySpan<byte> encodedBytes) { }
+}
+public sealed class SkiaTextMeasurer : RPF.Media.ITextBaselineProvider, RPF.Media.ITextDecorationMetricsProvider, RPF.Media.ITextGlyphProvider, RPF.Media.ITextRunShaper, System.Windows.Media.ITextInkMeasurer, System.Windows.Media.ITextShaper
+{
+    public SkiaTextMeasurer() { }
+    public System.Windows.Media.Geometry? BuildOutline(string text, double fontSize, System.Windows.Media.Typeface? typeface, RPF.Media.TextShapingOptions options) { }
+    public System.Windows.Size Measure(string text, double fontSize) { }
+    public System.Windows.Size Measure(string text, double fontSize, System.Windows.Media.Typeface typeface) { }
+    public System.Windows.Size Measure(string text, double fontSize, System.Windows.Media.Typeface typeface, RPF.Media.TextShapingOptions options) { }
+    public RPF.Media.TextDecorationMetrics MeasureDecorationMetrics(double fontSize, System.Windows.Media.Typeface typeface) { }
+    public System.Windows.Rect MeasureInk(string text, double fontSize) { }
+    public System.Windows.Rect MeasureInk(string text, double fontSize, System.Windows.Media.Typeface typeface) { }
+    double RPF.Media.ITextBaselineProvider.MeasureBaseline(string text, double fontSize, System.Windows.Media.Typeface typeface) { }
+    public System.Collections.Generic.IReadOnlyList<System.Windows.Media.TextCluster> Shape(string text, double fontSize, System.Windows.Media.Typeface typeface) { }
+    public System.Collections.Generic.IReadOnlyList<System.Windows.Media.TextCluster> Shape(string text, double fontSize, System.Windows.Media.Typeface typeface, RPF.Media.TextShapingOptions options) { }
+    public RPF.Media.ShapedText? ShapeGlyphs(string text, double fontSize, System.Windows.Media.Typeface? typeface, RPF.Media.TextShapingOptions options) { }
+}
+public sealed class SkiaVisualDocumentWriterFactory : System.Windows.Media.IVisualDocumentWriterFactory
+{
+    public SkiaVisualDocumentWriterFactory() { }
+    public System.Windows.Media.IVisualDocumentWriter CreatePdf(System.IO.Stream output) { }
+    public System.Windows.Media.IVisualDocumentWriter? CreateXps(System.IO.Stream output) { }
+}
+public sealed class SkiaVisualRasterizer : System.Windows.Media.IVisualRasterizer
+{
+    public SkiaVisualRasterizer() { }
+    public void Rasterize(System.Windows.Media.Visual visual, byte[] pixels, int pixelWidth, int pixelHeight, double dpiX, double dpiY) { }
+}
+public sealed class SkiaVisualRenderer
+{
+    public SkiaVisualRenderer() { }
+    public RPF.Presentation.IViewportFrameProvider? ViewportFrameProvider { get; set; }
+    public void Render(System.Windows.Media.Visual visual, SkiaSharp.SKCanvas canvas) { }
+}
+public static class VisualHitTester
+{
+    public static System.Windows.Media.Visual? HitTest(System.Windows.Media.Visual root, System.Windows.Point point) { }
+}

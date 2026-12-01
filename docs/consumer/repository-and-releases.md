@@ -52,7 +52,15 @@ The [geometry string converters](../validation/geometry-converters/README.md) im
 
 The [control compatibility inventory](../control-compatibility.md) records the implemented scenarios and missing WPF controls. Partial implementations remain partial until functional and platform checks establish their supported behavior. The [desktop roadmap](../desktop-compatibility-backlog.md) explains implementation priorities and SDK migration gates. Windows, Linux and macOS compatibility is the current priority; Android and iOS follow desktop validation. The [Windows dashboard benchmark guide](../dashboard-benchmarks.md) defines a shared-source Microsoft WPF comparison with binding, layout, software rendering and dispatch overhead measured separately. The [portable control microbenchmark guide](../control-benchmarks.md) describes ListBox and TabControl timing, allocation and correctness checks, including their measurement limits.
 
-MinVer, StyleSharp, PerformanceSharp, SecuritySharp and Roslynator are private repository development dependencies. Application samples are independent consumers and retain their original sources rather than inheriting the repository's coding-style rules. Imports and aliases are declared as MSBuild `<Using>` items.
+MinVer, StyleSharp, PerformanceSharp, SecuritySharp and PublicApiSharp are private repository development dependencies. Application samples are independent consumers and retain their original sources rather than inheriting the repository's coding-style rules. Imports and aliases are declared as MSBuild `<Using>` items.
+
+PublicApiSharp checks library assemblies under `src/` against their `PublicAPI/<target-framework>/PublicAPI.txt` files during builds. If an API change is intentional, update the affected baselines in the same commit and review the diff:
+
+```console
+dotnet format analyzers src/RPF.Core/RPF.Core.csproj -f net11.0 --include-generated --diagnostics PAS0001 PAS0002 PAS0003 PAS0004 --severity info
+```
+
+Repeat for each affected target framework and build the project to verify the result. A clean formatter run alone does not verify generated APIs. These files track changes to RPF's own public API. They do not replace the [WPF parity inventory](../missing-api-by-assembly.md).
 
 Release builds use the [Certum signing workflow](../releasing.md). The manually dispatched pipeline waits for cross-platform checks, signs Windows binaries and NuGet packages, verifies the configured certificate, and uploads the verified package set as GitHub Actions artifacts. NuGet publication and tagged GitHub releases are independent opt-ins, disabled by default. See [licensing](../licensing.md) for first-party and upstream attribution.
 

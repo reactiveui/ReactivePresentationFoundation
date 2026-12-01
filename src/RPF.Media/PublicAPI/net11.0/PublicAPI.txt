@@ -1,0 +1,28 @@
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("RPF.Media.Decoder.Tests")]
+namespace RPF.Media;
+
+public sealed class FFmpegMediaProvider : RPF.Media.IMediaProvider, System.IAsyncDisposable
+{
+    public FFmpegMediaProvider() { }
+    public int ActiveNativeClientThreads { get; }
+    public System.Threading.Tasks.ValueTask DisposeAsync() { }
+    public System.Threading.Tasks.ValueTask<RPF.Media.IMediaSession> OpenAsync(RPF.Media.MediaOpenRequest request, System.Threading.CancellationToken cancellationToken) { }
+}
+public record FFmpegMediaStatistics : System.IEquatable<RPF.Media.FFmpegMediaStatistics>
+{
+    public FFmpegMediaStatistics(ulong DroppedFrames, ulong AudioUnderruns, ulong RetainedVideoBytes, ulong QueuedAudioFrames, uint PendingCommands, bool AudioDeviceOpened, bool AudioClockEstimated, ulong LatePreviewFramesAcquired = 0) { }
+    public bool AudioClockEstimated { get; init; }
+    public bool AudioDeviceOpened { get; init; }
+    public ulong AudioUnderruns { get; init; }
+    public ulong DroppedFrames { get; init; }
+    public ulong LatePreviewFramesAcquired { get; init; }
+    public uint PendingCommands { get; init; }
+    public ulong QueuedAudioFrames { get; init; }
+    public ulong RetainedVideoBytes { get; init; }
+}
+public interface IFFmpegMediaDiagnostics
+{
+    RPF.Media.FFmpegMediaStatistics? Statistics { get; }
+    System.Threading.Tasks.ValueTask<RPF.Media.MediaSnapshot> GetSnapshotAsync() { }
+    System.Threading.Tasks.ValueTask<RPF.Media.MediaSnapshot> GetSnapshotAsync(System.Threading.CancellationToken cancellationToken) { }
+}

@@ -4,4 +4,9 @@
     <TargetFramework />
     <TargetFrameworks>$(RPFRuntimeTargetFrameworks)</TargetFrameworks>
   </PropertyGroup>
+  <!-- The SDK and facade package build assets without an API assembly. WPF temporary projects and the compiler CLI are not library outputs. -->
+  <ItemGroup Condition="'$(MSBuildProjectName)' != 'RPF.Sdk' and '$(MSBuildProjectName)' != 'RPF.Xaml.Compiler' and '$(MSBuildProjectName)' != 'RPF.WindowsBase.Facade' and !$(MSBuildProjectName.EndsWith('_wpftmp'))">
+    <PackageReference Include="PublicApiSharp.Analyzers" PrivateAssets="all" />
+    <GlobalAnalyzerConfigFiles Include="$(MSBuildThisFileDirectory)PublicApi.globalconfig" />
+  </ItemGroup>
 </Project>

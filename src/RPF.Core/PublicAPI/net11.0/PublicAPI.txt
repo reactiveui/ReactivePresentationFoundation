@@ -1,0 +1,103 @@
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("RPF.Core.Tests")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("WindowsBase, PublicKey=0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9")]
+namespace RPF.Core
+{
+    public sealed class ReactiveProperty<T>
+    {
+        public ReactiveProperty(string name, T defaultValue) { }
+        public ReactiveProperty(string name, T defaultValue, System.Func<T, bool>? validate) { }
+        public T DefaultValue { get; }
+        public string Name { get; }
+    }
+    public readonly record struct ReactivePropertyChange<T> : System.IEquatable<RPF.Core.ReactivePropertyChange<T>>
+    {
+        public ReactivePropertyChange(RPF.Core.ReactiveProperty<T> Property, T OldValue, T NewValue) { }
+        public T NewValue { get; init; }
+        public T OldValue { get; init; }
+        public RPF.Core.ReactiveProperty<T> Property { get; init; }
+    }
+    public sealed class ReactivePropertyStore
+    {
+        public ReactivePropertyStore() { }
+        public bool CheckAccess() { }
+        public void ClearValue<T>(RPF.Core.ReactiveProperty<T> property) { }
+        public T GetValue<T>(RPF.Core.ReactiveProperty<T> property) { }
+        public bool HasLocalValue<T>(RPF.Core.ReactiveProperty<T> property) { }
+        public System.IObservable<RPF.Core.ReactivePropertyChange<T>> ObserveChanges<T>(RPF.Core.ReactiveProperty<T> property) { }
+        public System.IObservable<T> ObserveValue<T>(RPF.Core.ReactiveProperty<T> property) { }
+        public void SetValue<T>(RPF.Core.ReactiveProperty<T> property, T value) { }
+        public void VerifyAccess() { }
+    }
+}
+namespace RPF.Core.CompiledBindings
+{
+    public sealed class CompiledBindingController<T> : System.IDisposable
+    {
+        public CompiledBindingController(RPF.Core.CompiledBindings.ICompiledBindingSource<T> source, RPF.Core.CompiledBindings.CompiledBindingDirection direction, RPF.Core.CompiledBindings.CompiledBindingUpdateTrigger trigger, System.Action<RPF.Core.CompiledBindings.CompiledBindingValue<T>> publish, System.Func<RPF.Core.CompiledBindings.CompiledBindingValue<T>> readTarget, System.Action<System.Action> dispatch) { }
+        public bool IsDirty { get; }
+        public bool WritesSource { get; }
+        public void Dispose() { }
+        public void LostFocus() { }
+        public void Resume(object? root) { }
+        public void SetSource(object? root) { }
+        public void Suspend() { }
+        public void TargetChanged() { }
+        public void UpdateSource() { }
+        public void UpdateTarget() { }
+    }
+    public static class CompiledBindingConversion
+    {
+        public static bool TryConvert(object? value, System.Type targetType, System.Globalization.CultureInfo culture, out object? converted) { }
+    }
+    public enum CompiledBindingDirection
+    {
+        OneWay = 0,
+        TwoWay = 1,
+        OneTime = 2,
+        OneWayToSource = 3,
+    }
+    public sealed class CompiledBindingObserver : System.IDisposable
+    {
+        public CompiledBindingObserver(System.Action changed) { }
+        public void Dispose() { }
+        public void Observe(object? source, string propertyName) { }
+        public void Observe<T>(System.IObservable<T> changes) { }
+    }
+    public enum CompiledBindingUpdateTrigger
+    {
+        PropertyChanged = 0,
+        LostFocus = 1,
+        Explicit = 2,
+    }
+    public static class CompiledBindingValue
+    {
+        public static RPF.Core.CompiledBindings.CompiledBindingValue<T> From<T>(T value) { }
+    }
+    public readonly struct CompiledBindingValue<T> : System.IEquatable<RPF.Core.CompiledBindings.CompiledBindingValue<T>>
+    {
+        public CompiledBindingValue(T value) { }
+        public bool HasValue { get; }
+        public T Value { get; }
+        public readonly bool Equals(RPF.Core.CompiledBindings.CompiledBindingValue<T> other) { }
+        public override readonly bool Equals(object? obj) { }
+        public override readonly int GetHashCode() { }
+        public static bool operator ==(RPF.Core.CompiledBindings.CompiledBindingValue<T> left, RPF.Core.CompiledBindings.CompiledBindingValue<T> right) { }
+        public static bool operator !=(RPF.Core.CompiledBindings.CompiledBindingValue<T> left, RPF.Core.CompiledBindings.CompiledBindingValue<T> right) { }
+    }
+    public sealed class DelegateCompiledBindingSource<TSource, TValue> : RPF.Core.CompiledBindings.ICompiledBindingSource<TValue> where TSource : class
+    {
+        public DelegateCompiledBindingSource(System.Func<TSource, RPF.Core.CompiledBindings.CompiledBindingValue<TValue>> read, System.Func<TSource, TValue, bool>? write, System.Action<TSource, RPF.Core.CompiledBindings.CompiledBindingObserver>? observe) { }
+        public event System.EventHandler? Changed;
+        public void Dispose() { }
+        public void SetSource(object? source) { }
+        public bool TryGetValue(out TValue value) { }
+        public bool TrySetValue(TValue value) { }
+    }
+    public interface ICompiledBindingSource<T> : System.IDisposable
+    {
+        event System.EventHandler? Changed;
+        void SetSource(object? source) { }
+        bool TryGetValue(out T value) { }
+        bool TrySetValue(T value) { }
+    }
+}

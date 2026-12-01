@@ -1,0 +1,9 @@
+namespace RPF.Baml;
+
+public sealed class BamlComponentLoader : RPF.Presentation.ICompiledComponentLoader, RPF.Presentation.ICompiledRootLoader
+{
+    public BamlComponentLoader() { }
+    public void Load(object component, System.IO.Stream stream) { }
+    public void LoadComponent(object component, System.Uri resourceLocator) { }
+    public object LoadRoot(System.IO.Stream stream, System.Uri baseUri, System.Reflection.Assembly? resourceAssembly) { }
+}

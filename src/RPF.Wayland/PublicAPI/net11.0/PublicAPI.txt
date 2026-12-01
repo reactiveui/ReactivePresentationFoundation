@@ -1,0 +1,11 @@
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("RPF.Platform.Linux")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("RPF.Platform.Linux.Tests")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("RPF.Wayland.Tests")]
+namespace RPF.Wayland;
+
+public sealed class WaylandProtocolException : System.Exception
+{
+    public WaylandProtocolException() { }
+    public WaylandProtocolException(string message) { }
+    public WaylandProtocolException(string message, System.Exception innerException) { }
+}

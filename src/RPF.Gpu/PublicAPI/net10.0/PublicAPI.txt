@@ -1,0 +1,25 @@
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("RPF.Gpu.Tests")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("RPF.Platform")]
+namespace RPF.Gpu;
+
+public enum GpuApi
+{
+    Vulkan = 0,
+    Direct3D12 = 1,
+    Metal = 2,
+}
+public sealed class GpuContext : System.IDisposable
+{
+    public RPF.Gpu.GpuApi Api { get; }
+    public SkiaSharp.GRContext Context { get; }
+    public string DeviceName { get; }
+    public SkiaSharp.SKSurface CreateSurface(int width, int height) { }
+    public void Dispose() { }
+}
+public static class GpuContextFactory
+{
+    public static RPF.Gpu.GpuContext? TryCreate(bool allowSoftware) { }
+    public static RPF.Gpu.GpuContext? TryCreateDirect3D12(bool allowSoftware) { }
+    public static RPF.Gpu.GpuContext? TryCreateMetal() { }
+    public static RPF.Gpu.GpuContext? TryCreateVulkan(bool allowSoftware) { }
+}

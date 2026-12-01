@@ -1,0 +1,720 @@
+[assembly: System.Runtime.Versioning.SupportedOSPlatform("Windows7.0")]
+namespace System.Windows.Controls
+{
+    public static class KeyTipControlObservables
+    {
+        extension(System.Windows.Controls.KeyTipControl source)
+        {
+            public System.IObservable<string> ObserveText() { }
+        }
+    }
+    public static class KeyTipServiceObservables
+    {
+        extension(System.Windows.Controls.KeyTipService)
+        {
+            public static System.IObservable<System.Windows.Controls.ActivatingKeyTipEventArgs> ObserveActivatingKeyTip(System.Windows.DependencyObject element) { }
+            public static System.IObservable<bool> ObserveIsKeyTipScope(System.Windows.DependencyObject element) { }
+            public static System.IObservable<string> ObserveKeyTip(System.Windows.DependencyObject element) { }
+            public static System.IObservable<System.Windows.Controls.KeyTipAccessedEventArgs> ObserveKeyTipAccessed(System.Windows.DependencyObject element) { }
+            public static System.IObservable<System.Windows.Style> ObserveKeyTipStyle(System.Windows.DependencyObject element) { }
+            public static System.IObservable<System.Windows.Controls.KeyTipAccessedEventArgs> ObservePreviewKeyTipAccessed(System.Windows.DependencyObject element) { }
+        }
+    }
+}
+namespace System.Windows.Controls.Ribbon
+{
+    public static class RibbonApplicationMenuItemObservables
+    {
+        extension(System.Windows.Controls.Ribbon.RibbonApplicationMenuItem source)
+        {
+            public System.IObservable<System.Windows.Controls.Ribbon.RibbonApplicationMenuItemLevel> ObserveLevel() { }
+        }
+    }
+    public static class RibbonApplicationMenuObservables
+    {
+        extension(System.Windows.Controls.Ribbon.RibbonApplicationMenu source)
+        {
+            public System.IObservable<object> ObserveAuxiliaryPaneContent() { }
+            public System.IObservable<System.Windows.DataTemplate> ObserveAuxiliaryPaneContentTemplate() { }
+            public System.IObservable<System.Windows.Controls.DataTemplateSelector> ObserveAuxiliaryPaneContentTemplateSelector() { }
+            public System.IObservable<object> ObserveFooterPaneContent() { }
+            public System.IObservable<System.Windows.DataTemplate> ObserveFooterPaneContentTemplate() { }
+            public System.IObservable<System.Windows.Controls.DataTemplateSelector> ObserveFooterPaneContentTemplateSelector() { }
+        }
+    }
+    public static class RibbonApplicationSplitMenuItemObservables
+    {
+        extension(System.Windows.Controls.Ribbon.RibbonApplicationSplitMenuItem source)
+        {
+            public System.IObservable<System.Windows.Controls.Ribbon.RibbonApplicationMenuItemLevel> ObserveLevel() { }
+        }
+    }
+    public static class RibbonButtonObservables
+    {
+        extension(System.Windows.Controls.Ribbon.RibbonButton source)
+        {
+            public System.IObservable<bool> ObserveCanAddToQuickAccessToolBarDirectly() { }
+            public System.IObservable<System.Windows.Controls.Ribbon.RibbonControlSizeDefinition> ObserveControlSizeDefinition() { }
+            public System.IObservable<System.Windows.CornerRadius> ObserveCornerRadius() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveFocusedBackground() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveFocusedBorderBrush() { }
+            public System.IObservable<bool> ObserveIsInControlGroup() { }
+            public System.IObservable<bool> ObserveIsInQuickAccessToolBar() { }
+            public System.IObservable<string> ObserveKeyTip() { }
+            public System.IObservable<string> ObserveLabel() { }
+            public System.IObservable<System.Windows.Media.ImageSource> ObserveLargeImageSource() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveMouseOverBackground() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveMouseOverBorderBrush() { }
+            public System.IObservable<System.Windows.Media.Brush> ObservePressedBackground() { }
+            public System.IObservable<System.Windows.Media.Brush> ObservePressedBorderBrush() { }
+            public System.IObservable<System.Windows.Controls.Ribbon.RibbonControlSizeDefinition> ObserveQuickAccessToolBarControlSizeDefinition() { }
+            public System.IObservable<object> ObserveQuickAccessToolBarId() { }
+            public System.IObservable<System.Windows.Controls.Ribbon.Ribbon> ObserveRibbon() { }
+            public System.IObservable<bool> ObserveShowKeyboardCues() { }
+            public System.IObservable<System.Windows.Media.ImageSource> ObserveSmallImageSource() { }
+            public System.IObservable<string> ObserveToolTipDescription() { }
+            public System.IObservable<string> ObserveToolTipFooterDescription() { }
+            public System.IObservable<System.Windows.Media.ImageSource> ObserveToolTipFooterImageSource() { }
+            public System.IObservable<string> ObserveToolTipFooterTitle() { }
+            public System.IObservable<System.Windows.Media.ImageSource> ObserveToolTipImageSource() { }
+            public System.IObservable<string> ObserveToolTipTitle() { }
+        }
+    }
+    public static class RibbonCheckBoxObservables
+    {
+        extension(System.Windows.Controls.Ribbon.RibbonCheckBox source)
+        {
+            public System.IObservable<bool> ObserveCanAddToQuickAccessToolBarDirectly() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveCheckedBackground() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveCheckedBorderBrush() { }
+            public System.IObservable<System.Windows.Controls.Ribbon.RibbonControlSizeDefinition> ObserveControlSizeDefinition() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveFocusedBackground() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveFocusedBorderBrush() { }
+            public System.IObservable<bool> ObserveIsInControlGroup() { }
+            public System.IObservable<bool> ObserveIsInQuickAccessToolBar() { }
+            public System.IObservable<string> ObserveKeyTip() { }
+            public System.IObservable<string> ObserveLabel() { }
+            public System.IObservable<System.Windows.Media.ImageSource> ObserveLargeImageSource() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveMouseOverBackground() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveMouseOverBorderBrush() { }
+            public System.IObservable<System.Windows.Media.Brush> ObservePressedBackground() { }
+            public System.IObservable<System.Windows.Media.Brush> ObservePressedBorderBrush() { }
+            public System.IObservable<System.Windows.Controls.Ribbon.RibbonControlSizeDefinition> ObserveQuickAccessToolBarControlSizeDefinition() { }
+            public System.IObservable<object> ObserveQuickAccessToolBarId() { }
+            public System.IObservable<System.Windows.Controls.Ribbon.Ribbon> ObserveRibbon() { }
+            public System.IObservable<bool> ObserveShowKeyboardCues() { }
+            public System.IObservable<System.Windows.Media.ImageSource> ObserveSmallImageSource() { }
+            public System.IObservable<string> ObserveToolTipDescription() { }
+            public System.IObservable<string> ObserveToolTipFooterDescription() { }
+            public System.IObservable<System.Windows.Media.ImageSource> ObserveToolTipFooterImageSource() { }
+            public System.IObservable<string> ObserveToolTipFooterTitle() { }
+            public System.IObservable<System.Windows.Media.ImageSource> ObserveToolTipImageSource() { }
+            public System.IObservable<string> ObserveToolTipTitle() { }
+        }
+    }
+    public static class RibbonComboBoxObservables
+    {
+        extension(System.Windows.Controls.Ribbon.RibbonComboBox source)
+        {
+            public System.IObservable<bool> ObserveIsEditable() { }
+            public System.IObservable<bool> ObserveIsReadOnly() { }
+            public System.IObservable<object> ObserveSelectionBoxItem() { }
+            public System.IObservable<string> ObserveSelectionBoxItemStringFormat() { }
+            public System.IObservable<System.Windows.DataTemplate> ObserveSelectionBoxItemTemplate() { }
+            public System.IObservable<System.Windows.Controls.DataTemplateSelector> ObserveSelectionBoxItemTemplateSelector() { }
+            public System.IObservable<double> ObserveSelectionBoxWidth() { }
+            public System.IObservable<bool> ObserveShowKeyboardCues() { }
+            public System.IObservable<bool> ObserveStaysOpenOnEdit() { }
+            public System.IObservable<string> ObserveText() { }
+        }
+    }
+    public static class RibbonContentPresenterObservables
+    {
+        extension(System.Windows.Controls.Ribbon.RibbonContentPresenter source)
+        {
+            public System.IObservable<System.Windows.Controls.Ribbon.RibbonControlSizeDefinition> ObserveControlSizeDefinition() { }
+            public System.IObservable<bool> ObserveIsInControlGroup() { }
+            public System.IObservable<bool> ObserveIsInQuickAccessToolBar() { }
+        }
+    }
+    public static class RibbonContextMenuObservables
+    {
+        extension(System.Windows.Controls.Ribbon.RibbonContextMenu source)
+        {
+            public System.IObservable<bool> ObserveHasGallery() { }
+        }
+    }
+    public static class RibbonContextualTabGroupItemsControlObservables
+    {
+        extension(System.Windows.Controls.Ribbon.RibbonContextualTabGroupItemsControl source)
+        {
+            public System.IObservable<System.Windows.Controls.Ribbon.Ribbon> ObserveRibbon() { }
+        }
+    }
+    public static class RibbonContextualTabGroupObservables
+    {
+        extension(System.Windows.Controls.Ribbon.RibbonContextualTabGroup source)
+        {
+            public System.IObservable<object> ObserveHeader() { }
+            public System.IObservable<string> ObserveHeaderStringFormat() { }
+            public System.IObservable<System.Windows.DataTemplate> ObserveHeaderTemplate() { }
+            public System.IObservable<System.Windows.Controls.DataTemplateSelector> ObserveHeaderTemplateSelector() { }
+            public System.IObservable<System.Windows.Controls.Ribbon.Ribbon> ObserveRibbon() { }
+        }
+    }
+    public static class RibbonControlGroupObservables
+    {
+        extension(System.Windows.Controls.Ribbon.RibbonControlGroup source)
+        {
+            public System.IObservable<System.Windows.Controls.Ribbon.RibbonControlSizeDefinition> ObserveControlSizeDefinition() { }
+            public System.IObservable<System.Windows.Controls.Ribbon.Ribbon> ObserveRibbon() { }
+        }
+    }
+    public static class RibbonControlObservables
+    {
+        extension(System.Windows.Controls.Ribbon.RibbonControl source)
+        {
+            public System.IObservable<System.Windows.Controls.Ribbon.RibbonControlSizeDefinition> ObserveControlSizeDefinition() { }
+            public System.IObservable<bool> ObserveIsInControlGroup() { }
+            public System.IObservable<bool> ObserveIsInQuickAccessToolBar() { }
+        }
+    }
+    public static class RibbonControlServiceObservables
+    {
+        extension(System.Windows.Controls.Ribbon.RibbonControlService)
+        {
+            public static System.IObservable<bool> ObserveCanAddToQuickAccessToolBarDirectly(System.Windows.DependencyObject element) { }
+            public static System.IObservable<System.Windows.Media.Brush> ObserveCheckedBackground(System.Windows.DependencyObject element) { }
+            public static System.IObservable<System.Windows.Media.Brush> ObserveCheckedBorderBrush(System.Windows.DependencyObject element) { }
+            public static System.IObservable<System.Windows.Controls.Ribbon.RibbonControlSizeDefinition> ObserveControlSizeDefinition(System.Windows.DependencyObject element) { }
+            public static System.IObservable<System.Windows.CornerRadius> ObserveCornerRadius(System.Windows.DependencyObject element) { }
+            public static System.IObservable<System.Windows.Controls.Ribbon.RibbonControlSizeDefinition> ObserveDefaultControlSizeDefinition(System.Windows.DependencyObject element) { }
+            public static System.IObservable<System.Windows.Controls.Ribbon.RibbonDismissPopupEventArgs> ObserveDismissPopup(System.Windows.DependencyObject element) { }
+            public static System.IObservable<System.Windows.Media.Brush> ObserveFocusedBackground(System.Windows.DependencyObject element) { }
+            public static System.IObservable<System.Windows.Media.Brush> ObserveFocusedBorderBrush(System.Windows.DependencyObject element) { }
+            public static System.IObservable<bool> ObserveIsInControlGroup(System.Windows.DependencyObject element) { }
+            public static System.IObservable<bool> ObserveIsInQuickAccessToolBar(System.Windows.DependencyObject element) { }
+            public static System.IObservable<string> ObserveLabel(System.Windows.DependencyObject element) { }
+            public static System.IObservable<System.Windows.Media.ImageSource> ObserveLargeImageSource(System.Windows.DependencyObject element) { }
+            public static System.IObservable<System.Windows.Media.Brush> ObserveMouseOverBackground(System.Windows.DependencyObject element) { }
+            public static System.IObservable<System.Windows.Media.Brush> ObserveMouseOverBorderBrush(System.Windows.DependencyObject element) { }
+            public static System.IObservable<System.Windows.Media.Brush> ObservePressedBackground(System.Windows.DependencyObject element) { }
+            public static System.IObservable<System.Windows.Media.Brush> ObservePressedBorderBrush(System.Windows.DependencyObject element) { }
+            public static System.IObservable<System.Windows.Controls.Ribbon.RibbonControlSizeDefinition> ObserveQuickAccessToolBarControlSizeDefinition(System.Windows.DependencyObject element) { }
+            public static System.IObservable<object> ObserveQuickAccessToolBarId(System.Windows.DependencyObject element) { }
+            public static System.IObservable<System.Windows.Controls.Ribbon.Ribbon> ObserveRibbon(System.Windows.DependencyObject element) { }
+            public static System.IObservable<bool> ObserveShowKeyboardCues(System.Windows.DependencyObject element) { }
+            public static System.IObservable<System.Windows.Media.ImageSource> ObserveSmallImageSource(System.Windows.DependencyObject element) { }
+            public static System.IObservable<string> ObserveToolTipDescription(System.Windows.DependencyObject element) { }
+            public static System.IObservable<string> ObserveToolTipFooterDescription(System.Windows.DependencyObject element) { }
+            public static System.IObservable<System.Windows.Media.ImageSource> ObserveToolTipFooterImageSource(System.Windows.DependencyObject element) { }
+            public static System.IObservable<string> ObserveToolTipFooterTitle(System.Windows.DependencyObject element) { }
+            public static System.IObservable<System.Windows.Media.ImageSource> ObserveToolTipImageSource(System.Windows.DependencyObject element) { }
+            public static System.IObservable<string> ObserveToolTipTitle(System.Windows.DependencyObject element) { }
+        }
+    }
+    public static class RibbonControlSizeDefinitionObservables
+    {
+        extension(System.Windows.Controls.Ribbon.RibbonControlSizeDefinition source)
+        {
+            public System.IObservable<System.Windows.Controls.Ribbon.RibbonImageSize> ObserveImageSize() { }
+            public System.IObservable<bool> ObserveIsCollapsed() { }
+            public System.IObservable<bool> ObserveIsLabelVisible() { }
+            public System.IObservable<System.Windows.Controls.Ribbon.RibbonControlLength> ObserveMaxWidth() { }
+            public System.IObservable<System.Windows.Controls.Ribbon.RibbonControlLength> ObserveMinWidth() { }
+            public System.IObservable<System.Windows.Controls.Ribbon.RibbonControlLength> ObserveWidth() { }
+        }
+    }
+    public static class RibbonGalleryCategoryObservables
+    {
+        extension(System.Windows.Controls.Ribbon.RibbonGalleryCategory source)
+        {
+            public System.IObservable<bool> ObserveColumnsStretchToFill() { }
+            public System.IObservable<System.Windows.Visibility> ObserveHeaderVisibility() { }
+            public System.IObservable<bool> ObserveIsSharedColumnSizeScope() { }
+            public System.IObservable<int> ObserveMaxColumnCount() { }
+            public System.IObservable<int> ObserveMinColumnCount() { }
+        }
+    }
+    public static class RibbonGalleryItemObservables
+    {
+        extension(System.Windows.Controls.Ribbon.RibbonGalleryItem source)
+        {
+            public System.IObservable<System.Windows.Media.Brush> ObserveCheckedBackground() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveCheckedBorderBrush() { }
+            public System.IObservable<bool> ObserveIsHighlighted() { }
+            public System.IObservable<bool> ObserveIsPressed() { }
+            public System.IObservable<bool> ObserveIsSelected() { }
+            public System.IObservable<string> ObserveKeyTip() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveMouseOverBackground() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveMouseOverBorderBrush() { }
+            public System.IObservable<System.Windows.Media.Brush> ObservePressedBackground() { }
+            public System.IObservable<System.Windows.Media.Brush> ObservePressedBorderBrush() { }
+            public System.IObservable<System.Windows.Controls.Ribbon.Ribbon> ObserveRibbon() { }
+            public System.IObservable<System.Windows.RoutedEventArgs> ObserveSelected() { }
+            public System.IObservable<string> ObserveToolTipDescription() { }
+            public System.IObservable<string> ObserveToolTipFooterDescription() { }
+            public System.IObservable<System.Windows.Media.ImageSource> ObserveToolTipFooterImageSource() { }
+            public System.IObservable<string> ObserveToolTipFooterTitle() { }
+            public System.IObservable<System.Windows.Media.ImageSource> ObserveToolTipImageSource() { }
+            public System.IObservable<string> ObserveToolTipTitle() { }
+            public System.IObservable<System.Windows.RoutedEventArgs> ObserveUnselected() { }
+        }
+    }
+    public static class RibbonGalleryObservables
+    {
+        extension(System.Windows.Controls.Ribbon.RibbonGallery source)
+        {
+            public System.IObservable<System.Windows.Style> ObserveAllFilterItemContainerStyle() { }
+            public System.IObservable<System.Windows.DataTemplate> ObserveAllFilterItemTemplate() { }
+            public System.IObservable<bool> ObserveCanAddToQuickAccessToolBarDirectly() { }
+            public System.IObservable<bool> ObserveCanUserFilter() { }
+            public System.IObservable<System.Windows.Style> ObserveCategoryStyle() { }
+            public System.IObservable<System.Windows.DataTemplate> ObserveCategoryTemplate() { }
+            public System.IObservable<bool> ObserveColumnsStretchToFill() { }
+            public System.IObservable<System.Windows.Input.ICommand> ObserveCommand() { }
+            public System.IObservable<object> ObserveCommandParameter() { }
+            public System.IObservable<System.Windows.IInputElement> ObserveCommandTarget() { }
+            public System.IObservable<System.Windows.Style> ObserveFilterItemContainerStyle() { }
+            public System.IObservable<System.Windows.Controls.StyleSelector> ObserveFilterItemContainerStyleSelector() { }
+            public System.IObservable<System.Windows.DataTemplate> ObserveFilterItemTemplate() { }
+            public System.IObservable<System.Windows.Controls.DataTemplateSelector> ObserveFilterItemTemplateSelector() { }
+            public System.IObservable<System.Windows.Style> ObserveFilterMenuButtonStyle() { }
+            public System.IObservable<object> ObserveFilterPaneContent() { }
+            public System.IObservable<System.Windows.DataTemplate> ObserveFilterPaneContentTemplate() { }
+            public System.IObservable<System.Windows.Style> ObserveGalleryItemStyle() { }
+            public System.IObservable<System.Windows.DataTemplate> ObserveGalleryItemTemplate() { }
+            public System.IObservable<object> ObserveHighlightedItem() { }
+            public System.IObservable<bool> ObserveIsSharedColumnSizeScope() { }
+            public System.IObservable<bool?> ObserveIsSynchronizedWithCurrentItem() { }
+            public System.IObservable<int> ObserveMaxColumnCount() { }
+            public System.IObservable<int> ObserveMinColumnCount() { }
+            public System.IObservable<object> ObservePreviewCommandParameter() { }
+            public System.IObservable<object> ObserveQuickAccessToolBarId() { }
+            public System.IObservable<System.Windows.Controls.Ribbon.Ribbon> ObserveRibbon() { }
+            public System.IObservable<object> ObserveSelectedItem() { }
+            public System.IObservable<object> ObserveSelectedValue() { }
+            public System.IObservable<string> ObserveSelectedValuePath() { }
+            public System.IObservable<System.Windows.RoutedPropertyChangedEventArgs<object>> ObserveSelectionChanged() { }
+            public System.IObservable<System.Windows.Media.ImageSource> ObserveSmallImageSource() { }
+            public System.IObservable<string> ObserveToolTipDescription() { }
+            public System.IObservable<string> ObserveToolTipFooterDescription() { }
+            public System.IObservable<System.Windows.Media.ImageSource> ObserveToolTipFooterImageSource() { }
+            public System.IObservable<string> ObserveToolTipFooterTitle() { }
+            public System.IObservable<System.Windows.Media.ImageSource> ObserveToolTipImageSource() { }
+            public System.IObservable<string> ObserveToolTipTitle() { }
+        }
+    }
+    public static class RibbonGroupObservables
+    {
+        extension(System.Windows.Controls.Ribbon.RibbonGroup source)
+        {
+            public System.IObservable<bool> ObserveCanAddToQuickAccessToolBarDirectly() { }
+            public System.IObservable<System.Windows.Controls.Ribbon.RibbonGroupSizeDefinitionBaseCollection> ObserveGroupSizeDefinitions() { }
+            public System.IObservable<bool> ObserveIsCollapsed() { }
+            public System.IObservable<bool> ObserveIsDropDownOpen() { }
+            public System.IObservable<bool> ObserveIsInQuickAccessToolBar() { }
+            public System.IObservable<string> ObserveKeyTip() { }
+            public System.IObservable<System.Windows.Media.ImageSource> ObserveLargeImageSource() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveMouseOverBackground() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveMouseOverBorderBrush() { }
+            public System.IObservable<object> ObserveQuickAccessToolBarId() { }
+            public System.IObservable<System.Windows.Controls.Ribbon.Ribbon> ObserveRibbon() { }
+            public System.IObservable<System.Windows.Media.ImageSource> ObserveSmallImageSource() { }
+            public System.IObservable<string> ObserveToolTipDescription() { }
+            public System.IObservable<string> ObserveToolTipFooterDescription() { }
+            public System.IObservable<System.Windows.Media.ImageSource> ObserveToolTipFooterImageSource() { }
+            public System.IObservable<string> ObserveToolTipFooterTitle() { }
+            public System.IObservable<System.Windows.Media.ImageSource> ObserveToolTipImageSource() { }
+            public System.IObservable<string> ObserveToolTipTitle() { }
+        }
+    }
+    public static class RibbonGroupSizeDefinitionBaseObservables
+    {
+        extension(System.Windows.Controls.Ribbon.RibbonGroupSizeDefinitionBase source)
+        {
+            public System.IObservable<bool> ObserveIsCollapsed() { }
+        }
+    }
+    public static class RibbonGroupSizeDefinitionObservables
+    {
+        extension(System.Windows.Controls.Ribbon.RibbonGroupSizeDefinition source)
+        {
+            public System.IObservable<System.Windows.Controls.Ribbon.RibbonControlSizeDefinitionCollection> ObserveControlSizeDefinitions() { }
+        }
+    }
+    public static class RibbonGroupTemplateSizeDefinitionObservables
+    {
+        extension(System.Windows.Controls.Ribbon.RibbonGroupTemplateSizeDefinition source)
+        {
+            public System.IObservable<System.Windows.DataTemplate> ObserveContentTemplate() { }
+        }
+    }
+    public static class RibbonMenuButtonObservables
+    {
+        extension(System.Windows.Controls.Ribbon.RibbonMenuButton source)
+        {
+            public System.IObservable<bool> ObserveCanAddToQuickAccessToolBarDirectly() { }
+            public System.IObservable<bool> ObserveCanUserResizeHorizontally() { }
+            public System.IObservable<bool> ObserveCanUserResizeVertically() { }
+            public System.IObservable<System.Windows.Controls.Ribbon.RibbonControlSizeDefinition> ObserveControlSizeDefinition() { }
+            public System.IObservable<System.EventArgs> ObserveDropDownClosed() { }
+            public System.IObservable<double> ObserveDropDownHeight() { }
+            public System.IObservable<System.EventArgs> ObserveDropDownOpened() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveFocusedBackground() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveFocusedBorderBrush() { }
+            public System.IObservable<bool> ObserveHasGallery() { }
+            public System.IObservable<bool> ObserveIsDropDownOpen() { }
+            public System.IObservable<bool> ObserveIsDropDownPositionedAbove() { }
+            public System.IObservable<bool> ObserveIsInControlGroup() { }
+            public System.IObservable<bool> ObserveIsInQuickAccessToolBar() { }
+            public System.IObservable<string> ObserveKeyTip() { }
+            public System.IObservable<string> ObserveLabel() { }
+            public System.IObservable<System.Windows.Media.ImageSource> ObserveLargeImageSource() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveMouseOverBackground() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveMouseOverBorderBrush() { }
+            public System.IObservable<System.Windows.Media.Brush> ObservePressedBackground() { }
+            public System.IObservable<System.Windows.Media.Brush> ObservePressedBorderBrush() { }
+            public System.IObservable<System.Windows.Controls.Ribbon.RibbonControlSizeDefinition> ObserveQuickAccessToolBarControlSizeDefinition() { }
+            public System.IObservable<object> ObserveQuickAccessToolBarId() { }
+            public System.IObservable<System.Windows.Controls.Ribbon.Ribbon> ObserveRibbon() { }
+            public System.IObservable<System.Windows.Media.ImageSource> ObserveSmallImageSource() { }
+            public System.IObservable<string> ObserveToolTipDescription() { }
+            public System.IObservable<string> ObserveToolTipFooterDescription() { }
+            public System.IObservable<System.Windows.Media.ImageSource> ObserveToolTipFooterImageSource() { }
+            public System.IObservable<string> ObserveToolTipFooterTitle() { }
+            public System.IObservable<System.Windows.Media.ImageSource> ObserveToolTipImageSource() { }
+            public System.IObservable<string> ObserveToolTipTitle() { }
+        }
+    }
+    public static class RibbonMenuItemObservables
+    {
+        extension(System.Windows.Controls.Ribbon.RibbonMenuItem source)
+        {
+            public System.IObservable<bool> ObserveCanAddToQuickAccessToolBarDirectly() { }
+            public System.IObservable<bool> ObserveCanUserResizeHorizontally() { }
+            public System.IObservable<bool> ObserveCanUserResizeVertically() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveCheckedBackground() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveCheckedBorderBrush() { }
+            public System.IObservable<double> ObserveDropDownHeight() { }
+            public System.IObservable<bool> ObserveHasGallery() { }
+            public System.IObservable<System.Windows.Media.ImageSource> ObserveImageSource() { }
+            public System.IObservable<bool> ObserveIsDropDownPositionedLeft() { }
+            public System.IObservable<string> ObserveKeyTip() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveMouseOverBackground() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveMouseOverBorderBrush() { }
+            public System.IObservable<System.Windows.Media.Brush> ObservePressedBackground() { }
+            public System.IObservable<System.Windows.Media.Brush> ObservePressedBorderBrush() { }
+            public System.IObservable<object> ObserveQuickAccessToolBarId() { }
+            public System.IObservable<System.Windows.Media.ImageSource> ObserveQuickAccessToolBarImageSource() { }
+            public System.IObservable<System.Windows.Controls.Ribbon.Ribbon> ObserveRibbon() { }
+            public System.IObservable<string> ObserveToolTipDescription() { }
+            public System.IObservable<string> ObserveToolTipFooterDescription() { }
+            public System.IObservable<System.Windows.Media.ImageSource> ObserveToolTipFooterImageSource() { }
+            public System.IObservable<string> ObserveToolTipFooterTitle() { }
+            public System.IObservable<System.Windows.Media.ImageSource> ObserveToolTipImageSource() { }
+            public System.IObservable<string> ObserveToolTipTitle() { }
+        }
+    }
+    public static class RibbonObservables
+    {
+        extension(System.Windows.Controls.Ribbon.Ribbon source)
+        {
+            public System.IObservable<System.Windows.Controls.Ribbon.RibbonApplicationMenu> ObserveApplicationMenu() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveCheckedBackground() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveCheckedBorderBrush() { }
+            public System.IObservable<System.Windows.RoutedEventArgs> ObserveCollapsed() { }
+            public System.IObservable<System.Windows.DataTemplate> ObserveContextualTabGroupHeaderTemplate() { }
+            public System.IObservable<System.Windows.Style> ObserveContextualTabGroupStyle() { }
+            public System.IObservable<System.Collections.IEnumerable> ObserveContextualTabGroupsSource() { }
+            public System.IObservable<System.Windows.RoutedEventArgs> ObserveExpanded() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveFocusedBackground() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveFocusedBorderBrush() { }
+            public System.IObservable<object> ObserveHelpPaneContent() { }
+            public System.IObservable<System.Windows.DataTemplate> ObserveHelpPaneContentTemplate() { }
+            public System.IObservable<bool> ObserveIsCollapsed() { }
+            public System.IObservable<bool> ObserveIsDropDownOpen() { }
+            public System.IObservable<bool> ObserveIsHostedInRibbonWindow() { }
+            public System.IObservable<bool> ObserveIsMinimized() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveMouseOverBackground() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveMouseOverBorderBrush() { }
+            public System.IObservable<System.Windows.Media.Brush> ObservePressedBackground() { }
+            public System.IObservable<System.Windows.Media.Brush> ObservePressedBorderBrush() { }
+            public System.IObservable<System.Windows.Controls.Ribbon.RibbonQuickAccessToolBar> ObserveQuickAccessToolBar() { }
+            public System.IObservable<bool> ObserveShowQuickAccessToolBarOnTop() { }
+            public System.IObservable<System.Windows.Style> ObserveTabHeaderStyle() { }
+            public System.IObservable<System.Windows.DataTemplate> ObserveTabHeaderTemplate() { }
+            public System.IObservable<object> ObserveTitle() { }
+            public System.IObservable<System.Windows.DataTemplate> ObserveTitleTemplate() { }
+            public System.IObservable<System.Windows.Visibility> ObserveWindowIconVisibility() { }
+        }
+    }
+    public static class RibbonQuickAccessToolBarObservables
+    {
+        extension(System.Windows.Controls.Ribbon.RibbonQuickAccessToolBar source)
+        {
+            public System.IObservable<System.Windows.Controls.Ribbon.RibbonMenuButton> ObserveCustomizeMenuButton() { }
+            public System.IObservable<bool> ObserveHasOverflowItems() { }
+            public System.IObservable<bool> ObserveIsOverflowOpen() { }
+            public System.IObservable<System.Windows.Controls.Ribbon.Ribbon> ObserveRibbon() { }
+        }
+        extension(System.Windows.Controls.Ribbon.RibbonQuickAccessToolBar)
+        {
+            public static System.IObservable<System.Windows.Controls.Ribbon.RibbonQuickAccessToolBarCloneEventArgs> ObserveClone(System.Windows.DependencyObject element) { }
+            public static System.IObservable<bool> ObserveIsOverflowItem(System.Windows.DependencyObject element) { }
+        }
+    }
+    public static class RibbonRadioButtonObservables
+    {
+        extension(System.Windows.Controls.Ribbon.RibbonRadioButton source)
+        {
+            public System.IObservable<bool> ObserveCanAddToQuickAccessToolBarDirectly() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveCheckedBackground() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveCheckedBorderBrush() { }
+            public System.IObservable<System.Windows.Controls.Ribbon.RibbonControlSizeDefinition> ObserveControlSizeDefinition() { }
+            public System.IObservable<System.Windows.CornerRadius> ObserveCornerRadius() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveFocusedBackground() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveFocusedBorderBrush() { }
+            public System.IObservable<bool> ObserveIsInControlGroup() { }
+            public System.IObservable<bool> ObserveIsInQuickAccessToolBar() { }
+            public System.IObservable<string> ObserveKeyTip() { }
+            public System.IObservable<string> ObserveLabel() { }
+            public System.IObservable<System.Windows.Media.ImageSource> ObserveLargeImageSource() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveMouseOverBackground() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveMouseOverBorderBrush() { }
+            public System.IObservable<System.Windows.Media.Brush> ObservePressedBackground() { }
+            public System.IObservable<System.Windows.Media.Brush> ObservePressedBorderBrush() { }
+            public System.IObservable<System.Windows.Controls.Ribbon.RibbonControlSizeDefinition> ObserveQuickAccessToolBarControlSizeDefinition() { }
+            public System.IObservable<object> ObserveQuickAccessToolBarId() { }
+            public System.IObservable<System.Windows.Controls.Ribbon.Ribbon> ObserveRibbon() { }
+            public System.IObservable<bool> ObserveShowKeyboardCues() { }
+            public System.IObservable<System.Windows.Media.ImageSource> ObserveSmallImageSource() { }
+            public System.IObservable<string> ObserveToolTipDescription() { }
+            public System.IObservable<string> ObserveToolTipFooterDescription() { }
+            public System.IObservable<System.Windows.Media.ImageSource> ObserveToolTipFooterImageSource() { }
+            public System.IObservable<string> ObserveToolTipFooterTitle() { }
+            public System.IObservable<System.Windows.Media.ImageSource> ObserveToolTipImageSource() { }
+            public System.IObservable<string> ObserveToolTipTitle() { }
+        }
+    }
+    public static class RibbonSeparatorObservables
+    {
+        extension(System.Windows.Controls.Ribbon.RibbonSeparator source)
+        {
+            public System.IObservable<string> ObserveLabel() { }
+            public System.IObservable<System.Windows.Controls.Ribbon.Ribbon> ObserveRibbon() { }
+        }
+    }
+    public static class RibbonSplitButtonObservables
+    {
+        extension(System.Windows.Controls.Ribbon.RibbonSplitButton source)
+        {
+            public System.IObservable<System.Windows.Media.Brush> ObserveCheckedBackground() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveCheckedBorderBrush() { }
+            public System.IObservable<System.Windows.RoutedEventArgs> ObserveClick() { }
+            public System.IObservable<System.Windows.Input.ICommand> ObserveCommand() { }
+            public System.IObservable<object> ObserveCommandParameter() { }
+            public System.IObservable<System.Windows.IInputElement> ObserveCommandTarget() { }
+            public System.IObservable<string> ObserveDropDownToolTipDescription() { }
+            public System.IObservable<string> ObserveDropDownToolTipFooterDescription() { }
+            public System.IObservable<System.Windows.Media.ImageSource> ObserveDropDownToolTipFooterImageSource() { }
+            public System.IObservable<string> ObserveDropDownToolTipFooterTitle() { }
+            public System.IObservable<System.Windows.Media.ImageSource> ObserveDropDownToolTipImageSource() { }
+            public System.IObservable<string> ObserveDropDownToolTipTitle() { }
+            public System.IObservable<string> ObserveHeaderKeyTip() { }
+            public System.IObservable<object> ObserveHeaderQuickAccessToolBarId() { }
+            public System.IObservable<bool> ObserveIsCheckable() { }
+            public System.IObservable<bool> ObserveIsChecked() { }
+            public System.IObservable<System.Windows.Controls.Ribbon.RibbonSplitButtonLabelPosition> ObserveLabelPosition() { }
+        }
+    }
+    public static class RibbonSplitMenuItemObservables
+    {
+        extension(System.Windows.Controls.Ribbon.RibbonSplitMenuItem source)
+        {
+            public System.IObservable<string> ObserveDropDownToolTipDescription() { }
+            public System.IObservable<string> ObserveDropDownToolTipFooterDescription() { }
+            public System.IObservable<System.Windows.Media.ImageSource> ObserveDropDownToolTipFooterImageSource() { }
+            public System.IObservable<string> ObserveDropDownToolTipFooterTitle() { }
+            public System.IObservable<System.Windows.Media.ImageSource> ObserveDropDownToolTipImageSource() { }
+            public System.IObservable<string> ObserveDropDownToolTipTitle() { }
+            public System.IObservable<string> ObserveHeaderKeyTip() { }
+            public System.IObservable<object> ObserveHeaderQuickAccessToolBarId() { }
+        }
+    }
+    public static class RibbonTabHeaderObservables
+    {
+        extension(System.Windows.Controls.Ribbon.RibbonTabHeader source)
+        {
+            public System.IObservable<System.Windows.Media.Brush> ObserveCheckedBackground() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveCheckedBorderBrush() { }
+            public System.IObservable<System.Windows.Controls.Ribbon.RibbonContextualTabGroup> ObserveContextualTabGroup() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveFocusedBackground() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveFocusedBorderBrush() { }
+            public System.IObservable<bool> ObserveIsContextualTab() { }
+            public System.IObservable<bool> ObserveIsRibbonTabSelected() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveMouseOverBackground() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveMouseOverBorderBrush() { }
+            public System.IObservable<System.Windows.Controls.Ribbon.Ribbon> ObserveRibbon() { }
+        }
+    }
+    public static class RibbonTabObservables
+    {
+        extension(System.Windows.Controls.Ribbon.RibbonTab source)
+        {
+            public System.IObservable<System.Windows.Controls.Ribbon.RibbonContextualTabGroup> ObserveContextualTabGroup() { }
+            public System.IObservable<object> ObserveContextualTabGroupHeader() { }
+            public System.IObservable<System.Collections.Specialized.StringCollection> ObserveGroupSizeReductionOrder() { }
+            public System.IObservable<System.Windows.Style> ObserveHeaderStyle() { }
+            public System.IObservable<bool> ObserveIsSelected() { }
+            public System.IObservable<string> ObserveKeyTip() { }
+            public System.IObservable<System.Windows.Controls.Ribbon.Ribbon> ObserveRibbon() { }
+            public System.IObservable<double> ObserveTabHeaderLeft() { }
+            public System.IObservable<double> ObserveTabHeaderRight() { }
+        }
+    }
+    public static class RibbonTextBoxObservables
+    {
+        extension(System.Windows.Controls.Ribbon.RibbonTextBox source)
+        {
+            public System.IObservable<bool> ObserveCanAddToQuickAccessToolBarDirectly() { }
+            public System.IObservable<System.Windows.Input.ICommand> ObserveCommand() { }
+            public System.IObservable<object> ObserveCommandParameter() { }
+            public System.IObservable<System.Windows.IInputElement> ObserveCommandTarget() { }
+            public System.IObservable<System.Windows.Controls.Ribbon.RibbonControlSizeDefinition> ObserveControlSizeDefinition() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveFocusedBackground() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveFocusedBorderBrush() { }
+            public System.IObservable<bool> ObserveIsInControlGroup() { }
+            public System.IObservable<bool> ObserveIsInQuickAccessToolBar() { }
+            public System.IObservable<string> ObserveKeyTip() { }
+            public System.IObservable<string> ObserveLabel() { }
+            public System.IObservable<System.Windows.Media.ImageSource> ObserveLargeImageSource() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveMouseOverBackground() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveMouseOverBorderBrush() { }
+            public System.IObservable<System.Windows.Controls.Ribbon.RibbonControlSizeDefinition> ObserveQuickAccessToolBarControlSizeDefinition() { }
+            public System.IObservable<object> ObserveQuickAccessToolBarId() { }
+            public System.IObservable<System.Windows.Controls.Ribbon.Ribbon> ObserveRibbon() { }
+            public System.IObservable<bool> ObserveShowKeyboardCues() { }
+            public System.IObservable<System.Windows.Media.ImageSource> ObserveSmallImageSource() { }
+            public System.IObservable<double> ObserveTextBoxWidth() { }
+            public System.IObservable<string> ObserveToolTipDescription() { }
+            public System.IObservable<string> ObserveToolTipFooterDescription() { }
+            public System.IObservable<System.Windows.Media.ImageSource> ObserveToolTipFooterImageSource() { }
+            public System.IObservable<string> ObserveToolTipFooterTitle() { }
+            public System.IObservable<System.Windows.Media.ImageSource> ObserveToolTipImageSource() { }
+            public System.IObservable<string> ObserveToolTipTitle() { }
+        }
+    }
+    public static class RibbonToggleButtonObservables
+    {
+        extension(System.Windows.Controls.Ribbon.RibbonToggleButton source)
+        {
+            public System.IObservable<bool> ObserveCanAddToQuickAccessToolBarDirectly() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveCheckedBackground() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveCheckedBorderBrush() { }
+            public System.IObservable<System.Windows.Controls.Ribbon.RibbonControlSizeDefinition> ObserveControlSizeDefinition() { }
+            public System.IObservable<System.Windows.CornerRadius> ObserveCornerRadius() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveFocusedBackground() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveFocusedBorderBrush() { }
+            public System.IObservable<bool> ObserveIsInControlGroup() { }
+            public System.IObservable<bool> ObserveIsInQuickAccessToolBar() { }
+            public System.IObservable<string> ObserveKeyTip() { }
+            public System.IObservable<string> ObserveLabel() { }
+            public System.IObservable<System.Windows.Media.ImageSource> ObserveLargeImageSource() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveMouseOverBackground() { }
+            public System.IObservable<System.Windows.Media.Brush> ObserveMouseOverBorderBrush() { }
+            public System.IObservable<System.Windows.Media.Brush> ObservePressedBackground() { }
+            public System.IObservable<System.Windows.Media.Brush> ObservePressedBorderBrush() { }
+            public System.IObservable<System.Windows.Controls.Ribbon.RibbonControlSizeDefinition> ObserveQuickAccessToolBarControlSizeDefinition() { }
+            public System.IObservable<object> ObserveQuickAccessToolBarId() { }
+            public System.IObservable<System.Windows.Controls.Ribbon.Ribbon> ObserveRibbon() { }
+            public System.IObservable<bool> ObserveShowKeyboardCues() { }
+            public System.IObservable<System.Windows.Media.ImageSource> ObserveSmallImageSource() { }
+            public System.IObservable<string> ObserveToolTipDescription() { }
+            public System.IObservable<string> ObserveToolTipFooterDescription() { }
+            public System.IObservable<System.Windows.Media.ImageSource> ObserveToolTipFooterImageSource() { }
+            public System.IObservable<string> ObserveToolTipFooterTitle() { }
+            public System.IObservable<System.Windows.Media.ImageSource> ObserveToolTipImageSource() { }
+            public System.IObservable<string> ObserveToolTipTitle() { }
+        }
+    }
+    public static class RibbonToolTipObservables
+    {
+        extension(System.Windows.Controls.Ribbon.RibbonToolTip source)
+        {
+            public System.IObservable<string> ObserveDescription() { }
+            public System.IObservable<string> ObserveFooterDescription() { }
+            public System.IObservable<System.Windows.Media.ImageSource> ObserveFooterImageSource() { }
+            public System.IObservable<string> ObserveFooterTitle() { }
+            public System.IObservable<bool> ObserveHasFooter() { }
+            public System.IObservable<bool> ObserveHasHeader() { }
+            public System.IObservable<System.Windows.Media.ImageSource> ObserveImageSource() { }
+            public System.IObservable<bool> ObserveIsPlacementTargetInRibbonGroup() { }
+            public System.IObservable<System.Windows.Controls.Ribbon.Ribbon> ObserveRibbon() { }
+            public System.IObservable<string> ObserveTitle() { }
+        }
+    }
+    public static class RibbonTwoLineTextObservables
+    {
+        extension(System.Windows.Controls.Ribbon.RibbonTwoLineText source)
+        {
+            public System.IObservable<double> ObserveBaselineOffset() { }
+            public System.IObservable<double> ObserveLineHeight() { }
+            public System.IObservable<System.Windows.LineStackingStrategy> ObserveLineStackingStrategy() { }
+            public System.IObservable<System.Windows.Thickness> ObservePadding() { }
+            public System.IObservable<System.Windows.Media.Brush> ObservePathFill() { }
+            public System.IObservable<System.Windows.Media.Brush> ObservePathStroke() { }
+            public System.IObservable<string> ObserveText() { }
+            public System.IObservable<System.Windows.TextAlignment> ObserveTextAlignment() { }
+            public System.IObservable<System.Windows.TextDecorationCollection> ObserveTextDecorations() { }
+            public System.IObservable<System.Windows.Media.TextEffectCollection> ObserveTextEffects() { }
+            public System.IObservable<System.Windows.TextTrimming> ObserveTextTrimming() { }
+        }
+        extension(System.Windows.Controls.Ribbon.RibbonTwoLineText)
+        {
+            public static System.IObservable<bool> ObserveHasTwoLines(System.Windows.DependencyObject element) { }
+            public static System.IObservable<System.Windows.Media.Geometry> ObservePathData(System.Windows.DependencyObject element) { }
+        }
+    }
+}
+namespace System.Windows.Controls.Ribbon.Primitives
+{
+    public static class RibbonContextualTabGroupsPanelObservables
+    {
+        extension(System.Windows.Controls.Ribbon.Primitives.RibbonContextualTabGroupsPanel source)
+        {
+            public System.IObservable<System.Windows.Controls.Ribbon.Ribbon> ObserveRibbon() { }
+        }
+    }
+    public static class RibbonGroupsPanelObservables
+    {
+        extension(System.Windows.Controls.Ribbon.Primitives.RibbonGroupsPanel source)
+        {
+            public System.IObservable<bool> ObserveIsStarLayoutPass() { }
+        }
+    }
+    public static class RibbonTabHeadersPanelObservables
+    {
+        extension(System.Windows.Controls.Ribbon.Primitives.RibbonTabHeadersPanel source)
+        {
+            public System.IObservable<System.Windows.Controls.Ribbon.Ribbon> ObserveRibbon() { }
+        }
+    }
+    public static class RibbonTitlePanelObservables
+    {
+        extension(System.Windows.Controls.Ribbon.Primitives.RibbonTitlePanel source)
+        {
+            public System.IObservable<System.Windows.Controls.Ribbon.Ribbon> ObserveRibbon() { }
+        }
+    }
+    public static class StarLayoutInfoObservables
+    {
+        extension(System.Windows.Controls.Ribbon.Primitives.StarLayoutInfo source)
+        {
+            public System.IObservable<double> ObserveAllocatedStarWidth() { }
+            public System.IObservable<double> ObserveRequestedStarMaxWidth() { }
+            public System.IObservable<double> ObserveRequestedStarMinWidth() { }
+            public System.IObservable<double> ObserveRequestedStarWeight() { }
+        }
+    }
+}

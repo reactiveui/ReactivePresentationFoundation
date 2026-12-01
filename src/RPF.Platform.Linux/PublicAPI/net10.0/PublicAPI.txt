@@ -1,0 +1,7 @@
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("RPF.Platform.Linux.Tests")]
+namespace RPF.Platform.Linux;
+
+public static class LinuxWpfBootstrap
+{
+    public static void Initialize() { }
+}

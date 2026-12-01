@@ -1,0 +1,763 @@
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("PresentationFramework, PublicKey=0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("RPF.Printing.Tests, PublicKey=0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("ReachFramework, PublicKey=0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9")]
+namespace System.Printing
+{
+    [System.Flags]
+    public enum EnumeratedPrintQueueTypes
+    {
+        Local = 64,
+        Shared = 8,
+        Connections = 16,
+        TerminalServer = 32768,
+        Fax = 16384,
+        KeepPrintedJobs = 256,
+        EnableBidi = 2048,
+        RawOnly = 4096,
+        WorkOffline = 1024,
+        PublishedInDirectoryServices = 8192,
+        DirectPrinting = 2,
+        Queued = 1,
+        PushedUserConnection = 131072,
+        PushedMachineConnection = 262144,
+        EnableDevQuery = 128,
+    }
+    public sealed class LocalPrintServer : System.Printing.PrintServer
+    {
+        public LocalPrintServer() { }
+        public LocalPrintServer(System.Printing.LocalPrintServerIndexedProperty[] propertiesFilter) { }
+        public LocalPrintServer(System.Printing.PrintSystemDesiredAccess desiredAccess) { }
+        public LocalPrintServer(string[] propertiesFilter) { }
+        public LocalPrintServer(System.Printing.LocalPrintServerIndexedProperty[] propertiesFilter, System.Printing.PrintSystemDesiredAccess desiredAccess) { }
+        public LocalPrintServer(string[] propertiesFilter, System.Printing.PrintSystemDesiredAccess desiredAccess) { }
+        public System.Printing.PrintQueue DefaultPrintQueue { get; set; }
+        public override void Commit() { }
+        public bool ConnectToPrintQueue(System.Printing.PrintQueue printer) { }
+        public bool ConnectToPrintQueue(string printQueuePath) { }
+        public bool DisconnectFromPrintQueue(System.Printing.PrintQueue printer) { }
+        public bool DisconnectFromPrintQueue(string printQueuePath) { }
+        public override void Refresh() { }
+        public static System.Printing.PrintQueue GetDefaultPrintQueue() { }
+    }
+    public enum LocalPrintServerIndexedProperty
+    {
+        DefaultSpoolDirectory = 0,
+        PortThreadPriority = 1,
+        DefaultPortThreadPriority = 2,
+        SchedulerPriority = 3,
+        DefaultSchedulerPriority = 4,
+        BeepEnabled = 5,
+        NetPopup = 6,
+        EventLog = 7,
+        MajorVersion = 8,
+        MinorVersion = 9,
+        RestartJobOnPoolTimeout = 10,
+        RestartJobOnPoolEnabled = 11,
+        DefaultPrintQueue = 12,
+    }
+    public class PrintDocumentImageableArea
+    {
+        public double ExtentHeight { get; }
+        public double ExtentWidth { get; }
+        public double MediaSizeHeight { get; }
+        public double MediaSizeWidth { get; }
+        public double OriginHeight { get; }
+        public double OriginWidth { get; }
+    }
+    public sealed class PrintDriver : System.Printing.PrintFilter
+    {
+        public override void Commit() { }
+        protected override void InternalDispose(bool disposing) { }
+        public override void Refresh() { }
+    }
+    public abstract class PrintFilter : System.Printing.PrintSystemObject
+    {
+        protected override void InternalDispose(bool disposing) { }
+    }
+    public class PrintJobInfoCollection : System.Printing.PrintSystemObjects, System.Collections.Generic.IEnumerable<System.Printing.PrintSystemJobInfo>
+    {
+        public PrintJobInfoCollection(System.Printing.PrintQueue printQueue, string[] propertyFilter) { }
+        public void Add(System.Printing.PrintSystemJobInfo printObject) { }
+        protected override void Dispose(bool argument0) { }
+        public virtual System.Collections.Generic.IEnumerator<System.Printing.PrintSystemJobInfo> GetEnumerator() { }
+        public virtual System.Collections.IEnumerator GetNonGenericEnumerator() { }
+        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() { }
+    }
+    public enum PrintJobPriority
+    {
+        None = 0,
+        Minimum = 1,
+        Default = 1,
+        Maximum = 99,
+    }
+    public class PrintJobSettings
+    {
+        public System.Printing.PrintTicket CurrentPrintTicket { get; set; }
+        public string Description { get; set; }
+    }
+    [System.Flags]
+    public enum PrintJobStatus
+    {
+        None = 0,
+        Paused = 1,
+        Error = 2,
+        Deleting = 4,
+        Spooling = 8,
+        Printing = 16,
+        Offline = 32,
+        PaperOut = 64,
+        Printed = 128,
+        Deleted = 256,
+        Blocked = 512,
+        UserIntervention = 1024,
+        Restarted = 2048,
+        Completed = 4096,
+        Retained = 8192,
+    }
+    public enum PrintJobType
+    {
+        None = 0,
+        Xps = 1,
+        Legacy = 2,
+    }
+    public sealed class PrintPort : System.Printing.PrintSystemObject
+    {
+        public override void Commit() { }
+        protected override void InternalDispose(bool disposing) { }
+        public override void Refresh() { }
+    }
+    public sealed class PrintProcessor : System.Printing.PrintFilter
+    {
+        public override void Commit() { }
+        protected override void InternalDispose(bool disposing) { }
+        public override void Refresh() { }
+    }
+    public class PrintQueue : System.Printing.PrintSystemObject
+    {
+        public PrintQueue(System.Printing.PrintServer printServer, string printQueueName) { }
+        public PrintQueue(System.Printing.PrintServer printServer, string printQueueName, System.Printing.PrintQueueIndexedProperty[] propertyFilter) { }
+        public PrintQueue(System.Printing.PrintServer printServer, string printQueueName, System.Printing.PrintSystemDesiredAccess desiredAccess) { }
+        public PrintQueue(System.Printing.PrintServer printServer, string printQueueName, int printSchemaVersion) { }
+        public PrintQueue(System.Printing.PrintServer printServer, string printQueueName, string[] propertyFilter) { }
+        public PrintQueue(System.Printing.PrintServer printServer, string printQueueName, System.Printing.PrintQueueIndexedProperty[] propertyFilter, System.Printing.PrintSystemDesiredAccess desiredAccess) { }
+        public PrintQueue(System.Printing.PrintServer printServer, string printQueueName, int printSchemaVersion, System.Printing.PrintSystemDesiredAccess desiredAccess) { }
+        public PrintQueue(System.Printing.PrintServer printServer, string printQueueName, string[] propertyFilter, System.Printing.PrintSystemDesiredAccess desiredAccess) { }
+        public virtual int AveragePagesPerMinute { get; }
+        public int ClientPrintSchemaVersion { get; }
+        public virtual string Comment { get; set; }
+        public System.Printing.PrintJobSettings CurrentJobSettings { get; }
+        public virtual System.Printing.PrintTicket DefaultPrintTicket { get; set; }
+        public virtual int DefaultPriority { get; set; }
+        public virtual string Description { get; }
+        public string FullName { get; }
+        public bool HasPaperProblem { get; }
+        public bool HasToner { get; }
+        public virtual System.Printing.PrintServer HostingPrintServer { get; protected set; }
+        public bool InPartialTrust { get; set; }
+        public bool IsBidiEnabled { get; }
+        public bool IsBusy { get; }
+        public bool IsDevQueryEnabled { get; }
+        public bool IsDirect { get; }
+        public bool IsDoorOpened { get; }
+        public bool IsHidden { get; }
+        public bool IsIOActive { get; }
+        public bool IsInError { get; }
+        public bool IsInitializing { get; }
+        public bool IsManualFeedRequired { get; }
+        public bool IsNotAvailable { get; }
+        public bool IsOffline { get; }
+        public bool IsOutOfMemory { get; }
+        public bool IsOutOfPaper { get; }
+        public bool IsOutputBinFull { get; }
+        public bool IsPaperJammed { get; }
+        public bool IsPaused { get; }
+        public bool IsPendingDeletion { get; }
+        public bool IsPowerSaveOn { get; }
+        public bool IsPrinting { get; }
+        public bool IsProcessing { get; }
+        public bool IsPublished { get; }
+        public bool IsQueued { get; }
+        public bool IsRawOnlyEnabled { get; }
+        public bool IsServerUnknown { get; }
+        public bool IsShared { get; }
+        public bool IsTonerLow { get; }
+        public bool IsWaiting { get; }
+        public bool IsWarmingUp { get; }
+        public bool IsXpsDevice { get; }
+        public bool KeepPrintedJobs { get; }
+        public virtual string Location { get; set; }
+        public override string Name { get; }
+        public bool NeedUserIntervention { get; }
+        public virtual int NumberOfJobs { get; }
+        public bool PagePunt { get; }
+        public bool PrintingIsCancelled { get; set; }
+        public virtual int Priority { get; set; }
+        public System.Printing.PrintQueueAttributes QueueAttributes { get; }
+        public virtual System.Printing.PrintDriver QueueDriver { get; set; }
+        public virtual System.Printing.PrintPort QueuePort { get; set; }
+        public virtual System.Printing.PrintProcessor QueuePrintProcessor { get; set; }
+        public System.Printing.PrintQueueStatus QueueStatus { get; }
+        public bool ScheduleCompletedJobsFirst { get; }
+        public virtual string SeparatorFile { get; set; }
+        public virtual string ShareName { get; set; }
+        public virtual int StartTimeOfDay { get; set; }
+        public virtual int UntilTimeOfDay { get; set; }
+        public virtual System.Printing.PrintTicket UserPrintTicket { get; set; }
+        public static int MaxPrintSchemaVersion { get; }
+        public System.Printing.PrintSystemJobInfo AddJob() { }
+        public System.Printing.PrintSystemJobInfo AddJob(string jobName) { }
+        public System.Printing.PrintSystemJobInfo AddJob(string jobName, System.Printing.PrintTicket printTicket) { }
+        public System.Printing.PrintSystemJobInfo AddJob(string jobName, string documentPath, bool fastCopy) { }
+        public System.Printing.PrintSystemJobInfo AddJob(string jobName, string documentPath, bool fastCopy, System.Printing.PrintTicket printTicket) { }
+        public override void Commit() { }
+        public System.Printing.PrintSystemJobInfo GetJob(int jobId) { }
+        public System.Printing.PrintCapabilities GetPrintCapabilities() { }
+        public System.Printing.PrintCapabilities GetPrintCapabilities(System.Printing.PrintTicket printTicket) { }
+        public System.IO.MemoryStream GetPrintCapabilitiesAsXml() { }
+        public System.IO.MemoryStream GetPrintCapabilitiesAsXml(System.Printing.PrintTicket printTicket) { }
+        public System.Printing.PrintJobInfoCollection GetPrintJobInfoCollection() { }
+        protected override void InternalDispose(bool disposing) { }
+        public System.Printing.ValidationResult MergeAndValidatePrintTicket(System.Printing.PrintTicket basePrintTicket, System.Printing.PrintTicket deltaPrintTicket) { }
+        public System.Printing.ValidationResult MergeAndValidatePrintTicket(System.Printing.PrintTicket basePrintTicket, System.Printing.PrintTicket deltaPrintTicket, System.Printing.PrintTicketScope scope) { }
+        public virtual void Pause() { }
+        public virtual void Purge() { }
+        public override void Refresh() { }
+        public virtual void Resume() { }
+        public static System.Windows.Xps.XpsDocumentWriter CreateXpsDocumentWriter(ref System.Printing.PrintDocumentImageableArea documentImageableArea) { }
+        public static System.Windows.Xps.XpsDocumentWriter CreateXpsDocumentWriter(System.Printing.PrintQueue printQueue) { }
+        public static System.Windows.Xps.XpsDocumentWriter CreateXpsDocumentWriter(ref double width, ref double height) { }
+        public static System.Windows.Xps.XpsDocumentWriter CreateXpsDocumentWriter(string jobDescription, ref System.Printing.PrintDocumentImageableArea documentImageableArea) { }
+        public static System.Windows.Xps.XpsDocumentWriter CreateXpsDocumentWriter(ref System.Printing.PrintDocumentImageableArea documentImageableArea, ref System.Windows.Controls.PageRangeSelection pageRangeSelection, ref System.Windows.Controls.PageRange pageRange) { }
+        public static System.Windows.Xps.XpsDocumentWriter CreateXpsDocumentWriter(string jobDescription, ref System.Printing.PrintDocumentImageableArea documentImageableArea, ref System.Windows.Controls.PageRangeSelection pageRangeSelection, ref System.Windows.Controls.PageRange pageRange) { }
+    }
+    [System.Flags]
+    public enum PrintQueueAttributes
+    {
+        None = 0,
+        Queued = 1,
+        Direct = 2,
+        Shared = 8,
+        Hidden = 32,
+        EnableDevQuery = 128,
+        KeepPrintedJobs = 256,
+        ScheduleCompletedJobsFirst = 512,
+        EnableBidi = 2048,
+        RawOnly = 4096,
+        Published = 8192,
+    }
+    public class PrintQueueCollection : System.Printing.PrintSystemObjects, System.Collections.Generic.IEnumerable<System.Printing.PrintQueue>
+    {
+        public PrintQueueCollection() { }
+        public PrintQueueCollection(System.Printing.PrintServer printServer, string[] propertyFilter) { }
+        public PrintQueueCollection(System.Printing.PrintServer printServer, string[] propertyFilter, System.Printing.EnumeratedPrintQueueTypes[] enumerationFlag) { }
+        public static object SyncRoot { get; }
+        public void Add(System.Printing.PrintQueue printObject) { }
+        protected override void Dispose(bool argument0) { }
+        public virtual System.Collections.Generic.IEnumerator<System.Printing.PrintQueue> GetEnumerator() { }
+        public virtual System.Collections.IEnumerator GetNonGenericEnumerator() { }
+        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() { }
+    }
+    public enum PrintQueueIndexedProperty
+    {
+        Name = 0,
+        ShareName = 1,
+        Comment = 2,
+        Location = 3,
+        Description = 4,
+        Priority = 5,
+        DefaultPriority = 6,
+        StartTimeOfDay = 7,
+        UntilTimeOfDay = 8,
+        AveragePagesPerMinute = 9,
+        NumberOfJobs = 10,
+        QueueAttributes = 11,
+        QueueDriver = 12,
+        QueuePort = 13,
+        QueuePrintProcessor = 14,
+        HostingPrintServer = 15,
+        QueueStatus = 16,
+        SeparatorFile = 17,
+        UserPrintTicket = 18,
+        DefaultPrintTicket = 19,
+    }
+    [System.Flags]
+    public enum PrintQueueStatus
+    {
+        None = 0,
+        Paused = 1,
+        Error = 2,
+        PendingDeletion = 4,
+        PaperJam = 8,
+        PaperOut = 16,
+        ManualFeed = 32,
+        PaperProblem = 64,
+        Offline = 128,
+        IOActive = 256,
+        Busy = 512,
+        Printing = 1024,
+        OutputBinFull = 2048,
+        NotAvailable = 4096,
+        Waiting = 8192,
+        Processing = 16384,
+        Initializing = 32768,
+        WarmingUp = 65536,
+        TonerLow = 131072,
+        NoToner = 262144,
+        PagePunt = 524288,
+        UserIntervention = 1048576,
+        OutOfMemory = 2097152,
+        DoorOpen = 4194304,
+        ServerUnknown = 8388608,
+        PowerSave = 16777216,
+    }
+    public class PrintQueueStream : System.IO.Stream
+    {
+        public PrintQueueStream(System.Printing.PrintQueue printQueue, string printJobName) { }
+        public PrintQueueStream(System.Printing.PrintQueue printQueue, string printJobName, bool commitDataOnClose) { }
+        public PrintQueueStream(System.Printing.PrintQueue printQueue, string printJobName, bool commitDataOnClose, System.Printing.PrintTicket printTicket) { }
+        public override bool CanRead { get; }
+        public override bool CanSeek { get; }
+        public override bool CanWrite { get; }
+        public int JobIdentifier { get; }
+        public override long Length { get; }
+        public override long Position { get; set; }
+        public override System.IAsyncResult BeginWrite(byte[] buffer, int offset, int count, System.AsyncCallback callback, object state) { }
+        public override void Close() { }
+        protected override void Dispose(bool disposing) { }
+        public override void EndWrite(System.IAsyncResult asyncResult) { }
+        protected void Finalize() { }
+        public override void Flush() { }
+        public void HandlePackagingProgressEvent(object sender, System.Windows.Xps.Packaging.PackagingProgressEventArgs e) { }
+        public override int Read(byte[] buffer, int offset, int count) { }
+        public override long Seek(long offset, System.IO.SeekOrigin origin) { }
+        public override void SetLength(long value) { }
+        public override void Write(byte[] buffer, int offset, int count) { }
+    }
+    public class PrintQueueStringProperty
+    {
+        public PrintQueueStringProperty() { }
+        public string Name { get; set; }
+        public System.Printing.PrintQueueStringPropertyType Type { get; set; }
+    }
+    public enum PrintQueueStringPropertyType
+    {
+        Location = 0,
+        Comment = 1,
+        ShareName = 2,
+    }
+    public class PrintServer : System.Printing.PrintSystemObject
+    {
+        public PrintServer() { }
+        public PrintServer(System.Printing.PrintSystemDesiredAccess desiredAccess) { }
+        public PrintServer(string path) { }
+        public PrintServer(string path, System.Printing.PrintServerIndexedProperty[] propertiesFilter) { }
+        public PrintServer(string path, System.Printing.PrintSystemDesiredAccess desiredAccess) { }
+        public PrintServer(string path, string[] propertiesFilter) { }
+        public PrintServer(string path, System.Printing.PrintServerIndexedProperty[] propertiesFilter, System.Printing.PrintSystemDesiredAccess desiredAccess) { }
+        public PrintServer(string path, string[] propertiesFilter, System.Printing.PrintSystemDesiredAccess desiredAccess) { }
+        public bool BeepEnabled { get; set; }
+        public System.Threading.ThreadPriority DefaultPortThreadPriority { get; }
+        public System.Threading.ThreadPriority DefaultSchedulerPriority { get; }
+        public string DefaultSpoolDirectory { get; set; }
+        public System.Printing.PrintServerEventLoggingTypes EventLog { get; set; }
+        protected bool IsDelayInitialized { get; set; }
+        public int MajorVersion { get; }
+        public int MinorVersion { get; }
+        public override string Name { get; }
+        public bool NetPopup { get; set; }
+        public System.Threading.ThreadPriority PortThreadPriority { get; set; }
+        public bool RestartJobOnPoolEnabled { get; set; }
+        public int RestartJobOnPoolTimeout { get; set; }
+        public System.Threading.ThreadPriority SchedulerPriority { get; set; }
+        public byte SubSystemVersion { get; }
+        public override void Commit() { }
+        public System.Printing.PrintQueue GetPrintQueue(string printQueueName) { }
+        public System.Printing.PrintQueue GetPrintQueue(string printQueueName, string[] propertiesFilter) { }
+        public System.Printing.PrintQueueCollection GetPrintQueues() { }
+        public System.Printing.PrintQueueCollection GetPrintQueues(System.Printing.EnumeratedPrintQueueTypes[] enumerationFlag) { }
+        public System.Printing.PrintQueueCollection GetPrintQueues(System.Printing.PrintQueueIndexedProperty[] propertiesFilter) { }
+        public System.Printing.PrintQueueCollection GetPrintQueues(string[] propertiesFilter) { }
+        public System.Printing.PrintQueueCollection GetPrintQueues(System.Printing.PrintQueueIndexedProperty[] propertiesFilter, System.Printing.EnumeratedPrintQueueTypes[] enumerationFlag) { }
+        public System.Printing.PrintQueueCollection GetPrintQueues(string[] propertiesFilter, System.Printing.EnumeratedPrintQueueTypes[] enumerationFlag) { }
+        public System.Printing.PrintQueue InstallPrintQueue(string printQueueName, string driverName, string[] portNames, string printProcessorName, System.Printing.IndexedProperties.PrintPropertyDictionary initialParameters) { }
+        public System.Printing.PrintQueue InstallPrintQueue(string printQueueName, string driverName, string[] portNames, string printProcessorName, System.Printing.PrintQueueAttributes printQueueAttributes) { }
+        public System.Printing.PrintQueue InstallPrintQueue(string printQueueName, string driverName, string[] portNames, string printProcessorName, System.Printing.PrintQueueAttributes printQueueAttributes, System.Printing.PrintQueueStringProperty printQueueProperty, int printQueuePriority, int printQueueDefaultPriority) { }
+        public System.Printing.PrintQueue InstallPrintQueue(string printQueueName, string driverName, string[] portNames, string printProcessorName, System.Printing.PrintQueueAttributes printQueueAttributes, string printQueueShareName, string printQueueComment, string printQueueLocation, string printQueueSeparatorFile, int printQueuePriority, int printQueueDefaultPriority) { }
+        protected override void InternalDispose(bool disposing) { }
+        public override void Refresh() { }
+        public static bool DeletePrintQueue(System.Printing.PrintQueue printQueue) { }
+        public static bool DeletePrintQueue(string printQueueName) { }
+    }
+    [System.Flags]
+    public enum PrintServerEventLoggingTypes
+    {
+        None = 0,
+        LogPrintingSuccessEvents = 1,
+        LogPrintingErrorEvents = 2,
+        LogPrintingWarningEvents = 3,
+        LogPrintingInformationEvents = 4,
+        LogAllPrintingEvents = 5,
+    }
+    public enum PrintServerIndexedProperty
+    {
+        DefaultSpoolDirectory = 0,
+        PortThreadPriority = 1,
+        DefaultPortThreadPriority = 2,
+        SchedulerPriority = 3,
+        DefaultSchedulerPriority = 4,
+        BeepEnabled = 5,
+        NetPopup = 6,
+        EventLog = 7,
+        MajorVersion = 8,
+        MinorVersion = 9,
+        RestartJobOnPoolTimeout = 10,
+        RestartJobOnPoolEnabled = 11,
+    }
+    public enum PrintSystemDesiredAccess
+    {
+        None = 0,
+        AdministrateServer = 983041,
+        EnumerateServer = 131074,
+        UsePrinter = 131080,
+        AdministratePrinter = 983052,
+    }
+    public class PrintSystemJobInfo : System.Printing.PrintSystemObject
+    {
+        public System.Printing.PrintQueue HostingPrintQueue { get; }
+        public System.Printing.PrintServer HostingPrintServer { get; }
+        public bool IsBlocked { get; }
+        public bool IsCompleted { get; }
+        public bool IsDeleted { get; }
+        public bool IsDeleting { get; }
+        public bool IsInError { get; }
+        public bool IsOffline { get; }
+        public bool IsPaperOut { get; }
+        public bool IsPaused { get; }
+        public bool IsPrinted { get; }
+        public bool IsPrinting { get; }
+        public bool IsRestarted { get; }
+        public bool IsRetained { get; }
+        public bool IsSpooling { get; }
+        public bool IsUserInterventionRequired { get; }
+        public int JobIdentifier { get; }
+        public string JobName { get; set; }
+        public int JobSize { get; }
+        public System.Printing.PrintJobStatus JobStatus { get; }
+        public System.IO.Stream JobStream { get; }
+        public int NumberOfPages { get; }
+        public int NumberOfPagesPrinted { get; }
+        public int PositionInPrintQueue { get; }
+        public System.Printing.PrintJobPriority Priority { get; }
+        public int StartTimeOfDay { get; }
+        public string Submitter { get; }
+        public System.DateTime TimeJobSubmitted { get; }
+        public int TimeSinceStartedPrinting { get; }
+        public int UntilTimeOfDay { get; }
+        public void Cancel() { }
+        public override void Commit() { }
+        protected override void InternalDispose(bool disposing) { }
+        public void Pause() { }
+        public override void Refresh() { }
+        public void Restart() { }
+        public void Resume() { }
+        public static System.Printing.PrintSystemJobInfo Get(System.Printing.PrintQueue printQueue, int jobIdentifier) { }
+    }
+    public abstract class PrintSystemObject : System.IDisposable
+    {
+        protected PrintSystemObject() { }
+        protected PrintSystemObject(System.Printing.PrintSystemObjectLoadMode mode) { }
+        protected bool IsDisposed { get; set; }
+        public virtual string Name { get; }
+        public virtual System.Printing.PrintSystemObject Parent { get; }
+        public System.Printing.IndexedProperties.PrintPropertyDictionary PropertiesCollection { get; }
+        public abstract void Commit() { }
+        public void Dispose() { }
+        protected virtual void Dispose(bool argument0) { }
+        protected void Finalize() { }
+        protected void Initialize() { }
+        protected virtual void InternalDispose(bool disposing) { }
+        public abstract void Refresh() { }
+        protected static string[] BaseAttributeNames() { }
+    }
+    public enum PrintSystemObjectLoadMode
+    {
+        None = 0,
+        LoadUninitialized = 1,
+        LoadInitialized = 2,
+    }
+    public class PrintSystemObjectPropertiesChangedEventArgs : System.EventArgs, System.IDisposable
+    {
+        public PrintSystemObjectPropertiesChangedEventArgs(System.Collections.Specialized.StringCollection events) { }
+        public System.Collections.Specialized.StringCollection PropertiesNames { get; }
+        public void Dispose() { }
+        protected virtual void Dispose(bool A_0) { }
+    }
+    public class PrintSystemObjectPropertyChangedEventArgs : System.EventArgs, System.IDisposable
+    {
+        public PrintSystemObjectPropertyChangedEventArgs(string eventName) { }
+        public string PropertyName { get; }
+        public void Dispose() { }
+        protected virtual void Dispose(bool A_0) { }
+    }
+    public abstract class PrintSystemObjects : System.IDisposable
+    {
+        protected PrintSystemObjects() { }
+        public void Dispose() { }
+        protected virtual void Dispose(bool argument0) { }
+    }
+}
+namespace System.Printing.IndexedProperties
+{
+    public sealed class PrintBooleanProperty : System.Printing.IndexedProperties.PrintProperty
+    {
+        public PrintBooleanProperty(string attributeName) { }
+        public PrintBooleanProperty(string attributeName, object attributeValue) { }
+        public override object Value { get; set; }
+        protected override void InternalDispose(bool disposing) { }
+        public static implicit operator bool(System.Printing.IndexedProperties.PrintBooleanProperty attribRef) { }
+    }
+    public sealed class PrintByteArrayProperty : System.Printing.IndexedProperties.PrintProperty
+    {
+        public PrintByteArrayProperty(string attributeName) { }
+        public PrintByteArrayProperty(string attributeName, object attributeValue) { }
+        public override object Value { get; set; }
+        protected override void InternalDispose(bool disposing) { }
+        public static implicit operator byte[](System.Printing.IndexedProperties.PrintByteArrayProperty attribRef) { }
+    }
+    public sealed class PrintDateTimeProperty : System.Printing.IndexedProperties.PrintProperty
+    {
+        public PrintDateTimeProperty(string attributeName) { }
+        public PrintDateTimeProperty(string attributeName, object attributeValue) { }
+        public override object Value { get; set; }
+        protected override void InternalDispose(bool disposing) { }
+        public static implicit operator System.ValueType(System.Printing.IndexedProperties.PrintDateTimeProperty attribRef) { }
+    }
+    public sealed class PrintDriverProperty : System.Printing.IndexedProperties.PrintProperty
+    {
+        public PrintDriverProperty(string attributeName) { }
+        public PrintDriverProperty(string attributeName, object attributeValue) { }
+        public override object Value { get; set; }
+        protected override void InternalDispose(bool disposing) { }
+        public static implicit operator System.Printing.PrintDriver(System.Printing.IndexedProperties.PrintDriverProperty attribRef) { }
+    }
+    public sealed class PrintInt32Property : System.Printing.IndexedProperties.PrintProperty
+    {
+        public PrintInt32Property(string attributeName) { }
+        public PrintInt32Property(string attributeName, object attributeValue) { }
+        public override object Value { get; set; }
+        protected override void InternalDispose(bool disposing) { }
+        public static implicit operator int(System.Printing.IndexedProperties.PrintInt32Property attribRef) { }
+    }
+    public sealed class PrintJobPriorityProperty : System.Printing.IndexedProperties.PrintProperty
+    {
+        public PrintJobPriorityProperty(string attributeName) { }
+        public PrintJobPriorityProperty(string attributeName, object attributeValue) { }
+        public override object Value { get; set; }
+        protected override void InternalDispose(bool disposing) { }
+        public static implicit operator System.Printing.PrintJobPriority(System.Printing.IndexedProperties.PrintJobPriorityProperty attribRef) { }
+    }
+    public sealed class PrintJobStatusProperty : System.Printing.IndexedProperties.PrintProperty
+    {
+        public PrintJobStatusProperty(string attributeName) { }
+        public PrintJobStatusProperty(string attributeName, object attributeValue) { }
+        public override object Value { get; set; }
+        protected override void InternalDispose(bool disposing) { }
+        public static implicit operator System.Printing.PrintJobStatus(System.Printing.IndexedProperties.PrintJobStatusProperty attribRef) { }
+    }
+    public sealed class PrintPortProperty : System.Printing.IndexedProperties.PrintProperty
+    {
+        public PrintPortProperty(string attributeName) { }
+        public PrintPortProperty(string attributeName, object attributeValue) { }
+        public override object Value { get; set; }
+        protected override void InternalDispose(bool disposing) { }
+        public static implicit operator System.Printing.PrintPort(System.Printing.IndexedProperties.PrintPortProperty attribRef) { }
+    }
+    public sealed class PrintProcessorProperty : System.Printing.IndexedProperties.PrintProperty
+    {
+        public PrintProcessorProperty(string attributeName) { }
+        public PrintProcessorProperty(string attributeName, object attributeValue) { }
+        public override object Value { get; set; }
+        protected override void InternalDispose(bool disposing) { }
+        public static implicit operator System.Printing.PrintProcessor(System.Printing.IndexedProperties.PrintProcessorProperty attribRef) { }
+    }
+    public abstract class PrintProperty : System.IDisposable, System.Runtime.Serialization.IDeserializationCallback
+    {
+        protected PrintProperty(string attributeName) { }
+        protected bool IsDisposed { get; set; }
+        protected bool IsInitialized { get; protected set; }
+        public virtual string Name { get; }
+        public abstract object Value { get; set; }
+        public void Dispose() { }
+        protected virtual void Dispose(bool argument0) { }
+        protected void Finalize() { }
+        protected virtual void InternalDispose(bool disposing) { }
+        public virtual void OnDeserialization(object sender) { }
+    }
+    public class PrintPropertyDictionary : System.Collections.Hashtable, System.IDisposable
+    {
+        public PrintPropertyDictionary() { }
+        protected PrintPropertyDictionary(System.Runtime.Serialization.SerializationInfo info, System.Runtime.Serialization.StreamingContext context) { }
+        public void Add(System.Printing.IndexedProperties.PrintProperty attributeValue) { }
+        public void Dispose() { }
+        protected virtual void Dispose(bool argument0) { }
+        public System.Printing.IndexedProperties.PrintProperty GetProperty(string attribName) { }
+        public void SetProperty(string attribName, System.Printing.IndexedProperties.PrintProperty attribValue) { }
+    }
+    public sealed class PrintQueueAttributeProperty : System.Printing.IndexedProperties.PrintProperty
+    {
+        public PrintQueueAttributeProperty(string attributeName) { }
+        public PrintQueueAttributeProperty(string attributeName, object attributeValue) { }
+        public override object Value { get; set; }
+        protected override void InternalDispose(bool disposing) { }
+        public static implicit operator System.Printing.PrintQueueAttributes(System.Printing.IndexedProperties.PrintQueueAttributeProperty attributeRef) { }
+    }
+    public sealed class PrintQueueProperty : System.Printing.IndexedProperties.PrintProperty
+    {
+        public PrintQueueProperty(string attributeName) { }
+        public PrintQueueProperty(string attributeName, object attributeValue) { }
+        public override object Value { get; set; }
+        protected override void InternalDispose(bool disposing) { }
+        public static implicit operator System.Printing.PrintQueue(System.Printing.IndexedProperties.PrintQueueProperty attribRef) { }
+    }
+    public sealed class PrintQueueStatusProperty : System.Printing.IndexedProperties.PrintProperty
+    {
+        public PrintQueueStatusProperty(string attributeName) { }
+        public PrintQueueStatusProperty(string attributeName, object attributeValue) { }
+        public override object Value { get; set; }
+        protected override void InternalDispose(bool disposing) { }
+        public static implicit operator System.Printing.PrintQueueStatus(System.Printing.IndexedProperties.PrintQueueStatusProperty attributeRef) { }
+    }
+    public sealed class PrintServerLoggingProperty : System.Printing.IndexedProperties.PrintProperty
+    {
+        public PrintServerLoggingProperty(string attributeName) { }
+        public PrintServerLoggingProperty(string attributeName, object attributeValue) { }
+        public override object Value { get; set; }
+        protected override void InternalDispose(bool disposing) { }
+        public static implicit operator System.Printing.PrintServerEventLoggingTypes(System.Printing.IndexedProperties.PrintServerLoggingProperty attribRef) { }
+    }
+    public sealed class PrintServerProperty : System.Printing.IndexedProperties.PrintProperty
+    {
+        public PrintServerProperty(string attributeName) { }
+        public PrintServerProperty(string attributeName, object attributeValue) { }
+        public override object Value { get; set; }
+        protected override void InternalDispose(bool disposing) { }
+        public static implicit operator System.Printing.PrintServer(System.Printing.IndexedProperties.PrintServerProperty attribRef) { }
+    }
+    public sealed class PrintStreamProperty : System.Printing.IndexedProperties.PrintProperty
+    {
+        public PrintStreamProperty(string attributeName) { }
+        public PrintStreamProperty(string attributeName, object attributeValue) { }
+        public override object Value { get; set; }
+        protected override void InternalDispose(bool disposing) { }
+        public static implicit operator System.IO.Stream(System.Printing.IndexedProperties.PrintStreamProperty attributeRef) { }
+    }
+    public sealed class PrintStringProperty : System.Printing.IndexedProperties.PrintProperty
+    {
+        public PrintStringProperty(string attributeName) { }
+        public PrintStringProperty(string attributeName, object attributeValue) { }
+        public override object Value { get; set; }
+        protected override void InternalDispose(bool disposing) { }
+        public static implicit operator string(System.Printing.IndexedProperties.PrintStringProperty attributeRef) { }
+    }
+    public sealed class PrintSystemTypeProperty : System.Printing.IndexedProperties.PrintProperty
+    {
+        public PrintSystemTypeProperty(string attributeName) { }
+        public PrintSystemTypeProperty(string attributeName, object attributeValue) { }
+        public override object Value { get; set; }
+        protected override void InternalDispose(bool disposing) { }
+        public static implicit operator System.Type(System.Printing.IndexedProperties.PrintSystemTypeProperty attribRef) { }
+    }
+    public sealed class PrintThreadPriorityProperty : System.Printing.IndexedProperties.PrintProperty
+    {
+        public PrintThreadPriorityProperty(string attributeName) { }
+        public PrintThreadPriorityProperty(string attributeName, object attributeValue) { }
+        public override object Value { get; set; }
+        protected override void InternalDispose(bool disposing) { }
+        public static implicit operator System.Threading.ThreadPriority(System.Printing.IndexedProperties.PrintThreadPriorityProperty attribRef) { }
+    }
+    public sealed class PrintTicketProperty : System.Printing.IndexedProperties.PrintProperty
+    {
+        public PrintTicketProperty(string attributeName) { }
+        public PrintTicketProperty(string attributeName, object attributeValue) { }
+        public override object Value { get; set; }
+        protected override void InternalDispose(bool disposing) { }
+        public static implicit operator System.Printing.PrintTicket(System.Printing.IndexedProperties.PrintTicketProperty attribRef) { }
+    }
+}
+namespace System.Windows.Xps
+{
+    public class VisualsToXpsDocument : System.Windows.Documents.Serialization.SerializerWriterCollator
+    {
+        public override void BeginBatchWrite() { }
+        public override void Cancel() { }
+        public override void CancelAsync() { }
+        public override void EndBatchWrite() { }
+        public override void Write(System.Windows.Media.Visual visual) { }
+        public override void Write(System.Windows.Media.Visual visual, System.Printing.PrintTicket printTicket) { }
+        public override void WriteAsync(System.Windows.Media.Visual visual) { }
+        public override void WriteAsync(System.Windows.Media.Visual visual, System.Printing.PrintTicket printTicket) { }
+        public override void WriteAsync(System.Windows.Media.Visual visual, object userSuppliedState) { }
+        public override void WriteAsync(System.Windows.Media.Visual visual, System.Printing.PrintTicket printTicket, object userSuppliedState) { }
+    }
+    public enum XpsDocumentNotificationLevel
+    {
+        None = 0,
+        ReceiveNotificationEnabled = 1,
+        ReceiveNotificationDisabled = 2,
+    }
+    public class XpsDocumentWriter : System.Windows.Documents.Serialization.SerializerWriter
+    {
+        public override event System.Windows.Documents.Serialization.WritingCancelledEventHandler WritingCancelled;
+        public override event System.Windows.Documents.Serialization.WritingCompletedEventHandler WritingCompleted;
+        public override event System.Windows.Documents.Serialization.WritingPrintTicketRequiredEventHandler WritingPrintTicketRequired;
+        public override event System.Windows.Documents.Serialization.WritingProgressChangedEventHandler WritingProgressChanged;
+        public override void CancelAsync() { }
+        public override System.Windows.Documents.Serialization.SerializerWriterCollator CreateVisualsCollator() { }
+        public override System.Windows.Documents.Serialization.SerializerWriterCollator CreateVisualsCollator(System.Printing.PrintTicket documentSequencePrintTicket, System.Printing.PrintTicket documentPrintTicket) { }
+        public override void Write(System.Windows.Documents.DocumentPaginator documentPaginator) { }
+        public override void Write(System.Windows.Documents.FixedDocument fixedDocument) { }
+        public override void Write(System.Windows.Documents.FixedDocumentSequence fixedDocumentSequence) { }
+        public override void Write(System.Windows.Documents.FixedPage fixedPage) { }
+        public override void Write(System.Windows.Media.Visual visual) { }
+        public void Write(string documentPath) { }
+        public override void Write(System.Windows.Documents.DocumentPaginator documentPaginator, System.Printing.PrintTicket printTicket) { }
+        public override void Write(System.Windows.Documents.FixedDocument fixedDocument, System.Printing.PrintTicket printTicket) { }
+        public override void Write(System.Windows.Documents.FixedDocumentSequence fixedDocumentSequence, System.Printing.PrintTicket printTicket) { }
+        public override void Write(System.Windows.Documents.FixedPage fixedPage, System.Printing.PrintTicket printTicket) { }
+        public override void Write(System.Windows.Media.Visual visual, System.Printing.PrintTicket printTicket) { }
+        public void Write(string documentPath, System.Windows.Xps.XpsDocumentNotificationLevel notificationLevel) { }
+        public override void WriteAsync(System.Windows.Documents.DocumentPaginator documentPaginator) { }
+        public override void WriteAsync(System.Windows.Documents.FixedDocument fixedDocument) { }
+        public override void WriteAsync(System.Windows.Documents.FixedDocumentSequence fixedDocumentSequence) { }
+        public override void WriteAsync(System.Windows.Documents.FixedPage fixedPage) { }
+        public override void WriteAsync(System.Windows.Media.Visual visual) { }
+        public void WriteAsync(string documentPath) { }
+        public override void WriteAsync(System.Windows.Documents.DocumentPaginator documentPaginator, System.Printing.PrintTicket printTicket) { }
+        public override void WriteAsync(System.Windows.Documents.DocumentPaginator documentPaginator, object userSuppliedState) { }
+        public override void WriteAsync(System.Windows.Documents.FixedDocument fixedDocument, System.Printing.PrintTicket printTicket) { }
+        public override void WriteAsync(System.Windows.Documents.FixedDocument fixedDocument, object userSuppliedState) { }
+        public override void WriteAsync(System.Windows.Documents.FixedDocumentSequence fixedDocumentSequence, System.Printing.PrintTicket printTicket) { }
+        public override void WriteAsync(System.Windows.Documents.FixedDocumentSequence fixedDocumentSequence, object userSuppliedState) { }
+        public override void WriteAsync(System.Windows.Documents.FixedPage fixedPage, System.Printing.PrintTicket printTicket) { }
+        public override void WriteAsync(System.Windows.Documents.FixedPage fixedPage, object userSuppliedState) { }
+        public override void WriteAsync(System.Windows.Media.Visual visual, System.Printing.PrintTicket printTicket) { }
+        public override void WriteAsync(System.Windows.Media.Visual visual, object userSuppliedState) { }
+        public void WriteAsync(string documentPath, System.Windows.Xps.XpsDocumentNotificationLevel notificationLevel) { }
+        public override void WriteAsync(System.Windows.Documents.DocumentPaginator documentPaginator, System.Printing.PrintTicket printTicket, object userSuppliedState) { }
+        public override void WriteAsync(System.Windows.Documents.FixedDocument fixedDocument, System.Printing.PrintTicket printTicket, object userSuppliedState) { }
+        public override void WriteAsync(System.Windows.Documents.FixedDocumentSequence fixedDocumentSequence, System.Printing.PrintTicket printTicket, object userSuppliedState) { }
+        public override void WriteAsync(System.Windows.Documents.FixedPage fixedPage, System.Printing.PrintTicket printTicket, object userSuppliedState) { }
+        public override void WriteAsync(System.Windows.Media.Visual visual, System.Printing.PrintTicket printTicket, object userSuppliedState) { }
+        public virtual void raise_WritingCancelled(object sender, System.Windows.Documents.Serialization.WritingCancelledEventArgs args) { }
+        public virtual void raise_WritingCompleted(object sender, System.Windows.Documents.Serialization.WritingCompletedEventArgs e) { }
+        public virtual void raise_WritingPrintTicketRequired(object sender, System.Windows.Documents.Serialization.WritingPrintTicketRequiredEventArgs e) { }
+        public virtual void raise_WritingProgressChanged(object sender, System.Windows.Documents.Serialization.WritingProgressChangedEventArgs e) { }
+    }
+    public class XpsWriterException : System.Exception
+    {
+        public XpsWriterException() { }
+        public XpsWriterException(string message) { }
+        protected XpsWriterException(System.Runtime.Serialization.SerializationInfo info, System.Runtime.Serialization.StreamingContext context) { }
+        public XpsWriterException(string message, System.Exception innerException) { }
+    }
+}

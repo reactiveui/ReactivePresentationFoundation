@@ -1,0 +1,2145 @@
+namespace Microsoft.Windows.Input
+{
+    public interface IPreviewCommand : System.Windows.Input.ICommand
+    {
+        void CancelPreview() { }
+        void Preview(object parameter) { }
+    }
+    public interface IPreviewCommandSource : System.Windows.Input.ICommandSource
+    {
+        object PreviewCommandParameter { get; }
+    }
+}
+namespace System.Windows.Automation.Peers
+{
+    public class RibbonApplicationMenuAutomationPeer : System.Windows.Automation.Peers.RibbonMenuButtonAutomationPeer
+    {
+        public RibbonApplicationMenuAutomationPeer(System.Windows.Controls.Ribbon.RibbonApplicationMenu owner) { }
+        protected override System.Collections.Generic.List<System.Windows.Automation.Peers.AutomationPeer> GetChildrenCore() { }
+    }
+    public class RibbonAutomationPeer : System.Windows.Automation.Peers.SelectorAutomationPeer, System.Windows.Automation.Provider.IExpandCollapseProvider, System.Windows.Automation.Provider.ISelectionProvider
+    {
+        public RibbonAutomationPeer(System.Windows.Controls.Ribbon.Ribbon owner) { }
+        public System.Windows.Automation.ExpandCollapseState ExpandCollapseState { get; }
+        bool System.Windows.Automation.Provider.ISelectionProvider.CanSelectMultiple { get; }
+        bool System.Windows.Automation.Provider.ISelectionProvider.IsSelectionRequired { get; }
+        public void Collapse() { }
+        protected override System.Windows.Automation.Peers.ItemAutomationPeer CreateItemAutomationPeer(object item) { }
+        public void Expand() { }
+        protected override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore() { }
+        protected override System.Collections.Generic.List<System.Windows.Automation.Peers.AutomationPeer> GetChildrenCore() { }
+        protected override string GetClassNameCore() { }
+        public override object GetPattern(System.Windows.Automation.Peers.PatternInterface patternInterface) { }
+        protected override bool IsOffscreenCore() { }
+        protected override void SetFocusCore() { }
+    }
+    public class RibbonButtonAutomationPeer : System.Windows.Automation.Peers.ButtonAutomationPeer
+    {
+        public RibbonButtonAutomationPeer(System.Windows.Controls.Ribbon.RibbonButton owner) { }
+        protected override string GetAccessKeyCore() { }
+        protected override string GetClassNameCore() { }
+        protected override string GetHelpTextCore() { }
+        protected override string GetNameCore() { }
+    }
+    public class RibbonCheckBoxAutomationPeer : System.Windows.Automation.Peers.CheckBoxAutomationPeer
+    {
+        public RibbonCheckBoxAutomationPeer(System.Windows.Controls.Ribbon.RibbonCheckBox owner) { }
+        protected override string GetAccessKeyCore() { }
+        protected override string GetClassNameCore() { }
+        protected override string GetHelpTextCore() { }
+        protected override string GetNameCore() { }
+    }
+    public class RibbonComboBoxAutomationPeer : System.Windows.Automation.Peers.RibbonMenuButtonAutomationPeer, System.Windows.Automation.Provider.IValueProvider
+    {
+        public RibbonComboBoxAutomationPeer(System.Windows.Controls.Ribbon.RibbonComboBox owner) { }
+        public bool IsReadOnly { get; }
+        public string Value { get; }
+        protected override System.Collections.Generic.List<System.Windows.Automation.Peers.AutomationPeer> GetChildrenCore() { }
+        public override object GetPattern(System.Windows.Automation.Peers.PatternInterface patternInterface) { }
+        protected override void SetFocusCore() { }
+        public void SetValue(string value) { }
+    }
+    public class RibbonContextMenuAutomationPeer : System.Windows.Automation.Peers.ItemsControlAutomationPeer
+    {
+        public RibbonContextMenuAutomationPeer(System.Windows.Controls.Ribbon.RibbonContextMenu owner) { }
+        protected override System.Windows.Automation.Peers.ItemAutomationPeer CreateItemAutomationPeer(object item) { }
+        protected override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore() { }
+        protected override string GetClassNameCore() { }
+        protected override bool IsContentElementCore() { }
+    }
+    public class RibbonContextualTabGroupAutomationPeer : System.Windows.Automation.Peers.FrameworkElementAutomationPeer
+    {
+        public RibbonContextualTabGroupAutomationPeer(System.Windows.Controls.Ribbon.RibbonContextualTabGroup owner) { }
+        protected override string GetClassNameCore() { }
+        protected override string GetNameCore() { }
+    }
+    public class RibbonContextualTabGroupDataAutomationPeer : System.Windows.Automation.Peers.ItemAutomationPeer, System.Windows.Automation.Provider.IInvokeProvider
+    {
+        public RibbonContextualTabGroupDataAutomationPeer(object item, System.Windows.Automation.Peers.RibbonContextualTabGroupItemsControlAutomationPeer owner) { }
+        protected override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore() { }
+        protected override string GetClassNameCore() { }
+        public override object GetPattern(System.Windows.Automation.Peers.PatternInterface patternInterface) { }
+        protected override bool IsContentElementCore() { }
+        void System.Windows.Automation.Provider.IInvokeProvider.Invoke() { }
+    }
+    public class RibbonContextualTabGroupItemsControlAutomationPeer : System.Windows.Automation.Peers.ItemsControlAutomationPeer
+    {
+        public RibbonContextualTabGroupItemsControlAutomationPeer(System.Windows.Controls.Ribbon.RibbonContextualTabGroupItemsControl owner) { }
+        protected override System.Windows.Automation.Peers.ItemAutomationPeer CreateItemAutomationPeer(object item) { }
+        public override object GetPattern(System.Windows.Automation.Peers.PatternInterface patternInterface) { }
+    }
+    public class RibbonControlAutomationPeer : System.Windows.Automation.Peers.FrameworkElementAutomationPeer
+    {
+        public RibbonControlAutomationPeer(System.Windows.FrameworkElement owner) { }
+        protected override string GetClassNameCore() { }
+    }
+    public class RibbonControlDataAutomationPeer : System.Windows.Automation.Peers.ItemAutomationPeer
+    {
+        public RibbonControlDataAutomationPeer(object item, System.Windows.Automation.Peers.ItemsControlAutomationPeer itemsControlPeer) { }
+        protected override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore() { }
+        protected override string GetClassNameCore() { }
+        public override object GetPattern(System.Windows.Automation.Peers.PatternInterface patternInterface) { }
+    }
+    public class RibbonControlGroupAutomationPeer : System.Windows.Automation.Peers.ItemsControlAutomationPeer
+    {
+        public RibbonControlGroupAutomationPeer(System.Windows.Controls.Ribbon.RibbonControlGroup owner) { }
+        protected override System.Windows.Automation.Peers.ItemAutomationPeer CreateItemAutomationPeer(object item) { }
+        protected override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore() { }
+        protected override string GetClassNameCore() { }
+    }
+    public class RibbonGalleryAutomationPeer : System.Windows.Automation.Peers.ItemsControlAutomationPeer, System.Windows.Automation.Provider.ISelectionProvider
+    {
+        public RibbonGalleryAutomationPeer(System.Windows.Controls.Ribbon.RibbonGallery owner) { }
+        bool System.Windows.Automation.Provider.ISelectionProvider.CanSelectMultiple { get; }
+        bool System.Windows.Automation.Provider.ISelectionProvider.IsSelectionRequired { get; }
+        protected override System.Windows.Automation.Peers.ItemAutomationPeer CreateItemAutomationPeer(object item) { }
+        protected override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore() { }
+        protected override System.Collections.Generic.List<System.Windows.Automation.Peers.AutomationPeer> GetChildrenCore() { }
+        protected override string GetClassNameCore() { }
+        protected override string GetHelpTextCore() { }
+        public override object GetPattern(System.Windows.Automation.Peers.PatternInterface patternInterface) { }
+        System.Windows.Automation.Provider.IRawElementProviderSimple[] System.Windows.Automation.Provider.ISelectionProvider.GetSelection() { }
+    }
+    public class RibbonGalleryCategoryAutomationPeer : System.Windows.Automation.Peers.ItemsControlAutomationPeer
+    {
+        public RibbonGalleryCategoryAutomationPeer(System.Windows.Controls.Ribbon.RibbonGalleryCategory owner) { }
+        protected override System.Windows.Automation.Peers.ItemAutomationPeer CreateItemAutomationPeer(object item) { }
+        protected override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore() { }
+        protected override System.Collections.Generic.List<System.Windows.Automation.Peers.AutomationPeer> GetChildrenCore() { }
+        protected override string GetClassNameCore() { }
+    }
+    public class RibbonGalleryCategoryDataAutomationPeer : System.Windows.Automation.Peers.ItemAutomationPeer, System.Windows.Automation.Provider.IScrollItemProvider
+    {
+        public RibbonGalleryCategoryDataAutomationPeer(object owner, System.Windows.Automation.Peers.ItemsControlAutomationPeer itemsControlAutomationPeer) { }
+        protected override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore() { }
+        protected override string GetClassNameCore() { }
+        public override object GetPattern(System.Windows.Automation.Peers.PatternInterface patternInterface) { }
+        void System.Windows.Automation.Provider.IScrollItemProvider.ScrollIntoView() { }
+    }
+    public class RibbonGalleryItemAutomationPeer : System.Windows.Automation.Peers.FrameworkElementAutomationPeer
+    {
+        public RibbonGalleryItemAutomationPeer(System.Windows.Controls.Ribbon.RibbonGalleryItem owner) { }
+        protected override string GetAccessKeyCore() { }
+        protected override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore() { }
+        protected override string GetClassNameCore() { }
+        protected override string GetHelpTextCore() { }
+    }
+    public class RibbonGalleryItemDataAutomationPeer : System.Windows.Automation.Peers.ItemAutomationPeer, System.Windows.Automation.Provider.IScrollItemProvider, System.Windows.Automation.Provider.ISelectionItemProvider
+    {
+        public RibbonGalleryItemDataAutomationPeer(object owner, System.Windows.Automation.Peers.ItemsControlAutomationPeer itemsControlAutomationPeer, System.Windows.Automation.Peers.RibbonGalleryCategoryDataAutomationPeer parentCategoryDataAutomationPeer) { }
+        public System.Windows.Automation.Peers.RibbonGalleryCategoryDataAutomationPeer ParentCategoryDataAutomationPeer { get; }
+        bool System.Windows.Automation.Provider.ISelectionItemProvider.IsSelected { get; }
+        System.Windows.Automation.Provider.IRawElementProviderSimple System.Windows.Automation.Provider.ISelectionItemProvider.SelectionContainer { get; }
+        protected override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore() { }
+        protected override string GetClassNameCore() { }
+        public override object GetPattern(System.Windows.Automation.Peers.PatternInterface patternInterface) { }
+        void System.Windows.Automation.Provider.IScrollItemProvider.ScrollIntoView() { }
+        void System.Windows.Automation.Provider.ISelectionItemProvider.AddToSelection() { }
+        void System.Windows.Automation.Provider.ISelectionItemProvider.RemoveFromSelection() { }
+        void System.Windows.Automation.Provider.ISelectionItemProvider.Select() { }
+    }
+    public class RibbonGroupAutomationPeer : System.Windows.Automation.Peers.ItemsControlAutomationPeer
+    {
+        public RibbonGroupAutomationPeer(System.Windows.Controls.Ribbon.RibbonGroup owner) { }
+        protected override System.Windows.Automation.Peers.ItemAutomationPeer CreateItemAutomationPeer(object item) { }
+        protected override System.Collections.Generic.List<System.Windows.Automation.Peers.AutomationPeer> GetChildrenCore() { }
+        protected override string GetClassNameCore() { }
+        public override object GetPattern(System.Windows.Automation.Peers.PatternInterface patternInterface) { }
+        protected override void SetFocusCore() { }
+    }
+    public class RibbonGroupDataAutomationPeer : System.Windows.Automation.Peers.ItemAutomationPeer, System.Windows.Automation.Provider.IExpandCollapseProvider, System.Windows.Automation.Provider.IScrollItemProvider
+    {
+        public RibbonGroupDataAutomationPeer(object item, System.Windows.Automation.Peers.RibbonTabAutomationPeer itemsControlPeer) { }
+        System.Windows.Automation.ExpandCollapseState System.Windows.Automation.Provider.IExpandCollapseProvider.ExpandCollapseState { get; }
+        protected override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore() { }
+        protected override string GetClassNameCore() { }
+        public override object GetPattern(System.Windows.Automation.Peers.PatternInterface patternInterface) { }
+        void System.Windows.Automation.Provider.IExpandCollapseProvider.Collapse() { }
+        void System.Windows.Automation.Provider.IExpandCollapseProvider.Expand() { }
+        void System.Windows.Automation.Provider.IScrollItemProvider.ScrollIntoView() { }
+    }
+    public class RibbonGroupHeaderAutomationPeer : System.Windows.Automation.Peers.FrameworkElementAutomationPeer
+    {
+        public RibbonGroupHeaderAutomationPeer(System.Windows.FrameworkElement owner) { }
+        protected override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore() { }
+        protected override string GetClassNameCore() { }
+        protected override string GetNameCore() { }
+        protected override bool IsContentElementCore() { }
+    }
+    public class RibbonMenuButtonAutomationPeer : System.Windows.Automation.Peers.ItemsControlAutomationPeer, System.Windows.Automation.Provider.IExpandCollapseProvider, System.Windows.Automation.Provider.ITransformProvider
+    {
+        public RibbonMenuButtonAutomationPeer(System.Windows.Controls.Ribbon.RibbonMenuButton owner) { }
+        System.Windows.Automation.ExpandCollapseState System.Windows.Automation.Provider.IExpandCollapseProvider.ExpandCollapseState { get; }
+        bool System.Windows.Automation.Provider.ITransformProvider.CanMove { get; }
+        bool System.Windows.Automation.Provider.ITransformProvider.CanResize { get; }
+        bool System.Windows.Automation.Provider.ITransformProvider.CanRotate { get; }
+        protected override System.Windows.Automation.Peers.ItemAutomationPeer CreateItemAutomationPeer(object item) { }
+        protected override string GetAccessKeyCore() { }
+        protected override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore() { }
+        protected override System.Collections.Generic.List<System.Windows.Automation.Peers.AutomationPeer> GetChildrenCore() { }
+        protected override string GetClassNameCore() { }
+        protected override string GetHelpTextCore() { }
+        protected override string GetNameCore() { }
+        public override object GetPattern(System.Windows.Automation.Peers.PatternInterface patternInterface) { }
+        void System.Windows.Automation.Provider.IExpandCollapseProvider.Collapse() { }
+        void System.Windows.Automation.Provider.IExpandCollapseProvider.Expand() { }
+        void System.Windows.Automation.Provider.ITransformProvider.Move(double x, double y) { }
+        void System.Windows.Automation.Provider.ITransformProvider.Resize(double width, double height) { }
+        void System.Windows.Automation.Provider.ITransformProvider.Rotate(double degrees) { }
+    }
+    public class RibbonMenuItemAutomationPeer : System.Windows.Automation.Peers.ItemsControlAutomationPeer
+    {
+        public RibbonMenuItemAutomationPeer(System.Windows.Controls.Ribbon.RibbonMenuItem owner) { }
+        protected override System.Windows.Automation.Peers.ItemAutomationPeer CreateItemAutomationPeer(object item) { }
+        protected override string GetAccessKeyCore() { }
+        protected override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore() { }
+        protected override string GetClassNameCore() { }
+        protected override string GetHelpTextCore() { }
+    }
+    public class RibbonMenuItemDataAutomationPeer : System.Windows.Automation.Peers.ItemAutomationPeer, System.Windows.Automation.Provider.IExpandCollapseProvider, System.Windows.Automation.Provider.IInvokeProvider, System.Windows.Automation.Provider.IToggleProvider, System.Windows.Automation.Provider.ITransformProvider
+    {
+        public RibbonMenuItemDataAutomationPeer(object item, System.Windows.Automation.Peers.ItemsControlAutomationPeer itemsControlPeer) { }
+        System.Windows.Automation.ExpandCollapseState System.Windows.Automation.Provider.IExpandCollapseProvider.ExpandCollapseState { get; }
+        System.Windows.Automation.ToggleState System.Windows.Automation.Provider.IToggleProvider.ToggleState { get; }
+        bool System.Windows.Automation.Provider.ITransformProvider.CanMove { get; }
+        bool System.Windows.Automation.Provider.ITransformProvider.CanResize { get; }
+        bool System.Windows.Automation.Provider.ITransformProvider.CanRotate { get; }
+        protected override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore() { }
+        protected override string GetClassNameCore() { }
+        public override object GetPattern(System.Windows.Automation.Peers.PatternInterface patternInterface) { }
+        void System.Windows.Automation.Provider.IExpandCollapseProvider.Collapse() { }
+        void System.Windows.Automation.Provider.IExpandCollapseProvider.Expand() { }
+        void System.Windows.Automation.Provider.IInvokeProvider.Invoke() { }
+        void System.Windows.Automation.Provider.IToggleProvider.Toggle() { }
+        void System.Windows.Automation.Provider.ITransformProvider.Move(double x, double y) { }
+        void System.Windows.Automation.Provider.ITransformProvider.Resize(double width, double height) { }
+        void System.Windows.Automation.Provider.ITransformProvider.Rotate(double degrees) { }
+    }
+    public class RibbonQuickAccessToolBarAutomationPeer : System.Windows.Automation.Peers.ItemsControlAutomationPeer, System.Windows.Automation.Provider.IExpandCollapseProvider
+    {
+        public RibbonQuickAccessToolBarAutomationPeer(System.Windows.Controls.Ribbon.RibbonQuickAccessToolBar owner) { }
+        public System.Windows.Automation.ExpandCollapseState ExpandCollapseState { get; }
+        public void Collapse() { }
+        protected override System.Windows.Automation.Peers.ItemAutomationPeer CreateItemAutomationPeer(object item) { }
+        public void Expand() { }
+        protected override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore() { }
+        protected override System.Collections.Generic.List<System.Windows.Automation.Peers.AutomationPeer> GetChildrenCore() { }
+        protected override string GetClassNameCore() { }
+        public override object GetPattern(System.Windows.Automation.Peers.PatternInterface patternInterface) { }
+    }
+    public class RibbonRadioButtonAutomationPeer : System.Windows.Automation.Peers.RadioButtonAutomationPeer
+    {
+        public RibbonRadioButtonAutomationPeer(System.Windows.Controls.Ribbon.RibbonRadioButton owner) { }
+        protected override string GetAccessKeyCore() { }
+        protected override string GetClassNameCore() { }
+        protected override string GetHelpTextCore() { }
+        protected override string GetNameCore() { }
+    }
+    public class RibbonSeparatorAutomationPeer : System.Windows.Automation.Peers.SeparatorAutomationPeer
+    {
+        public RibbonSeparatorAutomationPeer(System.Windows.Controls.Ribbon.RibbonSeparator owner) { }
+        protected override string GetClassNameCore() { }
+        protected override string GetNameCore() { }
+    }
+    public class RibbonSplitButtonAutomationPeer : System.Windows.Automation.Peers.RibbonMenuButtonAutomationPeer, System.Windows.Automation.Provider.IInvokeProvider, System.Windows.Automation.Provider.IToggleProvider
+    {
+        public RibbonSplitButtonAutomationPeer(System.Windows.Controls.Ribbon.RibbonSplitButton owner) { }
+        System.Windows.Automation.ToggleState System.Windows.Automation.Provider.IToggleProvider.ToggleState { get; }
+        protected override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore() { }
+        public override object GetPattern(System.Windows.Automation.Peers.PatternInterface patternInterface) { }
+        void System.Windows.Automation.Provider.IInvokeProvider.Invoke() { }
+        void System.Windows.Automation.Provider.IToggleProvider.Toggle() { }
+    }
+    public class RibbonTabAutomationPeer : System.Windows.Automation.Peers.ItemsControlAutomationPeer
+    {
+        public RibbonTabAutomationPeer(System.Windows.Controls.Ribbon.RibbonTab owner) { }
+        protected override System.Windows.Automation.Peers.ItemAutomationPeer CreateItemAutomationPeer(object item) { }
+        protected override System.Windows.Rect GetBoundingRectangleCore() { }
+        protected override System.Collections.Generic.List<System.Windows.Automation.Peers.AutomationPeer> GetChildrenCore() { }
+        protected override string GetClassNameCore() { }
+    }
+    public class RibbonTabDataAutomationPeer : System.Windows.Automation.Peers.SelectorItemAutomationPeer, System.Windows.Automation.Provider.IExpandCollapseProvider, System.Windows.Automation.Provider.IScrollItemProvider, System.Windows.Automation.Provider.ISelectionItemProvider
+    {
+        public RibbonTabDataAutomationPeer(object item, System.Windows.Automation.Peers.RibbonAutomationPeer itemsControlPeer) { }
+        System.Windows.Automation.ExpandCollapseState System.Windows.Automation.Provider.IExpandCollapseProvider.ExpandCollapseState { get; }
+        protected override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore() { }
+        protected override string GetClassNameCore() { }
+        public override object GetPattern(System.Windows.Automation.Peers.PatternInterface patternInterface) { }
+        void System.Windows.Automation.Provider.IExpandCollapseProvider.Collapse() { }
+        void System.Windows.Automation.Provider.IExpandCollapseProvider.Expand() { }
+        void System.Windows.Automation.Provider.IScrollItemProvider.ScrollIntoView() { }
+        void System.Windows.Automation.Provider.ISelectionItemProvider.AddToSelection() { }
+        void System.Windows.Automation.Provider.ISelectionItemProvider.RemoveFromSelection() { }
+    }
+    public class RibbonTabHeaderAutomationPeer : System.Windows.Automation.Peers.FrameworkElementAutomationPeer
+    {
+        public RibbonTabHeaderAutomationPeer(System.Windows.Controls.Ribbon.RibbonTabHeader owner) { }
+        protected override string GetClassNameCore() { }
+    }
+    public class RibbonTabHeaderDataAutomationPeer : System.Windows.Automation.Peers.ItemAutomationPeer
+    {
+        public RibbonTabHeaderDataAutomationPeer(object item, System.Windows.Automation.Peers.RibbonTabHeaderItemsControlAutomationPeer itemsControlPeer) { }
+        protected override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore() { }
+        protected override string GetClassNameCore() { }
+        public override object GetPattern(System.Windows.Automation.Peers.PatternInterface patternInterface) { }
+        protected override bool IsContentElementCore() { }
+    }
+    public class RibbonTabHeaderItemsControlAutomationPeer : System.Windows.Automation.Peers.ItemsControlAutomationPeer
+    {
+        public RibbonTabHeaderItemsControlAutomationPeer(System.Windows.Controls.Ribbon.RibbonTabHeaderItemsControl owner) { }
+        protected override System.Windows.Automation.Peers.ItemAutomationPeer CreateItemAutomationPeer(object item) { }
+    }
+    public class RibbonTextBoxAutomationPeer : System.Windows.Automation.Peers.TextBoxAutomationPeer, System.Windows.Automation.Provider.IInvokeProvider
+    {
+        public RibbonTextBoxAutomationPeer(System.Windows.Controls.Ribbon.RibbonTextBox owner) { }
+        protected override string GetAcceleratorKeyCore() { }
+        protected override string GetAccessKeyCore() { }
+        protected override string GetClassNameCore() { }
+        protected override string GetHelpTextCore() { }
+        protected override string GetNameCore() { }
+        public override object GetPattern(System.Windows.Automation.Peers.PatternInterface patternInterface) { }
+        void System.Windows.Automation.Provider.IInvokeProvider.Invoke() { }
+    }
+    public class RibbonTitleAutomationPeer : System.Windows.Automation.Peers.FrameworkElementAutomationPeer
+    {
+        public RibbonTitleAutomationPeer(System.Windows.FrameworkElement owner) { }
+        protected override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore() { }
+        protected override string GetClassNameCore() { }
+        protected override string GetNameCore() { }
+        protected override bool IsContentElementCore() { }
+    }
+    public class RibbonToggleButtonAutomationPeer : System.Windows.Automation.Peers.ToggleButtonAutomationPeer
+    {
+        public RibbonToggleButtonAutomationPeer(System.Windows.Controls.Ribbon.RibbonToggleButton owner) { }
+        protected override string GetAccessKeyCore() { }
+        protected override string GetClassNameCore() { }
+        protected override string GetHelpTextCore() { }
+        protected override string GetNameCore() { }
+    }
+    public class RibbonToolTipAutomationPeer : System.Windows.Automation.Peers.ToolTipAutomationPeer
+    {
+        public RibbonToolTipAutomationPeer(System.Windows.Controls.Ribbon.RibbonToolTip owner) { }
+        protected override string GetClassNameCore() { }
+        protected override string GetNameCore() { }
+    }
+    public class RibbonTwoLineTextAutomationPeer : System.Windows.Automation.Peers.FrameworkElementAutomationPeer
+    {
+        public RibbonTwoLineTextAutomationPeer(System.Windows.Controls.Ribbon.RibbonTwoLineText owner) { }
+        protected override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore() { }
+        protected override string GetClassNameCore() { }
+        protected override string GetNameCore() { }
+        protected override bool IsControlElementCore() { }
+    }
+}
+namespace System.Windows.Controls
+{
+    public class ActivatingKeyTipEventArgs : System.Windows.RoutedEventArgs
+    {
+        public ActivatingKeyTipEventArgs() { }
+        public double KeyTipHorizontalOffset { get; set; }
+        public System.Windows.Controls.KeyTipHorizontalPlacement KeyTipHorizontalPlacement { get; set; }
+        public double KeyTipVerticalOffset { get; set; }
+        public System.Windows.Controls.KeyTipVerticalPlacement KeyTipVerticalPlacement { get; set; }
+        public System.Windows.Visibility KeyTipVisibility { get; set; }
+        public System.Windows.UIElement PlacementTarget { get; set; }
+        protected override void InvokeEventHandler(System.Delegate genericHandler, object genericTarget) { }
+    }
+    public delegate void ActivatingKeyTipEventHandler(object sender, System.Windows.Controls.ActivatingKeyTipEventArgs e);
+    public class KeyTipAccessedEventArgs : System.Windows.RoutedEventArgs
+    {
+        public KeyTipAccessedEventArgs() { }
+        public System.Windows.DependencyObject TargetKeyTipScope { get; set; }
+        protected override void InvokeEventHandler(System.Delegate genericHandler, object genericTarget) { }
+    }
+    public delegate void KeyTipAccessedEventHandler(object sender, System.Windows.Controls.KeyTipAccessedEventArgs e);
+    public class KeyTipControl : System.Windows.Controls.Control
+    {
+        public KeyTipControl() { }
+        public static readonly System.Windows.DependencyProperty TextProperty;
+        public string Text { get; set; }
+    }
+    public enum KeyTipHorizontalPlacement
+    {
+        KeyTipLeftAtTargetLeft = 0,
+        KeyTipLeftAtTargetCenter = 1,
+        KeyTipLeftAtTargetRight = 2,
+        KeyTipCenterAtTargetLeft = 3,
+        KeyTipCenterAtTargetCenter = 4,
+        KeyTipCenterAtTargetRight = 5,
+        KeyTipRightAtTargetLeft = 6,
+        KeyTipRightAtTargetCenter = 7,
+        KeyTipRightAtTargetRight = 8,
+    }
+    public class KeyTipService
+    {
+        public static readonly System.Windows.RoutedEvent ActivatingKeyTipEvent;
+        public static readonly System.Windows.DependencyProperty IsKeyTipScopeProperty;
+        public static readonly System.Windows.RoutedEvent KeyTipAccessedEvent;
+        public static readonly System.Windows.DependencyProperty KeyTipProperty;
+        public static readonly System.Windows.DependencyProperty KeyTipStyleProperty;
+        public static readonly System.Windows.RoutedEvent PreviewKeyTipAccessedEvent;
+        public static void AddActivatingKeyTipHandler(System.Windows.DependencyObject element, System.Windows.Controls.ActivatingKeyTipEventHandler handler) { }
+        public static void AddKeyTipAccessedHandler(System.Windows.DependencyObject element, System.Windows.Controls.KeyTipAccessedEventHandler handler) { }
+        public static void AddPreviewKeyTipAccessedHandler(System.Windows.DependencyObject element, System.Windows.Controls.KeyTipAccessedEventHandler handler) { }
+        public static void DismissKeyTips() { }
+        public static bool GetIsKeyTipScope(System.Windows.DependencyObject element) { }
+        public static string GetKeyTip(System.Windows.DependencyObject element) { }
+        public static System.Windows.Style GetKeyTipStyle(System.Windows.DependencyObject element) { }
+        public static void RemoveActivatingKeyTipHandler(System.Windows.DependencyObject element, System.Windows.Controls.ActivatingKeyTipEventHandler handler) { }
+        public static void RemoveKeyTipAccessedHandler(System.Windows.DependencyObject element, System.Windows.Controls.KeyTipAccessedEventHandler handler) { }
+        public static void RemovePreviewKeyTipAccessedHandler(System.Windows.DependencyObject element, System.Windows.Controls.KeyTipAccessedEventHandler handler) { }
+        public static void SetIsKeyTipScope(System.Windows.DependencyObject element, bool value) { }
+        public static void SetKeyTip(System.Windows.DependencyObject element, string value) { }
+        public static void SetKeyTipStyle(System.Windows.DependencyObject element, System.Windows.Style value) { }
+    }
+    public enum KeyTipVerticalPlacement
+    {
+        KeyTipTopAtTargetTop = 0,
+        KeyTipTopAtTargetCenter = 1,
+        KeyTipTopAtTargetBottom = 2,
+        KeyTipCenterAtTargetTop = 3,
+        KeyTipCenterAtTargetCenter = 4,
+        KeyTipCenterAtTargetBottom = 5,
+        KeyTipBottomAtTargetTop = 6,
+        KeyTipBottomAtTargetCenter = 7,
+        KeyTipBottomAtTargetBottom = 8,
+    }
+}
+namespace System.Windows.Controls.Ribbon
+{
+    [System.Windows.StyleTypedProperty(Property="ContextualTabGroupStyle", StyleTargetType=typeof(System.Windows.Controls.Ribbon.RibbonContextualTabGroup))]
+    [System.Windows.StyleTypedProperty(Property="TabHeaderStyle", StyleTargetType=typeof(System.Windows.Controls.Ribbon.RibbonTabHeader))]
+    [System.Windows.TemplatePart(Name="PART_ContextualTabGroupItemsControl", Type=typeof(System.Windows.Controls.Ribbon.RibbonContextualTabGroupItemsControl))]
+    [System.Windows.TemplatePart(Name="PART_HelpPane", Type=typeof(System.Windows.Controls.ContentPresenter))]
+    [System.Windows.TemplatePart(Name="PART_ITEMSPRESENTERPOPUP", Type=typeof(System.Windows.Controls.Primitives.Popup))]
+    [System.Windows.TemplatePart(Name="PART_TitleHost", Type=typeof(System.Windows.Controls.ContentPresenter))]
+    [System.Windows.TemplatePart(Name="PART_TitlePanel", Type=typeof(System.Windows.Controls.Ribbon.Primitives.RibbonTitlePanel))]
+    [System.Windows.TemplatePart(Name="QatTopHost", Type=typeof(System.Windows.Controls.Grid))]
+    public class Ribbon : System.Windows.Controls.Primitives.Selector
+    {
+        public Ribbon() { }
+        public static readonly System.Windows.DependencyProperty ApplicationMenuProperty;
+        public static readonly System.Windows.DependencyProperty CheckedBackgroundProperty;
+        public static readonly System.Windows.DependencyProperty CheckedBorderBrushProperty;
+        public static readonly System.Windows.RoutedEvent CollapsedEvent;
+        public static readonly System.Windows.DependencyProperty ContextualTabGroupHeaderTemplateProperty;
+        public static readonly System.Windows.DependencyProperty ContextualTabGroupStyleProperty;
+        public static readonly System.Windows.DependencyProperty ContextualTabGroupsSourceProperty;
+        public static readonly System.Windows.RoutedEvent ExpandedEvent;
+        public static readonly System.Windows.DependencyProperty FocusedBackgroundProperty;
+        public static readonly System.Windows.DependencyProperty FocusedBorderBrushProperty;
+        public static readonly System.Windows.DependencyProperty HelpPaneContentProperty;
+        public static readonly System.Windows.DependencyProperty HelpPaneContentTemplateProperty;
+        public static readonly System.Windows.DependencyProperty IsCollapsedProperty;
+        public static readonly System.Windows.DependencyProperty IsDropDownOpenProperty;
+        public static readonly System.Windows.DependencyProperty IsHostedInRibbonWindowProperty;
+        public static readonly System.Windows.DependencyProperty IsMinimizedProperty;
+        public static readonly System.Windows.DependencyProperty MouseOverBackgroundProperty;
+        public static readonly System.Windows.DependencyProperty MouseOverBorderBrushProperty;
+        public static readonly System.Windows.DependencyProperty PressedBackgroundProperty;
+        public static readonly System.Windows.DependencyProperty PressedBorderBrushProperty;
+        public static readonly System.Windows.DependencyProperty QuickAccessToolBarProperty;
+        public static readonly System.Windows.DependencyProperty ShowQuickAccessToolBarOnTopProperty;
+        public static readonly System.Windows.DependencyProperty TabHeaderStyleProperty;
+        public static readonly System.Windows.DependencyProperty TabHeaderTemplateProperty;
+        public static readonly System.Windows.DependencyProperty TitleProperty;
+        public static readonly System.Windows.DependencyProperty TitleTemplateProperty;
+        public static readonly System.Windows.DependencyProperty WindowIconVisibilityProperty;
+        public System.Windows.Controls.Ribbon.RibbonApplicationMenu ApplicationMenu { get; set; }
+        public System.Windows.Media.Brush CheckedBackground { get; set; }
+        public System.Windows.Media.Brush CheckedBorderBrush { get; set; }
+        public System.Windows.DataTemplate ContextualTabGroupHeaderTemplate { get; set; }
+        public System.Windows.Style ContextualTabGroupStyle { get; set; }
+        [System.ComponentModel.Bindable(true)]
+        public System.Collections.ObjectModel.Collection<System.Windows.Controls.Ribbon.RibbonContextualTabGroup> ContextualTabGroups { get; }
+        public System.Collections.IEnumerable ContextualTabGroupsSource { get; set; }
+        public System.Windows.Media.Brush FocusedBackground { get; set; }
+        public System.Windows.Media.Brush FocusedBorderBrush { get; set; }
+        public object HelpPaneContent { get; set; }
+        public System.Windows.DataTemplate HelpPaneContentTemplate { get; set; }
+        public bool IsCollapsed { get; set; }
+        public bool IsDropDownOpen { get; set; }
+        public bool IsHostedInRibbonWindow { get; }
+        public bool IsMinimized { get; set; }
+        protected override System.Collections.IEnumerator LogicalChildren { get; }
+        public System.Windows.Media.Brush MouseOverBackground { get; set; }
+        public System.Windows.Media.Brush MouseOverBorderBrush { get; set; }
+        public System.Windows.Media.Brush PressedBackground { get; set; }
+        public System.Windows.Media.Brush PressedBorderBrush { get; set; }
+        public System.Windows.Controls.Ribbon.RibbonQuickAccessToolBar QuickAccessToolBar { get; set; }
+        public bool ShowQuickAccessToolBarOnTop { get; set; }
+        public System.Windows.Style TabHeaderStyle { get; set; }
+        public System.Windows.DataTemplate TabHeaderTemplate { get; set; }
+        public object Title { get; set; }
+        public System.Windows.DataTemplate TitleTemplate { get; set; }
+        public System.Windows.Visibility WindowIconVisibility { get; set; }
+        public event System.Windows.RoutedEventHandler Collapsed;
+        public event System.Windows.RoutedEventHandler Expanded;
+        protected override System.Windows.DependencyObject GetContainerForItemOverride() { }
+        protected override bool IsItemItsOwnContainerOverride(object item) { }
+        public override void OnApplyTemplate() { }
+        protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() { }
+        protected override void OnItemsChanged(System.Collections.Specialized.NotifyCollectionChangedEventArgs e) { }
+        protected override void OnKeyDown(System.Windows.Input.KeyEventArgs e) { }
+        protected override void OnMouseDown(System.Windows.Input.MouseButtonEventArgs e) { }
+        protected override void OnPreviewMouseDown(System.Windows.Input.MouseButtonEventArgs e) { }
+        protected override void OnPreviewMouseWheel(System.Windows.Input.MouseWheelEventArgs e) { }
+        protected override void OnSelectionChanged(System.Windows.Controls.SelectionChangedEventArgs e) { }
+        protected override void PrepareContainerForItemOverride(System.Windows.DependencyObject element, object item) { }
+    }
+    [System.Windows.StyleTypedProperty(Property="ItemContainerStyle", StyleTargetType=typeof(System.Windows.Controls.Ribbon.RibbonApplicationMenuItem))]
+    [System.Windows.TemplatePart(Name="PART_AuxiliaryPaneContentPresenter", Type=typeof(System.Windows.Controls.ContentPresenter))]
+    [System.Windows.TemplatePart(Name="PART_FooterPaneContentPresenter", Type=typeof(System.Windows.Controls.ContentPresenter))]
+    [System.Windows.TemplatePart(Name="PART_Popup", Type=typeof(System.Windows.Controls.Primitives.Popup))]
+    [System.Windows.TemplatePart(Name="PART_PopupToggleButton", Type=typeof(System.Windows.Controls.Ribbon.RibbonToggleButton))]
+    [System.Windows.TemplatePart(Name="PART_SubmenuPlaceholder", Type=typeof(System.Windows.FrameworkElement))]
+    public class RibbonApplicationMenu : System.Windows.Controls.Ribbon.RibbonMenuButton
+    {
+        public RibbonApplicationMenu() { }
+        public static readonly System.Windows.DependencyProperty AuxiliaryPaneContentProperty;
+        public static readonly System.Windows.DependencyProperty AuxiliaryPaneContentTemplateProperty;
+        public static readonly System.Windows.DependencyProperty AuxiliaryPaneContentTemplateSelectorProperty;
+        public static readonly System.Windows.DependencyProperty FooterPaneContentProperty;
+        public static readonly System.Windows.DependencyProperty FooterPaneContentTemplateProperty;
+        public static readonly System.Windows.DependencyProperty FooterPaneContentTemplateSelectorProperty;
+        public object AuxiliaryPaneContent { get; set; }
+        public System.Windows.DataTemplate AuxiliaryPaneContentTemplate { get; set; }
+        public System.Windows.Controls.DataTemplateSelector AuxiliaryPaneContentTemplateSelector { get; set; }
+        public object FooterPaneContent { get; set; }
+        public System.Windows.DataTemplate FooterPaneContentTemplate { get; set; }
+        public System.Windows.Controls.DataTemplateSelector FooterPaneContentTemplateSelector { get; set; }
+        protected override System.Windows.DependencyObject GetContainerForItemOverride() { }
+        protected override bool IsItemItsOwnContainerOverride(object item) { }
+        protected override void OnActivatingKeyTip(System.Windows.Controls.ActivatingKeyTipEventArgs e) { }
+        public override void OnApplyTemplate() { }
+        protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() { }
+        protected override void OnPreviewKeyDown(System.Windows.Input.KeyEventArgs e) { }
+        protected override bool ShouldApplyItemContainerStyle(System.Windows.DependencyObject container, object item) { }
+    }
+    [System.Windows.StyleTypedProperty(Property="ItemContainerStyle", StyleTargetType=typeof(System.Windows.Controls.Ribbon.RibbonApplicationMenuItem))]
+    public class RibbonApplicationMenuItem : System.Windows.Controls.Ribbon.RibbonMenuItem
+    {
+        public RibbonApplicationMenuItem() { }
+        public static readonly System.Windows.DependencyProperty LevelProperty;
+        public System.Windows.Controls.Ribbon.RibbonApplicationMenuItemLevel Level { get; }
+        protected override System.Windows.DependencyObject GetContainerForItemOverride() { }
+        protected override bool IsItemItsOwnContainerOverride(object item) { }
+        protected override void OnActivatingKeyTip(System.Windows.Controls.ActivatingKeyTipEventArgs e) { }
+        public override void OnApplyTemplate() { }
+        protected override void OnKeyDown(System.Windows.Input.KeyEventArgs e) { }
+        protected override void PrepareContainerForItemOverride(System.Windows.DependencyObject element, object item) { }
+        protected override bool ShouldApplyItemContainerStyle(System.Windows.DependencyObject container, object item) { }
+    }
+    public enum RibbonApplicationMenuItemLevel
+    {
+        Top = 0,
+        Middle = 1,
+        Sub = 2,
+    }
+    [System.Windows.StyleTypedProperty(Property="ItemContainerStyle", StyleTargetType=typeof(System.Windows.Controls.Ribbon.RibbonApplicationMenuItem))]
+    public class RibbonApplicationSplitMenuItem : System.Windows.Controls.Ribbon.RibbonSplitMenuItem
+    {
+        public RibbonApplicationSplitMenuItem() { }
+        public static readonly System.Windows.DependencyProperty LevelProperty;
+        public System.Windows.Controls.Ribbon.RibbonApplicationMenuItemLevel Level { get; }
+        protected override System.Windows.DependencyObject GetContainerForItemOverride() { }
+        protected override bool IsItemItsOwnContainerOverride(object item) { }
+        protected override void OnActivatingKeyTip(System.Windows.Controls.ActivatingKeyTipEventArgs e) { }
+        public override void OnApplyTemplate() { }
+        protected override void OnKeyDown(System.Windows.Input.KeyEventArgs e) { }
+        protected override void PrepareContainerForItemOverride(System.Windows.DependencyObject element, object item) { }
+        protected override bool ShouldApplyItemContainerStyle(System.Windows.DependencyObject container, object item) { }
+    }
+    [System.Windows.TemplatePart(Name="PART_Image", Type=typeof(System.Windows.Controls.Image))]
+    public class RibbonButton : System.Windows.Controls.Button
+    {
+        public RibbonButton() { }
+        public static readonly System.Windows.DependencyProperty CanAddToQuickAccessToolBarDirectlyProperty;
+        public static readonly System.Windows.DependencyProperty ControlSizeDefinitionProperty;
+        public static readonly System.Windows.DependencyProperty CornerRadiusProperty;
+        public static readonly System.Windows.DependencyProperty FocusedBackgroundProperty;
+        public static readonly System.Windows.DependencyProperty FocusedBorderBrushProperty;
+        public static readonly System.Windows.DependencyProperty IsInControlGroupProperty;
+        public static readonly System.Windows.DependencyProperty IsInQuickAccessToolBarProperty;
+        public static readonly System.Windows.DependencyProperty KeyTipProperty;
+        public static readonly System.Windows.DependencyProperty LabelProperty;
+        public static readonly System.Windows.DependencyProperty LargeImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty MouseOverBackgroundProperty;
+        public static readonly System.Windows.DependencyProperty MouseOverBorderBrushProperty;
+        public static readonly System.Windows.DependencyProperty PressedBackgroundProperty;
+        public static readonly System.Windows.DependencyProperty PressedBorderBrushProperty;
+        public static readonly System.Windows.DependencyProperty QuickAccessToolBarControlSizeDefinitionProperty;
+        public static readonly System.Windows.DependencyProperty QuickAccessToolBarIdProperty;
+        public static readonly System.Windows.DependencyProperty RibbonProperty;
+        public static readonly System.Windows.DependencyProperty ShowKeyboardCuesProperty;
+        public static readonly System.Windows.DependencyProperty SmallImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipDescriptionProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipFooterDescriptionProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipFooterImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipFooterTitleProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipTitleProperty;
+        public bool CanAddToQuickAccessToolBarDirectly { get; set; }
+        public System.Windows.Controls.Ribbon.RibbonControlSizeDefinition ControlSizeDefinition { get; set; }
+        public System.Windows.CornerRadius CornerRadius { get; set; }
+        public System.Windows.Media.Brush FocusedBackground { get; set; }
+        public System.Windows.Media.Brush FocusedBorderBrush { get; set; }
+        public bool IsInControlGroup { get; }
+        public bool IsInQuickAccessToolBar { get; }
+        public string KeyTip { get; set; }
+        public string Label { get; set; }
+        public System.Windows.Media.ImageSource LargeImageSource { get; set; }
+        public System.Windows.Media.Brush MouseOverBackground { get; set; }
+        public System.Windows.Media.Brush MouseOverBorderBrush { get; set; }
+        public System.Windows.Media.Brush PressedBackground { get; set; }
+        public System.Windows.Media.Brush PressedBorderBrush { get; set; }
+        public System.Windows.Controls.Ribbon.RibbonControlSizeDefinition QuickAccessToolBarControlSizeDefinition { get; set; }
+        public object QuickAccessToolBarId { get; set; }
+        public System.Windows.Controls.Ribbon.Ribbon Ribbon { get; }
+        public bool ShowKeyboardCues { get; }
+        public System.Windows.Media.ImageSource SmallImageSource { get; set; }
+        public string ToolTipDescription { get; set; }
+        public string ToolTipFooterDescription { get; set; }
+        public System.Windows.Media.ImageSource ToolTipFooterImageSource { get; set; }
+        public string ToolTipFooterTitle { get; set; }
+        public System.Windows.Media.ImageSource ToolTipImageSource { get; set; }
+        public string ToolTipTitle { get; set; }
+        protected virtual void OnActivatingKeyTip(System.Windows.Controls.ActivatingKeyTipEventArgs e) { }
+        public override void OnApplyTemplate() { }
+        protected override void OnClick() { }
+        protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() { }
+        protected override void OnGotKeyboardFocus(System.Windows.Input.KeyboardFocusChangedEventArgs e) { }
+        protected virtual void OnKeyTipAccessed(System.Windows.Controls.KeyTipAccessedEventArgs e) { }
+        protected override void OnLostKeyboardFocus(System.Windows.Input.KeyboardFocusChangedEventArgs e) { }
+        protected override void OnMouseLeftButtonDown(System.Windows.Input.MouseButtonEventArgs e) { }
+    }
+    [System.Windows.TemplatePart(Name="PART_CheckBorder", Type=typeof(System.Windows.Controls.Border))]
+    public class RibbonCheckBox : System.Windows.Controls.CheckBox
+    {
+        public RibbonCheckBox() { }
+        public static readonly System.Windows.DependencyProperty CanAddToQuickAccessToolBarDirectlyProperty;
+        public static readonly System.Windows.DependencyProperty CheckedBackgroundProperty;
+        public static readonly System.Windows.DependencyProperty CheckedBorderBrushProperty;
+        public static readonly System.Windows.DependencyProperty ControlSizeDefinitionProperty;
+        public static readonly System.Windows.DependencyProperty FocusedBackgroundProperty;
+        public static readonly System.Windows.DependencyProperty FocusedBorderBrushProperty;
+        public static readonly System.Windows.DependencyProperty IsInControlGroupProperty;
+        public static readonly System.Windows.DependencyProperty IsInQuickAccessToolBarProperty;
+        public static readonly System.Windows.DependencyProperty KeyTipProperty;
+        public static readonly System.Windows.DependencyProperty LabelProperty;
+        public static readonly System.Windows.DependencyProperty LargeImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty MouseOverBackgroundProperty;
+        public static readonly System.Windows.DependencyProperty MouseOverBorderBrushProperty;
+        public static readonly System.Windows.DependencyProperty PressedBackgroundProperty;
+        public static readonly System.Windows.DependencyProperty PressedBorderBrushProperty;
+        public static readonly System.Windows.DependencyProperty QuickAccessToolBarControlSizeDefinitionProperty;
+        public static readonly System.Windows.DependencyProperty QuickAccessToolBarIdProperty;
+        public static readonly System.Windows.DependencyProperty RibbonProperty;
+        public static readonly System.Windows.DependencyProperty ShowKeyboardCuesProperty;
+        public static readonly System.Windows.DependencyProperty SmallImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipDescriptionProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipFooterDescriptionProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipFooterImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipFooterTitleProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipTitleProperty;
+        public bool CanAddToQuickAccessToolBarDirectly { get; set; }
+        public System.Windows.Media.Brush CheckedBackground { get; set; }
+        public System.Windows.Media.Brush CheckedBorderBrush { get; set; }
+        public System.Windows.Controls.Ribbon.RibbonControlSizeDefinition ControlSizeDefinition { get; set; }
+        public System.Windows.Media.Brush FocusedBackground { get; set; }
+        public System.Windows.Media.Brush FocusedBorderBrush { get; set; }
+        public bool IsInControlGroup { get; }
+        public bool IsInQuickAccessToolBar { get; }
+        public string KeyTip { get; set; }
+        public string Label { get; set; }
+        public System.Windows.Media.ImageSource LargeImageSource { get; set; }
+        public System.Windows.Media.Brush MouseOverBackground { get; set; }
+        public System.Windows.Media.Brush MouseOverBorderBrush { get; set; }
+        public System.Windows.Media.Brush PressedBackground { get; set; }
+        public System.Windows.Media.Brush PressedBorderBrush { get; set; }
+        public System.Windows.Controls.Ribbon.RibbonControlSizeDefinition QuickAccessToolBarControlSizeDefinition { get; set; }
+        public object QuickAccessToolBarId { get; set; }
+        public System.Windows.Controls.Ribbon.Ribbon Ribbon { get; }
+        public bool ShowKeyboardCues { get; }
+        public System.Windows.Media.ImageSource SmallImageSource { get; set; }
+        public string ToolTipDescription { get; set; }
+        public string ToolTipFooterDescription { get; set; }
+        public System.Windows.Media.ImageSource ToolTipFooterImageSource { get; set; }
+        public string ToolTipFooterTitle { get; set; }
+        public System.Windows.Media.ImageSource ToolTipImageSource { get; set; }
+        public string ToolTipTitle { get; set; }
+        protected virtual void OnActivatingKeyTip(System.Windows.Controls.ActivatingKeyTipEventArgs e) { }
+        public override void OnApplyTemplate() { }
+        protected override void OnClick() { }
+        protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() { }
+        protected override void OnGotKeyboardFocus(System.Windows.Input.KeyboardFocusChangedEventArgs e) { }
+        protected virtual void OnKeyTipAccessed(System.Windows.Controls.KeyTipAccessedEventArgs e) { }
+        protected override void OnLostKeyboardFocus(System.Windows.Input.KeyboardFocusChangedEventArgs e) { }
+        protected override void OnMouseLeftButtonDown(System.Windows.Input.MouseButtonEventArgs e) { }
+    }
+    public class RibbonComboBox : System.Windows.Controls.Ribbon.RibbonMenuButton
+    {
+        public RibbonComboBox() { }
+        public static readonly System.Windows.DependencyProperty IsEditableProperty;
+        public static readonly System.Windows.DependencyProperty IsReadOnlyProperty;
+        public static readonly System.Windows.DependencyProperty SelectionBoxItemProperty;
+        public static readonly System.Windows.DependencyProperty SelectionBoxItemStringFormatProperty;
+        public static readonly System.Windows.DependencyProperty SelectionBoxItemTemplateProperty;
+        public static readonly System.Windows.DependencyProperty SelectionBoxItemTemplateSelectorProperty;
+        public static readonly System.Windows.DependencyProperty SelectionBoxWidthProperty;
+        public static readonly System.Windows.DependencyProperty ShowKeyboardCuesProperty;
+        public static readonly System.Windows.DependencyProperty StaysOpenOnEditProperty;
+        public static readonly System.Windows.DependencyProperty TextProperty;
+        public bool IsEditable { get; set; }
+        public bool IsReadOnly { get; set; }
+        public object SelectionBoxItem { get; }
+        public string SelectionBoxItemStringFormat { get; }
+        public System.Windows.DataTemplate SelectionBoxItemTemplate { get; }
+        public System.Windows.Controls.DataTemplateSelector SelectionBoxItemTemplateSelector { get; }
+        public double SelectionBoxWidth { get; set; }
+        public bool ShowKeyboardCues { get; }
+        public bool StaysOpenOnEdit { get; set; }
+        public string Text { get; set; }
+        protected override void ClearContainerForItemOverride(System.Windows.DependencyObject element, object item) { }
+        protected override void OnActivatingKeyTip(System.Windows.Controls.ActivatingKeyTipEventArgs e) { }
+        public override void OnApplyTemplate() { }
+        protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() { }
+        protected override void OnGotKeyboardFocus(System.Windows.Input.KeyboardFocusChangedEventArgs e) { }
+        protected override void OnIsKeyboardFocusWithinChanged(System.Windows.DependencyPropertyChangedEventArgs e) { }
+        protected override void OnItemsChanged(System.Collections.Specialized.NotifyCollectionChangedEventArgs e) { }
+        protected override void OnKeyDown(System.Windows.Input.KeyEventArgs e) { }
+        protected override void OnKeyTipAccessed(System.Windows.Controls.KeyTipAccessedEventArgs e) { }
+        protected override void OnKeyUp(System.Windows.Input.KeyEventArgs e) { }
+        protected override void OnLostKeyboardFocus(System.Windows.Input.KeyboardFocusChangedEventArgs e) { }
+        protected override void OnPreviewKeyDown(System.Windows.Input.KeyEventArgs e) { }
+        protected override void OnPreviewMouseDown(System.Windows.Input.MouseButtonEventArgs e) { }
+        protected override void OnTextInput(System.Windows.Input.TextCompositionEventArgs e) { }
+        protected override void PrepareContainerForItemOverride(System.Windows.DependencyObject element, object item) { }
+    }
+    public static class RibbonCommands
+    {
+        public static System.Windows.Input.RoutedUICommand AddToQuickAccessToolBarCommand { get; }
+        public static System.Windows.Input.RoutedUICommand MaximizeRibbonCommand { get; }
+        public static System.Windows.Input.RoutedUICommand MinimizeRibbonCommand { get; }
+        public static System.Windows.Input.RoutedUICommand RemoveFromQuickAccessToolBarCommand { get; }
+        public static System.Windows.Input.RoutedUICommand ShowQuickAccessToolBarAboveRibbonCommand { get; }
+        public static System.Windows.Input.RoutedUICommand ShowQuickAccessToolBarBelowRibbonCommand { get; }
+    }
+    public class RibbonContentPresenter : System.Windows.Controls.ContentPresenter
+    {
+        public RibbonContentPresenter() { }
+        public static readonly System.Windows.DependencyProperty ControlSizeDefinitionProperty;
+        public static readonly System.Windows.DependencyProperty IsInControlGroupProperty;
+        public static readonly System.Windows.DependencyProperty IsInQuickAccessToolBarProperty;
+        public System.Windows.Controls.Ribbon.RibbonControlSizeDefinition ControlSizeDefinition { get; set; }
+        public bool IsInControlGroup { get; }
+        public bool IsInQuickAccessToolBar { get; }
+        public override void OnApplyTemplate() { }
+        protected override void OnTemplateChanged(System.Windows.DataTemplate oldTemplate, System.Windows.DataTemplate newTemplate) { }
+        protected override void OnVisualChildrenChanged(System.Windows.DependencyObject visualAdded, System.Windows.DependencyObject visualRemoved) { }
+    }
+    [System.Windows.StyleTypedProperty(Property="ItemContainerStyle", StyleTargetType=typeof(System.Windows.Controls.Ribbon.RibbonMenuItem))]
+    public class RibbonContextMenu : System.Windows.Controls.ContextMenu
+    {
+        public RibbonContextMenu() { }
+        public static readonly System.Windows.DependencyProperty HasGalleryProperty;
+        public bool HasGallery { get; }
+        protected override void ClearContainerForItemOverride(System.Windows.DependencyObject element, object item) { }
+        protected override System.Windows.DependencyObject GetContainerForItemOverride() { }
+        protected override bool IsItemItsOwnContainerOverride(object item) { }
+        protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() { }
+        protected override void OnKeyDown(System.Windows.Input.KeyEventArgs e) { }
+        protected override void PrepareContainerForItemOverride(System.Windows.DependencyObject element, object item) { }
+        protected override bool ShouldApplyItemContainerStyle(System.Windows.DependencyObject container, object item) { }
+    }
+    [System.Windows.Markup.ContentProperty("Header")]
+    public class RibbonContextualTabGroup : System.Windows.Controls.Control
+    {
+        public RibbonContextualTabGroup() { }
+        public static readonly System.Windows.DependencyProperty HeaderProperty;
+        public static readonly System.Windows.DependencyProperty HeaderStringFormatProperty;
+        public static readonly System.Windows.DependencyProperty HeaderTemplateProperty;
+        public static readonly System.Windows.DependencyProperty HeaderTemplateSelectorProperty;
+        public static readonly System.Windows.DependencyProperty RibbonProperty;
+        public object Header { get; set; }
+        public string HeaderStringFormat { get; set; }
+        public System.Windows.DataTemplate HeaderTemplate { get; set; }
+        public System.Windows.Controls.DataTemplateSelector HeaderTemplateSelector { get; set; }
+        public System.Windows.Controls.Ribbon.Ribbon Ribbon { get; }
+        protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() { }
+        protected virtual void OnHeaderChanged(object oldHeader, object newHeader) { }
+        protected override void OnMouseDown(System.Windows.Input.MouseButtonEventArgs e) { }
+        protected override void OnMouseUp(System.Windows.Input.MouseButtonEventArgs e) { }
+    }
+    public class RibbonContextualTabGroupItemsControl : System.Windows.Controls.ItemsControl
+    {
+        public RibbonContextualTabGroupItemsControl() { }
+        public static readonly System.Windows.DependencyProperty RibbonProperty;
+        public System.Windows.Controls.Ribbon.Ribbon Ribbon { get; }
+        protected override void ClearContainerForItemOverride(System.Windows.DependencyObject element, object item) { }
+        protected override System.Windows.DependencyObject GetContainerForItemOverride() { }
+        protected override bool IsItemItsOwnContainerOverride(object item) { }
+        public override void OnApplyTemplate() { }
+        protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() { }
+        protected override void PrepareContainerForItemOverride(System.Windows.DependencyObject element, object item) { }
+    }
+    [System.Windows.TemplatePart(Name="PART_ContentPresenter", Type=typeof(System.Windows.Controls.Ribbon.RibbonContentPresenter))]
+    public class RibbonControl : System.Windows.Controls.ContentControl
+    {
+        public RibbonControl() { }
+        public static readonly System.Windows.DependencyProperty ControlSizeDefinitionProperty;
+        public static readonly System.Windows.DependencyProperty IsInControlGroupProperty;
+        public static readonly System.Windows.DependencyProperty IsInQuickAccessToolBarProperty;
+        public System.Windows.Controls.Ribbon.RibbonControlSizeDefinition ControlSizeDefinition { get; set; }
+        public bool IsInControlGroup { get; }
+        public bool IsInQuickAccessToolBar { get; }
+        public override void OnApplyTemplate() { }
+        protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() { }
+        protected override void OnTemplateChanged(System.Windows.Controls.ControlTemplate oldTemplate, System.Windows.Controls.ControlTemplate newTemplate) { }
+    }
+    public class RibbonControlGroup : System.Windows.Controls.ItemsControl
+    {
+        public RibbonControlGroup() { }
+        public static readonly System.Windows.DependencyProperty ControlSizeDefinitionProperty;
+        public static readonly System.Windows.DependencyProperty RibbonProperty;
+        public System.Windows.Controls.Ribbon.RibbonControlSizeDefinition ControlSizeDefinition { get; set; }
+        public System.Windows.Controls.Ribbon.Ribbon Ribbon { get; }
+        protected override void ClearContainerForItemOverride(System.Windows.DependencyObject element, object item) { }
+        protected override System.Windows.DependencyObject GetContainerForItemOverride() { }
+        protected override bool IsItemItsOwnContainerOverride(object item) { }
+        public override void OnApplyTemplate() { }
+        protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() { }
+        protected override void PrepareContainerForItemOverride(System.Windows.DependencyObject element, object item) { }
+    }
+    [System.ComponentModel.TypeConverter(typeof(System.Windows.Controls.Ribbon.RibbonControlLengthConverter))]
+    public struct RibbonControlLength : System.IEquatable<System.Windows.Controls.Ribbon.RibbonControlLength>
+    {
+        public RibbonControlLength(double pixels) { }
+        public RibbonControlLength(double value, System.Windows.Controls.Ribbon.RibbonControlLengthUnitType type) { }
+        public bool IsAbsolute { get; }
+        public bool IsAuto { get; }
+        public bool IsStar { get; }
+        public System.Windows.Controls.Ribbon.RibbonControlLengthUnitType RibbonControlLengthUnitType { get; }
+        public double Value { get; }
+        public static System.Windows.Controls.Ribbon.RibbonControlLength Auto { get; }
+        public bool Equals(System.Windows.Controls.Ribbon.RibbonControlLength other) { }
+        public override bool Equals(object obj) { }
+        public override int GetHashCode() { }
+        public override string ToString() { }
+        public static bool operator ==(System.Windows.Controls.Ribbon.RibbonControlLength length1, System.Windows.Controls.Ribbon.RibbonControlLength length2) { }
+        public static bool operator !=(System.Windows.Controls.Ribbon.RibbonControlLength length1, System.Windows.Controls.Ribbon.RibbonControlLength length2) { }
+    }
+    public class RibbonControlLengthConverter : System.ComponentModel.TypeConverter
+    {
+        public RibbonControlLengthConverter() { }
+        public override bool CanConvertFrom(System.ComponentModel.ITypeDescriptorContext context, System.Type sourceType) { }
+        public override bool CanConvertTo(System.ComponentModel.ITypeDescriptorContext context, System.Type destinationType) { }
+        public override object ConvertFrom(System.ComponentModel.ITypeDescriptorContext context, System.Globalization.CultureInfo culture, object value) { }
+        public override object ConvertTo(System.ComponentModel.ITypeDescriptorContext context, System.Globalization.CultureInfo culture, object value, System.Type destinationType) { }
+    }
+    public enum RibbonControlLengthUnitType
+    {
+        Auto = 0,
+        Pixel = 1,
+        Item = 2,
+        Star = 3,
+    }
+    public static class RibbonControlService
+    {
+        public static readonly System.Windows.DependencyProperty CanAddToQuickAccessToolBarDirectlyProperty;
+        public static readonly System.Windows.DependencyProperty CheckedBackgroundProperty;
+        public static readonly System.Windows.DependencyProperty CheckedBorderBrushProperty;
+        public static readonly System.Windows.DependencyProperty ControlSizeDefinitionProperty;
+        public static readonly System.Windows.DependencyProperty CornerRadiusProperty;
+        public static readonly System.Windows.DependencyProperty DefaultControlSizeDefinitionProperty;
+        public static readonly System.Windows.RoutedEvent DismissPopupEvent;
+        public static readonly System.Windows.DependencyProperty FocusedBackgroundProperty;
+        public static readonly System.Windows.DependencyProperty FocusedBorderBrushProperty;
+        public static readonly System.Windows.DependencyProperty IsInControlGroupProperty;
+        public static readonly System.Windows.DependencyProperty IsInQuickAccessToolBarProperty;
+        public static readonly System.Windows.DependencyProperty LabelProperty;
+        public static readonly System.Windows.DependencyProperty LargeImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty MouseOverBackgroundProperty;
+        public static readonly System.Windows.DependencyProperty MouseOverBorderBrushProperty;
+        public static readonly System.Windows.DependencyProperty PressedBackgroundProperty;
+        public static readonly System.Windows.DependencyProperty PressedBorderBrushProperty;
+        public static readonly System.Windows.DependencyProperty QuickAccessToolBarControlSizeDefinitionProperty;
+        public static readonly System.Windows.DependencyProperty QuickAccessToolBarIdProperty;
+        public static readonly System.Windows.DependencyProperty RibbonProperty;
+        public static readonly System.Windows.DependencyProperty ShowKeyboardCuesProperty;
+        public static readonly System.Windows.DependencyProperty SmallImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipDescriptionProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipFooterDescriptionProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipFooterImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipFooterTitleProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipTitleProperty;
+        public static void AddDismissPopupHandler(System.Windows.DependencyObject element, System.Windows.Controls.Ribbon.RibbonDismissPopupEventHandler handler) { }
+        public static bool GetCanAddToQuickAccessToolBarDirectly(System.Windows.DependencyObject element) { }
+        public static System.Windows.Media.Brush GetCheckedBackground(System.Windows.DependencyObject element) { }
+        public static System.Windows.Media.Brush GetCheckedBorderBrush(System.Windows.DependencyObject element) { }
+        public static System.Windows.Controls.Ribbon.RibbonControlSizeDefinition GetControlSizeDefinition(System.Windows.DependencyObject element) { }
+        public static System.Windows.CornerRadius GetCornerRadius(System.Windows.DependencyObject element) { }
+        public static System.Windows.Controls.Ribbon.RibbonControlSizeDefinition GetDefaultControlSizeDefinition(System.Windows.DependencyObject element) { }
+        public static System.Windows.Media.Brush GetFocusedBackground(System.Windows.DependencyObject element) { }
+        public static System.Windows.Media.Brush GetFocusedBorderBrush(System.Windows.DependencyObject element) { }
+        public static bool GetIsInControlGroup(System.Windows.DependencyObject element) { }
+        public static bool GetIsInQuickAccessToolBar(System.Windows.DependencyObject element) { }
+        public static string GetLabel(System.Windows.DependencyObject element) { }
+        public static System.Windows.Media.ImageSource GetLargeImageSource(System.Windows.DependencyObject element) { }
+        public static System.Windows.Media.Brush GetMouseOverBackground(System.Windows.DependencyObject element) { }
+        public static System.Windows.Media.Brush GetMouseOverBorderBrush(System.Windows.DependencyObject element) { }
+        public static System.Windows.Media.Brush GetPressedBackground(System.Windows.DependencyObject element) { }
+        public static System.Windows.Media.Brush GetPressedBorderBrush(System.Windows.DependencyObject element) { }
+        public static System.Windows.Controls.Ribbon.RibbonControlSizeDefinition GetQuickAccessToolBarControlSizeDefinition(System.Windows.DependencyObject element) { }
+        public static object GetQuickAccessToolBarId(System.Windows.DependencyObject element) { }
+        public static System.Windows.Controls.Ribbon.Ribbon GetRibbon(System.Windows.DependencyObject element) { }
+        public static bool GetShowKeyboardCues(System.Windows.DependencyObject element) { }
+        public static System.Windows.Media.ImageSource GetSmallImageSource(System.Windows.DependencyObject element) { }
+        public static string GetToolTipDescription(System.Windows.DependencyObject element) { }
+        public static string GetToolTipFooterDescription(System.Windows.DependencyObject element) { }
+        public static System.Windows.Media.ImageSource GetToolTipFooterImageSource(System.Windows.DependencyObject element) { }
+        public static string GetToolTipFooterTitle(System.Windows.DependencyObject element) { }
+        public static System.Windows.Media.ImageSource GetToolTipImageSource(System.Windows.DependencyObject element) { }
+        public static string GetToolTipTitle(System.Windows.DependencyObject element) { }
+        public static void RemoveDismissPopupHandler(System.Windows.DependencyObject element, System.Windows.Controls.Ribbon.RibbonDismissPopupEventHandler handler) { }
+        public static void SetCanAddToQuickAccessToolBarDirectly(System.Windows.DependencyObject element, bool value) { }
+        public static void SetCheckedBackground(System.Windows.DependencyObject element, System.Windows.Media.Brush value) { }
+        public static void SetCheckedBorderBrush(System.Windows.DependencyObject element, System.Windows.Media.Brush value) { }
+        public static void SetControlSizeDefinition(System.Windows.DependencyObject element, System.Windows.Controls.Ribbon.RibbonControlSizeDefinition value) { }
+        public static void SetCornerRadius(System.Windows.DependencyObject element, System.Windows.CornerRadius value) { }
+        public static void SetDefaultControlSizeDefinition(System.Windows.DependencyObject element, System.Windows.Controls.Ribbon.RibbonControlSizeDefinition value) { }
+        public static void SetFocusedBackground(System.Windows.DependencyObject element, System.Windows.Media.Brush value) { }
+        public static void SetFocusedBorderBrush(System.Windows.DependencyObject element, System.Windows.Media.Brush value) { }
+        public static void SetLabel(System.Windows.DependencyObject element, string value) { }
+        public static void SetLargeImageSource(System.Windows.DependencyObject element, System.Windows.Media.ImageSource value) { }
+        public static void SetMouseOverBackground(System.Windows.DependencyObject element, System.Windows.Media.Brush value) { }
+        public static void SetMouseOverBorderBrush(System.Windows.DependencyObject element, System.Windows.Media.Brush value) { }
+        public static void SetPressedBackground(System.Windows.DependencyObject element, System.Windows.Media.Brush value) { }
+        public static void SetPressedBorderBrush(System.Windows.DependencyObject element, System.Windows.Media.Brush value) { }
+        public static void SetQuickAccessToolBarControlSizeDefinition(System.Windows.DependencyObject element, System.Windows.Controls.Ribbon.RibbonControlSizeDefinition value) { }
+        public static void SetQuickAccessToolBarId(System.Windows.DependencyObject element, object value) { }
+        public static void SetSmallImageSource(System.Windows.DependencyObject element, System.Windows.Media.ImageSource value) { }
+        public static void SetToolTipDescription(System.Windows.DependencyObject element, string value) { }
+        public static void SetToolTipFooterDescription(System.Windows.DependencyObject element, string value) { }
+        public static void SetToolTipFooterImageSource(System.Windows.DependencyObject element, System.Windows.Media.ImageSource value) { }
+        public static void SetToolTipFooterTitle(System.Windows.DependencyObject element, string value) { }
+        public static void SetToolTipImageSource(System.Windows.DependencyObject element, System.Windows.Media.ImageSource value) { }
+        public static void SetToolTipTitle(System.Windows.DependencyObject element, string value) { }
+    }
+    public class RibbonControlSizeDefinition : System.Windows.Freezable
+    {
+        public RibbonControlSizeDefinition() { }
+        public static readonly System.Windows.DependencyProperty ImageSizeProperty;
+        public static readonly System.Windows.DependencyProperty IsCollapsedProperty;
+        public static readonly System.Windows.DependencyProperty IsLabelVisibleProperty;
+        public static readonly System.Windows.DependencyProperty MaxWidthProperty;
+        public static readonly System.Windows.DependencyProperty MinWidthProperty;
+        public static readonly System.Windows.DependencyProperty WidthProperty;
+        public System.Windows.Controls.Ribbon.RibbonImageSize ImageSize { get; set; }
+        public bool IsCollapsed { get; set; }
+        public bool IsLabelVisible { get; set; }
+        public System.Windows.Controls.Ribbon.RibbonControlLength MaxWidth { get; set; }
+        public System.Windows.Controls.Ribbon.RibbonControlLength MinWidth { get; set; }
+        public System.Windows.Controls.Ribbon.RibbonControlLength Width { get; set; }
+        protected override System.Windows.Freezable CreateInstanceCore() { }
+    }
+    public class RibbonControlSizeDefinitionCollection : System.Windows.FreezableCollection<System.Windows.Controls.Ribbon.RibbonControlSizeDefinition>
+    {
+        public RibbonControlSizeDefinitionCollection() { }
+        protected override System.Windows.Freezable CreateInstanceCore() { }
+    }
+    public class RibbonDismissPopupEventArgs : System.Windows.RoutedEventArgs
+    {
+        public RibbonDismissPopupEventArgs() { }
+        public RibbonDismissPopupEventArgs(System.Windows.Controls.Ribbon.RibbonDismissPopupMode dismissMode) { }
+        public System.Windows.Controls.Ribbon.RibbonDismissPopupMode DismissMode { get; }
+        protected override void InvokeEventHandler(System.Delegate genericHandler, object genericTarget) { }
+    }
+    public delegate void RibbonDismissPopupEventHandler(object sender, System.Windows.Controls.Ribbon.RibbonDismissPopupEventArgs e);
+    public enum RibbonDismissPopupMode
+    {
+        Always = 0,
+        MousePhysicallyNotOver = 1,
+    }
+    [System.Windows.TemplatePart(Name="PART_CurrentFilterItem", Type=typeof(System.Windows.Controls.ContentPresenter))]
+    public class RibbonFilterMenuButton : System.Windows.Controls.Ribbon.RibbonMenuButton
+    {
+        public RibbonFilterMenuButton() { }
+        protected override void OnActivatingKeyTip(System.Windows.Controls.ActivatingKeyTipEventArgs e) { }
+        public override void OnApplyTemplate() { }
+        protected override void OnDismissPopup(System.Windows.Controls.Ribbon.RibbonDismissPopupEventArgs e) { }
+    }
+    [System.Windows.StyleTypedProperty(Property="AllFilterItemContainerStyle", StyleTargetType=typeof(System.Windows.Controls.Ribbon.RibbonMenuItem))]
+    [System.Windows.StyleTypedProperty(Property="FilterItemContainerStyle", StyleTargetType=typeof(System.Windows.Controls.Ribbon.RibbonMenuItem))]
+    [System.Windows.StyleTypedProperty(Property="GalleryItemStyle", StyleTargetType=typeof(System.Windows.Controls.Ribbon.RibbonGalleryItem))]
+    [System.Windows.StyleTypedProperty(Property="ItemContainerStyle", StyleTargetType=typeof(System.Windows.Controls.Ribbon.RibbonGalleryCategory))]
+    [System.Windows.TemplatePart(Name="ItemsPresenter", Type=typeof(System.Windows.Controls.ItemsPresenter))]
+    [System.Windows.TemplatePart(Name="PART_FilterContentPane", Type=typeof(System.Windows.Controls.ContentPresenter))]
+    [System.Windows.TemplatePart(Name="PART_FilterMenuButton", Type=typeof(System.Windows.Controls.Ribbon.RibbonMenuButton))]
+    [System.Windows.TemplatePart(Name="PART_ScrollViewer", Type=typeof(System.Windows.Controls.ScrollViewer))]
+    public class RibbonGallery : System.Windows.Controls.ItemsControl, Microsoft.Windows.Input.IPreviewCommandSource, System.Windows.IWeakEventListener
+    {
+        public RibbonGallery() { }
+        public static readonly System.Windows.DependencyProperty AllFilterItemContainerStyleProperty;
+        public static readonly System.Windows.DependencyProperty AllFilterItemTemplateProperty;
+        public static readonly System.Windows.DependencyProperty CanAddToQuickAccessToolBarDirectlyProperty;
+        public static readonly System.Windows.DependencyProperty CanUserFilterProperty;
+        public static readonly System.Windows.DependencyProperty CategoryStyleProperty;
+        public static readonly System.Windows.DependencyProperty CategoryTemplateProperty;
+        public static readonly System.Windows.DependencyProperty ColumnsStretchToFillProperty;
+        public static readonly System.Windows.DependencyProperty CommandParameterProperty;
+        public static readonly System.Windows.DependencyProperty CommandProperty;
+        public static readonly System.Windows.DependencyProperty CommandTargetProperty;
+        public static readonly System.Windows.DependencyProperty FilterItemContainerStyleProperty;
+        public static readonly System.Windows.DependencyProperty FilterItemContainerStyleSelectorProperty;
+        public static readonly System.Windows.DependencyProperty FilterItemTemplateProperty;
+        public static readonly System.Windows.DependencyProperty FilterItemTemplateSelectorProperty;
+        public static readonly System.Windows.DependencyProperty FilterMenuButtonStyleProperty;
+        public static readonly System.Windows.DependencyProperty FilterPaneContentProperty;
+        public static readonly System.Windows.DependencyProperty FilterPaneContentTemplateProperty;
+        public static readonly System.Windows.DependencyProperty GalleryItemStyleProperty;
+        public static readonly System.Windows.DependencyProperty GalleryItemTemplateProperty;
+        public static readonly System.Windows.DependencyProperty HighlightedItemProperty;
+        public static readonly System.Windows.DependencyProperty IsSharedColumnSizeScopeProperty;
+        public static readonly System.Windows.DependencyProperty IsSynchronizedWithCurrentItemProperty;
+        public static readonly System.Windows.DependencyProperty MaxColumnCountProperty;
+        public static readonly System.Windows.DependencyProperty MinColumnCountProperty;
+        public static readonly System.Windows.DependencyProperty PreviewCommandParameterProperty;
+        public static readonly System.Windows.DependencyProperty QuickAccessToolBarIdProperty;
+        public static readonly System.Windows.DependencyProperty RibbonProperty;
+        public static readonly System.Windows.DependencyProperty SelectedItemProperty;
+        public static readonly System.Windows.DependencyProperty SelectedValuePathProperty;
+        public static readonly System.Windows.DependencyProperty SelectedValueProperty;
+        public static readonly System.Windows.RoutedEvent SelectionChangedEvent;
+        public static readonly System.Windows.DependencyProperty SmallImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipDescriptionProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipFooterDescriptionProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipFooterImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipFooterTitleProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipTitleProperty;
+        public System.Windows.Style AllFilterItemContainerStyle { get; set; }
+        public System.Windows.DataTemplate AllFilterItemTemplate { get; set; }
+        public bool CanAddToQuickAccessToolBarDirectly { get; set; }
+        public bool CanUserFilter { get; set; }
+        public System.Windows.Style CategoryStyle { get; set; }
+        public System.Windows.DataTemplate CategoryTemplate { get; set; }
+        public bool ColumnsStretchToFill { get; set; }
+        public System.Windows.Input.ICommand Command { get; set; }
+        public object CommandParameter { get; set; }
+        public System.Windows.IInputElement CommandTarget { get; set; }
+        public System.Windows.Style FilterItemContainerStyle { get; set; }
+        public System.Windows.Controls.StyleSelector FilterItemContainerStyleSelector { get; set; }
+        public System.Windows.DataTemplate FilterItemTemplate { get; set; }
+        public System.Windows.Controls.DataTemplateSelector FilterItemTemplateSelector { get; set; }
+        public System.Windows.Style FilterMenuButtonStyle { get; set; }
+        public object FilterPaneContent { get; set; }
+        public System.Windows.DataTemplate FilterPaneContentTemplate { get; set; }
+        public System.Windows.Style GalleryItemStyle { get; set; }
+        public System.Windows.DataTemplate GalleryItemTemplate { get; set; }
+        public object HighlightedItem { get; }
+        protected override bool IsEnabledCore { get; }
+        public bool IsSharedColumnSizeScope { get; set; }
+        public bool? IsSynchronizedWithCurrentItem { get; set; }
+        public int MaxColumnCount { get; set; }
+        public int MinColumnCount { get; set; }
+        public object PreviewCommandParameter { get; set; }
+        public object QuickAccessToolBarId { get; set; }
+        public System.Windows.Controls.Ribbon.Ribbon Ribbon { get; }
+        public object SelectedItem { get; set; }
+        public object SelectedValue { get; set; }
+        [System.Windows.Localizability(System.Windows.LocalizationCategory.NeverLocalize)]
+        public string SelectedValuePath { get; set; }
+        public System.Windows.Media.ImageSource SmallImageSource { get; set; }
+        public string ToolTipDescription { get; set; }
+        public string ToolTipFooterDescription { get; set; }
+        public System.Windows.Media.ImageSource ToolTipFooterImageSource { get; set; }
+        public string ToolTipFooterTitle { get; set; }
+        public System.Windows.Media.ImageSource ToolTipImageSource { get; set; }
+        public string ToolTipTitle { get; set; }
+        public static object AllFilterItem { get; }
+        public static System.Windows.Input.RoutedCommand FilterCommand { get; }
+        public event System.Windows.RoutedPropertyChangedEventHandler<object> SelectionChanged;
+        protected override void ClearContainerForItemOverride(System.Windows.DependencyObject element, object item) { }
+        protected override System.Windows.DependencyObject GetContainerForItemOverride() { }
+        protected override bool IsItemItsOwnContainerOverride(object item) { }
+        public override void OnApplyTemplate() { }
+        protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() { }
+        protected virtual void OnHighlightedItemChanged(System.Windows.DependencyPropertyChangedEventArgs e) { }
+        protected override void OnInitialized(System.EventArgs e) { }
+        protected override void OnIsKeyboardFocusWithinChanged(System.Windows.DependencyPropertyChangedEventArgs e) { }
+        protected override void OnItemsChanged(System.Collections.Specialized.NotifyCollectionChangedEventArgs e) { }
+        protected override void OnItemsSourceChanged(System.Collections.IEnumerable oldValue, System.Collections.IEnumerable newValue) { }
+        protected override void OnMouseEnter(System.Windows.Input.MouseEventArgs e) { }
+        protected override void OnMouseLeave(System.Windows.Input.MouseEventArgs e) { }
+        protected override void OnPreviewKeyDown(System.Windows.Input.KeyEventArgs e) { }
+        protected virtual void OnSelectionChanged(System.Windows.RoutedPropertyChangedEventArgs<object> e) { }
+        protected override void PrepareContainerForItemOverride(System.Windows.DependencyObject element, object item) { }
+        public void ScrollIntoView(object item) { }
+        bool System.Windows.IWeakEventListener.ReceiveWeakEvent(System.Type managerType, object sender, System.EventArgs e) { }
+    }
+    [System.Windows.StyleTypedProperty(Property="ItemContainerStyle", StyleTargetType=typeof(System.Windows.Controls.Ribbon.RibbonGalleryItem))]
+    [System.Windows.TemplatePart(Name="ItemsHost", Type=typeof(System.Windows.Controls.ItemsPresenter))]
+    [System.Windows.TemplatePart(Name="PART_Header", Type=typeof(System.Windows.Controls.ContentPresenter))]
+    public class RibbonGalleryCategory : System.Windows.Controls.HeaderedItemsControl, System.Windows.IWeakEventListener
+    {
+        public RibbonGalleryCategory() { }
+        public static readonly System.Windows.DependencyProperty ColumnsStretchToFillProperty;
+        public static readonly System.Windows.DependencyProperty HeaderVisibilityProperty;
+        public static readonly System.Windows.DependencyProperty IsSharedColumnSizeScopeProperty;
+        public static readonly System.Windows.DependencyProperty MaxColumnCountProperty;
+        public static readonly System.Windows.DependencyProperty MinColumnCountProperty;
+        public bool ColumnsStretchToFill { get; set; }
+        public System.Windows.Visibility HeaderVisibility { get; set; }
+        public bool IsSharedColumnSizeScope { get; set; }
+        public int MaxColumnCount { get; set; }
+        public int MinColumnCount { get; set; }
+        protected override void ClearContainerForItemOverride(System.Windows.DependencyObject element, object item) { }
+        protected override System.Windows.DependencyObject GetContainerForItemOverride() { }
+        protected override bool IsItemItsOwnContainerOverride(object item) { }
+        public override void OnApplyTemplate() { }
+        protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() { }
+        protected override void OnInitialized(System.EventArgs e) { }
+        protected override void OnItemsChanged(System.Collections.Specialized.NotifyCollectionChangedEventArgs e) { }
+        protected override void OnItemsSourceChanged(System.Collections.IEnumerable oldValue, System.Collections.IEnumerable newValue) { }
+        protected override void PrepareContainerForItemOverride(System.Windows.DependencyObject element, object item) { }
+        bool System.Windows.IWeakEventListener.ReceiveWeakEvent(System.Type managerType, object sender, System.EventArgs e) { }
+    }
+    public class RibbonGalleryItem : System.Windows.Controls.ContentControl
+    {
+        public RibbonGalleryItem() { }
+        public static readonly System.Windows.DependencyProperty CheckedBackgroundProperty;
+        public static readonly System.Windows.DependencyProperty CheckedBorderBrushProperty;
+        public static readonly System.Windows.DependencyProperty IsHighlightedProperty;
+        public static readonly System.Windows.DependencyProperty IsPressedProperty;
+        public static readonly System.Windows.DependencyProperty IsSelectedProperty;
+        public static readonly System.Windows.DependencyProperty KeyTipProperty;
+        public static readonly System.Windows.DependencyProperty MouseOverBackgroundProperty;
+        public static readonly System.Windows.DependencyProperty MouseOverBorderBrushProperty;
+        public static readonly System.Windows.DependencyProperty PressedBackgroundProperty;
+        public static readonly System.Windows.DependencyProperty PressedBorderBrushProperty;
+        public static readonly System.Windows.DependencyProperty RibbonProperty;
+        public static readonly System.Windows.RoutedEvent SelectedEvent;
+        public static readonly System.Windows.DependencyProperty ToolTipDescriptionProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipFooterDescriptionProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipFooterImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipFooterTitleProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipTitleProperty;
+        public static readonly System.Windows.RoutedEvent UnselectedEvent;
+        public System.Windows.Media.Brush CheckedBackground { get; set; }
+        public System.Windows.Media.Brush CheckedBorderBrush { get; set; }
+        public bool IsHighlighted { get; }
+        public bool IsPressed { get; }
+        public bool IsSelected { get; set; }
+        public string KeyTip { get; set; }
+        public System.Windows.Media.Brush MouseOverBackground { get; set; }
+        public System.Windows.Media.Brush MouseOverBorderBrush { get; set; }
+        public System.Windows.Media.Brush PressedBackground { get; set; }
+        public System.Windows.Media.Brush PressedBorderBrush { get; set; }
+        public System.Windows.Controls.Ribbon.Ribbon Ribbon { get; }
+        bool System.Windows.Controls.Ribbon.ISyncKeyTipAndContent.IsKeyTipSyncSource { get; set; }
+        bool System.Windows.Controls.Ribbon.ISyncKeyTipAndContent.KeepKeyTipAndContentInSync { get; set; }
+        bool System.Windows.Controls.Ribbon.ISyncKeyTipAndContent.SyncingKeyTipAndContent { get; set; }
+        public string ToolTipDescription { get; set; }
+        public string ToolTipFooterDescription { get; set; }
+        public System.Windows.Media.ImageSource ToolTipFooterImageSource { get; set; }
+        public string ToolTipFooterTitle { get; set; }
+        public System.Windows.Media.ImageSource ToolTipImageSource { get; set; }
+        public string ToolTipTitle { get; set; }
+        public event System.Windows.RoutedEventHandler Selected;
+        public event System.Windows.RoutedEventHandler Unselected;
+        protected virtual void OnActivatingKeyTip(System.Windows.Controls.ActivatingKeyTipEventArgs e) { }
+        protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() { }
+        protected override void OnGotKeyboardFocus(System.Windows.Input.KeyboardFocusChangedEventArgs e) { }
+        protected override void OnKeyDown(System.Windows.Input.KeyEventArgs e) { }
+        protected virtual void OnKeyTipAccessed(System.Windows.Controls.KeyTipAccessedEventArgs e) { }
+        protected override void OnKeyUp(System.Windows.Input.KeyEventArgs e) { }
+        protected override void OnLostKeyboardFocus(System.Windows.Input.KeyboardFocusChangedEventArgs e) { }
+        protected override void OnMouseLeave(System.Windows.Input.MouseEventArgs e) { }
+        protected override void OnMouseLeftButtonDown(System.Windows.Input.MouseButtonEventArgs e) { }
+        protected override void OnMouseLeftButtonUp(System.Windows.Input.MouseButtonEventArgs e) { }
+        protected override void OnMouseMove(System.Windows.Input.MouseEventArgs e) { }
+        protected virtual void OnSelected(System.Windows.RoutedEventArgs e) { }
+        protected virtual void OnUnselected(System.Windows.RoutedEventArgs e) { }
+    }
+    [System.Windows.TemplatePart(Name="ItemsPresenter", Type=typeof(System.Windows.Controls.ItemsPresenter))]
+    [System.Windows.TemplatePart(Name="PART_Header", Type=typeof(System.Windows.Controls.ContentPresenter))]
+    [System.Windows.TemplatePart(Name="PART_HotBackground", Type=typeof(System.Windows.Controls.Border))]
+    [System.Windows.TemplatePart(Name="PART_Popup", Type=typeof(System.Windows.Controls.Primitives.Popup))]
+    [System.Windows.TemplatePart(Name="PART_PopupGrid", Type=typeof(System.Windows.Controls.Grid))]
+    [System.Windows.TemplatePart(Name="PART_TemplateContentControl", Type=typeof(System.Windows.Controls.ContentControl))]
+    [System.Windows.TemplatePart(Name="PART_ToggleButton", Type=typeof(System.Windows.Controls.Ribbon.RibbonToggleButton))]
+    public class RibbonGroup : System.Windows.Controls.HeaderedItemsControl
+    {
+        public RibbonGroup() { }
+        public static readonly System.Windows.DependencyProperty CanAddToQuickAccessToolBarDirectlyProperty;
+        public static readonly System.Windows.DependencyProperty GroupSizeDefinitionsProperty;
+        public static readonly System.Windows.DependencyProperty IsCollapsedProperty;
+        public static readonly System.Windows.DependencyProperty IsDropDownOpenProperty;
+        public static readonly System.Windows.DependencyProperty IsInQuickAccessToolBarProperty;
+        public static readonly System.Windows.DependencyProperty KeyTipProperty;
+        public static readonly System.Windows.DependencyProperty LargeImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty MouseOverBackgroundProperty;
+        public static readonly System.Windows.DependencyProperty MouseOverBorderBrushProperty;
+        public static readonly System.Windows.DependencyProperty QuickAccessToolBarIdProperty;
+        public static readonly System.Windows.DependencyProperty RibbonProperty;
+        public static readonly System.Windows.DependencyProperty SmallImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipDescriptionProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipFooterDescriptionProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipFooterImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipFooterTitleProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipTitleProperty;
+        public bool CanAddToQuickAccessToolBarDirectly { get; set; }
+        public System.Windows.Controls.Ribbon.RibbonGroupSizeDefinitionBaseCollection GroupSizeDefinitions { get; set; }
+        public bool IsCollapsed { get; }
+        public bool IsDropDownOpen { get; set; }
+        public bool IsInQuickAccessToolBar { get; }
+        public string KeyTip { get; set; }
+        public System.Windows.Media.ImageSource LargeImageSource { get; set; }
+        public System.Windows.Media.Brush MouseOverBackground { get; set; }
+        public System.Windows.Media.Brush MouseOverBorderBrush { get; set; }
+        public object QuickAccessToolBarId { get; set; }
+        public System.Windows.Controls.Ribbon.Ribbon Ribbon { get; }
+        public System.Windows.Media.ImageSource SmallImageSource { get; set; }
+        public string ToolTipDescription { get; set; }
+        public string ToolTipFooterDescription { get; set; }
+        public System.Windows.Media.ImageSource ToolTipFooterImageSource { get; set; }
+        public string ToolTipFooterTitle { get; set; }
+        public System.Windows.Media.ImageSource ToolTipImageSource { get; set; }
+        public string ToolTipTitle { get; set; }
+        protected override void ClearContainerForItemOverride(System.Windows.DependencyObject element, object item) { }
+        protected override System.Windows.DependencyObject GetContainerForItemOverride() { }
+        protected override bool IsItemItsOwnContainerOverride(object item) { }
+        protected override System.Windows.Size MeasureOverride(System.Windows.Size constraint) { }
+        protected virtual void OnActivatingKeyTip(System.Windows.Controls.ActivatingKeyTipEventArgs e) { }
+        public override void OnApplyTemplate() { }
+        protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() { }
+        protected override void OnItemsChanged(System.Collections.Specialized.NotifyCollectionChangedEventArgs e) { }
+        protected override void OnKeyDown(System.Windows.Input.KeyEventArgs e) { }
+        protected virtual void OnKeyTipAccessed(System.Windows.Controls.KeyTipAccessedEventArgs e) { }
+        protected override void OnMouseEnter(System.Windows.Input.MouseEventArgs e) { }
+        protected override void OnMouseLeave(System.Windows.Input.MouseEventArgs e) { }
+        protected override void OnPreviewMouseDown(System.Windows.Input.MouseButtonEventArgs e) { }
+        protected override void OnRenderSizeChanged(System.Windows.SizeChangedInfo sizeInfo) { }
+        protected override void PrepareContainerForItemOverride(System.Windows.DependencyObject element, object item) { }
+    }
+    [System.Windows.Markup.ContentProperty("ControlSizeDefinitions")]
+    public class RibbonGroupSizeDefinition : System.Windows.Controls.Ribbon.RibbonGroupSizeDefinitionBase
+    {
+        public RibbonGroupSizeDefinition() { }
+        public static readonly System.Windows.DependencyProperty ControlSizeDefinitionsProperty;
+        public System.Windows.Controls.Ribbon.RibbonControlSizeDefinitionCollection ControlSizeDefinitions { get; set; }
+        protected override System.Windows.Freezable CreateInstanceCore() { }
+    }
+    public abstract class RibbonGroupSizeDefinitionBase : System.Windows.Freezable
+    {
+        protected RibbonGroupSizeDefinitionBase() { }
+        public static readonly System.Windows.DependencyProperty IsCollapsedProperty;
+        public bool IsCollapsed { get; set; }
+    }
+    public class RibbonGroupSizeDefinitionBaseCollection : System.Windows.FreezableCollection<System.Windows.Controls.Ribbon.RibbonGroupSizeDefinitionBase>
+    {
+        public RibbonGroupSizeDefinitionBaseCollection() { }
+        protected override System.Windows.Freezable CreateInstanceCore() { }
+    }
+    [System.Windows.Markup.ContentProperty("ContentTemplate")]
+    public class RibbonGroupTemplateSizeDefinition : System.Windows.Controls.Ribbon.RibbonGroupSizeDefinitionBase
+    {
+        public RibbonGroupTemplateSizeDefinition() { }
+        public static readonly System.Windows.DependencyProperty ContentTemplateProperty;
+        public System.Windows.DataTemplate ContentTemplate { get; set; }
+        protected override System.Windows.Freezable CreateInstanceCore() { }
+    }
+    public enum RibbonImageSize
+    {
+        Collapsed = 0,
+        Small = 1,
+        Large = 2,
+    }
+    [System.Windows.StyleTypedProperty(Property="ItemContainerStyle", StyleTargetType=typeof(System.Windows.Controls.Ribbon.RibbonMenuItem))]
+    [System.Windows.TemplatePart(Name="PART_Popup", Type=typeof(System.Windows.Controls.Primitives.Popup))]
+    [System.Windows.TemplatePart(Name="PART_ResizeThumb", Type=typeof(System.Windows.Controls.Primitives.Thumb))]
+    [System.Windows.TemplatePart(Name="PART_SubMenuScrollViewer", Type=typeof(System.Windows.Controls.ScrollViewer))]
+    [System.Windows.TemplatePart(Name="PART_ToggleButton", Type=typeof(System.Windows.Controls.Ribbon.RibbonToggleButton))]
+    public class RibbonMenuButton : System.Windows.Controls.Menu
+    {
+        public RibbonMenuButton() { }
+        public static readonly System.Windows.DependencyProperty CanAddToQuickAccessToolBarDirectlyProperty;
+        public static readonly System.Windows.DependencyProperty CanUserResizeHorizontallyProperty;
+        public static readonly System.Windows.DependencyProperty CanUserResizeVerticallyProperty;
+        public static readonly System.Windows.DependencyProperty ControlSizeDefinitionProperty;
+        public static readonly System.Windows.DependencyProperty DropDownHeightProperty;
+        public static readonly System.Windows.DependencyProperty FocusedBackgroundProperty;
+        public static readonly System.Windows.DependencyProperty FocusedBorderBrushProperty;
+        public static readonly System.Windows.DependencyProperty HasGalleryProperty;
+        public static readonly System.Windows.DependencyProperty IsDropDownOpenProperty;
+        public static readonly System.Windows.DependencyProperty IsDropDownPositionedAboveProperty;
+        public static readonly System.Windows.DependencyProperty IsInControlGroupProperty;
+        public static readonly System.Windows.DependencyProperty IsInQuickAccessToolBarProperty;
+        public static readonly System.Windows.DependencyProperty KeyTipProperty;
+        public static readonly System.Windows.DependencyProperty LabelProperty;
+        public static readonly System.Windows.DependencyProperty LargeImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty MouseOverBackgroundProperty;
+        public static readonly System.Windows.DependencyProperty MouseOverBorderBrushProperty;
+        public static readonly System.Windows.DependencyProperty PressedBackgroundProperty;
+        public static readonly System.Windows.DependencyProperty PressedBorderBrushProperty;
+        public static readonly System.Windows.DependencyProperty QuickAccessToolBarControlSizeDefinitionProperty;
+        public static readonly System.Windows.DependencyProperty QuickAccessToolBarIdProperty;
+        public static readonly System.Windows.DependencyProperty RibbonProperty;
+        public static readonly System.Windows.DependencyProperty SmallImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipDescriptionProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipFooterDescriptionProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipFooterImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipFooterTitleProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipTitleProperty;
+        public bool CanAddToQuickAccessToolBarDirectly { get; set; }
+        public bool CanUserResizeHorizontally { get; set; }
+        public bool CanUserResizeVertically { get; set; }
+        public System.Windows.Controls.Ribbon.RibbonControlSizeDefinition ControlSizeDefinition { get; set; }
+        public double DropDownHeight { get; set; }
+        public System.Windows.Media.Brush FocusedBackground { get; set; }
+        public System.Windows.Media.Brush FocusedBorderBrush { get; set; }
+        protected override bool HandlesScrolling { get; }
+        public bool HasGallery { get; }
+        public bool IsDropDownOpen { get; set; }
+        public bool IsDropDownPositionedAbove { get; }
+        public bool IsInControlGroup { get; }
+        public bool IsInQuickAccessToolBar { get; }
+        public string KeyTip { get; set; }
+        public string Label { get; set; }
+        public System.Windows.Media.ImageSource LargeImageSource { get; set; }
+        public System.Windows.Media.Brush MouseOverBackground { get; set; }
+        public System.Windows.Media.Brush MouseOverBorderBrush { get; set; }
+        public System.Windows.Media.Brush PressedBackground { get; set; }
+        public System.Windows.Media.Brush PressedBorderBrush { get; set; }
+        public System.Windows.Controls.Ribbon.RibbonControlSizeDefinition QuickAccessToolBarControlSizeDefinition { get; set; }
+        public object QuickAccessToolBarId { get; set; }
+        public System.Windows.Controls.Ribbon.Ribbon Ribbon { get; }
+        public System.Windows.Media.ImageSource SmallImageSource { get; set; }
+        public string ToolTipDescription { get; set; }
+        public string ToolTipFooterDescription { get; set; }
+        public System.Windows.Media.ImageSource ToolTipFooterImageSource { get; set; }
+        public string ToolTipFooterTitle { get; set; }
+        public System.Windows.Media.ImageSource ToolTipImageSource { get; set; }
+        public string ToolTipTitle { get; set; }
+        public event System.EventHandler DropDownClosed;
+        public event System.EventHandler DropDownOpened;
+        protected override void ClearContainerForItemOverride(System.Windows.DependencyObject element, object item) { }
+        protected override System.Windows.DependencyObject GetContainerForItemOverride() { }
+        protected override void HandleMouseButton(System.Windows.Input.MouseButtonEventArgs e) { }
+        protected override bool IsItemItsOwnContainerOverride(object item) { }
+        protected virtual void OnActivatingKeyTip(System.Windows.Controls.ActivatingKeyTipEventArgs e) { }
+        public override void OnApplyTemplate() { }
+        protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() { }
+        protected virtual void OnDismissPopup(System.Windows.Controls.Ribbon.RibbonDismissPopupEventArgs e) { }
+        protected override void OnGotKeyboardFocus(System.Windows.Input.KeyboardFocusChangedEventArgs e) { }
+        protected override void OnIsKeyboardFocusWithinChanged(System.Windows.DependencyPropertyChangedEventArgs e) { }
+        protected override void OnKeyDown(System.Windows.Input.KeyEventArgs e) { }
+        protected virtual void OnKeyTipAccessed(System.Windows.Controls.KeyTipAccessedEventArgs e) { }
+        protected override void OnKeyUp(System.Windows.Input.KeyEventArgs e) { }
+        protected override void OnPreviewKeyDown(System.Windows.Input.KeyEventArgs e) { }
+        protected override void OnPreviewMouseDown(System.Windows.Input.MouseButtonEventArgs e) { }
+        protected override void OnTemplateChanged(System.Windows.Controls.ControlTemplate oldTemplate, System.Windows.Controls.ControlTemplate newTemplate) { }
+        protected override void PrepareContainerForItemOverride(System.Windows.DependencyObject element, object item) { }
+        protected override bool ShouldApplyItemContainerStyle(System.Windows.DependencyObject container, object item) { }
+    }
+    [System.Windows.StyleTypedProperty(Property="ItemContainerStyle", StyleTargetType=typeof(System.Windows.Controls.Ribbon.RibbonMenuItem))]
+    [System.Windows.TemplatePart(Name="PART_Popup", Type=typeof(System.Windows.Controls.Primitives.Popup))]
+    [System.Windows.TemplatePart(Name="PART_ResizeThumb", Type=typeof(System.Windows.Controls.Primitives.Thumb))]
+    [System.Windows.TemplatePart(Name="PART_SideBarBorder", Type=typeof(System.Windows.Controls.Border))]
+    [System.Windows.TemplatePart(Name="PART_SubMenuScrollViewer", Type=typeof(System.Windows.Controls.ScrollViewer))]
+    public class RibbonMenuItem : System.Windows.Controls.MenuItem
+    {
+        public RibbonMenuItem() { }
+        public static readonly System.Windows.DependencyProperty CanAddToQuickAccessToolBarDirectlyProperty;
+        public static readonly System.Windows.DependencyProperty CanUserResizeHorizontallyProperty;
+        public static readonly System.Windows.DependencyProperty CanUserResizeVerticallyProperty;
+        public static readonly System.Windows.DependencyProperty CheckedBackgroundProperty;
+        public static readonly System.Windows.DependencyProperty CheckedBorderBrushProperty;
+        public static readonly System.Windows.DependencyProperty DropDownHeightProperty;
+        public static readonly System.Windows.DependencyProperty HasGalleryProperty;
+        public static readonly System.Windows.DependencyProperty ImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty IsDropDownPositionedLeftProperty;
+        public static readonly System.Windows.DependencyProperty KeyTipProperty;
+        public static readonly System.Windows.DependencyProperty MouseOverBackgroundProperty;
+        public static readonly System.Windows.DependencyProperty MouseOverBorderBrushProperty;
+        public static readonly System.Windows.DependencyProperty PressedBackgroundProperty;
+        public static readonly System.Windows.DependencyProperty PressedBorderBrushProperty;
+        public static readonly System.Windows.DependencyProperty QuickAccessToolBarIdProperty;
+        public static readonly System.Windows.DependencyProperty QuickAccessToolBarImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty RibbonProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipDescriptionProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipFooterDescriptionProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipFooterImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipFooterTitleProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipTitleProperty;
+        public bool CanAddToQuickAccessToolBarDirectly { get; set; }
+        public bool CanUserResizeHorizontally { get; set; }
+        public bool CanUserResizeVertically { get; set; }
+        public System.Windows.Media.Brush CheckedBackground { get; set; }
+        public System.Windows.Media.Brush CheckedBorderBrush { get; set; }
+        public double DropDownHeight { get; set; }
+        public bool HasGallery { get; }
+        public System.Windows.Media.ImageSource ImageSource { get; set; }
+        public bool IsDropDownPositionedLeft { get; }
+        public string KeyTip { get; set; }
+        public System.Windows.Media.Brush MouseOverBackground { get; set; }
+        public System.Windows.Media.Brush MouseOverBorderBrush { get; set; }
+        public System.Windows.Media.Brush PressedBackground { get; set; }
+        public System.Windows.Media.Brush PressedBorderBrush { get; set; }
+        public object QuickAccessToolBarId { get; set; }
+        public System.Windows.Media.ImageSource QuickAccessToolBarImageSource { get; set; }
+        public System.Windows.Controls.Ribbon.Ribbon Ribbon { get; }
+        bool System.Windows.Controls.Ribbon.ISyncKeyTipAndContent.IsKeyTipSyncSource { get; set; }
+        bool System.Windows.Controls.Ribbon.ISyncKeyTipAndContent.KeepKeyTipAndContentInSync { get; set; }
+        bool System.Windows.Controls.Ribbon.ISyncKeyTipAndContent.SyncingKeyTipAndContent { get; set; }
+        public string ToolTipDescription { get; set; }
+        public string ToolTipFooterDescription { get; set; }
+        public System.Windows.Media.ImageSource ToolTipFooterImageSource { get; set; }
+        public string ToolTipFooterTitle { get; set; }
+        public System.Windows.Media.ImageSource ToolTipImageSource { get; set; }
+        public string ToolTipTitle { get; set; }
+        protected override void ClearContainerForItemOverride(System.Windows.DependencyObject element, object item) { }
+        protected override System.Windows.DependencyObject GetContainerForItemOverride() { }
+        protected override bool IsItemItsOwnContainerOverride(object item) { }
+        protected virtual void OnActivatingKeyTip(System.Windows.Controls.ActivatingKeyTipEventArgs e) { }
+        public override void OnApplyTemplate() { }
+        protected override void OnClick() { }
+        protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() { }
+        protected override void OnGotKeyboardFocus(System.Windows.Input.KeyboardFocusChangedEventArgs e) { }
+        protected override void OnIsKeyboardFocusWithinChanged(System.Windows.DependencyPropertyChangedEventArgs e) { }
+        protected override void OnKeyDown(System.Windows.Input.KeyEventArgs e) { }
+        protected virtual void OnKeyTipAccessed(System.Windows.Controls.KeyTipAccessedEventArgs e) { }
+        protected override void OnLostKeyboardFocus(System.Windows.Input.KeyboardFocusChangedEventArgs e) { }
+        protected override void OnMouseEnter(System.Windows.Input.MouseEventArgs e) { }
+        protected override void OnMouseLeave(System.Windows.Input.MouseEventArgs e) { }
+        protected override void OnMouseLeftButtonDown(System.Windows.Input.MouseButtonEventArgs e) { }
+        protected override void OnPreviewKeyUp(System.Windows.Input.KeyEventArgs e) { }
+        protected override void PrepareContainerForItemOverride(System.Windows.DependencyObject element, object item) { }
+        protected override bool ShouldApplyItemContainerStyle(System.Windows.DependencyObject container, object item) { }
+    }
+    [System.Windows.TemplatePart(Name="PART_MainPanel", Type=typeof(System.Windows.Controls.ItemsPresenter))]
+    [System.Windows.TemplatePart(Name="PART_OverflowButton", Type=typeof(System.Windows.Controls.Ribbon.RibbonToggleButton))]
+    [System.Windows.TemplatePart(Name="PART_OverflowPanel", Type=typeof(System.Windows.Controls.Ribbon.Primitives.RibbonQuickAccessToolBarOverflowPanel))]
+    [System.Windows.TemplatePart(Name="PART_OverflowPopup", Type=typeof(System.Windows.Controls.Primitives.Popup))]
+    public class RibbonQuickAccessToolBar : System.Windows.Controls.ItemsControl
+    {
+        public RibbonQuickAccessToolBar() { }
+        public static readonly System.Windows.RoutedEvent CloneEvent;
+        public static readonly System.Windows.DependencyProperty CustomizeMenuButtonProperty;
+        public static readonly System.Windows.DependencyProperty HasOverflowItemsProperty;
+        public static readonly System.Windows.DependencyProperty IsOverflowItemProperty;
+        public static readonly System.Windows.DependencyProperty IsOverflowOpenProperty;
+        public static readonly System.Windows.DependencyProperty RibbonProperty;
+        public System.Windows.Controls.Ribbon.RibbonMenuButton CustomizeMenuButton { get; set; }
+        public bool HasOverflowItems { get; }
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+        public bool IsOverflowOpen { get; set; }
+        public System.Windows.Controls.Ribbon.Ribbon Ribbon { get; }
+        protected override void ClearContainerForItemOverride(System.Windows.DependencyObject element, object item) { }
+        protected override System.Windows.DependencyObject GetContainerForItemOverride() { }
+        protected override bool IsItemItsOwnContainerOverride(object item) { }
+        protected virtual void OnActivatingKeyTip(System.Windows.Controls.ActivatingKeyTipEventArgs e) { }
+        public override void OnApplyTemplate() { }
+        protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() { }
+        protected override void OnItemsChanged(System.Collections.Specialized.NotifyCollectionChangedEventArgs e) { }
+        protected override void OnKeyDown(System.Windows.Input.KeyEventArgs e) { }
+        protected virtual void OnPreviewKeyTipAccessed(System.Windows.Controls.KeyTipAccessedEventArgs e) { }
+        protected override void PrepareContainerForItemOverride(System.Windows.DependencyObject element, object item) { }
+        public static void AddCloneHandler(System.Windows.DependencyObject element, System.Windows.Controls.Ribbon.RibbonQuickAccessToolBarCloneEventHandler handler) { }
+        public static bool GetIsOverflowItem(System.Windows.DependencyObject element) { }
+        public static void RemoveCloneHandler(System.Windows.DependencyObject element, System.Windows.Controls.Ribbon.RibbonQuickAccessToolBarCloneEventHandler handler) { }
+    }
+    public class RibbonQuickAccessToolBarCloneEventArgs : System.Windows.RoutedEventArgs
+    {
+        public RibbonQuickAccessToolBarCloneEventArgs(System.Windows.UIElement targetElement) { }
+        public System.Windows.UIElement CloneInstance { get; set; }
+        public System.Windows.UIElement InstanceToBeCloned { get; }
+        protected override void InvokeEventHandler(System.Delegate genericHandler, object genericTarget) { }
+    }
+    public delegate void RibbonQuickAccessToolBarCloneEventHandler(object sender, System.Windows.Controls.Ribbon.RibbonQuickAccessToolBarCloneEventArgs e);
+    [System.Windows.TemplatePart(Name="PART_Image", Type=typeof(System.Windows.Controls.Image))]
+    public class RibbonRadioButton : System.Windows.Controls.RadioButton
+    {
+        public RibbonRadioButton() { }
+        public static readonly System.Windows.DependencyProperty CanAddToQuickAccessToolBarDirectlyProperty;
+        public static readonly System.Windows.DependencyProperty CheckedBackgroundProperty;
+        public static readonly System.Windows.DependencyProperty CheckedBorderBrushProperty;
+        public static readonly System.Windows.DependencyProperty ControlSizeDefinitionProperty;
+        public static readonly System.Windows.DependencyProperty CornerRadiusProperty;
+        public static readonly System.Windows.DependencyProperty FocusedBackgroundProperty;
+        public static readonly System.Windows.DependencyProperty FocusedBorderBrushProperty;
+        public static readonly System.Windows.DependencyProperty IsInControlGroupProperty;
+        public static readonly System.Windows.DependencyProperty IsInQuickAccessToolBarProperty;
+        public static readonly System.Windows.DependencyProperty KeyTipProperty;
+        public static readonly System.Windows.DependencyProperty LabelProperty;
+        public static readonly System.Windows.DependencyProperty LargeImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty MouseOverBackgroundProperty;
+        public static readonly System.Windows.DependencyProperty MouseOverBorderBrushProperty;
+        public static readonly System.Windows.DependencyProperty PressedBackgroundProperty;
+        public static readonly System.Windows.DependencyProperty PressedBorderBrushProperty;
+        public static readonly System.Windows.DependencyProperty QuickAccessToolBarControlSizeDefinitionProperty;
+        public static readonly System.Windows.DependencyProperty QuickAccessToolBarIdProperty;
+        public static readonly System.Windows.DependencyProperty RibbonProperty;
+        public static readonly System.Windows.DependencyProperty ShowKeyboardCuesProperty;
+        public static readonly System.Windows.DependencyProperty SmallImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipDescriptionProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipFooterDescriptionProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipFooterImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipFooterTitleProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipTitleProperty;
+        public bool CanAddToQuickAccessToolBarDirectly { get; set; }
+        public System.Windows.Media.Brush CheckedBackground { get; set; }
+        public System.Windows.Media.Brush CheckedBorderBrush { get; set; }
+        public System.Windows.Controls.Ribbon.RibbonControlSizeDefinition ControlSizeDefinition { get; set; }
+        public System.Windows.CornerRadius CornerRadius { get; set; }
+        public System.Windows.Media.Brush FocusedBackground { get; set; }
+        public System.Windows.Media.Brush FocusedBorderBrush { get; set; }
+        public bool IsInControlGroup { get; }
+        public bool IsInQuickAccessToolBar { get; }
+        public string KeyTip { get; set; }
+        public string Label { get; set; }
+        public System.Windows.Media.ImageSource LargeImageSource { get; set; }
+        public System.Windows.Media.Brush MouseOverBackground { get; set; }
+        public System.Windows.Media.Brush MouseOverBorderBrush { get; set; }
+        public System.Windows.Media.Brush PressedBackground { get; set; }
+        public System.Windows.Media.Brush PressedBorderBrush { get; set; }
+        public System.Windows.Controls.Ribbon.RibbonControlSizeDefinition QuickAccessToolBarControlSizeDefinition { get; set; }
+        public object QuickAccessToolBarId { get; set; }
+        public System.Windows.Controls.Ribbon.Ribbon Ribbon { get; }
+        public bool ShowKeyboardCues { get; }
+        public System.Windows.Media.ImageSource SmallImageSource { get; set; }
+        public string ToolTipDescription { get; set; }
+        public string ToolTipFooterDescription { get; set; }
+        public System.Windows.Media.ImageSource ToolTipFooterImageSource { get; set; }
+        public string ToolTipFooterTitle { get; set; }
+        public System.Windows.Media.ImageSource ToolTipImageSource { get; set; }
+        public string ToolTipTitle { get; set; }
+        protected virtual void OnActivatingKeyTip(System.Windows.Controls.ActivatingKeyTipEventArgs e) { }
+        public override void OnApplyTemplate() { }
+        protected override void OnClick() { }
+        protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() { }
+        protected override void OnGotKeyboardFocus(System.Windows.Input.KeyboardFocusChangedEventArgs e) { }
+        protected virtual void OnKeyTipAccessed(System.Windows.Controls.KeyTipAccessedEventArgs e) { }
+        protected override void OnLostKeyboardFocus(System.Windows.Input.KeyboardFocusChangedEventArgs e) { }
+        protected override void OnMouseLeftButtonDown(System.Windows.Input.MouseButtonEventArgs e) { }
+    }
+    public class RibbonSeparator : System.Windows.Controls.Separator
+    {
+        public RibbonSeparator() { }
+        public static readonly System.Windows.DependencyProperty LabelProperty;
+        public static readonly System.Windows.DependencyProperty RibbonProperty;
+        public string Label { get; set; }
+        public System.Windows.Controls.Ribbon.Ribbon Ribbon { get; }
+        protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() { }
+        protected override void OnVisualParentChanged(System.Windows.DependencyObject oldParent) { }
+    }
+    [System.Windows.TemplatePart(Name="PART_HeaderButton", Type=typeof(System.Windows.Controls.Primitives.ButtonBase))]
+    [System.Windows.TemplatePart(Name="PART_ToggleButton", Type=typeof(System.Windows.Controls.Ribbon.RibbonToggleButton))]
+    public class RibbonSplitButton : System.Windows.Controls.Ribbon.RibbonMenuButton, System.Windows.Input.ICommandSource
+    {
+        public RibbonSplitButton() { }
+        public static readonly System.Windows.DependencyProperty CheckedBackgroundProperty;
+        public static readonly System.Windows.DependencyProperty CheckedBorderBrushProperty;
+        public static readonly System.Windows.RoutedEvent ClickEvent;
+        public static readonly System.Windows.DependencyProperty CommandParameterProperty;
+        public static readonly System.Windows.DependencyProperty CommandProperty;
+        public static readonly System.Windows.DependencyProperty CommandTargetProperty;
+        public static readonly System.Windows.DependencyProperty DropDownToolTipDescriptionProperty;
+        public static readonly System.Windows.DependencyProperty DropDownToolTipFooterDescriptionProperty;
+        public static readonly System.Windows.DependencyProperty DropDownToolTipFooterImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty DropDownToolTipFooterTitleProperty;
+        public static readonly System.Windows.DependencyProperty DropDownToolTipImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty DropDownToolTipTitleProperty;
+        public static readonly System.Windows.DependencyProperty HeaderKeyTipProperty;
+        public static readonly System.Windows.DependencyProperty HeaderQuickAccessToolBarIdProperty;
+        public static readonly System.Windows.DependencyProperty IsCheckableProperty;
+        public static readonly System.Windows.DependencyProperty IsCheckedProperty;
+        public static readonly System.Windows.DependencyProperty LabelPositionProperty;
+        public System.Windows.Media.Brush CheckedBackground { get; set; }
+        public System.Windows.Media.Brush CheckedBorderBrush { get; set; }
+        public System.Windows.Input.ICommand Command { get; set; }
+        public object CommandParameter { get; set; }
+        public System.Windows.IInputElement CommandTarget { get; set; }
+        public string DropDownToolTipDescription { get; set; }
+        public string DropDownToolTipFooterDescription { get; set; }
+        public System.Windows.Media.ImageSource DropDownToolTipFooterImageSource { get; set; }
+        public string DropDownToolTipFooterTitle { get; set; }
+        public System.Windows.Media.ImageSource DropDownToolTipImageSource { get; set; }
+        public string DropDownToolTipTitle { get; set; }
+        public string HeaderKeyTip { get; set; }
+        public object HeaderQuickAccessToolBarId { get; set; }
+        public bool IsCheckable { get; set; }
+        public bool IsChecked { get; set; }
+        public System.Windows.Controls.Ribbon.RibbonSplitButtonLabelPosition LabelPosition { get; set; }
+        public event System.Windows.RoutedEventHandler Click;
+        protected override void OnActivatingKeyTip(System.Windows.Controls.ActivatingKeyTipEventArgs e) { }
+        public override void OnApplyTemplate() { }
+        protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() { }
+    }
+    public enum RibbonSplitButtonLabelPosition
+    {
+        Header = 0,
+        DropDown = 1,
+    }
+    [System.Windows.TemplatePart(Name="PART_ArrowToggleButton", Type=typeof(System.Windows.Controls.Ribbon.RibbonToggleButton))]
+    [System.Windows.TemplatePart(Name="PART_HeaderButton", Type=typeof(System.Windows.Controls.Ribbon.RibbonButton))]
+    [System.Windows.TemplatePart(Name="PART_SideBarBorder", Type=typeof(System.Windows.Controls.Border))]
+    public class RibbonSplitMenuItem : System.Windows.Controls.Ribbon.RibbonMenuItem
+    {
+        public RibbonSplitMenuItem() { }
+        public static readonly System.Windows.DependencyProperty DropDownToolTipDescriptionProperty;
+        public static readonly System.Windows.DependencyProperty DropDownToolTipFooterDescriptionProperty;
+        public static readonly System.Windows.DependencyProperty DropDownToolTipFooterImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty DropDownToolTipFooterTitleProperty;
+        public static readonly System.Windows.DependencyProperty DropDownToolTipImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty DropDownToolTipTitleProperty;
+        public static readonly System.Windows.DependencyProperty HeaderKeyTipProperty;
+        public static readonly System.Windows.DependencyProperty HeaderQuickAccessToolBarIdProperty;
+        public string DropDownToolTipDescription { get; set; }
+        public string DropDownToolTipFooterDescription { get; set; }
+        public System.Windows.Media.ImageSource DropDownToolTipFooterImageSource { get; set; }
+        public string DropDownToolTipFooterTitle { get; set; }
+        public System.Windows.Media.ImageSource DropDownToolTipImageSource { get; set; }
+        public string DropDownToolTipTitle { get; set; }
+        public string HeaderKeyTip { get; set; }
+        public object HeaderQuickAccessToolBarId { get; set; }
+        protected override bool IsEnabledCore { get; }
+        protected override void OnActivatingKeyTip(System.Windows.Controls.ActivatingKeyTipEventArgs e) { }
+        public override void OnApplyTemplate() { }
+        protected override void OnKeyDown(System.Windows.Input.KeyEventArgs e) { }
+        protected override void OnKeyTipAccessed(System.Windows.Controls.KeyTipAccessedEventArgs e) { }
+    }
+    [System.Windows.StyleTypedProperty(Property="HeaderStyle", StyleTargetType=typeof(System.Windows.Controls.Ribbon.RibbonTabHeader))]
+    public class RibbonTab : System.Windows.Controls.HeaderedItemsControl
+    {
+        public RibbonTab() { }
+        public static readonly System.Windows.DependencyProperty ContextualTabGroupHeaderProperty;
+        public static readonly System.Windows.DependencyProperty ContextualTabGroupProperty;
+        public static readonly System.Windows.DependencyProperty GroupSizeReductionOrderProperty;
+        public static readonly System.Windows.DependencyProperty HeaderStyleProperty;
+        public static readonly System.Windows.DependencyProperty IsSelectedProperty;
+        public static readonly System.Windows.DependencyProperty KeyTipProperty;
+        public static readonly System.Windows.DependencyProperty RibbonProperty;
+        public static readonly System.Windows.DependencyProperty TabHeaderLeftProperty;
+        public static readonly System.Windows.DependencyProperty TabHeaderRightProperty;
+        public System.Windows.Controls.Ribbon.RibbonContextualTabGroup ContextualTabGroup { get; }
+        public object ContextualTabGroupHeader { get; set; }
+        [System.ComponentModel.TypeConverter(typeof(System.Windows.Controls.Ribbon.StringCollectionConverter))]
+        public System.Collections.Specialized.StringCollection GroupSizeReductionOrder { get; set; }
+        protected override bool HandlesScrolling { get; }
+        public System.Windows.Style HeaderStyle { get; set; }
+        public bool IsSelected { get; set; }
+        public string KeyTip { get; set; }
+        public System.Windows.Controls.Ribbon.Ribbon Ribbon { get; }
+        public double TabHeaderLeft { get; }
+        public double TabHeaderRight { get; }
+        protected override void ClearContainerForItemOverride(System.Windows.DependencyObject element, object item) { }
+        protected override System.Windows.DependencyObject GetContainerForItemOverride() { }
+        protected override bool IsItemItsOwnContainerOverride(object item) { }
+        protected virtual void OnActivatingKeyTip(System.Windows.Controls.ActivatingKeyTipEventArgs e) { }
+        protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() { }
+        protected override void OnItemsChanged(System.Collections.Specialized.NotifyCollectionChangedEventArgs e) { }
+        protected override void OnKeyDown(System.Windows.Input.KeyEventArgs e) { }
+        protected virtual void OnKeyTipAccessed(System.Windows.Controls.KeyTipAccessedEventArgs e) { }
+        protected virtual void OnSelected(System.Windows.RoutedEventArgs e) { }
+        protected virtual void OnUnselected(System.Windows.RoutedEventArgs e) { }
+        protected override void PrepareContainerForItemOverride(System.Windows.DependencyObject element, object item) { }
+    }
+    [System.Windows.TemplatePart(Name="PART_OuterBorder", Type=typeof(System.Windows.Controls.Border))]
+    public class RibbonTabHeader : System.Windows.Controls.ContentControl
+    {
+        public RibbonTabHeader() { }
+        public static readonly System.Windows.DependencyProperty CheckedBackgroundProperty;
+        public static readonly System.Windows.DependencyProperty CheckedBorderBrushProperty;
+        public static readonly System.Windows.DependencyProperty ContextualTabGroupProperty;
+        public static readonly System.Windows.DependencyProperty FocusedBackgroundProperty;
+        public static readonly System.Windows.DependencyProperty FocusedBorderBrushProperty;
+        public static readonly System.Windows.DependencyProperty IsContextualTabProperty;
+        public static readonly System.Windows.DependencyProperty IsRibbonTabSelectedProperty;
+        public static readonly System.Windows.DependencyProperty MouseOverBackgroundProperty;
+        public static readonly System.Windows.DependencyProperty MouseOverBorderBrushProperty;
+        public static readonly System.Windows.DependencyProperty RibbonProperty;
+        public System.Windows.Media.Brush CheckedBackground { get; set; }
+        public System.Windows.Media.Brush CheckedBorderBrush { get; set; }
+        public System.Windows.Controls.Ribbon.RibbonContextualTabGroup ContextualTabGroup { get; }
+        public System.Windows.Media.Brush FocusedBackground { get; set; }
+        public System.Windows.Media.Brush FocusedBorderBrush { get; set; }
+        public bool IsContextualTab { get; }
+        public bool IsRibbonTabSelected { get; }
+        public System.Windows.Media.Brush MouseOverBackground { get; set; }
+        public System.Windows.Media.Brush MouseOverBorderBrush { get; set; }
+        public System.Windows.Controls.Ribbon.Ribbon Ribbon { get; }
+        protected virtual void OnActivatingKeyTip(System.Windows.Controls.ActivatingKeyTipEventArgs e) { }
+        public override void OnApplyTemplate() { }
+        protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() { }
+        protected override void OnGotKeyboardFocus(System.Windows.Input.KeyboardFocusChangedEventArgs e) { }
+        protected override void OnKeyDown(System.Windows.Input.KeyEventArgs e) { }
+        protected virtual void OnKeyTipAccessed(System.Windows.Controls.KeyTipAccessedEventArgs e) { }
+        protected override void OnMouseLeftButtonDown(System.Windows.Input.MouseButtonEventArgs e) { }
+        protected override void OnRender(System.Windows.Media.DrawingContext drawingContext) { }
+    }
+    public class RibbonTabHeaderItemsControl : System.Windows.Controls.ItemsControl
+    {
+        public RibbonTabHeaderItemsControl() { }
+        protected override bool HandlesScrolling { get; }
+        protected override System.Windows.DependencyObject GetContainerForItemOverride() { }
+        protected override bool IsItemItsOwnContainerOverride(object item) { }
+        public override void OnApplyTemplate() { }
+        protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() { }
+        protected override void PrepareContainerForItemOverride(System.Windows.DependencyObject element, object item) { }
+    }
+    [System.Windows.TemplatePart(Name="PART_ContentHost", Type=typeof(System.Windows.Controls.ScrollViewer))]
+    public class RibbonTextBox : System.Windows.Controls.TextBox, System.Windows.Input.ICommandSource
+    {
+        public RibbonTextBox() { }
+        public static readonly System.Windows.DependencyProperty CanAddToQuickAccessToolBarDirectlyProperty;
+        public static readonly System.Windows.DependencyProperty CommandParameterProperty;
+        public static readonly System.Windows.DependencyProperty CommandProperty;
+        public static readonly System.Windows.DependencyProperty CommandTargetProperty;
+        public static readonly System.Windows.DependencyProperty ControlSizeDefinitionProperty;
+        public static readonly System.Windows.DependencyProperty FocusedBackgroundProperty;
+        public static readonly System.Windows.DependencyProperty FocusedBorderBrushProperty;
+        public static readonly System.Windows.DependencyProperty IsInControlGroupProperty;
+        public static readonly System.Windows.DependencyProperty IsInQuickAccessToolBarProperty;
+        public static readonly System.Windows.DependencyProperty KeyTipProperty;
+        public static readonly System.Windows.DependencyProperty LabelProperty;
+        public static readonly System.Windows.DependencyProperty LargeImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty MouseOverBackgroundProperty;
+        public static readonly System.Windows.DependencyProperty MouseOverBorderBrushProperty;
+        public static readonly System.Windows.DependencyProperty QuickAccessToolBarControlSizeDefinitionProperty;
+        public static readonly System.Windows.DependencyProperty QuickAccessToolBarIdProperty;
+        public static readonly System.Windows.DependencyProperty RibbonProperty;
+        public static readonly System.Windows.DependencyProperty ShowKeyboardCuesProperty;
+        public static readonly System.Windows.DependencyProperty SmallImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty TextBoxWidthProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipDescriptionProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipFooterDescriptionProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipFooterImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipFooterTitleProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipTitleProperty;
+        public bool CanAddToQuickAccessToolBarDirectly { get; set; }
+        public System.Windows.Input.ICommand Command { get; set; }
+        public object CommandParameter { get; set; }
+        public System.Windows.IInputElement CommandTarget { get; set; }
+        public System.Windows.Controls.Ribbon.RibbonControlSizeDefinition ControlSizeDefinition { get; set; }
+        public System.Windows.Media.Brush FocusedBackground { get; set; }
+        public System.Windows.Media.Brush FocusedBorderBrush { get; set; }
+        protected override bool IsEnabledCore { get; }
+        public bool IsInControlGroup { get; }
+        public bool IsInQuickAccessToolBar { get; }
+        public string KeyTip { get; set; }
+        public string Label { get; set; }
+        public System.Windows.Media.ImageSource LargeImageSource { get; set; }
+        public System.Windows.Media.Brush MouseOverBackground { get; set; }
+        public System.Windows.Media.Brush MouseOverBorderBrush { get; set; }
+        public System.Windows.Controls.Ribbon.RibbonControlSizeDefinition QuickAccessToolBarControlSizeDefinition { get; set; }
+        public object QuickAccessToolBarId { get; set; }
+        public System.Windows.Controls.Ribbon.Ribbon Ribbon { get; }
+        public bool ShowKeyboardCues { get; }
+        public System.Windows.Media.ImageSource SmallImageSource { get; set; }
+        public double TextBoxWidth { get; set; }
+        public string ToolTipDescription { get; set; }
+        public string ToolTipFooterDescription { get; set; }
+        public System.Windows.Media.ImageSource ToolTipFooterImageSource { get; set; }
+        public string ToolTipFooterTitle { get; set; }
+        public System.Windows.Media.ImageSource ToolTipImageSource { get; set; }
+        public string ToolTipTitle { get; set; }
+        protected virtual void OnActivatingKeyTip(System.Windows.Controls.ActivatingKeyTipEventArgs e) { }
+        public override void OnApplyTemplate() { }
+        protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() { }
+        protected override void OnGotKeyboardFocus(System.Windows.Input.KeyboardFocusChangedEventArgs e) { }
+        protected override void OnKeyDown(System.Windows.Input.KeyEventArgs e) { }
+        protected virtual void OnKeyTipAccessed(System.Windows.Controls.KeyTipAccessedEventArgs e) { }
+        protected override void OnLostKeyboardFocus(System.Windows.Input.KeyboardFocusChangedEventArgs e) { }
+        protected override void OnTemplateChanged(System.Windows.Controls.ControlTemplate oldTemplate, System.Windows.Controls.ControlTemplate newTemplate) { }
+    }
+    [System.Windows.TemplatePart(Name="PART_Image", Type=typeof(System.Windows.Controls.Image))]
+    public class RibbonToggleButton : System.Windows.Controls.Primitives.ToggleButton
+    {
+        public RibbonToggleButton() { }
+        public static readonly System.Windows.DependencyProperty CanAddToQuickAccessToolBarDirectlyProperty;
+        public static readonly System.Windows.DependencyProperty CheckedBackgroundProperty;
+        public static readonly System.Windows.DependencyProperty CheckedBorderBrushProperty;
+        public static readonly System.Windows.DependencyProperty ControlSizeDefinitionProperty;
+        public static readonly System.Windows.DependencyProperty CornerRadiusProperty;
+        public static readonly System.Windows.DependencyProperty FocusedBackgroundProperty;
+        public static readonly System.Windows.DependencyProperty FocusedBorderBrushProperty;
+        public static readonly System.Windows.DependencyProperty IsInControlGroupProperty;
+        public static readonly System.Windows.DependencyProperty IsInQuickAccessToolBarProperty;
+        public static readonly System.Windows.DependencyProperty KeyTipProperty;
+        public static readonly System.Windows.DependencyProperty LabelProperty;
+        public static readonly System.Windows.DependencyProperty LargeImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty MouseOverBackgroundProperty;
+        public static readonly System.Windows.DependencyProperty MouseOverBorderBrushProperty;
+        public static readonly System.Windows.DependencyProperty PressedBackgroundProperty;
+        public static readonly System.Windows.DependencyProperty PressedBorderBrushProperty;
+        public static readonly System.Windows.DependencyProperty QuickAccessToolBarControlSizeDefinitionProperty;
+        public static readonly System.Windows.DependencyProperty QuickAccessToolBarIdProperty;
+        public static readonly System.Windows.DependencyProperty RibbonProperty;
+        public static readonly System.Windows.DependencyProperty ShowKeyboardCuesProperty;
+        public static readonly System.Windows.DependencyProperty SmallImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipDescriptionProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipFooterDescriptionProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipFooterImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipFooterTitleProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty ToolTipTitleProperty;
+        public bool CanAddToQuickAccessToolBarDirectly { get; set; }
+        public System.Windows.Media.Brush CheckedBackground { get; set; }
+        public System.Windows.Media.Brush CheckedBorderBrush { get; set; }
+        public System.Windows.Controls.Ribbon.RibbonControlSizeDefinition ControlSizeDefinition { get; set; }
+        public System.Windows.CornerRadius CornerRadius { get; set; }
+        public System.Windows.Media.Brush FocusedBackground { get; set; }
+        public System.Windows.Media.Brush FocusedBorderBrush { get; set; }
+        public bool IsInControlGroup { get; }
+        public bool IsInQuickAccessToolBar { get; }
+        public string KeyTip { get; set; }
+        public string Label { get; set; }
+        public System.Windows.Media.ImageSource LargeImageSource { get; set; }
+        public System.Windows.Media.Brush MouseOverBackground { get; set; }
+        public System.Windows.Media.Brush MouseOverBorderBrush { get; set; }
+        public System.Windows.Media.Brush PressedBackground { get; set; }
+        public System.Windows.Media.Brush PressedBorderBrush { get; set; }
+        public System.Windows.Controls.Ribbon.RibbonControlSizeDefinition QuickAccessToolBarControlSizeDefinition { get; set; }
+        public object QuickAccessToolBarId { get; set; }
+        public System.Windows.Controls.Ribbon.Ribbon Ribbon { get; }
+        public bool ShowKeyboardCues { get; }
+        public System.Windows.Media.ImageSource SmallImageSource { get; set; }
+        public string ToolTipDescription { get; set; }
+        public string ToolTipFooterDescription { get; set; }
+        public System.Windows.Media.ImageSource ToolTipFooterImageSource { get; set; }
+        public string ToolTipFooterTitle { get; set; }
+        public System.Windows.Media.ImageSource ToolTipImageSource { get; set; }
+        public string ToolTipTitle { get; set; }
+        protected virtual void OnActivatingKeyTip(System.Windows.Controls.ActivatingKeyTipEventArgs e) { }
+        public override void OnApplyTemplate() { }
+        protected override void OnClick() { }
+        protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() { }
+        protected override void OnGotKeyboardFocus(System.Windows.Input.KeyboardFocusChangedEventArgs e) { }
+        protected virtual void OnKeyTipAccessed(System.Windows.Controls.KeyTipAccessedEventArgs e) { }
+        protected override void OnLostKeyboardFocus(System.Windows.Input.KeyboardFocusChangedEventArgs e) { }
+        protected override void OnMouseLeftButtonDown(System.Windows.Input.MouseButtonEventArgs e) { }
+    }
+    public class RibbonToolTip : System.Windows.Controls.ToolTip
+    {
+        public RibbonToolTip() { }
+        public static readonly System.Windows.DependencyProperty DescriptionProperty;
+        public static readonly System.Windows.DependencyProperty FooterDescriptionProperty;
+        public static readonly System.Windows.DependencyProperty FooterImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty FooterTitleProperty;
+        public static readonly System.Windows.DependencyProperty HasFooterProperty;
+        public static readonly System.Windows.DependencyProperty HasHeaderProperty;
+        public static readonly System.Windows.DependencyProperty ImageSourceProperty;
+        public static readonly System.Windows.DependencyProperty IsPlacementTargetInRibbonGroupProperty;
+        public static readonly System.Windows.DependencyProperty RibbonProperty;
+        public static readonly System.Windows.DependencyProperty TitleProperty;
+        public string Description { get; set; }
+        public string FooterDescription { get; set; }
+        public System.Windows.Media.ImageSource FooterImageSource { get; set; }
+        public string FooterTitle { get; set; }
+        public bool HasFooter { get; }
+        public bool HasHeader { get; }
+        public System.Windows.Media.ImageSource ImageSource { get; set; }
+        public bool IsPlacementTargetInRibbonGroup { get; }
+        public System.Windows.Controls.Ribbon.Ribbon Ribbon { get; }
+        public string Title { get; set; }
+        protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() { }
+    }
+    [System.Windows.TemplatePart(Name="PART_Path", Type=typeof(System.Windows.Shapes.Path))]
+    [System.Windows.TemplatePart(Name="PART_TextBlock1", Type=typeof(System.Windows.Controls.TextBlock))]
+    [System.Windows.TemplatePart(Name="PART_TextBlock2", Type=typeof(System.Windows.Controls.TextBlock))]
+    public class RibbonTwoLineText : System.Windows.Controls.Control
+    {
+        public RibbonTwoLineText() { }
+        public static readonly System.Windows.DependencyProperty BaselineOffsetProperty;
+        public static readonly System.Windows.DependencyProperty HasTwoLinesProperty;
+        public static readonly System.Windows.DependencyProperty LineHeightProperty;
+        public static readonly System.Windows.DependencyProperty LineStackingStrategyProperty;
+        public static readonly System.Windows.DependencyProperty PaddingProperty;
+        public static readonly System.Windows.DependencyProperty PathDataProperty;
+        public static readonly System.Windows.DependencyProperty PathFillProperty;
+        public static readonly System.Windows.DependencyProperty PathStrokeProperty;
+        public static readonly System.Windows.DependencyProperty TextAlignmentProperty;
+        public static readonly System.Windows.DependencyProperty TextDecorationsProperty;
+        public static readonly System.Windows.DependencyProperty TextEffectsProperty;
+        public static readonly System.Windows.DependencyProperty TextProperty;
+        public static readonly System.Windows.DependencyProperty TextTrimmingProperty;
+        public double BaselineOffset { get; set; }
+        [System.ComponentModel.TypeConverter(typeof(System.Windows.LengthConverter))]
+        public double LineHeight { get; set; }
+        public System.Windows.LineStackingStrategy LineStackingStrategy { get; set; }
+        public System.Windows.Thickness Padding { get; set; }
+        public System.Windows.Media.Brush PathFill { get; set; }
+        public System.Windows.Media.Brush PathStroke { get; set; }
+        public string Text { get; set; }
+        public System.Windows.TextAlignment TextAlignment { get; set; }
+        public System.Windows.TextDecorationCollection TextDecorations { get; set; }
+        public System.Windows.Media.TextEffectCollection TextEffects { get; set; }
+        public System.Windows.TextTrimming TextTrimming { get; set; }
+        protected override System.Windows.Size MeasureOverride(System.Windows.Size constraint) { }
+        public override void OnApplyTemplate() { }
+        protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() { }
+        public static bool GetHasTwoLines(System.Windows.DependencyObject element) { }
+        public static System.Windows.Media.Geometry GetPathData(System.Windows.DependencyObject element) { }
+        public static void SetHasTwoLines(System.Windows.DependencyObject element, bool value) { }
+        public static void SetPathData(System.Windows.DependencyObject element, System.Windows.Media.Geometry value) { }
+    }
+    [System.Windows.TemplatePart(Name="PART_ClientAreaBorder", Type=typeof(System.Windows.Controls.Border))]
+    [System.Windows.TemplatePart(Name="PART_Icon", Type=typeof(System.Windows.Controls.Image))]
+    public class RibbonWindow : System.Windows.Window
+    {
+        public RibbonWindow() { }
+        public override void OnApplyTemplate() { }
+    }
+    public class StringCollectionConverter : System.ComponentModel.TypeConverter
+    {
+        public StringCollectionConverter() { }
+        public override bool CanConvertFrom(System.ComponentModel.ITypeDescriptorContext context, System.Type sourceType) { }
+        public override bool CanConvertTo(System.ComponentModel.ITypeDescriptorContext context, System.Type destinationType) { }
+        public override object ConvertFrom(System.ComponentModel.ITypeDescriptorContext context, System.Globalization.CultureInfo culture, object value) { }
+        public override object ConvertTo(System.ComponentModel.ITypeDescriptorContext context, System.Globalization.CultureInfo culture, object value, System.Type destinationType) { }
+    }
+}
+namespace System.Windows.Controls.Ribbon.Primitives
+{
+    public interface IProvideStarLayoutInfo : System.Windows.Controls.Ribbon.Primitives.IProvideStarLayoutInfoBase
+    {
+        System.Collections.Generic.IEnumerable<System.Windows.Controls.Ribbon.Primitives.StarLayoutInfo> StarLayoutCombinations { get; }
+        void OnStarSizeAllocationCompleted() { }
+    }
+    public interface IProvideStarLayoutInfoBase
+    {
+        System.Windows.UIElement TargetElement { get; }
+        void OnInitializeLayout() { }
+    }
+    public interface ISupportStarLayout
+    {
+        bool IsStarLayoutPass { get; }
+        void RegisterStarLayoutProvider(System.Windows.Controls.Ribbon.Primitives.IProvideStarLayoutInfoBase starLayoutInfoProvider) { }
+        void UnregisterStarLayoutProvider(System.Windows.Controls.Ribbon.Primitives.IProvideStarLayoutInfoBase starLayoutInfoProvider) { }
+    }
+    public class RibbonContextualTabGroupsPanel : System.Windows.Controls.Panel
+    {
+        public RibbonContextualTabGroupsPanel() { }
+        public static readonly System.Windows.DependencyProperty RibbonProperty;
+        public System.Windows.Controls.Ribbon.Ribbon Ribbon { get; }
+        protected override System.Windows.Size ArrangeOverride(System.Windows.Size finalSize) { }
+        protected override System.Windows.Size MeasureOverride(System.Windows.Size availableSize) { }
+        protected override void OnIsItemsHostChanged(bool oldIsItemsHost, bool newIsItemsHost) { }
+        protected override void OnRender(System.Windows.Media.DrawingContext drawingContext) { }
+    }
+    public class RibbonGalleryCategoriesPanel : System.Windows.Controls.Panel, System.Windows.Controls.Primitives.IScrollInfo, System.Windows.Controls.Ribbon.Primitives.IProvideStarLayoutInfoBase
+    {
+        public RibbonGalleryCategoriesPanel() { }
+        [System.ComponentModel.DefaultValue(false)]
+        public bool CanHorizontallyScroll { get; set; }
+        [System.ComponentModel.DefaultValue(true)]
+        public bool CanVerticallyScroll { get; set; }
+        public double ExtentHeight { get; }
+        public double ExtentWidth { get; }
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+        public double HorizontalOffset { get; }
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+        public System.Windows.Controls.ScrollViewer ScrollOwner { get; set; }
+        System.Windows.Controls.Ribbon.Primitives.ISupportStarLayout System.Windows.Controls.Ribbon.Primitives.IContainsStarLayoutManager.StarLayoutManager { get; set; }
+        public System.Windows.UIElement TargetElement { get; }
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+        public double VerticalOffset { get; }
+        public double ViewportHeight { get; }
+        public double ViewportWidth { get; }
+        protected override System.Windows.Size ArrangeOverride(System.Windows.Size finalSize) { }
+        public void LineDown() { }
+        public void LineLeft() { }
+        public void LineRight() { }
+        public void LineUp() { }
+        public System.Windows.Rect MakeVisible(System.Windows.Media.Visual visual, System.Windows.Rect rectangle) { }
+        protected override System.Windows.Size MeasureOverride(System.Windows.Size availableSize) { }
+        public void MouseWheelDown() { }
+        public void MouseWheelLeft() { }
+        public void MouseWheelRight() { }
+        public void MouseWheelUp() { }
+        public void OnInitializeLayout() { }
+        protected override void OnIsItemsHostChanged(bool oldIsItemsHost, bool newIsItemsHost) { }
+        public void PageDown() { }
+        public void PageLeft() { }
+        public void PageRight() { }
+        public void PageUp() { }
+        public void SetHorizontalOffset(double offset) { }
+        public void SetVerticalOffset(double offset) { }
+    }
+    public class RibbonGalleryItemsPanel : System.Windows.Controls.Panel
+    {
+        public RibbonGalleryItemsPanel() { }
+        protected override System.Windows.Size ArrangeOverride(System.Windows.Size finalSize) { }
+        protected override System.Windows.Size MeasureOverride(System.Windows.Size availableSize) { }
+        protected override void OnIsItemsHostChanged(bool oldIsItemsHost, bool newIsItemsHost) { }
+    }
+    public class RibbonGroupItemsPanel : System.Windows.Controls.Panel, System.Windows.Controls.Ribbon.Primitives.IProvideStarLayoutInfo
+    {
+        public RibbonGroupItemsPanel() { }
+        public System.Collections.Generic.IEnumerable<System.Windows.Controls.Ribbon.Primitives.StarLayoutInfo> StarLayoutCombinations { get; }
+        System.Windows.Controls.Ribbon.Primitives.ISupportStarLayout System.Windows.Controls.Ribbon.Primitives.IContainsStarLayoutManager.StarLayoutManager { get; set; }
+        public System.Windows.UIElement TargetElement { get; }
+        protected override System.Windows.Size ArrangeOverride(System.Windows.Size finalSize) { }
+        protected override System.Windows.Size MeasureOverride(System.Windows.Size availableSize) { }
+        public void OnInitializeLayout() { }
+        public void OnStarSizeAllocationCompleted() { }
+    }
+    public class RibbonGroupsPanel : System.Windows.Controls.StackPanel, System.Windows.Controls.Ribbon.Primitives.ISupportStarLayout
+    {
+        public RibbonGroupsPanel() { }
+        public static readonly System.Windows.DependencyProperty IsStarLayoutPassProperty;
+        public bool IsStarLayoutPass { get; }
+        protected override System.Windows.Size MeasureOverride(System.Windows.Size availableSize) { }
+        public void RegisterStarLayoutProvider(System.Windows.Controls.Ribbon.Primitives.IProvideStarLayoutInfoBase starLayoutInfoProvider) { }
+        public void UnregisterStarLayoutProvider(System.Windows.Controls.Ribbon.Primitives.IProvideStarLayoutInfoBase starLayoutInfoProvider) { }
+    }
+    public class RibbonMenuItemsPanel : System.Windows.Controls.VirtualizingStackPanel, System.Windows.Controls.Ribbon.Primitives.ISupportStarLayout
+    {
+        public RibbonMenuItemsPanel() { }
+        public bool IsStarLayoutPass { get; }
+        protected override System.Windows.Size ArrangeOverride(System.Windows.Size finalSize) { }
+        protected override System.Windows.Size MeasureOverride(System.Windows.Size availableSize) { }
+        protected override void OnIsItemsHostChanged(bool oldIsItemsHost, bool newIsItemsHost) { }
+        public void RegisterStarLayoutProvider(System.Windows.Controls.Ribbon.Primitives.IProvideStarLayoutInfoBase starLayoutInfoProvider) { }
+        public void UnregisterStarLayoutProvider(System.Windows.Controls.Ribbon.Primitives.IProvideStarLayoutInfoBase starLayoutInfoProvider) { }
+    }
+    public class RibbonQuickAccessToolBarOverflowPanel : System.Windows.Controls.Panel
+    {
+        public RibbonQuickAccessToolBarOverflowPanel() { }
+        protected override System.Windows.Size ArrangeOverride(System.Windows.Size finalSize) { }
+        protected override System.Windows.Size MeasureOverride(System.Windows.Size availableSize) { }
+    }
+    public class RibbonQuickAccessToolBarPanel : System.Windows.Controls.VirtualizingPanel
+    {
+        public RibbonQuickAccessToolBarPanel() { }
+        protected override System.Windows.Size ArrangeOverride(System.Windows.Size finalSize) { }
+        protected override System.Windows.Size MeasureOverride(System.Windows.Size availableSize) { }
+        protected override void OnItemsChanged(object sender, System.Windows.Controls.Primitives.ItemsChangedEventArgs args) { }
+    }
+    public sealed class RibbonScrollButtonVisibilityConverter : System.Windows.Data.IMultiValueConverter
+    {
+        public RibbonScrollButtonVisibilityConverter() { }
+        public object Convert(object[] values, System.Type targetType, object parameter, System.Globalization.CultureInfo culture) { }
+        public object[] ConvertBack(object value, System.Type[] targetTypes, object parameter, System.Globalization.CultureInfo culture) { }
+    }
+    public class RibbonTabHeadersPanel : System.Windows.Controls.Panel, System.Windows.Controls.Primitives.IScrollInfo
+    {
+        public RibbonTabHeadersPanel() { }
+        public static readonly System.Windows.DependencyProperty RibbonProperty;
+        public bool CanHorizontallyScroll { get; set; }
+        public bool CanVerticallyScroll { get; set; }
+        public double ExtentHeight { get; }
+        public double ExtentWidth { get; }
+        public double HorizontalOffset { get; }
+        public System.Windows.Controls.Ribbon.Ribbon Ribbon { get; }
+        public System.Windows.Controls.ScrollViewer ScrollOwner { get; set; }
+        public double VerticalOffset { get; }
+        public double ViewportHeight { get; }
+        public double ViewportWidth { get; }
+        protected override System.Windows.Size ArrangeOverride(System.Windows.Size finalSize) { }
+        public void LineDown() { }
+        public void LineLeft() { }
+        public void LineRight() { }
+        public void LineUp() { }
+        public System.Windows.Rect MakeVisible(System.Windows.Media.Visual visual, System.Windows.Rect rectangle) { }
+        protected override System.Windows.Size MeasureOverride(System.Windows.Size availableSize) { }
+        public void MouseWheelDown() { }
+        public void MouseWheelLeft() { }
+        public void MouseWheelRight() { }
+        public void MouseWheelUp() { }
+        protected override void OnIsItemsHostChanged(bool oldIsItemsHost, bool newIsItemsHost) { }
+        protected override void OnRender(System.Windows.Media.DrawingContext drawingContext) { }
+        public void PageDown() { }
+        public void PageLeft() { }
+        public void PageRight() { }
+        public void PageUp() { }
+        public void SetHorizontalOffset(double offset) { }
+        public void SetVerticalOffset(double offset) { }
+    }
+    public class RibbonTabsPanel : System.Windows.Controls.Panel, System.Windows.Controls.Primitives.IScrollInfo
+    {
+        public RibbonTabsPanel() { }
+        public bool CanHorizontallyScroll { get; set; }
+        public bool CanVerticallyScroll { get; set; }
+        public double ExtentHeight { get; }
+        public double ExtentWidth { get; }
+        public double HorizontalOffset { get; }
+        public System.Windows.Controls.ScrollViewer ScrollOwner { get; set; }
+        public double VerticalOffset { get; }
+        public double ViewportHeight { get; }
+        public double ViewportWidth { get; }
+        protected override System.Windows.Size ArrangeOverride(System.Windows.Size finalSize) { }
+        public void LineDown() { }
+        public void LineLeft() { }
+        public void LineRight() { }
+        public void LineUp() { }
+        public System.Windows.Rect MakeVisible(System.Windows.Media.Visual visual, System.Windows.Rect rectangle) { }
+        protected override System.Windows.Size MeasureOverride(System.Windows.Size availableSize) { }
+        public void MouseWheelDown() { }
+        public void MouseWheelLeft() { }
+        public void MouseWheelRight() { }
+        public void MouseWheelUp() { }
+        public void PageDown() { }
+        public void PageLeft() { }
+        public void PageRight() { }
+        public void PageUp() { }
+        public void SetHorizontalOffset(double offset) { }
+        public void SetVerticalOffset(double offset) { }
+    }
+    public class RibbonTitlePanel : System.Windows.Controls.Panel
+    {
+        public RibbonTitlePanel() { }
+        public static readonly System.Windows.DependencyProperty RibbonProperty;
+        public System.Windows.Controls.Ribbon.Ribbon Ribbon { get; }
+        protected override System.Windows.Size ArrangeOverride(System.Windows.Size finalSize) { }
+        protected override System.Windows.Size MeasureOverride(System.Windows.Size availableSize) { }
+    }
+    public class RibbonWindowSmallIconConverter : System.Windows.Data.IValueConverter
+    {
+        public RibbonWindowSmallIconConverter() { }
+        public object Convert(object value, System.Type targetType, object parameter, System.Globalization.CultureInfo culture) { }
+        public object ConvertBack(object value, System.Type targetType, object parameter, System.Globalization.CultureInfo culture) { }
+    }
+    public class StarLayoutInfo : System.Windows.DependencyObject
+    {
+        public StarLayoutInfo() { }
+        public static readonly System.Windows.DependencyProperty AllocatedStarWidthProperty;
+        public static readonly System.Windows.DependencyProperty RequestedStarMaxWidthProperty;
+        public static readonly System.Windows.DependencyProperty RequestedStarMinWidthProperty;
+        public static readonly System.Windows.DependencyProperty RequestedStarWeightProperty;
+        public double AllocatedStarWidth { get; set; }
+        public double RequestedStarMaxWidth { get; set; }
+        public double RequestedStarMinWidth { get; set; }
+        public double RequestedStarWeight { get; set; }
+    }
+}

@@ -1,0 +1,34 @@
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("RPF.Viewport.Tests")]
+namespace RPF.Viewport
+{
+    public sealed class SoftwareViewportProvider : RPF.Presentation.IViewportFrameProvider, System.IAsyncDisposable, System.IDisposable
+    {
+        public SoftwareViewportProvider() { }
+        public int ActiveNativeClientThreads { get; }
+        public RPF.Viewport.SoftwareViewportStatistics Statistics { get; }
+        public RPF.Presentation.IViewportFrameLease? AcquireFrame(RPF.Presentation.ViewportSceneSource source, double dpiScaleX, double dpiScaleY) { }
+        public void Dispose() { }
+        public System.Threading.Tasks.ValueTask DisposeAsync() { }
+    }
+    public record SoftwareViewportStatistics : System.IEquatable<RPF.Viewport.SoftwareViewportStatistics>
+    {
+        public SoftwareViewportStatistics(ulong DeviceGeneration, uint Backend, uint DeviceKind, ulong ResidentBytes, ulong SubmittedFrames, ulong MeshUploadBytes, ulong RenderedFrames) { }
+        public uint Backend { get; init; }
+        public ulong DeviceGeneration { get; init; }
+        public uint DeviceKind { get; init; }
+        public ulong MeshUploadBytes { get; init; }
+        public ulong RenderedFrames { get; init; }
+        public ulong ResidentBytes { get; init; }
+        public ulong SubmittedFrames { get; init; }
+    }
+}
+namespace RPF.Viewport.Software
+{
+    [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+    public sealed class ViewportStatusException : System.Exception
+    {
+        public ViewportStatusException() { }
+        public ViewportStatusException(string message) { }
+        public ViewportStatusException(string message, System.Exception innerException) { }
+    }
+}

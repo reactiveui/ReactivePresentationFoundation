@@ -1,0 +1,6 @@
+namespace UIAutomationClientsideProviders;
+
+public static class UIAutomationClientSideProviders
+{
+    public static System.Windows.Automation.ClientSideProviderDescription[] ClientSideProviderDescriptionTable;
+}

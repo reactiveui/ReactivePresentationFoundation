@@ -1,0 +1,24 @@
+namespace RPF.Rendering;
+
+public readonly record struct FrameColor : System.IEquatable<RPF.Rendering.FrameColor>
+{
+    public FrameColor(byte Red, byte Green, byte Blue, byte Alpha) { }
+    public byte Alpha { get; init; }
+    public byte Blue { get; init; }
+    public byte Green { get; init; }
+    public byte Red { get; init; }
+}
+public readonly record struct FrameRectangle : System.IEquatable<RPF.Rendering.FrameRectangle>
+{
+    public FrameRectangle(float X, float Y, float Width, float Height, RPF.Rendering.FrameColor Color) { }
+    public RPF.Rendering.FrameColor Color { get; init; }
+    public float Height { get; init; }
+    public float Width { get; init; }
+    public float X { get; init; }
+    public float Y { get; init; }
+}
+public interface IFrameRenderer
+{
+    string BackendName { get; }
+    byte[] RenderPng(int width, int height, RPF.Rendering.FrameColor background, System.ReadOnlySpan<RPF.Rendering.FrameRectangle> rectangles) { }
+}

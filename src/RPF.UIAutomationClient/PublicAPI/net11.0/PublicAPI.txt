@@ -1,0 +1,621 @@
+namespace System.Windows.Automation
+{
+    public class AndCondition : System.Windows.Automation.Condition
+    {
+        public AndCondition(params System.Windows.Automation.Condition[] conditions) { }
+        public System.Windows.Automation.Condition[] GetConditions() { }
+    }
+    public static class Automation
+    {
+        public static readonly System.Windows.Automation.Condition ContentViewCondition;
+        public static readonly System.Windows.Automation.Condition ControlViewCondition;
+        public static readonly System.Windows.Automation.Condition RawViewCondition;
+        public static void AddAutomationEventHandler(System.Windows.Automation.AutomationEvent eventId, System.Windows.Automation.AutomationElement element, System.Windows.Automation.TreeScope scope, System.Windows.Automation.AutomationEventHandler eventHandler) { }
+        public static void AddAutomationFocusChangedEventHandler(System.Windows.Automation.AutomationFocusChangedEventHandler eventHandler) { }
+        public static void AddAutomationPropertyChangedEventHandler(System.Windows.Automation.AutomationElement element, System.Windows.Automation.TreeScope scope, System.Windows.Automation.AutomationPropertyChangedEventHandler eventHandler, params System.Windows.Automation.AutomationProperty[] properties) { }
+        public static void AddStructureChangedEventHandler(System.Windows.Automation.AutomationElement element, System.Windows.Automation.TreeScope scope, System.Windows.Automation.StructureChangedEventHandler eventHandler) { }
+        public static bool Compare(System.Windows.Automation.AutomationElement el1, System.Windows.Automation.AutomationElement el2) { }
+        public static bool Compare(int[] runtimeId1, int[] runtimeId2) { }
+        public static string PatternName(System.Windows.Automation.AutomationPattern pattern) { }
+        public static string PropertyName(System.Windows.Automation.AutomationProperty property) { }
+        public static void RemoveAllEventHandlers() { }
+        public static void RemoveAutomationEventHandler(System.Windows.Automation.AutomationEvent eventId, System.Windows.Automation.AutomationElement element, System.Windows.Automation.AutomationEventHandler eventHandler) { }
+        public static void RemoveAutomationFocusChangedEventHandler(System.Windows.Automation.AutomationFocusChangedEventHandler eventHandler) { }
+        public static void RemoveAutomationPropertyChangedEventHandler(System.Windows.Automation.AutomationElement element, System.Windows.Automation.AutomationPropertyChangedEventHandler eventHandler) { }
+        public static void RemoveStructureChangedEventHandler(System.Windows.Automation.AutomationElement element, System.Windows.Automation.StructureChangedEventHandler eventHandler) { }
+    }
+    public sealed class AutomationElement
+    {
+        public static readonly System.Windows.Automation.AutomationProperty AcceleratorKeyProperty;
+        public static readonly System.Windows.Automation.AutomationProperty AccessKeyProperty;
+        public static readonly System.Windows.Automation.AutomationEvent ActiveTextPositionChangedEvent;
+        public static readonly System.Windows.Automation.AutomationEvent AsyncContentLoadedEvent;
+        public static readonly System.Windows.Automation.AutomationEvent AutomationFocusChangedEvent;
+        public static readonly System.Windows.Automation.AutomationProperty AutomationIdProperty;
+        public static readonly System.Windows.Automation.AutomationEvent AutomationPropertyChangedEvent;
+        public static readonly System.Windows.Automation.AutomationProperty BoundingRectangleProperty;
+        public static readonly System.Windows.Automation.AutomationProperty ClassNameProperty;
+        public static readonly System.Windows.Automation.AutomationProperty ClickablePointProperty;
+        public static readonly System.Windows.Automation.AutomationProperty ControlTypeProperty;
+        public static readonly System.Windows.Automation.AutomationProperty CultureProperty;
+        public static readonly System.Windows.Automation.AutomationProperty FrameworkIdProperty;
+        public static readonly System.Windows.Automation.AutomationProperty HasKeyboardFocusProperty;
+        public static readonly System.Windows.Automation.AutomationProperty HeadingLevelProperty;
+        public static readonly System.Windows.Automation.AutomationProperty HelpTextProperty;
+        public static readonly System.Windows.Automation.AutomationProperty IsContentElementProperty;
+        public static readonly System.Windows.Automation.AutomationProperty IsControlElementProperty;
+        public static readonly System.Windows.Automation.AutomationProperty IsDialogProperty;
+        public static readonly System.Windows.Automation.AutomationProperty IsDockPatternAvailableProperty;
+        public static readonly System.Windows.Automation.AutomationProperty IsEnabledProperty;
+        public static readonly System.Windows.Automation.AutomationProperty IsExpandCollapsePatternAvailableProperty;
+        public static readonly System.Windows.Automation.AutomationProperty IsGridItemPatternAvailableProperty;
+        public static readonly System.Windows.Automation.AutomationProperty IsGridPatternAvailableProperty;
+        public static readonly System.Windows.Automation.AutomationProperty IsInvokePatternAvailableProperty;
+        public static readonly System.Windows.Automation.AutomationProperty IsItemContainerPatternAvailableProperty;
+        public static readonly System.Windows.Automation.AutomationProperty IsKeyboardFocusableProperty;
+        public static readonly System.Windows.Automation.AutomationProperty IsMultipleViewPatternAvailableProperty;
+        public static readonly System.Windows.Automation.AutomationProperty IsOffscreenProperty;
+        public static readonly System.Windows.Automation.AutomationProperty IsPasswordProperty;
+        public static readonly System.Windows.Automation.AutomationProperty IsRangeValuePatternAvailableProperty;
+        public static readonly System.Windows.Automation.AutomationProperty IsRequiredForFormProperty;
+        public static readonly System.Windows.Automation.AutomationProperty IsScrollItemPatternAvailableProperty;
+        public static readonly System.Windows.Automation.AutomationProperty IsScrollPatternAvailableProperty;
+        public static readonly System.Windows.Automation.AutomationProperty IsSelectionItemPatternAvailableProperty;
+        public static readonly System.Windows.Automation.AutomationProperty IsSelectionPatternAvailableProperty;
+        public static readonly System.Windows.Automation.AutomationProperty IsSynchronizedInputPatternAvailableProperty;
+        public static readonly System.Windows.Automation.AutomationProperty IsTableItemPatternAvailableProperty;
+        public static readonly System.Windows.Automation.AutomationProperty IsTablePatternAvailableProperty;
+        public static readonly System.Windows.Automation.AutomationProperty IsTextPatternAvailableProperty;
+        public static readonly System.Windows.Automation.AutomationProperty IsTogglePatternAvailableProperty;
+        public static readonly System.Windows.Automation.AutomationProperty IsTransformPatternAvailableProperty;
+        public static readonly System.Windows.Automation.AutomationProperty IsValuePatternAvailableProperty;
+        public static readonly System.Windows.Automation.AutomationProperty IsVirtualizedItemPatternAvailableProperty;
+        public static readonly System.Windows.Automation.AutomationProperty IsWindowPatternAvailableProperty;
+        public static readonly System.Windows.Automation.AutomationProperty ItemStatusProperty;
+        public static readonly System.Windows.Automation.AutomationProperty ItemTypeProperty;
+        public static readonly System.Windows.Automation.AutomationProperty LabeledByProperty;
+        public static readonly System.Windows.Automation.AutomationEvent LayoutInvalidatedEvent;
+        public static readonly System.Windows.Automation.AutomationProperty LocalizedControlTypeProperty;
+        public static readonly System.Windows.Automation.AutomationEvent MenuClosedEvent;
+        public static readonly System.Windows.Automation.AutomationEvent MenuOpenedEvent;
+        public static readonly System.Windows.Automation.AutomationProperty NameProperty;
+        public static readonly System.Windows.Automation.AutomationProperty NativeWindowHandleProperty;
+        public static readonly object NotSupported;
+        public static readonly System.Windows.Automation.AutomationEvent NotificationEvent;
+        public static readonly System.Windows.Automation.AutomationProperty OrientationProperty;
+        public static readonly System.Windows.Automation.AutomationProperty PositionInSetProperty;
+        public static readonly System.Windows.Automation.AutomationProperty ProcessIdProperty;
+        public static readonly System.Windows.Automation.AutomationProperty RuntimeIdProperty;
+        public static readonly System.Windows.Automation.AutomationProperty SizeOfSetProperty;
+        public static readonly System.Windows.Automation.AutomationEvent StructureChangedEvent;
+        public static readonly System.Windows.Automation.AutomationEvent ToolTipClosedEvent;
+        public static readonly System.Windows.Automation.AutomationEvent ToolTipOpenedEvent;
+        public System.Windows.Automation.AutomationElement.AutomationElementInformation Cached { get; }
+        public System.Windows.Automation.AutomationElementCollection CachedChildren { get; }
+        public System.Windows.Automation.AutomationElement CachedParent { get; }
+        public System.Windows.Automation.AutomationElement.AutomationElementInformation Current { get; }
+        public static System.Windows.Automation.AutomationElement FocusedElement { get; }
+        public static System.Windows.Automation.AutomationElement RootElement { get; }
+        public override bool Equals(object obj) { }
+        public System.Windows.Automation.AutomationElementCollection FindAll(System.Windows.Automation.TreeScope scope, System.Windows.Automation.Condition condition) { }
+        public System.Windows.Automation.AutomationElement FindFirst(System.Windows.Automation.TreeScope scope, System.Windows.Automation.Condition condition) { }
+        public object GetCachedPattern(System.Windows.Automation.AutomationPattern pattern) { }
+        public object GetCachedPropertyValue(System.Windows.Automation.AutomationProperty property) { }
+        public object GetCachedPropertyValue(System.Windows.Automation.AutomationProperty property, bool ignoreDefaultValue) { }
+        public System.Windows.Point GetClickablePoint() { }
+        public object GetCurrentPattern(System.Windows.Automation.AutomationPattern pattern) { }
+        public object GetCurrentPropertyValue(System.Windows.Automation.AutomationProperty property) { }
+        public object GetCurrentPropertyValue(System.Windows.Automation.AutomationProperty property, bool ignoreDefaultValue) { }
+        public override int GetHashCode() { }
+        public int[] GetRuntimeId() { }
+        public System.Windows.Automation.AutomationPattern[] GetSupportedPatterns() { }
+        public System.Windows.Automation.AutomationProperty[] GetSupportedProperties() { }
+        public System.Windows.Automation.AutomationElement GetUpdatedCache(System.Windows.Automation.CacheRequest request) { }
+        public void SetFocus() { }
+        public bool TryGetCachedPattern(System.Windows.Automation.AutomationPattern pattern, out object patternObject) { }
+        public bool TryGetClickablePoint(out System.Windows.Point pt) { }
+        public bool TryGetCurrentPattern(System.Windows.Automation.AutomationPattern pattern, out object patternObject) { }
+        public static System.Windows.Automation.AutomationElement FromHandle(nint hwnd) { }
+        public static System.Windows.Automation.AutomationElement FromLocalProvider(System.Windows.Automation.Provider.IRawElementProviderSimple localImpl) { }
+        public static System.Windows.Automation.AutomationElement FromPoint(System.Windows.Point pt) { }
+        public static bool operator ==(System.Windows.Automation.AutomationElement left, System.Windows.Automation.AutomationElement right) { }
+        public static bool operator !=(System.Windows.Automation.AutomationElement left, System.Windows.Automation.AutomationElement right) { }
+        public readonly struct AutomationElementInformation
+        {
+            public string AcceleratorKey { get; }
+            public string AccessKey { get; }
+            public string AutomationId { get; }
+            public System.Windows.Rect BoundingRectangle { get; }
+            public string ClassName { get; }
+            public System.Windows.Automation.ControlType ControlType { get; }
+            public string FrameworkId { get; }
+            public bool HasKeyboardFocus { get; }
+            public string HelpText { get; }
+            public bool IsContentElement { get; }
+            public bool IsControlElement { get; }
+            public bool IsEnabled { get; }
+            public bool IsKeyboardFocusable { get; }
+            public bool IsOffscreen { get; }
+            public bool IsPassword { get; }
+            public bool IsRequiredForForm { get; }
+            public string ItemStatus { get; }
+            public string ItemType { get; }
+            public System.Windows.Automation.AutomationElement LabeledBy { get; }
+            public string LocalizedControlType { get; }
+            public string Name { get; }
+            public int NativeWindowHandle { get; }
+            public System.Windows.Automation.OrientationType Orientation { get; }
+            public int ProcessId { get; }
+        }
+    }
+    public class AutomationElementCollection : System.Collections.ICollection
+    {
+        public int Count { get; }
+        public virtual bool IsSynchronized { get; }
+        public virtual object SyncRoot { get; }
+        public System.Windows.Automation.AutomationElement this[int index] { get; }
+        public virtual void CopyTo(System.Array array, int index) { }
+        public void CopyTo(System.Windows.Automation.AutomationElement[] array, int index) { }
+        public System.Collections.IEnumerator GetEnumerator() { }
+    }
+    public enum AutomationElementMode
+    {
+        None = 0,
+        Full = 1,
+    }
+    public class AutomationFocusChangedEventArgs : System.Windows.Automation.AutomationEventArgs
+    {
+        public AutomationFocusChangedEventArgs(int idObject, int idChild) { }
+        public int ChildId { get; }
+        public int ObjectId { get; }
+    }
+    public delegate void AutomationFocusChangedEventHandler(object sender, System.Windows.Automation.AutomationFocusChangedEventArgs e);
+    public class BasePattern
+    {
+    }
+    public sealed class CacheRequest
+    {
+        public CacheRequest() { }
+        public System.Windows.Automation.AutomationElementMode AutomationElementMode { get; set; }
+        public System.Windows.Automation.Condition TreeFilter { get; set; }
+        public System.Windows.Automation.TreeScope TreeScope { get; set; }
+        public static System.Windows.Automation.CacheRequest Current { get; }
+        public System.IDisposable Activate() { }
+        public void Add(System.Windows.Automation.AutomationPattern pattern) { }
+        public void Add(System.Windows.Automation.AutomationProperty property) { }
+        public System.Windows.Automation.CacheRequest Clone() { }
+        public void Pop() { }
+        public void Push() { }
+    }
+    public static class ClientSettings
+    {
+        public static void RegisterClientSideProviderAssembly(System.Reflection.AssemblyName assemblyName) { }
+        public static void RegisterClientSideProviders(System.Windows.Automation.ClientSideProviderDescription[] clientSideProviderDescription) { }
+    }
+    public struct ClientSideProviderDescription
+    {
+        public ClientSideProviderDescription(System.Windows.Automation.ClientSideProviderFactoryCallback clientSideProviderFactoryCallback, string className) { }
+        public ClientSideProviderDescription(System.Windows.Automation.ClientSideProviderFactoryCallback clientSideProviderFactoryCallback, string className, string imageName, System.Windows.Automation.ClientSideProviderMatchIndicator flags) { }
+        public string ClassName { get; }
+        public System.Windows.Automation.ClientSideProviderFactoryCallback ClientSideProviderFactoryCallback { get; }
+        public System.Windows.Automation.ClientSideProviderMatchIndicator Flags { get; }
+        public string ImageName { get; }
+    }
+    public delegate System.Windows.Automation.Provider.IRawElementProviderSimple ClientSideProviderFactoryCallback(nint hwnd, int idChild, int idObject);
+    [System.Flags]
+    public enum ClientSideProviderMatchIndicator
+    {
+        None = 0,
+        AllowSubstringMatch = 1,
+        DisallowBaseClassNameMatch = 2,
+    }
+    public abstract class Condition
+    {
+        public static readonly System.Windows.Automation.Condition FalseCondition;
+        public static readonly System.Windows.Automation.Condition TrueCondition;
+    }
+    public class DockPattern : System.Windows.Automation.BasePattern
+    {
+        public static readonly System.Windows.Automation.AutomationProperty DockPositionProperty;
+        public static readonly System.Windows.Automation.AutomationPattern Pattern;
+        public System.Windows.Automation.DockPattern.DockPatternInformation Cached { get; }
+        public System.Windows.Automation.DockPattern.DockPatternInformation Current { get; }
+        public void SetDockPosition(System.Windows.Automation.DockPosition dockPosition) { }
+        public readonly struct DockPatternInformation
+        {
+            public System.Windows.Automation.DockPosition DockPosition { get; }
+        }
+    }
+    public class ExpandCollapsePattern : System.Windows.Automation.BasePattern
+    {
+        public static readonly System.Windows.Automation.AutomationProperty ExpandCollapseStateProperty;
+        public static readonly System.Windows.Automation.AutomationPattern Pattern;
+        public System.Windows.Automation.ExpandCollapsePattern.ExpandCollapsePatternInformation Cached { get; }
+        public System.Windows.Automation.ExpandCollapsePattern.ExpandCollapsePatternInformation Current { get; }
+        public void Collapse() { }
+        public void Expand() { }
+        public readonly struct ExpandCollapsePatternInformation
+        {
+            public System.Windows.Automation.ExpandCollapseState ExpandCollapseState { get; }
+        }
+    }
+    public class GridItemPattern : System.Windows.Automation.BasePattern
+    {
+        public static readonly System.Windows.Automation.AutomationProperty ColumnProperty;
+        public static readonly System.Windows.Automation.AutomationProperty ColumnSpanProperty;
+        public static readonly System.Windows.Automation.AutomationProperty ContainingGridProperty;
+        public static readonly System.Windows.Automation.AutomationPattern Pattern;
+        public static readonly System.Windows.Automation.AutomationProperty RowProperty;
+        public static readonly System.Windows.Automation.AutomationProperty RowSpanProperty;
+        public System.Windows.Automation.GridItemPattern.GridItemPatternInformation Cached { get; }
+        public System.Windows.Automation.GridItemPattern.GridItemPatternInformation Current { get; }
+        public readonly struct GridItemPatternInformation
+        {
+            public int Column { get; }
+            public int ColumnSpan { get; }
+            public System.Windows.Automation.AutomationElement ContainingGrid { get; }
+            public int Row { get; }
+            public int RowSpan { get; }
+        }
+    }
+    public class GridPattern : System.Windows.Automation.BasePattern
+    {
+        public static readonly System.Windows.Automation.AutomationProperty ColumnCountProperty;
+        public static readonly System.Windows.Automation.AutomationPattern Pattern;
+        public static readonly System.Windows.Automation.AutomationProperty RowCountProperty;
+        public System.Windows.Automation.GridPattern.GridPatternInformation Cached { get; }
+        public System.Windows.Automation.GridPattern.GridPatternInformation Current { get; }
+        public System.Windows.Automation.AutomationElement GetItem(int row, int column) { }
+        public readonly struct GridPatternInformation
+        {
+            public int ColumnCount { get; }
+            public int RowCount { get; }
+        }
+    }
+    public class InvokePattern : System.Windows.Automation.BasePattern
+    {
+        public static readonly System.Windows.Automation.AutomationEvent InvokedEvent;
+        public static readonly System.Windows.Automation.AutomationPattern Pattern;
+        public void Invoke() { }
+    }
+    public class ItemContainerPattern : System.Windows.Automation.BasePattern
+    {
+        public static readonly System.Windows.Automation.AutomationPattern Pattern;
+        public System.Windows.Automation.AutomationElement FindItemByProperty(System.Windows.Automation.AutomationElement startAfter, System.Windows.Automation.AutomationProperty property, object value) { }
+    }
+    public class MultipleViewPattern : System.Windows.Automation.BasePattern
+    {
+        public static readonly System.Windows.Automation.AutomationProperty CurrentViewProperty;
+        public static readonly System.Windows.Automation.AutomationPattern Pattern;
+        public static readonly System.Windows.Automation.AutomationProperty SupportedViewsProperty;
+        public System.Windows.Automation.MultipleViewPattern.MultipleViewPatternInformation Cached { get; }
+        public System.Windows.Automation.MultipleViewPattern.MultipleViewPatternInformation Current { get; }
+        public string GetViewName(int viewId) { }
+        public void SetCurrentView(int viewId) { }
+        public readonly struct MultipleViewPatternInformation
+        {
+            public int CurrentView { get; }
+            public readonly int[] GetSupportedViews() { }
+        }
+    }
+    public class NotCondition : System.Windows.Automation.Condition
+    {
+        public NotCondition(System.Windows.Automation.Condition condition) { }
+        public System.Windows.Automation.Condition Condition { get; }
+    }
+    public class OrCondition : System.Windows.Automation.Condition
+    {
+        public OrCondition(params System.Windows.Automation.Condition[] conditions) { }
+        public System.Windows.Automation.Condition[] GetConditions() { }
+    }
+    public class PropertyCondition : System.Windows.Automation.Condition
+    {
+        public PropertyCondition(System.Windows.Automation.AutomationProperty property, object value) { }
+        public PropertyCondition(System.Windows.Automation.AutomationProperty property, object value, System.Windows.Automation.PropertyConditionFlags flags) { }
+        public System.Windows.Automation.PropertyConditionFlags Flags { get; }
+        public System.Windows.Automation.AutomationProperty Property { get; }
+        public object Value { get; }
+    }
+    [System.Flags]
+    public enum PropertyConditionFlags
+    {
+        None = 0,
+        IgnoreCase = 1,
+    }
+    public class RangeValuePattern : System.Windows.Automation.BasePattern
+    {
+        public static readonly System.Windows.Automation.AutomationProperty IsReadOnlyProperty;
+        public static readonly System.Windows.Automation.AutomationProperty LargeChangeProperty;
+        public static readonly System.Windows.Automation.AutomationProperty MaximumProperty;
+        public static readonly System.Windows.Automation.AutomationProperty MinimumProperty;
+        public static readonly System.Windows.Automation.AutomationPattern Pattern;
+        public static readonly System.Windows.Automation.AutomationProperty SmallChangeProperty;
+        public static readonly System.Windows.Automation.AutomationProperty ValueProperty;
+        public System.Windows.Automation.RangeValuePattern.RangeValuePatternInformation Cached { get; }
+        public System.Windows.Automation.RangeValuePattern.RangeValuePatternInformation Current { get; }
+        public void SetValue(double value) { }
+        public readonly struct RangeValuePatternInformation
+        {
+            public bool IsReadOnly { get; }
+            public double LargeChange { get; }
+            public double Maximum { get; }
+            public double Minimum { get; }
+            public double SmallChange { get; }
+            public double Value { get; }
+        }
+    }
+    public class ScrollItemPattern : System.Windows.Automation.BasePattern
+    {
+        public static readonly System.Windows.Automation.AutomationPattern Pattern;
+        public void ScrollIntoView() { }
+    }
+    public class ScrollPattern : System.Windows.Automation.BasePattern
+    {
+        public static readonly System.Windows.Automation.AutomationProperty HorizontalScrollPercentProperty;
+        public static readonly System.Windows.Automation.AutomationProperty HorizontalViewSizeProperty;
+        public static readonly System.Windows.Automation.AutomationProperty HorizontallyScrollableProperty;
+        public const double NoScroll = -1;
+        public static readonly System.Windows.Automation.AutomationPattern Pattern;
+        public static readonly System.Windows.Automation.AutomationProperty VerticalScrollPercentProperty;
+        public static readonly System.Windows.Automation.AutomationProperty VerticalViewSizeProperty;
+        public static readonly System.Windows.Automation.AutomationProperty VerticallyScrollableProperty;
+        public System.Windows.Automation.ScrollPattern.ScrollPatternInformation Cached { get; }
+        public System.Windows.Automation.ScrollPattern.ScrollPatternInformation Current { get; }
+        public void Scroll(System.Windows.Automation.ScrollAmount horizontalAmount, System.Windows.Automation.ScrollAmount verticalAmount) { }
+        public void ScrollHorizontal(System.Windows.Automation.ScrollAmount amount) { }
+        public void ScrollVertical(System.Windows.Automation.ScrollAmount amount) { }
+        public void SetScrollPercent(double horizontalPercent, double verticalPercent) { }
+        public readonly struct ScrollPatternInformation
+        {
+            public double HorizontalScrollPercent { get; }
+            public double HorizontalViewSize { get; }
+            public bool HorizontallyScrollable { get; }
+            public double VerticalScrollPercent { get; }
+            public double VerticalViewSize { get; }
+            public bool VerticallyScrollable { get; }
+        }
+    }
+    public class SelectionItemPattern : System.Windows.Automation.BasePattern
+    {
+        public static readonly System.Windows.Automation.AutomationEvent ElementAddedToSelectionEvent;
+        public static readonly System.Windows.Automation.AutomationEvent ElementRemovedFromSelectionEvent;
+        public static readonly System.Windows.Automation.AutomationEvent ElementSelectedEvent;
+        public static readonly System.Windows.Automation.AutomationProperty IsSelectedProperty;
+        public static readonly System.Windows.Automation.AutomationPattern Pattern;
+        public static readonly System.Windows.Automation.AutomationProperty SelectionContainerProperty;
+        public System.Windows.Automation.SelectionItemPattern.SelectionItemPatternInformation Cached { get; }
+        public System.Windows.Automation.SelectionItemPattern.SelectionItemPatternInformation Current { get; }
+        public void AddToSelection() { }
+        public void RemoveFromSelection() { }
+        public void Select() { }
+        public readonly struct SelectionItemPatternInformation
+        {
+            public bool IsSelected { get; }
+            public System.Windows.Automation.AutomationElement SelectionContainer { get; }
+        }
+    }
+    public class SelectionPattern : System.Windows.Automation.BasePattern
+    {
+        public static readonly System.Windows.Automation.AutomationProperty CanSelectMultipleProperty;
+        public static readonly System.Windows.Automation.AutomationEvent InvalidatedEvent;
+        public static readonly System.Windows.Automation.AutomationProperty IsSelectionRequiredProperty;
+        public static readonly System.Windows.Automation.AutomationPattern Pattern;
+        public static readonly System.Windows.Automation.AutomationProperty SelectionProperty;
+        public System.Windows.Automation.SelectionPattern.SelectionPatternInformation Cached { get; }
+        public System.Windows.Automation.SelectionPattern.SelectionPatternInformation Current { get; }
+        public readonly struct SelectionPatternInformation
+        {
+            public bool CanSelectMultiple { get; }
+            public bool IsSelectionRequired { get; }
+            public readonly System.Windows.Automation.AutomationElement[] GetSelection() { }
+        }
+    }
+    public class SynchronizedInputPattern : System.Windows.Automation.BasePattern
+    {
+        public static readonly System.Windows.Automation.AutomationEvent InputDiscardedEvent;
+        public static readonly System.Windows.Automation.AutomationEvent InputReachedOtherElementEvent;
+        public static readonly System.Windows.Automation.AutomationEvent InputReachedTargetEvent;
+        public static readonly System.Windows.Automation.AutomationPattern Pattern;
+        public void Cancel() { }
+        public void StartListening(System.Windows.Automation.SynchronizedInputType inputType) { }
+    }
+    public class TableItemPattern : System.Windows.Automation.GridItemPattern
+    {
+        public static readonly System.Windows.Automation.AutomationProperty ColumnHeaderItemsProperty;
+        public static readonly System.Windows.Automation.AutomationPattern Pattern;
+        public static readonly System.Windows.Automation.AutomationProperty RowHeaderItemsProperty;
+        public System.Windows.Automation.TableItemPattern.TableItemPatternInformation Cached { get; }
+        public System.Windows.Automation.TableItemPattern.TableItemPatternInformation Current { get; }
+        public readonly struct TableItemPatternInformation
+        {
+            public int Column { get; }
+            public int ColumnSpan { get; }
+            public System.Windows.Automation.AutomationElement ContainingGrid { get; }
+            public int Row { get; }
+            public int RowSpan { get; }
+            public readonly System.Windows.Automation.AutomationElement[] GetColumnHeaderItems() { }
+            public readonly System.Windows.Automation.AutomationElement[] GetRowHeaderItems() { }
+        }
+    }
+    public class TablePattern : System.Windows.Automation.GridPattern
+    {
+        public static readonly System.Windows.Automation.AutomationProperty ColumnHeadersProperty;
+        public static readonly System.Windows.Automation.AutomationPattern Pattern;
+        public static readonly System.Windows.Automation.AutomationProperty RowHeadersProperty;
+        public static readonly System.Windows.Automation.AutomationProperty RowOrColumnMajorProperty;
+        public System.Windows.Automation.TablePattern.TablePatternInformation Cached { get; }
+        public System.Windows.Automation.TablePattern.TablePatternInformation Current { get; }
+        public readonly struct TablePatternInformation
+        {
+            public int ColumnCount { get; }
+            public int RowCount { get; }
+            public System.Windows.Automation.RowOrColumnMajor RowOrColumnMajor { get; }
+            public readonly System.Windows.Automation.AutomationElement[] GetColumnHeaders() { }
+            public readonly System.Windows.Automation.AutomationElement[] GetRowHeaders() { }
+        }
+    }
+    public class TextPattern : System.Windows.Automation.BasePattern
+    {
+        public static readonly System.Windows.Automation.AutomationTextAttribute AnimationStyleAttribute;
+        public static readonly System.Windows.Automation.AutomationTextAttribute BackgroundColorAttribute;
+        public static readonly System.Windows.Automation.AutomationTextAttribute BulletStyleAttribute;
+        public static readonly System.Windows.Automation.AutomationTextAttribute CapStyleAttribute;
+        public static readonly System.Windows.Automation.AutomationTextAttribute CultureAttribute;
+        public static readonly System.Windows.Automation.AutomationTextAttribute FontNameAttribute;
+        public static readonly System.Windows.Automation.AutomationTextAttribute FontSizeAttribute;
+        public static readonly System.Windows.Automation.AutomationTextAttribute FontWeightAttribute;
+        public static readonly System.Windows.Automation.AutomationTextAttribute ForegroundColorAttribute;
+        public static readonly System.Windows.Automation.AutomationTextAttribute HorizontalTextAlignmentAttribute;
+        public static readonly System.Windows.Automation.AutomationTextAttribute IndentationFirstLineAttribute;
+        public static readonly System.Windows.Automation.AutomationTextAttribute IndentationLeadingAttribute;
+        public static readonly System.Windows.Automation.AutomationTextAttribute IndentationTrailingAttribute;
+        public static readonly System.Windows.Automation.AutomationTextAttribute IsHiddenAttribute;
+        public static readonly System.Windows.Automation.AutomationTextAttribute IsItalicAttribute;
+        public static readonly System.Windows.Automation.AutomationTextAttribute IsReadOnlyAttribute;
+        public static readonly System.Windows.Automation.AutomationTextAttribute IsSubscriptAttribute;
+        public static readonly System.Windows.Automation.AutomationTextAttribute IsSuperscriptAttribute;
+        public static readonly System.Windows.Automation.AutomationTextAttribute MarginBottomAttribute;
+        public static readonly System.Windows.Automation.AutomationTextAttribute MarginLeadingAttribute;
+        public static readonly System.Windows.Automation.AutomationTextAttribute MarginTopAttribute;
+        public static readonly System.Windows.Automation.AutomationTextAttribute MarginTrailingAttribute;
+        public static readonly object MixedAttributeValue;
+        public static readonly System.Windows.Automation.AutomationTextAttribute OutlineStylesAttribute;
+        public static readonly System.Windows.Automation.AutomationTextAttribute OverlineColorAttribute;
+        public static readonly System.Windows.Automation.AutomationTextAttribute OverlineStyleAttribute;
+        public static readonly System.Windows.Automation.AutomationPattern Pattern;
+        public static readonly System.Windows.Automation.AutomationTextAttribute StrikethroughColorAttribute;
+        public static readonly System.Windows.Automation.AutomationTextAttribute StrikethroughStyleAttribute;
+        public static readonly System.Windows.Automation.AutomationTextAttribute TabsAttribute;
+        public static readonly System.Windows.Automation.AutomationEvent TextChangedEvent;
+        public static readonly System.Windows.Automation.AutomationTextAttribute TextFlowDirectionsAttribute;
+        public static readonly System.Windows.Automation.AutomationEvent TextSelectionChangedEvent;
+        public static readonly System.Windows.Automation.AutomationTextAttribute UnderlineColorAttribute;
+        public static readonly System.Windows.Automation.AutomationTextAttribute UnderlineStyleAttribute;
+        public System.Windows.Automation.Text.TextPatternRange DocumentRange { get; }
+        public System.Windows.Automation.SupportedTextSelection SupportedTextSelection { get; }
+        public System.Windows.Automation.Text.TextPatternRange[] GetSelection() { }
+        public System.Windows.Automation.Text.TextPatternRange[] GetVisibleRanges() { }
+        public System.Windows.Automation.Text.TextPatternRange RangeFromChild(System.Windows.Automation.AutomationElement childElement) { }
+        public System.Windows.Automation.Text.TextPatternRange RangeFromPoint(System.Windows.Point screenLocation) { }
+    }
+    public class TogglePattern : System.Windows.Automation.BasePattern
+    {
+        public static readonly System.Windows.Automation.AutomationPattern Pattern;
+        public static readonly System.Windows.Automation.AutomationProperty ToggleStateProperty;
+        public System.Windows.Automation.TogglePattern.TogglePatternInformation Cached { get; }
+        public System.Windows.Automation.TogglePattern.TogglePatternInformation Current { get; }
+        public void Toggle() { }
+        public readonly struct TogglePatternInformation
+        {
+            public System.Windows.Automation.ToggleState ToggleState { get; }
+        }
+    }
+    public class TransformPattern : System.Windows.Automation.BasePattern
+    {
+        public static readonly System.Windows.Automation.AutomationProperty CanMoveProperty;
+        public static readonly System.Windows.Automation.AutomationProperty CanResizeProperty;
+        public static readonly System.Windows.Automation.AutomationProperty CanRotateProperty;
+        public static readonly System.Windows.Automation.AutomationPattern Pattern;
+        public System.Windows.Automation.TransformPattern.TransformPatternInformation Cached { get; }
+        public System.Windows.Automation.TransformPattern.TransformPatternInformation Current { get; }
+        public void Move(double x, double y) { }
+        public void Resize(double width, double height) { }
+        public void Rotate(double degrees) { }
+        public readonly struct TransformPatternInformation
+        {
+            public bool CanMove { get; }
+            public bool CanResize { get; }
+            public bool CanRotate { get; }
+        }
+    }
+    public sealed class TreeWalker
+    {
+        public TreeWalker(System.Windows.Automation.Condition condition) { }
+        public static readonly System.Windows.Automation.TreeWalker ContentViewWalker;
+        public static readonly System.Windows.Automation.TreeWalker ControlViewWalker;
+        public static readonly System.Windows.Automation.TreeWalker RawViewWalker;
+        public System.Windows.Automation.Condition Condition { get; }
+        public System.Windows.Automation.AutomationElement GetFirstChild(System.Windows.Automation.AutomationElement element) { }
+        public System.Windows.Automation.AutomationElement GetFirstChild(System.Windows.Automation.AutomationElement element, System.Windows.Automation.CacheRequest request) { }
+        public System.Windows.Automation.AutomationElement GetLastChild(System.Windows.Automation.AutomationElement element) { }
+        public System.Windows.Automation.AutomationElement GetLastChild(System.Windows.Automation.AutomationElement element, System.Windows.Automation.CacheRequest request) { }
+        public System.Windows.Automation.AutomationElement GetNextSibling(System.Windows.Automation.AutomationElement element) { }
+        public System.Windows.Automation.AutomationElement GetNextSibling(System.Windows.Automation.AutomationElement element, System.Windows.Automation.CacheRequest request) { }
+        public System.Windows.Automation.AutomationElement GetParent(System.Windows.Automation.AutomationElement element) { }
+        public System.Windows.Automation.AutomationElement GetParent(System.Windows.Automation.AutomationElement element, System.Windows.Automation.CacheRequest request) { }
+        public System.Windows.Automation.AutomationElement GetPreviousSibling(System.Windows.Automation.AutomationElement element) { }
+        public System.Windows.Automation.AutomationElement GetPreviousSibling(System.Windows.Automation.AutomationElement element, System.Windows.Automation.CacheRequest request) { }
+        public System.Windows.Automation.AutomationElement Normalize(System.Windows.Automation.AutomationElement element) { }
+        public System.Windows.Automation.AutomationElement Normalize(System.Windows.Automation.AutomationElement element, System.Windows.Automation.CacheRequest request) { }
+    }
+    public class ValuePattern : System.Windows.Automation.BasePattern
+    {
+        public static readonly System.Windows.Automation.AutomationProperty IsReadOnlyProperty;
+        public static readonly System.Windows.Automation.AutomationPattern Pattern;
+        public static readonly System.Windows.Automation.AutomationProperty ValueProperty;
+        public System.Windows.Automation.ValuePattern.ValuePatternInformation Cached { get; }
+        public System.Windows.Automation.ValuePattern.ValuePatternInformation Current { get; }
+        public void SetValue(string value) { }
+        public readonly struct ValuePatternInformation
+        {
+            public bool IsReadOnly { get; }
+            public string Value { get; }
+        }
+    }
+    public class VirtualizedItemPattern : System.Windows.Automation.BasePattern
+    {
+        public static readonly System.Windows.Automation.AutomationPattern Pattern;
+        public void Realize() { }
+    }
+    public class WindowPattern : System.Windows.Automation.BasePattern
+    {
+        public static readonly System.Windows.Automation.AutomationProperty CanMaximizeProperty;
+        public static readonly System.Windows.Automation.AutomationProperty CanMinimizeProperty;
+        public static readonly System.Windows.Automation.AutomationProperty IsModalProperty;
+        public static readonly System.Windows.Automation.AutomationProperty IsTopmostProperty;
+        public static readonly System.Windows.Automation.AutomationPattern Pattern;
+        public static readonly System.Windows.Automation.AutomationEvent WindowClosedEvent;
+        public static readonly System.Windows.Automation.AutomationProperty WindowInteractionStateProperty;
+        public static readonly System.Windows.Automation.AutomationEvent WindowOpenedEvent;
+        public static readonly System.Windows.Automation.AutomationProperty WindowVisualStateProperty;
+        public System.Windows.Automation.WindowPattern.WindowPatternInformation Cached { get; }
+        public System.Windows.Automation.WindowPattern.WindowPatternInformation Current { get; }
+        public void Close() { }
+        public void SetWindowVisualState(System.Windows.Automation.WindowVisualState state) { }
+        public bool WaitForInputIdle(int milliseconds) { }
+        public readonly struct WindowPatternInformation
+        {
+            public bool CanMaximize { get; }
+            public bool CanMinimize { get; }
+            public bool IsModal { get; }
+            public bool IsTopmost { get; }
+            public System.Windows.Automation.WindowInteractionState WindowInteractionState { get; }
+            public System.Windows.Automation.WindowVisualState WindowVisualState { get; }
+        }
+    }
+}
+namespace System.Windows.Automation.Text
+{
+    public class TextPatternRange
+    {
+        public System.Windows.Automation.TextPattern TextPattern { get; }
+        public void AddToSelection() { }
+        public System.Windows.Automation.Text.TextPatternRange Clone() { }
+        public bool Compare(System.Windows.Automation.Text.TextPatternRange range) { }
+        public int CompareEndpoints(System.Windows.Automation.Text.TextPatternRangeEndpoint endpoint, System.Windows.Automation.Text.TextPatternRange targetRange, System.Windows.Automation.Text.TextPatternRangeEndpoint targetEndpoint) { }
+        public void ExpandToEnclosingUnit(System.Windows.Automation.Text.TextUnit unit) { }
+        public System.Windows.Automation.Text.TextPatternRange FindAttribute(System.Windows.Automation.AutomationTextAttribute attribute, object value, bool backward) { }
+        public System.Windows.Automation.Text.TextPatternRange FindText(string text, bool backward, bool ignoreCase) { }
+        public object GetAttributeValue(System.Windows.Automation.AutomationTextAttribute attribute) { }
+        public System.Windows.Rect[] GetBoundingRectangles() { }
+        public System.Windows.Automation.AutomationElement[] GetChildren() { }
+        public System.Windows.Automation.AutomationElement GetEnclosingElement() { }
+        public string GetText(int maxLength) { }
+        public int Move(System.Windows.Automation.Text.TextUnit unit, int count) { }
+        public void MoveEndpointByRange(System.Windows.Automation.Text.TextPatternRangeEndpoint endpoint, System.Windows.Automation.Text.TextPatternRange targetRange, System.Windows.Automation.Text.TextPatternRangeEndpoint targetEndpoint) { }
+        public int MoveEndpointByUnit(System.Windows.Automation.Text.TextPatternRangeEndpoint endpoint, System.Windows.Automation.Text.TextUnit unit, int count) { }
+        public void RemoveFromSelection() { }
+        public void ScrollIntoView(bool alignToTop) { }
+        public void Select() { }
+    }
+}

@@ -1,0 +1,9 @@
+namespace RPF.Wpf.Compatibility;
+
+public static class WpfCompatibilityHost
+{
+    public static int Launch(System.Reflection.Assembly application, string entryType, string method) { }
+    public static System.Threading.Tasks.Task<int> LaunchAsync(System.Reflection.Assembly application, string entryType, string method) { }
+    public static int Run(string applicationPath, string entryType, string method) { }
+    public static System.Threading.Tasks.Task<int> RunAsync(string applicationPath, string entryType, string method) { }
+}
