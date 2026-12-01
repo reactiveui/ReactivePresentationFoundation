@@ -55,7 +55,7 @@ public partial class RichTextBox
             trailing = true;
         }
 
-        var x = glyph.X + (trailing != glyph.IsRightToLeft && glyph.Text.Length > 0 ? glyph.Width : 0);
+        var x = glyph.X + (trailing != glyph.IsRightToLeft && glyph.HasText ? glyph.Width : 0);
         return FromTextSpace(new(x - _horizontalOffset, glyph.Y - _verticalOffset, 0, glyph.Height));
     }
 

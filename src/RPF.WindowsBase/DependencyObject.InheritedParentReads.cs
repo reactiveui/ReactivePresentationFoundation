@@ -500,15 +500,13 @@ public partial class DependencyObject
             return;
         }
 
-        phase.InheritedPropagation = CaptureInheritedPropagationCertificate(property, phase, 0);
-
-        CaptureInheritedPropagationScope(property, phase);
+        CaptureInheritedPropagation(property, phase);
     }
 
-    /// <summary>Copies actual acceptance history into the nearest matching explicit framework scope.</summary>
+    /// <summary>Captures actual acceptance once and shares it with the nearest matching framework scope.</summary>
     /// <param name="property">The actual accepted identity.</param>
     /// <param name="phase">The live accepting publication.</param>
-    private void CaptureInheritedPropagationScope(DependencyProperty property, ValuePublicationPhase phase)
+    private void CaptureInheritedPropagation(DependencyProperty property, ValuePublicationPhase phase)
     {
         for (var scope = _inheritedPropagationScope; scope is not null; scope = scope.Previous)
         {
@@ -520,9 +518,11 @@ public partial class DependencyObject
                 var certificate = CaptureInheritedPropagationCertificate(property, phase, acceptedRevision);
                 scope.Record(property, certificate);
                 phase.InheritedPropagation = certificate;
-                break;
+                return;
             }
         }
+
+        phase.InheritedPropagation = CaptureInheritedPropagationCertificate(property, phase, 0);
     }
 
     /// <summary>Copies accepted old and new identities without resolving an application value provider.</summary>

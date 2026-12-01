@@ -126,7 +126,7 @@ public partial class RichTextBox
         var bottom = 0.0;
         foreach (var glyph in layout.Glyphs)
         {
-            var index = glyph.Text.Length == 0 ? -1 : session.IndexOfErrorAt(glyph.Start);
+            var index = glyph.HasText ? session.IndexOfErrorAt(glyph.Start) : -1;
             var bounds = GlyphRect(glyph);
             if (index == current && glyph.LineOrdinal == line && index >= 0)
             {

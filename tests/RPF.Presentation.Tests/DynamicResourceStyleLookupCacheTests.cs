@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 #if !NATIVE_WPF
 using System.Reflection;
+using System.Windows.Documents;
 
 namespace RPF.Presentation.Tests;
 
@@ -108,6 +109,34 @@ public sealed class DynamicResourceStyleLookupCacheTests
 
         await Assert.That(before).IsEqualTo(FirstTag);
         await Assert.That(inner.Tag).IsEqualTo(SecondTag);
+    }
+
+    /// <summary>Revalidates a content scope moved between two cached implicit style routes.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ContentStyleFollowsAParagraphMovedBetweenResourceOwners()
+    {
+        var first = new FlowDocument();
+        var second = new FlowDocument();
+        var firstStyle = new Style(typeof(Paragraph));
+        var secondStyle = new Style(typeof(Paragraph));
+        firstStyle.Setters.Add(new Setter(FrameworkContentElement.TagProperty, FirstTag));
+        secondStyle.Setters.Add(new Setter(FrameworkContentElement.TagProperty, SecondTag));
+        first.Resources[typeof(Paragraph)] = firstStyle;
+        second.Resources[typeof(Paragraph)] = secondStyle;
+        var paragraph = new Paragraph();
+        first.Blocks.Add(paragraph);
+        var before = paragraph.Tag;
+
+        _ = first.Blocks.Remove(paragraph);
+        second.Blocks.Add(paragraph);
+        var moved = paragraph.Tag;
+        _ = second.Blocks.Remove(paragraph);
+        first.Blocks.Add(paragraph);
+
+        await Assert.That(before).IsEqualTo(FirstTag);
+        await Assert.That(moved).IsEqualTo(SecondTag);
+        await Assert.That(paragraph.Tag).IsEqualTo(FirstTag);
     }
 
     /// <summary>A list view that shows a grid view, whose scroll viewer takes its style by a <c>DynamicResource</c>, lays out without excess work.</summary>

@@ -30,6 +30,9 @@ public sealed class ContainerVisualRenderingTests
     /// <summary>The individual layer and mask opacity.</summary>
     private const double HalfOpacity = 0.5;
 
+    /// <summary>The repeated renders in each allocation check.</summary>
+    private const int RenderCount = 32;
+
     /// <summary>Applies the transform and geometry clip before compositing opacity and the mask.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -60,5 +63,97 @@ public sealed class ContainerVisualRenderingTests
         await Assert.That(Math.Abs(inside.Alpha - ExpectedAlpha)).IsLessThanOrEqualTo(1);
         await Assert.That(bitmap.GetPixel((int)(OffsetX + (ClipExtent * ScaleFactor)) + SampleInset, (int)OffsetY + SampleInset).Alpha).IsEqualTo((byte)0);
         await Assert.That(bitmap.GetPixel(0, 0).Alpha).IsEqualTo((byte)0);
+    }
+
+    /// <summary>Calls a custom container's draw override under an ordinary grouping visual.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DerivedContainerStillRendersItsLocalDrawing()
+    {
+        var root = new ContainerVisual();
+        _ = root.Children.Add(new PaintedContainer());
+        using var bitmap = new SKBitmap(BitmapExtent, BitmapExtent);
+        using var canvas = new SKCanvas(bitmap);
+        canvas.Clear(SKColors.Transparent);
+        new SkiaVisualRenderer().Render(root, canvas);
+
+        await Assert.That(bitmap.GetPixel(SampleInset, SampleInset)).IsEqualTo(SKColors.Red);
+    }
+
+    /// <summary>Reuses the traversal path after a custom drawing callback throws.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task AFailedFrameDoesNotLeaveAVisualOnTheNextFramePath()
+    {
+        var root = new ContainerVisual();
+        var child = new PaintedContainer { FailNextDraw = true };
+        _ = root.Children.Add(child);
+        using var bitmap = new SKBitmap(BitmapExtent, BitmapExtent);
+        using var canvas = new SKCanvas(bitmap);
+        var renderer = new SkiaVisualRenderer();
+        await Assert.That(() => renderer.Render(root, canvas)).Throws<InvalidOperationException>();
+
+        renderer.Render(root, canvas);
+        renderer.Render(root, canvas);
+
+        await Assert.That(bitmap.GetPixel(SampleInset, SampleInset)).IsEqualTo(SKColors.Red);
+    }
+
+    /// <summary>Verifies an ordinary grouping visual avoids recording an empty drawing on repeat frames.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task PlainContainerAvoidsTheCustomRecordingCost()
+    {
+        using var bitmap = new SKBitmap(BitmapExtent, BitmapExtent);
+        using var canvas = new SKCanvas(bitmap);
+        var renderer = new SkiaVisualRenderer();
+        var plain = DrawAllocationBytes(renderer, new(), canvas);
+        var custom = DrawAllocationBytes(renderer, new EmptyContainer(), canvas);
+        await Assert.That(plain).IsLessThan(custom);
+    }
+
+    /// <summary>Measures managed allocations for a warmed grouping visual.</summary>
+    /// <param name="renderer">The reused renderer.</param>
+    /// <param name="visual">The grouping visual.</param>
+    /// <param name="canvas">The warmed canvas.</param>
+    /// <returns>The thread-local allocation growth over the sample.</returns>
+    private static long DrawAllocationBytes(SkiaVisualRenderer renderer, ContainerVisual visual, SKCanvas canvas)
+    {
+        for (var index = 0; index < RenderCount; index++)
+        {
+            renderer.Render(visual, canvas);
+        }
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var index = 0; index < RenderCount; index++)
+        {
+            renderer.Render(visual, canvas);
+        }
+
+        return GC.GetAllocatedBytesForCurrentThread() - before;
+    }
+
+    /// <summary>Represents a custom grouping visual with no local ink.</summary>
+    private sealed class EmptyContainer : ContainerVisual
+    {
+    }
+
+    /// <summary>Paints local ink through the virtual presentation entry point.</summary>
+    private sealed class PaintedContainer : ContainerVisual
+    {
+        /// <summary>Gets or sets whether the next draw fails.</summary>
+        internal bool FailNextDraw { get; set; }
+
+        /// <inheritdoc/>
+        public override void RenderDrawing(DrawingContext context)
+        {
+            if (FailNextDraw)
+            {
+                FailNextDraw = false;
+                throw new InvalidOperationException("custom drawing");
+            }
+
+            context.DrawRectangle(Brushes.Red, null, new(0, 0, BitmapExtent, BitmapExtent));
+        }
     }
 }

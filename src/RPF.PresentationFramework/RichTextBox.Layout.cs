@@ -26,6 +26,22 @@ public partial class RichTextBox
     /// <summary>Identifies the newest document layout invocation.</summary>
     private ulong _richLayoutInvocation;
 
+    /// <summary>Retains the properties needed by layout and interaction without storing each glyph's substring.</summary>
+    private enum GlyphTextKind
+    {
+        /// <summary>A glyph without text, such as a projected block separator.</summary>
+        Empty,
+
+        /// <summary>A glyph containing at least one non-whitespace character.</summary>
+        Text,
+
+        /// <summary>A glyph containing only spacing other than an explicit line break.</summary>
+        Whitespace,
+
+        /// <summary>An explicit carriage return, line feed or carriage return followed by a line feed.</summary>
+        LineBreak,
+    }
+
     /// <summary>Records the measured size of the user interface elements that block containers hold.</summary>
     /// <param name="box">The block box.</param>
     /// <param name="states">The recorded sizes.</param>
@@ -348,7 +364,25 @@ public partial class RichTextBox
         /// <summary>Recognizes a paragraph or line break.</summary>
         /// <param name="text">The text element.</param>
         /// <returns>Whether the element ends the line.</returns>
-        private static bool IsBreak(string text) => text is "\r\n" or "\r" or "\n";
+        private static bool IsBreak(ReadOnlySpan<char> text) => text is "\r\n" or "\r" or "\n";
+
+        /// <summary>Classifies an existing shaped slice without allocating its text.</summary>
+        /// <param name="text">The UTF-16 range represented by a glyph.</param>
+        /// <returns>The layout-relevant text properties.</returns>
+        private static GlyphTextKind ClassifyGlyphText(ReadOnlySpan<char> text)
+        {
+            if (text.IsEmpty)
+            {
+                return GlyphTextKind.Empty;
+            }
+
+            if (!text.IsWhiteSpace())
+            {
+                return GlyphTextKind.Text;
+            }
+
+            return IsBreak(text) ? GlyphTextKind.LineBreak : GlyphTextKind.Whitespace;
+        }
 
         /// <summary>Adds a partition edge only when it divides visible leaf content.</summary>
         /// <param name="edges">The local UTF-16 partition edges.</param>
@@ -382,13 +416,9 @@ public partial class RichTextBox
             for (var index = _glyphLineStart; index < _glyphs.Count; index++)
             {
                 var glyph = _glyphs[index];
-                _glyphs[index] = glyph with
-                {
-                    X = glyph.X + shift + extra,
-                    Height = _lineHeight,
-                    Width = glyph.Width + (string.IsNullOrWhiteSpace(glyph.Text) ? spacing : 0),
-                };
-                if (string.IsNullOrWhiteSpace(glyph.Text) && glyph.Text.Length > 0)
+                var space = glyph.IsWhitespace;
+                glyph.Align(shift, extra, _lineHeight, space ? spacing : 0);
+                if (space && glyph.HasText)
                 {
                     extra += spacing;
                 }
@@ -528,7 +558,7 @@ public partial class RichTextBox
                 var first = text[start..next];
                 if (IsBreak(first))
                 {
-                    AppendBreak(segment.Start + leafOffset + start, first.Length, segment.Element, face, terminalParagraph);
+                    AppendBreak(segment.Start + leafOffset + start, first.Length, segment.Element, terminalParagraph);
 
                     index++;
                     continue;
@@ -556,11 +586,10 @@ public partial class RichTextBox
         /// <param name="start">The editor UTF-16 offset.</param>
         /// <param name="length">The projected break length.</param>
         /// <param name="element">The owning leaf or paragraph.</param>
-        /// <param name="face">The captured font face.</param>
         /// <param name="terminalParagraph">Whether this is the final paragraph break.</param>
-        private void AppendBreak(int start, int length, Documents.TextElement element, Typeface face, bool terminalParagraph)
+        private void AppendBreak(int start, int length, Documents.TextElement element, bool terminalParagraph)
         {
-            _glyphs.Add(new(start, length, string.Empty, _x, _y, 1, _lineHeight, element, face, _lineOrdinal, false));
+            _glyphs.Add(new(start, length, GlyphTextKind.Empty, _x, _y, 1, _lineHeight, element, _lineOrdinal, false));
             if (terminalParagraph)
             {
                 return;
@@ -603,7 +632,7 @@ public partial class RichTextBox
 
             if (element is Documents.InlineUIContainer)
             {
-                _glyphs.Add(new(start, text.Length, text, _x, _y, size.Width, _lineHeight, element, face, _lineOrdinal, false));
+                _glyphs.Add(new(start, text.Length, ClassifyGlyphText(text), _x, _y, size.Width, _lineHeight, element, _lineOrdinal, false));
             }
             else
             {
@@ -634,13 +663,12 @@ public partial class RichTextBox
                 var glyph = new RichGlyph(
                     start + cluster.Start,
                     cluster.Length,
-                    text.Substring(cluster.Start, cluster.Length),
+                    ClassifyGlyphText(text.AsSpan(cluster.Start, cluster.Length)),
                     _x + cluster.X,
                     _y,
                     cluster.Width,
                     _lineHeight,
                     element,
-                    face,
                     _lineOrdinal,
                     cluster.IsRightToLeft);
                 _glyphs.Add(glyph);
@@ -683,7 +711,8 @@ public partial class RichTextBox
             var lastText = GetLastTextGlyphIndex();
             for (var index = _glyphLineStart; index < lastText; index++)
             {
-                if (string.IsNullOrWhiteSpace(_glyphs[index].Text) && _glyphs[index].Text.Length > 0)
+                var glyph = _glyphs[index];
+                if (glyph.HasText && glyph.IsWhitespace)
                 {
                     spaces++;
                 }
@@ -710,7 +739,7 @@ public partial class RichTextBox
         {
             for (var index = _glyphs.Count - 1; index >= _glyphLineStart; index--)
             {
-                if (!string.IsNullOrWhiteSpace(_glyphs[index].Text))
+                if (!_glyphs[index].IsWhitespace)
                 {
                     return index;
                 }
@@ -725,7 +754,7 @@ public partial class RichTextBox
             for (var index = _glyphs.Count - 1; index >= _glyphLineStart; index--)
             {
                 var glyph = _glyphs[index];
-                if (glyph.Text.Length == 0 || !string.IsNullOrWhiteSpace(glyph.Text))
+                if (!glyph.HasText || !glyph.IsWhitespace)
                 {
                     break;
                 }
@@ -735,30 +764,80 @@ public partial class RichTextBox
         }
     }
 
-    /// <summary>Provides RichGlyph.</summary>
+    /// <summary>Stores layout and pointer data for one shaped glyph.</summary>
     /// <param name = "Start">The Start value.</param>
     /// <param name = "Length">The Length value.</param>
-    /// <param name = "Text">The Text value.</param>
+    /// <param name = "TextKind">The layout-relevant glyph text properties.</param>
     /// <param name = "X">The X value.</param>
     /// <param name = "Y">The Y value.</param>
     /// <param name = "Width">The Width value.</param>
     /// <param name = "Height">The Height value.</param>
     /// <param name = "Element">The Element value.</param>
-    /// <param name = "Face">The Face value.</param>
     /// <param name = "LineOrdinal">The visual line identity.</param>
     /// <param name = "IsRightToLeft">The IsRightToLeft value.</param>
     private sealed record RichGlyph(
         int Start,
         int Length,
-        string Text,
+        GlyphTextKind TextKind,
         double X,
         double Y,
         double Width,
         double Height,
         Documents.TextElement Element,
-        Typeface Face,
         int LineOrdinal,
-        bool IsRightToLeft);
+        bool IsRightToLeft)
+    {
+        /// <summary>The current horizontal origin during layout.</summary>
+        private double _x = X;
+
+        /// <summary>The current vertical origin during layout.</summary>
+        private double _y = Y;
+
+        /// <summary>The current glyph width during layout.</summary>
+        private double _width = Width;
+
+        /// <summary>The current line height during layout.</summary>
+        private double _height = Height;
+
+        /// <summary>Gets the horizontal position.</summary>
+        public double X => _x;
+
+        /// <summary>Gets the vertical position.</summary>
+        public double Y => _y;
+
+        /// <summary>Gets the arranged width.</summary>
+        public double Width => _width;
+
+        /// <summary>Gets the arranged line height.</summary>
+        public double Height => _height;
+
+        /// <summary>Gets whether this glyph contains text.</summary>
+        internal bool HasText => TextKind != GlyphTextKind.Empty;
+
+        /// <summary>Gets whether this glyph contains no non-whitespace characters.</summary>
+        internal bool IsWhitespace => TextKind != GlyphTextKind.Text;
+
+        /// <summary>Applies line alignment before this glyph is published.</summary>
+        /// <param name="shift">The line alignment shift.</param>
+        /// <param name="spacing">The accumulated word spacing before this glyph.</param>
+        /// <param name="height">The final line height.</param>
+        /// <param name="addedWidth">The justification space added to this glyph.</param>
+        internal void Align(double shift, double spacing, double height, double addedWidth)
+        {
+            _x = _x + shift + spacing;
+            _height = height;
+            _width += addedWidth;
+        }
+
+        /// <summary>Moves this unpublished glyph from paragraph space to document space.</summary>
+        /// <param name="offsetX">The paragraph content's horizontal origin.</param>
+        /// <param name="offsetY">The paragraph content's vertical origin.</param>
+        internal void Translate(double offsetX, double offsetY)
+        {
+            _x += offsetX;
+            _y += offsetY;
+        }
+    }
 
     /// <summary>Provides RichChunk.</summary>
     /// <param name = "Text">The Text value.</param>

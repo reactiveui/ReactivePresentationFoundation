@@ -183,11 +183,11 @@ internal sealed class TextSymbolSnapshot
                 _ = result.Append(symbol.Character);
             }
             else if (symbol.Context == TextPointerContext.EmbeddedElement ||
-                (symbol.Context == TextPointerContext.ElementEnd && symbol.Owner is InlineUIContainer { Child: null }))
+                (symbol.Context == TextPointerContext.ElementEnd && symbol.Target is InlineUIContainer { Child: null }))
             {
                 _ = result.Append('\uFFFC');
             }
-            else if (symbol.Context == TextPointerContext.ElementEnd && symbol.Owner is Paragraph or LineBreak)
+            else if (symbol.Context == TextPointerContext.ElementEnd && symbol.Target is Paragraph or LineBreak)
             {
                 _ = result.Append("\r\n");
             }
@@ -219,12 +219,7 @@ internal sealed class TextSymbolSnapshot
         }
 
         var symbol = _symbols[index];
-        return symbol.Context switch
-        {
-            TextPointerContext.Text => null,
-            TextPointerContext.EmbeddedElement => symbol.Child,
-            _ => symbol.Owner,
-        };
+        return symbol.Context == TextPointerContext.Text ? null : symbol.Target;
     }
 
     /// <summary>Gets an adjacent or containing run.</summary>
@@ -235,7 +230,7 @@ internal sealed class TextSymbolSnapshot
     {
         var index = direction == LogicalDirection.Forward ? offset : offset - 1;
         return index >= 0 && index < SymbolCount && _symbols[index].Context == TextPointerContext.Text
-            ? (Run)_symbols[index].Owner
+            ? (Run)_symbols[index].Target
             : _parents[offset] as Run;
     }
 
@@ -346,7 +341,12 @@ internal sealed class TextSymbolSnapshot
     /// <param name="other">The other snapshot.</param>
     /// <param name="otherOffset">The other symbol.</param>
     /// <returns>Whether symbol identity and content match.</returns>
-    internal bool HasSameSymbol(int offset, TextSymbolSnapshot other, int otherOffset) => _symbols[offset] == other._symbols[otherOffset];
+    internal bool HasSameSymbol(int offset, TextSymbolSnapshot other, int otherOffset)
+    {
+        var symbol = _symbols[offset];
+        return symbol == other._symbols[otherOffset] &&
+            (symbol.Context != TextPointerContext.EmbeddedElement || ReferenceEquals(_parents[offset], other._parents[otherOffset]));
+    }
 
     /// <summary>Tests caret legality in the represented flow tree.</summary>
     /// <param name="offset">The boundary.</param>
@@ -767,7 +767,7 @@ internal sealed class TextSymbolSnapshot
         }
 
         var start = SymbolCount;
-        AppendSymbol(new(TextPointerContext.ElementStart, element, null, default), element, 0);
+        AppendSymbol(new(element, TextPointerContext.ElementStart), element, 0);
         var contentStart = SymbolCount;
         AppendContent(element);
         var contentEnd = SymbolCount;
@@ -777,7 +777,7 @@ internal sealed class TextSymbolSnapshot
             projected = NewlineLength;
         }
 
-        AppendSymbol(new(TextPointerContext.ElementEnd, element, null, default), parent, projected);
+        AppendSymbol(new(element, TextPointerContext.ElementEnd), parent, projected);
         _elements.Add(element, new(start, contentStart, contentEnd, SymbolCount));
     }
 
@@ -797,7 +797,7 @@ internal sealed class TextSymbolSnapshot
 
             foreach (var character in text)
             {
-                AppendSymbol(new(TextPointerContext.Text, run, null, character), run, 1);
+                AppendSymbol(new(run, TextPointerContext.Text, character), run, 1);
             }
 
             if (run.EditingSplitChild is { } splitChild)
@@ -810,7 +810,7 @@ internal sealed class TextSymbolSnapshot
 
         if (element is InlineUIContainer { Child: { } child })
         {
-            AppendSymbol(new(TextPointerContext.EmbeddedElement, element, child, default), element, 1);
+            AppendSymbol(new(child, TextPointerContext.EmbeddedElement), element, 1);
             return;
         }
 
@@ -831,25 +831,25 @@ internal sealed class TextSymbolSnapshot
         _ = _accessTextRuns.Add(run);
         for (var index = 0; index < marker; index++)
         {
-            AppendSymbol(new(TextPointerContext.Text, run, null, text[index]), run, 1);
+            AppendSymbol(new(run, TextPointerContext.Text, text[index]), run, 1);
         }
 
         var start = SymbolCount;
-        AppendSymbol(new(TextPointerContext.ElementStart, mnemonic, null, default), mnemonic, 0);
+        AppendSymbol(new(mnemonic, TextPointerContext.ElementStart), mnemonic, 0);
         var contentStart = SymbolCount;
         var key = text.Substring(marker + 1, length);
         _texts.Add(mnemonic, key);
         for (var index = 0; index < key.Length; index++)
         {
-            AppendSymbol(new(TextPointerContext.Text, mnemonic, null, key[index], index == 0), mnemonic, index == 0 ? MarkedCharacterLength : 1);
+            AppendSymbol(new(mnemonic, TextPointerContext.Text, key[index], index == 0), mnemonic, index == 0 ? MarkedCharacterLength : 1);
         }
 
         var contentEnd = SymbolCount;
-        AppendSymbol(new(TextPointerContext.ElementEnd, mnemonic, null, default), run, 0);
+        AppendSymbol(new(mnemonic, TextPointerContext.ElementEnd), run, 0);
         _elements.Add(mnemonic, new(start, contentStart, contentEnd, SymbolCount));
         for (var index = marker + 1 + length; index < text.Length; index++)
         {
-            AppendSymbol(new(TextPointerContext.Text, run, null, text[index]), run, 1);
+            AppendSymbol(new(run, TextPointerContext.Text, text[index]), run, 1);
         }
     }
 
@@ -872,10 +872,9 @@ internal sealed class TextSymbolSnapshot
     internal readonly record struct ElementOffsets(int ElementStart, int ContentStart, int ContentEnd, int ElementEnd);
 
     /// <summary>Captures one immutable structural or text symbol.</summary>
+    /// <param name="Target">The logical owner, or the embedded child whose owner is in the parent sequence.</param>
     /// <param name="Context">The category.</param>
-    /// <param name="Owner">The logical owner.</param>
-    /// <param name="Child">The embedded child.</param>
     /// <param name="Character">The UTF-16 character.</param>
     /// <param name="RetainsMnemonicMarker">Whether the range projection retains the access-key marker before this character.</param>
-    private readonly record struct Symbol(TextPointerContext Context, TextElement Owner, DependencyObject? Child, char Character, bool RetainsMnemonicMarker = false);
+    private readonly record struct Symbol(DependencyObject Target, TextPointerContext Context, char Character = default, bool RetainsMnemonicMarker = false);
 }

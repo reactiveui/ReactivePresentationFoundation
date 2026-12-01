@@ -80,6 +80,29 @@ public sealed class RichTextBoxTextIndentLayoutTests
         await Assert.That(actual.Continuation.X).IsEqualTo(baseline.Continuation.X);
     }
 
+    /// <summary>Keeps later layout passes from translating glyphs in an already published layout.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ParagraphTranslationDoesNotAccumulateAcrossLayoutPasses()
+    {
+        var positions = await OnLayoutThread(static () =>
+        {
+            Run run = new(TestWord);
+            Paragraph paragraph = new(run) { Margin = new(Indentation), TextAlignment = TextAlignment.Center };
+            RichTextBox editor = new(new FlowDocument(paragraph) { FontSize = DocumentFontSize }) { Width = EditorWidth, Height = EditorHeight };
+            Layout(editor);
+            var first = run.ContentStart.GetCharacterRect(LogicalDirection.Forward);
+            editor.Width = EditorWidth + Indentation;
+            Layout(editor);
+            var wider = run.ContentStart.GetCharacterRect(LogicalDirection.Forward);
+            editor.Width = EditorWidth;
+            Layout(editor);
+            return (First: first, Wider: wider, Restored: run.ContentStart.GetCharacterRect(LogicalDirection.Forward));
+        });
+        await Assert.That(positions.Wider.X).IsGreaterThan(positions.First.X);
+        await Assert.That(positions.Restored).IsEqualTo(positions.First);
+    }
+
     /// <summary>Keeps naturally wrapped lines and embedded controls outside first-line indentation.</summary>
     /// <param name="longToken">Whether the content has no word-break opportunities.</param>
     /// <param name="embedded">Whether the paragraph starts with an inline control.</param>

@@ -21,6 +21,9 @@ public sealed partial class SkiaVisualRenderer
     /// <summary>Caches native image handles for the lifetime of each raw pixel snapshot.</summary>
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<RgbaBitmapSource, SKImage> RgbaImages = new();
 
+    /// <summary>The empty traversal path retained between frames, when no other render is borrowing it.</summary>
+    private HashSet<Visual>? _spareVisualPath;
+
     /// <summary>Performs the render operation.</summary>
     /// <param name = "visual">The visual value.</param>
     /// <param name = "canvas">The canvas value.</param>
@@ -36,9 +39,10 @@ public sealed partial class SkiaVisualRenderer
         var rootMatrix = canvas.TotalMatrix;
         _rootScale = (MathF.Sqrt((rootMatrix.ScaleX * rootMatrix.ScaleX) + (rootMatrix.SkewY * rootMatrix.SkewY)),
             MathF.Sqrt((rootMatrix.SkewX * rootMatrix.SkewX) + (rootMatrix.ScaleY * rootMatrix.ScaleY)));
-        if (_visualBrushDepth == 0)
+        var ownsPath = _visualBrushDepth == 0;
+        if (ownsPath)
         {
-            _activeVisuals = null;
+            _activeVisuals = Interlocked.Exchange(ref _spareVisualPath, null);
         }
 
         try
@@ -47,9 +51,14 @@ public sealed partial class SkiaVisualRenderer
         }
         finally
         {
+            var usedPath = _activeVisuals;
             _activeVisuals = previousPath;
             _activeRenderer = previousRenderer;
             _rootScale = previousScale;
+            if (ownsPath && usedPath is { Count: 0 })
+            {
+                _ = Interlocked.CompareExchange(ref _spareVisualPath, usedPath, null);
+            }
         }
     }
 
@@ -59,9 +68,9 @@ public sealed partial class SkiaVisualRenderer
     /// <returns>Whether the child was rendered.</returns>
     private static bool IsEmbeddedVisual(IReadOnlyList<DrawCommand> commands, Visual visual)
     {
-        foreach (var command in commands)
+        for (var index = 0; index < commands.Count; index++)
         {
-            if (command is VisualDrawCommand embedded && ReferenceEquals(embedded.Visual, visual))
+            if (commands[index] is VisualDrawCommand embedded && ReferenceEquals(embedded.Visual, visual))
             {
                 return true;
             }
@@ -679,6 +688,17 @@ public sealed partial class SkiaVisualRenderer
         if (prepared is not null)
         {
             RenderRecordedContent(visual, canvas, prepared);
+            return;
+        }
+
+        if (visual.GetType() == typeof(ContainerVisual) && visual.DrawingChildren is List<Visual> children)
+        {
+            // A plain group has no local drawing. Keep the list's versioned traversal without boxing its enumerator.
+            foreach (var child in children)
+            {
+                RenderVisual(child, canvas);
+            }
+
             return;
         }
 

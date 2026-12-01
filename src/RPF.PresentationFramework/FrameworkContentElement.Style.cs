@@ -72,6 +72,12 @@ public partial class FrameworkContentElement
     /// <summary>Gets a value indicating whether a binding of a setter of the style of this element looks for its source in the tree.</summary>
     internal bool HasTreeStyleBindings => _contentStyleBindings is { Count: > 0 } followed && StyleBindingProxy.UsesTreeSource(followed.Keys);
 
+    /// <summary>Gets the reusable weak identity for resource walks through this content element.</summary>
+    internal WeakReference<DependencyObject> ResourceScopeIdentity
+    {
+        get => field ??= new(this);
+    }
+
     /// <summary>Finds the sources of the bindings of this element that look for them in the tree again, after it or an element above it moved.</summary>
     internal void ResolveContentStyleBindingsAgain()
     {

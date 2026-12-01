@@ -53,6 +53,25 @@ public sealed class TextPointerSymbolTests
         await Assert.That(run.ContentStart.Paragraph).IsEqualTo(paragraph);
     }
 
+    /// <summary>Keeps the container and child distinct across a rebuilt symbol snapshot.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ReplacingAnEmbeddedChildKeepsTheContainerAtTheBoundary()
+    {
+        var child = new Border();
+        var container = new InlineUIContainer(child);
+        _ = new FlowDocument(new Paragraph(container));
+        var start = container.ContentStart;
+        var before = start.GetAdjacentElement(LogicalDirection.Forward);
+        var replacement = new Border();
+        container.Child = replacement;
+
+        await Assert.That(before).IsSameReferenceAs(child);
+        await Assert.That(start.Parent).IsSameReferenceAs(container);
+        await Assert.That(start.GetAdjacentElement(LogicalDirection.Forward)).IsSameReferenceAs(replacement);
+        await Assert.That(container.ContentEnd.GetAdjacentElement(LogicalDirection.Backward)).IsSameReferenceAs(replacement);
+    }
+
     /// <summary>Verifies boundary gravity and context traversal through an entire text run.</summary>
     /// <returns>The asynchronous test.</returns>
     [Test]

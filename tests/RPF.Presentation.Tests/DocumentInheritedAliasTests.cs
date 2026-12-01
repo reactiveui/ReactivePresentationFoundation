@@ -157,6 +157,29 @@ public sealed class DocumentInheritedAliasTests
         await Assert.That(changes.Count).IsEqualTo(0);
     }
 
+    /// <summary>Starts new accepted inheritance history after a failed intermediate notification.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task FailedInheritanceNotificationDoesNotPoisonTheNextChange()
+    {
+        var run = new Run("text");
+        var span = new Span(run);
+        var owner = new ContentControl { DataContext = FirstContext, Content = span };
+        var changes = new List<DependencyPropertyChangedEventArgs>();
+        run.DataContextChanged += (_, args) => changes.Add(args);
+        DependencyPropertyChangedEventHandler fail = static (_, _) => throw new InvalidOperationException("span");
+        span.DataContextChanged += fail;
+        await Assert.That(() => owner.DataContext = "interrupted").Throws<InvalidOperationException>();
+        span.DataContextChanged -= fail;
+
+        owner.DataContext = WinningContext;
+
+        await Assert.That(changes.Count).IsEqualTo(1);
+        await Assert.That(changes[0].OldValue).IsEqualTo("interrupted");
+        await Assert.That(changes[0].NewValue).IsEqualTo(WinningContext);
+        await Assert.That(run.DataContext).IsEqualTo(WinningContext);
+    }
+
     /// <summary>Promoted formatting snapshots refresh without requiring a prior formatting observer or Core entry.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

@@ -15,6 +15,9 @@ public partial class FrameworkElement
     /// <summary>Caches implicit selection while its resource and ownership scopes remain current.</summary>
     private ResourceStyleSelectionCache? _resourceStyleSelection;
 
+    /// <summary>The reusable weak identity for resource walks through this element.</summary>
+    private WeakReference<DependencyObject>? _resourceScopeIdentity;
+
     /// <summary>Prevents implicit refresh from retiring a pending local resource-style admission.</summary>
     private bool _admittingResourceStyle;
 
@@ -245,6 +248,9 @@ public partial class FrameworkElement
         /// <summary>Marks a scope whose style comes from an expression that can change without a new resolution.</summary>
         private const ulong UncacheableStyleExpression = ulong.MaxValue;
 
+        /// <summary>The absent local value is a permanent identity shared by all unset style scopes.</summary>
+        private static readonly WeakReference<object> UnsetStyle = new(DependencyProperty.UnsetValue);
+
         /// <summary>The dictionary generation at capture time.</summary>
         private readonly long _resourceVersion = ResourceDictionary.GetVersion();
 
@@ -264,7 +270,7 @@ public partial class FrameworkElement
             {
                 var local = current.ReadLocalStorageValue(StyleProperty);
                 var template = GetResourceLookupTemplate(owner, current, StyleProperty);
-                _scopes.Add((new(current), GetParentVersion(current), local is null ? null : new(local), template is null ? null : new(template), ReadStyleExpressionRevision(current)));
+                _scopes.Add((ScopeIdentity(current), GetParentVersion(current), StyleIdentity(local), template is null ? null : new(template), ReadStyleExpressionRevision(current)));
             }
 
             _boundary = boundary;
@@ -295,6 +301,29 @@ public partial class FrameworkElement
             }
 
             return true;
+        }
+
+        /// <summary>Captures a scope without extending its lifetime.</summary>
+        /// <param name="owner">The resource scope.</param>
+        /// <returns>The reusable weak identity when the owner supports it.</returns>
+        private static WeakReference<DependencyObject> ScopeIdentity(DependencyObject owner) => owner switch
+        {
+            FrameworkElement element => element._resourceScopeIdentity ??= new(owner),
+            FrameworkContentElement content => content.ResourceScopeIdentity,
+            _ => new(owner),
+        };
+
+        /// <summary>Captures the raw local identity, including the distinct null and unset states.</summary>
+        /// <param name="style">The raw local style value.</param>
+        /// <returns>The weak style identity, or null for an explicit null value.</returns>
+        private static WeakReference<object>? StyleIdentity(object? style)
+        {
+            if (style is null)
+            {
+                return null;
+            }
+
+            return ReferenceEquals(style, DependencyProperty.UnsetValue) ? UnsetStyle : new(style);
         }
 
         /// <summary>

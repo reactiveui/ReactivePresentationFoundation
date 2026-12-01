@@ -161,7 +161,7 @@ public partial class RichTextBox
     /// <returns>Whether the captured source remains current.</returns>
     private static bool DrawDecorations(DrawingContext drawingContext, RichGlyph glyph, Rect rectangle, Func<bool> isCurrent)
     {
-        if (glyph.Text.Length == 0)
+        if (!glyph.HasText)
         {
             return isCurrent();
         }
@@ -234,7 +234,7 @@ public partial class RichTextBox
     /// <returns>The logical insertion offset.</returns>
     private static int FindGlyphOffset(RichGlyph glyph, double x)
     {
-        if (glyph.Text.Length == 0)
+        if (!glyph.HasText)
         {
             return glyph.Start;
         }

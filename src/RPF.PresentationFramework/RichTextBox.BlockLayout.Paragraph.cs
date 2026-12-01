@@ -149,7 +149,8 @@ public partial class RichTextBox
             foreach (var glyph in builder.Glyphs)
             {
                 next = AppendBatches(batches, next, glyph.Start);
-                _glyphs.Add(glyph with { X = glyph.X + offsetX, Y = glyph.Y + offsetY });
+                glyph.Translate(offsetX, offsetY);
+                _glyphs.Add(glyph);
             }
 
             _ = AppendBatches(batches, next, int.MaxValue);

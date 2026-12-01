@@ -33,7 +33,7 @@ public partial class RichTextBox
     /// <returns>Whether the captured source remains current.</returns>
     private static bool DrawHighlight(DrawingContext drawingContext, HighlightSpan[] spans, RichGlyph glyph, Rect rectangle, Func<bool> isCurrent)
     {
-        if (spans.Length == 0 || glyph.Text is "\r\n" or "\r" or "\n")
+        if (spans.Length == 0 || glyph.TextKind == GlyphTextKind.LineBreak)
         {
             return true;
         }
