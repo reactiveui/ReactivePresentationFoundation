@@ -63,7 +63,7 @@ public partial class TextBlock
     /// <param name="fragment">The fragment.</param>
     /// <returns>Whether the fragment is interior white space.</returns>
     private static bool IsInlineJustificationSpace(InlineLayoutLine line, InlineLayoutFragment fragment) =>
-        fragment.Text is { } text && fragment.Start > line.Start && fragment.End < line.End && text.Text.AsSpan().IndexOfAnyExcept(' ', '　') < 0;
+        fragment.Text is { } text && fragment.Start > line.Start && fragment.End < line.End && text.Text.AsSpan().IndexOfAnyExcept(' ', '\u3000') < 0;
 
     /// <summary>Widens the interior spaces of a line so that it fills the content width, as WPF justifies Latin text.</summary>
     /// <param name="line">The line.</param>

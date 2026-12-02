@@ -12,7 +12,7 @@ public sealed class Localization
             CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("fr-FR");
             var converter = new TextDecorationCollectionConverter();
             Check(() => converter.ConvertFrom(42), "Type de l'objet transmis à 'ConvertFrom' non valide.", "input");
-            Check(() => TextDecorationCollectionConverter.ConvertFromString("unknown"), "La chaîne TextDecorationCollection demandée n'est pas valide : 'unknown'.", null);
+            Check(() => TextDecorationCollectionConverter.ConvertFromString("unknown"), "La chaîne TextDecorationCollection demandée n'est pas valide\u00A0: 'unknown'.", null);
             Check(() => new TextDecorationCollection(new TextDecoration[] { null! }), "Impossible d'ajouter la valeur null à la collection.", null);
         }
         finally { CultureInfo.CurrentUICulture = previous; }

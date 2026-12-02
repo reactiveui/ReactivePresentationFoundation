@@ -170,8 +170,8 @@ internal static partial class FileDialogApplicationProbe
                 _acceptPath = Path.Combine(root, name);
                 var french = frenchChoice || CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fr";
                 _expectedPrompt = creating
-                    ? french ? $"'{_acceptPath}' n'existe pas.\nVoulez-vous le créer ?" : $"'{_acceptPath}' does not exist.\nDo you want to create it?"
-                    : french ? $"'{_acceptPath}' existe déjà.\nVoulez-vous le remplacer ?" : $"'{_acceptPath}' already exists.\nDo you want to replace it?";
+                    ? french ? $"'{_acceptPath}' n'existe pas.\nVoulez-vous le créer\u00A0?" : $"'{_acceptPath}' does not exist.\nDo you want to create it?"
+                    : french ? $"'{_acceptPath}' existe déjà.\nVoulez-vous le remplacer\u00A0?" : $"'{_acceptPath}' already exists.\nDo you want to replace it?";
                 _promptSubmitted = false;
                 _promptAcknowledged = false;
                 _selectionSet = false;

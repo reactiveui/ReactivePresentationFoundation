@@ -177,7 +177,7 @@ public partial class TextBox
     /// <param name="line">The visual line.</param>
     /// <returns>Whether justification widens the run.</returns>
     private bool IsJustificationSpace(in TextBoxRun run, TextBoxVisualLine line) =>
-        run.Start > line.Start && run.End < line.End && EditingText.AsSpan(run.Start, run.Length).IndexOfAnyExcept(' ', '　') < 0;
+        run.Start > line.Start && run.End < line.End && EditingText.AsSpan(run.Start, run.Length).IndexOfAnyExcept(' ', '\u3000') < 0;
 
     /// <summary>Assigns positions in visual order from the leading edge, after the alignment offset.</summary>
     /// <param name="runs">The runs in logical order.</param>

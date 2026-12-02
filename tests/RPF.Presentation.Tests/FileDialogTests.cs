@@ -96,7 +96,7 @@ public sealed class FileDialogTests
     /// <returns>The assertion task.</returns>
     [Test]
     [Arguments("en-US", "'{0}' does not exist.\nDo you want to create it?", "'{0}' already exists.\nDo you want to replace it?")]
-    [Arguments("fr-FR", "'{0}' n'existe pas.\nVoulez-vous le créer ?", "'{0}' existe déjà.\nVoulez-vous le remplacer ?")]
+    [Arguments("fr-FR", "'{0}' n'existe pas.\nVoulez-vous le créer\u00A0?", "'{0}' existe déjà.\nVoulez-vous le remplacer\u00A0?")]
     public async Task SaveConfirmationsUseWpfResources(string culture, string createTemplate, string overwriteTemplate)
     {
         var directory = Directory.CreateTempSubdirectory("rpf-save-prompt-");
