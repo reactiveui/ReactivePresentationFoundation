@@ -22,7 +22,7 @@
     <PackageVersion Include="ReactiveUI.Primitives" Version="10.4.0" />
     <PackageVersion Include="AngleSharp" Version="1.11.0" />
     <PackageVersion Include="TUnit" Version="1.90.1" Condition="'$(RPFRelativeSourceOracle)' != 'True'" />
-    <PackageVersion Include="TUnit" Version="1.87.12" Condition="'$(RPFRelativeSourceOracle)' == 'True'" />
+    <PackageVersion Include="TUnit" Version="1.88.0" Condition="'$(RPFRelativeSourceOracle)' == 'True'" />
     <PackageVersion Include="SafeSign.Signing" Version="1.2.0" />
     <PackageVersion Include="SafeSign.Providers" Version="1.2.0" />
     <PackageVersion Include="Tmds.DBus.Protocol" Version="0.95.2" />
