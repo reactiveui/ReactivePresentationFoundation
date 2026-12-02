@@ -22,7 +22,7 @@ internal static class XmpMetadataWriter
     private const int DefaultPadding = 2048;
 
     /// <summary>The packet header, with the byte order mark the XMP specification requires.</summary>
-    private const string PacketHeader = "<?xpacket begin=\"﻿\" id=\"W5M0MpCehiHzreSzNTczkc9d\"?>\n";
+    private const string PacketHeader = "<?xpacket begin=\"\uFEFF\" id=\"W5M0MpCehiHzreSzNTczkc9d\"?>\n";
 
     /// <summary>The packet trailer of a writable packet.</summary>
     private const string PacketTrailer = "<?xpacket end=\"w\"?>";

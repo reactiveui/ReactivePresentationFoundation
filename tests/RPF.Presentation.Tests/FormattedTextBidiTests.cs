@@ -57,7 +57,7 @@ public sealed class FormattedTextBidiTests
     [Arguments("a!א", false, "0 1 2")]
     [Arguments("a!א", true, "2 1 0")]
     [Arguments("א(ב)ג", false, "4 3 2 1 0")]
-    [Arguments("a‮bc‬", false, "0 1 3 2 4")]
+    [Arguments("a\u202Ebc\u202C", false, "0 1 3 2 4")]
     [Arguments("abc ", true, "3 0 1 2")]
     [Arguments("א 1.5 ב", false, "6 5 2 3 4 1 0")]
     [Arguments("אְb", false, "1 0 2")]

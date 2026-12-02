@@ -14,7 +14,7 @@ internal static class TextEditorWordBreaker
     private const char RightSingleQuotation = '’';
 
     /// <summary>Defines the soft hyphen that does not break a word.</summary>
-    private const char SoftHyphen = '­';
+    private const char SoftHyphen = '\u00AD';
 
     /// <summary>Defines the first kana character.</summary>
     private const char KanaStart = '぀';

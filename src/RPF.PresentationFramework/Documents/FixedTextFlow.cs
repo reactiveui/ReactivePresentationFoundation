@@ -130,7 +130,7 @@ internal static class FixedTextFlow
     /// <summary>Gets whether a character is a hyphen or a dash that a word can break at.</summary>
     /// <param name="target">The character.</param>
     /// <returns>True for the hyphens and dashes of Unicode and the soft hyphen.</returns>
-    private static bool IsHyphen(char target) => target is '-' or '‐' or '‑' or '‒' or '–' or '−' or '­';
+    private static bool IsHyphen(char target) => target is '-' or '‐' or '‑' or '‒' or '–' or '−' or '\u00AD';
 
     /// <summary>Decides whether the text of the second run needs a space after the text of the first.</summary>
     /// <param name="previous">The first run.</param>

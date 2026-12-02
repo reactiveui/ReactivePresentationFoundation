@@ -278,8 +278,8 @@ public sealed class LocalizedResourceTests
     /// <returns>The assertions.</returns>
     [Test]
     [Arguments("en-US", "'{0}' does not exist.\nDo you want to create it?", "'{0}' already exists.\nDo you want to replace it?")]
-    [Arguments("fr-FR", "'{0}' n'existe pas.\nVoulez-vous le créer ?", "'{0}' existe déjà.\nVoulez-vous le remplacer ?")]
-    [Arguments("fr-CA", "'{0}' n'existe pas.\nVoulez-vous le créer ?", "'{0}' existe déjà.\nVoulez-vous le remplacer ?")]
+    [Arguments("fr-FR", "'{0}' n'existe pas.\nVoulez-vous le créer\u00A0?", "'{0}' existe déjà.\nVoulez-vous le remplacer\u00A0?")]
+    [Arguments("fr-CA", "'{0}' n'existe pas.\nVoulez-vous le créer\u00A0?", "'{0}' existe déjà.\nVoulez-vous le remplacer\u00A0?")]
     [Arguments("ja-JP", "'{0}' は存在しません。\n作成しますか?", "'{0}' は既に存在します。\n置き換えますか?")]
     public async Task SavePromptsUseUiCulture(string culture, string createTemplate, string overwriteTemplate)
     {

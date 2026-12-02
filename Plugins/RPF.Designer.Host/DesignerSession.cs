@@ -255,7 +255,7 @@ public sealed partial class DesignerSession
         XDocument original;
         try
         {
-            original = XDocument.Parse(request.Xaml.TrimStart('﻿'), LoadOptions.SetLineInfo);
+            original = XDocument.Parse(request.Xaml.TrimStart('\uFEFF'), LoadOptions.SetLineInfo);
         }
         catch (XmlException error)
         {
