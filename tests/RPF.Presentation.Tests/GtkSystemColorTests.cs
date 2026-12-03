@@ -77,6 +77,8 @@ public sealed class GtkSystemColorTests
     {
         var type = typeof(SystemColors).Assembly.GetType("RPF.Presentation.GtkSystemColorRoles", throwOnError: true)!;
         var method = type.GetMethod(nameof(Capture), BindingFlags.Static | BindingFlags.NonPublic)!;
-        return method.CreateDelegate<Func<Func<string, Color?>, Dictionary<string, Color>>>()(lookup);
+        var colors = new Dictionary<string, Color>(StringComparer.Ordinal);
+        method.CreateDelegate<Action<Func<string, Color?>, Dictionary<string, Color>>>()(lookup, colors);
+        return colors;
     }
 }
