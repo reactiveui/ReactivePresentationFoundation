@@ -4,7 +4,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 // Adapted from dotnet/wpf v10.0.0; retained source and license:
-// validation/SelectionChangedEventArgsParityV1260/Guidance.
+// validation/COHORTS.md (cohort SelectionChangedEventArgsParityV1260); license: third-party/dotnet-wpf/LICENSE.TXT.
 using System.Collections;
 using System.Diagnostics.CodeAnalysis;
 

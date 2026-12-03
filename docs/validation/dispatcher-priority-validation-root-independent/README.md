@@ -57,9 +57,9 @@ explicit source-copy and complete payload verification exits 0. It is not an act
 failure or a reason to rerun passing product checks.
 
 `run.sh.txt` records the commands. Reusable C# fixtures/readers are in
-[DispatcherPriorityValidation](../../../validation/DispatcherPriorityValidation/README.md),
+[DispatcherPriorityValidation](../../../validation/COHORTS.md),
 the source-body guard is in
-[FreezableNullableCalls](../../../validation/FreezableNullableCalls/EvidenceTools/SourceGuard/Program.cs),
+[FreezableNullableCalls](../../../validation/COHORTS.md),
 and the frozen Result/default actors are documented in the
 isolated priority report.
 The original pure-WB observer correction remains transparently documented there.

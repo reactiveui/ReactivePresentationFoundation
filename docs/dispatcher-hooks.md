@@ -97,5 +97,5 @@ The official public `CurrentDispatcher`/`Hooks` runtime probe fails during
 initialization because `user32.dll` is unavailable. Reference metadata and XML
 establish the API contract; the event behavior above is managed RPF policy,
 without an observed native WPF behavior parity claim. See the
-[validation guide](../validation/DispatcherHooks/README.md) for actors, receipts,
+[validation guide](../validation/COHORTS.md) for actors, receipts,
 and reproduction details.

@@ -39,7 +39,7 @@ These are two mutations and can expose intermediate state or deliver two notific
 
 ## Verification and limits
 
-The unchanged genuine WPF-reference fixture in [ResourceDictionaryCollections](../validation/ResourceDictionaryCollections/README.md) exercises the actual canonical getter, generic/non-generic mutations, reverse/local lookup precedence and a dynamic resource consumer. An unrelated base dictionary operation is its positive host control. The same source can also compile against frozen RPF products. Focused managed tests cover return metadata, failed/no-op mutations, snapshots, source replacement, cycle recovery, foreign dictionary mutations and weak consumer lifetime.
+The unchanged genuine WPF-reference fixture in [ResourceDictionaryCollections](../validation/COHORTS.md) exercises the actual canonical getter, generic/non-generic mutations, reverse/local lookup precedence and a dynamic resource consumer. An unrelated base dictionary operation is its positive host control. The same source can also compile against frozen RPF products. Focused managed tests cover return metadata, failed/no-op mutations, snapshots, source replacement, cycle recovery, foreign dictionary mutations and weak consumer lifetime.
 
 The [fixed C# measurement observer](../benchmarks/ResourceDictionaryCollections.Measurements/README.md) compares the same getter/collection/lookup/mutation operations on preserved before/after runtimes. It uses a getter delegate created during setup to work around the old return ABI; reflection is outside measured loops. No native WPF performance equality is claimed.
 

@@ -21,7 +21,7 @@ The **identical test DLL** is `de71f3ff87eab4cef3ef32bc14de63059168afbb5ca094be6
 | Actual generated portable page and independent popup surfaces | Pass: width152.28125 with/without separator, desired0×1, arranged152.28125×1, all hosts closed |
 | Root independent same-fixture replay | Pass with before/after750-source and117-runtime guards |
 
-The source-SDK fixture explicitly imports the actual local SDK targets and removes package references in favor of fresh local products. The same shared source compiles against genuine Microsoft WPF references/BAML generation, but Microsoft WPF is not executed. This establishes source-SDK Page behavior and actual portable execution; it is not a packaged SDK-only migration result. Generated page hashes and both-backend identities pin the outputs. [Fixture instructions](../../../validation/SeparatorGeometry/README.md) describe the local wiring.
+The source-SDK fixture explicitly imports the actual local SDK targets and removes package references in favor of fresh local products. The same shared source compiles against genuine Microsoft WPF references/BAML generation, but Microsoft WPF is not executed. This establishes source-SDK Page behavior and actual portable execution; it is not a packaged SDK-only migration result. Generated page hashes and both-backend identities pin the outputs. [Fixture instructions](../../../validation/COHORTS.md) describe the local wiring.
 
 ## Guard scope and chronological setup evidence
 

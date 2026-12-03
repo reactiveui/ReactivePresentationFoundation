@@ -1,7 +1,0 @@
-# DateTime serializer contracts
-
-`Shared/Calls.cs` is byte-identical to the policy002 caller frozen before implementation. `Genuine` uses the public WPF reference API; `SourceSdk` uses the actual SDK and the same physical source. Supply `RpfRepositoryRoot`, `RpfRuntimeDirectory` (the actual six managed families), and the real `RPFCompilerPath` to the SDK build. Genuine compilation requires the Windows desktop targeting pack, not a Windows runtime.
-
-The nine entries exercise ordinary private-framework control, capabilities, documented errors, ticks/Kind, BCL lexical policies, cultures/context nonuse, inherited helpers/overrides, named singleton factory discovery and metadata/provider precedence. Run the unchanged genuine DLL through the existing real WpfCompatibilityHost fixture host; native WPF behavior is not asserted. Dedicated UTC and America/New_York processes test zone semantics without changing process-global zone state in parallel.
-
-`Measure` targets the public reference System.Xaml via `WpfReferenceDirectory` and runs through the existing `validation/ValueSerialization/Observer`. It rejects missing discoveries, separates cold/warm batches, includes valid and malformed string capability plus a positive allocation control, and reports actual same-thread bytes/ticks. Formatting uses a preboxed input so its output allocation is distinct from caller boxing. No new checker/observer framework is introduced.

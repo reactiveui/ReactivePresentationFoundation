@@ -1,1 +1,0 @@
-validation/XamlXmlWriterSettings/Caller/bin/Release/net10.0/XamlXmlWriterSettings.CanonicalCaller.dll: OK

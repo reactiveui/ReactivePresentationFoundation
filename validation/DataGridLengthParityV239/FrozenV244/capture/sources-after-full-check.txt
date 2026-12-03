@@ -1,8 +1,0 @@
-validation/DataGridLengthParityV239/CallerHost/CallerHost.csproj: OK
-validation/DataGridLengthParityV239/CallerHost/Program.cs: OK
-validation/DataGridLengthParityV239/GenuineCaller/Calls.cs: OK
-validation/DataGridLengthParityV239/GenuineCaller/GenuineCaller.csproj: OK
-validation/DataGridLengthParityV239/README.md: OK
-validation/DataGridLengthParityV239/Upstream/DataGridLength.cs: OK
-validation/DataGridLengthParityV239/Upstream/DataGridLengthConverter.cs: OK
-validation/DataGridLengthParityV239/Upstream/LICENSE.TXT: OK

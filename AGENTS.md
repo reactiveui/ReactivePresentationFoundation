@@ -102,6 +102,7 @@ Apply the implementation rules below to production code; tests may favor readabi
 
 - Add tests for every new or changed behavior.
 - Use TUnit, with TUnit assertions only.
+- Before writing a parity harness or an oracle, read [validation/COHORTS.md](validation/COHORTS.md). Do not validate again what a cohort there already covers unless the code it covers changed. When a validation is complete, add its row to the catalog and delete the harness in the same commit; keep logs and captures under the ignored `artifacts/` folder.
 
 ## Platforms
 

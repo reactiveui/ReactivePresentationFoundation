@@ -1,2 +1,0 @@
-Lines: 24/24; branches: 24/24; minimum: 98%; PASS
-/workspace/ReactivePresentationFoundation/validation/FontStyleConverter/records/guarded-changed-coverage.json

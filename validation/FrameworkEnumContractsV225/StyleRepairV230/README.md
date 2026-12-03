@@ -1,3 +1,0 @@
-V230 repairs only documentation in the 20 promoted V225 destinations. All enum declarations, literals, attributes and other non-documentation bytes are identical before and after. Complete `<c>canonical.name</c>` tags now occupy one line with no content padding. UndoAction.Undo and UndoAction.Redo summaries now end with periods.
-
-Original V225 drafts and manifests remain unchanged and their frozen manifest verifies. `actual-final.sha256` holds the final 20 actual-source hashes for root. No builds or tests were run. Actual strict build, metadata comparison and paired declaration proof remain root's work.

@@ -1,2 +1,0 @@
-Lines: 144/145; branches: 90/90; minimum: 98%; PASS
-/workspace/ReactivePresentationFoundation/validation/DispatcherHooks/records/net8-coverage-receipt.json

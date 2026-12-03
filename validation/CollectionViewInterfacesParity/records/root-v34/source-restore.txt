@@ -1,2 +1,0 @@
-src/RPF.WindowsBase/ComponentModel/IItemProperties.cs: OK
-src/RPF.WindowsBase/ComponentModel/ICollectionViewLiveShaping.cs: OK

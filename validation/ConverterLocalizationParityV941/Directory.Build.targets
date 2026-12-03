@@ -1,5 +1,0 @@
-<Project>
-  <Target Name="RequireCandidate" BeforeTargets="Build" Condition="'$(CandidateDir)' == ''">
-    <Error Text="Set CandidateDir to the directory containing the built PresentationCore.dll and its satellites." />
-  </Target>
-</Project>

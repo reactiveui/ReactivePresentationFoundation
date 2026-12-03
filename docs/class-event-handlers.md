@@ -74,6 +74,6 @@ There is no reverse visual-to-content bridge, PresentationFramework logical-tree
 bridge, or `UIElement3D` route implementation. Official WPF runtime execution was unavailable on the Linux
 host, so native input/device behavior and ordering remain unverified.
 
-See the [validation record](../validation/ClassEventHandlers/README.md),
+See the [validation record](../validation/COHORTS.md),
 [instance handled-event routing](handled-event-routing.md) and
 [event registration](routed-event-registration.md).

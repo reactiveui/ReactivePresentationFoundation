@@ -6,4 +6,4 @@
 
 This is the managed key contract. It does not parse BAML or implement the full localization pipeline.
 
-See the [parity validation notes](../validation/BamlLocalizableResourceKeyParity/README.md) for retained metadata, runtime, and coverage evidence.
+See the [parity validation notes](../validation/COHORTS.md) for retained metadata, runtime, and coverage evidence.

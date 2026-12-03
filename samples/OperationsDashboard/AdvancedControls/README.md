@@ -19,5 +19,5 @@ The design follows the reusable-control, custom-routed-event, data-binding, reso
 Open **Advanced controls** in the dashboard to run the interactive scenario. For a bounded run of the source validation harness, use:
 
 ```text
-dotnet validation/AdvancedUserControlLab/SourceSdk/bin/Release/net10.0/AdvancedUserControlLab.SourceSdk.dll --full --receipt=<path> --exit-after-receipt
+dotnet validation/COHORTS.md (cohort AdvancedUserControlLab); license: third-party/dotnet-wpf/LICENSE.TXT --full --receipt=<path> --exit-after-receipt
 ```

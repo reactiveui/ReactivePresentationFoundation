@@ -1,2 +1,0 @@
-/workspace/ReactivePresentationFoundation/artifacts/font-values-composed-v8/actor/PresentationCore.dll: OK
-/workspace/ReactivePresentationFoundation/artifacts/font-values-composed-v8/actor/PresentationCore.pdb: OK

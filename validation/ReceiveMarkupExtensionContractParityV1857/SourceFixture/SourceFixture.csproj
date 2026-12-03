@@ -1,8 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <Import Project="../../../build/WpfAssemblyIdentity.props" />
-  <PropertyGroup><AssemblyName>WindowsBase</AssemblyName></PropertyGroup>
-  <ItemGroup>
-    <Compile Include="../../../src/RPF.WindowsBase.Facade/IReceiveMarkupExtension.cs" Link="IReceiveMarkupExtension.cs" />
-    <ProjectReference Include="../../../src/RPF.System.Xaml/RPF.System.Xaml.csproj" />
-  </ItemGroup>
-</Project>

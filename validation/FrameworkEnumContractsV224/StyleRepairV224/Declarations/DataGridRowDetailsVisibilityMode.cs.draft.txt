@@ -1,7 +1,0 @@
-namespace System.Windows.Controls;
-public enum DataGridRowDetailsVisibilityMode
-{
-    Collapsed = 0,
-    Visible = 1,
-    VisibleWhenSelected = 2,
-}

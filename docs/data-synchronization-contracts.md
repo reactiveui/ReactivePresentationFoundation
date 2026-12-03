@@ -24,4 +24,4 @@ The parameterless instance uses the base system exception default message, `Syst
 
 ## Validation scope
 
-The [data synchronization contract parity record](../validation/DataSynchronizationContractsParity/README.md) documents the public metadata comparison and runtime observations. It covers the delegate signature and consumer invocation behavior, plus `ValueUnavailableException` construction, culture-sensitive message cases, derived-type behavior, serialization, and inherited exception state. It does not establish a collection locking implementation, UI-thread marshalling, rendering behavior, or native platform behavior.
+The [data synchronization contract parity record](../validation/COHORTS.md) documents the public metadata comparison and runtime observations. It covers the delegate signature and consumer invocation behavior, plus `ValueUnavailableException` construction, culture-sensitive message cases, derived-type behavior, serialization, and inherited exception state. It does not establish a collection locking implementation, UI-thread marshalling, rendering behavior, or native platform behavior.

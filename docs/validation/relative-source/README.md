@@ -14,6 +14,6 @@ These historical captures predate the native WPF source-lifetime comparison. The
 
 - Summary, public metadata, raw contract differences, allocation/lifetime report, raster report.
 - Initial state and after generated interactions.
-- [C# fixtures and audit environment](../../../validation/RelativeSource/README.md), [feature guide](../../relative-source.md).
+- [C# fixtures and audit environment](../../../validation/COHORTS.md), [feature guide](../../relative-source.md).
 
 Constructor/default/serialization and collection-error edges remain documented portable policies pending a Windows oracle. Relative revision guarantees exclude general same-context INPC reentry. Native Windows and macOS behavior remains unverified. No Browser/Servo feature was developed in this section.

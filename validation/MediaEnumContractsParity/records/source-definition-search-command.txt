@@ -1,4 +1,0 @@
-Working directory: /workspace/ReactivePresentationFoundation
-Command:
-rg -n '(enum|class|struct|interface)[[:space:]]+(AlignmentX|AlignmentY|BitmapScalingMode|BrushMappingMode|CachingHint|ClearTypeHint|ColorInterpolationMode|EdgeMode|FillRule|GeometryCombineMode|GradientSpreadMethod|PenDashCap|PenLineCap|PenLineJoin|SweepDirection|TileMode|ToleranceType|BitmapCreateOptions|KernelType|RenderingBias)([^[:alnum:]_]|$)' src
-Result: no matches (rg exit status 1). No selected definitions existed anywhere in src at preparation time.

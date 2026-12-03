@@ -84,7 +84,7 @@ in the shared helper.
 
 ## Evidence and limits
 
-The [focused validation](../validation/DispatcherLegacyInvoke/README.md) runs
+The [focused validation](../validation/COHORTS.md) runs
 eight tests against the actual built RPF product DLL. Windows builds of the
 product and this harness completed with zero warnings and errors. The retained
 receipt reports 29/29 executable lines and 10/10 branches (100%) across the whole
@@ -107,4 +107,4 @@ queued timeout that WPF rejects with `ArgumentOutOfRangeException` naming `delay
 The official managed runtime 10.0.12 could not exercise an active dispatcher on
 Linux because `user32.dll` was unavailable, and the reference metadata comparison
 used 10.0.13. Public sources and these limits are recorded in
-[public-contract-evidence.txt](../validation/DispatcherLegacyInvoke/records/public-contract-evidence.txt).
+[public-contract-evidence.txt](../validation/COHORTS.md).

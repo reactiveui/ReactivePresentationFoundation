@@ -1,3 +1,0 @@
-Unhandled exception. System.InvalidOperationException: Original frozen inventory changed.
-   at Guard.Require(Boolean condition, String message) in /workspace/ReactivePresentationFoundation/validation/XamlXmlReaderParity/ActualV87/Shared/Guard.cs:line 16
-   at Program.<Main>$(String[] args) in /workspace/ReactivePresentationFoundation/validation/XamlXmlReaderParity/ActualV87/V2Tools/Program.cs:line 41

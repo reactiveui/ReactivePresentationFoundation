@@ -1,7 +1,0 @@
-Additional public source guidance downloaded 2026-10-16 from dotnet/wpf tag v10.0.0.
-License: MIT, retained at artifacts/xaml-schema-design-v39/guidance/LICENSE.TXT.
-https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/System.Xaml/System/Xaml/Schema/XamlValueConverter.cs
-https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/System.Xaml/System/Windows/Markup/XamlSetValueEventArgs.cs
-https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/System.Xaml/System/Windows/Markup/XamlSetMarkupExtensionEventArgs.cs
-https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/System.Xaml/System/Windows/Markup/XamlSetTypeConverterEventArgs.cs
-Behavior remains governed by genuine public 10.0.12 oracle; canonical 10.0.13 metadata governs declarations.

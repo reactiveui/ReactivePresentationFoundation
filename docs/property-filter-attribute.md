@@ -18,6 +18,6 @@ var filter = new PropertyFilterAttribute(
 
 The attribute's `TypeId` is the `PropertyFilterAttribute` type. This makes equal filter attributes interchangeable in an `AttributeCollection`; a collection containing one filter can satisfy `Contains` for an equal-valued instance, while a different filter does not. In the consumer probe, a property declared with `SetValues | UnsetValues` reports 6, and the derived property's inherited attribute reports the same value.
 
-The source files are [PropertyFilterAttribute.cs](../src/RPF.WindowsBase/ComponentModel/PropertyFilterAttribute.cs) and [PropertyFilterOptions.cs](../src/RPF.WindowsBase/ComponentModel/PropertyFilterOptions.cs). The retained source digests are recorded in [frozen-source.sha256](../validation/PropertyFilterParity/records/frozen-source.sha256).
+The source files are [PropertyFilterAttribute.cs](../src/RPF.WindowsBase/ComponentModel/PropertyFilterAttribute.cs) and [PropertyFilterOptions.cs](../src/RPF.WindowsBase/ComponentModel/PropertyFilterOptions.cs). The retained source digests are recorded in [frozen-source.sha256](../validation/COHORTS.md).
 
-The parity evidence and its scope are documented in [PropertyFilterParity validation](../validation/PropertyFilterParity/README.md).
+The parity evidence and its scope are documented in [PropertyFilterParity validation](../validation/COHORTS.md).

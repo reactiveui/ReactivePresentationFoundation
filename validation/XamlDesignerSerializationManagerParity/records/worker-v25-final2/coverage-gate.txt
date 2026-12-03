@@ -1,2 +1,0 @@
-Lines: 7/7; branches: 4/4; minimum: 98%; PASS
-/workspace/ReactivePresentationFoundation/validation/XamlDesignerSerializationManagerParity/records/worker-v25-final2/coverage-receipt.json

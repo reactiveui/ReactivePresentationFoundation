@@ -1,6 +1,0 @@
-Approved API draft (internal methods in System.Windows.Vector; not public surface):
-internal static ReadOnlySpan<char> ReadToken(string source, ref int position, char separator)
-  Returns a required token; skips initial Unicode whitespace; scans following whitespace and at most one separator BEFORE returning; throws empty/premature diagnostics with exact untrimmed source+next position. Null source behaves like empty. Initial position 0.
-internal static void RequireEnd(string source, int position)
-  Throws Extra data at exact current position unless position equals source length (null length zero).
-Callers use separator ',' with invariant parsing. All string.Parse conversions occur outside ReadToken, preserving each value type's own numeric/validation ordering.

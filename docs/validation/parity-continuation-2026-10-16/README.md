@@ -22,7 +22,7 @@ Local Linux x64, pinned SDK `11.0.100-rc.2.26504.105`, managed tests targeting
 an older release candidate. Repository SDK selection was preserved. Test builds
 use the existing analyzers and warnings-as-errors configuration.
 
-The [reference fixture](../../../validation/ParityContinuation/README.md) is
+The [reference fixture](../../../validation/COHORTS.md) is
 compiled against Microsoft WindowsDesktop public references, then executed with
 RPF implementations. Reference metadata inspection and unchanged binary execution
 are distinct from running the Microsoft WPF runtime. Native Windows/macOS

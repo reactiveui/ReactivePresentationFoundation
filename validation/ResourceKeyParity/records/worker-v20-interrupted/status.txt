@@ -1,1 +1,0 @@
-The first worker-v20 invocation was interrupted when the shared exec server disconnected. Root later confirmed the infrastructure restart killed jobs and no validator process remained. The runner directory was still empty. The incomplete Oracle/Genuine build logs are retained here; this is not a validation result. A single clean worker run follows.

@@ -1,6 +1,0 @@
-src/RPF.Input.Manipulations/Manipulator2D.cs
-src/RPF.Input.Manipulations/InertiaParameters2D.cs
-src/RPF.Input.Manipulations/InertiaExpansionBehavior2D.cs
-src/RPF.Input.Manipulations/InertiaRotationBehavior2D.cs
-src/RPF.Input.Manipulations/InertiaTranslationBehavior2D.cs
-src/RPF.Input.Manipulations/InertiaValidation.cs

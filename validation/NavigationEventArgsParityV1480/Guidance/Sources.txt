@@ -1,4 +1,0 @@
-Canonical .NET WPF v10.0.0, retained in full under the accompanying MIT license.
-NavigationEventArgs: https://github.com/dotnet/wpf/blob/v10.0.0/src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Navigation/NavigationEventArgs.cs
-NavigatedEventHandler, LoadCompletedEventHandler, NavigationStoppedEventHandler (declarations near end): https://github.com/dotnet/wpf/blob/v10.0.0/src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Navigation/NavigationService.cs
-Official contract: Microsoft.WindowsDesktop.App.Ref 10.0.13 ref/net10.0/PresentationFramework.dll

@@ -1,9 +1,0 @@
-{
-  "tag": "v10.0.0",
-  "url": "https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/FreezableCollection.cs",
-  "sha256": "a66f3d2c6d8b14b599e6713764115ae7c36ae51136652c08b608aae052c374b6",
-  "referencePack": "Microsoft.WindowsDesktop.App.Ref/10.0.13",
-  "referenceAssembly": "PresentationCore.dll",
-  "types": ["System.Windows.FreezableCollection`1", "System.Windows.FreezableCollection`1+Enumerator"],
-  "historicalBehavior": ["IList.Add returns the resulting Count", "All active collection or property notifications prohibit reentrant mutations, including one listener", "Enumerator.Current retains its cached entry after a collection mutation", "Insert attaches ownership before validating its index", "Ordinary DependencyObject entries preserve identity in mutable clones and prohibit freezing while dispatcher-affine"]
-}

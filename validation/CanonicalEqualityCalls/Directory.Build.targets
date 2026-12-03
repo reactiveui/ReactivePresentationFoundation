@@ -1,7 +1,0 @@
-<Project>
-  <Target Name="RemoveBclWindowsBaseFacade" BeforeTargets="ResolveAssemblyReferences">
-    <ItemGroup>
-      <Reference Remove="@(Reference)" Condition="'%(Reference.Filename)' == 'WindowsBase' and '%(Reference.NuGetPackageId)' == 'Microsoft.NETCore.App.Ref'" />
-    </ItemGroup>
-  </Target>
-</Project>

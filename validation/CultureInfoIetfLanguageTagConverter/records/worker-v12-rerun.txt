@@ -1,5 +1,0 @@
-src/RPF.PresentationCore/CultureInfoIetfLanguageTagConverter.cs: OK
-validation/CultureInfoIetfLanguageTagConverter/Genuine/Calls.cs: OK
-validation/CultureInfoIetfLanguageTagConverter/Genuine/Genuine.csproj: OK
-validation/CultureInfoIetfLanguageTagConverter/Genuine/bin/Release/net10.0/CultureInfoIetf.Genuine.dll: OK
-validation/CultureInfoIetfLanguageTagConverter/Genuine/bin/Release/net10.0/CultureInfoIetf.Genuine.pdb: OK

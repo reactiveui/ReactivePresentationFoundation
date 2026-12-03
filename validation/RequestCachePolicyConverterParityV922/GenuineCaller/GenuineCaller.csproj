@@ -1,7 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <AssemblyName>RequestCachePolicyConverterReferenceCaller</AssemblyName>
-    <OfficialReferenceDirectory Condition="'$(OfficialReferenceDirectory)' == ''">/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0</OfficialReferenceDirectory>
-  </PropertyGroup>
-  <ItemGroup><Reference Include="PresentationCore"><HintPath>$(OfficialReferenceDirectory)/PresentationCore.dll</HintPath><Private>false</Private></Reference></ItemGroup>
-</Project>

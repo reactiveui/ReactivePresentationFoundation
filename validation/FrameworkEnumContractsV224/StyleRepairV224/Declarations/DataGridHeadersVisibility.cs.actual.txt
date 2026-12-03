@@ -1,9 +1,0 @@
-namespace System.Windows.Controls;
-[Flags]
-public enum DataGridHeadersVisibility
-{
-    None = 0,
-    Column = 1,
-    Row = 2,
-    All = 3,
-}

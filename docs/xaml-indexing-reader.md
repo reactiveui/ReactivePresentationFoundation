@@ -12,7 +12,7 @@ public interface IXamlIndexingReader
 
 Existing WPF readers and consumers can implement/use it without source changes. The public type, two properties, three accessor signatures/flags and setter parameter match the pinned WPF contract. It adds no product executable body or state.
 
-The [C# example](../validation/XamlIndexingReader/Shared/Calls.cs) snapshots actual element names and line coordinates from a multiline BCL `XmlReader` into an external node set. Its user reader implements both this interface and `IXamlLineInfo`. A consumer reads Count, seeks from root to child, verifies the child and its actual line2/position4, then seeks back to root/line1. An empty-set control checks Count0 and unavailable line information without dereferencing a nonexistent node.
+The [C# example](../validation/COHORTS.md) snapshots actual element names and line coordinates from a multiline BCL `XmlReader` into an external node set. Its user reader implements both this interface and `IXamlLineInfo`. A consumer reads Count, seeks from root to child, verifies the child and its actual line2/position4, then seeks back to root/line1. An empty-set control checks Count0 and unavailable line information without dereferencing a nonexistent node.
 
 Cursor range/sentinel policy belongs to a concrete reader implementation; this contract does not add a framework parser, cursor cache or validation algorithm. The sample is a real user implementation, rather than an automatic RPF XamlReader producer.
 

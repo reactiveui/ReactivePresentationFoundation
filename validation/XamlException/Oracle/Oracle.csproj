@@ -1,3 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><OutputType>Exe</OutputType><NoWarn>SYSLIB0050;SYSLIB0051</NoWarn></PropertyGroup>
-</Project>

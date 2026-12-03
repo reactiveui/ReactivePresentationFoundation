@@ -1,7 +1,0 @@
-Microsoft (R) Visual C# Compiler version 5.9.0-1.26423.113 (e34a38d2ae1fc26406a317517196e55c68ff83ab)
-Copyright (C) Microsoft Corporation. All rights reserved.
-
-validation/ResourceLookupAnnotations/Shared/Calls.cs(5,102): error CS8604: Possible null reference argument for parameter 'resourceKey' in 'object FrameworkElement.FindResource(object resourceKey)'.
-validation/ResourceLookupAnnotations/Shared/Calls.cs(6,104): error CS8604: Possible null reference argument for parameter 'resourceKey' in 'object? FrameworkElement.TryFindResource(object resourceKey)'.
-validation/ResourceLookupAnnotations/Shared/Calls.cs(6,80): error CS8603: Possible null reference return.
-validation/ResourceLookupAnnotations/Shared/Calls.cs(7,88): error CS8625: Cannot convert null literal to non-nullable reference type.

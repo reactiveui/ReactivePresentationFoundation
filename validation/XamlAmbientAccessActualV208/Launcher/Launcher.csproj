@@ -1,4 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
- <PropertyGroup><OutputType>Exe</OutputType><AssemblyName>XamlAmbientAccessLauncherV208</AssemblyName></PropertyGroup>
- <ItemGroup><Compile Include="../Shared/Guard.cs" Link="Guard.cs" /><Compile Include="../Shared/Frozen.cs" Link="Frozen.cs" /></ItemGroup>
-</Project>

@@ -1,8 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>
-  <ItemGroup>
-    <Reference Include="$(RpfRuntimeDirectory)/RPF.Core.dll" /><Reference Include="$(RpfRuntimeDirectory)/RPF.WindowsBase.dll" /><Reference Include="$(RpfRuntimeDirectory)/WindowsBase.dll" />
-    <Reference Include="$(RpfRuntimeDirectory)/PresentationCore.dll" /><Reference Include="$(RpfRuntimeDirectory)/PresentationFramework.dll" /><Reference Include="$(RpfRuntimeDirectory)/System.Xaml.dll" />
-  </ItemGroup>
-  <Target Name="RequirePinnedRuntime" BeforeTargets="ResolveReferences"><Error Condition="'$(RpfRuntimeDirectory)' == ''" Text="Set RpfRuntimeDirectory to frozen tested products." /></Target>
-</Project>

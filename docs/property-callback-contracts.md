@@ -28,5 +28,5 @@ and dependency-property execution code are unchanged. Compiler-provided delegate
 constructors and `Invoke`/`BeginInvoke`/`EndInvoke` retain their WPF metadata shape.
 `ValidateValueCallback` and `DependencyPropertyChangedEventHandler` are unchanged.
 
-See the [unchanged-source compatibility fixture](../validation/PropertyCallbackContracts/README.md)
+See the [unchanged-source compatibility fixture](../validation/COHORTS.md)
 and [local validation receipts](validation/property-callback-contracts/README.md).

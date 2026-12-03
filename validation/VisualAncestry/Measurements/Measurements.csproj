@@ -1,4 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-<PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><TreatWarningsAsErrors>true</TreatWarningsAsErrors><RunAnalyzers>false</RunAnalyzers><UseSharedCompilation>false</UseSharedCompilation></PropertyGroup>
-<ItemGroup><Compile Include="../Shared/TreeVisual.cs" Link="TreeVisual.cs"/><Reference Include="$(CandidateRuntimeDirectory)/RPF.Core.dll"/><Reference Include="$(CandidateRuntimeDirectory)/RPF.WindowsBase.dll"/><Reference Include="$(CandidateRuntimeDirectory)/WindowsBase.dll"/><Reference Include="$(CandidateRuntimeDirectory)/PresentationCore.dll"/><Reference Include="$(CandidateRuntimeDirectory)/PresentationFramework.dll"/><Reference Include="$(CandidateRuntimeDirectory)/System.Xaml.dll"/></ItemGroup>
-</Project>

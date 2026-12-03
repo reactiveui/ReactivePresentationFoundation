@@ -1,6 +1,0 @@
-namespace System.Windows.Controls;
-public enum ScrollUnit
-{
-    Pixel = 0,
-    Item = 1,
-}

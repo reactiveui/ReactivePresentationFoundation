@@ -1,1 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><AssemblyName>PresentationFramework</AssemblyName><Nullable>disable</Nullable><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup><ItemGroup><Compile Include="../Evidence/NullableBoolConverter.wpf-v10.cs.txt" /></ItemGroup></Project>

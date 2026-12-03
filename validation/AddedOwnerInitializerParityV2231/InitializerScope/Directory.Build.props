@@ -1,3 +1,0 @@
-<Project>
-  <!-- Keep the standalone net11.0 resolver independent of the net10.0 fixture runtime policy. -->
-</Project>

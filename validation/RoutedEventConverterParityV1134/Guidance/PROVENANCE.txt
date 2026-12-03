@@ -1,3 +1,0 @@
-https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Markup/RoutedEventConverter.cs
-Tag: v10.0.0
-The sole SR reference belongs to the uncalled private ExtractNamespaceString method. Public conversion failures come from System.ComponentModel.TypeConverter and ArgumentNullException. No PresentationFramework localized resource is reachable through this converter's public surface.

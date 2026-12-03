@@ -1,8 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup><ItemGroup>
-<Reference Include="RPF.WindowsBase"><HintPath>$(CandidateDir)/RPF.WindowsBase.dll</HintPath></Reference>
-<Reference Include="WindowsBase"><HintPath>$(CandidateDir)/WindowsBase.dll</HintPath></Reference>
-<Reference Include="System.Xaml"><HintPath>$(CandidateDir)/System.Xaml.dll</HintPath></Reference><Reference Include="RPF.Core"><HintPath>$(CandidateDir)/RPF.Core.dll</HintPath></Reference>
-<Reference Include="KeyConverter.Genuine"><HintPath>../Genuine/bin/Release/net10.0/KeyConverter.Genuine.dll</HintPath></Reference>
-<PackageReference Include="TUnit" /><PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" /><PackageReference Include="ReactiveUI.Primitives" /><Using Include="TUnit.Core" />
-<None Include="../records/oracle.json" Link="oracle.json" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
-<Target Name="RemoveRuntimeWindowsBaseFacade" BeforeTargets="ResolveAssemblyReferences"><ItemGroup><Reference Remove="@(Reference)" Condition="'%(Reference.Filename)' == 'WindowsBase' and '%(Reference.NuGetPackageId)' == 'Microsoft.NETCore.App.Ref'" /></ItemGroup></Target></Project>

@@ -35,6 +35,6 @@ The first worker coverage attempt passed lines but failed branches at **163/181 
 
 The independent launcher pinned original and runner DLL/PDB/caller identities before collection, passed immutable expected paths/MVIDs to the tests, and verified every tracked original and copy after collector restoration. Instrumented on-disk hashes were not treated as pristine during collection.
 
-Root producer builds passed with zero warnings/errors: WindowsBase in 18.60 seconds, PresentationCore in 28.06 seconds, and the WindowsBase facade in 5.92 seconds. The downstream PresentationFramework composition also passed in 54.79 seconds. [Retained build logs and source/dependency guards](../validation/KeyConverter/records/product-build) are distinct from the actual-product runtime verification.
+Root producer builds passed with zero warnings/errors: WindowsBase in 18.60 seconds, PresentationCore in 28.06 seconds, and the WindowsBase facade in 5.92 seconds. The downstream PresentationFramework composition also passed in 54.79 seconds. [Retained build logs and source/dependency guards](../validation/COHORTS.md) are distinct from the actual-product runtime verification.
 
-See the [validation guide](../validation/KeyConverter/README.md) for exact identities, receipts, and the root rerun command. This evidence establishes the frozen key-family scope, not full WPF parity.
+See the [validation guide](../validation/COHORTS.md) for exact identities, receipts, and the root rerun command. This evidence establishes the frozen key-family scope, not full WPF parity.

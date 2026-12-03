@@ -1,7 +1,0 @@
-    public partial class InkCanvasSelectionEditingEventArgs : System.ComponentModel.CancelEventArgs
-    {
-        internal InkCanvasSelectionEditingEventArgs() { }
-        public System.Windows.Rect NewRectangle { get { throw null; } set { } }
-        public System.Windows.Rect OldRectangle { get { throw null; } }
-    }
-    public delegate void InkCanvasSelectionEditingEventHandler(object sender, System.Windows.Controls.InkCanvasSelectionEditingEventArgs e);

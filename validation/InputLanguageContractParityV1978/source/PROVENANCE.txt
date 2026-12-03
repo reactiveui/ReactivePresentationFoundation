@@ -1,5 +1,0 @@
-MIT upstream declaration: https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Input/IInputLanguageSource.cs
-Retained without modification from /workspace/scratch/next-contract-gap-v1971/evidence/upstream-v10.0.0-IInputLanguageSource.cs.
-Frozen archive: docs/validation/api-parity-inventory-v1711/evidence.tar.gz member results/scanner/reference-declarations.jsonl; exact fullName System.Windows.Input.IInputLanguageSource.
-Frozen work item rank 345, seven debt rows, no prerequisites or transitive dependent types.
-Source/metadata/test preparation is private and unexecuted. Root alone verifies compiled artifacts.

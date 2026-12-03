@@ -9,4 +9,4 @@ zero warnings and zero errors. JSON summaries and individual logs accompany this
 Coverage includes both trigger owners, fallback/null/sentinel ordering, convertible
 database null, cached transfers, reentry, ownership retirement and original errors.
 Existing condition/template/resource/metadata/compiler regressions also pass.
-See [canonical evidence and limitations](../../../validation/SingleBindingConditionParityV79/README.md).
+See [canonical evidence and limitations](../../../validation/COHORTS.md).

@@ -2,7 +2,7 @@
 <!-- Licensed to the .NET Foundation under one or more agreements.
      The .NET Foundation licenses this file to you under the MIT license.
      Image_SizeOptionsAngle text verified against the genuine Windows WPF capture;
-     see validation/BitmapSizeOptionsImplementationV831/Guidance. -->
+     see validation/COHORTS.md (cohort BitmapSizeOptionsImplementationV831); license: third-party/dotnet-wpf/LICENSE.TXT. -->
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>

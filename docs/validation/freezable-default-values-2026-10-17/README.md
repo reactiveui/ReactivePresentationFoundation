@@ -29,4 +29,4 @@ evidence.tar.xz contains:
 
 Binary DLLs/PDBs and runtime distributions are deliberately excluded from this capsule. Their original paths and hashes remain in captures and provenance manifests; reproducing execution requires rebuilding or separately retaining those exact actors. No upstream WPF source is quoted or redistributed here. `manifest.sha256` inside the archive hashes every retained payload file, and evidence.sha256 hashes the archive. Verify the outer hash with `sha256sum -c evidence.sha256` from this directory; after extracting the archive, verify its internal manifest from the extracted root.
 
-The validation project [README](../../../validation/FreezableDefaultFactoryV825/README.md) explains execution. The [user guide](../../freezable-default-values.md) describes observable ownership, promotion, replacement, clone, freeze, and lifetime behavior.
+The validation project [README](../../../validation/COHORTS.md) explains execution. The [user guide](../../freezable-default-values.md) describes observable ownership, promotion, replacement, clone, freeze, and lifetime behavior.

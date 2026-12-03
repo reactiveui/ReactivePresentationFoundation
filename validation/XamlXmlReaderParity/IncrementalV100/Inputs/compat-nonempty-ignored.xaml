@@ -1,1 +1,0 @@
-<Root xmlns='clr-namespace:OracleTypes;assembly=XamlXmlReaderParity.Canonical' xmlns:mc='http://schemas.openxmlformats.org/markup-compatibility/2006' xmlns:z='urn:z' mc:Ignorable='z'><z:Outer><z:Inner/><Leaf Text='ignored'/></z:Outer><Leaf Text='kept'/></Root>

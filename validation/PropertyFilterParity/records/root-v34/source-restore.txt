@@ -1,2 +1,0 @@
-src/RPF.WindowsBase/ComponentModel/PropertyFilterAttribute.cs: OK
-src/RPF.WindowsBase/ComponentModel/PropertyFilterOptions.cs: OK

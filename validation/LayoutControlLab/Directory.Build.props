@@ -1,4 +1,0 @@
-<Project>
-  <!-- Preserve the consumer settings used by the original headless runner. -->
-  <Import Project="../../samples/Directory.Build.props" />
-</Project>

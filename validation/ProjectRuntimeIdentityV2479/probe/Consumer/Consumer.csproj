@@ -1,7 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
-  <ItemGroup><ProjectReference Include="../Producer/RPF.IdentityProducer.csproj" /></ItemGroup>
-  <Target Name="RemoveFrameworkWindowsBase" BeforeTargets="ResolveAssemblyReferences">
-    <ItemGroup><Reference Remove="@(Reference)" Condition="'%(Reference.Filename)' == 'WindowsBase' and '%(Reference.NuGetPackageId)' == 'Microsoft.NETCore.App.Ref'" /></ItemGroup>
-  </Target>
-</Project>

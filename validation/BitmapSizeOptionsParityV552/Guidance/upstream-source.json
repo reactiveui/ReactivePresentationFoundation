@@ -1,5 +1,0 @@
-{
-  "url": "https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Media/Imaging/BitmapSizeOptions.cs",
-  "sha256": "eb8eb1a831e7c7282bd0d30c05d49fe2d31dbb4ab2bee8c76e27fda3958d2edc",
-  "license": "MIT; copyright header retained; implementation guidance only, not genuine runtime oracle"
-}

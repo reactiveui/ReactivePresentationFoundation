@@ -11,7 +11,7 @@ dotnet run --project samples/OperationsDashboard/OperationsDashboard.App -c Rele
 dotnet run --project samples/OperationsDashboard/OperationsDashboard.App -c Release -p:RPFBackend=Portable
 ```
 
-`validation/HeaderedTemplateVisualSample/SourceSdk` compiles the dashboard workspace against the current repository projects.
+`validation/COHORTS.md (cohort HeaderedTemplateVisualSample); license: third-party/dotnet-wpf/LICENSE.TXT` compiles the dashboard workspace against the current repository projects.
 
 Set `RPF_TEMPLATE_SELECTOR_SCENARIO=full` or pass `--full` to execute the deterministic move, replacement, selector swap, reset, and composed-host scenario. The final status line reports `PASS` with all three view types realized.
 
@@ -19,7 +19,7 @@ The repository-source validation project can run on Wayland after it has been bu
 
 ```bash
 env -u DISPLAY WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir \
-  dotnet validation/HeaderedTemplateVisualSample/SourceSdk/bin/Release/net10.0/HeaderedTemplateVisualSample.SourceSdk.dll --full
+  dotnet validation/COHORTS.md (cohort HeaderedTemplateVisualSample); license: third-party/dotnet-wpf/LICENSE.TXT --full
 ```
 
 The dated [compatibility receipt](../../../docs/validation/data-template-selector-parity-2026-10-18/README.md) records the historical four-host validation matrix, exact commands, and screenshots.

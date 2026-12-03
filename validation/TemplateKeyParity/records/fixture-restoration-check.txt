@@ -1,7 +1,0 @@
-validation/TemplateKeyParity/records/canonical-caller.dll.gz: OK
-validation/TemplateKeyParity/records/canonical-caller.pdb.gz: OK
-validation/TemplateKeyParity/Genuine/Calls.cs: OK
-validation/TemplateKeyParity/Genuine/Genuine.csproj: OK
-validation/TemplateKeyParity/Genuine/bin/Release/net10.0/TemplateKeyParity.Genuine.dll: OK
-validation/TemplateKeyParity/Genuine/bin/Release/net10.0/TemplateKeyParity.Genuine.pdb: OK
-src/RPF.PresentationFramework/TemplateKey.cs: OK

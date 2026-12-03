@@ -1,1 +1,0 @@
-PASS: original/copy DLL+PDB, caller hashes and MVIDs remain frozen.

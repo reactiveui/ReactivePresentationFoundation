@@ -1,6 +1,0 @@
-dba0b135a53a2c7381bc36ad4d714ff4ecd88713127cdb2040b9d455ec921c48  /workspace/ReactivePresentationFoundation/artifacts/reference-extension-oracle/System.Xaml.dll
-1bbb63072d40ee2c40792b20866742fed08283ef5484b1e344c4f24c3caac713  /workspace/ReactivePresentationFoundation/artifacts/reference-extension-oracle/WindowsBase.dll
-68bce56d2402969d82ac77fbd2b2a54f55fda86ea060366e6ddb832353dab80a  /workspace/ReactivePresentationFoundation/artifacts/reference-extension-oracle/microsoft.windowsdesktop.app.runtime.win-x64.10.0.12.nupkg
-84ed34ca62f1121c29d608f5907648a06150f24037b054db562f6b9ec013990f  /workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/System.Xaml.dll
-f1d0d54f72c01996d00c3b2705af5a43640e011b109b058430995c44c58a732c  /workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/WindowsBase.dll
-ae8ac235eb36ca5e9cf58fc846eef850bd443632e9f972698094ae146f93523c  /workspace/toolchains/dotnet/sdk/10.0.401/System.Reflection.MetadataLoadContext.dll

@@ -1,1 +1,0 @@
-Supplementary source-linked harness attempt stopped before test execution when root actual actor became available. No acceptance claim. The prospective runner had been placed inside the supplementary actor directory, unsuitable for recursive identity pins; final actual run uses disjoint actor and runner directories.

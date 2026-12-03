@@ -65,7 +65,7 @@ all product/runtime ledgers and selected contracts accompany this record.
 
 `run.sh.txt` and `curate.sh.txt` preserve the commands and assertions. Reusable
 C# callers, measurement and evidence tools are in
-[VisualAncestry](../../../validation/VisualAncestry/README.md). The reused owner
+[VisualAncestry](../../../validation/COHORTS.md). The reused owner
 host source is linked by the
 [earlier current-value gate](../dependency-current-values-root-independent/README.md).
 Only the new approved proof directory and ignored artifacts were written.

@@ -55,7 +55,7 @@ rendering, transform or hit-testing implementation. Visual abstractness,
 constructor visibility and VisualParent migration remain separate work.
 
 See the [user guide](../../visual-ancestry.md) and
-[C# fixtures](../../../validation/VisualAncestry/README.md). Browser, native and
+[C# fixtures](../../../validation/COHORTS.md). Browser, native and
 signing sources are unchanged. Native Windows/macOS execution remains pending.
 Local staging paused briefly for verified C# archive deduplication, then resumed;
 no product source or test assertion changed for storage recovery. `run.sh.txt`

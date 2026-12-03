@@ -1,8 +1,0 @@
-Public metadata and WindowsBase.xml only; no implementation bodies or private runtime injection.
-Canonical reference: Microsoft.WindowsDesktop.App.Ref 10.0.13, net10.0/WindowsBase.dll.
-An explicit NullableContextAttribute(0) equals the reference's implicit oblivious context and is normalized.
-Public, Static, HideBySig, SpecialName; System.Windows.Threading.Dispatcher get_CurrentDispatcher() []; return [None; ]
-Public, Static, HideBySig; System.Windows.Threading.Dispatcher FromThread(System.Threading.Thread thread [None; ]) []; return [None; ]
-Expected signatures: 2; actual signatures: 2; match: True
-<member name="M:System.Windows.Threading.Dispatcher.FromThread(System.Threading.Thread)"><summary>Gets the <see cref="T:System.Windows.Threading.Dispatcher" /> for the specified thread.</summary><param name="thread">The thread to obtain the <see cref="T:System.Windows.Threading.Dispatcher" /> from.</param><returns>The dispatcher for <paramref name="thread" />.</returns></member>
-<member name="P:System.Windows.Threading.Dispatcher.CurrentDispatcher"><summary>Gets the <see cref="T:System.Windows.Threading.Dispatcher" /> for the thread currently executing and creates a new <see cref="T:System.Windows.Threading.Dispatcher" /> if one is not already associated with the thread.</summary><returns>The dispatcher associated with the current thread.</returns></member>

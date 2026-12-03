@@ -1,3 +1,0 @@
-validation/ClassEventHandlers/Genuine/Calls.cs: OK
-validation/ClassEventHandlers/Genuine/Genuine.csproj: OK
-validation/ClassEventHandlers/Genuine/bin/Release/net10.0/ClassEventHandlers.Genuine.dll: OK

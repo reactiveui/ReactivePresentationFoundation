@@ -1,9 +1,0 @@
-# Fresh-process ResourceDictionary converter checks
-
-Build with `dotnet build validation/ColdDictionaryConverterRpf/ColdDictionaryConverterRpf.csproj -c Release`, then run `dotnet run tools/RunIsolatedValidation.cs -- cold Release` on Windows or `bash validation/ColdDictionaryConverterRpf/Run.sh` on Linux from the repository root. Each case starts a separate TUnit process. The runners remove each temporary directory after its test process exits. The C# runner sets environment variables only for each child process. Rebuild and rerun after implementation changes. For a nondefault Linux build output, set `RPF_PROBE_ASSEMBLY` to the built test DLL.
-
-Loose XAML and BAML expectations come from the genuine WPF 10.0.13 oracle in `validation/ColdDictionaryConverterOracle`. The BAML input is XAML text: the diagnostic precedes decoding and does not test valid BAML. The missing-file cases check that opening the source precedes converter selection. Package XAML and BAML cases exercise registered external PackageStore parts; the BAML part uses a `.data` name and `application/baml+xml` MIME type, as in the oracle. The stream-opening failure cases use a registered part with an unsupported MIME type and check opening precedence, exception identity, and dictionary state against `validation/PackageStreamFailureOracle`, both before and after application type initialization.
-
-The disposal-failure cases test RPF's deliberate cleanup policy: the opened package stream is disposed even when conversion fails, and a disposal exception propagates in place of the conversion error. WPF leaves streams open on the tested failure paths, as recorded by `validation/PackageStreamDisposalOracle`. Application-resource BAML decoding and HTML/XBAP converters remain incomplete.
-
-All 17 fresh-process scenarios passed on Windows and Fedora 45. The `net10.0-macos` target cross-compiled on Windows; macOS runtime and Native AOT behavior were not verified.

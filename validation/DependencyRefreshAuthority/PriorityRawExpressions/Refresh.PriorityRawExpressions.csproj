@@ -1,1 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net10.0</TargetFramework><AssemblyName>RPF.WindowsBase.Tests</AssemblyName></PropertyGroup><ItemGroup><Reference Include="$(RpfRuntimeDirectory)/RPF.Core.dll"/><Reference Include="$(RpfRuntimeDirectory)/RPF.WindowsBase.dll"/></ItemGroup></Project>

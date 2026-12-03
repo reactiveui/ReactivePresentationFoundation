@@ -51,7 +51,7 @@ lines and 22/22 branches. The product assembly measured by the retained run has
 SHA-256 `f0d0e5ca95d84a278d54846d8456f6acae345ad6278aed79241fa93e1dd79815`.
 This is the earlier modern-only receipt, frozen before the shared helper was
 extended for legacy invocation; it does not cover that later extension. The
-[legacy validation](../validation/DispatcherLegacyInvoke/README.md) separately
+[legacy validation](../validation/COHORTS.md) separately
 covers all changed modern helper and call-site lines in that extension.
 
 The available official .NET 10.0.12 runtime's active dispatcher path requires native

@@ -1,2 +1,0 @@
-validation/ModifierKeysValueSerializer/records/frozen-caller/ModifierKeysValueSerializer.Genuine.dll: OK
-validation/ModifierKeysValueSerializer/records/frozen-caller/ModifierKeysValueSerializer.Genuine.pdb: OK

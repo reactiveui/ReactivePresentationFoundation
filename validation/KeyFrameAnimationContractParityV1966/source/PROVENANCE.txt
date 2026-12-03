@@ -1,8 +1,0 @@
-Upstream source: https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Media/Animation/IKeyFrameAnimation.cs
-License: https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/LICENSE.TXT
-Verbatim source retained from /workspace/scratch/next-contract-gap-v1965/IKeyFrameAnimation.v10.0.0.cs.
-Archived declaration evidence copied from /workspace/scratch/next-contract-gap-v1965/archived-declarations.jsonl; its first row directly identifies PresentationCore as both assembly and rawAssembly, two abstract accessors, and one IList property. The competing candidate row remains verbatim as context.
-Frozen v1711 worklist row copied unchanged from /workspace/scratch/next-contract-gap-v1965/frozen-workitem.json.
-Product retains three repository copyright lines and upstream MIT attribution; namespace and XML documentation adapted to strict product style. Nullable-oblivious IList is preserved by disabling nullable annotations.
-Fixture cloned from validation/KeyFrameContractParityV1944; four genuine 10.0.13 reference hashes, exact resolved-path checks, eight-assembly physical closure guard and full raw C# metadata comparator retained. Replay is behind a NoInlining boundary after successful closure verification.
-No canonical metadata results have been invented; extraction, builds and execution are pending root, the sole verifier.

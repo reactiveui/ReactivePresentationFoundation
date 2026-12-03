@@ -59,4 +59,4 @@ The manifest carries exact preimage and postimage SHA-256 values for all six doc
 
 This evidence accepts one passive event-data class, exact `StringCollection` reference storage, caller-visible mutation, its `IDisposable` surface and virtual call path, four-target source and package consumption, and bounded direct consumer behavior. It does not establish event production, listener registration, printer discovery, queue or job monitoring, spooler or driver integration, interop callbacks, native printing, Windows execution, release publication, `RPF.Sdk` selection, or complete `System.Printing` compatibility.
 
-The retained [technical fixture](../../../validation/PrintSystemObjectPropertiesChangedEventArgsParityV4000/README.md) contains the focused tests, callers, authorities, and static evidence reviewed here.
+The retained [technical fixture](../../../validation/COHORTS.md) contains the focused tests, callers, authorities, and static evidence reviewed here.

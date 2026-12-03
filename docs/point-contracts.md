@@ -41,7 +41,7 @@ ordinary coordinate deconstruction remain supported by C#.
 The eight [focused tests](../tests/RPF.WindowsBase.Tests/PointContractsTests.cs) cover
 mutation/copying, displacement algebra, affine transformation, NaN equality,
 formatting, component-model descriptors, metadata discovery and serializer/error
-behavior. The shared [geometry public API probe](../validation/GeometryContracts/Program.cs)
+behavior. The shared [geometry public API probe](../validation/COHORTS.md)
 compares the same genuine-reference compiled caller against official managed WPF
 and RPF. All eight focused Point tests pass; the containing product and test
 projects build with zero warnings or errors. All 422 ordered shared geometry

@@ -2,7 +2,7 @@
 
 The frozen actor1627 passes the bounded `System.Windows.Application.Exit` event, add/remove accessors, protected virtual `OnExit(ExitEventArgs)`, and shutdown integration checks on Linux with actual .NET 10.0.13. Raw selected-member metadata matches official WPF 10.0.13; 12 focused tests and the genuine-reference-compiled caller pass. This accepts the selected Exit contract and exercised portable lifecycle paths. The evidence archive is independently extracted and verified against its outer SHA-256 manifest and every inner file hash.
 
-Consumer behavior and examples are in [Application Exit lifecycle](../../application-exit-lifecycle.md); the [public fixture](../../../validation/ApplicationExitLifecycleParityV1602/README.md) describes implementation and replay inputs.
+Consumer behavior and examples are in [Application Exit lifecycle](../../application-exit-lifecycle.md); the [public fixture](../../../validation/COHORTS.md) describes implementation and replay inputs.
 
 ## Accepted behavior and limits
 

@@ -1,5 +1,0 @@
-validation/XamlDesignerSerializationManagerParity/Genuine/Calls.cs: OK
-validation/XamlDesignerSerializationManagerParity/Genuine/bin/Release/net10.0/XamlDesignerSerializationManagerParity.Genuine.dll: OK
-validation/XamlDesignerSerializationManagerParity/Genuine/bin/Release/net10.0/XamlDesignerSerializationManagerParity.Genuine.pdb: OK
-validation/XamlDesignerSerializationManagerParity/records/canonical-caller.dll.gz: OK
-validation/XamlDesignerSerializationManagerParity/records/canonical-caller.pdb.gz: OK

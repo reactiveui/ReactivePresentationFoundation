@@ -1,5 +1,0 @@
-<probe:OwnerBase xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:probe="clr-namespace:ResourceProperty" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="ResourceProperty.MergedOwner">
- <probe:OwnerBase.Resources><ResourceDictionary><probe:Entry x:Key="first" Value="1"/>
-  <ResourceDictionary.MergedDictionaries><ResourceDictionary><probe:Entry x:Key="merged" Value="2"/></ResourceDictionary></ResourceDictionary.MergedDictionaries>
- </ResourceDictionary></probe:OwnerBase.Resources>
-</probe:OwnerBase>

@@ -4,12 +4,12 @@ The six fixtures accept 13 public types against genuine Microsoft.WindowsDesktop
 
 | Fixture | Focused tests | Executable lines | Branches |
 | --- | --- | --- | --- |
-| [FragmentNavigationEventArgsParityV1478](../../../validation/FragmentNavigationEventArgsParityV1478/README.md) | 6/6 | 8/8 | 0/0 (N/A) |
-| [NavigationProgressEventArgsParityV1479](../../../validation/NavigationProgressEventArgsParityV1479/README.md) | 6/6 | 10/10 | 0/0 (N/A) |
-| [NavigationEventArgsParityV1480](../../../validation/NavigationEventArgsParityV1480/README.md) | 6/6 | 16/16 | 4/4 |
-| [NavigationFailedEventArgsParityV1481](../../../validation/NavigationFailedEventArgsParityV1481/README.md) | 6/6 | 16/16 | 0/0 (N/A) |
-| [DpiScaleParityV1482](../../../validation/DpiScaleParityV1482/README.md) | 7/7 | 9/9 | 2/2 |
-| [DpiChangedEventArgsParityV1483](../../../validation/DpiChangedEventArgsParityV1483/README.md) | 6/6 | 7/7 | 0/0 (N/A) |
+| [FragmentNavigationEventArgsParityV1478](../../../validation/COHORTS.md) | 6/6 | 8/8 | 0/0 (N/A) |
+| [NavigationProgressEventArgsParityV1479](../../../validation/COHORTS.md) | 6/6 | 10/10 | 0/0 (N/A) |
+| [NavigationEventArgsParityV1480](../../../validation/COHORTS.md) | 6/6 | 16/16 | 4/4 |
+| [NavigationFailedEventArgsParityV1481](../../../validation/COHORTS.md) | 6/6 | 16/16 | 0/0 (N/A) |
+| [DpiScaleParityV1482](../../../validation/COHORTS.md) | 7/7 | 9/9 | 2/2 |
+| [DpiChangedEventArgsParityV1483](../../../validation/COHORTS.md) | 6/6 | 7/7 | 0/0 (N/A) |
 
 All six callers passed; focused runs have zero failures and zero skips. Every reported line denominator is fully covered and exceeds the 98% threshold. Declaration-only delegates have no executable coverage denominator. Navigation coverage also includes the two existing WebBrowser producer helpers; final DPI coverage includes the whole argument source and the complete DpiEventFactory expression at schema/browser-core-api.cs.template line 53.
 

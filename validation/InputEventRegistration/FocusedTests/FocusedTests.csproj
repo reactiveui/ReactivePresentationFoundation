@@ -1,9 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <Import Project="../ProductReferences.props" />
-  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
-  <ItemGroup>
-    <Compile Include="../Checks.cs" Link="Checks.cs" />
-    <PackageReference Include="TUnit" /><PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
-    <Using Include="TUnit.Core" />
-  </ItemGroup>
-</Project>

@@ -1,1 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><UseWPF>true</UseWPF><EnableWindowsTargeting>true</EnableWindowsTargeting></PropertyGroup><Target Name="RecordReferences" AfterTargets="ResolveReferences"><WriteLinesToFile File="$(IntermediateOutputPath)resolved-references.txt" Lines="@(ReferencePath->'%(FullPath)')" Overwrite="true" /></Target></Project>

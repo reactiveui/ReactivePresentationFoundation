@@ -35,7 +35,7 @@ The WPF and Portable RPF content is deliberately the same 1040 by 760 logical sc
 - Wayland selection: `WAYLAND_DISPLAY=wayland-0` with `DISPLAY` unset.
 - Linux native host: the copied application binary matches the RID-specific Rust build artifact by SHA-256.
 
-The exact build commands are reproduced in [`validation/TriggerStateParitySample/README.md`](../../../validation/TriggerStateParitySample/README.md). Additional environment and native-host receipts are in BUILD-RECEIPTS.md, and SHA256SUMS covers all eight PNGs.
+The exact build commands are reproduced in [`validation/TriggerStateParitySample/README.md`](../../../validation/COHORTS.md). Additional environment and native-host receipts are in BUILD-RECEIPTS.md, and SHA256SUMS covers all eight PNGs.
 
 ## Issues resolved during validation
 

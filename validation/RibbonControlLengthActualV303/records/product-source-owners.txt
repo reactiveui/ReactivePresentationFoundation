@@ -1,2 +1,0 @@
-src/RPF.Ribbon/RibbonControlLength.cs
-src/RPF.Ribbon/RibbonControlLengthConverter.cs

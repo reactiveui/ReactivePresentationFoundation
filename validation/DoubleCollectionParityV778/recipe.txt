@@ -1,6 +1,0 @@
-Validation recipe (run by integration owner after candidate build):
-1. Build GenuineCaller/GenuineCaller.csproj Release using actual .NET 10 WPF reference directory (default points to /workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0).
-2. Build Metadata/Metadata.csproj Release. Run against genuine PresentationCore.dll and candidate PresentationCore.dll, redirect each JSON to separate artifact paths. Run metadata helper compare against the two paths.
-3. Build/run CallerHost/CallerHost.csproj with CandidateDir pointing at a clean actor directory containing candidate PresentationCore, WindowsBase, RPF.WindowsBase, RPF.Core, System.Xaml and RPF.System.Xaml carriers. Never use genuine native WPF runtime as a Linux runtime oracle.
-4. Build/run FocusedTests/FocusedTests.csproj with CandidateDir same actor. Collect cobertura code coverage and calculate complete new-product-file line and branch denominators (DoubleCollection.cs, DoubleCollectionConverter.cs, DoubleCollectionValueSerializer.cs), including full nested Enumerator.
-Guidance is official dotnet/wpf v10.0.0 source, retained here; genuine reference metadata and genuine-reference-compiled caller validate binary contracts. Behavior tests are source-guided assertions, not a claim of native WPF execution.

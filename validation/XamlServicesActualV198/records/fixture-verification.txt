@@ -1,1 +1,0 @@
-Pinned fixture verified: 151 unique cases, 87 successes, 64 expected failures, exact frozen source/DLL/PDB/CodeView.

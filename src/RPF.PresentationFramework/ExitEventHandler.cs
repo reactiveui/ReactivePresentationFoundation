@@ -4,7 +4,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 // Adapted from dotnet/wpf v10.0.0 Application.cs; retained source and license:
-// validation/ExitEventArgsParityV1571/Guidance.
+// validation/COHORTS.md (cohort ExitEventArgsParityV1571); license: third-party/dotnet-wpf/LICENSE.TXT.
 namespace System.Windows;
 
 #nullable disable annotations

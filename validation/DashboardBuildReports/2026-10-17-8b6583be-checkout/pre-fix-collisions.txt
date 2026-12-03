@@ -1,3 +1,0 @@
-Case-insensitive path collision: "validation/DesignerSerializationOptionsParity/records/Metadata-build.txt" and "validation/DesignerSerializationOptionsParity/records/metadata-build.txt".
-Case-insensitive path collision: "validation/MatrixConversionParity/records/final-Metadata-build.txt" and "validation/MatrixConversionParity/records/final-metadata-build.txt".
-Case-insensitive path collision: "validation/MatrixConversionParity/records/final-Metadata-build.txt.gz" and "validation/MatrixConversionParity/records/final-metadata-build.txt.gz".

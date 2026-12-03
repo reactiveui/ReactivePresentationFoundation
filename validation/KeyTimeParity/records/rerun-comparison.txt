@@ -1,1 +1,0 @@
-PASS: frozen caller rerun produced byte-identical raw oracle and loaded identity records

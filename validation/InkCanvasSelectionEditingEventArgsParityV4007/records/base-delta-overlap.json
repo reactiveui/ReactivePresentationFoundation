@@ -1,9 +1,0 @@
-{
-  "candidateBase": "3d5513effaee6b00b5f4f3b89c4dc99882dbcef0",
-  "candidateHead": "3d5513effaee6b00b5f4f3b89c4dc99882dbcef0",
-  "auditedPredecessor": "04194e6a4d9250fab31bf94eefecb917c3053c74",
-  "baseDeltaPathCount": 7,
-  "baseDeltaBuildInputCount": 0,
-  "packetOverlap": [],
-  "passed": true
-}

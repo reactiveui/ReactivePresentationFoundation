@@ -1,6 +1,0 @@
-namespace System.Windows.Controls;
-public enum DataGridSelectionMode
-{
-    Single = 0,
-    Extended = 1,
-}

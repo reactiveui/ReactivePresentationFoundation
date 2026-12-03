@@ -12,4 +12,4 @@ Both types expose a protected `(SerializationInfo, StreamingContext)` constructo
 
 The parity fixture compares direct constructor behavior and serialization-constructor behavior for these two exception types. It does not exercise XAML parsing, object graph traversal, or a complete reader/writer pipeline. The genuine managed reference run used the official `System.Xaml` runtime assembly from .NET 10.0.12 on Debian GNU/Linux 13; canonical public/protected metadata was checked against the WindowsDesktop reference pack 10.0.13. This is bounded managed-runtime evidence, not native Windows or full-platform parity.
 
-See the [parity record](../validation/XamlReaderWriterExceptionsParity/README.md) for evidence, identities, and reproduction.
+See the [parity record](../validation/COHORTS.md) for evidence, identities, and reproduction.

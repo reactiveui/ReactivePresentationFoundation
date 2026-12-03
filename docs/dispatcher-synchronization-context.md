@@ -70,7 +70,7 @@ reports cover all 24 executable lines and both branches in the context file
 (100% each); changed executable lines are 2/2 with no new branches. The earlier
 filtered preflight is not the acceptance report. Strict Release `net10.0` product
 and facade builds both completed with zero warnings and errors. See the
-[validation evidence](../validation/DispatcherSynchronizationContextParity/README.md)
+[validation evidence](../validation/COHORTS.md)
 for pinned inputs, receipts and runtime limits.
 
 The implementation uses RPF's existing scheduling, operation waiting and

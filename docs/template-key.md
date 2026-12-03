@@ -20,4 +20,4 @@ Equality requires another `TemplateKey`, the same template category, and `Equals
 
 ## Evidence and boundaries
 
-The [TemplateKey parity record](../validation/TemplateKeyParity/README.md) describes the retained reference comparison and actual-product checks. Those checks establish the bounded key contract and declaration metadata. They do not establish template selection/rendering behavior, full template-engine integration, or `ResourceDictionary` lookup behavior. The neighboring [`TemplateKeyConverter`](../src/RPF.PresentationFramework/Markup/TemplateKeyConverter.cs) and `ResourceDictionary` have their own behavior and validation scope.
+The [TemplateKey parity record](../validation/COHORTS.md) describes the retained reference comparison and actual-product checks. Those checks establish the bounded key contract and declaration metadata. They do not establish template selection/rendering behavior, full template-engine integration, or `ResourceDictionary` lookup behavior. The neighboring [`TemplateKeyConverter`](../src/RPF.PresentationFramework/Markup/TemplateKeyConverter.cs) and `ResourceDictionary` have their own behavior and validation scope.

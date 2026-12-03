@@ -1,3 +1,0 @@
-Supplemental layout-only probe, first product attempt: exit 134 before probe observations.
-System.IO.FileNotFoundException: Could not load file or assembly 'RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null'.
-The executable was compiled against canonical WindowsBase and its .deps.json had no RPF.WindowsBase entry. Repaired the supplemental executable's local assembly resolver, then reran the same canonical-compiled executable against genuine and product assemblies. Primary parity tests/coverage were unaffected.

@@ -1,2 +1,0 @@
-f15c1637f7a0837b2e2a571b5271efc890a3daf7b788d583ad980dcf3d16f8c9  validation/XamlSchemaContextParity/bin/Release/net10.0/ContextParityCaller.dll
-378e87058f14f98297228648e7e794cdbaa94e8f76bfebeb4e1e499f508f08ac  validation/XamlSchemaContextParity/bin/Release/net10.0/ContextParityCaller.pdb

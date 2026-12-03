@@ -1,4 +1,0 @@
-artifacts/font-converters-composed-v6/actor/PresentationCore.dll: OK
-artifacts/font-converters-composed-v6/actor/PresentationCore.pdb: OK
-validation/FontStyleConverter/FocusedTests/bin/Release/net10.0/PresentationCore.dll: OK
-validation/FontStyleConverter/FocusedTests/bin/Release/net10.0/PresentationCore.pdb: OK

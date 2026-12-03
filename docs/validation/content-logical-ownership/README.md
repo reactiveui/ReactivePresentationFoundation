@@ -46,6 +46,6 @@ The two first-subscription tests explicitly enable inherited metadata. The origi
 - allocations: complete grouped observations, comparisons and guards for all five actors.
 - consumers: shared-source builds, actual receipts, images, inputs and retained lookup diagnostic.
 
-Ledgers intentionally retain original repository-root artifact paths. They are provenance records for the observed executions; those local binaries are not included. Reusable caller and observer instructions are in [ContentControlLogical](../../../validation/ContentControlLogical/README.md), [ContentContext](../../../validation/ContentContext/README.md), [DecoratorContent](../../../validation/DecoratorContent/README.md) and [ContentControlLogical.Measurements](../../../benchmarks/ContentControlLogical.Measurements/README.md).
+Ledgers intentionally retain original repository-root artifact paths. They are provenance records for the observed executions; those local binaries are not included. Reusable caller and observer instructions are in [ContentControlLogical](../../../validation/COHORTS.md), [ContentContext](../../../validation/COHORTS.md), [DecoratorContent](../../../validation/DecoratorContent/README.md) and [ContentControlLogical.Measurements](../../../benchmarks/ContentControlLogical.Measurements/README.md).
 
 Run `sha256sum -c files.sha256` from this directory to verify the packaged evidence bytes.

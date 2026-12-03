@@ -1,7 +1,0 @@
-namespace System.Windows.Controls;
-public enum OverflowMode
-{
-    AsNeeded = 0,
-    Always = 1,
-    Never = 2,
-}

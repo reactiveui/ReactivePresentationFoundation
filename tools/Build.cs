@@ -59,7 +59,7 @@ namespace RPF.Tools
         private const string CompatibilityApp = "RPF_COMPATIBILITY_APP";
 
         /// <summary>The SDK-switch sample project.</summary>
-        private const string WpfSdkSwitchProject = "validation/WpfSdkSwitch/WpfSdkSwitch.csproj";
+        private const string WpfSdkSwitchProject = "validation/COHORTS.md (cohort WpfSdkSwitch); license: third-party/dotnet-wpf/LICENSE.TXT";
 
         /// <summary>The portable SDK backend argument.</summary>
         private const string PortableBackend = "-p:RPFBackend=Portable";
@@ -468,11 +468,11 @@ namespace RPF.Tools
             }
 
             await ConfigureSampleSdkVersions(Full("samples"), version, CancellationToken.None);
-            await ConfigureSampleSdkVersions(Full("validation/WpfSdkSwitch"), version, CancellationToken.None);
-            await ConfigureSampleSdkVersions(Full("validation/CompatibilityApp"), version, CancellationToken.None);
+            await ConfigureSampleSdkVersions(Full("validation/COHORTS.md (cohort WpfSdkSwitch); license: third-party/dotnet-wpf/LICENSE.TXT"), version, CancellationToken.None);
+            await ConfigureSampleSdkVersions(Full("validation/COHORTS.md (cohort CompatibilityApp); license: third-party/dotnet-wpf/LICENSE.TXT"), version, CancellationToken.None);
             await ConfigureSampleSdkVersions(Full("validation/RPF.MigrationSample"), version, CancellationToken.None);
-            await ConfigureSampleSdkVersions(Full("validation/DesktopControlLab"), version, CancellationToken.None);
-            await ConfigureSampleSdkVersions(Full("validation/ReactiveFrame"), version, CancellationToken.None);
+            await ConfigureSampleSdkVersions(Full("validation/COHORTS.md (cohort DesktopControlLab); license: third-party/dotnet-wpf/LICENSE.TXT"), version, CancellationToken.None);
+            await ConfigureSampleSdkVersions(Full("validation/COHORTS.md (cohort ReactiveFrame); license: third-party/dotnet-wpf/LICENSE.TXT"), version, CancellationToken.None);
 
             await Log($"Samples resolve RPF.Sdk and first-party packages at {version}.");
         }
@@ -562,13 +562,13 @@ namespace RPF.Tools
             }
 
             await Run(DotNet, build);
-            await ValidateSdkOnlySwitch("validation/CompatibilityApp/CompatibilityApp.csproj");
+            await ValidateSdkOnlySwitch("validation/COHORTS.md (cohort CompatibilityApp); license: third-party/dotnet-wpf/LICENSE.TXT");
             await ValidateSdkOnlySwitch("samples/CompatibilityControls/CompatibilityControls.csproj");
             var compatibilityOutput = Full(native ? "artifacts/compatibility-windows/Release" : "artifacts/compatibility-app/Release");
             ResetPublishedOutput(compatibilityOutput);
             var compatibilityBuild = new List<string>
             {
-                PublishCommand, "validation/CompatibilityApp/CompatibilityApp.csproj", "-c", ReleaseConfiguration,
+                PublishCommand, "validation/COHORTS.md (cohort CompatibilityApp); license: third-party/dotnet-wpf/LICENSE.TXT", "-c", ReleaseConfiguration,
                 "-r", HostRid(), SelfContainedOption, FrameworkDependent, "-o", compatibilityOutput,
                 $"-p:RPFCompatibilityProbeSource={Full("scripts/CompatibilitySmokeProbe.cs")}",
                 DisableBuildServers
@@ -777,7 +777,7 @@ namespace RPF.Tools
         /// <returns>A task that completes when the operation finishes.</returns>
         private async Task VerifySamples()
         {
-            await Run(DotNet, ["run", ProjectOption, "validation/ReactiveFrame", "-c", ReleaseConfiguration, DisableBuildServers, "--", Full("artifacts/reactive-frame.png")]);
+            await Run(DotNet, ["run", ProjectOption, "validation/COHORTS.md (cohort ReactiveFrame); license: third-party/dotnet-wpf/LICENSE.TXT", "-c", ReleaseConfiguration, DisableBuildServers, "--", Full("artifacts/reactive-frame.png")]);
             await Run(DotNet, [BuildCommand, WpfSdkSwitchProject, "-c", ReleaseConfiguration, DisableBuildServers]);
             await VerifyBinaryContracts();
             await VerifyGuideLibrary();

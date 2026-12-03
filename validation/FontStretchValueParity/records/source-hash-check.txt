@@ -1,2 +1,0 @@
-src/RPF.PresentationCore/FontStretch.cs: OK
-src/RPF.PresentationCore/FontStretches.cs: OK

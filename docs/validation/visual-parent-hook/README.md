@@ -32,7 +32,7 @@ dotnet tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.d
   --report-trx --results-directory /absolute/new-result-directory
 ```
 
-The [reference caller](../../../validation/VisualParentHook/README.md) describes strict Microsoft WPF compilation and unchanged-binary replay. The [shared consumer guide](../../../validation/DecoratorContent/README.md) describes rendering and native lifetime checks. Allocation uses the same frozen [C# observer](../../../benchmarks/DecoratorContent.Measurements/README.md) as the preceding feature.
+The [reference caller](../../../validation/COHORTS.md) describes strict Microsoft WPF compilation and unchanged-binary replay. The [shared consumer guide](../../../validation/DecoratorContent/README.md) describes rendering and native lifetime checks. Allocation uses the same frozen [C# observer](../../../benchmarks/DecoratorContent.Measurements/README.md) as the preceding feature.
 
 The same frozen allocation observer ran in 22 fresh processes against the preceding and updated runtimes. Only PresentationCore and PresentationFramework differ among their 13 runtime files. All counts are unchanged: FrameworkElement construction 1,744 bytes; Border and Decorator construction 1,752 each; warmed add/clear, replacement, context-write pairs and cached layout zero; invalidated layout 72 bytes per operation. Thread rejection and the allocation/GC positive controls pass. These workloads show no allocation regression; diagnostic elapsed ticks establish no CPU ranking or WPF performance parity.
 

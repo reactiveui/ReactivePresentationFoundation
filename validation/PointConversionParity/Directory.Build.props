@@ -1,1 +1,0 @@
-<Project><Import Project="../../Directory.Build.props"/><PropertyGroup><TargetFramework>net11.0</TargetFramework><UseSharedCompilation>false</UseSharedCompilation><IsPackable>false</IsPackable><RunAnalyzers>false</RunAnalyzers><GenerateDocumentationFile>false</GenerateDocumentationFile></PropertyGroup></Project>

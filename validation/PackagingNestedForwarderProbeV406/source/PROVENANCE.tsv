@@ -1,7 +1,0 @@
-repository	commit	upstreamPath	retainedFile
-https://github.com/dotnet/dotnet	820230c386db5b0106c5430b3e5aee92a7826bf5	src/roslyn/src/Compilers/CSharp/Portable/Emitter/Model/PEAssemblyBuilder.cs	PEAssemblyBuilder.cs
-https://github.com/dotnet/dotnet	820230c386db5b0106c5430b3e5aee92a7826bf5	src/roslyn/src/Compilers/CSharp/Portable/Emitter/Model/PEModuleBuilder.cs	PEModuleBuilder.cs
-https://github.com/dotnet/dotnet	820230c386db5b0106c5430b3e5aee92a7826bf5	src/roslyn/src/Compilers/CSharp/Portable/Symbols/Metadata/PE/PENamedTypeSymbol.cs	PENamedTypeSymbol.cs
-https://github.com/dotnet/dotnet	820230c386db5b0106c5430b3e5aee92a7826bf5	src/roslyn/src/Compilers/Core/Portable/PEWriter/MetadataWriter.cs	MetadataWriter.cs
-https://github.com/dotnet/dotnet	820230c386db5b0106c5430b3e5aee92a7826bf5	src/roslyn/src/Compilers/Core/Portable/MetadataReader/MetadataDecoder.cs	MetadataDecoder.cs
-https://github.com/dotnet/dotnet	820230c386db5b0106c5430b3e5aee92a7826bf5	src/roslyn/License.txt	License.txt

@@ -1,1 +1,0 @@
-Full canonical actual-assembly contract: PASS

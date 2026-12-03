@@ -1,4 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
- <PropertyGroup><AssemblyName>NullMarkup.Genuine</AssemblyName><TargetFramework>net10.0-windows</TargetFramework><UseWPF>true</UseWPF><EnableWindowsTargeting>true</EnableWindowsTargeting><RuntimeFrameworkVersion>10.0.13</RuntimeFrameworkVersion></PropertyGroup>
- <ItemGroup><Compile Include="../Shared/Caller.cs"/></ItemGroup>
-</Project>

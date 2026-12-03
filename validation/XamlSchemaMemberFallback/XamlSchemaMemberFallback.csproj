@@ -1,9 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><IsPackable>false</IsPackable><PublishDocumentationFile>false</PublishDocumentationFile></PropertyGroup>
-  <ItemGroup>
-    <Compile Include="../XamlSchemaMemberAot/XamlSetMarkupExtensionEventArgs.cs" Link="XamlSetMarkupExtensionEventArgs.cs" />
-    <Compile Include="../XamlSchemaMemberAot/XamlSetTypeConverterEventArgs.cs" Link="XamlSetTypeConverterEventArgs.cs" />
-    <Compile Include="../../src/RPF.System.Xaml/XamlSchemaMemberRegistry.cs" Link="XamlSchemaMemberRegistry.cs" />
-    <PackageReference Include="TUnit" /><Using Include="TUnit.Core" /><Using Include="TUnit.Assertions" /><Using Include="TUnit.Assertions.Extensions" />
-  </ItemGroup>
-</Project>

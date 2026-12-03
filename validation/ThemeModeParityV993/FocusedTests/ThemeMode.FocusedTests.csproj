@@ -1,3 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><CandidateDir Condition="'$(CandidateDir)' == ''">$(MSBuildThisFileDirectory)../../../src/RPF.PresentationFramework/bin/Release/net10.0</CandidateDir></PropertyGroup><ItemGroup><Reference Include="PresentationFramework"><HintPath>$(CandidateDir)/PresentationFramework.dll</HintPath></Reference><Reference Include="ThemeMode.Genuine"><HintPath>../Genuine/bin/Release/net10.0/ThemeMode.Genuine.dll</HintPath></Reference>
-<PackageReference Include="TUnit"/><PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage"/><Using Include="TUnit.Core"/>
-</ItemGroup></Project>

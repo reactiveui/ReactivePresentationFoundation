@@ -1,1 +1,0 @@
-Initial metadata invocation used superseded v47 input; gate rejected scope provenance with exit2. No product defect. Correct strong canonical v49 used in subsequent comparison.

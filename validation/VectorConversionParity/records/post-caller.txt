@@ -1,3 +1,0 @@
-validation/VectorConversionParity/Genuine/Calls.cs: OK
-validation/VectorConversionParity/Genuine/bin/Release/net10.0/VectorConversionParity.Genuine.dll: OK
-validation/VectorConversionParity/Genuine/bin/Release/net10.0/VectorConversionParity.Genuine.pdb: OK

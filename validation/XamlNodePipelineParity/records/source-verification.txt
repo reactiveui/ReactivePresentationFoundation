@@ -1,9 +1,0 @@
-validation/XamlNodePipelineParity/NodePipelineParityCases.cs: OK
-validation/XamlNodePipelineParity/Oracle/Program.cs: OK
-validation/XamlNodePipelineParity/Oracle/Oracle.csproj: OK
-validation/XamlNodePipelineParity/Directory.Build.props: OK
-validation/XamlNodePipelineParity/Directory.Build.targets: OK
-validation/XamlNodePipelineParity/Metadata/Program.cs: OK
-validation/XamlNodePipelineParity/Metadata/Metadata.csproj: OK
-validation/XamlNodePipelineParity/Metadata/Directory.Build.props: OK
-validation/XamlNodePipelineParity/Metadata/Directory.Build.targets: OK

@@ -1,6 +1,0 @@
-namespace System.Windows.Controls;
-public enum DatePickerFormat
-{
-    Long = 0,
-    Short = 1,
-}

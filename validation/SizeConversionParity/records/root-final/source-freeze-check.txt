@@ -1,3 +1,0 @@
-src/RPF.WindowsBase/Size.cs: OK
-src/RPF.WindowsBase/SizeConverter.cs: OK
-src/RPF.WindowsBase/Converters/SizeValueSerializer.cs: OK

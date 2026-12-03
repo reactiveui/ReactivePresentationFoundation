@@ -1,4 +1,0 @@
-Working directory: /workspace/ReactivePresentationFoundation
-Command:
-rg -n '\b(enum|class|struct|interface)\s+(BaselineAlignment|LineBreakCondition|TextDecorationUnit|TextMarkerStyle|FontCapitals|FontEastAsianLanguage|FontEastAsianWidths|FontFraction|FontNumeralAlignment|FontNumeralStyle|FontVariants|FontEmbeddingRight|NumberCultureSource|NumberSubstitutionMethod|StyleSimulations|TextHintingMode|TextRenderingMode|InvertAxes|TextCollapsingStyle|TextTabAlignment)\b' src
-Result: no matches (rg exit status 1), including existing media enum and KeyTime sources. A separate rg --files src filename search also returned no matches for these names. All twenty selected declarations were absent at preparation time.

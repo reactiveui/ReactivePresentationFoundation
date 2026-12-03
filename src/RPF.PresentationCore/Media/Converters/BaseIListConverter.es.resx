@@ -2,7 +2,7 @@
 <!-- Licensed to the .NET Foundation under one or more agreements.
      The .NET Foundation licenses this file to you under the MIT license.
      Text: dotnet/wpf v10.0.0 PresentationCore/Resources/xlf/Strings.es.xlf.
-     Retained excerpt and license: validation/ConverterLocalizationParityV941/Provenance. -->
+     Retained excerpt and license: validation/COHORTS.md (cohort ConverterLocalizationParityV941); license: third-party/dotnet-wpf/LICENSE.TXT. -->
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>

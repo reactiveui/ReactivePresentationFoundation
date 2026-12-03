@@ -1,8 +1,0 @@
- M src/RPF.PresentationCore/DrawingContext.Viewport3D.cs
- M src/RPF.PresentationCore/Media3D/SceneHitTester.cs
- M src/RPF.PresentationCore/RoutedEvent.cs
- M src/RPF.PresentationCore/UIElement.cs
-?? src/RPF.PresentationCore/EventManager.Registry.cs
-?? validation/DispatcherLookup/records/coverage/DispatcherLookup-linux-net10.0-report.html
-?? validation/HandledEventRouting/
-?? validation/RoutedEventRegistry/

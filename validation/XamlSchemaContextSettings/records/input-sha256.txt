@@ -1,3 +1,0 @@
-fe298239d245961438d2003bcd6839952ad93a7009fe1b95991fd5f6ce191e37  src/RPF.System.Xaml/XamlSchemaContextSettings.cs
-dba0b135a53a2c7381bc36ad4d714ff4ecd88713127cdb2040b9d455ec921c48  artifacts/reference-extension-oracle/System.Xaml.dll
-84ed34ca62f1121c29d608f5907648a06150f24037b054db562f6b9ec013990f  /workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/System.Xaml.dll

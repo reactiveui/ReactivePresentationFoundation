@@ -1,5 +1,0 @@
-dc8708f2c1ea4ef6658edc2bbb450acb9f270a98b5b4718fa1aeafa9c3cb8aa7  /workspace/ReactivePresentationFoundation/artifacts/xaml-pipeline-foundations-composed-v5/actor/System.Xaml.dll
-d70b19bdb2d08e339fb1af9df8d06dc102df9c69a8b6f84c50044daea2019493  /workspace/ReactivePresentationFoundation/artifacts/xaml-pipeline-foundations-composed-v5/actor/System.Xaml.pdb
-84ed34ca62f1121c29d608f5907648a06150f24037b054db562f6b9ec013990f  /workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/System.Xaml.dll
-dba0b135a53a2c7381bc36ad4d714ff4ecd88713127cdb2040b9d455ec921c48  artifacts/reference-extension-oracle/System.Xaml.dll
-85a7c7d11b2b64b9754eeb5b2c30809f6b48b29892a54bca97c3d9123749a597  validation/XamlNodeType/Caller/bin/Debug/net10.0/Caller.dll

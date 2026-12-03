@@ -1,1 +1,0 @@
-src/RPF.Input.Manipulations/Manipulator2D.cs

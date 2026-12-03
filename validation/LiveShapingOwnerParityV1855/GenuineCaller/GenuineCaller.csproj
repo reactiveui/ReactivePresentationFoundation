@@ -1,9 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><AssemblyName>LiveShapingReferenceCallerV1855</AssemblyName></PropertyGroup>
-  <ItemGroup>
-    <Compile Include="../Shared/PublicCalls.cs" Link="PublicCalls.cs" />
-    <Reference Include="WindowsBase"><HintPath>$(OfficialDesktopRef)/WindowsBase.dll</HintPath><Private>false</Private></Reference>
-  </ItemGroup>
-  <Target Name="RequireOfficialReference" BeforeTargets="ResolveReferences"><Error Condition="'$(OfficialDesktopRef)' == '' Or !Exists('$(OfficialDesktopRef)/WindowsBase.dll')" Text="Pass OfficialDesktopRef for genuine 10.0.13 reference pack." /></Target>
-  <Target Name="RecordReferences" AfterTargets="ResolveReferences"><WriteLinesToFile File="$(IntermediateOutputPath)resolved-references.txt" Lines="@(ReferencePath->'%(FullPath)')" Overwrite="true" /></Target>
-</Project>

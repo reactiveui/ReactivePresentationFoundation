@@ -1,7 +1,0 @@
-# Context-authority ordinary source fixture
-
-Both projects compile the same physical Shared/Calls.cs. Genuine targets canonical WPF; SourceSdk uses the repository's actual RPF SDK props/targets and explicit candidate product references. The shared source is byte-identical to the frozen original before caller. Neither project changes callback predicates, warning policy or ordinary source to make the behavior pass.
-
-Build Genuine with the pinned public WPF targeting pack. Build SourceSdk with `-p:CandidateRuntimeDirectory=ABSOLUTE_COHERENT_18` and, when needed, global `-p:RPFCompilerPath=ABSOLUTE_CURRENT_FULL_COMPILER_DLL`. Its default repository-root import resolves from this validation folder; no SHM/workspace absolute path is embedded. Execution uses a genuine compiled fixture or SourceSdk fixture through the repository's real compatibility/private-assembly host, selecting required owner System.Xaml.
-
-Parameterless entries on ValueSerializerContextContracts.Calls: Control, NullTypeOverride, NullPropertyOverride, NonnullFallback, OriginalThrow, BoundedReentry, Run. The original before actors/observations are separately frozen; newly compiled fixture hashes differ by build/source location and must be pinned separately rather than represented as the original actor. Product behavior changes only in the two internal context-bearing discovery wrappers. This is a consumer/provider contract, not a complete framework XAML reader.

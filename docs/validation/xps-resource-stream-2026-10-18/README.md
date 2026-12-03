@@ -40,7 +40,7 @@ The source authority is dotnet/wpf commit `4726a1a94599e1c2aa090f5326e2ca930f016
 
 The genuine 10.0.13 reference `ReachFramework.dll` is `e0778034…`, and the genuine runtime owner is `cf1d5720…`. The final candidate was freshly extracted with those SHA-pinned owner closures. Both raw comparisons passed with 135 rejected leaf mutations and 73 rejected cardinality mutations, showing that the comparator controls were active.
 
-Source and reference evidence is retained under [`validation/ReachXpsResourceStreamParityV3757/Guidance`](../../../validation/ReachXpsResourceStreamParityV3757/Guidance/README.md). The original v3763 source review, v3776 final static admission, and v3782 correction review are retained under `Evidence/reviews`. Root build, test, coverage, metadata, actor, and guard evidence is under `Evidence/root-v3781`.
+Source and reference evidence is retained under [`validation/ReachXpsResourceStreamParityV3757/Guidance`](../../../validation/COHORTS.md). The original v3763 source review, v3776 final static admission, and v3782 correction review are retained under `Evidence/reviews`. Root build, test, coverage, metadata, actor, and guard evidence is under `Evidence/root-v3781`.
 
 ## Scope limits
 

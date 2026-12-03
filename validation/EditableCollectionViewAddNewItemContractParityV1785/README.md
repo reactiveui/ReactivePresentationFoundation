@@ -1,9 +1,0 @@
-# Editable collection view add-item contract
-
-The interface is defined directly in canonical `WindowsBase` and inherits `IEditableCollectionView`. This fixture uses a consumer implementation compiled against the genuine, hash-pinned WindowsDesktop 10.0.13 reference. It then executes that unchanged caller against the sealed eight-assembly RPF closure.
-
-The strict build, exact raw metadata, abstract/RVA-zero checks, genuine caller, five damaged-manifest controls and wrong-signature CS0535 negative build passed. See the [consumer guide](../../docs/editable-collection-view-add-new-item.md) and [independently verified evidence](../../docs/validation/collection-view-contracts-2026-10-18/README.md). The whole declaration has no executable production bodies, so line and branch coverage are N/A. Consumer dispatch does not establish an editable view engine.
-
-Build `GenuineCaller/GenuineCaller.csproj` with `OfficialReferenceDirectory` pointing to genuine WindowsDesktop 10.0.13 `ref/net10.0`. Build `CallerHost/CallerHost.csproj` with `CandidateDir` pointing to the isolated actual candidate closure. Run its executable with `--closure-manifest` followed by the absolute sealed eight-entry SHA256SUMS path. Run `--guard-controls` with that same manifest separately. The caller host requires runtime 10.0.13 without roll-forward. The metadata utility targets net11 because it uses SDK11 MetadataLoadContext.
-
-Metadata commands are `extract <WindowsBase.dll> <full-type-name>`, followed by `compare <retained-reference.json> <actual.json> <physical-WindowsBase.dll>` and `controls` with those same three arguments. Preserve the retained reference JSON and its embedded expected hash. The source fixture is a compile aid and is not a replacement for actual candidate assemblies in runtime acceptance.

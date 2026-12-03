@@ -47,4 +47,4 @@ obtains those pinned XML and excluded upstream source inputs separately. The
 archive's SOURCE-MAPPING.md explains these intentional external prerequisites.
 
 See the [consumer guide](../../resource-reference-expression-converter.md) and
-[public replay fixture](../../../validation/ResourceExpressionConverterParityV1759/README.md).
+[public replay fixture](../../../validation/COHORTS.md).

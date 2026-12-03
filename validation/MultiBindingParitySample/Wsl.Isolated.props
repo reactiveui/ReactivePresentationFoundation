@@ -1,9 +1,0 @@
-<Project>
-  <PropertyGroup>
-    <BaseIntermediateOutputPath>/tmp/rpf-multi-binding/obj/$(MSBuildProjectName)/</BaseIntermediateOutputPath>
-    <BaseOutputPath>/tmp/rpf-multi-binding/bin/$(MSBuildProjectName)/</BaseOutputPath>
-    <DefaultItemExcludes>$(DefaultItemExcludes);$(MSBuildProjectDirectory)/obj/**;$(MSBuildProjectDirectory)/bin/**</DefaultItemExcludes>
-    <MinVerSkip>true</MinVerSkip>
-    <RPFWpfGeneratorRoot>/tmp/rpf-multi-binding/generators</RPFWpfGeneratorRoot>
-  </PropertyGroup>
-</Project>

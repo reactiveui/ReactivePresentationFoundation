@@ -128,7 +128,7 @@ The earlier full macOS cross-check was blocked without an Apple SDK; the later R
 
 ## Run the shared desktop lab
 
-[DesktopControlLab](../samples/DesktopControlLab) uses one set of XAML and C# sources for both backends. Its [validation fixture](../validation/DesktopControlLab) retains a `.csproj.before` that differs only in SDK selection. The [Operations dashboard](../samples/OperationsDashboard/README.md) links those sources and opens the scene from its **Interaction lab** button. The lab belongs to the dashboard window and stops its runs when closed. Configure SDK resolution and the package feed as described in the repository [setup guide](../README.md), then run the validation fixture from the repository root:
+[DesktopControlLab](../samples/DesktopControlLab) uses one set of XAML and C# sources for both backends. Its [validation fixture](../validation/COHORTS.md) retains a `.csproj.before` that differs only in SDK selection. The [Operations dashboard](../samples/OperationsDashboard/README.md) links those sources and opens the scene from its **Interaction lab** button. The lab belongs to the dashboard window and stops its runs when closed. Configure SDK resolution and the package feed as described in the repository [setup guide](../README.md), then run the validation fixture from the repository root:
 
 ```sh
 dotnet run --project validation/DesktopControlLab/DesktopControlLab.csproj -c Release -p:RPFBackend=Portable

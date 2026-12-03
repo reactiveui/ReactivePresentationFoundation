@@ -1,9 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <AssemblyName>RibbonControlLengthReferenceCaller</AssemblyName>
-    <OfficialReferenceDirectory Condition="'$(OfficialReferenceDirectory)' == ''">$(MSBuildThisFileDirectory)../../ApiBaselineV134/capture/references</OfficialReferenceDirectory>
-  </PropertyGroup>
-  <ItemGroup>
-    <Reference Include="System.Windows.Controls.Ribbon"><HintPath>$(OfficialReferenceDirectory)/System.Windows.Controls.Ribbon.dll</HintPath><Private>false</Private></Reference>
-  </ItemGroup>
-</Project>

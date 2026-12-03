@@ -1,1 +1,0 @@
-Read the public/protected ResourceReferenceKeyNotFoundException contract; target assemblies were metadata-only.

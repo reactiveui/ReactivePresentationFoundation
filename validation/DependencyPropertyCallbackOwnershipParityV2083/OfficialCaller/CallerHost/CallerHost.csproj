@@ -1,4 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><OutputType>Exe</OutputType><UseSharedCompilation>false</UseSharedCompilation></PropertyGroup>
-  <ItemGroup><None Include="../EXPECTED-ACTOR-SHA256SUMS" Link="EXPECTED-ACTOR-SHA256SUMS" CopyToOutputDirectory="Always" /></ItemGroup>
-</Project>

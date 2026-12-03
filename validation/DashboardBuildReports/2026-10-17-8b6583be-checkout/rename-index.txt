@@ -1,4 +1,0 @@
-:000000 100644 00000000 1427b4d8 A	tools/CheckCheckoutPaths.cs
-:100644 100644 0d4d7dab 0d4d7dab R100	validation/DesignerSerializationOptionsParity/records/Metadata-build.txt	validation/DesignerSerializationOptionsParity/records/Metadata-project-build.txt
-:100644 100644 091740df 091740df R100	validation/MatrixConversionParity/records/final-Metadata-build.txt	validation/MatrixConversionParity/records/final-Metadata-project-build.txt
-:100644 100644 ef1bfe69 ef1bfe69 R100	validation/MatrixConversionParity/records/final-Metadata-build.txt.gz	validation/MatrixConversionParity/records/final-Metadata-project-build.txt.gz

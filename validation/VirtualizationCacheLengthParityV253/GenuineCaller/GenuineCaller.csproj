@@ -1,1 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><AssemblyName>VirtualizationCacheLengthReferenceCaller</AssemblyName></PropertyGroup><ItemGroup><Reference Include="PresentationFramework"><HintPath>../../ApiBaselineV134/capture/references/PresentationFramework.dll</HintPath><Private>false</Private></Reference></ItemGroup></Project>

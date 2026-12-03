@@ -1,7 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><OutputType>Exe</OutputType><IsPackable>false</IsPackable></PropertyGroup>
-  <ItemGroup>
-    <Compile Include="../../samples/LayoutControlLab/*.cs" Link="Scenes/%(Filename)%(Extension)" />
-    <ProjectReference Include="../../src/RPF.Wpf.Skia/RPF.Wpf.Skia.csproj" />
-  </ItemGroup>
-</Project>

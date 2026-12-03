@@ -1,7 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <Import Project="../../../build/WpfAssemblyIdentity.props" />
-  <PropertyGroup><AssemblyName>PresentationCore</AssemblyName></PropertyGroup>
-  <ItemGroup>
-    <Compile Include="../../../src/RPF.PresentationCore/Input/IInputLanguageSource.cs" Link="IInputLanguageSource.cs" />
-  </ItemGroup>
-</Project>

@@ -1,4 +1,0 @@
-src/RPF.PresentationFramework/Data/XmlNamespaceMapping.cs: OK
-validation/XmlNamespaceMappingParity/Genuine/Calls.cs: OK
-validation/XmlNamespaceMappingParity/Genuine/bin/Release/net10.0/XmlNamespaceMappingParity.Genuine.dll: OK
-validation/XmlNamespaceMappingParity/Genuine/bin/Release/net10.0/XmlNamespaceMappingParity.Genuine.pdb: OK

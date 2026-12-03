@@ -16,4 +16,4 @@ The final cohort compares 21 types and 490 declaration rows with no differences 
 
 Public source excerpts are guidance from the .NET WPF `v10.0.0` source tag, distributed under MIT; their URLs, hashes, and license text are retained in `validation/XamlReaderLoaderParity/records/guidance-provenance.json`, `guidance.sha256`, and `guidance/`. The implementation files audited for this slice are `src/RPF.System.Xaml/XamlReader.cs`, `XamlSubreader.cs`, and `XamlDeferringLoader.cs`.
 
-[Validation and reproduction details](../validation/XamlReaderLoaderParity/README.md).
+[Validation and reproduction details](../validation/COHORTS.md).

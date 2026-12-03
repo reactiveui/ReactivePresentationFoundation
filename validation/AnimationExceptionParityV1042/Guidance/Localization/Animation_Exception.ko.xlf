@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<root>
-<trans-unit id="Animation_Exception">
-        <source>Cannot animate the '{0}' property on a '{1}' using a '{2}'. For details see the inner exception.</source>
-        <target state="translated">'{2}'을(를) 사용하여 '{1}'의 '{0}' 속성에 애니메이션 효과를 줄 수 없습니다. 자세한 내용은 내부 예외를 참조하세요.</target>
-        <note />
-      </trans-unit>
-</root>

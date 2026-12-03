@@ -14,6 +14,6 @@ The final focused run and an independent root rerun each passed **8/8 tests** ag
 
 The independent root coverage gate passed on the final unfiltered report: **1/1 changed executable line (100%)**, at `RichXamlCodec.cs:313`; there are **0 reported branches (N/A)** on that assignment. This is coverage of the changed assignment, not whole-codec coverage. Strict producer builds passed with zero warnings and errors: PresentationCore in **40.28 seconds**, PresentationFramework in **72.10 seconds**.
 
-This is a regression fix to this repository's rich text codec, supported by product execution. These tests do not compare the codec with a genuine WPF behavior oracle. The separate [FontWeight value validation guide](../validation/FontWeightValueParity/README.md) records provenance for the public MIT-licensed WPF v10.0.0 value-type guidance; that source guidance does not establish genuine runtime parity for this codec.
+This is a regression fix to this repository's rich text codec, supported by product execution. These tests do not compare the codec with a genuine WPF behavior oracle. The separate [FontWeight value validation guide](../validation/COHORTS.md) records provenance for the public MIT-licensed WPF v10.0.0 value-type guidance; that source guidance does not establish genuine runtime parity for this codec.
 
-See the [focused validation guide](../validation/RichXamlFontWeightParsing/README.md) for acceptance records, historical attempts, and replay instructions.
+See the [focused validation guide](../validation/COHORTS.md) for acceptance records, historical attempts, and replay instructions.

@@ -1,6 +1,0 @@
-Behavior source: dotnet/wpf v10.0.0, src/Microsoft.DotNet.Wpf/src/PresentationCore/MS/internal/IListConverters.cs
-Tokenizer source: dotnet/wpf v10.0.0, shared MS/Internal/TokenizerHelper.cs (retained alongside).
-API contract: Microsoft.WindowsDesktop.App.Ref 10.0.13 PresentationCore.dll and PresentationCore.xml.
-General_BadType resources copied verbatim from existing RequestCachePolicyConverter localized resources (official v10.0.13 provenance).
-TokenizerHelperEmptyToken resources extracted verbatim from dotnet/wpf v10.0.0 PresentationCore/Resources/Strings.resx and Resources/xlf/Strings.{culture}.xlf.
-Only unquoted ASCII-space separator tokenization is reachable from this converter cohort. Other TokenizerHelper entry points and unreachable quote error branches are intentionally not introduced.

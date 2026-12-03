@@ -178,7 +178,7 @@ tolerance, and nonfinite numerical behavior still require public WPF runtime
 comparison. Finite ordinary affine transforms and the independently checked
 homogeneous/inverse fixtures are the verified path.
 
-[`validation/Media3DWpfMathOracle`](../validation/Media3DWpfMathOracle) contains a Windows-only program that records those
+[`validation/Media3DWpfMathOracle`](../validation/COHORTS.md) contains a Windows-only program that records those
 public WPF behaviors as JSON. It uses Microsoft's public WPF APIs and does not
 inspect implementation code. A standalone copy cross-compiled against the public
 Windows WPF references on Linux with zero warnings/errors. It has not executed

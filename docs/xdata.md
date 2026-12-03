@@ -67,5 +67,5 @@ public behavior from one unchanged 30-case probe against the official
 managed WindowsDesktop 10.0.12 runtime asset and RPF. The retained observation
 files are byte-identical. These checks establish this managed contract on the
 recorded .NET 10 Linux environment; they do not establish native Windows WPF
-behavior or complete XAML parser parity. The [validation README](../validation/XDataV2/README.md)
+behavior or complete XAML parser parity. The [validation README](../validation/COHORTS.md)
 documents inputs, commands, coverage and evidence files.

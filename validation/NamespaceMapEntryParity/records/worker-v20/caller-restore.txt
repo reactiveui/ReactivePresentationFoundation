@@ -1,2 +1,0 @@
-validation/NamespaceMapEntryParity/Genuine/bin/Release/net10.0/NamespaceMapEntryParity.Genuine.dll: OK
-validation/NamespaceMapEntryParity/Genuine/bin/Release/net10.0/NamespaceMapEntryParity.Genuine.pdb: OK

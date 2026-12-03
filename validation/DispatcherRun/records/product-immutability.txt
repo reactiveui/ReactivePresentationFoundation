@@ -1,3 +1,0 @@
-artifacts/dispatcher-run/actor/RPF.WindowsBase.dll: OK
-artifacts/dispatcher-run/actor/RPF.WindowsBase.pdb: OK
-artifacts/dispatcher-run/binary-runtime/WindowsBase.dll: OK

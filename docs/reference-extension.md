@@ -32,11 +32,11 @@ cache is introduced.
 
 ## Validation and limits
 
-The [public API probe](../validation/ReferenceExtension/Program.cs) exercises
+The [public API probe](../validation/COHORTS.md) exercises
 construction, failure ordering, ordinary lookup, unresolved names, callback
 mutations and token/error results against the official WindowsDesktop 10.0.12
 managed `System.Xaml` asset and RPF. The
-[validation guide](../validation/ReferenceExtension/README.md) records the exact
+[validation guide](../validation/COHORTS.md) records the exact
 asset identity and commands. All seven focused tests pass under the repository
 analyzer policy, with zero build warnings or errors. They additionally check object and
 exception identity, nullable metadata, derived virtual dispatch and fresh fixup

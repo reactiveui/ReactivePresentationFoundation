@@ -1,2 +1,0 @@
-Scenarios.Verify();
-Scenarios.Dump();

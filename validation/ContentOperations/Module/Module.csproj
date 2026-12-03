@@ -1,9 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <Import Project="../../../build/WpfAssemblyIdentity.props" />
-  <PropertyGroup><AssemblyName>PresentationCore</AssemblyName><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup>
-  <ItemGroup>
-    <Compile Include="../../../src/RPF.PresentationCore/ContentElement.cs" Link="ContentElement.cs" />
-    <Compile Include="../../../src/RPF.PresentationCore/ContentOperations.cs" Link="ContentOperations.cs" />
-    <Reference Include="RPF.WindowsBase"><HintPath>../../../src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.dll</HintPath></Reference>
-  </ItemGroup>
-</Project>

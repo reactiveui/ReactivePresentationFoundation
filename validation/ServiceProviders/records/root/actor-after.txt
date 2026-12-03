@@ -1,4 +1,0 @@
-/workspace/ReactivePresentationFoundation/artifacts/service-providers-composed-v10/actor/RPF.WindowsBase.dll: OK
-/workspace/ReactivePresentationFoundation/artifacts/service-providers-composed-v10/actor/RPF.WindowsBase.pdb: OK
-/workspace/ReactivePresentationFoundation/artifacts/service-providers-composed-v10/actor/WindowsBase.dll: OK
-/workspace/ReactivePresentationFoundation/artifacts/service-providers-composed-v10/actor/RPF.WindowsBase.dll: OK

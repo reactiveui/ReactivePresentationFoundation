@@ -1,7 +1,0 @@
-validation/XamlXmlMarkupParityV263/CallerHost/CallerHost.csproj: OK
-validation/XamlXmlMarkupParityV263/CallerHost/Program.cs: OK
-validation/XamlXmlMarkupParityV263/Directory.Build.props: OK
-validation/XamlXmlMarkupParityV263/Directory.Build.targets: OK
-validation/XamlXmlMarkupParityV263/GenuineCaller/Calls.cs: OK
-validation/XamlXmlMarkupParityV263/GenuineCaller/GenuineCaller.csproj: OK
-validation/XamlXmlMarkupParityV263/README.md: OK

@@ -1,1 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><AssemblyName>XamlXmlMarkupReferenceCallerV263</AssemblyName></PropertyGroup><ItemGroup><Reference Include="System.Xaml"><HintPath>../../ApiBaselineV134/capture/references/System.Xaml.dll</HintPath><Private>false</Private></Reference></ItemGroup></Project>

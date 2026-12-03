@@ -1,1 +1,0 @@
-PASS: frozen actor/copy DLL+PDB and canonical caller path/SHA/MVID inputs remain identical.

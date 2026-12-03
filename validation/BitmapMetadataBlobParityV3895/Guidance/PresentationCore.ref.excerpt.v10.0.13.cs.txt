@@ -1,8 +1,0 @@
-namespace System.Windows.Media.Imaging
-{
-    public partial class BitmapMetadataBlob
-    {
-        public BitmapMetadataBlob(byte[] blob) { }
-        public byte[] GetBlobValue() { throw null; }
-    }
-}

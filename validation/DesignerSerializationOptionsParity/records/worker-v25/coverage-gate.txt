@@ -1,2 +1,0 @@
-Lines: 6/6; branches: 2/2; minimum: 98%; PASS
-/workspace/ReactivePresentationFoundation/validation/DesignerSerializationOptionsParity/records/worker-v25/coverage-receipt.json

@@ -66,7 +66,7 @@ propagates unchanged.
 
 ## Scope and verification
 
-The [validation fixture](../validation/ScrollChangedEventArgsParityV1457/README.md)
+The [validation fixture](../validation/COHORTS.md)
 contains constructor, component, boundary, dispatch, and custom routed-event
 checks. Its route check registers a separate direct event on `UIElement`; it
 does not establish `ScrollViewer.ScrollChanged` integration or a scrolling

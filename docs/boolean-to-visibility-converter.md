@@ -19,4 +19,4 @@ Runtime evidence has two distinct scopes. An unmodified official PresentationFra
 
 The strict PresentationFramework producer build completed in **42.66 seconds**, with **0 warnings and 0 errors**. The frozen product actor is `artifacts/presentation-converters-composed-v5/actor/PresentationFramework.dll`, MVID `c5f4d77c-1cc4-4f1f-962f-207c985eb545`, SHA256 `BDC57D0F575742ADA19DD80A814B1DFA4A059F0B2240750E8598CE13E2952C55`. The independent root rerun records **5/5** passing tests and whole-file coverage of **2/2 executable lines and 6/6 branches (100% each)** from a single unfiltered actual-DLL report, exceeding the 98% gate. These percentages describe this converter file, not the assembly or wider WPF surface.
 
-See the [validation README](../validation/BooleanToVisibilityConverter/README.md) for evidence, provenance and reproduction details.
+See the [validation README](../validation/COHORTS.md) for evidence, provenance and reproduction details.

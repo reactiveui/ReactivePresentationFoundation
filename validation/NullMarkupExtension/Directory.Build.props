@@ -1,8 +1,0 @@
-<Project>
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors><UseSharedCompilation>false</UseSharedCompilation>
-    <EnableDefaultItems>false</EnableDefaultItems><GenerateDocumentationFile>false</GenerateDocumentationFile>
-    <CopyLocalRuntimeTargetAssets>false</CopyLocalRuntimeTargetAssets><CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
-  </PropertyGroup>
-</Project>

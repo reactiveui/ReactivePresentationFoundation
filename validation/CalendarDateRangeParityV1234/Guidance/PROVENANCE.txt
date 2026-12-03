@@ -1,6 +1,0 @@
-Canonical source: dotnet/wpf tag v10.0.0
-Base URL: https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/
-Sources: src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Controls/CalendarDateRange.cs and CalendarDateRangeChangingEventArgs.cs
-License: LICENSE.TXT at repository root
-Official metadata/caller reference: Microsoft.WindowsDesktop.App.Ref 10.0.13, ref/net10.0
-Official references are metadata/compiler inputs only; no Windows runtime execution claimed.

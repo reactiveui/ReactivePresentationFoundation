@@ -79,6 +79,6 @@ introduced for this declaration-only change. The Linux x64 results do not certif
 native Windows/macOS execution, async delegate invocation behavior, or full WPF
 coverage. Browser code and signing Python are untouched.
 
-Use the [portable C# fixture commands](../../../validation/PropertyCallbackContracts/README.md)
+Use the [portable C# fixture commands](../../../validation/COHORTS.md)
 to reproduce source compatibility. The [user guide](../../property-callback-contracts.md)
 explains migration from the earlier RPF-only `sender`/`args` named arguments.

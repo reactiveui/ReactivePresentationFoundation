@@ -16,6 +16,6 @@ The genuine WindowsDesktop **10.0.12 managed runtime** is a separate behavior or
 
 ## Retained validation
 
-The [validation fixture](../validation/WhitespaceAttributes/README.md) separates the source-only lane from actual-product evidence. The actual shared product actor has SHA-256 `df9552d203578b19727063f75388e8448fed5df8e225dba6d1b7b806c5911e12`. Its initial compile already included the concurrently authored, uncommitted namespace attributes. The strict product build completed in 9.77 seconds with zero warnings and zero errors; before/after source checks matched.
+The [validation fixture](../validation/COHORTS.md) separates the source-only lane from actual-product evidence. The actual shared product actor has SHA-256 `df9552d203578b19727063f75388e8448fed5df8e225dba6d1b7b806c5911e12`. Its initial compile already included the concurrently authored, uncommitted namespace attributes. The strict product build completed in 9.77 seconds with zero warnings and zero errors; before/after source checks matched.
 
 Both the agent and root actual-product runs passed all three focused tests. The whole `XmlLangPropertyAttribute.cs` file has 2/2 executable lines covered (100%) and 0/0 branches (N/A). The two marker files have zero authored source sequence points, established separately from product metadata and its matching portable PDB; their coverage is N/A, not 100%. These results establish attribute declarations and ordinary CLR behavior only.

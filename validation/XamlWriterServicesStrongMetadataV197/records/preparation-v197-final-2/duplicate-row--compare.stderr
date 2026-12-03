@@ -1,4 +1,0 @@
-System.IO.InvalidDataException: Output requires the exact authoritative profile unique scoped type identities.
-   at Gate.Validate(JsonNode document) in /workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/Program.cs:line 99
-   at Gate.Compare(String[] args) in /workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/Program.cs:line 113
-   at Gate.Run(String[] args) in /workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/Program.cs:line 39

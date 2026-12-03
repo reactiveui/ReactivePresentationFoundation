@@ -1,2 +1,0 @@
-Lines: 50/50; branches: 26/26; minimum: 98%; PASS
-/workspace/ReactivePresentationFoundation/validation/XmlNamespaceMappingCollectionParity/records/root-v26/coverage-receipt.json

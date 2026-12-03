@@ -8,4 +8,4 @@ The 24-case generated-consumer class compiles actual emitted C# with CS8321 trea
 as an error. Fourteen focused compiler cases verify helper usage, lexical scope,
 repeated calls, resource-shaped literals and complete marker removal. Existing
 trigger, condition, empty-conjunction, resource and AST regressions also pass.
-See [scope and implementation evidence](../../../validation/TriggerBindingLookupParityV83/README.md).
+See [scope and implementation evidence](../../../validation/COHORTS.md).

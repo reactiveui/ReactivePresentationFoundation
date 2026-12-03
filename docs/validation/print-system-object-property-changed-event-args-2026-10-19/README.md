@@ -81,4 +81,4 @@ A fresh composed-postimage run used the repository-pinned .NET SDK `11.0.100-rc.
 
 This evidence accepts one passive event-data class, its nullable-oblivious name storage, its `IDisposable` surface and virtual call path, package delivery, and bounded direct consumer behavior. The type declares no event. RPF supplies no `PrintSystemObject` notification producer, listener registration, printer discovery, queue or job monitoring, spooler or driver integration, interop callback, native printing operation, Windows execution result, or complete `System.Printing` compatibility through this slice.
 
-The retained [technical fixture](../../../validation/PrintSystemObjectPropertyChangedEventArgsParityV3988/README.md) contains the focused tests and static evidence reviewed here.
+The retained [technical fixture](../../../validation/COHORTS.md) contains the focused tests and static evidence reviewed here.

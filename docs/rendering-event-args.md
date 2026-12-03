@@ -22,7 +22,7 @@ EventHandler handler = (sender, args) =>
 
 This declares a consumer handler only; it does not subscribe to an event or produce a frame. The standalone argument class does not establish `CompositionTarget`, event production, frame scheduling, or native frame parity.
 
-The implementation follows the [retained dotnet/wpf v10.0.0 source](../validation/RenderingEventArgsParityV1675/Guidance/RenderingEventArgs.cs.txt), with its [retained MIT license](../validation/RenderingEventArgsParityV1675/Guidance/LICENSE.TXT). The [validation fixture](../validation/RenderingEventArgsParityV1675/README.md) uses reflected construction solely to verify the internal constructor and stored payload. Reflection is a fixture technique, not a public consumer construction API.
+The implementation follows the [retained dotnet/wpf v10.0.0 source](../validation/COHORTS.md), with its [retained MIT license](../validation/COHORTS.md). The [validation fixture](../validation/COHORTS.md) uses reflected construction solely to verify the internal constructor and stored payload. Reflection is a fixture technique, not a public consumer construction API.
 
 
 

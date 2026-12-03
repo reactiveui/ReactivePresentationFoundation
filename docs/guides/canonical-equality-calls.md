@@ -22,7 +22,7 @@ readonly method attributes have been removed.
 
 ## Validation
 
-The [C# caller](../../validation/CanonicalEqualityCalls/Program.cs) compiles
+The [C# caller](../../validation/COHORTS.md) compiles
 unchanged against genuine Microsoft WindowsDesktop references and the actual
 RPF products. It exercises the named calls, checks equal and unequal values,
 verifies operator argument names through public reflection and requires zero
@@ -31,7 +31,7 @@ unchanged on the same RPF products.
 
 A separate metadata-only reader compares the selected equality argument names
 and Rect readonly attributes directly against the public reference assemblies.
-See the [validation instructions](../../validation/CanonicalEqualityCalls/README.md)
+See the [validation instructions](../../validation/COHORTS.md)
 for reproducible commands and retained receipts.
 
 Both caller builds and the metadata-reader build pass with zero warnings or

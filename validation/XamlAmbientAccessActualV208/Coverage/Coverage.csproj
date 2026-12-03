@@ -1,4 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
- <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net11.0</TargetFramework><AssemblyName>XamlAmbientAccessCoverageV208</AssemblyName></PropertyGroup>
- <ItemGroup><ProjectReference Include="../../ChangedCodeCoverage/ChangedCodeCoverage.csproj" /><Compile Include="../Shared/Guard.cs" Link="Guard.cs" /><Compile Include="../Shared/Frozen.cs" Link="Frozen.cs" /></ItemGroup>
-</Project>

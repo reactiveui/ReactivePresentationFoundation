@@ -31,4 +31,4 @@ class ViewRoot
 
 The genuine runtime observations exercise `Attribute.Equals`, `Match`, `TypeId`, and `IsDefaultAttribute`: equal same-type instances with the same stored values compare equal and match; a derived accepted-expression attribute has a `TypeId` equal to its concrete runtime `Type`, and its equality with a base instance was false. `TypeId` on the four direct instances was their runtime type. `IsDefaultAttribute()` was false for the non-default samples used. These are recorded observations for those samples, not a claim about unobserved cases.
 
-[Validation evidence](../validation/XamlMetadataAttributesParity/README.md) records the reference metadata comparison and the separate genuine-runtime observations. This page documents attribute declarations and storage only; it makes no claim about parser, compiler, or XAML feature processing.
+[Validation evidence](../validation/COHORTS.md) records the reference metadata comparison and the separate genuine-runtime observations. This page documents attribute declarations and storage only; it makes no claim about parser, compiler, or XAML feature processing.

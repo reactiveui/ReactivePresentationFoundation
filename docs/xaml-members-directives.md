@@ -14,7 +14,7 @@ The public constructors accept one of these shapes:
 | `(string name, MethodInfo getter, MethodInfo setter, XamlSchemaContext schemaContext[, XamlMemberInvoker invoker])` | An attachable property backed by static accessor methods. At least one accessor is required. A getter must have one parameter and a non-void return type; a setter must have two parameters. |
 | `(string name, MethodInfo adder, XamlSchemaContext schemaContext[, XamlMemberInvoker invoker])` | An attachable event backed by an adder with two parameters. |
 
-The property and event forms require non-null reflection metadata and schema context. The attached-property form also requires a non-null name and valid accessor shape; the attached-event form requires a non-null adder, context, and name. Null constructor arguments and invalid accessor signatures throw argument exceptions. The exact parameter names, exception types, and edge cases are retained in the fixture's [canonical observations](../validation/XamlMemberParity/records/genuine-attempt15.json).
+The property and event forms require non-null reflection metadata and schema context. The attached-property form also requires a non-null name and valid accessor shape; the attached-event form requires a non-null adder, context, and name. Null constructor arguments and invalid accessor signatures throw argument exceptions. The exact parameter names, exception types, and edge cases are retained in the fixture's [canonical observations](../validation/COHORTS.md).
 
 Names are retained as supplied. `IsNameValid` checks a restricted identifier grammar: a non-empty name starts with a letter or underscore; later characters may also be digits or combining marks. The check does not rewrite or normalize the name.
 
@@ -40,4 +40,4 @@ The behavior described here is the descriptor contract. It does not define a XAM
 
 The public/protected metadata comparison uses WindowsDesktop reference pack **10.0.13**. The retained genuine-runtime observations use WindowsDesktop runtime **10.0.12**; the shared actor was composed with SDK **11.0.100-rc.2**. These are distinct version identities. Nullability annotations in the source are oblivious for these declarations (`#nullable disable`), and should not be inferred from a newer SDK's nullable defaults.
 
-See the [parity record](../validation/XamlMemberParity/README.md) for the frozen 183-case caller, archive hashes, provenance, reproduction notes, and current evidence status. The repaired shared cohort passed its genuine observations, metadata comparison, and coverage gate; the earlier failed attempt remains archived as historical evidence.
+See the [parity record](../validation/COHORTS.md) for the frozen 183-case caller, archive hashes, provenance, reproduction notes, and current evidence status. The repaired shared cohort passed its genuine observations, metadata comparison, and coverage gate; the earlier failed attempt remains archived as historical evidence.

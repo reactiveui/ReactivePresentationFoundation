@@ -1,1 +1,0 @@
-<Project><Import Project="../../Directory.Build.props" /><PropertyGroup Condition="'$(MSBuildProjectName)' != 'SourceModule'"><RunAnalyzers>false</RunAnalyzers><GenerateDocumentationFile>false</GenerateDocumentationFile></PropertyGroup></Project>

@@ -1,2 +1,0 @@
-src/RPF.WindowsBase/Markup/DesignerSerializationOptions.cs: OK
-src/RPF.WindowsBase/Markup/DesignerSerializationOptionsAttribute.cs: OK

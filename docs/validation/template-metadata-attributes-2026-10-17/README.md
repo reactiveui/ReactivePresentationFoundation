@@ -1,6 +1,6 @@
 # Template metadata attributes evidence — 2026-10-17
 
-The [harness record](../../../validation/TemplateAttributesParityV924/README.md) explains results and scope. `current/` records frozen actor966; `historical/` records rejected or superseded actor950 evidence. No product binaries are included.
+The [harness record](../../../validation/COHORTS.md) explains results and scope. `current/` records frozen actor966; `historical/` records rejected or superseded actor950 evidence. No product binaries are included.
 
 | Current artifact | Contents |
 | --- | --- |

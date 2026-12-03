@@ -1,6 +1,0 @@
-Canonical complete sources: dotnet/wpf tag v10.0.0
-https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Controls/Primitives/DragStartedEventArgs.cs
-https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Controls/Primitives/DragDeltaEventArgs.cs
-https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Controls/Primitives/DragCompletedEventArgs.cs
-https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/LICENSE.TXT
-SHA256SUMS pins full source and license bytes. Official caller/metadata: Microsoft.WindowsDesktop.App.Ref 10.0.13. Reference assemblies are compiler/metadata inputs only, never runtime implementations.

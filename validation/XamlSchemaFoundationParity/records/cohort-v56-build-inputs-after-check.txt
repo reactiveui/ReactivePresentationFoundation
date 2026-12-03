@@ -1,7 +1,0 @@
-src/RPF.System.Xaml/obj/Release/net10.0/WpfEventApi.g.cs: OK
-schema/wpf-events.json: OK
-tools/GenerateWpfEventApi.cs: OK
-Directory.Build.props: OK
-Directory.Build.targets: OK
-build/WpfAssemblyIdentity.props: OK
-.editorconfig: OK

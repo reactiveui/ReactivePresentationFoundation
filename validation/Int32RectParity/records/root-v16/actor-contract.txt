@@ -1,1 +1,0 @@
-PASS: canonical public declarations including attribute constructor signatures match.

@@ -1,8 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
-  <ItemGroup>
-    <Compile Include="../Program.cs" Link="Program.cs" />
-    <Reference Include="WindowsBase"><HintPath>$(WpfReferenceDirectory)/WindowsBase.dll</HintPath></Reference>
-    <Reference Include="PresentationCore"><HintPath>$(WpfReferenceDirectory)/PresentationCore.dll</HintPath></Reference>
-  </ItemGroup>
-</Project>

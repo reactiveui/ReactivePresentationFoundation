@@ -1,5 +1,0 @@
-src/RPF.PresentationCore/TextFormatting/CharacterBufferReference.cs
-src/RPF.PresentationCore/TextFormatting/CharacterBufferRange.cs
-src/RPF.PresentationCore/TextFormatting/CultureSpecificCharacterBufferRange.cs
-src/RPF.PresentationCore/TextFormatting/TextSpan.cs
-src/RPF.PresentationCore/TextFormatting/CharacterBuffer.cs

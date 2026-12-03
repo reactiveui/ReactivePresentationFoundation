@@ -1,9 +1,0 @@
-{
-  "path": "/workspace/ReactivePresentationFoundation/validation/ApiBaselineV134/capture/references/System.Windows.Input.Manipulations.dll",
-  "name": "System.Windows.Input.Manipulations",
-  "version": "10.0.0.0",
-  "publicKeyHex": "00000000000000000400000000000000",
-  "moduleVersionId": "c4eb0d5c-5d47-4445-86f6-fef64862042f",
-  "referenceAssembly": true,
-  "metadataOnlyForwardingFacade": false
-}

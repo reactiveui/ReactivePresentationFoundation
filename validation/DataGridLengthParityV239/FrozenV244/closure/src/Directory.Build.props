@@ -1,7 +1,0 @@
-<Project>
-  <Import Project="../Directory.Build.props" />
-  <PropertyGroup Condition="'$(MSBuildProjectName)' != 'RPF.Xaml.Compiler' and '$(MSBuildProjectName)' != 'RPF.Sdk'">
-    <TargetFramework />
-    <TargetFrameworks>$(RPFRuntimeTargetFrameworks)</TargetFrameworks>
-  </PropertyGroup>
-</Project>

@@ -1,8 +1,0 @@
-{
-  "actor": "/workspace/ReactivePresentationFoundation/artifacts/xaml-attributes-composed-v4/actor/System.Xaml.dll",
-  "expectedExecutionPath": "/workspace/ReactivePresentationFoundation/validation/WhitespaceAttributes/FocusedTests/bin/Release/net10.0/System.Xaml.dll",
-  "expectedMvidReadFromActor": "417df030-e25b-4ef2-9f19-b3027dc6fdfd",
-  "actorSha256": "df9552d203578b19727063f75388e8448fed5df8e225dba6d1b7b806c5911e12",
-  "executionSha256BeforeCollector": "df9552d203578b19727063f75388e8448fed5df8e225dba6d1b7b806c5911e12",
-  "extraction": "PEReader metadata inspection of the unchanged actor after the contract process and collector restoration; before-launch runtime-copy SHA hashes are retained separately"
-}

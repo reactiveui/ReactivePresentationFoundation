@@ -1,1 +1,0 @@
-Managed constructor/property/AttributeUsage contract only. Genuine Microsoft win-x64 runtime IL executes with COMPlus_ReadyToRun=0 on Linux. No native WPF, XAML loading, parser, loader activation, or rendering claim.

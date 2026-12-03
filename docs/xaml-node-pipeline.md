@@ -2,7 +2,7 @@
 
 `XamlWriter` emits a forward sequence of XAML node calls. `XamlReader` exposes one current node at a time. `XamlNodeList` retains a completed sequence for independent replay; `XamlNodeQueue` exposes a consumable sequence. These are node transport APIs: they do not parse XML, load objects, or provide the complete WPF XAML stack.
 
-For the related background-reader contract, see [Background XAML readers](xaml-background-reader.md). The combined actual-producer harness and its receipts are described in [XAML pipeline parity](../validation/XamlPipelineParity/README.md); public declaration details and canonical metadata evidence are retained in [node pipeline validation](../validation/XamlNodePipelineParity/README.md).
+For the related background-reader contract, see [Background XAML readers](xaml-background-reader.md). The combined actual-producer harness and its receipts are described in [XAML pipeline parity](../validation/COHORTS.md); public declaration details and canonical metadata evidence are retained in [node pipeline validation](../validation/COHORTS.md).
 
 ## Writing and reading nodes
 

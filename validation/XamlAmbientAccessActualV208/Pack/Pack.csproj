@@ -1,7 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
- <PropertyGroup><OutputType>Exe</OutputType><AssemblyName>XamlAmbientAccessPackV208</AssemblyName></PropertyGroup>
- <ItemGroup><Compile Include="../Shared/Guard.cs" Link="Guard.cs" /><Compile Include="../Shared/Frozen.cs" Link="Frozen.cs" />
-  <Reference Include="Microsoft.CodeAnalysis"><HintPath>$(MSBuildToolsPath)/Roslyn/bincore/Microsoft.CodeAnalysis.dll</HintPath><Private>true</Private></Reference>
-  <Reference Include="Microsoft.CodeAnalysis.CSharp"><HintPath>$(MSBuildToolsPath)/Roslyn/bincore/Microsoft.CodeAnalysis.CSharp.dll</HintPath><Private>true</Private></Reference>
- </ItemGroup>
-</Project>

@@ -1,8 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><OutputType>Exe</OutputType><UseAppHost>true</UseAppHost></PropertyGroup>
-  <ItemGroup>
-    <PackageReference Include="TUnit" /><PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
-    <Using Include="TUnit.Core" />
-    <Compile Include="../Shared/InputsGuard.cs" Link="InputsGuard.cs" />
-  </ItemGroup>
-</Project>

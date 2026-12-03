@@ -1,2 +1,0 @@
-{"kind":"actual-page-actor","path":"/tmp/rpf-baml185-frozen/GeneratedPageNames.ReferenceFixture.dll","identity":"GeneratedPageNames.ReferenceFixture, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null","sha256":"895d224338eef86c2f2600938cdf847ae76be6edbf0828247441017938838f47","requestedMethod":"ProbeGeneratedFieldsControl","samePrivateContext":true,"isDefaultContext":false}
-{"scope":"Actual compiled Page before requested layout.","passed":true,"rootFieldExact":true,"contentExact":true,"logicalParentExact":true,"sourceVisualParentNull":true}

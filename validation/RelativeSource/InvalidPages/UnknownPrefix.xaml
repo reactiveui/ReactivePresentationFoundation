@@ -1,5 +1,0 @@
-<Window x:Class="RelativeSourceValidation.InvalidUnknownPrefix"
- xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
- xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
- <Border Height="{Binding Width, RelativeSource={RelativeSource FindAncestor, AncestorType=unknown:Border}}"/>
-</Window>

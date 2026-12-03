@@ -1,6 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-<Import Project="../../../Directory.Build.props" />
-<PropertyGroup><AssemblyName>System.Xaml</AssemblyName><EnableDefaultCompileItems>false</EnableDefaultCompileItems><AssemblyOriginatorKeyFile>../../../build/keys/microsoft-ecma-public.snk</AssemblyOriginatorKeyFile></PropertyGroup>
-<Import Project="../../../build/WpfAssemblyIdentity.props" />
-<ItemGroup><Compile Include="../../../src/RPF.System.Xaml/**/*.cs" Exclude="../../../src/RPF.System.Xaml/bin/**;../../../src/RPF.System.Xaml/obj/**"/><Compile Include="../../../src/RPF.System.Xaml/obj/Release/net10.0/WpfEventApi.g.cs"/></ItemGroup>
-</Project>

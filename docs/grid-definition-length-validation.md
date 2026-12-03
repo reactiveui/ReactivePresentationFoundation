@@ -15,6 +15,6 @@ The CLR setters, `DependencyObject.SetValue`, and `DependencyObject.SetCurrentVa
 
 NaN and infinity cannot reach these callbacks through ordinary `GridLength` construction: the constructor rejects them first. `DependencyProperty.IsValidValue` rejects null and values of the wrong type before invoking the callback.
 
-The [validation fixture](../validation/GridDefinitionValidation/README.md) retains four focused tests and a canonical-reference-compiled typed caller with 194 observations on the composed RPF candidate: 158 ordinary results and 36 expected rejected-write exceptions. The focused coverage gate passes for the changed registration lines, 12/12 executable lines; the collector reports no branches on those lines. The baseline passes two tests and fails the two tests that require the missing callbacks.
+The [validation fixture](../validation/COHORTS.md) retains four focused tests and a canonical-reference-compiled typed caller with 194 observations on the composed RPF candidate: 158 ordinary results and 36 expected rejected-write exceptions. The focused coverage gate passes for the changed registration lines, 12/12 executable lines; the collector reports no branches on those lines. The baseline passes two tests and fails the two tests that require the missing callbacks.
 
 Genuine WPF execution and both dependency-substitution attempts were blocked in this environment. These records establish candidate behavior and reference-call compatibility; they do not establish genuine WPF behavioral equivalence or a passing full presentation test suite.

@@ -2,7 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 // Portions derived from .NET Foundation MIT-licensed public WPF source.
-// See validation/XamlServicesParity/Guidance/PROVENANCE.md and LICENSE.TXT.
+// See validation/COHORTS.md (cohort XamlServicesParity); license: third-party/dotnet-wpf/LICENSE.TXT and LICENSE.TXT.
 using System.Globalization;
 using System.IO;
 using System.Xml;

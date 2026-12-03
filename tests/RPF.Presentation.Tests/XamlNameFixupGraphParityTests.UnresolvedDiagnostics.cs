@@ -7,10 +7,10 @@ namespace RPF.Presentation.Tests;
 
 /// <summary>Checks unresolved direct-reference diagnostics against pinned WPF source.</summary>
 /// <remarks>
-/// ThrowUnresolvedRefs in validation/XamlMarkupReceiverParityV1172/Guidance/XamlObjectWriter.cs.txt
+/// ThrowUnresolvedRefs in validation/COHORTS.md (cohort XamlMarkupReceiverParityV1172); license: third-party/dotnet-wpf/LICENSE.TXT
 /// appends both location suffixes for a token with a nonzero column, and constructs the final
 /// exception without coordinates. Resource text comes from
-/// validation/XamlServicesParity/Guidance/Strings.upstream.resx.
+/// validation/COHORTS.md (cohort XamlServicesParity); license: third-party/dotnet-wpf/LICENSE.TXT.
 /// Expectations derive from dotnet/wpf commit 4726a1a94599e1c2aa090f5326e2ca930f016c7d;
 /// this source-derived check is not a native runtime receipt.
 /// </remarks>

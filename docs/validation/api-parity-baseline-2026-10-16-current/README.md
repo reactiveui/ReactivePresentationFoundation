@@ -34,4 +34,4 @@ The queue and totals originally published from this audit used its guarded audit
 
 The [earlier same-day snapshot](../../../artifacts/api-parity-baseline-2026-10-16-current/) remains unchanged at source/capture revision `08f8fb24`: its original manifests, products, raw outputs and `pre-parameter-{worklist,summary}.json` retain the 5,431 strict-row result. The final snapshot independently observes eight additional strict matches after canonical parameter-name corrections.
 
-For fresh reproduction, follow the [baseline helper instructions](../../../validation/ApiBaseline/README.md). Exact replay of either frozen observation requires its retained guarded files; rebuilding at a later commit creates a new observation. These declaration counts do not supersede runtime, native-platform or behavior validation.
+For fresh reproduction, follow the [baseline helper instructions](../../../validation/COHORTS.md). Exact replay of either frozen observation requires its retained guarded files; rebuilding at a later commit creates a new observation. These declaration counts do not supersede runtime, native-platform or behavior validation.

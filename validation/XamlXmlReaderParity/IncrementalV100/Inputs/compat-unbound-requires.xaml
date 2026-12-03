@@ -1,1 +1,0 @@
-<Root xmlns='clr-namespace:OracleTypes;assembly=XamlXmlReaderParity.Canonical' xmlns:mc='http://schemas.openxmlformats.org/markup-compatibility/2006'><mc:AlternateContent><mc:Choice Requires='unbound'><Leaf/></mc:Choice><mc:Fallback><Leaf/></mc:Fallback></mc:AlternateContent></Root>

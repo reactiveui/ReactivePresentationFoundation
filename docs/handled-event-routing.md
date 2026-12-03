@@ -66,5 +66,5 @@ behavior comparison. Native input/device behavior and mixed content routes remai
 Class-event registration was outside this original evidence capture; current
 [class-handler APIs and delivery](class-event-handlers.md) have separate evidence.
 
-See the [validation record](../validation/HandledEventRouting/README.md) for the
+See the [validation record](../validation/COHORTS.md) for the
 seven focused tests, final Release coverage and pinned build provenance.

@@ -52,10 +52,10 @@ explicitly rather than reusing an identity.
 
 ## Verification and measurements
 
-The C# [reference fixture](../validation/DependencyPropertyIdentity/Genuine/IdentityCalls.cs)
+The C# [reference fixture](../validation/COHORTS.md)
 is compiled against genuine Microsoft WPF public reference assemblies. The same
 frozen DLL is run before and after the change through the C#
-[private-context observer](../validation/DependencyPropertyIdentity/Observer/Program.cs).
+[private-context observer](../validation/COHORTS.md).
 The baseline reports missing `GlobalIndex` and `IsValidType`; the updated runtime
 passes both callers, owner/metadata identity checks and diagnostic checks. Its
 existing property read/write and value-validation control continues to pass.

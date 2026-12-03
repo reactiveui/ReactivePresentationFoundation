@@ -4,10 +4,10 @@ Verification accepted on 2026-10-17 covers `GeneratorPosition`, `RequestBringInt
 
 | Fixture | Focused tests passed | Whole-file executable lines | Reported branches |
 | --- | ---: | ---: | ---: |
-| [GeneratorPosition](../../../validation/GeneratorPositionParityV1455/README.md) | 4/4 | 12/12 | 6/6 |
-| [RequestBringIntoViewEventArgs](../../../validation/RequestBringIntoViewEventArgsParityV1456/README.md) | 3/3 | 9/9 | 0/0 |
-| [ScrollChangedEventArgs](../../../validation/ScrollChangedEventArgsParityV1457/README.md) | 3/3 | 23/23 | 0/0 |
-| [ItemsChangedEventArgs](../../../validation/ItemsChangedEventArgsParityV1458/README.md) | 6/6 | 14/14 | 0/0 |
+| [GeneratorPosition](../../../validation/COHORTS.md) | 4/4 | 12/12 | 6/6 |
+| [RequestBringIntoViewEventArgs](../../../validation/COHORTS.md) | 3/3 | 9/9 | 0/0 |
+| [ScrollChangedEventArgs](../../../validation/COHORTS.md) | 3/3 | 23/23 | 0/0 |
+| [ItemsChangedEventArgs](../../../validation/COHORTS.md) | 6/6 | 14/14 | 0/0 |
 
 All 16 focused tests passed with zero failures and zero skips. All four caller hosts exited successfully without timeout. Loop iterations inside contract methods are not additional tests. Coverage uses whole selected source files, with no ranges: all reported executable lines and branches were covered. A 0/0 branch result means no branches were reported, not additional branch observations. Coverage is bounded to those source files rather than the whole framework.
 

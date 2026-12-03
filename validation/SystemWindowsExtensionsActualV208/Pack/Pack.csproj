@@ -1,1 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><AssemblyName>ExtensionsPackV208</AssemblyName></PropertyGroup><ItemGroup><Compile Include="../Shared/Guard.cs" Link="Guard.cs" /></ItemGroup></Project>

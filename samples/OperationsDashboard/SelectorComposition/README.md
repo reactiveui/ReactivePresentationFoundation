@@ -1,6 +1,6 @@
 # Advanced Selector Composition
 
-The dashboard workspace uses the same WPF source with Microsoft WPF on Windows or Portable RPF on Windows and Linux. The [source-SDK validation project](../../../validation/SelectorCompositionSample/README.md) selects the backend without changing application logic.
+The dashboard workspace uses the same WPF source with Microsoft WPF on Windows or Portable RPF on Windows and Linux. The [source-SDK validation project](../../../validation/COHORTS.md) selects the backend without changing application logic.
 
 `SelectorWorkspace` composes `ListSelectionView`, `ComboSelectionView` and `TabSelectionView`. Each inherits a workspace-local view model. The three selectors share an observable collection of plain data objects and two-way `SelectedItem`; separate two-way `SelectedIndex` and `SelectedValue` projections demonstrate reverse selection and source updates without sharing visual containers. The tab header and selected content use different data templates. Two workspace instances prove that namescopes, bindings, selection and collection changes stay independent.
 

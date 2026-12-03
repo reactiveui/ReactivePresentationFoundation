@@ -16,7 +16,7 @@ Use the single-`Type` constructor for new declarations. The parameterless constr
 
 RPF retains the supplied type values, including explicit null. An unset return or expression type is null. Preserving these values is the cleanroom interpretation of the public constructor/property contracts; native Windows comparison of unspecified legacy/null behavior remains outstanding. This change adds return-type metadata only. It does not complete the XAML parser or add annotations to every existing markup extension.
 
-The [C# validation fixtures](../validation/MarkupReturnType/README.md) cover inherited and replacement metadata, component-model lookup, nullable source compatibility, exact obsolete messages, and invalid attribute usage. [Recorded evidence](validation/markup-extension-return-type/README.md) includes an unchanged genuine WPF-reference caller executing against the RPF assembly on Linux. Native Windows and macOS execution is unverified.
+The [C# validation fixtures](../validation/COHORTS.md) cover inherited and replacement metadata, component-model lookup, nullable source compatibility, exact obsolete messages, and invalid attribute usage. [Recorded evidence](validation/markup-extension-return-type/README.md) includes an unchanged genuine WPF-reference caller executing against the RPF assembly on Linux. Native Windows and macOS execution is unverified.
 
 The [current composition record](validation/markup-extension-return-type-current/README.md)
 adds actual RPF SDK admission of the same caller, separately from the older

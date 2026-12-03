@@ -1,7 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
-  <ItemGroup>
-    <AssemblyMetadata Include="CandidateDir" Value="$(CandidateDir)" />
-    <None Update="Provenance/**" CopyToOutputDirectory="PreserveNewest" />
-  </ItemGroup>
-</Project>

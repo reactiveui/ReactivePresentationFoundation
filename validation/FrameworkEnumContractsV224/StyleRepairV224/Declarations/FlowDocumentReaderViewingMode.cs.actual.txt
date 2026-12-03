@@ -1,7 +1,0 @@
-namespace System.Windows.Controls;
-public enum FlowDocumentReaderViewingMode
-{
-    Page = 0,
-    TwoPage = 1,
-    Scroll = 2,
-}

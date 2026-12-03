@@ -13,5 +13,5 @@ property-element declarations. Earlier condition, template, resource and ownersh
 regressions also pass. A fresh independent source review found no actionable new
 bugs within this scope.
 
-See [source evidence and remaining gaps](../../../validation/DataTriggerParityV71/README.md).
+See [source evidence and remaining gaps](../../../validation/COHORTS.md).
 This is a bounded parity improvement, not certification of complete WPF behavior.

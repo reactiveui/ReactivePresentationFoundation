@@ -55,7 +55,7 @@ product builds passed with zero warnings or errors.
 
 The frozen genuine-reference geometry caller matches all **422 ordered WPF
 observations** exactly. Custom formatter output and callback traces also match.
-[Committed oracle records](../../../validation/GeometryContracts/README.md)
+[Committed oracle records](../../../validation/COHORTS.md)
 preserve the initial discrepancy and the independently probed arithmetic fix,
 plus a separate repeat after the metadata cleanup.
 

@@ -8,7 +8,7 @@ The same physical caller compiles against genuine WindowsDesktop 10.0.13 referen
 
 The operational check also loads the existing genuine compiled BAML fixture through RPF's actual `BamlComponentLoader`. It verifies the two constructed children, expected text, connector target identity and registered name identity. This behavior already passed before the annotation repair and remains unchanged afterward.
 
-The [validation fixtures](../validation/ComponentConnectorContracts) include the unchanged C# caller, genuine-reference and RPF SDK projects, public metadata reader, own-assembly body audit and BAML observer. The receipts pin the tested source, products and outcomes. Public Microsoft references were read as metadata only; they were not executed or inspected for implementation bodies.
+The [validation fixtures](../validation/COHORTS.md) include the unchanged C# caller, genuine-reference and RPF SDK projects, public metadata reader, own-assembly body audit and BAML observer. The receipts pin the tested source, products and outcomes. Public Microsoft references were read as metadata only; they were not executed or inspected for implementation bodies.
 
 To build the caller using independently built RPF products:
 

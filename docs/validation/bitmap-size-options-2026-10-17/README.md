@@ -41,4 +41,4 @@ The [independent Windows review](../../windows-bitmap-capture.md) verified the s
 
 The historical capture receipt and thirteen HOLD rows are preserved. Exact metadata plus the explicitly bounded platform comparison support this API's present acceptance boundary; they do not unconditionally close a raw-behavior HOLD gate. A Windows product replay would provide stronger direct evidence. The V883 offline checker is prepared, with no claim here that it was built or run.
 
-The [harness README](../../../validation/BitmapSizeOptionsImplementationV831/README.md) explains strict replay and its runtime prerequisites. Resource, metadata, coverage and behavior checks apply to their recorded selected artifacts, not unrelated APIs or all supported runtime combinations.
+The [harness README](../../../validation/COHORTS.md) explains strict replay and its runtime prerequisites. Resource, metadata, coverage and behavior checks apply to their recorded selected artifacts, not unrelated APIs or all supported runtime combinations.

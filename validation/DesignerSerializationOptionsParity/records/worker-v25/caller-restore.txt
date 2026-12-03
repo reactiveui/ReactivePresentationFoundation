@@ -1,2 +1,0 @@
-validation/DesignerSerializationOptionsParity/Genuine/bin/Release/net10.0/DesignerSerializationOptionsParity.Genuine.dll: OK
-validation/DesignerSerializationOptionsParity/Genuine/bin/Release/net10.0/DesignerSerializationOptionsParity.Genuine.pdb: OK

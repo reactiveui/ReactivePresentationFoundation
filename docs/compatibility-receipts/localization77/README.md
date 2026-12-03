@@ -7,4 +7,4 @@ zero warnings and errors. Individual logs and a JSON summary accompany this rece
 Coverage includes constructor/default/property contracts, every valid setting,
 invalid values and preserved state, plus existing metadata consumers and schema
 regressions. Earlier runtime/compiler receipts remain separate overlapping runs.
-See [canonical evidence and scope](../../../validation/LocalizabilityAttributeParityV77/README.md).
+See [canonical evidence and scope](../../../validation/COHORTS.md).

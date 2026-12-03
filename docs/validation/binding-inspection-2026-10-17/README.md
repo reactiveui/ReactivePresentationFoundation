@@ -1,6 +1,6 @@
 # Binding inspection evidence — 2026-10-17
 
-This capsule freezes `GetBinding` and `IsDataBound` evidence from `/tmp/rpf-binding-v687`. User behavior is described in [binding inspection](../../binding-inspection.md), with caller structure in the [fixture README](../../../validation/BindingInspectionParityV682/README.md).
+This capsule freezes `GetBinding` and `IsDataBound` evidence from `/tmp/rpf-binding-v687`. User behavior is described in [binding inspection](../../binding-inspection.md), with caller structure in the [fixture README](../../../validation/COHORTS.md).
 
 Accepted receipts:
 

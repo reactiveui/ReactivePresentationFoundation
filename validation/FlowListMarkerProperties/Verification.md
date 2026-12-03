@@ -1,5 +1,0 @@
-# Flow list marker property validation
-
-WPF's [List implementation at v10.0.0](https://github.com/dotnet/wpf/blob/v10.0.0/src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Documents/List.cs) validates the ten defined `TextMarkerStyle` values, positive `StartIndex` values, and `MarkerOffset` values from -1,000,000 to 1,000,000 inclusive or NaN. It applies `AffectsMeasure` and `AffectsRender` metadata to all three properties. The offset limit is the smaller of 1,000,000 and `PTS.MaxPageSize`, which is 3,500,000 in [Pts.cs](https://github.com/dotnet/wpf/blob/v10.0.0/src/Microsoft.DotNet.Wpf/src/PresentationFramework/MS/Internal/PtsHost/Pts.cs).
-
-Fedora 45 passed eight focused list tests, three list-content tests, four rich XAML list tests, and a headless showcase check that accepts a positive start number and rejects zero. The showcase also cross-built against Microsoft WPF. Windows runtime behavior, physical input, and marker rendering are not covered by this source comparison.

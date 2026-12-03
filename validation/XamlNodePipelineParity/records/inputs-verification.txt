@@ -1,4 +1,0 @@
-artifacts/reference-extension-oracle/System.Xaml.dll: OK
-artifacts/reference-extension-oracle/WindowsBase.dll: OK
-artifacts/reference-extension-oracle/microsoft.windowsdesktop.app.runtime.win-x64.10.0.12.nupkg: OK
-/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/System.Xaml.dll: OK

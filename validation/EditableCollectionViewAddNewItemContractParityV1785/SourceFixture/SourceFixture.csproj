@@ -1,8 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><AssemblyName>WindowsBase</AssemblyName></PropertyGroup>
-  <ItemGroup>
-    <Compile Include="../../../src/RPF.WindowsBase.Facade/IEditableCollectionViewAddNewItem.cs" Link="IEditableCollectionViewAddNewItem.cs" />
-    <Compile Include="../../../src/RPF.WindowsBase.Facade/IEditableCollectionView.cs" Link="IEditableCollectionView.cs" />
-    <Compile Include="../../../src/RPF.WindowsBase.Facade/NewItemPlaceholderPosition.cs" Link="NewItemPlaceholderPosition.cs" />
-  </ItemGroup>
-</Project>

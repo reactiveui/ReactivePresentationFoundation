@@ -4,8 +4,8 @@
 
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
-// Adapted from validation/VirtualizationCacheLengthParityV253/Upstream/VirtualizationCacheLengthConverter.cs.
-// See validation/VirtualizationCacheLengthParityV253/README.md and validation/VirtualizationCacheLengthParityV253/Upstream/LICENSE.TXT.
+// Adapted from validation/COHORTS.md (cohort VirtualizationCacheLengthParityV253); license: third-party/dotnet-wpf/LICENSE.TXT.
+// See validation/COHORTS.md (cohort VirtualizationCacheLengthParityV253) and third-party/dotnet-wpf/LICENSE.TXT.
 using System.ComponentModel;
 using System.ComponentModel.Design.Serialization;
 using System.Diagnostics.CodeAnalysis;

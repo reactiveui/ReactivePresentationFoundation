@@ -88,7 +88,7 @@ The entire product source file has 23/23 executable lines and 4/4 branches
 covered (100%) in one unfiltered Cobertura report, exceeding the 98% gates
 without exclusions or source ranges. Loaded-binding, source/PE/PDB, immutable
 inventory, and post-collection restoration checks also passed. See the
-[validation record](../validation/XamlDuplicateMemberParity/README.md) for
+[validation record](../validation/COHORTS.md) for
 retained receipts and reproduction instructions.
 
 This evidence covers the exception contract. It does not establish complete

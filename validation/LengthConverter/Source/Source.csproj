@@ -1,1 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><EnableDefaultCompileItems>false</EnableDefaultCompileItems><AssemblyName>LengthSource</AssemblyName></PropertyGroup><ItemGroup><Compile Include="../../../src/RPF.PresentationFramework/LengthConverter.cs" Link="LengthConverter.cs" /><Using Include="System.ComponentModel" /></ItemGroup></Project>

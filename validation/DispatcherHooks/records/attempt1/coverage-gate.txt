@@ -1,2 +1,0 @@
-Lines: 117/119; branches: 84/86; minimum: 98%; FAIL
-/workspace/ReactivePresentationFoundation/validation/DispatcherHooks/records/coverage-receipt.json

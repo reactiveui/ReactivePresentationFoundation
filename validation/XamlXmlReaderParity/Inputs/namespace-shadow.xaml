@@ -1,1 +1,0 @@
-<a:Root xmlns:a='clr-namespace:OracleTypes;assembly=XamlXmlReaderParity.Canonical' xmlns:p='urn:outer'><a:Root.Child><a:Leaf xmlns:p='urn:inner' Text='v'/></a:Root.Child></a:Root>

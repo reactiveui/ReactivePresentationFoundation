@@ -1,4 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <Import Project="../CandidateReferences.props" />
-  <ItemGroup><Compile Include="../GenuineCaller/Caller.cs" Link="Caller.cs" /></ItemGroup>
-</Project>

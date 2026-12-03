@@ -1,5 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup><ItemGroup>
-<ProjectReference Include="../Genuine/Genuine.csproj" />
-<Reference Include="PresentationCore"><HintPath>/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/PresentationCore.dll</HintPath><Private>true</Private></Reference>
-<Reference Include="WindowsBase"><HintPath>/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/WindowsBase.dll</HintPath><Private>true</Private></Reference>
-</ItemGroup></Project>

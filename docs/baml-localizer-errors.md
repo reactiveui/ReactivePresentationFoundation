@@ -28,4 +28,4 @@ The delegate signature is `void (object sender, BamlLocalizerErrorNotifyEventArg
 
 ## Validation scope
 
-The [focused parity record](../validation/BamlLocalizerErrorsParity/README.md) documents the public metadata and runtime observations. Those results cover declaration shape and error argument behavior only; they do not establish BAML extraction, error discovery, or report-emission behavior. Native platform execution has not been tested.
+The [focused parity record](../validation/COHORTS.md) documents the public metadata and runtime observations. Those results cover declaration shape and error argument behavior only; they do not establish BAML extraction, error discovery, or report-emission behavior. Native platform execution has not been tested.

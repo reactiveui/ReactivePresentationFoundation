@@ -1,3 +1,0 @@
-Unhandled exception. System.BadImageFormatException: An attempt was made to load a program with an incorrect format.
- (0x8007000B)
-   at Program.<Main>$(String[] args)

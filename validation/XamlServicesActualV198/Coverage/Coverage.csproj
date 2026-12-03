@@ -1,4 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
- <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net11.0</TargetFramework><AssemblyName>XamlServicesCoverageV198</AssemblyName></PropertyGroup>
- <ItemGroup><ProjectReference Include="../../ChangedCodeCoverage/ChangedCodeCoverage.csproj" /><Compile Include="../Shared/Guard.cs" Link="Guard.cs" /></ItemGroup>
-</Project>

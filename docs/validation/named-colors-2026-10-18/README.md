@@ -1,6 +1,6 @@
 # Named colors validation — 18 October 2026
 
-This dated record covers the corrected `System.Windows.Media.Colors` declaration and 141 named values on the frozen recovery-v2274 actor. The [consumer guide](../../named-colors.md) describes the contract; [validation sources](../../../validation/ColorsApiParityV2274/README.md) retain the source-only fixture, official-reference caller and scope helper. Independent archive extraction and acceptance review are required before publication; this record does not assert that review has completed.
+This dated record covers the corrected `System.Windows.Media.Colors` declaration and 141 named values on the frozen recovery-v2274 actor. The [consumer guide](../../named-colors.md) describes the contract; [validation sources](../../../validation/COHORTS.md) retain the source-only fixture, official-reference caller and scope helper. Independent archive extraction and acceptance review are required before publication; this record does not assert that review has completed.
 
 The two product-source changes are `src/RPF.PresentationCore/Colors.cs` and `schema/named-colors.cs.template`. Together they declare a public sealed class; Colors.cs supplies its private parameterless constructor. All 141 public static read-only Color properties and their byte-origin construction remain unchanged. The unchanged schema provenance is v10.0.12; its 141 outputs match the genuine v10.0.13 values without relabeling that older source catalog.
 

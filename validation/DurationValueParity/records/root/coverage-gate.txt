@@ -1,2 +1,0 @@
-Lines: 59/59; branches: 62/62; minimum: 98%; PASS
-/workspace/ReactivePresentationFoundation/artifacts/root-duration-value-review-v9/whole-files-coverage-receipt.json

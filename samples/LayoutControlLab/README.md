@@ -1,6 +1,6 @@
 # Control, content, item and header layout lab
 
-The Operations Dashboard's **Layout lab** presents these shared scenes interactively. For headless validation, run `dotnet run --project validation/LayoutControlLab -- ./layout-output` from the repository root. The validation runner settles pending layout, performs software layout/rendering, writes twenty-three small PNGs, prints actual geometry/callback/pixel/hit observations as JSON and returns a nonzero exit code when a scene check fails.
+The Operations Dashboard's **Layout lab** presents these shared scenes interactively. For headless validation, run `dotnet run --project validation/COHORTS.md (cohort LayoutControlLab); license: third-party/dotnet-wpf/LICENSE.TXT -- ./layout-output` from the repository root. The validation runner settles pending layout, performs software layout/rendering, writes twenty-three small PNGs, prints actual geometry/callback/pixel/hit observations as JSON and returns a nonzero exit code when a scene check fails.
 
 The original red Control scene returns its own content size, then resizes. Its blue template scene forwards to the RPF template factory, an RPF extension. Four further scenes exercise ContentControl and UserControl, each with and without canonical base forwarding, before and after resizing. Replacement scenes paint red using their returned size; base scenes lay out an actual blue Border child. All modes report real callback counts and geometry rather than only pass flags.
 

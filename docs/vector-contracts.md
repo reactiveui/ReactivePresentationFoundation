@@ -19,6 +19,6 @@ The baseline covers component mutation, arithmetic operators and matching static
 
 The contract was checked against .NET 10 WPF public reference metadata and `WindowsBase.xml` documentation. `VectorValueSerializer` supplies invariant XAML serialization and is registered through the canonical attribute. Matrix multiplication applies the linear components and ignores translation, as required for displacements.
 
-The [public API oracle](../validation/GeometryContracts/README.md) runs one unchanged reference-compiled actor against the official managed WindowsBase runtime and RPF. Its official observations establish reciprocal normalization rounding, subnormal NaN behavior, invariant converter input and numeric token exception types. These managed Linux observations do not establish native Windows rendering parity.
+The [public API oracle](../validation/COHORTS.md) runs one unchanged reference-compiled actor against the official managed WindowsBase runtime and RPF. Its official observations establish reciprocal normalization rounding, subnormal NaN behavior, invariant converter input and numeric token exception types. These managed Linux observations do not establish native Windows rendering parity.
 
 `VectorContractsTests` exercises arithmetic, signed orientation, extreme finite normalization, NaN equality, conversion, cultural round trips, and malformed input exception contracts. Canonical assembly forwarding is maintained in the WindowsBase facade.

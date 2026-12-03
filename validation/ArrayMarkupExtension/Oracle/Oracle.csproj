@@ -1,4 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
- <PropertyGroup><AssemblyName>ArrayNull.Oracle</AssemblyName></PropertyGroup>
- <ItemGroup><Compile Include="Oracle.cs"/><Reference Include="System.Xaml"><HintPath>$(WpfReferenceDirectory)/System.Xaml.dll</HintPath><Private>false</Private></Reference></ItemGroup>
-</Project>

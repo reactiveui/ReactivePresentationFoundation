@@ -1,9 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
- <PropertyGroup><AssemblyName>MouseAction.SourcePreflight</AssemblyName><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup>
- <ItemGroup>
-  <Compile Include="../../../src/RPF.PresentationCore/MouseAction.cs" Link="MouseAction.cs" />
-  <Compile Include="../../../src/RPF.PresentationCore/MouseActionConverter.cs" Link="MouseActionConverter.cs" />
-  <Compile Include="../../../src/RPF.PresentationCore/MouseActionValueSerializer.cs" Link="MouseActionValueSerializer.cs" />
-  <Reference Include="System.Xaml"><HintPath>../../../artifacts/resource-reference-exception/product/System.Xaml.dll</HintPath></Reference>
- </ItemGroup>
-</Project>

@@ -8,7 +8,7 @@ namespace RPF.Presentation.Tests;
 
 /// <summary>Checks positional conversion against WPF Logic_ConvertPositionalParamsToArgs.</summary>
 /// <remarks>
-/// Expectations derive from validation/XamlMarkupReceiverParityV1172/Guidance/XamlObjectWriter.cs.txt
+/// Expectations derive from validation/COHORTS.md (cohort XamlMarkupReceiverParityV1172); license: third-party/dotnet-wpf/LICENSE.TXT
 /// at dotnet/wpf commit 4726a1a94599e1c2aa090f5326e2ca930f016c7d.
 /// These source-derived checks do not constitute native runtime receipts.
 /// </remarks>

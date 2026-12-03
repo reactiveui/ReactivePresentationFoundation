@@ -1,9 +1,0 @@
-<Project><ItemGroup>
-<Reference Include="PresentationCore"><HintPath>$(CandidateDir)/PresentationCore.dll</HintPath></Reference>
-<Reference Include="WindowsBase"><HintPath>$(CandidateDir)/WindowsBase.dll</HintPath></Reference>
-<Reference Include="RPF.WindowsBase"><HintPath>$(CandidateDir)/RPF.WindowsBase.dll</HintPath></Reference>
-<Reference Include="RPF.Core"><HintPath>$(CandidateDir)/RPF.Core.dll</HintPath></Reference>
-<Reference Include="System.Xaml"><HintPath>$(CandidateDir)/System.Xaml.dll</HintPath></Reference>
-<Reference Include="FreezableCollection.Genuine"><HintPath>../Genuine/bin/Release/net10.0/FreezableCollection.Genuine.dll</HintPath></Reference>
-<None Include="$(CandidateDir)/*.dll" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-</ItemGroup><Target Name="RequireCandidate" BeforeTargets="ResolveReferences"><Error Condition="'$(CandidateDir)' == '' Or !Exists('$(CandidateDir)/PresentationCore.dll') Or !Exists('$(CandidateDir)/WindowsBase.dll') Or !Exists('$(CandidateDir)/RPF.WindowsBase.dll') Or !Exists('$(CandidateDir)/RPF.Core.dll') Or !Exists('$(CandidateDir)/System.Xaml.dll')" Text="CandidateDir must contain actual PresentationCore, WindowsBase facade and implementation, RPF.Core and System.Xaml closure." /></Target></Project>

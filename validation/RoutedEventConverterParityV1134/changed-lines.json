@@ -1,1 +1,0 @@
-{"files":[{"path":"src/RPF.PresentationFramework/Markup/RoutedEventConverter.cs","ranges":null},{"path":"src/RPF.PresentationCore/EventManager.Registry.cs","ranges":[[109,127]]},{"path":"src/RPF.PresentationFramework/Style.cs","ranges":[[33,33]],"note":"Canonical Ambient discovery attribute only; no executable sequence points and no claim of whole Style API parity."}]}

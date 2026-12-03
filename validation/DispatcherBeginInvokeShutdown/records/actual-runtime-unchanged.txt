@@ -1,6 +1,0 @@
-artifacts/dispatcher-begin-invoke-shutdown/actual-focused-bin/RPF.WindowsBase.dll: OK
-artifacts/dispatcher-begin-invoke-shutdown/actual-focused-bin/RPF.WindowsBase.pdb: OK
-artifacts/dispatcher-begin-invoke-shutdown/actual-runtime/RPF.Core.dll: OK
-artifacts/dispatcher-begin-invoke-shutdown/actual-runtime/RPF.WindowsBase.dll: OK
-artifacts/dispatcher-begin-invoke-shutdown/actual-runtime/System.Xaml.dll: OK
-artifacts/dispatcher-begin-invoke-shutdown/actual-runtime/WindowsBase.dll: OK

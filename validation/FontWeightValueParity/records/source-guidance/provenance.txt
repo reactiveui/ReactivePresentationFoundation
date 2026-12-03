@@ -1,6 +1,0 @@
-Guidance only: official public MIT WPF v10.0.0 C# source; not a genuine native WPF runtime oracle.
-https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/FontWeight.cs
-https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/FontWeights.cs
-https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/LICENSE.TXT
-Retrieved 2026-10-16. Exact API declaration authority: Microsoft.WindowsDesktop.App.Ref 10.0.13 PresentationCore.dll, metadata only.
-Prior converter-slice attribute checking compared serialized blobs only, which cannot distinguish TypeConverterAttribute(string) from TypeConverterAttribute(Type). This value-family check retains and compares constructor signatures as well as serialized blobs and uses the canonical Type constructor.

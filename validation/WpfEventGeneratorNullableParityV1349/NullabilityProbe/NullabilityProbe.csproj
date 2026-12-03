@@ -1,5 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>Exe</OutputType><IsPackable>false</IsPackable><GenerateDocumentationFile>false</GenerateDocumentationFile></PropertyGroup>
-  <ItemGroup><Compile Include="$(GeneratedDelegateSource)" Link="SyntheticDelegates.g.cs" /></ItemGroup>
-  <Target Name="RequireGeneratedSource" BeforeTargets="CoreCompile"><Error Condition="'$(GeneratedDelegateSource)' == '' Or !Exists('$(GeneratedDelegateSource)')" Text="Pass GeneratedDelegateSource from the fresh NEWOUT generator-v1349 directory." /></Target>
-</Project>

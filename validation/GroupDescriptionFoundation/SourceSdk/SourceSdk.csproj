@@ -1,9 +1,0 @@
-<Project><PropertyGroup><RpfRepositoryRoot Condition="'$(RpfRepositoryRoot)' == ''">$(MSBuildThisFileDirectory)../../../</RpfRepositoryRoot><RPFBackend>Portable</RPFBackend><RPFPortableWpf>true</RPFPortableWpf><EnableDefaultItems>false</EnableDefaultItems></PropertyGroup>
-<Import Project="$(RpfRepositoryRoot)/src/RPF.Sdk/Sdk/Sdk.props" />
-<PropertyGroup><TargetFramework>net10.0-windows</TargetFramework><UseWPF>true</UseWPF><AssemblyName>GroupDescription.SourceSdk</AssemblyName></PropertyGroup>
-<ItemGroup><Compile Include="../Shared/Calls.cs"/><Reference Include="$(RpfRuntimeDirectory)/RPF.Core.dll"/><Reference Include="$(RpfRuntimeDirectory)/RPF.WindowsBase.dll"/><Reference Include="$(RpfRuntimeDirectory)/WindowsBase.dll"/><Reference Include="$(RpfRuntimeDirectory)/PresentationCore.dll"/><Reference Include="$(RpfRuntimeDirectory)/PresentationFramework.dll"/><Reference Include="$(RpfRuntimeDirectory)/System.Xaml.dll"/></ItemGroup>
-<Import Project="$(RpfRepositoryRoot)/src/RPF.Sdk/Sdk/Sdk.targets" />
-<ItemGroup><PackageReference Remove="RPF.PresentationFramework;RPF.Reactive;RPF.System.Xaml;RPF.WindowsBase.Facade"/></ItemGroup>
-<Target Name="RequirePinnedInputs" BeforeTargets="ResolveReferences"><Error Condition="'$(RpfRuntimeDirectory)' == '' Or '$(RPFCompilerPath)' == ''" Text="Require frozen runtime and full compiler DLL path."/></Target>
-<Target Name="RecordReferences" AfterTargets="ResolveReferences"><WriteLinesToFile File="$(IntermediateOutputPath)resolved-references.txt" Lines="@(ReferencePath->'%(FullPath)')" Overwrite="true"/></Target>
-</Project>

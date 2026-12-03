@@ -3,7 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 // Portions adapted from dotnet/wpf v10.0.0, copyright (c) .NET Foundation and Contributors.
 // The .NET Foundation licenses those portions under the MIT license.
-// See validation/VectorCollectionParityV779/Guidance/LICENSE.TXT.
+// See third-party/dotnet-wpf/LICENSE.TXT.
 namespace System.Windows.Media;
 
 #nullable disable annotations

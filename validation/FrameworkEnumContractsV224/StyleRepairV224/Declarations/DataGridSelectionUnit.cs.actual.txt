@@ -1,7 +1,0 @@
-namespace System.Windows.Controls;
-public enum DataGridSelectionUnit
-{
-    Cell = 0,
-    FullRow = 1,
-    CellOrRowHeader = 2,
-}

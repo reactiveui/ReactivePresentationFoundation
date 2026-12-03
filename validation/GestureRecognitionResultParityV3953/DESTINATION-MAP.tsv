@@ -1,4 +1,0 @@
-packet-or-private-source	destination	purpose
-src/RPF.PresentationCore/Ink/GestureRecognitionResult.cs	src/RPF.PresentationCore/Ink/GestureRecognitionResult.cs	production carrier
-tests/RPF.Presentation.Tests/GestureRecognitionResultTests.cs	tests/RPF.Presentation.Tests/GestureRecognitionResultTests.cs	focused behavior and shape tests
-validation/GestureRecognitionResultParityV3953/docs/gesture-recognition-result.md	docs/gesture-recognition-result.md	consumer-facing API note

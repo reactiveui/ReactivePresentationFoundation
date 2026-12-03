@@ -2,7 +2,7 @@
 
 Actor1642 accepts the bounded `System.Windows.Application.SessionEnding` event, explicit add/remove accessors and protected virtual `OnSessionEnding(SessionEndingCancelEventArgs)` on Linux with actual .NET 10.0.13. Raw selected-member metadata matches official WPF 10.0.13, six focused tests pass, and the genuine-reference-compiled caller passes against the physical candidate closure.
 
-[Usage and scope](../../application-session-ending.md) and the [public fixture](../../../validation/ApplicationSessionEndingParityV1631/README.md) describe notification behavior. Accessors and the base raiser enforce dispatcher ownership. Delivery preserves sender/argument identity, multicast order, cancellation changes, captured invocation lists and exception identity. Overrides can invoke base or suppress delivery. Raising alone neither checks cancellation nor initiates shutdown. No native operating-system notification hook, official Windows-runtime replay, or whole-Application parity is accepted.
+[Usage and scope](../../application-session-ending.md) and the [public fixture](../../../validation/COHORTS.md) describe notification behavior. Accessors and the base raiser enforce dispatcher ownership. Delivery preserves sender/argument identity, multicast order, cancellation changes, captured invocation lists and exception identity. Overrides can invoke base or suppress delivery. Raising alone neither checks cancellation nor initiates shutdown. No native operating-system notification hook, official Windows-runtime replay, or whole-Application parity is accepted.
 
 ## Final receipts
 

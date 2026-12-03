@@ -1,2 +1,0 @@
-Lines: 12/12; branches: 12/12; minimum: 98%; PASS
-/workspace/ReactivePresentationFoundation/validation/AttachableMemberIdentifier/records/product/product-coverage-receipt.json

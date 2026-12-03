@@ -18,7 +18,7 @@ NavigationProgressEventHandler handler = (sender, args) =>
 
 `NavigationProgressEventHandler` is a public delegate in the same namespace and assembly with signature `void (object sender, NavigationProgressEventArgs e)`. Invocation forwards sender and event-argument references unchanged. It adds no null validation; a handler can receive null references, and its body determines how they are handled. Ordinary multicast invocation order and removal apply, and a handler's exception propagates unchanged.
 
-The implementation follows the [complete retained dotnet/wpf v10.0.0 event-args source](../validation/NavigationProgressEventArgsParityV1479/Guidance/NavigationProgressEventArgs.cs.txt) and the delegate declaration in the [retained NavigationService source](../validation/NavigationProgressEventArgsParityV1479/Guidance/NavigationService.cs.txt), with the [retained MIT license](../validation/NavigationProgressEventArgsParityV1479/Guidance/LICENSE.TXT). It uses oblivious nullable annotations and explicit property getters to preserve the canonical accessor metadata.
+The implementation follows the [complete retained dotnet/wpf v10.0.0 event-args source](../validation/COHORTS.md) and the delegate declaration in the [retained NavigationService source](../validation/COHORTS.md), with the [retained MIT license](../validation/COHORTS.md). It uses oblivious nullable annotations and explicit property getters to preserve the canonical accessor metadata.
 
 This scope covers the standalone event-data class and delegate. Navigation engines, fetching, progress scheduling, routed events, and Windows-runtime replay are outside this contract.
 

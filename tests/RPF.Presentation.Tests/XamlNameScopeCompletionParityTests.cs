@@ -9,7 +9,7 @@ namespace RPF.Presentation.Tests;
 /// <remarks>
 /// The oracle is dotnet/wpf commit 4726a1a94599e1c2aa090f5326e2ca930f016c7d,
 /// ObjectWriterContext.cs (subscriber list and StackWalkNameResolver) and ServiceProviderContext.cs
-/// (event forwarding), together with validation/XamlMarkupReceiverParityV1172/Guidance/XamlObjectWriter.cs.txt.
+/// (event forwarding), together with validation/COHORTS.md (cohort XamlMarkupReceiverParityV1172); license: third-party/dotnet-wpf/LICENSE.TXT.
 /// </remarks>
 public sealed partial class XamlNameScopeCompletionParityTests
 {

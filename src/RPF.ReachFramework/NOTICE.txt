@@ -42,7 +42,7 @@ complete source file has SHA-256
 the retained declaration excerpt has SHA-256
 2aeb718dd37f1eb29cfd297296706bae55340fce76f806f6b8fe77717cb8e847.
 Its source and reference evidence remain retained under
-validation/ReachXpsResourceStreamParityV3757/Guidance.
+validation/COHORTS.md (cohort ReachXpsResourceStreamParityV3757); license: third-party/dotnet-wpf/LICENSE.TXT.
 
 SpotLocation originates in Packaging/XPSSignatureDefinition.cs at the same
 pinned commit. The complete source file has SHA-256

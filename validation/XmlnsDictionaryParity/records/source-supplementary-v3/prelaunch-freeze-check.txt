@@ -1,6 +1,0 @@
-src/RPF.PresentationFramework/Markup/XmlnsDictionary.cs: OK
-validation/XmlnsDictionaryParity/Genuine/Calls.cs: OK
-validation/XmlnsDictionaryParity/records/worker/frozen-caller/XmlnsDictionaryParity.Genuine.dll.gz: OK
-validation/XmlnsDictionaryParity/records/worker/frozen-caller/XmlnsDictionaryParity.Genuine.pdb.gz: OK
-validation/XmlnsDictionaryParity/records/worker/genuine-oracle.json: OK
-validation/XmlnsDictionaryParity/records/worker/canonical-metadata.json: OK

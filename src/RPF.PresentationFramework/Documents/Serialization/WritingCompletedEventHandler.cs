@@ -4,7 +4,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 // Adapted from dotnet/wpf commit 4726a1a94599e1c2aa090f5326e2ca930f016c7d.
-// Retained source and license: validation/BclPassiveEventPayloadsParityV3547/Guidance/Presentation.
+// Retained source and license: validation/COHORTS.md (cohort BclPassiveEventPayloadsParityV3547); license: third-party/dotnet-wpf/LICENSE.TXT.
 namespace System.Windows.Documents.Serialization;
 
 #nullable disable annotations

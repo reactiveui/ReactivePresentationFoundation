@@ -1,1 +1,0 @@
-<Project><Import Project="../../../Directory.Build.props" /><PropertyGroup><IsPackable>false</IsPackable><UseSharedCompilation>false</UseSharedCompilation></PropertyGroup></Project>

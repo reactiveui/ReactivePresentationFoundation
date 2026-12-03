@@ -1,9 +1,0 @@
-namespace System.Windows.Controls
-{
-    public partial class CalendarDateChangedEventArgs : System.Windows.RoutedEventArgs
-    {
-        internal CalendarDateChangedEventArgs() { }
-        public System.DateTime? AddedDate { get { throw null; } }
-        public System.DateTime? RemovedDate { get { throw null; } }
-    }
-}

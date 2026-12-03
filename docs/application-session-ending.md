@@ -35,7 +35,7 @@ The partial uses nullable-oblivious annotations for its member declarations. RPF
 
 ## Verification scope
 
-[ApplicationSessionEndingParityV1631](../validation/ApplicationSessionEndingParityV1631/README.md) retains canonical guidance, an official-reference consumer fixture, six focused test definitions, and a raw member metadata extractor. The existing argument and delegate contracts are documented by [SessionEndingCancelEventArgsParityV1572](../validation/SessionEndingCancelEventArgsParityV1572/README.md).
+[ApplicationSessionEndingParityV1631](../validation/COHORTS.md) retains canonical guidance, an official-reference consumer fixture, six focused test definitions, and a raw member metadata extractor. The existing argument and delegate contracts are documented by [SessionEndingCancelEventArgsParityV1572](../validation/COHORTS.md).
 
 The accepted actor1642 passes strict framework compilation (0 warnings, 0 errors), six focused tests, and the official-reference-compiled caller against the physical candidate closure on Linux with actual .NET 10.0.13. Raw selected-member metadata matches, and all 145 leaf mutations are rejected. Coverage of the complete new partial is 10/10 executable lines and 2/2 branches (100% each), passing the 98% gates. The six producer module/PDB pairs and 1,112 source documents are verified. See the [acceptance receipts](validation/application-session-ending-2026-10-17/README.md). Candidate execution of an official-reference-compiled caller would not establish official Windows-runtime replay or native notification behavior.
 

@@ -1,5 +1,0 @@
-src/RPF.PresentationCore/UIElement.cs: OK
-src/RPF.PresentationCore/DrawingContext.Viewport3D.cs: OK
-src/RPF.PresentationCore/Media3D/SceneHitTester.cs: OK
-src/RPF.PresentationCore/RoutedEvent.cs: OK
-src/RPF.PresentationCore/EventManager.Registry.cs: OK

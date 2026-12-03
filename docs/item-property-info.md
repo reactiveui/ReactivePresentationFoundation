@@ -25,4 +25,4 @@ is in [ItemPropertyInfo.cs](../src/RPF.WindowsBase/ComponentModel/ItemPropertyIn
 The validation record compares the complete public metadata contract against
 the canonical metadata and exercises null acceptance and reference identity
 against the actual product assembly. See
-[the parity validation record](../validation/ItemPropertyInfoParity/README.md).
+[the parity validation record](../validation/COHORTS.md).

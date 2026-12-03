@@ -1,6 +1,6 @@
 # GeneralTransform3DGroup validation — 2026-10-17
 
-This record covers the declared public/protected API and source-guided behavior of `System.Windows.Media.Media3D.GeneralTransform3DGroup`. The [guide](../../general-transform3d-group.md) describes its use. The replay harness is [GeneralTransform3DGroupParityV821](../../../validation/GeneralTransform3DGroupParityV821/README.md).
+This record covers the declared public/protected API and source-guided behavior of `System.Windows.Media.Media3D.GeneralTransform3DGroup`. The [guide](../../general-transform3d-group.md) describes its use. The replay harness is [GeneralTransform3DGroupParityV821](../../../validation/COHORTS.md).
 
 Authority is Microsoft.WindowsDesktop.App.Ref 10.0.13 `PresentationCore.dll` for metadata, and dotnet/wpf tag v10.0.0 handwritten and generated group source for behavior. The capsule retains the source, license, source harness, full raw reference/product metadata and comparison outputs. Reference assemblies are compile and metadata authorities, not executable behavioral oracles. No native Windows group capture was obtained; unrelated bitmap captures do not establish group behavior.
 

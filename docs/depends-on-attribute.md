@@ -22,4 +22,4 @@ The public declarations follow the WindowsDesktop **10.0.13 reference** contract
 
 This attribute provides metadata. The evidence does not establish parser dependency ordering, XAML loader integration or general System.Xaml parity.
 
-[Validation and reproduction](../validation/DependsOnAttribute/README.md) retain exact selected-type declaration and effective canonical nullable metadata comparisons, plus matching managed oracle behavior through an unchanged reference-compiled caller. Two focused tests passed against the actual product assembly. Whole-file scoped coverage was **3/3 executable lines (100%)**, with **0/0 reported branches (N/A)**.
+[Validation and reproduction](../validation/COHORTS.md) retain exact selected-type declaration and effective canonical nullable metadata comparisons, plus matching managed oracle behavior through an unchanged reference-compiled caller. Two focused tests passed against the actual product assembly. Whole-file scoped coverage was **3/3 executable lines (100%)**, with **0/0 reported branches (N/A)**.

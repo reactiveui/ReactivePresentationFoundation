@@ -1,9 +1,0 @@
-# Duration test baseline — 2026-10-16
-
-The existing `DurationTests.FiniteArithmeticPreservesTicks` case now expects negative finite subtraction to throw exactly `ArgumentException` with parameter name `timeSpan`, replacing its stale `ArgumentOutOfRangeException` expectation. The expectation follows the retained public MIT WPF v10.0.0 [Duration source guidance and provenance](../DurationValueParity/PublicSource/provenance.json). This is source guidance, not a genuine Microsoft runtime oracle: native module initialization blocked the official PresentationCore probe on Linux.
-
-[DurationTestBaseline.csproj](DurationTestBaseline.csproj) links the original [DurationTests.cs](../../tests/RPF.Media.Tests/DurationTests.cs) into an isolated consumer of the actual composed v9 product DLLs in `artifacts/duration-repeat-composed-v9/actor`. Its [build log](../../artifacts/duration-repeat-composed-v9/duration-test-baseline-build.log) records zero warnings and zero errors. Root independently executed only `FiniteArithmeticPreservesTicks`: **1 passed, 0 failed, 0 skipped**, as recorded in [focused-run.log](records/focused-run.log).
-
-[inputs-before.sha256](records/inputs-before.sha256) identifies the runtime DLL inputs; [inputs-after-check.txt](records/inputs-after-check.txt) records their successful post-run hash checks. This focused result does not establish a full Media or broad-suite pass. Existing broad suites/examples remain gated until **2026-10-16 19:45:42 UTC**. No product code changed in this test-baseline correction, so changed-product-code coverage is N/A.
-
-See the [Duration guide](../../docs/duration.md) and [Duration value validation](../DurationValueParity/) for the wider contract and its evidence limits. This documentation task ran no builds or tests and changed no product or test code.

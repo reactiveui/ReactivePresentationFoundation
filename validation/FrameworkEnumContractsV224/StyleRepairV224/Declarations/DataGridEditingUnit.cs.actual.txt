@@ -1,6 +1,0 @@
-namespace System.Windows.Controls;
-public enum DataGridEditingUnit
-{
-    Cell = 0,
-    Row = 1,
-}

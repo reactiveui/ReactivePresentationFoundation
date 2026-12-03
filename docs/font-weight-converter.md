@@ -31,7 +31,7 @@ This allows `TypeDescriptor.GetConverter(typeof(FontWeight))` to discover the co
 
 ## Evidence and limits
 
-The retained converter-v6 snapshot predates the value-family correction. Its converter public declarations, parameter names, flags, and nullable metadata match `Microsoft.WindowsDesktop.App.Ref` **10.0.13**. Its original discovery-attribute blob comparison did not establish constructor-overload equality; the current constructor-aware evidence is documented in the [value-family validation guide](../validation/FontWeightValueParity/README.md). An unchanged caller compiled against that canonical reference and a caller compiled against the actual product both replay successfully against the frozen product assembly.
+The retained converter-v6 snapshot predates the value-family correction. Its converter public declarations, parameter names, flags, and nullable metadata match `Microsoft.WindowsDesktop.App.Ref` **10.0.13**. Its original discovery-attribute blob comparison did not establish constructor-overload equality; the current constructor-aware evidence is documented in the [value-family validation guide](../validation/COHORTS.md). An unchanged caller compiled against that canonical reference and a caller compiled against the actual product both replay successfully against the frozen product assembly.
 
 Behavioral expectations use **SOURCE GUIDANCE: public MIT-licensed WPF v10.0.0 C# source**, with attribution retained in the product source. Genuine **10.0.12** `PresentationCore` execution is blocked on Linux before converter construction by native module initialization requiring `api-ms-win-crt-heap-l1-1-0.dll`. The retained genuine public managed resource strings corroborate selected error text; they do not establish runtime behavior. There is no genuine runtime oracle comparison or runtime parity claim.
 
@@ -39,4 +39,4 @@ The root independently reran the focused test on the frozen product actor. Its m
 
 The historical converter-v6 strict PresentationCore build passed with zero warnings and zero errors in 24.78 seconds. Frozen actor SHA-256: `f4ba3b31bec077c7eab1c296eb5a17b344902f6d39546a2cfe723023aad523b1`; MVID: `34154692-07a1-4d1d-8888-2761fe24267c`.
 
-See the [validation guide](../validation/FontWeightConverter/README.md) for receipts and rerun instructions.
+See the [validation guide](../validation/COHORTS.md) for receipts and rerun instructions.

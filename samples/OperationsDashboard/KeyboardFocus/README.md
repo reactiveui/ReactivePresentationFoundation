@@ -16,7 +16,7 @@ The shared controls exercise:
 
 Pass `--full` or set `RPF_KEYBOARD_NAVIGATION_SCENARIO=full` to run the deterministic lifecycle, tab-order, focus-scope, container-mode and directional-navigation checks. A successful window displays `Full keyboard navigation scenario: PASS` with all five category values set to `True`.
 
-Build the dashboard with `-p:RPFBackend=Portable` for Windows or Linux RPF and `-p:RPFBackend=WindowsWpf` for native Microsoft WPF on Windows. `validation/KeyboardFocusSample/SourceSdk` links these exact files to the current repository projects and XAML compiler. The current Linux host uses Wayland; the validation guide describes the headless and nested-X11 compositor checks and their limits.
+Build the dashboard with `-p:RPFBackend=Portable` for Windows or Linux RPF and `-p:RPFBackend=WindowsWpf` for native Microsoft WPF on Windows. `validation/COHORTS.md (cohort KeyboardFocusSample); license: third-party/dotnet-wpf/LICENSE.TXT` links these exact files to the current repository projects and XAML compiler. The current Linux host uses Wayland; the validation guide describes the headless and nested-X11 compositor checks and their limits.
 
 Portable RPF now implements the platform-neutral `FocusManager` scope state, logical routed events, restoration and separate focus-visual overlay. Native `HWND` focus handoff, Win32 message integration, Windows input-method services, Windows accessibility providers and the operating-system focus-cue policy remain genuinely Windows-only. RPF selects cues from keyboard versus pointer input and exposes `SystemParameters.KeyboardCues` as a portable policy boundary; it does not claim to reproduce the Windows control-panel setting on Linux.
 

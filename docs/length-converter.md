@@ -25,6 +25,6 @@ For `InstanceDescriptor`, the observed WPF contract is unusual: `MemberInfo` is 
 
 ## Compatibility evidence and limits
 
-The [validation record](../validation/LengthConverter/README.md) compares the actual product DLL against 5,645 public observations from genuine PresentationFramework 10.0.12, checks the declaration against the canonical Microsoft.WindowsDesktop.App.Ref 10.0.13 metadata, and executes an unchanged caller compiled against that reference assembly. The actual product and independent root collections each pass one focused matrix test and cover all 33 reported executable lines and 32 reported branches in `LengthConverter.cs`.
+The [validation record](../validation/COHORTS.md) compares the actual product DLL against 5,645 public observations from genuine PresentationFramework 10.0.12, checks the declaration against the canonical Microsoft.WindowsDesktop.App.Ref 10.0.13 metadata, and executes an unchanged caller compiled against that reference assembly. The actual product and independent root collections each pass one focused matrix test and cover all 33 reported executable lines and 32 reported branches in `LengthConverter.cs`.
 
 This evidence covers the converter's public calls and metadata on the recorded runtime configuration. It does not establish XAML parsing, binding integration, layout behavior, or native WPF execution.

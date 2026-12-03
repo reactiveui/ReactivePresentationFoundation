@@ -1,7 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
- <PropertyGroup><AssemblyName>ModifierKeysConverter.SourcePreflight</AssemblyName><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup>
- <ItemGroup>
-  <Compile Include="../../../src/RPF.WindowsBase/ModifierKeys.cs" Link="ModifierKeys.cs" />
-  <Compile Include="../../../src/RPF.WindowsBase/ModifierKeysConverter.cs" Link="ModifierKeysConverter.cs" />
- </ItemGroup>
-</Project>

@@ -1,8 +1,0 @@
-<UserControl x:Class="DocumentAndDialogSdkSwitch.View"
-             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <StackPanel>
-    <TextBlock x:Name="Destination" Text="chapterOne" />
-    <TextBlock Text="Document destinations and file-dialog shortcuts" />
-  </StackPanel>
-</UserControl>

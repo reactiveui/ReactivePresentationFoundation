@@ -1,6 +1,6 @@
 # Capture Windows WPF Run content observations
 
-The [standalone Run capture](../validation/WindowsRunContentCaptureV1878/README.md) needs one local Windows x64 run. No Windows observations have been collected. Both projects compiled with zero warnings and errors in private Linux copies using a preview SDK 11 override; the checked-in capture selects stable SDK 10. That compile is not a Windows run or verification of the public Windows command.
+The [standalone Run capture](../validation/COHORTS.md) needs one local Windows x64 run. No Windows observations have been collected. Both projects compiled with zero warnings and errors in private Linux copies using a preview SDK 11 override; the checked-in capture selects stable SDK 10. That compile is not a Windows run or verification of the public Windows command.
 
 Use a clean checkout, Git and a stable x64 .NET 10 SDK on PATH. The same x64 installation must contain **Microsoft.NETCore.App 10.0.13** and **Microsoft.WindowsDesktop.App 10.0.13**. In built-in Windows PowerShell, from the repository root, run:
 

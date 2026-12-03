@@ -8,4 +8,4 @@ declaration forms through activation, retirement and reassignment.
 
 The presentation runtime is unchanged from the preceding DataTrigger section,
 whose 963 presentation cases passed. These SDK reruns overlap the prior receipts.
-See [scope and canonical source evidence](../../../validation/EmptyTriggerConditionsParityV76/README.md).
+See [scope and canonical source evidence](../../../validation/COHORTS.md).

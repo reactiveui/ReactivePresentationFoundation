@@ -1,2 +1,0 @@
-validation/CollectionViewInterfacesParity/Genuine/bin/Release/net10.0/CollectionViewInterfacesParity.Genuine.dll: OK
-validation/CollectionViewInterfacesParity/Genuine/bin/Release/net10.0/CollectionViewInterfacesParity.Genuine.pdb: OK

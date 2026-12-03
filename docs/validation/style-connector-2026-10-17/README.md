@@ -1,6 +1,6 @@
 # IStyleConnector validation — 2026-10-17
 
-This record covers the complete declared public contract of `System.Windows.Markup.IStyleConnector` in PresentationFramework. See the [guide](../../style-connector.md) and [replay harness](../../../validation/StyleConnectorParityV853/README.md).
+This record covers the complete declared public contract of `System.Windows.Markup.IStyleConnector` in PresentationFramework. See the [guide](../../style-connector.md) and [replay harness](../../../validation/COHORTS.md).
 
 Metadata authority is the genuine Microsoft.WindowsDesktop.App.Ref 10.0.13 `ref/net10.0/PresentationFramework.dll`, whose SHA256 is retained in `metadata/reference.json`. The capsule also retains dotnet/wpf v10.0.0 interface source and its MIT license as guidance. Reference assemblies provide metadata and compilation authority; they were not executed as behavioral oracles. No native Windows capture was obtained.
 

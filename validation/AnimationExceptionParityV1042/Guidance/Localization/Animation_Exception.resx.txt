@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<root>
-<data name="Animation_Exception" xml:space="preserve">
-    <value>Cannot animate the '{0}' property on a '{1}' using a '{2}'. For details see the inner exception.</value>
-  </data>
-</root>

@@ -47,7 +47,7 @@ All four lifetime scenarios passed: completion, fault, explicit abort, and shutd
 
 ## Reproduction and evidence boundaries
 
-Use the C# projects in [the portable fixture](../../../validation/DispatcherOperationCallback/README.md). From the worker root, with setup loaded:
+Use the C# projects in [the portable fixture](../../../validation/COHORTS.md). From the worker root, with setup loaded:
 
 ```sh
 dotnet build src/RPF.WindowsBase/RPF.WindowsBase.csproj -c Release -f net10.0 --no-restore -m:1 -nr:false -p:UseSharedCompilation=false -p:BuildProjectReferences=false -warnaserror

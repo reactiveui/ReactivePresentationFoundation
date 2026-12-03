@@ -52,7 +52,7 @@ The isolated report preserves its
 earlier DTO and Events epochs; [peer review](../dispatcher-priority-validation-independent/README.md)
 accepts that frozen delivery. Those older counts are separate from the P2
 composition above. See the [user guide](../../dispatcher-priority-validation.md)
-and [C# fixtures](../../../validation/DispatcherPriorityValidation/README.md).
+and [C# fixtures](../../../validation/COHORTS.md).
 Native Windows/macOS checks, mutable priority and complete Dispatcher parity
 remain pending. Browser, native and signing code are unchanged. `run.sh.txt`
 records commands; `files.sha256` covers payloads except itself.

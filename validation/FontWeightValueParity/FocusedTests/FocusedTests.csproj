@@ -1,9 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-<PropertyGroup><OutputType>Exe</OutputType><CandidateDir Condition="'$(CandidateDir)' == ''">../Source/bin/Release/net10.0</CandidateDir></PropertyGroup>
-<ItemGroup>
-<Compile Include="../Shared/ExecutionManifest.cs" Link="ExecutionManifest.cs" />
-<Reference Include="PresentationCore"><HintPath>$(CandidateDir)/PresentationCore.dll</HintPath></Reference>
-<Reference Include="FontWeightValueParity.GenuineCaller"><HintPath>../GenuineCaller/bin/Release/net10.0/FontWeightValueParity.GenuineCaller.dll</HintPath></Reference>
-<PackageReference Include="TUnit" /><PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" /><Using Include="TUnit.Core" />
-</ItemGroup>
-</Project>

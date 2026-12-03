@@ -1,4 +1,0 @@
-Before adding src/RPF.System.Xaml/XamlNodeType.cs, rg found no XamlNodeType declaration or references in src/RPF.System.Xaml.
-Scope: one declaration-only byte enum; no runtime parser behavior added.
-Canonical contract: 10.0.13 public System.Xaml reference metadata and XML documentation.
-Runtime behavior comparator: public 10.0.12 managed System.Xaml oracle, COMPlus_ReadyToRun=0.

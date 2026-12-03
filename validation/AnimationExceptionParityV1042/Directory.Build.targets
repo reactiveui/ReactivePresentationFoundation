@@ -1,8 +1,0 @@
-<Project>
-  <Target Name="CopyActualCandidateClosure" AfterTargets="Build" Condition="'$(CandidateDir)' != ''">
-    <ItemGroup>
-      <ActualCandidateClosure Include="$(CandidateDir)/**/*.dll" />
-    </ItemGroup>
-    <Copy SourceFiles="@(ActualCandidateClosure)" DestinationFiles="@(ActualCandidateClosure->'$(OutDir)%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
-  </Target>
-</Project>

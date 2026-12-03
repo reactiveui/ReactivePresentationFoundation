@@ -1,7 +1,0 @@
-namespace System.Windows.Controls;
-public enum SpellingReform
-{
-    PreAndPostreform = 0,
-    Prereform = 1,
-    Postreform = 2,
-}

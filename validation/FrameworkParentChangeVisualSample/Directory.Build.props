@@ -1,4 +1,0 @@
-<Project>
-  <!-- Preserve the consumer settings used by the original visual probe. -->
-  <Import Project="../../samples/Directory.Build.props" />
-</Project>

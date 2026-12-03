@@ -1,9 +1,0 @@
-Historical tooling attempts are retained, not counted as canonical behavior:
-- caller-build-r2r-disabled-cancelled.log: original caller build, explicitly cancelled after sustained analyzer CPU use.
-- caller-build-default-cancelled.log: default-ReadyToRun restart, also cancelled after roughly 60 seconds.
-- caller-source-attempt1.cs.txt: exact source used for these attempts (before loaded-assembly identity output was added).
-- caller-build.log: overlapping finalization from the cancelled default attempt and the first successful analyzer-disabled build; use caller-build-final.log for the final canonical caller build.
-- smoke-poco.stderr: initial Private=false assembly-binding failure before any canonical constructor call.
-- smoke-poco-final.json and smoke-poco-final.stderr: corrected smoke with the final caller and explicit canonical assembly dependency entries.
-- Metadata report was initially invoked while its final build was still running, so the older tool treated --report as a filename. It did not alter oracle cases. The completed tool then generated stream-report.txt successfully.
-SDK analyzers are disabled only in this isolated validation directory. Product source, builds, tests and validation gates were not changed or executed by this work.

@@ -1,7 +1,0 @@
-{
-  "tag": "v10.0.0",
-  "url": "https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Controls/ItemContainerTemplateKey.cs",
-  "sha256": "87e229a2cb5271f9e55e8b9ccecb569c741ef3b3b8dd4678d8ca8cf9d1d372bc",
-  "publicDeclarationRows": 2,
-  "note": "Both constructors intentionally delegate TemplateType.TableTemplate, matching canonical source. No ItemContainerTemplate declaration is introduced."
-}

@@ -24,9 +24,9 @@ The public type is unsealed and derives directly from `System.Object`. It implem
 
 ## Retained validation
 
-The [sealed 42-file parity packet](../validation/GestureRecognitionResultParityV3953/README.md) has manifest SHA-256 `e44f79463b32109c5c4eeb0690d555e3650da57630a784dfba054125fedce62f`. It records strict zero-warning owner builds for `net8.0`, `net9.0`, `net10.0`, and `net11.0`; 7/7 focused tests; 12/12 selected executable lines with no branch points; exact public reference metadata and complete selected runtime shape; matching symbolic constructor/getter IL; 12/12 rejected contract mutations; and a caller compiled against the official WPF 10.0.13 reference assembly that bound to the candidate and read both properties.
+The [sealed 42-file parity packet](../validation/COHORTS.md) has manifest SHA-256 `e44f79463b32109c5c4eeb0690d555e3650da57630a784dfba054125fedce62f`. It records strict zero-warning owner builds for `net8.0`, `net9.0`, `net10.0`, and `net11.0`; 7/7 focused tests; 12/12 selected executable lines with no branch points; exact public reference metadata and complete selected runtime shape; matching symbolic constructor/getter IL; 12/12 rejected contract mutations; and a caller compiled against the official WPF 10.0.13 reference assembly that bound to the candidate and read both properties.
 
-The [current-main admission record](../validation/GestureRecognitionResultParityV3953/records/current-main-v3963/README.md) repeats the strict four-target build, focused behavior, coverage, metadata, mutation, caller, project-inclusion, and package checks at integration base `b7d53933082c95a1d3bded0bfaf7d0617aa49d05`.
+The [current-main admission record](../validation/COHORTS.md) repeats the strict four-target build, focused behavior, coverage, metadata, mutation, caller, project-inclusion, and package checks at integration base `b7d53933082c95a1d3bded0bfaf7d0617aa49d05`.
 
 The retained package contains `PresentationCore.dll` for all four target frameworks. Each packaged assembly byte-matches its corresponding strict-build assembly. The carrier adds no resource key, localization string, native asset, configuration, trimming descriptor, or generated schema entry.
 

@@ -1,6 +1,6 @@
 # InvalidWmpVersionException evidence — 2026-10-17
 
-The [consumer guide](../../invalid-wmp-version-exception.md) and [harness README](../../../validation/InvalidWmpVersionExceptionParityV1041/README.md) describe the managed exception contract and reproduction. Scope is the complete exception class, without WMP playback, version detection or native media claims.
+The [consumer guide](../../invalid-wmp-version-exception.md) and [harness README](../../../validation/COHORTS.md) describe the managed exception contract and reproduction. Scope is the complete exception class, without WMP playback, version detection or native media claims.
 
 evidence.tar.xz retains all three raw per-type metadata records (reference, official runtime, product), comparisons and reference diff; compact NuGet package provenance, SHA512 verification and repository-commit proof; canonical source provenance; actual focused/caller output, TUnit/Cobertura reports, coverage receipts, relevant sources and review tools. The full six-module/1,026-document PDB receipt is retained with only this type's producer source document. No DLL, PDB, NuGet package, caches or links are included. This audit capsule requires external build/runtime prerequisites for execution.
 

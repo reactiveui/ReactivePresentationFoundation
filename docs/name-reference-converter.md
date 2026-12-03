@@ -22,4 +22,4 @@ The converter can be selected through `[TypeConverter(typeof(NameReferenceConver
 
 These contracts describe the converter service protocol. They do not define XAML parsing, name-scope construction, object-graph loading, fixup-token execution, or the behavior of a complete markup loader. Callers provide the context and own those surrounding operations.
 
-See the [parity record](../validation/NameReferenceConverterParity/README.md) for the bounded oracle evidence and reproduction fixture.
+See the [parity record](../validation/COHORTS.md) for the bounded oracle evidence and reproduction fixture.

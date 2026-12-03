@@ -4,7 +4,7 @@ The bounded `System.Windows.Media.TextFormatting.CharacterHit` value contract pa
 
 ## Source and contract provenance
 
-The product file is `src/RPF.PresentationCore/CharacterHit.cs`, SHA-256 `a9e84ea8eb97e94ccb69a07d98c7fe4ffd414a7372dc79253f45ae162cb2b32d`. It adapts [dotnet/wpf v10.0.13 CharacterHit.cs](https://github.com/dotnet/wpf/blob/v10.0.13/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Media/textformatting/CharacterHit.cs), licensed by the .NET Foundation under MIT. The [public validation project](../../../validation/CharacterHitParityV2319/README.md) retains source, licensing, provenance and validation material.
+The product file is `src/RPF.PresentationCore/CharacterHit.cs`, SHA-256 `a9e84ea8eb97e94ccb69a07d98c7fe4ffd414a7372dc79253f45ae162cb2b32d`. It adapts [dotnet/wpf v10.0.13 CharacterHit.cs](https://github.com/dotnet/wpf/blob/v10.0.13/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Media/textformatting/CharacterHit.cs), licensed by the .NET Foundation under MIT. The [public validation project](../../../validation/COHORTS.md) retains source, licensing, provenance and validation material.
 
 The genuine metadata oracle was captured from `PresentationCore.dll`, identity `PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35`, SHA-256 `0e605ccc78d7929eb8da4473cdcb6d7ef79db07b3f69e780745ae1f2aa5a6e31`, MVID `6cb5dedb-eea3-4832-9a08-c0225e9ff82f`.
 

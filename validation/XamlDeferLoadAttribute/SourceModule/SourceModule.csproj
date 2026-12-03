@@ -1,5 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-<PropertyGroup><RunAnalyzers>true</RunAnalyzers><EnableNETAnalyzers>true</EnableNETAnalyzers><GenerateDocumentationFile>true</GenerateDocumentationFile><UseSharedCompilation>false</UseSharedCompilation><AssemblyName>System.Xaml</AssemblyName><AssemblyOriginatorKeyFile>../../../build/keys/microsoft-ecma-public.snk</AssemblyOriginatorKeyFile></PropertyGroup>
-<Import Project="../../../build/WpfAssemblyIdentity.props" />
-<ItemGroup><Compile Include="../../../src/RPF.System.Xaml/Markup/XamlDeferLoadAttribute.cs" Link="XamlDeferLoadAttribute.cs" /></ItemGroup>
-</Project>

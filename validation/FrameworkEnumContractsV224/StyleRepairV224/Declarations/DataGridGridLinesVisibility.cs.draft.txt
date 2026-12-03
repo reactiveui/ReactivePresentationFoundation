@@ -1,8 +1,0 @@
-namespace System.Windows.Controls;
-public enum DataGridGridLinesVisibility
-{
-    All = 0,
-    Horizontal = 1,
-    None = 2,
-    Vertical = 3,
-}

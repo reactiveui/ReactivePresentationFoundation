@@ -1,5 +1,0 @@
-src/RPF.System.Xaml/XamlObjectReaderException.cs: OK
-src/RPF.System.Xaml/XamlXmlWriterException.cs: OK
-validation/XamlReaderWriterExceptionsParity/Oracle/Program.cs: OK
-validation/XamlReaderWriterExceptionsParity/records/frozen-caller/Oracle.dll.gz: OK
-validation/XamlReaderWriterExceptionsParity/records/frozen-caller/Oracle.pdb.gz: OK

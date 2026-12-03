@@ -43,4 +43,4 @@ Failures in getters, serialization callbacks, converters, serializers, and colle
 
 RPF's implementation is source-guided by Microsoft's public WPF `XamlObjectReader` source, with behavior checked against genuine public runtime calls. It does not inspect private Microsoft members or method bodies. The tested contract is scoped to the recorded cases; it does not claim complete WPF or native-platform parity.
 
-[Parity and reproduction evidence](../validation/XamlObjectReaderParity/README.md) records the actual product DLL run and the separate genuine-runtime observations. The object reader settings contract is documented separately in [xaml-object-reader-settings.md](xaml-object-reader-settings.md).
+[Parity and reproduction evidence](../validation/COHORTS.md) records the actual product DLL run and the separate genuine-runtime observations. The object reader settings contract is documented separately in [xaml-object-reader-settings.md](xaml-object-reader-settings.md).

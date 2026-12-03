@@ -1,3 +1,0 @@
-7881c66874c80064d23e9684a234528f1db6e3d532f50d7e6614fa5888a06d42  /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.dll
-8caea9703ddf12ad46128b09bcdec5cc02dfcf7c5eba4934e83a81defba83ee5  /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.pdb
-fe298239d245961438d2003bcd6839952ad93a7009fe1b95991fd5f6ce191e37  src/RPF.System.Xaml/XamlSchemaContextSettings.cs

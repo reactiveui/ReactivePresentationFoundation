@@ -42,7 +42,7 @@ for the selected existing bodies, not new runtime coverage or whole-framework
 coverage.
 
 These are historical results for the product and dependencies pinned in
-[the validation record](../validation/ResourceLookupAnnotations/README.md).
+[the validation record](../validation/COHORTS.md).
 They establish the selected nullable source contract and unchanged RPF wrapper
 behavior, not official runtime resource-lookup parity or blanket parity of the
 current repository.

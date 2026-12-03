@@ -1,9 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><TargetFramework>net10.0</TargetFramework><AssemblyName>NonvisualOneWay.CountAdapter</AssemblyName></PropertyGroup>
-  <ItemGroup>
-    <Compile Include="Probe.cs"/>
-    <Reference Include="NonvisualOneWay.BeforeDiagnostic"><HintPath>$(FrozenDiagnosticPath)</HintPath><Private>true</Private></Reference>
-    <Reference Include="NonvisualOneWay.SourceSdk"><HintPath>$(FrozenCallerPath)</HintPath><Private>true</Private></Reference>
-  </ItemGroup>
-  <Target Name="RequireFrozenInputs" BeforeTargets="PrepareForBuild"><Error Condition="'$(FrozenDiagnosticPath)' == '' Or '$(FrozenCallerPath)' == ''" Text="Require exact frozen diagnostic and actual SDK caller DLLs."/></Target>
-</Project>

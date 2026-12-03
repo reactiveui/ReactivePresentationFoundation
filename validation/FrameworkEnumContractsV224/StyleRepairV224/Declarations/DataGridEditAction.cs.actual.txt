@@ -1,6 +1,0 @@
-namespace System.Windows.Controls;
-public enum DataGridEditAction
-{
-    Cancel = 0,
-    Commit = 1,
-}

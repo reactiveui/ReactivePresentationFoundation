@@ -1,6 +1,6 @@
 # Application host admission integration — 2026-10-17
 
-The accepted final host-admission foundation passed on Linux with actual .NET 10.0.13. Blocking Run and external sessions admit a host once on the creating dispatcher, install the dispatcher context before activation, and defer startup resolution/Show to dispatcher work. Headless startup, overload/window ownership, failure cleanup and browser-dialog disposal vetoes are covered by the [focused fixture](../../../validation/ApplicationHostAdmissionParityV1662/README.md). The [usage guide](../../application-host-admission.md) explains the contract.
+The accepted final host-admission foundation passed on Linux with actual .NET 10.0.13. Blocking Run and external sessions admit a host once on the creating dispatcher, install the dispatcher context before activation, and defer startup resolution/Show to dispatcher work. Headless startup, overload/window ownership, failure cleanup and browser-dialog disposal vetoes are covered by the [focused fixture](../../../validation/COHORTS.md). The [usage guide](../../application-host-admission.md) explains the contract.
 
 | Gate | Accepted final receipt |
 | --- | --- |

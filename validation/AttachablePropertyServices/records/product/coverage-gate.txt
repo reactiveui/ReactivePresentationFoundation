@@ -1,2 +1,0 @@
-Lines: 49/49; branches: 40/40; minimum: 98%; PASS
-/workspace/ReactivePresentationFoundation/artifacts/attachable-properties-composed-v4/services-agent-final/coverage-receipt.json

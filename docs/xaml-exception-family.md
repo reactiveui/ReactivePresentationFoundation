@@ -113,6 +113,6 @@ null. The 98% whole-file gate passed.
 
 These records do not establish 10.0.13 runtime behavior, native Windows
 execution, localized resources or complete XAML pipeline parity. See the
-[validation README](../validation/XamlExceptionFamily/README.md) for provenance,
+[validation README](../validation/COHORTS.md) for provenance,
 retained records and reproduction commands. The existing
 [XamlParseException](xaml-parse-exception.md) has its own validation record.

@@ -32,5 +32,5 @@ Root verification on 2026-10-17 accepted the frozen v1538 actor for this bounded
 
 The genuine WindowsDesktop 10.0.13 reference caller passed against the physical candidate closure on .NET 10.0.13. Its host was built later during v1560 work, but all six physical DLL/PDB pairs were restored to the frozen v1538 actor before the actual caller run. The caller launcher receipt is therefore under `recovery-v1560-results/SizeChangedContractsParityV1505-caller-launcher`; that directory name does not change the accepted size actor.
 
-See the [fixture README](../validation/SizeChangedContractsParityV1505/README.md) and [retained evidence dossier](validation/size-tooltip-contracts-2026-10-17/README.md).
+See the [fixture README](../validation/COHORTS.md) and [retained evidence dossier](validation/size-tooltip-contracts-2026-10-17/README.md).
 This contract scope does not establish automatic `SizeChanged` event registration or raising, layout size-change detection, deferred notification queues, precision thresholds, a complete UI layout engine, rendering, native platform behavior, or Windows WPF runtime parity.

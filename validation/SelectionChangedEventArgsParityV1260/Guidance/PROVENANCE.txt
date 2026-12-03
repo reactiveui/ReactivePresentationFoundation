@@ -1,7 +1,0 @@
-Canonical source: dotnet/wpf tag v10.0.0
-Source: https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Controls/SelectionChangedEventArgs.cs
-The complete retained source includes SelectionChangedEventHandler; no separate upstream delegate file exists.
-License: https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/LICENSE.TXT
-Official metadata/caller reference: Microsoft.WindowsDesktop.App.Ref 10.0.13, ref/net10.0.
-Official references are metadata/compiler inputs only; never execute Microsoft WPF assemblies.
-The internal constructor and ItemInfo properties require Selector/ItemsControl internals and are outside this independent public API implementation.

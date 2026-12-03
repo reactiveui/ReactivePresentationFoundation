@@ -46,7 +46,7 @@ continuation policy; `Run` always creates a default cooperative frame.
 
 ## Evidence and limits
 
-The [focused validation](../validation/DispatcherRun/README.md) retains seven
+The [focused validation](../validation/COHORTS.md) retains seven
 passing tests for queued execution/reentry, nested exit/reentry, shutdown,
 processing suppression, unhandled failure recovery, handled failure continuation,
 and foreign queued work. Coverage selects the entire new wrapper file:

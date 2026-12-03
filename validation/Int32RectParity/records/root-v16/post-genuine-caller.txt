@@ -1,2 +1,0 @@
-validation/Int32RectParity/Genuine/bin/Release/net10.0/Int32RectParity.Genuine.dll: OK
-validation/Int32RectParity/Genuine/bin/Release/net10.0/Int32RectParity.Genuine.pdb: OK

@@ -51,5 +51,5 @@ One historical content routing test had a stale method-flag assertion; its
 corrected rerun passed 14/14. Source
 correspondence and Linux execution do not
 establish genuine Windows runtime behavior. The
-[validation record](../validation/RoutedEventDispatchV3152/README.md) retains the
+[validation record](../validation/COHORTS.md) retains the
 authority, hashes and verification boundary.

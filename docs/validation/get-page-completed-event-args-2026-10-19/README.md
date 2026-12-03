@@ -4,7 +4,7 @@
 
 This record accepts the passive public `System.Windows.Documents.GetPageCompletedEventArgs` class and `GetPageCompletedEventHandler` delegate in physical `PresentationCore`. It covers exact page and state storage, unrestricted signed page numbers, the inherited error/cancellation gate on both result getters, derivation, ordinary multicast delegate behavior, public and private shape, callers, package delivery, and the exact-base composition described below.
 
-The accepted product source is [`GetPageCompletedEventArgs.cs`](../../../src/RPF.PresentationCore/Documents/GetPageCompletedEventArgs.cs). The integrated tests are [`GetPageCompletedEventArgsTests.cs`](../../../tests/RPF.Presentation.Tests/GetPageCompletedEventArgsTests.cs), and the reusable focused project is [`FocusedTests.csproj`](../../../validation/GetPageCompletedContractParity/FocusedTests/FocusedTests.csproj). The [consumer guide](../../get-page-completed-event-args.md) describes the usable contract and its producer boundary.
+The accepted product source is [`GetPageCompletedEventArgs.cs`](../../../src/RPF.PresentationCore/Documents/GetPageCompletedEventArgs.cs). The integrated tests are [`GetPageCompletedEventArgsTests.cs`](../../../tests/RPF.Presentation.Tests/GetPageCompletedEventArgsTests.cs), and the reusable focused project is [`FocusedTests.csproj`](../../../validation/COHORTS.md). The [consumer guide](../../get-page-completed-event-args.md) describes the usable contract and its producer boundary.
 
 ## Authority and physical ownership
 

@@ -1,4 +1,0 @@
-src/RPF.System.Xaml/Markup/NameReferenceConverter.cs: OK
-validation/NameReferenceConverterParity/Genuine/Calls.cs: OK
-validation/NameReferenceConverterParity/records/worker/frozen-caller/NameReferenceConverterParity.Genuine.dll.gz: OK
-validation/NameReferenceConverterParity/records/worker/frozen-caller/NameReferenceConverterParity.Genuine.pdb.gz: OK

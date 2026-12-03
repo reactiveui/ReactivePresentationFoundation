@@ -1,2 +1,0 @@
-validation/AttachablePropertyServices/Probe/bin/Release/net10.0/Probe.dll: OK
-validation/AttachablePropertyServices/Probe/bin/Release/net10.0/Probe.pdb: OK

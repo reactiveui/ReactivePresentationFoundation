@@ -1,1 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup><ItemGroup><Compile Include="../Shared/PublicMatrix.cs" Link="PublicMatrix.cs" /></ItemGroup></Project>

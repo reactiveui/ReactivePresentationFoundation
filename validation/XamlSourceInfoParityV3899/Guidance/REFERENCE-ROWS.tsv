@@ -1,8 +1,0 @@
-assembly	namespace	type	row_kind	declaration
-PresentationCore	System.Windows.Diagnostics	XamlSourceInfo	constructor	public XamlSourceInfo(System.Uri sourceUri, System.Int32 lineNumber, System.Int32 linePosition)
-PresentationCore	System.Windows.Diagnostics	XamlSourceInfo	property	public System.Uri SourceUri
-PresentationCore	System.Windows.Diagnostics	XamlSourceInfo	accessor	public System.Uri get_SourceUri()
-PresentationCore	System.Windows.Diagnostics	XamlSourceInfo	property	public System.Int32 LineNumber
-PresentationCore	System.Windows.Diagnostics	XamlSourceInfo	accessor	public System.Int32 get_LineNumber()
-PresentationCore	System.Windows.Diagnostics	XamlSourceInfo	property	public System.Int32 LinePosition
-PresentationCore	System.Windows.Diagnostics	XamlSourceInfo	accessor	public System.Int32 get_LinePosition()

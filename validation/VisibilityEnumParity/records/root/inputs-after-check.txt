@@ -1,9 +1,0 @@
-artifacts/visibility-enum-composed-v5/actor/PresentationCore.dll: OK
-artifacts/visibility-enum-composed-v5/actor/PresentationCore.pdb: OK
-artifacts/visibility-enum-composed-v5/actor/RPF.Core.dll: OK
-artifacts/visibility-enum-composed-v5/actor/RPF.Core.pdb: OK
-artifacts/visibility-enum-composed-v5/actor/RPF.WindowsBase.dll: OK
-artifacts/visibility-enum-composed-v5/actor/RPF.WindowsBase.pdb: OK
-artifacts/visibility-enum-composed-v5/actor/System.Xaml.dll: OK
-artifacts/visibility-enum-composed-v5/actor/System.Xaml.pdb: OK
-validation/VisibilityEnumParity/Genuine/bin/Release/net10.0/VisibilityEnumParity.Genuine.dll: OK

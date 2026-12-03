@@ -43,4 +43,4 @@ reference; separately, a host executed the unchanged genuine reference-compiled
 `Genuine.dll` through the WindowsBase façade and verified identity, non-creating
 lookup, and ownership. That binary's SHA-256 remained unchanged before and after
 execution. Evidence boundaries and reproduction commands are in
-[the validation record](../validation/DispatcherLookup/README.md).
+[the validation record](../validation/COHORTS.md).

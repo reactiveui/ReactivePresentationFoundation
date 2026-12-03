@@ -28,4 +28,4 @@ These declarations supply discoverable metadata. They do not locate named elemen
 
 Reflection with inheritance enabled returns declarations from base classes as well as declarations on the derived class; requesting only directly declared attributes excludes the base declarations. Repeated declarations are retained.
 
-The implementations use explicit fields and accessors to preserve reference accessor metadata. Replacing them with auto-properties changes compiler-generated accessor attributes even when property behavior remains the same. See the [validation record](../validation/TemplateAttributesParityV924/README.md) for the evidence boundary and retained records.
+The implementations use explicit fields and accessors to preserve reference accessor metadata. Replacing them with auto-properties changes compiler-generated accessor attributes even when property behavior remains the same. See the [validation record](../validation/COHORTS.md) for the evidence boundary and retained records.

@@ -40,12 +40,12 @@ registrations.
 
 ## Validation and allocation measurements
 
-The [public-reference caller](../validation/DependencyObjectTypes/ReferenceFixture/PublicCalls.cs)
+The [public-reference caller](../validation/COHORTS.md)
 is compiled against Microsoft's public WPF reference assemblies. Its unchanged
 DLL fails against the frozen previous RPF products with missing-type or
 missing-method exceptions, then executes actual identity, hierarchy and owner
 metadata operations successfully against the new products. The
-[portable C# host](../validation/DependencyObjectTypes/Host/Program.cs) loads the
+[portable C# host](../validation/COHORTS.md) loads the
 RPF facade and products in a separate assembly-load context; its runtime needs
 only `Microsoft.NETCore.App`.
 

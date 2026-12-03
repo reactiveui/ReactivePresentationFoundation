@@ -40,7 +40,7 @@ On Windows, omit the backend option to use native WPF by default for a Windows-t
 - Reactive property and event streams, dispatcher scheduling and scoped animations; see [reactive programming](https://github.com/reactiveui/ReactivePresentationFoundation/blob/main/docs/consumer/reactive-programming.md).
 - Text editing and partial document support, plus optional browser, media and 3D integrations with their own dependencies and limits.
 
-The [Operations Dashboard](samples/OperationsDashboard/README.md) is the main interactive showcase, bringing together the control catalog, interaction, layout, media and rich-text labs. [SDK-switch fixture](validation/WpfSdkSwitch) shows one source project using either backend; the [samples guide](samples/README.md) explains the focused examples and validation fixtures. Repository samples need the local packages prepared first.
+The [Operations Dashboard](samples/OperationsDashboard/README.md) is the main interactive showcase, bringing together the control catalog, interaction, layout, media and rich-text labs. [SDK-switch fixture](validation/COHORTS.md) shows one source project using either backend; the [samples guide](samples/README.md) explains the focused examples and validation fixtures. Repository samples need the local packages prepared first.
 
 ## Publish for desktop
 

@@ -1,9 +1,0 @@
-MIT upstream source retained byte-exact:
-https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/WindowsBase/System/Windows/Media/TextFormattingMode.cs
-SHA256: 7b64af5346b0607a4de0dbcd218c3ba437a2bb37cf9691b17996bcde98f406dc
-Official metadata archive: docs/validation/api-parity-inventory-v1711/evidence.tar.gz
-Members results/scanner/reference-declarations.jsonl and results/worklist.json,
-selected fullName/type System.Windows.Media.TextFormattingMode.
-Rank2417 absent; canonical WindowsBase owner; Int32 literals Ideal=0 Display=1.
-Exact upstream TypeForwardedFrom historical PresentationCore attribute preserved.
-No fixture execution or compiled parity claim. Root alone builds and verifies.

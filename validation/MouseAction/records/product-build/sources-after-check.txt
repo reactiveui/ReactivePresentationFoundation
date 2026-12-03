@@ -1,5 +1,0 @@
-src/RPF.PresentationCore/MouseAction.cs: OK
-src/RPF.PresentationCore/MouseActionConverter.cs: OK
-src/RPF.PresentationCore/MouseActionValueSerializer.cs: OK
-src/RPF.PresentationCore/Markup/XmlLanguage.cs: OK
-src/RPF.PresentationCore/Markup/XmlLanguageConverter.cs: OK

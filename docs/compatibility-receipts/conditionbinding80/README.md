@@ -9,4 +9,4 @@ Four generated consumers execute Binding/MultiBinding conditions in styles and
 templates, including lexical converter lookup, context replacement and retirement.
 Additional cases cover declarations, metadata preservation and malformed input.
 Earlier DataTrigger, empty conjunction, source-name and upstream AST regressions
-are included. See [canonical source and scope](../../../validation/ConditionBindingParityV80/README.md).
+are included. See [canonical source and scope](../../../validation/COHORTS.md).

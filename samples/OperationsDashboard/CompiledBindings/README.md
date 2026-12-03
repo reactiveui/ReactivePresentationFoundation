@@ -23,8 +23,8 @@ This is an RPF extension sample, so its compiled-binding markup requires the por
 To validate these same sources directly against the repository SDK without packaging a feed, run:
 
 ```powershell
-dotnet build validation/CompiledBindingsSample/SourceSdk/SourceSdk.csproj -c Release -f net10.0
-dotnet build validation/CompiledBindingsSample/SourceSdk/SourceSdk.csproj -c Release -f net11.0
+dotnet build validation/COHORTS.md (cohort CompiledBindingsSample); license: third-party/dotnet-wpf/LICENSE.TXT -c Release -f net10.0
+dotnet build validation/COHORTS.md (cohort CompiledBindingsSample); license: third-party/dotnet-wpf/LICENSE.TXT -c Release -f net11.0
 ```
 
 The source adapter builds the XAML compiler as a tool dependency and imports the same SDK targets used by packaged consumers.

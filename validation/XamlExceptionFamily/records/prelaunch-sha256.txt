@@ -1,4 +1,0 @@
-dc8708f2c1ea4ef6658edc2bbb450acb9f270a98b5b4718fa1aeafa9c3cb8aa7  artifacts/xaml-pipeline-foundations-composed-v5/actor/System.Xaml.dll
-d70b19bdb2d08e339fb1af9df8d06dc102df9c69a8b6f84c50044daea2019493  artifacts/xaml-pipeline-foundations-composed-v5/actor/System.Xaml.pdb
-dc8708f2c1ea4ef6658edc2bbb450acb9f270a98b5b4718fa1aeafa9c3cb8aa7  validation/XamlExceptionFamily/FocusedTests/bin/Debug/net10.0/System.Xaml.dll
-d70b19bdb2d08e339fb1af9df8d06dc102df9c69a8b6f84c50044daea2019493  validation/XamlExceptionFamily/FocusedTests/bin/Debug/net10.0/System.Xaml.pdb

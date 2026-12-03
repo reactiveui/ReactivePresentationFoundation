@@ -1,8 +1,0 @@
-/tmp/abstract-metadata-build-v3350/bin/AbstractContractMetadata/release/AbstractContractMetadata.dll: OK
-/tmp/abstract-metadata-build-v3350/bin/AbstractContractMetadata/release/AbstractContractMetadata.runtimeconfig.json: OK
-/tmp/abstract-metadata-build-v3350/bin/AbstractContractMetadata/release/AbstractContractMetadata.deps.json: OK
-/tmp/abstract-metadata-build-v3350/bin/AbstractContractMetadata/release/System.Reflection.MetadataLoadContext.dll: OK
-/tmp/abstract-metadata-build-v3350/bin/AbstractContractMetadata/release/authority/genuine-reference.tsv: OK
-/tmp/abstract-metadata-build-v3350/bin/AbstractContractMetadata/release/authority/genuine-runtime4.tsv: OK
-/workspace/scratch/abstract-contract-metadata-tool-v3340/FullMetadata.cs: OK
-/workspace/scratch/abstract-contract-metadata-tool-v3340/PinnedMetadataProfile.cs: OK

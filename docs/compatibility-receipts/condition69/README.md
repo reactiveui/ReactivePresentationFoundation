@@ -16,7 +16,7 @@ This section adds canonical Condition/ConditionCollection contracts, sealed
 condition snapshots, named property conjunctions, composite binding conditions,
 and compiler support for independent condition source names. Style retirement and
 reentrant replacement preserve the current owner's authority and original errors.
-See [scope and source provenance](../../../validation/ConditionParityV69/README.md).
+See [scope and source provenance](../../../validation/COHORTS.md).
 
 Full WPF parity remains incomplete, including PriorityBinding, trigger actions,
 data-template trigger execution, BAML and prebuilt WPF binary compatibility.

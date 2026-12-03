@@ -1,5 +1,0 @@
-Preserved development limitations; these are not acceptance evidence:
-- Initial source-only canonical caller failed assembly resolution because the temporary source assembly was named RPF.WindowsBase without its canonical WindowsBase facade; corrected supplementary source fixture assembly identity.
-- Initial KeyValueSerializer canonical caller compilation lacked a System.Xaml canonical reference (CS0012); added the genuine System.Xaml reference, then reran all public observations.
-- Initial analyzer preflight rejected canonical numeric aliases, Decimal enum name, and ConvertFrom source parameter name. Narrow conditional SuppressMessage attributes document required compatibility; style diagnostics were repaired. Final exact-product-source preflight is retained separately.
-- Source-linked Key using reference-stub alias declaration order produced different Enum.ToString aliases than genuine runtime. Final migration uses genuine runtime field order, preserving the complete canonical name/value set; all 653 final supplementary observation rows matched.

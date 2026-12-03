@@ -25,7 +25,7 @@ double verticalPpi = scale.PixelsPerInchY; // 144
 
 The type is a mutable struct in CLR metadata, rather than a `readonly struct`, even though its two fields are readonly and its public properties have no setters. The getters also retain non-readonly member metadata. Assigning a new `DpiScale` to a variable does not change existing value copies, boxed values, or array elements. The type declares no public equality methods, equality operators, or equality/formatting interfaces; inherited value-type members remain available. Its internal equality helper compares both axes with `double` `==`.
 
-The implementation follows the [complete retained dotnet/wpf v10.0.0 source](../validation/DpiScaleParityV1482/Guidance/DpiScale.cs.txt), with the [retained MIT license](../validation/DpiScaleParityV1482/Guidance/LICENSE.TXT). The local `96.0` multiplier corresponds to upstream `DpiUtil.DefaultPixelsPerInch`.
+The implementation follows the [complete retained dotnet/wpf v10.0.0 source](../validation/COHORTS.md), with the [retained MIT license](../validation/COHORTS.md). The local `96.0` multiplier corresponds to upstream `DpiUtil.DefaultPixelsPerInch`.
 
 This scope covers the standalone value contract. Visual DPI propagation, monitor discovery, rendering, layout, text integration, and Windows-runtime replay remain outside this validation.
 

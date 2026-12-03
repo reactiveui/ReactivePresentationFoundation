@@ -122,4 +122,4 @@ intermittent Windows full-Release timeout at 2,401.183 seconds after an earlier
 clipboard `OpenClipboard` failure still reports 11 attempts and zero
 opener/owner HWNDs. Both remain separate dispositions.
 
-For dashboard handling, see the [V3958 triage follow-up](../../../validation/DashboardReportTriageV396/TRIAGE-V3958.md).
+For dashboard handling, see the [V3958 triage follow-up](../../../validation/COHORTS.md).

@@ -1,4 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <Import Project="../CandidateReferences.props" />
-  <ItemGroup><Compile Include="../NegativeDerivation/Forbidden.cs" Link="Forbidden.cs" /></ItemGroup>
-</Project>

@@ -1,2 +1,0 @@
-src/RPF.PresentationCore/Media/Int32CollectionConverter.cs
-src/RPF.PresentationCore/Media/Converters/Int32CollectionValueSerializer.cs

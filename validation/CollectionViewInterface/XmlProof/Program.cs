@@ -1,5 +1,0 @@
-using System.Text.Json;
-using System.Xml.Linq;
-var rows=new List<object>();var passed=true;
-for(var i=0;i<args.Length;i+=3){var path=Path.GetFullPath(args[i]);var expected=int.Parse(args[i+1],System.Globalization.CultureInfo.InvariantCulture);var exit=File.ReadAllText(args[i+2]).Trim();var document=XDocument.Load(path);var ns=document.Root!.Name.Namespace;var counter=document.Descendants(ns+"Counters").Single();var results=document.Descendants(ns+"UnitTestResult").ToArray();var okay=exit=="0"&&(int)counter.Attribute("total")! == expected&&(int)counter.Attribute("passed")! == expected&&(int)counter.Attribute("failed")! ==0&&(int)counter.Attribute("notExecuted")! ==0&&results.Length==expected&&results.All(r=>(string?)r.Attribute("outcome")=="Passed");rows.Add(new{path,expected,exit,results=results.Length,counters=counter.Attributes().ToDictionary(a=>a.Name.LocalName,a=>a.Value),passed=okay});passed&=okay;}
-Console.WriteLine(JsonSerializer.Serialize(new{scope="Complete XML parse, numeric test counters, actual persisted exit and every UnitTestResult outcome",rows,passed},new JsonSerializerOptions{WriteIndented=true}));return passed?0:1;

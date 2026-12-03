@@ -27,7 +27,7 @@ These are retained actor replays, not freshly compiled or additional unique test
 
 No runtime code or optimization is added. Rendering, allocation/lifetime and thread behavior is guarded by the relevant existing suites and body preservation. No native WPF performance comparison or Windows/macOS runtime certification is claimed. Twenty-nine sealed concrete factory override annotations and broader interface/caller risks remain outside this bounded repair. IValueConverter, RelativeSource, NameScope and browser/Servo are not modified here.
 
-Reproduction: [C# fixtures and inspection tool](../../../validation/NullableFoundationContracts/README.md). User-facing scope: [nullable WPF contracts](../../nullable-wpf-contracts.md).
+Reproduction: [C# fixtures and inspection tool](../../../validation/COHORTS.md). User-facing scope: [nullable WPF contracts](../../nullable-wpf-contracts.md).
 
 ## Final integrated publication gate
 

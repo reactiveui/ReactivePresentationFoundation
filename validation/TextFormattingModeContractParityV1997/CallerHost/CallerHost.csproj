@@ -1,4 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><OutputType>Exe</OutputType><RuntimeIdentifier>linux-x64</RuntimeIdentifier></PropertyGroup>
-  <Import Project="../CandidateReferences.props" />
-</Project>

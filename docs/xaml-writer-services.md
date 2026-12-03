@@ -10,7 +10,7 @@ RPF supplies three canonical `System.Xaml` contracts for markup extensions, conv
 
 All five reference-type parameter/return positions have WPF's oblivious (`Unknown`) nullable metadata. Existing WPF implementations and callers therefore retain their nullable source behavior, including named `ns:` and `value:` arguments. Nullable warning analysis remains enabled around the declarations.
 
-The [C# example](../validation/XamlWriterServices/Shared/Calls.cs) creates a real user `IServiceProvider` consumed by a `MarkupExtension`. Its destination service reports `PropertyInfo.PropertyType`, its namespace map supplies a prefix, and its identity map supplies the target object's name. The extension requests all three services and checks their resulting values. A separate entry exercises nullable forwarding through the canonical contracts.
+The [C# example](../validation/COHORTS.md) creates a real user `IServiceProvider` consumed by a `MarkupExtension`. Its destination service reports `PropertyInfo.PropertyType`, its namespace map supplies a prefix, and its identity map supplies the target object's name. The extension requests all three services and checks their resulting values. A separate entry exercises nullable forwarding through the canonical contracts.
 
 The providers and their mapping/null policies belong to the example. This section supplies their common interfaces; framework serialization, schema contexts and automatic service production remain separate work. No `NamespaceDeclaration` prerequisite or new cache is introduced.
 

@@ -1,9 +1,0 @@
-<Project><PropertyGroup><RpfRepositoryRoot Condition="'$(RpfRepositoryRoot)' == ''">$(MSBuildThisFileDirectory)../../../</RpfRepositoryRoot><RPFBackend>Portable</RPFBackend><RPFPortableWpf>true</RPFPortableWpf><EnableDefaultItems>false</EnableDefaultItems></PropertyGroup>
-<Import Project="$(RpfRepositoryRoot)/src/RPF.Sdk/Sdk/Sdk.props" />
-<PropertyGroup><TargetFramework>net10.0-windows</TargetFramework><UseWPF>true</UseWPF></PropertyGroup>
-<ItemGroup><Compile Include="../Shared/PublicCalls.cs" /><Reference Include="$(RpfRuntimeDirectory)/RPF.Core.dll"/><Reference Include="$(RpfRuntimeDirectory)/RPF.WindowsBase.dll"/><Reference Include="$(RpfRuntimeDirectory)/WindowsBase.dll"/><Reference Include="$(RpfRuntimeDirectory)/PresentationCore.dll"/><Reference Include="$(RpfRuntimeDirectory)/PresentationFramework.dll"/><Reference Include="$(RpfRuntimeDirectory)/System.Xaml.dll"/></ItemGroup>
-<Import Project="$(RpfRepositoryRoot)/src/RPF.Sdk/Sdk/Sdk.targets" />
-<ItemGroup><PackageReference Remove="RPF.PresentationFramework;RPF.Reactive;RPF.System.Xaml;RPF.WindowsBase.Facade" /></ItemGroup>
-<Target Name="RequirePinnedRuntime" BeforeTargets="ResolveReferences"><Error Condition="'$(RpfRuntimeDirectory)' == '' Or '$(RPFCompilerPath)' == ''" Text="Require frozen runtime and full compiler path." /></Target>
-<Target Name="RecordReferences" AfterTargets="ResolveReferences"><WriteLinesToFile File="$(IntermediateOutputPath)resolved-references.txt" Lines="@(ReferencePath->'%(FullPath)')" Overwrite="true" /><WriteLinesToFile File="$(IntermediateOutputPath)resolved-selection.txt" Lines="RPFBackend=$(RPFBackend);TargetFramework=$(TargetFramework);UseWPF=$(UseWPF);RpfRuntimeDirectory=$(RpfRuntimeDirectory);RPFCompilerPath=$(RPFCompilerPath)" Overwrite="true" /></Target>
-</Project>

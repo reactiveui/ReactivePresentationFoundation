@@ -1,9 +1,0 @@
-<Project>
-  <Import Project="../Directory.Build.props" />
-  <PropertyGroup Condition="'$(MSBuildProjectName)' != 'RPF.App.Smoke.Tests'">
-    <TargetFramework />
-    <TargetFrameworks>$(RPFRuntimeTargetFrameworks)</TargetFrameworks>
-    <!-- The compiler host and genuine precompiled WPF fixtures require .NET 10. -->
-    <TargetFrameworks Condition="'$(MSBuildProjectName)' == 'RPF.Sdk.Tests' or '$(MSBuildProjectName)' == 'RPF.Baml.Tests' or '$(MSBuildProjectName)' == 'RPF.Wpf.Compatibility.Tests'">net10.0;net11.0</TargetFrameworks>
-  </PropertyGroup>
-</Project>

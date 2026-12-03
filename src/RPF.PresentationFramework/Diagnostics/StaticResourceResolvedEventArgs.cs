@@ -4,7 +4,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 // Adapted from dotnet/wpf 10.0.13; retained source and license:
-// validation/DiagnosticCarriersParityV3607/Guidance/PresentationFramework.
+// validation/COHORTS.md (cohort DiagnosticCarriersParityV3607); license: third-party/dotnet-wpf/LICENSE.TXT.
 namespace System.Windows.Diagnostics;
 
 #nullable disable annotations

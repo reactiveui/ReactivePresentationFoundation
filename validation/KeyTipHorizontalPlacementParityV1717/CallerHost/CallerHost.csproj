@@ -1,4 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
- <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
- <ItemGroup><Reference Include="KeyTipHorizontalPlacementReferenceCallerV1717"><HintPath>../GenuineCaller/bin/Release/net10.0/KeyTipHorizontalPlacementReferenceCallerV1717.dll</HintPath></Reference></ItemGroup>
-</Project>

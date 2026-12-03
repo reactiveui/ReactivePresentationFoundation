@@ -1,7 +1,0 @@
-namespace System.Windows.Controls;
-public enum CalendarMode
-{
-    Month = 0,
-    Year = 1,
-    Decade = 2,
-}

@@ -1,4 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><AssemblyName>FamilyTypefaceOfficialCallerV2681</AssemblyName><UseSharedCompilation>false</UseSharedCompilation></PropertyGroup>
-  <Import Project="../OfficialReferences.props" />
-</Project>

@@ -1,8 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <Import Project="../../../Directory.Build.props" />
-  <PropertyGroup><EnableDefaultCompileItems>false</EnableDefaultCompileItems><AssemblyName>RepeatBehaviorValueParity.SourcePreflight</AssemblyName><UseSharedCompilation>false</UseSharedCompilation></PropertyGroup>
-  <ItemGroup>
-    <Compile Include="../../../src/RPF.PresentationCore/Animation/RepeatBehavior.cs" Link="RepeatBehavior.cs" />
-    <Compile Include="../../../src/RPF.PresentationCore/Animation/RepeatBehaviorConverter.cs" Link="RepeatBehaviorConverter.cs" />
-  </ItemGroup>
-</Project>

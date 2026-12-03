@@ -1,7 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><OutputType>Exe</OutputType><AssemblyName>XamlDuplicateMemberParity.GateV197</AssemblyName></PropertyGroup>
-  <ItemGroup>
-    <Reference Include="System.Reflection.MetadataLoadContext"><HintPath>/workspace/toolchains/dotnet/sdk/10.0.401/System.Reflection.MetadataLoadContext.dll</HintPath><Private>true</Private></Reference>
-    <Compile Include="../Guard.cs" Link="Guard.cs" />
-  </ItemGroup>
-</Project>

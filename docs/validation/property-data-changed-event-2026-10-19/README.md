@@ -6,7 +6,7 @@ Status: **ACCEPT** the bounded `System.Windows.Ink.PropertyDataChangedEventArgs`
 
 The reviewed private technical commit is `46cee8616fc0fd84d39e6baa4f16956741cf79b3`, tree `6a7530e0b49e9638e72d047859f89ba83716a82a`, with exact parent `24dea60c73b7a6fd519a875f875f30ef1ccf6428`. It changes 39 text paths. Its 38-row self-excluding manifest verifies every changed postimage other than the manifest itself, and the diff has no whitespace errors, binary payloads, build outputs, packages, coverage files, logs, or tool caches.
 
-The pushed technical commit retains the private commit's exact 32 product, resource, test, caller, and static-receipt postimages while omitting its draft documentation and manifest. This follow-up composes the four navigation overlaps on current main, publishes the guide and dossier, refreshes the technical README and current-base guard, and adds exact overlap/postimage receipts plus a self-excluding [`MANIFEST.sha256`](../../../validation/PropertyDataChangedEventParityV3993/MANIFEST.sha256). The other 30 pushed technical postimages remain byte-identical.
+The pushed technical commit retains the private commit's exact 32 product, resource, test, caller, and static-receipt postimages while omitting its draft documentation and manifest. This follow-up composes the four navigation overlaps on current main, publishes the guide and dossier, refreshes the technical README and current-base guard, and adds exact overlap/postimage receipts plus a self-excluding [`MANIFEST.sha256`](../../../validation/COHORTS.md). The other 30 pushed technical postimages remain byte-identical.
 
 | Technical postimage | SHA-256 |
 | --- | --- |

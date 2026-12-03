@@ -1,2 +1,0 @@
-Lines: 18/18; branches: 2/2; minimum: 98%; PASS
-/workspace/ReactivePresentationFoundation/validation/CollectionViewGroupParity/records/root-v42/coverage-receipt.json

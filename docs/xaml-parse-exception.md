@@ -91,5 +91,5 @@ coverage gate passed.
 
 These records do not establish 10.0.13 runtime behavior, native Windows
 execution, localized satellite-resource behavior, or full XAML loader parity.
-See the [validation README](../validation/XamlParseException/README.md) for
+See the [validation README](../validation/COHORTS.md) for
 provenance, retained records and reproduction commands.

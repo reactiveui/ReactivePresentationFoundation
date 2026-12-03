@@ -1,7 +1,0 @@
-diff --git a/src/RPF.PresentationCore/ContentElement.cs b/src/RPF.PresentationCore/ContentElement.cs
-index bea9d4fe..1cc7cfbd 100644
---- a/src/RPF.PresentationCore/ContentElement.cs
-+++ b/src/RPF.PresentationCore/ContentElement.cs
-@@ -7 +7 @@ namespace System.Windows;
--public class ContentElement : DependencyObject
-+public partial class ContentElement : DependencyObject

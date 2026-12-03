@@ -1,6 +1,0 @@
-{
-  "files": [
-    { "path": "src/RPF.PresentationFramework/RowDefinitionCollection.cs", "ranges": [{ "start": 14, "end": 14 }, { "start": 19, "end": 47 }] },
-    { "path": "src/RPF.PresentationFramework/ColumnDefinitionCollection.cs", "ranges": [{ "start": 14, "end": 14 }, { "start": 19, "end": 47 }] }
-  ]
-}

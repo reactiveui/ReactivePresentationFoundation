@@ -34,6 +34,6 @@ The raw `AttributeUsage` declarations deliberately preserve the reference metada
 | `UidPropertyAttribute` | `[AttributeUsage(AttributeTargets.Class, AllowMultiple = false)]` |
 | `DictionaryKeyPropertyAttribute` | `[AttributeUsage(AttributeTargets.Class, AllowMultiple = false, Inherited = true)]` |
 
-[Validation](../validation/XamlNameAttributes/README.md) compares declared public metadata exactly against the WindowsDesktop **10.0.13 reference assembly**. A separate genuine managed **10.0.12 runtime** supplies behavior observations; its nullable, getter and forwarding metadata differs and is not the chosen metadata contract. Two focused tests against the actual product passed, covering **6/6 executable lines (100%)**, with **0/0 branches (N/A)** across the three complete source files.
+[Validation](../validation/COHORTS.md) compares declared public metadata exactly against the WindowsDesktop **10.0.13 reference assembly**. A separate genuine managed **10.0.12 runtime** supplies behavior observations; its nullable, getter and forwarding metadata differs and is not the chosen metadata contract. Two focused tests against the actual product passed, covering **6/6 executable lines (100%)**, with **0/0 branches (N/A)** across the three complete source files.
 
 This is managed attribute storage and CLR reflection support. It does not establish XAML parser, loader, localization, name registration or dictionary key processing behavior.

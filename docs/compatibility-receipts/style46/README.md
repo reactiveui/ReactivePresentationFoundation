@@ -1,6 +1,6 @@
 # Style resource lookup and expression authority
 
-The [source scope and remaining gaps](../../../validation/StyleResourceLookupParityV46/README.md)
+The [source scope and remaining gaps](../../../validation/COHORTS.md)
 describe the implementation against pinned dotnet/wpf source. Local Linux/net10.0
 strict builds passed with zero warnings and errors. All 513 selected cases passed:
 49 presentation groups and four WindowsBase current-value/authority groups.

@@ -29,4 +29,4 @@ The resolver is an extension protocol: BAML localization tools call into the cli
 
 ## Scope and validation
 
-This is documentation for the three public API types and observed value semantics. It does not claim parity for a BAML rewrite engine or native Windows execution. The API shape and the runtime evidence for the covered behavior are recorded in [the focused validation record](../validation/BamlLocalizerValuesParity/README.md).
+This is documentation for the three public API types and observed value semantics. It does not claim parity for a BAML rewrite engine or native Windows execution. The API shape and the runtime evidence for the covered behavior are recorded in [the focused validation record](../validation/COHORTS.md).

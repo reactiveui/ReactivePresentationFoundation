@@ -1,4 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><OutputType>Exe</OutputType><DebugType>portable</DebugType><DebugSymbols>true</DebugSymbols><Optimize>false</Optimize></PropertyGroup>
-  <ItemGroup><Compile Include="../../../../../tools/InspectPackages.cs" Link="InspectPackages.cs" /></ItemGroup>
-</Project>

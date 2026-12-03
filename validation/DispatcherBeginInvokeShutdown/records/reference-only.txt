@@ -1,6 +1,0 @@
-This gate reads public metadata and WindowsBase.xml without executing implementation bodies.
-Canonical reference: Microsoft.WindowsDesktop.App.Ref 10.0.13, net10.0/WindowsBase.dll.
-An explicit NullableContextAttribute(0) equals the reference's implicit oblivious context and is normalized.
-Public, HideBySig; System.Void BeginInvokeShutdown(System.Windows.Threading.DispatcherPriority priority [None; ]) []; return [None; ]
-Expected signatures: 1; actual signatures: 1; match: True
-<member name="M:System.Windows.Threading.Dispatcher.BeginInvokeShutdown(System.Windows.Threading.DispatcherPriority)"><summary>Initiates shutdown of the <see cref="T:System.Windows.Threading.Dispatcher" /> asynchronously.</summary><param name="priority">The priority at which to begin shutting down the dispatcher.</param></member>

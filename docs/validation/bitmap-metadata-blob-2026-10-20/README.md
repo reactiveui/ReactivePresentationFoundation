@@ -4,7 +4,7 @@
 
 This record accepts the passive public `System.Windows.Media.Imaging.BitmapMetadataBlob` class in physical `PresentationCore`. It covers exact input-reference retention, a fresh public clone of the currently stored bytes, deferred null failure, the internal identity-preserving getter, exact selected metadata and managed IL, four-target source and package consumption, and the limits below.
 
-The accepted product source is [`BitmapMetadataBlob.cs`](../../../src/RPF.PresentationCore/Media/Imaging/BitmapMetadataBlob.cs). The reusable focused project is [`FocusedTests.csproj`](../../../validation/BitmapMetadataBlobParityV3895/FocusedTests/FocusedTests.csproj), with integrated cases in [`BitmapMetadataBlobTests.cs`](../../../tests/RPF.Presentation.Tests/BitmapMetadataBlobTests.cs). The shared source, reference, and package caller is [`Shared/Program.cs`](../../../validation/BitmapMetadataBlobParityV3895/Shared/Program.cs). The [consumer guide](../../bitmap-metadata-blob.md) explains the usable contract, and `manifest.json` is the machine-readable acceptance ledger.
+The accepted product source is [`BitmapMetadataBlob.cs`](../../../src/RPF.PresentationCore/Media/Imaging/BitmapMetadataBlob.cs). The reusable focused project is [`FocusedTests.csproj`](../../../validation/COHORTS.md), with integrated cases in [`BitmapMetadataBlobTests.cs`](../../../tests/RPF.Presentation.Tests/BitmapMetadataBlobTests.cs). The shared source, reference, and package caller is [`Shared/Program.cs`](../../../validation/COHORTS.md). The [consumer guide](../../bitmap-metadata-blob.md) explains the usable contract, and `manifest.json` is the machine-readable acceptance ledger.
 
 ## Exact technical commit and path map
 

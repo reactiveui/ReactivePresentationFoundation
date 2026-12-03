@@ -41,6 +41,6 @@ The final strict fixture build is recorded in `results/controlled-final/managed-
 
 ## Replay boundaries
 
-Use the [controlled fixture README](../../../validation/WaylandControlledCompositorV1519/README.md) and retained tooling. The Rust server uses real libwayland-server FFI, cached dependencies, and a pinned Cargo.lock; `memoffset` was fetched transitively during dependency preparation. The server is a narrow protocol peer, not a desktop compositor. Controlled roots use actual SHM surfaces but are not winit owners; actual owner validation is the separate Weston run.
+Use the [controlled fixture README](../../../validation/COHORTS.md) and retained tooling. The Rust server uses real libwayland-server FFI, cached dependencies, and a pinned Cargo.lock; `memoffset` was fetched transitively during dependency preparation. The server is a narrow protocol peer, not a desktop compositor. Controlled roots use actual SHM surfaces but are not winit owners; actual owner validation is the separate Weston run.
 
 Preserve instrumentation settings, complete whole-method scope, full reports and merged profdata, source checksums, and binary/profile provenance when reproducing coverage. Raw profiles and executable payloads require the separately retained local inputs described above. Keep current acceptance results distinct from retained historical failures. The [geometry guide](../../wayland-popup-scaling.md) records ABI v2 local status 1, unsupported Wayland absolute placement, poll epochs, nested framebuffer lifetime, and failure preservation.

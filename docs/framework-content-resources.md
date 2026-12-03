@@ -102,7 +102,7 @@ property does not provide an FE-under-FCE resource ancestry route. Supporting
 that edge requires separate ownership work. Real document content ancestry and
 an existing framework-element host above content use the shared lookup route.
 
-The [source-only validation fixture](../validation/FrameworkContentResourcesParityV1715/README.md)
+The [source-only validation fixture](../validation/COHORTS.md)
 records the caller, focused scenarios, selected metadata comparison and
 whole-file/member coverage scope. Root validation passed a strict build with
 zero warnings/errors, the genuine official-reference caller, and the selected

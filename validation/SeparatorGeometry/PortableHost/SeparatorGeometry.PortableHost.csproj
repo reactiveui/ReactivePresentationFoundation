@@ -1,8 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><OutputType>Exe</OutputType><IsPackable>false</IsPackable></PropertyGroup>
-  <ItemGroup>
-    <ProjectReference Include="../../../src/RPF.Wpf.Skia/RPF.Wpf.Skia.csproj" />
-    <Reference Include="SeparatorGeometry.Shared"><HintPath>../SourceSdk/bin/Release/net10.0/SeparatorGeometry.Shared.dll</HintPath></Reference>
-    <Compile Include="../../../tests/RPF.Wpf.Skia.Tests/MenuRasterHost.cs" Link="MenuRasterHost.cs" />
-  </ItemGroup>
-</Project>

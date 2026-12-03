@@ -64,9 +64,9 @@ assertion; the corrected caller-specific assertion uses the same successful raw
 receipts. No product change or actor rerun resolved that curation-only mistake.
 
 `run.sh.txt` and `curate.sh.txt` record commands. Portable C# sources are in
-[DispatcherOperationEvents](../../../validation/DispatcherOperationEvents/README.md),
-[base Result probes](../../../validation/DispatcherBaseResult/README.md), and the
-[compatibility host](../../../validation/DecoratorRecovery/PortableHost/Program.cs).
+[DispatcherOperationEvents](../../../validation/COHORTS.md),
+[base Result probes](../../../validation/COHORTS.md), and the
+[compatibility host](../../../validation/COHORTS.md).
 Frozen actor/tool hashes preserve exact execution identity; no binaries are
 shipped in this proof. The prior isolated Result/Freezable epochs remain in the
 historical report. Native Windows,

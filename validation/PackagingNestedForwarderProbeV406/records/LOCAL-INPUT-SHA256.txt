@@ -1,8 +1,0 @@
-f1d0d54f72c01996d00c3b2705af5a43640e011b109b058430995c44c58a732c  /workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/WindowsBase.dll
-2878ec5c616b17180d999d2e098674f0bc75abf63a720d1a88215f535f31f4a4  /workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/System.IO.Packaging.dll
-2636e5d75312cfbefd8d39fbd93c22669ecc4af57316fc4c2f4a46aa482844b6  /workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/System.Security.Permissions.dll
-787feb238f47d039109c6ebdedb665efd4f443962636a5a12adf4a0cd0d440a6  /workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/System.IO.Packaging.dll
-61bc8e050d610a808bec07e3179f6a07d3bb195f87a5a70fce2f6cdf96a9dc02  /workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/System.Security.Permissions.dll
-35e65edc893c6902260fbfebff39eb3c2d6b34f3e80d364b2cf9b2f180fa588a  /workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Roslyn/bincore/csc.dll
-a52ff748fb3b03f810a4d8ad690a3aa7200807d4a13d59caf13e106acb32d75d  /workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Roslyn/bincore/Microsoft.CodeAnalysis.CSharp.dll
-57193027448f60046d5b9445ae89c66a1ec948a0e3b2f69d6b9e5d62cfb969c9  /workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Roslyn/bincore/Microsoft.CodeAnalysis.dll

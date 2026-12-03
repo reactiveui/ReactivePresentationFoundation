@@ -1,4 +1,0 @@
-The fresh documentation pass changed only README.md among the frozen preparation
-inputs. The original manifest is preserved as pre-documentation-frozen-inputs.sha256.
-Root updated that one README hash and verified the complete current manifest.
-Canonical metadata, scopes, draft source and verification engines remain unchanged.

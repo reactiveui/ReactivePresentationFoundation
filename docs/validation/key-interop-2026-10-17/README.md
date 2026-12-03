@@ -1,6 +1,6 @@
 # KeyInterop verification — 2026-10-17
 
-The [consumer guide](../../key-interop.md) describes the managed virtual-key conversion, unknown-value defaults and non-bijective aliases. The [harness README](../../../validation/KeyInteropParityV1133/README.md) supplies reproduction commands and pinned upstream provenance. Scope is `KeyInterop.cs` and its single central WindowsBase facade forwarder; there is no claim about native input, hardware, keyboard layouts or complete Windows WPF behavior.
+The [consumer guide](../../key-interop.md) describes the managed virtual-key conversion, unknown-value defaults and non-bijective aliases. The [harness README](../../../validation/COHORTS.md) supplies reproduction commands and pinned upstream provenance. Scope is `KeyInterop.cs` and its single central WindowsBase facade forwarder; there is no claim about native input, hardware, keyboard layouts or complete Windows WPF behavior.
 
 One exhaustive focused TUnit test passed in an actual .NET 10.0.13 child, exit 0 without timeout. Whole-file coverage reached 346/346 executable lines and 425/425 branches (100%), passing both 98% gates. The non-executable facade forwarder is outside the coverage denominator. The genuine Microsoft.WindowsDesktop.App.Ref 10.0.13 reference-compiled caller passed against the actual candidate closure, exit 0 without timeout. Its receipt retains the actual candidate directory and genuine caller DLL arguments. Reference compilation and metadata inspection do not establish genuine Windows WPF runtime acceptance.
 

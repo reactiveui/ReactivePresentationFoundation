@@ -1,8 +1,0 @@
-**/bin/
-**/obj/
-runtime/
-/records/attempt2-default-resolver.json
-/records/genuine-oracle.json
-/records/genuine-runtime-identities.json
-/records/reference-raw.json
-/records/rerun/genuine-oracle.json

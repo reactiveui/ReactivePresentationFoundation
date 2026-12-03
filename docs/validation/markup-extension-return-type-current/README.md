@@ -84,5 +84,5 @@ TRXs/public-row snapshots stay local with hashes and complete numeric counters.
 Build/run scripts and small authoritative receipts accompany this record.
 
 See the [user guide](../../markup-extension-return-type.md) and
-[portable C# fixtures](../../../validation/MarkupReturnType/README.md).
+[portable C# fixtures](../../../validation/COHORTS.md).
 `files.sha256` covers every payload except itself.

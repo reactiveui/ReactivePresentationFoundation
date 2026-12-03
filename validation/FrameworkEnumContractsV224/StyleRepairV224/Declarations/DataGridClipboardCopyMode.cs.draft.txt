@@ -1,7 +1,0 @@
-namespace System.Windows.Controls;
-public enum DataGridClipboardCopyMode
-{
-    None = 0,
-    ExcludeHeader = 1,
-    IncludeHeader = 2,
-}

@@ -1,4 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-<PropertyGroup><TargetFramework>net10.0-windows</TargetFramework><UseWPF>true</UseWPF><EnableWindowsTargeting>true</EnableWindowsTargeting><OutputType>Exe</OutputType><AssemblyName>CollectionValueSerializersParityV974.Genuine</AssemblyName></PropertyGroup>
-<ItemGroup><Compile Include="../Shared/Scenarios.cs" Link="Scenarios.cs" /></ItemGroup>
-</Project>

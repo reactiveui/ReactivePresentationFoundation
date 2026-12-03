@@ -48,7 +48,7 @@ delegate alone does not establish dispatch through a routed DPI event.
 
 ## Scope and verification
 
-The [validation fixture](../validation/DpiChangedEventArgsParityV1483/README.md)
+The [validation fixture](../validation/COHORTS.md)
 contains shape, constructor, payload-copy, inherited-state, and direct typed
 delegate checks using a caller compiled against genuine WindowsDesktop
 references. Its custom event supplies constructor state; the fixture does not

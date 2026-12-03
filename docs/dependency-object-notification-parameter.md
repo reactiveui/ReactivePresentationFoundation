@@ -13,4 +13,4 @@ This change preserves the method signatures, virtual slots, nullable contracts, 
 
 The change covers the base classes, framework overrides, generated templates and example/test subclasses. Verification passed 330 WindowsBase, 1,541 PresentationFramework, 159 Skia and 15 affected SDK tests on Linux. Windows and macOS native behavior remains unverified in this environment.
 
-See the [source compatibility fixture](../validation/DependencyObjectNotificationParameter/README.md) and [validation record](validation/dependency-object-notification-parameter/README.md) for the exact scope and evidence. This bounded repair does not certify full WPF parity.
+See the [source compatibility fixture](../validation/COHORTS.md) and [validation record](validation/dependency-object-notification-parameter/README.md) for the exact scope and evidence. This bounded repair does not certify full WPF parity.

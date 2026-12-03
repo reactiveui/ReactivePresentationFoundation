@@ -4,7 +4,7 @@ Status: **bounded accepted** for the passive `System.Windows.Controls.InkCanvasS
 
 ## Original technical acceptance
 
-The original technical commit has tree `eab5006881caab3cf25f15e94283fe7ff9e3911d` and parent `3d5513effaee6b00b5f4f3b89c4dc99882dbcef0`. It adds one product source, one focused-test source, and 28 validation paths. At that commit, the committed [technical checksum ledger](../../../validation/InkCanvasSelectionEditingEventArgsParityV4007/records/SHA256SUMS) seals its other 29 added paths; the historical ledger's own SHA-256 is `3dfe667b709943792e7d9495bcc719c98ec58a82c6fb9c57ffafdeb917df417d`. The original hashes remain recorded here and in the manifest as historical acceptance evidence.
+The original technical commit has tree `eab5006881caab3cf25f15e94283fe7ff9e3911d` and parent `3d5513effaee6b00b5f4f3b89c4dc99882dbcef0`. It adds one product source, one focused-test source, and 28 validation paths. At that commit, the committed [technical checksum ledger](../../../validation/COHORTS.md) seals its other 29 added paths; the historical ledger's own SHA-256 is `3dfe667b709943792e7d9495bcc719c98ec58a82c6fb9c57ffafdeb917df417d`. The original hashes remain recorded here and in the manifest as historical acceptance evidence.
 
 | Technical path | SHA-256 |
 | --- | --- |
@@ -15,7 +15,7 @@ The original technical commit has tree `eab5006881caab3cf25f15e94283fe7ff9e3911d
 
 ## Analyzer-only technical repair
 
-Technical repair commit `acb1183633c2e81e3f34043928c7752241302ca7` has tree `b3c33f948db00f7afc7e61b62c2aa2960440751e` and parent `a46dd5c9b9ec95b5a06de2e6790e267c7af1bdc9`, the exact validated base. It changes only the focused [test source](../../../tests/RPF.Presentation.Tests/InkCanvasSelectionEditingEventArgsTests.cs) to satisfy analyzers and the [technical checksum ledger](../../../validation/InkCanvasSelectionEditingEventArgsParityV4007/records/SHA256SUMS) to bind that repaired test. It changes no product source or retained parity evidence.
+Technical repair commit `acb1183633c2e81e3f34043928c7752241302ca7` has tree `b3c33f948db00f7afc7e61b62c2aa2960440751e` and parent `a46dd5c9b9ec95b5a06de2e6790e267c7af1bdc9`, the exact validated base. It changes only the focused [test source](../../../tests/RPF.Presentation.Tests/InkCanvasSelectionEditingEventArgsTests.cs) to satisfy analyzers and the [technical checksum ledger](../../../validation/COHORTS.md) to bind that repaired test. It changes no product source or retained parity evidence.
 
 | Repaired technical path | SHA-256 |
 | --- | --- |
@@ -32,11 +32,11 @@ Technical repair commit `acb1183633c2e81e3f34043928c7752241302ca7` has tree `b3c
 
 ## WPF 10.0.13 authority and exactness
 
-The [authority record](../../../validation/InkCanvasSelectionEditingEventArgsParityV4007/records/authority.json) pins dotnet/wpf commit `4726a1a94599e1c2aa090f5326e2ca930f016c7d`, selected `Events.cs` SHA-256 `6fb92c20d856443c2b7addb61fb53bd3ea9fb31756bed01519cabf0573534da2`, official reference `PresentationFramework.dll` SHA-256 `bc08e2cdc2396a5ba481c77184c529c201e6d234de4d7b5773241a61cf1a02a8`, and official win-x64 runtime `PresentationFramework.dll` SHA-256 `2446f9a75f17bef03b966329170c7ff1971af716b54f2511230c9cbda424273a`.
+The [authority record](../../../validation/COHORTS.md) pins dotnet/wpf commit `4726a1a94599e1c2aa090f5326e2ca930f016c7d`, selected `Events.cs` SHA-256 `6fb92c20d856443c2b7addb61fb53bd3ea9fb31756bed01519cabf0573534da2`, official reference `PresentationFramework.dll` SHA-256 `bc08e2cdc2396a5ba481c77184c529c201e6d234de4d7b5773241a61cf1a02a8`, and official win-x64 runtime `PresentationFramework.dll` SHA-256 `2446f9a75f17bef03b966329170c7ff1971af716b54f2511230c9cbda424273a`.
 
 The carrier is a public, concrete, unsealed `CancelEventArgs` subclass with one internal `(Rect oldRectangle, Rect newRectangle)` constructor, two private mutable `Rect` fields, getter-only `OldRectangle`, and get/set `NewRectangle`. Constructor IL calls the base constructor and stores old then new; the three accessors operate directly on their corresponding fields. The public delegate is nullable-oblivious `void (object sender, InkCanvasSelectionEditingEventArgs e)` with the canonical runtime-generated constructor, `Invoke`, `BeginInvoke`, and `EndInvoke` members.
 
-The committed public comparisons report raw equality, including nullable encodings, for all 144 carrier leaves and 159 delegate leaves against both official reference and runtime assemblies. The [candidate IL](../../../validation/InkCanvasSelectionEditingEventArgsParityV4007/records/candidate-il.txt) and [official runtime IL](../../../validation/InkCanvasSelectionEditingEventArgsParityV4007/records/official-runtime-il.txt) are equal after their identifying first line; constructor field order and all accessor storage operations are exact.
+The committed public comparisons report raw equality, including nullable encodings, for all 144 carrier leaves and 159 delegate leaves against both official reference and runtime assemblies. The [candidate IL](../../../validation/COHORTS.md) and [official runtime IL](../../../validation/COHORTS.md) are equal after their identifying first line; constructor field order and all accessor storage operations are exact.
 
 ## Original behavior, builds, coverage, and callers
 
@@ -54,7 +54,7 @@ The following table records the original technical acceptance at `ccfcefd0aa05a5
 | Strict package caller build | Zero warnings and errors on all four targets |
 | Package callers | Four passes, one on each supported target |
 
-The [verification record](../../../validation/InkCanvasSelectionEditingEventArgsParityV4007/records/verification.json), [coverage receipt](../../../validation/InkCanvasSelectionEditingEventArgsParityV4007/records/line-coverage-receipt.json), and [package receipt](../../../validation/InkCanvasSelectionEditingEventArgsParityV4007/records/package-receipt.json) are the authority for these counts. Package version `10.0.13-passive4007` uses an exact seven-package dependency closure; the receipt binds every package by SHA-256.
+The [verification record](../../../validation/COHORTS.md), [coverage receipt](../../../validation/COHORTS.md), and [package receipt](../../../validation/COHORTS.md) are the authority for these counts. Package version `10.0.13-passive4007` uses an exact seven-package dependency closure; the receipt binds every package by SHA-256.
 
 ## Documentation and acceptance boundary
 

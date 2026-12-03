@@ -38,4 +38,4 @@ abstract, requires subclasses to define `IsBottomLevel`, and does not implement
 a collection-view grouping engine. The implementation is in
 [`CollectionViewGroup.cs`](../src/RPF.PresentationFramework/Data/CollectionViewGroup.cs).
 Its complete runtime and metadata parity evidence is in
-[the validation record](../validation/CollectionViewGroupParity/README.md).
+[the validation record](../validation/COHORTS.md).

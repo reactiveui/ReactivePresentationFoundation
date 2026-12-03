@@ -1,3 +1,0 @@
-f0d0e5ca95d84a278d54846d8456f6acae345ad6278aed79241fa93e1dd79815  src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.dll
-f0d0e5ca95d84a278d54846d8456f6acae345ad6278aed79241fa93e1dd79815  validation/DispatcherProcessing/FocusedTests/bin/Release/net10.0/RPF.WindowsBase.dll
-a4a1cf2b5abeda25f41115cecf96533dbda17d68d410e96ad739fd7e58777b3c  src/RPF.WindowsBase.Facade/bin/Release/net10.0/WindowsBase.dll

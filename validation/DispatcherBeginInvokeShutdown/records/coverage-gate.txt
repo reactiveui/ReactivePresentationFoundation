@@ -1,2 +1,0 @@
-Lines: 3/3; branches: 0/0; minimum: 98%; PASS
-/workspace/ReactivePresentationFoundation/validation/DispatcherBeginInvokeShutdown/records/coverage-receipt.json

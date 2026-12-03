@@ -1,2 +1,0 @@
-Lines: 19/19; branches: 0/0; minimum: 98%; PASS
-/workspace/ReactivePresentationFoundation/validation/XamlMetadataAttributesParity/records/worker-v34/coverage-receipt.json

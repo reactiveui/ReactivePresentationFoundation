@@ -22,7 +22,7 @@ Entries and values are mutable references. Copying entries copies their key and 
 
 ## Validation scope
 
-The API shape and observed behavior are recorded in the [focused parity validation](../validation/BamlLocalizationDictionaryParity/README.md). That evidence covers the dictionary and enumerator API; it does not establish BAML extraction, rewriting, or native Windows execution behavior.
+The API shape and observed behavior are recorded in the [focused parity validation](../validation/COHORTS.md). That evidence covers the dictionary and enumerator API; it does not establish BAML extraction, rewriting, or native Windows execution behavior.
 
 On the observed .NET 10 runtime, adding a new key invalidates an active enumerator; replacing an existing value, removing an entry, and clearing the dictionary do not invalidate it. Accessing the current entry before the first successful move or after enumeration ends throws `InvalidOperationException`.
 

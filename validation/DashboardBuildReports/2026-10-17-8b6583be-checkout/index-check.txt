@@ -1,1 +1,0 @@
-Case-insensitive checkout paths: 35643 tracked paths checked; no collisions.

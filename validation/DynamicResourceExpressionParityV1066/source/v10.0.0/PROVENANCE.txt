@@ -1,7 +1,0 @@
-Pinned official WPF v10.0.0 sources retrieved 2026-10-17.
-https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/ResourceDictionary.cs
-SHA256 0303bafebbec7c57abf8458a6577d1137e456cca5c0caecd9d3e8ea45ca8a983
-https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/ResourcesChangeInfo.cs
-SHA256 24423a45daad018c626a7a4677c4514d22378f65a3f1c6ff66f59ccfb6ee4401
-ResourceDictionary.OnMergedDictionariesChanged lines 1883-1960 preserves old/new dictionaries; Reset is catastrophic. ResourcesChangeInfo.Contains lines 218-266 checks old/new dictionaries for the expression key.
-The controlled cross-thread fixture specifies candidate owner-read behavior only; it is not a claim of Windows WPF cross-thread differential parity.

@@ -1,9 +1,0 @@
-<Project>
-  <PropertyGroup>
-    <BaseIntermediateOutputPath>/tmp/rpf-collection-view/obj/$(MSBuildProjectName)/</BaseIntermediateOutputPath>
-    <BaseOutputPath>/tmp/rpf-collection-view/bin/$(MSBuildProjectName)/</BaseOutputPath>
-    <DefaultItemExcludes>$(DefaultItemExcludes);$(MSBuildProjectDirectory)/obj/**;$(MSBuildProjectDirectory)/bin/**</DefaultItemExcludes>
-    <MinVerSkip>true</MinVerSkip>
-    <RPFWpfGeneratorRoot>/tmp/rpf-collection-view/generators</RPFWpfGeneratorRoot>
-  </PropertyGroup>
-</Project>

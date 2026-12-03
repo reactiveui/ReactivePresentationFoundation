@@ -1,2 +1,0 @@
-d1d6c87a2d0ff9cf017ceefa0681f6f28a7df3f69bddc45bfd8b5849120da99d  validation/XamlSchemaFoundationParity/Metadata/Program.cs
-3c25eb91b78b550e07faff908afd4953d0b0373b0b606efdee0223dff4bd5446  validation/XamlSchemaFoundationParity/Metadata/Metadata.csproj

@@ -1,7 +1,0 @@
-{
-  "format": "Cobertura XML compressed with gzip -n",
-  "path": "coverage.cobertura.xml.gz",
-  "sha256": "bf6efcb96af21adb52158855c9dd6b5e9315226701266193bb9274b6dcac5172",
-  "uncompressedSha256": "297ce0fe96e02a20979273480b7466c936afbf6185f37602907fbc7e41dd455f",
-  "uncompressedBytes": 7287823
-}

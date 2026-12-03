@@ -55,6 +55,6 @@ pending its typed event arguments/device hierarchy. The schema's `GotFocus`
 alias issue is separate. No schema or generated event source was changed; the
 current generator already emits CLR wrappers only.
 
-See the [validation fixture](../validation/InputEventRegistration/README.md)
+See the [validation fixture](../validation/COHORTS.md)
 for retained metadata, fresh-process initialization checks, genuine caller
 execution and changed-line coverage for commit `bfd50780`.

@@ -1,9 +1,0 @@
-/workspace/ReactivePresentationFoundation/artifacts/font-values-composed-v8/actor/PresentationCore.dll: OK
-/workspace/ReactivePresentationFoundation/artifacts/font-values-composed-v8/actor/PresentationCore.pdb: OK
-validation/FontStyleValueParity/FocusedTests/bin/Release/net10.0/PresentationCore.dll: OK
-validation/FontStyleValueParity/FocusedTests/bin/Release/net10.0/PresentationCore.pdb: OK
-validation/FontStyleValueParity/FocusedTests/bin/Release/net10.0/FontStyleValueParity.Genuine.dll: OK
-src/RPF.PresentationCore/FontStyle.cs: OK
-src/RPF.PresentationCore/FontStyles.cs: OK
-validation/FontStyleValueParity/Genuine/Calls.cs: OK
-validation/FontStyleValueParity/Genuine/bin/Release/net10.0/FontStyleValueParity.Genuine.dll: OK

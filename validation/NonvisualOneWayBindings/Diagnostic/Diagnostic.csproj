@@ -1,5 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>Exe</OutputType><AssemblyName>NonvisualOneWay.BeforeDiagnostic</AssemblyName></PropertyGroup>
-  <ItemGroup><Compile Include="Program.cs"/><Reference Include="NonvisualOneWay.SourceSdk"><HintPath>$(FrozenCallerPath)</HintPath><Private>false</Private></Reference></ItemGroup>
-  <Target Name="RequireCaller" BeforeTargets="PrepareForBuild"><Error Condition="'$(FrozenCallerPath)' == ''" Text="Require explicit frozen actual SDK actor DLL path."/></Target>
-</Project>

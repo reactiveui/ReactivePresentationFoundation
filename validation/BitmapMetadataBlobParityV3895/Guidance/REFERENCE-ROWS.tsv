@@ -1,3 +1,0 @@
-ordinal	kind	canonical_row
-1	constructor	public System.Windows.Media.Imaging.BitmapMetadataBlob(System.Byte[] blob)
-2	method	public System.Byte[] System.Windows.Media.Imaging.BitmapMetadataBlob.GetBlobValue()

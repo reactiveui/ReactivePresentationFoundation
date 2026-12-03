@@ -8,13 +8,10 @@ Exceptions.cs; and the corresponding English validation resources in
 Strings.resx, licensed by the .NET Foundation under the MIT license.
 
 Retained unmodified source and provenance:
-validation/ManipulationsCohortV371/README.md
-validation/ManipulationsCohortV371/Guidance/
-validation/InertiaBehaviorParityV398/Guidance/PROVENANCE.md
-validation/InertiaBehaviorParityV398/Guidance/
+validation/COHORTS.md (cohort ManipulationsCohortV371); license: third-party/dotnet-wpf/LICENSE.TXT
+validation/COHORTS.md (cohort InertiaBehaviorParityV398); license: third-party/dotnet-wpf/LICENSE.TXT
 
-validation/ManipulationPivotParityV413/Guidance/PROVENANCE.md
-validation/ManipulationPivotParityV413/Guidance/
+validation/COHORTS.md (cohort ManipulationPivotParityV413); license: third-party/dotnet-wpf/LICENSE.TXT
 
 Verified manipulation pivot source and behavior evidence:
 docs/validation/manipulation-pivot-2026-10-17/README.md
@@ -28,12 +25,5 @@ https://github.com/dotnet/wpf/tree/v10.0.0/src/Microsoft.DotNet.Wpf/src/System.W
 The accompanying DOTNET-WPF-LICENSE.txt reproduces the upstream MIT license.
 
 Additional processor and shared manipulation source lineage:
-validation/ManipulationsFullIntegrationV482/SOURCE-INVENTORY.tsv
-validation/ManipulationsFullIntegrationV482/INPUTS-original-v482.sha256
-validation/ManipulationsFullIntegrationV482/Source-Repair-V489.md
-validation/ManipulationsFullIntegrationV482/Source-Repair-V490.md
-validation/ManipulationsFullIntegrationV482/Source-Repair-V491.md
-validation/ManipulationsFullIntegrationV482/Source-Repair-V504.md
-validation/ManipulationsFullIntegrationV482/Source-Repair-V513.md
-validation/ManipulationsFullIntegrationV482/Source-Repair-V566.md
-validation/ManipulationsActualPromotionV623/PROMOTION.tsv
+validation/COHORTS.md (cohort ManipulationsFullIntegrationV482); license: third-party/dotnet-wpf/LICENSE.TXT
+validation/COHORTS.md (cohort ManipulationsActualPromotionV623); license: third-party/dotnet-wpf/LICENSE.TXT

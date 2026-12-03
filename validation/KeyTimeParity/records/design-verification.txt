@@ -1,3 +1,0 @@
-PASS: frozen compressed caller/source/PDB/config/expected hashes, decompressed expected identity, pre/post manifest identity, all-254-native-blocked classification, genuine non-reference markers, enum Byte contract, and shell syntax.
-PASS: frozen rerun stdout and loaded-identity stderr byte-identical.
-No product builds, product tests, Git, Python, reference assembly execution, private Microsoft IL/state inspection, or product modifications performed.

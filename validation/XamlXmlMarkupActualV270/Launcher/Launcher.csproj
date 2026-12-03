@@ -1,1 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><AssemblyName>XmlMarkupLauncherV270</AssemblyName></PropertyGroup><ItemGroup><Compile Include="../../XamlXmlWriterParity/ActualV116/Shared/Guard.cs" Link="Legacy/Guard.cs" /><Compile Include="../Shared/MarkupGuard.cs" Link="MarkupGuard.cs" /></ItemGroup></Project>

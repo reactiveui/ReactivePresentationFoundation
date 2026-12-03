@@ -1,4 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-<PropertyGroup><TargetFramework>net10.0-windows</TargetFramework><OutputType>Exe</OutputType><UseWPF>true</UseWPF><RuntimeFrameworkVersion>10.0.13</RuntimeFrameworkVersion><RollForward>Disable</RollForward><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup>
-<ItemGroup><Compile Include="Oracle.cs"/><Compile Include="LocalFileMimeOracle.cs"/><Compile Include="../XpsLocalFileSource/Genuine/AssemblyInfo.cs"/><Compile Include="../../tests/RPF.Presentation.Tests/DispatcherTestExecutor.cs"/><PackageReference Include="TUnit"/><Using Include="TUnit.Core"/><Using Include="TUnit.Assertions"/><Using Include="TUnit.Assertions.Extensions"/><Using Include="System.Windows"/><Using Include="System.Windows.Threading"/></ItemGroup>
-</Project>

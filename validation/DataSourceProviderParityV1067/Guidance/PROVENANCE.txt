@@ -1,5 +1,0 @@
-Implementation guidance: dotnet/wpf tag v10.0.0
-https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/WindowsBase/System/Windows/Data/DataSourceProvider.cs
-SHA256: 99174f89f4b8719e3fccde14362d21ee1db777a64d919e58fbdfebf6df91c3c6
-Public contract reference: Microsoft.WindowsDesktop.App.Ref 10.0.13 WindowsBase.dll.
-Metadata/FullMetadata.cs copied from ContentMetadataAttributesParityV945 generic comparator.

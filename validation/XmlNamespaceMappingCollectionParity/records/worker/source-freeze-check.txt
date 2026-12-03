@@ -1,6 +1,0 @@
-src/RPF.PresentationFramework/Data/XmlNamespaceMappingCollection.cs: OK
-src/RPF.PresentationCore/Markup/IAddChildInternal.cs: OK
-src/RPF.PresentationFramework/Data/XmlNamespaceMapping.cs: OK
-validation/XmlNamespaceMappingCollectionParity/Genuine/Calls.cs: OK
-validation/XmlNamespaceMappingCollectionParity/records/worker/frozen-caller/XmlNamespaceMappingCollectionParity.Genuine.dll.gz: OK
-validation/XmlNamespaceMappingCollectionParity/records/worker/frozen-caller/XmlNamespaceMappingCollectionParity.Genuine.pdb.gz: OK

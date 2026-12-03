@@ -1,2 +1,0 @@
-src/RPF.PresentationFramework/Data/CollectionViewGroup.cs: OK
-src/RPF.PresentationFramework/Data/PropertyGroupDescription.cs: OK

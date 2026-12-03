@@ -12,7 +12,7 @@ RPF exposes WPF-shaped APIs in familiar `System.Windows` namespaces, alongside R
 
 ## A window with a binding
 
-The showcase's **SDK switch** workspace binds a `TextBlock` to `ClickText` and handles a button click. The [SDK-switch validation fixture](../../validation/WpfSdkSwitch) builds the same window with either backend:
+The showcase's **SDK switch** workspace binds a `TextBlock` to `ClickText` and handles a button click. The [SDK-switch validation fixture](../../validation/COHORTS.md) builds the same window with either backend:
 
 ```xml
 <TextBlock Text="{Binding ClickText}" />

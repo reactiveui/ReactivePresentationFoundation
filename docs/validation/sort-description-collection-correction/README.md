@@ -31,4 +31,4 @@ The initial c146 epoch is preserved separately (records/C146-QUALIFICATION.md): 
 
 The raw TRX/build/host/runtime/oracle source and outputs stay at their guarded original paths; compact checks/complete trace comparisons and numeric exits are curated here. No multi-MB raw TRX duplicate is shipped. The independent root receipts are curated separately by root. GroupDescription remains held until this corrected collection foundation is published; ICollectionView/user sorting/currency integration is not implemented.
 
-[Behavior guide](../../sort-descriptions.md) · [reproduction sources](../../../validation/SortDescriptionCollectionCorrection/README.md) · [original foundation history](../sort-descriptions/README.md)
+[Behavior guide](../../sort-descriptions.md) · [reproduction sources](../../../validation/COHORTS.md) · [original foundation history](../sort-descriptions/README.md)

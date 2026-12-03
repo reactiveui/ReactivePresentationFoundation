@@ -22,5 +22,5 @@ CLR signatures, equality, constructor validation, execution bodies or storage.
 Nullable analysis remains enabled in executable and internal code. Existing WPF
 source needs no adapter, null-forgiving operator or warning suppression.
 
-See the [portable C# compatibility fixture](../validation/PropertyChangeArgsContracts/README.md)
+See the [portable C# compatibility fixture](../validation/COHORTS.md)
 and [local validation receipts](validation/property-change-args-contracts/README.md).

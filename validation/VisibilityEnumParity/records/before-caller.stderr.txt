@@ -1,3 +1,0 @@
-Unhandled exception. System.InvalidOperationException: Canonical caller enum/boxing/format value 0: System.Int32,4,0,0,0,Visible,Visible,0,00000000,True,True,True,0,Int32,-1,True
-   at Program.<<Main>$>g__Require|0_2(Boolean condition, String message) in /workspace/ReactivePresentationFoundation/validation/VisibilityEnumParity/Runner/Program.cs:line 34
-   at Program.<Main>$(String[] args) in /workspace/ReactivePresentationFoundation/validation/VisibilityEnumParity/Runner/Program.cs:line 21

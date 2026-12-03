@@ -1,7 +1,0 @@
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:probe="clr-namespace:InitializationCost"
-                    x:Class="InitializationCost.SuccessDictionary">
-  <probe:Parent x:Key="tree"><probe:Leaf /></probe:Parent>
-  <DataTemplate x:Key="row"><probe:Visual /></DataTemplate>
-</ResourceDictionary>

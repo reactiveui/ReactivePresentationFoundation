@@ -1,5 +1,0 @@
-      <trans-unit id="General_BadType">
-        <source>The object passed to '{0}' is not a valid type.</source>
-        <target state="translated">'{0}' öğesine geçirilen nesne geçerli türde değil.</target>
-        <note />
-      </trans-unit>

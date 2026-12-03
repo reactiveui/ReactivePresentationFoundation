@@ -1,2 +1,0 @@
-Lines: 10/10; branches: 0/0; minimum: 98%; PASS
-/workspace/ReactivePresentationFoundation/validation/ContentOperations/records/product-changed-coverage.json

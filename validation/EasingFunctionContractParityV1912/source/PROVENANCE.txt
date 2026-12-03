@@ -1,6 +1,0 @@
-Upstream source: https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Media/Animation/IEasingFunction.cs
-License: https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/LICENSE.TXT
-Fetched 2026-10-18; verbatim retained source, production prepends established three repository copyright lines.
-Frozen v1711 worklist row copied without modification. Prior absence analysis v1905 is supplied by root.
-Canonical genuine SDK10.0.13 metadata extraction remains pending root; no invented baseline.
-Fixture scaffolding, closure guard, C# full raw metadata extractor/comparator and mutation controls adapted from validation/ReceiveMarkupExtensionContractParityV1857.

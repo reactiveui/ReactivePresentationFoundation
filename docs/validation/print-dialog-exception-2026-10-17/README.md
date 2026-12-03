@@ -10,4 +10,4 @@ The reference-compiled caller ran against the verified product actor, exit 0 wit
 
 Strict net8.0/net9.0/net10.0/net11.0 product builds passed with zero warnings/errors. Framework logs cover the Core dependency closure for net8/9/11; separate Core net10 V1081, Framework net10 V1087 and facade-first logs are retained.
 
-Verify `sha256sum -c evidence.sha256`, extract into an empty directory and run `sha256sum -c SHA256SUMS` there. Paths are relative with no links. The capsule is an audit artifact; reproduction needs a compatible SDK/runtime, official references, a built actor and replacement of temporary paths. The [harness README](../../../validation/PrintDialogExceptionParityV1040/README.md) supplies commands and explains scope.
+Verify `sha256sum -c evidence.sha256`, extract into an empty directory and run `sha256sum -c SHA256SUMS` there. Paths are relative with no links. The capsule is an audit artifact; reproduction needs a compatible SDK/runtime, official references, a built actor and replacement of temporary paths. The [harness README](../../../validation/COHORTS.md) supplies commands and explains scope.

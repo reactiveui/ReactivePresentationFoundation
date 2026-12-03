@@ -1,3 +1,0 @@
-System.IO.InvalidDataException: Expected metadata must be the pinned canonical 10.0.13 JSON.
-   at Gate.Compare(String[] args) in /workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/Program.cs:line 110
-   at Gate.Run(String[] args) in /workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/Program.cs:line 39

@@ -1,6 +1,0 @@
-99ef6c1ad9a92526095375a0bda5a5408688cf893f2d3ed0037132df052af3c8  /tmp/next-managed-contract-v2392/sourcepins/DWriteFontFeature.h
-c3d6d7c3bb4874a4dec0e76698d5eec8430af5809f2407fffe559ebaade95365  /tmp/next-managed-contract-v2392/sourcepins/DWriteFontFeatureTag.h
-ae48df11a335dc1a615f4f938b69cba73bcf4485c4f97af49b38efb0f216353b  /tmp/next-managed-contract-v2392/sourcepins/LICENSE.TXT
-87b72b1e610f4767ccaf544ee4c85325a39a5bc06554ffcda83c92da377f0a73  /tmp/next-managed-contract-v2392/sourcepins/TextRunTypographyProperties.cs
-19164d9c5921d1be78d2c5e50ed20fcc99e6c6e779fac5cd00a3d82f5353d721  /tmp/next-managed-contract-v2392/sourcepins/TextRunTypographyProperties.runtime.metadata.json
-67ca68a6e896ddc852bf3eb0155dcdf2d839280f923449efe2b36c9a3cbc1801  /tmp/next-managed-contract-v2392/sourcepins/PROVENANCE.txt

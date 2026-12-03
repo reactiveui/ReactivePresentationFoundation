@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<root>
-<trans-unit id="Animation_Exception">
-        <source>Cannot animate the '{0}' property on a '{1}' using a '{2}'. For details see the inner exception.</source>
-        <target state="translated">Impossible d'animer la propriété '{0}' sur '{1}' à l'aide de '{2}'. Pour plus d'informations, consultez l'exception interne.</target>
-        <note />
-      </trans-unit>
-</root>

@@ -1,2 +1,0 @@
-validation/PropertyFilterParity/Genuine/bin/Release/net10.0/PropertyFilterParity.Genuine.dll: OK
-validation/PropertyFilterParity/Genuine/bin/Release/net10.0/PropertyFilterParity.Genuine.pdb: OK

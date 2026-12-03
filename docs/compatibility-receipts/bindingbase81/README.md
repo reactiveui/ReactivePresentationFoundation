@@ -8,4 +8,4 @@ individual logs, build receipts and compiled WPF metadata accompany this documen
 Coverage includes actual TypeDescriptor serialization, explicit sentinel/null values,
 public nullability, binding transfers, groups, validation, triggers and XAML schemas.
 The BindingValidationTests group includes its source-lifecycle and notification
-partial files. See [canonical evidence and remaining gaps](../../../validation/BindingBaseMetadataParityV81/README.md).
+partial files. See [canonical evidence and remaining gaps](../../../validation/COHORTS.md).

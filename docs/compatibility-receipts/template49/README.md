@@ -6,7 +6,7 @@ the measured execution results. Strict net10.0 builds of PresentationFramework,
 System.Xaml and the test project each reported zero warnings and zero errors.
 No analyzer-disable switches were used for these final receipts.
 
-The [scope description](../../../validation/FrameworkTemplateParityV49/README.md)
+The [scope description](../../../validation/COHORTS.md)
 records canonical API contracts, source pin, ownership behavior, reviewed fixture
 changes and remaining gaps. `reference-metadata.txt` records the corresponding
 Windows Desktop 10.0.13 reference declarations; it is reference evidence, not a

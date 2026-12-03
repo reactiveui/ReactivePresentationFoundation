@@ -1,2 +1,0 @@
-d67fe80f335acb896e56d91b624e7a5937a4ff710b37437cf5810724e58e5bcc  validation/XamlSchemaContextParity/bin-supplement-v3/net10.0/ContextSupplementCallerV3.dll
-90fa96762a71f3dfd2ba842e549d3fccc0852fd73d2f1c488e57f88490def693  validation/XamlSchemaContextParity/bin-supplement-v3/net10.0/ContextSupplementCallerV3.pdb

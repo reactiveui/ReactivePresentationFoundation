@@ -1,9 +1,0 @@
-<Project>
-  <PropertyGroup>
-    <BaseIntermediateOutputPath>/tmp/rpf-advanced-user-control/obj/$(MSBuildProjectName)/</BaseIntermediateOutputPath>
-    <BaseOutputPath>/tmp/rpf-advanced-user-control/bin/$(MSBuildProjectName)/</BaseOutputPath>
-    <DefaultItemExcludes>$(DefaultItemExcludes);$(MSBuildProjectDirectory)/obj/**;$(MSBuildProjectDirectory)/bin/**</DefaultItemExcludes>
-    <MinVerSkip>true</MinVerSkip>
-    <RPFWpfGeneratorRoot>/tmp/rpf-advanced-user-control/generators</RPFWpfGeneratorRoot>
-  </PropertyGroup>
-</Project>

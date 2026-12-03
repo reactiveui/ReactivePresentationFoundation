@@ -39,7 +39,7 @@ their earlier products and counts. Their source epoch is not presented as the
 current composition.
 
 The [user guide](../../dispatcher-object-contracts.md) and
-[C# reproduction projects](../../../validation/DispatcherObjectContracts/README.md)
+[C# reproduction projects](../../../validation/COHORTS.md)
 describe the supported scope. No benchmark is added for a declaration-only
 repair. Broader dispatcher behavior, derived API coverage and native
 Windows/macOS validation remain pending. Native, signing and browser sources

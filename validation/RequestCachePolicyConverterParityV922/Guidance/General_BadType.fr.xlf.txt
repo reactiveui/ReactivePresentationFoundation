@@ -1,5 +1,0 @@
-      <trans-unit id="General_BadType">
-        <source>The object passed to '{0}' is not a valid type.</source>
-        <target state="translated">Type de l'objet transmis à '{0}' non valide.</target>
-        <note />
-      </trans-unit>

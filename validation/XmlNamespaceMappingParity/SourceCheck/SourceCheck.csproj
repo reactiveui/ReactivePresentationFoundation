@@ -1,1 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup><ItemGroup><Compile Include="../Genuine/Calls.cs" Link="Calls.cs"/><Compile Include="../../../src/RPF.PresentationFramework/Data/XmlNamespaceMapping.cs" Link="XmlNamespaceMapping.cs"/><Using Include="System.ComponentModel"/></ItemGroup></Project>

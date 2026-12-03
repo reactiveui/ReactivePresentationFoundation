@@ -1,9 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework><OutputType>Exe</OutputType>
-    <EnableDefaultCompileItems>false</EnableDefaultCompileItems><IsPackable>false</IsPackable>
-    <AssemblyName>WpfEventGeneratorOriginalV1349</AssemblyName>
-    <GenerateDocumentationFile>false</GenerateDocumentationFile>
-  </PropertyGroup>
-  <ItemGroup><Compile Include="../../tools/GenerateWpfEventApi.cs" Link="GenerateWpfEventApi.cs" /></ItemGroup>
-</Project>

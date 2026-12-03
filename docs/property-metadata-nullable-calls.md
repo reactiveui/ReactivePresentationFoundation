@@ -11,4 +11,4 @@ The compatible boundary includes base and UI metadata constructors, the base def
 
 A nullable-oblivious API does not guarantee that a default value or callback is present. Null defaults and absent callbacks retain their existing runtime behavior. The repair preserves registration, merging, sealing, coercion and animation-prohibition behavior. Authored private nullable annotations and body warnings remain enabled.
 
-See the [portable caller](../validation/PropertyMetadataNullableCalls/README.md), [isolated validation receipt](validation/property-metadata-nullable-calls/README.md) and [current integration](validation/property-metadata-nullable-root/README.md). Dependency-property converter discovery and other separately tracked API differences are outside this repair.
+See the [portable caller](../validation/COHORTS.md), [isolated validation receipt](validation/property-metadata-nullable-calls/README.md) and [current integration](validation/property-metadata-nullable-root/README.md). Dependency-property converter discovery and other separately tracked API differences are outside this repair.

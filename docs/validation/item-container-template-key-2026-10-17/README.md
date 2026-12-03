@@ -1,6 +1,6 @@
 # ItemContainerTemplateKey verification — 2026-10-17
 
-The [consumer guide](../../item-container-template-key.md) explains the key's inherited initialization, validation and category behavior. The [harness README](../../../validation/ItemContainerTemplateKeyParityV1068/README.md) provides reproduction commands. Scope is the managed key contract and resource-dictionary reception, not the full ItemContainerTemplate/ItemsControl selection or rendering pipeline.
+The [consumer guide](../../item-container-template-key.md) explains the key's inherited initialization, validation and category behavior. The [harness README](../../../validation/COHORTS.md) provides reproduction commands. Scope is the managed key contract and resource-dictionary reception, not the full ItemContainerTemplate/ItemsControl selection or rendering pipeline.
 
 The actual .NET 10.0.13 run passed one focused TUnit test. The genuine Microsoft.WindowsDesktop.App.Ref 10.0.13 reference-compiled caller also passed against the replacement product actor. Both bounded launcher receipts report exit 0 without timeout. Reference assemblies were used for compilation and metadata inspection; genuine Windows WPF was not executed.
 

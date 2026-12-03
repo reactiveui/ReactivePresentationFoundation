@@ -1,2 +1,0 @@
-Lines: 59/59; branches: 62/62; minimum: 98%; PASS
-/workspace/ReactivePresentationFoundation/validation/DurationValueParity/records/whole-files-coverage-receipt.json

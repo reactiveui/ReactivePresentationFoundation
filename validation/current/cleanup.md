@@ -1,5 +1,7 @@
 # Repository cleanup, 24 October 2026
 
+> Later change (3 December 2026): the harness folders of completed cohorts, `history.zip`, its manifest and `RestoreHistory.cs` were removed from the working tree. The [catalog](../COHORTS.md) records every cohort and how to recover it from the Git history. The figures below describe the October cleanup.
+
 The initial repository audit measured approximately **194.7 GiB** of logical file lengths. After cleanup the checkout measures **17,879,683,657 bytes (16.65 GiB)** across 154,671 regular files, including Git history. One repository link was skipped. These are file-length totals, not physical free-space measurements; sparse files, compression and hard links affect physical allocation. The replacement Fedora WSL2 disk is outside the checkout and excluded from these totals.
 
 The final applied pass removed **23,429 generated files / 41,523,368,036 bytes (38.67 GiB)**, protected 119 tracked candidates, skipped one link and reported **zero unremoved files**. Earlier applied passes also cleaned the nested Linux checkout's outputs and root outputs; the final pass includes regenerated test/build files, profiling traces, Cargo caches and accumulated Cobertura reports. Build/compiler servers were shut down first. Current detailed reports were backed up outside the repository before removal.

@@ -6,4 +6,4 @@ The method performs a pure check: it neither creates a dispatcher nor changes qu
 
 The effective nullable contract matches WPF's oblivious string input. RPF emits one `NullableContext(0)` compiler attribute to express that input inside its existing nullable class context; WPF encodes obliviousness without that carrier. The validation receipts retain this raw difference and check effective nullable states, names, signatures and every noncompiler attribute.
 
-See the [current integration](validation/dispatcher-priority-validation-root/README.md), isolated evidence and limits, and [reproducible C# fixture](../validation/DispatcherPriorityValidation/README.md). Native Windows and macOS behavior still needs execution on those systems.
+See the [current integration](validation/dispatcher-priority-validation-root/README.md), isolated evidence and limits, and [reproducible C# fixture](../validation/COHORTS.md). Native Windows and macOS behavior still needs execution on those systems.

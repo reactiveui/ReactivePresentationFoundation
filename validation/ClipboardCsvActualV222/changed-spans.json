@@ -1,7 +1,0 @@
-{
-  "files": [
-    { "path": "src/RPF.PresentationFramework/DataFormats.cs", "ranges": [{ "start": 22, "end": 22 }] },
-    { "path": "src/RPF.PresentationFramework/Clipboard.cs", "ranges": [{ "start": 108, "end": 117 }] },
-    { "path": "src/RPF.Platform.Rust/RustClipboardBackend.cs", "ranges": [{ "start": 89, "end": 90 }] }
-  ]
-}

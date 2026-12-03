@@ -1,6 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
- <PropertyGroup><OutputType>Exe</OutputType><AssemblyName>ClipboardCsvNativeV222</AssemblyName></PropertyGroup>
- <Import Project="$(ActorReferencesFile)" Condition="'$(ActorReferencesFile)' != '' And Exists('$(ActorReferencesFile)')" />
- <ItemGroup><Compile Include="../Shared/*.cs" Link="Shared/%(Filename)%(Extension)" /><None Include="$(CandidateDir)/**/*" Link="%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
- <Target Name="RequireActualInputs" BeforeTargets="ResolveReferences"><Error Condition="'$(CandidateDir)' == '' Or '$(ActorReferencesFile)' == '' Or !Exists('$(ActorReferencesFile)')" Text="Actual actor closure and explicit private references required." /></Target>
-</Project>

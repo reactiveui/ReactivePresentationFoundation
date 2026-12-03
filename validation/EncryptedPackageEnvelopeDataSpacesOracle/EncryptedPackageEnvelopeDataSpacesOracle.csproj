@@ -1,8 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><TargetFramework>net10.0-windows</TargetFramework><OutputType>Exe</OutputType><UseWPF>true</UseWPF><RuntimeFrameworkVersion>10.0.13</RuntimeFrameworkVersion><RollForward>Disable</RollForward><IsPackable>false</IsPackable></PropertyGroup>
-  <ItemGroup>
-    <Compile Include="../../tests/RPF.WindowsBase.Tests/EncryptedPackageEnvelopeDataSpacesTests.cs" Link="EncryptedPackageEnvelopeDataSpacesTests.cs" />
-    <PackageReference Include="TUnit" />
-    <Using Include="System.IO" /><Using Include="TUnit.Core" /><Using Include="TUnit.Assertions" /><Using Include="TUnit.Assertions.Extensions" />
-  </ItemGroup>
-</Project>

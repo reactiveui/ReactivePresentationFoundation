@@ -22,4 +22,4 @@ The strict actual WindowsBase build completed with **0 warnings and 0 errors in 
 
 An unchanged caller compiled against official 10.0.13 references executed through the actual `WindowsBase` facade and actual RPF product dependencies. Its before/after hash matched. This establishes the exercised binary call and portable behavior, not native Windows `user32` runtime equivalence. No Microsoft implementation bodies were inspected.
 
-See the [validation README](../validation/DispatcherBeginInvokeShutdown/README.md) for actor identities, evidence boundaries, and safe reproduction commands.
+See the [validation README](../validation/COHORTS.md) for actor identities, evidence boundaries, and safe reproduction commands.

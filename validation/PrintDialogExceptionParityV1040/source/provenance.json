@@ -1,9 +1,0 @@
-{
-  "upstream": "https://github.com/dotnet/wpf/blob/v10.0.0/src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Controls/PrintDialogException.cs",
-  "archive": "/tmp/culture-ietf-wpf-v10.tar.gz",
-  "archiveEntry": "wpf-10.0.0/src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Controls/PrintDialogException.cs",
-  "reference": "Microsoft.WindowsDesktop.App.Ref/10.0.13/ref/net10.0/PresentationFramework.dll",
-  "license": "MIT; retained LICENSE.TXT",
-  "scope": "Pure BCL exception constructors and inherited state only. No PrintDialog or native printing implementation is claimed.",
-  "metadata": "FullMetadata.cs copied unchanged from ContentMetadataAttributesParityV945; complete declared public/protected metadata with effective nullability and leaf mutation controls."
-}

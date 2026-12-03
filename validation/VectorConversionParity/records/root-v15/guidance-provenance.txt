@@ -1,5 +1,0 @@
-Public MIT guidance after genuine managed WindowsBase observations:
-https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/Shared/MS/Internal/TokenizerHelper.cs
-License: .NET Foundation MIT (copyright/license header retained in TokenizerHelper.guidance.cs).
-No Microsoft private state or method bodies inspected. The public source clarified tokenizer error ordering; genuine observable output remains authoritative.
-e5495c4d4094146f4506e8ec697a0e686549100aea96ab8930a493dda4ac06bc  validation/VectorConversionParity/records/TokenizerHelper.guidance.cs

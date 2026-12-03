@@ -1,5 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-<PropertyGroup><AssemblyName>XamlTypeConverterReceiver.Genuine</AssemblyName><GenuineReferenceDir Condition="'$(GenuineReferenceDir)' == ''">/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0</GenuineReferenceDir></PropertyGroup>
-<ItemGroup><Reference Include="System.Xaml"><HintPath>$(GenuineReferenceDir)/System.Xaml.dll</HintPath><Private>false</Private></Reference><Reference Include="WindowsBase"><HintPath>$(GenuineReferenceDir)/WindowsBase.dll</HintPath><Private>false</Private></Reference></ItemGroup>
-<Target Name="RequireOfficialReference" BeforeTargets="ResolveReferences"><Error Condition="!Exists('$(GenuineReferenceDir)/System.Xaml.dll') Or !Exists('$(GenuineReferenceDir)/WindowsBase.dll')" Text="Official WindowsDesktop 10.0.13 System.Xaml and WindowsBase reference assemblies required." /></Target>
-</Project>

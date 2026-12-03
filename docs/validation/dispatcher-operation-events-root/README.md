@@ -55,7 +55,7 @@ removal and operation collection while a task and dispatcher thread remain
 alive. The shared-host CPU samples do not justify a speed claim.
 
 See the [user guide](../../dispatcher-operation-events.md) and
-[C# validation projects](../../../validation/DispatcherOperationEvents/README.md).
+[C# validation projects](../../../validation/COHORTS.md).
 Native Windows ordering/exception/late-subscription comparisons, macOS
 execution, mutable priority and the complete Dispatcher API remain pending.
 `run.sh.txt` records commands; `files.sha256` covers payloads except itself.

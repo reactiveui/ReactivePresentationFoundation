@@ -18,8 +18,8 @@ class BookmarkPosition : System.Windows.Documents.ContentPosition
 }
 ```
 
-The implementation follows the [complete retained dotnet/wpf v10.0.0 source](../validation/ContentPositionParityV1433/Guidance/ContentPosition.cs.txt), with its retained license in the same Guidance directory. It preserves oblivious nullable annotations and the implicit protected parameterless constructor.
+The implementation follows the [complete retained dotnet/wpf v10.0.0 source](../validation/COHORTS.md), with its retained license in the same Guidance directory. It preserves oblivious nullable annotations and the implicit protected parameterless constructor.
 
-The [validation record](../validation/ContentPositionParityV1433/README.md) reports raw public/protected metadata equality against genuine Microsoft.WindowsDesktop.App.Ref 10.0.13 (20 mutation controls rejected), a genuine-reference caller pass, and six focused cases passing. Focused coverage was 1/1 executable source lines (100%); no branch outcomes were reported.
+The [validation record](../validation/COHORTS.md) reports raw public/protected metadata equality against genuine Microsoft.WindowsDesktop.App.Ref 10.0.13 (20 mutation controls rejected), a genuine-reference caller pass, and six focused cases passing. Focused coverage was 1/1 executable source lines (100%); no branch outcomes were reported.
 
 This scope covers the standalone position marker and missing-position sentinel only. It does not establish `DocumentPaginator` integration, a pagination engine, page generation, position mapping, navigation, layout behavior, full WPF parity, acceptance on other target frameworks, or Windows-runtime replay.

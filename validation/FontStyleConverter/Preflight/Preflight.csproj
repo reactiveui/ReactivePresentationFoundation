@@ -1,8 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><EnableDefaultCompileItems>false</EnableDefaultCompileItems><AssemblyName>FontStyleConverter.SourcePreflight</AssemblyName></PropertyGroup>
-  <ItemGroup>
-    <Compile Include="../../../src/RPF.PresentationCore/FontStyleConverter.cs" Link="FontStyleConverter.cs" />
-    <Compile Include="../../../src/RPF.PresentationCore/FontStyle.cs" Link="FontStyle.cs" />
-    <Compile Include="../../../src/RPF.PresentationCore/FontStyles.cs" Link="FontStyles.cs" />
-  </ItemGroup>
-</Project>

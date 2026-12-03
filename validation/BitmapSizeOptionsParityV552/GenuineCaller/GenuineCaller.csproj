@@ -1,9 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <AssemblyName>BitmapOptionsReferenceCaller</AssemblyName>
-    <OfficialReferenceDirectory>$(MSBuildThisFileDirectory)../../ApiBaselineV134/capture/references</OfficialReferenceDirectory>
-  </PropertyGroup>
-  <ItemGroup>
-    <Reference Include="PresentationCore"><HintPath>$(OfficialReferenceDirectory)/PresentationCore.dll</HintPath><Private>false</Private></Reference>
-  </ItemGroup>
-</Project>

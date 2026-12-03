@@ -26,7 +26,7 @@ Runtime `System.Xaml.XamlServices` loads a `LinkTargetCollection` with named chi
 
 ## Verification
 
-The reproducible fixtures are in [validation/DocumentAndDialogContracts](../validation/DocumentAndDialogContracts). They cover mutable names; typed and non-generic list behavior; copy bounds, null handling and exceptions; all known-folder IDs; constructor states; assembly identity; runtime XAML; an unchanged official-WPF-reference-compiled caller; and an actual packaged SDK consumer.
+The reproducible fixtures are in [validation/DocumentAndDialogContracts](../validation/COHORTS.md). They cover mutable names; typed and non-generic list behavior; copy bounds, null handling and exceptions; all known-folder IDs; constructor states; assembly identity; runtime XAML; an unchanged official-WPF-reference-compiled caller; and an actual packaged SDK consumer.
 
 Fedora 45 x64 verification on 21 October 2026 passed the complete solution build across its declared targets with zero warnings/errors in 20m38s, the .NET 8–11 focused matrix (29 test executions), and all nine independent package-consumer tests. The four complete new production files cover 30/30 executable lines and 2/2 branch paths. The reference-compiled caller covers 14/14 lines and the SDK view covers 7/7 lines, both with zero raw branch points. A negative coverage-gate check rejects a missing selected file. All 17 known-folder values also match the pinned WPF source independently of the test constants.
 

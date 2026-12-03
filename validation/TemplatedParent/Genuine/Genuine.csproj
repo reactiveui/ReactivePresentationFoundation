@@ -1,4 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><TargetFramework>net10.0-windows</TargetFramework><UseWPF>true</UseWPF><EnableWindowsTargeting>true</EnableWindowsTargeting><AssemblyName>TemplatedParent.Genuine</AssemblyName></PropertyGroup>
-  <ItemGroup><Compile Include="../Shared/Calls.cs"/><Compile Include="../Shared/Probe.cs"/></ItemGroup>
-</Project>

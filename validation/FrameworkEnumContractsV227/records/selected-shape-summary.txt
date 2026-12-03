@@ -1,9 +1,0 @@
-System.Windows.ResourceDictionaryLocation | System.Int32 |  | None=0, SourceAssembly=1, ExternalAssembly=2
-System.Windows.Shell.JumpItemRejectionReason | System.Int32 |  | None=0, InvalidItem=1, NoRegisteredHandler=2, RemovedByUser=3
-System.Windows.Shell.NonClientFrameEdges | System.Int32 | System.FlagsAttribute | None=0, Left=1, Top=2, Right=4, Bottom=8
-System.Windows.Shell.ResizeGripDirection | System.Int32 |  | None=0, TopLeft=1, Top=2, TopRight=3, Right=4, BottomRight=5, Bottom=6, BottomLeft=7, Left=8
-System.Windows.Shell.TaskbarItemProgressState | System.Int32 |  | None=0, Indeterminate=1, Normal=2, Error=3, Paused=4
-System.Windows.WindowStartupLocation | System.Int32 | System.Windows.LocalizabilityAttribute | Manual=0, CenterScreen=1, CenterOwner=2
-System.Windows.WindowState | System.Int32 |  | Normal=0, Minimized=1, Maximized=2
-System.Windows.WindowStyle | System.Int32 |  | None=0, SingleBorderWindow=1, ThreeDBorderWindow=2, ToolWindow=3
-System.Windows.WrapDirection | System.Int32 |  | None=0, Left=1, Right=2, Both=3

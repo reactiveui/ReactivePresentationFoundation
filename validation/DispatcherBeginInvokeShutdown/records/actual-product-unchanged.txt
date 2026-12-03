@@ -1,2 +1,0 @@
-artifacts/dispatcher-begin-invoke-shutdown/actual-actor/RPF.WindowsBase.dll: OK
-artifacts/dispatcher-begin-invoke-shutdown/actual-actor/RPF.WindowsBase.pdb: OK

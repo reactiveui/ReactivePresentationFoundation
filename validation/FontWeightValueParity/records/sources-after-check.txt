@@ -1,2 +1,0 @@
-src/RPF.PresentationCore/FontWeight.cs: OK
-src/RPF.PresentationCore/FontWeights.cs: OK

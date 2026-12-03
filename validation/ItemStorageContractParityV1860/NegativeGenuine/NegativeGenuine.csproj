@@ -1,7 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <ItemGroup>
-    <Compile Include="../NegativeCaller/Caller.cs" Link="Caller.cs" />
-    <Reference Include="PresentationFramework"><HintPath>$(OfficialReferenceDirectory)/PresentationFramework.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="WindowsBase"><HintPath>$(OfficialReferenceDirectory)/WindowsBase.dll</HintPath><Private>false</Private></Reference>
-  </ItemGroup>
-</Project>

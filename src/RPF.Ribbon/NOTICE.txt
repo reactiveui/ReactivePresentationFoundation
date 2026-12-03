@@ -3,7 +3,7 @@ dotnet/wpf RibbonControlLength.cs, RibbonControlLengthConverter.cs, and
 RibbonControlLengthUnitType.cs, licensed by the .NET Foundation under the MIT license.
 
 Retained source and download provenance:
-validation/RibbonControlLengthParityV295/Guidance/PROVENANCE.md
+validation/COHORTS.md (cohort RibbonControlLengthParityV295); license: third-party/dotnet-wpf/LICENSE.TXT
 
 Upstream source location:
 https://github.com/dotnet/wpf/tree/main/src/Microsoft.DotNet.Wpf/src/System.Windows.Controls.Ribbon/Microsoft/Windows/Controls/Ribbon

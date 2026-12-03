@@ -17,6 +17,6 @@ EventHandler<DataTransferEventArgs> handler = (sender, args) =>
 };
 ```
 
-This example declares a handler only. The [validation record](../validation/DataTransferEventArgsParityV1435/README.md) reports raw public/protected metadata equality against genuine Microsoft.WindowsDesktop.App.Ref 10.0.13 (126 mutation controls rejected), a genuine-reference caller pass, and three focused cases passing. Focused coverage was 9/9 executable lines (100%); no branches were measured. Dispatch is exercised through a custom direct routed event.
+This example declares a handler only. The [validation record](../validation/COHORTS.md) reports raw public/protected metadata equality against genuine Microsoft.WindowsDesktop.App.Ref 10.0.13 (126 mutation controls rejected), a genuine-reference caller pass, and three focused cases passing. Focused coverage was 9/9 executable lines (100%); no branches were measured. Dispatch is exercised through a custom direct routed event.
 
 This scope covers the event-data primitive and its typed routed-event dispatch. It does not establish a binding transfer engine, automatic source/target transfer notifications, `Binding.SourceUpdated` or `Binding.TargetUpdated` integration, full WPF parity, other target frameworks, or Windows-runtime replay.

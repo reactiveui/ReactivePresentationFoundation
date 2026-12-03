@@ -1,6 +1,6 @@
 # TextBox wrapping integration — 2026-10-17
 
-The final frozen actor1642 accepts the bounded `TextBox.TextWrapping` contract and exercised portable editor behavior on Linux with actual .NET 10.0.13. Raw selected-member metadata matches official WPF 10.0.13; 26 focused tests and the genuine-reference caller pass. Consumer behavior is documented in [TextBox wrapping](../../textbox-wrapping.md); replay inputs are in the [public fixture](../../../validation/TextBoxWrappingParityV1645/README.md).
+The final frozen actor1642 accepts the bounded `TextBox.TextWrapping` contract and exercised portable editor behavior on Linux with actual .NET 10.0.13. Raw selected-member metadata matches official WPF 10.0.13; 26 focused tests and the genuine-reference caller pass. Consumer behavior is documented in [TextBox wrapping](../../textbox-wrapping.md); replay inputs are in the [public fixture](../../../validation/COHORTS.md).
 
 ## Final receipts
 

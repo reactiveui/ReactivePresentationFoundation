@@ -92,7 +92,7 @@ not repeated or added to the independent case count. The historical worker's
 before-SDK recompilation is claimed here; current before metadata and genuine
 runtime observations use the actual callback baseline.
 
-The [existing published fixture/observer](../../../validation/DependencyObjectNullableCalls/README.md)
+The [existing published fixture/observer](../../../validation/COHORTS.md)
 remains the reusable source-admission check. The additional tool sources
 are included as text because their diagnostic implementations were previously
 only hash-referenced in ignored worker artifacts. Restore ordinary source/project

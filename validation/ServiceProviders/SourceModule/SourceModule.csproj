@@ -1,5 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><AssemblyName>WindowsBase</AssemblyName><EnableNETAnalyzers>true</EnableNETAnalyzers><RunAnalyzers>true</RunAnalyzers><GenerateDocumentationFile>true</GenerateDocumentationFile><UseSharedCompilation>false</UseSharedCompilation></PropertyGroup>
-  <Import Project="../../../build/WpfAssemblyIdentity.props" />
-  <ItemGroup><Compile Include="../../../src/RPF.WindowsBase/Markup/ServiceProviders.cs" Link="ServiceProviders.cs" /></ItemGroup>
-</Project>

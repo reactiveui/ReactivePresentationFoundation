@@ -1,3 +1,0 @@
-src/RPF.PresentationFramework/Data/PropertyGroupDescription.cs: OK
-validation/PropertyGroupDescriptionParity/records/worker/frozen-caller/PropertyGroupDescriptionParity.Genuine.dll.gz: OK
-validation/PropertyGroupDescriptionParity/records/worker/frozen-caller/PropertyGroupDescriptionParity.Genuine.pdb.gz: OK

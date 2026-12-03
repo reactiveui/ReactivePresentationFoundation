@@ -1,8 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <UseWPF>true</UseWPF>
-    <EnableWindowsTargeting>true</EnableWindowsTargeting>
-    <RuntimeFrameworkVersion>10.0.12</RuntimeFrameworkVersion>
-    <AssemblyName>FrameworkContentElementName.ReferenceFixture</AssemblyName>
-  </PropertyGroup>
-</Project>

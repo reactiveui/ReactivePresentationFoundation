@@ -23,7 +23,7 @@ Both event IDs are registered with `ToolTipService` as owner, `ToolTipEventHandl
 
 A null element throws `ArgumentNullException` with parameter name `d`, including when the handler is also null. On supported elements a null handler throws `ArgumentNullException`. An unsupported `DependencyObject` throws `ArgumentException`, including when its handler is null. The retained canonical helper also has a `UIElement3D` branch; this implementation does not provide that branch or establish UIElement3D support.
 
-The [fixture README](../validation/ToolTipEventArgsParityV1511/README.md) records the source pins and verified bounded results. Canonical guidance retains the full upstream `ToolTipService.cs` containing the argument and delegate declarations, and the full upstream `UIElement.cs` containing attached-handler helpers. The implementation uses private equivalent helpers for its supported element types.
+The [fixture README](../validation/COHORTS.md) records the source pins and verified bounded results. Canonical guidance retains the full upstream `ToolTipService.cs` containing the argument and delegate declarations, and the full upstream `UIElement.cs` containing attached-handler helpers. The implementation uses private equivalent helpers for its supported element types.
 
 The acceptance boundary is the argument class, delegate, and six event members above. Existing ToolTipService dependency properties (13), hover behavior, popup lifecycle, automatic opening/closing integration, and the full service raw metadata are outside this boundary. They are outside acceptance; the parent partial received only the nullable-annotation alignment described above. No broader WPF parity or Windows-runtime replay is established.
 

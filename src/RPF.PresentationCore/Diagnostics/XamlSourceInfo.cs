@@ -4,7 +4,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 // Adapted from dotnet/wpf 10.0.13; retained source and license:
-// validation/XamlSourceInfoParityV3899/Guidance.
+// validation/COHORTS.md (cohort XamlSourceInfoParityV3899); license: third-party/dotnet-wpf/LICENSE.TXT.
 using System.Diagnostics;
 
 namespace System.Windows.Diagnostics;

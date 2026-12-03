@@ -1,6 +1,0 @@
-  <data name="General_BadType" xml:space="preserve">
-    <value>The object passed to '{0}' is not a valid type.</value>
-  </data>
-  <data name="Image_SizeOptionsAngle" xml:space="preserve">
-    <value>Bad Rotation parameter. Only Rotate0, Rotate90, Rotate180, and Rotate270 are supported.</value>
-  </data>

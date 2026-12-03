@@ -1,8 +1,0 @@
-Upstream source: https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Media/Animation/IKeyFrame.cs
-License: https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/LICENSE.TXT
-Verbatim source copied from scratch/next-leaf-gap-v1938/IKeyFrame.v10.0.0.cs; upstream fetched there on 2026-10-18.
-Production preserves three repository copyright lines and upstream MIT attribution; namespace/docs adapted to strict product style.
-Frozen v1711 worklist row copied unchanged from scratch/next-leaf-gap-v1938/frozen-workitem.json.
-Fixture adapted from validation/EasingFunctionContractParityV1912, including eight-assembly closure guard and genuine SDK hash/path checks.
-Full metadata type signatures now retain AssemblyQualifiedName to preserve KeyTime's actual owner.
-Canonical SDK extraction, builds and all execution remain pending root; no invented baseline or results.

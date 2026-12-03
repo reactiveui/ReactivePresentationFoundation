@@ -1,6 +1,0 @@
-validation/DispatcherLookup/Genuine/bin/Release/net10.0-windows/Genuine.dll: OK
-validation/DispatcherLookup/LookupTests.cs: OK
-validation/DispatcherLookup/Shared/LookupCaller.cs: OK
-validation/DispatcherLookup/records/coverage-receipt.json: OK
-validation/DispatcherLookup/records/coverage/coverage.cobertura.xml: OK
-validation/DispatcherLookup/records/focused-tests.txt: OK

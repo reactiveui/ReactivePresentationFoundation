@@ -1,5 +1,0 @@
-The fresh documentation review changed only README.md among the 126 original
-manifest entries. Root verified all 125 other entries unchanged, retained the
-original manifest as pre-documentation-evidence.sha256, and updated the README
-entry in evidence.sha256. The complete updated manifest passes sha256sum -c.
-Canonical, scope, utility source and all control evidence remain unchanged.

@@ -80,7 +80,7 @@ The audit source snapshots record the small C# public metadata,
 comparison and own-field helpers used by these local checks. Microsoft metadata
 reads are public only; private field inspection is restricted to RPF's own types.
 Microsoft bodies/reference assemblies are never executed. Strict caller commands
-are in the [portable fixture](../../../validation/PropertyChangeArgsContracts/README.md).
+are in the [portable fixture](../../../validation/COHORTS.md).
 
 No runtime algorithm, new state, benchmark, browser code or signing Python is
 introduced. This annotation-only result retains existing execution behavior and

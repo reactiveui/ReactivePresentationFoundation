@@ -1,9 +1,0 @@
-/workspace/ReactivePresentationFoundation/artifacts/duration-repeat-composed-v9/actor/PresentationCore.dll: OK
-/workspace/ReactivePresentationFoundation/artifacts/duration-repeat-composed-v9/actor/PresentationCore.pdb: OK
-validation/RepeatBehaviorValueParity/FocusedTests/bin/Release/net10.0/PresentationCore.dll: OK
-validation/RepeatBehaviorValueParity/FocusedTests/bin/Release/net10.0/PresentationCore.pdb: OK
-validation/RepeatBehaviorValueParity/FocusedTests/bin/Release/net10.0/RepeatBehaviorValueParity.Genuine.dll: OK
-src/RPF.PresentationCore/Animation/RepeatBehavior.cs: OK
-src/RPF.PresentationCore/Animation/RepeatBehaviorConverter.cs: OK
-validation/RepeatBehaviorValueParity/Genuine/Calls.cs: OK
-validation/RepeatBehaviorValueParity/Genuine/bin/Release/net10.0/RepeatBehaviorValueParity.Genuine.dll: OK

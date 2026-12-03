@@ -1,8 +1,0 @@
-{
-  "repository": "https://github.com/dotnet/wpf",
-  "tag": "v10.0.0",
-  "url": "https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Markup/XamlParseException.cs",
-  "sha256": "61598822d604ac00bbde2abf9d6fdf9c9edf0b4218aa785135baf1db4b9b7ca6",
-  "referencePack": "Microsoft.WindowsDesktop.App.Ref 10.0.13",
-  "scope": "Public and protected exception contract; internal parser integration and context formatting helpers are outside this slice. Public constructors retain messages verbatim and require no localized formatting resources."
-}

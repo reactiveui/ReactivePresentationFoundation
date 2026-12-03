@@ -1,4 +1,0 @@
-src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.dll: OK
-src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.pdb: OK
-src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.dll: OK
-src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.pdb: OK

@@ -8,4 +8,4 @@ The attribute constructor accepts only `SerializeAsAttribute`. Zero, negative va
 
 The types describe an option for designer serialization. Their presence does not imply that the RPF designer or XAML serialization pipeline consumes the attribute or implements designer serialization.
 
-Parity evidence and its scope are documented in [the validation README](../validation/DesignerSerializationOptionsParity/README.md).
+Parity evidence and its scope are documented in [the validation README](../validation/COHORTS.md).

@@ -11,7 +11,7 @@ tests and SDK tests each report zero warnings and errors. All configured analyze
 remain enabled. `reference-metadata.txt` records genuine Windows Desktop 10.0.13
 Trigger declarations; it is reference evidence, not a whole-assembly API gate.
 
-The [scope](../../../validation/TriggerSourceParityV63/README.md) describes the
+The [scope](../../../validation/COHORTS.md) describes the
 implemented contracts, callback authority and remaining limitations. These checks
 do not establish complete WPF parity, arbitrary SDK-only migration, native
 Windows/macOS execution, trigger actions, BAML or prebuilt binary compatibility.

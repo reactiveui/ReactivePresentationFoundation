@@ -1,7 +1,0 @@
-2878:        "Identity": "Ink/GestureRecognitionResult.cs",
-2879:        "FullPath": "/workspace/scratch/gesture-recognition-b7-admission-v3963/repo/src/RPF.PresentationCore/Ink/GestureRecognitionResult.cs",
-2674:        "Identity": "GestureRecognitionResultTests.cs",
-2675:        "FullPath": "/workspace/scratch/gesture-recognition-b7-admission-v3963/repo/tests/RPF.Presentation.Tests/GestureRecognitionResultTests.cs",
-24:        "Identity": "../../../tests/RPF.Presentation.Tests/GestureRecognitionResultTests.cs",
-25:        "Link": "GestureRecognitionResultTests.cs",
-26:        "FullPath": "/workspace/scratch/gesture-recognition-b7-admission-v3963/repo/tests/RPF.Presentation.Tests/GestureRecognitionResultTests.cs",

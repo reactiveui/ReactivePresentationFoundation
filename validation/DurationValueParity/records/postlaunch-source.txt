@@ -1,3 +1,0 @@
-src/RPF.PresentationCore/Duration.cs: OK
-src/RPF.PresentationCore/DurationConverter.cs: OK
-validation/DurationValueParity/Genuine/bin/Release/net10.0/DurationValueParity.Genuine.dll: OK

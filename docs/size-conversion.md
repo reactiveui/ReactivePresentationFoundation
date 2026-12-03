@@ -10,11 +10,11 @@ RPF retains `Size.Deconstruct(out double width, out double height)` for source c
 
 ## Frozen validation evidence
 
-The independent root review dated 2026-10-16 used the composed v15 actor. Its [retained records](../validation/SizeConversionParity/records/root-final/) show:
+The independent root review dated 2026-10-16 used the composed v15 actor. Its [retained records](../validation/COHORTS.md) show:
 
 - Three focused tests passed, comparing all 848 genuine public WindowsBase observations exactly through a canonical typed caller.
 - One unfiltered actual-DLL Cobertura collection covered 21/21 executable lines and 18/18 branches in the complete changed `Size.Parse` and explicit `IFormattable` spans, plus both complete existing converter files.
 - Converter/serializer metadata comparison passed. The separate full declaration comparison retains the `Deconstruct` difference.
 - An independent C# launcher bound original and runner-copy SHA-256 values, MVIDs and paths before collection; runtime tests checked loaded paths/MVIDs, and the restoration receipt verified exact original and runner DLL/PDB/caller hashes afterward.
 
-The [validation README](../validation/SizeConversionParity/README.md) records the actor/source/caller identity, replay procedure and historical failures. These are portable managed observations on Linux. They do not establish Windows rendering, native integration, every target framework, or complete WPF/`Size` parity.
+The [validation README](../validation/COHORTS.md) records the actor/source/caller identity, replay procedure and historical failures. These are portable managed observations on Linux. They do not establish Windows rendering, native integration, every target framework, or complete WPF/`Size` parity.

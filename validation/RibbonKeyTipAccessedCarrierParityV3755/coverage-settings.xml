@@ -1,7 +1,0 @@
-<Configuration>
-  <CodeCoverage>
-    <ModulePaths>
-      <Include><ModulePath>.*System\.Windows\.Controls\.Ribbon\.dll$</ModulePath></Include>
-    </ModulePaths>
-  </CodeCoverage>
-</Configuration>

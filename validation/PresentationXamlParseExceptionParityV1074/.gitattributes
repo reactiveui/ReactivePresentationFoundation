@@ -1,3 +1,0 @@
-# Retain canonical upstream source bytes, including original whitespace.
-source/** -text -whitespace
-Guidance/** -text -whitespace

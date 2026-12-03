@@ -26,7 +26,7 @@ regression rerun passed **13/14** because an older test still required all four
 selected methods to be nonvirtual. That expectation predates `IInputElement`
 implementation. The corrected assertion checks the genuine flags; its fresh
 strict build and **14/14** rerun passed. See the
-[new validation record](../validation/RoutedEventDispatchV3152/README.md).
+[new validation record](../validation/COHORTS.md).
 These focused results do not imply whole-product coverage or native Windows
 behavioral equivalence.
 
@@ -40,4 +40,4 @@ and nonvirtual. Every selected reference parameter has `Unknown` read/write
 nullability. This selected comparison does not claim complete `IInputElement`
 compatibility or whole-type metadata equivalence.
 
-An unchanged caller compiled against the genuine references executes against the actual product DLL. Native Windows PresentationCore execution is blocked on this Linux host; reference method bodies were not executed or inspected. The build, dependency pins, raw coverage and reproduction instructions are in the [validation record](../validation/ContentElementRouting/README.md).
+An unchanged caller compiled against the genuine references executes against the actual product DLL. Native Windows PresentationCore execution is blocked on this Linux host; reference method bodies were not executed or inspected. The build, dependency pins, raw coverage and reproduction instructions are in the [validation record](../validation/COHORTS.md).

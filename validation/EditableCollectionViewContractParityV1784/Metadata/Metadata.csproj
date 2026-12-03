@@ -1,4 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net11.0</TargetFramework><RuntimeFrameworkVersion>11.0.0-rc.2.26504.105</RuntimeFrameworkVersion></PropertyGroup>
-  <ItemGroup><Reference Include="System.Reflection.MetadataLoadContext"><HintPath>$(MSBuildSDKsPath)/../System.Reflection.MetadataLoadContext.dll</HintPath></Reference></ItemGroup>
-</Project>

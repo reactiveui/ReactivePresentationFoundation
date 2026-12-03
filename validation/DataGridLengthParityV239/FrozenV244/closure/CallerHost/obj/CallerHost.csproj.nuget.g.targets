@@ -1,9 +1,0 @@
-﻿<?xml version="1.0" encoding="utf-8" standalone="no"?>
-<Project ToolsVersion="14.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <ImportGroup Condition=" '$(ExcludeRestorePackageImports)' != 'true' ">
-    <Import Project="$(NuGetPackageRoot)/stylesharp.analyzers/5.1.4/buildTransitive/StyleSharp.Analyzers.targets" Condition="Exists('$(NuGetPackageRoot)/stylesharp.analyzers/5.1.4/buildTransitive/StyleSharp.Analyzers.targets')" />
-    <Import Project="$(NuGetPackageRoot)/securitysharp.analyzers/5.1.4/buildTransitive/SecuritySharp.Analyzers.targets" Condition="Exists('$(NuGetPackageRoot)/securitysharp.analyzers/5.1.4/buildTransitive/SecuritySharp.Analyzers.targets')" />
-    <Import Project="$(NuGetPackageRoot)/performancesharp.analyzers/5.1.4/buildTransitive/PerformanceSharp.Analyzers.targets" Condition="Exists('$(NuGetPackageRoot)/performancesharp.analyzers/5.1.4/buildTransitive/PerformanceSharp.Analyzers.targets')" />
-    <Import Project="$(NuGetPackageRoot)/minver/8.0.0/build/MinVer.targets" Condition="Exists('$(NuGetPackageRoot)/minver/8.0.0/build/MinVer.targets')" />
-  </ImportGroup>
-</Project>

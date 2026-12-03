@@ -1,5 +1,0 @@
-<Project>
-  <Target Name="RemovePlatformWindowsBase" BeforeTargets="ResolveAssemblyReferences" DependsOnTargets="ResolveTargetingPackAssets;ResolveLockFileReferences">
-    <ItemGroup><Reference Remove="@(Reference)" Condition="'%(Reference.Filename)' == 'WindowsBase' And ('%(Reference.NuGetPackageId)' == 'Microsoft.NETCore.App.Ref' Or $([System.String]::Copy('%(Reference.RootDir)%(Reference.Directory)').ToLowerInvariant().Contains('microsoft.netcore.app.ref')))" /></ItemGroup>
-  </Target>
-</Project>

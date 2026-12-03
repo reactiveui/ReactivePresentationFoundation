@@ -2,7 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 // Adapted from dotnet/wpf v10.0.0; retained source and provenance:
-// validation/PrintDialogExceptionParityV1040/source.
+// validation/COHORTS.md (cohort PrintDialogExceptionParityV1040); license: third-party/dotnet-wpf/LICENSE.TXT.
 namespace System.Windows.Controls;
 
 #nullable disable annotations

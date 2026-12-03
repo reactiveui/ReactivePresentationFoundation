@@ -17,9 +17,9 @@ EventHandler<DownloadProgressEventArgs> handler = (sender, args) =>
 
 This example declares a standard `EventHandler<TEventArgs>` handler; it does not establish an event or a producer in this implementation. Consumers do not construct these arguments through a public API.
 
-The implementation follows the [retained dotnet/wpf v10.0.0 source](../validation/DownloadProgressEventArgsParityV1676/Guidance/DownloadProgressEventArgs.cs.txt), with its [retained MIT license](../validation/DownloadProgressEventArgsParityV1676/Guidance/LICENSE.TXT). Although the official XML wording describes a percentage range, the retained implementation stores every integer unchanged.
+The implementation follows the [retained dotnet/wpf v10.0.0 source](../validation/COHORTS.md), with its [retained MIT license](../validation/COHORTS.md). Although the official XML wording describes a percentage range, the retained implementation stores every integer unchanged.
 
-The [validation fixture](../validation/DownloadProgressEventArgsParityV1676/README.md) uses reflected internal construction only as standalone fixture setup. Its genuine-reference caller reads supplied arguments through the public getter; reflection is not a consumer construction API. Accepted verification is recorded in the joint dossier below.
+The [validation fixture](../validation/COHORTS.md) uses reflected internal construction only as standalone fixture setup. Its genuine-reference caller reads supplied arguments through the public getter; reflection is not a consumer construction API. Accepted verification is recorded in the joint dossier below.
 
 This scope covers the standalone event-data class only. It does not provide an actual download, bitmap loader, event producer, delivery behavior, or native/Windows runtime parity evidence.
 

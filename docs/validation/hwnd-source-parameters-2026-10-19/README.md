@@ -4,7 +4,7 @@
 
 This record accepts the passive public `System.Windows.Interop.HwndSourceParameters` struct in physical `PresentationCore`, using the repository's existing generated `HwndSourceHook`. It covers managed construction, defaults, mutation, delegate storage and direct invocation, equality, public metadata, package delivery, and the exact-base replay described below.
 
-The accepted product source is [`HwndSourceParameters.cs`](../../../src/RPF.PresentationCore/HwndSourceParameters.cs). The focused repository tests are [`HwndSourceParametersTests.cs`](../../../tests/RPF.Presentation.Tests/HwndSourceParametersTests.cs), and the retained focused project is [`FocusedTests.csproj`](../../../validation/HwndSourceParametersParityV3978/FocusedTests/FocusedTests.csproj). The [consumer guide](../../hwnd-source-parameters.md) describes the usable contract and platform boundary.
+The accepted product source is [`HwndSourceParameters.cs`](../../../src/RPF.PresentationCore/HwndSourceParameters.cs). The focused repository tests are [`HwndSourceParametersTests.cs`](../../../tests/RPF.Presentation.Tests/HwndSourceParametersTests.cs), and the retained focused project is [`FocusedTests.csproj`](../../../validation/COHORTS.md). The [consumer guide](../../hwnd-source-parameters.md) describes the usable contract and platform boundary.
 
 ## Authority and ownership
 

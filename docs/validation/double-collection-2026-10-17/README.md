@@ -93,8 +93,8 @@ retained actor/caller, genuine runtime, reference packs, SDKs and dependencies.
 The raw coverage report is retained compressed without changing its uncompressed
 bytes; its SHA256 is recorded in the gate and original-run manifest.
 
-Follow the [harness README](../../../validation/DoubleCollectionParityV778/README.md)
-and [isolated host instructions](../../../validation/CollectionActorHostV796/README.md)
+Follow the [harness README](../../../validation/COHORTS.md)
+and [isolated host instructions](../../../validation/COHORTS.md)
 using fresh external directories. These recipes are not re-executed results.
 Verify capsule bytes with `sha256sum -c SHA256SUMS` inside this directory; verify
 live product source with `sha256sum -c docs/validation/double-collection-2026-10-17/inputs/product-sources.sha256`

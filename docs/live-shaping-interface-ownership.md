@@ -74,10 +74,10 @@ source acceptance from these frozen results. The
 [retained evidence](validation/live-shaping-owner-2026-10-18/README.md) includes
 a final replay with both callers' DLL/PDB hashes sealed before execution and
 verified afterward, plus refreshed C# metadata verification. The
-[single-interface fixture](../validation/LiveShapingOwnerParityV1855/README.md)
+[single-interface fixture](../validation/COHORTS.md)
 describes the checks and their limits.
 
-The [historical combined parity record](../validation/CollectionViewInterfacesParity/README.md)
+The [historical combined parity record](../validation/COHORTS.md)
 and frozen `records/root-v34` packet retain their original identities, MVIDs,
 hashes and results. Their prelaunch manifest is dated **2026-10-16 UTC**.
 They normalized canonical WindowsBase ownership to physical `RPF.WindowsBase`

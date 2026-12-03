@@ -1,6 +1,0 @@
-validation/XamlNodePipelineParity/Oracle/bin/Release/net10.0/Oracle.dll: OK
-validation/XamlNodePipelineParity/Oracle/bin/Release/net10.0/Oracle.pdb: OK
-validation/XamlNodePipelineParity/records/frozen-caller/Oracle.deps.json: OK
-validation/XamlNodePipelineParity/records/frozen-caller/Oracle.dll.gz: OK
-validation/XamlNodePipelineParity/records/frozen-caller/Oracle.pdb.gz: OK
-validation/XamlNodePipelineParity/records/frozen-caller/Oracle.runtimeconfig.json: OK

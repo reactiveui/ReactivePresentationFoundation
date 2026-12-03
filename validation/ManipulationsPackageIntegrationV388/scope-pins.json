@@ -1,8 +1,0 @@
-{
-  "Sources": {
-    "tools/InspectPackages.cs": "2230A91BE2E64D18768E47F01C701198D65C725ABB419B20E1BBBEFA6DCF7E46",
-    "tools/Release.cs": "F26C00AB887E4186E87204427D315B24A734B9AC1E5FFC6B46F42981B705382B"
-  },
-  "ManifestSha256": "0157BBE7CAE3B5003E8A58832A38D74FF2497C444AF5C0BE16E2EC6E06B73672",
-  "Scope": "Whole ManipulationsPackageInspector.Validate, whole ManagedAssemblyInspector.ValidateManipulations and IsSupportedAssemblyName, inserted managed-owner and supported-name branches and call, all package-set edits and whole Release.OwnedPayload and IsCanonicalManagedPayload. Root must independently reconcile with the final baseline diff before collection."
-}

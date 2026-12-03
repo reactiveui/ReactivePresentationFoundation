@@ -1,2 +1,0 @@
-Lines: 68/68; branches: 48/48; minimum: 98%; PASS
-/workspace/ReactivePresentationFoundation/validation/HandledEventRouting/records/changed-coverage.json

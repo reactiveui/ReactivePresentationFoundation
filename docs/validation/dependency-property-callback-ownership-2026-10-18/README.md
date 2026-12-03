@@ -1,6 +1,6 @@
 # Dependency-property callback ownership evidence — 2026-10-18
 
-The integrated `src/RPF.WindowsBase/DependencyProperty.cs` is byte-identical to strict-refactor v2088 and the tested frozen recovery-v2094 source: SHA-256 `4efb718875fa54bbcf9d4d569cb30a245d699cca66978723a1d1d079051841bd`. The [user guide](../../dependency-property-callback-ownership.md) documents ordinary original-owner callbacks, attached global callbacks and actual-base virtual merging, with the retained RPF timing differences below. The [public replay fixture](../../../validation/DependencyPropertyCallbackOwnershipParityV2083/README.md) contains focused tests and the separate official-reference consumer/host sources.
+The integrated `src/RPF.WindowsBase/DependencyProperty.cs` is byte-identical to strict-refactor v2088 and the tested frozen recovery-v2094 source: SHA-256 `4efb718875fa54bbcf9d4d569cb30a245d699cca66978723a1d1d079051841bd`. The [user guide](../../dependency-property-callback-ownership.md) documents ordinary original-owner callbacks, attached global callbacks and actual-base virtual merging, with the retained RPF timing differences below. The [public replay fixture](../../../validation/COHORTS.md) contains focused tests and the separate official-reference consumer/host sources.
 
 ## Results and identities
 

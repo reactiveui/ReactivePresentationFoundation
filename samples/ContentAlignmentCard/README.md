@@ -4,7 +4,7 @@
 
 The XAML and code-behind are unchanged between the Windows WPF and portable SDK paths. Resolve an actual `RPF.Sdk` package version through a versioned SDK declaration and configure its feed, then build `ContentAlignmentCard.csproj` using `RPFBackend=Portable`. This library has no application entry point. On Windows, the SDK's Windows WPF path uses Microsoft's installed desktop tooling.
 
-The checked-in `validation/ContentAlignmentFixture` directly runs the current compiler against this same XAML and compiles this same code-behind against project references. It observes actual generated literals, style setters, template bindings, routed click handlers and resulting arrangement without requiring a packaged SDK. Its Linux result does not establish packaged SDK, native window, Windows/macOS or Microsoft WPF execution.
+The checked-in `validation/COHORTS.md (cohort ContentAlignmentFixture); license: third-party/dotnet-wpf/LICENSE.TXT` directly runs the current compiler against this same XAML and compiles this same code-behind against project references. It observes actual generated literals, style setters, template bindings, routed click handlers and resulting arrangement without requiring a packaged SDK. Its Linux result does not establish packaged SDK, native window, Windows/macOS or Microsoft WPF execution.
 
 See [content alignment](../../docs/content-alignment.md) for precedence and scope.
 

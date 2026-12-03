@@ -1,20 +1,12 @@
-# Validation sources and history
+# Validation
 
-For a repeatable Fedora 45 KDE test machine, start with the [Windows WSL2 setup guide](../docs/fedora-wsl2-setup.md). It covers fresh installation and checksum-verified reference-image replication across Windows hosts.
+Completed validation work is recorded in the [catalog](COHORTS.md): one row per cohort with what it checked, where a longer record exists, and the commit to recover its sources from. The harness folders of completed cohorts are not kept in the working tree; they are in the Git history. Read the catalog before starting new validation so that work already done is not repeated.
 
-The [catalog](COHORTS.md) maps all 550 original cohorts to retained guides and archived records. Executable sources, projects, scripts, source extracts, licenses, compressed actors and binary fixtures remain loose.
+What remains in this folder:
 
-Current disk and source-protection results are recorded in [cleanup](current/cleanup.md). Current retest evidence is recorded in [Windows](current/windows.md), [Linux](current/linux.md) and [Fedora KDE WSL2 setup](current/wsl2.md). These receipts distinguish completed tests, failures, skips and remaining work from historical results.
+- [COHORTS.md](COHORTS.md): the catalog, and the rules for adding to it.
+- [current/](current/): the summaries of the last full retest: [cleanup](current/cleanup.md), [Windows](current/windows.md), [Linux](current/linux.md) and [Fedora KDE WSL2 setup](current/wsl2.md). They distinguish completed tests, failures, skips and remaining work.
+- Folders that a test project, a library project, a workflow or a script still uses (oracle sources and fixtures compiled into `tests/`, bitmap and font fixtures, the Windows capture workflow), and the Native AOT publish fixtures (`*Aot`), which are run again when the code they cover changes. The catalog lists each with its purpose.
+- `wsl2/`, `SetupWsl2.sh`, `ConfigureWsl2.sh`, `VerifyWsl2.sh` and `RunLinuxSession.sh`: the repeatable Fedora 45 KDE test machine. Start with the [Windows WSL2 setup guide](../docs/fedora-wsl2-setup.md).
 
-`history.zip` losslessly stores 5,016 historical receipt/log files (339,754,964 original bytes; 19,300,075 archive bytes). [history-manifest.tsv](history-manifest.tsv) records original relative paths, sizes and SHA-256 values. Every member was read back and verified before removing its loose copy. 231 records with direct external path references remain loose.
-
-Restore all evidence before running historical scripts, or restore a selected cohort:
-
-```powershell
-dotnet run validation/RestoreHistory.cs
-dotnet run validation/RestoreHistory.cs -- GeneratedPageNames
-```
-
-Restoration rejects unsafe member paths, linked directories/files, checksum mismatches and overwriting differing files. Matching files remain unchanged. Restored historical files appear as untracked files; keep new results under ignored `artifacts/`.
-
-Historical scripts may require original frozen actors and `/workspace` toolchains. PASS/HOLD/failure observations refer to their original source commits and environments. They establish scoped evidence, not complete WPF, native AOT, rendering or platform support. Current acceptance requires freshly built tests and explicit platform probes. Reusable source-backed entry points include [GeneratedPageNames](GeneratedPageNames/README.md), [CollectionViewWorkspaceSample](CollectionViewWorkspaceSample/README.md), [Viewport3DParitySample](Viewport3DParitySample/README.md) and Windows-only [bitmap capture](BitmapWindowsCaptureV558/README.md).
+Historical PASS, HOLD and failure observations refer to their original source commits and environments. They establish scoped evidence, not complete WPF, Native AOT, rendering or platform support. Current acceptance requires freshly built tests and explicit platform probes; keep new results under the ignored `artifacts/` folder.

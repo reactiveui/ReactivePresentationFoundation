@@ -40,4 +40,4 @@ The historical root rerun against the frozen v7 actor recorded **8/8 passed**. T
 
 Historical v7 strict product builds passed with zero warnings and zero errors: PresentationCore in **32.30 seconds**, PresentationFramework in **63.86 seconds**. Frozen PresentationCore SHA-256: `6c774a5a4fc50f6a0e183e8f92968b287fef2ad346a16d85f16ec28dd31454b8`; MVID: `59f8436c-7bef-4a7b-91da-239f31eb8219`.
 
-See the [historical converter validation guide](../validation/FontStretchConverter/README.md) for retained v7 receipts. The [current value-family validation guide](../validation/FontStretchValueParity/README.md) documents the v8 actor and reproduction entry point; the older converter rerun remains tied to its v7 source/caller freeze.
+See the [historical converter validation guide](../validation/COHORTS.md) for retained v7 receipts. The [current value-family validation guide](../validation/COHORTS.md) documents the v8 actor and reproduction entry point; the older converter rerun remains tied to its v7 source/caller freeze.

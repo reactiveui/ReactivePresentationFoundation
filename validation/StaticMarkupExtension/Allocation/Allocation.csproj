@@ -1,4 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><UseWPF>true</UseWPF><EnableWindowsTargeting>true</EnableWindowsTargeting><RuntimeFrameworkVersion>10.0.13</RuntimeFrameworkVersion></PropertyGroup>
-  <ItemGroup><Compile Include="Probe.cs"/></ItemGroup>
-</Project>

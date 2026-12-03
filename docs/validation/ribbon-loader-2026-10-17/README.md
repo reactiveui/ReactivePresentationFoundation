@@ -16,4 +16,4 @@ The root also recorded a v354 postcommit read-only Pack guard pass at HEAD `5460
 
 One unfiltered TUnit test invokes public `WpfCompatibilityHost.Run` for the loader cases. The observations exercise the new Ribbon owner and canonical identity, local application-context selection and Default isolation, the existing names and extensions, framework fallback, unknown names, missing-known-owner failures, and same-length near misses. They are evidence for the scoped predicate behavior only.
 
-The root validation entry point is [`validation/RibbonLoaderActualV320/README.md`](../../../validation/RibbonLoaderActualV320/README.md). SHA-256 checksums for each file in this archive, including this README, are listed in `SHA256SUMS` relative to this directory.
+The root validation entry point is [`validation/RibbonLoaderActualV320/README.md`](../../../validation/COHORTS.md). SHA-256 checksums for each file in this archive, including this README, are listed in `SHA256SUMS` relative to this directory.

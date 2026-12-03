@@ -18,4 +18,4 @@ The final current-runtime SDK suite passed 467 tests, including 24 new execution
 
 Capturing/acquiring a block costs generated code space and stack locals. The representative two-entry InitializeComponent grew from 270 to 325 IL bytes, 8 to 10 locals, and 4 to 5 exception regions. The empty method stayed 75 bytes/2 locals/2 regions, and the template content factory stayed 100 bytes/4 locals/2 regions. Raw field rows for the generated fixture were unchanged. These measurements inspect only independently authored generated code, not Microsoft implementation bodies or semantic IL equivalence.
 
-Compact receipts and qualifications: [validation](validation/xaml-resources-initialization/README.md). Reusable actual-SDK caller and observer: [fixture](../validation/ResourcesPropertyInitialization/README.md).
+Compact receipts and qualifications: [validation](validation/xaml-resources-initialization/README.md). Reusable actual-SDK caller and observer: [fixture](../validation/COHORTS.md).

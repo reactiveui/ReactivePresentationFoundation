@@ -1,9 +1,0 @@
-<Project>
-  <PropertyGroup>
-    <BaseIntermediateOutputPath>/tmp/rpf-routed-command/obj/$(MSBuildProjectName)/</BaseIntermediateOutputPath>
-    <BaseOutputPath>/tmp/rpf-routed-command/bin/$(MSBuildProjectName)/</BaseOutputPath>
-    <DefaultItemExcludes>$(DefaultItemExcludes);$(MSBuildProjectDirectory)/obj/**;$(MSBuildProjectDirectory)/bin/**</DefaultItemExcludes>
-    <MinVerSkip>true</MinVerSkip>
-    <RPFWpfGeneratorRoot>/tmp/rpf-routed-command/generators</RPFWpfGeneratorRoot>
-  </PropertyGroup>
-</Project>

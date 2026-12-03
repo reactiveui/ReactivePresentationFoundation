@@ -12,7 +12,7 @@ The fixed observer `364de8e213f5ceaee3a774b178c2085e8c811aa724c3439eb354e86669b4
 
 `candidate-audit-inputs.json` binds exact assembly guards; `candidate-audit-execution.json` records the manifest hash and public-metadata-only scanner execution. Getter snapshots compare exact selected public declaration rows; they are not full dictionary parity certification. Product manifests cover the six actual assembly families (DLL/PDB/XML). First actor/source hashes are retained. Raw validation results include failures intentionally; inspect their purpose rather than counting every false status as a regression.
 
-Build/replay commands: [fixture README](../../../validation/ResourceDictionaryCollections/README.md), [measurement README](../../../benchmarks/ResourceDictionaryCollections.Measurements/README.md). Remaining API work and desktop-platform limitations remain in [the feature guide](../../resource-dictionary-collections.md).
+Build/replay commands: [fixture README](../../../validation/COHORTS.md), [measurement README](../../../benchmarks/ResourceDictionaryCollections.Measurements/README.md). Remaining API work and desktop-platform limitations remain in [the feature guide](../../resource-dictionary-collections.md).
 
 ## Managed regression checks
 

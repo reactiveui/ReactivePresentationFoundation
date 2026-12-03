@@ -70,7 +70,7 @@ short-circuit order. The internal virtual `VerifyOnlySerializableTypes()` has
 an empty base body. Their accessibility is preserved alongside both internal
 constructors and the internal abstract property-enumeration slot.
 
-The [contract validation proposal](../validation/MarkupPrimitivesContractParityV1859/README.md)
+The [contract validation proposal](../validation/COHORTS.md)
 retains official WPF v10.0.0 source and Microsoft WindowsDesktop 10.0.13 reference
 metadata. The canonical owner is `WindowsBase, Version=10.0.0.0,
 Culture=neutral, PublicKeyToken=31bf3856ad364e35`.

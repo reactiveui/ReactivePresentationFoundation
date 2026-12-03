@@ -1,6 +1,0 @@
-<Window x:Class="RelativeSourceValidation.InvalidTypeExtensionNamespace"
- xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
- xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- xmlns:local="clr-namespace:RelativeSourceValidation">
- <Border Height="{Binding Width, RelativeSource={RelativeSource FindAncestor, AncestorType={local:Type Border}}}"/>
-</Window>

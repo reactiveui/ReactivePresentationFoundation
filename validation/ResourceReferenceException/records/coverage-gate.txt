@@ -1,2 +1,0 @@
-Lines: 16/16; branches: 6/6; minimum: 98%; PASS
-/workspace/ReactivePresentationFoundation/validation/ResourceReferenceException/records/changed-coverage.json

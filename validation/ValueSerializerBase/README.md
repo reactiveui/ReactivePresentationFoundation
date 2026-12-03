@@ -1,7 +1,0 @@
-# ValueSerializer base validation sources
-
-Genuine and SourceSdk include exactly the same Shared/Calls.cs. Entries are Control, Defaults, Helpers, Conversions, NullDestination, ExtensibilityAndIdentity and Run on ValueSerializerBaseContracts.Calls. Genuine targets public WPF references. SourceSdk imports this checkout's actual RPF SDK, with six explicit coherent-product references/Private=false. Build with CandidateRuntimeDirectory and a GLOBAL RPFCompilerPath pointing at the full current compiler DLL. Nullable/warnings-as-errors remain enabled. The relocated project files are source transport and have not been rebuilt here; original own frozen caller images are supplied separately as .bin, never Microsoft binaries.
-
-Audit is a narrow own-before/after symbolic metadata/body witness, requiring CecilLibraryPath for Mono.Cecil0.11.6. Check the product guards and pass only the recorded OWN beforeStatic1d and afterC5 implementations; do not pass Microsoft assemblies. Oracle45 and FormatFive contain the reviewed public-only witness sources. Their runner paths/verified official acquisition/expected file ledger are preserved historical prerequisites; execution requires separate provenance/source review and new frozen outputs. They neither download Microsoft files nor supply a general serializer/schema implementation.
-
-The linked docs/validation/value-serializer-base receipt records actual commands/epochs via original ignored build logs and input/hash manifests, all test outcomes, original negative evidence and native-platform limits.

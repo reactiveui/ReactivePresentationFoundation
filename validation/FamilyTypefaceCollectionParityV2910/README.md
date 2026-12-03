@@ -1,9 +1,0 @@
-# FamilyTypefaceCollection public source packet
-
-This source/text-only packet accompanies `docs/family-typeface-collection.md` and `docs/validation/family-typeface-collection-2026-10-18/README.md`. Authority is dotnet/wpf v10.0.13, immutable commit `4726a1a94599e1c2aa090f5326e2ca930f016c7d`, under its MIT license. Original source/resource/license hashes and genuine metadata provenance are retained in the dossier and accepted shared archive.
-
-The canonical portable cohort passes 13 behavior tests, 174 genuine-reference caller checks, 16 closure controls, 11 caller controls and complete two-file coverage: 131/131 lines and 46/46 branches. Raw metadata and the one-observed-attribute qualified supplement pass within their documented limits. These are Linux portable observations and genuine metadata/SDK compilation, not genuine Windows WPF runtime observations.
-
-Source is installed in main. Actual final main strict build passes (zero warnings/errors; 82.8695389 s process, 82.57 s MSBuild). Focused actual-main map tests pass 8/8 (471 ms test, 0.8648497 s process) and collection tests pass 13/13 (466 ms test, 0.7908276 s process), from `/tmp/family-main-artifacts-v2772/bin/RPF.Presentation.Tests/release_net10.0`. Receipts: `/tmp/font-main-v2913-tests-build`, `/tmp/font-main-v2917-map-tests` and `/tmp/font-main-v2918-collection-tests`. Main source/output context binding, archive checks and independent review V2955 pass. The shared acceptance record identifies the archive and distinguishes its immutable preseal snapshots from this later status.
-
-The real internal mutable constructor is retained; no public construction or FontFamily producer is added. Native readonly construction/materialization/guards remain omitted together pending real Typeface metrics production. Font discovery/loading, shaping, layout, rendering and full nonpublic ABI/layout parity remain outside scope.

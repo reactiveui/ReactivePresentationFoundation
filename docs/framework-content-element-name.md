@@ -40,7 +40,7 @@ explicit aliases, and dispatcher access. The genuine-reference caller under
 `validation/FrameworkContentElementName` compiles against Microsoft WPF public
 reference declarations and exercises the same field and accessors on RPF.
 Microsoft implementation assemblies are not inspected or executed.
-The [recorded checks](../validation/FrameworkContentElementName/README.md) include
+The [recorded checks](../validation/COHORTS.md) include
 six focused tests, 1,887 passing Presentation tests, and an unchanged genuine
 caller that moves from `MissingFieldException` to success on the updated products.
 

@@ -1,9 +1,0 @@
-API: Dispatcher.BeginInvokeShutdown(DispatcherPriority).
-Before editing, rg found no occurrence in src or schema. baseline-absence.txt records git grep at product-base.txt (empty, status 1).
-Exact Microsoft.WindowsDesktop.App.Ref 10.0.13 metadata and XML were read without implementation inspection.
-The only parameter is a nonnullable value type enum; return is void. Reference-type effective NRT annotations do not apply to either position.
-Product policy: queue shutdown through existing BeginInvoke, ValidatePriority accepts Inactive and rejects values outside Inactive..Send with InvalidEnumArgumentException("priority"). Existing queue rejection after shutdown is preserved. Queued callback invokes existing InvokeShutdown on the owner, including lifetime protection and exception routing.
-No Microsoft implementation bodies were inspected. The official native user32 dispatcher path is unavailable on Linux; no native runtime equivalence is claimed.
-Module/DispatcherObject.g.cs is the exact final generated System.Windows.Threading namespace segment from src/RPF.WindowsBase/obj/Release/net10.0/WpfEventApi.g.cs, starting line 477. It retains real generated dispatcher ownership behavior, not a test stub. Product module imports repository root Directory.Build.props and targets with no warning or analyzer relaxation.
-Coverage manifest includes the entire new handwritten product source. Focused validation tooling uses its local relaxed props; the product module explicitly imports strict root props and targets.
-Final actual product tests use a dedicated frozen actor and dedicated focused bin/obj paths. The focused project disables default None items and candidate assembly search so nested isolated Module/bin DLLs cannot override the explicit actual actor HintPath. Pre-run DLL/PDB hashes identify the actor actually copied into the execution directory. Earlier isolated receipts are retained separately with isolated prefixes.

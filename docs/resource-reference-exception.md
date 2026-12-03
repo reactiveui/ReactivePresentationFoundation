@@ -27,7 +27,7 @@ reference-valued declarations and the two public lookup signatures have effectiv
 nullable state `Unknown` (oblivious); this is an annotation contract, not a
 promise of non-null results or acceptance of null lookup keys.
 
-[The validation record](../validation/ResourceReferenceException/README.md)
+[The validation record](../validation/COHORTS.md)
 documents five focused tests, unchanged official-reference caller execution,
 strict product build receipts, full changed-code coverage, and the official
 managed exception comparison. The official exception runtime probe used 10.0.12;

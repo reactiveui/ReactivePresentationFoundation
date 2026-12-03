@@ -68,6 +68,6 @@ registry capture; see the separately validated current
 [class-handler APIs and delivery](class-event-handlers.md). Generated event
 registration remains future work.
 
-See the [validation record](../validation/RoutedEventRegistry/README.md) for
+See the [validation record](../validation/COHORTS.md) for
 coverage, provenance and reproduction commands, and
 [handled-event routing](handled-event-routing.md) for instance delivery behavior.

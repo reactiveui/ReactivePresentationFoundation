@@ -1,6 +1,0 @@
-Directory.Build.props: OK
-Directory.Build.targets: OK
-Directory.Packages.props: OK
-global.json: OK
-.editorconfig: OK
-schema/wpf-events.json: OK

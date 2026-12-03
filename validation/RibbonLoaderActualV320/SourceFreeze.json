@@ -1,8 +1,0 @@
-{
-  "baseline": "c7e269c8373cd2f6a498ff1505fd42673c42209f",
-  "loader": "src/RPF.Wpf.Compatibility/CompatibilityLoadContext.cs",
-  "sha256": "FA70A70BB59D8F2AA892154233E0554F1D6C181E8836C24E35919C6BC096D2C4",
-  "textualChangedLines": [55],
-  "executableExpression": { "start": 55, "end": 57 },
-  "status": "SOURCE ONLY; root must build, collect once unfiltered, inspect PDB branch ownership and run both coverage thresholds"
-}

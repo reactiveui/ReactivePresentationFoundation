@@ -4,7 +4,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 // Adapted from dotnet/wpf v10.0.0 BitmapSizeOptions.cs; source provenance is
-// retained in validation/BitmapSizeOptionsParityV552/Guidance/upstream-source.json.
+// retained in validation/COHORTS.md (cohort BitmapSizeOptionsParityV552); license: third-party/dotnet-wpf/LICENSE.TXT.
 
 #nullable disable
 

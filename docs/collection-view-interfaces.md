@@ -37,7 +37,7 @@ dispatch; it supplies no RPF storage, behavior, or live-view engine. Therefore
 interface code coverage is not applicable, rather than zero percent coverage
 or a 100 percent result over zero methods.
 
-The [parity record](../validation/CollectionViewInterfacesParity/README.md)
+The [parity record](../validation/COHORTS.md)
 documents the genuine-reference caller, metadata comparison and PE/PDB proof.
 Canonical metadata identifies WindowsBase as the owner. The frozen historical
 packet, whose prelaunch manifest is dated **2026-10-16 UTC**, describes the

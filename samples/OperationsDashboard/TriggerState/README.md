@@ -10,7 +10,7 @@ This dashboard workspace uses ordinary WPF XAML and C# for Microsoft WPF and Por
 - a `ControlTemplate` property trigger that addresses a named template child;
 - template namescope lookup through `ControlTemplate.FindName`.
 
-Build or run the Operations Dashboard with `-p:RPFBackend=WindowsWpf` for Microsoft WPF on Windows, or `-p:RPFBackend=Portable` for packaged RPF on Windows and Linux. The source-backed wrapper in `validation/TriggerStateParitySample/SourceSdk` compiles the dashboard workspace against the current runtime projects.
+Build or run the Operations Dashboard with `-p:RPFBackend=WindowsWpf` for Microsoft WPF on Windows, or `-p:RPFBackend=Portable` for packaged RPF on Windows and Linux. The source-backed wrapper in `validation/COHORTS.md (cohort TriggerStateParitySample); license: third-party/dotnet-wpf/LICENSE.TXT` compiles the dashboard workspace against the current runtime projects.
 
 Set `RPF_TRIGGER_PARITY_SCENARIO=full` before launch, or pass `--full`, to execute every transition after the Window loads. A successful final receipt reports `PASS`, `stage=6`, `state=replaced-acknowledged`, `style=True`, `bindings=True`, and `template=True`; the separate template receipt reports the disabled named target at `0.35` opacity.
 

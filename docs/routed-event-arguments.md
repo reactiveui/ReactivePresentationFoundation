@@ -93,8 +93,8 @@ content routing test had a stale method-flag assertion; its corrected rerun
 passed 14/14. See
 [RoutedEventHandlerInfo](routed-event-handler-info.md) for the public value type
 and its distinct direct-delegate path, and the
-[validation record](../validation/RoutedEventDispatchV3152/README.md).
+[validation record](../validation/COHORTS.md).
 
 See [handled-event routing](handled-event-routing.md) for eligibility, traversal
 and registration snapshots, and the
-[validation record](../validation/RoutedEventArgs/README.md) for pinned evidence.
+[validation record](../validation/COHORTS.md) for pinned evidence.

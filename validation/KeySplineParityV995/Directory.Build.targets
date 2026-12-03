@@ -1,6 +1,0 @@
-<Project>
-  <ItemGroup>
-    <EmbeddedResource Include="$(MSBuildThisFileDirectory)Guidance/Localization/Strings.resx.txt" LogicalName="KeySpline.Official.Strings.resx" WithCulture="false" />
-    <EmbeddedResource Include="$(MSBuildThisFileDirectory)Guidance/Localization/Strings.*.xlf" LogicalName="KeySpline.Official.%(Filename)%(Extension)" WithCulture="false" />
-  </ItemGroup>
-</Project>

@@ -51,7 +51,7 @@ This scope covers the public payload, delegate, and protected typed dispatch.
 The canonical internal constructor and item-info properties depend on
 `Selector`/`ItemsControl` internals and are omitted. This addition does not
 establish selection-control integration. The
-[validation harness](../validation/SelectionChangedEventArgsParityV1260/README.md)
+[validation harness](../validation/COHORTS.md)
 retains the complete canonical source and describes verification scope.
 
 The accepted recovery-v1271 cohort passed four focused tests and the official

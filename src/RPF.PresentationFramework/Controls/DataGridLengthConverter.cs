@@ -3,8 +3,8 @@
 // See the LICENSE file in the project root for full license information.
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
-// Adapted from validation/DataGridLengthParityV239/Upstream/DataGridLengthConverter.cs.
-// See validation/DataGridLengthParityV239/README.md and validation/DataGridLengthParityV239/Upstream/LICENSE.TXT.
+// Adapted from validation/COHORTS.md (cohort DataGridLengthParityV239); license: third-party/dotnet-wpf/LICENSE.TXT.
+// See validation/COHORTS.md (cohort DataGridLengthParityV239) and third-party/dotnet-wpf/LICENSE.TXT.
 using System.ComponentModel;
 using System.ComponentModel.Design.Serialization;
 using System.Globalization;

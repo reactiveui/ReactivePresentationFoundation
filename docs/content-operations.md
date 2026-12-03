@@ -16,4 +16,4 @@ The root strict composed PresentationCore build took **22.64 seconds**, with **z
 
 This feature provides parent association. Separately, [ContentElement routed-event delivery](content-element-routing.md), introduced by `a29f6f79`, now follows these associations into contiguous UIElement visual parents and rejects participating cycles before handler delivery. That delivery has its own validation evidence; it does not change the parent-association acceptance policy recorded above. The later [ContentElement keyboard focus work](content-element-focus.md) uses these associations for eligibility and reevaluates focus after a committed reparent; it retains the association acceptance policy. Inherited properties and PresentationFramework logical-tree integration remain future work.
 
-See [validation instructions and retained evidence](../validation/ContentOperations/README.md).
+See [validation instructions and retained evidence](../validation/COHORTS.md).

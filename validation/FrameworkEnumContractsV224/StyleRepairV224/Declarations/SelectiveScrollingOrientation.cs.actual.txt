@@ -1,8 +1,0 @@
-namespace System.Windows.Controls;
-public enum SelectiveScrollingOrientation
-{
-    None = 0,
-    Horizontal = 1,
-    Vertical = 2,
-    Both = 3,
-}

@@ -1,8 +1,0 @@
-{
-  "files": [
-    { "path": "src/RPF.PresentationFramework/TextChangedEventArgs.cs", "ranges": null },
-    { "path": "src/RPF.PresentationFramework/TextChange.cs", "ranges": null },
-    { "path": "src/RPF.PresentationFramework/TextBox.cs", "ranges": [{ "start": 316, "end": 330 }] },
-    { "path": "src/RPF.PresentationFramework/RichTextBox.cs", "ranges": [{ "start": 834, "end": 840 }] }
-  ]
-}

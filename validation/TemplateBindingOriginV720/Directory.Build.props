@@ -1,7 +1,0 @@
-<Project>
-  <PropertyGroup>
-    <Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors><GenerateDocumentationFile>false</GenerateDocumentationFile>
-    <EnableDefaultItems>false</EnableDefaultItems><UseSharedCompilation>false</UseSharedCompilation>
-  </PropertyGroup>
-</Project>

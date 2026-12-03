@@ -1,7 +1,0 @@
-<Project>
-  <Target Name="RequireCandidateClosure" BeforeTargets="ResolveReferences">
-    <Error Condition="'$(CandidateDir)' == ''" Text="CandidateDir is required and must contain the physical six-assembly candidate closure." />
-    <ItemGroup><CandidateAssembly Include="PresentationFramework;PresentationCore;WindowsBase;RPF.WindowsBase;RPF.Core;System.Xaml" /></ItemGroup>
-    <Error Condition="!Exists('$(CandidateDir)/%(CandidateAssembly.Identity).dll')" Text="Missing physical candidate assembly: $(CandidateDir)/%(CandidateAssembly.Identity).dll" />
-  </Target>
-</Project>

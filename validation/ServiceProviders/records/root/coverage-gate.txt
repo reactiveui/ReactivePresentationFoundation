@@ -1,2 +1,0 @@
-Lines: 9/9; branches: 6/6; minimum: 98%; PASS
-/workspace/ReactivePresentationFoundation/artifacts/service-providers-composed-v10/independent-root-review/coverage-receipt.json

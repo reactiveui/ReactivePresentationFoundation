@@ -101,7 +101,7 @@ dotnet run --project DispatcherPrivateObserver.csproj -- fixture /absolute/coher
 ```
 
 The strict source fixture remains under
-[validation/PropertyCallbackContracts](../../../validation/PropertyCallbackContracts/README.md).
+[validation/PropertyCallbackContracts](../../../validation/COHORTS.md).
 `run-current.sh.txt` records the exact historical local staging. All checks ran
 on Linux x64; native UI, Windows/macOS execution and full WPF compatibility are
 outside this bounded result. Browser, signing Python and Rust source were not

@@ -50,4 +50,4 @@ coverage receipt reports 32/32 executable lines and 22/22 branches (100% each)
 across the two new source files and selected changed guards in the existing
 dispatcher and frame files. The WindowsBase façade also builds in Release with
 strict warnings and errors. Evidence and reproduction details are in
-[the validation record](../validation/DispatcherProcessing/README.md).
+[the validation record](../validation/COHORTS.md).

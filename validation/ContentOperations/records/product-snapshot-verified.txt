@@ -1,9 +1,0 @@
-artifacts/contentoperations-product-runtime/PresentationCore.dll: OK
-artifacts/contentoperations-product-runtime/PresentationCore.pdb: OK
-artifacts/contentoperations-product-runtime/RPF.Core.dll: OK
-artifacts/contentoperations-product-runtime/RPF.Core.pdb: OK
-artifacts/contentoperations-product-runtime/RPF.WindowsBase.dll: OK
-artifacts/contentoperations-product-runtime/RPF.WindowsBase.pdb: OK
-artifacts/contentoperations-product-runtime/System.Xaml.dll: OK
-artifacts/contentoperations-product-runtime/System.Xaml.pdb: OK
-artifacts/contentoperations-product-runtime/WindowsBase.dll: OK

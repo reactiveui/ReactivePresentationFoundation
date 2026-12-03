@@ -1,2 +1,0 @@
-Lines: 131/131; branches: 78/78; minimum: 98%; PASS
-/workspace/ReactivePresentationFoundation/validation/XmlnsDictionaryParity/records/worker-actual-v55b-v1/coverage-receipt.json

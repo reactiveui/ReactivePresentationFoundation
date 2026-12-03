@@ -1,6 +1,6 @@
 # Desktop control lab
 
-The [Operations dashboard](../OperationsDashboard/README.md#interaction-lab) uses these shared XAML and C# sources to exercise nested desktop menus, repeated button actions, press/release actions, masked input, resizable grid panes and independent popup/help content. The [validation fixture](../../validation/DesktopControlLab) compiles the same sources for independent captures.
+The [Operations dashboard](../OperationsDashboard/README.md#interaction-lab) uses these shared XAML and C# sources to exercise nested desktop menus, repeated button actions, press/release actions, masked input, resizable grid panes and independent popup/help content. The [validation fixture](../../validation/COHORTS.md) compiles the same sources for independent captures.
 
 Choose **Media and 3D lab** for shared frozen geometry, camera/animation/picking commands, independent MediaElement/MediaPlayer sessions, bounded resource/layout workloads and worker-access checks. Its [guide](../../docs/desktop-media-viewport-dashboard.md) explains engine requirements, measured counter scopes, cleanup and the available local validation.
 
@@ -9,7 +9,7 @@ Choose **Media and 3D lab** for shared frozen geometry, camera/animation/picking
 For interactive use, launch the dashboard and open **Interaction lab**. Configure the local package feed and SDK resolution using the repository [setup instructions](../../README.md). The validation project uses `RPF.Sdk`; `.csproj.before` retains `Microsoft.NET.Sdk` with the same application properties and sources. To run that fixture from the repository root:
 
 ```sh
-dotnet run --project validation/DesktopControlLab/DesktopControlLab.csproj -c Release -p:RPFBackend=Portable
+dotnet run --project validation/COHORTS.md (cohort DesktopControlLab); license: third-party/dotnet-wpf/LICENSE.TXT -c Release -p:RPFBackend=Portable
 ```
 
 On Windows, select `-p:RPFBackend=WindowsWpf` for Microsoft WPF. Native popup backends have different validation coverage; see [native popup validation](../../docs/native-popups.md). Windows/macOS runtime execution of this relocated fixture remains pending.
@@ -23,7 +23,7 @@ The optional [probe](../../scripts/DesktopControlLabProbe.cs) opens the real sam
 ```sh
 mkdir -p artifacts
 RPF_SMOKE_REPORT="$PWD/artifacts/desktop-lab-report.txt" \
-  dotnet run --project validation/DesktopControlLab/DesktopControlLab.csproj -c Release \
+  dotnet run --project validation/COHORTS.md (cohort DesktopControlLab); license: third-party/dotnet-wpf/LICENSE.TXT -c Release \
   -p:RPFBackend=Portable -p:RPFAdvancedProbeSource="$PWD/scripts/DesktopControlLabProbe.cs"
 ```
 

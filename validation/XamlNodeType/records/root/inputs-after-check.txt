@@ -1,3 +1,0 @@
-artifacts/xaml-pipeline-foundations-composed-v5/actor/System.Xaml.dll: OK
-artifacts/xaml-pipeline-foundations-composed-v5/actor/System.Xaml.pdb: OK
-validation/XamlNodeType/Caller/bin/Debug/net10.0/Caller.dll: OK

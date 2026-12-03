@@ -10,7 +10,7 @@ The original genuine-reference binary passes its existing System.Xaml control be
 
 Measure003 is one immutable actor used through the real private compatibility host. Retained ConstructorArgumentAttribute construction 24 B/getter 0 B/positive 4120 B remain identical before/after. New attribute construction is 24 B for both bool values, its getter 0 B, ordinary usage reflection 600 B and positive 4120 B. Each row consumes actual values after 128 warmups over10,000 operations. The root review independently parsed the same raw private-host receipts. Ticks are diagnostic; there is no native WPF speed claim or post-only result presented as a before/after improvement.
 
-The source, helper tools and commands are in [validation/UsableDuringInitialization](../../../validation/UsableDuringInitialization/README.md). The API guide records this as a metadata prerequisite, with ResourceDictionary class attachment, initialization/URI integration and XAML schema/object-writer behavior still open.
+The source, helper tools and commands are in [validation/UsableDuringInitialization](../../../validation/COHORTS.md). The API guide records this as a metadata prerequisite, with ResourceDictionary class attachment, initialization/URI integration and XAML schema/object-writer behavior still open.
 
 ## Preserved setup history and boundaries
 

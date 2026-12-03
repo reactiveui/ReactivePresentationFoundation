@@ -1,3 +1,0 @@
-validation/XamlXmlWriterSettings/Caller/bin/Release/net10.0/XamlXmlWriterSettings.CanonicalCaller.dll: OK
-artifacts/reference-extension-oracle/System.Xaml.dll: OK
-/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/System.Xaml.dll: OK

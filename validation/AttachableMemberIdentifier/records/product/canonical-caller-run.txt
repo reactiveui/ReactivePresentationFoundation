@@ -1,4 +1,0 @@
-PASS: unchanged canonical-reference caller constructor/properties/equality/operators/hash/text/null/NRT/dictionary usage.
-System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
-/workspace/ReactivePresentationFoundation/validation/AttachableMemberIdentifier/Caller/bin/Release/net10.0/System.Xaml.dll
-ec789588-1308-4803-b6a0-50fdbd8e017a

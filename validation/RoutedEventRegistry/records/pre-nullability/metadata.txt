@@ -1,1 +1,0 @@
-Recorded public metadata/XML, candidate policies, changed-source scope, and binary/source hashes.

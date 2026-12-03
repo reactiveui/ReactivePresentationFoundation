@@ -5,7 +5,7 @@ new owner-resolution cases, with zero failures or skips. `tests.json` and adjace
 logs record the final executions. PresentationFramework and the test project pass
 strict net10.0 builds with zero warnings and errors and all configured analyzers.
 
-The [scope](../../../validation/TemplateOwnerResolutionParityV58/README.md)
+The [scope](../../../validation/COHORTS.md)
 documents owner-aware node parsing, name-map boundaries, converter ordering and
 remaining gaps. `pinned-source.md` records canonical source evidence.
 

@@ -32,13 +32,13 @@ The repository uses TUnit with Microsoft.Testing.Platform. GitHub Actions is con
 
 | Showcase or fixture | Purpose |
 | --- | --- |
-| [WpfSdkSwitch](../../validation/WpfSdkSwitch) | Small SDK-only migration with App.xaml, binding, routed click and a button template |
-| [CompatibilityApp](../../validation/CompatibilityApp) / [CompatibilityControls](../../samples/CompatibilityControls) | Reusable UserControl library, dictionary resources and compatibility integration |
+| [WpfSdkSwitch](../../validation/COHORTS.md) | Small SDK-only migration with App.xaml, binding, routed click and a button template |
+| [CompatibilityApp](../../validation/COHORTS.md) / [CompatibilityControls](../../samples/CompatibilityControls) | Reusable UserControl library, dictionary resources and compatibility integration |
 | [Dashboard binding and style gallery](../../samples/OperationsDashboard/README.md) | Implemented controls, two-way editing, focus/styles, named template triggers and item updates |
 | [Dashboard task board](../../samples/OperationsDashboard/README.md) | Nested observable collections, converters, reusable views, merged themes and application-driven filtering |
 | [OperationsDashboard](../../samples/OperationsDashboard) | Separate reactive data service and custom control library; four synchronized live windows plus a control catalog; .NET 10 and 11 |
 | [DecoratorContent fixture](../../validation/DecoratorContent/Fixture) | Shared WPF/RPF validation of custom decorators, UserControl content, virtual child properties and ordered object/text content |
-| [Reactive frame workspace](../../samples/OperationsDashboard/README.md) / [headless fixture](../../validation/ReactiveFrame) | Reactive property storage and PNG rendering |
+| [Reactive frame workspace](../../samples/OperationsDashboard/README.md) / [headless fixture](../../validation/COHORTS.md) | Reactive property storage and PNG rendering |
 
 The current [element inventory](../wpf-control-compatibility.json) records 185 public `FrameworkElement`-derived entries: 75 partial, 110 missing and none complete. Most entries compare names; the scoped media, Viewport3D and [HeaderedItemsControl](../validation/headered-items-and-templates/declaration-report.json) audits add declared signatures, ancestry and interfaces while leaving behavior unverified. The [control ledger](../control-compatibility.md) records scoped evidence and limits. Browser work is excluded from desktop priorities and has its own [verification track](../browser-compatibility.md); mobile follows Windows, Linux and macOS.
 

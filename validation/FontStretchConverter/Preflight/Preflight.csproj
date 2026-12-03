@@ -1,8 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><EnableDefaultCompileItems>false</EnableDefaultCompileItems><AssemblyName>FontStretchConverter.SourcePreflight</AssemblyName></PropertyGroup>
-  <ItemGroup>
-    <Compile Include="../../../src/RPF.PresentationCore/FontStretchConverter.cs" Link="FontStretchConverter.cs" />
-    <Compile Include="../../../src/RPF.PresentationCore/FontStretch.cs" Link="FontStretch.cs" />
-    <Compile Include="../../../src/RPF.PresentationCore/FontStretches.cs" Link="FontStretches.cs" />
-  </ItemGroup>
-</Project>

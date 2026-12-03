@@ -23,7 +23,7 @@ Consumer receipts include seven PNGs, actual row/context/binding observations, c
 
 Initial test negatives remain in gates/initial-negatives.txt. PF005 used an incorrect node-only drawing observation. PF007 had two foreign-thread failures without thread-ID proof; that receipt does not establish their actual cause. Dedicated Thread/ID checks retained exception/no-override assertions and passed. SDK007 passed 364/365 before one existing emitted-source assertion was migrated to the real IAddChild route, preserving deferred-resource assertions. The exact corrections and final logs/guards are retained, rather than counting these fixture histories as product regressions.
 
-Content logical adoption and OnContentChanged remain deferred. These receipts demonstrate the selected implemented contract and retained existing visual behavior. The [validation guide](../../../validation/ContentControlMarkup/README.md) and [allocation observer](../../../benchmarks/ContentControlMarkup.Measurements/README.md) contain the reusable sources.
+Content logical adoption and OnContentChanged remain deferred. These receipts demonstrate the selected implemented contract and retained existing visual behavior. The [validation guide](../../../validation/COHORTS.md) and [allocation observer](../../../benchmarks/ContentControlMarkup.Measurements/README.md) contain the reusable sources.
 
 Package contents:
 

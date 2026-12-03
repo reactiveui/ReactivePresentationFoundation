@@ -1,5 +1,0 @@
-# Compiled converter source oracle
-
-These eight C# files and Oracle.csproj are byte-identical to `/tmp/color-converter-oracle-v2247/source`, the actual compiled source cohort. CanonicalColor, CanonicalKnownColors, CanonicalParsers and CanonicalTokenizerHelper are included because compilation uses them; unused full Color/ICC canonical raw downloads are excluded. PROVENANCE.txt and SCHEMA-AND-FREEZE.txt retain historical preparation wording and scope; that wording is not a new execution claim. LICENSE.TXT and runtime.LICENSE.TXT preserve both retained upstream MIT notices.
-
-Before candidate execution, build Oracle.csproj with the pinned toolchain from the parent README and redirect the oracle's standard output to an external CSV and standard error to a separate receipt. Freeze and hash both. The recorded v2247 converter freeze is 7,207 data rows, 18 fields, SHA256 `222e51c63b0e2f1e6a03dcee1faca7954879a58f158a3aa7b6cecb3bea30c986`. This relocated public layout has not been built or run. Oracle behavior is extracted upstream C# on Linux, not Windows WPF runtime execution. See the retained schema and explicit ICC exclusions.

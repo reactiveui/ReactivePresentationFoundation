@@ -1,3 +1,0 @@
-<probe:OwnerBase xmlns:probe="clr-namespace:ResourceProperty" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="ResourceProperty.EmptyOwner">
- <probe:OwnerBase.Resources/>
-</probe:OwnerBase>

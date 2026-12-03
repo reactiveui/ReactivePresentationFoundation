@@ -1,7 +1,0 @@
-{
-  "files": [
-    { "path": "src/RPF.Wpf.Compatibility/ExtensionsOwnerPolicy.cs", "ranges": null },
-    { "path": "build/tasks/SystemWindowsExtensionsOwner/ValidateExtensionsOwner.cs", "ranges": null },
-    { "path": "src/RPF.Wpf.Compatibility/CompatibilityLoadContext.cs", "ranges": [ { "start": 37, "end": 40 }, { "start": 54, "end": 57 } ] }
-  ]
-}

@@ -1,3 +1,0 @@
-validation/FontStretchValueParity/Genuine/Calls.cs: OK
-validation/FontStretchValueParity/Genuine/bin/Release/net10.0/FontStretchValueParity.Genuine.dll: OK
-validation/FontStretchValueParity/Genuine/bin/Release/net10.0/FontStretchValueParity.Genuine.pdb: OK

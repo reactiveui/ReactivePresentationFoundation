@@ -38,7 +38,7 @@ The language namespace constants retain the framework URIs
 `http://www.w3.org/XML/1998/namespace`. RPF source and the validation callers
 are licensed under the repository MIT license; see [`LICENSE`](../LICENSE).
 
-[Validation and reproduction](../validation/XamlSchemaContextParity/README.md)
+[Validation and reproduction](../validation/COHORTS.md)
 records the focused API and behavior evidence, including earlier failed
 probes. The final composed v66 actor passed the focused foundation run, and the
 independent v69 replay passed with restoration verified against the same actor

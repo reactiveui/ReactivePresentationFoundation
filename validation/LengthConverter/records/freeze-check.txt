@@ -1,4 +1,0 @@
-validation/LengthConverter/Shared/PublicMatrix.cs: OK
-validation/LengthConverter/FocusedTests/Tests.cs: OK
-validation/LengthConverter/GenuineCaller/Calls.cs: OK
-artifacts/length-converter-v7/caller/LengthReferenceCaller.dll: OK
