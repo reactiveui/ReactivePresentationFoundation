@@ -388,6 +388,7 @@ internal static partial class ThemeManager
     private static void RemoveFluentDictionaries(ResourceDictionary resources)
     {
         IgnoreWindowResourcesChange = true;
+        var published = ResourceDictionary.SuppressPublication();
         try
         {
             for (var i = resources.MergedDictionaries.Count - 1; i >= 0; i--)
@@ -400,9 +401,9 @@ internal static partial class ThemeManager
         }
         finally
         {
+            ResourceDictionary.RestorePublication(published);
             IgnoreWindowResourcesChange = false;
             ResourceDictionary.NotifyChanged();
-            ResourceDictionary.NotifyScopeChanged();
         }
     }
 }

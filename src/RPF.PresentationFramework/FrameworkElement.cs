@@ -1255,7 +1255,7 @@ public partial class FrameworkElement : UIElement
         _styleTriggerValues.Clear();
         _styleTraversal.Clear();
         _styleEventSetters.Clear();
-        Controls.DefaultControlStyle.CollectValues(this, _styleTraversal, _styleSetterValues, _themeStyleInitialized);
+        Controls.DefaultControlStyle.CollectValues(this, _styleTraversal, _styleSetterValues, IsThemeStyleActive);
         CollectThemeTriggerValues();
         if (_styleSetterValues.Count > 0)
         {

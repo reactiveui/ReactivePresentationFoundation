@@ -35,6 +35,9 @@ public partial class FrameworkElement : ISupportInitialize, IFrameworkInputEleme
     /// <summary>Gets whether an automatic initialization boundary can run now.</summary>
     internal bool CanCompleteInitialization => !_initializationPending && !_isInitialized;
 
+    /// <summary>Gets whether the theme style may supply its template and deferred values: the element crossed its initialization boundary or asked for the theme style.</summary>
+    private bool IsThemeStyleActive => _themeStyleInitialized || _isInitialized;
+
     /// <summary>Begins an explicit batch of element configuration.</summary>
     public virtual void BeginInit()
     {

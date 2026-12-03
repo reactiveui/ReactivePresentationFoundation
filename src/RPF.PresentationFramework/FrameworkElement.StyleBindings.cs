@@ -45,7 +45,7 @@ public partial class FrameworkElement
         }
 
         evaluator.CollectValues(_styleSetterValues);
-        if (_themeStyleInitialized)
+        if (IsThemeStyleActive)
         {
             return;
         }

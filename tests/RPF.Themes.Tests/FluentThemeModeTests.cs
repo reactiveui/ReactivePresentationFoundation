@@ -331,7 +331,7 @@ public sealed class FluentThemeModeTests
     }
 
     /// <summary>A button of the application takes the colors of the light dictionary and then of the dark one when the mode changes.</summary>
-    /// <remarks>The test reads the background of the button; the border of its template is bound to it, and a change of the merged dictionaries does not reach that binding.</remarks>
+    /// <remarks>The test reads the background of the button; FluentThemeSwitchTests compares the whole tree, template parts included.</remarks>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]
     public async Task ControlsFollowTheModeOfTheApplication()

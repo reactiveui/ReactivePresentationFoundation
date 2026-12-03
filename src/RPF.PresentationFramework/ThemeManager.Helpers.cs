@@ -134,6 +134,7 @@ internal static partial class ThemeManager
         }
 
         IgnoreWindowResourcesChange = true;
+        var published = ResourceDictionary.SuppressPublication();
         try
         {
             if (index < 0)
@@ -148,9 +149,9 @@ internal static partial class ThemeManager
         }
         finally
         {
+            ResourceDictionary.RestorePublication(published);
             IgnoreWindowResourcesChange = false;
             ResourceDictionary.NotifyChanged();
-            ResourceDictionary.NotifyScopeChanged();
         }
     }
 

@@ -265,6 +265,7 @@ The links below preserve the detailed navigation previously accumulated in the r
 - [FrameworkContentElement resources guide](framework-content-resources.md)
 - [accepted validation record](validation/framework-content-resources-2026-10-18/README.md)
 - [dynamic resources](dynamic-resources.md)
+- [resource change propagation](resource-change-propagation.md)
 - [FreezableCollection<T>](freezable-collection.md)
 - [inheritance contexts](freezable-inheritance-contexts.md)
 - [clone callbacks](freezable-clone-callbacks.md)
