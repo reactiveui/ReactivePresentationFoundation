@@ -202,7 +202,7 @@ public partial class Stroke : INotifyPropertyChanged
     /// <returns>The copy.</returns>
     public virtual Stroke Clone()
     {
-        var clone = new Stroke(_stylusPoints.Clone(), _drawingAttributes.Clone());
+        var clone = new Stroke(_cloneStylusPoints ? _stylusPoints.Clone() : _stylusPoints, _drawingAttributes.Clone());
         clone._properties = _properties.Clone();
         return clone;
     }

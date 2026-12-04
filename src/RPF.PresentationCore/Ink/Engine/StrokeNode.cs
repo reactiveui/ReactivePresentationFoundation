@@ -9,7 +9,7 @@ namespace MS.Internal.Ink;
 #nullable disable annotations
 
 /// <summary>Represents one point of a stroke with its tip: the position and pressure of the point and of the point before it, and the quad that connects them.</summary>
-internal readonly record struct StrokeNode
+internal readonly partial record struct StrokeNode
 {
     /// <summary>Stores the operations of the tip shape, which are null for the default node.</summary>
     private readonly StrokeNodeOperations _operations;
@@ -110,6 +110,108 @@ internal readonly record struct StrokeNode
         }
 
         return _operations.HitTest(_lastNode, _thisNode, _connectingQuad, hitNode.GetContourSegments());
+    }
+
+    /// <summary>Gets where the contour of another node cuts the segment between the previous node and this node.</summary>
+    /// <param name="hitNode">The node that hits.</param>
+    /// <returns>The range of indices to cut out, which are indices of the stroke, or the index before the first point and after the last point when the nodes cover the end of the stroke.</returns>
+    internal StrokeFIndices CutTest(in StrokeNode hitNode)
+    {
+        if (!IsValid || !hitNode.IsValid)
+        {
+            return StrokeFIndices.Empty;
+        }
+
+        var cutAt = _operations.CutTest(_lastNode, _thisNode, _connectingQuad, hitNode.GetContourSegments());
+        return Index == 0 ? cutAt : BindFIndices(cutAt);
+    }
+
+    /// <summary>Gets where a segment of a lasso cuts the segment between the previous node and this node.</summary>
+    /// <param name="begin">The start of the segment of the lasso.</param>
+    /// <param name="end">The end of the segment of the lasso.</param>
+    /// <returns>The range of indices to cut out, which are indices of the stroke.</returns>
+    internal StrokeFIndices CutTest(Point begin, Point end)
+    {
+        if (!IsValid)
+        {
+            return StrokeFIndices.Empty;
+        }
+
+        var cutAt = _operations.CutTest(_lastNode, _thisNode, _connectingQuad, begin, end);
+        return BindFIndicesForLassoHitTest(cutAt);
+    }
+
+    /// <summary>Gets the point of the spine at a fractional index between the previous node and this node.</summary>
+    /// <param name="findex">The index, from the index of the previous node to the index of this node.</param>
+    /// <returns>The point.</returns>
+    internal Point GetPointAt(double findex)
+    {
+        if (_lastNode.IsEmpty || DoubleUtil.AreClose(findex, Index))
+        {
+            return _thisNode.Position;
+        }
+
+        // The part after the decimal point is the share of the way from the previous node, for example .75 of 2.75.
+        findex -= Math.Floor(findex);
+        var deltaX = (_thisNode.Position.X - _lastNode.Position.X) * findex;
+        var deltaY = (_thisNode.Position.Y - _lastNode.Position.Y) * findex;
+        return new(_lastNode.Position.X + deltaX, _lastNode.Position.Y + deltaY);
+    }
+
+    /// <summary>Moves the indices of a range from the coordinates of this segment (zero to one) to the indices of the stroke.</summary>
+    /// <param name="fragment">The range in the coordinates of the segment.</param>
+    /// <returns>The range in the indices of the stroke.</returns>
+    private StrokeFIndices BindFIndices(StrokeFIndices fragment)
+    {
+        if (fragment.IsEmpty)
+        {
+            return fragment;
+        }
+
+        if (!DoubleUtil.AreClose(fragment.BeginFIndex, StrokeFIndices.BeforeFirst))
+        {
+            fragment.BeginFIndex += Index - 1;
+        }
+
+        if (!DoubleUtil.AreClose(fragment.EndFIndex, StrokeFIndices.AfterLast))
+        {
+            fragment.EndFIndex += Index - 1;
+        }
+
+        return fragment;
+    }
+
+    /// <summary>Moves the indices of a range from the coordinates of this segment to the indices of the stroke, for a lasso, where a range that covers a node reaches that node.</summary>
+    /// <param name="fragment">The range in the coordinates of the segment.</param>
+    /// <returns>The range in the indices of the stroke.</returns>
+    private StrokeFIndices BindFIndicesForLassoHitTest(StrokeFIndices fragment)
+    {
+        if (fragment.IsEmpty)
+        {
+            return fragment;
+        }
+
+        if (DoubleUtil.AreClose(fragment.BeginFIndex, StrokeFIndices.BeforeFirst))
+        {
+            // The range starts at the previous node.
+            fragment.BeginFIndex = Index == 0 ? StrokeFIndices.BeforeFirst : Index - 1;
+        }
+        else
+        {
+            fragment.BeginFIndex += Index - 1;
+        }
+
+        if (DoubleUtil.AreClose(fragment.EndFIndex, StrokeFIndices.AfterLast))
+        {
+            // The range covers the end of this node.
+            fragment.EndFIndex = IsLastNode ? StrokeFIndices.AfterLast : Index;
+        }
+        else
+        {
+            fragment.EndFIndex += Index - 1;
+        }
+
+        return fragment;
     }
 
     /// <summary>Gets the segments of the contour of the node, as polygon segments.</summary>

@@ -114,48 +114,6 @@ public partial class Stroke
         return GetInterpolatedStylusPoints(bezier.Flatten(Math.Max(tolerance, MinimumFlattenTolerance)));
     }
 
-    /// <summary>Gets the parts of the stroke that lie inside a lasso.</summary>
-    /// <param name="lassoPoints">The vertices of the lasso, in order.</param>
-    /// <returns>The clipped strokes.</returns>
-    public StrokeCollection GetClipResult(IEnumerable<Point> lassoPoints) =>
-        SplitByPredicate(InsideLasso(StrokeAlgorithms.ToPolygon(lassoPoints)));
-
-    /// <summary>Gets the parts of the stroke that lie inside bounds.</summary>
-    /// <param name="bounds">The bounds to clip to.</param>
-    /// <returns>The clipped strokes.</returns>
-    public StrokeCollection GetClipResult(Rect bounds) => SplitByBounds(bounds, inside: true);
-
-    /// <summary>Gets the parts of the stroke that remain after erasing the parts inside a lasso.</summary>
-    /// <param name="lassoPoints">The vertices of the lasso, in order.</param>
-    /// <returns>The remaining strokes.</returns>
-    public StrokeCollection GetEraseResult(IEnumerable<Point> lassoPoints)
-    {
-        var polygon = StrokeAlgorithms.ToPolygon(lassoPoints);
-        return SplitByPredicate(index => !StrokeAlgorithms.InsidePolygon(polygon, _stylusPoints[index].X, _stylusPoints[index].Y));
-    }
-
-    /// <summary>Gets the parts of the stroke that remain after an eraser passes along a path.</summary>
-    /// <param name="eraserPath">The path the eraser follows.</param>
-    /// <param name="eraserShape">The shape of the eraser.</param>
-    /// <returns>The remaining strokes.</returns>
-    public StrokeCollection GetEraseResult(IEnumerable<Point> eraserPath, StylusShape eraserShape)
-    {
-        ArgumentNullException.ThrowIfNull(eraserShape);
-        ArgumentNullException.ThrowIfNull(eraserPath);
-        if (IEnumerablePointHelper.GetCount(eraserPath) == 0)
-        {
-            return SplitByPredicate(static _ => true);
-        }
-
-        var erasing = new ErasingStroke(eraserShape, eraserPath);
-        return SplitByPredicate(index => !erasing.HitTest(StrokeNodeIterator.GetIterator(new StylusPointCollection([_stylusPoints[index]]), _drawingAttributes)));
-    }
-
-    /// <summary>Gets the parts of the stroke that remain after erasing the parts inside bounds.</summary>
-    /// <param name="bounds">The bounds to erase.</param>
-    /// <returns>The remaining strokes.</returns>
-    public StrokeCollection GetEraseResult(Rect bounds) => SplitByBounds(bounds, inside: false);
-
     /// <summary>Reports whether a point lies within the stroke.</summary>
     /// <param name="point">The point to test.</param>
     /// <returns>Whether the stroke is hit.</returns>
@@ -352,35 +310,6 @@ public partial class Stroke
     /// <param name="index">The index of the stylus point.</param>
     /// <returns>The position.</returns>
     private Point PointOf(int index) => new(_stylusPoints[index].X, _stylusPoints[index].Y);
-
-    /// <summary>Gets a predicate that reports whether the stylus point at an index lies inside a polygon.</summary>
-    /// <param name="polygon">The polygon.</param>
-    /// <returns>The predicate.</returns>
-    private Func<int, bool> InsideLasso(List<Point> polygon) =>
-        index => StrokeAlgorithms.InsidePolygon(polygon, _stylusPoints[index].X, _stylusPoints[index].Y);
-
-    /// <summary>Splits the stroke into the runs of points inside or outside bounds.</summary>
-    /// <param name="bounds">The bounds.</param>
-    /// <param name="inside">Whether the runs are inside the bounds, or outside them.</param>
-    /// <returns>The strokes of the runs.</returns>
-    private StrokeCollection SplitByBounds(Rect bounds, bool inside) =>
-        SplitByPredicate(index => bounds.Contains(_stylusPoints[index].X, _stylusPoints[index].Y) == inside);
-
-    /// <summary>Splits the stroke into strokes of the runs of points that a predicate keeps.</summary>
-    /// <param name="keep">Reports whether the point at an index is kept.</param>
-    /// <returns>The strokes of the runs, each with a copy of the attributes of this stroke.</returns>
-    private StrokeCollection SplitByPredicate(Func<int, bool> keep)
-    {
-        var result = new StrokeCollection();
-        foreach (var run in StrokeAlgorithms.Runs(_stylusPoints, keep))
-        {
-            var stroke = new Stroke(new StylusPointCollection(run), _drawingAttributes.Clone());
-            stroke._properties = _properties.Clone();
-            result.Add(stroke);
-        }
-
-        return result;
-    }
 }
 
 #nullable restore annotations

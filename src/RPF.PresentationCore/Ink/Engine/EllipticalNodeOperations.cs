@@ -11,7 +11,7 @@ namespace MS.Internal.Ink;
 #nullable disable annotations
 
 /// <summary>Calculates with the elliptical tip of a stroke by turning the ellipse into a circle with the tip transform, the rotation and a scale.</summary>
-internal class EllipticalNodeOperations : StrokeNodeOperations
+internal partial class EllipticalNodeOperations : StrokeNodeOperations
 {
     /// <summary>The factor that turns the size of the tip into its radius.</summary>
     private const double HalfSize = 0.5;

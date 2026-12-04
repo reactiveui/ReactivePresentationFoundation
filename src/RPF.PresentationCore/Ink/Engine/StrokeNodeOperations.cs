@@ -68,6 +68,10 @@ internal partial class StrokeNodeOperations
         return boundingBox;
     }
 
+    /// <summary>Gets the vertices of the tip, as vectors from its centre at full pressure.</summary>
+    /// <returns>The vertices, which the caller must not change.</returns>
+    internal Vector[] GetVertices() => _vertices;
+
     /// <summary>Adds the points of the contour of the tip at a node to a buffer.</summary>
     /// <param name="node">The node.</param>
     /// <param name="pointBuffer">The buffer to add the points to.</param>

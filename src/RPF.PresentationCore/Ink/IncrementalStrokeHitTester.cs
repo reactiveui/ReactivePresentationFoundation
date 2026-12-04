@@ -1,7 +1,9 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+// Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Ink/IncrementalHitTester.cs.
 using System.Collections.Generic;
+using MS.Internal.Ink;
 
 namespace System.Windows.Ink;
 
@@ -10,14 +12,8 @@ namespace System.Windows.Ink;
 /// <summary>Reports each stroke that an eraser passes over, as the segments of the eraser's path are added. Only the segments added since the previous call are tested.</summary>
 public class IncrementalStrokeHitTester : IncrementalHitTester
 {
-    /// <summary>Stores the strokes that the eraser tests.</summary>
-    private readonly StrokeCollection _strokes;
-
-    /// <summary>Stores the shape of the eraser.</summary>
-    private readonly StylusShape _eraserShape;
-
-    /// <summary>Stores the last point of the path of the eraser, which the next segment starts at.</summary>
-    private Point? _last;
+    /// <summary>Stores the path of the eraser.</summary>
+    private readonly ErasingStroke _erasingStroke;
 
     /// <summary>Stores the subscribers to the stroke hit event.</summary>
     private StrokeHitEventHandler _strokeHit;
@@ -26,9 +22,9 @@ public class IncrementalStrokeHitTester : IncrementalHitTester
     /// <param name="strokes">The strokes to test.</param>
     /// <param name="eraserShape">The shape of the eraser.</param>
     internal IncrementalStrokeHitTester(StrokeCollection strokes, StylusShape eraserShape)
+        : base(strokes)
     {
-        _strokes = strokes;
-        _eraserShape = eraserShape;
+        _erasingStroke = new(eraserShape);
     }
 
     /// <summary>Occurs when a segment of the path of the eraser passes over a stroke.</summary>
@@ -44,27 +40,39 @@ public class IncrementalStrokeHitTester : IncrementalHitTester
     /// <param name="points">The points to add.</param>
     protected override void AddPointsCore(IEnumerable<Point> points)
     {
-        List<Point> segment = [];
-        if (_last is { } previous)
-        {
-            segment.Add(previous);
-        }
-
-        segment.AddRange(points);
-        if (segment.Count == 0)
+        _erasingStroke.MoveTo(points);
+        var erasingBounds = _erasingStroke.Bounds;
+        if (erasingBounds.IsEmpty || _strokeHit is null)
         {
             return;
         }
 
-        _last = segment[^1];
-        var snapshot = new Stroke[_strokes.Count];
-        _strokes.CopyTo(snapshot, 0);
-        foreach (var stroke in snapshot)
+        // The handlers are expected to change the strokes, which would invalidate the loop, so the events are raised afterwards.
+        List<StrokeHitEventArgs> hits = null;
+        List<StrokeIntersection> eraseAt = [];
+        var strokeInfos = StrokeInfos;
+        for (var x = 0; x < strokeInfos.Count; x++)
         {
-            if (_strokes.Contains(stroke) && stroke.HitTest(segment, _eraserShape))
+            var strokeInfo = strokeInfos[x];
+            if (!erasingBounds.IntersectsWith(strokeInfo.StrokeBounds)
+                || !_erasingStroke.EraseTest(StrokeNodeIterator.GetIterator(strokeInfo.Stroke, strokeInfo.Stroke.DrawingAttributes), eraseAt))
             {
-                OnStrokeHit(new(stroke, segment, _eraserShape));
+                continue;
             }
+
+            hits ??= [];
+            hits.Add(new(strokeInfo.Stroke, eraseAt.ToArray()));
+            eraseAt.Clear();
+        }
+
+        if (hits is null)
+        {
+            return;
+        }
+
+        for (var x = 0; x < hits.Count; x++)
+        {
+            OnStrokeHit(hits[x]);
         }
     }
 

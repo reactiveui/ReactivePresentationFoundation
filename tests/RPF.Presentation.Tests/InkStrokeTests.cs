@@ -37,8 +37,20 @@ public sealed class InkStrokeTests
     /// <summary>The number of stroke hits the incremental check expects.</summary>
     private const int ExpectedHits = 1;
 
+    /// <summary>The number of stylus points of the part of the stroke that a clip rectangle keeps: both cuts and the point between them.</summary>
+    private const int ClippedPoints = 3;
+
     /// <summary>The width and height of the eraser shape the checks use.</summary>
     private const double EraserSize = 2;
+
+    /// <summary>The left side of the clip rectangle, which lies two tip widths from the middle of the stroke.</summary>
+    private const double ClipLeft = 3;
+
+    /// <summary>The top side of the clip rectangle, which lies above the tip of the stroke.</summary>
+    private const double ClipTop = -2;
+
+    /// <summary>The width and height of the clip rectangle, which is wider than the tip of the stroke.</summary>
+    private const double ClipSize = 4;
 
     /// <summary>The value the property data checks store.</summary>
     private const int PropertyValue = 7;
@@ -196,15 +208,21 @@ public sealed class InkStrokeTests
         await Assert.That(collection.Count).IsEqualTo(ErasedPieces);
     }
 
-    /// <summary>Clipping a collection to a rectangle keeps only the points inside it.</summary>
+    /// <summary>
+    /// Clipping a collection to a rectangle keeps the part of the stroke inside it, with its ends on the sides of the rectangle.
+    /// The stroke has the points 0, 5 and 10 and the rectangle covers 3 to 7, which is wider than the tip of 2.0031496 (53 HIMETRIC units), whose half is 1.0015748.
+    /// The tip touches the left side while the spine is between 3 - 1.0015748 and 3 + 1.0015748 and the right side between 7 - 1.0015748 and 7 + 1.0015748,
+    /// so the part runs from the spine at 4.0016 to the spine at 5.9984 and has the points 4.0016, 5 and 5.9984.
+    /// This changed from the point based result, which kept only the point 5 of a rectangle that covered 4 to 6, which is narrower than the tip and keeps nothing in WPF.
+    /// </summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task ClipKeepsOnlyThePointsInside()
     {
         var collection = new StrokeCollection { CreateLine(SegmentLength) };
-        collection.Clip(new Rect((SegmentLength / 2) - 1, -1, EraserSize, EraserSize));
+        collection.Clip(new Rect(ClipLeft, ClipTop, ClipSize, ClipSize));
         await Assert.That(collection.Count).IsEqualTo(ExpectedHits);
-        await Assert.That(collection[0].StylusPoints.Count).IsEqualTo(ExpectedHits);
+        await Assert.That(collection[0].StylusPoints.Count).IsEqualTo(ClippedPoints);
     }
 
     /// <summary>A collection's hit test returns the strokes that a point lies within, and its bounds cover them.</summary>

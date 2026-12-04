@@ -8,6 +8,7 @@ using System.ComponentModel;
 using System.IO;
 using System.Windows.Ink.Serialization;
 using System.Windows.Media;
+using MS.Internal.Ink;
 
 namespace System.Windows.Ink;
 
@@ -22,6 +23,9 @@ public partial class StrokeCollection : Collection<Stroke>, INotifyCollectionCha
     /// <summary>The number of bytes that are read from a stream that cannot seek, at a time.</summary>
     private const int ReadBufferSize = 4096;
 
+    /// <summary>The message of the exception that reports an empty array.</summary>
+    private const string EmptyArrayMessage = "Empty arrays are not a valid argument value.";
+
     /// <summary>Stores the custom property data of the collection.</summary>
     private ExtendedPropertyCollection _properties = new();
 
@@ -33,6 +37,9 @@ public partial class StrokeCollection : Collection<Stroke>, INotifyCollectionCha
 
     /// <summary>Stores the subscribers to the strokes changed event.</summary>
     private StrokeCollectionChangedEventHandler _strokesChanged;
+
+    /// <summary>Stores the subscribers to the internal strokes changed event, which run before the public subscribers.</summary>
+    private EventHandler<StrokeCollectionChangedEventArgs> _strokesChangedInternal;
 
     /// <summary>Stores the subscribers to the property changed event.</summary>
     private PropertyChangedEventHandler _propertyChanged;
@@ -90,6 +97,13 @@ public partial class StrokeCollection : Collection<Stroke>, INotifyCollectionCha
         remove => _strokesChanged -= value;
     }
 
+    /// <summary>Occurs before <see cref="StrokesChanged"/> when the strokes change, for the hit testers that cache the strokes.</summary>
+    internal event EventHandler<StrokeCollectionChangedEventArgs> StrokesChangedInternal
+    {
+        add => _strokesChangedInternal += value;
+        remove => _strokesChangedInternal -= value;
+    }
+
     /// <summary>Occurs when the collection changes, in the way that <see cref="INotifyCollectionChanged"/> reports.</summary>
     event NotifyCollectionChangedEventHandler INotifyCollectionChanged.CollectionChanged
     {
@@ -134,11 +148,40 @@ public partial class StrokeCollection : Collection<Stroke>, INotifyCollectionCha
 
     /// <summary>Clips the strokes to a lasso, keeping only the parts inside it.</summary>
     /// <param name="lassoPoints">The vertices of the lasso, in order.</param>
-    public void Clip(IEnumerable<Point> lassoPoints) => Replace(stroke => stroke.GetClipResult(lassoPoints));
+    public void Clip(IEnumerable<Point> lassoPoints)
+    {
+        ArgumentNullException.ThrowIfNull(lassoPoints);
+        var length = IEnumerablePointHelper.GetCount(lassoPoints);
+        if (length == 0)
+        {
+            throw new ArgumentException(EmptyArrayMessage, nameof(lassoPoints));
+        }
+
+        // A point or a line has no area, so nothing lies inside it and every stroke is removed.
+        if (length < MinimumLassoPoints)
+        {
+            Clear();
+            return;
+        }
+
+        var lasso = new SingleLoopLasso();
+        lasso.AddPoints(lassoPoints);
+        for (var i = 0; i < Count; i++)
+        {
+            var stroke = this[i];
+            UpdateStrokeCollection(stroke, stroke.Clip(stroke.HitTest(lasso)), ref i);
+        }
+    }
 
     /// <summary>Clips the strokes to bounds, keeping only the parts inside them.</summary>
     /// <param name="bounds">The bounds to clip to.</param>
-    public void Clip(Rect bounds) => Replace(stroke => stroke.GetClipResult(bounds));
+    public void Clip(Rect bounds)
+    {
+        if (!bounds.IsEmpty)
+        {
+            Clip([bounds.TopLeft, bounds.TopRight, bounds.BottomRight, bounds.BottomLeft]);
+        }
+    }
 
     /// <summary>Creates a copy of the collection with copies of its strokes.</summary>
     /// <returns>The copy.</returns>
@@ -161,17 +204,61 @@ public partial class StrokeCollection : Collection<Stroke>, INotifyCollectionCha
 
     /// <summary>Erases the parts of the strokes inside a lasso.</summary>
     /// <param name="lassoPoints">The vertices of the lasso, in order.</param>
-    public void Erase(IEnumerable<Point> lassoPoints) => Replace(stroke => stroke.GetEraseResult(lassoPoints));
+    public void Erase(IEnumerable<Point> lassoPoints)
+    {
+        ArgumentNullException.ThrowIfNull(lassoPoints);
+        var length = IEnumerablePointHelper.GetCount(lassoPoints);
+        if (length == 0)
+        {
+            throw new ArgumentException(EmptyArrayMessage, nameof(lassoPoints));
+        }
+
+        // A point or a line has no area, so nothing is erased.
+        if (length < MinimumLassoPoints)
+        {
+            return;
+        }
+
+        var lasso = new SingleLoopLasso();
+        lasso.AddPoints(lassoPoints);
+        for (var i = 0; i < Count; i++)
+        {
+            var stroke = this[i];
+            UpdateStrokeCollection(stroke, stroke.Erase(stroke.HitTest(lasso)), ref i);
+        }
+    }
 
     /// <summary>Erases the parts of the strokes that an eraser passes over along a path.</summary>
     /// <param name="eraserPath">The path the eraser follows.</param>
     /// <param name="eraserShape">The shape of the eraser.</param>
-    public void Erase(IEnumerable<Point> eraserPath, StylusShape eraserShape) =>
-        Replace(stroke => stroke.GetEraseResult(eraserPath, eraserShape));
+    public void Erase(IEnumerable<Point> eraserPath, StylusShape eraserShape)
+    {
+        ArgumentNullException.ThrowIfNull(eraserShape);
+        ArgumentNullException.ThrowIfNull(eraserPath);
+        if (IEnumerablePointHelper.GetCount(eraserPath) == 0)
+        {
+            return;
+        }
+
+        var erasingStroke = new ErasingStroke(eraserShape, eraserPath);
+        var intersections = new List<StrokeIntersection>();
+        for (var i = 0; i < Count; i++)
+        {
+            var stroke = this[i];
+            _ = erasingStroke.EraseTest(StrokeNodeIterator.GetIterator(stroke, stroke.DrawingAttributes), intersections);
+            UpdateStrokeCollection(stroke, stroke.Erase([.. intersections]), ref i);
+        }
+    }
 
     /// <summary>Erases the parts of the strokes inside bounds.</summary>
     /// <param name="bounds">The bounds to erase.</param>
-    public void Erase(Rect bounds) => Replace(stroke => stroke.GetEraseResult(bounds));
+    public void Erase(Rect bounds)
+    {
+        if (!bounds.IsEmpty)
+        {
+            Erase([bounds.TopLeft, bounds.TopRight, bounds.BottomRight, bounds.BottomLeft]);
+        }
+    }
 
     /// <summary>Gets the custom property data for an identifier.</summary>
     /// <param name="propertyDataId">The identifier of the property data.</param>
@@ -343,7 +430,11 @@ public partial class StrokeCollection : Collection<Stroke>, INotifyCollectionCha
 
     /// <summary>Raises the strokes changed event.</summary>
     /// <param name="e">The event data.</param>
-    protected virtual void OnStrokesChanged(StrokeCollectionChangedEventArgs e) => _strokesChanged?.Invoke(this, e);
+    protected virtual void OnStrokesChanged(StrokeCollectionChangedEventArgs e)
+    {
+        _strokesChangedInternal?.Invoke(this, e);
+        _strokesChanged?.Invoke(this, e);
+    }
 
     /// <summary>Removes the stroke at a position, notifying listeners of the removed stroke.</summary>
     /// <param name="index">The position of the stroke to remove.</param>
@@ -405,24 +496,22 @@ public partial class StrokeCollection : Collection<Stroke>, INotifyCollectionCha
         return copy;
     }
 
-    /// <summary>Replaces every item with the items that a function returns for it.</summary>
-    /// <param name="change">The function that returns the new strokes for a stroke.</param>
-    private void Replace(Func<Stroke, StrokeCollection> change)
+    /// <summary>Replaces a stroke with the strokes that remain of it, or removes it when nothing remains, and keeps an index on the position of the last of them.</summary>
+    /// <param name="original">The stroke in the collection.</param>
+    /// <param name="toReplace">The strokes that remain of it.</param>
+    /// <param name="index">The index of the stroke, which is moved to the last stroke that replaces it.</param>
+    private void UpdateStrokeCollection(Stroke original, StrokeCollection toReplace, ref int index)
     {
-        var removed = new List<Stroke>(this);
-        var added = new List<Stroke>();
-        foreach (var stroke in removed)
+        if (toReplace.Count == 0)
         {
-            added.AddRange(change(stroke));
+            _ = Remove(original);
+            index--;
         }
-
-        Items.Clear();
-        foreach (var stroke in added)
+        else if (toReplace.Count != 1 || toReplace[0] != original)
         {
-            Items.Add(stroke);
+            Replace(original, toReplace);
+            index += toReplace.Count - 1;
         }
-
-        Notify(added, removed, NotifyCollectionChangedAction.Reset);
     }
 
     /// <summary>Raises the change notifications for a change to the collection.</summary>

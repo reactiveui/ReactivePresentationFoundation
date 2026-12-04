@@ -9,7 +9,7 @@ namespace MS.Internal.Ink;
 #nullable disable annotations
 
 /// <summary>Holds the points of a lasso, drops points that are too close to the last point, and tests which points the lasso encloses.</summary>
-internal class Lasso
+internal partial class Lasso
 {
     /// <summary>The distance on both axes below which a new point is dropped because it lies too close to the last point.</summary>
     private const double MinDistance = 1.0;

@@ -55,6 +55,12 @@ public sealed class InkEngineHitTestTests
     /// <summary>The width and height of the eraser that cuts the stroke in two.</summary>
     private const double CuttingEraser = 10;
 
+    /// <summary>The left side of the eraser that covers 45 to 55.</summary>
+    private const double EraserLeft = 45;
+
+    /// <summary>The right side of the eraser that covers 45 to 55.</summary>
+    private const double EraserRight = 55;
+
     /// <summary>The width of the flat eraser the checks pass beside the stroke.</summary>
     private const double FlatEraserWidth = 6;
 
@@ -129,17 +135,23 @@ public sealed class InkEngineHitTestTests
         await Assert.That(new StrokeCollection { stroke }.HitTest(beside, flat).Count).IsEqualTo(0);
     }
 
-    /// <summary>Erasing with a path removes the points whose tip the eraser touches, with the shape of the eraser, and keeps a copy of a stroke that the eraser does not touch.</summary>
+    /// <summary>
+    /// Erasing with a path cuts the stroke where the tip touches the eraser, with the shape of the eraser, and keeps a copy of a stroke that the eraser does not touch.
+    /// The eraser covers 45 to 55 and the tip of the default attributes is 53 HIMETRIC units wide, which is 2.0031496 and reaches 1.0015748 on each side,
+    /// so the first piece ends at 45 - 1.0015748 = 43.9984252 and the second begins at 55 + 1.0015748 = 56.0015748.
+    /// This changed from the point based result, which ended the first piece at the point 0 and began the second at the point 100.
+    /// </summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task ErasingRemovesThePointsTheEraserTouches()
     {
         var stroke = CreateThreePointStroke();
         var eraser = new RectangleStylusShape(CuttingEraser, CuttingEraser);
+        var halfTip = new DrawingAttributes().Width * Half;
         var result = stroke.GetEraseResult([new Point(LongLength * Half, 0)], eraser);
         await Assert.That(result.Count).IsEqualTo(ErasedPieces);
-        await Assert.That(result[0].StylusPoints[^1].X).IsEqualTo(0).Within(Tolerance);
-        await Assert.That(result[1].StylusPoints[0].X).IsEqualTo(LongLength).Within(Tolerance);
+        await Assert.That(result[0].StylusPoints[^1].X).IsEqualTo(EraserLeft - halfTip).Within(Tolerance);
+        await Assert.That(result[1].StylusPoints[0].X).IsEqualTo(EraserRight + halfTip).Within(Tolerance);
 
         var collection = new StrokeCollection { stroke };
         collection.Erase([new Point(LongLength * Half, 0)], eraser);

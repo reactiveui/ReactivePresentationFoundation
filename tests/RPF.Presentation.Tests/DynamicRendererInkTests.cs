@@ -51,6 +51,9 @@ public sealed class DynamicRendererInkTests
     /// <summary>The tolerance of a measured size.</summary>
     private const double Tolerance = 0.001;
 
+    /// <summary>The factor that turns the width of a tip into its radius.</summary>
+    private const double RadiusFactor = 0.5;
+
     /// <summary>The alpha of a half transparent color.</summary>
     private const byte HalfAlpha = 128;
 
@@ -105,7 +108,13 @@ public sealed class DynamicRendererInkTests
         await Assert.That(result.Strokes).IsEqualTo(0);
     }
 
-    /// <summary>The pressure of the points scales the width of the ink between a quarter and one and three quarters, and ignoring pressure keeps the width.</summary>
+    /// <summary>
+    /// The pressure of the points scales the width of the ink between a quarter and one and three quarters, and ignoring pressure keeps the width.
+    /// The first part is the tip of one point, so it is 4 * 0.55 = 2.2 high.
+    /// The second part is one outline that follows the common tangents of the two tips, which are tilted back by the angle whose sine is the difference of the radii over the distance.
+    /// The radii are 1.1 and 3.5 and the points are 5 apart, so the sine is 2.4 / 5 = 0.48 and the outline ends at the height of 7 * sqrt(1 - 0.48 * 0.48) = 6.1409, not 7.
+    /// This changed from the figure of each tip, which was the full 7 high, to the outline that WPF draws when the tips do not overlap.
+    /// </summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task PressureChangesTheWidthOfTheInk()
@@ -113,7 +122,8 @@ public sealed class DynamicRendererInkTests
         var varying = Measure(false);
         var ignored = Measure(true);
         await Assert.That(varying.First).IsEqualTo(TipSize * LowScale).Within(Tolerance);
-        await Assert.That(varying.Second).IsEqualTo(TipSize * HighScale).Within(Tolerance);
+        const double tilt = (HighScale - LowScale) * TipSize * RadiusFactor / Step;
+        await Assert.That(varying.Second).IsEqualTo(TipSize * HighScale * Math.Sqrt(1 - (tilt * tilt))).Within(Tolerance);
         await Assert.That(ignored.First).IsEqualTo(TipSize).Within(Tolerance);
         await Assert.That(ignored.Second).IsEqualTo(TipSize).Within(Tolerance);
     }
