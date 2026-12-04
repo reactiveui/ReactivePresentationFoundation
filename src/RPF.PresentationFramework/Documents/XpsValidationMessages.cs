@@ -55,4 +55,13 @@ internal static class XpsValidationMessages
 
     /// <summary>The PageContent unsupported stream content-type diagnostic.</summary>
     internal const string UnsupportedPageMimeType = "PageContent.Source references an unrecognized type of page stream.";
+
+    /// <summary>The DocumentStructure content-type diagnostic.</summary>
+    internal const string InvalidDocumentStructureContentType = "Invalid content type for DocumentStructure part.";
+
+    /// <summary>The StoryFragments content-type diagnostic.</summary>
+    internal const string InvalidStoryFragmentsContentType = "Invalid content type for StoryFragments part.";
+
+    /// <summary>The StoryFragments root-type diagnostic.</summary>
+    internal const string InvalidStoryFragmentsMarkup = "StoryFragments part failed to load.";
 }

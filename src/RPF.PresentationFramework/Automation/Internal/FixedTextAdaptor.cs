@@ -98,7 +98,7 @@ internal sealed class FixedTextAdaptor(DocumentAutomationPeer peer, FixedTextCon
             }
 
             var local = element.PointFromScreen(screenLocation);
-            var position = container.GetPosition(page, local);
+            var position = container.GetTextView(page).GetTextPositionFromPoint(local, true);
             if (position is not null && new Rect(element.RenderSize).Contains(local))
             {
                 return position;

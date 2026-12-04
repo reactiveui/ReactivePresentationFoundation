@@ -19,6 +19,9 @@ public sealed class XpsRasterizedContentTests
     /// <summary>The key of the tests that register the process-wide visual rasterizer.</summary>
     internal const string RasterizerKey = "VisualRasterizer";
 
+    /// <summary>The name of the attribute of a brush that holds its viewport.</summary>
+    private const string ViewportAttribute = "Viewport";
+
     /// <summary>The width of the test pages.</summary>
     private const double PageWidth = 400;
 
@@ -45,6 +48,12 @@ public sealed class XpsRasterizedContentTests
 
     /// <summary>The number of pixels the image of the blurred test shape is high.</summary>
     private const int BlurredPixelHeight = 94;
+
+    /// <summary>The scale of the canvas that holds a test shape.</summary>
+    private const int ScaleFactor = 2;
+
+    /// <summary>The number of pixels the image of the blurred test shape is wide when the page cuts it to 55 units at 150 dots per inch.</summary>
+    private const int CutPixelWidth = 86;
 
     /// <summary>The embedding flags of a font that must not be embedded.</summary>
     private const int Restricted = 0x0002;
@@ -102,13 +111,67 @@ public sealed class XpsRasterizedContentTests
         await Assert.That(XpsSavedPackage.Attribute(canvas, "RenderTransform")).IsNull();
         await Assert.That(XpsSavedPackage.CountElements(page, PathElement)).IsEqualTo(1);
         await Assert.That(XpsSavedPackage.Attribute(path, "Fill")).IsNull();
-        await Assert.That(XpsSavedPackage.Attribute(brush, "Viewport")).IsEqualTo("5,15,110,60");
+        await Assert.That(XpsSavedPackage.Attribute(brush, ViewportAttribute)).IsEqualTo("5,15,110,60");
         await Assert.That(images.Count).IsEqualTo(1);
         await Assert.That(contentType).IsEqualTo("image/png");
         await Assert.That(width).IsEqualTo(BlurredPixelWidth);
         await Assert.That(height).IsEqualTo(BlurredPixelHeight);
         await Assert.That(rgba[GreenOffset]).IsEqualTo(FillGreen);
         await Assert.That(rgba[AlphaOffset]).IsEqualTo(byte.MaxValue);
+    }
+
+    /// <summary>Verifies the image of a shape with an effect has the resolution of the page when a canvas above the shape scales it.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task EffectShapeUnderAScaleIsRasterizedAtTheResolutionOfThePage()
+    {
+        using var scope = new RasterizerScope();
+        var shape = new Rectangle { Width = ShapeWidth, Height = ShapeHeight, Fill = Brushes.Red, Effect = new BlurEffect { Radius = BlurRadius } };
+        var canvas = new Canvas { Width = ShapeWidth, Height = ShapeHeight, RenderTransform = new ScaleTransform(ScaleFactor, ScaleFactor) };
+        _ = canvas.Children.Add(shape);
+        await using var stream = new MemoryStream();
+        XpsSavedPackage.Save(stream, CreatePage(canvas, Left, Top));
+
+        var images = XpsPackageParts.ReadImageParts(stream);
+        var (_, data) = XpsPackageParts.ReadPart(stream, images[0]);
+        var (width, height, _) = XpsPackageParts.DecodePng(data);
+
+        await Assert.That(width).IsEqualTo(BlurredPixelWidth * ScaleFactor);
+        await Assert.That(height).IsEqualTo(BlurredPixelHeight * ScaleFactor);
+    }
+
+    /// <summary>Verifies the image of a shape with an effect is cut to the page.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task EffectShapeThatLeavesThePageIsCutToIt()
+    {
+        using var scope = new RasterizerScope();
+        var shape = new Rectangle { Width = ShapeWidth, Height = ShapeHeight, Fill = Brushes.Red, Effect = new BlurEffect { Radius = BlurRadius } };
+        await using var stream = new MemoryStream();
+        XpsSavedPackage.Save(stream, CreatePage(shape, PageWidth - ShapeHeight, Top));
+
+        var page = XpsSavedPackage.ReadPage(stream, 0, 0);
+        var brush = XpsSavedPackage.First(page, ImageBrushElement);
+        var images = XpsPackageParts.ReadImageParts(stream);
+        var (_, data) = XpsPackageParts.ReadPart(stream, images[0]);
+        var (width, _, _) = XpsPackageParts.DecodePng(data);
+
+        await Assert.That(XpsSavedPackage.Attribute(brush, ViewportAttribute)).IsEqualTo("345,15,55,60");
+        await Assert.That(width).IsEqualTo(CutPixelWidth);
+    }
+
+    /// <summary>Verifies a shape with an effect that lies outside the page writes no image.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task EffectShapeOutsideThePageIsNotWritten()
+    {
+        using var scope = new RasterizerScope();
+        var shape = new Rectangle { Width = ShapeWidth, Height = ShapeHeight, Fill = Brushes.Red, Effect = new BlurEffect { Radius = BlurRadius } };
+        await using var stream = new MemoryStream();
+        XpsSavedPackage.Save(stream, CreatePage(shape, PageWidth + ShapeHeight, Top));
+
+        await Assert.That(XpsSavedPackage.CountElements(XpsSavedPackage.ReadPage(stream, 0, 0), PathElement)).IsEqualTo(0);
+        await Assert.That(XpsPackageParts.ReadImageParts(stream).Count).IsEqualTo(0);
     }
 
     /// <summary>Verifies the children of a panel with an effect are part of its image and not written again.</summary>
@@ -165,7 +228,7 @@ public sealed class XpsRasterizedContentTests
         var brush = XpsSavedPackage.First(XpsSavedPackage.ReadPage(stream, 0, 0), ImageBrushElement);
 
         await Assert.That(scope.Rasterizer.Calls).IsEqualTo(1);
-        await Assert.That(XpsSavedPackage.Attribute(brush, "Viewport")).IsEqualTo("10,20,100,50");
+        await Assert.That(XpsSavedPackage.Attribute(brush, ViewportAttribute)).IsEqualTo("10,20,100,50");
         await Assert.That(XpsPackageParts.ReadImageParts(stream).Count).IsEqualTo(1);
     }
 

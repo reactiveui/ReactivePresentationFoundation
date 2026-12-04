@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Collections;
+using System.IO;
 using System.Windows.Automation.Peers;
 using System.Windows.Markup;
 
@@ -10,7 +11,8 @@ namespace System.Windows.Documents;
 /// <summary>Owns and paginates an ordered sequence of fixed pages.</summary>
 /// <remarks>
 /// Supports inline pagination, opaque page-boundary position lookup, and the text of the pages for selection and search in a viewer.
-/// The text is read in markup order; WPF infers the reading order from the layout. XPS structure loading is not implemented.
+/// The text is read in markup order; WPF infers the reading order from the layout.
+/// The DocumentStructure part of a package is validated and the StoryFragments part of each page orders and divides its text.
 /// </remarks>
 [ContentProperty(nameof(Pages))]
 public partial class FixedDocument : FrameworkContentElement, IDocumentPaginatorSource, IAddChild, IServiceProvider, IFixedNavigate, IUriContext
@@ -46,6 +48,9 @@ public partial class FixedDocument : FrameworkContentElement, IDocumentPaginator
 
     /// <summary>Gets or sets the reference that loaded this document from a source part.</summary>
     internal DocumentReference? DocumentReference { get; set; }
+
+    /// <summary>Gets a value indicating whether the package of the document holds a DocumentStructure part for it.</summary>
+    internal bool HasExplicitStructure { get; private set; }
 
     /// <inheritdoc/>
     protected internal override IEnumerator LogicalChildren => Pages.GetEnumerator();
@@ -107,6 +112,10 @@ public partial class FixedDocument : FrameworkContentElement, IDocumentPaginator
         throw new ArgumentException($"'{text}' text cannot be added because text is not valid in this element.");
     }
 
+    /// <summary>Validates the DocumentStructure part of the package of the document, when it has one, and records that it has.</summary>
+    /// <exception cref="FileFormatException">The part has another content type, or does not fit its schema.</exception>
+    internal void ValidateDocStructure() => HasExplicitStructure = FixedStructureParts.ValidateDocumentStructure(BaseUriHelper.GetBaseUri(this));
+
     /// <summary>Publishes pagination notifications after appending a page.</summary>
     /// <param name="index">The appended index.</param>
     internal void OnPageContentAppended(int index) => Paginator.PageAppended(index);
@@ -136,6 +145,9 @@ public partial class FixedDocument : FrameworkContentElement, IDocumentPaginator
     private void OnDocumentInitialized(object? sender, EventArgs e)
     {
         NavigateAfterPagination();
+
+        // The DocumentStructure part is validated, not loaded: the structure of a page comes from its own StoryFragments part.
+        ValidateDocStructure();
 
         if (Pages.Count > 0 && Paginator.GetPage(0).Visual is FixedPage page)
         {

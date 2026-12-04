@@ -25,7 +25,7 @@ namespace System.Windows.Documents;
 /// Resource declarations remain local to each strict load and package origin is restored on failures.
 /// This managed implementation has not established Native AOT support.
 /// </remarks>
-internal static class XpsFixedPageMaterializer
+internal static partial class XpsFixedPageMaterializer
 {
     /// <summary>The namespace understood by the XML compatibility stage for resource keys.</summary>
     private const string ResourceKeyNamespace = "http://schemas.microsoft.com/xps/2005/06/resourcedictionary-key";

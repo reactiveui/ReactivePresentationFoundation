@@ -299,6 +299,7 @@ internal sealed partial class XpsDocumentSerializer : IXpsSerializationEngine
     /// <param name="size">The size.</param>
     private void WritePageSize(Size size)
     {
+        _visualWriter.PageSize = size;
         _pageWriter.WriteAttributeString(XpsMarkup.Width, XpsMarkupText.Number(size.Width));
         _pageWriter.WriteAttributeString(XpsMarkup.Height, XpsMarkupText.Number(size.Height));
     }

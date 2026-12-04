@@ -24,8 +24,20 @@ internal sealed partial class XpsVisualWriter(XmlWriter writer, XpsImageWriter i
     /// <summary>The names already written on the page, each of which may be used once.</summary>
     private readonly HashSet<string> _names = [with(StringComparer.Ordinal)];
 
+    /// <summary>The transforms to the page that were valid outside the canvases that are open, outermost first.</summary>
+    private readonly Stack<Matrix> _canvasTransforms = [];
+
     /// <summary>The provider of the link targets of the visual whose own drawing is written, or null.</summary>
     private IVisualNavigateUriProvider? _links;
+
+    /// <summary>The transform from the space of the content that is written to the page.</summary>
+    private Matrix _toPage = Matrix.Identity;
+
+    /// <summary>The number of brushes whose content is being written, which has a space of its own that is not the page.</summary>
+    private int _brushDepth;
+
+    /// <summary>Gets or sets the size of the page the content is written to; content that is rasterized is cut to it. An empty size cuts nothing.</summary>
+    internal Size PageSize { get; set; } = Size.Empty;
 
     /// <summary>Writes a visual with its descendants.</summary>
     /// <param name="visual">The visual.</param>
@@ -236,6 +248,8 @@ internal sealed partial class XpsVisualWriter(XmlWriter writer, XpsImageWriter i
     /// <returns>One, the number of elements started.</returns>
     private int BeginCanvas(in CanvasState state)
     {
+        _canvasTransforms.Push(_toPage);
+        _toPage = (state.Transform ?? Matrix.Identity) * _toPage;
         var clip = XpsGeometryMarkup.Create(state.Clip);
         writer.WriteStartElement(XpsMarkup.Canvas);
         if (state.Name is { } name)
@@ -296,6 +310,10 @@ internal sealed partial class XpsVisualWriter(XmlWriter writer, XpsImageWriter i
         for (var index = 0; index < count; index++)
         {
             writer.WriteEndElement();
+            if (_canvasTransforms.TryPop(out var outer))
+            {
+                _toPage = outer;
+            }
         }
     }
 

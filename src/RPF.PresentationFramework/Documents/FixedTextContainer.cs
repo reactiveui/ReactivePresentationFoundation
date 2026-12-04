@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.InteropServices;
 using System.Text;
 
 namespace System.Windows.Documents;
@@ -20,6 +21,9 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
 
     /// <summary>The text of the pages that were read, by page index.</summary>
     private readonly Dictionary<int, PageText> _pages = [];
+
+    /// <summary>The text views of the pages, by page index.</summary>
+    private readonly Dictionary<int, FixedTextView> _views = [];
 
     /// <summary>Gets raised after the selection changed.</summary>
     internal event EventHandler? SelectionChanged;
@@ -55,6 +59,20 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
     /// <param name="page">The page index.</param>
     /// <returns>The runs in reading order; empty when the page cannot be read.</returns>
     internal IReadOnlyList<FixedTextRun> GetRuns(int page) => GetPageText(page)?.Runs ?? [];
+
+    /// <summary>Gets the flow elements that divide the text of a page: its paragraphs, tables, lists, figures and images.</summary>
+    /// <param name="page">The page index.</param>
+    /// <returns>The page with the runs in reading order and the flow elements, or null when the page cannot be read.</returns>
+    internal FixedFlowPage? GetFlow(int page) => GetPageText(page)?.Flow;
+
+    /// <summary>Gets the text view of a page, which answers the positions, rectangles and lines of the page.</summary>
+    /// <param name="page">The page index.</param>
+    /// <returns>The view; the same view for each call with the same index.</returns>
+    internal FixedTextView GetTextView(int page)
+    {
+        ref var view = ref CollectionsMarshal.GetValueRefOrAddDefault(_views, page, out _);
+        return view ??= new(this, page);
+    }
 
     /// <summary>Gets the page element of a page index.</summary>
     /// <param name="page">The page index.</param>
@@ -291,7 +309,7 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
             CollectRuns(root, page, root.Children[index], runs);
         }
 
-        var text = new PageText(root, document, FixedTextFlow.Order(runs, root));
+        var text = new PageText(root, document, FixedTextFlow.Order(runs, root, FixedStructureParts.GetStoryFragments(root)));
         _pages[page] = text;
         return text;
     }
@@ -334,6 +352,10 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
     /// <summary>The text of a page that was read.</summary>
     /// <param name="Page">The page element.</param>
     /// <param name="Document">The document that holds the page.</param>
-    /// <param name="Runs">The text runs of the page.</param>
-    private sealed record PageText(FixedPage Page, FixedDocument Document, List<FixedTextRun> Runs);
+    /// <param name="Flow">The text runs of the page and the flow elements that divide them.</param>
+    private sealed record PageText(FixedPage Page, FixedDocument Document, FixedFlowPage Flow)
+    {
+        /// <summary>Gets the text runs of the page in reading order.</summary>
+        public List<FixedTextRun> Runs => Flow.Runs;
+    }
 }

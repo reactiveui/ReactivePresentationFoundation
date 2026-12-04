@@ -31,20 +31,38 @@ internal static class XpsRasterizer
     /// <summary>Gets a value indicating whether the rendering host registered a visual rasterizer.</summary>
     internal static bool IsAvailable => ImageServices.VisualRasterizer is not null;
 
-    /// <summary>Renders a region of the drawing space to a bitmap.</summary>
+    /// <summary>Cuts a region of the drawing space to the part that lies on the page.</summary>
+    /// <param name="region">The region in the drawing space.</param>
+    /// <param name="toPage">The transform from the drawing space to the page, as the canvases above the content set it.</param>
+    /// <param name="page">The size of the page, whose top-left corner is the origin; an empty size or a transform that cannot be inverted cuts nothing.</param>
+    /// <returns>The part of the region on the page, in the drawing space (the bounding box of the page there when the transform rotates); empty when none of it is on the page.</returns>
+    internal static Rect ClipToPage(Rect region, Matrix toPage, Size page)
+    {
+        if (region.IsEmpty || page.IsEmpty || page.Width <= 0 || page.Height <= 0 || !toPage.HasInverse)
+        {
+            return region;
+        }
+
+        var fromPage = toPage;
+        fromPage.Invert();
+        return Rect.Intersect(region, Rect.Transform(new(0, 0, page.Width, page.Height), fromPage));
+    }
+
+    /// <summary>Renders a region of the drawing space to a bitmap at the resolution of the page.</summary>
     /// <typeparam name="TState">The type of the state the drawing needs.</typeparam>
     /// <param name="region">The region of the drawing space the bitmap covers.</param>
+    /// <param name="toPage">The transform from the drawing space to the page; its scale sets the resolution on the page.</param>
     /// <param name="state">The state passed to <paramref name="draw"/>.</param>
     /// <param name="draw">Draws the content into a context whose origin is the top-left corner of the region.</param>
     /// <returns>The bitmap, or null when no rasterizer is registered or the region has no area.</returns>
-    internal static BitmapSource? Render<TState>(Rect region, TState state, Action<DrawingContext, TState> draw)
+    internal static BitmapSource? Render<TState>(Rect region, Matrix toPage, TState state, Action<DrawingContext, TState> draw)
     {
         if (!IsAvailable || !XpsMarkupText.IsRenderable(region) || region.Width <= 0 || region.Height <= 0)
         {
             return null;
         }
 
-        var (width, height) = PixelSize(region);
+        var (width, height) = PixelSize(region, toPage);
         var host = new DrawingVisual();
         using (var context = host.RenderOpen())
         {
@@ -61,11 +79,15 @@ internal static class XpsRasterizer
 
     /// <summary>Gets the size in pixels of the bitmap of a region.</summary>
     /// <param name="region">The region.</param>
+    /// <param name="toPage">The transform from the region to the page.</param>
     /// <returns>The size, at least one pixel in each direction and with at most the pixel limit.</returns>
-    private static (int Width, int Height) PixelSize(Rect region)
+    private static (int Width, int Height) PixelSize(Rect region, Matrix toPage)
     {
-        var width = Math.Max(1, Math.Ceiling(region.Width * RasterDpi / DeviceIndependentDpi));
-        var height = Math.Max(1, Math.Ceiling(region.Height * RasterDpi / DeviceIndependentDpi));
+        // The canvases above the content scale and rotate it, so the bitmap has the resolution of the page along the axes the content is drawn on.
+        var scaleX = AxisLength(toPage.M11, toPage.M12);
+        var scaleY = AxisLength(toPage.M21, toPage.M22);
+        var width = Math.Max(1, Math.Ceiling(region.Width * scaleX * RasterDpi / DeviceIndependentDpi));
+        var height = Math.Max(1, Math.Ceiling(region.Height * scaleY * RasterDpi / DeviceIndependentDpi));
         if (width * height > MaximumPixels)
         {
             var factor = Math.Sqrt(MaximumPixels / (width * height));
@@ -74,5 +96,15 @@ internal static class XpsRasterizer
         }
 
         return ((int)width, (int)height);
+    }
+
+    /// <summary>Gets the length of an axis of a transform.</summary>
+    /// <param name="x">The x component of the axis.</param>
+    /// <param name="y">The y component of the axis.</param>
+    /// <returns>The length; one for an axis that has none, so a degenerate transform leaves the resolution as it is.</returns>
+    private static double AxisLength(double x, double y)
+    {
+        var length = Math.Sqrt((x * x) + (y * y));
+        return double.IsFinite(length) && length > 0 ? length : 1;
     }
 }

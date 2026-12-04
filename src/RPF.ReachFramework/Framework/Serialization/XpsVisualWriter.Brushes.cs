@@ -415,6 +415,11 @@ internal sealed partial class XpsVisualWriter
     {
         writer.WriteStartElement($"{nameof(VisualBrush)}.{nameof(VisualBrush.Visual)}");
         writer.WriteStartElement(XpsMarkup.Canvas);
+
+        // The content of a brush has a space of its own, which the viewbox maps to the tile; its resolution is that of the space itself.
+        var outer = _toPage;
+        _toPage = Matrix.Identity;
+        _brushDepth++;
         if (brush is DrawingBrush drawing)
         {
             WriteDrawing(drawing.Drawing);
@@ -425,6 +430,8 @@ internal sealed partial class XpsVisualWriter
             WritePageContent(visual, true);
         }
 
+        _brushDepth--;
+        _toPage = outer;
         writer.WriteEndElement();
         writer.WriteEndElement();
     }

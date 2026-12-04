@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Documents/FixedTextBuilder.cs.
 using System.Globalization;
+using System.Windows.Documents.DocumentStructures;
 
 namespace System.Windows.Documents;
 
@@ -19,67 +20,25 @@ internal static class FixedTextFlow
     private static readonly string[] AdjacentLanguages =
         ["zh-Hans", "zh-Hant", "zh-HK", "zh-MO", "zh-CN", "zh-SG", "zh-TW", "ja-JP", "ko-KR", "th-TH"];
 
-    /// <summary>Puts the text runs of a page in reading order.</summary>
+    /// <summary>Puts the text runs of a page in reading order and divides them into flow elements.</summary>
     /// <param name="markupRuns">The runs in markup order.</param>
     /// <param name="page">The page.</param>
-    /// <returns>The runs in reading order, each with what separates it from the run before it.</returns>
-    internal static List<FixedTextRun> Order(List<FixedTextRun> markupRuns, FixedPage page)
+    /// <param name="structure">The story fragments of the page, or null to infer the structure from the layout.</param>
+    /// <returns>The runs in reading order, each with what separates it from the run before it, and the flow elements that hold them.</returns>
+    internal static FixedFlowPage Order(List<FixedTextRun> markupRuns, FixedPage page, StoryFragments? structure = null)
     {
-        List<FixedTextRun> ordered = [];
-        var line = -1;
-        var paragraph = -1;
+        if (structure is not null && FixedStructureFlow.TryBuild(markupRuns, page, structure) is { } explicitFlow)
+        {
+            return explicitFlow;
+        }
+
+        var flow = new FixedFlowPage();
         foreach (var group in FixedSomPageBuilder.Build(markupRuns, page))
         {
-            AddBoxes(group.Boxes, ordered, ref paragraph, ref line);
+            AddBoxes(group.Boxes, flow, flow.Root);
         }
 
-        return ordered;
-    }
-
-    /// <summary>Adds the runs of the blocks and tables of a group or a cell to the runs in reading order; a table is read cell by cell, row by row.</summary>
-    /// <param name="boxes">The blocks and tables.</param>
-    /// <param name="ordered">The runs so far.</param>
-    /// <param name="paragraph">The index of the last paragraph so far; updated.</param>
-    /// <param name="line">The index of the last line so far; updated.</param>
-    private static void AddBoxes(List<IFixedSomBox> boxes, List<FixedTextRun> ordered, ref int paragraph, ref int line)
-    {
-        foreach (var box in boxes)
-        {
-            if (box is FixedSomBlock block)
-            {
-                paragraph++;
-                AddBlock(block, paragraph, ordered, ref line);
-            }
-            else if (box is FixedSomTable table)
-            {
-                AddTable(table, ordered, ref paragraph, ref line);
-            }
-        }
-    }
-
-    /// <summary>Adds the runs of the cells of a table to the runs in reading order.</summary>
-    /// <param name="table">The table.</param>
-    /// <param name="ordered">The runs so far.</param>
-    /// <param name="paragraph">The index of the last paragraph so far; updated.</param>
-    /// <param name="line">The index of the last line so far; updated.</param>
-    private static void AddTable(FixedSomTable table, List<FixedTextRun> ordered, ref int paragraph, ref int line)
-    {
-        foreach (var row in table.Rows)
-        {
-            foreach (var cell in row.Cells)
-            {
-                if (cell.Groups is null)
-                {
-                    AddBoxes(cell.Boxes, ordered, ref paragraph, ref line);
-                    continue;
-                }
-
-                foreach (var group in cell.Groups)
-                {
-                    AddBoxes(group.Boxes, ordered, ref paragraph, ref line);
-                }
-            }
-        }
+        return flow;
     }
 
     /// <summary>Adds the runs of a block to the runs in reading order.</summary>
@@ -87,7 +46,7 @@ internal static class FixedTextFlow
     /// <param name="paragraph">The index of the paragraph of the block.</param>
     /// <param name="ordered">The runs so far.</param>
     /// <param name="line">The index of the last line so far; updated.</param>
-    private static void AddBlock(FixedSomBlock block, int paragraph, List<FixedTextRun> ordered, ref int line)
+    internal static void AddBlock(FixedSomBlock block, int paragraph, List<FixedTextRun> ordered, ref int line)
     {
         if (block.Image is { } image)
         {
@@ -108,6 +67,53 @@ internal static class FixedTextFlow
 
             ordered.Add(run.Source with { Break = previous is null ? FixedTextBreak.Paragraph : FixedTextBreak.None, Line = line, Paragraph = paragraph });
             previous = run;
+        }
+    }
+
+    /// <summary>Adds the runs of the blocks and tables of a group or a cell to the runs in reading order; a table is read cell by cell, row by row.</summary>
+    /// <param name="boxes">The blocks and tables.</param>
+    /// <param name="flow">The page that receives the runs.</param>
+    /// <param name="parent">The flow element that holds the blocks.</param>
+    private static void AddBoxes(List<IFixedSomBox> boxes, FixedFlowPage flow, FixedFlowNode parent)
+    {
+        foreach (var box in boxes)
+        {
+            if (box is FixedSomBlock block)
+            {
+                _ = flow.AddBlock(parent, block);
+            }
+            else if (box is FixedSomTable table)
+            {
+                AddTable(table, flow, parent);
+            }
+        }
+    }
+
+    /// <summary>Adds the runs of the cells of a table to the runs in reading order, and the table to the flow elements.</summary>
+    /// <param name="table">The table.</param>
+    /// <param name="flow">The page that receives the runs.</param>
+    /// <param name="parent">The flow element that holds the table.</param>
+    private static void AddTable(FixedSomTable table, FixedFlowPage flow, FixedFlowNode parent)
+    {
+        var tableNode = parent.Add(new(FixedFlowKind.Table));
+        var rowGroup = tableNode.Add(new(FixedFlowKind.TableRowGroup));
+        foreach (var row in table.Rows)
+        {
+            var rowNode = rowGroup.Add(new(FixedFlowKind.TableRow));
+            foreach (var cell in row.Cells)
+            {
+                var cellNode = rowNode.Add(new(FixedFlowKind.TableCell) { ColumnSpan = cell.ColumnSpan });
+                if (cell.Groups is null)
+                {
+                    AddBoxes(cell.Boxes, flow, cellNode);
+                    continue;
+                }
+
+                foreach (var group in cell.Groups)
+                {
+                    AddBoxes(group.Boxes, flow, cellNode);
+                }
+            }
         }
     }
 

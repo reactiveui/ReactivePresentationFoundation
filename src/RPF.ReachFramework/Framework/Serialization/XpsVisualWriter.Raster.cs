@@ -38,8 +38,13 @@ internal sealed partial class XpsVisualWriter
         // covers the effect output in the space of the parent and the canvas carries nothing but the identity of the visual.
         var matrix = VisualTreeHelper.GetTransform(visual)?.Value ?? Matrix.Identity;
         matrix.Translate(visual.Bounds.X, visual.Bounds.Y);
-        var region = Rect.Transform(effect.GetRenderBounds(bounds), matrix);
-        var bitmap = XpsRasterizer.Render(region, visual, static (context, source) => context.DrawVisual(source));
+        var region = ClipToPage(Rect.Transform(effect.GetRenderBounds(bounds), matrix));
+        if (region.IsEmpty)
+        {
+            return true;
+        }
+
+        var bitmap = XpsRasterizer.Render(region, _toPage, visual, static (context, source) => context.DrawVisual(source));
         if (bitmap is null)
         {
             return true;
@@ -56,6 +61,11 @@ internal sealed partial class XpsVisualWriter
         EndElements(canvases);
         return true;
     }
+
+    /// <summary>Cuts a region of the content to the page, as the transforms of the canvases that are open place it.</summary>
+    /// <param name="region">The region in the space of the content that is written.</param>
+    /// <returns>The part of the region on the page; the region itself inside the content of a brush, which has a space of its own, and when the page size is not known.</returns>
+    private Rect ClipToPage(Rect region) => _brushDepth > 0 ? region : XpsRasterizer.ClipToPage(region, _toPage, PageSize);
 
     /// <summary>Starts the canvas that carries the name, the link target and the edge mode of a visual, when it has any.</summary>
     /// <param name="visual">The visual.</param>
@@ -77,7 +87,8 @@ internal sealed partial class XpsVisualWriter
             ViewportDrawCommand viewport => viewport.Rect,
             _ => Rect.Empty,
         };
-        if (XpsRasterizer.Render(rect, command, static (context, source) => context.Replay(source)) is not { } bitmap)
+        rect = ClipToPage(rect);
+        if (XpsRasterizer.Render(rect, _toPage, command, static (context, source) => context.Replay(source)) is not { } bitmap)
         {
             return;
         }
@@ -97,7 +108,16 @@ internal sealed partial class XpsVisualWriter
             region.Inflate(GlyphImageMargin, GlyphImageMargin);
         }
 
-        if (XpsRasterizer.Render(region, (run, fill), static (context, source) => context.DrawGlyphRun(source.fill, source.run)) is { } bitmap)
+        if (XpsRasterizer.IsAvailable && !region.IsEmpty)
+        {
+            region = ClipToPage(region);
+            if (region.IsEmpty)
+            {
+                return;
+            }
+        }
+
+        if (XpsRasterizer.Render(region, _toPage, (run, fill), static (context, source) => context.DrawGlyphRun(source.fill, source.run)) is { } bitmap)
         {
             WriteImage(bitmap, region);
             return;

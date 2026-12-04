@@ -81,7 +81,7 @@ public partial class DocumentViewer
             return;
         }
 
-        Clipboard.SetText(container.GetText(selection));
+        Clipboard.SetDataObject(FixedRichCopy.Create(container, selection), true);
     }
 
     /// <summary>Finds the fixed page of a page visual.</summary>
@@ -186,7 +186,7 @@ public partial class DocumentViewer
             var local = transform.Transform(point);
             if (nearest || new Rect(page.RenderSize).Contains(local))
             {
-                return container.GetPosition(view.PageNumber, local);
+                return container.GetTextView(view.PageNumber).GetTextPositionFromPoint(local, true);
             }
         }
 
