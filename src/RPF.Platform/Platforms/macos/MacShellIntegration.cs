@@ -12,5 +12,6 @@ internal static class MacShellIntegration
     {
         PresentationRuntime.TaskbarItemBackend ??= new MacTaskbarBackend();
         PresentationRuntime.JumpListBackend ??= new MacJumpListBackend();
+        _ = MacApplicationDelegate.Attach();
     }
 }

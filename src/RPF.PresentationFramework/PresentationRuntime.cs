@@ -38,6 +38,9 @@ public static class PresentationRuntime
     /// <summary>Gets or sets the native message box service of a platform whose message box the framework does not show itself, such as macOS.</summary>
     public static IMessageBoxService? MessageBoxService { get; set; }
 
+    /// <summary>Gets or sets the session manager integration that raises <see cref="Application.SessionEnding"/>; null leaves the signals of the desktop.</summary>
+    public static ISessionEndingBackend? SessionEndingBackend { get; set; }
+
     /// <summary>
     /// Gets or sets the source of the high contrast setting. Null, the default, reads the setting of the running desktop: Windows, GNOME
     /// or macOS. A host for another desktop, or a test, supplies its own.

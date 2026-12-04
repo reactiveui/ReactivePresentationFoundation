@@ -12,6 +12,10 @@ internal static class LinuxShellIntegration
     /// <summary>Installs the launcher integration unless the host already installed its own.</summary>
     internal static void Install()
     {
+        var processName = Path.GetFileNameWithoutExtension(Environment.ProcessPath) ?? "rpf";
+        PresentationRuntime.SessionEndingBackend ??= LinuxSessionEndingBackend.CreateDefault(
+            LauncherDesktopId.Resolve(Environment.GetEnvironmentVariable, Environment.ProcessPath) ?? processName,
+            processName);
         if (PresentationRuntime.TaskbarItemBackend is not null && PresentationRuntime.JumpListBackend is not null)
         {
             return;

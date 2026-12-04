@@ -29,6 +29,9 @@ internal sealed class XamlSyntax
         Semantics = semantics;
     }
 
+    /// <summary>Gets the file name of the XAML source, without its directory, which the generated code reports in its errors.</summary>
+    internal string FileName => Path.GetFileName(_file);
+
     /// <summary>Gets the source and reference symbol context for compiled bindings.</summary>
     internal CompiledBindingSemantics? Semantics { get; }
 

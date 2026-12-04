@@ -42,14 +42,7 @@ internal sealed class MacJumpListBackend : IJumpListBackend
     /// <returns>False when the host application set a delegate of its own, because then no method can be added to it.</returns>
     private bool TryAttach()
     {
-        var application = NSApplication.SharedApplication;
-        if (application.Delegate is not null)
-        {
-            return ReferenceEquals(application.Delegate, _delegate);
-        }
-
-        _delegate ??= new();
-        application.Delegate = _delegate;
-        return true;
+        _delegate = MacApplicationDelegate.Attach();
+        return _delegate is not null;
     }
 }

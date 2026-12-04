@@ -170,6 +170,7 @@ namespace RPF
     public static class CompiledCommandResolver
     {
         public static System.Windows.Input.ICommand? Resolve(string text, System.Type? owner) { }
+        public static System.Windows.Input.ICommand? Resolve(string text, System.Type? owner, string attributeName, string markupFile, int lineNumber, int linePosition) { }
     }
     public static class DataGridEnumValuesRegistration<TEnum> where TEnum : struct, System.Enum
     {
@@ -457,6 +458,10 @@ namespace RPF.Presentation
     {
         RPF.Presentation.IWindowHost Create(System.Windows.Window window) { }
     }
+    public interface ISessionEndingBackend
+    {
+        void Listen(bool wanted) { }
+    }
     public interface ISystemColorSource
     {
         bool TryGetColor(string name, out System.Windows.Media.Color color) { }
@@ -603,6 +608,7 @@ namespace RPF.Presentation
         public static bool IsDispatcherStopping { get; }
         public static RPF.Presentation.IJumpListBackend? JumpListBackend { get; set; }
         public static RPF.Presentation.IMessageBoxService? MessageBoxService { get; set; }
+        public static RPF.Presentation.ISessionEndingBackend? SessionEndingBackend { get; set; }
         public static RPF.Presentation.ISystemColorSource? SystemColorSource { get; set; }
         public static RPF.Presentation.ISystemMetricsSource? SystemMetricsSource { get; set; }
         public static RPF.Presentation.ITaskbarItemBackend? TaskbarItemBackend { get; set; }

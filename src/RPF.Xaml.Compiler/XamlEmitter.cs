@@ -20,7 +20,7 @@ internal sealed partial class XamlEmitter
     private static readonly HashSet<string> ContentTypes =
     [
         with(comparer: StringComparer.Ordinal),
-        "Window", "Page", "Button", "ContentPresenter", "UserControl", "ContentControl", "Label", "CheckBox",
+        "Window", "Page", "PageFunction", "Button", "ContentPresenter", "UserControl", "ContentControl", "Label", "CheckBox",
         "HeaderedContentControl", "GroupBox", "Expander", "RadioButton", "ScrollViewer", "ListBoxItem", "ComboBoxItem", "TabItem", "RepeatButton", "ToolTip",
     ];
 
@@ -768,7 +768,7 @@ internal sealed partial class XamlEmitter
     private void InitializeContext(XamlElement element, string variable, string type)
     {
         if ((!SceneTypes.IsScene(element) || element.Name.LocalName == SceneTypes.ViewportType) &&
-            (type.StartsWith("global::System.Windows.Controls.", StringComparison.Ordinal) || element.Name.LocalName == "Window"))
+            (type.StartsWith("global::System.Windows.Controls.", StringComparison.Ordinal) || element.Name.LocalName is "Window" or "PageFunction"))
         {
             _sceneScopes[element] = variable;
         }

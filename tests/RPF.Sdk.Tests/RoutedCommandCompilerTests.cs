@@ -86,10 +86,10 @@ public sealed class RoutedCommandCompilerTests
             </Grid>
             """);
         var generated = emitter.Statements.ToString();
-        await Assert.That(generated).Contains("rpf1.Command = global::RPF.CompiledCommandResolver.Resolve(\"\", null)!;");
+        await Assert.That(generated).Contains("rpf1.Command = global::RPF.CompiledCommandResolver.Resolve(\"\", null, \"Command\", ");
         await Assert.That(generated).Contains("rpf1.Key = global::System.Windows.Input.Key.A;");
         await Assert.That(generated).Contains("rpf2.Key = global::System.Windows.Input.Key.F9;");
-        await Assert.That(generated).Contains("rpf3.Command = global::RPF.CompiledCommandResolver.Resolve(\"Copy\", null)!;");
+        await Assert.That(generated).Contains("rpf3.Command = global::RPF.CompiledCommandResolver.Resolve(\"Copy\", null, \"Command\", ");
         await Assert.That(generated).Contains("rpf4.Modifiers = global::System.Windows.Input.ModifierKeys.Control;");
         await Assert.That(generated).Contains("rpf0.InputBindings.Add(rpf4);");
     }
@@ -218,13 +218,13 @@ public sealed class RoutedCommandCompilerTests
             </Grid>
             """);
         var generated = emitter.Statements.ToString();
-        await Assert.That(generated).Contains("global::RPF.CompiledCommandResolver.Resolve(\"local:Commands.Save\", typeof(global::CommandFixture.Commands))!");
-        await Assert.That(generated).Contains("global::RPF.CompiledCommandResolver.Resolve(\"Copy\", null)!");
-        await Assert.That(generated).Contains("global::RPF.CompiledCommandResolver.Resolve(\"Slider.IncreaseLarge\", typeof(global::System.Windows.Controls.Slider))!");
-        await Assert.That(generated).Contains("global::RPF.CompiledCommandResolver.Resolve(\"ScrollBar.PageDownCommand\", typeof(global::System.Windows.Controls.Primitives.ScrollBar))!");
-        await Assert.That(generated).Contains("global::RPF.CompiledCommandResolver.Resolve(\"ApplicationCommands.Copy\", typeof(global::System.Windows.Input.ApplicationCommands))!");
-        await Assert.That(generated).Contains("global::RPF.CompiledCommandResolver.Resolve(\"EditingCommands.ApplyFontSize\", typeof(global::System.Windows.Documents.EditingCommands))!");
-        await Assert.That(generated).Contains("global::RPF.CompiledCommandResolver.Resolve(\"ui:Slider.IncreaseLarge\", typeof(global::System.Windows.Controls.Slider))!");
+        await Assert.That(generated).Contains("global::RPF.CompiledCommandResolver.Resolve(\"local:Commands.Save\", typeof(global::CommandFixture.Commands), \"Command\", ");
+        await Assert.That(generated).Contains("global::RPF.CompiledCommandResolver.Resolve(\"Copy\", null, \"Command\", ");
+        await Assert.That(generated).Contains("global::RPF.CompiledCommandResolver.Resolve(\"Slider.IncreaseLarge\", typeof(global::System.Windows.Controls.Slider), \"Command\", ");
+        await Assert.That(generated).Contains("global::RPF.CompiledCommandResolver.Resolve(\"ScrollBar.PageDownCommand\", typeof(global::System.Windows.Controls.Primitives.ScrollBar), \"Command\", ");
+        await Assert.That(generated).Contains("global::RPF.CompiledCommandResolver.Resolve(\"ApplicationCommands.Copy\", typeof(global::System.Windows.Input.ApplicationCommands), \"Command\", ");
+        await Assert.That(generated).Contains("global::RPF.CompiledCommandResolver.Resolve(\"EditingCommands.ApplyFontSize\", typeof(global::System.Windows.Documents.EditingCommands), \"Command\", ");
+        await Assert.That(generated).Contains("global::RPF.CompiledCommandResolver.Resolve(\"ui:Slider.IncreaseLarge\", typeof(global::System.Windows.Controls.Slider), \"Command\", ");
     }
 
     /// <summary>Reports unresolved namespace prefixes on command owners at the source attribute.</summary>

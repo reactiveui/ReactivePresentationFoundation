@@ -219,6 +219,7 @@ public sealed partial class ContentControlMarkupExecutionTests
         var sourceText = FixtureSource(verify) + """
 
             public class CustomRoot : global::System.Windows.FrameworkElement { }
+            public sealed class PageResult { }
             public sealed class TemplateProbe : global::System.Windows.Controls.Button
             {
                 public global::System.Windows.DependencyObject? ReadPart(string name) => GetTemplateChild(name);

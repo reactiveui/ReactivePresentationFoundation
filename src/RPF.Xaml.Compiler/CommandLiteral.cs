@@ -40,8 +40,45 @@ internal static class CommandLiteral
             }
         }
 
-        return $"global::RPF.CompiledCommandResolver.Resolve({XamlSyntax.Quote(attribute.Value)}, {owner})!";
+        return $"global::RPF.CompiledCommandResolver.Resolve({XamlSyntax.Quote(attribute.Value)}, {owner}, {Context(attribute, syntax)})!";
     }
+
+    /// <summary>Finds the owner type of a command literal on a property of an application-defined element, when the literal can be one.</summary>
+    /// <param name="attribute">The literal and its namespace context.</param>
+    /// <param name="syntax">The source diagnostics and the symbols of the project.</param>
+    /// <returns>The <c>typeof</c> expression of the owner, or null when the text does not name a type that the project defines or references.</returns>
+    internal static string? CustomOwner(XamlAttribute attribute, XamlSyntax syntax)
+    {
+        var text = attribute.Value.Trim();
+        var separator = text.LastIndexOf('.');
+        if (separator < 1 || syntax.Semantics is not { } semantics || attribute.Parent is not { } element)
+        {
+            return null;
+        }
+
+        var typeName = text[..separator];
+        if (!ValidOwnerParts(typeName.Split(':')))
+        {
+            return null;
+        }
+
+        try
+        {
+            var owner = XamlTypes.ResolveType(element, typeName);
+            return semantics.FindType(owner) is null ? null : $"typeof({owner})";
+        }
+        catch (InvalidDataException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Writes the arguments that let the runtime report a failed conversion with the attribute, the file and the position.</summary>
+    /// <param name="attribute">The literal.</param>
+    /// <param name="syntax">The source diagnostics.</param>
+    /// <returns>The arguments of the resolver call that follow the owner.</returns>
+    internal static string Context(XamlAttribute attribute, XamlSyntax syntax) =>
+        $"{XamlSyntax.Quote(attribute.Name.LocalName)}, {XamlSyntax.Quote(syntax.FileName)}, {attribute.LineNumber}, {attribute.LinePosition}";
 
     /// <summary>Checks each part of a possibly prefixed owner type name.</summary>
     /// <param name="parts">The colon-separated type name.</param>

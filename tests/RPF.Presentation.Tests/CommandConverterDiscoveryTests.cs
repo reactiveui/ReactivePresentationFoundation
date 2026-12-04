@@ -14,6 +14,24 @@ namespace RPF.Presentation.Tests;
 [NotInParallel]
 public sealed class CommandConverterDiscoveryTests
 {
+    /// <summary>The attribute name that the wrapping tests report.</summary>
+    private const string CommandAttribute = "Command";
+
+    /// <summary>The markup file that the wrapping tests report.</summary>
+    private const string MarkupFile = "View.xaml";
+
+    /// <summary>The line that the check of a missing member reports.</summary>
+    private const int MissingLine = 7;
+
+    /// <summary>The position that the check of a missing member reports.</summary>
+    private const int MissingPosition = 13;
+
+    /// <summary>The line that the check of an unknown name reports.</summary>
+    private const int UnknownLine = 3;
+
+    /// <summary>The position that the check of an unknown name reports.</summary>
+    private const int UnknownPosition = 5;
+
     /// <summary>Verifies the BCL command interface resolves to the converter through the type descriptor.</summary>
     /// <returns>A task that completes when the assertions finish.</returns>
     [Test]
@@ -119,6 +137,37 @@ public sealed class CommandConverterDiscoveryTests
         {
             AppContext.SetSwitch(ReflectionSwitch, previous);
         }
+    }
+
+    /// <summary>The compiled-XAML resolver reports a literal that names no command as a parse error with the position, the file and the converter's exception inside.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task CompiledCommandResolverWrapsFailuresWithTheSourcePosition()
+    {
+        var missing = await Assert.That(static () => RPF.CompiledCommandResolver.Resolve("local:Owner.Missing", typeof(CompiledOwner), CommandAttribute, MarkupFile, MissingLine, MissingPosition))
+            .Throws<System.Windows.Markup.XamlParseException>();
+        var unknown = await Assert.That(static () => RPF.CompiledCommandResolver.Resolve("NoSuchCommand", null, CommandAttribute, MarkupFile, UnknownLine, UnknownPosition))
+            .Throws<System.Windows.Markup.XamlParseException>();
+
+        await Assert.That(missing?.LineNumber).IsEqualTo(MissingLine);
+        await Assert.That(missing?.LinePosition).IsEqualTo(MissingPosition);
+        await Assert.That(missing?.InnerException).IsTypeOf<NotSupportedException>();
+        await Assert.That(missing?.Message).Contains("Cannot convert string 'local:Owner.Missing' in attribute 'Command' to object of type 'System.Windows.Input.ICommand'.");
+        await Assert.That(missing?.Message).Contains($"Error in markup file '{MarkupFile}' Line {MissingLine} Position {MissingPosition}.");
+        Uri expectedUri = new(MarkupFile, UriKind.RelativeOrAbsolute);
+        await Assert.That(missing?.BaseUri).IsEqualTo(expectedUri);
+        await Assert.That(unknown?.LineNumber).IsEqualTo(UnknownLine);
+        await Assert.That(unknown?.Message).Contains("'NoSuchCommand'");
+    }
+
+    /// <summary>The wrapping resolver returns the commands that the plain one returns, and null for an empty literal.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task CompiledCommandResolverWithContextResolvesLikeThePlainOne()
+    {
+        await Assert.That(RPF.CompiledCommandResolver.Resolve("Copy", null, CommandAttribute, MarkupFile, 1, 1)).IsSameReferenceAs(ApplicationCommands.Copy);
+        await Assert.That(RPF.CompiledCommandResolver.Resolve(string.Empty, null, CommandAttribute, MarkupFile, 1, 1)).IsNull();
+        await Assert.That(RPF.CompiledCommandResolver.Resolve("local:Owner.Property", typeof(CompiledOwner), CommandAttribute, MarkupFile, 1, 1)).IsSameReferenceAs(CompiledOwner.Property);
     }
 
     /// <summary>Checks command identity for each member of a control owner.</summary>

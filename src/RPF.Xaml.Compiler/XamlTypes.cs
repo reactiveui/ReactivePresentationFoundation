@@ -10,6 +10,12 @@ internal static class XamlTypes
     /// <summary>The canonical framework presentation namespace.</summary>
     internal const string PresentationNamespace = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
 
+    /// <summary>The language attribute that names the type arguments of a generic element.</summary>
+    internal const string TypeArgumentsAttribute = "TypeArguments";
+
+    /// <summary>The framework type of a navigation function, which is generic over its return value.</summary>
+    private const string PageFunctionType = "global::System.Windows.Navigation.PageFunction";
+
     /// <summary>The prefix declaring a statically referenced CLR namespace.</summary>
     private const string ClrPrefix = "clr-namespace:";
 
@@ -57,7 +63,16 @@ internal static class XamlTypes
     /// <summary>Resolves an element type.</summary>
     /// <param name="element">The source element.</param>
     /// <returns>The qualified C# name.</returns>
-    internal static string Resolve(XamlElement element) => ResolveNamespace(element.Name.NamespaceName, element.Name.LocalName);
+    internal static string Resolve(XamlElement element)
+    {
+        var resolved = ResolveNamespace(element.Name.NamespaceName, element.Name.LocalName);
+        if (element.Attribute(XamlSyntax.Language + TypeArgumentsAttribute) is { } arguments)
+        {
+            return $"{resolved}<{ResolveTypeArguments(element, arguments.Value)}>";
+        }
+
+        return resolved == PageFunctionType ? throw new InvalidDataException("PageFunction requires x:TypeArguments.") : resolved;
+    }
 
     /// <summary>Resolves an element type from its namespace and local name; the designer host calls this by reflection.</summary>
     /// <param name="namespaceName">The XML namespace of the element.</param>
@@ -113,6 +128,11 @@ internal static class XamlTypes
             return SceneTypes.Qualify(name);
         }
 
+        if (name == "PageFunction")
+        {
+            return PageFunctionType;
+        }
+
         if (DocumentTypes.Contains(name))
         {
             return $"global::System.Windows.Documents.{name}";
@@ -134,6 +154,65 @@ internal static class XamlTypes
         }
 
         return IsCore(name) ? $"global::System.Windows.{name}" : KnownRenderingType(name);
+    }
+
+    /// <summary>Resolves the value of <c>x:TypeArguments</c>: a comma separated list of types, each of which may have type arguments of its own in parentheses.</summary>
+    /// <param name="element">The element that declares the arguments, which supplies the namespace prefixes.</param>
+    /// <param name="text">The attribute value.</param>
+    /// <returns>The qualified C# type arguments separated by commas.</returns>
+    private static string ResolveTypeArguments(XamlElement element, string text)
+    {
+        var builder = new StringBuilder(text.Length);
+        var start = 0;
+        var depth = 0;
+        for (var index = 0; index <= text.Length; index++)
+        {
+            var current = index < text.Length ? text[index] : ',';
+            if (current == '(')
+            {
+                depth++;
+            }
+            else if (current == ')')
+            {
+                depth--;
+            }
+            else if (current == ',' && depth == 0)
+            {
+                if (builder.Length > 0)
+                {
+                    _ = builder.Append(", ");
+                }
+
+                AppendTypeArgument(builder, element, text.AsSpan(start, index - start).Trim());
+                start = index + 1;
+            }
+        }
+
+        return builder.ToString();
+    }
+
+    /// <summary>Appends one type of <c>x:TypeArguments</c> with its own arguments.</summary>
+    /// <param name="builder">The destination.</param>
+    /// <param name="element">The element that supplies the namespace prefixes.</param>
+    /// <param name="type">The type text, such as <c>sys:String</c> or <c>coll:List(sys:String)</c>.</param>
+    private static void AppendTypeArgument(StringBuilder builder, XamlElement element, ReadOnlySpan<char> type)
+    {
+        var open = type.IndexOf('(');
+        var name = open < 0 ? type : type[..open];
+        if (name.IsEmpty || (open >= 0 && type[^1] != ')'))
+        {
+            throw new InvalidDataException($"Invalid x:TypeArguments value '{type}'.");
+        }
+
+        var colon = name.IndexOf(':');
+        var prefix = colon < 0 ? string.Empty : name[..colon].Trim().ToString();
+        var local = (colon < 0 ? name : name[(colon + 1)..]).Trim().ToString();
+        var ns = element.GetNamespaceOfPrefix(prefix) ?? throw new InvalidDataException($"The prefix '{prefix}' of x:TypeArguments is not declared.");
+        _ = builder.Append(ResolveNamespace(ns.NamespaceName, local));
+        if (open >= 0)
+        {
+            _ = builder.Append('<').Append(ResolveTypeArguments(element, type[(open + 1)..^1].ToString())).Append('>');
+        }
     }
 
     /// <summary>Resolves the remaining media and control aliases.</summary>

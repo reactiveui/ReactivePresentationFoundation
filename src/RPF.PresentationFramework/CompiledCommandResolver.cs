@@ -31,6 +31,37 @@ public static class CompiledCommandResolver
         return (ICommand?)new CommandConverter().ConvertFrom(context, CultureInfo.InvariantCulture, text);
     }
 
+    /// <summary>Converts a command literal and reports a failed conversion as a parse error with the position of the literal, as the XAML loader of WPF does.</summary>
+    /// <param name="text">The original XAML attribute value.</param>
+    /// <param name="owner">The resolved owner type, or null for an unqualified command.</param>
+    /// <param name="attributeName">The name of the attribute that holds the literal.</param>
+    /// <param name="markupFile">The name of the XAML file.</param>
+    /// <param name="lineNumber">The line of the literal.</param>
+    /// <param name="linePosition">The position of the literal in its line.</param>
+    /// <returns>The command, or null for an empty literal.</returns>
+    /// <exception cref="XamlParseException">The text does not name a command; the inner exception holds the reason.</exception>
+    public static ICommand? Resolve(
+        string text,
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicFields | DynamicallyAccessedMemberTypes.PublicProperties)] Type? owner,
+        string attributeName,
+        string markupFile,
+        int lineNumber,
+        int linePosition)
+    {
+        try
+        {
+            return Resolve(text, owner);
+        }
+        catch (Exception ex) when (ex is NotSupportedException or ArgumentException or InvalidOperationException or FormatException)
+        {
+            var where = string.Create(CultureInfo.InvariantCulture, $"Error in markup file '{markupFile}' Line {lineNumber} Position {linePosition}.");
+            var message = string.Create(
+                CultureInfo.InvariantCulture,
+                $"Cannot convert string '{text}' in attribute '{attributeName}' to object of type 'System.Windows.Input.ICommand'. {ex.Message}  {where}");
+            throw new XamlParseException(message, lineNumber, linePosition, ex) { BaseUri = new(markupFile, UriKind.RelativeOrAbsolute) };
+        }
+    }
+
     /// <summary>Supplies the type already resolved in the XAML namespace context.</summary>
     /// <param name="owner">The owner corresponding to the literal's type name.</param>
     private sealed class CommandContext(Type owner) : ITypeDescriptorContext, IXamlTypeResolver

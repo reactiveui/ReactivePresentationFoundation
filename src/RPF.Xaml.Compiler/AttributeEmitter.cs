@@ -1037,6 +1037,16 @@ internal sealed partial class AttributeEmitter
         }
 
         UsesCustomLiteralConverter = true;
+        if (CommandLiteral.CustomOwner(attribute, _syntax) is { } commandOwner)
+        {
+            // The literal can name a command of a type of the project, which only the conversion of a command property can tell.
+            _ = _statements.AppendLine(
+                CultureInfo.InvariantCulture,
+                $"global::RPF.Xaml.Generated.XamlLiteralConverter.SetWithOwner({variable}, static rpfTarget => rpfTarget.{name} = default!, " +
+                $"static (rpfTarget, rpfValue) => rpfTarget.{name} = rpfValue, {XamlSyntax.Quote(attribute.Value)}, {commandOwner}, {CommandLiteral.Context(attribute, _syntax)});");
+            return;
+        }
+
         _ = _statements.AppendLine(
             CultureInfo.InvariantCulture,
             $"global::RPF.Xaml.Generated.XamlLiteralConverter.Set({variable}, static rpfTarget => rpfTarget.{name} = default!, " +
@@ -1051,7 +1061,7 @@ internal sealed partial class AttributeEmitter
     private void EmitLanguage(XamlAttribute attribute, string type, string variable, bool template)
     {
         var name = attribute.Name.LocalName;
-        if (name is "Class" or "Key" or "DataType")
+        if (name is "Class" or "Key" or "DataType" or XamlTypes.TypeArgumentsAttribute)
         {
             return;
         }

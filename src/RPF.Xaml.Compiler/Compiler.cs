@@ -135,6 +135,24 @@ internal static class Compiler
                     setter(target, Convert(target, valueType, text));
                 }
 
+                internal static void SetWithOwner<TTarget, TValue>(
+                    TTarget target,
+                    global::System.Func<TTarget, TValue> valueType,
+                    global::System.Action<TTarget, TValue> setter,
+                    string text,
+                    global::System.Type owner,
+                    string attribute,
+                    string file,
+                    int line,
+                    int position)
+                {
+                    _ = valueType;
+                    object? converted = typeof(TValue) == typeof(global::System.Windows.Input.ICommand)
+                        ? (object?)global::RPF.CompiledCommandResolver.Resolve(text, owner, attribute, file, line, position)
+                        : Convert(target, valueType, text);
+                    setter(target, (TValue)converted!);
+                }
+
                 internal static TValue Convert<TTarget, TValue>(
                     TTarget target,
                     global::System.Func<TTarget, TValue> valueType,

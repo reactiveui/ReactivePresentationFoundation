@@ -40,6 +40,17 @@ internal sealed partial class BamlDocumentReader
         Assign(target, name, value);
     }
 
+    /// <summary>Sets the uid of an element that has one; the directive is ignored on an element whose type has no uid.</summary>
+    /// <param name="target">The element that the directive belongs to.</param>
+    /// <param name="uid">The uid.</param>
+    private static void AssignUid(ElementFrame target, string uid)
+    {
+        if (target.RuntimeType.GetProperty(nameof(UIElement.Uid))?.PropertyType == typeof(string))
+        {
+            Assign(target, nameof(UIElement.Uid), uid);
+        }
+    }
+
     /// <summary>Assigns bindings as expressions and retains template values in their definitions.</summary>
     /// <param name="target">The receiving scope.</param>
     /// <param name="name">The receiving property.</param>

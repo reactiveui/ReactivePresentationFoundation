@@ -29,6 +29,8 @@ internal static class SessionEndSignals
     /// <param name="wanted">Whether the application has a handler of the session ending event.</param>
     internal static void Update(bool wanted)
     {
+        PresentationRuntime.SessionEndingBackend?.Listen(wanted);
+
         // Windows tells a window that the session ends; it does not use signals for it.
         if (OperatingSystem.IsWindows() || OperatingSystem.IsBrowser())
         {

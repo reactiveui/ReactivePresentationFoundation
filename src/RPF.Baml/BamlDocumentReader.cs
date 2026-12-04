@@ -264,6 +264,12 @@ internal sealed partial class BamlDocumentReader
             {
                 var name = ReadString(end);
                 var nameId = _reader.ReadInt16();
+                if (nameId == UidDirectiveId)
+                {
+                    AssignUid(CurrentElement(), name);
+                    return true;
+                }
+
                 if (nameId != -1)
                 {
                     throw new NotSupportedException($"BAML definition attribute {nameId} is not supported.");

@@ -7,6 +7,9 @@ namespace RPF.Presentation.Tests;
 [NotInParallel]
 public sealed class SessionEndingNotificationTests
 {
+    /// <summary>The number of notifications that the backend test records.</summary>
+    private const int RecordedNotifications = 2;
+
     /// <summary>Verifies a platform host that reports the end of the session raises the event with the reason, and the application shuts down when no handler cancels.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -90,6 +93,47 @@ public sealed class SessionEndingNotificationTests
         var allowed = await PopupTests.OnUiThread(static _ => PresentationRuntime.NotifySessionEnding(ReasonSessionEnding.Logoff));
 
         await Assert.That(allowed).IsTrue();
+    }
+
+    /// <summary>Verifies the session ending backend listens while the application has a handler and stops when the last handler is removed.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task BackendListensWhileTheApplicationHasAHandler()
+    {
+        var result = await PopupTests.OnUiThread(static _ =>
+        {
+            var backend = new RecordingBackend();
+            var previous = PresentationRuntime.SessionEndingBackend;
+            PresentationRuntime.SessionEndingBackend = backend;
+            try
+            {
+                var application = new Application { MainWindow = new() };
+                using var session = PresentationRuntime.StartExternalApplication(application);
+                SessionEndingCancelEventHandler handler = static (_, _) => { };
+                application.SessionEnding += handler;
+                application.SessionEnding -= handler;
+                session.Shutdown(0);
+                return backend.Calls.ToArray();
+            }
+            finally
+            {
+                PresentationRuntime.SessionEndingBackend = previous;
+            }
+        });
+
+        await Assert.That(result.Length).IsEqualTo(RecordedNotifications);
+        await Assert.That(result[0]).IsTrue();
+        await Assert.That(result[1]).IsFalse();
+    }
+
+    /// <summary>A backend that records what it is asked to do.</summary>
+    private sealed class RecordingBackend : ISessionEndingBackend
+    {
+        /// <summary>Gets the values of the calls to <see cref="Listen"/>.</summary>
+        internal List<bool> Calls { get; } = [];
+
+        /// <inheritdoc/>
+        public void Listen(bool wanted) => Calls.Add(wanted);
     }
 
     /// <summary>An application that records the reason of the session ending and may cancel it.</summary>
