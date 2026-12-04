@@ -23,4 +23,7 @@ public class MenuAutomationPeer : ItemsControlAutomationPeer
 
     /// <inheritdoc/>
     protected override string GetClassNameCore() => nameof(Menu);
+
+    /// <inheritdoc/>
+    protected override bool IsContentElementCore() => false;
 }

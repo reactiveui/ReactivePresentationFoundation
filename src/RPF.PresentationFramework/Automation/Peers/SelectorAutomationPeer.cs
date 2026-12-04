@@ -45,9 +45,86 @@ public abstract class SelectorAutomationPeer : ItemsControlAutomationPeer, ISele
         return [.. selected];
     }
 
+    /// <summary>Raises the selection events of the selector for a committed change of selection.</summary>
+    /// <param name="e">The change of selection.</param>
+    internal void RaiseSelectionEvents(SelectionChangedEventArgs e)
+    {
+        // Without item peers the client never asked for the items, so it is only told that the selection changed.
+        if (ItemPeers.Count == 0)
+        {
+            RaiseAutomationEvent(AutomationEvents.SelectionPatternOnInvalidated);
+            return;
+        }
+
+        var added = e.AddedItems;
+        var removed = e.RemovedItems;
+        if (CountSelected() == 1 && added.Count == 1)
+        {
+            RaiseItemEvent(added[0], AutomationEvents.SelectionItemPatternOnElementSelected, true);
+            RaiseRemovedProperty(removed);
+            return;
+        }
+
+        if (added.Count + removed.Count > AutomationInteropProvider.InvalidateLimit)
+        {
+            RaiseAutomationEvent(AutomationEvents.SelectionPatternOnInvalidated);
+            return;
+        }
+
+        for (var index = 0; index < added.Count; index++)
+        {
+            RaiseItemEvent(added[index], AutomationEvents.SelectionItemPatternOnElementAddedToSelection, true);
+        }
+
+        for (var index = 0; index < removed.Count; index++)
+        {
+            RaiseItemEvent(removed[index], AutomationEvents.SelectionItemPatternOnElementRemovedFromSelection, false);
+        }
+    }
+
     /// <summary>Gets the class name, which each concrete selector peer supplies.</summary>
     /// <returns>The class name.</returns>
     protected abstract override string GetClassNameCore();
+
+    /// <summary>Counts the items that are selected now.</summary>
+    /// <returns>The number of selected items.</returns>
+    private int CountSelected()
+    {
+        if (Owner is ListBox listBox)
+        {
+            return listBox.SelectedItems.Count;
+        }
+
+        return ((Selector)Owner).SelectedItem is null ? 0 : 1;
+    }
+
+    /// <summary>Tells the peers of the removed items that they are no longer selected.</summary>
+    /// <param name="removed">The removed items.</param>
+    private void RaiseRemovedProperty(IList removed)
+    {
+        for (var index = 0; index < removed.Count; index++)
+        {
+            if (removed[index] is { } item && FindOrCreateItemAutomationPeer(item) is SelectorItemAutomationPeer peer)
+            {
+                peer.RaiseAutomationIsSelectedChanged(false);
+            }
+        }
+    }
+
+    /// <summary>Raises an automation event and the selected-state change on the peer of an item.</summary>
+    /// <param name="item">The item.</param>
+    /// <param name="automationEvent">The event.</param>
+    /// <param name="isSelected">The new selected state of the item.</param>
+    private void RaiseItemEvent(object? item, AutomationEvents automationEvent, bool isSelected)
+    {
+        if (item is null || FindOrCreateItemAutomationPeer(item) is not SelectorItemAutomationPeer peer)
+        {
+            return;
+        }
+
+        peer.RaiseAutomationEvent(automationEvent);
+        peer.RaiseAutomationIsSelectedChanged(isSelected);
+    }
 
     /// <summary>Adds the provider of a selected item's peer.</summary>
     /// <param name="item">The selected item.</param>

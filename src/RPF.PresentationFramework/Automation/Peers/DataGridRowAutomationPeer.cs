@@ -23,7 +23,7 @@ public sealed class DataGridRowAutomationPeer : FrameworkElementAutomationPeer
     protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.DataItem;
 
     /// <inheritdoc/>
-    protected override string GetClassNameCore() => nameof(DataGridRow);
+    protected override string GetClassNameCore() => Owner.GetType().Name;
 
     /// <inheritdoc/>
     protected override List<AutomationPeer> GetChildrenCore()

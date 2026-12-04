@@ -147,7 +147,7 @@ public sealed class MediaEffectTests
         var peer = new GenericRootAutomationPeer(new Border());
         await Assert.That(peer.GetAutomationControlType()).IsEqualTo(AutomationControlType.Pane);
         await Assert.That(peer.GetName()).IsEqualTo("Border");
-        await Assert.That(peer.GetClassName()).IsEqualTo(nameof(GenericRootAutomationPeer));
+        await Assert.That(peer.GetClassName()).IsEqualTo("Pane");
     }
 
     /// <summary>A stream that cannot seek.</summary>

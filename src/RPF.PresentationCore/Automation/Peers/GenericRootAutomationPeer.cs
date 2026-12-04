@@ -23,7 +23,7 @@ public class GenericRootAutomationPeer : UIElementAutomationPeer
 
     /// <summary>Gets the class name of the root.</summary>
     /// <returns>The class name.</returns>
-    protected override string GetClassNameCore() => nameof(GenericRootAutomationPeer);
+    protected override string GetClassNameCore() => "Pane";
 
     /// <summary>Gets the name of the root, which is the name of the owner's type.</summary>
     /// <returns>The name of the owner's type.</returns>

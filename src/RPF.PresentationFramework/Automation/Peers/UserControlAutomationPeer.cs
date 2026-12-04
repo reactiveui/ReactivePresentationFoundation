@@ -17,5 +17,5 @@ public class UserControlAutomationPeer : FrameworkElementAutomationPeer
     protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Custom;
 
     /// <inheritdoc/>
-    protected override string GetClassNameCore() => nameof(UserControl);
+    protected override string GetClassNameCore() => Owner.GetType().Name;
 }

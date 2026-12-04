@@ -65,4 +65,27 @@ public partial class ComboBox
             && _selectionVisual is { } visual
             && ReferenceEquals(highlighted.Content, visual.Source);
     }
+
+    /// <summary>Tells the automation peer of the combo box about a change of the expanded state or of the text.</summary>
+    /// <param name="e">The change of the property.</param>
+    private void RaiseAutomationPropertyChanged(DependencyPropertyChangedEventArgs e)
+    {
+        if (e.Property != IsDropDownOpenProperty && e.Property != TextProperty)
+        {
+            return;
+        }
+
+        if (Automation.Peers.UIElementAutomationPeer.FromElement(this) is not Automation.Peers.ComboBoxAutomationPeer peer)
+        {
+            return;
+        }
+
+        if (e.Property == IsDropDownOpenProperty)
+        {
+            peer.RaiseExpandCollapseAutomationEvent((bool)e.OldValue!, (bool)e.NewValue!);
+            return;
+        }
+
+        peer.RaiseValuePropertyChangedEvent((string)e.OldValue ?? string.Empty, (string)e.NewValue ?? string.Empty);
+    }
 }

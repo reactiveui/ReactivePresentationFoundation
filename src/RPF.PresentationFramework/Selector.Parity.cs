@@ -3,6 +3,8 @@
 // See the LICENSE file in the project root for full license information.
 #nullable disable annotations
 
+using System.Windows.Automation.Peers;
+
 namespace System.Windows.Controls.Primitives;
 
 /// <summary>Attached selection-activity state and selection handler registration of <see cref="Selector"/>.</summary>
@@ -110,5 +112,24 @@ public abstract partial class Selector
         }
 
         return root is UIElement { IsKeyboardFocusWithin: true } && !ReferenceEquals(FocusManager.GetFocusScope(currentFocus), FocusManager.GetFocusScope(element));
+    }
+
+    /// <summary>Raises the UI Automation selection events for a committed change of selection when a client listens.</summary>
+    /// <param name="e">The change of selection.</param>
+    private void RaiseAutomationSelectionEvents(SelectionChangedEventArgs e)
+    {
+        if (!AutomationPeer.ListenerExists(AutomationEvents.SelectionPatternOnInvalidated)
+            && !AutomationPeer.ListenerExists(AutomationEvents.SelectionItemPatternOnElementSelected)
+            && !AutomationPeer.ListenerExists(AutomationEvents.SelectionItemPatternOnElementAddedToSelection)
+            && !AutomationPeer.ListenerExists(AutomationEvents.SelectionItemPatternOnElementRemovedFromSelection)
+            && !AutomationPeer.ListenerExists(AutomationEvents.PropertyChanged))
+        {
+            return;
+        }
+
+        if (UIElementAutomationPeer.FromElement(this) is SelectorAutomationPeer peer)
+        {
+            peer.RaiseSelectionEvents(e);
+        }
     }
 }

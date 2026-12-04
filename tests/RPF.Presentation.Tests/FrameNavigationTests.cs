@@ -168,15 +168,15 @@ public sealed class FrameNavigationTests
         await Assert.That(() => frame.GoBack()).ThrowsExactly<InvalidOperationException>();
     }
 
-    /// <summary>The frame peer reports a document named Frame.</summary>
+    /// <summary>The frame peer reports a pane named Frame.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task FramePeerReportsDocument()
+    public async Task FramePeerReportsPane()
     {
         var peer = new FrameAutomationPeer(new Frame());
 
         await Assert.That(peer.GetClassName()).IsEqualTo("Frame");
-        await Assert.That(peer.GetAutomationControlType()).IsEqualTo(AutomationControlType.Document);
+        await Assert.That(peer.GetAutomationControlType()).IsEqualTo(AutomationControlType.Pane);
     }
 
     /// <summary>The navigation window keeps its own journal and publishes it.</summary>

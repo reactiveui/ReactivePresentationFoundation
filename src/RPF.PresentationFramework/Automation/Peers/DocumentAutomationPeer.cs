@@ -11,6 +11,9 @@ namespace System.Windows.Automation.Peers;
 /// <summary>Exposes a document content element to automation clients.</summary>
 public class DocumentAutomationPeer : ContentTextAutomationPeer
 {
+    /// <summary>The share of the width and of the height of the bounds at which the clickable point lies.</summary>
+    private const double ClickableFraction = 0.1;
+
     /// <summary>The adaptor that exposes the text of the document, created when it is first asked for.</summary>
     private FixedTextAdaptor? _textPattern;
 
@@ -56,6 +59,27 @@ public class DocumentAutomationPeer : ContentTextAutomationPeer
         _flowPattern = null;
     }
 
+    /// <summary>Gets the bounds of the element that shows the document, since the document has no bounds of its own.</summary>
+    /// <returns>The bounds, or the empty rectangle when no element shows the document.</returns>
+    protected override Rect GetBoundingRectangleCore() => GetScopePeer()?.GetBoundingRectangle() ?? Rect.Empty;
+
+    /// <summary>Gets a point near the top left corner of the bounds of the document, where its first text lies.</summary>
+    /// <returns>The point, or a point of NaN when the document has no bounds.</returns>
+    protected override Point GetClickablePointCore()
+    {
+        var bounds = GetBoundingRectangleCore();
+        return bounds.IsEmpty ? new(double.NaN, double.NaN) : new(bounds.Left + (bounds.Width * ClickableFraction), bounds.Top + (bounds.Height * ClickableFraction));
+    }
+
+    /// <summary>Tells whether the document is off screen, which the automation property can force and which otherwise follows the bounds.</summary>
+    /// <returns>Whether the document is off screen.</returns>
+    protected override bool IsOffscreenCore() => AutomationProperties.GetIsOffscreenBehavior(Owner) switch
+    {
+        IsOffscreenBehavior.Onscreen => false,
+        IsOffscreenBehavior.Offscreen => true,
+        _ => GetBoundingRectangleCore().IsEmpty,
+    };
+
     /// <inheritdoc/>
     protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Document;
 
@@ -67,4 +91,10 @@ public class DocumentAutomationPeer : ContentTextAutomationPeer
 
     /// <inheritdoc/>
     protected override bool IsControlElementCore() => true;
+
+    /// <summary>Gets the peer of the element that shows the document: the rich text box that hosts it, or the viewer that owns the peer.</summary>
+    /// <returns>The peer, or null when no element shows the document.</returns>
+    private AutomationPeer? GetScopePeer() => Owner is FlowDocument { FormattingOwner: RichTextBox host }
+        ? UIElementAutomationPeer.CreatePeerForElement(host)
+        : EventsSource ?? GetParent();
 }

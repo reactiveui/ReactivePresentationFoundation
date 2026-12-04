@@ -156,6 +156,29 @@ public partial class MenuItem
         });
     }
 
+    /// <summary>Tells the automation peer of the item about a change of the expanded or the checked state.</summary>
+    /// <param name="e">The change of the property.</param>
+    private void RaiseAutomationPropertyChanged(DependencyPropertyChangedEventArgs e)
+    {
+        if (e.Property != IsSubmenuOpenProperty && e.Property != IsCheckedProperty)
+        {
+            return;
+        }
+
+        if (Automation.Peers.UIElementAutomationPeer.FromElement(this) is not Automation.Peers.MenuItemAutomationPeer peer)
+        {
+            return;
+        }
+
+        if (e.Property == IsSubmenuOpenProperty)
+        {
+            peer.RaiseExpandCollapseAutomationEvent((bool)e.OldValue!, (bool)e.NewValue!);
+            return;
+        }
+
+        peer.RaiseToggleStatePropertyChangedEvent((bool)e.OldValue!, (bool)e.NewValue!);
+    }
+
     /// <summary>Updates the pressed state.</summary>
     /// <param name="pressed">Whether the item is pressed.</param>
     private void SetPressed(bool pressed) => SetValue(_isPressedKey, pressed);

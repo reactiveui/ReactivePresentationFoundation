@@ -20,4 +20,7 @@ public class ThumbAutomationPeer : FrameworkElementAutomationPeer
 
     /// <inheritdoc/>
     protected override string GetClassNameCore() => nameof(Thumb);
+
+    /// <inheritdoc/>
+    protected override bool IsContentElementCore() => false;
 }

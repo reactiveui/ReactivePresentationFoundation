@@ -16,7 +16,7 @@ public class FrameAutomationPeer : FrameworkElementAutomationPeer
     }
 
     /// <inheritdoc/>
-    protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Document;
+    protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Pane;
 
     /// <inheritdoc/>
     protected override string GetClassNameCore() => nameof(Frame);

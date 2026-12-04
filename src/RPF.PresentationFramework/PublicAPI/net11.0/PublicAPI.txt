@@ -3083,6 +3083,8 @@ namespace System.Windows.Automation.Peers
     public abstract class ButtonBaseAutomationPeer : System.Windows.Automation.Peers.FrameworkElementAutomationPeer
     {
         protected ButtonBaseAutomationPeer(System.Windows.Controls.Primitives.ButtonBase owner) { }
+        protected override string GetAcceleratorKeyCore() { }
+        protected override string GetAutomationIdCore() { }
         protected abstract override string GetClassNameCore() { }
         protected override string GetNameCore() { }
     }
@@ -3125,16 +3127,18 @@ namespace System.Windows.Automation.Peers
     public class ComboBoxAutomationPeer : System.Windows.Automation.Peers.SelectorAutomationPeer, System.Windows.Automation.Provider.IExpandCollapseProvider, System.Windows.Automation.Provider.IValueProvider
     {
         public ComboBoxAutomationPeer(System.Windows.Controls.ComboBox owner) { }
-        public System.Windows.Automation.ExpandCollapseState ExpandCollapseState { get; }
-        public bool IsReadOnly { get; }
-        public string Value { get; }
-        public void Collapse() { }
+        System.Windows.Automation.ExpandCollapseState System.Windows.Automation.Provider.IExpandCollapseProvider.ExpandCollapseState { get; }
+        bool System.Windows.Automation.Provider.IValueProvider.IsReadOnly { get; }
+        string System.Windows.Automation.Provider.IValueProvider.Value { get; }
         protected override System.Windows.Automation.Peers.ItemAutomationPeer? CreateItemAutomationPeer(object item) { }
-        public void Expand() { }
         protected override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore() { }
+        protected override System.Collections.Generic.List<System.Windows.Automation.Peers.AutomationPeer> GetChildrenCore() { }
         protected override string GetClassNameCore() { }
         public override object? GetPattern(System.Windows.Automation.Peers.PatternInterface patternInterface) { }
-        public void SetValue(string value) { }
+        protected override void SetFocusCore() { }
+        void System.Windows.Automation.Provider.IExpandCollapseProvider.Collapse() { }
+        void System.Windows.Automation.Provider.IExpandCollapseProvider.Expand() { }
+        void System.Windows.Automation.Provider.IValueProvider.SetValue(string value) { }
     }
     public abstract class ContentTextAutomationPeer : System.Windows.Automation.Peers.FrameworkContentElementAutomationPeer
     {
@@ -3192,17 +3196,22 @@ namespace System.Windows.Automation.Peers
         protected override System.Collections.Generic.List<System.Windows.Automation.Peers.AutomationPeer> GetChildrenCore() { }
         protected override string GetClassNameCore() { }
         protected override System.Windows.Point GetClickablePointCore() { }
+        protected override System.Windows.Automation.AutomationHeadingLevel GetHeadingLevelCore() { }
         protected override string GetHelpTextCore() { }
         protected override string GetItemStatusCore() { }
         protected override string GetItemTypeCore() { }
         protected override System.Windows.Automation.Peers.AutomationPeer? GetLabeledByCore() { }
+        protected override System.Windows.Automation.AutomationLiveSetting GetLiveSettingCore() { }
         protected override string GetLocalizedControlTypeCore() { }
         protected override string GetNameCore() { }
         protected override System.Windows.Automation.Peers.AutomationOrientation GetOrientationCore() { }
         public override object? GetPattern(System.Windows.Automation.Peers.PatternInterface patternInterface) { }
+        protected override int GetPositionInSetCore() { }
+        protected override int GetSizeOfSetCore() { }
         protected override bool HasKeyboardFocusCore() { }
         protected override bool IsContentElementCore() { }
         protected override bool IsControlElementCore() { }
+        protected override bool IsDialogCore() { }
         protected override bool IsEnabledCore() { }
         protected override bool IsKeyboardFocusableCore() { }
         protected override bool IsOffscreenCore() { }
@@ -3224,6 +3233,7 @@ namespace System.Windows.Automation.Peers
         public DataGridColumnHeaderAutomationPeer(System.Windows.Controls.Primitives.DataGridColumnHeader owner) { }
         protected override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore() { }
         protected override string GetClassNameCore() { }
+        protected override bool IsContentElementCore() { }
     }
     public class DataGridColumnHeaderItemAutomationPeer : System.Windows.Automation.Peers.ItemAutomationPeer, System.Windows.Automation.Provider.IInvokeProvider, System.Windows.Automation.Provider.IScrollItemProvider, System.Windows.Automation.Provider.ITransformProvider
     {
@@ -3234,6 +3244,7 @@ namespace System.Windows.Automation.Peers
         protected override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore() { }
         protected override string GetClassNameCore() { }
         public override object? GetPattern(System.Windows.Automation.Peers.PatternInterface patternInterface) { }
+        protected override bool IsContentElementCore() { }
         void System.Windows.Automation.Provider.IInvokeProvider.Invoke() { }
         void System.Windows.Automation.Provider.IScrollItemProvider.ScrollIntoView() { }
         void System.Windows.Automation.Provider.ITransformProvider.Move(double x, double y) { }
@@ -3247,6 +3258,7 @@ namespace System.Windows.Automation.Peers
         protected override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore() { }
         protected override System.Collections.Generic.List<System.Windows.Automation.Peers.AutomationPeer> GetChildrenCore() { }
         protected override string GetClassNameCore() { }
+        protected override bool IsContentElementCore() { }
     }
     public sealed class DataGridDetailsPresenterAutomationPeer : System.Windows.Automation.Peers.FrameworkElementAutomationPeer
     {
@@ -3286,6 +3298,7 @@ namespace System.Windows.Automation.Peers
         public DataGridRowHeaderAutomationPeer(System.Windows.Controls.Primitives.DataGridRowHeader owner) { }
         protected override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore() { }
         protected override string GetClassNameCore() { }
+        protected override bool IsContentElementCore() { }
     }
     public sealed class DatePickerAutomationPeer : System.Windows.Automation.Peers.FrameworkElementAutomationPeer, System.Windows.Automation.Provider.IExpandCollapseProvider, System.Windows.Automation.Provider.IValueProvider
     {
@@ -3354,10 +3367,13 @@ namespace System.Windows.Automation.Peers
     {
         public DocumentAutomationPeer(System.Windows.FrameworkContentElement owner) { }
         protected override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore() { }
+        protected override System.Windows.Rect GetBoundingRectangleCore() { }
         protected override System.Collections.Generic.List<System.Windows.Automation.Peers.AutomationPeer> GetChildrenCore() { }
         protected override string GetClassNameCore() { }
+        protected override System.Windows.Point GetClickablePointCore() { }
         public override object? GetPattern(System.Windows.Automation.Peers.PatternInterface patternInterface) { }
         protected override bool IsControlElementCore() { }
+        protected override bool IsOffscreenCore() { }
     }
     public class DocumentPageViewAutomationPeer : System.Windows.Automation.Peers.FrameworkElementAutomationPeer
     {
@@ -3401,6 +3417,7 @@ namespace System.Windows.Automation.Peers
     public class FlowDocumentPageViewerAutomationPeer : System.Windows.Automation.Peers.DocumentViewerBaseAutomationPeer
     {
         public FlowDocumentPageViewerAutomationPeer(System.Windows.Controls.FlowDocumentPageViewer owner) { }
+        protected override System.Collections.Generic.List<System.Windows.Automation.Peers.AutomationPeer> GetChildrenCore() { }
         protected override string GetClassNameCore() { }
     }
     public class FlowDocumentReaderAutomationPeer : System.Windows.Automation.Peers.FrameworkElementAutomationPeer, System.Windows.Automation.Provider.IMultipleViewProvider
@@ -3442,6 +3459,7 @@ namespace System.Windows.Automation.Peers
     {
         public FrameworkElementAutomationPeer(System.Windows.FrameworkElement owner) { }
         protected override string GetAutomationIdCore() { }
+        protected override string GetHelpTextCore() { }
     }
     public class GridSplitterAutomationPeer : System.Windows.Automation.Peers.ThumbAutomationPeer, System.Windows.Automation.Provider.ITransformProvider
     {
@@ -3670,20 +3688,25 @@ namespace System.Windows.Automation.Peers
         protected override System.Windows.Automation.Peers.ItemAutomationPeer? CreateItemAutomationPeer(object item) { }
         protected override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore() { }
         protected override string GetClassNameCore() { }
+        protected override bool IsContentElementCore() { }
     }
     public class MenuItemAutomationPeer : System.Windows.Automation.Peers.FrameworkElementAutomationPeer, System.Windows.Automation.Provider.IExpandCollapseProvider, System.Windows.Automation.Provider.IInvokeProvider, System.Windows.Automation.Provider.IToggleProvider
     {
         public MenuItemAutomationPeer(System.Windows.Controls.MenuItem owner) { }
-        public System.Windows.Automation.ExpandCollapseState ExpandCollapseState { get; }
-        public System.Windows.Automation.ToggleState ToggleState { get; }
-        public void Collapse() { }
-        public void Expand() { }
+        System.Windows.Automation.ExpandCollapseState System.Windows.Automation.Provider.IExpandCollapseProvider.ExpandCollapseState { get; }
+        System.Windows.Automation.ToggleState System.Windows.Automation.Provider.IToggleProvider.ToggleState { get; }
+        protected override string GetAccessKeyCore() { }
         protected override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore() { }
+        protected override System.Collections.Generic.List<System.Windows.Automation.Peers.AutomationPeer> GetChildrenCore() { }
         protected override string GetClassNameCore() { }
         protected override string GetNameCore() { }
         public override object? GetPattern(System.Windows.Automation.Peers.PatternInterface patternInterface) { }
-        public void Invoke() { }
-        public void Toggle() { }
+        protected override int GetPositionInSetCore() { }
+        protected override int GetSizeOfSetCore() { }
+        void System.Windows.Automation.Provider.IExpandCollapseProvider.Collapse() { }
+        void System.Windows.Automation.Provider.IExpandCollapseProvider.Expand() { }
+        void System.Windows.Automation.Provider.IInvokeProvider.Invoke() { }
+        void System.Windows.Automation.Provider.IToggleProvider.Toggle() { }
     }
     public class NavigationWindowAutomationPeer : System.Windows.Automation.Peers.WindowAutomationPeer
     {
@@ -3701,14 +3724,17 @@ namespace System.Windows.Automation.Peers
         protected override bool IsPasswordCore() { }
         void System.Windows.Automation.Provider.IValueProvider.SetValue(string value) { }
     }
-    public class ProgressBarAutomationPeer : System.Windows.Automation.Peers.RangeBaseAutomationPeer
+    public class ProgressBarAutomationPeer : System.Windows.Automation.Peers.RangeBaseAutomationPeer, System.Windows.Automation.Provider.IRangeValueProvider
     {
         public ProgressBarAutomationPeer(System.Windows.Controls.ProgressBar owner) { }
-        public override bool IsReadOnly { get; }
+        bool System.Windows.Automation.Provider.IRangeValueProvider.IsReadOnly { get; }
+        double System.Windows.Automation.Provider.IRangeValueProvider.LargeChange { get; }
+        double System.Windows.Automation.Provider.IRangeValueProvider.SmallChange { get; }
         protected override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore() { }
         protected override string GetClassNameCore() { }
         protected override System.Windows.Automation.Peers.AutomationOrientation GetOrientationCore() { }
-        public override void SetValue(double value) { }
+        public override object? GetPattern(System.Windows.Automation.Peers.PatternInterface patternInterface) { }
+        void System.Windows.Automation.Provider.IRangeValueProvider.SetValue(double value) { }
     }
     public class RadioButtonAutomationPeer : System.Windows.Automation.Peers.ToggleButtonAutomationPeer, System.Windows.Automation.Provider.ISelectionItemProvider
     {
@@ -3771,6 +3797,7 @@ namespace System.Windows.Automation.Peers
         protected override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore() { }
         protected override string GetClassNameCore() { }
         public override object? GetPattern(System.Windows.Automation.Peers.PatternInterface patternInterface) { }
+        protected override bool IsControlElementCore() { }
         void System.Windows.Automation.Provider.IScrollProvider.Scroll(System.Windows.Automation.ScrollAmount horizontalAmount, System.Windows.Automation.ScrollAmount verticalAmount) { }
         void System.Windows.Automation.Provider.IScrollProvider.SetScrollPercent(double horizontalPercent, double verticalPercent) { }
     }
@@ -3805,12 +3832,14 @@ namespace System.Windows.Automation.Peers
         public SliderAutomationPeer(System.Windows.Controls.Slider owner) { }
         protected override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore() { }
         protected override string GetClassNameCore() { }
+        protected override System.Windows.Point GetClickablePointCore() { }
         protected override System.Windows.Automation.Peers.AutomationOrientation GetOrientationCore() { }
     }
     public class StatusBarAutomationPeer : System.Windows.Automation.Peers.FrameworkElementAutomationPeer
     {
         public StatusBarAutomationPeer(System.Windows.Controls.Primitives.StatusBar owner) { }
         protected override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore() { }
+        protected override System.Collections.Generic.List<System.Windows.Automation.Peers.AutomationPeer> GetChildrenCore() { }
         protected override string GetClassNameCore() { }
     }
     public class StatusBarItemAutomationPeer : System.Windows.Automation.Peers.FrameworkElementAutomationPeer
@@ -3881,6 +3910,7 @@ namespace System.Windows.Automation.Peers
     {
         public TextBlockAutomationPeer(System.Windows.Controls.TextBlock owner) { }
         protected override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore() { }
+        protected override System.Collections.Generic.List<System.Windows.Automation.Peers.AutomationPeer> GetChildrenCore() { }
         protected override string GetClassNameCore() { }
         protected override string GetNameCore() { }
         public override object? GetPattern(System.Windows.Automation.Peers.PatternInterface patternInterface) { }
@@ -3915,6 +3945,7 @@ namespace System.Windows.Automation.Peers
         public ThumbAutomationPeer(System.Windows.Controls.Primitives.Thumb owner) { }
         protected override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore() { }
         protected override string GetClassNameCore() { }
+        protected override bool IsContentElementCore() { }
     }
     public class ToggleButtonAutomationPeer : System.Windows.Automation.Peers.ButtonBaseAutomationPeer, System.Windows.Automation.Provider.IToggleProvider
     {
@@ -4005,6 +4036,7 @@ namespace System.Windows.Automation.Peers
         protected override string GetClassNameCore() { }
         protected override string GetNameCore() { }
         public override object? GetPattern(System.Windows.Automation.Peers.PatternInterface patternInterface) { }
+        protected override bool IsDialogCore() { }
         protected override bool IsOffscreenCore() { }
     }
 }

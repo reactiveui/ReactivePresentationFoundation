@@ -20,7 +20,7 @@ public class LabelAutomationPeer : FrameworkElementAutomationPeer
     protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Text;
 
     /// <inheritdoc/>
-    protected override string GetClassNameCore() => nameof(Label);
+    protected override string GetClassNameCore() => "Text";
 
     /// <inheritdoc/>
     protected override string GetNameCore() => base.GetNameCore() is { Length: > 0 } name ? name : AutomationText.FromContent(((Label)Owner).Content);

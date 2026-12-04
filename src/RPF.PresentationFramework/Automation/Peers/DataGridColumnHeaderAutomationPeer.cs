@@ -20,5 +20,8 @@ public sealed class DataGridColumnHeaderAutomationPeer : ButtonBaseAutomationPee
     protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.HeaderItem;
 
     /// <inheritdoc/>
-    protected override string GetClassNameCore() => nameof(DataGridColumnHeader);
+    protected override string GetClassNameCore() => Owner.GetType().Name;
+
+    /// <inheritdoc/>
+    protected override bool IsContentElementCore() => false;
 }

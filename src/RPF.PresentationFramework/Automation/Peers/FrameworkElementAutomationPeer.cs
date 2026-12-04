@@ -17,5 +17,34 @@ public class FrameworkElementAutomationPeer : UIElementAutomationPeer
     internal virtual bool NameIsContentText => false;
 
     /// <inheritdoc/>
-    protected override string GetAutomationIdCore() => base.GetAutomationIdCore() is { Length: > 0 } id ? id : ((FrameworkElement)Owner).Name ?? string.Empty;
+    protected override string GetAutomationIdCore()
+    {
+        if (base.GetAutomationIdCore() is { Length: > 0 } id)
+        {
+            return id;
+        }
+
+        return Owner.Uid is { Length: > 0 } uid ? uid : ((FrameworkElement)Owner).Name ?? string.Empty;
+    }
+
+    /// <inheritdoc/>
+    protected override string GetHelpTextCore()
+    {
+        var helpText = base.GetHelpTextCore();
+        return helpText.Length > 0 ? helpText : ToolTipText((FrameworkElement)Owner);
+    }
+
+    /// <summary>Gets the text of the tool tip of an element.</summary>
+    /// <param name="owner">The element.</param>
+    /// <returns>The tool tip text, or an empty string.</returns>
+    private static string ToolTipText(FrameworkElement owner)
+    {
+        return owner.ToolTip switch
+        {
+            string { Length: > 0 } text => text,
+            ContentControl tip => AutomationText.FromContent(tip.Content),
+            FrameworkElement element => AutomationText.FromContent(element),
+            _ => string.Empty,
+        };
+    }
 }

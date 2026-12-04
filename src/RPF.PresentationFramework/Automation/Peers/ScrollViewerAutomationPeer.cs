@@ -108,6 +108,9 @@ public class ScrollViewerAutomationPeer : FrameworkElementAutomationPeer, IScrol
     /// <inheritdoc/>
     protected override string GetClassNameCore() => nameof(ScrollViewer);
 
+    /// <inheritdoc/>
+    protected override bool IsControlElementCore() => Viewer.TemplatedParent is null or ContentPresenter && base.IsControlElementCore();
+
     /// <summary>Determines whether a percentage requests scrolling rather than carrying the no-scroll value.</summary>
     /// <param name="percent">The requested percentage.</param>
     /// <returns><see langword="true"/> when scrolling is requested.</returns>

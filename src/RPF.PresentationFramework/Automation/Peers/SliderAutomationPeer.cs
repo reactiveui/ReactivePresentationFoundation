@@ -20,5 +20,8 @@ public class SliderAutomationPeer : RangeBaseAutomationPeer
     protected override string GetClassNameCore() => nameof(Slider);
 
     /// <inheritdoc/>
+    protected override Point GetClickablePointCore() => new(double.NaN, double.NaN);
+
+    /// <inheritdoc/>
     protected override AutomationOrientation GetOrientationCore() => ((Slider)Owner).Orientation == Orientation.Horizontal ? AutomationOrientation.Horizontal : AutomationOrientation.Vertical;
 }

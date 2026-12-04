@@ -14,6 +14,9 @@ namespace System.Windows.Automation.Peers;
 public sealed class DataGridCellItemAutomationPeer : AutomationPeer, ITableItemProvider, IInvokeProvider, IScrollItemProvider,
     ISelectionItemProvider, IValueProvider, IVirtualizedItemProvider
 {
+    /// <summary>The position in a set, and the size of a set, that the cell does not report.</summary>
+    private const int UnsetSetValue = -1;
+
     /// <summary>Stores the data item of the row.</summary>
     private readonly WeakReference<object> _item;
 
@@ -252,7 +255,22 @@ public sealed class DataGridCellItemAutomationPeer : AutomationPeer, ITableItemP
     protected override bool HasKeyboardFocusCore() => Read(static peer => peer.HasKeyboardFocus(), false);
 
     /// <inheritdoc/>
+    protected override AutomationHeadingLevel GetHeadingLevelCore() => Read(static peer => peer.GetHeadingLevel(), AutomationHeadingLevel.None);
+
+    /// <inheritdoc/>
+    protected override AutomationLiveSetting GetLiveSettingCore() => Read(static peer => peer.GetLiveSetting(), AutomationLiveSetting.Off);
+
+    /// <inheritdoc/>
+    protected override int GetPositionInSetCore() => Read(static peer => peer.GetPositionInSet(), UnsetSetValue);
+
+    /// <inheritdoc/>
+    protected override int GetSizeOfSetCore() => Read(static peer => peer.GetSizeOfSet(), UnsetSetValue);
+
+    /// <inheritdoc/>
     protected override bool IsContentElementCore() => OwningCellPeer?.IsContentElement() ?? true;
+
+    /// <inheritdoc/>
+    protected override bool IsDialogCore() => Read(static peer => peer.IsDialog(), false);
 
     /// <inheritdoc/>
     protected override bool IsControlElementCore() => OwningCellPeer?.IsControlElement() ?? true;

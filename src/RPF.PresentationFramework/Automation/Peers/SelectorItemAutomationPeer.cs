@@ -94,6 +94,11 @@ public abstract class SelectorItemAutomationPeer : ItemAutomationPeer, ISelectio
         }
     }
 
+    /// <summary>Raises the property change of the selected state.</summary>
+    /// <param name="isSelected">The new selected state.</param>
+    internal void RaiseAutomationIsSelectedChanged(bool isSelected) =>
+        RaisePropertyChangedEvent(SelectionItemPatternIdentifiers.IsSelectedProperty, !isSelected, isSelected);
+
     /// <summary>Gets a value that indicates whether the item is selected.</summary>
     /// <returns>True when the selector has selected the item.</returns>
     private bool IsItemSelected() => Item is { } item && OwnerSelector is { } selector

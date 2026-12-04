@@ -420,6 +420,7 @@ public partial class MenuItem : HeaderedItemsControl
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
+        RaiseAutomationPropertyChanged(e);
         if (e.Property == DataContextProperty && _submenu is not null)
         {
             _submenu.DataContext = DataContext;

@@ -14,7 +14,7 @@ public class MediaElementAutomationPeer : FrameworkElementAutomationPeer
     }
 
     /// <inheritdoc/>
-    protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Pane;
+    protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Custom;
 
     /// <inheritdoc/>
     protected override string GetClassNameCore() => nameof(MediaElement);

@@ -16,6 +16,19 @@ public class FlowDocumentPageViewerAutomationPeer : DocumentViewerBaseAutomation
     {
     }
 
+    /// <summary>Gets the children without the peer of the document, which a flow document viewer exposes through the text pattern only.</summary>
+    /// <returns>The children.</returns>
+    protected override List<AutomationPeer> GetChildrenCore()
+    {
+        var children = base.GetChildrenCore();
+        if (children.Count > 0 && children[^1] is DocumentAutomationPeer)
+        {
+            children.RemoveAt(children.Count - 1);
+        }
+
+        return children;
+    }
+
     /// <inheritdoc/>
     protected override string GetClassNameCore() => nameof(FlowDocumentPageViewer);
 }

@@ -56,7 +56,12 @@ public abstract partial class Selector : ItemsControl
 
     /// <summary>Raises a committed selection change.</summary>
     /// <param name = "e">The removed and added items.</param>
-    protected virtual void OnSelectionChanged(SelectionChangedEventArgs e) => RaiseEvent(e);
+    protected virtual void OnSelectionChanged(SelectionChangedEventArgs e)
+    {
+        RaiseEvent(e);
+        RaiseAutomationSelectionEvents(e);
+    }
+
     private readonly SelectionCoordinator _selectionState = new();
     private readonly SelectionCurrencyCoordinator _currencyState = new();
     /// <summary>Gets whether dependent selection values are currently being committed.</summary>

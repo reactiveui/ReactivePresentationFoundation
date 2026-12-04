@@ -91,6 +91,9 @@ public partial class TextBlock
         }
     }
 
+    /// <summary>Gets a value indicating whether the content holds inline elements other than plain text.</summary>
+    internal bool HasComplexContent => _hasComplexInlineContent;
+
     /// <summary>Gets or sets the logical owner of a composed access-text renderer.</summary>
     internal AccessText? AccessTextOwner { get; set; }
 

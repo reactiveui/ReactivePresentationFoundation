@@ -38,7 +38,7 @@ public class TableCellAutomationPeer : TextElementAutomationPeer, IGridItemProvi
     public override object? GetPattern(PatternInterface patternInterface) => patternInterface == PatternInterface.GridItem ? this : base.GetPattern(patternInterface);
 
     /// <inheritdoc/>
-    protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.DataItem;
+    protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Custom;
 
     /// <inheritdoc/>
     protected override string GetClassNameCore() => nameof(TableCell);

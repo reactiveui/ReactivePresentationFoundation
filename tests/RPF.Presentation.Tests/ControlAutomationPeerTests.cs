@@ -19,7 +19,7 @@ public sealed class ControlAutomationPeerTests
     /// <summary>The rotation angle used for transform requests.</summary>
     private const double RotationDegrees = 90;
 
-    /// <summary>The calendar button peer reports the button identity.</summary>
+    /// <summary>The calendar button peer reports the button identity and the type name of its owner.</summary>
     /// <returns>A task representing the asynchronous assertions.</returns>
     [Test]
     public async Task CalendarButtonPeerReportsButtonIdentity()
@@ -27,7 +27,7 @@ public sealed class ControlAutomationPeerTests
         var peer = new CalendarButtonAutomationPeer(new Button());
 
         await Assert.That(peer.GetAutomationControlType()).IsEqualTo(AutomationControlType.Button);
-        await Assert.That(peer.GetClassName()).IsEqualTo("CalendarButton");
+        await Assert.That(peer.GetClassName()).IsEqualTo("Button");
         await Assert.That(peer.GetLocalizedControlType()).IsEqualTo("calendar button");
     }
 
@@ -150,14 +150,14 @@ public sealed class ControlAutomationPeerTests
         await Assert.That(peer.GetClassName()).IsEqualTo("ListBoxItem");
     }
 
-    /// <summary>The media element peer reports the pane identity.</summary>
+    /// <summary>The media element peer reports the custom identity.</summary>
     /// <returns>A task representing the asynchronous assertions.</returns>
     [Test]
-    public async Task MediaElementPeerReportsPaneIdentity()
+    public async Task MediaElementPeerReportsCustomIdentity()
     {
         var peer = new MediaElementAutomationPeer(new MediaElement());
 
-        await Assert.That(peer.GetAutomationControlType()).IsEqualTo(AutomationControlType.Pane);
+        await Assert.That(peer.GetAutomationControlType()).IsEqualTo(AutomationControlType.Custom);
         await Assert.That(peer.GetClassName()).IsEqualTo("MediaElement");
     }
 
@@ -182,14 +182,14 @@ public sealed class ControlAutomationPeerTests
         await Assert.That(peer.GetClassName()).IsEqualTo("UserControl");
     }
 
-    /// <summary>The viewport peer reports the pane identity.</summary>
+    /// <summary>The viewport peer reports the custom identity.</summary>
     /// <returns>A task representing the asynchronous assertions.</returns>
     [Test]
-    public async Task Viewport3DPeerReportsPaneIdentity()
+    public async Task Viewport3DPeerReportsCustomIdentity()
     {
         var peer = new Viewport3DAutomationPeer(new Viewport3D());
 
-        await Assert.That(peer.GetAutomationControlType()).IsEqualTo(AutomationControlType.Pane);
+        await Assert.That(peer.GetAutomationControlType()).IsEqualTo(AutomationControlType.Custom);
         await Assert.That(peer.GetClassName()).IsEqualTo("Viewport3D");
     }
 

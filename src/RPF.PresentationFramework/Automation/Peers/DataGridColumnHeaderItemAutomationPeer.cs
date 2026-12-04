@@ -81,6 +81,9 @@ public class DataGridColumnHeaderItemAutomationPeer : ItemAutomationPeer, IInvok
     /// <inheritdoc/>
     protected override string GetClassNameCore() => nameof(DataGridColumnHeader);
 
+    /// <inheritdoc/>
+    protected override bool IsContentElementCore() => false;
+
     /// <summary>Throws when the owning grid is disabled.</summary>
     private void EnsureEnabled()
     {

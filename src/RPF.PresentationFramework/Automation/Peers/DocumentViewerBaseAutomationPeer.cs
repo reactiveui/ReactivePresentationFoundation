@@ -62,7 +62,7 @@ public class DocumentViewerBaseAutomationPeer : FrameworkElementAutomationPeer
     }
 
     /// <inheritdoc/>
-    protected override string GetClassNameCore() => nameof(DocumentViewerBase);
+    protected override string GetClassNameCore() => "DocumentViewer";
 
     /// <inheritdoc/>
     protected override bool IsControlElementCore() => true;

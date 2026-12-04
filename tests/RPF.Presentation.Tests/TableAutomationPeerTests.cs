@@ -75,7 +75,7 @@ public sealed class TableAutomationPeerTests
         await Assert.That(grid.ContainingGrid).IsNotNull();
     }
 
-    /// <summary>A table cell peer exposes itself for the grid item pattern and reports the data item identity.</summary>
+    /// <summary>A table cell peer exposes itself for the grid item pattern and reports the custom identity.</summary>
     /// <returns>A task representing the asynchronous assertions.</returns>
     [Test]
     public async Task TableCellPeerExposesTheGridItemPattern()
@@ -83,7 +83,7 @@ public sealed class TableAutomationPeerTests
         var peer = new TableCellAutomationPeer(new TableCell());
 
         await Assert.That(peer.GetPattern(PatternInterface.GridItem)).IsSameReferenceAs(peer);
-        await Assert.That(peer.GetAutomationControlType()).IsEqualTo(AutomationControlType.DataItem);
+        await Assert.That(peer.GetAutomationControlType()).IsEqualTo(AutomationControlType.Custom);
     }
 
     /// <summary>Creates a table with the test row and column counts and a cell in every position.</summary>

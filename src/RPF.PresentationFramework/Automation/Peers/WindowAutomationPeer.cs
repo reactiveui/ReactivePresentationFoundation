@@ -31,6 +31,15 @@ public class WindowAutomationPeer : FrameworkElementAutomationPeer
     protected override string GetNameCore() => base.GetNameCore() is { Length: > 0 } name ? name : ((Window)Owner).Title;
 
     /// <inheritdoc/>
+    protected override bool IsDialogCore()
+    {
+        var window = (Window)Owner;
+        return DependencyPropertyHelper.GetValueSource(window, AutomationProperties.IsDialogProperty).BaseValueSource == BaseValueSource.Default
+            ? window.IsModalDialog
+            : AutomationProperties.GetIsDialog(window);
+    }
+
+    /// <inheritdoc/>
     protected override bool IsOffscreenCore() => base.IsOffscreenCore() || !((Window)Owner).IsVisible;
 
     /// <summary>Implements the window and transform patterns over a window.</summary>

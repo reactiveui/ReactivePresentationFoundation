@@ -20,5 +20,5 @@ public sealed class DataGridDetailsPresenterAutomationPeer : FrameworkElementAut
     protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Custom;
 
     /// <inheritdoc/>
-    protected override string GetClassNameCore() => nameof(DataGridDetailsPresenter);
+    protected override string GetClassNameCore() => Owner.GetType().Name;
 }

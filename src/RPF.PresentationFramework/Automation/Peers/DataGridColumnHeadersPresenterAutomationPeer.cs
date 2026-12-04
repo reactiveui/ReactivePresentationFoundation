@@ -39,5 +39,8 @@ public sealed class DataGridColumnHeadersPresenterAutomationPeer : ItemsControlA
     protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Header;
 
     /// <inheritdoc/>
-    protected override string GetClassNameCore() => nameof(DataGridColumnHeadersPresenter);
+    protected override string GetClassNameCore() => Owner.GetType().Name;
+
+    /// <inheritdoc/>
+    protected override bool IsContentElementCore() => false;
 }

@@ -49,5 +49,5 @@ public class ToggleButtonAutomationPeer : ButtonBaseAutomationPeer, IToggleProvi
     protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Button;
 
     /// <inheritdoc/>
-    protected override string GetClassNameCore() => nameof(ToggleButton);
+    protected override string GetClassNameCore() => nameof(Button);
 }

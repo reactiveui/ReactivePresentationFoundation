@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 
 namespace System.Windows.Automation.Peers;
 
@@ -31,7 +32,36 @@ public abstract class ButtonBaseAutomationPeer : FrameworkElementAutomationPeer
     protected abstract override string GetClassNameCore();
 
     /// <inheritdoc/>
-    protected override string GetNameCore() => base.GetNameCore() is { Length: > 0 } name ? name : AutomationText.FromContent(((ButtonBase)Owner).Content);
+    protected override string GetAcceleratorKeyCore()
+    {
+        var acceleratorKey = base.GetAcceleratorKeyCore();
+        return acceleratorKey.Length == 0 && ((ButtonBase)Owner).Command is RoutedUICommand { Text: { Length: > 0 } text } ? text : acceleratorKey;
+    }
+
+    /// <inheritdoc/>
+    protected override string GetAutomationIdCore()
+    {
+        var id = base.GetAutomationIdCore();
+        return id.Length == 0 && ((ButtonBase)Owner).Command is RoutedCommand { Name: { Length: > 0 } name } ? name : id;
+    }
+
+    /// <inheritdoc/>
+    protected override string GetNameCore()
+    {
+        if (base.GetNameCore() is { Length: > 0 } name)
+        {
+            return name;
+        }
+
+        var button = (ButtonBase)Owner;
+        if (button.Content is string text)
+        {
+            return AutomationText.RemoveAccessKeyMarker(text);
+        }
+
+        var content = AutomationText.FromContent(button.Content);
+        return content.Length == 0 && button.Command is RoutedUICommand { Text: { Length: > 0 } commandText } ? commandText : content;
+    }
 
     /// <summary>Throws when the button is disabled.</summary>
     /// <exception cref="ElementNotEnabledException">The button is disabled.</exception>

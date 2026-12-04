@@ -76,7 +76,8 @@ public sealed class AutomationPeerPatternTableTests
         await Assert.That(Listed(new RadioButton())).IsEqualTo("SelectionItem");
         await Assert.That(Listed(new Slider())).IsEqualTo("RangeValue");
         await Assert.That(Listed(new Expander())).IsEqualTo("ExpandCollapse");
-        await Assert.That(Listed(new ComboBox())).IsEqualTo("Selection Value ExpandCollapse ItemContainer");
+        await Assert.That(Listed(new ComboBox())).IsEqualTo("Selection ExpandCollapse ItemContainer");
+        await Assert.That(Listed(new ComboBox { IsEditable = true })).IsEqualTo("Selection Value ExpandCollapse ItemContainer");
     }
 
     /// <summary>An items control that shows its items in a scroll viewer lists the scroll pattern of the viewer, and the viewer reports its events through the control.</summary>

@@ -17,7 +17,7 @@ public sealed class CalendarButtonAutomationPeer : FrameworkElementAutomationPee
     protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Button;
 
     /// <inheritdoc/>
-    protected override string GetClassNameCore() => "CalendarButton";
+    protected override string GetClassNameCore() => Owner.GetType().Name;
 
     /// <inheritdoc/>
     protected override string GetLocalizedControlTypeCore() => "calendar button";

@@ -159,6 +159,9 @@ public partial class ComboBox : Primitives.Selector
     /// <summary>Gets the owned dropdown item host.</summary>
     internal Panel DropDownItems => ComboItems.Host;
 
+    /// <summary>Gets the text box of the template that edits the text of an editable combo box, or null while the template has none.</summary>
+    internal TextBox? EditableTextBoxSite => _editableTextBoxSite;
+
     /// <summary>Gets the popup the template of the combo box shows the drop-down in, or null while the template has none.</summary>
     internal Primitives.Popup? TemplatePopup => _popupPart;
 
@@ -415,6 +418,7 @@ public partial class ComboBox : Primitives.Selector
 
         UpdateDropDownIfNeeded(e.Property);
         RefreshSelectionBoxIfNeeded(e.Property);
+        RaiseAutomationPropertyChanged(e);
     }
 
     /// <summary>Handles selection navigation and dropdown activation.</summary>
