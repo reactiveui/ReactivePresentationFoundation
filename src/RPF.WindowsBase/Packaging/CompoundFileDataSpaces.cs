@@ -14,7 +14,7 @@ namespace System.IO.Packaging;
 /// Reads the data space parts of a container to find the streams whose stored bytes are transformed, by compression or rights management.
 /// RPF does not apply the transforms, so opening one of those streams fails rather than returning the stored bytes.
 /// </summary>
-internal static class CompoundFileDataSpaces
+internal static partial class CompoundFileDataSpaces
 {
     /// <summary>The identifier of the compression transform.</summary>
     internal const string CompressionTransformIdentifier = "{86DE7F2B-DDCE-486d-B016-405BBE82B8BC}";
@@ -71,6 +71,13 @@ internal static class CompoundFileDataSpaces
         }
 
         var transforms = ReadStack(match.Storage, match.Label, validateClasses, stopAtRightsManagement: validateClasses);
+
+        // A data space of the compression transform alone is applied when the stream is opened.
+        if (!validateClasses && FindCompressionPrimary(root, targetPath) is not null)
+        {
+            return null;
+        }
+
         foreach (var transform in transforms)
         {
             rightsManaged |= string.Equals(transform!.Identifier, RightsManagementTransformIdentifier, StringComparison.OrdinalIgnoreCase);

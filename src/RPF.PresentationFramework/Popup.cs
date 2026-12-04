@@ -42,7 +42,7 @@ public partial class Popup : FrameworkElement
         nameof(PlacementRectangle),
         typeof(Rect),
         typeof(Popup),
-        new(default(Rect)),
+        new(Rect.Empty),
         static value => value is Rect rectangle && IsPlacementRectangle(rectangle));
 
     /// <summary>Identifies the horizontal displacement in logical screen units.</summary>
@@ -82,7 +82,7 @@ public partial class Popup : FrameworkElement
     private Window? _window;
 
     /// <summary>The reusable visual root retained between transient surface presentations.</summary>
-    private ContentPresenter? _popupRoot;
+    private PopupRoot? _popupRoot;
 
     /// <summary>Stores focus before the transient surface was created.</summary>
     private IInputElement? _previousFocus;
@@ -223,24 +223,6 @@ public partial class Popup : FrameworkElement
         return null;
     }
 
-    /// <summary>Adds target layout origins to the owner's logical client origin.</summary>
-    /// <param name="target">The placement visual.</param>
-    /// <param name="rectangle">The target-relative rectangle.</param>
-    /// <param name="origin">The owner's logical screen origin.</param>
-    /// <returns>The corresponding screen rectangle.</returns>
-    private static Rect GetScreenRectangle(UIElement target, Rect rectangle, Point origin)
-    {
-        var x = origin.X + rectangle.X;
-        var y = origin.Y + rectangle.Y;
-        for (Visual? current = target; current is not null && current is not Window; current = current.ParentVisual)
-        {
-            x += current.Bounds.X;
-            y += current.Bounds.Y;
-        }
-
-        return new(x, y, rectangle.Width, rectangle.Height);
-    }
-
     /// <summary>Tells whether a property constrains the size of the surface.</summary>
     /// <param name="property">The changed property.</param>
     /// <returns>Whether the size of the root of the surface follows the property.</returns>
@@ -314,7 +296,10 @@ public partial class Popup : FrameworkElement
         {
             window.Owner = owner;
             window.DataContext = DataContext;
-            _popupRoot ??= new ContentPresenter();
+            _popupRoot ??= new PopupRoot();
+            _popupRoot.LayoutUpdated -= HandleRootLayoutUpdated;
+            _popupRoot.LayoutUpdated += HandleRootLayoutUpdated;
+            ResetPlacementState();
             SynchronizeRootSize();
             _popupRoot.Content = Child;
             window.Content = _popupRoot;
@@ -322,7 +307,7 @@ public partial class Popup : FrameworkElement
             window.Width = PresentationBounds.Width;
             window.Height = PresentationBounds.Height;
             RPF.Presentation.PopupPresentationRuntime.Register(window, this);
-            StartOpeningAnimation(geometry);
+            StartOpeningAnimation();
             window.Show();
             if (_window is not null)
             {
@@ -439,81 +424,6 @@ public partial class Popup : FrameworkElement
         PositionSurface();
     }
 
-    /// <summary>Measures the child and converts target coordinates to a bounded screen rectangle.</summary>
-    /// <param name="geometry">The owner's desktop geometry.</param>
-    private void CalculateBounds(RPF.Presentation.IPopupWindowHost geometry)
-    {
-        if (geometry.CoordinateSpace == RPF.Presentation.PopupCoordinateSpace.OwnerClient)
-        {
-            CalculateOwnerRelativeBounds(geometry);
-            return;
-        }
-
-        var area = geometry.WorkArea;
-        MeasureChild(new(Math.Max(1, area.Width), Math.Max(1, area.Height)));
-        var rectangle = GetTargetRectangle(geometry);
-        var mode = Placement switch
-        {
-            PlacementMode.Mouse => PlacementMode.Bottom,
-            PlacementMode.MousePoint => PlacementMode.AbsolutePoint,
-            _ => Placement,
-        };
-        if (mode == PlacementMode.Custom)
-        {
-            var callback = CustomPopupPlacementCallback ?? throw new InvalidOperationException("Custom placement requires a placement callback.");
-            PresentationBounds = PopupPlacement.CalculateCustom(rectangle, MeasuredSize, area, new(HorizontalOffset, VerticalOffset), callback);
-            return;
-        }
-
-        PresentationBounds = PopupPlacement.Calculate(mode, rectangle, MeasuredSize, area, HorizontalOffset, VerticalOffset);
-    }
-
-    /// <summary>Calculates coordinates for a compositor-owned transient surface.</summary>
-    /// <param name="geometry">The owner-relative geometry provider.</param>
-    private void CalculateOwnerRelativeBounds(RPF.Presentation.IPopupWindowHost geometry)
-    {
-        MeasureChild(new(PopupPlacement.MaximumDimension, PopupPlacement.MaximumDimension));
-        var rectangle = GetTargetRectangle(geometry);
-        var mode = Placement switch
-        {
-            PlacementMode.Mouse => PlacementMode.Bottom,
-            PlacementMode.MousePoint => PlacementMode.AbsolutePoint,
-            _ => Placement,
-        };
-        if (mode == PlacementMode.Custom)
-        {
-            var callback = CustomPopupPlacementCallback ?? throw new InvalidOperationException("Custom placement requires a placement callback.");
-            PresentationBounds = PopupPlacement.CalculateCustomUnconstrained(rectangle, MeasuredSize, new(HorizontalOffset, VerticalOffset), callback);
-            return;
-        }
-
-        PresentationBounds = PopupPlacement.CalculateUnconstrained(mode, rectangle, MeasuredSize, HorizontalOffset, VerticalOffset);
-    }
-
-    /// <summary>Converts the placement reference to logical screen coordinates.</summary>
-    /// <param name="geometry">The owner's desktop geometry.</param>
-    /// <returns>The screen-space placement anchor.</returns>
-    private Rect GetTargetRectangle(RPF.Presentation.IPopupWindowHost geometry)
-    {
-        var target = PlacementTarget ?? this;
-        var rectangle = PlacementRectangle;
-        if (rectangle == default || rectangle.IsEmpty)
-        {
-            rectangle = new(0, 0, target.RenderSize.Width, target.RenderSize.Height);
-        }
-
-        if (Placement is PlacementMode.Mouse or PlacementMode.MousePoint)
-        {
-            var pointer = RPF.Presentation.PopupPresentationRuntime.GetPointer()
-                ?? throw new NotSupportedException("Mouse placement requires a pointer coordinate reported by the presentation host.");
-            return new(pointer.X, pointer.Y, 0, Placement == PlacementMode.Mouse ? MouseAnchorHeight : 0);
-        }
-
-        return Placement is PlacementMode.Absolute or PlacementMode.AbsolutePoint
-            ? rectangle
-            : GetScreenRectangle(target, rectangle, geometry.ClientOrigin);
-    }
-
     /// <summary>Updates an existing transient surface after a placement change.</summary>
     private void PositionSurface()
     {
@@ -591,6 +501,11 @@ public partial class Popup : FrameworkElement
     /// <param name="fade">Whether the surface fades out and is hidden when the fade ends, instead of at once.</param>
     private void ReleaseSurface(Window window, bool notify, bool fade = false)
     {
+        if (_popupRoot is { } placedRoot)
+        {
+            placedRoot.LayoutUpdated -= HandleRootLayoutUpdated;
+        }
+
         ReleasePopupCapture(window);
         _window = null;
         RemoveLogicalChild(window);

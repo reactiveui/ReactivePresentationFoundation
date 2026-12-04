@@ -199,6 +199,7 @@ public partial class Slider : RangeBase
         thumb.ToolTip = _autoToolTip;
         _autoToolTip.Content = GetAutoToolTipNumber();
         _autoToolTip.IsOpen = true;
+        (_autoToolTip.Parent as Popup)?.Reposition();
     }
 
     /// <summary>Moves the value by the distance the thumb of the track was dragged, and updates the automatic tool tip.</summary>
@@ -226,6 +227,7 @@ public partial class Slider : RangeBase
         _autoToolTip.Content = GetAutoToolTipNumber();
         track.Thumb.ToolTip = _autoToolTip;
         _autoToolTip.IsOpen = true;
+        (_autoToolTip.Parent as Popup)?.Reposition();
     }
 
     /// <summary>Closes the automatic tool tip and gives the thumb its own tool tip back.</summary>

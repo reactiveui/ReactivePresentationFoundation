@@ -29,7 +29,8 @@ public partial class StreamInfo
     }
 
     /// <summary>Creates the stream with the access of the container, as used by <see cref="StorageInfo.CreateStream(string, CompressionOption, EncryptionOption)"/>.</summary>
-    internal void Create()
+    /// <param name="compressed">Whether the stream is stored in the data space of the compression transform.</param>
+    internal void Create(bool compressed = false)
     {
         CheckDisposedStatus();
         var access = _parentStorage.Root.OpenAccess;
@@ -37,6 +38,11 @@ public partial class StreamInfo
         _openFileAccess = access;
         ReleaseExposedStream();
         CreateStreamOnParent(replaceExisting: true);
+        if (compressed)
+        {
+            CompoundFileDataSpaces.MapCompressed(_parentStorage.Root, _parentStorage.GetElementPath(_core.Name));
+        }
+
         _core.ExposedStream = BuildStream(access, dataSpaced: false);
     }
 
@@ -184,9 +190,19 @@ public partial class StreamInfo
         }
 
         var container = _parentStorage.Root;
-        return container.EnvelopeCompression.HasValue && InternalExists()
-            ? CompoundFileDataSpaces.GetOptions(container.RootNode, _parentStorage.GetElementPath(_core.Name))
-            : (_compressionOption, _encryptionOption);
+        if (!InternalExists())
+        {
+            return (_compressionOption, _encryptionOption);
+        }
+
+        var path = _parentStorage.GetElementPath(_core.Name);
+        if (container.EnvelopeCompression.HasValue)
+        {
+            return CompoundFileDataSpaces.GetOptions(container.RootNode, path);
+        }
+
+        // A stream that is stored compressed reports it, however its handle was made.
+        return CompoundFileDataSpaces.FindCompressionPrimary(container.RootNode, path) is null ? (_compressionOption, _encryptionOption) : (CompressionOption.Maximum, _encryptionOption);
     }
 
     /// <summary>Checks that an existing stream can be opened with the requested access.</summary>
@@ -214,6 +230,15 @@ public partial class StreamInfo
     private Stream BuildStream(FileAccess access, bool dataSpaced)
     {
         var content = _parentStorage.FindNode().Children[_core.Name].Content;
+        var container = _parentStorage.Root;
+        if (!container.EnvelopeCompression.HasValue
+            && CompoundFileDataSpaces.FindCompressionPrimary(container.RootNode, _parentStorage.GetElementPath(_core.Name)) is { } primary)
+        {
+            // The stored bytes are read and, after a change, written, whatever the access of the stream is.
+            var stored = new CompoundFileStream(this, content, container.OpenAccess == FileAccess.Read ? FileAccess.Read : FileAccess.ReadWrite);
+            return new CompoundFileCompressedStream(stored, primary, access);
+        }
+
         var stream = new CompoundFileStream(this, content, access);
         return dataSpaced ? stream : new BufferedStream(stream);
     }

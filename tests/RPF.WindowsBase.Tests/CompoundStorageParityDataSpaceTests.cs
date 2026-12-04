@@ -115,10 +115,10 @@ public sealed class CompoundStorageParityDataSpaceTests
     /// <summary>The map that starts with a header and an entry whose length runs past the end of the part.</summary>
     private static readonly byte[] TruncatedMap = [8, 0, 0, 0, 1, 0, 0, 0, 100, 0, 0, 0];
 
-    /// <summary>A stream in a compressed data space, including one below a nested storage, is refused on open, and so is replacing it.</summary>
+    /// <summary>A stream in a compressed data space, including one below a nested storage, is refused on open when its stored bytes are not blocks.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task CompressedDataSpaceStreamIsRefusedOnOpenAndReplace()
+    public async Task CompressedDataSpaceStreamWithoutBlocksIsRefusedOnOpen()
     {
         await using var stream = new MemoryStream();
         var container = CompoundStorageParityHelpers.CreateContainer(stream);
@@ -134,20 +134,13 @@ public sealed class CompoundStorageParityDataSpaceTests
             ],
             new Dictionary<string, string> { [CompressionTransformLabel] = CompressionTransformId });
 
-        await Assert.That(() => root.GetStreamInfo(PackedName).GetStream(FileMode.Open, FileAccess.Read))
-            .ThrowsExactly<NotSupportedException>()
-            .WithMessageContaining(CompoundFileMessages.CompressionNotSupported);
-        await Assert.That(() => root.GetSubStorageInfo(NestedStorageName).GetStreamInfo(NestedName).GetStream())
-            .ThrowsExactly<NotSupportedException>()
-            .WithMessageContaining(CompoundFileMessages.CompressionNotSupported);
-        await Assert.That(() => root.GetStreamInfo(PackedName).GetStream(FileMode.Create))
-            .ThrowsExactly<NotSupportedException>()
-            .WithMessageContaining(CompoundFileMessages.CompressionNotSupported);
+        await Assert.That(() => root.GetStreamInfo(PackedName).GetStream(FileMode.Open, FileAccess.Read)).ThrowsExactly<FileFormatException>();
+        await Assert.That(() => root.GetSubStorageInfo(NestedStorageName).GetStreamInfo(NestedName).GetStream()).ThrowsExactly<FileFormatException>();
         await Assert.That(CompoundStorageParityHelpers.ReadStream(root.GetStreamInfo(PlainName))).IsEquivalentTo(Utf8(PlainText), CollectionOrdering.Matching);
         container.Close();
     }
 
-    /// <summary>The mapping is kept on disk, so the refusal holds when the container is reopened.</summary>
+    /// <summary>The mapping is kept on disk, so the refusal of stored bytes that are not blocks holds when the container is reopened.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task DataSpaceRefusalPersistsAcrossReopen()
@@ -164,9 +157,7 @@ public sealed class CompoundStorageParityDataSpaceTests
         var reopened = CompoundStorageParityHelpers.OpenContainer(stream);
         try
         {
-            await Assert.That(() => reopened.Root.GetStreamInfo(PackedName).GetStream(FileMode.Open, FileAccess.Read))
-                .ThrowsExactly<NotSupportedException>()
-                .WithMessageContaining(CompoundFileMessages.CompressionNotSupported);
+            await Assert.That(() => reopened.Root.GetStreamInfo(PackedName).GetStream(FileMode.Open, FileAccess.Read)).ThrowsExactly<FileFormatException>();
         }
         finally
         {

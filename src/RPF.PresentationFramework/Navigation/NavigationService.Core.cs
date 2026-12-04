@@ -338,10 +338,8 @@ public sealed partial class NavigationService
     private JournalEntry CreateEntry(CustomContentState? state)
     {
         var entry = new JournalEntry { Source = _currentSource, ResolvedSource = _currentResolved, Service = this, CustomContentState = state };
-        var name = state?.JournalEntryName;
         if (_content is DependencyObject element)
         {
-            name = string.IsNullOrEmpty(name) ? JournalEntry.GetName(element) : name;
             if (_currentSource is null || JournalEntry.GetKeepAlive(element))
             {
                 entry.Content = _content;
@@ -352,7 +350,7 @@ public sealed partial class NavigationService
             entry.Content = _content;
         }
 
-        entry.Name = string.IsNullOrEmpty(name) ? _currentSource?.OriginalString ?? string.Empty : name;
+        entry.Name = GetEntryName(state);
         return entry;
     }
 }

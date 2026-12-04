@@ -132,16 +132,17 @@ public sealed class CompoundStorageParityErrorTests
         await Assert.That(root.StreamExists("none-stream")).IsFalse();
     }
 
-    /// <summary>Compression and rights management are reported as not supported rather than silently ignored.</summary>
+    /// <summary>Rights management is reported as not supported rather than silently ignored, and compression is accepted.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task CompressionAndRightsManagementAreReportedAsNotSupported()
+    public async Task RightsManagementIsReportedAsNotSupportedAndCompressionIsAccepted()
     {
         await using var stream = new MemoryStream();
         var root = CompoundStorageParityHelpers.CreateContainer(stream).Root;
-        await Assert.That(() => InvokeCreateStream(root, PackedName, "Normal", "None")).ThrowsExactly<NotSupportedException>();
+        await Assert.That(() => InvokeCreateStream(root, PackedName, "Normal", "None")).ThrowsNothing();
         await Assert.That(() => InvokeCreateStream(root, SecretName, "NotCompressed", "RightsManagement")).ThrowsExactly<NotSupportedException>();
-        await Assert.That(root.StreamExists(PackedName)).IsFalse();
+        await Assert.That(root.StreamExists(PackedName)).IsTrue();
+        await Assert.That(root.StreamExists(SecretName)).IsFalse();
     }
 
     /// <summary>The stream name reserved for encrypted packages is rejected.</summary>

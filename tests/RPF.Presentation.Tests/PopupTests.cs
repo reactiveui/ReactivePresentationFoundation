@@ -73,11 +73,11 @@ public sealed class PopupTests
     /// <summary>The custom candidate's retreat above the target in logical units.</summary>
     private const double CustomVerticalRetreat = ChildHeight + TargetExtent;
 
-    /// <summary>The preferred custom candidate's expected screen X coordinate.</summary>
-    private const double ExpectedCustomX = EdgeClientOrigin - ChildWidth + HorizontalDisplacement;
+    /// <summary>The preferred custom candidate's expected screen X coordinate: the callback adds the offset it receives to a target that is moved by the offset already, as in WPF.</summary>
+    private const double ExpectedCustomX = EdgeClientOrigin - ChildWidth + HorizontalDisplacement + HorizontalDisplacement;
 
-    /// <summary>The preferred custom candidate's expected screen Y coordinate.</summary>
-    private const double ExpectedCustomY = EdgeClientOrigin - CustomVerticalRetreat + VerticalDisplacement;
+    /// <summary>The preferred custom candidate's expected screen Y coordinate, with the offset counted twice as for X.</summary>
+    private const double ExpectedCustomY = EdgeClientOrigin - CustomVerticalRetreat + VerticalDisplacement + VerticalDisplacement;
 
     /// <summary>The custom candidate's leftward overflow used to verify horizontal sliding.</summary>
     private const double LeftOverflowDistance = 100;
@@ -451,7 +451,7 @@ public sealed class PopupTests
             owner.Close();
             return (bounds, rejected, retained);
         });
-        await Assert.That(result.bounds).IsEqualTo(new(ExpectedOwnerAbsoluteX, ExpectedOwnerAbsoluteY, ChildWidth, ChildHeight));
+        await Assert.That(result.bounds).IsEqualTo(new(ExpectedOwnerAbsoluteX + HorizontalDisplacement, ExpectedOwnerAbsoluteY + VerticalDisplacement, ChildWidth, ChildHeight));
         await Assert.That(result.rejected).IsTrue();
         await Assert.That(result.retained).IsTrue();
     }
@@ -552,10 +552,10 @@ public sealed class PopupTests
         await Assert.That(result.bounds).IsEqualTo(new(ExpectedCustomX, ExpectedCustomY, ChildWidth, ChildHeight));
     }
 
-    /// <summary>Verifies a custom primary axis permits sliding and invalid callback changes retain the committed placement.</summary>
+    /// <summary>Verifies a candidate that does not fit loses to one that does, as in WPF where custom candidates are not slid, and invalid callback changes retain the committed placement.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task CustomPlacementSlidesAndInvalidCallbackRollsBack()
+    public async Task CustomPlacementPrefersTheCandidateThatFitsAndInvalidCallbackRollsBack()
     {
         var result = await OnUiThread(static factory =>
         {
@@ -583,7 +583,7 @@ public sealed class PopupTests
             owner.Close();
             return (bounds, failed, retained, unchanged);
         });
-        await Assert.That(result.bounds).IsEqualTo(new(0, TargetExtent, ChildWidth, ChildHeight));
+        await Assert.That(result.bounds).IsEqualTo(new(TargetExtent + TargetExtent, TargetExtent + TargetExtent, ChildWidth, ChildHeight));
         await Assert.That(result.failed).IsTrue();
         await Assert.That(result.retained).IsTrue();
         await Assert.That(result.unchanged).IsTrue();

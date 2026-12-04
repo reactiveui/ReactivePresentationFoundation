@@ -37,6 +37,12 @@ A fragment (`Page.xaml#section`) navigates to the page, then raises `FragmentNav
 
 An entry that was loaded from a URI keeps no content unless `JournalEntry.KeepAlive` is set on it: going back or forward creates the page again from its URI (a new instance from the compiled root factory). Content that was set with `Navigate(object)` or `Content` has no source and is kept by reference. `Refresh` loads the URI again.
 
+### Entry names
+
+`JournalEntry.Name`, which the back and forward drop-downs of `NavigationWindow` and `Frame` show, is taken in the order of WPF `NavigationService.CreateEntry`: the `JournalEntryName` of the custom content state; the attached `JournalEntry.Name` of the content; the `Title` of a `Page`; and for the last two the fragment of the address is appended (`Home page#section`). When none of them gives a name, the top-level `NavigationWindow` uses its own `Title`, followed by the address in parentheses when the content has one (`Shell (Pages/Plain.xaml)`); any other navigator uses the address, and content with no address is named "Untitled" (the string of the WPF resources, translated in the same languages). The address is shown as `JournalEntry.GetDisplayName` does: a relative address as it is, an application resource by its path (the part after `;component/` for a resource of another assembly), a file of the site of origin by the address of the file beside the application, any other address as it is. The name is made when the entry is created, so a title that changes later does not rename an entry.
+
+`JournalEntry.KeepAlive` keeps the content instance of an entry that was loaded from a URI, so going back returns the same page.
+
 ## Web content and `SandboxExternalContent`
 
 `http` and `https` documents are fetched with the same request helper as XPS sources over HTTP (default user agent, application cookies, stored response cookies). HTML is handed to a `WebBrowser` that navigates to the address, so `PresentationRuntime.BrowserBackendFactory` must be configured. When `sandboxExternalContent` is true (`Frame.SandboxExternalContent`), XAML from any destination other than `pack://application` is shown in a `WebBrowser` instead of being parsed, as in WPF. RPF has no partial trust, so that is the only effect of the flag; the content is not otherwise restricted.

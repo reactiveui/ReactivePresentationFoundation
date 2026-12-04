@@ -70,7 +70,7 @@ public static partial class ToolTipService
         "PlacementRectangle",
         typeof(Rect),
         typeof(ToolTipService),
-        new(default(Rect), HandleSettingChanged),
+        new(Rect.Empty, HandleSettingChanged),
         static value => value is Rect rectangle && Primitives.Popup.IsPlacementRectangle(rectangle));
 
     /// <summary>Identifies the horizontal displacement.</summary>

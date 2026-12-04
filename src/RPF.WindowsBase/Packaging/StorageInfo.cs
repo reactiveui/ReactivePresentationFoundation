@@ -131,17 +131,12 @@ public partial class StorageInfo
             throw new IOException(CompoundFileMessages.StreamAlreadyExist);
         }
 
-        if (compressionOption != CompressionOption.NotCompressed)
-        {
-            throw new NotSupportedException(CompoundFileMessages.CompressionNotSupported);
-        }
-
         if (encryptionOption == EncryptionOption.RightsManagement)
         {
             throw new NotSupportedException(CompoundFileMessages.RightsManagementNotSupported);
         }
 
-        streamInfo.Create();
+        streamInfo.Create(compressionOption != CompressionOption.NotCompressed);
         return streamInfo;
     }
 

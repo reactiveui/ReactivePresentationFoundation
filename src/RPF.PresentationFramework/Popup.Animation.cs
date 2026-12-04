@@ -13,9 +13,6 @@ public partial class Popup
     /// <summary>The length of the opening animation in milliseconds.</summary>
     private const int AnimationDelay = 150;
 
-    /// <summary>The distance in logical units by which the popup may lie off the edge of the target and still count as on its far side.</summary>
-    private const double SideTolerance = 1;
-
     /// <summary>The length of the opening animation.</summary>
     private static readonly Duration AnimationDuration = new(TimeSpan.FromMilliseconds(AnimationDelay));
 
@@ -46,8 +43,7 @@ public partial class Popup
     }
 
     /// <summary>Starts the animation that <see cref="PopupAnimation"/> asks for, if the popup is transparent, on the root of the surface that is about to be shown.</summary>
-    /// <param name="geometry">The desktop geometry of the owner, which tells where the target of the popup is.</param>
-    private void StartOpeningAnimation(RPF.Presentation.IPopupWindowHost geometry)
+    private void StartOpeningAnimation()
     {
         if (_popupRoot is not { } root)
         {
@@ -67,10 +63,7 @@ public partial class Popup
             return;
         }
 
-        var target = GetTargetRectangle(geometry);
-        var animateFromRight = PresentationBounds.Right <= target.Left + SideTolerance;
-        var animateFromBottom = PresentationBounds.Bottom <= target.Top + SideTolerance;
-        StartTranslateAnimations(root, animation, animateFromRight, animateFromBottom);
+        StartTranslateAnimations(root, animation, _animateFromRight, _animateFromBottom);
     }
 
     /// <summary>Starts the fade that closes a transparent popup: the surface stays until the fade ends, then it is hidden.</summary>

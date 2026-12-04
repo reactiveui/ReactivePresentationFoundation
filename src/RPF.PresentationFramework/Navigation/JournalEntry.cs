@@ -7,7 +7,7 @@ namespace System.Windows.Navigation;
 
 /// <summary>Represents an entry in the back or forward navigation history.</summary>
 [Serializable]
-public class JournalEntry : DependencyObject, ISerializable
+public partial class JournalEntry : DependencyObject, ISerializable
 {
     /// <summary>Identifies the <c>JournalEntry.KeepAlive</c> attached property.</summary>
     public static readonly DependencyProperty KeepAliveProperty = DependencyProperty.RegisterAttached(
