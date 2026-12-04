@@ -462,6 +462,18 @@ namespace RPF.Presentation
     {
         void Listen(bool wanted) { }
     }
+    public interface ISpellCheckBackend : System.IDisposable
+    {
+        System.IDisposable AddCustomDictionary(string languageTag, System.Collections.Generic.IReadOnlyCollection<string> words) { }
+        bool CanCheck(string languageTag) { }
+        void IgnoreWord(string word) { }
+        bool IsCorrect(string languageTag, string word) { }
+        System.Collections.Generic.IReadOnlyList<string> Suggest(string languageTag, string word) { }
+    }
+    public interface ISpellCheckBackendFactory
+    {
+        RPF.Presentation.ISpellCheckBackend? Create() { }
+    }
     public interface ISystemColorSource
     {
         bool TryGetColor(string name, out System.Windows.Media.Color color) { }
@@ -609,6 +621,7 @@ namespace RPF.Presentation
         public static RPF.Presentation.IJumpListBackend? JumpListBackend { get; set; }
         public static RPF.Presentation.IMessageBoxService? MessageBoxService { get; set; }
         public static RPF.Presentation.ISessionEndingBackend? SessionEndingBackend { get; set; }
+        public static RPF.Presentation.ISpellCheckBackendFactory? SpellCheckBackendFactory { get; set; }
         public static RPF.Presentation.ISystemColorSource? SystemColorSource { get; set; }
         public static RPF.Presentation.ISystemMetricsSource? SystemMetricsSource { get; set; }
         public static RPF.Presentation.ITaskbarItemBackend? TaskbarItemBackend { get; set; }

@@ -8,7 +8,7 @@ using System.Text;
 namespace RPF.Presentation.Spelling;
 
 /// <summary>The settings and the prefix and suffix rules of a Hunspell affix file.</summary>
-internal sealed class HunspellAffixData
+internal sealed partial class HunspellAffixData
 {
     /// <summary>The value of a flag option that is not set.</summary>
     internal const int NoFlag = -1;

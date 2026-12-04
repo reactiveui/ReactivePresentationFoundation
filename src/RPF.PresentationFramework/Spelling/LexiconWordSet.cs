@@ -24,6 +24,9 @@ internal sealed class LexiconWordSet
     /// <summary>The two-letter code of the language the dictionary is limited to, or null when it applies to every language.</summary>
     private readonly string? _language;
 
+    /// <summary>The IETF language tag of the locale identifier, or an empty text when the dictionary applies to every language.</summary>
+    private readonly string _languageTag = string.Empty;
+
     /// <summary>Initializes a new instance of the <see cref="LexiconWordSet"/> class.</summary>
     /// <param name="content">The content of the file.</param>
     internal LexiconWordSet(string content)
@@ -34,7 +37,7 @@ internal sealed class LexiconWordSet
             var line = rawLine.Trim();
             if (first && line.StartsWith(LanguageMarker, StringComparison.OrdinalIgnoreCase))
             {
-                _language = ResolveLanguage(line[LanguageMarker.Length..]);
+                (_language, _languageTag) = ResolveLanguage(line[LanguageMarker.Length..]);
             }
             else if (line.Length > 0 && line[0] != CommentMarker)
             {
@@ -44,6 +47,12 @@ internal sealed class LexiconWordSet
             first = first && line.Length == 0;
         }
     }
+
+    /// <summary>Gets the IETF language tag of the locale the dictionary is limited to, or an empty text when it applies to every language.</summary>
+    internal string LanguageTag => _languageTag;
+
+    /// <summary>Gets the words of the dictionary.</summary>
+    internal IReadOnlyCollection<string> Words => _words;
 
     /// <summary>Gets the number of words.</summary>
     internal int Count => _words.Count;
@@ -84,21 +93,22 @@ internal sealed class LexiconWordSet
 
     /// <summary>Finds the language of a locale identifier.</summary>
     /// <param name="identifier">The identifier as a decimal number.</param>
-    /// <returns>The two-letter code of the language, or null when the identifier is not known on this system.</returns>
-    private static string? ResolveLanguage(string identifier)
+    /// <returns>The two-letter code and the IETF tag of the language, or null and an empty text when the identifier is not known on this system.</returns>
+    private static (string? Language, string Tag) ResolveLanguage(string identifier)
     {
         if (!int.TryParse(identifier.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var lcid) || lcid <= 0)
         {
-            return null;
+            return (null, string.Empty);
         }
 
         try
         {
-            return CultureInfo.GetCultureInfo(lcid).TwoLetterISOLanguageName;
+            var culture = CultureInfo.GetCultureInfo(lcid);
+            return (culture.TwoLetterISOLanguageName, culture.IetfLanguageTag);
         }
         catch (CultureNotFoundException)
         {
-            return null;
+            return (null, string.Empty);
         }
     }
 }

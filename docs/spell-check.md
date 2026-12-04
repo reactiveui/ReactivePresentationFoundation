@@ -1,8 +1,8 @@
 # Spell checking
 
 `SpellCheck.IsEnabled="True"` on a `TextBox` or a `RichTextBox` underlines misspelled words with a red wavy line, and the default context menu offers
-suggestions and "Ignore All", as in WPF. WPF uses the spell checking service of Windows. RPF has no such service on Linux and macOS, so it ships a
-managed spell checker (no native code, Native AOT and trimming compatible) that reads Hunspell dictionaries.
+suggestions and "Ignore All", as in WPF. WPF uses the spell checking service of Windows. RPF has no such service on Linux, so it ships a
+managed spell checker (no native code, Native AOT and trimming compatible) that reads Hunspell dictionaries. On Windows and macOS the platform speller is used first (see Platform spell checkers).
 
 The showcase's **Rich report editor → Spelling example** opens plain and rich text editors with a misspelled sentence.
 It exposes the first suggestion, correction, ignore, reset, direction, **Try photo** and **Try similar letters** actions, and leaves the editors available for typing and
@@ -25,6 +25,24 @@ The WPF showcase cross-built; Windows runtime and visual comparison have not bee
   move by the change of length) and a dispatcher operation of priority `Background` checks them and redraws. Typing is never blocked by the check.
   The members that report errors (`GetSpellingError`, `GetNextSpellingErrorCharacterIndex`, ...) first check what is still dirty, so they always
   answer for the current text. Word results are cached per language until the dictionaries, the ignore list or the custom dictionaries change.
+
+## Platform spell checkers
+
+On Windows the text controls use the Windows spell checking service (`ISpellCheckerFactory`, `ISpellChecker`, `IEnumSpellingError`, `ISpellingError`, `IUserDictionariesRegistrar`), and on macOS `NSSpellChecker`, before the
+Hunspell dictionaries. A language the platform cannot check falls back to Hunspell (and a language neither can check is not checked). The platform host installs the backend
+in `PresentationRuntime.SpellCheckBackendFactory` (`WindowsWpfBootstrap.Initialize` and `MacWpfBootstrap.Initialize` do; an application can install its own `ISpellCheckBackendFactory`). Each control with
+spell checking gets its own backend (a Windows `ISpellChecker` per language; a macOS spell document), and releases it when spell checking is turned off.
+
+Windows, as in WPF `WinRTSpellerInterop`: a word is clean when `ComprehensiveCheck` reports no error whose corrective action is not none; the suggestions are the `Suggest` results for
+an error that asks for suggestions and the replacement of an automatic correction; a deletion has none. A custom dictionary is written to a temporary UTF-16 `.dic` file (with the byte order mark the service needs) and registered with
+`IUserDictionariesRegistrar` for the language of its `#LID` line (a dictionary without one is registered for every language that has a checker); it is unregistered and the file deleted when the dictionary leaves
+`SpellCheck.CustomDictionaries`, or the control stops spell checking. The service is called through function pointers of the COM tables (no runtime COM marshalling), so it works with Native AOT.
+The retries upstream makes around COM calls are not ported; a failing call reports no error and no suggestion.
+
+macOS: the IETF tag is mapped to a language of `NSSpellChecker.availableLanguages` (the same tag, then the tag without its last parts, then the first language of the same primary language). A word is correct when
+`checkSpellingOfString` finds no misspelling in it, the suggestions are `guessesForWordRange`, and `ignoreWord` and the words of custom dictionaries are held in the spell document of the control
+(`setIgnoredWords`), which is closed with the control. Deviation from the plan to use `learnWord:`: that call changes the user's own dictionary for every application and does not go away with the control. A custom dictionary that is
+limited to a language with `#LID` is not given to the spell document, which ignores words in every language; the control checks it by language itself.
 
 ## Where dictionaries come from
 
@@ -88,14 +106,25 @@ substitutions at several positions. Search is bounded to 6,000 states and input 
 units. Its lookup budget is separate from the ordinary suggestion stages, so a large related-character group does not
 exhaust their lookups; complex tables, ranking and malformed-table behavior remain incomplete or unverified.
 
-Not supported: `BREAK`, `COMPOUNDRULE`, `CIRCUMFIX`, `COMPOUNDBEGIN`/`MIDDLE`/`END`, `CHECKCOMPOUND*`, `NGRAM`/`PHONE`
-suggestions, and affix rules on the second level of prefixes. Homonym entries of the word list (the same word on several lines with different flags)
-are merged.
+`BREAK`: a word that is not in the list is broken at the patterns of the file and every part is checked as a word of its own, as Hunspell does. A pattern `^x`
+cuts `x` from the start of the word, `x$` from its end, and any other pattern splits the word at its first occurrence. Without a `BREAK` line the patterns are `-`, `^-` and `-$`;
+`BREAK 0` turns breaking off; a word with ten or more break points is not broken. A word that is forbidden is never broken. RPF splits text at hyphens before it
+checks words, so a hyphenated word only reaches the dictionary when the dictionary lists `-` in `WORDCHARS`.
+
+`COMPOUNDRULE`: a word is correct when it can be cut into at least two parts, each at least `COMPOUNDMIN` long, that are words of the list and whose flags follow a rule
+in order. A rule is a sequence of flags, each optionally followed by `*` (any number of times, also none) or `?` (once or not at all); flags of the formats `long` and `num` are written
+in parentheses, such as `(aa)(bb)*`. A part with `ONLYINCOMPOUND` is allowed. The parts take no affixes, and `COMPOUNDWORDMAX` and `CHECKCOMPOUND*` are not read.
+
+`PHONE`: the table turns a word into a code of its sound as the Aspell algorithm that Hunspell uses does (letters, `(abc)` classes, `-` look-ahead, `<`, `^`, `$`, priorities, `_` for no code).
+See Suggestions for how the code is used.
+
+Not supported: `CIRCUMFIX`, `COMPOUNDBEGIN`/`MIDDLE`/`END`, `CHECKCOMPOUND*`, `NGRAM` suggestions, and affix rules on the second level of prefixes.
+Homonym entries of the word list (the same word on several lines with different flags) are merged.
 
 ## Suggestions
 
 Suggestions are ranked: capitalisation variants, `MAP` related letters, `REP` replacements, two letters swapped, a letter replaced (keys next to it first, then `TRY` order), a
-letter removed, a letter added, the word split into two words, and then words of the list within two edits. The work for one word is capped (up to 6,000
+letter removed, a letter added, the word split into two words, the words of the list whose `PHONE` code equals that of the misspelled word (only with a `PHONE` table), and then words of the list within two edits. The work for one word is capped (up to 6,000
 related-character lookups, 6,000 other lookups, and 400,000 words compared) and at most ten suggestions are returned. The suggestions take the capitalisation of the misspelled word.
 
 ## Custom dictionaries
@@ -131,6 +160,8 @@ capital forms).
 - TextBox squiggles use positioned runs for bidirectional and justified lines. Fedora 45 geometry tests cover a right-to-left paragraph, mixed-direction text, a right-to-left word and a wrapped justified line; broader text shaping and Windows comparison remain unverified.
 - The squiggle is a red zig-zag of two device-independent units; WPF's exact pattern is not matched.
 - The language of a `.lex` file is matched by primary language only.
-- A platform speller (the Windows `ISpellChecker`, `NSSpellChecker` on macOS) can be put behind the internal `ISpellingEngine` interface; no interop is written yet.
+- The `PHONE` algorithm is a port of the Aspell phonetic matcher as Hunspell uses it, compared line by line with the phonet.cxx of Hunspell but not against Hunspell output. Hunspell ranks phonetic candidates together with `NGRAM` similarity scores; RPF ranks the words with an equal code after the edit-based stages and before the scan, and ignores `NGRAM`.
+- The `BREAK` word-count limit and the order of the break patterns follow the Hunspell sources as understood; they were not compared with Hunspell output.
+- The Windows and macOS spell checkers (below) are compiled and unit-tested against fakes on Linux; they have not run on Windows or macOS.
 
 Verified on Linux. Not verified on Windows or macOS.

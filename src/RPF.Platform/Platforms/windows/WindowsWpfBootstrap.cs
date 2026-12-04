@@ -13,5 +13,6 @@ public static class WindowsWpfBootstrap
         PlatformWpfBootstrap.Initialize(new WindowsNativeWindowBackend());
         RPF.Platform.Windows.Shell.WindowsShellIntegration.Install();
         WindowsInternetSettings.Install();
+        PresentationRuntime.SpellCheckBackendFactory ??= new RPF.Platform.Windows.Spelling.WindowsSpellCheckBackendFactory();
     }
 }

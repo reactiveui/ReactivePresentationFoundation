@@ -23,9 +23,16 @@ internal sealed partial class HunspellDictionary
     /// <summary>The settings and rules of the affix file.</summary>
     private readonly HunspellAffixData _affixes;
 
+    /// <summary>Looks words up by a slice of a text, without a copy.</summary>
+    private readonly Dictionary<string, int[]>.AlternateLookup<ReadOnlySpan<char>> _stemLookup;
+
     /// <summary>Initializes a new instance of the <see cref="HunspellDictionary"/> class.</summary>
     /// <param name="affixes">The settings and rules of the affix file.</param>
-    private HunspellDictionary(HunspellAffixData affixes) => _affixes = affixes;
+    private HunspellDictionary(HunspellAffixData affixes)
+    {
+        _affixes = affixes;
+        _stemLookup = _stems.GetAlternateLookup<ReadOnlySpan<char>>();
+    }
 
     /// <summary>Gets the characters that are part of words in addition to the letters.</summary>
     internal string WordCharacters => _affixes.WordCharacters;

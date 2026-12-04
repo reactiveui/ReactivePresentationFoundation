@@ -17,7 +17,7 @@ internal sealed partial class SpellCheckSession
     private readonly TextBoxBase _owner;
 
     /// <summary>The engine that checks the words.</summary>
-    private readonly CompositeSpellingEngine _engine = new();
+    private readonly IConfigurableSpellingEngine _engine = CompositeSpellingEngine.Create(PresentationRuntime.SpellCheckBackendFactory?.Create());
 
     /// <summary>The misspelled words of the text, in order.</summary>
     private readonly List<SpellingErrorSpan> _errors = [];
@@ -72,6 +72,7 @@ internal sealed partial class SpellCheckSession
         _operation?.Abort();
         _operation = null;
         _errors.Clear();
+        _engine.Release();
     }
 
     /// <summary>Takes note that the text changed, and has the changed words checked.</summary>

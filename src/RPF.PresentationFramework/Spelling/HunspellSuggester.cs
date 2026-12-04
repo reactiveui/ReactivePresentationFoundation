@@ -71,6 +71,9 @@ internal sealed class HunspellSuggester
     /// <summary>The rank of a word that is split into two.</summary>
     private const int SplitRank = 2500;
 
+    /// <summary>The rank of a word that sounds like the misspelled word, by the <c>PHONE</c> table.</summary>
+    private const int PhoneticRank = 2800;
+
     /// <summary>The rank of the words found by the scan.</summary>
     private const int ScanRank = 3000;
 
@@ -173,6 +176,7 @@ internal sealed class HunspellSuggester
         AddReplacements();
         AddEdits();
         AddSplits();
+        AddPhonetic();
         if (_found.Count < maxCount)
         {
             AddScan();
@@ -447,6 +451,16 @@ internal sealed class HunspellSuggester
             {
                 Record(left + ' ' + right, SplitRank + index);
             }
+        }
+    }
+
+    /// <summary>Adds the words of the list that have the phonetic code of the misspelled word.</summary>
+    private void AddPhonetic()
+    {
+        var words = _dictionary.WordsSounding(_dictionary.PhoneCode(_base));
+        for (var index = 0; index < words.Count; index++)
+        {
+            Record(words[index], PhoneticRank);
         }
     }
 

@@ -39,13 +39,14 @@ internal sealed partial class HunspellDictionary
             return false;
         }
 
-        return SpellingCasing.Classify(form) switch
+        var found = SpellingCasing.Classify(form) switch
         {
             CapitalizationKind.NoCaps => Find(form, true),
             CapitalizationKind.InitialCap => Find(form, true) || Find(lower, false),
             CapitalizationKind.AllCaps => Find(form, true) || Find(title, false) || Find(lower, false),
             _ => Find(form, true),
         };
+        return found || IsBrokenCorrect(form);
     }
 
     /// <summary>Checks whether a flag is among flags.</summary>
@@ -95,7 +96,12 @@ internal sealed partial class HunspellDictionary
             return true;
         }
 
-        return _affixes.CompoundFlag != HunspellAffixData.NoFlag && IsCompound(word, keepCaseAllowed, MaxCompoundParts);
+        if (_affixes.CompoundFlag != HunspellAffixData.NoFlag && IsCompound(word, keepCaseAllowed, MaxCompoundParts))
+        {
+            return true;
+        }
+
+        return _affixes.CompoundRules.Count > 0 && IsCompoundByRule(word, keepCaseAllowed);
     }
 
     /// <summary>Looks for a stem that the word was derived from.</summary>

@@ -32,6 +32,9 @@ public static class PresentationRuntime
     /// <summary>Gets or sets the taskbar, dock or launcher integration that <c>Window.TaskbarItemInfo</c> applies to. Null, the default, means the platform has none.</summary>
     public static ITaskbarItemBackend? TaskbarItemBackend { get; set; }
 
+    /// <summary>Gets or sets the factory of the platform spell checker, which spell checking text controls use before the managed Hunspell engine. Null, the default, means none.</summary>
+    public static ISpellCheckBackendFactory? SpellCheckBackendFactory { get; set; }
+
     /// <summary>Gets or sets the taskbar, dock or launcher integration that <c>JumpList</c> applies to. Null, the default, means the platform has none.</summary>
     public static IJumpListBackend? JumpListBackend { get; set; }
 

@@ -16,5 +16,6 @@ public static class MacWpfBootstrap
         PresentationRuntime.MessageBoxService = new MacMessageBoxService(backend);
         RPF.Presentation.NativeCursorHandles.Reader = new MacCursorHandleReader();
         MacShellIntegration.Install();
+        PresentationRuntime.SpellCheckBackendFactory ??= new MacSpellCheckBackendFactory();
     }
 }

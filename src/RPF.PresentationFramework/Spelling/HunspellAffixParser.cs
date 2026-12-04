@@ -73,6 +73,7 @@ internal static class HunspellAffixParser
         }
 
         data.PrepareConversions();
+        data.PreparePhone();
         return data;
     }
 
@@ -194,6 +195,34 @@ internal static class HunspellAffixParser
         if (keyword == "LANG")
         {
             data.Culture = ResolveCulture(value);
+            return;
+        }
+
+        ApplyRuleSetting(data, fields, keyword, value);
+    }
+
+    /// <summary>Applies a line that sets the break points, the compound rules or the phonetic table.</summary>
+    /// <param name="data">The data that collects the settings.</param>
+    /// <param name="fields">The fields of the line.</param>
+    /// <param name="keyword">The option.</param>
+    /// <param name="value">The first value of the option.</param>
+    private static void ApplyRuleSetting(HunspellAffixData data, string[] fields, string keyword, string value)
+    {
+        if (keyword == "BREAK")
+        {
+            data.AddBreak(value);
+            return;
+        }
+
+        if (keyword == "COMPOUNDRULE")
+        {
+            data.AddCompoundRule(value);
+            return;
+        }
+
+        if (keyword == "PHONE")
+        {
+            data.AddPhoneRule(fields);
             return;
         }
 
