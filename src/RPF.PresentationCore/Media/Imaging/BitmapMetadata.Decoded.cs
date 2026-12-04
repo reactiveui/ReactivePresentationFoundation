@@ -25,13 +25,20 @@ public partial class BitmapMetadata
 
     /// <summary>Creates frozen, read-only metadata for a decoded container or frame.</summary>
     /// <param name="root">The root block produced by a metadata reader.</param>
+    /// <param name="fixedSize">Whether the metadata storage has a fixed size.</param>
     /// <returns>The frozen metadata.</returns>
-    internal static BitmapMetadata CreateDecoded(MetadataNode root)
+    internal static BitmapMetadata CreateDecoded(MetadataNode root, bool fixedSize = false)
     {
-        var metadata = new BitmapMetadata(root.Format ?? "unknown", "/", root, true);
+        var metadata = new BitmapMetadata(root.Format ?? "unknown", "/", root, true, fixedSize);
         metadata.Freeze();
         return metadata;
     }
+
+    /// <summary>Creates the empty, writable container metadata of an encoder.</summary>
+    /// <param name="format">The WIC short name of the container.</param>
+    /// <param name="fixedSize">Whether the encoder reports its metadata storage as fixed size.</param>
+    /// <returns>The metadata.</returns>
+    internal static BitmapMetadata CreateEncoderMetadata(string format, bool fixedSize) => new(format) { _fixedSize = fixedSize };
 
     /// <summary>Resolves a query over the block tree.</summary>
     /// <param name="query">The query or policy name.</param>

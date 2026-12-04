@@ -30,9 +30,6 @@ internal static class IptcMetadataReader
     /// <summary>The flag of the length field that announces an extended length.</summary>
     private const int ExtendedFlag = 0x8000;
 
-    /// <summary>The record version dataset, which is a 16-bit number.</summary>
-    private const byte RecordVersion = 0;
-
     /// <summary>The maximum number of datasets read from one block.</summary>
     private const int MaxDatasets = 4096;
 
@@ -82,9 +79,15 @@ internal static class IptcMetadataReader
     private static void AddDataset(MetadataNode node, byte dataset, ReadOnlySpan<byte> value)
     {
         var key = MetadataNode.ItemKey(DatasetType, dataset);
-        if (dataset == RecordVersion && value.Length == sizeof(ushort))
+        if (IptcNames.IsNumber(dataset) && value.Length == sizeof(ushort))
         {
             node.AddItem(key, BinaryPrimitives.ReadUInt16BigEndian(value));
+            return;
+        }
+
+        if (IptcNames.IsBinary(dataset))
+        {
+            node.AddItem(key, value.ToArray());
             return;
         }
 

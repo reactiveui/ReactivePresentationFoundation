@@ -33,8 +33,59 @@ internal static class JpegMetadataWriter
     /// <summary>The largest payload a segment can carry.</summary>
     private const int MaxPayload = ushort.MaxValue - LengthSize;
 
+    /// <summary>The size of the JFIF fields before the thumbnail: version, units, densities and thumbnail size.</summary>
+    private const int JfifFieldsSize = 9;
+
+    /// <summary>The number of bytes of one thumbnail pixel.</summary>
+    private const int ThumbnailPixelSize = 3;
+
+    /// <summary>The version 1.02 that JFIF files declare by default.</summary>
+    private const ushort DefaultJfifVersion = 0x0102;
+
+    /// <summary>The item number of the JFIF version.</summary>
+    private const int VersionItem = 0;
+
+    /// <summary>The item number of the density units.</summary>
+    private const int UnitsItem = 1;
+
+    /// <summary>The item number of the horizontal density.</summary>
+    private const int DpiXItem = 2;
+
+    /// <summary>The item number of the vertical density.</summary>
+    private const int DpiYItem = 3;
+
+    /// <summary>The item number of the thumbnail width.</summary>
+    private const int ThumbnailWidthItem = 4;
+
+    /// <summary>The item number of the thumbnail height.</summary>
+    private const int ThumbnailHeightItem = 5;
+
+    /// <summary>The item number of the thumbnail pixels.</summary>
+    private const int ThumbnailItem = 6;
+
+    /// <summary>The offset of the density units within the JFIF fields.</summary>
+    private const int UnitsOffset = 2;
+
+    /// <summary>The offset of the horizontal density within the JFIF fields.</summary>
+    private const int DensityXOffset = 3;
+
+    /// <summary>The offset of the vertical density within the JFIF fields.</summary>
+    private const int DensityYOffset = 5;
+
+    /// <summary>The offset of the thumbnail width within the JFIF fields.</summary>
+    private const int ThumbnailWidthOffset = 7;
+
+    /// <summary>The offset of the thumbnail height within the JFIF fields.</summary>
+    private const int ThumbnailHeightOffset = 8;
+
     /// <summary>Gets the signature of an EXIF APP1 segment.</summary>
     private static ReadOnlySpan<byte> ExifSignature => "Exif\0\0"u8;
+
+    /// <summary>Gets the signature of a JFIF APP0 segment.</summary>
+    private static ReadOnlySpan<byte> JfifIdentifier => "JFIF\0"u8;
+
+    /// <summary>Gets the signature of a Photoshop APP13 segment.</summary>
+    private static ReadOnlySpan<byte> PhotoshopSignature => "Photoshop 3.0\0"u8;
 
     /// <summary>Gets the signature of an XMP APP1 segment.</summary>
     private static ReadOnlySpan<byte> XmpSignature => "http://ns.adobe.com/xap/1.0/\0"u8;
@@ -44,6 +95,54 @@ internal static class JpegMetadataWriter
     /// <param name="parts">The blocks to embed.</param>
     /// <returns>The file with metadata; the original when there is nothing to embed.</returns>
     internal static byte[] Embed(byte[] jpeg, FrameMetadataParts parts)
+    {
+        var segments = BuildSegments(parts);
+        var jfif = parts.Jfif is null ? null : JfifSegment(parts.Jfif);
+        if (segments.Length == 0 && jfif is null)
+        {
+            return jpeg;
+        }
+
+        var offset = InsertionOffset(jpeg);
+        var head = jfif is null ? offset : SoiSize;
+        var inserted = (jfif?.Length ?? 0) + segments.Length;
+        var result = new byte[jpeg.Length - (offset - head) + inserted];
+        jpeg.AsSpan(0, head).CopyTo(result);
+        jfif?.CopyTo(result, head);
+        segments.CopyTo(result, head + (jfif?.Length ?? 0));
+        jpeg.AsSpan(offset).CopyTo(result.AsSpan(head + inserted));
+        return result;
+    }
+
+    /// <summary>Builds the payload of the APP0 segment of a JFIF block.</summary>
+    /// <param name="jfif">The <c>app0</c> block.</param>
+    /// <returns>The payload: the identifier, the fields and the thumbnail pixels.</returns>
+    internal static byte[] JfifPayload(MetadataNode jfif)
+    {
+        var thumbnail = jfif.Values.GetValueOrDefault(JfifKey(ThumbnailItem)) is BitmapMetadataBlob blob ? blob.InternalGetBlobValue() : [];
+        var width = jfif.Values.GetValueOrDefault(JfifKey(ThumbnailWidthItem)) is byte w ? w : (byte)0;
+        var height = jfif.Values.GetValueOrDefault(JfifKey(ThumbnailHeightItem)) is byte h ? h : (byte)0;
+        if (thumbnail.Length != width * height * ThumbnailPixelSize)
+        {
+            width = 0;
+            height = 0;
+            thumbnail = [];
+        }
+
+        var fields = new byte[JfifFieldsSize];
+        BinaryPrimitives.WriteUInt16BigEndian(fields, jfif.Values.GetValueOrDefault(JfifKey(VersionItem)) is ushort version ? version : DefaultJfifVersion);
+        fields[UnitsOffset] = jfif.Values.GetValueOrDefault(JfifKey(UnitsItem)) is byte units ? units : (byte)0;
+        BinaryPrimitives.WriteUInt16BigEndian(fields.AsSpan(DensityXOffset), jfif.Values.GetValueOrDefault(JfifKey(DpiXItem)) is ushort dpiX ? dpiX : (ushort)1);
+        BinaryPrimitives.WriteUInt16BigEndian(fields.AsSpan(DensityYOffset), jfif.Values.GetValueOrDefault(JfifKey(DpiYItem)) is ushort dpiY ? dpiY : (ushort)1);
+        fields[ThumbnailWidthOffset] = width;
+        fields[ThumbnailHeightOffset] = height;
+        return [.. JfifIdentifier, .. fields, .. thumbnail];
+    }
+
+    /// <summary>Builds the EXIF, XMP, image resource and comment segments of the blocks.</summary>
+    /// <param name="parts">The blocks to embed.</param>
+    /// <returns>The segments in file order.</returns>
+    private static byte[] BuildSegments(FrameMetadataParts parts)
     {
         using var segments = new MemoryStream();
         if (parts.Ifd is { Values.Count: > 0 } ifd)
@@ -56,23 +155,13 @@ internal static class JpegMetadataWriter
             AppendSegment(segments, App1, [.. XmpSignature, .. XmpMetadataWriter.Write(xmp)]);
         }
 
-        AppendIptc(segments, parts.Iptc);
+        AppendResources(segments, parts.Resources);
         if (parts.Comment is { } text)
         {
             AppendSegment(segments, Comment, Encoding.UTF8.GetBytes(text));
         }
 
-        if (segments.Length == 0)
-        {
-            return jpeg;
-        }
-
-        var offset = InsertionOffset(jpeg);
-        var result = new byte[jpeg.Length + (int)segments.Length];
-        jpeg.AsSpan(0, offset).CopyTo(result);
-        segments.ToArray().CopyTo(result, offset);
-        jpeg.AsSpan(offset).CopyTo(result.AsSpan(offset + (int)segments.Length));
-        return result;
+        return segments.ToArray();
     }
 
     /// <summary>Finds the offset after the start of image and a leading JFIF segment.</summary>
@@ -90,24 +179,39 @@ internal static class JpegMetadataWriter
         return end <= jpeg.Length ? end : SoiSize;
     }
 
-    /// <summary>Appends the Photoshop segment of an IPTC block.</summary>
+    /// <summary>Appends the Photoshop segment of the image resource block.</summary>
     /// <param name="segments">The destination.</param>
-    /// <param name="iptc">The block, or null.</param>
-    private static void AppendIptc(Stream segments, MetadataNode? iptc)
+    /// <param name="resources">The <c>irb</c> block, or null.</param>
+    private static void AppendResources(Stream segments, MetadataNode? resources)
     {
-        if (iptc is null)
+        if (resources is null)
         {
             return;
         }
 
-        var records = IptcMetadataWriter.Write(iptc);
-        if (records.Length == 0)
+        var blocks = PhotoshopResourceWriter.Build(resources);
+        if (blocks.Length == 0)
         {
             return;
         }
 
-        AppendSegment(segments, App13, IptcMetadataWriter.WritePhotoshopPayload(records));
+        AppendSegment(segments, App13, [.. PhotoshopSignature, .. blocks]);
     }
+
+    /// <summary>Builds the complete APP0 segment of a JFIF block.</summary>
+    /// <param name="jfif">The <c>app0</c> block.</param>
+    /// <returns>The segment with marker and length, or null when the fields are too large for a segment.</returns>
+    private static byte[]? JfifSegment(MetadataNode jfif)
+    {
+        using var segment = new MemoryStream();
+        AppendSegment(segment, App0, JfifPayload(jfif));
+        return segment.Length == 0 ? null : segment.ToArray();
+    }
+
+    /// <summary>Builds the key of an item of the JFIF block.</summary>
+    /// <param name="item">The item number.</param>
+    /// <returns>The <c>{ushort=n}</c> key.</returns>
+    private static string JfifKey(int item) => MetadataNode.ItemKey("ushort", item);
 
     /// <summary>Appends a marker segment; a payload that does not fit the length field is dropped.</summary>
     /// <param name="segments">The destination.</param>

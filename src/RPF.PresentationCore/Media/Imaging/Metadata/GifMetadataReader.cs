@@ -21,6 +21,12 @@ internal static class GifMetadataReader
     /// <summary>The size of a 16-bit field.</summary>
     private const int WordSize = 2;
 
+    /// <summary>The name of the width item of a descriptor.</summary>
+    private const string WidthName = "Width";
+
+    /// <summary>The name of the height item of a descriptor.</summary>
+    private const string HeightName = "Height";
+
     /// <summary>The size of a color table entry.</summary>
     private const int ColorSize = 3;
 
@@ -38,6 +44,12 @@ internal static class GifMetadataReader
 
     /// <summary>The comment extension label.</summary>
     private const byte CommentLabel = 0xFE;
+
+    /// <summary>The plain text extension label.</summary>
+    private const byte PlainTextLabel = 0x01;
+
+    /// <summary>The size of the fixed fields of a plain text extension.</summary>
+    private const int PlainTextHeaderSize = 12;
 
     /// <summary>The application extension label.</summary>
     private const byte ApplicationLabel = 0xFF;
@@ -129,8 +141,8 @@ internal static class GifMetadataReader
         var packed = gif[PackedFieldOffset];
         var block = new MetadataNode();
         block.AddItem("Signature", gif[..SignatureSize].ToArray());
-        block.AddItem("Width", BinaryPrimitives.ReadUInt16LittleEndian(gif[SignatureSize..]));
-        block.AddItem("Height", BinaryPrimitives.ReadUInt16LittleEndian(gif[(SignatureSize + WordSize)..]));
+        block.AddItem(WidthName, BinaryPrimitives.ReadUInt16LittleEndian(gif[SignatureSize..]));
+        block.AddItem(HeightName, BinaryPrimitives.ReadUInt16LittleEndian(gif[(SignatureSize + WordSize)..]));
         block.AddItem("GlobalColorTableFlag", (packed & TableFlag) != 0);
         block.AddItem("ColorResolution", (byte)((packed >> ResolutionShift) & ResolutionMask));
         block.AddItem(SortFlagName, (packed & SortMask) != 0);
@@ -171,6 +183,10 @@ internal static class GifMetadataReader
         else if (label == ApplicationLabel && data.Length >= ApplicationHeaderSize)
         {
             AddApplication(container, data);
+        }
+        else if (label == PlainTextLabel && data.Length >= PlainTextHeaderSize)
+        {
+            AddPlainText(container, data);
         }
 
         return position;
@@ -267,6 +283,31 @@ internal static class GifMetadataReader
         container.AddBlock("commentext", block);
     }
 
+    /// <summary>Adds a plain text extension to the container: the grid position and size, the cell size, the color indexes and the text.</summary>
+    /// <param name="container">The container block.</param>
+    /// <param name="data">The 12 fixed bytes followed by the text.</param>
+    private static void AddPlainText(MetadataNode container, byte[] data)
+    {
+        const int TopOffset = 2;
+        const int WidthOffset = 4;
+        const int HeightOffset = 6;
+        const int CellWidthOffset = 8;
+        const int CellHeightOffset = 9;
+        const int ForegroundOffset = 10;
+        const int BackgroundOffset = 11;
+        var block = new MetadataNode();
+        block.AddItem("Left", BinaryPrimitives.ReadUInt16LittleEndian(data));
+        block.AddItem("Top", BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(TopOffset)));
+        block.AddItem(WidthName, BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(WidthOffset)));
+        block.AddItem(HeightName, BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(HeightOffset)));
+        block.AddItem("CellWidth", data[CellWidthOffset]);
+        block.AddItem("CellHeight", data[CellHeightOffset]);
+        block.AddItem("ForegroundColorIndex", data[ForegroundOffset]);
+        block.AddItem("BackgroundColorIndex", data[BackgroundOffset]);
+        block.AddItem("TextEntry", Encoding.Latin1.GetString(data, PlainTextHeaderSize, data.Length - PlainTextHeaderSize));
+        container.AddBlock("plaintext", block);
+    }
+
     /// <summary>Adds an application extension to the container.</summary>
     /// <param name="container">The container block.</param>
     /// <param name="data">The application identifier, authentication code and data.</param>
@@ -301,8 +342,8 @@ internal static class GifMetadataReader
         var descriptor = new MetadataNode();
         descriptor.AddItem("Left", BinaryPrimitives.ReadUInt16LittleEndian(gif[position..]));
         descriptor.AddItem("Top", BinaryPrimitives.ReadUInt16LittleEndian(gif[(position + TopOffset)..]));
-        descriptor.AddItem("Width", BinaryPrimitives.ReadUInt16LittleEndian(gif[(position + WidthOffset)..]));
-        descriptor.AddItem("Height", BinaryPrimitives.ReadUInt16LittleEndian(gif[(position + HeightOffset)..]));
+        descriptor.AddItem(WidthName, BinaryPrimitives.ReadUInt16LittleEndian(gif[(position + WidthOffset)..]));
+        descriptor.AddItem(HeightName, BinaryPrimitives.ReadUInt16LittleEndian(gif[(position + HeightOffset)..]));
         descriptor.AddItem("LocalColorTableFlag", (packed & TableFlag) != 0);
         descriptor.AddItem("InterlaceFlag", (packed & InterlaceMask) != 0);
         descriptor.AddItem(SortFlagName, (packed & SortMask) != 0);

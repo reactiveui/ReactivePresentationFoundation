@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Buffers.Binary;
 using System.Text;
 
 namespace System.Windows.Media.Imaging;
@@ -16,6 +17,33 @@ internal static class GifMetadataWriter
 
     /// <summary>The application extension label.</summary>
     private const byte ApplicationLabel = 0xFF;
+
+    /// <summary>The plain text extension label.</summary>
+    private const byte PlainTextLabel = 0x01;
+
+    /// <summary>The size of the fixed fields of a plain text extension.</summary>
+    private const int PlainTextHeaderSize = 12;
+
+    /// <summary>The offset of the top position in a plain text extension.</summary>
+    private const int PlainTextTopOffset = 2;
+
+    /// <summary>The offset of the width in a plain text extension.</summary>
+    private const int PlainTextWidthOffset = 4;
+
+    /// <summary>The offset of the height in a plain text extension.</summary>
+    private const int PlainTextHeightOffset = 6;
+
+    /// <summary>The offset of the cell width in a plain text extension.</summary>
+    private const int PlainTextCellWidthOffset = 8;
+
+    /// <summary>The offset of the cell height in a plain text extension.</summary>
+    private const int PlainTextCellHeightOffset = 9;
+
+    /// <summary>The offset of the foreground color index in a plain text extension.</summary>
+    private const int PlainTextForegroundOffset = 10;
+
+    /// <summary>The offset of the background color index in a plain text extension.</summary>
+    private const int PlainTextBackgroundOffset = 11;
 
     /// <summary>The largest data sub-block.</summary>
     private const int MaxSubBlock = 255;
@@ -93,6 +121,10 @@ internal static class GifMetadataWriter
             {
                 WriteApplication(output, block);
             }
+            else if (key.StartsWith("plaintext", StringComparison.OrdinalIgnoreCase))
+            {
+                WritePlainText(output, block);
+            }
         }
     }
 
@@ -159,6 +191,30 @@ internal static class GifMetadataWriter
     /// <returns>Whether the application identifier is NETSCAPE2.0.</returns>
     private static bool IsNetscape(MetadataNode block) =>
         block.Values.GetValueOrDefault("Application") is byte[] application && Encoding.ASCII.GetString(application) == NetscapeIdentifier;
+
+    /// <summary>Writes a plain text extension from its block; a block without the grid fields is skipped.</summary>
+    /// <param name="output">The destination.</param>
+    /// <param name="block">The <c>plaintext</c> block.</param>
+    private static void WritePlainText(Stream output, MetadataNode block)
+    {
+        if (block.Values.GetValueOrDefault("Left") is not ushort left || block.Values.GetValueOrDefault("Top") is not ushort top
+            || block.Values.GetValueOrDefault("Width") is not ushort width || block.Values.GetValueOrDefault("Height") is not ushort height)
+        {
+            return;
+        }
+
+        var header = new byte[PlainTextHeaderSize];
+        BinaryPrimitives.WriteUInt16LittleEndian(header, left);
+        BinaryPrimitives.WriteUInt16LittleEndian(header.AsSpan(PlainTextTopOffset), top);
+        BinaryPrimitives.WriteUInt16LittleEndian(header.AsSpan(PlainTextWidthOffset), width);
+        BinaryPrimitives.WriteUInt16LittleEndian(header.AsSpan(PlainTextHeightOffset), height);
+        header[PlainTextCellWidthOffset] = block.Values.GetValueOrDefault("CellWidth") is byte cellWidth ? cellWidth : (byte)0;
+        header[PlainTextCellHeightOffset] = block.Values.GetValueOrDefault("CellHeight") is byte cellHeight ? cellHeight : (byte)0;
+        header[PlainTextForegroundOffset] = block.Values.GetValueOrDefault("ForegroundColorIndex") is byte foreground ? foreground : (byte)0;
+        header[PlainTextBackgroundOffset] = block.Values.GetValueOrDefault("BackgroundColorIndex") is byte background ? background : (byte)0;
+        var text = block.Values.GetValueOrDefault("TextEntry") as string ?? string.Empty;
+        WriteExtension(output, PlainTextLabel, header, Encoding.Latin1.GetBytes(text));
+    }
 
     /// <summary>Writes an application extension.</summary>
     /// <param name="output">The destination.</param>

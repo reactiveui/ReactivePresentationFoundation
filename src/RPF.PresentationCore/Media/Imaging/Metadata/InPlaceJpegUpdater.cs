@@ -18,6 +18,9 @@ internal static class InPlaceJpegUpdater
     /// <summary>The end-of-image marker.</summary>
     private const byte EndOfImage = 0xD9;
 
+    /// <summary>The first application marker, which carries the JFIF fields.</summary>
+    private const byte App0 = 0xE0;
+
     /// <summary>The APP1 marker, which carries EXIF and XMP.</summary>
     private const byte App1 = 0xE1;
 
@@ -39,11 +42,17 @@ internal static class InPlaceJpegUpdater
     /// <summary>The maximum size of a file the updater reads.</summary>
     private const int MaxFileBytes = 32 * 1024 * 1024;
 
+    /// <summary>The kind of the JFIF segment.</summary>
+    private const string JfifKind = "jfif";
+
     /// <summary>Gets the signature of an EXIF APP1 segment.</summary>
     private static ReadOnlySpan<byte> ExifSignature => "Exif\0\0"u8;
 
     /// <summary>Gets the signature of an XMP APP1 segment.</summary>
     private static ReadOnlySpan<byte> XmpSignature => "http://ns.adobe.com/xap/1.0/\0"u8;
+
+    /// <summary>Gets the identifier of a JFIF APP0 segment.</summary>
+    private static ReadOnlySpan<byte> JfifSignature => "JFIF\0"u8;
 
     /// <summary>Gets the signature of a Photoshop APP13 segment.</summary>
     private static ReadOnlySpan<byte> PhotoshopSignature => "Photoshop 3.0\0"u8;
@@ -120,6 +129,11 @@ internal static class InPlaceJpegUpdater
     /// <returns>The kind, or an empty string for other segments.</returns>
     private static string Classify(byte marker, ReadOnlySpan<byte> payload)
     {
+        if (marker == App0 && payload.StartsWith(JfifSignature))
+        {
+            return JfifKind;
+        }
+
         if (marker == App1 && payload.StartsWith(ExifSignature))
         {
             return "exif";
@@ -148,7 +162,8 @@ internal static class InPlaceJpegUpdater
         var updates = new List<(int Offset, int Capacity, byte[] Payload)>();
         return TryPlan(segments, "exif", ExifPayload(parts), updates)
             && TryPlan(segments, "xmp", XmpPayload(parts, segments), updates)
-            && TryPlan(segments, "iptc", IptcPayload(parts), updates)
+            && TryPlan(segments, JfifKind, JfifPayload(parts), updates)
+            && TryPlan(segments, "iptc", ResourcePayload(parts), updates)
             && TryPlan(segments, "com", CommentPayload(parts), updates)
             && Apply(file, updates);
     }
@@ -168,6 +183,11 @@ internal static class InPlaceJpegUpdater
         if (!segments.TryGetValue(kind, out var segment))
         {
             return payload is null;
+        }
+
+        if (payload is null && kind == JfifKind)
+        {
+            return false;
         }
 
         var content = payload ?? EmptyPayload(kind);
@@ -219,18 +239,23 @@ internal static class InPlaceJpegUpdater
             : [.. XmpSignature, .. XmpMetadataWriter.Write(xmp, capacity - bare.Length)];
     }
 
-    /// <summary>Builds the new Photoshop payload.</summary>
+    /// <summary>Builds the new JFIF payload.</summary>
     /// <param name="parts">The new blocks.</param>
-    /// <returns>The payload, or null when there is no IPTC block.</returns>
-    private static byte[]? IptcPayload(FrameMetadataParts parts)
+    /// <returns>The payload, or null when there is no JFIF block.</returns>
+    private static byte[]? JfifPayload(FrameMetadataParts parts) => parts.Jfif is null ? null : JpegMetadataWriter.JfifPayload(parts.Jfif);
+
+    /// <summary>Builds the new Photoshop payload from the image resource block.</summary>
+    /// <param name="parts">The new blocks.</param>
+    /// <returns>The payload, or null when there are no image resources.</returns>
+    private static byte[]? ResourcePayload(FrameMetadataParts parts)
     {
-        if (parts.Iptc is null)
+        if (parts.Resources is null)
         {
             return null;
         }
 
-        var records = IptcMetadataWriter.Write(parts.Iptc);
-        return records.Length == 0 ? null : IptcMetadataWriter.WritePhotoshopPayload(records);
+        var blocks = PhotoshopResourceWriter.Build(parts.Resources);
+        return blocks.Length == 0 ? null : [.. PhotoshopSignature, .. blocks];
     }
 
     /// <summary>Builds the new comment payload.</summary>

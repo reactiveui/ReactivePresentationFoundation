@@ -18,6 +18,12 @@ internal sealed class FrameMetadataParts
     /// <summary>Gets the IPTC block.</summary>
     internal MetadataNode? Iptc { get; private init; }
 
+    /// <summary>Gets the Photoshop image resource block of a JPEG or TIFF file.</summary>
+    internal MetadataNode? Resources { get; private init; }
+
+    /// <summary>Gets the JFIF block of a JPEG file.</summary>
+    internal MetadataNode? Jfif { get; private init; }
+
     /// <summary>Gets the JPEG comment text.</summary>
     internal string? Comment { get; private init; }
 
@@ -25,7 +31,7 @@ internal sealed class FrameMetadataParts
     internal MetadataNode? Root { get; private init; }
 
     /// <summary>Gets a value indicating whether any block can be embedded.</summary>
-    internal bool IsEmpty => Ifd is null && Thumbnail is null && Xmp is null && Iptc is null && Comment is null && Root is null;
+    internal bool IsEmpty => Ifd is null && Jfif is null && Resources is null && Thumbnail is null && Xmp is null && Iptc is null && Comment is null && Root is null;
 
     /// <summary>Extracts the embeddable blocks of metadata.</summary>
     /// <param name="metadata">The frame metadata, or null.</param>
@@ -46,6 +52,8 @@ internal sealed class FrameMetadataParts
                 Thumbnail = Find(root, "/app1/thumb"),
                 Xmp = Find(root, "/xmp"),
                 Iptc = Find(root, "/app13/irb/8bimiptc/iptc"),
+                Resources = Find(root, "/app13/irb"),
+                Jfif = Find(root, "/app0"),
                 Comment = FindText(root, "/com/TextEntry"),
             },
             "tiff" => new FrameMetadataParts
@@ -53,6 +61,7 @@ internal sealed class FrameMetadataParts
                 Ifd = Find(root, "/ifd"),
                 Xmp = Find(root, "/ifd/xmp"),
                 Iptc = Find(root, "/ifd/iptc"),
+                Resources = Find(root, "/ifd/irb"),
             },
             "png" or "gif" => new FrameMetadataParts { Root = root, Xmp = Find(root, "/xmp") },
             _ => null,

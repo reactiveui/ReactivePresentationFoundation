@@ -12,6 +12,12 @@ internal static class MetadataKeys
     /// <summary>The prefix of a string identifier.</summary>
     private const string StringPrefix = "{str=";
 
+    /// <summary>The format of the PNG text block.</summary>
+    private const string TextFormat = "tEXt";
+
+    /// <summary>The item that names the keyword of a text block.</summary>
+    private const string KeywordItem = "Keyword";
+
     /// <summary>The format of the Photoshop image resource block.</summary>
     private const string ResourceFormat = "irb";
 
@@ -47,7 +53,7 @@ internal static class MetadataKeys
             return MapIptc(segment);
         }
 
-        if (format is "tEXt")
+        if (format is TextFormat)
         {
             return segment.StartsWith('{') ? segment : MetadataNode.StringKey(segment);
         }
@@ -99,8 +105,15 @@ internal static class MetadataKeys
         }
 
         key = segment;
-        return node.Values.TryGetValue(segment, out value);
+        return node.Values.TryGetValue(segment, out value) || TryFindTextKeyword(node, segment, out value);
     }
+
+    /// <summary>Determines whether a segment names the <c>Keyword</c> item of a text block.</summary>
+    /// <param name="node">The block.</param>
+    /// <param name="segment">The canonical segment.</param>
+    /// <returns>Whether the block is a <c>tEXt</c> block and the segment is the plain item name <c>Keyword</c>.</returns>
+    internal static bool IsTextKeyword(MetadataNode node, string segment) =>
+        node.Format == TextFormat && string.Equals(segment, KeywordItem, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Gets the key a write to a segment uses.</summary>
     /// <param name="node">The block that receives the entry.</param>
@@ -124,6 +137,31 @@ internal static class MetadataKeys
 
         var mapped = Map(node, segment);
         return node.Values.ContainsKey(mapped) || !node.Values.ContainsKey(segment) ? mapped : segment;
+    }
+
+    /// <summary>Answers the <c>Keyword</c> item of a text block with the keyword of its first entry.</summary>
+    /// <param name="node">The block.</param>
+    /// <param name="segment">The canonical segment.</param>
+    /// <param name="value">The keyword.</param>
+    /// <returns>Whether the segment is the keyword item and the block has an entry.</returns>
+    private static bool TryFindTextKeyword(MetadataNode node, string segment, out object? value)
+    {
+        value = null;
+        if (!IsTextKeyword(node, segment))
+        {
+            return false;
+        }
+
+        foreach (var key in node.Values.Keys)
+        {
+            if (key.StartsWith(StringPrefix, StringComparison.Ordinal) && key.EndsWith('}'))
+            {
+                value = key[StringPrefix.Length..^1];
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Finds the first of the blocks of one name.</summary>

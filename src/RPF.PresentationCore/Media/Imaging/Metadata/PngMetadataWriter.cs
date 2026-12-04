@@ -42,6 +42,12 @@ internal static class PngMetadataWriter
     /// <summary>The block of UTF-8 text chunks.</summary>
     private const string InternationalBlock = "iTXt";
 
+    /// <summary>The block of compressed Latin-1 text chunks.</summary>
+    private const string CompressedBlock = "zTXt";
+
+    /// <summary>The block of suggested palette chunks.</summary>
+    private const string PaletteBlock = "sPLT";
+
     /// <summary>The prefix of a string item key.</summary>
     private const string StringKeyPrefix = "{str=";
 
@@ -62,11 +68,18 @@ internal static class PngMetadataWriter
             return png;
         }
 
+        if (parts.Root is { } physical && PhysicalData(physical) is not null)
+        {
+            png = WithoutChunk(png, "pHYs"u8);
+        }
+
         using var chunks = new MemoryStream();
         using var late = new MemoryStream();
         if (parts.Root is { } root)
         {
             WriteNumericChunks(chunks, root);
+            WritePhysical(chunks, root);
+            WriteExtraChunks(chunks, root);
             WriteProfile(chunks, root);
             WriteTextChunks(chunks, root);
             WriteInternationalChunks(chunks, root);
@@ -91,6 +104,90 @@ internal static class PngMetadataWriter
         late.ToArray().CopyTo(result, lateOffset + (int)chunks.Length);
         png.AsSpan(lateOffset).CopyTo(result.AsSpan(lateOffset + (int)chunks.Length + (int)late.Length));
         return result;
+    }
+
+    /// <summary>Builds the data of the physical pixel dimensions chunk from the root block.</summary>
+    /// <param name="root">The PNG root block.</param>
+    /// <returns>The chunk data, or null when the block is absent or incomplete.</returns>
+    private static byte[]? PhysicalData(MetadataNode root) => GetBlock(root, "pHYs") is { } block ? PngFixedChunks.Build("pHYs", block, -1) : null;
+
+    /// <summary>Removes the first chunk of a type that precedes the image data.</summary>
+    /// <param name="png">The encoded file.</param>
+    /// <param name="type">The chunk type.</param>
+    /// <returns>The file without the chunk, or the original when it has none.</returns>
+    private static byte[] WithoutChunk(byte[] png, ReadOnlySpan<byte> type)
+    {
+        for (var position = AfterHeader; position <= png.Length - ChunkOverhead; position += ChunkSize(png, position))
+        {
+            var name = png.AsSpan(position + sizeof(uint), sizeof(uint));
+            if (name.SequenceEqual("IDAT"u8))
+            {
+                break;
+            }
+
+            if (name.SequenceEqual(type))
+            {
+                var size = ChunkSize(png, position);
+                return size > png.Length - position ? png : [.. png.AsSpan(0, position), .. png.AsSpan(position + size)];
+            }
+        }
+
+        return png;
+    }
+
+    /// <summary>Writes the physical pixel dimensions chunk.</summary>
+    /// <param name="chunks">The destination.</param>
+    /// <param name="root">The PNG root block.</param>
+    private static void WritePhysical(Stream chunks, MetadataNode root)
+    {
+        if (PhysicalData(root) is { } data)
+        {
+            BgraPngEncoder.WriteChunk(chunks, "pHYs"u8, data);
+        }
+    }
+
+    /// <summary>Writes the compressed text and suggested palette blocks, one chunk each.</summary>
+    /// <param name="chunks">The destination.</param>
+    /// <param name="root">The PNG root block.</param>
+    private static void WriteExtraChunks(Stream chunks, MetadataNode root)
+    {
+        foreach (var (key, value) in root.Values)
+        {
+            if (value is not MetadataNode block)
+            {
+                continue;
+            }
+
+            if (key.StartsWith(CompressedBlock, StringComparison.OrdinalIgnoreCase))
+            {
+                WriteCompressedText(chunks, block);
+            }
+            else if (key.StartsWith(PaletteBlock, StringComparison.OrdinalIgnoreCase) && PngExtraChunks.BuildSuggestedPalette(block) is { } palette)
+            {
+                BgraPngEncoder.WriteChunk(chunks, "sPLT"u8, palette);
+            }
+        }
+    }
+
+    /// <summary>Writes a compressed text block as a zTXt chunk, or as a compressed iTXt chunk when the text does not fit Latin-1.</summary>
+    /// <param name="chunks">The destination.</param>
+    /// <param name="block">The block with the keyword and the text.</param>
+    private static void WriteCompressedText(Stream chunks, MetadataNode block)
+    {
+        if (PngExtraChunks.BuildCompressedText(block) is { } latin)
+        {
+            BgraPngEncoder.WriteChunk(chunks, "zTXt"u8, latin);
+            return;
+        }
+
+        var international = new MetadataNode();
+        international.Values[PngTextChunks.KeywordField] = block.Values.GetValueOrDefault(PngExtraChunks.KeywordField) ?? string.Empty;
+        international.Values[PngTextChunks.TextField] = block.Values.GetValueOrDefault(PngExtraChunks.TextField) ?? string.Empty;
+        international.Values[PngTextChunks.CompressionField] = (byte)1;
+        if (PngTextChunks.BuildInternational(international) is { } data)
+        {
+            BgraPngEncoder.WriteChunk(chunks, "iTXt"u8, data);
+        }
     }
 
     /// <summary>Finds the position of the first image data chunk, where chunks that must follow the palette are inserted.</summary>

@@ -12,6 +12,9 @@ internal static class TiffWriter
     /// <summary>The IPTC-NAA records tag.</summary>
     private const ushort IptcTag = 33_723;
 
+    /// <summary>The tag of the Photoshop image resources.</summary>
+    private const ushort ResourcesTag = 34_377;
+
     /// <summary>The BYTE field type.</summary>
     private const ushort ByteType = 1;
 
@@ -174,7 +177,7 @@ internal static class TiffWriter
         return entries;
     }
 
-    /// <summary>Adds the XMP and IPTC packets as raw directory entries.</summary>
+    /// <summary>Adds the XMP and IPTC packets and the Photoshop image resources as raw directory entries.</summary>
     /// <param name="entries">The entries.</param>
     /// <param name="output">The destination.</param>
     /// <param name="parts">The metadata blocks, or null.</param>
@@ -186,18 +189,15 @@ internal static class TiffWriter
             entries.Add(TiffIfdWriter.StoreValue(output, XmpTag, ByteType, (uint)packet.Length, packet));
         }
 
-        if (parts?.Iptc is not { } iptc)
+        if (parts?.Iptc is { } iptc && IptcMetadataWriter.Write(iptc) is { Length: > 0 } records)
         {
-            return;
+            entries.Add(TiffIfdWriter.StoreValue(output, IptcTag, UndefinedType, (uint)records.Length, records));
         }
 
-        var records = IptcMetadataWriter.Write(iptc);
-        if (records.Length == 0)
+        if (parts?.Resources is { } resources && PhotoshopResourceWriter.Build(resources) is { Length: > 0 } blocks)
         {
-            return;
+            entries.Add(TiffIfdWriter.StoreValue(output, ResourcesTag, ByteType, (uint)blocks.Length, blocks));
         }
-
-        entries.Add(TiffIfdWriter.StoreValue(output, IptcTag, UndefinedType, (uint)records.Length, records));
     }
 
     /// <summary>Writes a frame's pixels, auxiliary values, metadata values and directory.</summary>

@@ -97,7 +97,7 @@ public abstract class BitmapEncoder : DispatcherObject
             VerifyAccess();
             EnsureBuiltIn();
             var name = BitmapContainers.GetMetadataName(_format);
-            return field ??= name is null ? null : new(name);
+            return field ??= name is null ? null : BitmapMetadata.CreateEncoderMetadata(name, _format == BitmapContainerFormat.Tiff);
         }
 
         set

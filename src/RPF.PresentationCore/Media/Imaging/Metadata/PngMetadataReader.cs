@@ -31,11 +31,20 @@ internal static class PngMetadataReader
     /// <summary>The number of color-type bytes before the color type in the IHDR chunk.</summary>
     private const int ColorTypeOffset = 9;
 
+    /// <summary>The size of the physical pixel dimensions chunk.</summary>
+    private const int PhysicalSize = 9;
+
     /// <summary>The name of the text block.</summary>
     private const string TextBlock = "tEXt";
 
     /// <summary>The name of the international text block.</summary>
     private const string InternationalBlock = "iTXt";
+
+    /// <summary>The name of the compressed text block.</summary>
+    private const string CompressedBlock = "zTXt";
+
+    /// <summary>The name of the suggested palette block.</summary>
+    private const string PaletteBlock = "sPLT";
 
     /// <summary>The name of the XMP block.</summary>
     private const string XmpBlock = "xmp";
@@ -105,11 +114,32 @@ internal static class PngMetadataReader
         {
             AddInternationalText(root, data);
         }
+        else if (type == CompressedBlock)
+        {
+            AddCompressedText(root, data);
+        }
         else if (type == ProfileBlock)
         {
             AddProfile(root, data);
         }
-        else if (type == "gAMA")
+        else if (type == PaletteBlock)
+        {
+            AddSuggestedPalette(root, data);
+        }
+        else
+        {
+            ReadNumericChunk(root, type, data, colorType);
+        }
+    }
+
+    /// <summary>Adds the block of one fixed-layout chunk.</summary>
+    /// <param name="root">The root block.</param>
+    /// <param name="type">The chunk type.</param>
+    /// <param name="data">The chunk data.</param>
+    /// <param name="colorType">The color type of the image, or -1 when unknown.</param>
+    private static void ReadNumericChunk(MetadataNode root, string type, ReadOnlySpan<byte> data, int colorType)
+    {
+        if (type == "gAMA")
         {
             AddGamma(root, data);
         }
@@ -132,6 +162,10 @@ internal static class PngMetadataReader
         else if (type == "hIST")
         {
             AddHistogram(root, data);
+        }
+        else if (type == "pHYs")
+        {
+            AddPhysical(root, data);
         }
     }
 
@@ -343,6 +377,49 @@ internal static class PngMetadataReader
         }
 
         root.AddBlock("bKGD", block);
+    }
+
+    /// <summary>Adds the physical pixel dimensions chunk.</summary>
+    /// <param name="root">The root block.</param>
+    /// <param name="data">The chunk data.</param>
+    private static void AddPhysical(MetadataNode root, ReadOnlySpan<byte> data)
+    {
+        if (data.Length < PhysicalSize)
+        {
+            return;
+        }
+
+        var block = new MetadataNode();
+        block.AddItem("PixelsPerUnitX", BinaryPrimitives.ReadUInt32BigEndian(data));
+        block.AddItem("PixelsPerUnitY", BinaryPrimitives.ReadUInt32BigEndian(data[sizeof(uint)..]));
+        block.AddItem("UnitSpecifier", data[PhysicalSize - 1]);
+        root.AddBlock("pHYs", block);
+    }
+
+    /// <summary>Adds a compressed text chunk as a block of its own.</summary>
+    /// <param name="root">The root block.</param>
+    /// <param name="data">The chunk data.</param>
+    private static void AddCompressedText(MetadataNode root, ReadOnlySpan<byte> data)
+    {
+        if (CountBlocks(root, CompressedBlock) >= MaxTextEntries || PngExtraChunks.ReadCompressedText(data) is not { } block)
+        {
+            return;
+        }
+
+        root.AddBlock(CompressedBlock, block);
+    }
+
+    /// <summary>Adds a suggested palette chunk as a block of its own.</summary>
+    /// <param name="root">The root block.</param>
+    /// <param name="data">The chunk data.</param>
+    private static void AddSuggestedPalette(MetadataNode root, ReadOnlySpan<byte> data)
+    {
+        if (CountBlocks(root, PaletteBlock) >= MaxTextEntries || PngExtraChunks.ReadSuggestedPalette(data) is not { } block)
+        {
+            return;
+        }
+
+        root.AddBlock(PaletteBlock, block);
     }
 
     /// <summary>Adds the palette histogram chunk.</summary>

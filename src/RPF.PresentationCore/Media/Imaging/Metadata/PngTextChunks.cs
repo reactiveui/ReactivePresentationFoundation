@@ -147,7 +147,7 @@ internal static class PngTextChunks
     /// <summary>Compresses data to a zlib stream.</summary>
     /// <param name="data">The data.</param>
     /// <returns>The zlib stream.</returns>
-    private static byte[] Deflate(byte[] data)
+    internal static byte[] Deflate(byte[] data)
     {
         using var output = new MemoryStream();
         using (var zlib = new ZLibStream(output, CompressionLevel.Optimal, true))
@@ -162,7 +162,7 @@ internal static class PngTextChunks
     /// <param name="compressed">The zlib stream.</param>
     /// <param name="inflated">The inflated bytes.</param>
     /// <returns>Whether the stream is valid and not larger than the limit.</returns>
-    private static bool TryInflate(ReadOnlySpan<byte> compressed, out ReadOnlySpan<byte> inflated)
+    internal static bool TryInflate(ReadOnlySpan<byte> compressed, out ReadOnlySpan<byte> inflated)
     {
         inflated = default;
         try

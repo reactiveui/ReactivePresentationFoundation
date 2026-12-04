@@ -211,7 +211,8 @@ public partial class BitmapMetadata
     private static bool IsAdditionalGifSchemaName(string name) =>
         string.Equals(name, "logscrdesc", StringComparison.OrdinalIgnoreCase) ||
         string.Equals(name, "commentext", StringComparison.OrdinalIgnoreCase) ||
-        string.Equals(name, "appext", StringComparison.OrdinalIgnoreCase);
+        string.Equals(name, "appext", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(name, "plaintext", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Identifies common non-camera WPF property policies.</summary>
     /// <param name="query">The property policy query.</param>

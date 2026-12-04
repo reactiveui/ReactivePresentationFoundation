@@ -26,17 +26,35 @@ internal sealed class PngInPlacePlan(MetadataNode original, MetadataNode edited)
     /// <summary>The block of UTF-8 text chunks.</summary>
     private const string InternationalBlock = "iTXt";
 
+    /// <summary>The block of the embedded profile.</summary>
+    private const string ProfileBlock = "iCCP";
+
+    /// <summary>The block of compressed Latin-1 text chunks.</summary>
+    private const string CompressedBlock = "zTXt";
+
+    /// <summary>The block of suggested palette chunks.</summary>
+    private const string PaletteBlock = "sPLT";
+
     /// <summary>The name of the XMP block.</summary>
     private const string XmpBlock = "xmp";
 
     /// <summary>The keyword of the iTXt chunk that carries an XMP packet.</summary>
     private const string XmpKeyword = "XML:com.adobe.xmp";
 
+    /// <summary>The start of the key of an item addressed by a string identifier.</summary>
+    private const string StringKeyPrefix = "{str=";
+
     /// <summary>The chunks or keywords that were already handled; only the first of a repeated one is addressable.</summary>
     private readonly HashSet<string> _seen = [];
 
     /// <summary>The number of non-XMP international text chunks seen so far.</summary>
     private int _internationalCount;
+
+    /// <summary>The number of compressed text chunks seen so far.</summary>
+    private int _compressedCount;
+
+    /// <summary>The number of suggested palette chunks seen so far.</summary>
+    private int _paletteCount;
 
     /// <summary>Gets a value indicating whether a change does not fit its chunk.</summary>
     internal bool Failed { get; private set; }
@@ -62,6 +80,21 @@ internal sealed class PngInPlacePlan(MetadataNode original, MetadataNode edited)
             return ReplaceInternational(data, total);
         }
 
+        if (type == ProfileBlock)
+        {
+            return ReplaceProfile(total);
+        }
+
+        if (type == CompressedBlock)
+        {
+            return ReplaceCompressed(data, total);
+        }
+
+        if (type == PaletteBlock)
+        {
+            return ReplacePalette(data, total);
+        }
+
         return PngFixedChunks.IsFixed(type) ? ReplaceFixed(type, data, total, colorType) : null;
     }
 
@@ -80,6 +113,35 @@ internal sealed class PngInPlacePlan(MetadataNode original, MetadataNode edited)
     /// <param name="total">The size of the whole chunk.</param>
     /// <returns>The chunk bytes.</returns>
     private static byte[] Padding(int total) => Chunk(PaddingType, new byte[total - ChunkOverhead]);
+
+    /// <summary>Gets the key of the next block of a repeated name and advances the counter.</summary>
+    /// <param name="name">The block name.</param>
+    /// <param name="count">The number of blocks of the name seen so far.</param>
+    /// <returns>The key of the block: the name, then <c>name[1]</c>, <c>name[2]</c>.</returns>
+    private static string NextKey(string name, ref int count)
+    {
+        var key = count == 0 ? name : string.Create(CultureInfo.InvariantCulture, $"{name}[{count}]");
+        count++;
+        return key;
+    }
+
+    /// <summary>Checks that a key is the only one of a block that an edited block lacks.</summary>
+    /// <param name="before">The original block.</param>
+    /// <param name="after">The edited block.</param>
+    /// <param name="key">The key.</param>
+    /// <returns>Whether the edited block has every other key of the original block.</returns>
+    private static bool IsOnlyMissingKey(MetadataNode before, MetadataNode after, string key)
+    {
+        foreach (var name in before.Values.Keys)
+        {
+            if (!after.Values.ContainsKey(name) && !string.Equals(name, key, StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
 
     /// <summary>Checks that a text survives Latin-1 storage.</summary>
     /// <param name="text">The text.</param>
@@ -135,12 +197,54 @@ internal sealed class PngInPlacePlan(MetadataNode original, MetadataNode edited)
 
         if (change.Value.Removed)
         {
-            return Padding(total);
+            // An entry whose keyword was changed stays in its chunk under the new keyword.
+            return FindRenamedText(keyword) is var (renamed, moved)
+                ? TextChunk(total, renamed, moved)
+                : Padding(total);
         }
 
-        return change.Value.Text is { } text && IsLatin(text)
-            ? Fit(total, Chunk(TextBlock, [.. Encoding.Latin1.GetBytes(keyword), 0x00, .. Encoding.Latin1.GetBytes(text)]))
-            : Fail();
+        return change.Value.Text is { } text ? TextChunk(total, keyword, text) : Fail();
+    }
+
+    /// <summary>Builds the replacement of a tEXt chunk.</summary>
+    /// <param name="total">The size of the old chunk.</param>
+    /// <param name="keyword">The keyword.</param>
+    /// <param name="text">The text.</param>
+    /// <returns>The replacement, or null when the keyword or the text is not Latin-1 or the chunk does not fit.</returns>
+    private byte[]? TextChunk(int total, string keyword, string text) => IsLatin(keyword) && IsLatin(text)
+        ? Fit(total, Chunk(TextBlock, [.. Encoding.Latin1.GetBytes(keyword), 0x00, .. Encoding.Latin1.GetBytes(text)]))
+        : Fail();
+
+    /// <summary>
+    /// Finds the entry that took the place of a keyword the edited text block no longer has: the only keyword of the edited block
+    /// that the original block does not have, when the given keyword is the only one of the original block that the edited block lacks.
+    /// </summary>
+    /// <param name="keyword">The keyword of the chunk.</param>
+    /// <returns>The new keyword and its text, or null when the entry was removed and not renamed.</returns>
+    private (string Keyword, string Text)? FindRenamedText(string keyword)
+    {
+        if (Block(original, TextBlock) is not { } before || Block(edited, TextBlock) is not { } after || !IsOnlyMissingKey(before, after, MetadataNode.StringKey(keyword)))
+        {
+            return null;
+        }
+
+        (string Keyword, string Text)? found = null;
+        foreach (var (name, value) in after.Values)
+        {
+            if (before.Values.ContainsKey(name))
+            {
+                continue;
+            }
+
+            if (found is not null || value is not string text || !name.StartsWith(StringKeyPrefix, StringComparison.Ordinal) || !name.EndsWith('}'))
+            {
+                return null;
+            }
+
+            found = (name[StringKeyPrefix.Length..^1], text);
+        }
+
+        return found;
     }
 
     /// <summary>Plans an iTXt chunk, which is a text entry or the XMP packet.</summary>
@@ -175,6 +279,80 @@ internal sealed class PngInPlacePlan(MetadataNode original, MetadataNode edited)
         }
 
         return PngTextChunks.BuildInternational(after) is { } built ? Fit(total, Chunk(InternationalBlock, built)) : Fail();
+    }
+
+    /// <summary>Plans the embedded profile chunk: the profile is deflated again and the CRC recomputed.</summary>
+    /// <param name="total">The size of the whole chunk.</param>
+    /// <returns>The replacement, or null when unchanged.</returns>
+    private byte[]? ReplaceProfile(int total)
+    {
+        if (!_seen.Add(ProfileBlock) || Block(original, ProfileBlock) is not { } before)
+        {
+            return null;
+        }
+
+        var after = Block(edited, ProfileBlock);
+        if (after is null)
+        {
+            return Padding(total);
+        }
+
+        if (MetadataEquality.NodesEqual(before, after))
+        {
+            return null;
+        }
+
+        return PngTextChunks.BuildProfile(after) is { } built ? Fit(total, Chunk(ProfileBlock, built)) : Fail();
+    }
+
+    /// <summary>Plans a zTXt chunk.</summary>
+    /// <param name="data">The chunk data.</param>
+    /// <param name="total">The size of the whole chunk.</param>
+    /// <returns>The replacement, or null when unchanged.</returns>
+    private byte[]? ReplaceCompressed(ReadOnlySpan<byte> data, int total)
+    {
+        if (PngExtraChunks.ReadCompressedText(data) is not { } before)
+        {
+            return null;
+        }
+
+        var after = Block(edited, NextKey(CompressedBlock, ref _compressedCount));
+        if (after is null)
+        {
+            return Padding(total);
+        }
+
+        if (MetadataEquality.NodesEqual(before, after))
+        {
+            return null;
+        }
+
+        return PngExtraChunks.BuildCompressedText(after) is { } built ? Fit(total, Chunk(CompressedBlock, built)) : Fail();
+    }
+
+    /// <summary>Plans an sPLT chunk.</summary>
+    /// <param name="data">The chunk data.</param>
+    /// <param name="total">The size of the whole chunk.</param>
+    /// <returns>The replacement, or null when unchanged.</returns>
+    private byte[]? ReplacePalette(ReadOnlySpan<byte> data, int total)
+    {
+        if (PngExtraChunks.ReadSuggestedPalette(data) is not { } before)
+        {
+            return null;
+        }
+
+        var after = Block(edited, NextKey(PaletteBlock, ref _paletteCount));
+        if (after is null)
+        {
+            return Padding(total);
+        }
+
+        if (MetadataEquality.NodesEqual(before, after))
+        {
+            return null;
+        }
+
+        return PngExtraChunks.BuildSuggestedPalette(after) is { } built ? Fit(total, Chunk(PaletteBlock, built)) : Fail();
     }
 
     /// <summary>Plans the XMP chunk, rewriting the packet with new padding so that it fills the chunk.</summary>

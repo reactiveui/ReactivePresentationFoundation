@@ -19,17 +19,8 @@ internal static class IptcMetadataWriter
     /// <summary>The largest dataset length that fits the two-byte length field.</summary>
     private const int MaxDatasetLength = 0x7FFF;
 
-    /// <summary>The Photoshop image resource type of IPTC-NAA records.</summary>
-    private const ushort IptcResource = 0x0404;
-
     /// <summary>The identifier type of IPTC datasets.</summary>
     private const string DatasetType = "{ushort=";
-
-    /// <summary>Gets the signature of an image resource.</summary>
-    private static ReadOnlySpan<byte> ResourceSignature => "8BIM"u8;
-
-    /// <summary>Gets the signature of a Photoshop APP13 segment.</summary>
-    private static ReadOnlySpan<byte> PhotoshopSignature => "Photoshop 3.0\0"u8;
 
     /// <summary>Writes the datasets of a block.</summary>
     /// <param name="iptc">The <c>iptc</c> block.</param>
@@ -55,35 +46,16 @@ internal static class IptcMetadataWriter
             {
                 WriteDataset(output, dataset, Encoding.UTF8.GetBytes(single));
             }
+            else if (value is byte[] raw)
+            {
+                WriteDataset(output, dataset, raw);
+            }
             else if (value is ushort number)
             {
                 var bytes = new byte[sizeof(ushort)];
                 BinaryPrimitives.WriteUInt16BigEndian(bytes, number);
                 WriteDataset(output, dataset, bytes);
             }
-        }
-
-        return output.ToArray();
-    }
-
-    /// <summary>Wraps IIM bytes in a Photoshop APP13 payload with one image resource.</summary>
-    /// <param name="iim">The IIM bytes.</param>
-    /// <returns>The segment payload, without marker and length.</returns>
-    internal static byte[] WritePhotoshopPayload(byte[] iim)
-    {
-        using var output = new MemoryStream();
-        output.Write(PhotoshopSignature);
-        output.Write(ResourceSignature);
-        Span<byte> header = stackalloc byte[sizeof(ushort) + sizeof(ushort) + sizeof(uint)];
-        BinaryPrimitives.WriteUInt16BigEndian(header, IptcResource);
-        header[sizeof(ushort)] = 0;
-        header[sizeof(ushort) + 1] = 0;
-        BinaryPrimitives.WriteUInt32BigEndian(header[(sizeof(ushort) + sizeof(ushort))..], (uint)iim.Length);
-        output.Write(header);
-        output.Write(iim);
-        if ((iim.Length & 1) != 0)
-        {
-            output.WriteByte(0);
         }
 
         return output.ToArray();

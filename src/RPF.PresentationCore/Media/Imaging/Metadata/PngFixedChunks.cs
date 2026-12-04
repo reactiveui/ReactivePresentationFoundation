@@ -26,6 +26,9 @@ internal static class PngFixedChunks
     /// <summary>The number of bytes in a time chunk after the year.</summary>
     private const int TimeFields = 5;
 
+    /// <summary>The size of the physical pixel dimensions chunk.</summary>
+    private const int PhysicalSize = 9;
+
     /// <summary>The name of the background color field.</summary>
     private const string BackgroundName = "BackgroundColor";
 
@@ -38,7 +41,7 @@ internal static class PngFixedChunks
     /// <summary>Determines whether a chunk type is built by this class.</summary>
     /// <param name="type">The chunk type.</param>
     /// <returns>Whether the type is a fixed-layout chunk.</returns>
-    internal static bool IsFixed(string type) => type is "gAMA" or "cHRM" or "sRGB" or "tIME" or "bKGD" or "hIST";
+    internal static bool IsFixed(string type) => type is "gAMA" or "cHRM" or "sRGB" or "tIME" or "bKGD" or "hIST" or "pHYs";
 
     /// <summary>Builds the data of a chunk.</summary>
     /// <param name="type">The chunk type.</param>
@@ -51,6 +54,7 @@ internal static class PngFixedChunks
         "sRGB" => block.Values.GetValueOrDefault("RenderingIntent") is byte intent ? [intent] : null,
         "cHRM" => Chromaticities(block),
         "tIME" => Time(block),
+        "pHYs" => Physical(block),
         "bKGD" => Background(block, colorType),
         "hIST" => block.Values.GetValueOrDefault("Frequencies") is ushort[] frequencies ? Histogram(frequencies) : null,
         _ => null,
@@ -82,6 +86,24 @@ internal static class PngFixedChunks
             BinaryPrimitives.WriteUInt32BigEndian(data.AsSpan(i * sizeof(uint)), value);
         }
 
+        return data;
+    }
+
+    /// <summary>Builds the physical pixel dimensions data.</summary>
+    /// <param name="block">The block.</param>
+    /// <returns>The data, or null when a value is missing.</returns>
+    private static byte[]? Physical(MetadataNode block)
+    {
+        if (block.Values.GetValueOrDefault("PixelsPerUnitX") is not uint x || block.Values.GetValueOrDefault("PixelsPerUnitY") is not uint y
+            || block.Values.GetValueOrDefault("UnitSpecifier") is not byte unit)
+        {
+            return null;
+        }
+
+        var data = new byte[PhysicalSize];
+        BinaryPrimitives.WriteUInt32BigEndian(data, x);
+        BinaryPrimitives.WriteUInt32BigEndian(data.AsSpan(sizeof(uint)), y);
+        data[PhysicalSize - 1] = unit;
         return data;
     }
 

@@ -83,14 +83,14 @@ public sealed class BitmapMetadataDocumentedWriteTests
         await Assert.That(mismatches).IsEqualTo(string.Empty);
     }
 
-    /// <summary>A change of the size or of the global color table fields of the logical screen is rejected and leaves the stream untouched.</summary>
+    /// <summary>A change of the global color table fields of the logical screen is rejected and leaves the stream untouched.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task InPlaceWriterRejectsChangesOfTheScreenSize()
+    public async Task InPlaceWriterRejectsChangesOfTheColorTableSize()
     {
         var stream = new MemoryStream(Gif(GifImage(0, 0, 0)), true);
         var before = stream.ToArray();
-        var saved = SaveContainer(stream, static writer => Fill(writer, $"{Screen}/Width <= uint16:9"));
+        var saved = SaveContainer(stream, static writer => Fill(writer, $"{Screen}/GlobalColorTableSize <= byte:3"));
         await Assert.That(saved).IsFalse();
         await Assert.That(stream.ToArray().AsSpan().SequenceEqual(before)).IsTrue();
     }

@@ -87,6 +87,12 @@ internal static class TiffIfdReader
     /// <summary>The tag that points at the interoperability directory.</summary>
     private const ushort InteropPointerTag = 40_965;
 
+    /// <summary>The tag of the sub-directories, whose first directory is the thumbnail directory.</summary>
+    private const ushort SubIfdTag = 330;
+
+    /// <summary>The WIC name of the thumbnail directory block.</summary>
+    private const string ThumbnailName = "thumb";
+
     /// <summary>The tag of the EXIF user comment.</summary>
     private const ushort UserCommentTag = 37_510;
 
@@ -276,6 +282,7 @@ internal static class TiffIfdReader
             ExifPointerTag => "exif",
             GpsPointerTag => "gps",
             InteropPointerTag => "interop",
+            SubIfdTag => ThumbnailName,
             _ => null,
         };
         if (name is null)
@@ -302,13 +309,30 @@ internal static class TiffIfdReader
             return;
         }
 
-        var child = ReadDirectory(tiff, ReadUInt32(tiff, position + ValueOffset, bigEndian), bigEndian, name, depth + 1, out _);
+        var child = ReadDirectory(tiff, SubDirectoryOffset(tiff, position, bigEndian, name == ThumbnailName), bigEndian, name == ThumbnailName ? DirectoryName : name, depth + 1, out _);
         if (child is null)
         {
             return;
         }
 
         node.AddBlock(name, child);
+    }
+
+    /// <summary>Gets the offset of the directory a pointer entry refers to.</summary>
+    /// <param name="tiff">The TIFF structure.</param>
+    /// <param name="position">The entry position.</param>
+    /// <param name="bigEndian">Whether multi-byte values are big-endian.</param>
+    /// <param name="isList">Whether the entry may list several directories, of which the first is used.</param>
+    /// <returns>The directory offset, or zero when the list is outside the data.</returns>
+    private static uint SubDirectoryOffset(ReadOnlySpan<byte> tiff, int position, bool bigEndian, bool isList)
+    {
+        var value = ReadUInt32(tiff, position + ValueOffset, bigEndian);
+        if (!isList || ReadUInt32(tiff, position + CountOffset, bigEndian) <= 1)
+        {
+            return value;
+        }
+
+        return value > tiff.Length - Size32 ? 0 : ReadUInt32(tiff, (int)value, bigEndian);
     }
 
     /// <summary>Converts the bytes of a directory entry to the value WIC returns, which is text for the EXIF user comment.</summary>

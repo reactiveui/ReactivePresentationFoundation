@@ -20,6 +20,9 @@ internal static class MetadataWriter
     /// <summary>The unordered array format.</summary>
     private const string BagFormat = "xmpbag";
 
+    /// <summary>The prefix of a string item key.</summary>
+    private const string StringKeyPrefix = "{str=";
+
     /// <summary>The XMP block name.</summary>
     private const string XmpBlock = "xmp";
 
@@ -55,6 +58,12 @@ internal static class MetadataWriter
             node = GetOrCreateBlock(node, key, segments[i + 1], inXmp, implied);
         }
 
+        if (MetadataKeys.IsTextKeyword(node, segments[^1]))
+        {
+            RenameTextKeyword(node, value);
+            return;
+        }
+
         var name = MetadataKeys.WriteKey(node, segments[^1], out var arrayFormat);
         Store(node, name, value, inXmp, arrayFormat);
     }
@@ -87,6 +96,43 @@ internal static class MetadataWriter
         }
 
         _ = node.Values.Remove(last);
+    }
+
+    /// <summary>Sets the <c>Keyword</c> item of a text block: renames the only entry, or creates an entry with empty text in an empty block.</summary>
+    /// <param name="node">The <c>tEXt</c> block.</param>
+    /// <param name="value">The new keyword.</param>
+    /// <exception cref="ArgumentException">The value is not a non-empty string.</exception>
+    /// <exception cref="NotSupportedException">The block has more than one entry.</exception>
+    private static void RenameTextKeyword(MetadataNode node, object value)
+    {
+        if (value is not string { Length: > 0 } keyword)
+        {
+            throw new ArgumentException("The keyword must be a non-empty string.");
+        }
+
+        string? existing = null;
+        foreach (var key in node.Values.Keys)
+        {
+            if (!key.StartsWith(StringKeyPrefix, StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            if (existing is not null)
+            {
+                throw new NotSupportedException("The keyword of a text block with several entries cannot be set; address the entry by its keyword.");
+            }
+
+            existing = key;
+        }
+
+        var text = existing is null ? string.Empty : node.Values[existing];
+        if (existing is not null)
+        {
+            _ = node.Values.Remove(existing);
+        }
+
+        node.Values[MetadataNode.StringKey(keyword)] = text;
     }
 
     /// <summary>Gets a nested block, creating it when absent.</summary>
@@ -146,6 +192,7 @@ internal static class MetadataWriter
 
         if (value is BitmapMetadata other)
         {
+            other.VerifyAccess();
             var copy = other.RootNode.Copy();
             copy.Format = other.FormatName;
             node.Values[name] = copy;
@@ -195,6 +242,8 @@ internal static class MetadataWriter
         {
             throw new NotSupportedException("A metadata object is required to replace the root.");
         }
+
+        other.VerifyAccess();
 
         root.Values.Clear();
         foreach (var (key, entry) in other.RootNode.Copy().Values)

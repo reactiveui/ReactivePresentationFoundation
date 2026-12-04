@@ -42,7 +42,7 @@ XMP namespaces use the WIC prefixes (`dc`, `xmp`, `xmpRights`, `xmpMM`, `xmpBJ`,
 
 ### IPTC item names
 
-The IPTC block is addressed by the item names of the "Photo Metadata Policies" pages: `caption` (dataset 120), `by-line` (80), `keywords` (25), `copyright notice` (116), `originating program` (65), `date created` (55) and `time created` (60). The other names (`object name`, `urgency`, `category`, `headline`, `credit`, `source`, `city` and so on, taken from the IPTC-NAA information interchange model) are not documented; the numeric form `{ushort=n}` remains accepted. The item names of the native handler beyond the seven documented ones are unconfirmed.
+The IPTC block is addressed by the item names of the "Photo Metadata Policies" pages: `caption` (dataset 120), `by-line` (80), `keywords` (25), `copyright notice` (116), `originating program` (65), `date created` (55) and `time created` (60). The full application record (datasets of record 2: `object name`, `urgency`, `category`, `headline`, `credit`, `source`, `city`, `caption/abstract` and so on) is named after the IPTC-NAA information interchange model; those names beyond the seven documented ones are unconfirmed against native WIC (the IPTC overview page of the WIC documentation does not exist). The numeric form `{ushort=n}` remains accepted. Datasets 0, 200 and 201 are read and written as `ushort`, datasets 125 and 202 as `byte[]`, all others as `string` or `string[]`.
 
 ## Documentation audit
 
@@ -64,9 +64,9 @@ Status: "same" the documented item and type are what RPF exposes; "fixed" RPF di
 | GIF `imgdesc` | `Left`, `Top`, `Width`, `Height` | `VT_UI2` | `ushort` | same |
 | | `LocalColorTableFlag`, `InterlaceFlag`, `SortFlag` | `VT_BOOL` | `bool` | same |
 | | `LocalColorTableSize` | `VT_UI1` | `byte`, the raw three-bit field | same; meaning not documented |
-| GIF | plain text extension | not in the tables | none | not documented, unsupported |
+| GIF | plain text extension `/plaintext` (`Left`, `Top`, `Width`, `Height` as `ushort`; `CellWidth`, `CellHeight`, `ForegroundColorIndex`, `BackgroundColorIndex` as `byte`; `TextEntry` as `string`) | not in the tables | block, names chosen by RPF | added (read, and written by the GIF encoder; not in place) |
 | PNG `tEXt` | `/tEXt/{str=*}`, `/[*]tEXt/{plain keyword}` | `VT_LPSTR` | `string` (Latin-1), grouped in one block | same / added (plain keyword and `[*]`) |
-| | `/[*]tEXt/Keyword` (query language sample only) | not in the table | none | not documented, unsupported |
+| | `/[*]tEXt/Keyword` (query language sample only) | not in the table | `string`, the keyword of the entry; set renames a block with one entry | added (read and rename) |
 | PNG `iTXt` | `Keyword` | `VT_LPSTR` | `string` | fixed (was `/iTXt/{str=keyword}` in one block) |
 | | `CompressionFlag` | `VT_UI1` | `byte` | fixed |
 | | `LanguageTag` | `LPSTR` | `string` | fixed |
@@ -79,14 +79,16 @@ Status: "same" the documented item and type are what RPF exposes; "fixed" RPF di
 | PNG `hIST` | `Frequencies` | `VT_VECTOR \| VT_UI2` | `ushort[]` | same |
 | PNG `iCCP` | `ProfileName` | `VT_LPSTR` | `string` | added |
 | | `ProfileData` | `VT_VECTOR \| VT_UI1` | `byte[]`, inflated | added |
-| PNG | `zTXt`, `pHYs`, `sPLT` | not in the tables | none | not documented, unsupported |
+| PNG `zTXt` | `Keyword`, `TextEntry` (inflated, Latin-1) | not in the tables | `string`, one block per chunk | added (RPF names; written, and rewritten in place) |
+| PNG `pHYs` | `PixelsPerUnitX`, `PixelsPerUnitY` (`uint`), `UnitSpecifier` (`byte`) | not in the tables | as listed | added (RPF names; replaces the encoder's own chunk when written) |
+| PNG `sPLT` | `PaletteName` (`string`), `SampleDepth` (`byte`), `Entries` (`byte[]`) | not in the tables | as listed | added (RPF names; written and rewritten in place) |
 | TIFF `/ifd` | `/ifd/{ushort=*}` | variable | stored type | same |
-| | `/ifd/thumb` = `{ushort=330}` | block | none | unsupported (tag 330 is not read as a directory) |
+| | `/ifd/thumb` = `{ushort=330}` | block | block read from the first sub-directory offset of tag 330, format `ifd` | added (read only; not written) |
 | | `/ifd/xmp` = `{ushort=700}` | block | block, alias accepted | added (alias) |
 | | `/ifd/exif` = `{ushort=34665}`, `/ifd/gps` = `{ushort=34853}`, `/ifd/exif/interop` = `{ushort=40965}` | block | block, alias accepted | added (alias) |
 | | `/ifd/iptc` = `{ushort=33723}` | block | block, alias accepted, bytes or LONG values | added (alias, LONG storage) |
 | | `/ifd/iptc/{str=*}` | variable | `string` / `string[]`, by name or dataset | fixed (was only by dataset) |
-| | `/ifd/irb/8bimiptc/iptc`, `/ifd/irb/8bimResInfo` | block | block, read from the Photoshop resources of tag 34377 | added (read only; the encoder does not write tag 34377) |
+| | `/ifd/irb/8bimiptc/iptc`, `/ifd/irb/8bimResInfo` | block | block, read from the Photoshop resources of tag 34377 | added (the encoder writes tag 34377 from `/ifd/irb`) |
 | JPEG `/app0` | `{ushort=0}` Version | `VT_UI2` | `ushort` | added |
 | | `{ushort=1}` Units, `{ushort=4}` Xthumbnail, `{ushort=5}` Ythumbnail | `VT_UI1` | `byte` | added |
 | | `{ushort=2}` DpiX, `{ushort=3}` DpiY | `VT_UI2` | `ushort` | added |
@@ -122,18 +124,18 @@ Status: "same" the documented item and type are what RPF exposes; "fixed" RPF di
 - Removing (`RemoveQuery("System.Title")`) removes every remove path.
 - Output types follow the pages: text `string`; `System.Author` and `System.Keywords` `string[]`; `System.Photo.DateTaken` `FILETIME` (EXIF, IPTC and XMP dates without a zone are local time; a date with a zone is converted); `System.SimpleRating` (0 to 5) and `System.Rating` (0 to 99) `uint`. `BitmapMetadata.Rating` uses `System.SimpleRating`. A value of the wrong type throws `ArgumentException`.
 - JPEG and TIFF have lists for every policy. PNG has the documented `System.Photo.DateTaken` list only (`/[*]tEXt/Creation Time`); reading any other policy from a PNG returns `null` (and `ContainsQuery` is false), writing or removing one throws `NotSupportedException`. GIF has no policy list and throws `NotSupportedException` for every policy. What native WIC does for a policy that the pages do not list for a container is not documented; the null result for reading matches the existing oracle test `UnsetCommonPropertiesUseWpfDefaults`.
-- The Photoshop resource paths of the TIFF lists (`/ifd/irb/8bimiptc/iptc/...`) are written into the metadata tree but the TIFF encoder does not write tag 34377, so they do not reach the file. The TIFF lists also write the `/ifd/iptc/...` paths, which are written.
+- The Photoshop resource paths of the TIFF lists (`/ifd/irb/8bimiptc/iptc/...`) are written to tag 34377 by the TIFF encoder; the `/ifd/iptc/...` paths are written to tag 33723.
 - `System.Title` reads and writes `dc:description` and the EXIF user comment paths as the page lists them; the policies `System.Subject` and `System.Title` therefore overlap on the image description tag (270).
 
 ## Not supported
 
-- The item names of the IPTC datasets beyond the seven that the policy pages use, the `[*]tEXt/Keyword` item of the query language sample, GIF `/plaintext`, repeated frame-level application extensions and JPEG `/ifd`, `/exif` aliases of the full path are not documented and not provided. Extended XMP, ICC, `/app14` and other segments are not exposed.
-- PNG `zTXt`, `pHYs`, `sPLT` and other chunks are not in the documentation and are not exposed.
-- TIFF `/ifd/thumb` (tag 330) is documented but not read.
+- The IPTC names beyond the seven that the policy pages use are unconfirmed, and repeated frame-level application extensions and JPEG `/ifd`, `/exif` aliases of the full path are not documented and not provided. Extended XMP, ICC, `/app14` and other segments are not exposed.
+- Other PNG chunks are not in the documentation and are not exposed. The names of `zTXt`, `pHYs`, `sPLT` and GIF `/plaintext` items are chosen by RPF.
+- TIFF `/ifd/thumb` (tag 330) is read but not written, and `BitmapFrame.Thumbnail` of a TIFF stays `null`; what native WIC returns for a TIFF thumbnail is unverified.
 - GIF frames are numbered by image descriptor, so a host that returns a different number of frames than the file has image descriptors gets no metadata for the extra frames.
 - Decoder-level metadata is provided for GIF only. JPEG and TIFF decoders report `NotSupportedException` and BMP, ICO and PNG return `null` from `BitmapDecoder.Metadata`, as before.
-- `IsFixedSize` is always false.
-- Writing: JPEG `/app0` fields, the quantization tables, the Photoshop resolution resource and other image resources, the thumbnail image, TIFF `/ifd/irb`, the PNG `hIST` chunk (the PNG encoder writes truecolor images only, a palette histogram has no image to describe) and unknown XMP namespaces (a property whose prefix is not in the list above is skipped when writing) are not written.
+- `IsFixedSize` is true only for the metadata of a TIFF decoder frame and of a TIFF encoder, as in WPF; nested blocks and constructed metadata report false and clones copy the flag.
+- Writing: the JPEG quantization tables (WIC applies them while quantizing; RPF cannot re-quantize an encoded image, so `luminance` and `chrominance` stay read only), the thumbnail image, TIFF `/ifd/thumb`, GIF `/plaintext` in place, the PNG `hIST` chunk (the PNG encoder writes truecolor images only, a palette histogram has no image to describe) and unknown XMP namespaces (a property whose prefix is not in the list above is skipped when writing) are not written.
 
 ## Writing
 
@@ -143,9 +145,9 @@ Encoders embed `BitmapFrame.Metadata` of the frames they save (the metadata of a
 
 | Encoder | Written | Not written |
 | --- | --- | --- |
-| JPEG | APP1 EXIF (`/app1/ifd` with `exif`, `gps`, `interop`, plus `/app1/thumb` as IFD1 entries), APP1 XMP (2048 bytes of padding), APP13 IPTC, COM; inserted after the JFIF segment | a payload above 65533 bytes is dropped silently; no thumbnail image, `/app0` fields, quantization tables or other image resources |
-| TIFF | the directory tags (little-endian), EXIF/GPS/interop sub-directories, XMP (tag 700) and IPTC (tag 33723) of each frame; a string at the user comment tag is stored as a UNICODE user comment | tags the encoder writes itself (dimensions, compression, strip data, resolution) are not overridden; no tag 34377 |
-| PNG | `tEXt` text (non-Latin-1 values are written as `iTXt`), one `iTXt` chunk per `iTXt` block (compressed when `CompressionFlag` is not zero), `iCCP`, `gAMA`, `cHRM` (all eight values), `sRGB`, `tIME` (all six values), `bKGD` (truecolor `ushort[3]` for the truecolor images the encoder writes; placed before the image data), XMP as `iTXt` | `hIST` (palette images only) |
+| JPEG | APP1 EXIF (`/app1/ifd` with `exif`, `gps`, `interop`, plus `/app1/thumb` as IFD1 entries), APP1 XMP (2048 bytes of padding), APP13 IPTC, COM; inserted after the JFIF segment | a payload above 65533 bytes is dropped silently; no thumbnail image or quantization tables; `/app0` fields replace the JFIF segment and `/app13/irb` writes the `8bimiptc` IPTC resource, the `8bimResInfo` resolution and blob resources |
+| TIFF | the directory tags (little-endian), EXIF/GPS/interop sub-directories, XMP (tag 700) and IPTC (tag 33723) and Photoshop resources (tag 34377, from `/ifd/irb`) of each frame; a string at the user comment tag is stored as a UNICODE user comment | tags the encoder writes itself (dimensions, compression, strip data, resolution) are not overridden; the thumbnail directory is not written |
+| PNG | `tEXt` text (non-Latin-1 values are written as `iTXt`), one `iTXt` chunk per `iTXt` block (compressed when `CompressionFlag` is not zero), `iCCP`, `pHYs` (replaces the encoder's own chunk), `zTXt` (an entry that is not Latin-1 becomes a compressed `iTXt`), `sPLT`, `gAMA`, `cHRM` (all eight values), `sRGB`, `tIME` (all six values), `bKGD` (truecolor `ushort[3]` for the truecolor images the encoder writes; placed before the image data), XMP as `iTXt` | `hIST` (palette images only) |
 | GIF | per frame `Delay`, `Disposal`, `UserInputFlag` of `/grctlext`; container `/logscrdesc` `BackgroundColorIndex`, `PixelAspectRatio`, `ColorResolution`, `SortFlag`; `/commentext/TextEntry` (every comment block) and `/appext` (from `BitmapEncoder.Metadata`) | `logscrdesc` size and color table fields, `imgdesc`, transparency fields (derived from the pixels) |
 
 `BitmapEncoder.Metadata` is used by the GIF encoder only. The TIFF encoder writes correct next-directory offsets for multi-frame files.
@@ -158,10 +160,10 @@ The showcase's inspection gallery edits an existing PNG title from `Pending` to 
 
 | Format | What is rewritten |
 | --- | --- |
-| JPEG | EXIF, XMP, IPTC and comment segments; EXIF, IPTC and comment are zero-padded, XMP uses the padding inside the packet; a block removed from the writer is written as an empty block. Changes of `/app0`, the quantization tables and the other image resources are not written and are ignored |
-| PNG | `tEXt` text of an existing keyword, the n-th `iTXt` block (its fields are rebuilt; compressed text is deflated again), the XMP `iTXt` packet (re-padded to the size of the chunk), `gAMA`, `cHRM`, `sRGB`, `tIME`, `bKGD` and `hIST`. A chunk that becomes shorter is followed by a private ancillary padding chunk (`rpAd`) so that the length is unchanged; a gap of one to eleven bytes cannot be filled and the save returns `false`. A removed text entry or block becomes a padding chunk. CRCs are recomputed. A non-Latin-1 value in a `tEXt` entry is rejected. `iCCP` changes are rejected by the comparison after the save |
+| JPEG | EXIF, XMP, IPTC and comment segments; EXIF, IPTC and comment are zero-padded, XMP uses the padding inside the packet; a block removed from the writer is written as an empty block. The JFIF segment (`/app0`) and the Photoshop resources are rewritten when the new bytes fit; the quantization tables are not written. A removed `/app0` block fails the save |
+| PNG | `tEXt` text of an existing keyword, the n-th `iTXt` block (its fields are rebuilt; compressed text is deflated again), the XMP `iTXt` packet (re-padded to the size of the chunk), `gAMA`, `cHRM`, `sRGB`, `tIME`, `bKGD` and `hIST`. A chunk that becomes shorter is followed by a private ancillary padding chunk (`rpAd`) so that the length is unchanged; a gap of one to eleven bytes cannot be filled and the save returns `false`. A removed text entry or block becomes a padding chunk. CRCs are recomputed. A non-Latin-1 value in a `tEXt` entry is rejected. `iCCP` is deflated again, and `zTXt`, `sPLT` and `pHYs` are rewritten the same way |
 | TIFF | the entries of the directory of the frame and of its EXIF, GPS and interoperability directories. A new value may have another type if it fits the old value space (four bytes inline, or the old external length); the old external location is reused. A removed entry is taken out of the directory (the entries move up and the next-directory offset moves with them; the value data stays as unused bytes). The XMP packet of tag 700 is re-padded to its size and the IPTC records of tag 33723 are zero-padded. Offsets of other data stay valid because nothing moves. Both byte orders are supported |
-| GIF | frame: the graphics control extension fields and the position (`Left`, `Top`) of the image; container: `ColorResolution`, `SortFlag`, `BackgroundColorIndex` and `PixelAspectRatio` of the logical screen, the first comment extension, application extensions (`Application` of 11 bytes and `Data`). A shorter comment or application block is followed by filler extensions (label 0xFC, which decoders skip); a gap of one, two or four bytes cannot be filled and the save returns `false`. Changes of the logical screen size or global color table fields, the image size, interlace flag or color table fields of an image are rejected. A removed comment or application block becomes filler |
+| GIF | frame: the graphics control extension fields and the position (`Left`, `Top`) of the image; container: `ColorResolution`, `SortFlag`, `BackgroundColorIndex` and `PixelAspectRatio` of the logical screen, the first comment extension, application extensions (`Application` of 11 bytes and `Data`). A shorter comment or application block is followed by filler extensions (label 0xFC, which decoders skip); a gap of one, two or four bytes cannot be filled and the save returns `false`. The logical screen size is rewritten; changes of the global color table flag or size (they fix the layout of the file), plain text extensions, the image size, interlace flag or color table fields of an image are rejected. A removed comment or application block becomes filler |
 
 Creation throws `InvalidOperationException` when the stream is read-only, not seekable or the decoder was opened with `OnLoad`, and `NotSupportedException` for BMP, ICO, WMP and other formats.
 
@@ -172,3 +174,5 @@ Repeated chunks or blocks beyond the first (a second chunk of the same PNG keywo
 `BitmapDecoder.CodecInfo` and `BitmapEncoder.CodecInfo` return the built-in codec values (`BuiltInBitmapCodecInfo`, covered by `BitmapCodecInfoContractTests`). Decoders read the stream to the end at creation, so every cache option tolerates a closed stream; WPF behavior for `Default` and `OnDemand` with a closed stream is not settled by the WPF sources and is not implemented. Frames are decoded when first read unless the cache option is `OnLoad` without `DelayCreation`; see `docs/bitmap-decoder-options.md`. `BitmapDecoder.Create` does not throw `NotSupportedException` for data it cannot identify because the host decoder may support more formats (for example WebP).
 
 The metadata read, query, policy, write and in-place tests also run in a [Native AOT fixture](../validation/BitmapMetadataAot/README.md), including the XMP `XmlReader` and `XmlWriter` paths. It publishes without trim or AOT warnings and passes on Linux x64 (Windows and macOS were not tested). The fixture was last published before the documented-block changes described here; the coordinator republishes it.
+
+Verified on Linux. Not verified on Windows or macOS.

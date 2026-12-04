@@ -375,7 +375,7 @@ public abstract partial class BitmapDecoder
                 var root = i < metadataRoots.Count ? metadataRoots[i] : null;
                 var contexts = EmbeddedColorProfiles.Read(bytes, Format, i, root);
                 var corrected = ApplyColorProfile(ref snapshot, contexts);
-                var frame = BitmapFrame.CreateDecoded(snapshot, owner, i, root is null ? null : BitmapMetadata.CreateDecoded(root), contexts);
+                var frame = BitmapFrame.CreateDecoded(snapshot, owner, i, root is null ? null : BitmapMetadata.CreateDecoded(root, Format == BitmapContainerFormat.Tiff), contexts);
                 frame.IsColorCorrected = corrected;
                 frame.Freeze();
                 frames[i] = frame;

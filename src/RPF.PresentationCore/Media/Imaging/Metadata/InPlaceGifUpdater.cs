@@ -52,6 +52,9 @@ internal static class InPlaceGifUpdater
     /// <summary>The size of a 16-bit field.</summary>
     private const int Word = 2;
 
+    /// <summary>The offset of the width of the logical screen descriptor.</summary>
+    private const int SizeOffset = 6;
+
     /// <summary>The offset of the packed field of the logical screen descriptor.</summary>
     private const int ScreenPackedOffset = 10;
 
@@ -225,7 +228,7 @@ internal static class InPlaceGifUpdater
     /// <param name="file">The file bytes that are edited.</param>
     /// <param name="before">The original container block.</param>
     /// <param name="after">The edited container block.</param>
-    /// <returns>Whether the logical screen can be written: the signature, size and global color table fields must stay the same.</returns>
+    /// <returns>Whether the logical screen can be written: the signature and the global color table flag and size must stay the same, because they fix the layout of the file.</returns>
     private static bool PatchScreen(byte[] file, MetadataNode before, MetadataNode after)
     {
         if (Block(before, ScreenName) is not { } old || Block(after, ScreenName) is not { } edited)
@@ -238,8 +241,32 @@ internal static class InPlaceGifUpdater
             return true;
         }
 
-        if (!Unchanged(old, edited, "Signature", "Width", "Height", "GlobalColorTableFlag", "GlobalColorTableSize")
-            || !TryGet(edited, "ColorResolution", out byte resolution) || !TryGet(edited, "SortFlag", out bool sorted)
+        return Unchanged(old, edited, "Signature", "GlobalColorTableFlag", "GlobalColorTableSize") && WriteScreenSize(file, edited) && WriteScreenFlags(file, edited);
+    }
+
+    /// <summary>Rewrites the width and height of the logical screen.</summary>
+    /// <param name="file">The file bytes that are edited.</param>
+    /// <param name="edited">The edited logical screen block.</param>
+    /// <returns>Whether both items are present as <see cref="ushort"/>.</returns>
+    private static bool WriteScreenSize(byte[] file, MetadataNode edited)
+    {
+        if (!TryGet(edited, "Width", out ushort width) || !TryGet(edited, "Height", out ushort height))
+        {
+            return false;
+        }
+
+        BinaryPrimitives.WriteUInt16LittleEndian(file.AsSpan(SizeOffset), width);
+        BinaryPrimitives.WriteUInt16LittleEndian(file.AsSpan(SizeOffset + Word), height);
+        return true;
+    }
+
+    /// <summary>Rewrites the color resolution, sort flag, background color index and pixel aspect ratio of the logical screen.</summary>
+    /// <param name="file">The file bytes that are edited.</param>
+    /// <param name="edited">The edited logical screen block.</param>
+    /// <returns>Whether every item is present with its type.</returns>
+    private static bool WriteScreenFlags(byte[] file, MetadataNode edited)
+    {
+        if (!TryGet(edited, "ColorResolution", out byte resolution) || !TryGet(edited, "SortFlag", out bool sorted)
             || !TryGet(edited, "BackgroundColorIndex", out byte background) || !TryGet(edited, "PixelAspectRatio", out byte aspect))
         {
             return false;

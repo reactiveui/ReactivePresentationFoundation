@@ -34,6 +34,9 @@ public partial class BitmapMetadata : ImageMetadata, IEnumerable<string>
     /// <summary>Whether the metadata comes from a decoder and rejects modification.</summary>
     private bool _readOnly;
 
+    /// <summary>Whether the metadata storage has a fixed size, which the TIFF decoder and encoder report as WIC does.</summary>
+    private bool _fixedSize;
+
     /// <summary>Initializes a new instance of the <see cref="BitmapMetadata"/> class.</summary>
     /// <param name="containerFormat">The WIC short name of the metadata container or schema.</param>
     public BitmapMetadata(string containerFormat)
@@ -51,13 +54,15 @@ public partial class BitmapMetadata : ImageMetadata, IEnumerable<string>
     /// <param name="location">The location of the block.</param>
     /// <param name="node">The block.</param>
     /// <param name="readOnly">Whether the metadata rejects modification.</param>
-    internal BitmapMetadata(string format, string location, MetadataNode node, bool readOnly)
+    /// <param name="fixedSize">Whether the metadata storage has a fixed size.</param>
+    internal BitmapMetadata(string format, string location, MetadataNode node, bool readOnly, bool fixedSize = false)
     {
         _format = format;
         _location = location;
         _node = node;
         _treeMode = true;
         _readOnly = readOnly;
+        _fixedSize = fixedSize;
     }
 
     /// <summary>Gets the canonical metadata format name.</summary>
@@ -76,7 +81,7 @@ public partial class BitmapMetadata : ImageMetadata, IEnumerable<string>
         get
         {
             ReadPreamble();
-            return false;
+            return _fixedSize;
         }
     }
 
@@ -199,5 +204,6 @@ public partial class BitmapMetadata : ImageMetadata, IEnumerable<string>
         var source = (BitmapMetadata)sourceFreezable;
         _node = source._node.Copy();
         _treeMode = source._treeMode;
+        _fixedSize = source._fixedSize;
     }
 }
