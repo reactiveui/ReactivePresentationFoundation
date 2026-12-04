@@ -19,7 +19,7 @@ public sealed class EllipseStylusShape : StylusShape
     /// <param name="height">The height of the ellipse.</param>
     /// <param name="rotation">The rotation of the ellipse in degrees.</param>
     public EllipseStylusShape(double width, double height, double rotation)
-        : base(width, height, rotation)
+        : base(StylusTip.Ellipse, width, height, rotation)
     {
     }
 }

@@ -1,7 +1,6 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-using System.Collections.Generic;
 using System.ComponentModel;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -13,11 +12,20 @@ namespace System.Windows.Ink;
 /// <summary>Represents a single stroke of ink: the stylus points it passes through and the attributes it is drawn with.</summary>
 public partial class Stroke : INotifyPropertyChanged
 {
-    /// <summary>The percentage that covers the whole of a stroke.</summary>
-    private const int FullPercentage = 100;
+    /// <summary>The message of the exception that reports a matrix that cannot be inverted.</summary>
+    private const string MatrixNotInvertibleMessage = "The specified Matrix must be invertible.";
 
-    /// <summary>The divisor that turns a diameter into a radius.</summary>
-    private const double HalfDivisor = 2;
+    /// <summary>The message of the exception that reports a matrix with a member that is not a number.</summary>
+    private const string MatrixContainsNaNMessage = "NaN is not a valid value for Matrix member.";
+
+    /// <summary>The message of the exception that reports a matrix with an infinite member.</summary>
+    private const string MatrixContainsInfinityMessage = "Infinity member value is not valid in Matrix.";
+
+    /// <summary>The name of the drawing attributes property.</summary>
+    private const string DrawingAttributesName = "DrawingAttributes";
+
+    /// <summary>The name of the stylus points property.</summary>
+    private const string StylusPointsName = "StylusPoints";
 
     /// <summary>Stores the custom property data of the stroke.</summary>
     private ExtendedPropertyCollection _properties = new();
@@ -142,17 +150,19 @@ public partial class Stroke : INotifyPropertyChanged
         set
         {
             ArgumentNullException.ThrowIfNull(value);
-            if (ReferenceEquals(value, _drawingAttributes))
+            _drawingAttributes.AttributeChanged -= OnDrawingAttributesAttributeChanged;
+            var previous = _drawingAttributes;
+            _drawingAttributes = value;
+            if (!DrawingAttributes.GeometricallyEqual(previous, value))
             {
-                return;
+                _cachedGeometry = null;
+                _cachedBounds = Rect.Empty;
             }
 
-            var previous = _drawingAttributes;
-            previous.AttributeChanged -= OnDrawingAttributesAttributeChanged;
-            _drawingAttributes = value;
             _drawingAttributes.AttributeChanged += OnDrawingAttributesAttributeChanged;
             OnDrawingAttributesReplaced(new(value, previous));
             OnInvalidated(EventArgs.Empty);
+            OnPropertyChanged(new(DrawingAttributesName));
         }
     }
 
@@ -164,17 +174,15 @@ public partial class Stroke : INotifyPropertyChanged
         set
         {
             var points = StrokeAlgorithms.RequireStylusPoints(value);
-            if (ReferenceEquals(points, _stylusPoints))
-            {
-                return;
-            }
-
+            _cachedGeometry = null;
+            _cachedBounds = Rect.Empty;
             var previous = _stylusPoints;
             previous.Changed -= OnStylusPointsCollectionChanged;
             _stylusPoints = points;
             _stylusPoints.Changed += OnStylusPointsCollectionChanged;
             OnStylusPointsReplaced(new(points, previous));
             OnInvalidated(EventArgs.Empty);
+            OnPropertyChanged(new(StylusPointsName));
         }
     }
 
@@ -206,7 +214,11 @@ public partial class Stroke : INotifyPropertyChanged
 
     /// <summary>Draws the stroke with its drawing attributes.</summary>
     /// <param name="context">The drawing context to draw into.</param>
-    public void Draw(DrawingContext context) => Draw(context, _drawingAttributes);
+    public void Draw(DrawingContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        Draw(context, _drawingAttributes);
+    }
 
     /// <summary>Draws the stroke with the drawing attributes provided.</summary>
     /// <param name="drawingContext">The drawing context to draw into.</param>
@@ -224,66 +236,6 @@ public partial class Stroke : INotifyPropertyChanged
         DrawCore(drawingContext, drawingAttributes);
     }
 
-    /// <summary>Gets the Bezier control points that approximate the path of the stroke through its stylus points.</summary>
-    /// <returns>The control points.</returns>
-    public StylusPointCollection GetBezierStylusPoints() =>
-        new(StrokeAlgorithms.BezierPoints(StrokeAlgorithms.Positions(_stylusPoints)));
-
-    /// <summary>Gets the bounds that the stroke covers.</summary>
-    /// <returns>The bounds, or <see cref="Rect.Empty"/> when the stroke has no points.</returns>
-    public virtual Rect GetBounds() => StrokeAlgorithms.Bounds(_stylusPoints, _drawingAttributes);
-
-    /// <summary>Gets the parts of the stroke that lie inside a lasso.</summary>
-    /// <param name="lassoPoints">The vertices of the lasso, in order.</param>
-    /// <returns>The clipped strokes.</returns>
-    public StrokeCollection GetClipResult(IEnumerable<Point> lassoPoints) =>
-        SplitByPredicate(InsideLasso(StrokeAlgorithms.ToPolygon(lassoPoints)));
-
-    /// <summary>Gets the parts of the stroke that lie inside bounds.</summary>
-    /// <param name="bounds">The bounds to clip to.</param>
-    /// <returns>The clipped strokes.</returns>
-    public StrokeCollection GetClipResult(Rect bounds) => SplitByBounds(bounds, inside: true);
-
-    /// <summary>Gets the parts of the stroke that remain after erasing the parts inside a lasso.</summary>
-    /// <param name="lassoPoints">The vertices of the lasso, in order.</param>
-    /// <returns>The remaining strokes.</returns>
-    public StrokeCollection GetEraseResult(IEnumerable<Point> lassoPoints)
-    {
-        var polygon = StrokeAlgorithms.ToPolygon(lassoPoints);
-        return SplitByPredicate(index => !StrokeAlgorithms.InsidePolygon(polygon, _stylusPoints[index].X, _stylusPoints[index].Y));
-    }
-
-    /// <summary>Gets the parts of the stroke that remain after an eraser passes along a path.</summary>
-    /// <param name="eraserPath">The path the eraser follows.</param>
-    /// <param name="eraserShape">The shape of the eraser.</param>
-    /// <returns>The remaining strokes.</returns>
-    public StrokeCollection GetEraseResult(IEnumerable<Point> eraserPath, StylusShape eraserShape)
-    {
-        ArgumentNullException.ThrowIfNull(eraserShape);
-        var path = StrokeAlgorithms.ToPositions(eraserPath);
-        var reach = StrokeAlgorithms.TipRadius(_drawingAttributes) + StrokeAlgorithms.ShapeRadius(eraserShape);
-        var positions = StrokeAlgorithms.Positions(_stylusPoints);
-        return SplitByPredicate(index => !StrokeAlgorithms.IsWithin(positions[index], path, reach));
-    }
-
-    /// <summary>Gets the parts of the stroke that remain after erasing the parts inside bounds.</summary>
-    /// <param name="bounds">The bounds to erase.</param>
-    /// <returns>The remaining strokes.</returns>
-    public StrokeCollection GetEraseResult(Rect bounds) => SplitByBounds(bounds, inside: false);
-
-    /// <summary>Gets the geometry that the stroke covers, using its drawing attributes.</summary>
-    /// <returns>The geometry.</returns>
-    public Geometry GetGeometry() => GetGeometry(_drawingAttributes);
-
-    /// <summary>Gets the geometry that the stroke covers, using the drawing attributes provided.</summary>
-    /// <param name="drawingAttributes">The drawing attributes that give the stroke its shape.</param>
-    /// <returns>The geometry.</returns>
-    public Geometry GetGeometry(DrawingAttributes drawingAttributes)
-    {
-        ArgumentNullException.ThrowIfNull(drawingAttributes);
-        return StrokeAlgorithms.Geometry(_stylusPoints, drawingAttributes);
-    }
-
     /// <summary>Gets the identifiers of the custom property data, in the order they were added.</summary>
     /// <returns>The identifiers.</returns>
     public Guid[] GetPropertyDataIds() => _properties.Ids();
@@ -293,97 +245,37 @@ public partial class Stroke : INotifyPropertyChanged
     /// <returns>The property data.</returns>
     public object GetPropertyData(Guid propertyDataId) => _properties.Get(propertyDataId);
 
-    /// <summary>Reports whether the stroke covers a lasso by at least a percentage of its points.</summary>
-    /// <param name="lassoPoints">The vertices of the lasso, in order.</param>
-    /// <param name="percentageWithinLasso">The percentage of the stroke that must be inside the lasso, from zero to 100.</param>
-    /// <returns>Whether the stroke is hit.</returns>
-    public bool HitTest(IEnumerable<Point> lassoPoints, int percentageWithinLasso)
-    {
-        StrokeAlgorithms.RequirePercentage(percentageWithinLasso);
-        var polygon = StrokeAlgorithms.ToPolygon(lassoPoints);
-        var inside = 0;
-        for (var index = 0; index < _stylusPoints.Count; index++)
-        {
-            if (StrokeAlgorithms.InsidePolygon(polygon, _stylusPoints[index].X, _stylusPoints[index].Y))
-            {
-                inside++;
-            }
-        }
-
-        return Percentage(inside) >= percentageWithinLasso;
-    }
-
-    /// <summary>Reports whether an eraser path with a shape passes over the stroke.</summary>
-    /// <param name="path">The path of the eraser.</param>
-    /// <param name="stylusShape">The shape of the eraser.</param>
-    /// <returns>Whether the stroke is hit.</returns>
-    public bool HitTest(IEnumerable<Point> path, StylusShape stylusShape)
-    {
-        ArgumentNullException.ThrowIfNull(stylusShape);
-        var positions = StrokeAlgorithms.ToPositions(path);
-        var reach = StrokeAlgorithms.TipRadius(_drawingAttributes) + StrokeAlgorithms.ShapeRadius(stylusShape);
-        var strokePositions = StrokeAlgorithms.Positions(_stylusPoints);
-        foreach (var position in positions)
-        {
-            if (StrokeAlgorithms.IsWithin(position, strokePositions, reach))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /// <summary>Reports whether a point lies within the stroke.</summary>
-    /// <param name="point">The point to test.</param>
-    /// <returns>Whether the stroke is hit.</returns>
-    public bool HitTest(Point point) => HitTest(point, 0);
-
-    /// <summary>Reports whether a circle of a diameter around a point lies within the stroke.</summary>
-    /// <param name="point">The centre of the circle.</param>
-    /// <param name="diameter">The diameter of the circle.</param>
-    /// <returns>Whether the stroke is hit.</returns>
-    public bool HitTest(Point point, double diameter) =>
-        StrokeAlgorithms.IsWithin(point, StrokeAlgorithms.Positions(_stylusPoints), StrokeAlgorithms.TipRadius(_drawingAttributes) + (diameter / HalfDivisor));
-
-    /// <summary>Reports whether the stroke has at least a percentage of its points within bounds.</summary>
-    /// <param name="bounds">The bounds to test.</param>
-    /// <param name="percentageWithinBounds">The percentage of the stroke that must be within the bounds, from zero to 100.</param>
-    /// <returns>Whether the stroke is hit.</returns>
-    public bool HitTest(Rect bounds, int percentageWithinBounds)
-    {
-        StrokeAlgorithms.RequirePercentage(percentageWithinBounds);
-        var inside = 0;
-        for (var index = 0; index < _stylusPoints.Count; index++)
-        {
-            if (bounds.Contains(_stylusPoints[index].X, _stylusPoints[index].Y))
-            {
-                inside++;
-            }
-        }
-
-        return Percentage(inside) >= percentageWithinBounds;
-    }
-
     /// <summary>Transforms the stroke, and optionally its stylus tip.</summary>
     /// <param name="transformMatrix">The transform to apply.</param>
     /// <param name="applyToStylusTip">Whether the transform also applies to the stylus tip.</param>
     public virtual void Transform(Matrix transformMatrix, bool applyToStylusTip)
     {
-        for (var index = 0; index < _stylusPoints.Count; index++)
+        if (transformMatrix.IsIdentity)
         {
-            var point = _stylusPoints[index];
-            var moved = transformMatrix.Transform(new Point(point.X, point.Y));
-            _stylusPoints[index] = new(moved.X, moved.Y, point.PressureFactor);
+            return;
         }
 
-        if (applyToStylusTip)
+        ValidateTransform(transformMatrix);
+        _cachedGeometry = null;
+        _cachedBounds = Rect.Empty;
+        _delayRaiseInvalidated = applyToStylusTip;
+        try
         {
-            var linear = new Matrix(transformMatrix.M11, transformMatrix.M12, transformMatrix.M21, transformMatrix.M22, 0, 0);
-            _drawingAttributes.StylusTipTransform = Matrix.Multiply(_drawingAttributes.StylusTipTransform, linear);
-        }
+            _stylusPoints.Transform(transformMatrix);
+            if (applyToStylusTip)
+            {
+                ApplyTransformToStylusTip(transformMatrix);
+            }
 
-        OnInvalidated(EventArgs.Empty);
+            if (_delayRaiseInvalidated)
+            {
+                OnInvalidated(EventArgs.Empty);
+            }
+        }
+        finally
+        {
+            _delayRaiseInvalidated = false;
+        }
     }
 
     /// <summary>Removes custom property data from the stroke.</summary>
@@ -399,30 +291,42 @@ public partial class Stroke : INotifyPropertyChanged
     /// <param name="drawingAttributes">The drawing attributes to draw with.</param>
     protected virtual void DrawCore(DrawingContext context, DrawingAttributes drawingAttributes)
     {
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(drawingAttributes);
         if (_drawAsHollow)
         {
             DrawHollow(context, drawingAttributes);
             return;
         }
 
-        context.DrawGeometry(new SolidColorBrush(drawingAttributes.Color), null, GetGeometry(drawingAttributes));
+        var brush = new SolidColorBrush(drawingAttributes.Color);
+        brush.Freeze();
+        context.DrawGeometry(brush, null, GetGeometry(drawingAttributes));
     }
 
     /// <summary>Raises the drawing attributes changed event.</summary>
     /// <param name="e">The event data.</param>
     protected virtual void OnDrawingAttributesChanged(PropertyDataChangedEventArgs e)
     {
+        ArgumentNullException.ThrowIfNull(e);
         _drawingAttributesChanged?.Invoke(this, e);
-        OnInvalidated(EventArgs.Empty);
     }
 
     /// <summary>Raises the drawing attributes replaced event.</summary>
     /// <param name="e">The event data.</param>
-    protected virtual void OnDrawingAttributesReplaced(DrawingAttributesReplacedEventArgs e) => _drawingAttributesReplaced?.Invoke(this, e);
+    protected virtual void OnDrawingAttributesReplaced(DrawingAttributesReplacedEventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        _drawingAttributesReplaced?.Invoke(this, e);
+    }
 
     /// <summary>Raises the invalidated event.</summary>
     /// <param name="e">The event data.</param>
-    protected virtual void OnInvalidated(EventArgs e) => _invalidated?.Invoke(this, e);
+    protected virtual void OnInvalidated(EventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        _invalidated?.Invoke(this, e);
+    }
 
     /// <summary>Raises the property changed event.</summary>
     /// <param name="e">The event data.</param>
@@ -430,63 +334,115 @@ public partial class Stroke : INotifyPropertyChanged
 
     /// <summary>Raises the property data changed event.</summary>
     /// <param name="e">The event data.</param>
-    protected virtual void OnPropertyDataChanged(PropertyDataChangedEventArgs e) => _propertyDataChanged?.Invoke(this, e);
+    protected virtual void OnPropertyDataChanged(PropertyDataChangedEventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        _propertyDataChanged?.Invoke(this, e);
+    }
 
     /// <summary>Raises the stylus points changed event.</summary>
     /// <param name="e">The event data.</param>
     protected virtual void OnStylusPointsChanged(EventArgs e)
     {
+        ArgumentNullException.ThrowIfNull(e);
         _stylusPointsChanged?.Invoke(this, e);
-        OnInvalidated(EventArgs.Empty);
     }
 
     /// <summary>Raises the stylus points replaced event.</summary>
     /// <param name="e">The event data.</param>
-    protected virtual void OnStylusPointsReplaced(StylusPointsReplacedEventArgs e) => _stylusPointsReplaced?.Invoke(this, e);
-
-    /// <summary>Gets a predicate that reports whether the stylus point at an index lies inside a polygon.</summary>
-    /// <param name="polygon">The polygon.</param>
-    /// <returns>The predicate.</returns>
-    private Func<int, bool> InsideLasso(List<Point> polygon) =>
-        index => StrokeAlgorithms.InsidePolygon(polygon, _stylusPoints[index].X, _stylusPoints[index].Y);
-
-    /// <summary>Converts a count of points into a percentage of the stroke.</summary>
-    /// <param name="count">The count of points.</param>
-    /// <returns>The percentage.</returns>
-    private int Percentage(int count) => _stylusPoints.Count == 0 ? 0 : count * FullPercentage / _stylusPoints.Count;
-
-    /// <summary>Splits the stroke into the runs of points inside or outside bounds.</summary>
-    /// <param name="bounds">The bounds.</param>
-    /// <param name="inside">Whether the runs are inside the bounds, or outside them.</param>
-    /// <returns>The strokes of the runs.</returns>
-    private StrokeCollection SplitByBounds(Rect bounds, bool inside) =>
-        SplitByPredicate(index => bounds.Contains(_stylusPoints[index].X, _stylusPoints[index].Y) == inside);
-
-    /// <summary>Splits the stroke into strokes of the runs of points that a predicate keeps.</summary>
-    /// <param name="keep">Reports whether the point at an index is kept.</param>
-    /// <returns>The strokes of the runs, each with a copy of the attributes of this stroke.</returns>
-    private StrokeCollection SplitByPredicate(Func<int, bool> keep)
+    protected virtual void OnStylusPointsReplaced(StylusPointsReplacedEventArgs e)
     {
-        var result = new StrokeCollection();
-        foreach (var run in StrokeAlgorithms.Runs(_stylusPoints, keep))
+        ArgumentNullException.ThrowIfNull(e);
+        _stylusPointsReplaced?.Invoke(this, e);
+    }
+
+    /// <summary>Determines whether a matrix has a member that is not a number.</summary>
+    /// <param name="matrix">The matrix.</param>
+    /// <returns>Whether a member is NaN.</returns>
+    private static bool ContainsNaN(Matrix matrix) =>
+        double.IsNaN(matrix.M11) || double.IsNaN(matrix.M12) || double.IsNaN(matrix.M21)
+        || double.IsNaN(matrix.M22) || double.IsNaN(matrix.OffsetX) || double.IsNaN(matrix.OffsetY);
+
+    /// <summary>Determines whether a matrix has an infinite member.</summary>
+    /// <param name="matrix">The matrix.</param>
+    /// <returns>Whether a member is infinite.</returns>
+    private static bool ContainsInfinity(Matrix matrix) =>
+        double.IsInfinity(matrix.M11) || double.IsInfinity(matrix.M12) || double.IsInfinity(matrix.M21)
+        || double.IsInfinity(matrix.M22) || double.IsInfinity(matrix.OffsetX) || double.IsInfinity(matrix.OffsetY);
+
+    /// <summary>Checks that a transform can be applied to a stroke.</summary>
+    /// <param name="matrix">The transform.</param>
+    private static void ValidateTransform(Matrix matrix)
+    {
+        if (!matrix.HasInverse)
         {
-            var stroke = new Stroke(new StylusPointCollection(run), _drawingAttributes.Clone());
-            stroke._properties = _properties.Clone();
-            result.Add(stroke);
+            throw new ArgumentException(MatrixNotInvertibleMessage, nameof(matrix));
         }
 
-        return result;
+        if (ContainsNaN(matrix))
+        {
+            throw new ArgumentException(MatrixContainsNaNMessage, nameof(matrix));
+        }
+
+        if (!ContainsInfinity(matrix))
+        {
+            return;
+        }
+
+        throw new ArgumentException(MatrixContainsInfinityMessage, nameof(matrix));
+    }
+
+    /// <summary>Applies the linear part of a transform to the stylus tip transform of the drawing attributes.</summary>
+    /// <param name="transformMatrix">The transform that was applied to the points.</param>
+    private void ApplyTransformToStylusTip(Matrix transformMatrix)
+    {
+        var tip = _drawingAttributes.StylusTipTransform;
+        transformMatrix.OffsetX = 0;
+        transformMatrix.OffsetY = 0;
+        tip *= transformMatrix;
+        if (!tip.HasInverse)
+        {
+            return;
+        }
+
+        _drawingAttributes.StylusTipTransform = tip;
     }
 
     /// <summary>Handles a change to a drawing attribute of the stroke by raising the drawing attributes changed event.</summary>
     /// <param name="sender">The drawing attributes that changed.</param>
     /// <param name="e">The event data.</param>
-    private void OnDrawingAttributesAttributeChanged(object sender, PropertyDataChangedEventArgs e) => OnDrawingAttributesChanged(e);
+    private void OnDrawingAttributesAttributeChanged(object sender, PropertyDataChangedEventArgs e)
+    {
+        if (DrawingAttributes.IsGeometricalDaGuid(e.PropertyGuid))
+        {
+            _cachedGeometry = null;
+            _cachedBounds = Rect.Empty;
+        }
+
+        OnDrawingAttributesChanged(e);
+        if (_delayRaiseInvalidated)
+        {
+            return;
+        }
+
+        OnInvalidated(EventArgs.Empty);
+    }
 
     /// <summary>Handles a change to the stylus point collection by raising the stylus points changed event.</summary>
     /// <param name="sender">The stylus points that changed.</param>
     /// <param name="e">The event data.</param>
-    private void OnStylusPointsCollectionChanged(object sender, EventArgs e) => OnStylusPointsChanged(e);
+    private void OnStylusPointsCollectionChanged(object sender, EventArgs e)
+    {
+        _cachedGeometry = null;
+        _cachedBounds = Rect.Empty;
+        OnStylusPointsChanged(EventArgs.Empty);
+        if (_delayRaiseInvalidated)
+        {
+            return;
+        }
+
+        OnInvalidated(EventArgs.Empty);
+    }
 }
 
 #nullable restore annotations

@@ -19,7 +19,7 @@ public sealed class RectangleStylusShape : StylusShape
     /// <param name="height">The height of the rectangle.</param>
     /// <param name="rotation">The rotation of the rectangle in degrees.</param>
     public RectangleStylusShape(double width, double height, double rotation)
-        : base(width, height, rotation)
+        : base(StylusTip.Rectangle, width, height, rotation)
     {
     }
 }

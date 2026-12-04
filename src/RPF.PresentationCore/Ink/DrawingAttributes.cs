@@ -5,6 +5,7 @@ using System.ComponentModel;
 using System.Globalization;
 using System.Windows.Ink.Serialization;
 using System.Windows.Media;
+using MS.Internal.Ink;
 
 namespace System.Windows.Ink;
 
@@ -249,6 +250,17 @@ public class DrawingAttributes : INotifyPropertyChanged
         set => _flags = value;
     }
 
+    /// <summary>Gets the stylus shape that the width, height, tip and tip transform describe.</summary>
+    internal StylusShape StylusShape
+    {
+        get
+        {
+            StylusShape shape = _stylusTip == StylusTip.Rectangle ? new RectangleStylusShape(_width, _height) : new EllipseStylusShape(_width, _height);
+            shape.Transform = _stylusTipTransform;
+            return shape;
+        }
+    }
+
     /// <summary>Gets or sets the curve fitting error, which is zero until it is set.</summary>
     internal int FittingError
     {
@@ -367,6 +379,31 @@ public class DrawingAttributes : INotifyPropertyChanged
     /// <summary>Gets a hash code for the attributes. They are mutable, so every instance shares one code, which agrees with <see cref="Equals(object)"/>.</summary>
     /// <returns>The hash code.</returns>
     public override int GetHashCode() => typeof(DrawingAttributes).GetHashCode();
+
+    /// <summary>Reports whether two attribute sets lead to the same geometry for a stroke.</summary>
+    /// <param name="left">The first attributes.</param>
+    /// <param name="right">The second attributes.</param>
+    /// <returns>Whether the stylus tip, tip transform, size and drawing flags agree.</returns>
+    internal static bool GeometricallyEqual(DrawingAttributes left, DrawingAttributes right)
+    {
+        if (ReferenceEquals(left, right))
+        {
+            return true;
+        }
+
+        return left._stylusTip == right._stylusTip
+            && left._stylusTipTransform == right._stylusTipTransform
+            && DoubleUtil.AreClose(left._width, right._width)
+            && DoubleUtil.AreClose(left._height, right._height)
+            && left._flags == right._flags;
+    }
+
+    /// <summary>Reports whether a changed attribute identifier changes the geometry of a stroke.</summary>
+    /// <param name="guid">The identifier of the attribute.</param>
+    /// <returns>Whether the attribute affects the geometry.</returns>
+    internal static bool IsGeometricalDaGuid(Guid guid) =>
+        guid == DrawingAttributeIds.StylusHeight || guid == DrawingAttributeIds.StylusWidth || guid == DrawingAttributeIds.StylusTipTransform
+        || guid == DrawingAttributeIds.StylusTip || guid == DrawingAttributeIds.DrawingFlags;
 
     /// <summary>Gets the property data that the Ink Serialized Format stores besides the color, size, flags and fitting error, in the order it is written.</summary>
     /// <returns>The stylus tip transform and the stylus tip when they differ from their defaults, whether the attributes are a highlighter, and the custom property data.</returns>

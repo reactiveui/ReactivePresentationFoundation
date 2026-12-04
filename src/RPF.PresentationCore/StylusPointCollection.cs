@@ -204,6 +204,22 @@ public class StylusPointCollection : Collection<StylusPoint>
         }
     }
 
+    /// <summary>Transforms the position of every point, keeping its pressure and additional data, and raises the change notification once.</summary>
+    /// <param name="transform">The transform to apply to the positions.</param>
+    internal void Transform(Matrix transform)
+    {
+        for (var index = 0; index < Items.Count; index++)
+        {
+            var point = Items[index];
+            var moved = transform.Transform(new Point(point.X, point.Y));
+            point.X = moved.X;
+            point.Y = moved.Y;
+            Items[index] = point;
+        }
+
+        OnChanged(EventArgs.Empty);
+    }
+
     /// <summary>Inserts a point after validating its description.</summary>
     /// <param name="index">The insertion index.</param>
     /// <param name="item">The point to insert.</param>

@@ -124,7 +124,7 @@ public sealed class InkStrokeTests
         await Assert.That(() => stroke.RemovePropertyData(DataId)).Throws<ArgumentException>();
     }
 
-    /// <summary>Replacing the drawing attributes raises the replaced event, but setting the same attributes raises nothing.</summary>
+    /// <summary>Replacing the drawing attributes raises the replaced event each time, also when the same attributes are set again, as WPF does.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task ReplacingDrawingAttributesRaisesAnEvent()
@@ -134,8 +134,9 @@ public sealed class InkStrokeTests
         stroke.DrawingAttributesReplaced += (_, _) => replaced++;
 
         stroke.DrawingAttributes = new DrawingAttributes();
-        stroke.DrawingAttributes = stroke.DrawingAttributes;
         await Assert.That(replaced).IsEqualTo(ExpectedHits);
+        stroke.DrawingAttributes = stroke.DrawingAttributes;
+        await Assert.That(replaced).IsEqualTo(ExpectedHits + 1);
     }
 
     /// <summary>Transforming a stroke moves its stylus points.</summary>

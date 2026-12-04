@@ -14,13 +14,10 @@ namespace System.Windows.Ink;
 #nullable disable annotations
 
 /// <summary>Holds a collection of strokes, and edits, tests, and draws them together.</summary>
-public class StrokeCollection : Collection<Stroke>, INotifyCollectionChanged, INotifyPropertyChanged
+public partial class StrokeCollection : Collection<Stroke>, INotifyCollectionChanged, INotifyPropertyChanged
 {
     /// <summary>The name of the Ink Serialized Format, which is the name of the clipboard format that holds saved strokes.</summary>
     public static readonly string InkSerializedFormat = "Ink Serialized Format";
-
-    /// <summary>The percentage that covers the whole of a stroke.</summary>
-    private const int FullPercentage = 100;
 
     /// <summary>The number of bytes that are read from a stream that cannot seek, at a time.</summary>
     private const int ReadBufferSize = 4096;
@@ -162,17 +159,6 @@ public class StrokeCollection : Collection<Stroke>, INotifyCollectionChanged, IN
     /// <returns>Whether the property data exists.</returns>
     public bool ContainsPropertyData(Guid propertyDataId) => _properties.Contains(propertyDataId);
 
-    /// <summary>Draws every stroke into a drawing context.</summary>
-    /// <param name="context">The drawing context to draw into.</param>
-    public void Draw(DrawingContext context)
-    {
-        ArgumentNullException.ThrowIfNull(context);
-        foreach (var stroke in this)
-        {
-            stroke.Draw(context);
-        }
-    }
-
     /// <summary>Erases the parts of the strokes inside a lasso.</summary>
     /// <param name="lassoPoints">The vertices of the lasso, in order.</param>
     public void Erase(IEnumerable<Point> lassoPoints) => Replace(stroke => stroke.GetEraseResult(lassoPoints));
@@ -187,38 +173,6 @@ public class StrokeCollection : Collection<Stroke>, INotifyCollectionChanged, IN
     /// <param name="bounds">The bounds to erase.</param>
     public void Erase(Rect bounds) => Replace(stroke => stroke.GetEraseResult(bounds));
 
-    /// <summary>Gets the bounds of all the strokes.</summary>
-    /// <returns>The bounds, or <see cref="Rect.Empty"/> when there are no strokes.</returns>
-    public Rect GetBounds()
-    {
-        var bounds = Rect.Empty;
-        foreach (var stroke in this)
-        {
-            var strokeBounds = stroke.GetBounds();
-            bounds = bounds.IsEmpty ? strokeBounds : Rect.Union(bounds, strokeBounds);
-        }
-
-        return bounds;
-    }
-
-    /// <summary>Gets an incremental hit tester that selects the strokes a lasso covers.</summary>
-    /// <param name="percentageWithinLasso">The percentage of a stroke that must be inside the lasso, from zero to 100.</param>
-    /// <returns>The hit tester.</returns>
-    public IncrementalLassoHitTester GetIncrementalLassoHitTester(int percentageWithinLasso)
-    {
-        StrokeAlgorithms.RequirePercentage(percentageWithinLasso);
-        return new(this, percentageWithinLasso);
-    }
-
-    /// <summary>Gets an incremental hit tester that reports the strokes an eraser passes over.</summary>
-    /// <param name="eraserShape">The shape of the eraser.</param>
-    /// <returns>The hit tester.</returns>
-    public IncrementalStrokeHitTester GetIncrementalStrokeHitTester(StylusShape eraserShape)
-    {
-        ArgumentNullException.ThrowIfNull(eraserShape);
-        return new(this, eraserShape);
-    }
-
     /// <summary>Gets the custom property data for an identifier.</summary>
     /// <param name="propertyDataId">The identifier of the property data.</param>
     /// <returns>The property data.</returns>
@@ -227,48 +181,6 @@ public class StrokeCollection : Collection<Stroke>, INotifyCollectionChanged, IN
     /// <summary>Gets the identifiers of the custom property data, in the order they were added.</summary>
     /// <returns>The identifiers.</returns>
     public Guid[] GetPropertyDataIds() => _properties.Ids();
-
-    /// <summary>Gets the strokes that a lasso covers by at least a percentage of their points.</summary>
-    /// <param name="lassoPoints">The vertices of the lasso, in order.</param>
-    /// <param name="percentageWithinLasso">The percentage of a stroke that must be inside the lasso, from zero to 100.</param>
-    /// <returns>The strokes that are hit.</returns>
-    public StrokeCollection HitTest(IEnumerable<Point> lassoPoints, int percentageWithinLasso)
-    {
-        StrokeAlgorithms.RequirePercentage(percentageWithinLasso);
-        var polygon = StrokeAlgorithms.ToPolygon(lassoPoints);
-        return Filter(stroke => stroke.HitTest(polygon, percentageWithinLasso));
-    }
-
-    /// <summary>Gets the strokes that an eraser passes over along a path.</summary>
-    /// <param name="path">The path of the eraser.</param>
-    /// <param name="stylusShape">The shape of the eraser.</param>
-    /// <returns>The strokes that are hit.</returns>
-    public StrokeCollection HitTest(IEnumerable<Point> path, StylusShape stylusShape)
-    {
-        var points = StrokeAlgorithms.ToPositions(path);
-        return Filter(stroke => stroke.HitTest(points, stylusShape));
-    }
-
-    /// <summary>Gets the strokes that a point lies within.</summary>
-    /// <param name="point">The point to test.</param>
-    /// <returns>The strokes that are hit.</returns>
-    public StrokeCollection HitTest(Point point) => Filter(stroke => stroke.HitTest(point));
-
-    /// <summary>Gets the strokes that a circle of a diameter around a point lies within.</summary>
-    /// <param name="point">The centre of the circle.</param>
-    /// <param name="diameter">The diameter of the circle.</param>
-    /// <returns>The strokes that are hit.</returns>
-    public StrokeCollection HitTest(Point point, double diameter) => Filter(stroke => stroke.HitTest(point, diameter));
-
-    /// <summary>Gets the strokes that have at least a percentage of their points within bounds.</summary>
-    /// <param name="bounds">The bounds to test.</param>
-    /// <param name="percentageWithinBounds">The percentage of a stroke that must be within the bounds, from zero to 100.</param>
-    /// <returns>The strokes that are hit.</returns>
-    public StrokeCollection HitTest(Rect bounds, int percentageWithinBounds)
-    {
-        StrokeAlgorithms.RequirePercentage(percentageWithinBounds);
-        return Filter(stroke => stroke.HitTest(bounds, percentageWithinBounds));
-    }
 
     /// <summary>Finds the position of a stroke in the collection.</summary>
     /// <param name="stroke">The stroke to find.</param>
@@ -511,23 +423,6 @@ public class StrokeCollection : Collection<Stroke>, INotifyCollectionChanged, IN
         }
 
         Notify(added, removed, NotifyCollectionChangedAction.Reset);
-    }
-
-    /// <summary>Gets the strokes that a predicate keeps.</summary>
-    /// <param name="predicate">The predicate to test each stroke with.</param>
-    /// <returns>The strokes that the predicate keeps.</returns>
-    private StrokeCollection Filter(Func<Stroke, bool> predicate)
-    {
-        var result = new StrokeCollection();
-        foreach (var stroke in this)
-        {
-            if (predicate(stroke))
-            {
-                result.Items.Add(stroke);
-            }
-        }
-
-        return result;
     }
 
     /// <summary>Raises the change notifications for a change to the collection.</summary>
