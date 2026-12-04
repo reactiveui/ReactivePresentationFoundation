@@ -38,23 +38,40 @@ public sealed partial class KeyboardNavigation
     /// <summary>Offers a request to the host around the presentation source of an element, when the source is a keyboard input sink with a site.</summary>
     /// <param name="currentElement">The element focus moves from.</param>
     /// <param name="request">The request.</param>
+    /// <param name="fromProcessInput">Whether the request comes straight from a Tab key that the input manager processed.</param>
+    /// <param name="shouldCycle">Receives whether focus should wrap around when the host takes none, which an <see cref="IAvalonAdapter"/> site decides for Tab.</param>
     /// <returns>Whether the host took focus.</returns>
-    private static bool NavigateOutsidePresentationSource(DependencyObject currentElement, TraversalRequest request)
+    private static bool NavigateOutsidePresentationSource(DependencyObject currentElement, TraversalRequest request, bool fromProcessInput, ref bool shouldCycle)
     {
         if (ContainingVisual(currentElement) is not { } visual ||
-            PresentationSource.FromVisual(visual) is not IKeyboardInputSink { KeyboardInputSite: { } site })
+            PresentationSource.FromVisual(visual) is not IKeyboardInputSink { KeyboardInputSite: { } site } ||
+            !ShouldNavigateOutsidePresentationSource(currentElement, request))
         {
             return false;
         }
 
-        return ShouldNavigateOutsidePresentationSource(currentElement, request) && site.OnNoMoreTabStops(request);
+        return fromProcessInput && site is IAvalonAdapter adapter ? adapter.OnNoMoreTabStops(request, ref shouldCycle) : site.OnNoMoreTabStops(request);
+    }
+
+    /// <summary>Offers a request to the host around the presentation source when the end of the tab order was passed, and tells whether the request ends there.</summary>
+    /// <param name="currentElement">The element focus moves from.</param>
+    /// <param name="request">The request.</param>
+    /// <param name="fromProcessInputTabKey">Whether the request comes straight from a Tab key that the input manager processed.</param>
+    /// <param name="navigated">Receives whether the host took focus, which is the result of the request when it ends.</param>
+    /// <returns>Whether the request ends: the host took focus, or its site said that focus must not wrap around.</returns>
+    private static bool TryLeavePresentationSource(DependencyObject currentElement, TraversalRequest request, bool fromProcessInputTabKey, out bool navigated)
+    {
+        var shouldCycle = true;
+        navigated = NavigateOutsidePresentationSource(currentElement, request, fromProcessInputTabKey, ref shouldCycle);
+        return navigated || !shouldCycle;
     }
 
     /// <summary>Continues a request that found no element: a host around the presentation source may take it, and Tab wraps around to the other end of the tab order.</summary>
     /// <param name="currentElement">The element focus moves from.</param>
     /// <param name="request">The request.</param>
+    /// <param name="fromProcessInputTabKey">Whether the request comes straight from a Tab key that the input manager processed.</param>
     /// <returns>Whether focus moved.</returns>
-    private bool NavigateWithoutTarget(DependencyObject currentElement, TraversalRequest request)
+    private bool NavigateWithoutTarget(DependencyObject currentElement, TraversalRequest request, bool fromProcessInputTabKey)
     {
         var direction = request.FocusNavigationDirection;
         if (request.Wrapped || direction is FocusNavigationDirection.First or FocusNavigationDirection.Last)
@@ -62,9 +79,9 @@ public sealed partial class KeyboardNavigation
             return false;
         }
 
-        if (NavigateOutsidePresentationSource(currentElement, request))
+        if (TryLeavePresentationSource(currentElement, request, fromProcessInputTabKey, out var navigated))
         {
-            return true;
+            return navigated;
         }
 
         if (direction is not (FocusNavigationDirection.Next or FocusNavigationDirection.Previous) || ContainingVisual(currentElement) is not { } visual)

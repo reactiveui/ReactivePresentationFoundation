@@ -27,6 +27,9 @@ public partial class TreeView : ItemsControl
     /// <summary>SelectedValuePropertyKey supports hierarchy state and container lifecycle.</summary>
     private static readonly DependencyPropertyKey SelectedValuePropertyKey = DependencyProperty.RegisterReadOnly(nameof(SelectedValue), typeof(object), typeof(TreeView), new((object?)null));
 
+    /// <summary>Follows keyboard focus that enters the main focus scope; the navigation service holds it weakly, so the tree view keeps it.</summary>
+    private readonly EventHandler _focusEnterMainFocusScopeHandler;
+
     /// <summary>_selectedContainer supports hierarchy state and container lifecycle.</summary>
     private TreeViewItem? _selectedContainer;
 
@@ -46,7 +49,12 @@ public partial class TreeView : ItemsControl
     }
 
     /// <summary>Initializes a new instance of the <see cref="TreeView"/> class.</summary>
-    public TreeView() => Focusable = true;
+    public TreeView()
+    {
+        Focusable = true;
+        _focusEnterMainFocusScopeHandler = OnFocusEnterMainFocusScope;
+        KeyboardNavigation.Current.FocusEnterMainFocusScope += _focusEnterMainFocusScopeHandler;
+    }
 
     /// <summary>Occurs when the selected data item changes.</summary>
     [SuppressMessage("Design", "SST2304", Justification = "Preserves the canonical WPF routed event delegate.")]
@@ -385,5 +393,16 @@ public partial class TreeView : ItemsControl
         }
 
         return FindRelativeTarget(current, key);
+    }
+
+    /// <summary>Ends the active selection when keyboard focus comes back to the main focus scope and is not within the tree view.</summary>
+    /// <param name="sender">The root of the visual tree.</param>
+    /// <param name="e">The empty event data.</param>
+    private void OnFocusEnterMainFocusScope(object? sender, EventArgs e)
+    {
+        if (!IsKeyboardFocusWithin)
+        {
+            ClearValue(Primitives.Selector.IsSelectionActivePropertyKey);
+        }
     }
 }

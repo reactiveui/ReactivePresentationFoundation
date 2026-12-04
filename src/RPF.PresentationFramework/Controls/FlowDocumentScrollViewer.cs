@@ -164,6 +164,10 @@ public partial class FlowDocumentScrollViewer : Control
     public FlowDocumentScrollViewer()
     {
         SetValue(AnnotationService.DataIdProperty, AnnotationService.FlowDocumentDataId);
+
+        // The viewer is the stop of Tab, as in WPF; the text host inside it only passes on the links of the document.
+        KeyboardNavigation.SetIsTabStop(_host, false);
+        KeyboardNavigation.SetTabNavigation(_host, KeyboardNavigationMode.Continue);
         AddChildVisual(_host);
         _hostIsVisualChild = true;
         _host.VerticalScrollBarVisibility = VerticalScrollBarVisibility;

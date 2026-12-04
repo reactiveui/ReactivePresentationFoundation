@@ -5,6 +5,7 @@
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Navigation;
+using MS.Internal.AppModel;
 using Path = System.Windows.Shapes.Path;
 
 #nullable disable annotations
@@ -13,6 +14,9 @@ namespace System.Windows.Documents;
 /// <content>Navigation shared by hyperlinks and the elements that carry FixedPage.NavigateUri.</content>
 public partial class Hyperlink
 {
+    /// <summary>Identifies the request of an element with a destination to show it in the status bar of the host, which bubbles up from the element.</summary>
+    internal static readonly RoutedEvent RequestSetStatusBarEvent = EventManager.RegisterRoutedEvent("RequestSetStatusBar", RoutingStrategy.Bubble, typeof(RoutedEventHandler), typeof(Hyperlink));
+
     /// <summary>Marks that the primary button was pressed on an element and a release over it navigates.</summary>
     private static readonly DependencyProperty IsHyperlinkPressedProperty = DependencyProperty.Register(
         "IsHyperlinkPressed",
@@ -25,14 +29,17 @@ public partial class Hyperlink
     /// <param name="e">The change.</param>
     internal static void OnNavigateUriChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
-        // Only Path, Canvas, Glyphs and FixedPage behave as pseudo-hyperlinks; Hyperlink has its own instance handlers.
-        if (d is not IInputElement element || e.NewValue is null || d is not (Path or Canvas or Glyphs or FixedPage))
+        // Path, Canvas, Glyphs and FixedPage behave as pseudo-hyperlinks; Hyperlink has its own instance handlers for the keyboard and the button.
+        if (d is not IInputElement element || e.NewValue is null || d is not (Path or Canvas or Glyphs or FixedPage or Hyperlink))
         {
             return;
         }
 
         SetUpNavigationEventHandlers(element);
-        ((FrameworkElement)d).Cursor = Cursors.Hand;
+        if (d is FrameworkElement frameworkElement)
+        {
+            frameworkElement.Cursor = Cursors.Hand;
+        }
     }
 
     /// <summary>Accepts every proposed destination because the WPF spoofing countermeasure is off by default.</summary>
@@ -59,14 +66,16 @@ public partial class Hyperlink
     /// <param name="element">The element.</param>
     private static void SetUpNavigationEventHandlers(IInputElement element)
     {
-        if (element is Hyperlink)
+        // Hyperlink handles the keyboard and the button in its own overrides, so only the other elements get those handlers.
+        if (element is not Hyperlink)
         {
-            return;
+            SetUpEventHandler(element, UIElement.KeyDownEvent, new KeyEventHandler(OnKeyDown));
+            SetUpEventHandler(element, UIElement.MouseLeftButtonDownEvent, new MouseButtonEventHandler(OnMouseLeftButtonDown));
+            SetUpEventHandler(element, UIElement.MouseLeftButtonUpEvent, new MouseButtonEventHandler(OnMouseLeftButtonUp));
         }
 
-        SetUpEventHandler(element, UIElement.KeyDownEvent, new KeyEventHandler(OnKeyDown));
-        SetUpEventHandler(element, UIElement.MouseLeftButtonDownEvent, new MouseButtonEventHandler(OnMouseLeftButtonDown));
-        SetUpEventHandler(element, UIElement.MouseLeftButtonUpEvent, new MouseButtonEventHandler(OnMouseLeftButtonUp));
+        SetUpEventHandler(element, UIElement.MouseEnterEvent, new MouseEventHandler(OnMouseEnter));
+        SetUpEventHandler(element, UIElement.MouseLeaveEvent, new MouseEventHandler(OnMouseLeave));
     }
 
     /// <summary>Adds a handler once by removing any earlier registration first.</summary>
@@ -141,6 +150,30 @@ public partial class Hyperlink
         e.Handled = true;
     }
 
+    /// <summary>Asks the host to show the destination of the element in its status bar.</summary>
+    /// <param name="sender">The element.</param>
+    /// <param name="e">The mouse data.</param>
+    private static void OnMouseEnter(object sender, MouseEventArgs e)
+    {
+        var element = (IInputElement)sender;
+        element.RaiseEvent(new RequestSetStatusBarEventArgs((Uri)((DependencyObject)sender).GetValue(GetNavigateUriProperty(element))));
+    }
+
+    /// <summary>Asks the host to clear its status bar when the pointer is no longer over the element.</summary>
+    /// <param name="sender">The element.</param>
+    /// <param name="e">The mouse data.</param>
+    private static void OnMouseLeave(object sender, MouseEventArgs e)
+    {
+        if (!((IInputElement)sender).IsMouseOver)
+        {
+            ClearStatusBar(sender);
+        }
+    }
+
+    /// <summary>Asks the host to clear its status bar.</summary>
+    /// <param name="sender">The element that asked to show its destination.</param>
+    private static void ClearStatusBar(object sender) => ((IInputElement)sender).RaiseEvent(RequestSetStatusBarEventArgs.Clear);
+
     /// <summary>Clicks a hyperlink, or navigates for the other elements.</summary>
     /// <param name="sender">The element.</param>
     private static void DispatchNavigation(object sender)
@@ -182,7 +215,14 @@ public partial class Hyperlink
 
         var navigateArgs = new RequestNavigateEventArgs(targetUri, targetWindow) { Source = sourceElement };
         sourceElement.RaiseEvent(navigateArgs);
-        if (navigateArgs.Handled || targetUri is null)
+        if (navigateArgs.Handled)
+        {
+            // The status bar still shows the destination after navigation: it is cleared once the call stack is unwound.
+            _ = ((DependencyObject)sourceElement).Dispatcher.BeginInvoke(() => ClearStatusBar(sourceElement), System.Windows.Threading.DispatcherPriority.Send);
+            return;
+        }
+
+        if (targetUri is null)
         {
             return;
         }

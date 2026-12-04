@@ -24,7 +24,7 @@ internal static class KeyboardNavigationFixtures
     /// <param name="key">The key.</param>
     /// <param name="modifiers">The modifier keys held with it.</param>
     /// <returns>The key down event, after it was routed and processed.</returns>
-    internal static KeyEventArgs Press(UIElement source, Key key, ModifierKeys modifiers = ModifierKeys.None)
+    internal static KeyEventArgs Press(IInputElement source, Key key, ModifierKeys modifiers = ModifierKeys.None)
     {
         var down = new KeyEventArgs(key, modifiers) { RoutedEvent = Keyboard.KeyDownEvent, Source = source };
         _ = InputManager.Current.ProcessInput(down);
@@ -36,7 +36,7 @@ internal static class KeyboardNavigationFixtures
     /// <param name="key">The key.</param>
     /// <param name="modifiers">The modifier keys held with it.</param>
     /// <returns>The key down event.</returns>
-    internal static KeyEventArgs Press(Key key, ModifierKeys modifiers = ModifierKeys.None) => Press((UIElement)Keyboard.FocusedElement, key, modifiers);
+    internal static KeyEventArgs Press(Key key, ModifierKeys modifiers = ModifierKeys.None) => Press(Keyboard.FocusedElement!, key, modifiers);
 
     /// <summary>Measures and arranges a root element on the surface.</summary>
     /// <typeparam name="TRoot">The type of the root.</typeparam>

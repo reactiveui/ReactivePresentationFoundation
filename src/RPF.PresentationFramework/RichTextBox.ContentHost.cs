@@ -23,6 +23,9 @@ public partial class RichTextBox
     /// <inheritdoc/>
     internal override Size ViewportSize => _view is null ? base.ViewportSize : _view.Viewport;
 
+    /// <summary>Gets the content host of the view that shows the document, or null while the template has no content host.</summary>
+    internal IContentHost? ContentHostView => _view;
+
     /// <summary>Gets the size of the area the document is laid out in.</summary>
     private Size LayoutSize => _view?.RenderSize ?? default;
 

@@ -43,7 +43,7 @@ public partial class RichTextBox
         return null;
     }
 
-    /// <summary>Gets the rectangles of the text of a text element in the view, one for each line the element covers.</summary>
+    /// <summary>Gets the rectangles of the text of a text element in the view, one for each line the element covers; a column view gives the lines in its band.</summary>
     /// <param name="child">The text element.</param>
     /// <returns>The rectangles relative to the view.</returns>
     internal ReadOnlyCollection<Rect> GetContentRectangles(ContentElement child)
@@ -52,7 +52,7 @@ public partial class RichTextBox
         var lineOrdinal = -1;
         foreach (var glyph in ResolveScrollLayout(LayoutSize).Glyphs)
         {
-            if (!IsInside(glyph.Element, child))
+            if (!ShowsLine(glyph.Y, glyph.Height) || !IsInside(glyph.Element, child))
             {
                 continue;
             }
@@ -69,6 +69,40 @@ public partial class RichTextBox
         }
 
         return rectangles.AsReadOnly();
+    }
+
+    /// <summary>Gets the content elements and the embedded elements that the view shows, in document order; a column view gives those in its band.</summary>
+    /// <returns>Each text element that holds text in the view, outer elements first, and the child of each embedded container.</returns>
+    internal List<IInputElement> GetHostedContent()
+    {
+        List<IInputElement> hosted = [];
+        HashSet<Documents.TextElement> seen = [];
+        List<Documents.TextElement> chain = [];
+        foreach (var glyph in ResolveScrollLayout(LayoutSize).Glyphs)
+        {
+            if (!ShowsLine(glyph.Y, glyph.Height))
+            {
+                continue;
+            }
+
+            chain.Clear();
+            for (var current = glyph.Element; current is not null && !seen.Contains(current); current = current.Parent as Documents.TextElement)
+            {
+                chain.Add(current);
+            }
+
+            for (var index = chain.Count - 1; index >= 0; index--)
+            {
+                _ = seen.Add(chain[index]);
+                hosted.Add(chain[index]);
+                if (chain[index] is Documents.InlineUIContainer { Child: { } child })
+                {
+                    hosted.Add(child);
+                }
+            }
+        }
+
+        return hosted;
     }
 
     /// <summary>Checks whether a text element is a text element, or inside a text element, that is given.</summary>

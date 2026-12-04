@@ -33,7 +33,7 @@ internal sealed class RichTextBoxView : FrameworkElement, IScrollInfo, IContentH
     internal RichTextBoxView(RichTextBox owner) => _owner = owner;
 
     /// <inheritdoc/>
-    IEnumerator<IInputElement> IContentHost.HostedElements => ((IEnumerable<IInputElement>)[]).GetEnumerator();
+    IEnumerator<IInputElement> IContentHost.HostedElements => _owner.GetHostedContent().GetEnumerator();
 
     /// <inheritdoc/>
     public bool CanHorizontallyScroll { get; set; }

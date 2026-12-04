@@ -171,6 +171,12 @@ public partial class FrameworkContentElement
     public void BringIntoView()
     {
         VerifyAccess();
+        if (KeyboardNavigation.GetContentRectangles(this, out var host) is { Count: > 0 } rectangles && host is FrameworkElement hostElement)
+        {
+            hostElement.BringIntoView(rectangles[0]);
+            return;
+        }
+
         RaiseEvent(new RequestBringIntoViewEventArgs(this, Rect.Empty) { RoutedEvent = FrameworkElement.RequestBringIntoViewEvent });
     }
 

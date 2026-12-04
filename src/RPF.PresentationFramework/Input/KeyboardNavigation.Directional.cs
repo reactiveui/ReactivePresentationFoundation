@@ -41,6 +41,11 @@ public sealed partial class KeyboardNavigation
     /// <returns>The bounds, or the empty rectangle when the element is not arranged.</returns>
     internal static Rect GetRectangle(DependencyObject element)
     {
+        if (element is ContentElement content)
+        {
+            return GetContentRectangle(content);
+        }
+
         if (element is not UIElement uiElement)
         {
             return Rect.Empty;
@@ -212,6 +217,11 @@ public sealed partial class KeyboardNavigation
     /// <returns>The ancestor, or null.</returns>
     private static Visual? GetParent(DependencyObject element)
     {
+        if (element is ContentElement content)
+        {
+            return FindContentHost(content) as Visual;
+        }
+
         if (element is not Visual visual)
         {
             return null;
@@ -262,6 +272,7 @@ public sealed partial class KeyboardNavigation
     /// <param name="result">The collected elements.</param>
     private static void CollectNavigationTree(Visual parent, DependencyProperty property, List<DependencyObject> result)
     {
+        CollectContentElements(parent, result);
         foreach (var child in parent.VisualChildren)
         {
             if (IsInNavigationTree(child))
@@ -284,7 +295,9 @@ public sealed partial class KeyboardNavigation
     /// <param name="treeViewNavigation">Whether only tree view items are stops.</param>
     /// <returns>Whether the element is a stop.</returns>
     private static bool IsElementEligible(DependencyObject element, bool treeViewNavigation) =>
-        element is UIElement uiElement && (treeViewNavigation ? element is TreeViewItem && IsFocusable(uiElement) : IsCandidate(uiElement));
+        treeViewNavigation
+            ? element is TreeViewItem and UIElement treeItem && IsFocusable(treeItem)
+            : (element is UIElement uiElement && IsCandidate(uiElement)) || (element is ContentElement content && IsContentStop(content));
 
     /// <summary>Tells whether an element can take focus.</summary>
     /// <param name="element">The element.</param>
@@ -299,7 +312,7 @@ public sealed partial class KeyboardNavigation
     private static bool IsGroupElementEligible(DependencyObject element, DependencyProperty property, bool treeViewNavigation) =>
         treeViewNavigation
             ? element is TreeViewItem && element is UIElement uiElement && IsFocusable(uiElement)
-            : (element is UIElement tabStop && IsCandidate(tabStop)) || GetMode(element, property) != KeyboardNavigationMode.Continue;
+            : (element is UIElement tabStop && IsCandidate(tabStop)) || (element is ContentElement content && IsContentStop(content)) || GetMode(element, property) != KeyboardNavigationMode.Continue;
 
     /// <summary>Extends a band to the baseline, when one is kept.</summary>
     /// <param name="startRange">The start of the band.</param>

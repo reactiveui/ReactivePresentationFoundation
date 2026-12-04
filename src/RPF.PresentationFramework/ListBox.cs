@@ -83,6 +83,9 @@ public partial class ListBox : Primitives.Selector
     /// <inheritdoc/>
     internal override bool UsesBaseItemPresentationTree => false;
 
+    /// <inheritdoc/>
+    protected internal override bool HandlesScrolling => true;
+
     /// <summary>Selects every item in a multiple selection mode.</summary>
     public void SelectAll()
     {
@@ -572,7 +575,7 @@ public partial class ListBox : Primitives.Selector
     {
         if (ItemsHostPanel is not VirtualizingStackPanel panel || panel.VisibleItemRange() is not { } range)
         {
-            return int.MinValue;
+            return GetViewportEdgeTarget(down);
         }
 
         var page = Math.Max(1, range.Last - range.First);
@@ -582,6 +585,87 @@ public partial class ListBox : Primitives.Selector
         }
 
         return index > range.First ? range.First : Math.Max(0, index - page);
+    }
+
+    /// <summary>Computes the target of a page step for an items host that does not virtualize: the item at the edge of the viewport, or of the next page.</summary>
+    /// <param name="down">Whether the step goes toward the end.</param>
+    /// <returns>The candidate, or a sentinel when the items are not in a scrolling viewport that has focus.</returns>
+    private int GetViewportEdgeTarget(bool down)
+    {
+        if (Keyboard.FocusedElement as DependencyObject is not { } source || FindViewport(source) is not { } viewport)
+        {
+            return int.MinValue;
+        }
+
+        // Pending scroll commands, such as the one that brought the focused item into view, run first so that they do not undo the page step.
+        UpdateLayout();
+        var direction = down ? FocusNavigationDirection.Down : FocusNavigationDirection.Up;
+        var target = IndexOfEdgeItem(source, direction, viewport);
+        if (target >= 0 && target == IndexOfItemContaining(source))
+        {
+            // Focus is at the edge of the viewport already, so the step goes a page further.
+            if (down)
+            {
+                viewport.PageDown();
+            }
+            else
+            {
+                viewport.PageUp();
+            }
+
+            UpdateLayout();
+            target = IndexOfEdgeItem(source, direction, viewport);
+        }
+
+        return target >= 0 ? target : int.MinValue;
+    }
+
+    /// <summary>Finds the scroll content presenter that shows an element of the list.</summary>
+    /// <param name="source">The element, such as the focused item.</param>
+    /// <returns>The presenter, or null when the element is not in one.</returns>
+    private ScrollContentPresenter? FindViewport(DependencyObject source)
+    {
+        for (var visual = source as Visual; visual is not null; visual = visual.ParentVisual)
+        {
+            if (visual is ScrollContentPresenter presenter)
+            {
+                return presenter;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Finds the index of the item at the edge of the viewport in a direction.</summary>
+    /// <param name="source">The element focus moves from.</param>
+    /// <param name="direction">The direction of the page step.</param>
+    /// <param name="viewport">The viewport.</param>
+    /// <returns>The index, or -1 when no item is in the viewport.</returns>
+    private int IndexOfEdgeItem(DependencyObject source, FocusNavigationDirection direction, ScrollContentPresenter viewport) =>
+        IndexOfItemContaining(KeyboardNavigation.Current.PredictFocusedElementAtViewportEdge(source, direction, treeViewNavigation: false, viewport, viewport));
+
+    /// <summary>Finds the index of the item whose container is an element or contains it.</summary>
+    /// <param name="element">The element, or null.</param>
+    /// <returns>The index, or -1 when the element is in no container of the list.</returns>
+    private int IndexOfItemContaining(DependencyObject? element)
+    {
+        for (var current = element as Visual; current is not null; current = current.ParentVisual)
+        {
+            if (current is not ListBoxItem container)
+            {
+                continue;
+            }
+
+            for (var index = 0; index < _states.Count; index++)
+            {
+                if (ReferenceEquals(_states[index].Container ?? _states[index].Item as ListBoxItem, container))
+                {
+                    return index;
+                }
+            }
+        }
+
+        return -1;
     }
 
     /// <summary>Moves focus past disabled occurrences and optionally selects the target.</summary>

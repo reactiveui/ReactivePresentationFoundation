@@ -6557,6 +6557,7 @@ namespace System.Windows.Controls
         public static readonly System.Windows.DependencyProperty SelectedItemsProperty;
         public static readonly System.Windows.DependencyProperty SelectionModeProperty;
         protected object AnchorItem { get; set; }
+        protected override bool HandlesScrolling { get; }
         [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
         public System.Collections.IList SelectedItems { get; }
         public System.Windows.Controls.SelectionMode SelectionMode { get; set; }

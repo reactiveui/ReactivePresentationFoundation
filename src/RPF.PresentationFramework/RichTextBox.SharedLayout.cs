@@ -6,6 +6,9 @@ namespace System.Windows.Controls;
 /// <content>Lets the column views of a paginated flow document show one layout of the document instead of laying it out again.</content>
 public partial class RichTextBox
 {
+    /// <summary>The rank added to a column view in a tree that has keyboard focus, which is more than any depth of a visual tree.</summary>
+    private const int FocusedTreeRank = 1 << 20;
+
     /// <summary>Stores the number of document layouts that the current thread built, which the tests of the paginator read.</summary>
     [ThreadStatic]
     private static long _layoutBuildCount;
@@ -15,6 +18,9 @@ public partial class RichTextBox
 
     /// <summary>Stores whether text boxes show the layout of this text box.</summary>
     private bool _isLayoutSource;
+
+    /// <summary>Stores the column views that show the layout of this text box, which are not kept alive by it.</summary>
+    private List<WeakReference<RichTextBox>>? _layoutViews;
 
     /// <summary>Stores the top of the vertical band of the document that is drawn.</summary>
     private double _renderBandTop = double.NegativeInfinity;
@@ -44,6 +50,7 @@ public partial class RichTextBox
             if (value is not null)
             {
                 value._isLayoutSource = true;
+                value.AddLayoutView(this);
             }
 
             InvalidateRichLayout();
@@ -65,6 +72,46 @@ public partial class RichTextBox
         InvalidateContent();
     }
 
+    /// <summary>
+    /// Finds the text box that shows a text element of the document: for a document whose layout column views share, the column
+    /// whose band holds the first line of the element, otherwise this text box.
+    /// </summary>
+    /// <param name="element">The text element.</param>
+    /// <returns>The column view that shows the element, or this text box when the layout is not shared or no column shows the element.</returns>
+    internal RichTextBox FindColumnShowing(Documents.TextElement element)
+    {
+        var source = _layoutSource ?? this;
+        if (source._layoutViews is not { } views)
+        {
+            return this;
+        }
+
+        RichTextBox? best = null;
+        var bestRank = -1;
+        for (var index = views.Count - 1; index >= 0; index--)
+        {
+            if (!views[index].TryGetTarget(out var view) || !ReferenceEquals(view._layoutSource, source))
+            {
+                views.RemoveAt(index);
+                continue;
+            }
+
+            if (!view.ShowsFirstLineOf(element))
+            {
+                continue;
+            }
+
+            var rank = view.GetShownRank();
+            if (rank > bestRank)
+            {
+                best = view;
+                bestRank = rank;
+            }
+        }
+
+        return best ?? this;
+    }
+
     /// <summary>Counts a document layout.</summary>
     private static void CountLayoutBuild() => _layoutBuildCount++;
 
@@ -73,4 +120,77 @@ public partial class RichTextBox
     /// <param name="height">The height of the thing, which is also the room that is added on both sides for what is drawn outside the box of the thing.</param>
     /// <returns>Whether the thing is drawn.</returns>
     private bool IsInRenderBand(double y, double height) => y + height + height >= _renderBandTop && y - height <= _renderBandBottom;
+
+    /// <summary>Checks whether a line of the document belongs to the band of this text box: every line when it draws the whole document, otherwise the lines whose middle lies in the band.</summary>
+    /// <param name="y">The top of the line.</param>
+    /// <param name="height">The height of the line.</param>
+    /// <returns>Whether the text box shows the line.</returns>
+    private bool ShowsLine(double y, double height)
+    {
+        if (_layoutSource is null)
+        {
+            return true;
+        }
+
+        var middle = y + (height * HalfExtent);
+        return middle >= _renderBandTop && middle < _renderBandBottom;
+    }
+
+    /// <summary>Registers a column view that shows the layout of this text box, dropping the views that were collected when the list is full.</summary>
+    /// <param name="view">The column view.</param>
+    private void AddLayoutView(RichTextBox view)
+    {
+        var views = _layoutViews ??= [];
+        if (views.Count == views.Capacity)
+        {
+            for (var index = views.Count - 1; index >= 0; index--)
+            {
+                if (!views[index].TryGetTarget(out _))
+                {
+                    views.RemoveAt(index);
+                }
+            }
+        }
+
+        views.Add(new(view));
+    }
+
+    /// <summary>Checks whether the first line of a text element lies in the band of this column view, at the width the view is shown at.</summary>
+    /// <param name="element">The text element.</param>
+    /// <returns>Whether the view is shown and its band holds the first line of the element.</returns>
+    private bool ShowsFirstLineOf(Documents.TextElement element)
+    {
+        if (_view is null)
+        {
+            return false;
+        }
+
+        foreach (var glyph in ResolveScrollLayout(LayoutSize, false).Glyphs)
+        {
+            if (IsInside(glyph.Element, element))
+            {
+                return ShowsLine(glyph.Y, glyph.Height);
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Ranks how surely this column view is on screen, for a document that more than one page shows: a view in a tree that has
+    /// keyboard focus comes first, then the view with the most ancestors, because a page that no viewer shows has only its own canvases above it.
+    /// </summary>
+    /// <returns>The rank; a higher rank is preferred.</returns>
+    private int GetShownRank()
+    {
+        var depth = 0;
+        Visual root = this;
+        while (root.ParentVisual is { } parent)
+        {
+            root = parent;
+            depth++;
+        }
+
+        return root is UIElement { IsKeyboardFocusWithin: true } ? depth + FocusedTreeRank : depth;
+    }
 }

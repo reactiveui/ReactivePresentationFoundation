@@ -15,6 +15,7 @@ public partial class FrameworkContentElement
         MS.Internal.Text.NumberSubstitutionMetadata.Register(typeof(FrameworkContentElement), NumberCultureSource.Text);
         StylusPropertyInheritance.AddOwner(typeof(FrameworkContentElement));
         CursorQuery.Register(typeof(FrameworkContentElement));
+        KeyboardNavigation.RegisterClassHandlers(typeof(FrameworkContentElement));
         EventManager.RegisterClassHandler(typeof(FrameworkContentElement), ToolTipOpeningEvent, new ToolTipEventHandler(static (sender, e) => ((FrameworkContentElement)sender).OnToolTipOpening(e)));
         EventManager.RegisterClassHandler(typeof(FrameworkContentElement), ToolTipClosingEvent, new ToolTipEventHandler(static (sender, e) => ((FrameworkContentElement)sender).OnToolTipClosing(e)));
     }

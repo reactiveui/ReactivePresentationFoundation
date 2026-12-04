@@ -240,7 +240,7 @@ public sealed partial class KeyboardNavigation
         bool wrapped,
         List<IInputElement> sequence)
     {
-        var skipped = FindAncestorWithMode(Keyboard.GetContainingVisual(current), property, KeyboardNavigationMode.None);
+        var skipped = FindAncestorWithMode(GetHostVisual(current), property, KeyboardNavigationMode.None);
         return skipped is not null
             ? SelectOutsideSubtree(root, sequence, skipped, backwards)
             : SelectAdjacent(sequence, current, backwards) ?? SelectLogicalEdge(root, boundary, property, current, backwards, wrapped, sequence);
@@ -255,7 +255,7 @@ public sealed partial class KeyboardNavigation
     {
         for (var current = start; current is not null; current = current.ParentVisual)
         {
-            if (GetMode(current, property) == mode)
+            if (GetEffectiveMode(current, property) == mode)
             {
                 return current;
             }
@@ -285,7 +285,7 @@ public sealed partial class KeyboardNavigation
         var best = backwards ? -1 : int.MaxValue;
         foreach (var candidate in sequence)
         {
-            var position = visuals.IndexOf(Keyboard.GetContainingVisual(candidate)!);
+            var position = visuals.IndexOf(GetHostVisual(candidate)!);
             if (backwards ? position < start && position > best : position > end && position < best)
             {
                 best = position;
@@ -473,32 +473,93 @@ public sealed partial class KeyboardNavigation
         List<NavigationEntry> entries,
         ref int order)
     {
+        var hosted = parent is IContentHost host ? CollectHostedEntries(parent, host, property, current, backwards, entries, ref order) : null;
         foreach (var child in parent.VisualChildren)
         {
-            if (child is UIElement { Visibility: not Visibility.Visible } or UIElement { IsEnabled: false })
+            if (hosted is null || !hosted.Contains(child))
             {
-                continue;
+                CollectLogicalChild(child, property, current, backwards, entries, ref order);
             }
+        }
+    }
 
-            var mode = GetMode(child, property);
-            if (mode == KeyboardNavigationMode.Continue)
+    /// <summary>Collects the stops of a content host in document order: the content elements that are tab stops, and the elements embedded in the content.</summary>
+    /// <param name="parent">The visual that is the content host.</param>
+    /// <param name="host">The content host.</param>
+    /// <param name="property">The navigation-mode property.</param>
+    /// <param name="current">The current focused element.</param>
+    /// <param name="backwards">Whether the group is entered backwards.</param>
+    /// <param name="entries">The collected entries.</param>
+    /// <param name="order">The next stable visual order.</param>
+    /// <returns>The embedded elements that were collected, which the walk of the visual children skips.</returns>
+    private static List<Visual> CollectHostedEntries(
+        Visual parent,
+        IContentHost host,
+        DependencyProperty property,
+        IInputElement? current,
+        bool backwards,
+        List<NavigationEntry> entries,
+        ref int order)
+    {
+        List<Visual> embedded = [];
+        foreach (var element in GetHostedElements(host))
+        {
+            if (element is ContentElement content)
             {
-                if (child is UIElement candidate && IsCandidate(candidate))
+                if (IsContentStop(content))
                 {
-                    entries.Add(new(GetTabIndex(candidate), order, [candidate]));
+                    entries.Add(new(GetTabIndex(content), order, [content]));
                     order++;
                 }
-
-                CollectLogicalEntries(child, property, current, backwards, entries, ref order);
-                continue;
             }
-
-            var targets = GroupTargets(child, property, mode, current, backwards);
-            if (targets.Count != 0)
+            else if (element is UIElement { ParentVisual: { } owner } embeddedElement && ReferenceEquals(owner, parent))
             {
-                entries.Add(new(GetTabIndex(child), order, targets));
+                embedded.Add(embeddedElement);
+                CollectLogicalChild(embeddedElement, property, current, backwards, entries, ref order);
+            }
+        }
+
+        return embedded;
+    }
+
+    /// <summary>Collects the entries of one visual child: the child as a stop, and what lies below it or in the group that it is.</summary>
+    /// <param name="child">The visual child.</param>
+    /// <param name="property">The navigation-mode property.</param>
+    /// <param name="current">The current focused element.</param>
+    /// <param name="backwards">Whether the group is entered backwards.</param>
+    /// <param name="entries">The collected entries.</param>
+    /// <param name="order">The next stable visual order.</param>
+    private static void CollectLogicalChild(
+        Visual child,
+        DependencyProperty property,
+        IInputElement? current,
+        bool backwards,
+        List<NavigationEntry> entries,
+        ref int order)
+    {
+        if (child is UIElement { Visibility: not Visibility.Visible } or UIElement { IsEnabled: false })
+        {
+            return;
+        }
+
+        var mode = GetEffectiveMode(child, property);
+        if (mode == KeyboardNavigationMode.Continue)
+        {
+            if (child is UIElement candidate && IsCandidate(candidate))
+            {
+                entries.Add(new(GetTabIndex(candidate), order, [candidate]));
                 order++;
             }
+
+            CollectLogicalEntries(child, property, current, backwards, entries, ref order);
+            return;
+        }
+
+        var targets = GroupTargets(child, property, mode, current, backwards);
+        if (targets.Count != 0)
+        {
+            entries.Add(new(GetTabIndex(child), order, targets));
+            order++;
         }
     }
 
@@ -597,14 +658,14 @@ public sealed partial class KeyboardNavigation
     private static Visual? ContainingVisual(DependencyObject source) => source switch
     {
         Visual visual => visual,
-        IInputElement input => Keyboard.GetContainingVisual(input),
+        IInputElement input => GetHostVisual(input),
         _ => null,
     };
 
     /// <summary>Checks whether an element is an eligible navigation stop.</summary>
     /// <param name="element">The candidate element.</param>
     /// <returns>Whether the element is eligible.</returns>
-    private static bool IsCandidate(UIElement element) => GetIsTabStop(element) && Keyboard.CanFocus(element);
+    private static bool IsCandidate(UIElement element) => GetIsTabStop(element) && Keyboard.CanFocus(element) && element is not RichTextBox { PageSelection: not null };
 
     /// <summary>Finds an input element by reference identity.</summary>
     /// <param name="targets">The targets.</param>
@@ -629,7 +690,7 @@ public sealed partial class KeyboardNavigation
     /// <returns>Whether focus lies within the target.</returns>
     private static bool IsWithin(IInputElement target, Visual? focused)
     {
-        var targetVisual = Keyboard.GetContainingVisual(target);
+        var targetVisual = GetHostVisual(target);
         for (var current = focused; current is not null; current = current.ParentVisual)
         {
             if (ReferenceEquals(current, targetVisual))
@@ -650,6 +711,13 @@ public sealed partial class KeyboardNavigation
         ArgumentNullException.ThrowIfNull(element);
         return (KeyboardNavigationMode)element.GetValue(property)!;
     }
+
+    /// <summary>Gets the navigation mode that the tab order walk uses for a visual: a page column of a flow document viewer never closes its links off.</summary>
+    /// <param name="visual">The visual.</param>
+    /// <param name="property">The navigation-mode property.</param>
+    /// <returns>The mode.</returns>
+    private static KeyboardNavigationMode GetEffectiveMode(Visual visual, DependencyProperty property) =>
+        visual is RichTextBox { PageSelection: not null } ? KeyboardNavigationMode.Continue : GetMode(visual, property);
 
     /// <summary>Sets one validated navigation mode.</summary>
     /// <param name="element">The property owner.</param>

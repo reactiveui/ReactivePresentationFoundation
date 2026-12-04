@@ -101,8 +101,11 @@ public sealed partial class KeyboardNavigation
             return;
         }
 
+        var element = (DependencyObject)sender;
+        UpdateFocusedElement(element);
         ShowFocusVisual();
-        UpdateActiveElement((DependencyObject)sender);
+        Current.NotifyFocusChanged(sender, e);
+        UpdateActiveElement(element);
     }
 
     /// <summary>Hides the focus visual of an element that lost keyboard focus.</summary>
@@ -116,6 +119,10 @@ public sealed partial class KeyboardNavigation
         }
 
         Current.HideFocusVisual();
+        if (e.NewFocus is null)
+        {
+            Current.NotifyFocusChanged(sender, e);
+        }
     }
 
     /// <summary>Hides the focus visual and the keyboard cues when the pointer is used, as Windows hides them for the mouse.</summary>
@@ -135,6 +142,7 @@ public sealed partial class KeyboardNavigation
     /// <summary>Hides the focus visual that is shown.</summary>
     internal void HideFocusVisual()
     {
+        RemoveFocusVisualAdorner();
         if (_focusVisualElement is not { } shown)
         {
             return;
@@ -149,8 +157,9 @@ public sealed partial class KeyboardNavigation
     /// <param name="sourceElement">The element focus moves from.</param>
     /// <param name="key">The key.</param>
     /// <param name="modifiers">The modifier keys that are down.</param>
+    /// <param name="fromProcessInput">Whether the key is being processed by the input manager, so a Tab that leaves the presentation source may be left unhandled.</param>
     /// <returns>Whether focus moved.</returns>
-    internal bool Navigate(DependencyObject sourceElement, Key key, ModifierKeys modifiers)
+    internal bool Navigate(DependencyObject sourceElement, Key key, ModifierKeys modifiers, bool fromProcessInput = false)
     {
         var direction = key switch
         {
@@ -161,7 +170,7 @@ public sealed partial class KeyboardNavigation
             Key.Down => FocusNavigationDirection.Down,
             _ => (FocusNavigationDirection?)null,
         };
-        return direction is { } value && Navigate(sourceElement, new(value), modifiers, firstElement: null);
+        return direction is { } value && Navigate(sourceElement, new(value), modifiers, firstElement: null, fromProcessInputTabKey: fromProcessInput && key == Key.Tab);
     }
 
     /// <summary>Gets the key that a key event stands for: the system key, or the key that an input method or a dead key processed.</summary>
@@ -208,8 +217,9 @@ public sealed partial class KeyboardNavigation
     /// <returns>Whether focus is in the element.</returns>
     private static bool FocusElement(IInputElement target)
     {
+        BringContentIntoView(target);
         var focused = Keyboard.Focus(target);
-        return ReferenceEquals(focused, target) || IsWithin(target, Keyboard.GetContainingVisual(focused));
+        return ReferenceEquals(focused, target) || IsWithin(target, GetHostVisual(focused));
     }
 
     /// <summary>Finds the element a request reaches: by the tab order for the logical directions, by the geometry for the others.</summary>
@@ -250,7 +260,7 @@ public sealed partial class KeyboardNavigation
         }
 
         ShowCues(sourceElement, GetRealKey(keyEventArgs));
-        keyEventArgs.Handled = Navigate(sourceElement, keyEventArgs.Key, keyEventArgs.Modifiers);
+        keyEventArgs.Handled = Navigate(sourceElement, keyEventArgs.Key, keyEventArgs.Modifiers, fromProcessInput: true);
     }
 
     /// <summary>Hides the focus visual that is shown and shows the one of an element when the keyboard is the device used last or the system asks for it.</summary>
@@ -269,13 +279,17 @@ public sealed partial class KeyboardNavigation
             return;
         }
 
-        if (element is not FrameworkElement frameworkElement)
+        if (element is FrameworkElement frameworkElement)
         {
-            return;
+            _focusVisualElement = new(frameworkElement);
+            AddFocusVisualAdorner(frameworkElement);
+            frameworkElement.InvalidateRenderOnly();
         }
-
-        _focusVisualElement = new(frameworkElement);
-        frameworkElement.InvalidateRenderOnly();
+        else if (element is FrameworkContentElement contentElement)
+        {
+            _focusVisualElement = new(contentElement);
+            AddFocusVisualAdorner(contentElement);
+        }
     }
 
     /// <summary>Moves focus for a request, leaving the presentation source or wrapping around when no element is left, and handing over to the sinks that host other input.</summary>
@@ -283,20 +297,21 @@ public sealed partial class KeyboardNavigation
     /// <param name="request">The request.</param>
     /// <param name="modifiers">The modifier keys that are down; Control selects the control tab order.</param>
     /// <param name="firstElement">The first sink that was tried by this request, to stop at the end of a round, or null.</param>
+    /// <param name="fromProcessInputTabKey">Whether the request comes straight from a Tab key that the input manager processed, which the host may leave unhandled.</param>
     /// <returns>Whether focus moved.</returns>
-    private bool Navigate(DependencyObject currentElement, TraversalRequest request, ModifierKeys modifiers, DependencyObject? firstElement)
+    private bool Navigate(DependencyObject currentElement, TraversalRequest request, ModifierKeys modifiers, DependencyObject? firstElement, bool fromProcessInputTabKey = false)
     {
         _passedLogicalEdge = false;
         var nextTab = SelectTarget(currentElement, request, modifiers);
         if (nextTab is null)
         {
-            return NavigateWithoutTarget(currentElement, request);
+            return NavigateWithoutTarget(currentElement, request, fromProcessInputTabKey);
         }
 
         // The end of the tab order was passed: a host around the presentation source may take focus before the order wraps around.
-        if (_passedLogicalEdge && !request.Wrapped && NavigateOutsidePresentationSource(currentElement, request))
+        if (_passedLogicalEdge && !request.Wrapped && TryLeavePresentationSource(currentElement, request, fromProcessInputTabKey, out var left))
         {
-            return true;
+            return left;
         }
 
         return nextTab is IKeyboardInputSink sink

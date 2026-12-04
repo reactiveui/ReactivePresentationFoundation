@@ -23,7 +23,11 @@ public partial class Hyperlink : Span
     public static readonly DependencyProperty TargetNameProperty = DependencyProperty.Register(nameof(TargetName), typeof(string), typeof(Hyperlink), new FrameworkPropertyMetadata(string.Empty));
 
     /// <summary>Initializes static members of the <see cref="Hyperlink"/> class.</summary>
-    static Hyperlink() => DefaultStyleKeyProperty.OverrideMetadata(typeof(Hyperlink), new FrameworkPropertyMetadata(typeof(Hyperlink)));
+    static Hyperlink()
+    {
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(Hyperlink), new FrameworkPropertyMetadata(typeof(Hyperlink)));
+        FocusableProperty.OverrideMetadata(typeof(Hyperlink), new FrameworkPropertyMetadata(true));
+    }
 
     /// <summary>Initializes a new instance of the <see cref = "Hyperlink"/> class.</summary>
     public Hyperlink()

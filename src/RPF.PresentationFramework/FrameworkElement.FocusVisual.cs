@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Windows.Documents;
+
 namespace System.Windows;
 
 /// <summary>Provides WPF-compatible focus-visual style selection.</summary>
@@ -13,7 +15,7 @@ public partial class FrameworkElement : RPF.Presentation.IFocusVisualProvider
 #nullable restore annotations
 
     /// <summary>The sealed marker that requests lookup through <see cref="SystemParameters.FocusVisualStyleKey"/>.</summary>
-    private static readonly Style DefaultFocusVisualStyle = CreateDefaultFocusVisualStyle();
+    internal static readonly Style DefaultFocusVisualStyle = CreateDefaultFocusVisualStyle();
 
     /// <summary>Initializes framework metadata and the focus-visual property.</summary>
     static FrameworkElement()
@@ -33,7 +35,7 @@ public partial class FrameworkElement : RPF.Presentation.IFocusVisualProvider
             nameof(FocusVisualStyle),
             typeof(Style),
             typeof(FrameworkElement),
-            new FrameworkPropertyMetadata(DefaultFocusVisualStyle, static (owner, _) => ((FrameworkElement)owner).InvalidateVisual()));
+            new FrameworkPropertyMetadata(DefaultFocusVisualStyle, static (owner, _) => KeyboardNavigation.OnFocusVisualStyleChanged(owner)));
     }
 
     /// <summary>Gets or sets the style used by a separate keyboard focus cue.</summary>
@@ -56,7 +58,8 @@ public partial class FrameworkElement : RPF.Presentation.IFocusVisualProvider
     /// <returns>The cue visual, or null when the current modality or style suppresses it.</returns>
     Visual? RPF.Presentation.IFocusVisualProvider.CreateFocusVisual()
     {
-        if (!KeyboardNavigation.IsFocusVisualShown(this) || !IsKeyboardFocused || ResolveFocusVisualStyle() is not { } style)
+        // An adorner layer above the element draws the focus visual as an adorner; the renderer draws it only where there is none.
+        if (!KeyboardNavigation.IsFocusVisualShown(this) || !IsKeyboardFocused || AdornerLayer.GetAdornerLayer(this) is not null || ResolveFocusVisualStyle() is not { } style)
         {
             return null;
         }

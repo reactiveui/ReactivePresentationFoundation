@@ -42,6 +42,8 @@ public abstract partial class Selector : ItemsControl
     {
         // This inherited property is set locally at construction so that it does not bleed into nested selectors.
         SetValue(IsSelectionActivePropertyKey, false);
+        _focusEnterMainFocusScopeHandler = OnFocusEnterMainFocusScope;
+        KeyboardNavigation.Current.FocusEnterMainFocusScope += _focusEnterMainFocusScopeHandler;
     }
     /// <summary>Gets or sets the selected index, or minus one.</summary>
     public int SelectedIndex { get => (int)GetValue(SelectedIndexProperty)!; set => SetValue(SelectedIndexProperty, value); }

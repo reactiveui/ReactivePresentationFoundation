@@ -21,6 +21,9 @@ public abstract partial class Selector
         typeof(Selector),
         new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
 
+    /// <summary>Follows keyboard focus that enters the main focus scope; the navigation service holds it weakly, so the selector keeps it.</summary>
+    private readonly EventHandler _focusEnterMainFocusScopeHandler;
+
     /// <summary>Gets whether selection is active for an element.</summary>
     /// <param name="element">The element to query.</param>
     /// <returns>Whether selection is active.</returns>
@@ -130,6 +133,17 @@ public abstract partial class Selector
         if (UIElementAutomationPeer.FromElement(this) is SelectorAutomationPeer peer)
         {
             peer.RaiseSelectionEvents(e);
+        }
+    }
+
+    /// <summary>Ends the active selection when keyboard focus comes back to the main focus scope and is not within the selector.</summary>
+    /// <param name="sender">The root of the visual tree.</param>
+    /// <param name="e">The empty event data.</param>
+    private void OnFocusEnterMainFocusScope(object sender, EventArgs e)
+    {
+        if (!IsKeyboardFocusWithin)
+        {
+            ClearValue(IsSelectionActivePropertyKey);
         }
     }
 }
