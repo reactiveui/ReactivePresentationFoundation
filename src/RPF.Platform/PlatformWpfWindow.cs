@@ -429,6 +429,7 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
         }
 
         SynchronizeInputSuppression();
+        SynchronizeSystemGestureSource();
         ApplyInitialPlacementOnce();
         ApplyApplicationIcon();
         ApplyWindowIcon();
@@ -617,6 +618,7 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
         IsOpen = true;
         SynchronizeSizeConstraints();
         SynchronizeInputSuppression();
+        SynchronizeSystemGestureSource();
     }
 
     /// <summary>Gets this host's live backend identity only for its owning backend.</summary>

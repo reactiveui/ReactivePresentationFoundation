@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 using System.Windows;
 using System.Windows.Input;
-using System.Windows.Media;
 using System.Windows.Threading;
 
 namespace RPF.Presentation.Input;
@@ -45,21 +44,10 @@ public sealed partial class HostPointerProcessor
         contact.HoldCancelledMouse = false;
     }
 
-    /// <summary>Reads whether press and hold is on for the element under a contact; as WPF reads it for the tablet platform, the nearest element that sets it decides.</summary>
+    /// <summary>Reads whether press and hold is on for the element under a contact; the property inherits through framework elements, so the nearest element that sets it decides.</summary>
     /// <param name="target">The element a stylus is over, or null.</param>
     /// <returns>Whether a held contact becomes a hold and a right click.</returns>
-    private static bool IsPressAndHoldEnabled(IInputElement? target)
-    {
-        for (var current = target as DependencyObject; current is not null; current = current is ContentElement content ? MouseGeometry.ContentHost(content) : VisualTreeHelper.GetParent(current))
-        {
-            if (current.ReadValueSource(Stylus.IsPressAndHoldEnabledProperty, out _) != BaseValueSourceInternal.Default)
-            {
-                return Stylus.GetIsPressAndHoldEnabled(current);
-            }
-        }
-
-        return true;
-    }
+    private static bool IsPressAndHoldEnabled(IInputElement? target) => target is not DependencyObject element || Stylus.GetIsPressAndHoldEnabled(element);
 
     /// <summary>Raises a system gesture on the target of a stylus.</summary>
     /// <param name="contact">The contact.</param>

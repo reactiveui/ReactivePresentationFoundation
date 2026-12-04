@@ -28,10 +28,10 @@ public sealed class InkCanvasDynamicRendererTests
     /// <summary>The number of parts that are drawn for a down and two moves.</summary>
     private const int ThreeParts = 3;
 
-    /// <summary>The number of visual children of the presenter while the renderer is attached: the child and the ink of the renderer.</summary>
+    /// <summary>The number of visual children of the presenter once ink was attached: the child and the root visual of the ink, which stays as in WPF.</summary>
     private const int AttachedChildren = 2;
 
-    /// <summary>The canvas keeps its dynamic renderer among its stylus plug-ins, enabled while it collects ink, and shows its root visual above the strokes.</summary>
+    /// <summary>The canvas keeps its dynamic renderer among its stylus plug-ins, enabled while it collects ink, and shows its root visual above the strokes only then.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task TheRendererIsAPlugInThatIsAttachedWhileInkIsCollected()
@@ -42,19 +42,23 @@ public sealed class InkCanvasDynamicRendererTests
             var inPlugIns = host.Canvas.PlugIns.Contains(renderer);
             var enabled = renderer.Enabled;
             var attached = VisualTreeHelper.GetChildrenCount(host.Canvas.Presenter);
+            var shown = VisualTreeHelper.GetParent(renderer.RootVisual) is not null;
             var shared = ReferenceEquals(renderer.DrawingAttributes, host.Canvas.DefaultDrawingAttributes);
             host.Canvas.EditingMode = InkCanvasEditingMode.Select;
             var enabledInSelect = renderer.Enabled;
             var attachedInSelect = VisualTreeHelper.GetChildrenCount(host.Canvas.Presenter);
+            var shownInSelect = VisualTreeHelper.GetParent(renderer.RootVisual) is not null;
             host.Canvas.EditingMode = InkCanvasEditingMode.GestureOnly;
-            return (inPlugIns, enabled, attached, shared, enabledInSelect, attachedInSelect, enabledInGesture: renderer.Enabled);
+            return (inPlugIns, enabled, attached, shown, shared, enabledInSelect, attachedInSelect, shownInSelect, enabledInGesture: renderer.Enabled);
         });
         await Assert.That(result.inPlugIns).IsTrue();
         await Assert.That(result.enabled).IsTrue();
         await Assert.That(result.attached).IsEqualTo(AttachedChildren);
+        await Assert.That(result.shown).IsTrue();
         await Assert.That(result.shared).IsTrue();
         await Assert.That(result.enabledInSelect).IsFalse();
-        await Assert.That(result.attachedInSelect).IsEqualTo(1);
+        await Assert.That(result.attachedInSelect).IsEqualTo(AttachedChildren);
+        await Assert.That(result.shownInSelect).IsFalse();
         await Assert.That(result.enabledInGesture).IsTrue();
     }
 

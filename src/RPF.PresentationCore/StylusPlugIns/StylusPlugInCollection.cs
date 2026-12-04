@@ -27,7 +27,13 @@ public sealed class StylusPlugInCollection : Collection<StylusPlugIn>
     {
         Element.VerifyAccess();
         Validate(item);
+        var first = Count == 0;
         base.InsertItem(index, item);
+        if (first)
+        {
+            StylusPlugInRegistry.Register(this);
+        }
+
         item.Added(this);
     }
 
@@ -48,6 +54,11 @@ public sealed class StylusPlugInCollection : Collection<StylusPlugIn>
         Element.VerifyAccess();
         var removed = this[index];
         base.RemoveItem(index);
+        if (Count == 0)
+        {
+            StylusPlugInRegistry.Unregister(this);
+        }
+
         removed.Removed();
     }
 

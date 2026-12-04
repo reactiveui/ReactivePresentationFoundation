@@ -199,17 +199,12 @@ public sealed partial class HostPointerProcessor : IDisposable
         touch.ContactSize = new(Math.Max(report.ContactWidth, 0F), Math.Max(report.ContactHeight, 0F));
     }
 
-    /// <summary>Finds the element under the stylus again, unless the stylus is captured, and publishes a change.</summary>
+    /// <summary>Finds the element that the stylus input goes to again, which a capture decides, and publishes a change.</summary>
     /// <param name="contact">The contact.</param>
     /// <param name="timestamp">The time of the report.</param>
     private void UpdateOver(PointerContact contact, int timestamp)
     {
-        var stylus = contact.Stylus;
-        if (stylus.Captured is null)
-        {
-            stylus.ChangeOver(_root.InputHitTest(stylus.RootPosition) ?? _root, timestamp);
-        }
-
-        UpdatePlugInEnterLeave(contact, timestamp);
+        contact.Stylus.RefreshOver(timestamp);
+        UpdatePlugInEnterLeave(contact, timestamp, _root);
     }
 }

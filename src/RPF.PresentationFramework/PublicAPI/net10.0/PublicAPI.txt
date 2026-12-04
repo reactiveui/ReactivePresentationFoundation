@@ -6272,11 +6272,13 @@ namespace System.Windows.Controls
         public static readonly System.Windows.DependencyProperty StrokesProperty;
         public System.Windows.Ink.StrokeCollection Strokes { get; set; }
         protected override int VisualChildrenCount { get; }
+        protected override System.Windows.Size ArrangeOverride(System.Windows.Size arrangeSize) { }
         public void AttachVisuals(System.Windows.Media.Visual visual, System.Windows.Ink.DrawingAttributes drawingAttributes) { }
         public void DetachVisuals(System.Windows.Media.Visual visual) { }
+        protected override System.Windows.Media.Geometry? GetLayoutClip(System.Windows.Size layoutSlotSize) { }
         protected override System.Windows.Media.Visual GetVisualChild(int index) { }
+        protected override System.Windows.Size MeasureOverride(System.Windows.Size constraint) { }
         protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() { }
-        protected override void OnRender(System.Windows.Media.DrawingContext drawingContext) { }
     }
     [System.Windows.Localizability(System.Windows.LocalizationCategory.Ignore)]
     public sealed class ItemCollection : System.Windows.Data.CollectionView, System.Collections.IList, System.ComponentModel.ICollectionViewLiveShaping, System.ComponentModel.IEditableCollectionViewAddNewItem, System.ComponentModel.IItemProperties, System.Windows.IWeakEventListener

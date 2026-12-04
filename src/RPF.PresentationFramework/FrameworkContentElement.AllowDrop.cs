@@ -6,13 +6,14 @@ namespace System.Windows;
 /// <summary>Provides inherited drag-and-drop configuration for framework content.</summary>
 public partial class FrameworkContentElement
 {
-    /// <summary>Initializes inherited drag-and-drop metadata and tool tip class handlers.</summary>
+    /// <summary>Initializes inherited drag-and-drop and stylus metadata and tool tip class handlers.</summary>
     static FrameworkContentElement()
     {
         AllowDropProperty.OverrideMetadata(
             typeof(FrameworkContentElement),
             new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
         MS.Internal.Text.NumberSubstitutionMetadata.Register(typeof(FrameworkContentElement), NumberCultureSource.Text);
+        StylusPropertyInheritance.AddOwner(typeof(FrameworkContentElement));
         CursorQuery.Register(typeof(FrameworkContentElement));
         EventManager.RegisterClassHandler(typeof(FrameworkContentElement), ToolTipOpeningEvent, new ToolTipEventHandler(static (sender, e) => ((FrameworkContentElement)sender).OnToolTipOpening(e)));
         EventManager.RegisterClassHandler(typeof(FrameworkContentElement), ToolTipClosingEvent, new ToolTipEventHandler(static (sender, e) => ((FrameworkContentElement)sender).OnToolTipClosing(e)));

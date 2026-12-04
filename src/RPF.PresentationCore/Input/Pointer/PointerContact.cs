@@ -11,6 +11,9 @@ namespace System.Windows.Input;
 /// <param name="touch">The touch device of the contact, or null for a pen.</param>
 internal sealed class PointerContact(StylusDevice stylus, HostTouchDevice? touch)
 {
+    /// <summary>Stores the plug-in collection that the stylus is in.</summary>
+    private StylusPlugInCollection? _plugInTarget;
+
     /// <summary>Gets the stylus device of the contact.</summary>
     internal StylusDevice Stylus { get; } = stylus;
 
@@ -47,9 +50,14 @@ internal sealed class PointerContact(StylusDevice stylus, HostTouchDevice? touch
     /// <summary>Gets or sets whether the hold cancelled the left mouse press that was promoted, so the release becomes a right click.</summary>
     internal bool HoldCancelledMouse { get; set; }
 
-    /// <summary>Gets the plug-in collections the stylus entered, which are notified when it leaves them.</summary>
-    internal List<UIElement> PlugInElements { get; } = [];
-
     /// <summary>Gets the callbacks that the plug-ins asked for after the current event was processed.</summary>
     internal List<(StylusPlugIn PlugIn, object Data)> PendingProcessed { get; } = [];
+
+    /// <summary>Gets the plug-in collection that the stylus is in, which is notified when the stylus leaves it.</summary>
+    /// <returns>The collection, or null.</returns>
+    internal StylusPlugInCollection? GetPlugInTarget() => _plugInTarget;
+
+    /// <summary>Sets the plug-in collection that the stylus is in.</summary>
+    /// <param name="collection">The collection, or null when the stylus is in none.</param>
+    internal void SetPlugInTarget(StylusPlugInCollection? collection) => _plugInTarget = collection;
 }

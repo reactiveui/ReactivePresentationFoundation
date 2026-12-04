@@ -176,7 +176,7 @@ public sealed partial class HostPointerProcessor
         PromoteLeave(contact);
         stylus.ChangeCapture(null, CaptureMode.None, timestamp);
         stylus.ChangeOver(null, timestamp);
-        UpdatePlugInEnterLeave(contact, timestamp);
+        UpdatePlugInEnterLeave(contact, timestamp, null);
         stylus.SetRange(false);
     }
 

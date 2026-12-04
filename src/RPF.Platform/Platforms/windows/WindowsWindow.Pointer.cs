@@ -24,8 +24,17 @@ internal sealed partial class WindowsWindow
     /// <param name="wordParameter">The first parameter.</param>
     /// <param name="longParameter">The second parameter.</param>
     /// <returns>The message result.</returns>
-    private nint Process(nint window, uint message, nuint wordParameter, nint longParameter) =>
-        IsPointerMessage(message) ? PointerMessage(window, message, wordParameter, longParameter) : ProcessMessage(window, message, wordParameter, longParameter);
+    private nint Process(nint window, uint message, nuint wordParameter, nint longParameter)
+    {
+        if (IsPointerMessage(message))
+        {
+            return PointerMessage(window, message, wordParameter, longParameter);
+        }
+
+        return message == WindowsSystemGestureStatus.Message
+            ? SystemGestureStatusQuery(window, message, wordParameter, longParameter)
+            : ProcessMessage(window, message, wordParameter, longParameter);
+    }
 
     /// <summary>Handles a pointer message: a pen or touch contact is queued as host packets and the default procedure does not see it, so Windows does not create mouse messages for it.</summary>
     /// <param name="window">The window receiving the message.</param>

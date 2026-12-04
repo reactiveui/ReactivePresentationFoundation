@@ -45,30 +45,11 @@ public abstract partial class MouseDevice
         return false;
     }
 
-    /// <summary>Finds the element the pointer is over while the mouse is captured, as the mouse device of WPF does for the capture mode.</summary>
-    /// <param name="top">The top of the visual tree the pointer is in.</param>
-    /// <param name="topPosition">The pointer position in the coordinates of the top of the visual tree.</param>
-    /// <param name="physicallyOver">Whether the pointer is over the returned element, instead of the capture redirecting input to it.</param>
-    /// <returns>With element capture the capture element; with sub tree capture the enabled element under the pointer inside the sub tree, otherwise the capture element.</returns>
-    internal IInputElement ResolveCapturedOver(UIElement top, Point topPosition, out bool physicallyOver)
-    {
-        var captured = _captured;
-        var hit = EnabledHit(top, topPosition);
-        if (CaptureMode == CaptureMode.SubTree)
-        {
-            physicallyOver = hit is not null && IsInputDescendantOrSelf(captured, hit);
-            return physicallyOver ? hit : captured;
-        }
-
-        physicallyOver = ReferenceEquals(hit, captured);
-        return captured;
-    }
-
     /// <summary>Finds the element at a point that is enabled, or the first enabled element above the deepest one found.</summary>
     /// <param name="top">The top of the visual tree.</param>
     /// <param name="position">The position in the coordinates of the top of the visual tree.</param>
     /// <returns>The enabled element, or null when the point is over none.</returns>
-    private static IInputElement EnabledHit(UIElement top, Point position)
+    internal static IInputElement EnabledHit(UIElement top, Point position)
     {
         var current = top.InputHitTest(position) as DependencyObject;
         for (var depth = 0; current is not null && depth < MaxInputDepth; depth++)
@@ -87,6 +68,25 @@ public abstract partial class MouseDevice
         }
 
         return null;
+    }
+
+    /// <summary>Finds the element the pointer is over while the mouse is captured, as the mouse device of WPF does for the capture mode.</summary>
+    /// <param name="top">The top of the visual tree the pointer is in.</param>
+    /// <param name="topPosition">The pointer position in the coordinates of the top of the visual tree.</param>
+    /// <param name="physicallyOver">Whether the pointer is over the returned element, instead of the capture redirecting input to it.</param>
+    /// <returns>With element capture the capture element; with sub tree capture the enabled element under the pointer inside the sub tree, otherwise the capture element.</returns>
+    internal IInputElement ResolveCapturedOver(UIElement top, Point topPosition, out bool physicallyOver)
+    {
+        var captured = _captured;
+        var hit = EnabledHit(top, topPosition);
+        if (CaptureMode == CaptureMode.SubTree)
+        {
+            physicallyOver = hit is not null && IsInputDescendantOrSelf(captured, hit);
+            return physicallyOver ? hit : captured;
+        }
+
+        physicallyOver = ReferenceEquals(hit, captured);
+        return captured;
     }
 
     /// <summary>Moves the mouse over state to the element the capture redirects input to, at the last position of the pointer.</summary>

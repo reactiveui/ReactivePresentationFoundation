@@ -145,7 +145,10 @@ public partial class InkCanvas
                 StylusPlugIns.RemoveAt(previousIndex);
             }
 
-            _inkPresenter.DetachVisuals(previous.RootVisual);
+            if (_inkPresenter.ContainsAttachedVisual(previous.RootVisual))
+            {
+                _inkPresenter.DetachVisuals(previous.RootVisual);
+            }
         }
 
         _dynamicRenderer = value;

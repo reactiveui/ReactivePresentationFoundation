@@ -1,13 +1,17 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Diagnostics.CodeAnalysis;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Input.StylusPlugIns;
 
 namespace RPF.Presentation.Input;
 
-/// <summary>The delivery of stylus input to the plug-ins of the elements under the stylus, before the routed events.</summary>
+/// <summary>
+/// The delivery of stylus input to the plug-ins before the routed events. As in WPF, the plug-ins that get the input are those of one collection:
+/// the one of the captured element, or the one whose element has bounds that contain the stylus, which is not the element that a hit test reaches.
+/// </summary>
 public sealed partial class HostPointerProcessor
 {
     /// <summary>Converts stylus points between the root element and an element.</summary>
@@ -31,36 +35,30 @@ public sealed partial class HostPointerProcessor
         return result;
     }
 
-    /// <summary>Finds the elements that hold stylus plug-ins and that the stylus is over, deepest first.</summary>
-    /// <param name="chain">The elements the stylus is over, deepest first.</param>
-    /// <returns>The elements that hold plug-ins.</returns>
-    private static List<UIElement> FindPlugInElements(IReadOnlyList<DependencyObject> chain)
+    /// <summary>Finds the collection of plug-ins that the input of a stylus goes to.</summary>
+    /// <param name="stylus">The stylus device.</param>
+    /// <param name="root">The root element that the stylus reports positions in.</param>
+    /// <param name="collection">The collection, which is that of the captured element or of an ancestor of it, otherwise the one whose element contains the position.</param>
+    /// <returns>Whether a collection was found.</returns>
+    private static bool TryFindPlugInCollection(StylusDevice stylus, UIElement root, [NotNullWhen(true)] out StylusPlugInCollection? collection)
     {
-        var result = new List<UIElement>();
-        for (var index = 0; index < chain.Count; index++)
+        if (stylus.Captured is not { } captured)
         {
-            if (chain[index] is UIElement { ExistingStylusPlugIns.Count: > 0 } element)
-            {
-                result.Add(element);
-            }
+            collection = StylusPlugInRegistry.HitTest(root, stylus.RootPosition);
+            return collection is not null;
         }
 
-        return result;
+        return StylusPlugInRegistry.TryFindForElement(captured, out collection);
     }
 
     /// <summary>Delivers an enter or leave to the plug-ins of one element.</summary>
     /// <param name="stylus">The stylus device.</param>
-    /// <param name="element">The element that was entered or left.</param>
+    /// <param name="collection">The plug-ins of the element that was entered or left.</param>
     /// <param name="kind">Enter or leave.</param>
     /// <param name="timestamp">The time of the change.</param>
-    private static void NotifyEnterLeave(StylusDevice stylus, UIElement element, StylusPlugInEvent kind, int timestamp)
+    private static void NotifyEnterLeave(StylusDevice stylus, StylusPlugInCollection collection, StylusPlugInEvent kind, int timestamp)
     {
-        var collection = element.ExistingStylusPlugIns;
-        if (collection is null)
-        {
-            return;
-        }
-
+        var element = collection.Element;
         for (var index = 0; index < collection.Count; index++)
         {
             var plugIn = collection[index];
@@ -72,38 +70,39 @@ public sealed partial class HostPointerProcessor
         }
     }
 
-    /// <summary>Delivers a stylus down, move or up to the plug-ins of the elements under the stylus, which may change the points.</summary>
+    /// <summary>Delivers a stylus down, move or up to the plug-ins that the stylus is over, which may change the points.</summary>
     /// <param name="contact">The contact.</param>
     /// <param name="kind">The kind of input.</param>
     /// <param name="timestamp">The time of the input.</param>
     private static void InvokePlugIns(PointerContact contact, StylusPlugInEvent kind, int timestamp)
     {
-        var stylus = contact.Stylus;
-        var elements = FindPlugInElements(stylus.Captured is null ? stylus.OverChain : MouseGeometry.HoverChain(stylus.Captured));
-        for (var elementIndex = 0; elementIndex < elements.Count; elementIndex++)
+        var collection = contact.GetPlugInTarget();
+        if (collection is null)
         {
-            var element = elements[elementIndex];
-            var collection = element.ExistingStylusPlugIns!;
-            for (var index = 0; index < collection.Count; index++)
-            {
-                var plugIn = collection[index];
-                plugIn.InvalidateIsActiveForInput();
-                if (!plugIn.IsActiveForInput)
-                {
-                    continue;
-                }
+            return;
+        }
 
-                var raw = new RawStylusInput(stylus.Id, stylus.TabletDevice.Id, timestamp, Convert(stylus.RootPoints, element, true), collection)
-                {
-                    CurrentNotifyPlugIn = plugIn,
-                };
-                plugIn.Dispatch(kind, raw, true);
-                raw.CurrentNotifyPlugIn = null;
-                contact.PendingProcessed.AddRange(raw.CustomData);
-                if (raw.StylusPointsModified)
-                {
-                    stylus.ReplacePoints(Convert(raw.GetStylusPoints(), element, false));
-                }
+        var stylus = contact.Stylus;
+        var element = collection.Element;
+        for (var index = 0; index < collection.Count; index++)
+        {
+            var plugIn = collection[index];
+            plugIn.InvalidateIsActiveForInput();
+            if (!plugIn.IsActiveForInput)
+            {
+                continue;
+            }
+
+            var raw = new RawStylusInput(stylus.Id, stylus.TabletDevice.Id, timestamp, Convert(stylus.RootPoints, element, true), collection)
+            {
+                CurrentNotifyPlugIn = plugIn,
+            };
+            plugIn.Dispatch(kind, raw, true);
+            raw.CurrentNotifyPlugIn = null;
+            contact.PendingProcessed.AddRange(raw.CustomData);
+            if (raw.StylusPointsModified)
+            {
+                stylus.ReplacePoints(Convert(raw.GetStylusPoints(), element, false));
             }
         }
     }
@@ -126,10 +125,11 @@ public sealed partial class HostPointerProcessor
         }
     }
 
-    /// <summary>Tells the plug-ins of the elements the stylus entered or left about it.</summary>
+    /// <summary>Tells the plug-ins of the element that the stylus left, and of the one it entered, about it, when the stylus crossed bounds.</summary>
     /// <param name="contact">The contact.</param>
     /// <param name="timestamp">The time of the change.</param>
-    private static void UpdatePlugInEnterLeave(PointerContact contact, int timestamp)
+    /// <param name="root">The root element that the stylus reports positions in, or null when the stylus left the range of the tablet and is over no element.</param>
+    private static void UpdatePlugInEnterLeave(PointerContact contact, int timestamp, UIElement? root)
     {
         var stylus = contact.Stylus;
         if (stylus.RootPoints is null)
@@ -137,25 +137,23 @@ public sealed partial class HostPointerProcessor
             return;
         }
 
-        var current = FindPlugInElements(stylus.OverChain);
-        var previous = contact.PlugInElements;
-        for (var index = 0; index < previous.Count; index++)
+        StylusPlugInCollection? current = null;
+        _ = root is not null && TryFindPlugInCollection(stylus, root, out current);
+        var previous = contact.GetPlugInTarget();
+        if (ReferenceEquals(previous, current))
         {
-            if (!current.Contains(previous[index]))
-            {
-                NotifyEnterLeave(stylus, previous[index], StylusPlugInEvent.Leave, timestamp);
-            }
+            return;
         }
 
-        for (var index = 0; index < current.Count; index++)
+        if (previous is not null)
         {
-            if (!previous.Contains(current[index]))
-            {
-                NotifyEnterLeave(stylus, current[index], StylusPlugInEvent.Enter, timestamp);
-            }
+            NotifyEnterLeave(stylus, previous, StylusPlugInEvent.Leave, timestamp);
         }
 
-        previous.Clear();
-        previous.AddRange(current);
+        contact.SetPlugInTarget(current);
+        if (current is not null)
+        {
+            NotifyEnterLeave(stylus, current, StylusPlugInEvent.Enter, timestamp);
+        }
     }
 }

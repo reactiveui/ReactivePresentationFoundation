@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
+
 namespace System.Windows.Input;
 
 #nullable disable annotations
@@ -84,8 +86,8 @@ public sealed partial class StylusDevice : InputDevice
     /// <summary>Gets the tablet that provides the stylus.</summary>
     public TabletDevice TabletDevice { get; }
 
-    /// <summary>Gets the element that receives the input of the stylus: the captured element or the element under the stylus.</summary>
-    public override IInputElement Target => _captured ?? _over;
+    /// <summary>Gets the element that receives the stylus input: the element under the stylus, or the captured element or an element inside its sub tree.</summary>
+    public override IInputElement Target => _over ?? _captured;
 
     /// <summary>Captures the stylus to an element.</summary>
     /// <param name="element">The element to capture the stylus to, or null to release the capture.</param>
@@ -97,26 +99,17 @@ public sealed partial class StylusDevice : InputDevice
     /// <param name="captureMode">The capture mode.</param>
     /// <returns>Whether the capture was applied.</returns>
     /// <exception cref="ArgumentException">The element is not a UIElement, a ContentElement or a UIElement3D.</exception>
+    /// <exception cref="InvalidEnumArgumentException">The capture mode is not one of the enumeration.</exception>
     public bool Capture(IInputElement element, CaptureMode captureMode)
     {
-        if (element is null || captureMode == CaptureMode.None)
-        {
-            element = null;
-            captureMode = CaptureMode.None;
-        }
-
-        if (element is not null && element is not (UIElement or ContentElement or UIElement3D))
-        {
-            throw new ArgumentException("The element must be a UIElement, a ContentElement or a UIElement3D.", nameof(element));
-        }
-
+        captureMode = NormalizeCapture(ref element, captureMode);
         if (!IsValid || !CanCapture(element))
         {
             return false;
         }
 
         ChangeCapture(element, captureMode, Environment.TickCount);
-        if (ReferenceEquals(Mouse.Captured, _captured))
+        if (ReferenceEquals(Mouse.Captured, _captured) && Mouse.PrimaryDevice.CaptureMode == _captureMode)
         {
             return true;
         }
@@ -175,12 +168,12 @@ public sealed partial class StylusDevice : InputDevice
     /// <summary>Synchronizes the element under the stylus with the position of the stylus.</summary>
     public void Synchronize()
     {
-        if (_root is null || !_inRange || _captured is not null)
+        if (!_inRange)
         {
             return;
         }
 
-        ChangeOver(_root.InputHitTest(_rootPosition) ?? _root, Environment.TickCount);
+        RefreshOver(Environment.TickCount);
     }
 
     /// <summary>Returns the device name.</summary>

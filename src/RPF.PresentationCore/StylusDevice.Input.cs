@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
+
 namespace System.Windows.Input;
 
 #nullable disable annotations
@@ -169,8 +171,8 @@ public sealed partial class StylusDevice
 
         var previous = _captured;
         _captured = element;
-        PointerStateProperties.Set(previous, PointerStateProperties.State.StylusCaptured, false);
-        PointerStateProperties.Set(element, PointerStateProperties.State.StylusCaptured, true);
+
+        // As WPF does, IsStylusCaptureWithin is updated first, so callbacks see the more common property already changed.
         var previousChain = _captureChain;
         var currentChain = MouseGeometry.HoverChain(element);
         _captureChain = currentChain;
@@ -187,6 +189,9 @@ public sealed partial class StylusDevice
             PointerStateProperties.Set(currentChain[index], PointerStateProperties.State.StylusCaptureWithin, true);
         }
 
+        PointerStateProperties.Set(previous, PointerStateProperties.State.StylusCaptured, false);
+        PointerStateProperties.Set(element, PointerStateProperties.State.StylusCaptured, true);
+
         if (previous is not null)
         {
             _ = Stage(new(this, timestamp) { RoutedEvent = Stylus.LostStylusCaptureEvent }, previous);
@@ -197,7 +202,44 @@ public sealed partial class StylusDevice
             _ = Stage(new(this, timestamp) { RoutedEvent = Stylus.GotStylusCaptureEvent }, element);
         }
 
-        UpdateOverForCapture(timestamp);
+        if (_inRange)
+        {
+            RefreshOver(timestamp);
+        }
+    }
+
+    /// <summary>Moves the element under the stylus to the element that the stylus input goes to, at the last position of the stylus.</summary>
+    /// <param name="timestamp">The time of the change.</param>
+    internal void RefreshOver(int timestamp)
+    {
+        if (_root is null)
+        {
+            return;
+        }
+
+        ChangeOver(FindTarget(), timestamp);
+    }
+
+    /// <summary>
+    /// Finds the element that input goes to at the last position of the stylus. Without a capture it is the element under the stylus;
+    /// element capture sends all input to the captured element; sub tree capture sends it to the enabled element under the stylus
+    /// when that element is inside the captured sub tree, and to the captured element otherwise, as the mouse does.
+    /// </summary>
+    /// <returns>The element, or the root element when the stylus is over none.</returns>
+    internal IInputElement FindTarget()
+    {
+        if (_captured is null || _captureMode == CaptureMode.None)
+        {
+            return _root.InputHitTest(_rootPosition) ?? _root;
+        }
+
+        if (_captureMode != CaptureMode.SubTree)
+        {
+            return _captured;
+        }
+
+        var hit = MouseDevice.EnabledHit(_root, _rootPosition);
+        return hit is not null && MouseDevice.IsInputDescendantOrSelf(_captured, hit) ? hit : _captured;
     }
 
     /// <summary>Follows a change of the mouse capture, which is how an element that captures the mouse while handling a promoted event captures the stylus.</summary>
@@ -215,7 +257,7 @@ public sealed partial class StylusDevice
             return;
         }
 
-        ChangeCapture(captured, captured is null ? CaptureMode.None : CaptureMode.Element, timestamp);
+        ChangeCapture(captured, captured is null ? CaptureMode.None : Mouse.PrimaryDevice.CaptureMode, timestamp);
     }
 
     /// <summary>Clears the state of a stylus that is no longer part of its tablet.</summary>
@@ -227,6 +269,33 @@ public sealed partial class StylusDevice
         _isDown = false;
         _root = null;
         _points = null;
+    }
+
+    /// <summary>Validates the arguments of a capture request and turns a release into the mode that releases.</summary>
+    /// <param name="element">The element to capture to; set to null when the mode releases.</param>
+    /// <param name="captureMode">The requested mode.</param>
+    /// <returns>The mode to apply.</returns>
+    /// <exception cref="ArgumentException">The element is not a UIElement, a ContentElement or a UIElement3D.</exception>
+    /// <exception cref="InvalidEnumArgumentException">The capture mode is not one of the enumeration.</exception>
+    private static CaptureMode NormalizeCapture(ref IInputElement element, CaptureMode captureMode)
+    {
+        if (captureMode is not (CaptureMode.None or CaptureMode.Element or CaptureMode.SubTree))
+        {
+            throw new InvalidEnumArgumentException(nameof(captureMode), (int)captureMode, typeof(CaptureMode));
+        }
+
+        if (element is not null && element is not (UIElement or ContentElement or UIElement3D))
+        {
+            throw new ArgumentException("The element must be a UIElement, a ContentElement or a UIElement3D.", nameof(element));
+        }
+
+        if (element is not null && captureMode != CaptureMode.None)
+        {
+            return captureMode;
+        }
+
+        element = null;
+        return CaptureMode.None;
     }
 
     /// <summary>Checks that an element can be captured: it must be enabled and, for visual elements, visible.</summary>
@@ -260,24 +329,6 @@ public sealed partial class StylusDevice
         {
             visual3D.RaiseEvent(args);
         }
-    }
-
-    /// <summary>Moves the element under the stylus to the captured element, or back to the element under the stylus after the capture ends.</summary>
-    /// <param name="timestamp">The time of the change.</param>
-    private void UpdateOverForCapture(int timestamp)
-    {
-        if (!_inRange || _root is null)
-        {
-            return;
-        }
-
-        if (_captured is not null)
-        {
-            ChangeOver(_captured, timestamp);
-            return;
-        }
-
-        ChangeOver(_root.InputHitTest(_rootPosition) ?? _root, timestamp);
     }
 }
 

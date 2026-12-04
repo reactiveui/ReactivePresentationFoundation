@@ -43,7 +43,7 @@ public sealed partial class HostPointerProcessor
         contact.TouchReported = false;
         stylus.ChangeCapture(null, CaptureMode.None, timestamp);
         stylus.ChangeOver(null, timestamp);
-        UpdatePlugInEnterLeave(contact, timestamp);
+        UpdatePlugInEnterLeave(contact, timestamp, null);
         stylus.SetRange(false);
         _ = stylus.SetButton(StylusPointPropertyIds.TipButton, false);
     }
