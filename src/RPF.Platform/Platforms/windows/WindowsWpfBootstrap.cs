@@ -15,5 +15,6 @@ public static class WindowsWpfBootstrap
         WindowsInternetSettings.Install();
         PresentationRuntime.SpellCheckBackendFactory ??= new RPF.Platform.Windows.Spelling.WindowsSpellCheckBackendFactory();
         WindowsActiveXProvider.Install();
+        WindowsAutomation.Install();
     }
 }

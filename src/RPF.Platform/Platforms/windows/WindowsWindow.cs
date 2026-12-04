@@ -756,6 +756,7 @@ internal sealed unsafe partial class WindowsWindow : IDisposable
         Imm32.WmImeSetContext => ImeSetContext(window, message, wordParameter, longParameter),
         Imm32.WmImeRequest => ImeRequest(window, message, wordParameter, longParameter),
         Win32.WmDpiChanged => DpiChanged(longParameter),
+        UiaConstants.WmGetObject => AutomationRequested(window, message, wordParameter, longParameter),
         Win32.WmNonClientDestroy => Destroyed(window, message, wordParameter, longParameter),
         _ => Default(window, message, wordParameter, longParameter),
     };
@@ -1047,6 +1048,7 @@ internal sealed unsafe partial class WindowsWindow : IDisposable
     /// <returns>The default result.</returns>
     private nint Destroyed(nint window, uint message, nuint wordParameter, nint longParameter)
     {
+        WindowsAutomation.Bridge?.Disconnect(window);
         _ = Windows.Remove(window);
         IsOpen = false;
         Handle = 0;

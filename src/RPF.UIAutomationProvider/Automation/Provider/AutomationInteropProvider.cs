@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using RPF.UiaCore;
+
 namespace System.Windows.Automation.Provider;
 
 #nullable disable annotations
@@ -25,14 +27,16 @@ public static class AutomationInteropProvider
     private static IAutomationInteropSink _sink;
 
     /// <summary>Gets a value indicating whether any accessibility client is listening for events.</summary>
-    public static bool ClientsAreListening => Volatile.Read(ref _sink)?.ClientsAreListening == true;
+    public static bool ClientsAreListening => Volatile.Read(ref _sink)?.ClientsAreListening == true || AutomationInteropCore.Current?.ClientsAreListening == true;
 
     /// <summary>Gets the host provider for a native window: the root provider registered for the handle by a top-level window of this process.</summary>
     /// <param name="hwnd">The window handle.</param>
     /// <returns>The host provider, or <see langword="null"/> when no window of this process has the handle.</returns>
     public static IRawElementProviderSimple HostProviderFromHandle(IntPtr hwnd)
     {
-        return hwnd == IntPtr.Zero ? throw new ArgumentException("hwnd must not be IntPtr.Zero (0) or null.") : AutomationRootRegistry.FromHandle(hwnd);
+        return hwnd == IntPtr.Zero
+            ? throw new ArgumentException("hwnd must not be IntPtr.Zero (0) or null.")
+            : AutomationRootRegistry.FromHandle(hwnd) ?? AutomationInteropCore.Current?.HostProviderFromHandle(hwnd);
     }
 
     /// <summary>Answers a native request for a window's provider. Returns zero when the platform has no native request to answer.</summary>
@@ -50,7 +54,7 @@ public static class AutomationInteropProvider
         }
 
         ArgumentNullException.ThrowIfNull(el);
-        return IntPtr.Zero;
+        return AutomationInteropCore.Current?.ReturnRawElementProvider(hwnd, wParam, lParam, el) ?? IntPtr.Zero;
     }
 
     /// <summary>Raises an automation event for a provider.</summary>
@@ -64,7 +68,8 @@ public static class AutomationInteropProvider
         ArgumentNullException.ThrowIfNull(e);
         ValidateEventData(e);
         var sink = Volatile.Read(ref _sink);
-        if (sink is null)
+        var core = AutomationInteropCore.Current;
+        if (sink is null && core is null)
         {
             return;
         }
@@ -72,7 +77,8 @@ public static class AutomationInteropProvider
         var dispatched = UsesSpecializedEventPath(e) || (e is WindowClosedEventArgs && ReferenceEquals(e.EventId, eventId))
             ? e
             : new AutomationEventArgs(eventId);
-        sink.Raise(provider, dispatched);
+        sink?.Raise(provider, dispatched);
+        core?.RaiseAutomationEvent(eventId, provider, dispatched);
     }
 
     /// <summary>Raises a property changed event for a provider.</summary>
@@ -83,6 +89,7 @@ public static class AutomationInteropProvider
         ArgumentNullException.ThrowIfNull(element);
         ArgumentNullException.ThrowIfNull(e);
         Volatile.Read(ref _sink)?.Raise(element, e);
+        AutomationInteropCore.Current?.RaiseAutomationPropertyChangedEvent(element, e);
     }
 
     /// <summary>Raises a structure changed event for a provider.</summary>
@@ -93,6 +100,7 @@ public static class AutomationInteropProvider
         ArgumentNullException.ThrowIfNull(provider);
         ArgumentNullException.ThrowIfNull(e);
         Volatile.Read(ref _sink)?.Raise(provider, e);
+        AutomationInteropCore.Current?.RaiseStructureChangedEvent(provider, e);
     }
 
     /// <summary>Installs or removes the platform bridge that receives provider notifications.</summary>
