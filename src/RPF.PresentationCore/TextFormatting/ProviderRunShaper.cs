@@ -15,8 +15,9 @@ internal sealed class ProviderRunShaper : IRunShaper
     /// <inheritdoc/>
     public bool TryShape(string text, TextRunProperties properties, bool rightToLeft, in LineUnits units, List<ShapedRunData> output)
     {
+        TextShapingOptions options = new(rightToLeft, RunFeatures.Compile(properties.TypographyProperties)) { Language = RunLanguage.Of(properties) };
         if (TextServices.Measurer is not ITextGlyphProvider provider
-            || provider.ShapeGlyphs(text, properties.FontRenderingEmSize, properties.Typeface, new(rightToLeft, RunFeatures.Compile(properties.TypographyProperties))) is not { } shaped
+            || provider.ShapeGlyphs(text, properties.FontRenderingEmSize, properties.Typeface, options) is not { } shaped
             || !CoversText(shaped, text.Length))
         {
             return false;

@@ -169,6 +169,10 @@ the glyph positions of mixed-direction lines.
   to turn it on; the default typography passes none) and passed to the shaper as `TextShapingOptions.Features`: the
   renderer provider (`ITextGlyphProvider`) and a measurer that implements `ITextRunShaper` receive it. The managed font
   file shaper has no feature support and ignores it. `FontHintingEmSize` is not used.
+- `CultureInfo`: the IETF tag of the culture is passed to the shaper as `TextShapingOptions.Language` (language specific
+  glyph forms and fallback fonts), to the renderer provider and to a measurer that implements `ITextRunShaper`; the
+  invariant culture and en-US, the default culture of a text, pass none. The managed font file shaper uses the tag for
+  the font fallback only.
 - `DependentLength` is the number of characters after the end of the line that the decision to end the line looked at.
   The formatter keeps no line services dependency count, so the value is defined by its own rules: a line that ends at a
   break opportunity of the pair rules depends on the first cluster of the next line (the rules compare it with the last

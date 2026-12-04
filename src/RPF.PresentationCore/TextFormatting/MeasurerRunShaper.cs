@@ -2,6 +2,8 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using RPF.Media;
+
 namespace System.Windows.Media.TextFormatting;
 
 /// <summary>Measures text with the registered measurer when no glyphs are available; the clusters have widths but the run has no glyphs.</summary>
@@ -14,7 +16,8 @@ internal sealed class MeasurerRunShaper : IRunShaper
     public bool TryShape(string text, TextRunProperties properties, bool rightToLeft, in LineUnits units, List<ShapedRunData> output)
     {
         var features = RunFeatures.Compile(properties.TypographyProperties);
-        var clusters = TextRunServices.Shape(text, properties.FontRenderingEmSize, properties.Typeface, new(rightToLeft ? true : null, features));
+        TextShapingOptions options = new(rightToLeft ? true : null, features) { Language = RunLanguage.Of(properties) };
+        var clusters = TextRunServices.Shape(text, properties.FontRenderingEmSize, properties.Typeface, options);
         var starts = new int[clusters.Count];
         var widths = new int[clusters.Count];
         var position = 0;

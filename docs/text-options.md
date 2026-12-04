@@ -58,7 +58,7 @@ On a right-to-left line the hyphen is placed at the visual end, the left edge. A
 
 ## Open
 
-- The `FormattedText` formatter path (`MeasurerRunShaper`) measures without a language.
+- Nothing is open in code: the shapers of the text formatter pass the language of the culture of a run (see [text-formatter-lines.md](text-formatter-lines.md)).
 
 Authority: local `artifacts/verification-packages/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.dll` and companion XML; official WPF [TextOptions.cs](https://github.com/dotnet/wpf/blob/main/src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Media/TextOptions.cs) and [TextOptionsInternal.cs](https://github.com/dotnet/wpf/blob/main/src/Microsoft.DotNet.Wpf/src/PresentationCore/MS/internal/Media/TextOptionsInternal.cs), inspected through the GitHub connector. Number substitution, metrics and hyphenation follow `DynamicPropertyReader.cs`, `FrameworkElement.cs` and `Line.cs` of dotnet/wpf v11.0.0.
 
