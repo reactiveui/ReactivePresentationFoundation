@@ -33,6 +33,7 @@ internal static class PlatformWpfBootstrap
         System.Windows.Media.ImageServices.VisualDocumentWriterFactory = new SkiaVisualDocumentWriterFactory();
         Clipboard.Backend = new PlatformClipboardBackend(backend);
         RPF.Presentation.PresentationRuntime.HostFactory = new RustPresentationHostFactory(backend);
+        RPF.Presentation.HwndSourceRuntime.WindowFactory = backend is INativeHwndSourceBackend sourceBackend ? new PlatformHwndSourceWindowFactory(backend, sourceBackend) : null;
         PublishSystemMetrics(backend);
     }
 

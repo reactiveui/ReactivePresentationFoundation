@@ -330,6 +330,11 @@ namespace RPF.Presentation
     {
         public static System.Windows.Media.SolidColorBrush Create(System.Windows.Media.Color color) { }
     }
+    public static class HwndSourceRuntime
+    {
+        public static RPF.Presentation.IHwndSourceWindowFactory? WindowFactory { get; set; }
+        public static void PumpWindows() { }
+    }
     public interface IBgraBitmapPixels
     {
         bool HasBgra32Pixels { get; }
@@ -338,6 +343,32 @@ namespace RPF.Presentation
     public interface IFocusVisualProvider
     {
         System.Windows.Media.Visual? CreateFocusVisual() { }
+    }
+    public interface IHwndSourceWindow : System.IDisposable
+    {
+        int ClientHeight { get; }
+        int ClientWidth { get; }
+        double DpiScaleX { get; }
+        double DpiScaleY { get; }
+        nint Handle { get; }
+        bool SupportsWindowMessages { get; }
+        void Invalidate() { }
+        void Pump() { }
+        void Resize(int pixelWidth, int pixelHeight, bool isClientSize) { }
+        void SetBackgroundColor(System.Windows.Media.Color color) { }
+        void SetSoftwareOnly(bool softwareOnly) { }
+    }
+    public interface IHwndSourceWindowClient
+    {
+        System.Windows.Media.Visual? RootVisual { get; }
+        void OnClientSizeChanged(int pixelWidth, int pixelHeight) { }
+        bool OnDpiChanged(double oldScaleX, double oldScaleY, double newScaleX, double newScaleY, System.Windows.Rect suggestedBounds) { }
+        void OnWindowDestroyed() { }
+        nint OnWindowMessage(nint hwnd, int msg, nint wordParameter, nint longParameter, ref bool handled) { }
+    }
+    public interface IHwndSourceWindowFactory
+    {
+        RPF.Presentation.IHwndSourceWindow? Create(System.Windows.Interop.HwndSourceParameters parameters, RPF.Presentation.IHwndSourceWindowClient client) { }
     }
     public interface IInternetSettingsProvider
     {

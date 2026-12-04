@@ -23,7 +23,7 @@ internal class InertWindowBackend : INativeWindowBackend
     public int SetIconPath(ulong handle, ReadOnlySpan<byte> path) => Unavailable;
 
     /// <inheritdoc />
-    public int Poll(ulong handle, out NativeWindowState state)
+    public virtual int Poll(ulong handle, out NativeWindowState state)
     {
         state = default;
         return Unavailable;
@@ -33,13 +33,13 @@ internal class InertWindowBackend : INativeWindowBackend
     public virtual int Present(ulong handle, nint pixels, ulong count, uint width, uint height) => Unavailable;
 
     /// <inheritdoc />
-    public int Close(ulong handle) => 0;
+    public virtual int Close(ulong handle) => 0;
 
     /// <inheritdoc />
     public int SetTopmost(ulong handle, uint topmost) => Unavailable;
 
     /// <inheritdoc />
-    public int NextEvent(ulong handle, uint version, uint size, out NativeWindowEvent input)
+    public virtual int NextEvent(ulong handle, uint version, uint size, out NativeWindowEvent input)
     {
         input = default;
         return 0;
@@ -62,7 +62,7 @@ internal class InertWindowBackend : INativeWindowBackend
     public int ConfigurePopup(ulong handle, uint version, uint size, NativePopupConfiguration configuration) => Unavailable;
 
     /// <inheritdoc />
-    public int GetGeometry(ulong handle, uint version, uint size, out NativeWindowGeometry geometry)
+    public virtual int GetGeometry(ulong handle, uint version, uint size, out NativeWindowGeometry geometry)
     {
         geometry = default;
         return Unavailable;

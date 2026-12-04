@@ -241,9 +241,7 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
         get
         {
             VerifyAccess();
-            return IsOpen && _handle != 0 && _backend is IWin32WindowHandleProvider provider
-                ? provider.GetWindowHandle(_handle)
-                : IntPtr.Zero;
+            return IsOpen && _handle != 0 ? NativeHandle() : IntPtr.Zero;
         }
     }
 
@@ -609,6 +607,7 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
         var width = ConstrainedDimension(_window.Width, _window.MinWidth, _window.MaxWidth);
         var height = ConstrainedDimension(_window.Height, _window.MinHeight, _window.MaxHeight);
         _handle = CreatePreparedWindow(hidden, title, width, height, owner);
+        ApplyMessageHook();
         if (_handle == 0)
         {
             throw new InvalidOperationException("The hidden native window could not be created.");

@@ -467,7 +467,7 @@ internal sealed unsafe partial class WindowsWindow : IDisposable
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
     private static nint WindowProcedure(nint window, uint message, nuint wordParameter, nint longParameter)
     {
-        if (!Windows.TryGetValue(window, out var target))
+        if ((!Windows.TryGetValue(window, out var target) && !TryAdoptCreating(window, out target)) || target is null)
         {
             return UnsafeNativeMethods.DefWindowProc(window, message, wordParameter, longParameter);
         }

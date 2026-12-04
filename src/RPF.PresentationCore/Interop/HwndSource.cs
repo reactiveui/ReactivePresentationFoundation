@@ -1,23 +1,29 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
 using System.Windows.Input;
 using System.Windows.Media;
+using RPF.Presentation;
 
 namespace System.Windows.Interop;
 
-/// <summary>Presents WPF content in a window. This platform has no native windows, so the source owns a synthetic window handle and never receives window messages.</summary>
+/// <summary>Presents WPF content in a native window. The window is created through <see cref="HwndSourceRuntime.WindowFactory"/>; without a factory the source owns a synthetic window handle.
+/// Window message hooks are called where the platform has window messages (Windows) and are kept without being called elsewhere.</summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST1305", Justification = "WPF fixes this public API shape.")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST1472", Justification = "WPF fixes this public API shape.")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2300", Justification = "WPF fixes this public API shape.")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "WPF fixes this public API shape.")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2328", Justification = "WPF fixes this public API shape.")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "WPF fixes this public API shape.")]
-public class HwndSource : PresentationSource, IDisposable, IWin32Window, IKeyboardInputSink
+public partial class HwndSource : PresentationSource, IDisposable, IWin32Window, IKeyboardInputSink
 {
     /// <summary>Stores the distance between synthetic window handles.</summary>
     private const int HandleStep = 4;
+
+    /// <summary>The extended window style WS_EX_LAYERED.</summary>
+    private const int LayeredExtendedStyle = 0x80000;
 
     /// <summary>The message WM_CHAR.</summary>
     private const int WindowMessageChar = 0x102;
@@ -34,14 +40,29 @@ public class HwndSource : PresentationSource, IDisposable, IWin32Window, IKeyboa
     /// <summary>Stores the last synthetic window handle that was issued.</summary>
     private static long _lastHandle = 0x10000;
 
-    /// <summary>Stores the hooks that observe window messages.</summary>
-    private readonly List<HwndSourceHook> _hooks = [];
-
     /// <summary>Stores the nested keyboard input sites.</summary>
     private readonly List<IKeyboardInputSite> _childSites = [];
 
+    /// <summary>Stores the synthetic handle of a source whose window is not created by the platform.</summary>
+    private readonly nint _syntheticHandle = new(Interlocked.Add(ref _lastHandle, HandleStep));
+
+    /// <summary>Stores the hooks that observe window messages, in the order they were added.</summary>
+    private HwndSourceHook[] _hooks = [];
+
     /// <summary>Stores the composition target that renders this source.</summary>
-    private readonly HwndTarget _hwndTarget;
+    private HwndTarget? _hwndTarget;
+
+    /// <summary>Stores the native window of this source, or null when the platform creates none.</summary>
+    private IHwndSourceWindow? _nativeWindow;
+
+    /// <summary>Stores how the window sizes itself to its content.</summary>
+    private SizeToContent _sizeToContent;
+
+    /// <summary>Stores whether the window is created from the parameters, so it is closed when the source is disposed.</summary>
+    private bool _ownsWindow;
+
+    /// <summary>Stores whether the window is sized in client units.</summary>
+    private bool _adjustSizingForNonClientArea;
 
     /// <summary>Stores whether this source has been disposed.</summary>
     private bool _isDisposed;
@@ -94,16 +115,51 @@ public class HwndSource : PresentationSource, IDisposable, IWin32Window, IKeyboa
     /// <param name="parameters">The window parameters.</param>
     public HwndSource(HwndSourceParameters parameters)
     {
-        Handle = new(Interlocked.Add(ref _lastHandle, HandleStep));
-        _hwndTarget = new(Handle);
         RestoreFocusMode = parameters.RestoreFocusMode;
         AcquireHwndFocusInMenuMode = parameters.AcquireHwndFocusInMenuMode;
-        UsesPerPixelOpacity = parameters.UsesPerPixelOpacity;
+        var perPixelOpacity = parameters.UsesPerPixelOpacity || parameters.UsesPerPixelTransparency;
+        UsesPerPixelOpacity = perPixelOpacity;
+        _adjustSizingForNonClientArea = parameters.AdjustSizingForNonClientArea;
         if (parameters.HwndSourceHook is { } hook)
         {
-            _hooks.Add(hook);
+            // Upstream adds the delegates of the invocation list so that they are called in invocation order, after the hooks of AddHook.
+            var handlers = hook.GetInvocationList();
+            var added = new HwndSourceHook[handlers.Length];
+            for (var i = 0; i < handlers.Length; i++)
+            {
+                added[handlers.Length - 1 - i] = (HwndSourceHook)handlers[i];
+            }
+
+            _hooks = added;
         }
 
+        parameters.ExtendedWindowStyle = perPixelOpacity ? parameters.ExtendedWindowStyle | LayeredExtendedStyle : parameters.ExtendedWindowStyle & ~LayeredExtendedStyle;
+        if (HwndSourceRuntime.WindowFactory is { } factory)
+        {
+            _nativeWindow = CreateNativeWindow(factory, parameters);
+            _ownsWindow = _nativeWindow is not null;
+        }
+
+        _hwndTarget = new(Handle) { UsesPerPixelOpacity = perPixelOpacity };
+        if (_nativeWindow is not null)
+        {
+            _hwndTarget.AttachWindow(_nativeWindow);
+        }
+
+        if (!parameters.HasAssignedSize)
+        {
+            _sizeToContent = SizeToContent.WidthAndHeight;
+        }
+
+        AddSource();
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="HwndSource"/> class over a window that the platform already created, such as the window of a <c>Window</c>.</summary>
+    internal HwndSource()
+    {
+        RestoreFocusMode = RestoreFocusMode.Auto;
+        AcquireHwndFocusInMenuMode = DefaultAcquireHwndFocusInMenuMode;
+        _hwndTarget = new(_syntheticHandle);
         AddSource();
     }
 
@@ -133,8 +189,8 @@ public class HwndSource : PresentationSource, IDisposable, IWin32Window, IKeyboa
         {
             CheckDisposed();
             base.RootVisual = value;
-            _hwndTarget.RootVisual = value;
-            AutoResize();
+            _hwndTarget!.RootVisual = value;
+            LayoutRoot();
         }
     }
 
@@ -151,10 +207,22 @@ public class HwndSource : PresentationSource, IDisposable, IWin32Window, IKeyboa
     }
 
     /// <summary>Gets the composition target that renders this source.</summary>
-    public new HwndTarget CompositionTarget => _hwndTarget;
+    public new HwndTarget CompositionTarget => _hwndTarget!;
 
     /// <summary>Gets the window handle.</summary>
-    public IntPtr Handle { get; }
+    public IntPtr Handle
+    {
+        get
+        {
+            if (_nativeWindow is { Handle: var native } && native != IntPtr.Zero)
+            {
+                return native;
+            }
+
+            var queried = QueryNativeHandle();
+            return queried != IntPtr.Zero ? queried : _syntheticHandle;
+        }
+    }
 
     /// <summary>Gets or sets how the window sizes itself to its content.</summary>
     public SizeToContent SizeToContent
@@ -162,7 +230,7 @@ public class HwndSource : PresentationSource, IDisposable, IWin32Window, IKeyboa
         get
         {
             CheckDisposed();
-            return field;
+            return _sizeToContent;
         }
 
         set
@@ -173,14 +241,14 @@ public class HwndSource : PresentationSource, IDisposable, IWin32Window, IKeyboa
                 throw new ComponentModel.InvalidEnumArgumentException(nameof(value), (int)value, typeof(SizeToContent));
             }
 
-            if (field == value)
+            if (_sizeToContent == value)
             {
                 return;
             }
 
-            field = value;
+            _sizeToContent = value;
             SizeToContentChanged?.Invoke(this, EventArgs.Empty);
-            AutoResize();
+            LayoutRoot();
         }
     }
 
@@ -232,29 +300,63 @@ public class HwndSource : PresentationSource, IDisposable, IWin32Window, IKeyboa
         }
 
         _isDisposed = true;
-        RemoveSource();
-        _hooks.Clear();
-        _hwndTarget.Dispose();
+        ExceptionDispatchInfo? failure = null;
+        RunCleanup(RemoveSource, ref failure);
+        RunCleanup(OnSourceDisposing, ref failure);
+
+        // The window is destroyed before the hooks go, as the hooks see WM_DESTROY and WM_NCDESTROY.
+        var window = _nativeWindow;
+        _nativeWindow = null;
+        if (_ownsWindow)
+        {
+            RunCleanup(() => window?.Dispose(), ref failure);
+        }
+
+        _hooks = [];
+        try
+        {
+            _hwndTarget?.Dispose();
+        }
+        catch (Exception exception)
+        {
+            Capture(exception, ref failure);
+        }
+
         Disposed?.Invoke(this, EventArgs.Empty);
         ClearContentRenderedListeners();
         GC.SuppressFinalize(this);
+        failure?.Throw();
     }
 
-    /// <summary>Adds a hook that observes window messages.</summary>
+    /// <summary>Adds a hook that observes window messages, where the platform has them. The last added hook is called first, until one sets <c>handled</c>.</summary>
     /// <param name="hook">The hook to add.</param>
     public void AddHook(HwndSourceHook hook)
     {
         ArgumentNullException.ThrowIfNull(hook);
         CheckDisposed();
-        _hooks.Add(hook);
+        var hooks = new HwndSourceHook[_hooks.Length + 1];
+        _hooks.CopyTo(hooks, 0);
+        hooks[^1] = hook;
+        _hooks = hooks;
+        OnHooksChanged();
     }
 
-    /// <summary>Removes a hook.</summary>
+    /// <summary>Removes a hook that was added before. When it was added more than once, the last occurrence goes.</summary>
     /// <param name="hook">The hook to remove.</param>
     public void RemoveHook(HwndSourceHook hook)
     {
         ArgumentNullException.ThrowIfNull(hook);
-        _ = _hooks.Remove(hook);
+        var index = Array.LastIndexOf(_hooks, hook);
+        if (index < 0)
+        {
+            return;
+        }
+
+        var hooks = new HwndSourceHook[_hooks.Length - 1];
+        Array.Copy(_hooks, 0, hooks, 0, index);
+        Array.Copy(_hooks, index + 1, hooks, index, hooks.Length - index);
+        _hooks = hooks;
+        OnHooksChanged();
     }
 
     /// <summary>Creates a handle reference that keeps this source alive.</summary>
@@ -284,7 +386,7 @@ public class HwndSource : PresentationSource, IDisposable, IWin32Window, IKeyboa
     protected virtual void OnDpiChanged(HwndDpiChangedEventArgs e) => DpiChanged?.Invoke(this, e);
 
     /// <inheritdoc/>
-    protected override CompositionTarget GetCompositionTargetCore() => _hwndTarget;
+    protected override CompositionTarget GetCompositionTargetCore() => _hwndTarget!;
 
     /// <summary>Registers a nested keyboard input sink.</summary>
     /// <param name="sink">The sink to register.</param>
@@ -408,18 +510,6 @@ public class HwndSource : PresentationSource, IDisposable, IWin32Window, IKeyboa
         parameters.SetPosition(x, y);
         parameters.ParentWindow = parent;
         return parameters;
-    }
-
-    /// <summary>Measures the root visual and reports its size when the window sizes itself to its content.</summary>
-    private void AutoResize()
-    {
-        if (SizeToContent == SizeToContent.Manual || base.RootVisual is not UIElement root)
-        {
-            return;
-        }
-
-        root.Measure(new(double.PositiveInfinity, double.PositiveInfinity));
-        AutoResized?.Invoke(this, new(root.DesiredSize));
     }
 
     /// <summary>Throws when the source has been disposed.</summary>

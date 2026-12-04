@@ -15,7 +15,7 @@ namespace RPF.Platform
         public System.Windows.IDataObject GetDataObject() { }
         public void SetDataObject(System.Windows.IDataObject data, bool copy) { }
     }
-    public sealed class PlatformWpfWindow : RPF.Presentation.IActiveWindowHost, RPF.Presentation.ICursorWindowHost, RPF.Presentation.IDialogInputModalHost, RPF.Presentation.IDialogModalHost, RPF.Presentation.IDialogOwnerFocusHost, RPF.Presentation.IMouseCaptureWindowHost, RPF.Presentation.INativeChildWindowHost, RPF.Presentation.INativeDragSource, RPF.Presentation.IPopupWindowHost, RPF.Presentation.ITextInputWindowHost, RPF.Presentation.IWaylandDialogParentHost, RPF.Presentation.IWin32WindowHost, RPF.Presentation.IWin32WindowOwnerHost, RPF.Presentation.IWindowChromeHost, RPF.Presentation.IWindowIconHost, RPF.Presentation.IWindowPlacementHost, RPF.Presentation.IWindowResizeHost, RPF.Presentation.IWindowStateHost
+    public sealed class PlatformWpfWindow : RPF.Presentation.IActiveWindowHost, RPF.Presentation.ICursorWindowHost, RPF.Presentation.IDialogInputModalHost, RPF.Presentation.IDialogModalHost, RPF.Presentation.IDialogOwnerFocusHost, RPF.Presentation.IHwndMessageHookWindowHost, RPF.Presentation.IMouseCaptureWindowHost, RPF.Presentation.INativeChildWindowHost, RPF.Presentation.INativeDragSource, RPF.Presentation.IPopupWindowHost, RPF.Presentation.ITextInputWindowHost, RPF.Presentation.IWaylandDialogParentHost, RPF.Presentation.IWin32WindowHost, RPF.Presentation.IWin32WindowOwnerHost, RPF.Presentation.IWindowChromeHost, RPF.Presentation.IWindowIconHost, RPF.Presentation.IWindowPlacementHost, RPF.Presentation.IWindowResizeHost, RPF.Presentation.IWindowStateHost
     {
         public System.Windows.Point ClientOrigin { get; }
         public RPF.Presentation.PopupCoordinateSpace CoordinateSpace { get; }
@@ -44,6 +44,7 @@ namespace RPF.Platform
         bool RPF.Presentation.ICursorWindowHost.SetCursor(System.Windows.Input.CursorType type, byte[]? customCursor) { }
         System.IDisposable? RPF.Presentation.IDialogInputModalHost.EnterDialogInputModal() { }
         System.IDisposable? RPF.Presentation.IDialogModalHost.EnterDialogModal() { }
+        void RPF.Presentation.IHwndMessageHookWindowHost.SetMessageHook(System.Windows.Interop.HwndSourceHook? hook) { }
         void RPF.Presentation.IMouseCaptureWindowHost.ReleaseMouseCapture() { }
         bool RPF.Presentation.IMouseCaptureWindowHost.TryCaptureMouse() { }
         RPF.Presentation.NativeChildAttachResult RPF.Presentation.INativeChildWindowHost.AttachChildWindow(nint child, System.Windows.Interop.HwndSourceHook? messageHook) { }

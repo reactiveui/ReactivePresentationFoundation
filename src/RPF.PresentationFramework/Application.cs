@@ -427,6 +427,7 @@ public partial class Application : Threading.DispatcherObject
         VerifyAccess();
         PumpParkingWindow();
         CompleteDeferredAutomaticShutdown();
+        System.Windows.Interop.HwndSource.PumpNativeWindows();
         foreach (Window window in _windows.Snapshot())
         {
             if (!_shutdown)

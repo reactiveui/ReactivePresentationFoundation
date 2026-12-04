@@ -137,6 +137,7 @@ public sealed partial class PlatformWpfWindow : IWindowPlacementHost, IWindowIco
     private bool OpenNativeWindow()
     {
         _handle = CanStageShow ? CreateStagedWindow() : CreateNativeWindow();
+        ApplyMessageHook();
         if (_nativeOwner != 0)
         {
             ApplyNativeOwner();

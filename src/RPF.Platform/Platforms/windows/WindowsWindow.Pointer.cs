@@ -26,6 +26,11 @@ internal sealed partial class WindowsWindow
     /// <returns>The message result.</returns>
     private nint Process(nint window, uint message, nuint wordParameter, nint longParameter)
     {
+        if (TryHook(window, message, wordParameter, longParameter, out var hooked))
+        {
+            return hooked;
+        }
+
         if (IsPointerMessage(message))
         {
             return PointerMessage(window, message, wordParameter, longParameter);

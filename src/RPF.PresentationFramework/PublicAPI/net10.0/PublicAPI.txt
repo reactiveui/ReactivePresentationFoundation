@@ -403,6 +403,10 @@ namespace RPF.Presentation
     {
         bool IsHighContrast { get; }
     }
+    public interface IHwndMessageHookWindowHost
+    {
+        void SetMessageHook(System.Windows.Interop.HwndSourceHook? hook) { }
+    }
     public interface IJumpListBackend
     {
         void AddToRecent(System.Windows.Shell.JumpTask task) { }
