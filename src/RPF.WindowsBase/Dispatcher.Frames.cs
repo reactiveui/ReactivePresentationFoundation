@@ -66,10 +66,7 @@ public sealed partial class Dispatcher
             return;
         }
 
-        lock (gate)
-        {
-            Monitor.PulseAll(gate);
-        }
+        SignalFrameWake(gate);
     }
 
     /// <summary>Runs a nested loop while retaining the ordinary pump recursion guard.</summary>

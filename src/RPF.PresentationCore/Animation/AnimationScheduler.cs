@@ -137,7 +137,19 @@ internal sealed class AnimationScheduler
             }
         }
 
-        failure?.Throw();
+        if (failure is null)
+        {
+            return;
+        }
+
+        // A dispatcher timer is started again only after its handlers return, so start it again here: a failing callback must not stop the clocks that remain.
+        if (_clocks.Count != 0)
+        {
+            _timer.Stop();
+            _timer.Start();
+        }
+
+        failure.Throw();
     }
 
     /// <summary>Removes dead weak entries and updates the next pruning threshold.</summary>

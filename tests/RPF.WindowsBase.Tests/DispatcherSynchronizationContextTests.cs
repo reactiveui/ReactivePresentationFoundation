@@ -112,7 +112,7 @@ public sealed class DispatcherSynchronizationContextTests
         await Assert.That(order).IsEquivalentTo([1, Second], TUnit.Assertions.Enums.CollectionOrdering.Matching);
     }
 
-    /// <summary>Foreign sends preserve failures and are released by shutdown.</summary>
+    /// <summary>A foreign send goes through the legacy invoke as in WPF: a failure is routed to the dispatcher thread, not to the caller, and shutdown releases the caller without a failure.</summary>
     /// <param name="shutdown">Whether to shut down instead of executing the callback.</param>
     /// <param name="handleFailure">Whether the dispatcher handles a callback failure.</param>
     /// <returns>The asynchronous test result.</returns>
@@ -159,22 +159,35 @@ public sealed class DispatcherSynchronizationContextTests
             dispatcher.InvokeShutdown();
         }
 
-        var joined = FinishWorker(dispatcher, completed, worker);
+        var joined = FinishWorker(dispatcher, completed, worker, out var ownerFailure);
         await Assert.That(joined).IsTrue();
         await Assert.That(waiting).IsTrue();
-        if (shutdown)
+        await Assert.That(failure).IsNull();
+
+        // Only an unhandled callback failure leaves the pump, and shutdown aborts the operation before the callback runs.
+        var expectedOwnerFailure = shutdown || handleFailure ? null : expected;
+        await Assert.That(ReferenceEquals(ownerFailure, expectedOwnerFailure)).IsTrue();
+        await Assert.That(exceptionThread).IsEqualTo(shutdown ? 0 : owner);
+    }
+
+    /// <summary>Pumps the owner while the worker waits and captures a callback failure that leaves the pump on the dispatcher thread.</summary>
+    /// <param name="dispatcher">The owner-thread dispatcher.</param>
+    /// <param name="completed">The worker completion signal.</param>
+    /// <param name="worker">The caller thread.</param>
+    /// <param name="ownerFailure">The unhandled callback failure that left the pump, or null.</param>
+    /// <returns>Whether the caller exited within the timeout.</returns>
+    private static bool FinishWorker(Dispatcher dispatcher, ManualResetEventSlim completed, Thread worker, out Exception? ownerFailure)
+    {
+        ownerFailure = null;
+        try
         {
-            await Assert.That(failure).IsTypeOf<TaskCanceledException>();
+            return FinishWorker(dispatcher, completed, worker);
         }
-        else if (handleFailure)
+        catch (InvalidOperationException exception)
         {
-            await Assert.That(failure).IsNull();
-            await Assert.That(exceptionThread).IsEqualTo(owner);
-        }
-        else
-        {
-            await Assert.That(failure).IsSameReferenceAs(expected);
-            await Assert.That(exceptionThread).IsEqualTo(owner);
+            ownerFailure = exception;
+            dispatcher.InvokeShutdown();
+            return worker.Join(ThreadTimeout);
         }
     }
 

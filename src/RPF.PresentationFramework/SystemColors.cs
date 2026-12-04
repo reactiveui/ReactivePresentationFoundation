@@ -8,6 +8,14 @@ namespace System.Windows;
 /// <summary>Provides the system colors and brushes. Values follow the installed desktop palette; unsupported desktop colors use Windows light-theme defaults.</summary>
 public static class SystemColors
 {
+    /// <summary>The key that is returned while inactive selection highlight brush keys are supported.</summary>
+    private static readonly ResourceKey InactiveSelectionHighlightBrushResourceKey =
+        new SystemValueResourceKey(nameof(InactiveSelectionHighlightBrushKey), static () => InactiveSelectionHighlightBrush);
+
+    /// <summary>The key that is returned while inactive selection highlight text brush keys are supported.</summary>
+    private static readonly ResourceKey InactiveSelectionHighlightTextBrushResourceKey =
+        new SystemValueResourceKey(nameof(InactiveSelectionHighlightTextBrushKey), static () => InactiveSelectionHighlightTextBrush);
+
     /// <summary>Gets the system color named AccentColor.</summary>
     public static Color AccentColor => SystemColorPalette.GetColor(nameof(AccentColor));
 
@@ -398,13 +406,13 @@ public static class SystemColors
     /// <summary>Gets the resource key named InactiveCaptionTextColorKey.</summary>
     public static ResourceKey InactiveCaptionTextColorKey { get; } = new SystemValueResourceKey(nameof(InactiveCaptionTextColorKey), static () => InactiveCaptionTextColor);
 
-    /// <summary>Gets the resource key named InactiveSelectionHighlightBrushKey.</summary>
-    public static ResourceKey InactiveSelectionHighlightBrushKey { get; } =
-        new SystemValueResourceKey(nameof(InactiveSelectionHighlightBrushKey), static () => InactiveSelectionHighlightBrush);
+    /// <summary>Gets the resource key named InactiveSelectionHighlightBrushKey, or the control brush key when the compatibility switch turns the key off.</summary>
+    public static ResourceKey InactiveSelectionHighlightBrushKey =>
+        FrameworkCompatibilityPreferences.GetAreInactiveSelectionHighlightBrushKeysSupported() ? InactiveSelectionHighlightBrushResourceKey : ControlBrushKey;
 
-    /// <summary>Gets the resource key named InactiveSelectionHighlightTextBrushKey.</summary>
-    public static ResourceKey InactiveSelectionHighlightTextBrushKey { get; } =
-        new SystemValueResourceKey(nameof(InactiveSelectionHighlightTextBrushKey), static () => InactiveSelectionHighlightTextBrush);
+    /// <summary>Gets the resource key named InactiveSelectionHighlightTextBrushKey, or the control text brush key when the compatibility switch turns the key off.</summary>
+    public static ResourceKey InactiveSelectionHighlightTextBrushKey =>
+        FrameworkCompatibilityPreferences.GetAreInactiveSelectionHighlightBrushKeysSupported() ? InactiveSelectionHighlightTextBrushResourceKey : ControlTextBrushKey;
 
     /// <summary>Gets the resource key named InfoBrushKey.</summary>
     public static ResourceKey InfoBrushKey { get; } = new SystemValueResourceKey(nameof(InfoBrushKey), static () => InfoBrush);

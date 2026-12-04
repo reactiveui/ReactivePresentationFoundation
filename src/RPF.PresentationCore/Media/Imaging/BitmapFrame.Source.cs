@@ -198,6 +198,9 @@ public abstract partial class BitmapFrame
         }
 
         /// <inheritdoc/>
+        internal override bool CanSerializeImage() => _decoder?.CanSerializeToString == true;
+
+        /// <inheritdoc/>
         internal override string FormatImage() => _decoder?.ToString() ?? base.FormatImage();
 
         /// <inheritdoc/>

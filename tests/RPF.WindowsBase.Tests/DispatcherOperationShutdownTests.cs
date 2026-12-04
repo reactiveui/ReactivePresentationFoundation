@@ -243,7 +243,7 @@ public sealed class DispatcherOperationShutdownTests
         var observed = CaptureException(timer.Stop);
         var result = new TimerObservation(
             ReferenceEquals(first, observed),
-            PendingField.GetValue(timer) is null,
+            !ReferenceEquals(PendingField.GetValue(timer), operation),
             operation.Task.IsCanceled,
             timer.IsEnabled,
             IsRegistered(dispatcher, timer));

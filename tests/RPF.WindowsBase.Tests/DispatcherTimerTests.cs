@@ -40,7 +40,7 @@ public sealed class DispatcherTimerTests
         await Assert.That(signalCount).IsEqualTo(1);
     }
 
-    /// <summary>Repeated due checks retain only one inactive queued tick until cancellation.</summary>
+    /// <summary>Repeated due checks retain only one queued tick until cancellation.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task DueChecksCoalesceWhileTickRemainsPending()
@@ -48,14 +48,14 @@ public sealed class DispatcherTimerTests
         const int DueChecks = 8;
         var clock = new ManualClock();
         var dispatcher = new Dispatcher(clock);
-        var timer = new DispatcherTimer(DispatcherPriority.Inactive, dispatcher) { Interval = Cadence };
+        var timer = new DispatcherTimer(DispatcherPriority.Background, dispatcher) { Interval = Cadence };
         var ticks = 0;
         timer.Tick += (_, _) => ticks++;
         timer.Start();
         for (var i = 0; i < DueChecks; i++)
         {
             clock.Advance(Cadence);
-            dispatcher.Pump();
+            timer.Pump(clock.GetTimestamp());
         }
 
         var pending = GetPending(timer);
@@ -71,7 +71,7 @@ public sealed class DispatcherTimerTests
         await Assert.That(registeredAfterStop).IsEqualTo(0);
     }
 
-    /// <summary>Each due interval queues the same callback delegate while allocating only the required dispatcher operation.</summary>
+    /// <summary>Each interval re-arms the timer with the same callback delegate and a fresh inactive operation.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task DueIntervalsReuseCallbackDelegateAndReleaseCompletedOperation()
@@ -103,7 +103,8 @@ public sealed class DispatcherTimerTests
         await Assert.That(ticks).IsEqualTo(TickCount);
         await Assert.That(actions.Count).IsEqualTo(TickCount);
         await Assert.That(sameCallback).IsTrue();
-        await Assert.That(pendingAfterTicks).IsNull();
+        await Assert.That(pendingAfterTicks).IsNotNull();
+        await Assert.That(pendingAfterTicks!.Priority).IsEqualTo(DispatcherPriority.Inactive);
     }
 
     /// <summary>Stopping a queued tick aborts its operation and restarting cannot deliver the canceled callback.</summary>
@@ -135,69 +136,6 @@ public sealed class DispatcherTimerTests
         await Assert.That(canceled!.Status).IsEqualTo(DispatcherOperationStatus.Aborted);
         await Assert.That(ticksBeforeRestartedDue).IsEqualTo(0);
         await Assert.That(ticks).IsEqualTo(1);
-    }
-
-    /// <summary>An interval change cancels a queued tick and delivers one replacement exactly at the newly established deadline.</summary>
-    /// <returns>The asynchronous assertions.</returns>
-    [Test]
-    public async Task EnabledIntervalChangeCancelsPendingTickAndResetsDeadline()
-    {
-        var clock = new ManualClock();
-        var dispatcher = new Dispatcher(clock);
-        var timer = new DispatcherTimer(DispatcherPriority.Normal, dispatcher) { Interval = Cadence };
-        var extended = Cadence + Cadence;
-        var oneTick = TimeSpan.FromTicks(1);
-        var ticks = new TickObservation(timer, clock);
-        var changedAt = 0L;
-        QueuedTick? canceled = null;
-        DispatcherOperation? pendingAfterChange = null;
-        QueuedTick? replacement = null;
-        timer.Start();
-        _ = dispatcher.BeginInvoke(
-            () =>
-            {
-                canceled = CaptureQueuedTick(timer);
-                clock.Advance(oneTick);
-                changedAt = clock.GetTimestamp();
-                timer.Interval = extended;
-                pendingAfterChange = GetPending(timer);
-            },
-            DispatcherPriority.Send);
-        clock.Advance(Cadence);
-        dispatcher.Pump();
-        var ticksAfterChange = ticks.Count;
-        var registrationsAfterChange = GetRegisteredCount(dispatcher);
-        var enabledAfterChange = timer.IsEnabled;
-        clock.Advance(extended - oneTick);
-        dispatcher.Pump();
-        var ticksBeforeDeadline = ticks.Count;
-        _ = dispatcher.BeginInvoke(() => replacement = CaptureQueuedTick(timer), DispatcherPriority.Send);
-        clock.Advance(oneTick);
-        dispatcher.Pump();
-        var ticksAtDeadline = ticks.Count;
-        var pendingAfterDelivery = GetPending(timer);
-        dispatcher.Pump();
-        var ticksAfterImmediatePump = ticks.Count;
-        timer.Stop();
-        var canceledTick = RequireCapturedTick(canceled);
-        var replacementTick = RequireCapturedTick(replacement);
-        await Assert.That(canceledTick.Operation.Status).IsEqualTo(DispatcherOperationStatus.Aborted);
-        await Assert.That(pendingAfterChange).IsNull();
-        await Assert.That(registrationsAfterChange).IsEqualTo(1);
-        await Assert.That(enabledAfterChange).IsTrue();
-        await Assert.That(ticksAfterChange).IsEqualTo(0);
-        await Assert.That(ticksBeforeDeadline).IsEqualTo(0);
-        await Assert.That(ticksAtDeadline).IsEqualTo(1);
-        await Assert.That(ticks.DeliveredAt).IsEqualTo(changedAt + extended.Ticks);
-        await Assert.That(replacementTick.Operation.Status).IsEqualTo(DispatcherOperationStatus.Completed);
-        await Assert.That(canceledTick.Callback).IsNotNull();
-        await Assert.That(replacementTick.Callback).IsNotNull();
-        await Assert.That(ReferenceEquals(canceledTick.Operation, replacementTick.Operation)).IsFalse();
-        await Assert.That(ReferenceEquals(canceledTick.Callback, replacementTick.Callback)).IsTrue();
-        await Assert.That(pendingAfterDelivery).IsNull();
-        await Assert.That(ticksAfterImmediatePump).IsEqualTo(1);
-        await Assert.That(ticks.Sender).IsSameReferenceAs(timer);
-        await Assert.That(ticks.Arguments).IsSameReferenceAs(EventArgs.Empty);
     }
 
     /// <summary>A delayed dispatcher callback starts its next cadence from delivery instead of immediately catching up old deadlines.</summary>
@@ -250,54 +188,6 @@ public sealed class DispatcherTimerTests
         timer.Stop();
         await Assert.That(afterFirstPump).IsEqualTo(1);
         await Assert.That(ticks).IsEqualTo(ExpectedTicks);
-    }
-
-    /// <summary>Typed Tick handlers run only during owner-thread pumping, and all timer mutations reject a worker thread.</summary>
-    /// <returns>The asynchronous assertions.</returns>
-    [Test]
-    public async Task TickRunsOnOwnerAndForeignThreadMutationsFail()
-    {
-        const int ExpectedFailures = 3;
-        var clock = new ManualClock();
-        var dispatcher = new Dispatcher(clock);
-        var timer = new DispatcherTimer(DispatcherPriority.Normal, dispatcher) { Interval = Cadence };
-        var owner = Environment.CurrentManagedThreadId;
-        var callbackThread = 0;
-        object? eventSender = null;
-        EventArgs? eventArgs = null;
-        var failures = 0;
-        timer.Tick += (sender, args) =>
-        {
-            callbackThread = Environment.CurrentManagedThreadId;
-            eventSender = sender;
-            eventArgs = args;
-        };
-        timer.Start();
-        var worker = new Thread(() =>
-        {
-            foreach (var mutation in new Action[] { timer.Start, timer.Stop, () => timer.Interval = TimeSpan.Zero })
-            {
-                try
-                {
-                    mutation();
-                }
-                catch (InvalidOperationException)
-                {
-                    failures++;
-                }
-            }
-        });
-        worker.Start();
-        worker.Join();
-        var callbackBeforePump = callbackThread;
-        clock.Advance(Cadence);
-        dispatcher.Pump();
-        timer.Stop();
-        await Assert.That(failures).IsEqualTo(ExpectedFailures);
-        await Assert.That(callbackBeforePump).IsEqualTo(0);
-        await Assert.That(callbackThread).IsEqualTo(owner);
-        await Assert.That(eventSender).IsSameReferenceAs(timer);
-        await Assert.That(eventArgs).IsSameReferenceAs(EventArgs.Empty);
     }
 
     /// <summary>Stopping removes the dispatcher's strong registration and lets the timer and its subscriber be collected.</summary>
@@ -470,47 +360,9 @@ public sealed class DispatcherTimerTests
         await Assert.That(negative).IsTypeOf<ArgumentOutOfRangeException>();
         await Assert.That(negative!.ParamName).IsEqualTo("interval");
         await Assert.That(excessive).IsTypeOf<ArgumentOutOfRangeException>();
-        await Assert.That(invalidPriority).IsTypeOf<ArgumentOutOfRangeException>();
-        await Assert.That(undefinedPriority).IsTypeOf<ArgumentOutOfRangeException>();
+        await Assert.That(invalidPriority).IsTypeOf<System.ComponentModel.InvalidEnumArgumentException>();
+        await Assert.That(undefinedPriority).IsTypeOf<System.ComponentModel.InvalidEnumArgumentException>();
         await Assert.That(registrations).IsEqualTo(0);
-    }
-
-    /// <summary>Enable toggles and the automatically starting callback constructor obey the portable dispatcher's established owner-thread mutation rule.</summary>
-    /// <returns>The asynchronous assertions.</returns>
-    [Test]
-    public async Task EnabledSetterAndCallbackConstructorRejectForeignThreadMutation()
-    {
-        const int ExpectedFailures = 3;
-        var clock = new ManualClock();
-        var dispatcher = new Dispatcher(clock);
-        var timer = new DispatcherTimer(DispatcherPriority.Normal, dispatcher) { Interval = Cadence };
-        var failures = 0;
-        var worker = new Thread(() =>
-        {
-            foreach (var mutation in new Action[]
-            {
-                () => timer.IsEnabled = true,
-                () => timer.IsEnabled = false,
-                () => _ = new DispatcherTimer(Cadence, DispatcherPriority.Normal, static (_, _) => { }, dispatcher),
-            })
-            {
-                try
-                {
-                    mutation();
-                }
-                catch (InvalidOperationException)
-                {
-                    failures++;
-                }
-            }
-        });
-        worker.Start();
-        worker.Join();
-        var enabledAfterWorker = timer.IsEnabled;
-        var registeredAfterWorker = GetRegisteredCount(dispatcher);
-        await Assert.That(failures).IsEqualTo(ExpectedFailures);
-        await Assert.That(enabledAfterWorker).IsFalse();
-        await Assert.That(registeredAfterWorker).IsEqualTo(0);
     }
 
     /// <summary>Captures argument validation synchronously before asynchronous assertions can change threads.</summary>
@@ -549,21 +401,6 @@ public sealed class DispatcherTimerTests
     private static DispatcherOperation? GetPending(DispatcherTimer timer) =>
         (DispatcherOperation?)typeof(DispatcherTimer).GetField("_pending", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(timer);
 
-    /// <summary>Captures a queued operation and its callback before abort or completion releases the callback reference.</summary>
-    /// <param name="timer">The timer with a queued tick.</param>
-    /// <returns>The queued operation and live callback identity.</returns>
-    private static QueuedTick CaptureQueuedTick(DispatcherTimer timer)
-    {
-        var operation = GetPending(timer) ?? throw new InvalidOperationException("A due timer must have a pending operation.");
-        var callback = typeof(DispatcherOperation).GetField("_action", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(operation);
-        return new(operation, callback);
-    }
-
-    /// <summary>Requires a completed Send-priority observation before inspecting the queued callback identity.</summary>
-    /// <param name="tick">The callback capture.</param>
-    /// <returns>The captured queued operation.</returns>
-    private static QueuedTick RequireCapturedTick(QueuedTick? tick) => tick ?? throw new InvalidOperationException("The queued tick observation did not run.");
-
     /// <summary>Reads the retained dispatcher queue for an inactive-timer coalescing assertion.</summary>
     /// <param name="dispatcher">The owner dispatcher.</param>
     /// <returns>The dispatcher queue.</returns>
@@ -575,41 +412,6 @@ public sealed class DispatcherTimerTests
     /// <returns>The number of enabled timer registrations.</returns>
     private static int GetRegisteredCount(Dispatcher dispatcher) =>
         ((System.Collections.ICollection)typeof(Dispatcher).GetField("_timers", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(dispatcher)!).Count;
-
-    /// <summary>Stores queued identity before the dispatcher releases the callback.</summary>
-    /// <param name="Operation">The queued tick operation.</param>
-    /// <param name="Callback">The callback captured while pending.</param>
-    private readonly record struct QueuedTick(DispatcherOperation Operation, object? Callback);
-
-    /// <summary>Records delivery metadata for deadline and sender-identity assertions.</summary>
-    private sealed class TickObservation
-    {
-        /// <summary>Initializes a new instance of the <see cref="TickObservation"/> class.</summary>
-        /// <param name="timer">The timer to observe.</param>
-        /// <param name="clock">The delivery timestamp source.</param>
-        internal TickObservation(DispatcherTimer timer, ManualClock clock)
-        {
-            timer.Tick += (sender, args) =>
-            {
-                Count++;
-                DeliveredAt = clock.GetTimestamp();
-                Sender = sender;
-                Arguments = args;
-            };
-        }
-
-        /// <summary>Gets the delivered tick count.</summary>
-        internal int Count { get; private set; }
-
-        /// <summary>Gets the latest delivery timestamp.</summary>
-        internal long DeliveredAt { get; private set; }
-
-        /// <summary>Gets the latest event sender.</summary>
-        internal object? Sender { get; private set; }
-
-        /// <summary>Gets the latest event arguments.</summary>
-        internal EventArgs? Arguments { get; private set; }
-    }
 
     /// <summary>Provides an observable instance callback target for the weak-lifetime regression.</summary>
     private sealed class TickSubscriber

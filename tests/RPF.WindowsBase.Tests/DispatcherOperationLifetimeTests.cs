@@ -44,7 +44,7 @@ public sealed class DispatcherOperationLifetimeTests
         await Assert.That(secondAbort).IsFalse();
     }
 
-    /// <summary>Stopping a due inactive timer releases the timer and its Tick subscriber while the live dispatcher still retains the canceled operation.</summary>
+    /// <summary>Stopping a due inactive timer releases the timer and its Tick subscriber and the dispatcher drops the canceled operation.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task StoppedInactiveTimerReleasesQueuedTickSubscriber()
@@ -61,7 +61,7 @@ public sealed class DispatcherOperationLifetimeTests
         GC.KeepAlive(dispatcher);
         await Assert.That(timerAlive).IsFalse();
         await Assert.That(subscriberAlive).IsFalse();
-        await Assert.That(queuedBeforePump).IsEqualTo(1);
+        await Assert.That(queuedBeforePump).IsEqualTo(0);
         await Assert.That(queuedAfterPump).IsEqualTo(0);
     }
 
@@ -217,7 +217,7 @@ public sealed class DispatcherOperationLifetimeTests
     private static (WeakReference<DispatcherTimer> Timer, WeakReference<CallbackTarget> Subscriber) CreateStoppedInactiveTimer(Dispatcher dispatcher, ManualClock clock)
     {
         var subscriber = new CallbackTarget(false);
-        var timer = new DispatcherTimer(DispatcherPriority.Inactive, dispatcher) { Interval = TimeSpan.FromMilliseconds(CadenceMilliseconds) };
+        var timer = new DispatcherTimer(DispatcherPriority.Background, dispatcher) { Interval = TimeSpan.FromMilliseconds(CadenceMilliseconds) };
         timer.Tick += subscriber.OnTick;
         timer.Start();
         clock.Advance(CadenceMilliseconds);

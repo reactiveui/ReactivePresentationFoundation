@@ -1831,6 +1831,7 @@ namespace System.Windows
         Inherit = 2,
     }
     [System.ComponentModel.TypeConverter("System.Windows.Markup.RoutedEventConverter, PresentationFramework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, Custom=null")]
+    [System.Windows.Markup.ValueSerializer("System.Windows.Markup.RoutedEventValueSerializer, PresentationFramework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, Custom=null")]
     public sealed class RoutedEvent
     {
         public RoutedEvent(string name, System.Windows.RoutingStrategy routingStrategy = Bubble) { }
@@ -4844,6 +4845,7 @@ namespace System.Windows.Input
         None = 1,
     }
     [System.ComponentModel.TypeConverter("System.Windows.Input.CommandConverter, PresentationFramework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, Custom=null")]
+    [System.Windows.Markup.ValueSerializer("System.Windows.Input.CommandValueSerializer, PresentationFramework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, Custom=null")]
     public class RoutedCommand : System.Windows.Input.ICommand
     {
         public RoutedCommand() { }

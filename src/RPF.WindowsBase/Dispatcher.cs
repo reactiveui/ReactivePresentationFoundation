@@ -399,28 +399,34 @@ public sealed partial class Dispatcher
         return operation;
     }
 
-    /// <summary>Registers an enabled timer.</summary>
+    /// <summary>Registers an enabled timer from any thread; a finished dispatcher ignores the registration.</summary>
     /// <param name="timer">The timer.</param>
     internal void Register(DispatcherTimer timer)
     {
-        VerifyAccess();
         lock (_gate)
         {
-            if (_shutdownFinished)
+            if (!_shutdownFinished)
             {
-                throw new InvalidOperationException(ShutdownMessage);
+                _timers.Add(timer);
+                _timerSnapshot = null;
             }
-
-            _timers.Add(timer);
-            _timerSnapshot = null;
         }
     }
 
-    /// <summary>Removes a stopped timer.</summary>
+    /// <summary>Removes an aborted operation from the ready queue so that it does not outlive its owner.</summary>
+    /// <param name="operation">The aborted operation.</param>
+    internal void RemoveAbortedOperation(DispatcherOperation operation)
+    {
+        lock (_gate)
+        {
+            _ = _queue.Remove(operation, out _, out _, ReferenceEqualityComparer.Instance);
+        }
+    }
+
+    /// <summary>Removes a stopped timer; any thread may call it.</summary>
     /// <param name="timer">The timer.</param>
     internal void Unregister(DispatcherTimer timer)
     {
-        VerifyAccess();
         lock (_gate)
         {
             for (var index = _timers.Count - 1; index >= 0; index--)

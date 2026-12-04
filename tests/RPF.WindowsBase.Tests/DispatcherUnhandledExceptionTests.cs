@@ -14,9 +14,6 @@ public sealed class DispatcherUnhandledExceptionTests
     /// <summary>Defines the deterministic timer cadence in milliseconds.</summary>
     private const int TickMilliseconds = 20;
 
-    /// <summary>Defines the expected timer failure count after two due intervals.</summary>
-    private const int ExpectedTicks = 2;
-
     /// <summary>Legacy failures reach both events and propagate when no handler accepts them.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -150,10 +147,10 @@ public sealed class DispatcherUnhandledExceptionTests
         await Assert.That(async () => await operation.Task).Throws<InvalidOperationException>();
     }
 
-    /// <summary>Handled timer failures are observable on every due interval and keep recurring.</summary>
+    /// <summary>A handled timer failure is published once, and the timer stays enabled but is not started again: WPF restarts a timer only after its Tick handlers return.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task TimerFailuresAreObservableAndDoNotPreventRearming()
+    public async Task HandledTimerFailureIsPublishedAndTheTimerIsNotRestarted()
     {
         var time = new ManualTime();
         var dispatcher = new Dispatcher(time);
@@ -179,10 +176,9 @@ public sealed class DispatcherUnhandledExceptionTests
         var enabled = timer.IsEnabled;
         timer.Stop();
         dispatcher.InvokeShutdown();
-        await Assert.That(ticks).IsEqualTo(ExpectedTicks);
-        await Assert.That(published.Count).IsEqualTo(ExpectedTicks);
+        await Assert.That(ticks).IsEqualTo(1);
+        await Assert.That(published.Count).IsEqualTo(1);
         await Assert.That(ReferenceEquals(published[0], expected)).IsTrue();
-        await Assert.That(ReferenceEquals(published[1], expected)).IsTrue();
         await Assert.That(enabled).IsTrue();
     }
 

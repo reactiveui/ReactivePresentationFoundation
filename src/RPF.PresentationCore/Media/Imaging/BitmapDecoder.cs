@@ -162,6 +162,9 @@ public abstract partial class BitmapDecoder : DispatcherObject
     /// <summary>Gets the global thumbnail image.</summary>
     public virtual BitmapSource? Thumbnail => GetContainer().HasNoDecoderThumbnail ? null : GetUnavailableValue<BitmapSource>(nameof(Thumbnail));
 
+    /// <summary>Gets whether the decoder was created from a URI, so that its frames can be written back as that URI.</summary>
+    internal bool CanSerializeToString => (_sourceUri ?? _container?.SourceUri) is not null;
+
     /// <summary>Creates a decoder from the remaining bytes of a caller-owned stream.</summary>
     /// <param name="bitmapStream">The readable encoded image stream, which remains open.</param>
     /// <param name="createOptions">The bitmap creation options.</param>

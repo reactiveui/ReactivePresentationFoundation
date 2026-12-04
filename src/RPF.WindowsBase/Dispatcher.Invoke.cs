@@ -44,7 +44,7 @@ public sealed partial class Dispatcher
         timeout = ValidateInvocation(callback, priority, timeout);
         if (CheckAccess() && priority == DispatcherPriority.Send && !cancellationToken.IsCancellationRequested)
         {
-            callback();
+            InvokeSendFastPath(callback);
             return;
         }
 
@@ -99,12 +99,44 @@ public sealed partial class Dispatcher
         timeout = ValidateInvocation(callback, priority, timeout);
         if (CheckAccess() && priority == DispatcherPriority.Send && !cancellationToken.IsCancellationRequested)
         {
-            return callback();
+            return InvokeSendFastPath(callback);
         }
 
         var operation = new DispatcherOperation<TResult>(this, callback, priority);
         InvokeOperation(operation, timeout, throwOnTimeout: true, cancellationToken);
         return operation.Task.GetAwaiter().GetResult();
+    }
+
+    /// <summary>Runs an owner-thread send-priority callback directly under the operation synchronization context.</summary>
+    /// <param name="callback">The callback.</param>
+    private void InvokeSendFastPath(Action callback)
+    {
+        var previous = EnterOperationSynchronizationContext(DispatcherPriority.Send);
+        try
+        {
+            callback();
+        }
+        finally
+        {
+            SynchronizationContext.SetSynchronizationContext(previous);
+        }
+    }
+
+    /// <summary>Runs an owner-thread send-priority function directly under the operation synchronization context.</summary>
+    /// <typeparam name="TResult">The callback result type.</typeparam>
+    /// <param name="callback">The callback.</param>
+    /// <returns>The callback result.</returns>
+    private TResult InvokeSendFastPath<TResult>(Func<TResult> callback)
+    {
+        var previous = EnterOperationSynchronizationContext(DispatcherPriority.Send);
+        try
+        {
+            return callback();
+        }
+        finally
+        {
+            SynchronizationContext.SetSynchronizationContext(previous);
+        }
     }
 
     /// <summary>Validates arguments before publishing work or invoking a callback.</summary>

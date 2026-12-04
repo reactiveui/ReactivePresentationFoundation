@@ -86,5 +86,5 @@ public class MouseActionConverter : TypeConverter
     /// <summary>Determines whether the action is in the defined enumeration range.</summary>
     /// <param name="mouseAction">The mouse action.</param>
     /// <returns>Whether the action is defined.</returns>
-    internal static bool IsDefinedMouseAction(MouseAction mouseAction) => mouseAction <= MouseAction.MiddleDoubleClick;
+    internal static bool IsDefinedMouseAction(MouseAction mouseAction) => mouseAction is >= MouseAction.None and <= MouseAction.MiddleDoubleClick;
 }

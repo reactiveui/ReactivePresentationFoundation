@@ -265,10 +265,10 @@ public sealed class DispatcherSequencerTests
         await Assert.That(timer.IsEnabled).IsFalse();
     }
 
-    /// <summary>Rejects restarting timers after shutdown and aborts queued ticks.</summary>
+    /// <summary>Aborts queued ticks at shutdown; starting a timer afterwards does not throw and never ticks.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]
-    public async Task TimerShutdownRejectsRestartAndCancelsQueuedTick()
+    public async Task TimerShutdownCancelsQueuedTickAndRestartNeverTicks()
     {
         var dispatcher = new Dispatcher();
         var timer = new DispatcherTimer(DispatcherPriority.Background, dispatcher);
@@ -299,7 +299,7 @@ public sealed class DispatcherSequencerTests
         }
 
         await Assert.That(ticks).IsEqualTo(0);
-        await Assert.That(restartError).IsTypeOf<InvalidOperationException>();
+        await Assert.That(restartError).IsNull();
         await Assert.That(intervalError).IsTypeOf<ArgumentOutOfRangeException>();
     }
 
@@ -382,7 +382,7 @@ public sealed class DispatcherSequencerTests
         await Assert.That(() => sequencer.Schedule(null!)).Throws<ArgumentNullException>();
         await Assert.That(() => sequencer.Schedule(null!, 0)).Throws<ArgumentNullException>();
         await Assert.That(static () => new DispatcherTimer(DispatcherPriority.Normal, null!)).Throws<ArgumentNullException>();
-        await Assert.That(() => new DispatcherTimer(InvalidPriority, dispatcher)).Throws<ArgumentOutOfRangeException>();
+        await Assert.That(() => new DispatcherTimer(InvalidPriority, dispatcher)).Throws<System.ComponentModel.InvalidEnumArgumentException>();
         await Assert.That(static () => new DispatcherSynchronizationContext(null!)).Throws<ArgumentNullException>();
         await Assert.That(() => context.Post(null!, null)).Throws<ArgumentNullException>();
         await Assert.That(() => context.Send(null!, null)).Throws<ArgumentNullException>();

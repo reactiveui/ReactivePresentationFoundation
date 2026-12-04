@@ -275,7 +275,7 @@ public partial class DispatcherOperation
         {
             // Winning the status transition guarantees cancellation cannot claim this callback.
             Dispatcher.ExistingHooks?.RaiseStarted(this);
-            result = InvokeDelegateCore();
+            result = InvokeInOperationContext();
         }
         catch (Exception exception)
         {
@@ -356,6 +356,21 @@ public partial class DispatcherOperation
         System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
     }
 
+    /// <summary>Runs the callback with the dispatcher synchronization context that the compatibility switches select.</summary>
+    /// <returns>The callback result.</returns>
+    private object? InvokeInOperationContext()
+    {
+        var previous = Dispatcher.EnterOperationSynchronizationContext(Priority);
+        try
+        {
+            return InvokeDelegateCore();
+        }
+        finally
+        {
+            SynchronizationContext.SetSynchronizationContext(previous);
+        }
+    }
+
     /// <summary>Completes a failure and observes internally owned tasks without changing their outcome.</summary>
     /// <param name="exception">The callback failure.</param>
     private void CompleteFailure(Exception exception)
@@ -382,7 +397,12 @@ public partial class DispatcherOperation
 
         _ = Interlocked.Exchange(ref _action, null);
         UnregisterCancellation();
-        Dispatcher.WakePresentationLoop();
+
+        // An inactive operation never runs, so abandoning it leaves no work for the loop to find.
+        if (Priority != DispatcherPriority.Inactive)
+        {
+            Dispatcher.WakePresentationLoop();
+        }
 
         CompleteCanceled(cancellationToken);
         Exception? failure = null;

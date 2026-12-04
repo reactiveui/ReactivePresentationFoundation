@@ -44,18 +44,18 @@ public sealed class ImageSourceConversionTests
         {
             var uri = new Uri(path);
             ImageSourceConverter converter = new();
-            var image = (BitmapImage)converter.ConvertFrom(uri)!;
+            var image = (BitmapFrame)converter.ConvertFrom(uri)!;
             ImageSourceValueSerializer serializer = new();
-            await Assert.That(image.ToString(CultureInfo.InvariantCulture)).IsEqualTo(uri.ToString());
+            await Assert.That(image.Decoder!.ToString()).IsEqualTo(uri.ToString());
             await Assert.That(serializer.CanConvertToString(image, null!)).IsTrue();
             var text = serializer.ConvertToString(image, null!);
-            var roundtrip = (BitmapImage)serializer.ConvertFromString(text, null!);
+            var roundtrip = (BitmapFrame)serializer.ConvertFromString(text, null!);
             await Assert.That(roundtrip.PixelWidth).IsEqualTo(1);
             await Assert.That(converter.ConvertToInvariantString(image)).IsEqualTo(text);
             await Assert.That(serializer.CanConvertToString(new DrawingImage(), null!)).IsFalse();
             UriDescriptorContext context = new(image, new Uri(uri, "."));
-            var relative = (BitmapImage)converter.ConvertFrom(context, CultureInfo.InvariantCulture, Path.GetFileName(path))!;
-            await Assert.That(relative.UriSource).IsEqualTo(uri);
+            var relative = (BitmapFrame)converter.ConvertFrom(context, CultureInfo.InvariantCulture, Path.GetFileName(path))!;
+            await Assert.That(relative.Decoder!.ToString()).IsEqualTo(uri.ToString());
             await Assert.That(converter.CanConvertTo(context, typeof(string))).IsTrue();
             UriDescriptorContext drawingContext = new(new DrawingImage(), context.BaseUri);
             await Assert.That(converter.CanConvertTo(drawingContext, typeof(string))).IsFalse();

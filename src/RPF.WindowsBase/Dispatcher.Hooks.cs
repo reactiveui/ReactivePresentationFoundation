@@ -58,7 +58,12 @@ public sealed partial class Dispatcher
 
         if (accepted)
         {
-            WakePresentationLoop();
+            // An inactive operation cannot run until it is promoted, and the promotion wakes the loop.
+            if (operation.Priority != DispatcherPriority.Inactive)
+            {
+                WakePresentationLoop();
+            }
+
             try
             {
                 operation.PublishHooks(abortedBeforePublication);

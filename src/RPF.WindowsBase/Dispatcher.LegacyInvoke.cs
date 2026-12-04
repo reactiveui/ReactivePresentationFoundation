@@ -147,6 +147,7 @@ public sealed partial class Dispatcher
 
         if (CheckAccess() && priority == DispatcherPriority.Send)
         {
+            var previous = EnterOperationSynchronizationContext(priority);
             try
             {
                 return InvokeLegacyDelegate(method, args);
@@ -155,6 +156,10 @@ public sealed partial class Dispatcher
             {
                 HandleUnhandledException(exception);
                 return null;
+            }
+            finally
+            {
+                SynchronizationContext.SetSynchronizationContext(previous);
             }
         }
 

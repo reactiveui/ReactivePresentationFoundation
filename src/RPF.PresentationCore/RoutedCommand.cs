@@ -5,6 +5,7 @@ namespace System.Windows.Input;
 
 /// <summary>Routes command eligibility and execution through an input target's ancestors.</summary>
 [System.ComponentModel.TypeConverter("System.Windows.Input.CommandConverter, PresentationFramework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, Custom=null")]
+[System.Windows.Markup.ValueSerializer("System.Windows.Input.CommandValueSerializer, PresentationFramework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, Custom=null")]
 public class RoutedCommand : ICommand
 {
     /// <summary>Stores the command's lazily requested default gestures.</summary>

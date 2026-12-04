@@ -44,7 +44,7 @@ public sealed class DispatcherPriorityTests
     {
         var dispatcher = new Dispatcher();
         await Assert.That(() => dispatcher.BeginInvoke(static () => { }, priority)).Throws<ArgumentOutOfRangeException>();
-        await Assert.That(() => new DispatcherTimer(priority, dispatcher)).Throws<ArgumentOutOfRangeException>();
+        await Assert.That(() => new DispatcherTimer(priority, dispatcher)).Throws<System.ComponentModel.InvalidEnumArgumentException>();
         await Assert.That(() => new DispatcherSequencer(dispatcher, priority)).Throws<ArgumentOutOfRangeException>();
     }
 }

@@ -81,11 +81,15 @@ public sealed class SmallPresentationFrameworkTypesTests
         await Assert.That(DesignerProperties.GetIsInDesignMode(border)).IsTrue();
     }
 
-    /// <summary>The compatibility switches have their defaults and accept new values.</summary>
+    /// <summary>The compatibility switches have their defaults and accept new values until the framework has read one.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
+    [NotInParallel]
     public async Task CompatibilitySwitchesHaveDefaultsAndAcceptValues()
     {
+        // Reading a switch seals them all, so clear the seal that earlier tests may have caused.
+        var seal = typeof(FrameworkCompatibilityPreferences).GetField("_isSealed", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
+        seal.SetValue(null, false);
         var keys = FrameworkCompatibilityPreferences.AreInactiveSelectionHighlightBrushKeysSupported;
         var keepSynchronized = FrameworkCompatibilityPreferences.KeepTextBoxDisplaySynchronizedWithTextProperty;
         var throwOnFailure = FrameworkCompatibilityPreferences.ShouldThrowOnCopyOrCutFailure;
@@ -100,6 +104,7 @@ public sealed class SmallPresentationFrameworkTypesTests
         }
         finally
         {
+            seal.SetValue(null, false);
             FrameworkCompatibilityPreferences.AreInactiveSelectionHighlightBrushKeysSupported = keys;
             FrameworkCompatibilityPreferences.KeepTextBoxDisplaySynchronizedWithTextProperty = keepSynchronized;
             FrameworkCompatibilityPreferences.ShouldThrowOnCopyOrCutFailure = throwOnFailure;

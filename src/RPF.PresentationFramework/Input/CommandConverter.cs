@@ -48,7 +48,7 @@ public sealed partial class CommandConverter : TypeConverter
             text = text[(separator + 1)..];
         }
 
-        var command = GetKnownCommand(text, owner) ?? GetControlCommand(owner, text) ?? GetCustomCommand(owner, text);
+        var command = ConvertFromHelper(owner, text);
         if (command is not null)
         {
             return command;
@@ -72,9 +72,23 @@ public sealed partial class CommandConverter : TypeConverter
     /// <summary>Identifies the five standard command owners.</summary>
     /// <param name="owner">The command owner.</param>
     /// <returns>Whether the owner exposes standard commands.</returns>
-    private static bool IsKnownType(Type owner) =>
+    internal static bool IsKnownType(Type owner) =>
         owner == typeof(ApplicationCommands) || owner == typeof(NavigationCommands) ||
         owner == typeof(ComponentCommands) || owner == typeof(EditingCommands) || owner == typeof(MediaCommands);
+
+    /// <summary>Finds a command by the name that follows the last dot of its text and the optional owner type that precedes it.</summary>
+    /// <param name="owner">The resolved owner type, or null when the text names a standard command.</param>
+    /// <param name="name">The command name, or for an owner type that is not a standard owner the name of its static member.</param>
+    /// <returns>The command, or null when none is found.</returns>
+    internal static ICommand ConvertFromHelper(Type owner, string name) =>
+        GetKnownCommand(name, owner) ?? GetControlCommand(owner, name) ?? GetCustomCommand(owner, name);
+
+    /// <summary>Reports whether an owner type declares a public static property or field of the given name that holds a command.</summary>
+    /// <param name="owner">The owner type.</param>
+    /// <param name="memberName">The member name.</param>
+    /// <returns>Whether such a member is declared.</returns>
+    internal static bool HasCommandMember(Type owner, string memberName) =>
+        RPF.XamlStaticMemberRegistry.GetCommandProperty(owner, memberName) is not null || RPF.XamlStaticMemberRegistry.GetCommandField(owner, memberName) is not null;
 
     /// <summary>Finds a standard command in WPF precedence order without reflection.</summary>
     /// <param name="name">The command name.</param>
