@@ -245,34 +245,19 @@ namespace System.Windows.Interop
         protected override Size MeasureOverride(Size constraint) => MeasureChild(constraint);
     }
 
-    /// <summary>Provides the WPF ActiveX-host identity for portable browser composition.</summary>
-    public class ActiveXHost : HwndHost
+    /// <summary>
+    /// The members of <see cref="ActiveXHost"/> whose WPF parameter names the analyzers cannot accept. They only forward to the implementation in
+    /// src/RPF.PresentationFramework/Interop/ActiveXHost*.cs.
+    /// </summary>
+    public partial class ActiveXHost
     {
-        internal ActiveXHost() { }
-        /// <summary>Gets whether this host has been disposed.</summary>
-        protected bool IsDisposed => HostIsDisposed;
-        /// <summary>Responds to a dependency property value change.</summary>
-        /// <param name="e">The property change data.</param>
-        protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e) => base.OnPropertyChanged(e);
-        /// <summary>Creates the native child window for this ActiveX host.</summary>
-        /// <param name="hwndParent">The handle of the parent window.</param>
-        /// <returns>The handle of the created child window.</returns>
-        protected override System.Runtime.InteropServices.HandleRef BuildWindowCore(System.Runtime.InteropServices.HandleRef hwndParent) => throw new PlatformNotSupportedException("ActiveX hosting requires a Windows COM backend.");
-        /// <summary>Destroys the native child window for this ActiveX host.</summary>
-        /// <param name="hwnd">The handle of the child window to destroy.</param>
-        protected override void DestroyWindowCore(System.Runtime.InteropServices.HandleRef hwnd) => throw new PlatformNotSupportedException("ActiveX hosting requires a Windows COM backend.");
         /// <summary>Notifies the host that its native window position changed.</summary>
-        /// <param name="rcBoundingBox">The bounding box of the host in screen coordinates.</param>
-        protected override void OnWindowPositionChanged(Rect rcBoundingBox) => base.OnWindowPositionChanged(rcBoundingBox);
+        /// <param name="rcBoundingBox">The bounding box of the host in device pixels.</param>
+        protected override void OnWindowPositionChanged(Rect rcBoundingBox) => PlaceControl(rcBoundingBox);
+
         /// <summary>Measures the host against the available size.</summary>
         /// <param name="constraint">The available size.</param>
         /// <returns>The size requested by the host.</returns>
-        protected override Size MeasureOverride(Size constraint) => base.MeasureOverride(constraint);
-        /// <summary>Handles an access-key input event.</summary>
-        /// <param name="e">The access-key event data.</param>
-        protected override void OnAccessKey(Input.AccessKeyEventArgs e) => _ = Focus();
-        /// <summary>Releases resources held by the host.</summary>
-        /// <param name="disposing"><see langword="true"/> when called by <see cref="IDisposable.Dispose"/>; otherwise, <see langword="false"/>.</param>
-        protected override void Dispose(bool disposing) => base.Dispose(disposing);
+        protected override Size MeasureOverride(Size constraint) => MeasureControl(constraint);
     }
 }

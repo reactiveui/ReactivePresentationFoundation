@@ -3,8 +3,8 @@
 `System.Windows.Interop.HwndHost` hosts a native child window inside the element tree. The public surface is the one of
 WPF 11.0.0: `BuildWindowCore`, `DestroyWindowCore`, `Handle`, `MessageHook`, `DpiChanged`, `WndProc`,
 `OnWindowPositionChanged`, `UpdateWindowPos`, `HasFocusWithinCore` and the `IKeyboardInputSink` members. The code is in
-`src/RPF.PresentationFramework/Interop/HwndHost*.cs`. `ActiveXHost` and `WebBrowser` stay in
-`schema/browser-api.cs.template`; `WebBrowser` renders without a native window, so it overrides the internal
+`src/RPF.PresentationFramework/Interop/HwndHost*.cs`. `ActiveXHost` is described below. `WebBrowser` stays in
+`schema/browser-api.cs.template`; it renders without a native window, so it overrides the internal
 `BuildsNativeWindow` to `false` and never asks the window for one.
 
 ## Lifecycle
@@ -71,9 +71,35 @@ and keyboard input go to the toplevel and reach the element as ordinary WPF inpu
 enabled state of their own: `FocusChild`, `ChildHasFocus` and `SetChildEnabled` do nothing. `WaylandChildSurfaces.IsAvailable`
 is `false` when the compositor has no `wl_subcompositor`.
 
+## ActiveXHost
+
+`System.Windows.Interop.ActiveXHost` is a `HwndHost` that hosts an OLE control created from a CLSID. The code is in
+`src/RPF.PresentationFramework/Interop/ActiveXHost*.cs`; the template keeps only the two overrides whose names the
+analyzers reject (`OnWindowPositionChanged`, `MeasureOverride`), and they forward to the implementation. `WebBrowser`
+derives from the same class, keeps `BuildsNativeWindow` at `false`, never creates a native window and is unchanged.
+
+The host moves through the states None, Loaded, Running, InPlaceActive, UIActive and Open. Going up creates the
+object, gives it its client site (before `Run` when the control asks for it with `OLEMISC_SETCLIENTSITEFIRST`), runs it,
+and activates it in place with `OLEIVERB_INPLACEACTIVATE` or `OLEIVERB_UIACTIVATE`. Going down deactivates, stops and
+releases in the reverse order. Gaining keyboard focus moves the host to UIActive; losing it moves back to InPlaceActive.
+`Dispose` brings the host down to None. Accelerators go to `IOleInPlaceActiveObject.TranslateAccelerator` once the
+control is in place.
+
+On Windows the control is a COM object created with `CoCreateInstance` (`LibraryImport`) and run with `OleRun`. RPF
+implements the site and the container itself, with hand-written function tables: `IOleClientSite`, `IOleInPlaceSite`,
+`IOleControlSite`, `IPropertyNotifySink`, `IOleContainer` and `IOleInPlaceFrame`. Rectangles are sent through
+`SetObjectRects` with the clip of the host, and `TransformCoords` converts between HIMETRIC and pixels with the device
+resolution. Creating the host needs a single-threaded apartment.
+
+On Linux and macOS no provider is registered, so `BuildWindowCore` throws `PlatformNotSupportedException` with the
+message that ActiveX controls exist only on Windows.
+
 ## RPF additions
 
 `INativeChildWindowHost`, `NativeChildAttachResult` and `RPF.Platform.Linux.WaylandChildSurfaces` are additions to WPF.
+The ActiveX seam is an addition too: `RPF.Presentation.IActiveXControl`, `IActiveXControlOwner`, `IActiveXControlProvider`,
+`ActiveXControls`, `ActiveXHostState` and `ActiveXBounds`. PresentationFramework cannot reference the platform assembly, so
+the Windows backend registers its provider in `ActiveXControls.Provider`.
 
 ## Not covered
 

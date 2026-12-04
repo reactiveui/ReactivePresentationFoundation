@@ -143,6 +143,19 @@ internal sealed unsafe class ComCallable
                 return OleConstants.InvalidPointer;
             }
 
+            if (callable._target is IComInterfaceSource source)
+            {
+                var found = source.Find(*iid);
+                if (found == 0)
+                {
+                    return OleConstants.NoInterface;
+                }
+
+                _ = ComClient.AddRef(found);
+                *result = found;
+                return OleConstants.Ok;
+            }
+
             if (!callable._target.Implements(*iid))
             {
                 return OleConstants.NoInterface;
