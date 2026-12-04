@@ -81,12 +81,7 @@ public abstract class PresentationSource : Threading.DispatcherObject
     public static PresentationSource? FromVisual(Visual visual)
     {
         ArgumentNullException.ThrowIfNull(visual);
-        var root = visual;
-        while (root.ParentVisual is { } parent)
-        {
-            root = parent;
-        }
-
+        var root = visual.TopInputVisual;
         lock (SourcesLock)
         {
             foreach (var entry in Sources)
@@ -256,6 +251,14 @@ public abstract class PresentationSource : Threading.DispatcherObject
         foreach (var child in visual.VisualChildren)
         {
             CollectSourceChangedTargets(child, targets);
+        }
+
+        if (visual is Media.Media3D.Viewport3DVisual viewport && viewport.GetHostedVisuals() is { } hosted)
+        {
+            foreach (var root in hosted)
+            {
+                CollectSourceChangedTargets(root, targets);
+            }
         }
     }
 

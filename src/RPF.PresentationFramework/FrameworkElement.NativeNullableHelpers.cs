@@ -39,6 +39,14 @@ public partial class FrameworkElement
             {
                 ComposedStatics.CapturePendingUnloadSnapshot(child, snapshot);
             }
+
+            if (visual is Viewport3DVisual viewport && viewport.GetHostedVisuals() is { } hosted)
+            {
+                foreach (var root in hosted)
+                {
+                    ComposedStatics.CapturePendingUnloadSnapshot(root, snapshot);
+                }
+            }
         }
 
         /// <summary>Attempts every independent unloaded node notification while preserving the first callback failure.</summary>

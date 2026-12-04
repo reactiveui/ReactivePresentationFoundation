@@ -5,6 +5,7 @@
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
+using System.Windows.Media.Media3D;
 
 namespace System.Windows.Input;
 
@@ -227,7 +228,7 @@ public sealed partial class KeyboardNavigation
             return null;
         }
 
-        for (var parent = visual.ParentVisual; parent is not null; parent = parent.ParentVisual)
+        for (var parent = visual.InputParentVisual; parent is not null; parent = parent.InputParentVisual)
         {
             if (IsInNavigationTree(parent))
             {
@@ -275,18 +276,35 @@ public sealed partial class KeyboardNavigation
         CollectContentElements(parent, result);
         foreach (var child in parent.VisualChildren)
         {
-            if (IsInNavigationTree(child))
+            CollectNavigationChild(child, property, result);
+        }
+
+        if (parent is Viewport3DVisual viewport && viewport.GetHostedVisuals() is { } hosted)
+        {
+            foreach (var root in hosted)
             {
-                result.Add(child);
-                if (GetMode(child, property) == KeyboardNavigationMode.Continue)
-                {
-                    CollectNavigationTree(child, property, result);
-                }
+                CollectNavigationChild(root, property, result);
             }
-            else if (child is not UIElement)
+        }
+    }
+
+    /// <summary>Collects one child of a visual for the walk: an element is a stop that is entered only when it continues the group, other visuals are walked through.</summary>
+    /// <param name="child">The visual child, or the root of a visual that a surface hosts.</param>
+    /// <param name="property">The navigation-mode property that defines the groups.</param>
+    /// <param name="result">The collected elements.</param>
+    private static void CollectNavigationChild(Visual child, DependencyProperty property, List<DependencyObject> result)
+    {
+        if (IsInNavigationTree(child))
+        {
+            result.Add(child);
+            if (GetMode(child, property) == KeyboardNavigationMode.Continue)
             {
                 CollectNavigationTree(child, property, result);
             }
+        }
+        else if (child is not UIElement)
+        {
+            CollectNavigationTree(child, property, result);
         }
     }
 

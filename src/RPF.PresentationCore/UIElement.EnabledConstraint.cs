@@ -59,7 +59,7 @@ public partial class UIElement
         DependencyObject? parent = element.GetUIParentCore() as ContentElement;
         if (parent is null)
         {
-            for (var visual = element.ParentVisual; visual is not null; visual = visual.ParentVisual)
+            for (var visual = element.InputParentVisual; visual is not null; visual = visual.InputParentVisual)
             {
                 if (visual is UIElement)
                 {

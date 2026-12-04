@@ -42,7 +42,28 @@ public sealed partial class Viewport2DVisual3D : Visual3D
         nameof(CacheMode),
         typeof(CacheMode),
         typeof(Viewport2DVisual3D),
-        new(null));
+        new(null, static (owner, args) => ((Viewport2DVisual3D)owner).OnCacheModeChanged(args.OldValue as BitmapCache, args.NewValue as BitmapCache)));
+
+    /// <summary>Identifies the caching hint that the surface passes to the brush of its host material, as WPF does with a private owner of the render option.</summary>
+    private static readonly DependencyProperty CachingHintProperty = RenderOptions.CachingHintProperty.AddOwner(
+        typeof(Viewport2DVisual3D),
+        new UIPropertyMetadata(
+            RenderOptions.CachingHintProperty.DefaultMetadata.DefaultValue,
+            static (owner, args) => ((Viewport2DVisual3D)owner).OnCachingHintChanged((CachingHint)args.NewValue!)));
+
+    /// <summary>Identifies the minimum cache invalidation threshold that the surface passes to the brush of its host material.</summary>
+    private static readonly DependencyProperty CacheInvalidationThresholdMinimumProperty = RenderOptions.CacheInvalidationThresholdMinimumProperty.AddOwner(
+        typeof(Viewport2DVisual3D),
+        new UIPropertyMetadata(
+            RenderOptions.CacheInvalidationThresholdMinimumProperty.DefaultMetadata.DefaultValue,
+            static (owner, args) => ((Viewport2DVisual3D)owner).OnCacheInvalidationThresholdMinimumChanged((double)args.NewValue!)));
+
+    /// <summary>Identifies the maximum cache invalidation threshold that the surface passes to the brush of its host material.</summary>
+    private static readonly DependencyProperty CacheInvalidationThresholdMaximumProperty = RenderOptions.CacheInvalidationThresholdMaximumProperty.AddOwner(
+        typeof(Viewport2DVisual3D),
+        new UIPropertyMetadata(
+            RenderOptions.CacheInvalidationThresholdMaximumProperty.DefaultMetadata.DefaultValue,
+            static (owner, args) => ((Viewport2DVisual3D)owner).OnCacheInvalidationThresholdMaximumChanged((double)args.NewValue!)));
 
     /// <summary>Stores the model that carries the geometry and the generated material.</summary>
     private readonly GeometryModel3D _model = new() { CanBeInheritanceContext = false };
@@ -52,6 +73,18 @@ public sealed partial class Viewport2DVisual3D : Visual3D
 
     /// <summary>Stores the handler that reacts to changes of the hosted visual.</summary>
     private EventHandler? _hostedInvalidated;
+
+    /// <summary>Stores the brush that the host material paints with when the surface has no bitmap cache.</summary>
+    private VisualBrush? _visualBrush;
+
+    /// <summary>Stores the brush that the host material paints with when the surface has a bitmap cache.</summary>
+    private BitmapCacheBrush? _bitmapCacheBrush;
+
+    /// <summary>Stores the element whose enabled state the hosted visual follows, which is the nearest element above the viewport.</summary>
+    private UIElement? _enabledSource;
+
+    /// <summary>Stores the handler that reacts to changes of the enabled state of the element above the viewport.</summary>
+    private DependencyPropertyChangedEventHandler? _enabledSourceChanged;
 
     /// <summary>Initializes a new instance of the <see cref="Viewport2DVisual3D"/> class.</summary>
     public Viewport2DVisual3D() => Visual3DModel = _model;
@@ -90,8 +123,20 @@ public sealed partial class Viewport2DVisual3D : Visual3D
     /// <summary>Gets the source that renders the hosted visual into the texture of the host material.</summary>
     private VisualTextureSource TextureSource => _textureSource ??= new(this);
 
+    /// <summary>Gets the brush that the host material paints with: the visual brush, or the bitmap cache brush while the surface has a bitmap cache.</summary>
+    private Brush HostBrush => CacheMode is BitmapCache ? BitmapCacheBrush : VisualBrush;
+
+    /// <summary>Gets the brush that holds the hosted visual and the caching options of the surface.</summary>
+    private VisualBrush VisualBrush => _visualBrush ??= CreateVisualBrush();
+
+    /// <summary>Gets the brush that holds the hosted visual and the bitmap cache of the surface.</summary>
+    private BitmapCacheBrush BitmapCacheBrush => _bitmapCacheBrush ??= CreateBitmapCacheBrush();
+
     /// <summary>Gets the handler that reacts to changes of the hosted visual.</summary>
     private EventHandler HostedInvalidated => _hostedInvalidated ??= OnHostedInvalidated;
+
+    /// <summary>Gets the handler that reacts to changes of the enabled state of the element above the viewport.</summary>
+    private DependencyPropertyChangedEventHandler EnabledSourceChanged => _enabledSourceChanged ??= OnEnabledSourceChanged;
 
     /// <summary>Sets whether a material hosts the visual.</summary>
     /// <param name="element">The material.</param>
@@ -135,14 +180,14 @@ public sealed partial class Viewport2DVisual3D : Visual3D
     internal override void OnAncestorChanged()
     {
         base.OnAncestorChanged();
-        RefreshHostedVisibility();
+        RefreshHostedTreeServices();
     }
 
     /// <inheritdoc/>
     protected internal override void OnVisualParentChanged(DependencyObject? oldParent)
     {
         base.OnVisualParentChanged(oldParent);
-        RefreshHostedVisibility();
+        RefreshHostedTreeServices();
     }
 
     /// <summary>Lets a framework element take the inherited values of its new surface, or lose those of the old one.</summary>
@@ -155,6 +200,89 @@ public sealed partial class Viewport2DVisual3D : Visual3D
         }
 
         context.RefreshVisualAncestorContext();
+    }
+
+    /// <summary>Applies the enabled state of the surroundings to a hosted visual.</summary>
+    /// <param name="hosted">The hosted visual, or null.</param>
+    private static void CoerceEnabled(Visual? hosted) => (hosted as UIElement)?.CoerceValue(UIElement.IsEnabledProperty);
+
+    /// <summary>Makes the host material paint with the brush that holds the hosted visual, as WPF swaps the cyclic brush into the copy of the material.</summary>
+    /// <param name="material">The copy of the host material.</param>
+    private void ApplyHostBrush(Material material)
+    {
+        if (material is DiffuseMaterial diffuse)
+        {
+            diffuse.Brush = HostBrush;
+        }
+        else if (material is SpecularMaterial specular)
+        {
+            specular.Brush = HostBrush;
+        }
+        else if (material is EmissiveMaterial emissive)
+        {
+            emissive.Brush = HostBrush;
+        }
+    }
+
+    /// <summary>Creates the brush that holds the hosted visual and the caching options of the surface.</summary>
+    /// <returns>The brush.</returns>
+    private VisualBrush CreateVisualBrush()
+    {
+        // The brush is not the inheritance context of the visual it holds: the surface is. The surface lays the visual out itself.
+        var brush = new VisualBrush { CanBeInheritanceContext = false, ViewportUnits = BrushMappingMode.Absolute, TileMode = TileMode.None, AutoLayoutContent = false };
+        RenderOptions.SetCachingHint(brush, (CachingHint)GetValue(CachingHintProperty)!);
+        RenderOptions.SetCacheInvalidationThresholdMinimum(brush, (double)GetValue(CacheInvalidationThresholdMinimumProperty)!);
+        RenderOptions.SetCacheInvalidationThresholdMaximum(brush, (double)GetValue(CacheInvalidationThresholdMaximumProperty)!);
+        brush.Visual = Visual;
+        return brush;
+    }
+
+    /// <summary>Creates the brush that holds the hosted visual and the bitmap cache of the surface.</summary>
+    /// <returns>The brush.</returns>
+    private BitmapCacheBrush CreateBitmapCacheBrush() => new() { CanBeInheritanceContext = false, AutoLayoutContent = false, BitmapCache = CacheMode as BitmapCache, Target = Visual };
+
+    /// <summary>Gives the brushes that were created the visual that is hosted now.</summary>
+    /// <param name="visual">The hosted visual, or null.</param>
+    private void SetBrushVisual(Visual? visual)
+    {
+        if (_visualBrush is not null)
+        {
+            _visualBrush.Visual = visual;
+        }
+
+        if (_bitmapCacheBrush is not null)
+        {
+            _bitmapCacheBrush.Target = visual;
+        }
+    }
+
+    /// <summary>Passes a new caching hint to the visual brush.</summary>
+    /// <param name="hint">The caching hint.</param>
+    private void OnCachingHintChanged(CachingHint hint) => RenderOptions.SetCachingHint(VisualBrush, hint);
+
+    /// <summary>Passes a new minimum cache invalidation threshold to the visual brush.</summary>
+    /// <param name="threshold">The threshold.</param>
+    private void OnCacheInvalidationThresholdMinimumChanged(double threshold) => RenderOptions.SetCacheInvalidationThresholdMinimum(VisualBrush, threshold);
+
+    /// <summary>Passes a new maximum cache invalidation threshold to the visual brush.</summary>
+    /// <param name="threshold">The threshold.</param>
+    private void OnCacheInvalidationThresholdMaximumChanged(double threshold) => RenderOptions.SetCacheInvalidationThresholdMaximum(VisualBrush, threshold);
+
+    /// <summary>Switches the host material between the visual brush and the bitmap cache brush when the surface gains or loses a bitmap cache.</summary>
+    /// <param name="oldCache">The previous bitmap cache, or null.</param>
+    /// <param name="newCache">The new bitmap cache, or null.</param>
+    private void OnCacheModeChanged(BitmapCache? oldCache, BitmapCache? newCache)
+    {
+        if (ReferenceEquals(oldCache, newCache))
+        {
+            return;
+        }
+
+        BitmapCacheBrush.BitmapCache = newCache;
+        if (Material is not null)
+        {
+            GenerateMaterial();
+        }
     }
 
     /// <summary>Reacts to a change of the hosted visual: releases the old one, takes the new one and renders it again.</summary>
@@ -174,34 +302,74 @@ public sealed partial class Viewport2DVisual3D : Visual3D
 
         if (oldVisual is not null)
         {
+            var oldSource = OwningViewport is { } oldViewport ? PresentationSource.FromVisual(oldViewport) : null;
             oldVisual.Invalidated -= HostedInvalidated;
             oldVisual.SetHost3D(null);
+            SetBrushVisual(null);
             RefreshHostedContext(oldVisual);
             UIElement.UpdateIsVisibleSubtree(oldVisual);
+            CoerceEnabled(oldVisual);
+            PresentationSource.NotifySourceChanged(oldVisual, oldSource, null, oldVisual, null);
         }
 
         if (newVisual is not null)
         {
             newVisual.SetHost3D(this);
+            SetBrushVisual(newVisual);
             newVisual.Invalidated += HostedInvalidated;
             EnsureHostedLayout();
             RefreshHostedContext(newVisual);
             UIElement.UpdateIsVisibleSubtree(newVisual);
+            RefreshEnabledSource();
+            PresentationSource.NotifySourceChanged(newVisual, null, PresentationSource.FromVisual(newVisual), newVisual, null);
         }
 
         OnHostedInvalidated(this, EventArgs.Empty);
     }
 
-    /// <summary>Reconciles the effective visibility of the hosted visual with that of the viewport that shows this surface.</summary>
-    private void RefreshHostedVisibility()
+    /// <summary>Reconciles the hosted visual with the viewport that shows this surface: its inherited values, loaded state, effective visibility and enabled state.</summary>
+    private void RefreshHostedTreeServices()
     {
         if (Visual is not { } hosted)
         {
             return;
         }
 
+        RefreshHostedContext(hosted);
         UIElement.UpdateIsVisibleSubtree(hosted);
+        RefreshEnabledSource();
     }
+
+    /// <summary>Follows the enabled state of the nearest element above the viewport, and applies it to the hosted visual.</summary>
+    private void RefreshEnabledSource()
+    {
+        UIElement? source = null;
+        for (Visual? visual = OwningViewport; visual is not null && source is null; visual = visual.InputParentVisual)
+        {
+            source = visual as UIElement;
+        }
+
+        if (!ReferenceEquals(source, _enabledSource))
+        {
+            if (_enabledSource is not null)
+            {
+                _enabledSource.IsEnabledChanged -= EnabledSourceChanged;
+            }
+
+            _enabledSource = source;
+            if (source is not null)
+            {
+                source.IsEnabledChanged += EnabledSourceChanged;
+            }
+        }
+
+        CoerceEnabled(Visual);
+    }
+
+    /// <summary>Lets the hosted visual take the enabled state of the element above the viewport again.</summary>
+    /// <param name="sender">The element above the viewport.</param>
+    /// <param name="e">The change data.</param>
+    private void OnEnabledSourceChanged(object sender, DependencyPropertyChangedEventArgs e) => CoerceEnabled(Visual);
 
     /// <summary>Renders the hosted visual again at the next frame.</summary>
     /// <param name="sender">The hosted visual.</param>
@@ -249,6 +417,7 @@ public sealed partial class Viewport2DVisual3D : Visual3D
             }
 
             VisualTextureSource.Register(copy, TextureSource);
+            ApplyHostBrush(copy);
             return 1;
         }
 

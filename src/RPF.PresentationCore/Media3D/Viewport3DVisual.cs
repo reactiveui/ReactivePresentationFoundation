@@ -285,6 +285,24 @@ public sealed class Viewport3DVisual : Visual
         }
     }
 
+    /// <summary>Lists the visuals that surfaces of this viewport host, in tree order.</summary>
+    /// <returns>The hosted visuals, or null when no surface hosts a visual.</returns>
+    internal List<Visual>? GetHostedVisuals()
+    {
+        List<Visual>? hosted = null;
+        if (_children is null)
+        {
+            return hosted;
+        }
+
+        foreach (var child in _children)
+        {
+            AppendHostedVisuals(child, ref hosted);
+        }
+
+        return hosted;
+    }
+
     /// <summary>Stores the InvalidateScene value.</summary>
     internal void InvalidateScene()
     {
@@ -336,6 +354,22 @@ public sealed class Viewport3DVisual : Visual
         {
             _wasAttached = false;
             _scene?.RetireTarget();
+        }
+    }
+
+    /// <summary>Adds the visual that a surface hosts, and those of every surface below it, to a list.</summary>
+    /// <param name="visual">The three-dimensional visual to visit.</param>
+    /// <param name="hosted">The list, created when the first hosted visual is found.</param>
+    private static void AppendHostedVisuals(Visual3D visual, ref List<Visual>? hosted)
+    {
+        if (visual is Viewport2DVisual3D { Visual: { } root })
+        {
+            (hosted ??= []).Add(root);
+        }
+
+        for (var index = 0; index < visual.ChildCount; index++)
+        {
+            AppendHostedVisuals(visual.ChildAt(index), ref hosted);
         }
     }
 

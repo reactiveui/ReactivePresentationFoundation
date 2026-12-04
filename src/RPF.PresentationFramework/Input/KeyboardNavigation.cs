@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Windows.Media.Media3D;
+
 namespace System.Windows.Input;
 
 /// <summary>Provides attached properties and services for keyboard focus navigation.</summary>
@@ -253,7 +255,7 @@ public sealed partial class KeyboardNavigation
     /// <returns>The matching ancestor, or null.</returns>
     private static Visual? FindAncestorWithMode(Visual? start, DependencyProperty property, KeyboardNavigationMode mode)
     {
-        for (var current = start; current is not null; current = current.ParentVisual)
+        for (var current = start; current is not null; current = current.InputParentVisual)
         {
             if (GetEffectiveMode(current, property) == mode)
             {
@@ -306,6 +308,14 @@ public sealed partial class KeyboardNavigation
         {
             CollectVisualOrder(child, result);
         }
+
+        if (visual is Viewport3DVisual viewport && viewport.GetHostedVisuals() is { } hosted)
+        {
+            foreach (var root in hosted)
+            {
+                CollectVisualOrder(root, result);
+            }
+        }
     }
 
     /// <summary>Checks whether a visual belongs to a subtree.</summary>
@@ -314,7 +324,7 @@ public sealed partial class KeyboardNavigation
     /// <returns>Whether the candidate is a descendant.</returns>
     private static bool IsDescendantOf(Visual visual, Visual ancestor)
     {
-        for (var current = visual.ParentVisual; current is not null; current = current.ParentVisual)
+        for (var current = visual.InputParentVisual; current is not null; current = current.InputParentVisual)
         {
             if (ReferenceEquals(current, ancestor))
             {
@@ -481,6 +491,14 @@ public sealed partial class KeyboardNavigation
                 CollectLogicalChild(child, property, current, backwards, entries, ref order);
             }
         }
+
+        if (parent is Viewport3DVisual viewport && viewport.GetHostedVisuals() is { } surfaces)
+        {
+            foreach (var root in surfaces)
+            {
+                CollectLogicalChild(root, property, current, backwards, entries, ref order);
+            }
+        }
     }
 
     /// <summary>Collects the stops of a content host in document order: the content elements that are tab stops, and the elements embedded in the content.</summary>
@@ -623,7 +641,7 @@ public sealed partial class KeyboardNavigation
     /// <returns>The restricting container, or null.</returns>
     private static Visual? FindRestrictingAncestor(Visual start, DependencyProperty property)
     {
-        for (var current = start; current is not null; current = current.ParentVisual)
+        for (var current = start; current is not null; current = current.InputParentVisual)
         {
             if (GetMode(current, property) is KeyboardNavigationMode.Cycle or KeyboardNavigationMode.Contained)
             {
@@ -644,7 +662,7 @@ public sealed partial class KeyboardNavigation
     /// <returns>The root visual.</returns>
     private static Visual Root(Visual visual)
     {
-        while (visual.ParentVisual is { } parent)
+        while (visual.InputParentVisual is { } parent)
         {
             visual = parent;
         }
@@ -691,7 +709,7 @@ public sealed partial class KeyboardNavigation
     private static bool IsWithin(IInputElement target, Visual? focused)
     {
         var targetVisual = GetHostVisual(target);
-        for (var current = focused; current is not null; current = current.ParentVisual)
+        for (var current = focused; current is not null; current = current.InputParentVisual)
         {
             if (ReferenceEquals(current, targetVisual))
             {

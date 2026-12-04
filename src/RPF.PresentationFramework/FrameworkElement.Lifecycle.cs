@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Windows.Media.Media3D;
+
 namespace System.Windows;
 
 /// <summary>Publishes presentation lifetime changes for a framework element tree.</summary>
@@ -77,6 +79,14 @@ public partial class FrameworkElement
         foreach (var child in visual.VisualChildren)
         {
             CollectLifetimeRoute(child, loaded, route);
+        }
+
+        if (visual is Viewport3DVisual viewport && viewport.GetHostedVisuals() is { } hosted)
+        {
+            foreach (var root in hosted)
+            {
+                CollectLifetimeRoute(root, loaded, route);
+            }
         }
     }
 
@@ -155,8 +165,8 @@ public partial class FrameworkElement
     private void RefreshLoadedState()
     {
         var previous = _lifecycleParent;
-        _lifecycleParent = ParentVisual;
-        if (ParentVisual is null || !IsConnectedToPresentation())
+        _lifecycleParent = InputParentVisual;
+        if (InputParentVisual is null || !IsConnectedToPresentation())
         {
             if (_pendingLoad is not null)
             {
@@ -172,7 +182,7 @@ public partial class FrameworkElement
         }
         else
         {
-            if (_pendingUnload is not null && ReferenceEquals(_unloadParent, ParentVisual))
+            if (_pendingUnload is not null && ReferenceEquals(_unloadParent, InputParentVisual))
             {
                 _ = _pendingUnload.Abort();
                 ReleasePendingUnloadOwnership();
@@ -195,7 +205,7 @@ public partial class FrameworkElement
     /// <returns>The connected presentation root, or null outside a presentation.</returns>
     private FrameworkElement? FindPresentationRoot()
     {
-        for (Visual? ancestor = this; ancestor is not null; ancestor = ancestor.ParentVisual)
+        for (Visual? ancestor = this; ancestor is not null; ancestor = ancestor.InputParentVisual)
         {
             if (ancestor is FrameworkElement { _presentationConnected: true } root)
             {
