@@ -40,9 +40,16 @@ internal static class DigitSubstitution
     /// <param name="text">The text of the run.</param>
     /// <param name="properties">The properties of the run.</param>
     /// <returns>The text with the substituted digits, or the same text when no digit changes.</returns>
-    internal static string Apply(string text, TextRunProperties properties)
+    internal static string Apply(string text, TextRunProperties properties) => Apply(text, properties.CultureInfo, properties.NumberSubstitution);
+
+    /// <summary>Applies a number substitution to text.</summary>
+    /// <param name="text">The text.</param>
+    /// <param name="textCulture">The culture of the text.</param>
+    /// <param name="substitution">The number substitution, or null for the defaults.</param>
+    /// <returns>The text with the substituted digits, or the same text when no digit changes.</returns>
+    internal static string Apply(string text, CultureInfo? textCulture, NumberSubstitution? substitution)
     {
-        if (text.AsSpan().IndexOfAnyInRange('0', '9') < 0 || !TryResolve(properties, out var digits, out var contextual))
+        if (text.AsSpan().IndexOfAnyInRange('0', '9') < 0 || !TryResolve(textCulture, substitution, out var digits, out var contextual))
         {
             return text;
         }
@@ -66,16 +73,16 @@ internal static class DigitSubstitution
     }
 
     /// <summary>Resolves the digits a run is shown with.</summary>
-    /// <param name="properties">The properties of the run.</param>
+    /// <param name="textCulture">The culture of the text.</param>
+    /// <param name="substitution">The number substitution, or null.</param>
     /// <param name="digits">Receives the characters of the digits zero to nine.</param>
     /// <param name="contextual">Receives whether the digits depend on the preceding letter.</param>
     /// <returns>Whether digits are substituted.</returns>
-    private static bool TryResolve(TextRunProperties properties, out char[] digits, out bool contextual)
+    private static bool TryResolve(CultureInfo? textCulture, NumberSubstitution? substitution, out char[] digits, out bool contextual)
     {
         digits = [];
         contextual = false;
-        var substitution = properties.NumberSubstitution;
-        var culture = GetNumberCulture(properties, substitution);
+        var culture = GetNumberCulture(textCulture, substitution);
         if (culture is null)
         {
             return false;
@@ -107,12 +114,12 @@ internal static class DigitSubstitution
     }
 
     /// <summary>Gets the culture whose digits are used.</summary>
-    /// <param name="properties">The properties of the run.</param>
+    /// <param name="textCulture">The culture of the text.</param>
     /// <param name="substitution">The number substitution of the run, or null.</param>
     /// <returns>The culture, or null.</returns>
-    private static CultureInfo? GetNumberCulture(TextRunProperties properties, NumberSubstitution? substitution) => substitution?.CultureSource switch
+    private static CultureInfo? GetNumberCulture(CultureInfo? textCulture, NumberSubstitution? substitution) => substitution?.CultureSource switch
     {
-        null or NumberCultureSource.Text => TextCultureMapper.GetSpecificCulture(properties.CultureInfo),
+        null or NumberCultureSource.Text => TextCultureMapper.GetSpecificCulture(textCulture),
         NumberCultureSource.User => CultureInfo.CurrentCulture,
         NumberCultureSource.Override => substitution.CultureOverride,
         _ => null,

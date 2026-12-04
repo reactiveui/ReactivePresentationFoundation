@@ -52,8 +52,8 @@ public partial class TextBox
     /// <returns>The size of the text.</returns>
     internal Size MeasureView(Size availableSize)
     {
-        _lineLayout.Update(EditingText, TextWrapping, double.IsFinite(availableSize.Width) ? availableSize.Width : double.PositiveInfinity, FontSize);
-        return new(MaxLineWidth(_lineLayout.Lines) + CaretWidth, Math.Max(1, _lineLayout.Lines.Count) * LineHeight);
+        _lineLayout.Update(EditingText, TextWrapping, double.IsFinite(availableSize.Width) ? availableSize.Width : double.PositiveInfinity, TextStyle);
+        return new(_lineLayout.GetMaxWidth() + CaretWidth, Math.Max(1, _lineLayout.Lines.Count) * LineHeight);
     }
 
     /// <summary>Draws the text of the view.</summary>
@@ -68,20 +68,6 @@ public partial class TextBox
     {
         base.OnTemplateChanged(oldTemplate, newTemplate);
         DetachContentView();
-    }
-
-    /// <summary>Gets the widest line.</summary>
-    /// <param name="lines">The visual lines.</param>
-    /// <returns>The width of the widest line.</returns>
-    private double MaxLineWidth(IReadOnlyList<TextBoxVisualLine> lines)
-    {
-        var width = 0.0;
-        foreach (var line in lines)
-        {
-            width = Math.Max(width, WidthOf(EditingText.AsSpan(line.Start, line.Length)));
-        }
-
-        return width;
     }
 
     /// <summary>Converts a point of the control to the coordinates the lines are laid out in.</summary>
@@ -102,7 +88,7 @@ public partial class TextBox
     private void DrawText(DrawingContext drawingContext, Rect clip, Point origin, double layoutWidth)
     {
         drawingContext.PushClip(clip);
-        _lineLayout.Update(EditingText, TextWrapping, layoutWidth, FontSize);
+        _lineLayout.Update(EditingText, TextWrapping, layoutWidth, TextStyle);
         var row = 0;
         for (var lineIndex = 0; lineIndex < _lineLayout.Lines.Count; lineIndex++)
         {
@@ -117,7 +103,7 @@ public partial class TextBox
                 continue;
             }
 
-            var x = origin.X + AlignmentOffset(WidthOf(line));
+            var x = origin.X + AlignmentOffset(_lineLayout.GetLineWidth(lineIndex));
             if (end > start)
             {
                 drawingContext.PushOpacity(SelectionOpacity);
@@ -161,8 +147,7 @@ public partial class TextBox
             SynchronizeScrollHost();
         }
 
-        if (property == TextProperty || property == FontSizeProperty || property == FontFamilyProperty || property == FontWeightProperty
-            || property == FontStyleProperty || property == TextWrappingProperty)
+        if (property == TextProperty || property == TextWrappingProperty || IsTextStyleProperty(property))
         {
             InvalidateContentMeasure();
         }

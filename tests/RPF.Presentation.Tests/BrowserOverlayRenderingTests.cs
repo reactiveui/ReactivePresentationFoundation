@@ -61,7 +61,7 @@ public sealed partial class BrowserOverlayRenderingTests
             var commands = new List<DrawCommand>();
             RecordVisual(root, commands);
             var imageIndex = commands.FindIndex(static command => command is ImageDrawCommand);
-            var addressIndex = commands.FindIndex(command => command is TextDrawCommand text && text.Text == address.Text);
+            var addressIndex = commands.FindIndex(command => command is FormattedTextDrawCommand text && text.Text.Text == address.Text);
             var goIndex = commands.FindIndex(static command => command is FormattedTextDrawCommand { Text.Text: "Go" } or TextDrawCommand { Text: "Go" });
             await Assert.That(imageIndex >= 0).IsTrue();
             await Assert.That(addressIndex > imageIndex).IsTrue();

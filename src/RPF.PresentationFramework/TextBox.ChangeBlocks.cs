@@ -21,8 +21,11 @@ public partial class TextBox
     /// <summary>Identifies the property value currently being published by the editor.</summary>
     private string? _editorTextValue;
 
+    /// <summary>Stores the text a user edit left on display while the text property kept its earlier value, or null when the display follows the text property.</summary>
+    private string? _unsynchronizedDisplayText;
+
     /// <summary>Gets the current editor content, including uncommitted edits.</summary>
-    internal string EditingText => _changeBlockText ?? Text;
+    internal string EditingText => _changeBlockText ?? _unsynchronizedDisplayText ?? Text;
 
     /// <summary>Synchronizes the text property when the outer change block closes.</summary>
     internal override void SynchronizeChangeBlock()
@@ -102,15 +105,32 @@ public partial class TextBox
     private void SetEditorTextProperty(string text)
     {
         var previous = _editorTextValue;
+        var previousText = Text;
+        _unsynchronizedDisplayText = null;
         _editorTextValue = text;
         try
         {
             SetCurrentValue(TextProperty, text);
+            KeepDisplayWhenTextIsUnchanged(text, previousText);
         }
         finally
         {
             _editorTextValue = previous;
         }
+    }
+
+    /// <summary>Leaves the edited text on display when a binding round trip gave the text property its earlier value and the compatibility switch asks for WPF 4.0 behavior.</summary>
+    /// <param name="edited">The text of the edit.</param>
+    /// <param name="previousText">The value of the text property before the edit.</param>
+    private void KeepDisplayWhenTextIsUnchanged(string edited, string previousText)
+    {
+        if (FrameworkCompatibilityPreferences.GetKeepTextBoxDisplaySynchronizedWithTextProperty())
+        {
+            return;
+        }
+
+        var current = Text;
+        _unsynchronizedDisplayText = !string.Equals(current, edited, StringComparison.Ordinal) && string.Equals(current, previousText, StringComparison.Ordinal) ? edited : null;
     }
 
     /// <summary>Distinguishes an explicit property assignment from the editor's current publication.</summary>

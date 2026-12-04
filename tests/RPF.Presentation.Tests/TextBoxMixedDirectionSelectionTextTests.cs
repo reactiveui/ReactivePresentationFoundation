@@ -101,9 +101,9 @@ public sealed class TextBoxMixedDirectionSelectionTextTests
         var parts = new List<(string, string, double)>();
         foreach (var command in drawing.Commands)
         {
-            if (command is TextDrawCommand text)
+            if (command is FormattedTextDrawCommand text)
             {
-                parts.Add((text.Text, ReferenceEquals(text.Foreground, Brushes.Red) ? "selected" : "plain", text.Origin.X));
+                parts.Add((text.Text.Text, ReferenceEquals(text.Text.Foreground, Brushes.Red) ? "selected" : "plain", text.Origin.X));
             }
         }
 

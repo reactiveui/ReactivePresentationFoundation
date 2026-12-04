@@ -16,6 +16,9 @@ public sealed class TextBoxRenderingTests
         const int Height = 80;
         const int FontSize = 20;
         const int Interior = 5;
+
+        // Inside the first line and below the baseline of its text, where only the selection fill is drawn.
+        const int BelowBaseline = 26;
         var previous = TextServices.Measurer;
         var text = new System.Windows.Controls.TextBox { Text = "Reactive\r\nWPF", FontSize = FontSize };
         try
@@ -28,7 +31,7 @@ public sealed class TextBoxRenderingTests
             using var bitmap = new SKBitmap(Width, Height);
             using var canvas = new SKCanvas(bitmap);
             new SkiaVisualRenderer().Render(text, canvas);
-            var pixel = bitmap.GetPixel(Interior, Interior);
+            var pixel = bitmap.GetPixel(Interior, BelowBaseline);
             await Assert.That(text.DesiredSize.Width).IsGreaterThan(0);
             await Assert.That(text.DesiredSize.Height).IsGreaterThan(FontSize);
             await Assert.That(pixel.Blue).IsGreaterThan(pixel.Red);

@@ -315,7 +315,7 @@ public sealed class TextBoxTests
         box.RenderDrawing(drawing);
 
         var clip = (ClipDrawCommand)drawing.Commands[0];
-        var text = (TextDrawCommand)drawing.Commands[1];
+        var text = (FormattedTextDrawCommand)drawing.Commands[1];
         await Assert.That(clip.Rect).IsEqualTo(new(
             BorderLeft + PaddingLeft,
             BorderTop + PaddingTop,
@@ -415,11 +415,11 @@ public sealed class TextBoxTests
         box.SelectionTextBrush = null;
         using var drawing = new DrawingRecorder();
         box.RenderDrawing(drawing);
-        var drawnLines = new List<TextDrawCommand>();
+        var drawnLines = new List<FormattedTextDrawCommand>();
         var rectangleCount = 0;
         foreach (var command in drawing.Commands)
         {
-            if (command is TextDrawCommand text)
+            if (command is FormattedTextDrawCommand text)
             {
                 drawnLines.Add(text);
             }
@@ -437,8 +437,8 @@ public sealed class TextBoxTests
 
         await Assert.That(wrappedHeight).IsEqualTo((FontSize * LineHeightRatioForTest * WrappedLineCount) + DefaultContentTop + DefaultContentBottom);
         await Assert.That(drawnLines.Count).IsEqualTo(WrappedLineCount);
-        await Assert.That(drawnLines[0].Text).IsEqualTo("abc ");
-        await Assert.That(drawnLines[1].Text).IsEqualTo("def");
+        await Assert.That(drawnLines[0].Text.Text).IsEqualTo("abc ");
+        await Assert.That(drawnLines[1].Text.Text).IsEqualTo("def");
         await Assert.That(selectionRectangles).IsEqualTo(WrappedSelectionRectangleCount);
         await Assert.That(box.CaretIndex).IsEqualTo("abc ".Length + 1);
     }
@@ -465,10 +465,10 @@ public sealed class TextBoxTests
         box.Text = "abc";
         using var drawing = new DrawingRecorder();
         box.RenderDrawing(drawing);
-        var drawnLines = new List<TextDrawCommand>();
+        var drawnLines = new List<FormattedTextDrawCommand>();
         foreach (var command in drawing.Commands)
         {
-            if (command is TextDrawCommand text)
+            if (command is FormattedTextDrawCommand text)
             {
                 drawnLines.Add(text);
             }
@@ -483,9 +483,9 @@ public sealed class TextBoxTests
 
         await Assert.That(box.RenderSize.Width).IsEqualTo(width);
         await Assert.That(drawnLines.Count).IsEqualTo("abc".Length);
-        await Assert.That(drawnLines[0].Text).IsEqualTo("a");
-        await Assert.That(drawnLines[1].Text).IsEqualTo("b");
-        await Assert.That(drawnLines[2].Text).IsEqualTo("c");
+        await Assert.That(drawnLines[0].Text.Text).IsEqualTo("a");
+        await Assert.That(drawnLines[1].Text.Text).IsEqualTo("b");
+        await Assert.That(drawnLines[2].Text.Text).IsEqualTo("c");
         await Assert.That(down).IsEqualTo(1);
         await Assert.That(pointer).IsEqualTo(1);
     }

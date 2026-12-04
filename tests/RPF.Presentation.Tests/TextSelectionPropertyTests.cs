@@ -92,9 +92,9 @@ public sealed class TextSelectionPropertyTests
         var parts = new List<string>();
         foreach (var command in drawing.Commands)
         {
-            if (command is TextDrawCommand text)
+            if (command is FormattedTextDrawCommand text)
             {
-                parts.Add($"{text.Text}:{(ReferenceEquals(text.Foreground, Brushes.Red) ? "selected" : "plain")}");
+                parts.Add($"{text.Text.Text}:{(ReferenceEquals(text.Text.Foreground, Brushes.Red) ? "selected" : "plain")}");
             }
         }
 

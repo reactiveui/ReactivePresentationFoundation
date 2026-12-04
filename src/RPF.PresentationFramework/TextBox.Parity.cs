@@ -31,7 +31,7 @@ public partial class TextBox
     public static readonly DependencyProperty TextAlignmentProperty = Block.TextAlignmentProperty.AddOwner(typeof(TextBox));
 
     /// <summary>Identifies the decorations applied to the text.</summary>
-    public static readonly DependencyProperty TextDecorationsProperty = Inline.TextDecorationsProperty.AddOwner(typeof(TextBox));
+    public static readonly DependencyProperty TextDecorationsProperty = Inline.TextDecorationsProperty.AddOwner(typeof(TextBox), CreateTextDecorationsMetadata());
 
     /// <summary>Divides free space for centered text.</summary>
     private const double CenterDivisor = 2;
@@ -101,7 +101,7 @@ public partial class TextBox
         get
         {
             var lines = UpdateLines();
-            return new(MaxLineWidth(lines), lines.Count * LineHeight);
+            return new(_lineLayout.GetMaxWidth(), lines.Count * LineHeight);
         }
     }
 
@@ -192,7 +192,7 @@ public partial class TextBox
         var line = EditingText.AsSpan(visualLine.Start, visualLine.Length);
         var column = Math.Clamp(index - visualLine.Start, 0, line.Length);
         var origin = TextOrigin;
-        var x = origin.X + (PlaceLine(visualLine) is { Count: > 0 } runs ? GetRunCaretX(runs, visualLine.Start + column) : AlignmentOffset(WidthOf(line)) + WidthOf(line[..column]));
+        var x = origin.X + (PlaceLine(visualLine) is { Count: > 0 } runs ? GetRunCaretX(runs, visualLine.Start + column) : AlignmentOffset(_lineLayout.GetLineWidth(row)) + WidthOf(line[..column]));
         var y = origin.Y + (row * LineHeight);
         var corner = FromTextSpace(new(x, y));
         return new(corner.X, corner.Y, 0, LineHeight);
@@ -382,7 +382,7 @@ public partial class TextBox
     /// <returns>The visual lines.</returns>
     private IReadOnlyList<TextBoxVisualLine> UpdateLines()
     {
-        _lineLayout.Update(EditingText, TextWrapping, InputLayoutWidth(), FontSize);
+        _lineLayout.Update(EditingText, TextWrapping, InputLayoutWidth(), TextStyle);
         return _lineLayout.Lines;
     }
 
@@ -417,7 +417,8 @@ public partial class TextBox
             return -1;
         }
 
-        var visualLine = lines[Math.Clamp(rawRow, 0, lines.Count - 1)];
+        var lineIndex = Math.Clamp(rawRow, 0, lines.Count - 1);
+        var visualLine = lines[lineIndex];
         if (PlaceLine(visualLine) is { Count: > 0 } runs)
         {
             var placed = GetPlacedIndex(runs, position.X - origin.X, snapToText);
@@ -426,7 +427,7 @@ public partial class TextBox
         }
 
         var line = EditingText.AsSpan(visualLine.Start, visualLine.Length);
-        var lineWidth = WidthOf(line);
+        var lineWidth = _lineLayout.GetLineWidth(lineIndex);
         var x = position.X - (origin.X + AlignmentOffset(lineWidth));
         if (!snapToText && (x < 0 || x > lineWidth))
         {

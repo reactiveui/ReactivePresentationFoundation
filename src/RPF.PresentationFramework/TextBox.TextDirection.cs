@@ -13,6 +13,9 @@ namespace System.Windows.Controls;
 /// </content>
 public partial class TextBox
 {
+    /// <summary>The runs of a line that is not placed, which callers only read.</summary>
+    private static readonly List<TextBoxRun> NoRuns = [];
+
     /// <summary>The text whose levels are cached.</summary>
     private string _levelText;
 
@@ -102,7 +105,7 @@ public partial class TextBox
         var all = GetTextLevels();
         if (all.Length == 0 && !rightToLeft && !justify)
         {
-            return [];
+            return NoRuns;
         }
 
         var paragraphLevel = rightToLeft ? Bidi.RightToLeftLevel : Bidi.LeftToRightLevel;

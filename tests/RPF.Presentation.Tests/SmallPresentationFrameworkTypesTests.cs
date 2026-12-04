@@ -96,7 +96,7 @@ public sealed class SmallPresentationFrameworkTypesTests
         try
         {
             await Assert.That(keys).IsTrue();
-            await Assert.That(keepSynchronized).IsFalse();
+            await Assert.That(keepSynchronized).IsTrue();
             await Assert.That(throwOnFailure).IsFalse();
 
             FrameworkCompatibilityPreferences.ShouldThrowOnCopyOrCutFailure = true;

@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Documents/TextSelection.cs.
 using System.Windows.Documents;
-using RPF.Presentation;
 
 namespace System.Windows.Controls;
 
@@ -57,21 +56,21 @@ public partial class TextBox
     {
         if (end <= start || SelectionTextBrush is not { } selectionBrush)
         {
-            drawingContext.DrawText(line.ToString(), Foreground, FontSize, new(x, y));
+            TextStyle.Draw(drawingContext, line.ToString(), Foreground, new(x, y), null, TextDecorations);
             return;
         }
 
         if (start > 0)
         {
-            drawingContext.DrawText(line[..start].ToString(), Foreground, FontSize, new(x, y));
+            TextStyle.Draw(drawingContext, line[..start].ToString(), Foreground, new(x, y), null, TextDecorations);
         }
 
-        drawingContext.DrawText(line[start..end].ToString(), selectionBrush, FontSize, new(x + WidthOf(line[..start]), y));
+        TextStyle.Draw(drawingContext, line[start..end].ToString(), selectionBrush, new(x + WidthOf(line[..start]), y), null, TextDecorations);
         if (end >= line.Length)
         {
             return;
         }
 
-        drawingContext.DrawText(line[end..].ToString(), Foreground, FontSize, new(x + WidthOf(line[..end]), y));
+        TextStyle.Draw(drawingContext, line[end..].ToString(), Foreground, new(x + WidthOf(line[..end]), y), null, TextDecorations);
     }
 }

@@ -41,6 +41,9 @@ public partial class TextBox : Primitives.TextBoxBase
     /// <summary>Builds visual lines while retaining source offsets for editing.</summary>
     private readonly TextBoxLineLayout _lineLayout = new();
 
+    /// <summary>Stores the text properties the text is measured and drawn with, or null when a property changed since they were read.</summary>
+    private TextBoxTextStyle _textStyle;
+
     /// <summary>Stores the selection anchor.</summary>
     private int _anchor;
 
@@ -54,7 +57,11 @@ public partial class TextBox : Primitives.TextBoxBase
     private bool _hasArranged;
 
     /// <summary>Initializes static members of the <see cref="TextBox"/> class: a text box selects its theme style by its own type, as WPF does.</summary>
-    static TextBox() => DefaultStyleKeyProperty.OverrideMetadata(typeof(TextBox), new FrameworkPropertyMetadata(typeof(TextBox)));
+    static TextBox()
+    {
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(TextBox), new FrameworkPropertyMetadata(typeof(TextBox)));
+        OverrideNumberSubstitutionMetadata();
+    }
 
     /// <summary>Gets or sets the text.</summary>
     [DefaultValue("")]
@@ -110,6 +117,9 @@ public partial class TextBox : Primitives.TextBoxBase
     /// <summary>Gets the height of each text line.</summary>
     private double LineHeight => FontSize * LineHeightRatio;
 
+    /// <summary>Gets the typeface, size, typography, number substitution and language the text is measured and drawn with.</summary>
+    private TextBoxTextStyle TextStyle => _textStyle ??= new(this);
+
     /// <summary>Selects a range without splitting a text element.</summary>
     /// <param name="start">The UTF-16 start offset.</param>
     /// <param name="length">The UTF-16 length.</param>
@@ -152,8 +162,8 @@ public partial class TextBox : Primitives.TextBoxBase
         }
 
         var contentWidth = ContentWidth(constraint.Width);
-        _lineLayout.Update(EditingText, TextWrapping, contentWidth, FontSize);
-        var width = MaxLineWidth(_lineLayout.Lines);
+        _lineLayout.Update(EditingText, TextWrapping, contentWidth, TextStyle);
+        var width = _lineLayout.GetMaxWidth();
 
         var visibleLines = Math.Min(Math.Max(_lineLayout.Lines.Count, MinLines), MaxLines);
         return new(
@@ -257,6 +267,7 @@ public partial class TextBox : Primitives.TextBoxBase
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
+        InvalidateTextStyle(e.Property);
         NotifyContentView(e.Property);
         OnImePropertyChanged(e.Property);
         if (e.Property != TextProperty)
@@ -264,6 +275,7 @@ public partial class TextBox : Primitives.TextBoxBase
             return;
         }
 
+        _unsynchronizedDisplayText = null;
         var assignedText = IsAssignedTextChange(e);
         if (assignedText)
         {
@@ -294,7 +306,7 @@ public partial class TextBox : Primitives.TextBoxBase
     /// <summary>Measures a text prefix.</summary>
     /// <param name="text">The text prefix.</param>
     /// <returns>The prefix width.</returns>
-    private double WidthOf(ReadOnlySpan<char> text) => TextServices.Measure(text.ToString(), FontSize).Width;
+    private double WidthOf(ReadOnlySpan<char> text) => TextStyle.Measure(text);
 
     /// <summary>Computes the editable viewport width from the outer control width.</summary>
     /// <param name="width">The outer width.</param>
@@ -321,28 +333,26 @@ public partial class TextBox : Primitives.TextBoxBase
     /// <returns>The safe offset.</returns>
     private int Boundary(int position, bool forward)
     {
-        if (position == EditingText.Length)
+        var text = EditingText;
+        if (position <= 0 || position >= text.Length)
         {
-            return position;
+            return position <= 0 ? 0 : text.Length;
         }
 
-        var previous = 0;
-        foreach (var boundary in System.Globalization.StringInfo.ParseCombiningCharacters(EditingText))
+        // The offset after a line feed is always a text-element boundary, so only the line of the offset is walked, not the whole text.
+        var previous = text.LastIndexOf('\n', Math.Max(0, position - 1)) + 1;
+        while (previous < position)
         {
-            if (boundary == position)
+            var next = previous + System.Globalization.StringInfo.GetNextTextElementLength(text.AsSpan(previous));
+            if (next > position)
             {
-                return position;
+                return forward ? next : previous;
             }
 
-            if (boundary > position)
-            {
-                return forward ? boundary : previous;
-            }
-
-            previous = boundary;
+            previous = next;
         }
 
-        return forward ? EditingText.Length : previous;
+        return previous;
     }
 
     /// <summary>Moves the active caret and optionally retains the anchor.</summary>
@@ -421,7 +431,7 @@ public partial class TextBox : Primitives.TextBoxBase
     /// <returns>The line start.</returns>
     private int LineStart(int position)
     {
-        _lineLayout.Update(EditingText, TextWrapping, InputLayoutWidth(), FontSize);
+        _lineLayout.Update(EditingText, TextWrapping, InputLayoutWidth(), TextStyle);
         return _lineLayout.Lines[FindVisualLine(position)].Start;
     }
 
@@ -430,7 +440,7 @@ public partial class TextBox : Primitives.TextBoxBase
     /// <returns>The line end.</returns>
     private int LineEnd(int position)
     {
-        _lineLayout.Update(EditingText, TextWrapping, InputLayoutWidth(), FontSize);
+        _lineLayout.Update(EditingText, TextWrapping, InputLayoutWidth(), TextStyle);
         return _lineLayout.Lines[FindVisualLine(position)].End;
     }
 
@@ -439,7 +449,7 @@ public partial class TextBox : Primitives.TextBoxBase
     /// <param name="extend">Whether to extend selection.</param>
     private void MoveVertical(int direction, bool extend)
     {
-        _lineLayout.Update(EditingText, TextWrapping, InputLayoutWidth(), FontSize);
+        _lineLayout.Update(EditingText, TextWrapping, InputLayoutWidth(), TextStyle);
         var currentRow = FindVisualLine(_caret);
         var current = _lineLayout.Lines[currentRow];
         var targetRow = Math.Clamp(currentRow + direction, 0, _lineLayout.Lines.Count - 1);
@@ -471,7 +481,7 @@ public partial class TextBox : Primitives.TextBoxBase
     /// <returns>True when the offset is a soft-wrap boundary.</returns>
     private bool IsSoftBoundary(int position)
     {
-        _lineLayout.Update(EditingText, TextWrapping, InputLayoutWidth(), FontSize);
+        _lineLayout.Update(EditingText, TextWrapping, InputLayoutWidth(), TextStyle);
         foreach (var line in _lineLayout.Lines)
         {
             if (line.End == position && !line.EndsParagraph)

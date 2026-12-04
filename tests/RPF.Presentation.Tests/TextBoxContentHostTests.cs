@@ -252,7 +252,7 @@ public sealed class TextBoxContentHostTests
         rectangles = 0;
         foreach (var command in drawing.Commands)
         {
-            if (command is TextDrawCommand)
+            if (command is FormattedTextDrawCommand)
             {
                 texts++;
             }
