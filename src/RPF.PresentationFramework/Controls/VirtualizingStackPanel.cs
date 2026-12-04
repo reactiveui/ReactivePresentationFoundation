@@ -171,10 +171,12 @@ public partial class VirtualizingStackPanel : VirtualizingPanel, IScrollInfo
     public virtual void MouseWheelRight() => Scroll(false, 1, ScrollStep.Wheel);
 
     /// <inheritdoc/>
-    public void SetHorizontalOffset(double offset) => OnOffsetChanged(_metrics.SetHorizontal(NormalizeOffset(ScrollMetrics.ValidateInputOffset(offset, nameof(offset)), !IsVertical)));
+    public void SetHorizontalOffset(double offset) =>
+        OnOffsetChanged(_metrics.SetHorizontal(NormalizeOffset(BoundInfinity(ScrollMetrics.ValidateInputOffset(offset, nameof(offset)), false), !IsVertical)));
 
     /// <inheritdoc/>
-    public void SetVerticalOffset(double offset) => OnOffsetChanged(_metrics.SetVertical(NormalizeOffset(ScrollMetrics.ValidateInputOffset(offset, nameof(offset)), IsVertical)));
+    public void SetVerticalOffset(double offset) =>
+        OnOffsetChanged(_metrics.SetVertical(NormalizeOffset(BoundInfinity(ScrollMetrics.ValidateInputOffset(offset, nameof(offset)), true), IsVertical)));
 
     /// <inheritdoc/>
     public Rect MakeVisible(Visual visual, Rect rectangle)
@@ -473,6 +475,22 @@ public partial class VirtualizingStackPanel : VirtualizingPanel, IScrollInfo
     /// <param name="vertical">Whether the stacking axis is vertical.</param>
     /// <returns>The offset in the units of the scroll unit.</returns>
     private double AlongOffset(bool vertical) => vertical ? _metrics.Offset.Y : _metrics.Offset.X;
+
+    /// <summary>Replaces an infinite offset, which scrolls to the end, by the last offset that the extent and the viewport allow, or by the largest finite offset before the first measure.</summary>
+    /// <param name="offset">The validated offset.</param>
+    /// <param name="vertical">Whether the offset is on the vertical axis.</param>
+    /// <returns>The offset, finite when it was infinite.</returns>
+    private double BoundInfinity(double offset, bool vertical)
+    {
+        if (!double.IsPositiveInfinity(offset))
+        {
+            return offset;
+        }
+
+        var extent = vertical ? _metrics.Extent.Height : _metrics.Extent.Width;
+        var viewport = vertical ? _metrics.Viewport.Height : _metrics.Viewport.Width;
+        return extent > 0 ? ScrollMetrics.CoerceOffset(offset, extent, viewport) : double.MaxValue;
+    }
 
     /// <summary>Rounds an offset down to an item boundary on the stacking axis in item units.</summary>
     /// <param name="offset">The validated offset.</param>
