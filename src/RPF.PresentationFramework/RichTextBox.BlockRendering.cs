@@ -169,6 +169,22 @@ public partial class RichTextBox
     /// <param name="box">The box.</param>
     private void DrawBlockBox(DrawingContext drawingContext, FlowBlockBox box)
     {
+        if (IsInRenderBand(box.Bounds.Y, box.Bounds.Height))
+        {
+            DrawBlockBoxOnly(drawingContext, box);
+        }
+
+        foreach (var child in box.Children)
+        {
+            DrawBlockBox(drawingContext, child);
+        }
+    }
+
+    /// <summary>Draws the background, the border and the symbol marker of one box, without the boxes in it.</summary>
+    /// <param name="drawingContext">The drawing context.</param>
+    /// <param name="box">The box.</param>
+    private void DrawBlockBoxOnly(DrawingContext drawingContext, FlowBlockBox box)
+    {
         var bounds = new Rect(box.Bounds.X - _horizontalOffset, box.Bounds.Y - _verticalOffset, box.Bounds.Width, box.Bounds.Height);
         if (box.Background is { } background && bounds.Width > 0 && bounds.Height > 0)
         {
@@ -177,10 +193,6 @@ public partial class RichTextBox
 
         DrawBlockBorder(drawingContext, box, bounds);
         DrawSymbolMarker(drawingContext, box);
-        foreach (var child in box.Children)
-        {
-            DrawBlockBox(drawingContext, child);
-        }
     }
 
     /// <summary>Draws the symbol of the marker of a list item: a disc, a circle, a square or a box.</summary>

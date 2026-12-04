@@ -109,7 +109,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
     /// <summary>Gets or sets the edited document.</summary>
     public Documents.FlowDocument Document
     {
-        get => _document;
+        get => _layoutSource?.Document ?? _document;
 
         set
         {
@@ -814,7 +814,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
     /// <summary>Creates a document pointer for an offset.</summary>
     /// <param name="offset">The UTF-16 offset.</param>
     /// <returns>The document pointer.</returns>
-    private Documents.TextPointer Pointer(int offset) => Documents.TextPointer.FromTextOffset(Document, offset).GetInsertionPosition(Documents.LogicalDirection.Forward);
+    private Documents.TextPointer Pointer(int offset) => Documents.TextPointer.FromTextOffset(_document, offset).GetInsertionPosition(Documents.LogicalDirection.Forward);
 
     /// <summary>Captures the document and active selection.</summary>
     /// <returns>The formatted editor snapshot.</returns>

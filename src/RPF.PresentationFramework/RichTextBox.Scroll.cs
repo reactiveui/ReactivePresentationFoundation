@@ -30,7 +30,8 @@ public partial class RichTextBox
     /// <returns>The resolved document layout.</returns>
     private RichLayout ResolveScrollLayout(Size size, bool publishViewport)
     {
-        var layout = BuildLayout(double.IsFinite(size.Width) ? Math.Max(1, size.Width) : double.PositiveInfinity);
+        var width = double.IsFinite(size.Width) ? Math.Max(1, size.Width) : double.PositiveInfinity;
+        var layout = _layoutSource is { } source ? source.BuildLayout(width) : BuildLayout(width);
         if (publishViewport)
         {
             _richViewport = new(0, 0, size.Width, size.Height);

@@ -14,7 +14,17 @@ public partial class RichTextBox
     /// <summary>Finds the text element of the document at a point of the view.</summary>
     /// <param name="viewPoint">The point relative to the view.</param>
     /// <returns>The innermost text element at the point, or null when no text is there.</returns>
-    internal IInputElement? HitTestContent(Point viewPoint) => FindGlyphInView(viewPoint)?.Element;
+    internal IInputElement? HitTestContent(Point viewPoint)
+    {
+        var element = FindGlyphInView(viewPoint)?.Element;
+        if (element is not null && _layoutSource is not null)
+        {
+            // The columns share one document, so the column under the pointer becomes its host for input routing.
+            ContentOperations.SetParent(Document, this);
+        }
+
+        return element;
+    }
 
     /// <summary>Gets the target of the hyperlink that the text in an area of the view belongs to.</summary>
     /// <param name="bounds">The area relative to the view.</param>

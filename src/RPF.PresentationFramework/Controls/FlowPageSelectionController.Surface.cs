@@ -32,11 +32,11 @@ internal sealed partial class FlowPageSelectionController
             first ??= box;
             if (box.TouchesColumn(page.Caret, page.Caret + 1))
             {
-                return box;
+                return box.SelectionHost;
             }
         }
 
-        return first;
+        return first?.SelectionHost;
     }
 
     /// <summary>Puts the selection into a text view that lays out the document, to move it there.</summary>

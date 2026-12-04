@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Diagnostics;
 using System.Windows.Threading;
 
 namespace System.Windows.Documents;
@@ -8,6 +9,9 @@ namespace System.Windows.Documents;
 /// <content>Asynchronous requests run on the dispatcher of the caller at background priority, so a viewer keeps its page until the new one is ready.</content>
 internal sealed partial class FlowDocumentPaginator
 {
+    /// <summary>The length of a slice of the pagination that an asynchronous request runs before it lets the dispatcher run other work, in milliseconds.</summary>
+    private const int SliceMilliseconds = 20;
+
     /// <summary>Stores the requests that did not run yet.</summary>
     private readonly List<PendingRequest> _pending = [];
 
@@ -23,6 +27,12 @@ internal sealed partial class FlowDocumentPaginator
         /// <summary>A request for the page number of a content position.</summary>
         PageNumber,
     }
+
+    /// <summary>Gets or sets the length of a slice of the pagination that an asynchronous request runs before it lets the dispatcher run other work.</summary>
+    internal TimeSpan SliceBudget { get; set; } = TimeSpan.FromMilliseconds(SliceMilliseconds);
+
+    /// <summary>Gets the number of slices that asynchronous requests ran, which the tests of the slicing read.</summary>
+    internal int SliceCount { get; private set; }
 
     /// <inheritdoc/>
     public override void GetPageAsync(int pageNumber, object userState)
@@ -64,10 +74,16 @@ internal sealed partial class FlowDocumentPaginator
     private void Post(PendingRequest request, Action<FlowDocumentPaginator, PendingRequest> run)
     {
         _pending.Add(request);
-        _ = Dispatcher.CurrentDispatcher.BeginInvoke(() => RunRequest(request, run), DispatcherPriority.Background);
+        Queue(request, run);
     }
 
-    /// <summary>Runs a queued request when its turn has come, unless it was canceled.</summary>
+    /// <summary>Queues the next slice of work for a request at background priority.</summary>
+    /// <param name="request">The request.</param>
+    /// <param name="run">The work, which completes the request.</param>
+    private void Queue(PendingRequest request, Action<FlowDocumentPaginator, PendingRequest> run) =>
+        _ = Dispatcher.CurrentDispatcher.BeginInvoke(() => RunRequest(request, run), DispatcherPriority.Background);
+
+    /// <summary>Runs a queued request when its turn has come, unless it was canceled; the pagination runs in slices and the request waits for the next turn until it is done.</summary>
     /// <param name="request">The request.</param>
     /// <param name="run">The work.</param>
     private void RunRequest(PendingRequest request, Action<FlowDocumentPaginator, PendingRequest> run)
@@ -77,8 +93,20 @@ internal sealed partial class FlowDocumentPaginator
             return;
         }
 
+        SliceCount++;
+        if (!PaginateSlice(Stopwatch.GetTimestamp() + GetSliceTicks()))
+        {
+            _pending.Add(request);
+            Queue(request, run);
+            return;
+        }
+
         run(this, request);
     }
+
+    /// <summary>Gets the length of a slice of work in timestamp ticks.</summary>
+    /// <returns>The number of ticks.</returns>
+    private long GetSliceTicks() => (long)(SliceBudget.TotalSeconds * Stopwatch.Frequency);
 
     /// <summary>Raises the completion of a request that was canceled.</summary>
     /// <param name="request">The request.</param>

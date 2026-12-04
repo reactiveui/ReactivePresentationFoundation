@@ -26,6 +26,9 @@ public partial class RichTextBox
     /// <summary>Identifies the newest document layout invocation.</summary>
     private ulong _richLayoutInvocation;
 
+    /// <summary>Stores the layout that an incremental layout handed over, which the next layout request for the same inputs takes instead of laying the document out.</summary>
+    private AdoptedLayout? _adoptedLayout;
+
     /// <summary>Retains the properties needed by layout and interaction without storing each glyph's substring.</summary>
     private enum GlyphTextKind
     {
@@ -64,6 +67,19 @@ public partial class RichTextBox
         }
     }
 
+    /// <summary>Captures the inputs that decide the layout of a document.</summary>
+    /// <param name="document">The document.</param>
+    /// <param name="width">The available width.</param>
+    /// <returns>The inputs.</returns>
+    private static RichLayoutKey CaptureLayoutKey(Documents.FlowDocument document, double width) => new(
+        document.LayoutGeneration,
+        BitConverter.DoubleToInt64Bits(width),
+        document.FontFamily,
+        BitConverter.DoubleToInt64Bits(document.FontSize),
+        document.FontWeight,
+        document.FontStyle,
+        document.FontStretch);
+
     /// <summary>Provides BuildLayout.</summary>
     /// <param name = "width">The width value.</param>
     /// <returns>The operation result.</returns>
@@ -73,52 +89,72 @@ public partial class RichTextBox
         {
             var document = Document;
             var measurer = TextServices.Measurer;
-            RichLayoutKey key = new(
-                document.LayoutGeneration,
-                BitConverter.DoubleToInt64Bits(width),
-                document.FontFamily,
-                BitConverter.DoubleToInt64Bits(document.FontSize),
-                document.FontWeight,
-                document.FontStyle,
-                document.FontStretch);
+            var key = CaptureLayoutKey(document, width);
             if (_cachedLayout is { } cached && CanReuseLayout(document, measurer, key))
             {
                 return cached;
             }
 
+            if (TakeAdoptedLayout(document, measurer, key) is { } adopted)
+            {
+                return adopted;
+            }
+
             var invocation = ++_richLayoutInvocation;
             bool IsCurrent() => invocation == _richLayoutInvocation && IsRichSourceCurrent(document, key.Generation, measurer);
             var layout = new FlowBlockLayoutBuilder(document, width, measurer, IsCurrent, PageContext).Build();
+            CountLayoutBuild();
             if (layout is null || !IsCurrent())
             {
                 continue;
             }
 
-            if (document.HasActiveMutation)
-            {
-                return layout;
-            }
-
-            List<RichInlineMeasureState>? inlineStates = null;
-            foreach (var glyph in layout.Glyphs)
-            {
-                if (glyph.Element is Documents.InlineUIContainer { Child: { } child })
-                {
-                    inlineStates ??= [];
-                    inlineStates.Add(new(child, BitConverter.DoubleToInt64Bits(child.DesiredSize.Width), BitConverter.DoubleToInt64Bits(child.DesiredSize.Height)));
-                }
-            }
-
-            AddBlockMeasureStates(layout.Root, ref inlineStates);
-            _cachedLayoutDocument = document;
-            _cachedLayoutMeasurer = measurer;
-            _cachedLayoutKey = key;
-            _cachedInlineMeasureStates = inlineStates;
-            _cachedLayout = layout;
-            return layout;
+            return document.HasActiveMutation ? layout : CacheLayout(document, measurer, key, layout);
         }
 
         throw new InvalidOperationException("The document continuously changed during text layout.");
+    }
+
+    /// <summary>Keeps a layout for reuse until its inputs change.</summary>
+    /// <param name="document">The document that was laid out.</param>
+    /// <param name="measurer">The measurement service that was used.</param>
+    /// <param name="key">The inputs captured before the layout was built.</param>
+    /// <param name="layout">The layout.</param>
+    /// <returns>The layout that is kept.</returns>
+    private RichLayout CacheLayout(Documents.FlowDocument document, ITextMeasurer? measurer, in RichLayoutKey key, RichLayout layout)
+    {
+        List<RichInlineMeasureState>? inlineStates = null;
+        foreach (var glyph in layout.Glyphs)
+        {
+            if (glyph.Element is Documents.InlineUIContainer { Child: { } child })
+            {
+                inlineStates ??= [];
+                inlineStates.Add(new(child, BitConverter.DoubleToInt64Bits(child.DesiredSize.Width), BitConverter.DoubleToInt64Bits(child.DesiredSize.Height)));
+            }
+        }
+
+        AddBlockMeasureStates(layout.Root, ref inlineStates);
+        _cachedLayoutDocument = document;
+        _cachedLayoutMeasurer = measurer;
+        _cachedLayoutKey = key;
+        _cachedInlineMeasureStates = inlineStates;
+        _cachedLayout = layout;
+        return layout;
+    }
+
+    /// <summary>Takes the layout that an incremental layout handed over, when it was made for the inputs of the request.</summary>
+    /// <param name="document">The document being queried.</param>
+    /// <param name="measurer">The current measurement service.</param>
+    /// <param name="key">The inputs of the request.</param>
+    /// <returns>The layout, or null when none was handed over or its inputs differ.</returns>
+    private RichLayout? TakeAdoptedLayout(Documents.FlowDocument document, ITextMeasurer? measurer, in RichLayoutKey key)
+    {
+        var adopted = _adoptedLayout;
+        _adoptedLayout = null;
+        return adopted is null || document.HasActiveMutation || !ReferenceEquals(adopted.Layout.Document, document)
+            || !ReferenceEquals(adopted.Layout.Measurer, measurer) || adopted.Key != key
+            ? null
+            : CacheLayout(document, measurer, key, adopted.Layout);
     }
 
     /// <summary>Rejects snapshots superseded by document replacement, mutation or a new measuring service.</summary>
@@ -899,4 +935,9 @@ public partial class RichTextBox
         /// <summary>Gets the height of the document.</summary>
         internal double Height => Math.Max(ContentHeight, End.Y + EndHeight);
     }
+
+    /// <summary>A layout that was built in slices, with the inputs it was built for.</summary>
+    /// <param name="Layout">The layout.</param>
+    /// <param name="Key">The inputs.</param>
+    private sealed record AdoptedLayout(RichLayout Layout, RichLayoutKey Key);
 }

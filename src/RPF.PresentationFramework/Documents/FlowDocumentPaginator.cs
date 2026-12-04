@@ -15,12 +15,6 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
     /// <summary>The page height used until a size is assigned.</summary>
     private const double DefaultPageHeight = 1056;
 
-    /// <summary>The share of the width that a page margin adjustment gives back to avoid a column that is one pixel too narrow (FlowDocumentPage.FormatFinite).</summary>
-    private const double MarginAdjustmentDrift = 100;
-
-    /// <summary>The number of times the layout is repeated at most to find the vertical place of figures.</summary>
-    private const int MaxFigurePasses = 3;
-
     /// <summary>The name of the template part that hosts the document.</summary>
     private const string ContentHostName = "PART_ContentHost";
 
@@ -43,7 +37,7 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
     private long _paginatedRevision = -1;
 
     /// <summary>Stores the page properties of the document the pages were computed for.</summary>
-    private PageKey _paginatedKey;
+    private FlowPageKey _paginatedKey;
 
     /// <summary>Stores the size of the pages, after the page properties of the document were applied.</summary>
     private Size _actualSize;
@@ -62,6 +56,15 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
 
     /// <summary>Stores the vertical places that the last pagination found for figures, or null when no figure needs one.</summary>
     private FlowFigureHints? _hints;
+
+    /// <summary>Stores the pagination that was started and is not complete yet.</summary>
+    private FlowPaginationRun? _run;
+
+    /// <summary>Stores the editor that laid out the document for the last pagination; the columns of the pages show its layout.</summary>
+    private RichTextBox? _layoutHost;
+
+    /// <summary>Stores whether the columns show the layout of the editor of the last pagination, which is not so when embedded user interface elements need an editor for each column.</summary>
+    private bool _sharesLayout;
 
     /// <summary>Initializes a new instance of the <see cref="FlowDocumentPaginator"/> class.</summary>
     /// <param name="document">The document to paginate.</param>
@@ -234,97 +237,78 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
         return new(width, height);
     }
 
-    /// <summary>Reads the properties of the document that decide the size, margin and columns of its pages.</summary>
-    /// <returns>The properties.</returns>
-    private PageKey GetKey() => new(
-        _document.PageWidth,
-        _document.PageHeight,
-        _document.MinPageWidth,
-        _document.MaxPageWidth,
-        _document.MinPageHeight,
-        _document.MaxPageHeight,
-        _document.PagePadding,
-        _document.ColumnWidth,
-        _document.ColumnGap,
-        _document.IsColumnWidthFlexible,
-        _document.LineHeight,
-        _document.FontSize);
-
     /// <summary>Computes the pages when the document or the page size changed.</summary>
     private void Paginate()
     {
-        var key = GetKey();
-        var actual = ComputePageSize();
-        if (_paginatedRevision == _document.Revision && _actualSize == actual && _paginatedKey == key)
+        if (StartRun() is not { } run)
         {
             return;
         }
 
+        _ = run.Step(long.MaxValue);
+
+        Commit(run);
+    }
+
+    /// <summary>Does the work of the pagination for a time and publishes the pages when it is complete.</summary>
+    /// <param name="deadline">The timestamp after which no further piece of work is started.</param>
+    /// <returns>Whether the pages are computed.</returns>
+    private bool PaginateSlice(long deadline)
+    {
+        if (StartRun() is not { } run)
+        {
+            return true;
+        }
+
+        if (run.Step(deadline))
+        {
+            return false;
+        }
+
+        Commit(run);
+        return true;
+    }
+
+    /// <summary>Gets the pagination that computes the pages of the document and page size of now.</summary>
+    /// <returns>The pagination, which continues one that was started before when it is still for the same document and page size, or null when the pages are computed.</returns>
+    private FlowPaginationRun? StartRun()
+    {
+        var key = FlowPageKey.Read(_document);
+        var actual = ComputePageSize();
+        if (_paginatedRevision == _document.Revision && _actualSize == actual && _paginatedKey == key)
+        {
+            return null;
+        }
+
+        if (_run is not { } run || !run.Matches(_document.Revision, actual, key))
+        {
+            run = new(_document, actual, key);
+            _run = run;
+        }
+
+        return run;
+    }
+
+    /// <summary>Publishes the pages that a complete pagination computed.</summary>
+    /// <param name="run">The pagination.</param>
+    private void Commit(FlowPaginationRun run)
+    {
+        _run = null;
         _slabs.Clear();
         _pages.Clear();
-        _paginatedRevision = _document.Revision;
-        _paginatedKey = key;
-        _actualSize = actual;
-        ResolveGeometry();
-        if (_document.PlainText.Length > 0)
-        {
-            FindColumns();
-        }
-
+        _slabs.AddRange(run.Slabs);
+        _paginatedRevision = run.Revision;
+        _paginatedKey = run.Key;
+        _actualSize = run.ActualSize;
+        _margin = run.Margin;
+        _columns = run.Columns;
+        _contentHeight = run.ContentHeight;
+        _documentHeight = run.DocumentHeight;
+        _hints = run.Hints;
+        _layoutHost = run.LayoutHost;
+        _sharesLayout = run.SharesLayout;
         GroupPages();
         OnPaginationCompleted(EventArgs.Empty);
-    }
-
-    /// <summary>Resolves the margin of the pages and their columns.</summary>
-    private void ResolveGeometry()
-    {
-        var margin = _document.ComputePageMargin();
-        var width = Math.Max(1, _actualSize.Width - margin.Left - margin.Right);
-        var adjustment = FlowColumnLayout.GetMarginAdjustment(_document, width);
-        if (adjustment > 0)
-        {
-            margin = new(margin.Left, margin.Top, margin.Right + adjustment - (adjustment / MarginAdjustmentDrift), margin.Bottom);
-            width = Math.Max(1, _actualSize.Width - margin.Left - margin.Right);
-        }
-
-        _margin = margin;
-        _contentHeight = Math.Max(1, _actualSize.Height - margin.Top - margin.Bottom);
-        _columns = FlowColumnLayout.Resolve(_document, width);
-    }
-
-    /// <summary>Lays the whole document out in the width of one column and cuts it into columns.</summary>
-    private void FindColumns()
-    {
-        _hints = null;
-        var model = LayoutDocument();
-        var slabs = FlowPaginationPlanner.Plan(model, _contentHeight);
-        for (var pass = 0; pass < MaxFigurePasses && model.Figures.Count > 0; pass++)
-        {
-            if (FlowFigurePlacement.ComputeHints(model.Figures, slabs, GetPageContext()) is not { } next || next.IsSameAs(_hints))
-            {
-                break;
-            }
-
-            _hints = next;
-            model = LayoutDocument();
-            slabs = FlowPaginationPlanner.Plan(model, _contentHeight);
-        }
-
-        _slabs.AddRange(slabs);
-    }
-
-    /// <summary>Lays the whole document out in the width of one column with the figure places found so far.</summary>
-    /// <returns>The laid out document.</returns>
-    private FlowPaginationModel LayoutDocument()
-    {
-        var width = _columns.ColumnWidth;
-        var host = CreateDocumentHost();
-        host.PageContext = GetPageContext();
-        host.Measure(new(width, double.PositiveInfinity));
-        host.Arrange(new(0, 0, width, Math.Max(1, host.DesiredSize.Height)));
-        var model = host.BuildPaginationModel(width);
-        _documentHeight = Math.Max(1, Math.Max(model.Height, host.DesiredSize.Height));
-        return model;
     }
 
     /// <summary>Gets the page that the editors of the columns lay the document out for.</summary>
@@ -357,33 +341,6 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
 
         _pages.Add(new(0, 0));
     }
-
-    /// <summary>The properties of the document that decide the size, margin and columns of its pages.</summary>
-    /// <param name="Width">The page width.</param>
-    /// <param name="Height">The page height.</param>
-    /// <param name="MinWidth">The minimum page width.</param>
-    /// <param name="MaxWidth">The maximum page width.</param>
-    /// <param name="MinHeight">The minimum page height.</param>
-    /// <param name="MaxHeight">The maximum page height.</param>
-    /// <param name="Padding">The page padding.</param>
-    /// <param name="ColumnWidth">The column width.</param>
-    /// <param name="ColumnGap">The column gap.</param>
-    /// <param name="IsFlexible">Whether columns are flexible.</param>
-    /// <param name="LineHeight">The line height of the document.</param>
-    /// <param name="FontSize">The font size of the document.</param>
-    private readonly record struct PageKey(
-        double Width,
-        double Height,
-        double MinWidth,
-        double MaxWidth,
-        double MinHeight,
-        double MaxHeight,
-        Thickness Padding,
-        double ColumnWidth,
-        double ColumnGap,
-        bool IsFlexible,
-        double LineHeight,
-        double FontSize);
 
     /// <summary>Which columns belong to a page.</summary>
     /// <param name="First">The index of the first column.</param>

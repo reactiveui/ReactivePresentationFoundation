@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using MS.Internal.Annotations.Component;
 using RPF.Presentation;
 
 namespace System.Windows.Controls;
@@ -367,37 +368,53 @@ public partial class RichTextBox
         var highlights = ResolveHighlights();
         foreach (var glyph in glyphs)
         {
-            var rectangle = GlyphRect(glyph);
-            if (GetInlineBackground(glyph.Element) is { } background)
+            if (!IsInRenderBand(glyph.Y, glyph.Height))
             {
-                drawingContext.DrawRectangle(background, null, rectangle);
-                if (!isCurrent())
-                {
-                    return false;
-                }
+                continue;
             }
 
-            if (!DrawHighlight(drawingContext, highlights, glyph, rectangle, isCurrent))
-            {
-                return false;
-            }
-
-            if (IsSelected(glyph))
-            {
-                drawingContext.DrawRectangle(SelectionDrawBrush, null, rectangle);
-                if (!isCurrent())
-                {
-                    return false;
-                }
-            }
-
-            if (!DrawDecorations(drawingContext, glyph, rectangle, isCurrent))
+            if (!DrawGlyphBackground(drawingContext, highlights, glyph, isCurrent))
             {
                 return false;
             }
         }
 
         return isCurrent();
+    }
+
+    /// <summary>Draws the text background, highlight, selection and decorations of one cluster.</summary>
+    /// <param name="drawingContext">The recording target.</param>
+    /// <param name="highlights">The spans of the highlights.</param>
+    /// <param name="glyph">The shaped cluster.</param>
+    /// <param name="isCurrent">The source authority check.</param>
+    /// <returns>Whether the captured source remains current.</returns>
+    private bool DrawGlyphBackground(DrawingContext drawingContext, HighlightSpan[] highlights, RichGlyph glyph, Func<bool> isCurrent)
+    {
+        var rectangle = GlyphRect(glyph);
+        if (GetInlineBackground(glyph.Element) is { } background)
+        {
+            drawingContext.DrawRectangle(background, null, rectangle);
+            if (!isCurrent())
+            {
+                return false;
+            }
+        }
+
+        if (!DrawHighlight(drawingContext, highlights, glyph, rectangle, isCurrent))
+        {
+            return false;
+        }
+
+        if (IsSelected(glyph))
+        {
+            drawingContext.DrawRectangle(SelectionDrawBrush, null, rectangle);
+            if (!isCurrent())
+            {
+                return false;
+            }
+        }
+
+        return DrawDecorations(drawingContext, glyph, rectangle, isCurrent);
     }
 
     /// <summary>Draws uniformly effected shaped partitions in their containing line's coordinates.</summary>
@@ -409,6 +426,11 @@ public partial class RichTextBox
     {
         foreach (var chunk in chunks)
         {
+            if (!IsInRenderBand(chunk.Y, chunk.Height))
+            {
+                continue;
+            }
+
             var formatted = new FormattedText(chunk.Text, Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, chunk.Face, chunk.FontSize, chunk.Foreground);
             if (!isCurrent())
             {
@@ -473,6 +495,11 @@ public partial class RichTextBox
     /// <summary>Attaches current inline visuals and removes obsolete ones.</summary>
     private void SynchronizeInlineChildren()
     {
+        if (_layoutSource is not null)
+        {
+            return;
+        }
+
         var current = new List<UIElement>();
         foreach (var segment in Document.GetSegments())
         {

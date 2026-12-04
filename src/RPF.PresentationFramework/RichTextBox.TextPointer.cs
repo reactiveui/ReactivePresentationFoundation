@@ -11,20 +11,22 @@ public partial class RichTextBox
     /// <returns>Whether the retained geometry is usable.</returns>
     internal bool HasPointerLayout(Documents.FlowDocument document)
     {
-        if (!ReferenceEquals(Document, document) || !IsMeasureValid || !IsArrangeValid || _cachedLayout is null)
+        var owner = _layoutSource ?? this;
+        var shared = owner._isLayoutSource;
+        if (!ReferenceEquals(Document, document) || owner._cachedLayout is null || (!shared && (!IsMeasureValid || !IsArrangeValid)))
         {
             return false;
         }
 
         RichLayoutKey key = new(
             document.LayoutGeneration,
-            BitConverter.DoubleToInt64Bits(Math.Max(1, _richViewport.Width)),
+            shared ? owner._cachedLayoutKey.WidthBits : BitConverter.DoubleToInt64Bits(Math.Max(1, _richViewport.Width)),
             document.FontFamily,
             BitConverter.DoubleToInt64Bits(document.FontSize),
             document.FontWeight,
             document.FontStyle,
             document.FontStretch);
-        return CanReuseLayout(document, TextServices.Measurer, key);
+        return owner.CanReuseLayout(document, TextServices.Measurer, key);
     }
 
     /// <summary>Gets a zero-width caret rectangle on a shaped cluster edge.</summary>
@@ -34,7 +36,7 @@ public partial class RichTextBox
     /// <returns>The control-relative caret rectangle, or an empty rectangle.</returns>
     internal Rect GetPointerCharacterRect(Documents.FlowDocument document, int offset, Documents.LogicalDirection direction)
     {
-        if (!HasPointerLayout(document) || _cachedLayout is not { } layout)
+        if (!HasPointerLayout(document) || (_layoutSource ?? this)._cachedLayout is not { } layout)
         {
             return Rect.Empty;
         }
@@ -71,7 +73,7 @@ public partial class RichTextBox
     {
         start = offset;
         actualCount = 0;
-        if (!HasPointerLayout(document) || _cachedLayout is not { } layout)
+        if (!HasPointerLayout(document) || (_layoutSource ?? this)._cachedLayout is not { } layout)
         {
             return false;
         }

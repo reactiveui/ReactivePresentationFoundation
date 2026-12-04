@@ -8,4 +8,8 @@ namespace System.Windows.Documents;
 /// <param name="Obstacles">The top and bottom of each floater and figure, as pairs.</param>
 /// <param name="Height">The height of the document.</param>
 /// <param name="Figures">The figures with the place the layout gave them.</param>
-internal sealed record FlowPaginationModel(List<FlowPaginationUnit> Units, List<double> Obstacles, double Height, List<FlowFigureInfo> Figures);
+internal sealed record FlowPaginationModel(List<FlowPaginationUnit> Units, List<double> Obstacles, double Height, List<FlowFigureInfo> Figures)
+{
+    /// <summary>Gets a value indicating whether the text holds embedded user interface elements, which only the editor that laid the document out can hold.</summary>
+    internal bool HasEmbeddedElements { get; init; }
+}

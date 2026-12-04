@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Diagnostics;
 using System.Windows.Documents;
 
 namespace System.Windows.Controls;
@@ -41,11 +42,23 @@ public partial class RichTextBox
         /// <summary>The page that the columns of the document sit on.</summary>
         private readonly FlowPageContext _page;
 
+        /// <summary>The box of the document, which receives the boxes of the top level blocks.</summary>
+        private readonly FlowBlockBox _root = new(FlowBlockKind.Document, null);
+
         /// <summary>The glyphs of all paragraphs.</summary>
         private readonly List<RichGlyph> _glyphs = [];
 
         /// <summary>The drawn text of all paragraphs and markers.</summary>
         private readonly List<RichChunk> _chunks = [];
+
+        /// <summary>The index of the next top level block to lay out.</summary>
+        private int _nextBlock;
+
+        /// <summary>The bottom of the top level blocks laid out so far.</summary>
+        private double _blockBottom;
+
+        /// <summary>The bottom margin of the last top level block laid out, which has not been added yet.</summary>
+        private double _blockPending;
 
         /// <summary>The index of the first segment that no block has taken yet.</summary>
         private int _segmentIndex;
@@ -100,20 +113,44 @@ public partial class RichTextBox
         /// <returns>The layout, or null when its source changed meanwhile.</returns>
         internal RichLayout? Build()
         {
-            var root = new FlowBlockBox(FlowBlockKind.Document, null);
-            var y = 0.0;
-            var pending = 0.0;
-            LayoutBlocks(_document.Blocks, root, 0, _width, ref y, ref pending);
+            _ = LayoutBlocksUntil(long.MaxValue);
+            return Finish();
+        }
+
+        /// <summary>Lays the top level blocks of the document out one after the other until a time has passed, so that a long document can be laid out in slices.</summary>
+        /// <param name="deadline">The timestamp after which no further block is started.</param>
+        /// <returns>Whether blocks remain to be laid out.</returns>
+        internal bool LayoutBlocksUntil(long deadline)
+        {
+            var blocks = _document.Blocks;
+            while (_nextBlock < blocks.Count && !_cancelled)
+            {
+                var block = blocks[_nextBlock];
+                _nextBlock++;
+                LayoutBlock(block, _root, 0, _width, ref _blockBottom, ref _blockPending);
+                if (Stopwatch.GetTimestamp() >= deadline)
+                {
+                    break;
+                }
+            }
+
+            return _nextBlock < blocks.Count && !_cancelled;
+        }
+
+        /// <summary>Completes the layout of a document whose blocks were all laid out.</summary>
+        /// <returns>The layout, or null when its source changed meanwhile.</returns>
+        internal RichLayout? Finish()
+        {
             if (_cancelled || !_isCurrent())
             {
                 return null;
             }
 
-            y = Math.Max(y, _anchoredBottom);
-            root.Bounds = new(0, 0, _extentWidth, y);
+            var y = Math.Max(_blockBottom, _anchoredBottom);
+            _root.Bounds = new(0, 0, _extentWidth, y);
             return new(_glyphs, _chunks, _end, _endHeight, _extentWidth, _document, _generation, _measurer)
             {
-                Root = root,
+                Root = _root,
                 ContentHeight = Math.Max(y, _end.Y + _endHeight),
             };
         }

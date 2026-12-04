@@ -244,6 +244,11 @@ public partial class RichTextBox
     private void ArrangeInlineChildren(RichLayout layout)
     {
         ClampVerticalOffset(layout);
+        if (_layoutSource is not null)
+        {
+            return;
+        }
+
         foreach (var glyph in layout.Glyphs)
         {
             if (glyph.Element is Documents.InlineUIContainer { Child: { } child })
@@ -254,6 +259,23 @@ public partial class RichTextBox
 
         ArrangeBlockContainers(layout.Root);
     }
+
+    /// <summary>Draws the boxes, the text and the embedded visuals of the document.</summary>
+    /// <param name="drawingContext">The drawing context.</param>
+    /// <param name="layout">The layout to draw.</param>
+    /// <param name="isCurrent">The source authority check.</param>
+    /// <returns>Whether the captured source remains current.</returns>
+    private bool DrawContent(DrawingContext drawingContext, RichLayout layout, Func<bool> isCurrent) =>
+        DrawBlockBoxes(drawingContext, layout.Root, isCurrent) && DrawGlyphBackgrounds(drawingContext, layout.Glyphs, isCurrent)
+        && DrawTextChunks(drawingContext, layout.Chunks, isCurrent) && DrawEmbeddedContent(drawingContext, layout, isCurrent);
+
+    /// <summary>Draws the user interface elements of the document; a column that shows the layout of another text box has none, because that text box holds them.</summary>
+    /// <param name="drawingContext">The drawing context.</param>
+    /// <param name="layout">The layout to draw.</param>
+    /// <param name="isCurrent">The source authority check.</param>
+    /// <returns>Whether the captured source remains current.</returns>
+    private bool DrawEmbeddedContent(DrawingContext drawingContext, RichLayout layout, Func<bool> isCurrent) =>
+        _layoutSource is not null || (DrawEmbeddedVisuals(drawingContext, layout.Glyphs, isCurrent) && DrawBlockContainers(drawingContext, layout.Root, isCurrent));
 
     /// <summary>Draws the text, the selection, the embedded visuals and the carets of the document, clipped to the viewport.</summary>
     /// <param name="drawingContext">The drawing context.</param>
@@ -280,8 +302,7 @@ public partial class RichTextBox
                 return null;
             }
 
-            if (!DrawBlockBoxes(drawingContext, layout.Root, IsCurrent) || !DrawGlyphBackgrounds(drawingContext, layout.Glyphs, IsCurrent) || !DrawTextChunks(drawingContext, layout.Chunks, IsCurrent)
-                || !DrawEmbeddedVisuals(drawingContext, layout.Glyphs, IsCurrent) || !DrawBlockContainers(drawingContext, layout.Root, IsCurrent))
+            if (!DrawContent(drawingContext, layout, IsCurrent))
             {
                 return null;
             }

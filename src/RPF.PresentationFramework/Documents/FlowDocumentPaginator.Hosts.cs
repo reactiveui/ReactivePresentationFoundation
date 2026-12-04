@@ -6,6 +6,16 @@ namespace System.Windows.Documents;
 /// <content>Creates the editors that lay out a copy of the document.</content>
 internal sealed partial class FlowDocumentPaginator
 {
+    /// <summary>Creates a read-only editor with an independent copy of the document, whose user interface elements are replaced by stand-ins that only take their room.</summary>
+    /// <param name="document">The document to copy.</param>
+    /// <returns>The editor.</returns>
+    internal static RichTextBox CreateDocumentHost(FlowDocument document)
+    {
+        var copy = document.Clone();
+        ReplaceElements(copy.Blocks);
+        return CreateHost(copy);
+    }
+
     /// <summary>Replaces the user interface elements of block containers by stand-ins.</summary>
     /// <param name="blocks">The blocks.</param>
     private static void ReplaceElements(BlockCollection blocks)
@@ -85,12 +95,21 @@ internal sealed partial class FlowDocumentPaginator
         }
     }
 
-    /// <summary>Creates a read-only editor with an independent copy of the document, whose user interface elements are replaced by stand-ins that only take their room.</summary>
+    /// <summary>Creates the editor that shows one column: a view of the shared layout, or an editor with its own copy of the document when the layout cannot be shared.</summary>
+    /// <param name="slab">The band of the document the column shows.</param>
     /// <returns>The editor.</returns>
-    private RichTextBox CreateDocumentHost()
+    private RichTextBox CreateColumnHost(in FlowSlab slab)
     {
-        var copy = _document.Clone();
-        ReplaceElements(copy.Blocks);
-        return CreateHost(copy);
+        if (!_sharesLayout || _layoutHost is not { } source)
+        {
+            var own = CreateDocumentHost(_document);
+            own.PageContext = GetPageContext();
+            return own;
+        }
+
+        var view = new RichTextBox { IsReadOnly = true, IsDocumentEnabled = true, Template = HostTemplate, Background = _document.Background };
+        view.LayoutSource = source;
+        view.SetRenderBand(slab.Top, slab.Bottom);
+        return view;
     }
 }

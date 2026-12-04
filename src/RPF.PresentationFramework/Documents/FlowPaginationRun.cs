@@ -1,0 +1,239 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Diagnostics;
+
+namespace System.Windows.Documents;
+
+/// <summary>
+/// One pagination of a document for one page geometry: it lays the document out once (once more for each pass that moves figures), cuts the layout into columns,
+/// and can do so in slices of time so that a long document does not block the dispatcher.
+/// </summary>
+internal sealed class FlowPaginationRun
+{
+    /// <summary>The phase in which nothing was done yet.</summary>
+    private const int PhaseStart = 0;
+
+    /// <summary>The phase in which the editor with the copy of the document is created and the layout starts.</summary>
+    private const int PhaseBeginLayout = 1;
+
+    /// <summary>The phase in which the blocks of the document are laid out in slices.</summary>
+    private const int PhaseLayout = 2;
+
+    /// <summary>The phase in which the layout is taken, cut into columns and checked for figures.</summary>
+    private const int PhaseEndLayout = 3;
+
+    /// <summary>The phase in which everything is done.</summary>
+    private const int PhaseDone = 4;
+
+    /// <summary>The share of the width that a page margin adjustment gives back to avoid a column that is one pixel too narrow (FlowDocumentPage.FormatFinite).</summary>
+    private const double MarginAdjustmentDrift = 100;
+
+    /// <summary>The number of times the layout is repeated at most to find the vertical place of figures.</summary>
+    private const int MaxFigurePasses = 3;
+
+    /// <summary>Stores the document that is paginated.</summary>
+    private readonly FlowDocument _document;
+
+    /// <summary>Stores what the run does next.</summary>
+    private int _phase;
+
+    /// <summary>Stores the number of times the layout was repeated for figures.</summary>
+    private int _figurePass;
+
+    /// <summary>Stores the editor that holds the document being laid out.</summary>
+    private RichTextBox? _host;
+
+    /// <summary>Stores the layout that is being built in slices.</summary>
+    private RichTextBox.IncrementalLayout? _layout;
+
+    /// <summary>Initializes a new instance of the <see cref="FlowPaginationRun"/> class.</summary>
+    /// <param name="document">The document to paginate.</param>
+    /// <param name="actualSize">The size of the pages after the page properties of the document were applied.</param>
+    /// <param name="key">The page properties of the document.</param>
+    internal FlowPaginationRun(FlowDocument document, Size actualSize, in FlowPageKey key)
+    {
+        _document = document;
+        Revision = document.Revision;
+        ActualSize = actualSize;
+        Key = key;
+        ResolveGeometry();
+    }
+
+    /// <summary>Gets the revision of the document that the run paginates.</summary>
+    internal long Revision { get; }
+
+    /// <summary>Gets the size of the pages.</summary>
+    internal Size ActualSize { get; }
+
+    /// <summary>Gets the page properties of the document that the run paginates for.</summary>
+    internal FlowPageKey Key { get; }
+
+    /// <summary>Gets the margin of the pages.</summary>
+    internal Thickness Margin { get; private set; }
+
+    /// <summary>Gets the columns of a page.</summary>
+    internal FlowColumnLayout Columns { get; private set; }
+
+    /// <summary>Gets the height of the area of a page that holds columns.</summary>
+    internal double ContentHeight { get; private set; }
+
+    /// <summary>Gets the height of the document laid out in one column.</summary>
+    internal double DocumentHeight { get; private set; }
+
+    /// <summary>Gets the vertical places found for figures, or null when no figure needs one.</summary>
+    internal FlowFigureHints? Hints { get; private set; }
+
+    /// <summary>Gets the editor that laid the document out, whose layout the columns of the pages show.</summary>
+    internal RichTextBox? LayoutHost { get; private set; }
+
+    /// <summary>Gets a value indicating whether the columns can show the layout of the editor, which is not so when embedded user interface elements need an editor of their own.</summary>
+    internal bool SharesLayout { get; private set; }
+
+    /// <summary>Gets the columns that the document was cut into, once the run is complete.</summary>
+    internal List<FlowSlab> Slabs { get; private set; } = [];
+
+    /// <summary>Checks whether a document holds a user interface element inside its text.</summary>
+    /// <param name="document">The document.</param>
+    /// <returns>Whether an inline container holds an element.</returns>
+    internal static bool HasEmbeddedElements(FlowDocument document)
+    {
+        var segments = document.GetSegments();
+        for (var index = 0; index < segments.Count; index++)
+        {
+            if (segments[index].Element is InlineUIContainer { Child: not null })
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Checks whether the run was made for a document revision and page geometry.</summary>
+    /// <param name="revision">The revision of the document.</param>
+    /// <param name="actualSize">The size of the pages.</param>
+    /// <param name="key">The page properties of the document.</param>
+    /// <returns>Whether the results of the run are those of the revision and geometry.</returns>
+    internal bool Matches(long revision, Size actualSize, in FlowPageKey key) => Revision == revision && ActualSize == actualSize && Key == key;
+
+    /// <summary>Gets the page that the editors of the columns lay the document out for.</summary>
+    /// <returns>The page.</returns>
+    internal FlowPageContext GetPageContext() =>
+        new(ActualSize.Width, ActualSize.Height, Margin, Columns.Count, Columns.ColumnWidth, Columns.Gap) { Hints = Hints };
+
+    /// <summary>Does work until a time has passed or the run is complete.</summary>
+    /// <param name="deadline">The timestamp after which no further piece of work is started.</param>
+    /// <returns>Whether work remains.</returns>
+    internal bool Step(long deadline)
+    {
+        while (_phase != PhaseDone)
+        {
+            if (!RunCurrentPhase(deadline))
+            {
+                return true;
+            }
+
+            if (_phase != PhaseDone && Stopwatch.GetTimestamp() >= deadline)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Does the work of the current phase.</summary>
+    /// <param name="deadline">The timestamp after which no further block is laid out.</param>
+    /// <returns>Whether the phase is complete; false when it has to be called again.</returns>
+    private bool RunCurrentPhase(long deadline)
+    {
+        if (_phase == PhaseStart)
+        {
+            _phase = _document.PlainText.Length > 0 ? PhaseBeginLayout : PhaseDone;
+            return true;
+        }
+
+        if (_phase == PhaseBeginLayout)
+        {
+            BeginLayout();
+            return true;
+        }
+
+        if (_phase == PhaseLayout)
+        {
+            if (_layout!.Step(deadline))
+            {
+                return false;
+            }
+
+            _phase = PhaseEndLayout;
+            return true;
+        }
+
+        EndLayout();
+        return true;
+    }
+
+    /// <summary>Resolves the margin of the pages and their columns.</summary>
+    private void ResolveGeometry()
+    {
+        var margin = _document.ComputePageMargin();
+        var width = Math.Max(1, ActualSize.Width - margin.Left - margin.Right);
+        var adjustment = FlowColumnLayout.GetMarginAdjustment(_document, width);
+        if (adjustment > 0)
+        {
+            margin = new(margin.Left, margin.Top, margin.Right + adjustment - (adjustment / MarginAdjustmentDrift), margin.Bottom);
+            width = Math.Max(1, ActualSize.Width - margin.Left - margin.Right);
+        }
+
+        Margin = margin;
+        ContentHeight = Math.Max(1, ActualSize.Height - margin.Top - margin.Bottom);
+        Columns = FlowColumnLayout.Resolve(_document, width);
+    }
+
+    /// <summary>Creates the editor with the copy of the document and starts to lay it out in the width of one column with the figure places found so far.</summary>
+    private void BeginLayout()
+    {
+        _host = FlowDocumentPaginator.CreateDocumentHost(_document);
+        _host.PageContext = GetPageContext();
+        _layout = _host.BeginIncrementalLayout(Columns.ColumnWidth);
+        _phase = PhaseLayout;
+    }
+
+    /// <summary>Takes the finished layout, cuts it into columns and decides whether the figures need another layout.</summary>
+    private void EndLayout()
+    {
+        var width = Columns.ColumnWidth;
+        var host = _host!;
+        _ = _layout!.Complete();
+        var model = host.BuildPaginationModel(width);
+        var measuredHeight = 0.0;
+        var embedded = model.HasEmbeddedElements || HasEmbeddedElements(_document);
+        if (embedded)
+        {
+            host.Measure(new(width, double.PositiveInfinity));
+            host.Arrange(new(0, 0, width, Math.Max(1, host.DesiredSize.Height)));
+            measuredHeight = host.DesiredSize.Height;
+            model = host.BuildPaginationModel(width);
+        }
+
+        DocumentHeight = Math.Max(1, Math.Max(model.Height, measuredHeight));
+        LayoutHost = host;
+        SharesLayout = !embedded;
+        var slabs = FlowPaginationPlanner.Plan(model, ContentHeight);
+        if (_figurePass < MaxFigurePasses && model.Figures.Count > 0
+            && FlowFigurePlacement.ComputeHints(model.Figures, slabs, GetPageContext()) is { } next && !next.IsSameAs(Hints))
+        {
+            Hints = next;
+            _figurePass++;
+            _phase = PhaseBeginLayout;
+            return;
+        }
+
+        Slabs = slabs;
+        _host = null;
+        _layout = null;
+        _phase = PhaseDone;
+    }
+}

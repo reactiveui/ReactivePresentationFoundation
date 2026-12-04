@@ -38,8 +38,7 @@ internal sealed partial class FlowDocumentPaginator
     /// <returns>The view.</returns>
     private Canvas CreateColumn(in FlowSlab slab, int index)
     {
-        var host = CreateDocumentHost();
-        host.PageContext = GetPageContext();
+        var host = CreateColumnHost(in slab);
         host.Width = _columns.ColumnWidth;
         host.Height = _documentHeight;
         host.HighlightContainer = _document.TextContainer;

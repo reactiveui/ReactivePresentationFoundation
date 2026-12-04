@@ -18,9 +18,11 @@ public partial class RichTextBox
     {
         var layout = BuildLayout(width);
         var lines = new Dictionary<int, PaginationLine>();
+        var embedded = false;
         foreach (var glyph in layout.Glyphs)
         {
             AddToLine(lines, glyph);
+            embedded |= glyph.Element is InlineUIContainer { Child: not null };
         }
 
         var units = new List<FlowPaginationUnit>();
@@ -31,7 +33,7 @@ public partial class RichTextBox
             new PaginationCollector(lines, units, obstacles, figures).Collect(root);
         }
 
-        return new(units, obstacles, layout.Height, figures);
+        return new(units, obstacles, layout.Height, figures) { HasEmbeddedElements = embedded };
     }
 
     /// <summary>Widens the extent of the line of a glyph so that it covers the glyph.</summary>
