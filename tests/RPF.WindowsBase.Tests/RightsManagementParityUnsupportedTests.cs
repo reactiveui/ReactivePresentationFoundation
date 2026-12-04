@@ -6,6 +6,7 @@ using System.Security.RightsManagement;
 namespace RPF.WindowsBase.Tests;
 
 /// <summary>Checks the argument validation that precedes Windows Rights Management service calls, and the explicit unsupported paths that follow it.</summary>
+[NotInParallel]
 public sealed class RightsManagementParityUnsupportedTests
 {
     /// <summary>The fragment that every unsupported-operation message contains.</summary>
@@ -48,7 +49,7 @@ public sealed class RightsManagementParityUnsupportedTests
     [Test]
     public async Task UnsignedPublishLicenseTemplateConstructorValidatesThenReportsUnsupported()
     {
-        await Assert.That(static () => _ = new UnsignedPublishLicense(null)).ThrowsExactly<ArgumentNullException>();
+        await Assert.That(static () => _ = new UnsignedPublishLicense((string?)null)).ThrowsExactly<ArgumentNullException>();
 
         var exception = RightsManagementParityHelpers.CaptureException<PlatformNotSupportedException>(static () => _ = new UnsignedPublishLicense("<template/>"));
         await Assert.That(exception.Message).Contains("UnsignedPublishLicense(string)");
@@ -163,7 +164,8 @@ public sealed class RightsManagementParityUnsupportedTests
     public async Task GetActivatedUsersReportsUnsupported()
     {
         var exception = RightsManagementParityHelpers.CaptureException<PlatformNotSupportedException>(static () => _ = SecureEnvironment.GetActivatedUsers());
-        await Assert.That(exception.Message).IsEqualTo("SecureEnvironment.GetActivatedUsers requires the Windows Rights Management service, which RPF does not implement yet.");
+        await Assert.That(exception.Message).StartsWith("SecureEnvironment.GetActivatedUsers requires the Windows Rights Management service");
+        await Assert.That(exception.Message).EndsWith("which is not available on this system.");
     }
 
     /// <summary>Binding a use license validates the environment, then reports unsupported.</summary>

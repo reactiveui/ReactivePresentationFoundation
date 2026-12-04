@@ -15,6 +15,12 @@ public class ContentUser
     /// <summary>The name of the built-in anyone persona.</summary>
     private const string AnyoneUserName = "Anyone";
 
+    /// <summary>The identity provider type that the AD RMS client uses for Windows users.</summary>
+    private const string WindowsAuthProvider = "WindowsAuthProvider";
+
+    /// <summary>The identity provider type that the AD RMS client uses for Passport users.</summary>
+    private const string PassportAuthProvider = "PassportAuthProvider";
+
     /// <summary>The fully qualified name or persona name of the user.</summary>
     private readonly string _name;
 
@@ -66,11 +72,18 @@ public class ContentUser
     /// <summary>Gets the fully qualified SMTP address, or the persona name for internal users.</summary>
     public string Name => _name;
 
+    /// <summary>Gets the identity provider type that the AD RMS client expects for the user.</summary>
+    internal string AuthenticationProviderType => _authenticationType switch
+    {
+        AuthenticationType.Windows => WindowsAuthProvider,
+        AuthenticationType.Passport => PassportAuthProvider,
+        _ => throw new InvalidOperationException("The provider type can only be queried for Windows or Passport users."),
+    };
+
     /// <summary>Reports whether the user is activated on this machine. Only Windows and Passport users can be activated.</summary>
     /// <returns><see langword="false"/> when the user is neither Windows nor Passport authenticated.</returns>
-    /// <exception cref="PlatformNotSupportedException">
-    /// The user is Windows or Passport authenticated, and the activation check needs the Windows Rights Management service, which RPF does not implement.
-    /// </exception>
+    /// <exception cref="PlatformNotSupportedException">The user is Windows or Passport authenticated, and the Windows Rights Management client is not available.</exception>
+    /// <exception cref="RightsManagementException">The client reported a failure.</exception>
     public bool IsAuthenticated()
     {
         // Only Windows and Passport users can be activated; other types always report false without a service call.
@@ -79,7 +92,8 @@ public class ContentUser
             return false;
         }
 
-        throw RightsManagementPlatform.Unsupported("ContentUser.IsAuthenticated");
+        using var session = RightsManagementPlatform.GetClient("ContentUser.IsAuthenticated").CreateSession(this, UserActivationMode.Permanent);
+        return session.IsMachineActivated() && session.IsUserActivated();
     }
 
     /// <summary>Determines whether the specified object is an equal <see cref="ContentUser"/>.</summary>
@@ -103,10 +117,10 @@ public class ContentUser
     /// <summary>Reports whether a persona name refers to the built-in anyone persona.</summary>
     /// <param name="name">The name to check.</param>
     /// <returns><see langword="true"/> when the name is "Anyone" (ignoring case); otherwise <see langword="false"/>.</returns>
-    private static bool CompareToAnyone(string name) => string.Equals(AnyoneUserName, name, StringComparison.OrdinalIgnoreCase);
+    internal static bool CompareToAnyone(string name) => string.Equals(AnyoneUserName, name, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Reports whether a persona name refers to the built-in owner persona.</summary>
     /// <param name="name">The name to check.</param>
     /// <returns><see langword="true"/> when the name is "Owner" (ignoring case); otherwise <see langword="false"/>.</returns>
-    private static bool CompareToOwner(string name) => string.Equals(OwnerUserName, name, StringComparison.OrdinalIgnoreCase);
+    internal static bool CompareToOwner(string name) => string.Equals(OwnerUserName, name, StringComparison.OrdinalIgnoreCase);
 }

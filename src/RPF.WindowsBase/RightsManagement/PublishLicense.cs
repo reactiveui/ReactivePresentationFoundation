@@ -3,6 +3,8 @@
 // See the LICENSE file in the project root for full license information.
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+using MS.Internal.Security.RightsManagement;
+
 namespace System.Security.RightsManagement;
 
 #nullable disable
@@ -27,14 +29,20 @@ public class PublishLicense
     /// <summary>Initializes a new instance of the <see cref="PublishLicense"/> class from its serialized form.</summary>
     /// <param name="signedPublishLicense">The serialized signed publish license.</param>
     /// <exception cref="ArgumentNullException"><paramref name="signedPublishLicense"/> is <see langword="null"/>.</exception>
-    /// <exception cref="PlatformNotSupportedException">
-    /// Parsing the XrML license needs the Windows Rights Management service, which RPF does not implement.
-    /// </exception>
+    /// <exception cref="RightsManagementException">The license is not a valid publish license.</exception>
+    /// <exception cref="PlatformNotSupportedException">The Windows Rights Management client is not available.</exception>
     public PublishLicense(string signedPublishLicense)
     {
         ArgumentNullException.ThrowIfNull(signedPublishLicense);
 
-        throw RightsManagementPlatform.Unsupported("PublishLicense(string)");
+        var client = RightsManagementPlatform.GetClient("PublishLicense(string)");
+        _serializedPublishLicense = signedPublishLicense;
+        _useLicenseAcquisitionUri = client.GetUseLicenseAcquisitionUri(signedPublishLicense)
+            ?? throw new RightsManagementException(RightsManagementFailureCode.InvalidLicense);
+        var contentId = client.GetContentIdFromPublishLicense(signedPublishLicense)
+            ?? throw new RightsManagementException(RightsManagementFailureCode.InvalidLicense);
+        _contentId = new(contentId);
+        client.GetReferralInfo(signedPublishLicense, out _referralInfoName, out _referralInfoUri);
     }
 
     /// <summary>Initializes a new instance of the <see cref="PublishLicense"/> class from fields that were already parsed.</summary>
@@ -70,7 +78,7 @@ public class PublishLicense
     /// <exception cref="ArgumentNullException"><paramref name="cryptoProvider"/> is <see langword="null"/>.</exception>
     /// <exception cref="ObjectDisposedException"><paramref name="cryptoProvider"/> has been disposed.</exception>
     /// <exception cref="RightsManagementException"><paramref name="cryptoProvider"/> has no owner or view-rights-data grant.</exception>
-    /// <exception cref="PlatformNotSupportedException">Decryption needs the Windows Rights Management service, which RPF does not implement.</exception>
+    /// <exception cref="PlatformNotSupportedException">The provider has no rights management service behind it.</exception>
     public UnsignedPublishLicense DecryptUnsignedPublishLicense(CryptoProvider cryptoProvider)
     {
         ArgumentNullException.ThrowIfNull(cryptoProvider);
@@ -83,13 +91,13 @@ public class PublishLicense
     /// <returns>The use license.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="secureEnvironment"/> is <see langword="null"/>.</exception>
     /// <exception cref="ObjectDisposedException"><paramref name="secureEnvironment"/> has been disposed.</exception>
-    /// <exception cref="PlatformNotSupportedException">Acquiring a use license needs the Windows Rights Management service, which RPF does not implement.</exception>
+    /// <exception cref="RightsManagementException">The service failed.</exception>
     public UseLicense AcquireUseLicense(SecureEnvironment secureEnvironment)
     {
         ArgumentNullException.ThrowIfNull(secureEnvironment);
         secureEnvironment.CheckDisposed();
 
-        throw RightsManagementPlatform.Unsupported("PublishLicense.AcquireUseLicense");
+        return secureEnvironment.GetSession("PublishLicense.AcquireUseLicense").AcquireUseLicense(_serializedPublishLicense, noUI: false);
     }
 
     /// <summary>Acquires a use license without displaying the Windows network authentication dialog.</summary>
@@ -97,13 +105,13 @@ public class PublishLicense
     /// <returns>The use license.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="secureEnvironment"/> is <see langword="null"/>.</exception>
     /// <exception cref="ObjectDisposedException"><paramref name="secureEnvironment"/> has been disposed.</exception>
-    /// <exception cref="PlatformNotSupportedException">Acquiring a use license needs the Windows Rights Management service, which RPF does not implement.</exception>
+    /// <exception cref="RightsManagementException">The service failed.</exception>
     public UseLicense AcquireUseLicenseNoUI(SecureEnvironment secureEnvironment)
     {
         ArgumentNullException.ThrowIfNull(secureEnvironment);
         secureEnvironment.CheckDisposed();
 
-        throw RightsManagementPlatform.Unsupported("PublishLicense.AcquireUseLicenseNoUI");
+        return secureEnvironment.GetSession("PublishLicense.AcquireUseLicenseNoUI").AcquireUseLicense(_serializedPublishLicense, noUI: true);
     }
 
     /// <summary>Returns the serialized XrML string that was used to create this publish license.</summary>

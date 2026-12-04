@@ -4,6 +4,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 using System.Collections.ObjectModel;
+using MS.Internal.Security.RightsManagement;
 
 namespace System.Security.RightsManagement;
 
@@ -17,16 +18,29 @@ public class SecureEnvironment : IDisposable
     /// <summary>The application manifest supplied when the environment was created.</summary>
     private readonly string _applicationManifest;
 
+    /// <summary>The rights management session of the environment.</summary>
+    private readonly IRightsManagementSession _session;
+
     /// <summary>Records whether the environment has been disposed.</summary>
     private bool _disposed;
 
-    /// <summary>Initializes a new instance of the <see cref="SecureEnvironment"/> class from an established user and manifest.</summary>
+    /// <summary>Initializes a new instance of the <see cref="SecureEnvironment"/> class that has no session, for tests of the managed behavior.</summary>
     /// <param name="applicationManifest">The application manifest.</param>
     /// <param name="user">The user of the environment.</param>
     internal SecureEnvironment(string applicationManifest, ContentUser user)
+        : this(applicationManifest, user, null!)
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="SecureEnvironment"/> class from an established user, manifest and session.</summary>
+    /// <param name="applicationManifest">The application manifest.</param>
+    /// <param name="user">The user of the environment.</param>
+    /// <param name="session">The session of the user, which the environment owns.</param>
+    internal SecureEnvironment(string applicationManifest, ContentUser user, IRightsManagementSession session)
     {
         _applicationManifest = applicationManifest;
         _user = user;
+        _session = session;
     }
 
     /// <summary>Gets the user supplied when the environment was created.</summary>
@@ -57,7 +71,8 @@ public class SecureEnvironment : IDisposable
     /// <returns>The secure environment.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="applicationManifest"/> or <paramref name="user"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="user"/> is neither Windows nor Passport authenticated.</exception>
-    /// <exception cref="PlatformNotSupportedException">Activation checks need the Windows Rights Management service, which RPF does not implement.</exception>
+    /// <exception cref="RightsManagementException">The user is not activated, or the service failed.</exception>
+    /// <exception cref="PlatformNotSupportedException">The Windows Rights Management client is not available.</exception>
     public static SecureEnvironment Create(string applicationManifest, ContentUser user)
     {
         ArgumentNullException.ThrowIfNull(applicationManifest);
@@ -69,7 +84,13 @@ public class SecureEnvironment : IDisposable
             throw new ArgumentOutOfRangeException(nameof(user));
         }
 
-        throw RightsManagementPlatform.Unsupported("SecureEnvironment.Create(string, ContentUser)");
+        var client = RightsManagementPlatform.GetClient("SecureEnvironment.Create(string, ContentUser)");
+        if (!IsUserActivated(client, user))
+        {
+            throw new RightsManagementException(RightsManagementFailureCode.NeedsGroupIdentityActivation);
+        }
+
+        return CreateEnvironment(client, applicationManifest, user, UserActivationMode.Permanent, acquireClientLicensor: false);
     }
 
     /// <summary>Activates a user and creates a secure environment for it.</summary>
@@ -78,10 +99,9 @@ public class SecureEnvironment : IDisposable
     /// <param name="userActivationMode">Whether the activation is permanent or temporary.</param>
     /// <returns>The secure environment.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="applicationManifest"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentOutOfRangeException">
-    /// <paramref name="authentication"/> is not Windows or Passport, or <paramref name="userActivationMode"/> is not supported.
-    /// </exception>
-    /// <exception cref="PlatformNotSupportedException">Activation needs the Windows Rights Management service, which RPF does not implement.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="authentication"/> or <paramref name="userActivationMode"/> is not supported.</exception>
+    /// <exception cref="RightsManagementException">The activation or the service failed.</exception>
+    /// <exception cref="PlatformNotSupportedException">The Windows Rights Management client is not available.</exception>
     public static SecureEnvironment Create(string applicationManifest, AuthenticationType authentication, UserActivationMode userActivationMode)
     {
         ArgumentNullException.ThrowIfNull(applicationManifest);
@@ -96,17 +116,27 @@ public class SecureEnvironment : IDisposable
             throw new ArgumentOutOfRangeException(nameof(userActivationMode));
         }
 
-        throw RightsManagementPlatform.Unsupported("SecureEnvironment.Create(string, AuthenticationType, UserActivationMode)");
+        var client = RightsManagementPlatform.GetClient("SecureEnvironment.Create(string, AuthenticationType, UserActivationMode)");
+        ContentUser user;
+        using (var temporary = client.CreateDefaultSession(authentication))
+        {
+            if (!temporary.IsMachineActivated())
+            {
+                temporary.ActivateMachine();
+            }
+
+            user = temporary.ActivateUser(authentication, userActivationMode);
+        }
+
+        return CreateEnvironment(client, applicationManifest, user, userActivationMode, acquireClientLicensor: true);
     }
 
-    /// <summary>Reports whether a user is activated on this machine. Only Windows and Passport users can be activated.</summary>
-    /// <param name="user">The Windows or Passport user to check.</param>
-    /// <returns><see langword="true"/> when the user is activated on this machine; otherwise, <see langword="false"/>.</returns>
+    /// <summary>Tests whether a user is activated on this machine.</summary>
+    /// <param name="user">The Windows or Passport user.</param>
+    /// <returns><see langword="true"/> when the machine and the user are activated.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="user"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="user"/> is neither Windows nor Passport authenticated.</exception>
-    /// <exception cref="PlatformNotSupportedException">
-    /// <paramref name="user"/> is Windows or Passport authenticated, and the activation check needs the Windows Rights Management service, which RPF does not implement.
-    /// </exception>
+    /// <exception cref="PlatformNotSupportedException">The Windows Rights Management client is not available.</exception>
     public static bool IsUserActivated(ContentUser user)
     {
         ArgumentNullException.ThrowIfNull(user);
@@ -115,14 +145,14 @@ public class SecureEnvironment : IDisposable
             throw new ArgumentOutOfRangeException(nameof(user), RightsManagementMessages.OnlyPassportOrWindowsAuthenticatedUsersAreAllowed);
         }
 
-        throw RightsManagementPlatform.Unsupported("SecureEnvironment.IsUserActivated");
+        return IsUserActivated(RightsManagementPlatform.GetClient("SecureEnvironment.IsUserActivated"), user);
     }
 
-    /// <summary>Removes the activation of a user, including its licensor and group identity certificates.</summary>
-    /// <param name="user">The Windows or Passport user whose activation is removed.</param>
+    /// <summary>Removes the activation certificates of a user from this machine.</summary>
+    /// <param name="user">The Windows or Passport user.</param>
     /// <exception cref="ArgumentNullException"><paramref name="user"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="user"/> is neither Windows nor Passport authenticated.</exception>
-    /// <exception cref="PlatformNotSupportedException">Removing activation needs the Windows Rights Management service, which RPF does not implement.</exception>
+    /// <exception cref="PlatformNotSupportedException">The Windows Rights Management client is not available.</exception>
     public static void RemoveActivatedUser(ContentUser user)
     {
         ArgumentNullException.ThrowIfNull(user);
@@ -131,36 +161,136 @@ public class SecureEnvironment : IDisposable
             throw new ArgumentOutOfRangeException(nameof(user), RightsManagementMessages.OnlyPassportOrWindowsAuthenticatedUsersAreAllowed);
         }
 
-        throw RightsManagementPlatform.Unsupported("SecureEnvironment.RemoveActivatedUser");
+        var client = RightsManagementPlatform.GetClient("SecureEnvironment.RemoveActivatedUser");
+        using var session = client.CreateSession(user, UserActivationMode.Permanent);
+        DeleteCertificates(session, user, EnumerateLicenseFlags.ClientLicensor);
+        DeleteCertificates(session, user, EnumerateLicenseFlags.GroupIdentity);
     }
 
-    /// <summary>Gets the users that are activated on this machine.</summary>
-    /// <returns>A read-only collection of the activated users.</returns>
-    /// <exception cref="PlatformNotSupportedException">Enumerating activations needs the Windows Rights Management service, which RPF does not implement.</exception>
-    public static ReadOnlyCollection<ContentUser> GetActivatedUsers() =>
-        throw RightsManagementPlatform.Unsupported("SecureEnvironment.GetActivatedUsers");
+    /// <summary>Lists the users that are activated on this machine.</summary>
+    /// <returns>The activated users.</returns>
+    /// <exception cref="PlatformNotSupportedException">The Windows Rights Management client is not available.</exception>
+    public static ReadOnlyCollection<ContentUser> GetActivatedUsers()
+    {
+        var client = RightsManagementPlatform.GetClient("SecureEnvironment.GetActivatedUsers");
+        var activated = new List<ContentUser>();
+        using var generic = client.CreateDefaultSession(AuthenticationType.Windows);
+        if (generic.IsMachineActivated())
+        {
+            var candidates = generic.EnumerateGroupIdentityUsers();
+            for (var i = 0; i < candidates.Count; i++)
+            {
+                using var userSession = client.CreateSession(candidates[i], UserActivationMode.Permanent);
+                if (userSession.IsUserActivated())
+                {
+                    activated.Add(candidates[i]);
+                }
+            }
+        }
 
-    /// <summary>Releases the secure environment and any activation it holds.</summary>
+        return new(activated);
+    }
+
+    /// <summary>Releases the session of the environment.</summary>
     public void Dispose()
     {
         Dispose(true);
         GC.SuppressFinalize(this);
     }
 
+    /// <summary>Returns the rights management session of the environment.</summary>
+    /// <param name="operation">The name of the operation that needs the session, for the exception message.</param>
+    /// <returns>The session.</returns>
+    /// <exception cref="PlatformNotSupportedException">The environment has no session.</exception>
+    internal IRightsManagementSession GetSession(string operation) => _session ?? throw RightsManagementPlatform.Unsupported(operation);
+
     /// <summary>Throws when the environment has been disposed.</summary>
     /// <exception cref="ObjectDisposedException">The environment has been disposed.</exception>
     internal void CheckDisposed() => ObjectDisposedException.ThrowIf(_disposed, typeof(SecureEnvironment));
 
-    /// <summary>Releases the resources held by the secure environment.</summary>
-    /// <param name="disposing"><see langword="true"/> when called from <see cref="Dispose()"/>; <see langword="false"/> otherwise.</param>
+    /// <summary>Releases the session of the environment.</summary>
+    /// <param name="disposing"><see langword="true"/> when called from <see cref="Dispose()"/>.</param>
     protected virtual void Dispose(bool disposing)
     {
-        // WPF releases the native client session here; RPF never creates one, so only the disposed state changes.
-        _disposed = true;
+        try
+        {
+            if (disposing && !_disposed)
+            {
+                _session?.Dispose();
+            }
+        }
+        finally
+        {
+            _disposed = true;
+        }
     }
 
-    /// <summary>Reports whether a user can be activated, which means it is Windows or Passport authenticated.</summary>
-    /// <param name="user">The user to check.</param>
-    /// <returns><see langword="true"/> when the user is Windows or Passport authenticated; otherwise <see langword="false"/>.</returns>
+    /// <summary>Reports whether a user is of an authentication type that can be activated.</summary>
+    /// <param name="user">The user.</param>
+    /// <returns><see langword="true"/> for Windows and Passport users.</returns>
     private static bool IsActivatableUser(ContentUser user) => user.AuthenticationType is AuthenticationType.Windows or AuthenticationType.Passport;
+
+    /// <summary>Tests the activation of the machine and a user.</summary>
+    /// <param name="client">The rights management client.</param>
+    /// <param name="user">The user.</param>
+    /// <returns><see langword="true"/> when both are activated.</returns>
+    private static bool IsUserActivated(IRightsManagementClient client, ContentUser user)
+    {
+        using var session = client.CreateSession(user, UserActivationMode.Permanent);
+        return session.IsMachineActivated() && session.IsUserActivated();
+    }
+
+    /// <summary>Deletes the certificates of a kind that were issued to a user.</summary>
+    /// <param name="session">The session.</param>
+    /// <param name="user">The user.</param>
+    /// <param name="kind">The kind of certificate.</param>
+    private static void DeleteCertificates(IRightsManagementSession session, ContentUser user, EnumerateLicenseFlags kind)
+    {
+        var ids = session.EnumerateUsersCertificateIds(user, kind);
+        for (var i = 0; i < ids.Count; i++)
+        {
+            session.DeleteLicense(ids[i]);
+        }
+    }
+
+    /// <summary>Opens a session for an activated user and loads the environment into it.</summary>
+    /// <param name="client">The rights management client.</param>
+    /// <param name="applicationManifest">The application manifest.</param>
+    /// <param name="user">The activated user.</param>
+    /// <param name="activationMode">The activation mode of the session.</param>
+    /// <param name="acquireClientLicensor">Whether to acquire the client licensor certificate first.</param>
+    /// <returns>The secure environment, which owns the session.</returns>
+    private static SecureEnvironment CreateEnvironment(IRightsManagementClient client, string applicationManifest, ContentUser user, UserActivationMode activationMode, bool acquireClientLicensor)
+    {
+        var session = client.CreateSession(user, activationMode);
+        try
+        {
+            if (acquireClientLicensor)
+            {
+                AcquireClientLicensorCertificate(session);
+            }
+
+            session.BuildSecureEnvironment(applicationManifest);
+            return new(applicationManifest, user, session);
+        }
+        catch
+        {
+            session.Dispose();
+            throw;
+        }
+    }
+
+    /// <summary>Tries to acquire the client licensor certificate, which only publishing needs.</summary>
+    /// <param name="session">The session.</param>
+    private static void AcquireClientLicensorCertificate(IRightsManagementSession session)
+    {
+        try
+        {
+            session.AcquireClientLicensorCertificate();
+        }
+        catch (RightsManagementException)
+        {
+            // WPF ignores a failure here because only publishing needs the certificate; signing reports a missing one later.
+        }
+    }
 }

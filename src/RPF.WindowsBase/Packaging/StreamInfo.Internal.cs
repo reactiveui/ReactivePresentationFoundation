@@ -46,6 +46,34 @@ public partial class StreamInfo
         _core.ExposedStream = BuildStream(access, dataSpaced: false);
     }
 
+    /// <summary>Creates the stream and returns its stored bytes without any data space transform, as the rights management envelope needs for its encrypted package.</summary>
+    /// <returns>The unbuffered stream over the stored bytes.</returns>
+    internal Stream CreateRaw()
+    {
+        CheckDisposedStatus();
+        var access = _parentStorage.Root.OpenAccess;
+        CreateTimeReadOnlyCheck(access);
+        _openFileAccess = access;
+        ReleaseExposedStream();
+        CreateStreamOnParent(replaceExisting: true);
+        var stream = BuildStream(access, dataSpaced: true);
+        _core.ExposedStream = stream;
+        return stream;
+    }
+
+    /// <summary>Opens the existing stream and returns its stored bytes without any data space transform, as the rights management envelope needs for its encrypted package.</summary>
+    /// <param name="access">The requested access.</param>
+    /// <returns>The unbuffered stream over the stored bytes.</returns>
+    internal Stream OpenRaw(FileAccess access)
+    {
+        CheckDisposedStatus();
+        _openFileAccess = access;
+        OpenStreamOnParent(CompoundFileHelpers.ValidateStreamAccess(_parentStorage.Root.OpenAccess == FileAccess.ReadWrite ? FileAccess.ReadWrite : access));
+        var stream = BuildStream(access, dataSpaced: true);
+        _core.ExposedStream = stream;
+        return stream;
+    }
+
     /// <summary>Deletes the stream. Nothing happens when it does not exist.</summary>
     internal void Delete()
     {

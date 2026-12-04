@@ -5,6 +5,7 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
+using MS.Internal.Security.RightsManagement;
 
 namespace System.Security.RightsManagement;
 
@@ -27,14 +28,18 @@ public class UseLicense
     /// <summary>Initializes a new instance of the <see cref="UseLicense"/> class from its serialized form.</summary>
     /// <param name="useLicense">The serialized use license.</param>
     /// <exception cref="ArgumentNullException"><paramref name="useLicense"/> is <see langword="null"/>.</exception>
-    /// <exception cref="PlatformNotSupportedException">
-    /// Parsing the XrML license needs the Windows Rights Management service, which RPF does not implement.
-    /// </exception>
+    /// <exception cref="RightsManagementException">The license is not a valid use license.</exception>
+    /// <exception cref="PlatformNotSupportedException">The Windows Rights Management client is not available.</exception>
     public UseLicense(string useLicense)
     {
         ArgumentNullException.ThrowIfNull(useLicense);
 
-        throw RightsManagementPlatform.Unsupported("UseLicense(string)");
+        var client = RightsManagementPlatform.GetClient("UseLicense(string)");
+        _serializedUseLicense = useLicense;
+        client.GetContentIdFromLicense(useLicense, out var contentId, out _);
+        _contentId = new(contentId ?? throw new RightsManagementException(RightsManagementFailureCode.InvalidLicense));
+        _owner = client.ExtractUserFromCertificateChain(useLicense);
+        _applicationData = new ReadOnlyDictionary<string, string>(client.ExtractApplicationSpecificData(useLicense));
     }
 
     /// <summary>Initializes a new instance of the <see cref="UseLicense"/> class from fields that were already parsed.</summary>
@@ -68,13 +73,13 @@ public class UseLicense
     /// <returns>A crypto provider that exposes the bound grants.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="secureEnvironment"/> is <see langword="null"/>.</exception>
     /// <exception cref="ObjectDisposedException"><paramref name="secureEnvironment"/> has been disposed.</exception>
-    /// <exception cref="PlatformNotSupportedException">Binding needs the Windows Rights Management service, which RPF does not implement.</exception>
+    /// <exception cref="RightsManagementException">No identity of the machine could bind a right.</exception>
     public CryptoProvider Bind(SecureEnvironment secureEnvironment)
     {
         ArgumentNullException.ThrowIfNull(secureEnvironment);
         secureEnvironment.CheckDisposed();
 
-        throw RightsManagementPlatform.Unsupported("UseLicense.Bind");
+        return new(secureEnvironment.GetSession("UseLicense.Bind").BindUseLicense(_serializedUseLicense));
     }
 
     /// <summary>Determines whether the specified object is a use license with the same serialized form.</summary>

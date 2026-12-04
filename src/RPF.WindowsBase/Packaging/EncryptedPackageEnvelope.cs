@@ -7,6 +7,7 @@ using System.Buffers.Binary;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 using System.Security.RightsManagement;
+using MS.Internal.IO.Packaging.CompoundFile;
 using MS.Internal.WindowsBase;
 
 namespace System.IO.Packaging;
@@ -73,7 +74,8 @@ public class EncryptedPackageEnvelope : IDisposable
     /// Linux and macOS use code page 1252 as their portable default.
     /// Strings fall back to UTF-8 when an ANSI round trip changes the string. Reading other ANSI code pages remains partial.
     /// CP1200 strings store that byte sequence transcoded through CP1252 into UTF-16LE. Existing CP1200 strings requiring Windows
-    /// best-fit conversion, or containing malformed serialized values, throw <see cref="NotSupportedException"/>.
+    /// best-fit conversion are converted through the system on Windows and throw <see cref="NotSupportedException"/> on other systems,
+    /// as do strings containing malformed serialized values.
     /// </remarks>
     public PackageProperties PackageProperties
     {
@@ -156,12 +158,12 @@ public class EncryptedPackageEnvelope : IDisposable
     /// <param name="publishLicense">The publish license.</param>
     /// <param name="cryptoProvider">The crypto provider.</param>
     /// <returns>The created envelope.</returns>
-    /// <exception cref="PlatformNotSupportedException">Creating an envelope needs the Windows Rights Management service, which RPF does not implement.</exception>
     public static EncryptedPackageEnvelope Create(string envelopeFileName, PublishLicense publishLicense, CryptoProvider cryptoProvider)
     {
         ArgumentNullException.ThrowIfNull(envelopeFileName);
         ArgumentException.ThrowIfNullOrEmpty(envelopeFileName, nameof(Path));
-        return CreateUnsupported(publishLicense, cryptoProvider);
+        ValidateLicenses(publishLicense, cryptoProvider);
+        return CreateInFile(envelopeFileName, packageStream: null, publishLicense, cryptoProvider);
     }
 
     /// <summary>Creates a new rights-managed envelope in a stream.</summary>
@@ -169,12 +171,12 @@ public class EncryptedPackageEnvelope : IDisposable
     /// <param name="publishLicense">The publish license.</param>
     /// <param name="cryptoProvider">The crypto provider.</param>
     /// <returns>The created envelope.</returns>
-    /// <exception cref="PlatformNotSupportedException">Creating an envelope needs the Windows Rights Management service, which RPF does not implement.</exception>
     public static EncryptedPackageEnvelope Create(Stream envelopeStream, PublishLicense publishLicense, CryptoProvider cryptoProvider)
     {
         ArgumentNullException.ThrowIfNull(envelopeStream);
         ValidateSeekable(envelopeStream);
-        return CreateUnsupported(publishLicense, cryptoProvider);
+        ValidateLicenses(publishLicense, cryptoProvider);
+        return CreateOnStream(envelopeStream, packageStream: null, publishLicense, cryptoProvider);
     }
 
     /// <summary>Creates a rights-managed envelope in a file around an existing package.</summary>
@@ -183,13 +185,13 @@ public class EncryptedPackageEnvelope : IDisposable
     /// <param name="publishLicense">The publish license.</param>
     /// <param name="cryptoProvider">The crypto provider.</param>
     /// <returns>The created envelope.</returns>
-    /// <exception cref="PlatformNotSupportedException">Creating an envelope needs the Windows Rights Management service, which RPF does not implement.</exception>
     public static EncryptedPackageEnvelope CreateFromPackage(string envelopeFileName, Stream packageStream, PublishLicense publishLicense, CryptoProvider cryptoProvider)
     {
         ArgumentNullException.ThrowIfNull(envelopeFileName);
         ArgumentException.ThrowIfNullOrEmpty(envelopeFileName, nameof(Path));
         ArgumentNullException.ThrowIfNull(packageStream);
-        return CreateUnsupported(publishLicense, cryptoProvider);
+        ValidateLicenses(publishLicense, cryptoProvider);
+        return CreateInFile(envelopeFileName, packageStream, publishLicense, cryptoProvider);
     }
 
     /// <summary>Creates a rights-managed envelope in a stream around an existing package.</summary>
@@ -198,13 +200,13 @@ public class EncryptedPackageEnvelope : IDisposable
     /// <param name="publishLicense">The publish license.</param>
     /// <param name="cryptoProvider">The crypto provider.</param>
     /// <returns>The created envelope.</returns>
-    /// <exception cref="PlatformNotSupportedException">Creating an envelope needs the Windows Rights Management service, which RPF does not implement.</exception>
     public static EncryptedPackageEnvelope CreateFromPackage(Stream envelopeStream, Stream packageStream, PublishLicense publishLicense, CryptoProvider cryptoProvider)
     {
         ArgumentNullException.ThrowIfNull(envelopeStream);
         ArgumentNullException.ThrowIfNull(packageStream);
         ValidateSeekable(envelopeStream);
-        return CreateUnsupported(publishLicense, cryptoProvider);
+        ValidateLicenses(publishLicense, cryptoProvider);
+        return CreateOnStream(envelopeStream, packageStream, publishLicense, cryptoProvider);
     }
 
     /// <summary>Determines whether a file contains the encrypted-package root stream.</summary>
@@ -249,7 +251,7 @@ public class EncryptedPackageEnvelope : IDisposable
                 throw new FileFormatException(SR.PackageNotFound);
             }
 
-            _packageStream = marker.GetStream(FileMode.Open, container.OpenAccess);
+            _packageStream = OpenPackageStream(marker, container);
         }
 
         var streamAccess = (_packageStream.CanRead ? FileAccess.Read : 0) | (_packageStream.CanWrite ? FileAccess.Write : 0);
@@ -342,16 +344,70 @@ public class EncryptedPackageEnvelope : IDisposable
         throw new ArgumentException(CompoundFileMessages.CanNotCreateStorageRootOnNonReadableStream);
     }
 
-    /// <summary>Validates the license arguments and reports that envelope creation is unavailable.</summary>
+    /// <summary>Checks that the licenses of a new envelope are present.</summary>
     /// <param name="publishLicense">The publish license.</param>
     /// <param name="cryptoProvider">The crypto provider.</param>
-    /// <returns>Never returns.</returns>
-    /// <exception cref="PlatformNotSupportedException">Always thrown after argument validation.</exception>
-    private static EncryptedPackageEnvelope CreateUnsupported(PublishLicense publishLicense, CryptoProvider cryptoProvider)
+    private static void ValidateLicenses(PublishLicense publishLicense, CryptoProvider cryptoProvider)
     {
         ArgumentNullException.ThrowIfNull(publishLicense);
         ArgumentNullException.ThrowIfNull(cryptoProvider);
-        throw new PlatformNotSupportedException("Creating an encrypted package envelope needs the Windows Rights Management service, which RPF does not implement.");
+    }
+
+    /// <summary>Creates an envelope in a new file.</summary>
+    /// <param name="envelopeFileName">The path of the envelope.</param>
+    /// <param name="packageStream">The package to protect, or <see langword="null"/> for an empty package.</param>
+    /// <param name="publishLicense">The publish license.</param>
+    /// <param name="cryptoProvider">The crypto provider.</param>
+    /// <returns>The created envelope.</returns>
+    private static EncryptedPackageEnvelope CreateInFile(string envelopeFileName, Stream? packageStream, PublishLicense publishLicense, CryptoProvider cryptoProvider)
+    {
+        var container = CompoundFileContainerFactory.Open(
+            Path.GetFullPath(envelopeFileName),
+            FileMode.Create,
+            FileAccess.ReadWrite,
+            FileShare.None,
+            CompoundFileConstants.SectorSize512);
+        return CreateEnvelope(container, packageStream, publishLicense, cryptoProvider);
+    }
+
+    /// <summary>Creates an envelope on a caller-owned stream.</summary>
+    /// <param name="envelopeStream">The stream that receives the envelope.</param>
+    /// <param name="packageStream">The package to protect, or <see langword="null"/> for an empty package.</param>
+    /// <param name="publishLicense">The publish license.</param>
+    /// <param name="cryptoProvider">The crypto provider.</param>
+    /// <returns>The created envelope.</returns>
+    private static EncryptedPackageEnvelope CreateOnStream(Stream envelopeStream, Stream? packageStream, PublishLicense publishLicense, CryptoProvider cryptoProvider)
+    {
+        var container = CompoundFileContainerFactory.CreateOnStream(envelopeStream, FileMode.Create);
+        if (container.OpenAccess != FileAccess.ReadWrite)
+        {
+            throw new NotSupportedException(SR.StreamNeedsReadWriteAccess);
+        }
+
+        return CreateEnvelope(container, packageStream, publishLicense, cryptoProvider);
+    }
+
+    /// <summary>Writes the data spaces and licenses of a new envelope and embeds the package.</summary>
+    /// <param name="container">The new container, which the envelope takes over.</param>
+    /// <param name="packageStream">The package to protect, or <see langword="null"/> for an empty package.</param>
+    /// <param name="publishLicense">The publish license.</param>
+    /// <param name="cryptoProvider">The crypto provider.</param>
+    /// <returns>The created envelope.</returns>
+    private static EncryptedPackageEnvelope CreateEnvelope(CompoundFileContainer container, Stream? packageStream, PublishLicense publishLicense, CryptoProvider cryptoProvider)
+    {
+        try
+        {
+            var envelope = new EncryptedPackageEnvelope(container, RightsManagementEnvelopeFormat.CreateDataSpaces(container));
+            envelope._rightsManagementInformation.SavePublishLicense(publishLicense);
+            envelope._rightsManagementInformation.CryptoProvider = cryptoProvider;
+            envelope.EmbedPackage(packageStream);
+            return envelope;
+        }
+        catch
+        {
+            container.Close();
+            throw;
+        }
     }
 
     /// <summary>Validates that structured storage can seek in the input.</summary>
@@ -715,6 +771,41 @@ public class EncryptedPackageEnvelope : IDisposable
     [SuppressMessage("Usage", "CA2201:Do not raise reserved exception types", Justification = "WPF exposes the native IStorage COMException as the inner exception.")]
     private static IOException CreateDataSpaceException() =>
         new("Cannot open data storage.", new COMException("Failed call to IStorage::OpenStorage.", CompoundFileFailure));
+
+    /// <summary>Opens the encrypted package stream and decrypts it with the crypto provider of the rights management information.</summary>
+    /// <param name="marker">The stream of the encrypted package.</param>
+    /// <param name="container">The container.</param>
+    /// <returns>The clear text stream, or the stored stream, which fails, when no crypto provider was set.</returns>
+    private Stream OpenPackageStream(StreamInfo marker, CompoundFileContainer container)
+    {
+        if (_rightsManagementInformation.CryptoProvider is not { } provider)
+        {
+            return marker.GetStream(FileMode.Open, container.OpenAccess);
+        }
+
+        var stream = new RightsManagementEncryptedStream(marker.OpenRaw(container.OpenAccess), provider);
+        _rightsManagementInformation.FixedSettings = true;
+        return stream;
+    }
+
+    /// <summary>Creates the encrypted package stream of a new envelope and the package inside it.</summary>
+    /// <param name="packageStream">The package to copy into the envelope, or <see langword="null"/> for an empty package.</param>
+    private void EmbedPackage(Stream? packageStream)
+    {
+        var container = GetContainer();
+        _packageStream = new RightsManagementEncryptedStream(new StreamInfo(container.Root, EncryptedPackageName).CreateRaw(), _rightsManagementInformation.CryptoProvider);
+        _rightsManagementInformation.FixedSettings = true;
+        if (packageStream is not null)
+        {
+            packageStream.CopyTo(_packageStream);
+            _package = Package.Open(_packageStream, FileMode.Open, container.OpenAccess);
+            return;
+        }
+
+        _package = Package.Open(_packageStream, FileMode.Create, FileAccess.ReadWrite);
+        _package.Flush();
+        _packageStream.Flush();
+    }
 
     /// <summary>Gets the backing compound file while the envelope is open.</summary>
     /// <returns>The backing compound file.</returns>

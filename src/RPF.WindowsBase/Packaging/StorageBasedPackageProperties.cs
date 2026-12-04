@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Buffers.Binary;
+using System.Runtime.Versioning;
 using System.Text;
 using MS.Internal;
 using MS.Internal.WindowsBase;
@@ -305,10 +306,46 @@ internal sealed class StorageBasedPackageProperties : PackageProperties
         var bytes = encoding.GetBytes(characters);
         if (!string.Equals(encoding.GetString(bytes), characters, StringComparison.Ordinal))
         {
+            if (OperatingSystem.IsWindows() && TryConvertBestFit(characters, out var bestFit))
+            {
+                return Encoding.UTF8.GetString(bestFit);
+            }
+
             throw new NotSupportedException("Reading CP1200 OLE strings requiring Windows CP1252 best-fit conversion is not supported.");
         }
 
         return Encoding.UTF8.GetString(bytes);
+    }
+
+    /// <summary>Converts text to the portable ANSI code page with the Windows best-fit mapping.</summary>
+    /// <param name="characters">The UTF-16 text.</param>
+    /// <param name="bytes">Receives the converted bytes when every character mapped.</param>
+    /// <returns>Whether the conversion succeeded without a default replacement character.</returns>
+    [SupportedOSPlatform("windows")]
+    private static unsafe bool TryConvertBestFit(string characters, out byte[] bytes)
+    {
+        bytes = [];
+        fixed (char* wide = characters)
+        {
+            var needed = NativeMethods.WideCharToMultiByte(PortableAnsiCodePage, 0U, wide, characters.Length, null, 0, 0, out _);
+            if (needed <= 0)
+            {
+                return false;
+            }
+
+            var converted = new byte[needed];
+            fixed (byte* narrow = converted)
+            {
+                var written = NativeMethods.WideCharToMultiByte(PortableAnsiCodePage, 0U, wide, characters.Length, narrow, needed, 0, out var usedDefault);
+                if (written != needed || usedDefault != 0)
+                {
+                    return false;
+                }
+            }
+
+            bytes = converted;
+            return true;
+        }
     }
 
     /// <summary>Reads a UTF-8 string from a VT_LPSTR property.</summary>

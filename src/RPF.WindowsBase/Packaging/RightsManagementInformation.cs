@@ -31,7 +31,7 @@ public class RightsManagementInformation
     private readonly long _instanceDataOffset;
 
     /// <summary>Whether the publish stream was empty when its transform was instantiated.</summary>
-    private readonly bool _emptyPublishStream;
+    private bool _emptyPublishStream;
 
     /// <summary>Initializes a new instance of the <see cref="RightsManagementInformation"/> class.</summary>
     /// <param name="container">The envelope container.</param>
@@ -50,6 +50,11 @@ public class RightsManagementInformation
         get => field!;
         set
         {
+            if (FixedSettings)
+            {
+                throw new InvalidOperationException(SR.CannotChangeCryptoProvider);
+            }
+
             ArgumentNullException.ThrowIfNull(value);
             if (!value.CanEncrypt && !value.CanDecrypt)
             {
@@ -59,6 +64,9 @@ public class RightsManagementInformation
             field = value;
         }
     }
+
+    /// <summary>Gets or sets a value that indicates whether the package stream was opened, after which the publish license and the crypto provider cannot change.</summary>
+    internal bool FixedSettings { get; set; }
 
     /// <summary>Loads the embedded publish license, or returns null when none exists.</summary>
     /// <returns>The embedded publish license.</returns>
@@ -109,7 +117,32 @@ public class RightsManagementInformation
     public void SavePublishLicense(PublishLicense publishLicense)
     {
         ArgumentNullException.ThrowIfNull(publishLicense);
-        throw RightsManagementPlatform.Unsupported("RightsManagementInformation.SavePublishLicense");
+        if (FixedSettings)
+        {
+            throw new InvalidOperationException(SR.CannotChangePublishLicense);
+        }
+
+        using var stream = new StreamInfo(_storage, RightsManagementEnvelopeFormat.PrimaryStreamName).GetStream(FileMode.Open, FileAccess.ReadWrite);
+        byte[]? extraHeaderBytes = null;
+        if (stream.Length == _instanceDataOffset)
+        {
+            stream.Position = _instanceDataOffset;
+            using var writer = new BinaryWriter(stream, Encoding.Unicode, leaveOpen: true);
+            RightsManagementEnvelopeFormat.WriteVersionHeader(writer, RightsManagementEnvelopeFormat.PublishLicenseFeature);
+        }
+        else
+        {
+            stream.Position = _instanceDataOffset;
+            ReadPublishVersion(stream);
+            var recordOffset = stream.Position;
+            extraHeaderBytes = ReadExtraHeaderBytes(stream);
+            stream.Position = recordOffset;
+        }
+
+        RightsManagementEnvelopeFormat.WritePublishLicenseRecord(stream, extraHeaderBytes, publishLicense.ToString());
+        stream.SetLength(stream.Position);
+        stream.Flush();
+        _emptyPublishStream = false;
     }
 
     /// <summary>Loads an embedded use license for the specified user.</summary>
@@ -138,7 +171,14 @@ public class RightsManagementInformation
     {
         ArgumentNullException.ThrowIfNull(userKey, "user");
         ArgumentNullException.ThrowIfNull(useLicense);
-        throw RightsManagementPlatform.Unsupported("RightsManagementInformation.SaveUseLicense");
+        if (userKey.AuthenticationType is not (AuthenticationType.Windows or AuthenticationType.Passport))
+        {
+            throw new ArgumentException(RightsManagementMessages.OnlyPassportOrWindowsAuthenticatedUsersAreAllowed, "user");
+        }
+
+        DeleteUseLicense(userKey);
+        using var stream = new StreamInfo(_storage, RightsManagementEnvelopeFormat.CreateUseLicenseStreamName()).GetStream(FileMode.Create, FileAccess.ReadWrite);
+        RightsManagementEnvelopeFormat.WriteUseLicense(stream, userKey, useLicense.ToString());
     }
 
     /// <summary>Deletes the embedded use license for a user, if present.</summary>
@@ -206,6 +246,32 @@ public class RightsManagementInformation
         }
 
         throw new FileFormatException(SR.Format(SR.ReaderVersionError, $"({minimum.Major},{minimum.Minor})", "(1,0)"));
+    }
+
+    /// <summary>Reads the header bytes that follow the header length of the publish license record, which a rewritten record keeps.</summary>
+    /// <param name="stream">The stream, positioned at the start of the record.</param>
+    /// <returns>The extra header bytes, or <see langword="null"/> when the record is empty.</returns>
+    private static byte[]? ReadExtraHeaderBytes(Stream stream)
+    {
+        if (stream.Position == stream.Length)
+        {
+            return null;
+        }
+
+        using var reader = new BinaryReader(stream, Encoding.UTF8, leaveOpen: true);
+        var header = reader.ReadInt32();
+        if (header < sizeof(int))
+        {
+            throw new FileFormatException(SR.PublishLicenseStreamCorrupt);
+        }
+
+        if (header > RightsManagementEnvelopeFormat.MaximumPublishLicenseHeader)
+        {
+            throw new FileFormatException(SR.Format(SR.PublishLicenseStreamHeaderTooLong, header, RightsManagementEnvelopeFormat.MaximumPublishLicenseHeader));
+        }
+
+        var extra = reader.ReadBytes(header - sizeof(int));
+        return extra.Length == header - sizeof(int) ? extra : throw new FileFormatException(SR.PublishLicenseStreamCorrupt);
     }
 
     /// <summary>Reads the user identity from a use-license stream.</summary>
