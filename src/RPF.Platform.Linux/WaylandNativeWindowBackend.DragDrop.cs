@@ -59,6 +59,7 @@ internal sealed partial class WaylandNativeWindowBackend : INativeDragDropBacken
     public bool BeginDrag(ulong handle, List<(string Name, byte[] Data)> records, DragDropEffects allowedEffects, INativeDragSourceSink sink)
     {
         ArgumentNullException.ThrowIfNull(sink);
+        _ = DragImageRecord.Extract(records);
         var actions = ToActions(allowedEffects);
         if (actions == DragActions.None || !_windows.TryGetValue(handle, out var window) || Client().GetDragDrop() is not { } dragDrop)
         {

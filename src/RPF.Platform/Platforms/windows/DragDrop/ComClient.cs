@@ -57,6 +57,24 @@ internal static unsafe class ComClient
     /// <summary>The slot of <c>ISequentialStream::Read</c>.</summary>
     internal const int StreamReadSlot = 3;
 
+    /// <summary>The slot of <c>ISequentialStream::Write</c>.</summary>
+    internal const int StreamWriteSlot = 4;
+
+    /// <summary>The slot of <c>IDragSourceHelper::InitializeFromBitmap</c>.</summary>
+    internal const int SourceHelperBitmapSlot = 3;
+
+    /// <summary>The slot of <c>IDropTargetHelper::DragEnter</c>.</summary>
+    internal const int TargetHelperEnterSlot = 3;
+
+    /// <summary>The slot of <c>IDropTargetHelper::DragLeave</c>.</summary>
+    internal const int TargetHelperLeaveSlot = 4;
+
+    /// <summary>The slot of <c>IDropTargetHelper::DragOver</c>.</summary>
+    internal const int TargetHelperOverSlot = 5;
+
+    /// <summary>The slot of <c>IDropTargetHelper::Drop</c>.</summary>
+    internal const int TargetHelperDropSlot = 6;
+
     /// <summary>The slot of <c>IDropTarget::DragEnter</c>.</summary>
     internal const int TargetEnterSlot = 3;
 
@@ -192,6 +210,61 @@ internal static unsafe class ComClient
     /// <returns>The <c>HRESULT</c>.</returns>
     internal static int Read(nint self, byte* buffer, uint count, uint* read) =>
         ((delegate* unmanaged[Stdcall]<nint, byte*, uint, uint*, int>)Slot(self, StreamReadSlot))(self, buffer, count, read);
+
+    /// <summary>Calls <c>ISequentialStream::Write</c>.</summary>
+    /// <param name="self">The stream.</param>
+    /// <param name="buffer">The bytes.</param>
+    /// <param name="count">The number of bytes.</param>
+    /// <param name="written">Receives the number of bytes written.</param>
+    /// <returns>The <c>HRESULT</c>.</returns>
+    internal static int Write(nint self, byte* buffer, uint count, out uint written)
+    {
+        uint result;
+        var hr = ((delegate* unmanaged[Stdcall]<nint, byte*, uint, uint*, int>)Slot(self, StreamWriteSlot))(self, buffer, count, &result);
+        written = result;
+        return hr;
+    }
+
+    /// <summary>Calls <c>IDragSourceHelper::InitializeFromBitmap</c>.</summary>
+    /// <param name="self">The helper.</param>
+    /// <param name="image">The drag image; the helper owns its bitmap when the call succeeds.</param>
+    /// <param name="dataObject">The data object that the drag carries.</param>
+    /// <returns>The <c>HRESULT</c>.</returns>
+    internal static int InitializeFromBitmap(nint self, ShellDragImage* image, nint dataObject) =>
+        ((delegate* unmanaged[Stdcall]<nint, ShellDragImage*, nint, int>)Slot(self, SourceHelperBitmapSlot))(self, image, dataObject);
+
+    /// <summary>Calls <c>IDropTargetHelper::DragEnter</c>.</summary>
+    /// <param name="self">The helper.</param>
+    /// <param name="window">The window that is the target.</param>
+    /// <param name="dataObject">The data object of the drag.</param>
+    /// <param name="point">The screen point.</param>
+    /// <param name="effect">The <c>DROPEFFECT_</c> the target applies.</param>
+    /// <returns>The <c>HRESULT</c>.</returns>
+    internal static int HelperDragEnter(nint self, nint window, nint dataObject, PointL* point, uint effect) =>
+        ((delegate* unmanaged[Stdcall]<nint, nint, nint, PointL*, uint, int>)Slot(self, TargetHelperEnterSlot))(self, window, dataObject, point, effect);
+
+    /// <summary>Calls <c>IDropTargetHelper::DragLeave</c>.</summary>
+    /// <param name="self">The helper.</param>
+    /// <returns>The <c>HRESULT</c>.</returns>
+    internal static int HelperDragLeave(nint self) =>
+        ((delegate* unmanaged[Stdcall]<nint, int>)Slot(self, TargetHelperLeaveSlot))(self);
+
+    /// <summary>Calls <c>IDropTargetHelper::DragOver</c>.</summary>
+    /// <param name="self">The helper.</param>
+    /// <param name="point">The screen point.</param>
+    /// <param name="effect">The <c>DROPEFFECT_</c> the target applies.</param>
+    /// <returns>The <c>HRESULT</c>.</returns>
+    internal static int HelperDragOver(nint self, PointL* point, uint effect) =>
+        ((delegate* unmanaged[Stdcall]<nint, PointL*, uint, int>)Slot(self, TargetHelperOverSlot))(self, point, effect);
+
+    /// <summary>Calls <c>IDropTargetHelper::Drop</c>.</summary>
+    /// <param name="self">The helper.</param>
+    /// <param name="dataObject">The data object of the drag.</param>
+    /// <param name="point">The screen point.</param>
+    /// <param name="effect">The <c>DROPEFFECT_</c> the target applied.</param>
+    /// <returns>The <c>HRESULT</c>.</returns>
+    internal static int HelperDrop(nint self, nint dataObject, PointL* point, uint effect) =>
+        ((delegate* unmanaged[Stdcall]<nint, nint, PointL*, uint, int>)Slot(self, TargetHelperDropSlot))(self, dataObject, point, effect);
 
     /// <summary>Reads the function pointer in a slot of an interface.</summary>
     /// <param name="self">The interface pointer.</param>

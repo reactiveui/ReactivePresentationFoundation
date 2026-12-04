@@ -42,17 +42,25 @@ public sealed partial class PlatformWpfWindow : INativeDropSink, INativeDragSour
 
     /// <summary>Converts dragged data to the records the operating system carries: names of data formats and bytes.</summary>
     /// <param name="data">The dragged data.</param>
-    /// <returns>The records of the formats that hold text, bytes or the paths of files.</returns>
+    /// <returns>The records of the formats that hold text, bytes, streams, images or the paths of files.</returns>
     private static List<(string Name, byte[] Data)> ToRecords(IDataObject data)
     {
         List<(string Name, byte[] Data)> records = [];
         foreach (var format in data.GetFormats(false))
         {
-            var bytes = data.GetData(format, false) switch
+            var value = data.GetData(format, false);
+            if (format == RPF.Platform.Windows.OleFormatMap.FileContents && StreamRecords.TryAddFileContents(records, value))
+            {
+                continue;
+            }
+
+            var bytes = value switch
             {
                 string text => Encoding.UTF8.GetBytes(text),
                 byte[] buffer => buffer,
                 string[] paths when format == DataFormats.FileDrop => Encoding.UTF8.GetBytes(string.Join('\n', paths)),
+                Stream { CanRead: true } stream => StreamRecords.ReadAll(stream),
+                System.Windows.Media.Imaging.BitmapSource image when format == DataFormats.Bitmap => image.GetEncodedBytes(),
                 _ => null,
             };
             if (bytes is not null)

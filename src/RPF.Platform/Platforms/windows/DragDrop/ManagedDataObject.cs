@@ -54,32 +54,26 @@ internal sealed unsafe partial class ManagedDataObject : IComTarget
     /// <returns>The <c>HRESULT</c>.</returns>
     internal int GetData(FormatEtc* format, StgMedium* medium)
     {
-        var check = Check(format);
+        var check = Check(format, out var offered);
         if (OleConstants.Failed(check))
         {
             return check;
         }
 
-        var payload = Render(format->Format);
+        var payload = offered is { } item ? Render(item) : PrivateData(format->Format);
         if (payload is null)
         {
             return OleConstants.InvalidFormat;
         }
 
-        var handle = Store(payload);
-        if (handle == 0)
-        {
-            return OleConstants.OutOfMemory;
-        }
-
-        *medium = new() { Medium = OleConstants.MediumGlobal, Handle = handle, Owner = 0 };
-        return OleConstants.Ok;
+        var kind = ChooseMedium(offered?.Media ?? OleConstants.MediumGlobal, format->Medium);
+        return Deliver(payload, kind, medium);
     }
 
     /// <summary>Tells whether a format can be rendered.</summary>
     /// <param name="format">The format asked about.</param>
     /// <returns><c>S_OK</c> or the reason the format is not offered.</returns>
-    internal int QueryGetData(FormatEtc* format) => Check(format);
+    internal int QueryGetData(FormatEtc* format) => Check(format, out _);
 
     /// <summary>Stores data that a target sets in a format.</summary>
     /// <param name="format">The format of the data.</param>
@@ -134,7 +128,9 @@ internal sealed unsafe partial class ManagedDataObject : IComTarget
         var index = 0;
         foreach (var offered in _offered)
         {
-            formats[index] = FormatEtc.ForContent(offered.Format, OleConstants.MediumGlobal);
+            var entry = FormatEtc.ForContent(offered.Format, offered.Media);
+            entry.Index = offered.Index;
+            formats[index] = entry;
             index++;
         }
 
@@ -148,17 +144,41 @@ internal sealed unsafe partial class ManagedDataObject : IComTarget
         return OleConstants.Ok;
     }
 
+    /// <summary>Chooses the storage kind to render in: a stream when the caller accepts one, otherwise global memory, otherwise a metafile handle.</summary>
+    /// <param name="offered">The storage kinds that the format is rendered in.</param>
+    /// <param name="requested">The storage kinds that the caller accepts.</param>
+    /// <returns>The storage kind.</returns>
+    private static uint ChooseMedium(uint offered, uint requested)
+    {
+        var allowed = offered & requested;
+        if ((allowed & OleConstants.MediumStream) != 0)
+        {
+            return OleConstants.MediumStream;
+        }
+
+        if ((allowed & OleConstants.MediumGlobal) != 0)
+        {
+            return OleConstants.MediumGlobal;
+        }
+
+        return (allowed & OleConstants.MediumEnhancedMetafile) != 0 ? OleConstants.MediumEnhancedMetafile : OleConstants.MediumMetafilePicture;
+    }
+
     /// <summary>Validates a request for a format.</summary>
     /// <param name="format">The request.</param>
-    /// <returns><c>S_OK</c> when the format can be rendered in global memory, otherwise the <c>DV_E_</c> result.</returns>
-    private int Check(FormatEtc* format)
+    /// <param name="offered">Receives the offered format that renders it, or null when a target set the format.</param>
+    /// <returns><c>S_OK</c> when the format can be rendered in a storage kind that the caller accepts, otherwise the <c>DV_E_</c> result.</returns>
+    private int Check(FormatEtc* format, out OfferedFormat? offered)
     {
+        offered = null;
         if (format is null)
         {
             return OleConstants.InvalidPointer;
         }
 
-        if (!IsOffered(format->Format))
+        var found = Find(format->Format, format->Index);
+        var isPrivate = found is null && _private.ContainsKey(format->Format);
+        if (found is null && !isPrivate)
         {
             return OleConstants.InvalidFormat;
         }
@@ -168,47 +188,70 @@ internal sealed unsafe partial class ManagedDataObject : IComTarget
             return OleConstants.InvalidAspect;
         }
 
-        return (format->Medium & OleConstants.MediumGlobal) == 0 ? OleConstants.InvalidMedium : OleConstants.Ok;
+        if ((format->Medium & (found?.Media ?? OleConstants.MediumGlobal)) == 0)
+        {
+            return OleConstants.InvalidMedium;
+        }
+
+        offered = found;
+        return OleConstants.Ok;
     }
 
-    /// <summary>Gets whether a format is offered or was set by a target.</summary>
+    /// <summary>Finds the offered format that answers a request.</summary>
     /// <param name="format">The clipboard format id.</param>
-    /// <returns><see langword="true"/> when it can be read.</returns>
-    private bool IsOffered(ushort format)
+    /// <param name="index">The part of the aspect that is asked for; minus one asks for the first file of <c>FileContents</c>.</param>
+    /// <returns>The offered format, or null.</returns>
+    private OfferedFormat? Find(ushort format, int index)
     {
         foreach (var offered in _offered)
         {
-            if (offered.Format == format)
+            if (offered.Format == format && (offered.Index == -1 || offered.Index == index || (index == -1 && offered.Index == 0)))
             {
-                return true;
+                return offered;
             }
         }
 
-        return _private.ContainsKey(format);
+        return null;
     }
 
-    /// <summary>Renders a format.</summary>
-    /// <param name="format">The clipboard format id.</param>
-    /// <returns>The memory contents, or null.</returns>
-    private byte[]? Render(ushort format)
+    /// <summary>Renders an offered format.</summary>
+    /// <param name="offered">The offered format.</param>
+    /// <returns>The contents, or null.</returns>
+    private byte[]? Render(OfferedFormat offered)
     {
-        foreach (var offered in _offered)
+        foreach (var (name, data) in _records)
         {
-            if (offered.Format != format)
+            if (name == offered.Record)
             {
-                continue;
-            }
-
-            foreach (var (name, data) in _records)
-            {
-                if (name == offered.Record)
-                {
-                    return OleDataConverter.ToPayload(format, name, data, _services);
-                }
+                return OleDataConverter.ToPayload(offered.Format, name, data, _services);
             }
         }
 
-        return PrivateData(format);
+        return null;
+    }
+
+    /// <summary>Puts the contents of a format into the storage kind that was chosen.</summary>
+    /// <param name="payload">The contents.</param>
+    /// <param name="kind">The storage kind.</param>
+    /// <param name="medium">Receives the storage.</param>
+    /// <returns>The <c>HRESULT</c>.</returns>
+    private int Deliver(byte[] payload, uint kind, StgMedium* medium)
+    {
+        var handle = kind switch
+        {
+            OleConstants.MediumStream => new ManagedStream(payload).Callable.Pointer,
+            OleConstants.MediumEnhancedMetafile => _services.CreateEnhancedMetafile(payload),
+            OleConstants.MediumMetafilePicture => MetafilePicture.Unpack(payload) is { } picture ? _services.CreateMetafilePicture(picture) : 0,
+            _ => Store(payload),
+        };
+
+        if (handle == 0)
+        {
+            return OleConstants.OutOfMemory;
+        }
+
+        *medium = new() { Medium = kind, Handle = handle, Owner = 0 };
+        return OleConstants.Ok;
     }
 
     /// <summary>Copies bytes into new global memory.</summary>

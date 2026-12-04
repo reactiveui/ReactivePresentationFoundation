@@ -9,7 +9,7 @@ namespace RPF.Platform.Windows;
 /// <summary>Provides the host's window services over Win32.</summary>
 internal sealed partial class WindowsNativeWindowBackend : INativeWindowBackend, IHiddenNativeWindowBackend, IWin32OwnedHiddenWindowBackend,
     IWin32WindowHandleProvider, IWin32WindowOwnerBackend, INativeWindowSizeConstraintsBackend, INativeWindowResizeBackend, INativeCursorBackend, INativeWindowStateBackend,
-    INativeInputLanguageBackend, INativeDragDropBackend, IDisposable
+    INativeInputLanguageBackend, INativeDragDropBackend, INativeClipboardOwnership, IDisposable
 {
     /// <summary>The status for an unknown window handle.</summary>
     private const int InvalidHandle = -1;
@@ -44,6 +44,7 @@ internal sealed partial class WindowsNativeWindowBackend : INativeWindowBackend,
     /// <inheritdoc />
     public void Dispose()
     {
+        ShutDownClipboard();
         ShutDownDragDrop();
         foreach (var window in _windows.Values)
         {
@@ -304,29 +305,6 @@ internal sealed partial class WindowsNativeWindowBackend : INativeWindowBackend,
         pixelsPerDip = WindowsWindow.SystemScale();
         return 0;
     }
-
-    /// <inheritdoc />
-    public int GetClipboard(out byte[]? packet)
-    {
-        var records = _clipboard.Get();
-        packet = records is null ? null : ClipboardPacket.Encode(records);
-        return records is null ? ClipboardFailed : 0;
-    }
-
-    /// <inheritdoc />
-    public int SetClipboard(ReadOnlySpan<byte> packet, bool persist)
-    {
-        var records = ClipboardPacket.Decode(packet);
-        if (records is null)
-        {
-            return InvalidHandle;
-        }
-
-        return _clipboard.Set(records) ? 0 : ClipboardFailed;
-    }
-
-    /// <inheritdoc />
-    public int ClearClipboard() => _clipboard.Clear() ? 0 : ClipboardFailed;
 
     /// <summary>Converts a popup rectangle in logical screen units to physical pixels.</summary>
     /// <param name="window">The window whose monitor scale applies.</param>

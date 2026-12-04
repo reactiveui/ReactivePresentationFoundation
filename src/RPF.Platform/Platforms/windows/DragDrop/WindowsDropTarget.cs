@@ -21,6 +21,9 @@ internal sealed unsafe class WindowsDropTarget : IComTarget, IDisposable
     /// <summary>The operating system services.</summary>
     private readonly IOleServices _services;
 
+    /// <summary>The shell's drag helper that draws the drag image over the window, or null when there is none.</summary>
+    private readonly IShellDragHelper? _helper;
+
     /// <summary>The data of the drag that is over the window.</summary>
     private OleDropData? _data;
 
@@ -31,11 +34,13 @@ internal sealed unsafe class WindowsDropTarget : IComTarget, IDisposable
     /// <param name="window">The window handle.</param>
     /// <param name="sink">Receives the drag events.</param>
     /// <param name="services">The operating system services.</param>
-    internal WindowsDropTarget(nint window, INativeDropSink sink, IOleServices services)
+    /// <param name="helper">The shell's drag helper, which the target disposes, or null.</param>
+    internal WindowsDropTarget(nint window, INativeDropSink sink, IOleServices services, IShellDragHelper? helper = null)
     {
         _window = window;
         _sink = sink;
         _services = services;
+        _helper = helper;
     }
 
     /// <summary>Gets the object that native code calls through; the first caller owns its first reference.</summary>
@@ -45,7 +50,11 @@ internal sealed unsafe class WindowsDropTarget : IComTarget, IDisposable
     public bool Implements(in Guid iid) => iid == OleConstants.IUnknown || iid == OleConstants.IDropTarget;
 
     /// <summary>Releases the data of the drag that is over the window.</summary>
-    public void Dispose() => EndData();
+    public void Dispose()
+    {
+        EndData();
+        _helper?.Dispose();
+    }
 
     /// <summary>A drag enters the window.</summary>
     /// <param name="dataObject">The system's <c>IDataObject</c>.</param>
@@ -64,6 +73,7 @@ internal sealed unsafe class WindowsDropTarget : IComTarget, IDisposable
         _data = new(dataObject, _services);
         SetKeyStates(keyState);
         *effect = OleDragMapping.ToNative(_sink.DragEnter(_data, ToWindow(point), OleDragMapping.FromNative(*effect)));
+        _helper?.TargetEnter(_window, dataObject, point, *effect);
         return OleConstants.Ok;
     }
 
@@ -81,6 +91,7 @@ internal sealed unsafe class WindowsDropTarget : IComTarget, IDisposable
 
         SetKeyStates(keyState);
         *effect = OleDragMapping.ToNative(_sink.DragOver(ToWindow(point), OleDragMapping.FromNative(*effect)));
+        _helper?.TargetOver(point, *effect);
         return OleConstants.Ok;
     }
 
@@ -95,6 +106,7 @@ internal sealed unsafe class WindowsDropTarget : IComTarget, IDisposable
         finally
         {
             EndData();
+            _helper?.TargetLeave();
         }
 
         return OleConstants.Ok;
@@ -117,6 +129,7 @@ internal sealed unsafe class WindowsDropTarget : IComTarget, IDisposable
         {
             SetKeyStates(keyState);
             *effect = OleDragMapping.ToNative(_sink.Drop(ToWindow(point), OleDragMapping.FromNative(*effect)));
+            _helper?.TargetDrop(dataObject, point, *effect);
         }
         finally
         {

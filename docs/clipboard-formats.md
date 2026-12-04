@@ -48,7 +48,7 @@ clipboard, nothing is inserted, and a cut keeps the text.
 `PlatformClipboardBackend` turns a data object into named byte records (`UnicodeText`, `Text`, `Rich Text Format`, `HTML Format`, `Csv`,
 `Xaml` as UTF-8; `Bitmap` as the encoded image from the registered image service, decoded on read through the same service; `FileDrop` as
 UTF-8 paths each followed by NUL; custom names as bytes) and hands the packet to the platform code. Rendering is eager on every
-platform: the bytes are produced when `SetDataObject` is called; no delayed rendering is implemented. `copy: true` matters only where a
+platform except Windows: the bytes are produced when `SetDataObject` is called. Windows renders on request (see below). `copy: true` matters only where a
 clipboard manager must keep the content after the process exits (Wayland).
 
 | Format | Wayland | Windows | macOS |
@@ -58,6 +58,10 @@ clipboard manager must keep the content after the process exits (Wayland).
 | RTF | `text/rtf` | registered `Rich Text Format` | `NSPasteboardTypeRTF` |
 | HTML | `text/html` | registered `HTML Format` with the CF_HTML header written (byte offsets); read honours the offsets, then the fragment comments | `NSPasteboardTypeHTML` |
 | Custom | the name when it contains a `/` (as a MIME type), else only inside the private packet | registered format of that name | pasteboard type of that name |
+
+### Windows clipboard (OLE)
+
+On a single-threaded apartment thread the clipboard is the OLE clipboard, as in WPF: `SetDataObject` places a managed `IDataObject` with `OleSetClipboard` (formats are rendered when another process asks; with `copy: true` `OleFlushClipboard` renders them at once), `Flush` calls `OleFlushClipboard`, `Clear` clears it, `IsCurrent` uses `OleIsCurrentClipboard`, and reads use `OleGetClipboard`. A call that fails with `CLIPBRD_E_CANT_OPEN` is retried 10 times 100 ms apart; these constants are WPF's as remembered and could not be checked against the upstream source on disk. Deviation: WPF throws `ThreadStateException` on a multi-threaded apartment thread; RPF falls back to the Win32 clipboard (`OpenClipboard` and `SetClipboardData`) there. Formats added: `FileGroupDescriptorW` with `FileContents` by index (stream or global memory), `Shell IDList Array`, `CF_ENHMETAFILE` (`EnhancedMetafile`) and `CF_METAFILEPICT` (`MetaFilePict`, stored as mapping mode, width and height as little-endian 32-bit integers, then the bits), and bitmaps as `CF_DIBV5` (straight alpha), `CF_DIB`, `PNG` and the encoded bytes. See [drag and drop](drag-and-drop.md) for the record names.
 
 Between windows of the same application nothing is lost: Wayland and macOS also carry the whole packet under a private type.
 

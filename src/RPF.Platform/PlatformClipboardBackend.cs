@@ -35,6 +35,17 @@ public sealed class PlatformClipboardBackend : IClipboardBackend
     /// <inheritdoc />
     public IDataObject GetDataObject()
     {
+        if (_backend is INativeClipboardOwnership owner && owner.IsClipboardCurrent())
+        {
+            lock (_gate)
+            {
+                if (_published is not null)
+                {
+                    return _published;
+                }
+            }
+        }
+
         Check(_backend.GetClipboard(out var bytes));
         var packet = bytes!;
         lock (_gate)
@@ -58,7 +69,8 @@ public sealed class PlatformClipboardBackend : IClipboardBackend
     /// <inheritdoc />
     /// <remarks>
     /// Formats whose value is text, bytes, a stream, a file list or an image cross the process boundary. Any other object is kept in this process
-    /// and returned to it as long as the clipboard is unchanged. The operating system renders the formats eagerly when this is called, so
+    /// and returned to it as long as the clipboard is unchanged. On Windows the formats are rendered when another process asks for them, and
+    /// <paramref name="copy"/> renders them at once so the content stays after exit; elsewhere the formats are rendered when this is called and
     /// <paramref name="copy"/> only matters for platforms that need a clipboard manager to keep the content after exit.
     /// </remarks>
     public void SetDataObject(IDataObject data, bool copy)
@@ -67,7 +79,13 @@ public sealed class PlatformClipboardBackend : IClipboardBackend
         List<(string Name, byte[] Data)> records = [];
         foreach (var format in data.GetFormats(false))
         {
-            if (TryEncode(format, data.GetData(format, false), out var name, out var bytes) && records.Count < MaximumFormats)
+            var value = data.GetData(format, false);
+            if (format == Windows.OleFormatMap.FileContents && StreamRecords.TryAddFileContents(records, value))
+            {
+                continue;
+            }
+
+            if (TryEncode(format, value, out var name, out var bytes) && records.Count < MaximumFormats)
             {
                 records.Add((name, bytes));
             }
@@ -123,7 +141,7 @@ public sealed class PlatformClipboardBackend : IClipboardBackend
             string path when files => ClipboardFileList.EncodeRecord([path]),
             string text => Encoding.UTF8.GetBytes(text),
             byte[] buffer => buffer,
-            Stream { CanRead: true } stream => ReadStream(stream),
+            Stream { CanRead: true } stream => StreamRecords.ReadAll(stream),
             _ => null,
         };
         if (encoded is null)
@@ -164,22 +182,6 @@ public sealed class PlatformClipboardBackend : IClipboardBackend
         }
 
         return data;
-    }
-
-    /// <summary>Reads a stream from its current position, restoring the position of a seekable stream.</summary>
-    /// <param name="stream">The stream.</param>
-    /// <returns>The bytes.</returns>
-    private static byte[] ReadStream(Stream stream)
-    {
-        var position = stream.CanSeek ? stream.Position : 0;
-        using var buffer = new MemoryStream();
-        stream.CopyTo(buffer);
-        if (stream.CanSeek)
-        {
-            stream.Position = position;
-        }
-
-        return buffer.ToArray();
     }
 
     /// <summary>Converts a native status into the managed clipboard error.</summary>

@@ -10,7 +10,8 @@ namespace RPF.Platform.Windows;
 internal sealed unsafe class OleDropData : INativeDropData, IDisposable
 {
     /// <summary>The storage kinds that are read.</summary>
-    private const uint ReadableMedia = OleConstants.MediumGlobal | OleConstants.MediumStream | OleConstants.MediumGdi;
+    private const uint ReadableMedia = OleConstants.MediumGlobal | OleConstants.MediumStream | OleConstants.MediumGdi
+        | OleConstants.MediumEnhancedMetafile | OleConstants.MediumMetafilePicture;
 
     /// <summary>The size of the buffer that streams are read through.</summary>
     private const int StreamChunk = 4096;
@@ -30,6 +31,9 @@ internal sealed unsafe class OleDropData : INativeDropData, IDisposable
     /// <summary>The clipboard formats that carry each framework format, in the order the source offers them.</summary>
     private readonly Dictionary<string, List<FormatEtc>> _candidates = [with(StringComparer.Ordinal)];
 
+    /// <summary>Whether the names of the files of <c>FileContents</c> were added.</summary>
+    private bool _expanded;
+
     /// <summary>Whether the reference to the data object was released.</summary>
     private bool _disposed;
 
@@ -45,20 +49,35 @@ internal sealed unsafe class OleDropData : INativeDropData, IDisposable
     }
 
     /// <inheritdoc/>
-    public IReadOnlyList<string> Formats => _names;
+    public IReadOnlyList<string> Formats
+    {
+        get
+        {
+            ExpandFileContents();
+            return _names;
+        }
+    }
 
     /// <inheritdoc/>
     public byte[]? Read(string format)
     {
-        if (_disposed || !_candidates.TryGetValue(format, out var candidates))
+        if (_disposed)
+        {
+            return null;
+        }
+
+        var file = OleFormatMap.FileContentsIndex(format);
+        var source = file > 0 ? OleFormatMap.FileContents : format;
+        if (!_candidates.TryGetValue(source, out var candidates))
         {
             return null;
         }
 
         foreach (var candidate in candidates)
         {
-            var payload = ReadPayload(candidate);
-            var record = payload is null ? null : OleDataConverter.ToRecord(format, payload, _services);
+            var index = file >= 0 ? file : candidate.Index;
+            var payload = ReadPayload(candidate, index);
+            var record = payload is null ? null : OleDataConverter.ToRecord(format, candidate.Format, payload, _services);
             if (record is not null)
             {
                 return record;
@@ -174,15 +193,61 @@ internal sealed unsafe class OleDropData : INativeDropData, IDisposable
             _names.Add(name);
         }
 
-        list.Add(format);
+        InsertCandidate(list, name, format);
+    }
+
+    /// <summary>Adds the names of the contents of the second and later files, after the first read of the names.</summary>
+    private void ExpandFileContents()
+    {
+        if (_expanded || _disposed)
+        {
+            return;
+        }
+
+        _expanded = true;
+        if (!_candidates.TryGetValue(OleFormatMap.FileContents, out var files))
+        {
+            return;
+        }
+
+        var count = Math.Max(files.Count, FileGroupDescriptor.Count(Read(OleFormatMap.FileGroupDescriptor)));
+        for (var index = 1; index < count; index++)
+        {
+            var name = OleFormatMap.FileContentsRecord(index);
+            if (!_candidates.ContainsKey(name))
+            {
+                _names.Add(name);
+            }
+        }
+    }
+
+    /// <summary>Adds a clipboard format to the candidates of a framework format; the formats of a bitmap are kept in the order they are preferred.</summary>
+    /// <param name="list">The candidates.</param>
+    /// <param name="name">The framework format name.</param>
+    /// <param name="format">The format.</param>
+    private void InsertCandidate(List<FormatEtc> list, string name, FormatEtc format)
+    {
+        var position = list.Count;
+        if (name == OleFormatMap.Bitmap)
+        {
+            var rank = OleFormatMap.BitmapRank(format.Format, _services);
+            while (position > 0 && OleFormatMap.BitmapRank(list[position - 1].Format, _services) > rank)
+            {
+                position--;
+            }
+        }
+
+        list.Insert(position, format);
     }
 
     /// <summary>Reads the memory of a clipboard format.</summary>
     /// <param name="candidate">The format the source offered.</param>
+    /// <param name="index">The part of the aspect to ask for.</param>
     /// <returns>The bytes, or null when the source does not deliver them.</returns>
-    private byte[]? ReadPayload(FormatEtc candidate)
+    private byte[]? ReadPayload(FormatEtc candidate, int index)
     {
         var request = FormatEtc.ForContent(candidate.Format, candidate.Medium & ReadableMedia);
+        request.Index = index;
         StgMedium medium = default;
         if (OleConstants.Failed(ComClient.GetData(_dataObject, &request, &medium)))
         {
@@ -196,6 +261,8 @@ internal sealed unsafe class OleDropData : INativeDropData, IDisposable
                 OleConstants.MediumGlobal => ReadGlobal(medium.Handle),
                 OleConstants.MediumStream => ReadStream(medium.Handle),
                 OleConstants.MediumGdi => _services.ReadBitmap(medium.Handle),
+                OleConstants.MediumEnhancedMetafile => _services.ReadEnhancedMetafile(medium.Handle),
+                OleConstants.MediumMetafilePicture => _services.ReadMetafilePicture(medium.Handle)?.Pack(),
                 _ => null,
             };
         }

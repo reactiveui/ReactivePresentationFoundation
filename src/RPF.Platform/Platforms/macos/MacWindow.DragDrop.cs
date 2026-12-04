@@ -43,6 +43,7 @@ internal sealed partial class MacWindow
     /// <returns>Whether AppKit started the session.</returns>
     internal bool BeginDrag(List<(string Name, byte[] Data)> records, DragDropEffects allowedEffects, INativeDragSourceSink sink)
     {
+        _ = DragImageRecord.Extract(records);
         if (_view is not { } view || _dragging || _lastPress is not { } press || !LeftButtonDown || MacDragOperations.ToMask(allowedEffects) == 0)
         {
             return false;

@@ -77,12 +77,21 @@ internal sealed unsafe class FakeOleServices : IOleServices
     /// <inheritdoc/>
     public void ReleaseMedium(StgMedium* medium)
     {
-        if (medium->Medium != OleConstants.MediumGlobal || medium->Owner != 0)
+        if (medium->Owner != 0)
         {
             return;
         }
 
-        FreeGlobal(medium->Handle);
+        if (medium->Medium == OleConstants.MediumStream)
+        {
+            _ = ComClient.Release(medium->Handle);
+            return;
+        }
+
+        if (medium->Medium is OleConstants.MediumGlobal or OleConstants.MediumEnhancedMetafile or OleConstants.MediumMetafilePicture)
+        {
+            FreeGlobal(medium->Handle);
+        }
     }
 
     /// <inheritdoc/>
@@ -114,6 +123,18 @@ internal sealed unsafe class FakeOleServices : IOleServices
 
     /// <inheritdoc/>
     public PointL ScreenToClient(nint window, PointL point) => new() { X = point.X - ClientOffsetX, Y = point.Y - ClientOffsetY };
+
+    /// <inheritdoc/>
+    public nint CreateEnhancedMetafile(byte[] bits) => Store(bits);
+
+    /// <inheritdoc/>
+    public byte[]? ReadEnhancedMetafile(nint metafile) => new ReadOnlySpan<byte>((void*)metafile, (int)GlobalSize(metafile)).ToArray();
+
+    /// <inheritdoc/>
+    public nint CreateMetafilePicture(in MetafilePicture picture) => Store(picture.Pack());
+
+    /// <inheritdoc/>
+    public MetafilePicture? ReadMetafilePicture(nint memory) => MetafilePicture.Unpack(new((void*)memory, (int)GlobalSize(memory)));
 
     /// <inheritdoc/>
     public byte[]? ReadBitmap(nint bitmap) => null;

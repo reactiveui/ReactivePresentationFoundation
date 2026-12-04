@@ -94,8 +94,41 @@ internal sealed class NativeDropDataObject : IDataObject
             return Encoding.UTF8.GetString(bytes).Split('\n', StringSplitOptions.RemoveEmptyEntries);
         }
 
+        if (format == DataFormats.Bitmap)
+        {
+            return DecodeBitmap(bytes);
+        }
+
+        if (IsStreamFormat(format))
+        {
+            return new MemoryStream(bytes, writable: false);
+        }
+
         return IsText(format) ? Encoding.UTF8.GetString(bytes) : bytes;
     }
+
+    /// <summary>Decodes a dropped image.</summary>
+    /// <param name="bytes">The encoded image.</param>
+    /// <returns>The image, or the bytes when they do not decode.</returns>
+    private static object DecodeBitmap(byte[] bytes)
+    {
+        try
+        {
+            return System.Windows.Media.Imaging.BitmapSource.Decode(bytes);
+        }
+        catch (Exception exception) when (exception is NotSupportedException or InvalidOperationException or ArgumentException or FormatException or IOException)
+        {
+            return bytes;
+        }
+    }
+
+    /// <summary>Gets whether a format is read as a stream, as the formats of the shell and of metafiles are by WPF.</summary>
+    /// <param name="format">The name of the data format.</param>
+    /// <returns><see langword="true"/> for the file group descriptor, the contents of files, item id lists and metafiles.</returns>
+    private static bool IsStreamFormat(string format) =>
+        format is Windows.OleFormatMap.FileGroupDescriptor or "FileGroupDescriptor" or Windows.OleFormatMap.ShellIdListArray or Windows.OleFormatMap.EnhancedMetafile
+            or Windows.OleFormatMap.MetafilePicture or Windows.OleFormatMap.FileContents
+        || format.StartsWith(Windows.OleFormatMap.FileContentsPrefix, StringComparison.Ordinal);
 
     /// <summary>Gets whether a format holds text.</summary>
     /// <param name="format">The name of the data format.</param>

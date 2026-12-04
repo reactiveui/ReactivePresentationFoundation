@@ -55,6 +55,21 @@ internal static class OleConstants
     /// <summary>The <c>DRAGDROP_S_USEDEFAULTCURSORS</c> result: the standard cursors are shown.</summary>
     internal const int DragDropUseDefaultCursors = 0x00040102;
 
+    /// <summary>The <c>CLIPBRD_E_CANT_OPEN</c> result: another process holds the clipboard open.</summary>
+    internal const int ClipboardCannotOpen = unchecked((int)0x800401D0);
+
+    /// <summary>The <c>STG_E_INVALIDFUNCTION</c> result.</summary>
+    internal const int StorageInvalidFunction = unchecked((int)0x80030001);
+
+    /// <summary>The <c>STG_E_ACCESSDENIED</c> result.</summary>
+    internal const int StorageAccessDenied = unchecked((int)0x80030005);
+
+    /// <summary>The <c>STG_E_INVALIDPOINTER</c> result.</summary>
+    internal const int StorageInvalidPointer = unchecked((int)0x80030009);
+
+    /// <summary>The <c>STG_E_INVALIDFLAG</c> result.</summary>
+    internal const int StorageInvalidFlag = unchecked((int)0x800300FF);
+
     /// <summary>The <c>RPC_E_CHANGED_MODE</c> result: the thread is in another apartment mode.</summary>
     internal const int ChangedMode = unchecked((int)0x80010106);
 
@@ -66,6 +81,12 @@ internal static class OleConstants
 
     /// <summary>The <c>TYMED_GDI</c> storage kind.</summary>
     internal const uint MediumGdi = 16;
+
+    /// <summary>The <c>TYMED_MFPICT</c> storage kind.</summary>
+    internal const uint MediumMetafilePicture = 32;
+
+    /// <summary>The <c>TYMED_ENHMF</c> storage kind.</summary>
+    internal const uint MediumEnhancedMetafile = 64;
 
     /// <summary>The <c>DVASPECT_CONTENT</c> aspect.</summary>
     internal const uint AspectContent = 1;
@@ -91,6 +112,9 @@ internal static class OleConstants
     /// <summary>The <c>CF_TEXT</c> format.</summary>
     internal const ushort FormatText = 1;
 
+    /// <summary>The <c>CF_METAFILEPICT</c> format.</summary>
+    internal const ushort FormatMetafilePicture = 3;
+
     /// <summary>The <c>CF_BITMAP</c> format.</summary>
     internal const ushort FormatBitmap = 2;
 
@@ -105,6 +129,9 @@ internal static class OleConstants
 
     /// <summary>The <c>CF_HDROP</c> format.</summary>
     internal const ushort FormatDrop = 15;
+
+    /// <summary>The <c>CF_ENHMETAFILE</c> format.</summary>
+    internal const ushort FormatEnhancedMetafile = 14;
 
     /// <summary>The <c>CF_DIBV5</c> format.</summary>
     internal const ushort FormatDibV5 = 17;
@@ -141,6 +168,21 @@ internal static class OleConstants
 
     /// <summary>The <c>IID_IDropSource</c> interface id.</summary>
     internal static readonly Guid IDropSource = new("00000121-0000-0000-C000-000000000046");
+
+    /// <summary>The <c>IID_IStream</c> interface id.</summary>
+    internal static readonly Guid IStream = new("0000000c-0000-0000-C000-000000000046");
+
+    /// <summary>The <c>IID_ISequentialStream</c> interface id.</summary>
+    internal static readonly Guid ISequentialStream = new("0c733a30-2a1c-11ce-ade5-00aa0044773d");
+
+    /// <summary>The <c>CLSID_DragDropHelper</c> class id of the shell's drag image helper.</summary>
+    internal static readonly Guid DragDropHelper = new("4657278a-411b-11d2-839a-00c04fd918d0");
+
+    /// <summary>The <c>IID_IDragSourceHelper</c> interface id.</summary>
+    internal static readonly Guid IDragSourceHelper = new("de5bf786-477a-11d2-839d-00c04fd918d0");
+
+    /// <summary>The <c>IID_IDropTargetHelper</c> interface id.</summary>
+    internal static readonly Guid IDropTargetHelper = new("4657278b-411b-11d2-839a-00c04fd918d0");
 
     /// <summary>Gets whether a result is a failure.</summary>
     /// <param name="result">The <c>HRESULT</c>.</param>

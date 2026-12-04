@@ -32,7 +32,7 @@ internal sealed unsafe partial class WindowsNativeWindowBackend
             return false;
         }
 
-        WindowsDropTarget target = new(window.Handle, sink, Win32OleServices.Instance);
+        WindowsDropTarget target = new(window.Handle, sink, Win32OleServices.Instance, Win32ShellDragHelper.CreateForTarget());
         if (OleConstants.Failed(UnsafeNativeMethods.RegisterDragDrop(window.Handle, target.Callable.Pointer)))
         {
             _ = target.Callable.Release();
@@ -51,9 +51,11 @@ internal sealed unsafe partial class WindowsNativeWindowBackend
             return false;
         }
 
+        var image = DragImageRecord.Extract(records);
         ManagedDataObject data = new(records, Win32OleServices.Instance);
         WindowsDropSource source = new(sink);
         _activeDrag = source;
+        using var helper = CreateSourceHelper(image, data);
         uint effect = 0;
         int result;
         try
@@ -72,6 +74,22 @@ internal sealed unsafe partial class WindowsNativeWindowBackend
 
     /// <inheritdoc/>
     public void CancelDrag() => _activeDrag?.RequestCancel();
+
+    /// <summary>Gives the shell the drag image, so Explorer shows it next to the pointer.</summary>
+    /// <param name="image">The drag image, or null.</param>
+    /// <param name="data">The data object of the drag, in which the shell stores its private formats.</param>
+    /// <returns>The shell's helper, which the caller disposes, or null when there is no image or no helper.</returns>
+    private static Win32ShellDragHelper? CreateSourceHelper(DragImageRecord? image, ManagedDataObject data)
+    {
+        if (image is not { } drawn)
+        {
+            return null;
+        }
+
+        var helper = Win32ShellDragHelper.CreateForSource();
+        _ = helper?.InitializeSource(drawn, data.Callable.Pointer);
+        return helper;
+    }
 
     /// <summary>Stops OLE from sending drags to a window.</summary>
     /// <param name="handle">The native window handle.</param>

@@ -65,6 +65,86 @@ internal sealed unsafe class Win32OleServices : IOleServices
     }
 
     /// <inheritdoc/>
+    public nint CreateEnhancedMetafile(byte[] bits)
+    {
+        fixed (byte* pointer = bits)
+        {
+            return UnsafeNativeMethods.SetEnhMetaFileBits((uint)bits.Length, pointer);
+        }
+    }
+
+    /// <inheritdoc/>
+    public byte[]? ReadEnhancedMetafile(nint metafile)
+    {
+        var size = UnsafeNativeMethods.GetEnhMetaFileBits(metafile, 0, null);
+        if (size == 0)
+        {
+            return null;
+        }
+
+        var result = new byte[size];
+        fixed (byte* pointer = result)
+        {
+            return UnsafeNativeMethods.GetEnhMetaFileBits(metafile, size, pointer) == size ? result : null;
+        }
+    }
+
+    /// <inheritdoc/>
+    public nint CreateMetafilePicture(in MetafilePicture picture)
+    {
+        nint metafile;
+        fixed (byte* pointer = picture.Bits)
+        {
+            metafile = UnsafeNativeMethods.SetMetaFileBitsEx((uint)picture.Bits.Length, pointer);
+        }
+
+        if (metafile == 0)
+        {
+            return 0;
+        }
+
+        var memory = UnsafeNativeMethods.GlobalAlloc(Win32.GlobalMoveable, (nuint)sizeof(NativeMetafilePicture));
+        var address = memory == 0 ? 0 : UnsafeNativeMethods.GlobalLock(memory);
+        if (address == 0)
+        {
+            _ = UnsafeNativeMethods.DeleteMetaFile(metafile);
+            _ = memory == 0 ? 0 : UnsafeNativeMethods.GlobalFree(memory);
+            return 0;
+        }
+
+        *(NativeMetafilePicture*)address = new() { Mapping = picture.Mapping, Width = picture.Width, Height = picture.Height, Metafile = metafile };
+        _ = UnsafeNativeMethods.GlobalUnlock(memory);
+        return memory;
+    }
+
+    /// <inheritdoc/>
+    public MetafilePicture? ReadMetafilePicture(nint memory)
+    {
+        var address = UnsafeNativeMethods.GlobalLock(memory);
+        if (address == 0)
+        {
+            return null;
+        }
+
+        try
+        {
+            var native = *(NativeMetafilePicture*)address;
+            var size = UnsafeNativeMethods.GetMetaFileBitsEx(native.Metafile, 0, null);
+            var bits = new byte[size];
+            fixed (byte* pointer = bits)
+            {
+                return size == 0 || UnsafeNativeMethods.GetMetaFileBitsEx(native.Metafile, size, pointer) != size
+                    ? null
+                    : new MetafilePicture(native.Mapping, native.Width, native.Height, bits);
+            }
+        }
+        finally
+        {
+            _ = UnsafeNativeMethods.GlobalUnlock(memory);
+        }
+    }
+
+    /// <inheritdoc/>
     public byte[]? ReadBitmap(nint bitmap)
     {
         NativeBitmap description = default;

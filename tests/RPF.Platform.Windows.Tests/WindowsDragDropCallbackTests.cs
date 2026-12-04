@@ -114,6 +114,33 @@ public sealed class WindowsDragDropCallbackTests
         await Assert.That(sink.Calls).IsEquivalentTo([EnterCall, LeaveCall, EnterCall, DropCall]);
     }
 
+    /// <summary>The shell's drag helper is told of every enter, move, leave and drop with the screen point and the effect the sink answered, and is disposed with the target.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task TargetFeedsTheShellDragHelper()
+    {
+        FakeOleServices services = new();
+        ManagedDataObject data = new([(DataFormats.UnicodeText, "hi"u8.ToArray())], services);
+        FakeSink sink = new() { Enter = DragDropEffects.Copy, Over = DragDropEffects.Move, Dropped = DragDropEffects.Link };
+        FakeShellHelper helper = new();
+        WindowsDropTarget target = new(Window, sink, services, helper);
+        _ = Enter(target, data.Callable.Pointer, 0, FirstX, FirstY, CopyOrMove, out _);
+        _ = Over(target, 0, SecondX, SecondY, CopyOrMove, out _);
+        _ = Leave(target);
+        _ = Enter(target, data.Callable.Pointer, 0, FirstX, FirstY, CopyOrMove, out _);
+        _ = Drop(target, data.Callable.Pointer, 0, ThirdX, ThirdY, OleConstants.EffectMove, out _);
+        target.Dispose();
+        await Assert.That(helper.Calls).IsEquivalentTo(
+        [
+            $"enter {Window} {data.Callable.Pointer} {FirstX},{FirstY} {OleConstants.EffectCopy}",
+            $"over {SecondX},{SecondY} {OleConstants.EffectMove}",
+            "leave",
+            $"enter {Window} {data.Callable.Pointer} {FirstX},{FirstY} {OleConstants.EffectCopy}",
+            $"drop {data.Callable.Pointer} {ThirdX},{ThirdY} {OleConstants.EffectLink}",
+            "dispose",
+        ]);
+    }
+
     /// <summary>A sink that fails does not let the exception cross the native boundary.</summary>
     /// <returns>A task that completes when the assertions finish.</returns>
     [Test]
@@ -416,6 +443,35 @@ public sealed class WindowsDragDropCallbackTests
             Allowed.Add(effects);
             Keys.Add(_keys.GetValueOrDefault());
         }
+    }
+
+    /// <summary>A shell drag helper that records its calls.</summary>
+    private sealed class FakeShellHelper : IShellDragHelper
+    {
+        /// <summary>Gets the calls, as text.</summary>
+        internal List<string> Calls { get; } = [];
+
+        /// <inheritdoc/>
+        public bool InitializeSource(in DragImageRecord image, nint dataObject)
+        {
+            Calls.Add($"source {image.Width}x{image.Height} {dataObject}");
+            return true;
+        }
+
+        /// <inheritdoc/>
+        public void TargetEnter(nint window, nint dataObject, PointL point, uint effect) => Calls.Add($"enter {window} {dataObject} {point.X},{point.Y} {effect}");
+
+        /// <inheritdoc/>
+        public void TargetOver(PointL point, uint effect) => Calls.Add($"over {point.X},{point.Y} {effect}");
+
+        /// <inheritdoc/>
+        public void TargetLeave() => Calls.Add("leave");
+
+        /// <inheritdoc/>
+        public void TargetDrop(nint dataObject, PointL point, uint effect) => Calls.Add($"drop {dataObject} {point.X},{point.Y} {effect}");
+
+        /// <inheritdoc/>
+        public void Dispose() => Calls.Add("dispose");
     }
 
     /// <summary>A drop sink that takes no key states.</summary>

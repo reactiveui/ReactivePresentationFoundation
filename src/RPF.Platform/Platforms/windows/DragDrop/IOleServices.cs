@@ -58,6 +58,26 @@ internal unsafe interface IOleServices
     /// <returns>The point in device pixels of the client area.</returns>
     PointL ScreenToClient(nint window, PointL point);
 
+    /// <summary>Creates an enhanced metafile from the bytes of an <c>.emf</c> file.</summary>
+    /// <param name="bits">The metafile bytes.</param>
+    /// <returns>The <c>HENHMETAFILE</c>, or zero.</returns>
+    nint CreateEnhancedMetafile(byte[] bits);
+
+    /// <summary>Reads the bytes of an enhanced metafile, as <c>GetEnhMetaFileBits</c> returns them.</summary>
+    /// <param name="metafile">The <c>HENHMETAFILE</c>.</param>
+    /// <returns>The bytes, or null.</returns>
+    byte[]? ReadEnhancedMetafile(nint metafile);
+
+    /// <summary>Creates the global memory that holds a <c>METAFILEPICT</c> and the metafile it refers to.</summary>
+    /// <param name="picture">The picture.</param>
+    /// <returns>The global memory handle, or zero.</returns>
+    nint CreateMetafilePicture(in MetafilePicture picture);
+
+    /// <summary>Reads the <c>METAFILEPICT</c> in global memory and the bits of the metafile it refers to.</summary>
+    /// <param name="memory">The global memory handle.</param>
+    /// <returns>The picture, or null.</returns>
+    MetafilePicture? ReadMetafilePicture(nint memory);
+
     /// <summary>Reads the pixels of a GDI bitmap as the bytes of a device-independent bitmap.</summary>
     /// <param name="bitmap">The <c>HBITMAP</c>.</param>
     /// <returns>The header followed by the pixels, or null.</returns>
