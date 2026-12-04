@@ -341,7 +341,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
     /// <summary>Inserts the most expressive supported clipboard representation.</summary>
     internal override void PasteCore()
     {
-        if (IsReadOnly)
+        if (IsReadOnly || IsTableCellRangeSelected)
         {
             return;
         }
@@ -695,6 +695,11 @@ public partial class RichTextBox : Primitives.TextBoxBase
     private void ReplaceSelection(string text)
     {
         VerifyAccess();
+        if (TryReplaceCellRange(text))
+        {
+            return;
+        }
+
         _previous = Capture();
         _editingSelection = true;
         try

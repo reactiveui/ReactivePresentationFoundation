@@ -480,7 +480,7 @@ public partial class RichTextBox
     /// <returns>Whether the cluster is selected.</returns>
     private bool IsSelected(RichGlyph glyph) => PageSelection is { } page
         ? page.Covers(glyph.Start - HighlightOffset, glyph.Length)
-        : IsSelectionVisible && SelectedLength > 0 && glyph.Start < SelectedStart + SelectedLength && glyph.Start + glyph.Length > SelectedStart;
+        : IsSelectionVisible && SelectedLength > 0 && !IsTableCellRangeSelected && glyph.Start < SelectedStart + SelectedLength && glyph.Start + glyph.Length > SelectedStart;
 
     /// <summary>Gets the maximum horizontal document offset.</summary>
     /// <param name = "layout">The current document layout.</param>

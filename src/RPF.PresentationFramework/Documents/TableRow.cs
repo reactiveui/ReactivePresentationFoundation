@@ -23,6 +23,9 @@ public class TableRow : TextElement
     /// <summary>Gets the content of the row, which is its cells.</summary>
     internal override IEnumerable<TextElement> Children => Cells;
 
+    /// <summary>Gets the owning document, which is found through the logical parent because the collections of the table elements do not set a physical parent.</summary>
+    internal override FlowDocument RootDocument => ((PhysicalParent ?? Parent) as TextElement)?.RootDocument;
+
     /// <summary>Reports whether the cells of the row should be serialized.</summary>
     /// <returns>Whether the row has cells.</returns>
     public bool ShouldSerializeCells() => Cells.Count > 0;

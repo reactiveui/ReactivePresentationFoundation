@@ -191,6 +191,11 @@ public partial class RichTextBox
             drawingContext.DrawRectangle(background, null, bounds);
         }
 
+        if (box.Kind == FlowBlockKind.Cell && IsSelectionVisible && IsCellSelected(box.Source))
+        {
+            drawingContext.DrawRectangle(SelectionDrawBrush, null, bounds);
+        }
+
         DrawBlockBorder(drawingContext, box, bounds);
         DrawSymbolMarker(drawingContext, box);
     }

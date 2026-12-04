@@ -38,6 +38,7 @@ public partial class RichTextBox
         RegisterFormatting(type, EditingCommands.ToggleSubscript, static box => box.ToggleScript(FontVariants.Subscript));
         RegisterFormatting(type, EditingCommands.ToggleSuperscript, static box => box.ToggleScript(FontVariants.Superscript));
         RegisterListCommands(type);
+        RegisterTableCommands(type);
         CommandManager.RegisterClassInputBinding(type, new KeyBinding(EditingCommands.IncreaseFontSize, Key.OemCloseBrackets, ModifierKeys.Control));
         CommandManager.RegisterClassInputBinding(type, new KeyBinding(EditingCommands.DecreaseFontSize, Key.OemOpenBrackets, ModifierKeys.Control));
         CommandManager.RegisterClassInputBinding(type, new KeyBinding(EditingCommands.ToggleBullets, Key.L, ModifierKeys.Control | ModifierKeys.Shift));

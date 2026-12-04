@@ -36,25 +36,13 @@ public class TableCell : TextElement
         new(DefaultSpan));
 
     /// <summary>Identifies the FlowDirection dependency property.</summary>
-    public static readonly DependencyProperty FlowDirectionProperty = DependencyProperty.Register(
-        nameof(FlowDirection),
-        typeof(FlowDirection),
-        typeof(TableCell),
-        new(FlowDirection.LeftToRight));
+    public static readonly DependencyProperty FlowDirectionProperty = Block.FlowDirectionProperty.AddOwner(typeof(TableCell));
 
     /// <summary>Identifies the LineHeight dependency property.</summary>
-    public static readonly DependencyProperty LineHeightProperty = DependencyProperty.Register(
-        nameof(LineHeight),
-        typeof(double),
-        typeof(TableCell),
-        new(double.NaN));
+    public static readonly DependencyProperty LineHeightProperty = Block.LineHeightProperty.AddOwner(typeof(TableCell));
 
     /// <summary>Identifies the LineStackingStrategy dependency property.</summary>
-    public static readonly DependencyProperty LineStackingStrategyProperty = DependencyProperty.Register(
-        nameof(LineStackingStrategy),
-        typeof(LineStackingStrategy),
-        typeof(TableCell),
-        new(LineStackingStrategy.BlockLineHeight));
+    public static readonly DependencyProperty LineStackingStrategyProperty = Block.LineStackingStrategyProperty.AddOwner(typeof(TableCell));
 
     /// <summary>Identifies the Padding dependency property.</summary>
     public static readonly DependencyProperty PaddingProperty = DependencyProperty.Register(
@@ -71,11 +59,7 @@ public class TableCell : TextElement
         new(DefaultSpan));
 
     /// <summary>Identifies the TextAlignment dependency property.</summary>
-    public static readonly DependencyProperty TextAlignmentProperty = DependencyProperty.Register(
-        nameof(TextAlignment),
-        typeof(TextAlignment),
-        typeof(TableCell),
-        new(TextAlignment.Left));
+    public static readonly DependencyProperty TextAlignmentProperty = Block.TextAlignmentProperty.AddOwner(typeof(TableCell));
 
     /// <summary>The number of columns or rows a cell spans when none is set.</summary>
     private const int DefaultSpan = 1;
@@ -165,6 +149,9 @@ public class TableCell : TextElement
 
     /// <summary>Gets the content of the cell, which is its blocks.</summary>
     internal override IEnumerable<TextElement> Children => Blocks;
+
+    /// <summary>Gets the owning document, which is found through the logical parent because the collections of the table elements do not set a physical parent.</summary>
+    internal override FlowDocument RootDocument => ((PhysicalParent ?? Parent) as TextElement)?.RootDocument;
 
     /// <summary>Creates the automation peer of the cell.</summary>
     /// <returns>The table cell peer.</returns>

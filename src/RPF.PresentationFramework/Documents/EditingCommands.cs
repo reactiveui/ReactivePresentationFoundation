@@ -383,4 +383,67 @@ public static class EditingCommands
         nameof(ToggleUnderline),
         typeof(EditingCommands),
         new() { new KeyGesture(Key.U, ModifierKeys.Control) });
+
+    /// <summary>Gets the command named CopyFormat, which is internal as in WPF.</summary>
+    internal static RoutedUICommand CopyFormat { get; } = new(
+        "Copy Format",
+        nameof(CopyFormat),
+        typeof(EditingCommands),
+        new());
+
+    /// <summary>Gets the command named PasteFormat, which is internal as in WPF.</summary>
+    internal static RoutedUICommand PasteFormat { get; } = new(
+        "Paste Format",
+        nameof(PasteFormat),
+        typeof(EditingCommands),
+        new());
+
+    /// <summary>Gets the command named InsertTable, which is internal as in WPF.</summary>
+    internal static RoutedUICommand InsertTable { get; } = new(
+        "Insert Table",
+        nameof(InsertTable),
+        typeof(EditingCommands),
+        new());
+
+    /// <summary>Gets the command named InsertRows, which is internal as in WPF.</summary>
+    internal static RoutedUICommand InsertRows { get; } = new(
+        "Insert Rows",
+        nameof(InsertRows),
+        typeof(EditingCommands),
+        new());
+
+    /// <summary>Gets the command named InsertColumns, which is internal as in WPF.</summary>
+    internal static RoutedUICommand InsertColumns { get; } = new(
+        "Insert Columns",
+        nameof(InsertColumns),
+        typeof(EditingCommands),
+        new());
+
+    /// <summary>Gets the command named DeleteRows, which is internal as in WPF.</summary>
+    internal static RoutedUICommand DeleteRows { get; } = new(
+        "Delete Rows",
+        nameof(DeleteRows),
+        typeof(EditingCommands),
+        new());
+
+    /// <summary>Gets the command named DeleteColumns, which is internal as in WPF.</summary>
+    internal static RoutedUICommand DeleteColumns { get; } = new(
+        "Delete Columns",
+        nameof(DeleteColumns),
+        typeof(EditingCommands),
+        new());
+
+    /// <summary>Gets the command named MergeCells, which is internal as in WPF.</summary>
+    internal static RoutedUICommand MergeCells { get; } = new(
+        "Merge Cells",
+        nameof(MergeCells),
+        typeof(EditingCommands),
+        new());
+
+    /// <summary>Gets the command named SplitCell, which is internal as in WPF.</summary>
+    internal static RoutedUICommand SplitCell { get; } = new(
+        "Split Cell",
+        nameof(SplitCell),
+        typeof(EditingCommands),
+        new());
 }

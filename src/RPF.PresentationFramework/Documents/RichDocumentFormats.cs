@@ -32,34 +32,36 @@ internal static class RichDocumentFormats
         var offset = range.Start.Utf16Offset;
         var length = range.End.Utf16Offset - offset;
         var document = range.Start.Document;
+        var cells = TextEditorTables.ExtractCells(range);
+        var text = GetCopyText(range, cells);
         if (Allowed(data, DataFormats.UnicodeText, confirm))
         {
-            data.SetData(DataFormats.UnicodeText, range.Text, true);
+            data.SetData(DataFormats.UnicodeText, text, true);
         }
 
         if (Allowed(data, DataFormats.Text, confirm))
         {
-            data.SetData(DataFormats.Text, range.Text, true);
+            data.SetData(DataFormats.Text, text, true);
         }
 
         if (Allowed(data, DataFormats.Html, confirm))
         {
-            data.SetData(DataFormats.Html, Encoding.UTF8.GetString(RichHtmlCodec.Write(document.ExtractRange(offset, length))), false);
+            data.SetData(DataFormats.Html, Encoding.UTF8.GetString(RichHtmlCodec.Write(GetHtmlSource(cells, document, offset, length))), false);
         }
 
         if (Allowed(data, DataFormats.Rtf, confirm))
         {
-            data.SetData(DataFormats.Rtf, Encoding.UTF8.GetString(RichRtfCodec.Write(document.ExtractRange(offset, length, preserveLists: true))), false);
+            data.SetData(DataFormats.Rtf, Encoding.UTF8.GetString(RichRtfCodec.Write(GetRichSource(cells, document, offset, length))), false);
         }
 
         if (Allowed(data, DataFormats.XamlPackage, confirm))
         {
-            data.SetData(DataFormats.XamlPackage, RichXamlPackageCodec.Write(document.ExtractRange(offset, length, preserveLists: true)), false);
+            data.SetData(DataFormats.XamlPackage, RichXamlPackageCodec.Write(GetRichSource(cells, document, offset, length)), false);
         }
 
         if (Allowed(data, DataFormats.Xaml, confirm))
         {
-            data.SetData(DataFormats.Xaml, RichXamlCodec.Write(document.ExtractRange(offset, length, preserveLists: true)), false);
+            data.SetData(DataFormats.Xaml, RichXamlCodec.Write(GetRichSource(cells, document, offset, length)), false);
         }
 
         return data;
@@ -186,6 +188,31 @@ internal static class RichDocumentFormats
         return acceptsRichContent && data.GetDataPresent(DataFormats.Bitmap, true) ? DataFormats.Bitmap : string.Empty;
     }
 
+    /// <summary>Gets the plain text of a copied range.</summary>
+    /// <param name="range">The range.</param>
+    /// <param name="cells">The copied cells as a table, or null when the range is not a table cell range.</param>
+    /// <returns>The text.</returns>
+    private static string GetCopyText(TextRange range, FlowDocument? cells) =>
+        cells is null ? range.Text : TextEditorTables.GetFragmentText(cells);
+
+    /// <summary>Gets the content that the HTML writer, which has no tables, writes for a copied range.</summary>
+    /// <param name="cells">The copied cells as a table, or null when the range is not a table cell range.</param>
+    /// <param name="document">The document.</param>
+    /// <param name="offset">The first UTF-16 offset of the range.</param>
+    /// <param name="length">The length of the range.</param>
+    /// <returns>The content.</returns>
+    private static FlowDocument GetHtmlSource(FlowDocument? cells, FlowDocument document, int offset, int length) =>
+        cells is null ? document.ExtractRange(offset, length) : TextEditorTables.CreateTextFragment(cells);
+
+    /// <summary>Gets the content that the writers of the formats with tables and lists write for a copied range.</summary>
+    /// <param name="cells">The copied cells as a table, or null when the range is not a table cell range.</param>
+    /// <param name="document">The document.</param>
+    /// <param name="offset">The first UTF-16 offset of the range.</param>
+    /// <param name="length">The length of the range.</param>
+    /// <returns>The content.</returns>
+    private static FlowDocument GetRichSource(FlowDocument? cells, FlowDocument document, int offset, int length) =>
+        cells ?? document.ExtractRange(offset, length, preserveLists: true);
+
     /// <summary>Loads one representation, reporting a failure to parse it instead of throwing.</summary>
     /// <param name = "range">The selection.</param>
     /// <param name = "data">The clipboard representations.</param>
@@ -272,6 +299,11 @@ internal static class RichDocumentFormats
     /// <returns>The document to serialize.</returns>
     private static FlowDocument ExtractFragment(TextRange range, string format, bool preserveTextElements)
     {
+        if (TextEditorTables.ExtractCells(range) is { } cells)
+        {
+            return cells;
+        }
+
         var document = range.Start.Document;
         var length = range.End.Utf16Offset - range.Start.Utf16Offset;
         var xaml = format == DataFormats.Xaml || format == DataFormats.XamlPackage;

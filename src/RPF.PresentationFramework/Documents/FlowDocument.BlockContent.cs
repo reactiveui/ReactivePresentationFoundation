@@ -45,6 +45,43 @@ public partial class FlowDocument
         TableCell.TextAlignmentProperty,
     ];
 
+    /// <summary>Copies a table cell with its blocks for a clipboard or editing copy.</summary>
+    /// <param name="cell">The cell.</param>
+    /// <returns>The copy.</returns>
+    internal static TableCell CloneTableCell(TableCell cell) => CloneCell(cell, null);
+
+    /// <summary>Copies the formatting and the box properties of a table cell to another cell, without its blocks.</summary>
+    /// <param name="source">The cell.</param>
+    /// <param name="target">The cell that receives the properties.</param>
+    /// <param name="copyRowSpan">Whether the row span is copied.</param>
+    /// <param name="copyColumnSpan">Whether the column span is copied.</param>
+    internal static void CopyTableCellProperties(TableCell source, TableCell target, bool copyRowSpan, bool copyColumnSpan)
+    {
+        source.CopyLocalFormattingTo(target);
+        CopyLocalValues(source, target, TableCellProperties);
+        if (!copyRowSpan)
+        {
+            target.ClearValue(TableCell.RowSpanProperty);
+        }
+
+        if (!copyColumnSpan)
+        {
+            target.ClearValue(TableCell.ColumnSpanProperty);
+        }
+    }
+
+    /// <summary>Creates an empty paragraph with the formatting and the block properties that a paragraph has set on itself.</summary>
+    /// <param name="source">The paragraph.</param>
+    /// <returns>The new paragraph.</returns>
+    internal static Paragraph CreateEmptyParagraphLike(Paragraph source)
+    {
+        var copy = new Paragraph();
+        source.CopyLocalFormattingTo(copy);
+        CopyBlockProperties(source, copy);
+        CopyLocalValue(source, copy, Block.TextAlignmentProperty);
+        return copy;
+    }
+
     /// <summary>Adds the text of the paragraphs of a list or a table.</summary>
     /// <param name="block">The block.</param>
     /// <param name="segments">Receives the segments.</param>

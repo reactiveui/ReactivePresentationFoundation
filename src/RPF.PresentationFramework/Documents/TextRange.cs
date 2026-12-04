@@ -642,6 +642,12 @@ public partial class TextRange
         }
 
         var normalized = value.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n').Replace("\n", "\r\n", StringComparison.Ordinal);
+        if (TryInsertIntoEmptyCellParagraph(normalized))
+        {
+            Changed?.Invoke(this, EventArgs.Empty);
+            return;
+        }
+
         var start = Start.Utf16Offset;
         var structuralReplacement = TryReplaceTextStructurally(normalized, out var unchanged);
         if (!structuralReplacement)

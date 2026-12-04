@@ -35,7 +35,7 @@ public partial class RichTextBox
         var origin = new Point(chunk.X - _horizontalOffset, chunk.Y + ScriptDrop(chunk.Element) - _verticalOffset);
         var start = Math.Max(SelectedStart, chunk.TextStart) - chunk.TextStart;
         var end = Math.Min(SelectedStart + SelectedLength, chunk.TextStart + chunk.Text.Length) - chunk.TextStart;
-        if (end <= start || !IsSelectionVisible || !UsesSelectionTextBrush)
+        if (end <= start || !IsSelectionVisible || !UsesSelectionTextBrush || IsTableCellRangeSelected)
         {
             drawingContext.DrawText(formatted, origin);
             return;

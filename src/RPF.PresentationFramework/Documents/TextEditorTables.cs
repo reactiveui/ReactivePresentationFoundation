@@ -5,7 +5,7 @@
 namespace System.Windows.Documents;
 
 /// <summary>Moves the selection between the cells of a table with the Tab and Shift+Tab keys.</summary>
-internal static class TextEditorTables
+internal static partial class TextEditorTables
 {
     /// <summary>The length of the break that ends a paragraph in the text of the document.</summary>
     private const int ParagraphSeparatorLength = 2;
@@ -40,7 +40,7 @@ internal static class TextEditorTables
     /// <summary>Lists the paragraphs of a document with the offsets of their text.</summary>
     /// <param name="document">The document.</param>
     /// <returns>The spans in reading order.</returns>
-    private static List<ParagraphSpan> GetSpans(FlowDocument document)
+    internal static List<ParagraphSpan> GetSpans(FlowDocument document)
     {
         var spans = new List<ParagraphSpan>();
         var start = 0;
@@ -62,7 +62,7 @@ internal static class TextEditorTables
     /// <param name="spans">The spans.</param>
     /// <param name="offset">The offset.</param>
     /// <returns>The paragraph, or null when the document has none.</returns>
-    private static Paragraph? FindParagraph(List<ParagraphSpan> spans, int offset)
+    internal static Paragraph? FindParagraph(List<ParagraphSpan> spans, int offset)
     {
         foreach (var span in spans)
         {
@@ -78,7 +78,7 @@ internal static class TextEditorTables
     /// <summary>Finds the table cell that holds an element.</summary>
     /// <param name="element">The element.</param>
     /// <returns>The cell, or null when the element is not inside a table cell.</returns>
-    private static TableCell? FindCell(TextElement element)
+    internal static TableCell? FindCell(TextElement element)
     {
         TextElement? current = element;
         while (current is not null)
@@ -100,7 +100,7 @@ internal static class TextEditorTables
     /// <param name="start">Receives the first UTF-16 offset.</param>
     /// <param name="length">Receives the length.</param>
     /// <returns>Whether the cell holds a paragraph.</returns>
-    private static bool TryGetContentRange(List<ParagraphSpan> spans, TableCell cell, out int start, out int length)
+    internal static bool TryGetContentRange(List<ParagraphSpan> spans, TableCell cell, out int start, out int length)
     {
         start = 0;
         length = 0;
@@ -181,5 +181,5 @@ internal static class TextEditorTables
     /// <param name="Paragraph">The paragraph.</param>
     /// <param name="Start">The first UTF-16 offset of its text.</param>
     /// <param name="End">The UTF-16 offset after its text, where its break starts.</param>
-    private readonly record struct ParagraphSpan(Paragraph Paragraph, int Start, int End);
+    internal readonly record struct ParagraphSpan(Paragraph Paragraph, int Start, int End);
 }

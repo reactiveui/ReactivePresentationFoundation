@@ -46,6 +46,25 @@ internal sealed class FlowTableGrid
         return grid;
     }
 
+    /// <summary>Finds the grid entry of a cell.</summary>
+    /// <param name="cell">The cell.</param>
+    /// <param name="found">Receives the entry.</param>
+    /// <returns>Whether the table has the cell.</returns>
+    internal bool TryFindCell(TableCell cell, out FlowGridCell found)
+    {
+        foreach (var candidate in Cells)
+        {
+            if (ReferenceEquals(candidate.Element, cell))
+            {
+                found = candidate;
+                return true;
+            }
+        }
+
+        found = default;
+        return false;
+    }
+
     /// <summary>Places the cells of one row.</summary>
     /// <param name="row">The row.</param>
     /// <param name="group">The row group.</param>

@@ -99,21 +99,10 @@ internal static class FlowBlockMetrics
         return FlowDirection.LeftToRight;
     }
 
-    /// <summary>Gets the text alignment of a paragraph: its own, or that of the nearest list item, table cell or block around it that has one.</summary>
+    /// <summary>Gets the text alignment of a paragraph, which it has of its own or inherits from the list item, table cell, block or document around it.</summary>
     /// <param name="paragraph">The paragraph.</param>
     /// <returns>The alignment.</returns>
-    internal static TextAlignment GetTextAlignment(Paragraph paragraph)
-    {
-        for (TextElement? current = paragraph; current is not null; current = current.Parent as TextElement)
-        {
-            if (GetLocalTextAlignment(current) is { } alignment)
-            {
-                return alignment;
-            }
-        }
-
-        return paragraph.TextAlignment;
-    }
+    internal static TextAlignment GetTextAlignment(Paragraph paragraph) => paragraph.TextAlignment;
 
     /// <summary>Exchanges the left and the right side of a thickness.</summary>
     /// <param name="value">The thickness.</param>
@@ -129,17 +118,6 @@ internal static class FlowBlockMetrics
         ListItem item when item.HasLocalValue(ListItem.FlowDirectionProperty) => item.FlowDirection,
         TableCell cell when cell.HasLocalValue(TableCell.FlowDirectionProperty) => cell.FlowDirection,
         Block block when block.HasLocalValue(Block.FlowDirectionProperty) => block.FlowDirection,
-        _ => null,
-    };
-
-    /// <summary>Reads the text alignment an element has set on itself.</summary>
-    /// <param name="element">The element.</param>
-    /// <returns>The text alignment, or null when the element has none of its own.</returns>
-    private static TextAlignment? GetLocalTextAlignment(TextElement element) => element switch
-    {
-        ListItem item when item.HasLocalValue(ListItem.TextAlignmentProperty) => item.TextAlignment,
-        TableCell cell when cell.HasLocalValue(TableCell.TextAlignmentProperty) => cell.TextAlignment,
-        Block block when block.HasLocalValue(Block.TextAlignmentProperty) => block.TextAlignment,
         _ => null,
     };
 

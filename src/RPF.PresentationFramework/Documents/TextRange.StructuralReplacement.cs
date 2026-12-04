@@ -164,6 +164,34 @@ public partial class TextRange
         return true;
     }
 
+    /// <summary>Types text into an empty paragraph of a table cell by adding a run, which keeps the table that the flat text replacement would rebuild.</summary>
+    /// <param name="text">The normalized replacement text.</param>
+    /// <returns>Whether the text was inserted.</returns>
+    private bool TryInsertIntoEmptyCellParagraph(string text)
+    {
+        if (text.Length == 0 || text.Contains('\n') || !IsEmpty || _typingFormatting.Count != 0 ||
+            Start.Parent is not Paragraph { Inlines.Count: 0 } paragraph || TextEditorTables.FindCell(paragraph) is null)
+        {
+            return false;
+        }
+
+        var document = Start.Document;
+        document.BeginChange();
+        try
+        {
+            var run = new Run(text);
+            paragraph.Inlines.Add(run);
+            _start = TextPointer.CreateSymbol(document, run.ContentStart.SymbolOffset, LogicalDirection.Backward);
+            _end = TextPointer.CreateSymbol(document, run.ContentEnd.SymbolOffset);
+        }
+        finally
+        {
+            document.EndChange();
+        }
+
+        return true;
+    }
+
     /// <summary>Checks the shared prerequisites for the bounded replacement.</summary>
     /// <returns>Whether both positions belong to one paragraph without typing overrides.</returns>
     private bool SupportsStructuralSelection() => _typingFormatting.Count == 0

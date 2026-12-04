@@ -23,6 +23,9 @@ public class TableRowGroup : TextElement
     /// <summary>Gets the content of the group, which is its rows.</summary>
     internal override IEnumerable<TextElement> Children => Rows;
 
+    /// <summary>Gets the owning document, which is found through the logical parent because the collections of the table elements do not set a physical parent.</summary>
+    internal override FlowDocument RootDocument => ((PhysicalParent ?? Parent) as TextElement)?.RootDocument;
+
     /// <summary>Reports whether the rows of the group should be serialized.</summary>
     /// <returns>Whether the group has rows.</returns>
     public bool ShouldSerializeRows() => Rows.Count > 0;

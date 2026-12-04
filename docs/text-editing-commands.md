@@ -60,6 +60,12 @@ The commands change the block tree of the document of a `RichTextBox` in one und
 - `SelectionTextBrush` is applied in a `RichTextBox` when it was set (locally, by a style or by a theme); the selected text is then drawn in it. With the default value the selected text keeps its own color, as the highlight of a rich text box is translucent. WPF draws the selected text of a rich text box in `SystemColors.HighlightTextBrush`; the property is read in WPF by the text box only, so this is additive.
 - `ApplyFontSize`, `ApplyFontFamily`, `ApplyForeground`, `ApplyBackground` and the other internal commands of WPF are not public and not registered.
 
+## Table commands
+
+- `InsertTable` (Ctrl+Alt+Shift+T), `InsertRows` (R), `InsertColumns` (C), `DeleteRows` (no gesture), `DeleteColumns` (D), `MergeCells` (M) and `SplitCell` (S) are internal in WPF; RPF registers them in `RichTextBox` with the same gestures (Ctrl+Alt+Shift+key) and each runs as one undo unit. They are reachable through `EditingCommands` only inside the assembly.
+- Rows and columns are inserted after the selection; cells that cross the edge grow, and cells that start in deleted rows and reach below are re-created in the next row. This differs from WPF in its handling of spanned cells.
+- A selection that crosses cells of one row group selects whole cells (`TextRange.IsTableCellRange`, internal): the rectangle between the first cells that differ is drawn as cell highlights, an end at the start of a paragraph excludes that paragraph. Delete clears the cells, typed text clears the first cell and is inserted there in one undo unit (the other selected cells keep their content), Enter does nothing, Tab collapses to the first cell, paste does nothing. Copy writes the rectangle as a table.
+
 ## Overtype and page movement
 
 - `ToggleInsert` (the Insert key) switches overtype in `TextBox` and `RichTextBox`; it is not available in `PasswordBox` and does nothing in a read-only control. A typed character replaces the next text element (a letter with its marks, or a surrogate pair), except at the end of a line, a paragraph or the text, and except for the tab character, as in WPF. WPF shows no other caret in overtype mode (it only starts a text services extension), and neither does RPF.
@@ -68,7 +74,9 @@ The commands change the block tree of the document of a `RichTextBox` in one und
 
 ## Not implemented
 
-- `ApplicationCommands.CorrectionList`, `CopyFormat` and `PasteFormat`, table commands.
+- `ApplicationCommands.CorrectionList`. `CopyFormat` and `PasteFormat` are registered and disabled, as in WPF.
+- Splitting a cell vertically (`SplitCell` splits horizontally only, as in WPF), undo of the resizing of columns, and selection of cell ranges that does not derive from the text offsets of the selection (the anchor and caret of a range are offsets; the cells are found from them).
+- The HTML writer has no tables, so a copied cell range reaches the clipboard as a table in XAML and RTF and as text in HTML and plain text.
 - `ApplicationCommands.Delete` is not handled, as in WPF; `EditingCommands.Delete` is.
 - Commands run without checking `IsKeyboardFocused` (WPF checks it for the break and tab commands), so a command source can drive a control that has no focus.
 - Word movement and `AutoWordSelection` use the simplified word breaker above and not the re-entering heuristics of `TextSelection`.
