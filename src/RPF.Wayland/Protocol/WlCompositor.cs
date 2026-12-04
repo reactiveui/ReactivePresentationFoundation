@@ -12,6 +12,9 @@ internal sealed class WlCompositor : WaylandObject
     /// <summary>The create_surface request opcode.</summary>
     private const int CreateSurfaceRequest = 0;
 
+    /// <summary>The create_region request opcode.</summary>
+    private const int CreateRegionRequest = 1;
+
     /// <summary>Initializes a new instance of the <see cref="WlCompositor"/> class.</summary>
     /// <param name="connection">The owning connection.</param>
     internal WlCompositor(WaylandConnection connection)
@@ -28,6 +31,17 @@ internal sealed class WlCompositor : WaylandObject
         writer.WriteUInt(surface.Id);
         writer.End();
         return surface;
+    }
+
+    /// <summary>Creates an empty region.</summary>
+    /// <returns>The region.</returns>
+    internal WlRegion CreateRegion()
+    {
+        var region = Connection.Add<WlRegion>(new(Connection));
+        var writer = Request(CreateRegionRequest);
+        writer.WriteUInt(region.Id);
+        writer.End();
+        return region;
     }
 
     /// <inheritdoc />

@@ -264,10 +264,34 @@ public sealed partial class NativeHostMouseButtonTests
     private static void Send(NativeHostButtonDispatchTests.ManagedHostScope host, int kind, uint button, float at = Inside) =>
         DispatchPointer(host.Host, new() { Kind = kind, X = at, Y = at, Button = button });
 
-    /// <summary>Runs a scenario against a synthetic active host with a private dispatcher and releases every mouse button afterwards.</summary>
+    /// <summary>Runs a scenario against a synthetic active host on a thread of its own.</summary>
     /// <param name="create">Creates the window content.</param>
     /// <param name="scenario">The scenario.</param>
     private static void WithHost(Func<UIElement> create, Action<NativeHostButtonDispatchTests.ManagedHostScope, UIElement> scenario)
+    {
+        // The mouse device belongs to the thread. A test of another class that ran on this thread with a native capture provider leaves the device
+        // refusing the capture of an element without such a provider, as WPF does, so the scenario starts with the device of a new thread.
+        System.Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                RunWithHost(create, scenario);
+            }
+            catch (Exception exception)
+            {
+                failure = System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            }
+        });
+        thread.Start();
+        thread.Join();
+        failure?.Throw();
+    }
+
+    /// <summary>Runs a scenario against a synthetic active host with a private dispatcher and releases every mouse button afterwards.</summary>
+    /// <param name="create">Creates the window content.</param>
+    /// <param name="scenario">The scenario.</param>
+    private static void RunWithHost(Func<UIElement> create, Action<NativeHostButtonDispatchTests.ManagedHostScope, UIElement> scenario)
     {
         // The click count continues the last press of the thread, which an earlier test of any class may have made a moment ago.
         _ = typeof(Mouse).Assembly.GetType("System.Windows.Input.MouseClickTracker")!

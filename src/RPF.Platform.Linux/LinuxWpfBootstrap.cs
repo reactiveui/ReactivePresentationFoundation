@@ -24,7 +24,9 @@ public static class LinuxWpfBootstrap
             throw new PlatformNotSupportedException("No RPF window backend is available for this operating system.");
         }
 
-        PlatformWpfBootstrap.Initialize(new WaylandNativeWindowBackend());
+        var backend = new WaylandNativeWindowBackend();
+        WaylandChildSurfaces.Register(backend);
+        PlatformWpfBootstrap.Initialize(backend);
         RPF.Presentation.LinuxSystemColors.Initialize();
         LinuxShellIntegration.Install();
     }

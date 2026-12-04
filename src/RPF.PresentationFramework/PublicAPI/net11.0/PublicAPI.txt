@@ -424,6 +424,22 @@ namespace RPF.Presentation
         void ReleaseMouseCapture() { }
         bool TryCaptureMouse() { }
     }
+    public interface INativeChildWindowHost
+    {
+        nint ChildParentHandle { get; }
+        bool SupportsNativeChildWindows { get; }
+        RPF.Presentation.NativeChildAttachResult AttachChildWindow(nint child, System.Windows.Interop.HwndSourceHook? messageHook) { }
+        bool ChildHasFocus(nint child) { }
+        void ClearChildClip(nint child) { }
+        void DetachChildWindow(nint child) { }
+        bool FocusChild(nint child) { }
+        bool IsChildWindow(nint child) { }
+        void SetChildBounds(nint child, int x, int y, int width, int height) { }
+        void SetChildClip(nint child, int x, int y, int width, int height) { }
+        void SetChildEnabled(nint child, bool enabled) { }
+        void SetChildVisible(nint child, bool visible) { }
+        bool TryGetChildSize(nint child, out int width, out int height) { }
+    }
     public interface IPopupWindowHost : RPF.Presentation.IWindowHost
     {
         System.Windows.Point ClientOrigin { get; }
@@ -554,6 +570,13 @@ namespace RPF.Presentation
     public static class LinuxSystemColors
     {
         public static void Initialize() { }
+    }
+    public enum NativeChildAttachResult
+    {
+        Attached = 0,
+        NotAWindow = 1,
+        NotAChildWindow = 2,
+        WrongParent = 3,
     }
     public enum PopupCoordinateSpace
     {

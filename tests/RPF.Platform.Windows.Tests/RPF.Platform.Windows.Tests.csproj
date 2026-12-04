@@ -8,6 +8,7 @@
     <ProjectReference Include="../../src/RPF.Platform/RPF.Platform.csproj" />
     <PackageReference Include="TUnit" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <Compile Include="../../src/RPF.PresentationFramework/Interop/HwndHostWindowPos.cs" Link="HwndHostWindowPos.cs" />
     <Using Include="RPF.Platform.Windows" />
     <Using Include="RPF.Platform" />
     <Using Include="RPF.Platform.Input" />

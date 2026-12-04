@@ -9,6 +9,8 @@
     <Compile Include="../../src/RPF.Platform/Platforms/macos/FolderTreeVisibility.cs" Link="FolderTreeVisibility.cs" />
     <Compile Include="../../src/RPF.Platform/Platforms/macos/MacMessageBoxPlan.cs" Link="MacMessageBoxPlan.cs" />
     <Compile Include="../../src/RPF.Platform/Platforms/macos/MacAlertStyle.cs" Link="MacAlertStyle.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Interop/HwndHostGeometry.cs" Link="HwndHostGeometry.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Interop/HwndHostWindowPos.cs" Link="HwndHostWindowPos.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/DesktopFontStrings.cs" Link="DesktopFontStrings.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/DesktopIniFile.cs" Link="DesktopIniFile.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/ILinuxSettings.cs" Link="ILinuxSettings.cs" />

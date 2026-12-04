@@ -1411,7 +1411,7 @@ The ReachFramework `PrintTicket` prerequisite supports XML and its strongly type
 
 ### System.Windows.Interop
 - `System.Windows.Interop.ActiveXHost` (class) - 0 members (partial: the type exists; hosting an ActiveX control throws `PlatformNotSupportedException`, also on Windows)
-- `System.Windows.Interop.HwndHost` (class) - 0 members (partial: the element and its virtual members exist; no native child window is created or hosted on any platform. The navigation side is done: as the next tab stop an element that implements IKeyboardInputSink gets TabInto (First, Last, or the direction with Wrapped set), a site gets OnNoMoreTabStops before Tab wraps, and the HwndSource site of a nested sink element moves focus on from it; verification only against Windows.)
+- `System.Windows.Interop.HwndHost` (class) - 0 members (awaiting verification: implemented in src/RPF.PresentationFramework/Interop/HwndHost*.cs with the upstream lifecycle (build on source change, reparent, destroy on Dispose, Handle, MeasureOverride, UpdateWindowPos from LayoutUpdated with the device-pixel box and ancestor clip, visibility and enabled state, OnDpiChanged, WndProc and MessageHook, keyboard sink registration, focus into the child, automation peer) over INativeChildWindowHost; tested against a fake window host, a fake Win32 API and the Wayland wire; the Windows backend is compiled and not run, the macOS backend is written and not compiled here, Wayland needs an application that draws into WaylandChildSurfaces; open in code: HwndSource as parent, WM_GETOBJECT UI Automation interop, layered child windows, focus and enabled state of Wayland child surfaces. See docs/hwnd-host.md)
 
 ### System.Windows.Markup
 

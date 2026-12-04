@@ -6,6 +6,9 @@ namespace System.Windows.Controls
         /// <summary>Initializes a browser frontend.</summary>
         public WebBrowser() => _frontend = new RPF.Presentation.BrowserFrontend(this);
 
+        /// <summary>Gets whether this host builds a native window; the browser renders through its frontend and never does.</summary>
+        internal override bool BuildsNativeWindow => false;
+
         /// <summary>Gets or sets the browser document URI.</summary>
         public Uri? Source { get => _frontend.Source; set => _frontend.Navigate(value); }
 
@@ -200,126 +203,46 @@ namespace System.Windows.Navigation
 
 namespace System.Windows.Interop
 {
-    /// <summary>Hosts an HWND when a Windows native host supplies one.</summary>
-    public abstract class HwndHost : FrameworkElement, IDisposable, IWin32Window, IKeyboardInputSink
+    /// <summary>
+    /// The members of <see cref="HwndHost"/> whose WPF declarations the analyzers cannot accept: the events with their own delegate types, the raw handle and the parameter
+    /// names of the window procedure and the position callback. They only forward to the implementation in src/RPF.PresentationFramework/Interop/HwndHost*.cs.
+    /// </summary>
+    public abstract partial class HwndHost
     {
-        /// <summary>Identifies the direct routed event raised when the display scale changes.</summary>
-        public static readonly RoutedEvent DpiChangedEvent = new(nameof(DpiChanged), RoutingStrategy.Direct);
-        private int _hostDisposed;
-        private IKeyboardInputSite? _keyboardInputSite;
-        /// <summary>Initializes an HWND host.</summary>
-        protected HwndHost() { }
-        /// <summary>Releases resources held by the host.</summary>
-        ~HwndHost() => Dispose(false);
-        /// <summary>Gets the native window handle supplied by the host.</summary>
-        public IntPtr Handle
+        /// <summary>Occurs when a message reaches the hosted window and no earlier hook handled it.</summary>
+        public event HwndSourceHook? MessageHook
         {
-            get
-            {
-                VerifyAccess();
-                if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("HWND interoperability requires Windows.");
-                return IntPtr.Zero;
-            }
+            add => AddMessageHook(value!);
+            remove => RemoveMessageHook(value!);
         }
-        /// <summary>Occurs when a message is sent to the hosted window.</summary>
-        public event HwndSourceHook? MessageHook;
-        /// <summary>Occurs when the hosted window's display scale changes.</summary>
-        public event DpiChangedEventHandler? DpiChanged;
-        /// <summary>Releases resources held by the host.</summary>
-        public void Dispose() { Dispose(true); GC.SuppressFinalize(this); }
-        /// <summary>Updates the position of the hosted native window.</summary>
-        /// <exception cref="PlatformNotSupportedException">The current operating system does not support HWND interoperability.</exception>
-        /// <exception cref="NotSupportedException">No native HWND host is configured.</exception>
-        public void UpdateWindowPos()
+
+        /// <summary>Occurs after the display scale of the screen that shows the host changes.</summary>
+        public event DpiChangedEventHandler? DpiChanged
         {
-            VerifyAccess();
-            if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("HWND interoperability requires Windows.");
-            throw new NotSupportedException("A native HWND host is not configured for this portable surface.");
+            add => AddHandler(DpiChangedEvent, value!);
+            remove => RemoveHandler(DpiChangedEvent, value!);
         }
-        /// <summary>Processes a key-down event for the host.</summary>
-        /// <param name="e">The key event data.</param>
-        protected override void OnKeyDown(Input.KeyEventArgs e) => base.OnKeyDown(e);
-        /// <summary>Processes a key-up event for the host.</summary>
-        /// <param name="e">The key event data.</param>
-        protected override void OnKeyUp(Input.KeyEventArgs e) => base.OnKeyUp(e);
-        /// <summary>Raises a notification that the display scale changed.</summary>
-        /// <param name="oldDpi">The display scale before the transition.</param>
-        /// <param name="newDpi">The display scale after the transition.</param>
-        protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi) => DpiChanged?.Invoke(this, RPF.Presentation.DpiEventFactory.Create(oldDpi, newDpi, DpiChangedEvent));
-        /// <summary>Registers a nested keyboard input sink with the host.</summary>
-        /// <param name="sink">The keyboard input sink to register.</param>
-        /// <returns>The site associated with the registered sink.</returns>
-        protected virtual IKeyboardInputSite RegisterKeyboardInputSinkCore(IKeyboardInputSink sink) => throw new PlatformNotSupportedException("Native keyboard input sites require a Windows HWND host.");
-        /// <summary>Offers a keyboard accelerator to the host.</summary>
-        /// <param name="msg">The keyboard message to translate.</param>
-        /// <param name="modifiers">The active modifier keys.</param>
-        /// <returns><see langword="true"/> if the host handled the accelerator; otherwise, <see langword="false"/>.</returns>
-        protected virtual bool TranslateAcceleratorCore(ref MSG msg, Input.ModifierKeys modifiers) => false;
-        /// <summary>Moves keyboard focus into the host.</summary>
-        /// <param name="request">The requested focus traversal direction.</param>
-        /// <returns><see langword="true"/> if focus moved into the host; otherwise, <see langword="false"/>.</returns>
-        protected virtual bool TabIntoCore(Input.TraversalRequest request) => Focus();
-        /// <summary>Offers an access key to the host.</summary>
-        /// <param name="msg">The keyboard message containing the access key.</param>
-        /// <param name="modifiers">The active modifier keys.</param>
-        /// <returns><see langword="true"/> if the host handled the access key; otherwise, <see langword="false"/>.</returns>
-        protected virtual bool OnMnemonicCore(ref MSG msg, Input.ModifierKeys modifiers) => false;
-        /// <summary>Offers a character message to the host.</summary>
-        /// <param name="msg">The character message to translate.</param>
-        /// <param name="modifiers">The active modifier keys.</param>
-        /// <returns><see langword="true"/> if the host handled the character; otherwise, <see langword="false"/>.</returns>
-        protected virtual bool TranslateCharCore(ref MSG msg, Input.ModifierKeys modifiers) => false;
-        /// <summary>Gets whether keyboard focus is within the host.</summary>
-        /// <returns><see langword="true"/> if focus is within the host; otherwise, <see langword="false"/>.</returns>
-        protected virtual bool HasFocusWithinCore() => IsKeyboardFocused;
-        /// <summary>Releases resources held by the host.</summary>
-        /// <param name="disposing"><see langword="true"/> when called by <see cref="IDisposable.Dispose"/>; otherwise, <see langword="false"/>.</param>
-        protected virtual void Dispose(bool disposing) => Interlocked.Exchange(ref _hostDisposed, 1);
-        /// <summary>Creates the native child window for this host.</summary>
-        /// <param name="hwndParent">The handle of the parent window.</param>
-        /// <returns>The handle of the created child window.</returns>
-        protected abstract System.Runtime.InteropServices.HandleRef BuildWindowCore(System.Runtime.InteropServices.HandleRef hwndParent);
-        /// <summary>Destroys the native child window created for this host.</summary>
-        /// <param name="hwnd">The handle of the child window to destroy.</param>
-        protected abstract void DestroyWindowCore(System.Runtime.InteropServices.HandleRef hwnd);
-        /// <summary>Processes a message sent to the hosted window.</summary>
-        /// <param name="hwnd">The handle of the window receiving the message.</param>
-        /// <param name="msg">The message identifier.</param>
-        /// <param name="wParam">The message-specific parameter.</param>
-        /// <param name="lParam">The message-specific value parameter.</param>
-        /// <param name="handled">Set to <see langword="true"/> when the message has been handled.</param>
-        /// <returns>The result returned for the message.</returns>
-        protected virtual IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
-        {
-            var result = IntPtr.Zero;
-            if (MessageHook is { } hooks)
-            {
-                foreach (HwndSourceHook hook in hooks.GetInvocationList())
-                {
-                    result = hook(hwnd, msg, wParam, lParam, ref handled);
-                    if (handled) break;
-                }
-            }
-            return result;
-        }
-        /// <summary>Creates the automation peer for this host.</summary>
-        /// <returns>The automation peer for this host, or <see langword="null"/> if none is available.</returns>
-        protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => null;
-        /// <summary>Notifies the host that its native window position changed.</summary>
-        /// <param name="rcBoundingBox">The bounding box of the host in screen coordinates.</param>
-        protected virtual void OnWindowPositionChanged(Rect rcBoundingBox) { }
-        /// <summary>Measures the host against the available size.</summary>
+
+        /// <summary>Gets the handle of the hosted window, or zero before the window was built.</summary>
+        public IntPtr Handle => CurrentHandle();
+
+        /// <summary>Handles a message sent to the hosted window.</summary>
+        /// <param name="hwnd">The handle of the window.</param>
+        /// <param name="msg">The message.</param>
+        /// <param name="wParam">The first parameter of the message.</param>
+        /// <param name="lParam">The second parameter of the message.</param>
+        /// <param name="handled">Set to <see langword="true"/> when the message was handled and later hooks must not see it.</param>
+        /// <returns>The result of the message.</returns>
+        protected virtual IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled) => HandleMessage(msg, lParam);
+
+        /// <summary>Called after the rectangle of the hosted window was set from layout.</summary>
+        /// <param name="rcBoundingBox">The bounding box of the host in device pixels.</param>
+        protected virtual void OnWindowPositionChanged(Rect rcBoundingBox) => PlaceChild(rcBoundingBox);
+
+        /// <summary>Returns the size the hosted window was created with, limited by the available size.</summary>
         /// <param name="constraint">The available size.</param>
-        /// <returns>The size requested by the host.</returns>
-        protected override Size MeasureOverride(Size constraint) => new(double.IsFinite(constraint.Width) ? constraint.Width : 0, double.IsFinite(constraint.Height) ? constraint.Height : 0);
-        IKeyboardInputSite IKeyboardInputSink.RegisterKeyboardInputSink(IKeyboardInputSink sink) => RegisterKeyboardInputSinkCore(sink);
-        bool IKeyboardInputSink.TranslateAccelerator(ref MSG msg, Input.ModifierKeys modifiers) => TranslateAcceleratorCore(ref msg, modifiers);
-        bool IKeyboardInputSink.TabInto(Input.TraversalRequest request) => TabIntoCore(request);
-        IKeyboardInputSite? IKeyboardInputSink.KeyboardInputSite { get => _keyboardInputSite; set => _keyboardInputSite = value; }
-        bool IKeyboardInputSink.OnMnemonic(ref MSG msg, Input.ModifierKeys modifiers) => OnMnemonicCore(ref msg, modifiers);
-        bool IKeyboardInputSink.TranslateChar(ref MSG msg, Input.ModifierKeys modifiers) => TranslateCharCore(ref msg, modifiers);
-        bool IKeyboardInputSink.HasFocusWithin() => HasFocusWithinCore();
-        internal bool HostIsDisposed => Volatile.Read(ref _hostDisposed) != 0;
+        /// <returns>The desired size of the element.</returns>
+        protected override Size MeasureOverride(Size constraint) => MeasureChild(constraint);
     }
 
     /// <summary>Provides the WPF ActiveX-host identity for portable browser composition.</summary>

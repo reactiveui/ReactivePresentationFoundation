@@ -15,7 +15,7 @@ namespace RPF.Platform
         public System.Windows.IDataObject GetDataObject() { }
         public void SetDataObject(System.Windows.IDataObject data, bool copy) { }
     }
-    public sealed class PlatformWpfWindow : RPF.Presentation.IActiveWindowHost, RPF.Presentation.ICursorWindowHost, RPF.Presentation.IDialogInputModalHost, RPF.Presentation.IDialogModalHost, RPF.Presentation.IDialogOwnerFocusHost, RPF.Presentation.IMouseCaptureWindowHost, RPF.Presentation.INativeDragSource, RPF.Presentation.IPopupWindowHost, RPF.Presentation.ITextInputWindowHost, RPF.Presentation.IWaylandDialogParentHost, RPF.Presentation.IWin32WindowHost, RPF.Presentation.IWin32WindowOwnerHost, RPF.Presentation.IWindowChromeHost, RPF.Presentation.IWindowIconHost, RPF.Presentation.IWindowPlacementHost, RPF.Presentation.IWindowResizeHost, RPF.Presentation.IWindowStateHost
+    public sealed class PlatformWpfWindow : RPF.Presentation.IActiveWindowHost, RPF.Presentation.ICursorWindowHost, RPF.Presentation.IDialogInputModalHost, RPF.Presentation.IDialogModalHost, RPF.Presentation.IDialogOwnerFocusHost, RPF.Presentation.IMouseCaptureWindowHost, RPF.Presentation.INativeChildWindowHost, RPF.Presentation.INativeDragSource, RPF.Presentation.IPopupWindowHost, RPF.Presentation.ITextInputWindowHost, RPF.Presentation.IWaylandDialogParentHost, RPF.Presentation.IWin32WindowHost, RPF.Presentation.IWin32WindowOwnerHost, RPF.Presentation.IWindowChromeHost, RPF.Presentation.IWindowIconHost, RPF.Presentation.IWindowPlacementHost, RPF.Presentation.IWindowResizeHost, RPF.Presentation.IWindowStateHost
     {
         public System.Windows.Point ClientOrigin { get; }
         public RPF.Presentation.PopupCoordinateSpace CoordinateSpace { get; }
@@ -24,6 +24,8 @@ namespace RPF.Platform
         bool RPF.Presentation.IActiveWindowHost.IsActive { get; }
         bool? RPF.Presentation.IDialogOwnerFocusHost.HasDialogOwnerFocus { get; }
         bool RPF.Presentation.IMouseCaptureWindowHost.SupportsMouseCapture { get; }
+        nint RPF.Presentation.INativeChildWindowHost.ChildParentHandle { get; }
+        bool RPF.Presentation.INativeChildWindowHost.SupportsNativeChildWindows { get; }
         nint RPF.Presentation.IWin32WindowHost.WindowHandle { get; }
         System.Windows.WindowState RPF.Presentation.IWindowStateHost.NativeWindowState { get; }
         public bool Topmost { get; set; }
@@ -44,6 +46,17 @@ namespace RPF.Platform
         System.IDisposable? RPF.Presentation.IDialogModalHost.EnterDialogModal() { }
         void RPF.Presentation.IMouseCaptureWindowHost.ReleaseMouseCapture() { }
         bool RPF.Presentation.IMouseCaptureWindowHost.TryCaptureMouse() { }
+        RPF.Presentation.NativeChildAttachResult RPF.Presentation.INativeChildWindowHost.AttachChildWindow(nint child, System.Windows.Interop.HwndSourceHook? messageHook) { }
+        bool RPF.Presentation.INativeChildWindowHost.ChildHasFocus(nint child) { }
+        void RPF.Presentation.INativeChildWindowHost.ClearChildClip(nint child) { }
+        void RPF.Presentation.INativeChildWindowHost.DetachChildWindow(nint child) { }
+        bool RPF.Presentation.INativeChildWindowHost.FocusChild(nint child) { }
+        bool RPF.Presentation.INativeChildWindowHost.IsChildWindow(nint child) { }
+        void RPF.Presentation.INativeChildWindowHost.SetChildBounds(nint child, int x, int y, int width, int height) { }
+        void RPF.Presentation.INativeChildWindowHost.SetChildClip(nint child, int x, int y, int width, int height) { }
+        void RPF.Presentation.INativeChildWindowHost.SetChildEnabled(nint child, bool enabled) { }
+        void RPF.Presentation.INativeChildWindowHost.SetChildVisible(nint child, bool visible) { }
+        bool RPF.Presentation.INativeChildWindowHost.TryGetChildSize(nint child, out int width, out int height) { }
         void RPF.Presentation.INativeDragSource.Cancel() { }
         bool RPF.Presentation.INativeDragSource.TryBegin(System.Windows.IDataObject data, System.Windows.DragDropEffects allowedEffects, RPF.Presentation.INativeDragProgress progress) { }
         void RPF.Presentation.ITextInputWindowHost.ResetTextInput() { }

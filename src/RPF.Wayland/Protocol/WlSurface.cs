@@ -15,6 +15,9 @@ internal sealed class WlSurface : WaylandObject
     /// <summary>The attach request opcode.</summary>
     private const int AttachRequest = 1;
 
+    /// <summary>The set_input_region request opcode.</summary>
+    private const int SetInputRegionRequest = 5;
+
     /// <summary>The frame request opcode.</summary>
     private const int FrameRequest = 3;
 
@@ -87,6 +90,15 @@ internal sealed class WlSurface : WaylandObject
         writer.WriteUInt(callback.Id);
         writer.End();
         return callback;
+    }
+
+    /// <summary>Sets the area that takes input, applied when the surface commits.</summary>
+    /// <param name="region">The region, or null for the whole surface.</param>
+    internal void SetInputRegion(WlRegion? region)
+    {
+        var writer = Request(SetInputRegionRequest);
+        writer.WriteUInt(region?.Id ?? 0);
+        writer.End();
     }
 
     /// <summary>Declares how many buffer pixels make one surface unit.</summary>
