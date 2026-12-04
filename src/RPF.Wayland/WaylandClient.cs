@@ -148,24 +148,6 @@ internal sealed partial class WaylandClient : IDisposable
     /// <summary>Gets the seat, or null when the compositor offers none.</summary>
     internal WlSeat? Seat { get; private set; }
 
-    /// <summary>Gets the outputs bound at startup.</summary>
-    internal List<WlOutput> Outputs { get; } = [];
-
-    /// <summary>Gets the largest integer scale among the outputs, one when none report.</summary>
-    internal int OutputScale
-    {
-        get
-        {
-            var scale = 1;
-            foreach (var output in Outputs)
-            {
-                scale = Math.Max(scale, output.Scale);
-            }
-
-            return scale;
-        }
-    }
-
     /// <summary>Gets a value indicating whether the seat offers a pointer.</summary>
     internal bool HasPointer => _pointer is not null;
 
@@ -201,25 +183,6 @@ internal sealed partial class WaylandClient : IDisposable
     /// <summary>Connects using the process environment.</summary>
     /// <returns>The client.</returns>
     internal static WaylandClient Connect() => new(WaylandConnection.Connect());
-
-    /// <summary>Gets the outputs the compositor drives, in the order it announced them, with their position and size in logical units.</summary>
-    /// <returns>The outputs; empty when the compositor has not told the size of any.</returns>
-    internal List<WaylandScreen> GetScreens()
-    {
-        List<WaylandScreen> screens = [];
-
-        // The outputs only grow and are read from other threads, so they are indexed instead of enumerated.
-        for (var index = 0; index < Outputs.Count; index++)
-        {
-            var output = Outputs[index];
-            if (output.LogicalWidth > 0 && output.LogicalHeight > 0)
-            {
-                screens.Add(new(output.X, output.Y, output.LogicalWidth, output.LogicalHeight));
-            }
-        }
-
-        return screens;
-    }
 
     /// <summary>Registers a window so input for its surface reaches it.</summary>
     /// <param name="surfaceId">The window's surface id.</param>
@@ -431,21 +394,24 @@ internal sealed partial class WaylandClient : IDisposable
             _clipboardCreated = false;
         }
 
-        if (interfaceName != "wl_output")
+        if (interfaceName == ZxdgOutputManagerV1.InterfaceName)
         {
+            AttachLogicalGeometryToOutputs();
             return;
         }
 
-        var output = Connection.Add<WlOutput>(new(Connection));
-        output.Changed = () => MetricsChanged?.Invoke(this, EventArgs.Empty);
-        Registry.Bind(name, "wl_output"u8, Math.Min(version, OutputVersion), output);
-        Outputs.Add(output);
+        if (interfaceName == "wl_output")
+        {
+            AddOutput(name, version);
+        }
     }
 
     /// <summary>Forgets a withdrawn global so a later lazy bind does not use its stale name.</summary>
     /// <param name="name">The numeric name.</param>
     private void OnGlobalRemoved(uint name)
     {
+        _ = RemoveOutput(name);
+
         if (_seats.Remove(name) && name == _seatName && Seat is { } seat)
         {
             _textInput?.Retire();

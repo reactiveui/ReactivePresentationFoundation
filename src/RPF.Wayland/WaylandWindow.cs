@@ -219,7 +219,7 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
     internal bool IsOpen { get; private set; }
 
     /// <summary>Gets whether the window blends its framebuffer with the desktop.</summary>
-    internal bool UsesAlpha => _chrome.Transparent;
+    internal bool UsesAlpha => _chrome.Transparent || _blur is not null;
 
     /// <summary>Gets whether the window has keyboard activation.</summary>
     internal bool IsActive { get; private set; }
@@ -260,6 +260,7 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
         _popup?.Destroy();
         _decoration?.Destroy();
         _toplevel?.Destroy();
+        DestroyFractionalScale();
         _icon?.Dispose();
         _xdgSurface.Destroy();
         _surface.Destroy();
@@ -452,7 +453,7 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
         if (_framebuffer is null || _framebuffer.Width != width || _framebuffer.Height != height)
         {
             _framebuffer?.Dispose();
-            _framebuffer = new(_client.Connection, _client.Shm, width, height, BufferCount, _chrome.Transparent ? WlShm.Argb8888 : WlShm.Xrgb8888);
+            _framebuffer = new(_client.Connection, _client.Shm, width, height, BufferCount, UsesAlpha ? WlShm.Argb8888 : WlShm.Xrgb8888);
         }
 
         var slot = WaitForFreeBuffer();
@@ -919,6 +920,7 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
         _toplevel.CloseRequested = OnToplevelCloseRequested;
         _toplevel.MaximizedChanged = maximized => IsMaximized = maximized;
         _xdgSurface.Configured = OnSurfaceConfigured;
+        AttachFractionalScale();
         _surface.PreferredScaleChanged = scale => Scale = Math.Max(1, scale);
         _toplevel.SetTitle(title);
         _toplevel.SetAppId(ApplicationId());

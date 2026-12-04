@@ -52,6 +52,15 @@ internal sealed unsafe partial class WindowsWindow
         RestoreStandardFrame();
     }
 
+    /// <summary>Gets the sizing border that the window keeps on the flagged edges of its chrome.</summary>
+    /// <returns>The border in device-independent units.</returns>
+    internal Thickness NonClientFrameBorder()
+    {
+        var scale = Scale;
+        var border = SizingBorder(scale);
+        return new(border.Left / scale, border.Top / scale, border.Right / scale, border.Bottom / scale);
+    }
+
     /// <summary>Tells whether the desktop composition is on.</summary>
     /// <returns>Whether it is on.</returns>
     private static bool IsCompositionEnabled()
@@ -84,6 +93,7 @@ internal sealed unsafe partial class WindowsWindow
         WindowsChromeFrame.NonClientHitTest => HitTest(window, message, wordParameter, longParameter),
         WindowsChromeFrame.NonClientActivate => Default(window, message, wordParameter, -1),
         WindowsChromeFrame.CompositionChanged => CompositionChanged(window, message, wordParameter, longParameter),
+        WindowsChromeFrame.WindowPositionChanged => WindowPositionChanged(window, message, wordParameter, longParameter),
         _ => SetWithoutRedraw(window, message, wordParameter, longParameter),
     };
 
@@ -187,7 +197,12 @@ internal sealed unsafe partial class WindowsWindow
         _glassEnabled = composition && _customFrame is { } frame && frame.GlassFrameThickness != default;
         if (_glassEnabled)
         {
+            ClearRoundingRegion();
             ExtendGlass(SizingBorder(Scale));
+        }
+        else
+        {
+            ApplyRoundingRegion(null);
         }
 
         RecalculateFrame();
@@ -203,13 +218,16 @@ internal sealed unsafe partial class WindowsWindow
         }
 
         var scale = Scale;
-        var margins = WindowsChromeFrame.GlassMargins(frame.GlassFrameThickness, scale, scale, frame.NonClientFrameEdges, border);
+        var margins = _backdrop == WindowBackdropKind.None
+            ? WindowsChromeFrame.GlassMargins(frame.GlassFrameThickness, scale, scale, frame.NonClientFrameEdges, border)
+            : DwmMargins.SheetOfGlass;
         _ = UnsafeNativeMethods.DwmExtendFrameIntoClientArea(Handle, &margins);
     }
 
     /// <summary>Withdraws the glass and lets the system draw the standard frame again.</summary>
     private void RestoreStandardFrame()
     {
+        ClearRoundingRegion();
         if (_glassEnabled)
         {
             DwmMargins none = default;

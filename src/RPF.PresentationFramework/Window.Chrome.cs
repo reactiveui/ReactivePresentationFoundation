@@ -28,6 +28,7 @@ public partial class Window
     /// <summary>Applies the border style, resize mode and taskbar setting to the native window.</summary>
     private void UpdateNativeChrome()
     {
+        FixupChromeTemplate();
         if (_host is not IWindowChromeHost host)
         {
             return;

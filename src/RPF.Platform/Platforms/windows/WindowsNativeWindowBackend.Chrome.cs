@@ -8,6 +8,9 @@ namespace RPF.Platform.Windows;
 internal sealed partial class WindowsNativeWindowBackend : INativeWindowChromeBackend
 {
     /// <inheritdoc />
+    public Thickness GetNonClientFrameBorder(ulong handle) => _windows.TryGetValue(handle, out var window) ? window.NonClientFrameBorder() : default;
+
+    /// <inheritdoc />
     public ulong CreateWindow(ReadOnlySpan<byte> title, uint width, uint height, in NativeWindowChrome chrome, bool hidden)
     {
         var window = WindowsWindow.Create(Encoding.UTF8.GetString(title), checked((int)width), checked((int)height), show: !hidden, owner: 0, chrome);

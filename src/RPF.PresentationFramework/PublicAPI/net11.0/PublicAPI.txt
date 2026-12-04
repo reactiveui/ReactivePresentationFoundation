@@ -526,6 +526,16 @@ namespace RPF.Presentation
     {
         void SetOwner(nint owner) { }
     }
+    public interface IWindowBackdropHost
+    {
+        bool IsBackdropSupported(RPF.Presentation.WindowBackdropKind kind) { }
+        bool SetBackdrop(RPF.Presentation.WindowBackdropKind kind) { }
+        bool SetImmersiveDarkMode(bool useDarkMode) { }
+    }
+    public interface IWindowChromeFrameHost
+    {
+        System.Windows.Thickness GetNonClientFrameBorder() { }
+    }
     public interface IWindowChromeHost
     {
         void UpdateNativeChrome() { }
@@ -807,6 +817,14 @@ namespace RPF.Presentation
             public void SetBrowserNewWindowPolicy(bool allow) { }
             public bool TryTakeBrowserPopup(int width, int height, out System.Windows.Controls.WebBrowser? child) { }
         }
+    }
+    public enum WindowBackdropKind
+    {
+        Auto = 0,
+        None = 1,
+        MainWindow = 2,
+        TransientWindow = 3,
+        TabbedWindow = 4,
     }
     public static class WindowChromeHitTester
     {

@@ -45,6 +45,9 @@ public partial class Window
         }
     }
 
+    /// <summary>Gets the host of the window as a backdrop host, or null when the host cannot draw a backdrop or the window has no host.</summary>
+    internal RPF.Presentation.IWindowBackdropHost BackdropHost => _host as RPF.Presentation.IWindowBackdropHost;
+
     /// <summary>Gets or sets the Fluent theme mode as the value the framework works with, and loads or removes the Fluent dictionaries when it changes.</summary>
     internal ThemeModeKind ThemeKind
     {

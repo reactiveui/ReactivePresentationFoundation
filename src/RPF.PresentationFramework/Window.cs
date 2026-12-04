@@ -302,6 +302,12 @@ public partial class Window : ContentControl
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
+        if (ReferenceEquals(e.Property, TemplateProperty) || ReferenceEquals(e.Property, FlowDirectionProperty))
+        {
+            QueueChromeFixup();
+            return;
+        }
+
         if (!ReferenceEquals(e.Property, WidthProperty) && !ReferenceEquals(e.Property, HeightProperty))
         {
             return;
@@ -758,6 +764,7 @@ public partial class Window : ContentControl
 
         _sourceInitialized = true;
         ApplyFluentThemeOnSourceInitialized();
+        FixupChromeTemplate();
         OnSourceInitialized(EventArgs.Empty);
     }
 

@@ -7,8 +7,12 @@ using RPF.Presentation;
 namespace RPF.Platform;
 
 /// <summary>Connects the border style, resize mode, taskbar setting and transparency of the framework window to the native window.</summary>
-public sealed partial class PlatformWpfWindow : IWindowChromeHost, INativeChromeHitTester
+public sealed partial class PlatformWpfWindow : IWindowChromeHost, IWindowChromeFrameHost, INativeChromeHitTester
 {
+    /// <inheritdoc />
+    Thickness IWindowChromeFrameHost.GetNonClientFrameBorder() =>
+        HasNativeWindow && _backend is INativeWindowChromeBackend backend ? backend.GetNonClientFrameBorder(_handle) : default;
+
     /// <inheritdoc />
     bool INativeChromeHitTester.ElementDecides(Point position) =>
         _window.InputHitTest(position) is { } element

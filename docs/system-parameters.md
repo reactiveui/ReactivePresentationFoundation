@@ -22,8 +22,8 @@ Listeners get the name of the parameter that changed with a null sender, as in W
 
 | Parameter | Windows | Wayland (Linux) | GNOME, KDE, GTK (Linux) | macOS |
 |---|---|---|---|---|
-| `PrimaryScreenWidth`, `PrimaryScreenHeight` | `GetSystemMetrics(SM_CXSCREEN, SM_CYSCREEN)` over the system DPI | the first `wl_output`: mode over scale, swapped for a rotated output | constant | `CGDisplayBounds` of the main display |
-| `VirtualScreenLeft`, `Top`, `Width`, `Height` | `SM_XVIRTUALSCREEN` and the others | the union of the `wl_output`s, by their `geometry` position | constant | the union of the active displays |
+| `PrimaryScreenWidth`, `PrimaryScreenHeight` | `GetSystemMetrics(SM_CXSCREEN, SM_CYSCREEN)` over the system DPI | the first `wl_output`: the `zxdg_output_v1` logical size when the compositor offers it, else mode over integer scale, swapped for a rotated output | constant | `CGDisplayBounds` of the main display |
+| `VirtualScreenLeft`, `Top`, `Width`, `Height` | `SM_XVIRTUALSCREEN` and the others | the union of the `wl_output`s, by their logical position (`zxdg_output_v1`, else the `geometry` position) | constant | the union of the active displays |
 | `WorkArea` | `SPI_GETWORKAREA` | the primary output: a Wayland client sees no task bar | constant | `NSScreen.visibleFrame` of the first screen |
 | `FullPrimaryScreenWidth`, `Height`, `MaximizedPrimaryScreenWidth`, `Height` | `SM_CXFULLSCREEN`, `SM_CYMAXIMIZED` and the others | the work area | constant | the work area |
 | `MinimumHorizontalDragDistance`, `Vertical` | `SM_CXDRAG`, `SM_CYDRAG` | constant | GNOME `drag-threshold`; KDE `StartDragDist`; GTK `gtk-dnd-drag-threshold` | constant |
@@ -48,6 +48,13 @@ The double click interval and size are not part of the WPF surface. RPF reads th
 GNOME keeps its settings in GSettings; the schemas are read through GLib when they are installed. On GNOME, Unity, Pantheon and Budgie the schema defaults count. On any other desktop only a value somebody set counts, so an untouched GNOME schema on a KDE machine does not hide the KDE value. On KDE, `kdeglobals` and `kcminputrc` in the configuration directory (`XDG_CONFIG_HOME`, otherwise `~/.config`) come first. The GTK settings file `gtk-3.0/settings.ini` (then `gtk-4.0/settings.ini`) is the common ground of the other desktops. Files are read again when their modification time changes.
 
 Linux screens come from the Wayland compositor. RPF has no X11 display server client, so an X11 session has the constants.
+
+### Wayland outputs
+
+- **Removal.** `wl_registry.global_remove` of an output drops it from the screens, releases it (`wl_output.release` from version 3) and destroys its `xdg_output`. When the primary output goes, the next one becomes primary. A `SystemParameters` change notification follows (`PresentationRuntime.NotifySystemSettingsChanged`), so `PrimaryScreenWidth`, `PrimaryScreenHeight`, `WorkArea`, `VirtualScreen*` and the maximized sizes are read again.
+- **Logical geometry.** When the compositor has `zxdg_output_manager_v1`, every output gets a `zxdg_output_v1` (the manager is bound at version 3 at most; an output that is announced before the manager gets one when the manager appears). `logical_position` and `logical_size` replace the position of `wl_output.geometry` and the size computed from the mode and the integer scale, which is the only value for a fractional scale or for an output whose mode is not shown at its native size. From version 3 the changes are applied with `wl_output.done`; before version 3 the `done` event of the `zxdg_output_v1` ends the group. A group of changes raises one notification.
+- **Fractional scale.** When the compositor has `wp_fractional_scale_manager_v1`, each window asks for the preferred scale of its surface (`wp_fractional_scale_v1`, a multiple of 1/120). `WaylandWindow.FractionalScale` exposes it and a change raises the notification. The window still renders with the integer buffer scale: using `wp_viewport` to render at the fractional scale is not implemented.
+
 
 ## Fonts
 
@@ -75,7 +82,7 @@ When a presentation source is disposed or loses its root (a window closes), the 
 
 ## Not done
 
-The macOS input language (`TISCopyCurrentKeyboardInputSource`), dropping a removed Wayland output from the screens, and fractional scale and xdg-output logical sizes are not implemented.
+The macOS input language (`TISCopyCurrentKeyboardInputSource`) is not implemented. Rendering at a fractional scale on Wayland (`wp_viewport`) is not implemented; the scale is read and exposed only.
 
 ## Verification
 

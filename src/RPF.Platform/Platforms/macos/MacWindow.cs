@@ -123,6 +123,10 @@ internal sealed partial class MacWindow : IDisposable
             _closeDelegate.Dispose();
             _dragSource?.Dispose();
             _view?.Dispose();
+            _backdropView?.Dispose();
+            _customTimer?.Invalidate();
+            _customTimer?.Dispose();
+            _customTimer = null;
         }
     }
 
@@ -267,7 +271,7 @@ internal sealed partial class MacWindow : IDisposable
 
         Marshal.Copy(pixels, _pixels, 0, size);
         using var space = CGColorSpace.CreateDeviceRGB();
-        var alpha = _transparent ? CGBitmapFlags.PremultipliedFirst : CGBitmapFlags.NoneSkipFirst;
+        var alpha = _transparent || _backdropView is not null ? CGBitmapFlags.PremultipliedFirst : CGBitmapFlags.NoneSkipFirst;
         using CGBitmapContext context = new(_pixels, width, height, BitsPerComponent, width * BytesPerPixel, space, alpha | CGBitmapFlags.ByteOrder32Little);
         using var image = context.ToImage();
         if (Math.Abs(_layerScale - Scale) > double.Epsilon)

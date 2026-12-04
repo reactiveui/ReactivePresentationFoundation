@@ -63,6 +63,7 @@ public sealed class WindowsChromeFrameTests
         WindowsChromeFrame.NonClientHitTest,
         WindowsChromeFrame.NonClientActivate,
         WindowsChromeFrame.CompositionChanged,
+        WindowsChromeFrame.WindowPositionChanged,
     ];
 
     /// <summary>A window without flagged edges is all client area.</summary>

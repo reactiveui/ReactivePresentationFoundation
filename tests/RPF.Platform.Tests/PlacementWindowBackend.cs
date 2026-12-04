@@ -8,7 +8,8 @@ namespace RPF.Platform.Tests;
 
 /// <summary>A hidden-window backend that records the order of creation, placement, icon and show requests.</summary>
 internal sealed class PlacementWindowBackend : INativeWindowBackend, IHiddenNativeWindowBackend, INativeWindowShowBackend,
-    INativeWindowPlacementBackend, INativeWindowIconBackend, INativeWindowResizeBackend, INativeWindowChromeBackend, INativeWindowStateBackend, INativeWindowEdgeResizeBackend
+    INativeWindowPlacementBackend, INativeWindowIconBackend, INativeWindowResizeBackend, INativeWindowChromeBackend, INativeWindowStateBackend, INativeWindowEdgeResizeBackend,
+    INativeWindowBackdropBackend
 {
     /// <summary>The window width in pixels.</summary>
     private const uint Pixels = 100;
@@ -54,6 +55,15 @@ internal sealed class PlacementWindowBackend : INativeWindowBackend, IHiddenNati
 
     /// <summary>Gets the chromes that the host set after the creation.</summary>
     internal List<NativeWindowChrome> Chromes { get; } = [];
+
+    /// <summary>Gets the backdrops the host set, in order.</summary>
+    internal List<WindowBackdropKind> Backdrops { get; } = [];
+
+    /// <summary>Gets the dark mode values the host set, in order.</summary>
+    internal List<bool> DarkModes { get; } = [];
+
+    /// <summary>Gets or sets the backdrop the fake system cannot draw.</summary>
+    internal WindowBackdropKind? Unsupported { get; set; }
 
     /// <summary>Gets the number of moves that the host started.</summary>
     internal int Moves { get; private set; }
@@ -239,6 +249,23 @@ internal sealed class PlacementWindowBackend : INativeWindowBackend, IHiddenNati
 
     /// <inheritdoc />
     public int ClearClipboard() => Unavailable;
+
+    /// <inheritdoc />
+    public bool IsBackdropSupported(WindowBackdropKind kind) => kind != Unsupported;
+
+    /// <inheritdoc />
+    public bool SetBackdrop(ulong handle, WindowBackdropKind kind)
+    {
+        Backdrops.Add(kind);
+        return kind != Unsupported;
+    }
+
+    /// <inheritdoc />
+    public bool SetImmersiveDarkMode(ulong handle, bool useDarkMode)
+    {
+        DarkModes.Add(useDarkMode);
+        return true;
+    }
 
     /// <summary>Queues a press of the left button.</summary>
     /// <param name="x">The horizontal position.</param>
