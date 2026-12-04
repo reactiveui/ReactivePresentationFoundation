@@ -247,9 +247,11 @@ namespace RPF.Media
     public readonly record struct TextShapingOptions : System.IEquatable<RPF.Media.TextShapingOptions>
     {
         public TextShapingOptions(bool? IsRightToLeft, string? Features) { }
+        public double DisplayPixelsPerDip { get; init; }
         public string? Features { get; init; }
         public bool IsDefault { get; }
         public bool? IsRightToLeft { get; init; }
+        public string? Language { get; init; }
     }
 }
 namespace RPF.Presentation
@@ -6667,7 +6669,9 @@ namespace System.Windows.Media
     public record FormattedTextDrawCommand : System.Windows.Media.DrawCommand, System.IEquatable<System.Windows.Media.FormattedTextDrawCommand>
     {
         public FormattedTextDrawCommand(System.Windows.Media.FormattedText Text, System.Windows.Point Origin) { }
+        public string DrawnText { get; }
         public System.Windows.Point Origin { get; init; }
+        public string? ShapedText { get; init; }
         public RPF.Media.TextShapingOptions Shaping { get; init; }
         public System.Windows.Media.FormattedText Text { get; init; }
     }

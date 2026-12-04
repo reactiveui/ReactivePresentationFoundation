@@ -2,6 +2,8 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Windows.Documents;
+using System.Windows.Media.TextFormatting;
+using RPF.Media;
 
 using InlineTextEffect = System.Windows.Controls.TextEffectRenderSupport.TextEffectSnapshot;
 
@@ -24,8 +26,8 @@ public partial class TextBlock
         /// <summary>Gets or sets the end, extended when equal appearance is coalesced.</summary>
         internal int End { get; set; } = end;
 
-        /// <summary>Gets the effective font and brush.</summary>
-        internal InlineLayoutStyle Style { get; } = style;
+        /// <summary>Gets or sets the effective font and brush.</summary>
+        internal InlineLayoutStyle Style { get; set; } = style;
 
         /// <summary>Gets the embedded visual container.</summary>
         internal InlineUIContainer? Container { get; } = container;
@@ -164,6 +166,32 @@ public partial class TextBlock
 
         /// <summary>Gets the paragraph alignment, which only the host appearance carries.</summary>
         internal TextAlignment ParagraphAlignment { get; init; }
+
+        /// <summary>Gets the culture of the language of the text, which selects fallback fonts and the digits of its number substitution.</summary>
+        internal Globalization.CultureInfo Culture { get; init; } = Globalization.CultureInfo.CurrentCulture;
+
+        /// <summary>Gets the number substitution of the text, or null for the one of its culture.</summary>
+        internal NumberSubstitution? Numbers { get; init; }
+
+        /// <summary>Gets the language tag that selects language specific glyph forms, or null for the default language.</summary>
+        internal string? Language { get; init; }
+
+        /// <summary>Gets the display scale of the host when its text is measured in display mode, or zero for ideal metrics.</summary>
+        internal double DisplayPixelsPerDip { get; init; }
+
+        /// <summary>Gets a value indicating whether the host hyphenates the words that do not fit on a line.</summary>
+        internal bool IsHyphenationEnabled { get; init; }
+
+        /// <summary>Gets the shaping options of a run with this appearance.</summary>
+        /// <param name="rightToLeft">The direction of the run, or null to let the backend choose.</param>
+        /// <returns>The direction, features, language and metrics mode.</returns>
+        internal TextShapingOptions GetShapingOptions(bool? rightToLeft) =>
+            new(rightToLeft, Features) { Language = Language, DisplayPixelsPerDip = DisplayPixelsPerDip };
+
+        /// <summary>Applies the number substitution of the text to a piece of it; the substitution keeps the length of the text.</summary>
+        /// <param name="text">The piece of the text.</param>
+        /// <returns>The characters that are measured and drawn.</returns>
+        internal string ShapeText(string text) => DigitSubstitution.Apply(text, Culture, Numbers);
     }
 
     /// <summary>Stores one measured text or visual fragment at its line advance.</summary>

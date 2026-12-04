@@ -12,6 +12,7 @@ public partial class FrameworkContentElement
         AllowDropProperty.OverrideMetadata(
             typeof(FrameworkContentElement),
             new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
+        MS.Internal.Text.NumberSubstitutionMetadata.Register(typeof(FrameworkContentElement), NumberCultureSource.Text);
         CursorQuery.Register(typeof(FrameworkContentElement));
         EventManager.RegisterClassHandler(typeof(FrameworkContentElement), ToolTipOpeningEvent, new ToolTipEventHandler(static (sender, e) => ((FrameworkContentElement)sender).OnToolTipOpening(e)));
         EventManager.RegisterClassHandler(typeof(FrameworkContentElement), ToolTipClosingEvent, new ToolTipEventHandler(static (sender, e) => ((FrameworkContentElement)sender).OnToolTipClosing(e)));

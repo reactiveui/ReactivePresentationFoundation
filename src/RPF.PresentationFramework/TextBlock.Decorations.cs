@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using RPF.Media;
 
 namespace System.Windows.Controls;
 
@@ -108,7 +109,7 @@ public partial class TextBlock
             return true;
         }
 
-        context.Clusters ??= TextServices.ShapeFormatted(text.Text, context.Style.Size, context.Style.Typeface);
+        context.Clusters ??= TextRunServices.Shape(context.Style.ShapeText(text.Text), context.Style.Size, context.Style.Typeface, text.ShapingOptions with { IsRightToLeft = null });
         left = GetInlineDecorationAdvance(context.Clusters, sliceStart - context.Start, text.Text.Length, context.Width);
         right = GetInlineDecorationAdvance(context.Clusters, sliceEnd - context.Start, text.Text.Length, context.Width);
         return true;
@@ -124,7 +125,7 @@ public partial class TextBlock
     /// <param name="result">The output strokes.</param>
     private static void AppendInlineDecorationStrokes(
         InlineDecorationSlice slice,
-        in RPF.Media.TextDecorationMetrics metrics,
+        in TextDecorationMetrics metrics,
         double fontSize,
         double baseline,
         double left,
@@ -148,7 +149,7 @@ public partial class TextBlock
     /// <param name="metrics">The measured font metrics.</param>
     /// <param name="baseline">The fragment baseline.</param>
     /// <returns>The position before the explicit offset is applied.</returns>
-    private static double GetInlineDecorationPosition(TextDecorationLocation location, in RPF.Media.TextDecorationMetrics metrics, double baseline)
+    private static double GetInlineDecorationPosition(TextDecorationLocation location, in TextDecorationMetrics metrics, double baseline)
     {
         var position = location switch
         {

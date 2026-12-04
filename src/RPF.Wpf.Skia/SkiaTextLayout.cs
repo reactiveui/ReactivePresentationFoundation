@@ -29,6 +29,12 @@ internal sealed partial class SkiaTextLayout : IDisposable
     /// <summary>Stores the canonical feature text that identifies the features in the shaping cache.</summary>
     private string? _featureKey;
 
+    /// <summary>Stores the BCP 47 language of the text, or null for the language of the system.</summary>
+    private string? _language;
+
+    /// <summary>Stores the display scale whose whole pixels the advances are rounded to, or zero for ideal metrics.</summary>
+    private double _displayScale;
+
     /// <summary>Initializes a new instance of the <see cref="SkiaTextLayout"/> class.</summary>
     private SkiaTextLayout()
     {
@@ -68,12 +74,12 @@ internal sealed partial class SkiaTextLayout : IDisposable
     /// <param name="request">The requested font.</param>
     /// <param name="options">The direction and OpenType features; the default lets HarfBuzz guess the direction and keeps the font's features.</param>
     /// <returns>The owned layout.</returns>
-    internal static SkiaTextLayout Create(string text, double fontSize, Typeface request, RPF.Media.TextShapingOptions options = default)
+    internal static SkiaTextLayout Create(string text, double fontSize, Typeface request, in RPF.Media.TextShapingOptions options = default)
     {
         var resolved = SkiaFontProvider.ResolveFont(request);
         if (resolved.CanCacheShape && text.Length <= MaximumRetainedTextLength && (options.Features?.Length ?? 0) <= MaximumRetainedTextLength)
         {
-            var key = new LayoutKey(text, fontSize, resolved, options.IsRightToLeft, options.Features);
+            var key = new LayoutKey(text, fontSize, resolved, (options.IsRightToLeft, options.Features), (options.Language, options.DisplayPixelsPerDip));
             if (FindLayout(key) is { } cached)
             {
                 return cached;
@@ -284,6 +290,7 @@ internal sealed partial class SkiaTextLayout : IDisposable
         using var direction = new HarfBuzzSharp.Buffer();
         direction.AddUtf8(text);
         direction.GuessSegmentProperties();
+        ApplyLanguage(direction);
         if (rightToLeft is { } forced)
         {
             direction.Direction = forced ? HarfBuzzSharp.Direction.RightToLeft : HarfBuzzSharp.Direction.LeftToRight;
@@ -293,7 +300,7 @@ internal sealed partial class SkiaTextLayout : IDisposable
         if (SkiaFontProvider.Covers(primary, text))
         {
             _isSinglePrimaryRun = true;
-            _runs.Add(new(0, text.Length, resolved, SkiaShapingCache.Shared.Shape(text, direction, primary, true, _features, _featureKey), 0));
+            _runs.Add(new(0, text.Length, resolved, RoundAdvances(SkiaShapingCache.Shared.Shape(text, direction, primary, true, _features, _featureKey)), 0));
         }
         else
         {
@@ -328,7 +335,7 @@ internal sealed partial class SkiaTextLayout : IDisposable
         {
             var end = index + 1 < boundaries.Length ? boundaries[index + 1] : text.Length;
             var grapheme = text.AsSpan(boundaries[index], end - boundaries[index]);
-            var fallback = SkiaFontProvider.Covers(primary, grapheme) ? null : SkiaFontProvider.ResolveFallback(request, grapheme, _ownedFaces);
+            var fallback = SkiaFontProvider.Covers(primary, grapheme) ? null : SkiaFontProvider.ResolveFallback(request, grapheme, _ownedFaces, _language);
             var face = fallback ?? resolved;
             if (index > 0 && (face.Face.Handle != selected.Face.Handle || face.Style != selected.Style))
             {
@@ -356,6 +363,7 @@ internal sealed partial class SkiaTextLayout : IDisposable
         var spanText = start == 0 && length == text.Length ? text : text[start..(start + length)];
         buffer.AddUtf8(spanText);
         buffer.GuessSegmentProperties();
+        ApplyLanguage(buffer);
         buffer.Direction = direction;
         var canCache = face.CanCacheShape;
         foreach (var ownedFace in _ownedFaces)
@@ -367,7 +375,7 @@ internal sealed partial class SkiaTextLayout : IDisposable
             }
         }
 
-        _runs.Add(new(start, length, face, SkiaShapingCache.Shared.Shape(spanText, buffer, font, canCache, _features, _featureKey), 0));
+        _runs.Add(new(start, length, face, RoundAdvances(SkiaShapingCache.Shared.Shape(spanText, buffer, font, canCache, _features, _featureKey)), 0));
         Ascent = Math.Max(Ascent, -font.Metrics.Ascent);
         _descent = Math.Max(_descent, font.Metrics.Descent);
         _leading = Math.Max(_leading, font.Metrics.Leading);

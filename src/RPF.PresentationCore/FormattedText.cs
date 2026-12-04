@@ -12,11 +12,11 @@ namespace System.Windows.Media;
 /// </remarks>
 public partial class FormattedText
 {
-    /// <summary>The style shared by every character that has not been restyled.</summary>
-    private readonly Style _baseStyle;
-
     /// <summary>The per-character styles.</summary>
     private readonly Style[] _styles;
+
+    /// <summary>The style shared by every character that has not been restyled.</summary>
+    private Style _baseStyle;
 
     /// <summary>The per-line width limits, if any.</summary>
     private double[]? _maxTextWidths;
@@ -50,6 +50,9 @@ public partial class FormattedText
 
     /// <summary>The display scale.</summary>
     private double _pixelsPerDip = 1;
+
+    /// <summary>The metrics mode of the text.</summary>
+    private TextFormattingMode _formattingMode;
 
     /// <summary>Initializes a new instance of the <see cref = "FormattedText"/> class.</summary>
     /// <param name = "textToFormat">The textToFormat value.</param>
@@ -147,7 +150,7 @@ public partial class FormattedText
         double pixelsPerDip)
         : this(textToFormat, culture, flowDirection, typeface, fontSize, foreground, numberSubstitution, pixelsPerDip)
     {
-        _ = textFormattingMode;
+        SetFormattingMode(textFormattingMode);
     }
 
     /// <summary>Initializes a new instance of the <see cref="FormattedText"/> class.</summary>
@@ -192,7 +195,7 @@ public partial class FormattedText
         TextFormattingMode textFormattingMode)
         : this(textToFormat, culture, flowDirection, typeface, fontSize, foreground, numberSubstitution)
     {
-        _ = textFormattingMode;
+        SetFormattingMode(textFormattingMode);
     }
 
     /// <summary>Gets the text.</summary>
@@ -305,7 +308,11 @@ public partial class FormattedText
     public double PixelsPerDip
     {
         get => _pixelsPerDip;
-        set => _pixelsPerDip = value;
+        set
+        {
+            _pixelsPerDip = value;
+            ApplyFormattingMode();
+        }
     }
 
     /// <summary>Gets the measured width, excluding trailing whitespace on wrapped lines.</summary>
@@ -444,7 +451,9 @@ public partial class FormattedText
     public void SetNumberSubstitution(NumberSubstitution numberSubstitution, int startIndex, int count)
     {
         ArgumentNullException.ThrowIfNull(numberSubstitution);
+        var wasPlain = AllStylesAreBase();
         Restyle(startIndex, count, style => style with { Numbers = numberSubstitution });
+        AdoptWholeTextStyle(wasPlain && startIndex == 0 && count == Text.Length);
     }
 
     /// <summary>Sets the font weight of the whole text.</summary>

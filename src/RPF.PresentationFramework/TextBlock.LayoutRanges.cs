@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.Text;
 using System.Windows.Documents;
+using MS.Internal.Text;
 using RPF.Media;
 
 using InlineTextEffectCapture = System.Windows.Controls.TextEffectRenderSupport.TextEffectCapture;
@@ -79,6 +80,9 @@ public partial class TextBlock
             alignmentScope ?? inline.BaselineAlignment)
         {
             Features = TypographyFeatures.Compile(inline),
+            Culture = DynamicPropertyReader.GetCultureInfo(inline),
+            Numbers = DynamicPropertyReader.GetNumberSubstitutionOrNull(inline),
+            Language = DynamicPropertyReader.GetShapingLanguage(inline),
         };
         if (inline is Run run)
         {
@@ -252,7 +256,8 @@ public partial class TextBlock
             var rangeEnd = Math.Min(end, range.End);
             if (rangeEnd > rangeStart)
             {
-                width += range.Child?.DesiredSize.Width ?? TextRunServices.Measure(text[rangeStart..rangeEnd], range.Style.Size, range.Style.Typeface, new(null, range.Style.Features)).Width;
+                width += range.Child?.DesiredSize.Width
+                    ?? TextRunServices.Measure(range.Style.ShapeText(text[rangeStart..rangeEnd]), range.Style.Size, range.Style.Typeface, range.Style.GetShapingOptions(null)).Width;
             }
         }
 
@@ -266,22 +271,38 @@ public partial class TextBlock
     /// <param name="ranges">The effective appearance ranges.</param>
     /// <param name="defaultStyle">The appearance of an empty line.</param>
     /// <param name="lines">The unpublished formatted lines.</param>
-    private static void AddInlineLine(string text, int start, int end, List<InlineLayoutRange> ranges, InlineLayoutStyle defaultStyle, List<InlineLayoutLine> lines)
+    /// <param name="hyphen">Whether the line ends inside a word, with a hyphen.</param>
+    private static void AddInlineLine(
+        string text,
+        int start,
+        int end,
+        List<InlineLayoutRange> ranges,
+        InlineLayoutStyle defaultStyle,
+        List<InlineLayoutLine> lines,
+        bool hyphen = false)
     {
         var line = new InlineLayoutLine { Start = start, End = end, RightToLeft = defaultStyle.Direction == FlowDirection.RightToLeft };
         var split = InlineLineSplit.Create(text, start, end, defaultStyle);
         var descent = 0.0;
+        InlineLayoutRange? last = null;
         foreach (var range in ranges)
         {
             descent = Math.Max(descent, AddInlineRangeFragments(text, line, range, Math.Max(start, range.Start), Math.Min(end, range.End), split));
+            last = range.Container is null && Math.Max(start, range.Start) < Math.Min(end, range.End) ? range : last;
+        }
+
+        if (hyphen && last is not null)
+        {
+            descent = Math.Max(descent, AddInlineHyphen(line, last, end));
         }
 
         if (line.Fragments.Count == 0)
         {
-            var emptyText = new FormattedText(" ", Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, defaultStyle.Typeface, defaultStyle.Size, defaultStyle.Foreground);
-            var size = TextServices.MeasureFormatted(" ", defaultStyle.Size, defaultStyle.Typeface);
-            line.Baseline = emptyText.Baseline;
-            descent = size.Height - line.Baseline;
+            var emptyText = new FormattedText(" ", defaultStyle.Culture, FlowDirection.LeftToRight, defaultStyle.Typeface, defaultStyle.Size, defaultStyle.Foreground);
+            emptyText.SetElementMetrics(defaultStyle.DisplayPixelsPerDip > 0 ? TextFormattingMode.Display : TextFormattingMode.Ideal, Math.Max(defaultStyle.DisplayPixelsPerDip, 1));
+            var size = TextRunServices.Measure(" ", defaultStyle.Size, defaultStyle.Typeface, defaultStyle.GetShapingOptions(null));
+            line.Baseline = DisplayMetrics.RoundToPixels(emptyText.Baseline, defaultStyle.DisplayPixelsPerDip);
+            descent = DisplayMetrics.RoundToPixels(size.Height, defaultStyle.DisplayPixelsPerDip) - line.Baseline;
         }
 
         line.Height = line.Baseline + descent;
@@ -315,7 +336,7 @@ public partial class TextBlock
     /// <param name="range">The appearance range.</param>
     /// <param name="options">The direction and features.</param>
     /// <returns>The formatted text, or null.</returns>
-    private static FormattedText? CreateInlineFragmentText(string text, InlineLayoutRange range, TextShapingOptions options)
+    private static FormattedText? CreateInlineFragmentText(string text, InlineLayoutRange range, in TextShapingOptions options)
     {
         if (range.Container is not null)
         {
@@ -323,10 +344,39 @@ public partial class TextBlock
         }
 
         var foreground = ResolveInlineEffectForeground(range.Style.Foreground, range.Effects);
-        return new(text, Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, range.Style.Typeface, range.Style.Size, foreground)
+        var formatted = new FormattedText(text, range.Style.Culture, FlowDirection.LeftToRight, range.Style.Typeface, range.Style.Size, foreground)
         {
             ShapingOptions = options,
         };
+        if (range.Style.Numbers is { } numbers)
+        {
+            formatted.SetNumberSubstitution(numbers);
+        }
+
+        if (options.DisplayPixelsPerDip > 0)
+        {
+            formatted.SetElementMetrics(TextFormattingMode.Display, options.DisplayPixelsPerDip);
+        }
+
+        return formatted;
+    }
+
+    /// <summary>Measures the size and baseline of a fragment, rounded to whole device pixels in display mode.</summary>
+    /// <param name="formatted">The glyph text of the fragment, or null for an embedded object.</param>
+    /// <param name="range">The appearance range.</param>
+    /// <param name="options">The shaping options of the fragment.</param>
+    /// <returns>The size and the baseline relative to the top.</returns>
+    private static (Size Size, double Baseline) MeasureInlineFragment(FormattedText? formatted, InlineLayoutRange range, in TextShapingOptions options)
+    {
+        var size = range.Child?.DesiredSize ?? TextRunServices.Measure(range.Style.ShapeText(formatted!.Text), range.Style.Size, range.Style.Typeface, options);
+        var baseline = formatted?.Baseline ?? GetBaselineOffset(range.Child!);
+        if (formatted is not null && options.DisplayPixelsPerDip > 0)
+        {
+            size = new(size.Width, DisplayMetrics.RoundToPixels(size.Height, options.DisplayPixelsPerDip));
+            baseline = DisplayMetrics.RoundToPixels(baseline, options.DisplayPixelsPerDip);
+        }
+
+        return (size, double.IsNaN(baseline) ? size.Height : baseline);
     }
 
     /// <summary>Adds the fragment of one appearance range segment, shaped in the direction of its level.</summary>
@@ -340,15 +390,9 @@ public partial class TextBlock
     private static double AddInlineFragment(string text, InlineLayoutLine line, InlineLayoutRange range, int start, int end, InlineLineSplit? split)
     {
         var level = split?.LevelAt(start) ?? 0;
-        var options = new TextShapingOptions(split?.HasLevels == true ? Bidi.IsRightToLeft(level) : null, range.Style.Features);
+        var options = range.Style.GetShapingOptions(split?.HasLevels == true ? Bidi.IsRightToLeft(level) : null);
         var formatted = CreateInlineFragmentText(text[start..end], range, options);
-        var size = range.Child?.DesiredSize ?? TextRunServices.Measure(formatted!.Text, range.Style.Size, range.Style.Typeface, options);
-        var baseline = formatted?.Baseline ?? GetBaselineOffset(range.Child!);
-        if (double.IsNaN(baseline))
-        {
-            baseline = size.Height;
-        }
-
+        var (size, baseline) = MeasureInlineFragment(formatted, range, options);
         var decorations = LayoutInlineDecorations(range, start, end, formatted, size.Width, baseline);
         line.Fragments.Add(new(formatted, range.Container, range.Child, size, baseline, line.Width, range.Style.Background)
         {

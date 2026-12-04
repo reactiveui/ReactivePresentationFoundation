@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using RPF.Media;
 
 namespace System.Windows.Controls;
 
@@ -31,9 +32,14 @@ public partial class TextBlock
     /// <returns>The measured symbol fragment.</returns>
     private static InlineLayoutFragment CreateInlineEllipsis(InlineLayoutStyle style)
     {
-        var formatted = new FormattedText(InlineEllipsis, Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, style.Typeface, style.Size, style.Foreground);
-        var size = TextServices.MeasureFormatted(InlineEllipsis, style.Size, style.Typeface);
-        return new(formatted, null, null, size, formatted.Baseline, 0, null);
+        var formatted = new FormattedText(InlineEllipsis, style.Culture, FlowDirection.LeftToRight, style.Typeface, style.Size, style.Foreground)
+        {
+            ShapingOptions = style.GetShapingOptions(null),
+        };
+        formatted.SetElementMetrics(style.DisplayPixelsPerDip > 0 ? TextFormattingMode.Display : TextFormattingMode.Ideal, Math.Max(style.DisplayPixelsPerDip, 1));
+        var size = TextRunServices.Measure(InlineEllipsis, style.Size, style.Typeface, style.GetShapingOptions(null));
+        size = new(size.Width, DisplayMetrics.RoundToPixels(size.Height, style.DisplayPixelsPerDip));
+        return new(formatted, null, null, size, DisplayMetrics.RoundToPixels(formatted.Baseline, style.DisplayPixelsPerDip), 0, null);
     }
 
     /// <summary>Builds text-element boundaries and removes cuts inside backend shaping clusters.</summary>

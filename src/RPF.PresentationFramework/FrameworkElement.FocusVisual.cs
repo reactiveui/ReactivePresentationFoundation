@@ -22,6 +22,7 @@ public partial class FrameworkElement : RPF.Presentation.IFocusVisualProvider
         // static constructors override the metadata of properties such as DefaultStyleKeyProperty.
         ToolTipProperty = Controls.ToolTipService.ToolTipProperty.AddOwner(typeof(FrameworkElement));
         InitializeSystemFontMetadata();
+        MS.Internal.Text.NumberSubstitutionMetadata.Register(typeof(FrameworkElement), NumberCultureSource.User);
         CursorQuery.Register(typeof(FrameworkElement));
         EventManager.RegisterClassHandler(typeof(FrameworkElement), ToolTipOpeningEvent, new ToolTipEventHandler(static (sender, e) => ((FrameworkElement)sender).OnToolTipOpening(e)));
         EventManager.RegisterClassHandler(typeof(FrameworkElement), ToolTipClosingEvent, new ToolTipEventHandler(static (sender, e) => ((FrameworkElement)sender).OnToolTipClosing(e)));

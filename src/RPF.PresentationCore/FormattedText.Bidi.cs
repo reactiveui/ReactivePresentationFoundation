@@ -168,7 +168,7 @@ public partial class FormattedText
     /// <param name="rightToLeft">The run direction, or null.</param>
     /// <returns>The advance width.</returns>
     private double MeasureRun(string text, Style style, bool? rightToLeft) =>
-        TextRunServices.Measure(text, style.Size, style.Face, ShapingOptions with { IsRightToLeft = rightToLeft ?? ShapingOptions.IsRightToLeft }).Width;
+        TextRunServices.Measure(ShapeText(text, style), style.Size, style.Face, ShapingOptions with { IsRightToLeft = rightToLeft ?? ShapingOptions.IsRightToLeft }).Width;
 
     /// <summary>Places the segments of a line in visual order, from the right edge of the paragraph width when the paragraph runs from right to left.</summary>
     /// <param name="pieces">The destination.</param>

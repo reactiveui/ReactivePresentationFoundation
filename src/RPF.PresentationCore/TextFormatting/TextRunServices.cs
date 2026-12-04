@@ -13,12 +13,20 @@ internal static class TextRunServices
     /// <param name="text">The text of the run.</param>
     /// <param name="fontSize">The font size.</param>
     /// <param name="typeface">The font face.</param>
-    /// <param name="options">The direction and features.</param>
+    /// <param name="options">The direction, language, features and metrics mode.</param>
     /// <returns>The size.</returns>
-    internal static Size Measure(string text, double fontSize, Typeface typeface, TextShapingOptions options) =>
-        !options.IsDefault && TextServices.Measurer is ITextRunShaper shaper
-            ? shaper.Measure(text, fontSize, typeface, options)
-            : TextServices.MeasureFormatted(text, fontSize, typeface);
+    internal static Size Measure(string text, double fontSize, Typeface typeface, in TextShapingOptions options)
+    {
+        if (!options.IsDefault && TextServices.Measurer is ITextRunShaper shaper)
+        {
+            return shaper.Measure(text, fontSize, typeface, options);
+        }
+
+        var size = TextServices.MeasureFormatted(text, fontSize, typeface);
+        return options.DisplayPixelsPerDip > 0 && text.Length > 0
+            ? new(DisplayMetrics.RoundAdvances(TextServices.ShapeFormatted(text, fontSize, typeface), options.DisplayPixelsPerDip), size.Height)
+            : size;
+    }
 
     /// <summary>Shapes a run; a backend without direction support that shaped a right-to-left run from left to right gets its clusters mirrored.</summary>
     /// <param name="text">The text of the run.</param>
@@ -26,7 +34,7 @@ internal static class TextRunServices
     /// <param name="typeface">The font face.</param>
     /// <param name="options">The direction and features.</param>
     /// <returns>The clusters.</returns>
-    internal static IReadOnlyList<TextCluster> Shape(string text, double fontSize, Typeface typeface, TextShapingOptions options)
+    internal static IReadOnlyList<TextCluster> Shape(string text, double fontSize, Typeface typeface, in TextShapingOptions options)
     {
         if (!options.IsDefault && TextServices.Measurer is ITextRunShaper shaper)
         {
@@ -34,6 +42,11 @@ internal static class TextRunServices
         }
 
         var clusters = TextServices.ShapeFormatted(text, fontSize, typeface);
+        if (options.DisplayPixelsPerDip > 0)
+        {
+            clusters = DisplayMetrics.RoundClusters(clusters, options.DisplayPixelsPerDip);
+        }
+
         return options.IsRightToLeft == true && !HasRightToLeftCluster(clusters) ? Mirror(clusters) : clusters;
     }
 

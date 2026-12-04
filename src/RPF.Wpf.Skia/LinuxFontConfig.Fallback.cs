@@ -12,19 +12,24 @@ internal static partial class LinuxFontConfig
     /// <summary>The native coverage pattern property.</summary>
     private const string CoverageProperty = "charset";
 
+    /// <summary>The Fontconfig property that names the language a face must support.</summary>
+    private const string LanguageProperty = "lang";
+
     /// <summary>Finds the best readable installed face covering every visible scalar.</summary>
     /// <param name="request">The requested family and style.</param>
     /// <param name="grapheme">The complete grapheme.</param>
     /// <param name="retained">Previously retained faces to borrow by physical identity.</param>
     /// <param name="identity">The chosen file and complete Fontconfig face index.</param>
     /// <param name="config">A borrowed configuration, or zero for the system configuration.</param>
+    /// <param name="language">The BCP 47 language of the text, which ranks the faces of that language first, or null.</param>
     /// <returns>The resolved face, which the caller owns unless it was already retained.</returns>
     internal static SkiaResolvedFont? TryLoadFallback(
         Typeface request,
         ReadOnlySpan<char> grapheme,
         Dictionary<(string Path, int Index), SKTypeface> retained,
         out (string Path, int Index) identity,
-        nint config = 0)
+        nint config = 0,
+        string? language = null)
     {
         identity = default;
         if (!OperatingSystem.IsLinux())
@@ -34,7 +39,7 @@ internal static partial class LinuxFontConfig
 
         try
         {
-            return LoadFallback(request, grapheme, retained, config, out identity);
+            return LoadFallback(request, grapheme, retained, (config, language), out identity);
         }
         catch (Exception exception) when (exception is DllNotFoundException or EntryPointNotFoundException or BadImageFormatException)
         {
@@ -46,17 +51,18 @@ internal static partial class LinuxFontConfig
     /// <param name="request">The requested family and style.</param>
     /// <param name="grapheme">The complete grapheme.</param>
     /// <param name="retained">Previously retained faces keyed by physical identity.</param>
-    /// <param name="config">The borrowed Fontconfig configuration.</param>
+    /// <param name="settings">The borrowed Fontconfig configuration and the language of the text, or null.</param>
     /// <param name="identity">The chosen file and full index.</param>
     /// <returns>The resolved face, or null.</returns>
     private static SkiaResolvedFont? LoadFallback(
         Typeface request,
         ReadOnlySpan<char> grapheme,
         Dictionary<(string Path, int Index), SKTypeface> retained,
-        nint config,
+        (nint Config, string? Language) settings,
         out (string Path, int Index) identity)
     {
         identity = default;
+        var config = settings.Config;
         var charset = NativeMethods.CharSetCreate();
         if (charset == 0)
         {
@@ -78,7 +84,9 @@ internal static partial class LinuxFontConfig
 
             try
             {
-                if (NativeMethods.PatternAddCharSet(pattern, CoverageProperty, charset) == 0 || !ConfigurePattern(pattern, request, config))
+                if (NativeMethods.PatternAddCharSet(pattern, CoverageProperty, charset) == 0
+                    || (settings.Language is not null && NativeMethods.PatternAddString(pattern, LanguageProperty, settings.Language) == 0)
+                    || !ConfigurePattern(pattern, request, config))
                 {
                     return null;
                 }

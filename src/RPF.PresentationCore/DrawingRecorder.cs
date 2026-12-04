@@ -136,7 +136,7 @@ public partial class DrawingRecorder : DrawingContext
     internal void RecordText(FormattedText formattedText, Point origin)
     {
         VerifyApiNonstructuralChange();
-        _commands.Add(new FormattedTextDrawCommand(formattedText, origin) { Shaping = formattedText.GetPlainShapingOptions() });
+        _commands.Add(new FormattedTextDrawCommand(formattedText, origin) { Shaping = formattedText.GetPlainShapingOptions(), ShapedText = formattedText.GetPlainShapedText() });
     }
 
     /// <summary>Records presentation-specific text.</summary>

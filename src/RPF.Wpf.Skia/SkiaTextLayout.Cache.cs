@@ -79,13 +79,15 @@ internal sealed partial class SkiaTextLayout
     /// <param name="resolved">The resolved primary face and adjustments.</param>
     /// <param name="options">The shaping options.</param>
     /// <returns>The newly shaped layout.</returns>
-    private static SkiaTextLayout CreateUncached(string text, double fontSize, Typeface request, SkiaResolvedFont resolved, RPF.Media.TextShapingOptions options)
+    private static SkiaTextLayout CreateUncached(string text, double fontSize, Typeface request, SkiaResolvedFont resolved, in RPF.Media.TextShapingOptions options)
     {
         var layout = new SkiaTextLayout();
         try
         {
             layout._features = SkiaFeatureParser.Parse(options.Features);
             layout._featureKey = layout._features is null ? null : options.Features;
+            layout._language = options.Language;
+            layout._displayScale = options.DisplayPixelsPerDip;
             layout.Initialize(text, fontSize, request, resolved, options.IsRightToLeft);
             return layout;
         }
@@ -137,7 +139,12 @@ internal sealed partial class SkiaTextLayout
     /// <param name="Text">The complete run.</param>
     /// <param name="FontSize">The font size.</param>
     /// <param name="Font">The native face and style adjustments.</param>
-    /// <param name="Direction">The optional direction override.</param>
-    /// <param name="Features">The OpenType feature string.</param>
-    private readonly record struct LayoutKey(string Text, double FontSize, SkiaResolvedFont Font, bool? Direction, string? Features);
+    /// <param name="Shaping">The optional direction override and the OpenType feature string.</param>
+    /// <param name="Context">The language of the text and the display scale of its advances.</param>
+    private readonly record struct LayoutKey(
+        string Text,
+        double FontSize,
+        SkiaResolvedFont Font,
+        (bool? Direction, string? Features) Shaping,
+        (string? Language, double DisplayScale) Context);
 }

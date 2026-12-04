@@ -158,7 +158,7 @@ public sealed class SkiaTextMeasurer : ITextShaper, ITextInkMeasurer, RPF.Media.
     /// <param name="typeface">The requested face, or null for plain text drawn without a face.</param>
     /// <param name="options">The direction and features.</param>
     /// <returns>The ascent of the layout; for plain text the cap height of the plain font, where the renderer puts the baseline of a direct or right-to-left run.</returns>
-    private static double GetGlyphBaseline(SkiaTextLayout layout, string text, double fontSize, Typeface? typeface, RPF.Media.TextShapingOptions options)
+    private static double GetGlyphBaseline(SkiaTextLayout layout, string text, double fontSize, Typeface? typeface, in RPF.Media.TextShapingOptions options)
     {
         if (typeface is not null)
         {

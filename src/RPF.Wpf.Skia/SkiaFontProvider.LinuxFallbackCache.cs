@@ -29,10 +29,10 @@ internal static partial class SkiaFontProvider
         private readonly Queue<(string Path, int Index)> _faceOrder = new();
 
         /// <summary>Retains ranked Linux matches and misses for repeated graphemes.</summary>
-        private readonly Dictionary<(FontFaceKey Request, string Text), SkiaResolvedFont?> _matches = [];
+        private readonly Dictionary<(FontFaceKey Request, string Text, string? Language), SkiaResolvedFont?> _matches = [];
 
         /// <summary>Tracks the oldest grapheme matches for bounded eviction.</summary>
-        private readonly Queue<(FontFaceKey Request, string Text)> _matchOrder = new();
+        private readonly Queue<(FontFaceKey Request, string Text, string? Language)> _matchOrder = new();
 
         /// <summary>Gets the number of retained physical faces.</summary>
         internal int FaceCount => _faces.Count;
@@ -44,12 +44,13 @@ internal static partial class SkiaFontProvider
         /// <param name="request">The requested family and style.</param>
         /// <param name="grapheme">The complete grapheme.</param>
         /// <param name="config">A borrowed Fontconfig configuration, kept constant across this cache's use.</param>
+        /// <param name="language">The BCP 47 language of the text, which ranks the faces of that language first, or null.</param>
         /// <returns>The resolved face, or null when coverage is unavailable.</returns>
-        internal SkiaResolvedFont? Resolve(Typeface request, ReadOnlySpan<char> grapheme, nint config = 0)
+        internal SkiaResolvedFont? Resolve(Typeface request, ReadOnlySpan<char> grapheme, nint config = 0, string? language = null)
         {
             lock (Gate)
             {
-                return ResolveUnderLock(request, grapheme, config);
+                return ResolveUnderLock(request, grapheme, config, language);
             }
         }
 
@@ -57,21 +58,22 @@ internal static partial class SkiaFontProvider
         /// <param name="request">The requested family and style.</param>
         /// <param name="grapheme">The complete grapheme.</param>
         /// <param name="config">The borrowed Fontconfig configuration.</param>
+        /// <param name="language">The language of the text, or null.</param>
         /// <returns>The resolved face, or null when coverage is unavailable.</returns>
-        private SkiaResolvedFont? ResolveUnderLock(Typeface request, ReadOnlySpan<char> grapheme, nint config)
+        private SkiaResolvedFont? ResolveUnderLock(Typeface request, ReadOnlySpan<char> grapheme, nint config, string? language)
         {
             if (grapheme.Length > MatchTextLimit || request.FontFamily.Source.Length > MatchFamilyLimit)
             {
-                return LoadMatch(request, grapheme, config);
+                return LoadMatch(request, grapheme, config, language);
             }
 
-            var key = (FontFaceKey.Requested(request), grapheme.ToString());
+            var key = (FontFaceKey.Requested(request), grapheme.ToString(), language);
             if (_matches.TryGetValue(key, out var cached))
             {
                 return cached;
             }
 
-            var result = LoadMatch(request, grapheme, config);
+            var result = LoadMatch(request, grapheme, config, language);
             if (_matches.Count >= MatchCapacity)
             {
                 _ = _matches.Remove(_matchOrder.Dequeue());
@@ -86,16 +88,23 @@ internal static partial class SkiaFontProvider
         /// <param name="request">The requested family and style.</param>
         /// <param name="grapheme">The complete grapheme.</param>
         /// <param name="config">The borrowed Fontconfig configuration.</param>
+        /// <param name="language">The language of the text, or null.</param>
         /// <returns>The matched face, or null.</returns>
-        private SkiaResolvedFont? LoadMatch(Typeface request, ReadOnlySpan<char> grapheme, nint config)
+        private SkiaResolvedFont? LoadMatch(Typeface request, ReadOnlySpan<char> grapheme, nint config, string? language)
         {
-            var known = LoadLinuxFallback(request, grapheme);
+            // A text with a language asks Fontconfig first, which ranks the faces of that language before the known files.
+            var known = language is null ? LoadLinuxFallback(request, grapheme) : null;
             if (known is not null)
             {
                 return known;
             }
 
-            var result = LinuxFontConfig.TryLoadFallback(request, grapheme, _faces, out var identity, config);
+            var result = LinuxFontConfig.TryLoadFallback(request, grapheme, _faces, out var identity, config, language);
+            if (result is null && language is not null)
+            {
+                return LoadLinuxFallback(request, grapheme);
+            }
+
             if (result is not { } installed || _faces.ContainsKey(identity))
             {
                 return result;

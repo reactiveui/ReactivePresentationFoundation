@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.Text;
 using System.Windows.Documents;
+using MS.Internal.Text;
 
 using InlineTextEffectCapture = System.Windows.Controls.TextEffectRenderSupport.TextEffectCapture;
 
@@ -156,6 +157,9 @@ public partial class TextBlock
             Direction = FlowDirection,
             ParagraphAlignment = TextAlignment,
             Features = TypographyFeatures.Compile(this),
+            Culture = DynamicPropertyReader.GetCultureInfo(this),
+            Numbers = DynamicPropertyReader.GetNumberSubstitutionOrNull(this),
+            Language = DynamicPropertyReader.GetShapingLanguage(this),
         };
         var decorations = CaptureInlineDecorations(TextDecorations, Foreground, []);
         var effectCapture = new InlineTextEffectCapture();
@@ -168,6 +172,7 @@ public partial class TextBlock
             AppendLayoutInlines(_inlines, content, ranges, decorations, effectCapture);
         }
 
+        defaultStyle = ApplyHostTextOptions(ranges, defaultStyle);
         text = content.ToString();
     }
 
@@ -303,6 +308,11 @@ public partial class TextBlock
     /// <param name="end">The overflowing element end.</param>
     private void BreakInlineOverflow(InlineParagraphLayout paragraph, int start, int end)
     {
+        if (TryHyphenateInlineOverflow(paragraph, start))
+        {
+            return;
+        }
+
         var split = TextWrapping == TextWrapping.Wrap ? start : paragraph.LineStart;
         if (paragraph.LastBreak > paragraph.LineStart)
         {

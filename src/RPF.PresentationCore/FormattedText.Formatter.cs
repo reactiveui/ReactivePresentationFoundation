@@ -60,7 +60,7 @@ public partial class FormattedText
     /// <returns>Whether the measurer and the typefaces allow the formatter.</returns>
     private bool CanUseFormatter()
     {
-        if (!MeasurerAllowsFormatter || !ShapingOptions.IsDefault || Text.Length == 0)
+        if (!MeasurerAllowsFormatter || ShapingOptions.HasDirectionOrFeatures || Text.Length == 0)
         {
             return false;
         }
@@ -173,7 +173,7 @@ public partial class FormattedText
 
         try
         {
-            using var formatter = TextFormatter.Create(TextFormattingMode.Ideal);
+            using var formatter = TextFormatter.Create(_formattingMode);
             var source = new FormatterSource(this);
             _formatterMinWidth = formatter.FormatMinMaxParagraphWidth(source, 0, CreateParagraph(source)).MinWidth;
         }
@@ -206,7 +206,7 @@ public partial class FormattedText
             return lines;
         }
 
-        using var formatter = TextFormatter.Create(TextFormattingMode.Ideal);
+        using var formatter = TextFormatter.Create(_formattingMode);
         var source = new FormatterSource(this);
         var cursor = new LineCursor(formatter, source, CreateParagraph(source));
         var current = FormatTrimmedLine(cursor, 0, null);

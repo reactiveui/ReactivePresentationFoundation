@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.Text;
 using System.Windows.Documents;
+using MS.Internal.Text;
 using InlineTextEffectCapture = System.Windows.Controls.TextEffectRenderSupport.TextEffectCapture;
 
 namespace System.Windows.Controls;
@@ -70,7 +71,12 @@ public partial class TextBlock
             mnemonic.FontSize,
             mnemonic.Foreground,
             mnemonic.RenderingBackground,
-            mnemonic.HasNonDefaultValueSource(Inline.BaselineAlignmentProperty) ? mnemonic.BaselineAlignment : style.Alignment);
+            mnemonic.HasNonDefaultValueSource(Inline.BaselineAlignmentProperty) ? mnemonic.BaselineAlignment : style.Alignment)
+        {
+            Culture = DynamicPropertyReader.GetCultureInfo(mnemonic),
+            Numbers = DynamicPropertyReader.GetNumberSubstitutionOrNull(mnemonic),
+            Language = DynamicPropertyReader.GetShapingLanguage(mnemonic),
+        };
         var keyDecorations = decorations;
         var ownDecorations = mnemonic.TextDecorations;
         if (!mnemonic.HasNonDefaultValueSource(Inline.TextDecorationsProperty) &&

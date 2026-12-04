@@ -744,7 +744,7 @@ public sealed partial class SkiaVisualRenderer
         }
         else if (command is FormattedTextDrawCommand formatted)
         {
-            using var layout = SkiaTextLayout.Create(formatted.Text.Text, formatted.Text.FontSize, formatted.Text.Typeface, formatted.Shaping);
+            using var layout = SkiaTextLayout.Create(formatted.DrawnText, formatted.Text.FontSize, formatted.Text.Typeface, formatted.Shaping);
             var bounds = new Rect(formatted.Origin.X, formatted.Origin.Y, layout.Width, layout.Height);
             using var paint = SkiaBrushPaintFactory.Create(formatted.Text.Foreground, bounds);
             layout.Draw(canvas, (float)formatted.Origin.X, (float)formatted.Origin.Y, (float)formatted.Text.FontSize, paint);

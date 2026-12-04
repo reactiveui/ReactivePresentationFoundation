@@ -94,12 +94,13 @@ internal static partial class SkiaFontProvider
     /// <param name="request">The requested family and style.</param>
     /// <param name="grapheme">The complete grapheme.</param>
     /// <param name="ownedFaces">Receives transient faces once the retained cache is full.</param>
+    /// <param name="language">The BCP 47 language of the text, which ranks the faces of that language first, or null.</param>
     /// <returns>The matching face, or null when installed fonts do not cover it.</returns>
-    internal static SkiaResolvedFont? ResolveFallback(Typeface request, ReadOnlySpan<char> grapheme, List<SKTypeface> ownedFaces)
+    internal static SkiaResolvedFont? ResolveFallback(Typeface request, ReadOnlySpan<char> grapheme, List<SKTypeface> ownedFaces, string? language = null)
     {
         if (OperatingSystem.IsLinux())
         {
-            return LinuxFallback.Resolve(request, grapheme);
+            return LinuxFallback.Resolve(request, grapheme, 0, language);
         }
 
         var weight = request.Weight.ToOpenTypeWeight();
@@ -109,14 +110,14 @@ internal static partial class SkiaFontProvider
         {
             foreach (var cached in FallbackFaces)
             {
-                if (Matches(cached, request, weight, width, slant) && HasCoverage(cached.Face, grapheme))
+                if (Matches(cached, request, (weight, width, slant), language) && HasCoverage(cached.Face, grapheme))
                 {
                     return new(cached.Face);
                 }
             }
 
             using var style = new SKFontStyle(weight, width, slant);
-            var loaded = MatchSystemFallback(request, style, grapheme);
+            var loaded = MatchSystemFallback(request, style, grapheme, language);
             if (loaded is null)
             {
                 return null;
@@ -124,7 +125,7 @@ internal static partial class SkiaFontProvider
 
             if (FallbackFaces.Count < FallbackFaceCapacity)
             {
-                FallbackFaces.Add(new(loaded, request.FontFamily.Source, weight, width, slant));
+                FallbackFaces.Add(new(loaded, request.FontFamily.Source, weight, width, slant) { Language = language });
             }
             else
             {
@@ -188,20 +189,20 @@ internal static partial class SkiaFontProvider
     /// <summary>Checks a cached fallback's requested family and style.</summary>
     /// <param name="cached">The retained fallback.</param>
     /// <param name="request">The requested family.</param>
-    /// <param name="weight">The requested weight.</param>
-    /// <param name="width">The requested width.</param>
-    /// <param name="slant">The requested slant.</param>
+    /// <param name="style">The requested weight, width and slant.</param>
+    /// <param name="language">The requested language, or null.</param>
     /// <returns>Whether the request matches.</returns>
-    private static bool Matches(in FallbackFace cached, Typeface request, int weight, int width, SKFontStyleSlant slant) => cached.Weight == weight
-        && cached.Width == width && cached.Slant == slant
+    private static bool Matches(in FallbackFace cached, Typeface request, (int Weight, int Width, SKFontStyleSlant Slant) style, string? language) => cached.Weight == style.Weight
+        && cached.Width == style.Width && cached.Slant == style.Slant && string.Equals(cached.Language, language, StringComparison.OrdinalIgnoreCase)
         && string.Equals(cached.Family, request.FontFamily.Source, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Matches native system fonts and rejects incomplete grapheme candidates.</summary>
     /// <param name="request">The font request.</param>
     /// <param name="style">The native font style.</param>
     /// <param name="grapheme">The complete grapheme.</param>
+    /// <param name="language">The BCP 47 language of the text, or null.</param>
     /// <returns>An owned matching face, or null.</returns>
-    private static SKTypeface? MatchSystemFallback(Typeface request, SKFontStyle style, ReadOnlySpan<char> grapheme)
+    private static SKTypeface? MatchSystemFallback(Typeface request, SKFontStyle style, ReadOnlySpan<char> grapheme, string? language)
     {
         foreach (var rune in grapheme.EnumerateRunes())
         {
@@ -210,7 +211,7 @@ internal static partial class SkiaFontProvider
                 continue;
             }
 
-            var candidate = SKFontManager.Default.MatchCharacter(request.FontFamily.Source, style, null, rune.Value);
+            var candidate = SKFontManager.Default.MatchCharacter(request.FontFamily.Source, style, language is null ? null : [language], rune.Value);
             if (candidate is null)
             {
                 continue;
@@ -386,5 +387,9 @@ internal static partial class SkiaFontProvider
     /// <param name="Weight">The requested OpenType weight.</param>
     /// <param name="Width">The requested OpenType width.</param>
     /// <param name="Slant">The requested slant.</param>
-    private readonly record struct FallbackFace(SKTypeface Face, string Family, int Weight, int Width, SKFontStyleSlant Slant);
+    private readonly record struct FallbackFace(SKTypeface Face, string Family, int Weight, int Width, SKFontStyleSlant Slant)
+    {
+        /// <summary>Gets the language the face was selected for, or null.</summary>
+        internal string? Language { get; init; }
+    }
 }

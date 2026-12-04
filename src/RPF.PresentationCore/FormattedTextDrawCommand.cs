@@ -10,4 +10,10 @@ public sealed record FormattedTextDrawCommand(FormattedText Text, Point Origin) 
 {
     /// <summary>Gets the direction and OpenType features the single run of the text is shaped with.</summary>
     public TextShapingOptions Shaping { get; init; }
+
+    /// <summary>Gets the characters the text is measured and drawn with, which differ from the text where its number substitution replaced digits.</summary>
+    public string? ShapedText { get; init; }
+
+    /// <summary>Gets the characters the command draws: the substituted digits when there are any, otherwise the text.</summary>
+    public string DrawnText => ShapedText ?? Text.Text;
 }

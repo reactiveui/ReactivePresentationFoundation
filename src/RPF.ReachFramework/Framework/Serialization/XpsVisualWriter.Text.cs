@@ -38,7 +38,7 @@ internal sealed partial class XpsVisualWriter
         }
         else if (command is FormattedTextDrawCommand formatted)
         {
-            WriteText(new(formatted.Text.Text, formatted.Text.Foreground, formatted.Text.FontSize, formatted.Text.Typeface, formatted.Shaping, formatted.Origin));
+            WriteText(new(formatted.DrawnText, formatted.Text.Foreground, formatted.Text.FontSize, formatted.Text.Typeface, formatted.Shaping, formatted.Origin));
         }
     }
 
