@@ -74,7 +74,7 @@ internal sealed class MacPrintDialogService : IPrintDialogService
     private static NSString Key(string symbol)
     {
         var handle = Dlfcn.dlopen(AppKitPath, 0);
-        return Dlfcn.GetStringConstant(handle, symbol);
+        return Dlfcn.GetStringConstant(handle, symbol) ?? throw new InvalidOperationException($"AppKit has no constant named {symbol}.");
     }
 
     /// <summary>Opens the print queue of a printer the user chose.</summary>
@@ -111,7 +111,7 @@ internal sealed class MacPrintDialogService : IPrintDialogService
         info.Orientation = settings.Landscape ? NSPrintingOrientation.Landscape : NSPrintingOrientation.Portrait;
         if (settings.PaperWidth > 0 && settings.PaperHeight > 0)
         {
-            info.PaperSize = new CGSize(settings.PaperWidth, settings.PaperHeight);
+            info.PaperSize = new(settings.PaperWidth, settings.PaperHeight);
         }
 
         var values = info.PrintSettings;
@@ -122,6 +122,18 @@ internal sealed class MacPrintDialogService : IPrintDialogService
         values[Key("NSPrintLastPage")] = NSNumber.FromInt32(settings.LastPage);
         values[Key("NSPrintSelectionOnly")] = NSNumber.FromBoolean(settings.SelectionOnly);
     }
+
+    /// <summary>Reads a number of the print settings.</summary>
+    /// <param name="value">The value of the setting, or null when the panel did not return it.</param>
+    /// <param name="fallback">The number used when the setting is absent.</param>
+    /// <returns>The number.</returns>
+    private static int Number(NSObject? value, int fallback) => (value as NSNumber)?.Int32Value ?? fallback;
+
+    /// <summary>Reads a switch of the print settings.</summary>
+    /// <param name="value">The value of the setting, or null when the panel did not return it.</param>
+    /// <param name="fallback">The state used when the setting is absent.</param>
+    /// <returns>The state.</returns>
+    private static bool Flag(NSObject? value, bool fallback) => (value as NSNumber)?.BoolValue ?? fallback;
 
     /// <summary>Reads the values the user chose from the print info.</summary>
     /// <param name="info">The print info.</param>
@@ -134,12 +146,12 @@ internal sealed class MacPrintDialogService : IPrintDialogService
         return new MacPrintSettings
         {
             PrinterName = info.Printer?.Name ?? before.PrinterName,
-            Copies = (values[Key("NSPrintCopies")] as NSNumber)?.Int32Value ?? before.Copies,
-            Collate = (values[Key("NSPrintMustCollate")] as NSNumber)?.BoolValue ?? before.Collate,
-            AllPages = (values[Key("NSPrintAllPages")] as NSNumber)?.BoolValue ?? before.AllPages,
-            FirstPage = (values[Key("NSPrintFirstPage")] as NSNumber)?.Int32Value ?? before.FirstPage,
-            LastPage = (values[Key("NSPrintLastPage")] as NSNumber)?.Int32Value ?? before.LastPage,
-            SelectionOnly = (values[Key("NSPrintSelectionOnly")] as NSNumber)?.BoolValue ?? before.SelectionOnly,
+            Copies = Number(values[Key("NSPrintCopies")], before.Copies),
+            Collate = Flag(values[Key("NSPrintMustCollate")], before.Collate),
+            AllPages = Flag(values[Key("NSPrintAllPages")], before.AllPages),
+            FirstPage = Number(values[Key("NSPrintFirstPage")], before.FirstPage),
+            LastPage = Number(values[Key("NSPrintLastPage")], before.LastPage),
+            SelectionOnly = Flag(values[Key("NSPrintSelectionOnly")], before.SelectionOnly),
             Landscape = info.Orientation == NSPrintingOrientation.Landscape,
             PaperWidth = size.Width,
             PaperHeight = size.Height,

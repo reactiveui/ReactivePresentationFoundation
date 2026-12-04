@@ -95,7 +95,7 @@ internal sealed class MacChildViews
         }
 
         var frame = MacChildGeometry.Frame(x, y, width, height, scale, parent.Frame.Height);
-        view.Frame = new CGRect(frame.X, frame.Y, frame.Width, frame.Height);
+        view.Frame = new(frame.X, frame.Y, frame.Width, frame.Height);
     }
 
     /// <summary>Limits the visible part of a view with a mask layer.</summary>
@@ -114,7 +114,7 @@ internal sealed class MacChildViews
 
         view.WantsLayer = true;
         var mask = MacChildGeometry.Mask(x, y, width, height, scale, view.Frame.Height, view.IsFlipped);
-        var layer = new CAShapeLayer { Path = CGPath.FromRect(new CGRect(mask.X, mask.Y, mask.Width, mask.Height)) };
+        var layer = new CAShapeLayer { Path = CGPath.FromRect(new(mask.X, mask.Y, mask.Width, mask.Height)) };
         if (view.Layer is { } host)
         {
             host.Mask = layer;

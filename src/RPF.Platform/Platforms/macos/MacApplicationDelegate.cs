@@ -22,7 +22,7 @@ internal sealed class MacApplicationDelegate : NSApplicationDelegate
     /// <summary>Initializes a new instance of the <see cref="MacApplicationDelegate"/> class and starts listening for the power off notification of the workspace.</summary>
     internal MacApplicationDelegate()
     {
-        _query = new(static reason => PresentationRuntime.NotifySessionEnding(reason));
+        _query = new(PresentationRuntime.NotifySessionEnding);
         _powerOffObserver = NSWorkspace.SharedWorkspace.NotificationCenter.AddObserver(NSWorkspace.WillPowerOffNotification, _ => _query.NotePowerOff());
     }
 
@@ -31,6 +31,20 @@ internal sealed class MacApplicationDelegate : NSApplicationDelegate
 
     /// <summary>Gets the observer of the power off notification.</summary>
     internal NSObject PowerOffObserver => _powerOffObserver;
+
+    /// <summary>Handles <c>applicationDockMenu:</c>.</summary>
+    /// <param name="sender">The application.</param>
+    /// <returns>The menu of the jump list, or nil for the standard dock menu, which is what AppKit expects when the application has no list.</returns>
+    public override NSMenu ApplicationDockMenu(NSApplication sender) => DockMenu ?? null!;
+
+    /// <summary>Handles <c>applicationShouldTerminate:</c>: raises the session ending event and lets the application shut down, or stays open when a handler cancels.</summary>
+    /// <param name="sender">The application.</param>
+    /// <returns><c>NSTerminateNow</c> after the application shut down, <c>NSTerminateCancel</c> when a handler canceled the end of the session.</returns>
+    public override NSApplicationTerminateReply ApplicationShouldTerminate(NSApplication sender)
+    {
+        _ = _query.Answer(out var reply);
+        return reply == MacSessionEndQuery.TerminateNow ? NSApplicationTerminateReply.Now : NSApplicationTerminateReply.Cancel;
+    }
 
     /// <summary>Attaches the shared delegate to the application unless the host application set a delegate of its own.</summary>
     /// <returns>The attached delegate, or null when the host application has its own delegate, because then no method can be added to it.</returns>
@@ -47,17 +61,16 @@ internal sealed class MacApplicationDelegate : NSApplicationDelegate
         return _shared;
     }
 
-    /// <summary>Handles <c>applicationDockMenu:</c>.</summary>
-    /// <param name="sender">The application.</param>
-    /// <returns>The menu of the jump list, or nil for the standard dock menu, which is what AppKit expects when the application has no list.</returns>
-    public override NSMenu ApplicationDockMenu(NSApplication sender) => DockMenu ?? null!;
-
-    /// <summary>Handles <c>applicationShouldTerminate:</c>: raises the session ending event and lets the application shut down, or stays open when a handler cancels.</summary>
-    /// <param name="sender">The application.</param>
-    /// <returns><c>NSTerminateNow</c> after the application shut down, <c>NSTerminateCancel</c> when a handler canceled the end of the session.</returns>
-    public override NSApplicationTerminateReply ApplicationShouldTerminate(NSApplication sender)
+    /// <summary>Stops listening for the power off notification.</summary>
+    /// <param name="disposing">Whether managed objects are released.</param>
+    protected override void Dispose(bool disposing)
     {
-        _ = _query.Answer(out var reply);
-        return reply == MacSessionEndQuery.TerminateNow ? NSApplicationTerminateReply.Now : NSApplicationTerminateReply.Cancel;
+        if (disposing)
+        {
+            NSWorkspace.SharedWorkspace.NotificationCenter.RemoveObserver(_powerOffObserver);
+            _powerOffObserver.Dispose();
+        }
+
+        base.Dispose(disposing);
     }
 }

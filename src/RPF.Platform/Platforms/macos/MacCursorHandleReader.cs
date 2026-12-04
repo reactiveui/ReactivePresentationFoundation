@@ -33,7 +33,7 @@ internal sealed partial class MacCursorHandleReader : INativeCursorHandleReader
 
         try
         {
-            return Runtime.GetNSObject<NSCursor>(retained) is { } nsCursor && TryReadCursor(nsCursor, out width, out height, out hotspotX, out hotspotY, out bgra);
+            return Runtime.GetNSObject<NSCursor>(retained) is { } source && TryReadCursor(source, out width, out height, out hotspotX, out hotspotY, out bgra);
         }
         finally
         {
@@ -42,21 +42,21 @@ internal sealed partial class MacCursorHandleReader : INativeCursorHandleReader
     }
 
     /// <summary>Draws the image of a cursor into straight BGRA pixels.</summary>
-    /// <param name="nsCursor">The cursor.</param>
+    /// <param name="source">The cursor.</param>
     /// <param name="width">Receives the width in pixels.</param>
     /// <param name="height">Receives the height in pixels.</param>
     /// <param name="hotspotX">Receives the horizontal hot spot.</param>
     /// <param name="hotspotY">Receives the vertical hot spot.</param>
     /// <param name="bgra">Receives the pixels.</param>
     /// <returns>Whether the cursor has an image that could be drawn.</returns>
-    private static bool TryReadCursor(NSCursor nsCursor, out int width, out int height, out int hotspotX, out int hotspotY, out byte[] bgra)
+    private static bool TryReadCursor(NSCursor source, out int width, out int height, out int hotspotX, out int hotspotY, out byte[] bgra)
     {
         width = 0;
         height = 0;
         hotspotX = 0;
         hotspotY = 0;
         bgra = [];
-        var image = nsCursor.Image;
+        var image = source.Image;
         var size = image.Size;
         var pixelWidth = (int)Math.Ceiling(size.Width);
         var pixelHeight = (int)Math.Ceiling(size.Height);
@@ -70,15 +70,22 @@ internal sealed partial class MacCursorHandleReader : INativeCursorHandleReader
         try
         {
             using var space = CGColorSpace.CreateDeviceRGB();
-            using CGBitmapContext context = new(handle.AddrOfPinnedObject(), pixelWidth, pixelHeight, BitsPerComponent, pixelWidth * MacPixels.BytesPerPixel, space, CGBitmapFlags.PremultipliedFirst | CGBitmapFlags.ByteOrder32Little);
+            using CGBitmapContext context = new(
+                handle.AddrOfPinnedObject(),
+                pixelWidth,
+                pixelHeight,
+                BitsPerComponent,
+                pixelWidth * MacPixels.BytesPerPixel,
+                space,
+                CGBitmapFlags.PremultipliedFirst | CGBitmapFlags.ByteOrder32Little);
             var rect = new CGRect(0, 0, pixelWidth, pixelHeight);
-            using var cgImage = image.AsCGImage(ref rect, null, null);
-            if (cgImage is null)
+            using var rendered = image.AsCGImage(ref rect, null, null);
+            if (rendered is null)
             {
                 return false;
             }
 
-            context.DrawImage(rect, cgImage);
+            context.DrawImage(rect, rendered);
         }
         finally
         {
@@ -87,8 +94,8 @@ internal sealed partial class MacCursorHandleReader : INativeCursorHandleReader
 
         width = pixelWidth;
         height = pixelHeight;
-        hotspotX = (int)nsCursor.HotSpot.X;
-        hotspotY = (int)nsCursor.HotSpot.Y;
+        hotspotX = (int)source.HotSpot.X;
+        hotspotY = (int)source.HotSpot.Y;
         bgra = MacPixels.Unpremultiply(premultiplied);
         return true;
     }

@@ -53,7 +53,7 @@ internal sealed partial class MacWindow
             }
 
             var hotspot = MacCursorRules.Hotspot(frame);
-            cursors[index] = new NSCursor(image, new CGPoint(hotspot.X, hotspot.Y));
+            cursors[index] = new(image, new CGPoint(hotspot.X, hotspot.Y));
         }
 
         StopCustomCursor();
@@ -120,7 +120,7 @@ internal sealed partial class MacWindow
         }
 
         var delay = TimeSpan.FromMilliseconds(_customSteps.DelaysMilliseconds[_customStep]);
-        _customTimer = NSTimer.CreateScheduledTimer(delay, timer => AdvanceCustomStep(timer));
+        _customTimer = NSTimer.CreateScheduledTimer(delay, AdvanceCustomStep);
     }
 
     /// <summary>Shows the next step of the custom cursor.</summary>

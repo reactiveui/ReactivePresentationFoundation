@@ -54,7 +54,7 @@ internal sealed partial class MacWindow
         }
 
         var frame = _window.Frame;
-        _window.SetFrame(new CGRect(frame.X, frame.Y + frame.Height - size.Height, size.Width, size.Height), true);
+        _window.SetFrame(new(frame.X, frame.Y + frame.Height - size.Height, size.Width, size.Height), true);
         return true;
     }
 
@@ -72,13 +72,13 @@ internal sealed partial class MacWindow
 
         if (parent is null)
         {
-            created._window.SetFrameTopLeftPoint(new CGPoint(creation.X / scale, PrimaryScreenHeight() - (creation.Y / scale)));
+            created._window.SetFrameTopLeftPoint(new(creation.X / scale, PrimaryScreenHeight() - (creation.Y / scale)));
             return;
         }
 
         // A child is placed in the client area of its parent, whose top-left corner is the origin of the position.
         var origin = parent.ClientOrigin();
-        created._window.SetFrameTopLeftPoint(new CGPoint(origin.X + (creation.X / scale), PrimaryScreenHeight() - (origin.Y + (creation.Y / scale))));
+        created._window.SetFrameTopLeftPoint(new(origin.X + (creation.X / scale), PrimaryScreenHeight() - (origin.Y + (creation.Y / scale))));
         parent._window.AddChildWindow(created._window, NSWindowOrderingMode.Above);
     }
 }
