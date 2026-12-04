@@ -3,19 +3,18 @@
 // See the LICENSE file in the project root for full license information.
 using System.Net;
 using System.Text;
+using MS.Internal;
 
 namespace System.IO.Packaging;
 
 /// <summary>Reads an http or https location with <see cref="HttpClient"/>, as the inner request of a pack request.</summary>
 /// <remarks>
-/// The method, the headers and the basic credentials are sent. The proxy, the cache policy and the default credentials are stored
+/// The method, the headers and the basic credentials are sent, with the default user agent and the cookies of the Internet settings when the headers have none.
+/// The proxy, the cache policy and the default credentials are stored
 /// only, because the shared client has no per-request equivalent.
 /// </remarks>
 internal sealed class HttpClientWebRequest : InnerWebRequest
 {
-    /// <summary>The client that every request shares.</summary>
-    private static readonly HttpClient Client = new(new SocketsHttpHandler { UseCookies = false });
-
     /// <summary>Initializes a new instance of the <see cref="HttpClientWebRequest"/> class.</summary>
     /// <param name="requestUri">The http or https URI.</param>
     internal HttpClientWebRequest(Uri requestUri)
@@ -32,7 +31,7 @@ internal sealed class HttpClientWebRequest : InnerWebRequest
         try
         {
             using var message = CreateMessage();
-            return Check(Client.Send(message, HttpCompletionOption.ResponseHeadersRead, source.Token));
+            return Check(WebClients.Send(message, source.Token));
         }
         catch (Exception exception) when (exception is HttpRequestException or OperationCanceledException)
         {
@@ -49,7 +48,7 @@ internal sealed class HttpClientWebRequest : InnerWebRequest
         try
         {
             using var message = CreateMessage();
-            return Check(await Client.SendAsync(message, HttpCompletionOption.ResponseHeadersRead, source.Token).ConfigureAwait(false));
+            return Check(await WebClients.SendAsync(message, source.Token).ConfigureAwait(false));
         }
         catch (Exception exception) when (exception is HttpRequestException or OperationCanceledException)
         {

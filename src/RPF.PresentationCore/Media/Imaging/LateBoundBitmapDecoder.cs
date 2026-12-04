@@ -7,6 +7,7 @@ using System.Net.Cache;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Windows.Threading;
+using MS.Internal;
 
 namespace System.Windows.Media.Imaging;
 
@@ -21,9 +22,6 @@ public sealed class LateBoundBitmapDecoder : BitmapDecoder
 {
     /// <summary>The maximum encoded response size.</summary>
     private const int MaximumEncodedBytes = 32 * 1024 * 1024;
-
-    /// <summary>The shared transport, without ambient cookie storage.</summary>
-    private static readonly HttpClient Client = new(new SocketsHttpHandler { UseCookies = false });
 
     /// <summary>The host captured when the download starts.</summary>
     private readonly IImageFrameDecoder _host;
@@ -198,7 +196,7 @@ public sealed class LateBoundBitmapDecoder : BitmapDecoder
         {
             using var request = new HttpRequestMessage(HttpMethod.Get, SourceUri);
             ApplyCachePolicy(request);
-            using var response = await Client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false);
+            using var response = await WebClients.SendAsync(request).ConfigureAwait(false);
             _ = response.EnsureSuccessStatusCode();
             bytes = await ReadContentAsync(response).ConfigureAwait(false);
             if (bytes is null)

@@ -10,9 +10,6 @@ namespace System.Windows.Media;
 /// <summary>Loads color profiles from HTTP responses.</summary>
 public partial class ColorContext
 {
-    /// <summary>The shared HTTP transport without automatic cookie storage.</summary>
-    private static readonly HttpClient s_httpClient = new(new SocketsHttpHandler { UseCookies = false });
-
     /// <summary>Downloads and snapshots an HTTP color profile.</summary>
     /// <param name="uri">The original absolute profile URI.</param>
     /// <returns>The profile bytes exposed by WPF.</returns>
@@ -22,7 +19,7 @@ public partial class ColorContext
         HttpResponseMessage response;
         try
         {
-            response = s_httpClient.Send(request, HttpCompletionOption.ResponseHeadersRead);
+            response = MS.Internal.WebClients.Send(request);
         }
         catch (HttpRequestException)
         {

@@ -72,7 +72,6 @@ public sealed class CachedBitmapFormatOptionsTests
     [Test]
     [Arguments(BitmapCacheOption.OnLoad)]
     [Arguments(BitmapCacheOption.OnDemand)]
-    [Arguments(BitmapCacheOption.None)]
     public async Task ConversionAppliesToEveryCacheOptionAndClones(BitmapCacheOption option)
     {
         const string Pixel = "1 2 3";
@@ -80,6 +79,17 @@ public sealed class CachedBitmapFormatOptionsTests
         var clone = new CachedBitmap(source, BitmapCreateOptions.None, option).Clone();
         await Assert.That(clone.Format == PixelFormats.Bgr32).IsTrue();
         await Assert.That(PixelFormatTestData.Copy(clone).AsSpan(0, PixelFormatTestData.Bytes(Pixel).Length).SequenceEqual(PixelFormatTestData.Bytes(Pixel))).IsTrue();
+    }
+
+    /// <summary>The cache option None returns the source as it is, as WPF does: no format conversion happens.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task NoneKeepsTheSourceFormat()
+    {
+        const string Pixel = "1 2 3";
+        var source = PixelFormatTestData.One(PixelFormats.Bgr24, PixelFormatTestData.Bytes(Pixel));
+        var cached = new CachedBitmap(source, BitmapCreateOptions.None, BitmapCacheOption.None);
+        await Assert.That(cached.Format == PixelFormats.Bgr24).IsTrue();
     }
 
     /// <summary>The preserving options keep the format of a source that rendering cannot use.</summary>

@@ -247,6 +247,7 @@ public abstract partial class BitmapFrame
             _colorContexts = source._colorContexts;
             _decoder = source._decoder;
             _frameIndex = source._frameIndex;
+            IsColorCorrected = source.IsColorCorrected;
             _metadata = _decoder is null ? source._metadata?.Clone() : source._metadata;
             if (_decoder is not LateBoundBitmapDecoder { IsDownloading: true } pending)
             {

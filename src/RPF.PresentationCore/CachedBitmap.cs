@@ -12,16 +12,15 @@ public sealed partial class CachedBitmap : BitmapSource
     /// <summary>Initializes a new instance of the <see cref="CachedBitmap"/> class.</summary>
     /// <param name="source">The initialized bitmap to snapshot.</param>
     /// <param name="createOptions">The creation options; without PreservePixelFormat a format the renderer cannot use is converted to the closest rendering format.</param>
-    /// <param name="cacheOption">The cache mode. Every mode captures the snapshot during construction.</param>
+    /// <param name="cacheOption">The cache mode; <see cref="BitmapCacheOption.None"/> takes the source as it is, without the color profile and format conversions, as WPF does.</param>
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is null.</exception>
     /// <exception cref="InvalidOperationException">The source bitmap has not been initialized or belongs to another thread.</exception>
     public CachedBitmap(BitmapSource source, BitmapCreateOptions createOptions, BitmapCacheOption cacheOption)
     {
         ArgumentNullException.ThrowIfNull(source);
         source.VerifySnapshotInitialized();
-        _ = cacheOption;
         _source = source;
-        InitializeFrom((createOptions & BitmapCreateOptions.PreservePixelFormat) == 0 ? ToRenderingFormat(source) : source);
+        InitializeFrom(Prepare(source, createOptions, cacheOption));
     }
 
     /// <summary>Initializes a new instance of the <see cref="CachedBitmap"/> class for cloning.</summary>
@@ -78,6 +77,27 @@ public sealed partial class CachedBitmap : BitmapSource
     {
         base.GetCurrentValueAsFrozenCore(sourceFreezable);
         CopySource((CachedBitmap)sourceFreezable);
+    }
+
+    /// <summary>Applies the conversions that WPF performs when it caches a source: the embedded color profile of a decoded frame, then the closest rendering format.</summary>
+    /// <param name="source">The source bitmap.</param>
+    /// <param name="createOptions">The creation options; IgnoreColorProfile skips the profile and PreservePixelFormat skips the format conversion.</param>
+    /// <param name="cacheOption">The cache mode; None returns the source as it is.</param>
+    /// <returns>The bitmap whose pixels are cached.</returns>
+    private static BitmapSource Prepare(BitmapSource source, BitmapCreateOptions createOptions, BitmapCacheOption cacheOption)
+    {
+        if (cacheOption == BitmapCacheOption.None)
+        {
+            return source;
+        }
+
+        var current = source;
+        if (source is BitmapFrame { IsColorCorrected: false } frame && (createOptions & BitmapCreateOptions.IgnoreColorProfile) == 0)
+        {
+            current = ColorProfileConversion.Convert(source, ColorProfileConversion.FirstContext(frame.ColorContexts));
+        }
+
+        return (createOptions & BitmapCreateOptions.PreservePixelFormat) == 0 ? ToRenderingFormat(current) : current;
     }
 
     /// <summary>Retains the original bitmap after verifying its dispatcher access.</summary>

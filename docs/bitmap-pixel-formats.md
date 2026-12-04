@@ -82,8 +82,8 @@ When `DestinationPalette` is null for an indexed destination, WPF passes `WICBit
 `new CachedBitmap(source, createOptions, cacheOption)` follows WPF's `CreateCachedBitmap`:
 
 * Without `BitmapCreateOptions.PreservePixelFormat`, a source whose format is not one of the 13 rendering formats (`Indexed1/2/4/8`, `BlackWhite`, `Gray2/4/8`, `Bgr555`, `Bgr565`, `Bgr32`, `Bgra32`, `Pbgra32`) is converted to the closest rendering format: `Pbgra32` for formats with alpha, otherwise `Bgr32` (this includes `Bgr24`, `Rgb24`, `Gray16`, `Rgb48`, `Cmyk32` and the float formats). With `PreservePixelFormat` the format is kept.
-* The snapshot is taken during construction for every `BitmapCacheOption`. WPF links `BitmapCacheOption.None` to the live source; the managed cache does not, so later changes of a mutable source are not visible through a `None` cache.
-* `BitmapCreateOptions.IgnoreColorProfile` has no effect: the managed decoders never apply an embedded profile to decoded frames, so there is nothing to skip. WPF applies it for frames with a valid colour context.
+* The snapshot is taken during construction. `BitmapCacheOption.None` returns the source unchanged (no format or colour conversion), as WPF does, but it is not a live link to a mutable source.
+* `BitmapCreateOptions.IgnoreColorProfile` skips the conversion through the colour context of a `BitmapFrame`; without it the frame is converted through its first context, unless the decoder already corrected it.
 * `BitmapCreateOptions.IgnoreImageCache` has no effect because there is no image cache. WPF's observable behaviour without a cache hit is the same.
 * `BitmapCreateOptions.DelayCreation` defers decoding for `BitmapImage` until the pixels, size or format are first needed; a `CachedBitmap` built from an initialized source has nothing to defer.
 
@@ -91,7 +91,7 @@ When `DestinationPalette` is null for an indexed destination, WPF passes `WICBit
 
 `BitmapImage` crops, scales and rotates a decoded frame in WPF's order. `SourceRect` is cut first; `DecodePixelWidth` and `DecodePixelHeight` give the size of the cut before rotation (a side left at zero keeps the aspect ratio and truncates, `width = sourceWidth * decodeHeight / sourceHeight`); `Rotation` is applied last, so a 90 or 270 degree rotation swaps the scaled sides. Scaling is nearest neighbour; WPF uses the WIC scaler, so scaled pixels differ. The result is a 32-bit BGRA snapshot.
 
-`CacheOption` and `UriCachePolicy` have no observable effect: the stream or file is read completely during `EndInit` for `OnLoad` and `OnDemand` alike, so a stream may always be closed afterwards (WPF keeps reading an `OnDemand` stream). `DelayCreation` defers the read and the decode until the pixels, the size or the format are first used. `IgnoreColorProfile` and `IgnoreImageCache` have no effect, for the reasons given for `CachedBitmap`. `DownloadCompleted` and `DecodeFailed` for HTTP sources are raised on the dispatcher of the bitmap, as covered by the download tests.
+`CacheOption` and `UriCachePolicy` have no observable effect: the stream or file is read completely during `EndInit` for `OnLoad` and `OnDemand` alike, so a stream may always be closed afterwards (WPF keeps reading an `OnDemand` stream). `DelayCreation` defers the read and the decode until the pixels, the size or the format are first used. `IgnoreColorProfile` skips the conversion through the embedded profile (see bitmap-decoder-options.md).  `IgnoreImageCache` has no effect on `CachedBitmap` because it has no image cache. `DownloadCompleted` and `DecodeFailed` for HTTP sources are raised on the dispatcher of the bitmap, as covered by the download tests.
 
 ## Colour-converted bitmaps
 
@@ -101,6 +101,8 @@ When `DestinationPalette` is null for an indexed destination, WPF passes `WICBit
 
 * The managed conversion tables for the added formats come from the formulas above, not from WIC; rounding at the last bit may differ from Windows for `Bgr555`, `Bgr565`, `Bgr101010`, `Cmyk32`, `Gray16` from colour, the float formats and `Prgba64`.
 * The median cut palette differs from WIC's.
-* `CachedBitmap` with `BitmapCacheOption.None` is a snapshot, not a live link.
-* No colour profile is applied when a frame is cached; `IgnoreColorProfile` is therefore a no-op.
+* `CachedBitmap` with `BitmapCacheOption.None` returns the source, but it is not a live link to a mutable source.
+* The embedded colour profile is applied with the managed ICC pipeline, so pixels may differ from WIC in the last bit.
 * No Windows comparison has been run for any of the above, so the corresponding entries of `missing-api-by-assembly.md` stay.
+
+Verified on Linux. Not verified on Windows or macOS.

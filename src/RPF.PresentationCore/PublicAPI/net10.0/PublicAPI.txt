@@ -339,6 +339,13 @@ namespace RPF.Presentation
     {
         System.Windows.Media.Visual? CreateFocusVisual() { }
     }
+    public interface IInternetSettingsProvider
+    {
+        string? UserAgent { get; }
+        string? GetCookie(System.Uri uri) { }
+        int MapUrlToZone(System.Uri uri) { }
+        bool SetCookie(System.Uri uri, string cookieData, string? p3pHeader) { }
+    }
     public interface INativeDragProgress
     {
         void Cancelled() { }
@@ -382,6 +389,10 @@ namespace RPF.Presentation
         {
             public System.Windows.Rect GetCurrentRectangle() { }
         }
+    }
+    public static class InternetSettings
+    {
+        public static RPF.Presentation.IInternetSettingsProvider? Provider { get; set; }
     }
     public static class NativeDragDropHost
     {

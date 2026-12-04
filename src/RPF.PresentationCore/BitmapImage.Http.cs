@@ -5,6 +5,7 @@ using System.Net;
 using System.Net.Cache;
 using System.Net.Http;
 using System.Windows.Threading;
+using MS.Internal;
 
 namespace System.Windows.Media.Imaging;
 
@@ -77,7 +78,7 @@ public sealed partial class BitmapImage
             try
             {
                 IImageDecoder decoder = ImageServices.Decoder;
-                BitmapSource decoded = decoder is IImageDecoderWithOptions withOptions ? withOptions.Decode(bytes!, _createOptions) : decoder.Decode(bytes!);
+                BitmapSource decoded = FinishDecoded(decoder is IImageDecoderWithOptions withOptions ? withOptions.Decode(bytes!, _createOptions) : decoder.Decode(bytes!), bytes!);
                 InstallDownloadedSnapshot(decoded);
             }
             catch (Exception exception) when (exception is ArgumentException or InvalidOperationException or InvalidDataException or NotSupportedException or FormatException)
@@ -129,9 +130,6 @@ public sealed partial class BitmapImage
     /// <summary>Shares the response between a bitmap and its live clones.</summary>
     private sealed class HttpBitmapDownload
     {
-        /// <summary>The shared HTTP transport.</summary>
-        private static readonly HttpClient Client = new(new SocketsHttpHandler { UseCookies = false });
-
         /// <summary>The dispatcher that owns the bitmaps.</summary>
         private readonly Dispatcher _dispatcher;
 
@@ -230,7 +228,7 @@ public sealed partial class BitmapImage
             try
             {
                 using var request = BitmapRequestPolicy.CreateRequest(_uri, _policy);
-                using var response = await Client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false);
+                using var response = await WebClients.SendAsync(request).ConfigureAwait(false);
                 _ = response.EnsureSuccessStatusCode();
                 await using var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
                 await using var output = new MemoryStream();

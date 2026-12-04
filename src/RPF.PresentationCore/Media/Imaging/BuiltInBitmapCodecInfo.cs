@@ -39,7 +39,7 @@ internal sealed class BuiltInBitmapCodecInfo : BitmapCodecInfo
         BitmapContainerFormat.Png => ".png",
         BitmapContainerFormat.Bmp => ".bmp,.dib,.rle",
         BitmapContainerFormat.Gif => ".gif",
-        BitmapContainerFormat.Jpeg => ".jpg,.jpeg,.jpe,.jfif",
+        BitmapContainerFormat.Jpeg => ".jpg,.jpeg,.jpe,.jfif,.exif",
         BitmapContainerFormat.Tiff => ".tiff,.tif",
         BitmapContainerFormat.Icon => ".ico,.icon",
         _ => ".wdp,.jxr",
@@ -57,7 +57,7 @@ internal sealed class BuiltInBitmapCodecInfo : BitmapCodecInfo
         BitmapContainerFormat.Jpeg => "image/jpeg",
         BitmapContainerFormat.Tiff => "image/tiff",
         BitmapContainerFormat.Icon => "image/x-icon",
-        _ => "image/vnd.ms-photo",
+        _ => "image/vndms-photo",
     };
 
     /// <inheritdoc/>

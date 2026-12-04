@@ -19,7 +19,7 @@ public abstract partial class BitmapDecoder
     internal static BitmapDecoder CreateSnapshot(byte[] bytes, IImageFrameDecoder host, BitmapCreateOptions options, BitmapCacheOption cacheOption, Uri? sourceUri, bool originalWritable)
     {
         ValidateOnLoad(bytes, host, cacheOption);
-        var container = new DecodedContainer(bytes, host, options, sourceUri, originalWritable);
+        var container = new DecodedContainer(bytes, host, options, cacheOption, sourceUri, originalWritable);
         var result = CreateDecoder(container);
         result.Initialize(options, cacheOption);
         return result;
@@ -122,7 +122,7 @@ public abstract partial class BitmapDecoder
         }
 
         ValidateOnLoad(bytes, host, cacheOption);
-        return new(bytes, host, options, sourceUri, originalWritable);
+        return new(bytes, host, options, cacheOption, sourceUri, originalWritable);
     }
 
     /// <summary>Runs the optional host validation required by the OnLoad cache option.</summary>
@@ -163,9 +163,10 @@ public abstract partial class BitmapDecoder
     /// <param name="bytes">The owned encoded image bytes.</param>
     /// <param name="host">The captured frame decoder.</param>
     /// <param name="options">The creation options.</param>
+    /// <param name="cacheOption">The cache option; <see cref="BitmapCacheOption.None"/> leaves the frame pixels as the codec produces them.</param>
     /// <param name="sourceUri">The optional source file URI.</param>
     /// <param name="originalWritable">Whether the original stream was writable.</param>
-    internal sealed class DecodedContainer(byte[] bytes, IImageFrameDecoder host, BitmapCreateOptions options, Uri? sourceUri, bool originalWritable)
+    internal sealed class DecodedContainer(byte[] bytes, IImageFrameDecoder host, BitmapCreateOptions options, BitmapCacheOption cacheOption, Uri? sourceUri, bool originalWritable)
     {
         /// <summary>The completed frame collection.</summary>
         private ReadOnlyCollection<BitmapFrame>? _frames;
@@ -355,7 +356,7 @@ public abstract partial class BitmapDecoder
                 return _frames;
             }
 
-            var snapshots = host.DecodeFrames(bytes, options);
+            var snapshots = DecodeHostFrames();
             if (snapshots.Count == 0)
             {
                 throw new FormatException("The bitmap container does not contain any frames.");
@@ -372,18 +373,76 @@ public abstract partial class BitmapDecoder
                 }
 
                 var root = i < metadataRoots.Count ? metadataRoots[i] : null;
-                var frame = BitmapFrame.CreateDecoded(
-                    snapshot,
-                    owner,
-                    i,
-                    root is null ? null : BitmapMetadata.CreateDecoded(root),
-                    EmbeddedColorProfiles.Read(bytes, Format, i, root));
+                var contexts = EmbeddedColorProfiles.Read(bytes, Format, i, root);
+                var corrected = ApplyColorProfile(ref snapshot, contexts);
+                var frame = BitmapFrame.CreateDecoded(snapshot, owner, i, root is null ? null : BitmapMetadata.CreateDecoded(root), contexts);
+                frame.IsColorCorrected = corrected;
                 frame.Freeze();
                 frames[i] = frame;
             }
 
             _frames = Array.AsReadOnly(frames);
             return _frames;
+        }
+
+        /// <summary>Gets the color contexts of the container: WIC answers for JPEG and TIFF, where the profile of the first frame is the profile of the container.</summary>
+        /// <param name="owner">The decoder that owns the frames.</param>
+        /// <returns>The contexts, null when the container has none, and <see cref="NotSupportedException"/> is thrown for a container whose codec does not report them.</returns>
+        internal ReadOnlyCollection<ColorContext>? GetDecoderColorContexts(BitmapDecoder owner)
+        {
+            if (HasKnownOptionalValues)
+            {
+                return null;
+            }
+
+            if (Format is not (BitmapContainerFormat.Jpeg or BitmapContainerFormat.Tiff))
+            {
+                throw new NotSupportedException($"BitmapDecoder {nameof(BitmapDecoder.ColorContexts)} is not available from the registered image snapshot host.");
+            }
+
+            return GetFrames(owner)[0].ColorContexts;
+        }
+
+        /// <summary>Decodes the frames with the host, and gives a failure the exception that WPF throws for the same data.</summary>
+        /// <returns>The frames.</returns>
+        private IReadOnlyList<BitmapSource> DecodeHostFrames()
+        {
+            if (bytes.Length == 0)
+            {
+                throw ImagingFailures.NoComponent();
+            }
+
+            try
+            {
+                return host.DecodeFrames(bytes, options);
+            }
+            catch (Exception failure) when (ImagingFailures.IsMappable(failure))
+            {
+                var mapped = ImagingFailures.FromDecodeFailure(failure, Format);
+                if (ReferenceEquals(mapped, failure))
+                {
+                    throw;
+                }
+
+                throw mapped;
+            }
+        }
+
+        /// <summary>Converts the pixels of a frame through its embedded profile when the options of the decoder ask for it.</summary>
+        /// <param name="snapshot">The frame pixels; replaced by the converted pixels.</param>
+        /// <param name="contexts">The color contexts of the frame.</param>
+        /// <returns>Whether the pixels were converted.</returns>
+        private bool ApplyColorProfile(ref BitmapSource snapshot, ReadOnlyCollection<ColorContext>? contexts)
+        {
+            if ((options & BitmapCreateOptions.IgnoreColorProfile) != 0 || cacheOption == BitmapCacheOption.None)
+            {
+                return false;
+            }
+
+            var converted = ColorProfileConversion.Convert(snapshot, ColorProfileConversion.FirstContext(contexts));
+            var changed = !ReferenceEquals(converted, snapshot);
+            snapshot = converted;
+            return changed;
         }
 
         /// <summary>Creates the writer of the container metadata of a GIF file.</summary>

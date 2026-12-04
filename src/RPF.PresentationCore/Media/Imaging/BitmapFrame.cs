@@ -26,6 +26,9 @@ public abstract partial class BitmapFrame : BitmapSource, IUriContext
     /// <summary>Gets the frame's thumbnail, when present.</summary>
     public abstract BitmapSource? Thumbnail { get; }
 
+    /// <summary>Gets or sets whether the pixels of the frame were already converted through the embedded color profile, so that a cached bitmap built from it does not convert them again.</summary>
+    internal bool IsColorCorrected { get; set; }
+
     /// <summary>Creates the first bitmap frame from a stream.</summary>
     /// <param name="bitmapStream">The caller-owned image stream.</param>
     /// <returns>The first decoded frame.</returns>

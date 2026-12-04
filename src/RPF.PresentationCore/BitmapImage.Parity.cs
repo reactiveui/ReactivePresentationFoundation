@@ -175,7 +175,8 @@ public sealed partial class BitmapImage : IUriContext
     private void InitializeDecoded(BitmapSource decoded)
     {
         var transformed = BitmapDecodeTransform.Apply(decoded, SourceRect, Rotation, DecodePixelWidth, DecodePixelHeight);
-        InitializeFrom(transformed);
+        var formatted = ReferenceEquals(transformed, decoded) ? transformed : ToOpaqueRenderingFormat(transformed);
+        InitializeFrom(formatted);
         if (!ReferenceEquals(transformed, decoded) || (_createOptions & BitmapCreateOptions.PreservePixelFormat) == 0)
         {
             return;

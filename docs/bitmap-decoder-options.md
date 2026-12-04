@@ -14,10 +14,10 @@ The Skia host also decodes classic TIFF files containing uncompressed, chunky 8-
 
 Not implemented (the WPF sources do not decide them, or they depend on the host):
 
-- The exceptions WPF gives for empty, truncated and unknown data come from the native WIC error codes (`WINCODEC_ERR_COMPONENTNOTFOUND`, `WINCODEC_ERR_BADHEADER`) that the managed sources only forward. RPF keeps what the host throws.
-- `BitmapCacheOption.None` has no observable effect because decoded frames are always independent snapshots.
+- Empty, truncated, unknown and closed-stream input give the exceptions of the WIC error codes: empty or unrecognised data is a `NotSupportedException` (`WINCODEC_ERR_COMPONENTNOTFOUND`), damaged data of a known container a `FileFormatException`, a closed stream an `ObjectDisposedException`. The mapping of the other `WINCODEC_ERR_*` codes follows the documented meaning of each code, because `HRESULT.cs` is not part of the WPF sources that RPF is ported from; it is unverified against Windows.
+- `BitmapCacheOption.None` for a `BitmapDecoder` skips the colour conversion of the frames; the frames are still independent snapshots.
 - `BitmapCreateOptions.PreservePixelFormat` is applied by the host decoder (covered by the Skia decoder tests); `IgnoreImageCache` removes the image cache entry of the URI (see "Image cache" below).
-- `IgnoreColorProfile` only controls whether WPF converts the pixels with the embedded profile. RPF never applies the profile while decoding, so the option changes nothing. `BitmapFrame.ColorContexts` is not affected by it, as in WPF (`BitmapFrameDecode.ColorContexts` reads the codec regardless of the options).
+- `IgnoreColorProfile` skips the conversion of the pixels through the embedded profile, as in WPF (see "Colour profiles" below). `BitmapFrame.ColorContexts` is not affected by it, as in WPF.
 
 ## Stream lifetime
 
@@ -45,7 +45,7 @@ The PNG `iCCP` chunk is also exposed as the metadata items `/iCCP/ProfileName` a
 
 ## CachedBitmap
 
-`CachedBitmap(source, createOptions, cacheOption)` takes a snapshot of the pixels of an initialized source at construction. In WPF (`CachedBitmap.cs`) the two options are stored, `IsSourceCached` is derived from the cache option, clones of an `OnDemand` cache become `OnLoad`, and a `BitmapFrame` source is cached through the codec with the creation options. RPF frames and snapshots are always independent copies, so none of these has an observable effect on the public surface and the options are accepted and ignored. Pixel format and color conversion with the creation options (`IgnoreColorProfile`, `PreservePixelFormat`) depend on the decoder host and are not applied by the cache.
+`CachedBitmap(source, createOptions, cacheOption)` takes a snapshot of the pixels of an initialized source at construction. In WPF (`CachedBitmap.cs`) the two options are stored, `IsSourceCached` is derived from the cache option, clones of an `OnDemand` cache become `OnLoad`, and a `BitmapFrame` source is cached through the codec with the creation options. RPF frames and snapshots are always independent copies, so none of these has an observable effect on the public surface and the options are accepted and ignored. The options act as in WPF: `None` returns the source as it is, any other option converts a `BitmapFrame` that was not colour corrected by its decoder through its first colour context (unless `IgnoreColorProfile`), then converts to the closest rendering format unless `PreservePixelFormat`. A `None` cache is a snapshot, not a live link.
 
 ## Image cache
 
@@ -55,10 +55,16 @@ The PNG `iCCP` chunk is also exposed as the metadata items `/iCCP/ProfileName` a
 
 `BitmapImage.UriCachePolicy` is applied to the HTTP request of a download as request cache directives: `BypassCache` and `Reload` send `Cache-Control: no-cache` and `Pragma: no-cache`, `NoCacheNoStore` adds `no-store`, `Revalidate` and the HTTP `Refresh` level send `max-age=0`, and `HttpRequestCachePolicy` sends its `MaxAge`, `MinFresh` and `MaxStale`. `CacheOnly` fails the download with a `WebException` (`CacheEntryNotFound`) because RPF keeps no download cache. An intermediate HTTP cache decides what it does with the directives.
 
-`BitmapCacheOption` is not implemented beyond what was there: the bytes are read and the pixels are decoded when `EndInit` runs for every option, so `OnDemand` and `Default` do not defer decoding and `None` keeps the decoded snapshot like the others.
+`BitmapCacheOption` does not defer decoding: the bytes are read and the pixels are decoded when `EndInit` runs for every option, so `OnDemand` and `Default` are not lazy (open).
 
 ## Damaged data in a BitmapImage
 
 `BitmapImage` reports damaged data of a known container format through `BitmapSource.DecodeFailed` and shows a one pixel transparent image, as WPF does, instead of throwing from `EndInit` (unless the cache option is `None`); `Image.ImageFailed` follows from it. Data of no known format still throws. See [small-parity-fixes.md](small-parity-fixes.md).
+
+## Colour profiles
+
+`BitmapImage` converts the decoded pixels through the profile embedded in the image (JPEG, PNG, TIFF) to the standard profile of the closest rendering format, as `FinalizeCreation` does, unless `IgnoreColorProfile` is set. `BitmapDecoder` does the same for its frames unless the options carry `IgnoreColorProfile` or the cache option is `None`; such a frame is marked colour corrected so that a `CachedBitmap` of it does not convert twice. A profile that cannot convert (a bad header, a space that does not fit the pixels) leaves the pixels as they are, as WPF does. `BitmapDecoder.ColorContexts` returns the contexts of the first frame for JPEG and TIFF, null for BMP, ICO, PNG and GIF, and throws `NotSupportedException` for other containers (WMP is open). The conversion is done by the managed `ColorConvertedBitmap`, so the pixels can differ from WIC in the last bit.
+
+An opaque colour JPEG or true colour PNG without a `tRNS` chunk gives `Bgr32` instead of `Bgra32`, as the WIC decoders do, unless `PreservePixelFormat` is set. Other formats keep the format of the host snapshot.
 
 Verified on Linux. Not verified on Windows or macOS.

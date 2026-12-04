@@ -3,61 +3,29 @@
 // See the LICENSE file in the project root for full license information.
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationCore/MS/internal/WpfWebRequestHelper.cs, AppModel/CookieHandler.cs and AppModel/DefaultCredentialsZonePolicy.cs.
 using System.Net;
-using System.Net.Sockets;
 
 namespace System.Windows.Documents;
 
 /// <summary>Creates the HTTP requests of document sources as WPF does: with a default user agent, the cookies of the application and the response cookies stored back.</summary>
 /// <remarks>
-/// WPF reads and writes the cookies of the Windows internet settings (WinInet) and takes its default user agent from urlmon;
-/// RPF uses the in-process cookie store of <see cref="Application.GetCookie"/> and <see cref="Application.SetCookie"/> and its own default user agent.
-/// WPF sends the default network credentials only to hosts of the local machine, intranet and trusted zones, which Windows maps with
-/// IInternetSecurityManager. RPF sends them only on Windows, and only to the literal addresses of the local machine and of private networks;
-/// no other host is mapped to a zone, so no other host receives them unless the compatibility switch below is set.
+/// The user agent, the cookies and the zone mapping come from <see cref="MS.Internal.WebSettings"/> and <see cref="MS.Internal.DefaultCredentialsZonePolicy"/>: on Windows the
+/// registered Internet settings provider reads and writes the cookies of WinInet, takes the default user agent from urlmon and maps hosts to zones with
+/// IInternetSecurityManager; elsewhere the in-process cookie store of <see cref="Application.GetCookie"/> and <see cref="Application.SetCookie"/> and a fixed user agent
+/// are used and the default credentials go only to literal local and private addresses on Windows.
 /// </remarks>
 internal static class XpsWebRequestHelper
 {
     /// <summary>The compatibility switch that sends the default credentials to every host.</summary>
-    internal const string DoNotApplyZoneCheckSwitch = "Switch.System.Windows.Net.DoNotApplyZoneCheckForDefaultCredentials";
-
-    /// <summary>The user agent of requests when the host has not set one.</summary>
-    private const string FallbackUserAgent = "Mozilla/4.0 (compatible; MSIE 8.0; RPF)";
+    internal const string DoNotApplyZoneCheckSwitch = MS.Internal.DefaultCredentialsZonePolicy.DoNotApplyZoneCheckSwitch;
 
     /// <summary>The cookie header name that carries stored response cookies.</summary>
     private const string SetCookieHeader = "Set-Cookie";
 
-    /// <summary>The first octet of the 10.0.0.0/8 private range.</summary>
-    private const byte PrivateTenFirstOctet = 10;
-
-    /// <summary>The first octet of the 172.16.0.0/12 private range.</summary>
-    private const byte PrivateOneSevenTwoFirstOctet = 172;
-
-    /// <summary>The first octet of the 192.168.0.0/16 private range.</summary>
-    private const byte PrivateOneNineTwoFirstOctet = 192;
-
-    /// <summary>The second octet of the 192.168.0.0/16 private range.</summary>
-    private const byte PrivateOneNineTwoSecondOctet = 168;
-
-    /// <summary>The lowest second octet of the 172.16.0.0/12 private range.</summary>
-    private const byte PrivateOneSevenTwoLowSecondOctet = 16;
-
-    /// <summary>The highest second octet of the 172.16.0.0/12 private range.</summary>
-    private const byte PrivateOneSevenTwoHighSecondOctet = 31;
-
-    /// <summary>The first octet of the 169.254.0.0/16 link-local range.</summary>
-    private const byte LinkLocalFirstOctet = 169;
-
-    /// <summary>The second octet of the 169.254.0.0/16 link-local range.</summary>
-    private const byte LinkLocalSecondOctet = 254;
-
-    /// <summary>The user agent the host chose, or null for the default.</summary>
-    private static string? _defaultUserAgent;
-
     /// <summary>Gets or sets the user agent that requests carry when they have none.</summary>
     internal static string DefaultUserAgent
     {
-        get => _defaultUserAgent ?? FallbackUserAgent;
-        set => _defaultUserAgent = value;
+        get => MS.Internal.WebSettings.DefaultUserAgent;
+        set => MS.Internal.WebSettings.DefaultUserAgent = value;
     }
 
     /// <summary>Creates a web request for an HTTP or HTTPS source and prepares it as WPF does.</summary>
@@ -106,41 +74,13 @@ internal static class XpsWebRequestHelper
     /// <param name="uri">The request URI.</param>
     /// <param name="isWindows">Whether the platform maps hosts to security zones; only then are credentials sent.</param>
     /// <returns>Whether the request may use the default credentials.</returns>
-    internal static bool ShouldSendDefaultCredentials(Uri uri, bool isWindows) =>
-        isWindows && IPAddress.TryParse(uri.IdnHost, out IPAddress? address) && IsNonRoutable(address);
-
-    /// <summary>Checks for the addresses that never leave the local machine or the private network.</summary>
-    /// <param name="address">The literal address of the host.</param>
-    /// <returns>Whether the address is loopback, private or link-local.</returns>
-    private static bool IsNonRoutable(IPAddress address)
-    {
-        if (IPAddress.IsLoopback(address))
-        {
-            return true;
-        }
-
-        return address.AddressFamily == AddressFamily.InterNetworkV6
-            ? address.IsIPv6LinkLocal || address.IsIPv6SiteLocal || address.IsIPv6UniqueLocal
-            : IsPrivateIPv4(address.GetAddressBytes());
-    }
-
-    /// <summary>Checks the private and link-local IPv4 ranges.</summary>
-    /// <param name="octets">The four octets of the address.</param>
-    /// <returns>Whether the address is in 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 or 169.254.0.0/16.</returns>
-    private static bool IsPrivateIPv4(byte[] octets) => octets[0] switch
-    {
-        PrivateTenFirstOctet => true,
-        PrivateOneSevenTwoFirstOctet => octets[1] is >= PrivateOneSevenTwoLowSecondOctet and <= PrivateOneSevenTwoHighSecondOctet,
-        PrivateOneNineTwoFirstOctet => octets[1] == PrivateOneNineTwoSecondOctet,
-        LinkLocalFirstOctet => octets[1] == LinkLocalSecondOctet,
-        _ => false,
-    };
+    internal static bool ShouldSendDefaultCredentials(Uri uri, bool isWindows) => MS.Internal.DefaultCredentialsZonePolicy.ShouldSend(uri, isWindows);
 
     /// <summary>Adds the stored cookies of the application to a request; a failure to read them does not fail the request.</summary>
     /// <param name="request">The request.</param>
     private static void AttachCookies(HttpWebRequest request)
     {
-        string? cookies = Application.GetCookie(request.RequestUri);
+        string? cookies = MS.Internal.WebSettings.GetCookie(request.RequestUri);
         if (string.IsNullOrEmpty(cookies))
         {
             return;
@@ -176,7 +116,7 @@ internal static class XpsWebRequestHelper
         {
             try
             {
-                Application.SetCookie(httpResponse.ResponseUri, cookie);
+                _ = MS.Internal.WebSettings.SetCookie(httpResponse.ResponseUri, cookie, httpResponse.Headers["P3P"]);
             }
             catch (CookieException)
             {

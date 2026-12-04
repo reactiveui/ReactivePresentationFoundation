@@ -66,7 +66,7 @@ public sealed class ImageFailedTests
         await Assert.That(result.PixelWidth).IsEqualTo(1);
     }
 
-    /// <summary>Verifies data that no known format holds is not recovered from: EndInit throws.</summary>
+    /// <summary>Verifies data that no known format holds is not recovered from: EndInit throws the exception of an unknown component, as WPF does.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task UnknownDataStillThrows()
@@ -85,7 +85,7 @@ public sealed class ImageFailedTests
                     image.EndInit();
                     return false;
                 }
-                catch (InvalidDataException)
+                catch (NotSupportedException)
                 {
                     return true;
                 }

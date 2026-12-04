@@ -16,6 +16,9 @@ public sealed partial class BitmapImage
     /// <summary>Stores the failure of the last decode that was recovered from, until it is reported.</summary>
     private Exception? _decodeFailure;
 
+    /// <summary>Whether the decoded image is a color image whose WIC pixels have no alpha, so that WPF converts it to <c>Bgr32</c>.</summary>
+    private bool _opaqueColor;
+
     /// <summary>Decodes encoded data. Data that a known container format holds but that cannot be decoded gives an empty image, and the failure is reported when the image is ready.</summary>
     /// <param name="bytes">The encoded image.</param>
     /// <returns>The decoded image, or a one pixel image when the data cannot be decoded.</returns>
@@ -25,16 +28,59 @@ public sealed partial class BitmapImage
     /// </remarks>
     private BitmapSource DecodeBytes(byte[] bytes)
     {
+        if (bytes.Length == 0)
+        {
+            throw ImagingFailures.NoComponent();
+        }
+
         IImageDecoder decoder = ImageServices.Decoder;
         try
         {
-            return decoder is IImageDecoderWithOptions withOptions ? withOptions.Decode(bytes, _createOptions) : decoder.Decode(bytes);
+            return FinishDecoded(decoder is IImageDecoderWithOptions withOptions ? withOptions.Decode(bytes, _createOptions) : decoder.Decode(bytes), bytes);
         }
         catch (Exception failure) when (IsRecoverableDecodeFailure(bytes, failure))
         {
             _decodeFailure = failure;
             return Create(1, 1, PlaceholderDpi, PlaceholderDpi, PixelFormats.Pbgra32, null, new byte[PlaceholderStride], PlaceholderStride);
         }
+        catch (Exception failure) when (ImagingFailures.IsMappable(failure))
+        {
+            var mapped = ImagingFailures.FromDecodeFailure(failure, BitmapContainers.Detect(bytes));
+            if (ReferenceEquals(mapped, failure))
+            {
+                throw;
+            }
+
+            throw mapped;
+        }
+    }
+
+    /// <summary>Converts the decoded image through its embedded color profile unless <see cref="BitmapCreateOptions.IgnoreColorProfile"/> is set.</summary>
+    /// <param name="decoded">The decoded image.</param>
+    /// <param name="bytes">The encoded image.</param>
+    /// <returns>The image whose pixels are in the profile of the rendering format.</returns>
+    private BitmapSource FinishDecoded(BitmapSource decoded, byte[] bytes)
+    {
+        _opaqueColor = OpaqueImageProbe.IsOpaqueColor(bytes);
+        var converted = (_createOptions & BitmapCreateOptions.IgnoreColorProfile) != 0
+            ? decoded
+            : ColorProfileConversion.Convert(decoded, ColorProfileConversion.ReadFirstContext(bytes));
+        return ToOpaqueRenderingFormat(converted);
+    }
+
+    /// <summary>Converts the pixels of an opaque color image to <c>Bgr32</c>, the closest rendering format of the <c>Bgr24</c> that WIC decodes, unless the pixel format is to be preserved.</summary>
+    /// <param name="image">The decoded or transformed image.</param>
+    /// <returns>The image in <c>Bgr32</c>, or <paramref name="image"/> when it is not an opaque color image, is not in <c>Bgra32</c> or must keep its format.</returns>
+    private BitmapSource ToOpaqueRenderingFormat(BitmapSource image)
+    {
+        if (!_opaqueColor || (_createOptions & BitmapCreateOptions.PreservePixelFormat) != 0 || !((RPF.Presentation.IBgraBitmapPixels)image).HasBgra32Pixels || image.Format != PixelFormats.Bgra32)
+        {
+            return image;
+        }
+
+        var converted = new FormatConvertedBitmap(image, PixelFormats.Bgr32, null, 0);
+        converted.Freeze();
+        return converted;
     }
 
     /// <summary>Reports the failure of the last decode that was recovered from.</summary>

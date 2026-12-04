@@ -12,5 +12,6 @@ public static class WindowsWpfBootstrap
     {
         PlatformWpfBootstrap.Initialize(new WindowsNativeWindowBackend());
         RPF.Platform.Windows.Shell.WindowsShellIntegration.Install();
+        WindowsInternetSettings.Install();
     }
 }

@@ -23,9 +23,6 @@ public partial class Application
     /// <summary>The marker that separates an assembly name from a resource path in a pack URI.</summary>
     private const string ComponentMarker = ";component/";
 
-    /// <summary>The in-process cookie store.</summary>
-    private static readonly CookieContainer Cookies = new();
-
     /// <summary>The client used for remote streams.</summary>
     private static readonly HttpClient RemoteClient = new();
 
@@ -220,24 +217,23 @@ public partial class Application
         return new(response.Content.ReadAsStream(), response.Content.Headers.ContentType?.ToString() ?? DefaultContentType);
     }
 
-    /// <summary>Gets the cookie header for a URI from the in-process cookie store.</summary>
+    /// <summary>Gets the cookie header for a URI from the Internet settings of Windows (WinInet), or from the in-process cookie store where there is no such provider.</summary>
     /// <param name="uri">The absolute URI.</param>
     /// <returns>The cookie string, or null when none is stored.</returns>
     public static string GetCookie(Uri uri)
     {
         ArgumentNullException.ThrowIfNull(uri);
-        var header = Cookies.GetCookieHeader(uri);
-        return header.Length == 0 ? null : header;
+        return MS.Internal.WebSettings.GetCookie(uri);
     }
 
-    /// <summary>Stores a cookie for a URI in the in-process cookie store.</summary>
+    /// <summary>Stores a cookie for a URI in the Internet settings of Windows (WinInet), or in the in-process cookie store where there is no such provider.</summary>
     /// <param name="uri">The absolute URI.</param>
     /// <param name="value">The cookie string.</param>
     public static void SetCookie(Uri uri, string value)
     {
         ArgumentNullException.ThrowIfNull(uri);
         ArgumentNullException.ThrowIfNull(value);
-        Cookies.SetCookies(uri, value);
+        _ = MS.Internal.WebSettings.SetCookie(uri, value, null);
     }
 
     /// <summary>Forwards a fragment navigation to the application when the host is its navigation window.</summary>

@@ -15,8 +15,8 @@ namespace System.Windows.Media.Imaging;
 /// HTTP and HTTPS URIs produce an asynchronous late-bound decoder. WPF source-stream lifetime rules
 /// (a closed stream is tolerated) and URI decoder caching are not implemented.
 /// GIF container metadata and the metadata of JPEG, TIFF, PNG and GIF frames are read from the encoded bytes (see docs/bitmap-metadata-queries.md).
-/// Decoder-level color contexts, global palettes, previews and thumbnails
-/// require host capabilities that are not yet available and report <see cref="NotSupportedException"/>.
+/// Decoder-level color contexts are the embedded profile of the first frame for JPEG and TIFF and absent for BMP, GIF, ICO and PNG; global previews and thumbnails
+/// of the other containers require host capabilities that are not yet available and report <see cref="NotSupportedException"/>.
 /// </remarks>
 public abstract partial class BitmapDecoder : DispatcherObject
 {
@@ -116,7 +116,7 @@ public abstract partial class BitmapDecoder : DispatcherObject
     public virtual BitmapCodecInfo CodecInfo => GetContainer().CodecInfo ?? GetUnavailableValue<BitmapCodecInfo>(nameof(CodecInfo));
 
     /// <summary>Gets the color contexts embedded in the container.</summary>
-    public virtual ReadOnlyCollection<ColorContext>? ColorContexts => GetContainer().HasKnownOptionalValues ? null : GetUnavailableValue<ReadOnlyCollection<ColorContext>>(nameof(ColorContexts));
+    public virtual ReadOnlyCollection<ColorContext>? ColorContexts => GetContainer().GetDecoderColorContexts(this);
 
     /// <summary>Gets the frozen frames in container order.</summary>
     public virtual ReadOnlyCollection<BitmapFrame> Frames => GetContainer().GetFrames(this);
