@@ -98,8 +98,21 @@ internal sealed class PrintDialogWindow
     /// <summary>The button that takes the choices and keeps the dialog open.</summary>
     private readonly Button _apply = new() { Name = "ApplyButton", Content = "Apply", MinWidth = ButtonWidth, Margin = new(Spacing, 0, 0, 0) };
 
+    /// <summary>The button that opens the page with the options the printer supports.</summary>
+    private readonly Button _properties = new()
+    {
+        Name = "PropertiesButton",
+        Content = "Properties...",
+        MinWidth = ButtonWidth,
+        Margin = new(0, Spacing, 0, 0),
+        HorizontalAlignment = HorizontalAlignment.Left,
+    };
+
     /// <summary>Stores the print queue of the selected printer; null when there is none or it cannot be opened.</summary>
     private PrintQueue? _queue;
+
+    /// <summary>Stores the options the user chose on the properties page for the selected printer; null while there are none.</summary>
+    private List<PrintDialogFeature>? _features;
 
     /// <summary>Stores whether the choices were taken.</summary>
     private bool _isApplied;
@@ -126,6 +139,7 @@ internal sealed class PrintDialogWindow
         FitWindow(content);
         _printers.SelectionChanged += (_, _) => SelectPrinter();
         _pageRange.TextChanged += (_, _) => _userPages.IsChecked = _userPages.IsEnabled;
+        _properties.Click += (_, _) => OpenProperties();
         _print.Click += (_, _) => Print();
         _apply.Click += (_, _) => _isApplied |= Accept();
         _cancel.Click += (_, _) => _window.DialogResult = false;
@@ -244,7 +258,7 @@ internal sealed class PrintDialogWindow
         buttons.HorizontalAlignment = HorizontalAlignment.Right;
         buttons.Margin = new(0, Spacing, 0, 0);
         var content = Column(
-            Group("Select printer", Column(_printers, _status, _location, _comment)),
+            Group("Select printer", Column(_printers, _status, _location, _comment, _properties)),
             Group("Page range", Column(_allPages, _selectedPages, _currentPage, Row(_userPages, _pageRange))),
             Group("Copies", Column(Row(copiesLabel, _copies), _collate)),
             _error,
@@ -352,6 +366,7 @@ internal sealed class PrintDialogWindow
         var previous = _queue;
         var name = _printers.SelectedItem as string;
         _queue = QueueFor(name);
+        _features = null;
         if (previous is not null && !ReferenceEquals(previous, _queue) && !ReferenceEquals(previous, _suppliedQueue) && !ReferenceEquals(previous, _settings.PrintQueue))
         {
             previous.Dispose();
@@ -360,6 +375,7 @@ internal sealed class PrintDialogWindow
         ShowPrinter();
         _print.IsEnabled = _queue is not null;
         _apply.IsEnabled = _queue is not null;
+        _properties.IsEnabled = _queue is not null;
     }
 
     /// <summary>Shows the state, the location and the comment of the selected printer.</summary>
@@ -381,6 +397,31 @@ internal sealed class PrintDialogWindow
         _status.Text = $"Status: {status}";
         _location.Text = $"Location: {location}";
         _comment.Text = $"Comment: {comment}";
+    }
+
+    /// <summary>Shows the page with the options the selected printer supports and keeps what the user chose there.</summary>
+    private void OpenProperties()
+    {
+        if (_queue is not { } queue)
+        {
+            return;
+        }
+
+        var copies = int.TryParse(_copies.Text, NumberStyles.Integer, CultureInfo.CurrentCulture, out var count) && count > 0 ? count : 1;
+        try
+        {
+            var ticket = CreatePrintTicket(queue, copies);
+            var features = PrintDialogProperties.Create(queue.GetPrintCapabilities(ticket), ticket);
+            _error.Text = string.Empty;
+            if (new PrintDialogPropertiesWindow(features, _window).Show())
+            {
+                _features = features;
+            }
+        }
+        catch (PrintSystemException)
+        {
+            _error.Text = "The printer cannot be asked for its options.";
+        }
     }
 
     /// <summary>Takes the choices and closes the dialog, unless a choice is not valid.</summary>
@@ -458,6 +499,11 @@ internal sealed class PrintDialogWindow
         var choices = ReferenceEquals(queue, _suppliedQueue) && _settings.PrintTicket is { } supplied ? supplied.Clone() : new PrintTicket();
         choices.CopyCount = copies;
         choices.Collation = _collate.IsChecked == true ? Collation.Collated : Collation.Uncollated;
+        if (_features is not null)
+        {
+            PrintDialogProperties.Apply(_features, choices);
+        }
+
         try
         {
             var defaults = queue.UserPrintTicket ?? queue.DefaultPrintTicket;

@@ -5,6 +5,7 @@
     <AssemblyName>ReachFramework</AssemblyName>
     <RootNamespace>RPF.ReachFramework</RootNamespace>
     <IsPackable>false</IsPackable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <Description>The complete ReachFramework assembly: the first-stage contracts plus the members that need PresentationFramework or System.Printing.</Description>
   </PropertyGroup>
   <Import Project="../../build/WpfAssemblyIdentity.props" />

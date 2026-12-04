@@ -38,6 +38,9 @@ public static class PresentationRuntime
     /// <summary>Gets or sets the taskbar, dock or launcher integration that <c>JumpList</c> applies to. Null, the default, means the platform has none.</summary>
     public static IJumpListBackend? JumpListBackend { get; set; }
 
+    /// <summary>Gets or sets the print dialog service of a host, such as the one of macOS. Null, the default, means Windows shows its own dialog and the others the dialog of RPF.</summary>
+    public static IPrintDialogService? PrintDialogService { get; set; }
+
     /// <summary>Gets or sets the native message box service of a platform whose message box the framework does not show itself, such as macOS.</summary>
     public static IMessageBoxService? MessageBoxService { get; set; }
 

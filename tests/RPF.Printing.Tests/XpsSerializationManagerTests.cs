@@ -267,7 +267,7 @@ public sealed class XpsSerializationManagerTests
         using var document = new XpsDocument(package);
         var manager = new XpsSerializationManager(new XpsPackagingPolicy(document), false);
 
-        await Assert.That(static () => new XpsSerializationManager(null!, false)).Throws<ArgumentNullException>();
+        await Assert.That(static () => new XpsSerializationManager((BasePackagingPolicy)null!, false)).Throws<ArgumentNullException>();
         await Assert.That(manager.IsBatchMode).IsFalse();
         await Assert.That(() => manager.SaveAsXaml(null!)).Throws<ArgumentNullException>();
         await Assert.That(() => manager.SaveAsXaml("text")).Throws<XpsSerializationException>();

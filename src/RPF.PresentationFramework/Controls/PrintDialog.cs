@@ -5,13 +5,16 @@
 using System.Printing;
 using System.Windows.Documents;
 using System.Windows.Media;
+using MS.Internal.Printing;
 
 namespace System.Windows.Controls;
 
 /// <summary>Holds the printer, the print ticket and the page range of a print job, and prints visuals and documents with them.</summary>
 /// <remarks>
-/// WPF shows the print dialog of Windows. RPF shows a dialog built from its own controls, which is the same on every platform: the
-/// user picks a printer, the pages and the copies. The settings of a printer driver cannot be opened from it.
+/// On Windows the dialog is the print dialog of Windows, <c>PrintDlgEx</c>, with the settings of the printer driver. On macOS it is the
+/// print panel of AppKit when the host installs a <see cref="RPF.Presentation.IPrintDialogService"/>. Everywhere else, and where the
+/// platform dialog is not available, it is a dialog built from the controls of RPF: the user picks a printer, the pages and the copies,
+/// and opens a page with the options the printer supports.
 /// </remarks>
 public class PrintDialog
 {
@@ -155,6 +158,9 @@ public class PrintDialog
         }
     }
 
+    /// <summary>Gets or sets the backend that shows the dialog instead of the one of the platform; null for the one of the platform.</summary>
+    internal IPrintDialogBackend? Backend { get; set; }
+
     /// <summary>Shows the dialog and waits until the user ends it. When the user prints or applies, the print queue, the print ticket and the page choices become those of the user.</summary>
     /// <returns>True when the user chose to print; false when the user canceled, also after applying.</returns>
     public bool? ShowDialog()
@@ -173,7 +179,7 @@ public class PrintDialog
             PageRange = new(Math.Max((int)minPage, _pageRange.PageFrom), Math.Min((int)maxPage, _pageRange.PageTo)),
             PageRangeSelection = PageRangeSelection,
         };
-        var result = new PrintDialogWindow(settings).Show();
+        var result = PrintDialogBackends.Show(settings, Backend);
         if (result == PrintDialogResult.Cancel)
         {
             return false;

@@ -30,6 +30,15 @@ internal static class PrintSystemMessages
     /// <summary>The resource key of the text used when a Win32 code has no known description.</summary>
     internal const string UnknownWin32Error = "PrintSystemException.UnknownWin32Error";
 
+    /// <summary>The resource key of the failure to bind the print ticket provider to a printer.</summary>
+    internal const string ProviderBindFail = "PrintConfig.Provider.BindFail";
+
+    /// <summary>The resource key of the failure to convert a DEVMODE to a print ticket.</summary>
+    internal const string ProviderDevMode2PrintTicketFail = "PrintConfig.Provider.DevMode2PTFail";
+
+    /// <summary>The resource key of the failure to convert a print ticket to a DEVMODE.</summary>
+    internal const string ProviderPrintTicket2DevModeFail = "PrintConfig.Provider.PT2DevModeFail";
+
     /// <summary>The English resource table of the System.Printing exception strings.</summary>
     private static readonly FrozenDictionary<string, string> Resources = new Dictionary<string, string>(StringComparer.Ordinal)
     {
@@ -73,6 +82,9 @@ internal static class PrintSystemMessages
         ["PrintSystemException.PrintSystemJobInfo.Generic"] = "An exception occurred while setting the print job. Win32 error: {0}",
         ["PrintSystemException.PrintSystemJobInfo.Refresh"] = "An exception occurred while refreshing print job information. Win32 error: {0}",
         ["PrintSystemException.PrintSystemJobInfo.XpsDocumentEvent"] = "An exception occurred while calling XpsDocumentEvent.",
+        [ProviderBindFail] = "PrintTicket provider failed to bind to printer. Win32 error: {0}",
+        [ProviderDevMode2PrintTicketFail] = "PrintTicket provider failed to convert DEVMODE to PrintTicket. Win32 error: {0}",
+        [ProviderPrintTicket2DevModeFail] = "PrintTicket provider failed to convert PrintTicket to DEVMODE. Win32 error: {0}",
     }.ToFrozenDictionary(StringComparer.Ordinal);
 
     /// <summary>The descriptions of the Win32 codes the print system reports most often, used where the OS cannot format them.</summary>

@@ -10,10 +10,10 @@ namespace System.Printing.Interop;
 /// Converts print settings between a print ticket and a DEVMODE, the structure Windows printer drivers keep their settings in. The
 /// conversion covers the public part of the DEVMODE and needs no printer driver, so it gives the same result on every platform.
 /// </summary>
-public sealed class PrintTicketConverter : IDisposable
+public sealed partial class PrintTicketConverter : IDisposable
 {
-    /// <summary>The name of the device the settings are for.</summary>
-    private readonly string _deviceName;
+    /// <summary>The provider that converts the settings: the print ticket provider of Windows, or the conversion over the public part of the DEVMODE.</summary>
+    private readonly IPrintTicketProvider _provider;
 
     /// <summary>The thread that created the converter and may use it.</summary>
     private readonly int _ownerThreadId = Environment.CurrentManagedThreadId;
@@ -30,8 +30,14 @@ public sealed class PrintTicketConverter : IDisposable
         ArgumentNullException.ThrowIfNull(deviceName);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(clientPrintSchemaVersion, MaxPrintSchemaVersion);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(clientPrintSchemaVersion);
-        _deviceName = deviceName;
+        _provider = OperatingSystem.IsWindows()
+            ? new NativePrintTicketProvider(new PrntvptNative(), deviceName, MaxPrintSchemaVersion, clientPrintSchemaVersion)
+            : new ManagedPrintTicketProvider(deviceName, CreateDefaults());
     }
+
+    /// <summary>Initializes a new instance of the <see cref="PrintTicketConverter"/> class over a provider.</summary>
+    /// <param name="provider">The provider that converts the settings.</param>
+    internal PrintTicketConverter(IPrintTicketProvider provider) => _provider = provider;
 
     /// <summary>Gets the highest version of the Print Schema the converter supports.</summary>
     public static int MaxPrintSchemaVersion => 1;
@@ -52,7 +58,7 @@ public sealed class PrintTicketConverter : IDisposable
         VerifyUse();
         ArgumentNullException.ThrowIfNull(devMode);
         ThrowIfNotScope(scope);
-        return DevModeTicketConverter.ToPrintTicket(new(devMode), scope);
+        return _provider.ConvertDevModeToPrintTicket(devMode, scope);
     }
 
     /// <summary>Converts a print ticket to a DEVMODE with the settings of a whole job.</summary>
@@ -82,13 +88,24 @@ public sealed class PrintTicketConverter : IDisposable
         }
 
         ThrowIfNotScope(scope);
-        var devMode = DevMode.Create(_deviceName);
-        DevModeTicketConverter.Apply(printTicket, devMode, scope);
-        return devMode.Data;
+        return _provider.ConvertPrintTicketToDevMode(printTicket, baseType, scope);
     }
 
     /// <summary>Releases the converter, after which it converts nothing more.</summary>
-    public void Dispose() => _isDisposed = true;
+    public void Dispose()
+    {
+        if (_isDisposed)
+        {
+            return;
+        }
+
+        _isDisposed = true;
+        _provider.Dispose();
+    }
+
+    /// <summary>Gets the source of the default settings of the printers of the print system, for platforms that have no driver to ask.</summary>
+    /// <returns>The source; null when the stage of the assembly cannot reach the print system. Each stage of the assembly implements this in a file of its own.</returns>
+    private static partial IPrintTicketDefaults CreateDefaults();
 
     /// <summary>Fails for a scope that is not a page, a document or a job.</summary>
     /// <param name="scope">The scope.</param>
