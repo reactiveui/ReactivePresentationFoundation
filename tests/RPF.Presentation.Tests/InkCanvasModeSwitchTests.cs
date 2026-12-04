@@ -50,6 +50,7 @@ public sealed class InkCanvasModeSwitchTests
     [Test]
     public async Task InkGoesOnWhenTheNewModeCollectsInkToo()
     {
+        using var scope = GestureEngineOverride.WithoutRecognizer();
         var result = InkCanvasPenHarness.Run(static host =>
         {
             host.Pen(HostPointerAction.ProximityIn, Near, Near);

@@ -4,6 +4,7 @@
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Controls/InkCanvas.cs.
 using System.Windows.Ink;
 using System.Windows.Input;
+using System.Windows.Media;
 
 namespace System.Windows.Controls;
 
@@ -30,6 +31,63 @@ public partial class InkCanvas
 
     /// <summary>The flow direction that the cursors were made for.</summary>
     private FlowDirection _cursorFlowDirection;
+
+    /// <summary>
+    /// Makes the cursors again when a transform of the canvas or its flow direction changes, as WPF does. A transform that is animated changes on every frame, so it is left to the
+    /// check of the transform that the cursor query makes, which keeps the cursor from being made a thousand times.
+    /// </summary>
+    /// <param name="e">The data of the change.</param>
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        if (!e.IsValueChange)
+        {
+            return;
+        }
+
+        if (e.Property == RenderTransformProperty || e.Property == LayoutTransformProperty)
+        {
+            if (!TransformHasAnimatedProperties(e.NewValue as Transform))
+            {
+                InvalidateCursors();
+            }
+        }
+        else if (e.Property == FlowDirectionProperty)
+        {
+            InvalidateCursors();
+        }
+    }
+
+    /// <summary>Determines whether a transform, or a transform in a group, has an animated property.</summary>
+    /// <param name="transform">The transform, or <see langword="null"/>.</param>
+    /// <returns><see langword="true"/> when something is animated.</returns>
+    private static bool TransformHasAnimatedProperties(Transform? transform)
+    {
+        if (transform is null)
+        {
+            return false;
+        }
+
+        if (transform.HasAnimatedProperties)
+        {
+            return true;
+        }
+
+        if (transform is not TransformGroup group)
+        {
+            return false;
+        }
+
+        for (var index = 0; index < group.Children.Count; index++)
+        {
+            if (TransformHasAnimatedProperties(group.Children[index]))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     /// <summary>Supplies the cursor of the active editing mode unless <see cref="UseCustomCursor"/> is set; a handled query is only answered when the cursor is forced.</summary>
     /// <param name="sender">The canvas.</param>
@@ -152,6 +210,14 @@ public partial class InkCanvas
     /// <returns><see langword="true"/> when the cursors have to be made again.</returns>
     private bool CursorContextChanged(Matrix transform, DpiScale dpi) =>
         !transform.Equals(_cursorTransform) || !dpi.Equals(_cursorDpi) || FlowDirection != _cursorFlowDirection;
+
+    /// <summary>Drops the cursors that were made and asks for the cursor to be queried again.</summary>
+    private void InvalidateCursors()
+    {
+        _penCursor = null;
+        _pointEraserCursor = null;
+        UpdateCursor();
+    }
 
     /// <summary>Remembers the state of the canvas that the cursors are made for.</summary>
     /// <param name="transform">The transform of the canvas.</param>

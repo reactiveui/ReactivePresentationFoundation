@@ -200,6 +200,7 @@ public sealed class InkCanvasTests
     [Test]
     public async Task EnabledGesturesNeedARecognizer()
     {
+        using var scope = GestureEngineOverride.WithoutRecognizer();
         var canvas = new InkCanvas();
 
         await Assert.That(canvas.IsGestureRecognizerAvailable).IsFalse();

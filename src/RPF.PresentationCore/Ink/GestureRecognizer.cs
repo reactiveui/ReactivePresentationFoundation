@@ -4,20 +4,26 @@
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Ink/GestureRecognizer.cs.
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using MS.Internal.Ink.GestureRecognition;
 
 namespace System.Windows.Ink;
 
 #nullable disable annotations
 
 /// <summary>
-/// Recognizes application gestures in ink. WPF recognizes gestures with the handwriting recognizer of Windows and reports that none is available
-/// without it. RPF has no recognizer on any platform, so it behaves as WPF does without one: <see cref="IsRecognizerAvailable"/> is false and the
-/// members that need a recognizer throw <see cref="InvalidOperationException"/>.
+/// Recognizes application gestures in ink. On Windows with the Tablet PC component installed it uses the gesture recognizer of the component, as WPF does. On every other system
+/// it uses a recognizer that is written in C# (see docs/ink-gestures.md), so <see cref="IsRecognizerAvailable"/> is true everywhere unless the process has no recognizer at all.
 /// </summary>
 public sealed class GestureRecognizer : DependencyObject, IDisposable
 {
     /// <summary>The largest number of strokes a gesture can have.</summary>
     private const int MaximumStrokes = 2;
+
+    /// <summary>The gestures that are enabled, or null before they were set.</summary>
+    private ApplicationGesture[] _enabledGestures;
+
+    /// <summary>The context of the recognizer, or null when there is no recognizer or after the recognizer was disposed.</summary>
+    private IGestureRecognizerContext _context;
 
     /// <summary>Stores whether the recognizer has been disposed.</summary>
     private bool _disposed;
@@ -32,9 +38,28 @@ public sealed class GestureRecognizer : DependencyObject, IDisposable
     /// <param name="enabledApplicationGestures">The gestures to enable, which must not be null or empty, must not repeat a gesture and may contain AllGestures only alone.</param>
     /// <exception cref="ArgumentNullException">The gestures are null.</exception>
     /// <exception cref="ArgumentException">The gestures are empty, not defined, repeated, or combine AllGestures with others.</exception>
-    public GestureRecognizer(IEnumerable<ApplicationGesture> enabledApplicationGestures) => VerifyGestures(enabledApplicationGestures);
+    public GestureRecognizer(IEnumerable<ApplicationGesture> enabledApplicationGestures)
+        : this(GestureRecognizerEngines.Current, enabledApplicationGestures)
+    {
+    }
 
-    /// <summary>Gets whether a gesture recognizer is available, which none is.</summary>
+    /// <summary>Initializes a new instance of the <see cref="GestureRecognizer"/> class that recognizes with an engine.</summary>
+    /// <param name="engine">The engine.</param>
+    /// <param name="enabledApplicationGestures">The gestures to enable.</param>
+    internal GestureRecognizer(IGestureRecognizerEngine engine, IEnumerable<ApplicationGesture> enabledApplicationGestures)
+    {
+        _context = engine.CreateContext();
+        if (_context is null)
+        {
+            // Without a recognizer the gestures are only verified, as there is no way to use them.
+            _ = ApplicationGestureValidator.GetApplicationGestureArrayAndVerify(enabledApplicationGestures);
+            return;
+        }
+
+        SetEnabledGestures(enabledApplicationGestures);
+    }
+
+    /// <summary>Gets whether a gesture recognizer is available.</summary>
     /// <exception cref="ObjectDisposedException">The recognizer was disposed.</exception>
     public bool IsRecognizerAvailable
     {
@@ -42,7 +67,7 @@ public sealed class GestureRecognizer : DependencyObject, IDisposable
         {
             VerifyAccess();
             ObjectDisposedException.ThrowIf(_disposed, this);
-            return false;
+            return _context is not null;
         }
     }
 
@@ -50,6 +75,13 @@ public sealed class GestureRecognizer : DependencyObject, IDisposable
     public void Dispose()
     {
         VerifyAccess();
+        if (_disposed)
+        {
+            return;
+        }
+
+        _context?.Dispose();
+        _context = null;
         _disposed = true;
     }
 
@@ -60,7 +92,9 @@ public sealed class GestureRecognizer : DependencyObject, IDisposable
     {
         VerifyAccess();
         ObjectDisposedException.ThrowIf(_disposed, this);
-        throw RecognizerNotAvailable();
+        VerifyRecognizerAvailable();
+        _enabledGestures ??= [];
+        return new(_enabledGestures);
     }
 
     /// <summary>Recognizes gestures in strokes.</summary>
@@ -79,56 +113,36 @@ public sealed class GestureRecognizer : DependencyObject, IDisposable
 
         VerifyAccess();
         ObjectDisposedException.ThrowIf(_disposed, this);
-        throw RecognizerNotAvailable();
+        VerifyRecognizerAvailable();
+        return new(_context.Recognize(strokes));
     }
 
     /// <summary>Sets the gestures that are enabled.</summary>
     /// <param name="applicationGestures">The gestures to enable.</param>
     /// <exception cref="InvalidOperationException">No recognizer is available.</exception>
+    /// <exception cref="ArgumentNullException">The gestures are null.</exception>
+    /// <exception cref="ArgumentException">The gestures are empty, not defined, repeated, or combine AllGestures with others.</exception>
     public void SetEnabledGestures(IEnumerable<ApplicationGesture> applicationGestures)
     {
         VerifyAccess();
         ObjectDisposedException.ThrowIf(_disposed, this);
-        throw RecognizerNotAvailable();
+        VerifyRecognizerAvailable();
+        var enabledGestures = ApplicationGestureValidator.GetApplicationGestureArrayAndVerify(applicationGestures);
+        _context.SetEnabledGestures(enabledGestures);
+
+        // The state changes only when the recognizer accepted the gestures.
+        _enabledGestures = enabledGestures;
     }
 
-    /// <summary>Checks a list of gestures to enable as WPF does before it hands them to the recognizer.</summary>
-    /// <param name="applicationGestures">The gestures.</param>
-    private static void VerifyGestures(IEnumerable<ApplicationGesture> applicationGestures)
+    /// <summary>Throws when there is no recognizer.</summary>
+    /// <exception cref="InvalidOperationException">No recognizer is available.</exception>
+    private void VerifyRecognizerAvailable()
     {
-        ArgumentNullException.ThrowIfNull(applicationGestures);
-        var gestures = new List<ApplicationGesture>();
-        foreach (var gesture in applicationGestures)
+        if (_context is null)
         {
-            if (!Enum.IsDefined(gesture))
-            {
-                throw new ArgumentException("The specified ApplicationGesture is not valid.", nameof(applicationGestures));
-            }
-
-            if (gestures.Contains(gesture))
-            {
-                throw new ArgumentException("Duplicate ApplicationGesture values are not allowed.", nameof(applicationGestures));
-            }
-
-            gestures.Add(gesture);
+            throw new InvalidOperationException("No gesture recognizer is available on the system.");
         }
-
-        if (gestures.Count == 0)
-        {
-            throw new ArgumentException("The ApplicationGesture array must contain at least one member.", nameof(applicationGestures));
-        }
-
-        if (gestures.Count <= 1 || !gestures.Contains(ApplicationGesture.AllGestures))
-        {
-            return;
-        }
-
-        throw new ArgumentException("If AllGestures is specified, it must be the only ApplicationGesture in the ApplicationGesture array.", nameof(applicationGestures));
     }
-
-    /// <summary>Creates the exception for a member that needs a recognizer.</summary>
-    /// <returns>The exception.</returns>
-    private static InvalidOperationException RecognizerNotAvailable() => new("No gesture recognizer is available on the system.");
 }
 
 #nullable restore annotations

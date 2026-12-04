@@ -7,7 +7,7 @@ using RPF.Presentation.Input;
 
 namespace RPF.Presentation.Tests;
 
-/// <summary>Verifies that the gesture modes of an ink canvas behave as in WPF on a system without a gesture recognizer, which is every system but Windows.</summary>
+/// <summary>Verifies that the gesture modes of an ink canvas behave as in WPF on a system without a gesture recognizer, which the tests make with an engine that has no recognizer.</summary>
 [NotInParallel]
 public sealed class InkCanvasGestureWithoutRecognizerTests
 {
@@ -25,6 +25,7 @@ public sealed class InkCanvasGestureWithoutRecognizerTests
     [Test]
     public async Task TheGestureMembersThrowWithoutARecognizer()
     {
+        using var scope = GestureEngineOverride.WithoutRecognizer();
         var canvas = new InkCanvas();
 
         await Assert.That(canvas.IsGestureRecognizerAvailable).IsFalse();
@@ -39,6 +40,7 @@ public sealed class InkCanvasGestureWithoutRecognizerTests
     [Test]
     public async Task GestureOnlyCollectsNothingWithoutARecognizer()
     {
+        using var scope = GestureEngineOverride.WithoutRecognizer();
         var result = InkCanvasPenHarness.Run(static host =>
         {
             host.Canvas.EditingMode = InkCanvasEditingMode.GestureOnly;
@@ -60,6 +62,7 @@ public sealed class InkCanvasGestureWithoutRecognizerTests
     [Test]
     public async Task InkAndGestureCollectsInkWithoutARecognizer()
     {
+        using var scope = GestureEngineOverride.WithoutRecognizer();
         var result = InkCanvasPenHarness.Run(static host =>
         {
             host.Canvas.EditingMode = InkCanvasEditingMode.InkAndGesture;

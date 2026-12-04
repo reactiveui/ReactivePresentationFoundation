@@ -236,6 +236,7 @@ The links below preserve the detailed navigation previously accumulated in the r
 - root result ledger
 - [XamlSourceInfo guide](xaml-source-info.md)
 - [validation dossier](validation/xaml-source-info-2026-10-19/README.md)
+- [ink gesture recognition guide](ink-gestures.md)
 - [gesture-recognition result guide](gesture-recognition-result.md)
 - [ink property-data change guide](property-data-changed-event.md)
 - [dated validation dossier](validation/property-data-changed-event-2026-10-19/README.md)

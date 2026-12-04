@@ -6287,6 +6287,7 @@ namespace System.Windows.Controls
         protected virtual void OnEditingModeChanged(System.Windows.RoutedEventArgs e) { }
         protected virtual void OnEditingModeInvertedChanged(System.Windows.RoutedEventArgs e) { }
         protected virtual void OnGesture(System.Windows.Controls.InkCanvasGestureEventArgs e) { }
+        protected override void OnPropertyChanged(System.Windows.DependencyPropertyChangedEventArgs e) { }
         protected virtual void OnSelectionChanged(System.EventArgs e) { }
         protected virtual void OnSelectionChanging(System.Windows.Controls.InkCanvasSelectionChangingEventArgs e) { }
         protected virtual void OnSelectionMoved(System.EventArgs e) { }

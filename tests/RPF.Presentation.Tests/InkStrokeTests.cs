@@ -334,6 +334,7 @@ public sealed class InkStrokeTests
     [Test]
     public async Task GestureRecognizerNeedsARecognizer()
     {
+        using var scope = GestureEngineOverride.WithoutRecognizer();
         var recognizer = new GestureRecognizer();
         await Assert.That(recognizer.IsRecognizerAvailable).IsFalse();
         await Assert.That(() => recognizer.Recognize(new StrokeCollection())).Throws<InvalidOperationException>();
