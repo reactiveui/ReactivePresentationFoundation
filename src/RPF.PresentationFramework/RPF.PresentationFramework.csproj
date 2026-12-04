@@ -42,5 +42,7 @@
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="Documents/Schemas/*.xsd" LogicalName="RPF.Xps.Schemas.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Resources/split.cur" LogicalName="split.cur" />
+    <EmbeddedResource Include="Resources/splitopen.cur" LogicalName="splitopen.cur" />
   </ItemGroup>
 </Project>

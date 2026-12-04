@@ -70,7 +70,7 @@ public static class PopupPresentationRuntime
         var dismissed = new List<System.Windows.Controls.Primitives.Popup>();
         foreach (var pair in _popups)
         {
-            if (!IsOwnedBy(window, pair.Key))
+            if (!IsOwnedBy(window, pair.Key) && !pair.Value.DismissesThroughCapture)
             {
                 dismissed.Add(pair.Value);
             }

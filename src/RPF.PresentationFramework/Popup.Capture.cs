@@ -22,6 +22,12 @@ public partial class Popup
     /// <summary>Stores the surface of the popup that this popup took the capture from, which gets the capture back when this popup closes.</summary>
     private Window? _parentCaptureSurface;
 
+    /// <summary>Stores whether a drag and drop operation started from the popup is in progress, which takes the capture away from it without closing it.</summary>
+    private bool _isDragDropActive;
+
+    /// <summary>Gets a value indicating whether a press in another window dismisses the popup through the capture it holds, so that no separate path is needed.</summary>
+    internal bool DismissesThroughCapture => _captureEngaged && !StaysOpen && _window?.NativeHost is IMouseCaptureWindowHost { SupportsMouseCapture: true };
+
     /// <summary>Takes the mouse capture for the surface of the popup, when the popup closes on outside input.</summary>
     /// <param name="isRestoringCapture">Whether a nested popup gives the capture back.</param>
     internal void EstablishPopupCapture(bool isRestoringCapture = false)
@@ -112,13 +118,31 @@ public partial class Popup
             _captureEngaged = false;
         }
 
-        if (HoldsOrFollowsCapture(surface))
+        if (_isDragDropActive || HoldsOrFollowsCapture(surface))
         {
             return;
         }
 
         // The capture moves outside the popup, which would lose the input that dismisses it, so close it now.
         SetCurrentValue(IsOpenProperty, false);
+    }
+
+    /// <summary>Marks that a drag and drop operation started below the popup, which holds the capture while it runs.</summary>
+    /// <param name="sender">The popup.</param>
+    /// <param name="e">The event data.</param>
+    private static void OnDragDropStarted(object sender, RoutedEventArgs e) => ((Popup)sender)._isDragDropActive = true;
+
+    /// <summary>Ends the drag and drop mark and takes the capture back, which the operation took away.</summary>
+    /// <param name="sender">The popup.</param>
+    /// <param name="e">The event data.</param>
+    private static void OnDragDropCompleted(object sender, RoutedEventArgs e)
+    {
+        var popup = (Popup)sender;
+        popup._isDragDropActive = false;
+        if (!popup.StaysOpen)
+        {
+            popup.EstablishPopupCapture();
+        }
     }
 
     /// <summary>Gives up the capture that was established for a surface, and gives it back to the popup it was taken from.</summary>

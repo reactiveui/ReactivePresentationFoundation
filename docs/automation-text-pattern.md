@@ -52,7 +52,7 @@ The range code shares the unit movement with the fixed document adaptor (`TextSt
   round bullet for any text.
 * Underline, strikethrough and overline also come from the elements that decorate the text (`Underline`, `Span` with `TextDecorations`), because RPF does not inherit
   `TextDecorations` down to the run.
-* Word boundaries are those of `FixedTextContainer.IsWordStart` (a word is a stretch of one character class followed by white space), not the word breaker of WPF.
+* Word boundaries are those of `TextEditorWordBreaker`, the port of the word breaker of WPF (`SelectionWordBreaker`), for flow text and fixed text alike: an apostrophe inside a word does not end it, and a run of white space belongs to the word before it.
 * An empty range has no bounding rectangles, as in WPF. The rectangles are clipped to the area of the control, not to the clips of every ancestor.
 
 ## Pages and the mask

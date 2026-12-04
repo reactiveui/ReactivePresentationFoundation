@@ -26,6 +26,12 @@ On a host that places surfaces itself (`PopupCoordinateSpace.OwnerClient`, as th
 
 An open popup is placed again when the size its child asks for changes. The root of the surface (`PopupRoot`, internal, as in WPF) measures the child against the largest size the surface may take whichever size its window has, so that size is known after every layout pass without another measure. A popup is also placed again when `Popup.Reposition` (internal, called by the automatic tool tip of `Slider` as the thumb moves) is called. Like WPF, it does not follow its target when the target moves.
 
+## Capture and dismissal
+
+A popup with `StaysOpen` false takes the mouse capture of its surface (`CaptureMode.SubTree`) and closes when the capture is lost to an element outside it, or on a press outside it. While a drag and drop is in progress it stays open and takes the capture again when the operation ends. `ComboBox` takes the capture itself before it opens its popup, as in WPF, and closes on a press on itself or when the capture moves to an element outside the combo box and the popup.
+
+Only the Windows backend implements native mouse capture. There a press in another window reaches the popup through the capture path only. Linux and macOS report no capture loss, so they keep the dismissal from the press (`PopupPresentationRuntime.NotifyPointerPressed`); deactivating the application closes the popups on every platform, as `HandleDeactivateApp` does in WPF.
+
 ## Not implemented or different
 
 * `RestrictSize` of WPF (the largest size a popup may take: three quarters of the area of the screen, limited in the dimension across the primary axis to the room beside the target) is not applied; the size of the surface is limited to the work area.

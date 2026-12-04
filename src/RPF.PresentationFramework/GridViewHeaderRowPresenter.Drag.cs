@@ -265,7 +265,7 @@ public partial class GridViewHeaderRowPresenter
         _draggingSrcHeader!.SuppressClickEvent = true;
         Columns?.BlockWrite();
         InternalChildren.RemoveInternal(_floatingHeader!);
-        AddFloatingHeader();
+        AddFloatingHeader(_draggingSrcHeader);
         UpdateFloatingHeader(_draggingSrcHeader);
     }
 

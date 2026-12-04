@@ -299,7 +299,7 @@ public sealed class AnnotationFixedDocumentTests
     /// <summary>Gets the adorner layer of a viewer, which holds the highlights of the pages and the sticky notes, and not the text of the pages.</summary>
     /// <param name="viewer">The viewer.</param>
     /// <returns>The adorner layer.</returns>
-    private static AdornerLayer Root(DocumentViewer viewer) => AdornerLayer.GetAdornerLayer(viewer)!;
+    private static AdornerLayer Root(DocumentViewer viewer) => Fixed.PageLayer(viewer);
 
     /// <summary>Reads the four numbers of a segment item.</summary>
     /// <param name="segment">The item.</param>

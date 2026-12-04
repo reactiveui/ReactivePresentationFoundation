@@ -292,6 +292,35 @@ public sealed class StickyNoteBehaviorTests
         await Assert.That(requests.Exists(static rectangle => !rectangle.IsEmpty)).IsTrue();
     }
 
+    /// <summary>A note refuses an annotation that holds both ink and text, as WPF does.</summary>
+    /// <returns>A task representing the asynchronous assertions.</returns>
+    [Test]
+    public async Task ANoteRefusesAnAnnotationWithInkAndText()
+    {
+        var fixture = CreateFixture(false);
+        var box = Part<RichTextBox>(fixture.Note, ContentName);
+        new TextRange(box.Document.ContentStart, box.Document.ContentEnd).Text = TypedText;
+        var inkElement = new System.Xml.XmlDocument().CreateElement("anb", "Ink", "http://schemas.microsoft.com/windows/annotations/2003/11/base");
+        var ink = new AnnotationResource("Ink Data");
+        ink.Contents.Add(inkElement);
+        fixture.Annotation.Cargos.Add(ink);
+        var viewer = Host.Host(new FlowDocumentScrollViewer { Document = Host.CreateDocument() });
+        AnnotationService service = new(viewer);
+        Exception? failure = null;
+        try
+        {
+            service.Enable(fixture.Store);
+            Host.RunBackground(viewer);
+        }
+        catch (ArgumentException exception)
+        {
+            failure = exception;
+        }
+
+        await Assert.That(failure).IsNotNull();
+        await Assert.That(failure!.Message).Contains("ink strokes and text");
+    }
+
     /// <summary>Creates a viewer with a service and a note over a word of its text.</summary>
     /// <param name="ink">True to create an ink note.</param>
     /// <returns>The viewer, the service, the store, the annotation and the note.</returns>

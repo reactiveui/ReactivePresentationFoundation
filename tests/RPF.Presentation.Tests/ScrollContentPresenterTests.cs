@@ -84,6 +84,38 @@ public sealed class ScrollContentPresenterTests
         await Assert.That(viewer.ExtentHeight).IsEqualTo(ItemHeight * ItemCount);
     }
 
+    /// <summary>The presenter has an adorner layer of its own, which is the layer of its content, is its topmost visual child and has the size of the presenter.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task PresenterHasAnAdornerLayerOfItsOwn()
+    {
+        var content = new Border { Height = Viewport * ItemCount };
+        var presenter = new ScrollContentPresenter { Content = content };
+        presenter.Measure(new(Viewport, Viewport));
+        presenter.Arrange(new(0, 0, Viewport, Viewport));
+        var layer = presenter.AdornerLayer;
+
+        await Assert.That(presenter.AdornerLayer).IsSameReferenceAs(layer);
+        await Assert.That(VisualTreeHelper.GetParent(layer)).IsSameReferenceAs(presenter);
+        await Assert.That(presenter.VisualChildren[^1]).IsSameReferenceAs(layer);
+        await Assert.That(layer.RenderSize).IsEqualTo(new(Viewport, Viewport));
+        await Assert.That(System.Windows.Documents.AdornerLayer.GetAdornerLayer(content)).IsSameReferenceAs(layer);
+    }
+
+    /// <summary>The adorner layer of a scrolled presenter stays at the origin of the presenter while the content moves.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task AdornerLayerDoesNotScrollWithTheContent()
+    {
+        var viewer = ScrollViewerTemplateTests.Create(Viewport, Viewport * ItemCount, ScrollBarVisibility.Disabled, ScrollBarVisibility.Visible);
+        var presenter = (ScrollContentPresenter)viewer.Template!.FindName(PresenterName, viewer)!;
+        presenter.LineDown();
+        viewer.UpdateLayout();
+
+        await Assert.That(presenter.AdornerLayer.TranslatePoint(default, presenter)).IsEqualTo(default(Point));
+        await Assert.That(presenter.VisualChildren[^1]).IsSameReferenceAs(presenter.AdornerLayer);
+    }
+
     /// <summary>Making a descendant visible scrolls it in with the least movement and returns the part that is visible.</summary>
     /// <returns>The assertions.</returns>
     [Test]

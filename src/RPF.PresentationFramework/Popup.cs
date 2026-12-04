@@ -92,8 +92,12 @@ public partial class Popup : FrameworkElement
 
     /// <summary>Initializes static members of the <see cref="Popup"/> class.</summary>
     /// <remarks>As in WPF, a popup is always collapsed: it takes no space in the layout of its parent, whatever its size properties ask for.</remarks>
-    static Popup() =>
+    static Popup()
+    {
         VisibilityProperty.OverrideMetadata(typeof(Popup), new FrameworkPropertyMetadata(CollapsedVisibility, null, static (_, _) => CollapsedVisibility));
+        EventManager.RegisterClassHandler(typeof(Popup), DragDrop.DragDropStartedEvent, new RoutedEventHandler(OnDragDropStarted), true);
+        EventManager.RegisterClassHandler(typeof(Popup), DragDrop.DragDropCompletedEvent, new RoutedEventHandler(OnDragDropCompleted), true);
+    }
 
     /// <summary>Initializes a new instance of the <see cref="Popup"/> class.</summary>
     public Popup()

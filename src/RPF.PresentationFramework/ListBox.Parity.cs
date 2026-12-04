@@ -8,6 +8,9 @@ namespace System.Windows.Controls;
 /// <summary>Scrolling and anchor members of <see cref="ListBox"/>.</summary>
 public partial class ListBox
 {
+    /// <summary>Gets the container of the item that was acted on last by a pointer gesture or a key, or null when there is none or it is not realized.</summary>
+    internal ListBoxItem LastActionItem => _current is { } state ? state.Container ?? state.Item as ListBoxItem : null;
+
     /// <summary>Gets or sets the item that anchors range selection.</summary>
     protected internal object AnchorItem
     {

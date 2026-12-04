@@ -48,6 +48,18 @@ public class GridViewColumnHeader : ButtonBase
     /// <summary>The name of the canvas of the template of a floating header.</summary>
     private const string FloatingHeaderCanvasTemplateName = "PART_FloatingHeaderCanvas";
 
+    /// <summary>The name of the resource of the cursor of a gripper that can be dragged.</summary>
+    private const string SplitCursorResourceName = "split.cur";
+
+    /// <summary>The name of the resource of the cursor of a gripper of a column without width.</summary>
+    private const string SplitOpenCursorResourceName = "splitopen.cur";
+
+    /// <summary>Stores the cursor of a gripper that can be dragged, which is loaded when it is first needed.</summary>
+    private static Cursor? _splitCursor;
+
+    /// <summary>Stores the cursor of the gripper of a column without width, which is loaded when it is first needed.</summary>
+    private static Cursor? _splitOpenCursor;
+
     /// <summary>Stores the thumb of the template that resizes the column.</summary>
     private Thumb? _headerGripper;
 
@@ -62,6 +74,9 @@ public class GridViewColumnHeader : ButtonBase
 
     /// <summary>Stores whether the release of the pointer ends the suppression of the click event.</summary>
     private bool _releaseEndsSuppression;
+
+    /// <summary>Stores whether the next click comes from an access key or an automation client, which need no pointer over the header.</summary>
+    private bool _isAccessKeyOrAutomation;
 
     /// <summary>Initializes static members of the <see cref="GridViewColumnHeader"/> class.</summary>
     static GridViewColumnHeader()
@@ -180,7 +195,11 @@ public class GridViewColumnHeader : ButtonBase
     }
 
     /// <summary>Clicks the header on behalf of an automation client.</summary>
-    internal void AutomationClick() => OnClick();
+    internal void AutomationClick()
+    {
+        _isAccessKeyOrAutomation = true;
+        OnClick();
+    }
 
     /// <summary>Hides the right half of the gripper of the previous header while this header has no width, and sets the cursor of the gripper.</summary>
     internal void CheckWidthForPreviousHeaderGripper()
@@ -336,14 +355,24 @@ public class GridViewColumnHeader : ButtonBase
 
     /// <inheritdoc/>
     [SuppressMessage("Maintainability", "SST1181", Justification = "WPF 10.0 declares this protected override on GridViewColumnHeader, so the public surface must keep it.")]
-    protected override void OnAccessKey(AccessKeyEventArgs e) => base.OnAccessKey(e);
+    protected override void OnAccessKey(AccessKeyEventArgs e)
+    {
+        _isAccessKeyOrAutomation = true;
+        base.OnAccessKey(e);
+    }
 
     /// <inheritdoc/>
     protected override void OnClick()
     {
-        if (SuppressClickEvent)
+        if (SuppressClickEvent || (!_isAccessKeyOrAutomation && IsMouseOutside()))
         {
             return;
+        }
+
+        _isAccessKeyOrAutomation = false;
+        if (AutomationPeer.ListenerExists(AutomationEvents.InvokePatternOnInvoked))
+        {
+            UIElementAutomationPeer.CreatePeerForElement(this)?.RaiseAutomationEvent(AutomationEvents.InvokePatternOnInvoked);
         }
 
         base.OnClick();
@@ -421,6 +450,27 @@ public class GridViewColumnHeader : ButtonBase
 
         header.SetFlag(flag, false);
         (header.Parent as GridViewHeaderRowPresenter)?.UpdateHeaderProperty(header, e.Property);
+    }
+
+    /// <summary>Gets one of the cursors of the gripper, which is loaded from the resources of the assembly when it is first needed.</summary>
+    /// <param name="cache">The field that holds the cursor.</param>
+    /// <param name="resourceName">The name of the resource.</param>
+    /// <returns>The cursor, or the horizontal size cursor when the resource is missing.</returns>
+    private static Cursor GetCursor(ref Cursor? cache, string resourceName)
+    {
+        if (Volatile.Read(ref cache) is { } cached)
+        {
+            return cached;
+        }
+
+        using var stream = typeof(GridViewColumnHeader).Assembly.GetManifestResourceStream(resourceName);
+        if (stream is null)
+        {
+            return Cursors.SizeWE;
+        }
+
+        var cursor = new Cursor(stream);
+        return Interlocked.CompareExchange(ref cache, cursor, null) ?? cursor;
     }
 
     /// <summary>Gets a flag.</summary>
@@ -501,7 +551,7 @@ public class GridViewColumnHeader : ButtonBase
         gripper.MouseDoubleClick += OnGripperDoubleClicked;
         gripper.MouseEnter += OnGripperMouseEnterLeave;
         gripper.MouseLeave += OnGripperMouseEnterLeave;
-        gripper.Cursor = Cursors.SizeWE;
+        UpdateGripperCursor();
     }
 
     /// <summary>Stops listening to the events of the gripper of the template that was replaced.</summary>
@@ -586,7 +636,15 @@ public class GridViewColumnHeader : ButtonBase
             return;
         }
 
-        gripper.Cursor = Cursors.SizeWE;
+        gripper.Cursor = ActualWidth == 0 ? GetCursor(ref _splitOpenCursor, SplitOpenCursorResourceName) : GetCursor(ref _splitCursor, SplitCursorResourceName);
+    }
+
+    /// <summary>Checks whether the pointer is outside the bounds of the header.</summary>
+    /// <returns>True when the pointer is outside.</returns>
+    private bool IsMouseOutside()
+    {
+        var position = Mouse.PrimaryDevice.GetPosition(this);
+        return position.X < 0 || position.X > ActualWidth || position.Y < 0 || position.Y > ActualHeight;
     }
 
     /// <summary>Shows a picture of the header that is dragged in the canvas of a floating header.</summary>

@@ -126,6 +126,7 @@ public partial class ComboBox : Primitives.Selector
         SelectionBoxItemStringFormatProperty = SelectionBoxItemStringFormatPropertyKey.DependencyProperty;
         IsSelectionBoxHighlightedProperty = IsSelectionBoxHighlightedPropertyKey.DependencyProperty;
         IsTextSearchEnabledProperty.OverrideMetadata(typeof(ComboBox), new FrameworkPropertyMetadata(true));
+        RegisterCaptureHandlers();
     }
 
     /// <summary>Gets or sets whether the dropdown is open.</summary>
@@ -673,12 +674,16 @@ public partial class ComboBox : Primitives.Selector
 
             // The dropdown realizes its containers while it opens, which needs it to present them.
             _isDropDownPresented = true;
+
+            // The capture is taken first, so that the popup of the drop-down does not take it for itself.
+            TakeDropDownCapture();
             try
             {
                 (_dropDown ??= new(this)).Open();
             }
             catch
             {
+                ReleaseDropDownCapture();
                 _isDropDownPresented = false;
                 throw;
             }
@@ -692,6 +697,7 @@ public partial class ComboBox : Primitives.Selector
             return;
         }
 
+        ReleaseDropDownCapture();
         _isDropDownPresented = false;
         _dropDown?.Close();
         OnDropDownClosed(EventArgs.Empty);

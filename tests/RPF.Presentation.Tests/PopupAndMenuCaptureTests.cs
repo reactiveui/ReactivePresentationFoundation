@@ -137,6 +137,32 @@ public sealed class PopupAndMenuCaptureTests
         await Assert.That(result).IsEqualTo((true, true, true, true));
     }
 
+    /// <summary>A drag and drop in progress keeps the popup open when the capture leaves it, and the capture is taken back when the operation ends.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DragAndDropInProgressKeepsThePopupOpen()
+    {
+        var result = await PopupTests.OnUiThread(static factory =>
+        {
+            var (owner, popup, child) = CreatePopup(false);
+            var surface = owner.OwnedWindows[0];
+            var started = RaiseDragEvent(child, "DragDropStartedEvent");
+            var content = (Border)owner.Content;
+            _ = Mouse.Capture(content, CaptureMode.Element);
+            var duringDrag = popup.IsOpen;
+            _ = Mouse.Capture(null);
+            var completed = RaiseDragEvent(child, "DragDropCompletedEvent");
+            var recaptured = ReferenceEquals(Mouse.Captured, surface);
+            _ = Mouse.Capture(content, CaptureMode.Element);
+            var closedAfterDrag = !popup.IsOpen;
+            _ = Mouse.Capture(null);
+            owner.Close();
+            return (started, duringDrag, completed, recaptured, closedAfterDrag);
+        });
+
+        await Assert.That(result).IsEqualTo((true, true, true, true, true));
+    }
+
     /// <summary>A nested popup takes the capture from the popup it was opened from, gives it back when it closes, and ignores the buttons that are down.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -237,6 +263,22 @@ public sealed class PopupAndMenuCaptureTests
     /// <param name="value">The new value.</param>
     private static void SetMenuMode(MenuBase menu, bool value) =>
         typeof(MenuBase).GetProperty(nameof(IsMenuMode), BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(menu, value);
+
+    /// <summary>Raises one of the internal drag and drop routed events on an element.</summary>
+    /// <param name="source">The element.</param>
+    /// <param name="name">The name of the static field that holds the event.</param>
+    /// <returns>Whether the event was found and raised.</returns>
+    private static bool RaiseDragEvent(UIElement source, string name)
+    {
+        var field = typeof(DragDrop).GetField(name, BindingFlags.Static | BindingFlags.NonPublic);
+        if (field?.GetValue(null) is not RoutedEvent routed)
+        {
+            return false;
+        }
+
+        source.RaiseEvent(new(routed, source));
+        return true;
+    }
 
     /// <summary>Opens a popup over a window.</summary>
     /// <param name="staysOpen">Whether the popup stays open.</param>

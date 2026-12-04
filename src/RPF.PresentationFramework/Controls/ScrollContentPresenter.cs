@@ -18,6 +18,9 @@ public sealed class ScrollContentPresenter : ContentPresenter, IScrollInfo
         typeof(ScrollContentPresenter),
         new FrameworkPropertyMetadata(false));
 
+    /// <summary>The layer that adorners of the presented content use, which the presenter clips with the content.</summary>
+    private readonly System.Windows.Documents.AdornerLayer _adornerLayer = new();
+
     /// <summary>The scrolling component of the viewer: this presenter, the content, or the items host; null outside a scroll viewer.</summary>
     private IScrollInfo? _scrollInfo;
 
@@ -27,8 +30,8 @@ public sealed class ScrollContentPresenter : ContentPresenter, IScrollInfo
     /// <summary>Initializes a new instance of the <see cref="ScrollContentPresenter"/> class.</summary>
     public ScrollContentPresenter() => ClipToBounds = true;
 
-    /// <summary>Gets the adorner layer that applies to the presented content.</summary>
-    public System.Windows.Documents.AdornerLayer AdornerLayer => System.Windows.Documents.AdornerLayer.GetAdornerLayer(this);
+    /// <summary>Gets the adorner layer of the presenter, on which the adorners of the presented content are drawn under the clip of the presenter.</summary>
+    public System.Windows.Documents.AdornerLayer AdornerLayer => _adornerLayer;
 
     /// <summary>Gets or sets a value indicating whether the content scrolls itself, when it implements <see cref="IScrollInfo"/>.</summary>
     public bool CanContentScroll
@@ -318,6 +321,13 @@ public sealed class ScrollContentPresenter : ContentPresenter, IScrollInfo
             desiredSize = base.MeasureControlContent(availableSize);
         }
 
+        EnsureAdornerLayer();
+        if (_adornerLayer.ParentVisual is not null)
+        {
+            // The layer is as large as the surface of the presenter and does not add to its size.
+            _adornerLayer.Measure(availableSize);
+        }
+
         return new(Math.Min(availableSize.Width, desiredSize.Width), Math.Min(availableSize.Height, desiredSize.Height));
     }
 
@@ -326,24 +336,14 @@ public sealed class ScrollContentPresenter : ContentPresenter, IScrollInfo
     /// <returns>The same size.</returns>
     internal override Size ArrangeControlContent(Size finalSize)
     {
-        if (_scrollData is not { } data || !IsScrollClient)
+        var arranged = ArrangeScrolledContent(finalSize);
+        EnsureAdornerLayer();
+        if (_adornerLayer.ParentVisual is not null)
         {
-            return base.ArrangeControlContent(finalSize);
+            _adornerLayer.Arrange(new(0, 0, finalSize.Width, finalSize.Height));
         }
 
-        VerifyScrollData(finalSize, data.Extent);
-        _ = base.ArrangeControlContent(new(Math.Max(finalSize.Width, data.Extent.Width), Math.Max(finalSize.Height, data.Extent.Height)));
-        var offset = data.ComputedOffset;
-        var children = VisualChildren;
-        for (var index = 0; index < children.Count; index++)
-        {
-            if (children[index] is UIElement child)
-            {
-                child.Arrange(new(child.Bounds.X - offset.X, child.Bounds.Y - offset.Y, child.Bounds.Width, child.Bounds.Height));
-            }
-        }
-
-        return finalSize;
+        return arranged;
     }
 
     /// <summary>
@@ -544,6 +544,60 @@ public sealed class ScrollContentPresenter : ContentPresenter, IScrollInfo
         }
 
         SetHorizontalOffset(offset);
+    }
+
+    /// <summary>Arranges the content of the presenter, moved by the offsets while the presenter scrolls it.</summary>
+    /// <param name="finalSize">The space assigned to the presenter.</param>
+    /// <returns>The same size.</returns>
+    private Size ArrangeScrolledContent(Size finalSize)
+    {
+        if (_scrollData is not { } data || !IsScrollClient)
+        {
+            return base.ArrangeControlContent(finalSize);
+        }
+
+        VerifyScrollData(finalSize, data.Extent);
+        _ = base.ArrangeControlContent(new(Math.Max(finalSize.Width, data.Extent.Width), Math.Max(finalSize.Height, data.Extent.Height)));
+        var offset = data.ComputedOffset;
+        var children = VisualChildren;
+        for (var index = 0; index < children.Count; index++)
+        {
+            if (children[index] is UIElement child && !ReferenceEquals(child, _adornerLayer))
+            {
+                child.Arrange(new(child.Bounds.X - offset.X, child.Bounds.Y - offset.Y, child.Bounds.Width, child.Bounds.Height));
+            }
+        }
+
+        return finalSize;
+    }
+
+    /// <summary>Keeps the adorner layer as the topmost visual child while the presenter has content, and takes it out of the tree when it has none.</summary>
+    private void EnsureAdornerLayer()
+    {
+        var children = VisualChildren;
+        var attached = ReferenceEquals(_adornerLayer.ParentVisual, this);
+        var hasContent = children.Count > (attached ? 1 : 0);
+        if (!hasContent)
+        {
+            if (attached)
+            {
+                RemoveVisualChild(_adornerLayer);
+            }
+
+            return;
+        }
+
+        if (attached && ReferenceEquals(children[^1], _adornerLayer))
+        {
+            return;
+        }
+
+        if (attached)
+        {
+            RemoveVisualChild(_adornerLayer);
+        }
+
+        AddVisualChild(_adornerLayer);
     }
 
     /// <summary>The scrolling state of a presenter that scrolls its content.</summary>

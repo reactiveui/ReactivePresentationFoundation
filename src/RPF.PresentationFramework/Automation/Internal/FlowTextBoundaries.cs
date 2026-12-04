@@ -79,17 +79,22 @@ internal static class FlowTextBoundaries
         }
     }
 
-    /// <summary>Adds the offsets where a word starts and where a paragraph starts.</summary>
+    /// <summary>Adds the offsets where a word starts and where a paragraph starts, by the word breaker of the text editor, which is the port of the breaker WPF uses for text ranges.</summary>
     /// <param name="text">The text.</param>
     /// <param name="stops">Receives the offsets.</param>
     private static void AddWordStops(string text, SortedSet<int> stops)
     {
-        for (var offset = 0; offset < text.Length; offset++)
+        var offset = 0;
+        while (offset < text.Length)
         {
-            if (FixedTextContainer.IsWordStart(text, offset))
+            _ = stops.Add(offset);
+            var next = TextEditorWordBreaker.NextCommandBoundary(text, offset, true);
+            if (next <= offset)
             {
-                _ = stops.Add(offset);
+                break;
             }
+
+            offset = next;
         }
 
         AddParagraphStops(text, stops);

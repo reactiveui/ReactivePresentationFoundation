@@ -108,6 +108,19 @@ public sealed class TextBoxTextPatternTests
         await Assert.That(box.SelectionStart).IsEqualTo(SixCharacters);
     }
 
+    /// <summary>The words of a text range are those of the word breaker of the text editor: an apostrophe inside a word does not end it.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task WordsFollowTheWordBreakerOfTheTextEditor()
+    {
+        var text = UiaTextTestSupport.TextOf(Create("don't stop"));
+        var range = text.DocumentRange.FindText("on't", false, false);
+
+        range.ExpandToEnclosingUnit(TextUnit.Word);
+
+        await Assert.That(range.GetText(-1)).IsEqualTo("don't ");
+    }
+
     /// <summary>A range expands to a word and moves by words, and a move stops at the end of the text.</summary>
     /// <returns>The assertions.</returns>
     [Test]

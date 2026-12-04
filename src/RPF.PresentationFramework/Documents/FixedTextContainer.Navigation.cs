@@ -9,18 +9,11 @@ internal sealed partial class FixedTextContainer
     /// <summary>The factor from a height to its half.</summary>
     private const double HalfFactor = 0.5;
 
-    /// <summary>The class of a character that is part of a word.</summary>
-    private const int WordClass = 1;
-
-    /// <summary>The class of a character that is neither part of a word nor white space.</summary>
-    private const int SymbolClass = 2;
-
-    /// <summary>Gets whether a character starts a word: it is not white space and the character before it is white space or of another class.</summary>
+    /// <summary>Gets whether a word starts at an index, by the word breaker of the text editor, the port of the one WPF uses; white space and line breaks never start a word.</summary>
     /// <param name="text">The text.</param>
     /// <param name="index">The index of the character.</param>
     /// <returns>True when a word starts at the index.</returns>
-    internal static bool IsWordStart(string text, int index) =>
-        !char.IsWhiteSpace(text[index]) && (index == 0 || char.IsWhiteSpace(text[index - 1]) || GetClass(text[index - 1]) != GetClass(text[index]));
+    internal static bool IsWordStart(string text, int index) => !char.IsWhiteSpace(text[index]) && TextEditorWordBreaker.IsAtWordBoundary(text, index);
 
     /// <summary>Gets the position that a move leads to.</summary>
     /// <param name="from">The position to move from.</param>
@@ -118,11 +111,6 @@ internal sealed partial class FixedTextContainer
         var runs = GetRuns(page);
         return runs.Count == 0 ? null : new FixedTextRange(new(page, 0, 0), new(page, runs.Count - 1, runs[^1].Text.Length));
     }
-
-    /// <summary>Gets the class of a character for word moves.</summary>
-    /// <param name="character">The character.</param>
-    /// <returns>The word class for letters, digits and the underscore, else the symbol class.</returns>
-    private static int GetClass(char character) => char.IsLetterOrDigit(character) || character == '_' ? WordClass : SymbolClass;
 
     /// <summary>Gets the index in the text of the next word start.</summary>
     /// <param name="flat">The flat text.</param>

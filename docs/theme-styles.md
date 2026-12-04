@@ -36,7 +36,7 @@ dictionaries are built in C# instead of being loaded from BAML.
   `NormalColor`. WPF maps Windows' "aero" to Aero2 on Windows 8 and later, and Linux and macOS use the same default. While
   `SystemParameters.HighContrast` is on, no visual style is active, so the classic theme (`themes/classic` in
   `PresentationFramework.classic`) is selected, as in WPF. A change in high contrast clears the caches and the loaded theme dictionaries.
-  `SystemParameters.UxThemeName` and `UxThemeColor` still return `Aero` and `NormalColor`, which is what WPF returns on Windows 10 and 11.
+  `SystemParameters.UxThemeName` and `UxThemeColor` read the visual style from uxtheme.dll on Windows (the file name of the style without extension, and its color scheme; `Classic` and an empty color without a visual style; read again after one second at the earliest). On Linux and macOS they return `Aero` and `NormalColor`, which the ribbon needs to choose its look.
   An internal `UxThemeWrapper.SetThemeOverride` selects another theme the way a system theme change does. Tests use it, as WPF's debug
   `ThemeNameOverride` setting is used.
 - **Resolution order.** The resolution order is that of WPF's `StyleHelper.GetThemeStyle`. A local `Style` comes first, then an implicit

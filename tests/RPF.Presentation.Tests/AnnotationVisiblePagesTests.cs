@@ -53,7 +53,7 @@ public sealed class AnnotationVisiblePagesTests
         service.Enable(store);
         Host.RunBackground(viewer);
 
-        await Assert.That(Fixed.Highlighted(AdornerLayer.GetAdornerLayer(viewer)!, DefaultHighlight).Count).IsEqualTo(1);
+        await Assert.That(Fixed.Highlighted(Fixed.PageLayer(viewer), DefaultHighlight).Count).IsEqualTo(1);
     }
 
     /// <summary>Going to the next page loads the annotations of that page and unloads those of the page that left, and going back reverses it.</summary>
@@ -74,7 +74,7 @@ public sealed class AnnotationVisiblePagesTests
         Fixed.Layout(grid);
         Host.RunBackground(viewer);
 
-        await Assert.That(Fixed.Highlighted(AdornerLayer.GetAdornerLayer(viewer)!, DefaultHighlight).Count).IsEqualTo(1);
+        await Assert.That(Fixed.Highlighted(Fixed.PageLayer(viewer), DefaultHighlight).Count).IsEqualTo(1);
         await Assert.That(AnnotationHelper.GetAnchorInfo(service, second)).IsNotNull();
         await Assert.That(AnnotationHelper.GetAnchorInfo(service, first)).IsNull();
 
@@ -82,7 +82,7 @@ public sealed class AnnotationVisiblePagesTests
         Fixed.Layout(grid);
         Host.RunBackground(viewer);
 
-        await Assert.That(Fixed.Highlighted(AdornerLayer.GetAdornerLayer(viewer)!, DefaultHighlight).Count).IsEqualTo(1);
+        await Assert.That(Fixed.Highlighted(Fixed.PageLayer(viewer), DefaultHighlight).Count).IsEqualTo(1);
         await Assert.That(AnnotationHelper.GetAnchorInfo(service, first)).IsNotNull();
         await Assert.That(AnnotationHelper.GetAnchorInfo(service, second)).IsNull();
     }
@@ -97,11 +97,11 @@ public sealed class AnnotationVisiblePagesTests
         var (viewer, _, service) = Create();
         service.Enable(store);
         Host.RunBackground(viewer);
-        await Assert.That(Fixed.Highlighted(AdornerLayer.GetAdornerLayer(viewer)!, DefaultHighlight).Count).IsEqualTo(1);
+        await Assert.That(Fixed.Highlighted(Fixed.PageLayer(viewer), DefaultHighlight).Count).IsEqualTo(1);
 
         service.Disable();
 
-        await Assert.That(Fixed.Highlighted(AdornerLayer.GetAdornerLayer(viewer)!, DefaultHighlight).Count).IsEqualTo(0);
+        await Assert.That(Fixed.Highlighted(Fixed.PageLayer(viewer), DefaultHighlight).Count).IsEqualTo(0);
     }
 
     /// <summary>A page viewer of a flow document attaches the notes of the page that it shows, and loads and unloads them as the page changes.</summary>

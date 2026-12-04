@@ -58,15 +58,20 @@ public class AdornerLayer : FrameworkElement
 
     /// <summary>Gets the adorner layer that places adorners for an element.</summary>
     /// <param name="visual">The element.</param>
-    /// <returns>The layer of the nearest adorner decorator that contains the element, or null.</returns>
+    /// <returns>The layer of the nearest adorner decorator or scroll content presenter that contains the element, or null.</returns>
     public static AdornerLayer GetAdornerLayer(Visual visual)
     {
         ArgumentNullException.ThrowIfNull(visual);
-        for (Visual current = visual; current is not null; current = current.ParentVisual)
+        for (var current = visual.ParentVisual; current is not null; current = current.ParentVisual)
         {
             if (current is AdornerDecorator decorator)
             {
                 return decorator.AdornerLayer;
+            }
+
+            if (current is ScrollContentPresenter presenter)
+            {
+                return presenter.AdornerLayer;
             }
         }
 

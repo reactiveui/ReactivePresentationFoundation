@@ -344,12 +344,6 @@ public static class SystemParameters
     /// <summary>The portable default for <see cref="UIEffects"/>.</summary>
     private const bool UIEffectsDefault = true;
 
-    /// <summary>The portable default for <see cref="UxThemeColor"/>.</summary>
-    private const string UxThemeColorDefault = "NormalColor";
-
-    /// <summary>The portable default for <see cref="UxThemeName"/>.</summary>
-    private const string UxThemeNameDefault = "Aero";
-
     /// <summary>The portable default for <see cref="VerticalScrollBarButtonHeight"/>.</summary>
     private const double VerticalScrollBarButtonHeightDefault = 17;
 
@@ -730,10 +724,10 @@ public static class SystemParameters
     public static bool UIEffects => SystemMetrics.GetBoolean(RPF.Presentation.SystemMetric.UIEffects, UIEffectsDefault);
 
     /// <summary>Gets the value of UxThemeColor.</summary>
-    public static string UxThemeColor => UxThemeColorDefault;
+    public static string UxThemeColor => UxThemeInfo.Color;
 
     /// <summary>Gets the value of UxThemeName.</summary>
-    public static string UxThemeName => UxThemeNameDefault;
+    public static string UxThemeName => UxThemeInfo.Name;
 
     /// <summary>Gets the value of VerticalScrollBarButtonHeight.</summary>
     public static double VerticalScrollBarButtonHeight => VerticalScrollBarButtonHeightDefault;

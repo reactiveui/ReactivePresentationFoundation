@@ -134,7 +134,7 @@ public sealed class AnnotationComponentTests
         _ = Host.SelectText(viewer.Selection!, 1, 0, Host.Delta.Length);
         _ = AnnotationHelper.CreateHighlightForSelection(service, null!, null!);
         Host.Layout(viewer);
-        var layer = FindAll<AdornerLayer>(Host.Root(viewer))[0];
+        var layer = LayerOf(FindAll<StickyNoteControl>(Host.Root(viewer))[0]);
         var seenNote = false;
         var others = 0;
 
@@ -148,6 +148,20 @@ public sealed class AnnotationComponentTests
 
         await Assert.That(seenNote).IsTrue();
         await Assert.That(others).IsGreaterThan(1);
+    }
+
+    /// <summary>Gets the adorner layer that hosts an annotation component: the layer of the scroll content presenter around the annotated content, as in WPF.</summary>
+    /// <param name="component">An element of the component.</param>
+    /// <returns>The adorner layer above the element.</returns>
+    private static AdornerLayer LayerOf(DependencyObject component)
+    {
+        var current = component;
+        while (current is not AdornerLayer)
+        {
+            current = VisualTreeHelper.GetParent(current)!;
+        }
+
+        return (AdornerLayer)current;
     }
 
     /// <summary>Counts the adorners of the adorner layers below an element.</summary>

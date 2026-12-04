@@ -174,6 +174,14 @@ internal static class AnnotationFixedTestHost
         return found;
     }
 
+    /// <summary>
+    /// Gets the adorner layer that holds the highlights and the sticky notes of the pages of a viewer: the layer of the scroll content presenter around
+    /// the pages when the viewer scrolls them, as in WPF, and the layer above the viewer otherwise.
+    /// </summary>
+    /// <param name="viewer">The viewer, which shows at least one page.</param>
+    /// <returns>The adorner layer.</returns>
+    internal static AdornerLayer PageLayer(FrameworkElement viewer) => AdornerLayer.GetAdornerLayer(FindAll<DocumentPageView>(viewer)[0])!;
+
     /// <summary>Records the drawing of a visual and collects the rectangles that are filled with a colour.</summary>
     /// <param name="visual">The visual.</param>
     /// <param name="color">The colour.</param>

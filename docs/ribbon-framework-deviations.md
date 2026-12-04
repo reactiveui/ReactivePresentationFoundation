@@ -43,9 +43,8 @@ framework fix is described in [style-coercion.md](style-coercion.md).
 
 - `RibbonWindowSmallIconConverter.ConvertBack` throws `NotSupportedException`, WPF throws `NotImplementedException`. The analyzers of the
   repository reject `throw new NotImplementedException` and no suppression is allowed.
-- RPF reports the theme name `Aero` on every desktop and the work area of the popup host, which is the portable value of `SystemParameters`.
-- A `ScrollContentPresenter` has no adorner layer of its own (WPF adds one on top of the content), so the key tips of a scroll viewer are drawn
-  in the adorner layer of the window and are not clipped by the viewer.
-- `RibbonTextBox` has no rectangles behind its text for ClearType, and the tab peer has no `GetVisibleBoundingRectCore`.
+- The theme name is read from uxtheme.dll on Windows (`SystemParameters.UxThemeName`, as in WPF); on Linux and macOS it is `Aero`, which makes the ribbon use its Aero look.
+- The popups of the ribbon are restricted to the work area of the monitor of the window of their target (the popup host reports it), and the width of the popup of a minimized ribbon is cut at that work area. WPF restricts the popup of a `RibbonMenuButton` to the whole monitor and uses the monitor of the target element; the host reports neither a monitor rectangle nor the monitor of an element.
+- `RibbonTextBox` has no rectangles behind its text for ClearType (WPF has them only in the XAML of its style, as a canvas of two rectangles in the content template of the scroll viewer; the template of the text box of RPF differs), and the tab peer has no `GetVisibleBoundingRectCore`.
 
 Verified on Linux. Not verified on Windows or macOS.

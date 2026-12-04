@@ -21,13 +21,19 @@ The column headers of a `ListView` with a `GridView` behave as in WPF 11.0.0: a 
 - The padding header (role `Padding`) fills the width after the last column. The presenter children, in visual order, are the padding header, the headers of the columns from the last to the first, the indicator and the floating header.
 - The cells of a row stay in the order in which the columns were added and are arranged in the display order of the columns, so a move only re-arranges them.
 - `GridViewColumnCollection` keeps the order in which the columns were added next to the display order (`IndexList`), as in WPF, and tells the presenters what changed (add, remove, replace, move, reset, or a property of a column) before it raises `CollectionChanged`.
-- The scroll viewer of the header row follows the horizontal offset of the scroll viewer of the list view and the other way round (ported from WPF; no test drives it).
+- The scroll viewer of the header row follows the horizontal offset of the scroll viewer of the list view and the other way round. `HeaderRowAndRowsScrollTogether` drives both directions.
 
 ### Header properties
 
 For each of the style, the template, the template selector and the string format, a generated header takes the value of the column (`GridViewColumn.HeaderContainerStyle`, `HeaderTemplate`, `HeaderTemplateSelector`, `HeaderStringFormat`) when it is not null, otherwise the value of the grid view (`GridView.ColumnHeader*`). The context menu and the tool tip come from the grid view only. The padding header takes the style, the context menu and the tool tip. Every change of a column or grid view value is applied to the existing headers at once; headers are not rebuilt.
 
 A header that the application supplies as `GridViewColumn.Header` is its own container. It takes the values above unless the application set the property on it (a local value or a binding counts; a value from a style does not); when the application clears the property, the value of the column or grid view applies again. This is `GridViewColumnHeader.UpdateProperty` of WPF.
+
+### Cursor, focus and click
+
+- The gripper shows `split.cur` (embedded resource), and `splitopen.cur` while the column has no width; `Cursors.SizeWE` is the fallback if a resource cannot be read.
+- A press on a header gives the focus to the last item that was acted on in the list box (`ListBox.LastActionItem`), or to the items control when there is none.
+- A click raises `Click` only while the pointer is inside the header, unless an access key or the automation Invoke clicked it (`IsMouseOutside` of WPF). A click that is raised also raises the Invoke automation event when a listener exists.
 
 ### Automation
 
@@ -37,10 +43,7 @@ A header that the application supplies as `GridViewColumn.Header` is its own con
 
 ## Differences from WPF
 
-- The floating header is always a `GridViewColumnHeader`; WPF creates a header of the type of the dragged header with `Activator`. The RPF code avoids reflection.
-- The cursor of the gripper is `Cursors.SizeWE`; WPF uses two cursors from resources (`split.cur`, `splitopen.cur`).
-- A press on a header gives the focus to the items control; WPF gives it to the last item that was acted on in a `ListBox`, which RPF does not track.
-- A column header does not check that the pointer is inside the header when it is clicked (`IsMouseOutside` of WPF); the button base of RPF decides that.
+- The floating header is always a `GridViewColumnHeader` that takes the `DefaultStyleKey` of the dragged header, so a derived header keeps its look; WPF creates a header of the type of the dragged header with `Activator`, which Native AOT cannot do without reflection.
 - WPF does not refresh `ActualColumnHeaders` after a move; RPF does, so the automation peers report the new order.
 - A change of `GridViewColumn.HeaderStringFormat` raises the property change notification, which WPF does not; the header is updated at once.
 - The press of the click for the header that was dragged is suppressed until the pointer release has been processed, because the button base of RPF raises the click after the routed mouse events.

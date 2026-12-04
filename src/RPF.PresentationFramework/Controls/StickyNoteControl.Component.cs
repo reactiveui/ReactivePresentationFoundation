@@ -138,6 +138,11 @@ public sealed partial class StickyNoteControl
     private void SetAnnotation(IAttachedAnnotation attachedAnnotation)
     {
         var noteAnnotation = new StickyNoteAnnotation(attachedAnnotation.Annotation);
+        if (noteAnnotation.HasInkData && noteAnnotation.HasTextData)
+        {
+            throw new ArgumentException("StickyNoteControl cannot accept an Annotation that contains both ink strokes and text.", nameof(attachedAnnotation));
+        }
+
         if (noteAnnotation.IsNewAnnotation)
         {
             // A note that has its resource of meta data is not new when its annotation is attached again.

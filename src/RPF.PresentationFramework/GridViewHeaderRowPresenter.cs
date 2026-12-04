@@ -157,6 +157,13 @@ public partial class GridViewHeaderRowPresenter : GridViewRowPresenterBase
             return;
         }
 
+        // The focus goes to the item that was acted on last, as in WPF, when the items control is a list box that has one.
+        if (_itemsControl is ListBox { LastActionItem: { } lastAction })
+        {
+            _ = lastAction.Focus();
+            return;
+        }
+
         _ = _itemsControl.Focus();
     }
 
@@ -188,7 +195,7 @@ public partial class GridViewHeaderRowPresenter : GridViewRowPresenterBase
         {
             AddPaddingColumnHeader();
             AddIndicator();
-            AddFloatingHeader();
+            AddFloatingHeader(null);
         }
         else if (children.Count > SpecialChildren)
         {
