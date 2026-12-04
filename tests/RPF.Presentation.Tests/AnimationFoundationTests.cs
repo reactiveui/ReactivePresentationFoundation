@@ -13,6 +13,12 @@ namespace RPF.Presentation.Tests;
 /// <summary>Tests real leaf-clock timing, property precedence, ownership, and lifetime with manual time.</summary>
 public sealed class AnimationFoundationTests
 {
+    /// <summary>The number of collections tried before an object of an ended thread counts as retained.</summary>
+    private const int CollectionAttempts = 50;
+
+    /// <summary>The pause between two collection attempts, in milliseconds.</summary>
+    private const int CollectionRetryMilliseconds = 20;
+
     /// <summary>Defines the untouched metadata value.</summary>
     private const double DefaultValue = 10D;
 
@@ -483,8 +489,7 @@ public sealed class AnimationFoundationTests
             Check(TimerCount(dispatcher) == 1, "The owner must have registered a real animation scheduler.");
             GC.KeepAlive(runningClock);
         });
-        Collect();
-        Check(!abandonedDispatcher!.IsAlive, "The scheduler table must not keep an abandoned dispatcher alive.");
+        Check(CollectsEventually(abandonedDispatcher!), "The scheduler table must not keep an abandoned dispatcher alive.");
     }
 
     /// <summary>Immutable timeline snapshots resist later edits and clocks reject foreign threads.</summary>
@@ -702,6 +707,30 @@ public sealed class AnimationFoundationTests
     /// <returns>A weak reference to the abandoned clock.</returns>
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static WeakReference MakeAbandonedClock() => new(new DoubleAnimation(0, AnimationEndpoint, Seconds(1)) { RepeatBehavior = RepeatBehavior.Forever }.CreateClock());
+
+    /// <summary>
+    /// Collects until a weakly held object of a thread that has ended is gone, or the attempts run out. The storage of the statics of
+    /// an ended thread is released shortly after the thread is joined, so one collection can still see them; a strong root keeps the
+    /// object alive through every attempt.
+    /// </summary>
+    /// <param name="reference">The weak reference to the object.</param>
+    /// <returns>Whether the object was collected.</returns>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static bool CollectsEventually(WeakReference reference)
+    {
+        for (var attempt = 0; attempt < CollectionAttempts; attempt++)
+        {
+            Collect();
+            if (!reference.IsAlive)
+            {
+                return true;
+            }
+
+            Thread.Sleep(CollectionRetryMilliseconds);
+        }
+
+        return false;
+    }
 
     /// <summary>Collects unreachable targets and clocks before lifetime assertions.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
