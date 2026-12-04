@@ -383,11 +383,7 @@ public sealed partial class Dispatcher
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(action);
-        if (priority is < DispatcherPriority.Inactive or > DispatcherPriority.Send)
-        {
-            throw new ArgumentOutOfRangeException(nameof(priority));
-        }
-
+        ValidatePriority(priority, nameof(priority));
         var operation = new DispatcherOperation(this, action, priority, useUnhandledException, observeFailure);
         if (!PostOperation(operation, dueTimestamp, cancellationToken))
         {

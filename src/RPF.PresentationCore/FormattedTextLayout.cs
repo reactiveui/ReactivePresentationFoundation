@@ -311,7 +311,7 @@ public partial class FormattedText
         {
             var style = _styles[runStart];
             var piece = Text.Substring(runStart, runLength);
-            var size = TextRunServices.Measure(ShapeText(piece, style), style.Size, style.Face, ShapingOptions);
+            var size = TextRunServices.Measure(ShapeText(piece, style), style.Size, style.Face, WithLanguage(ShapingOptions, style));
             width += size.Width;
             height = Math.Max(height, size.Height);
             baseline = Math.Max(baseline, TextServices.MeasureBaseline(piece, style.Size, style.Face));
@@ -561,7 +561,7 @@ public partial class FormattedText
                 text += Ellipsis;
             }
 
-            var width = TextRunServices.Measure(ShapeText(text, style), style.Size, style.Face, ShapingOptions).Width;
+            var width = TextRunServices.Measure(ShapeText(text, style), style.Size, style.Face, WithLanguage(ShapingOptions, style)).Width;
             if (frame.Gap > 0 && segmentEnd <= frame.Inner && segmentEnd > segmentStart && char.IsWhiteSpace(Text[segmentEnd - 1]))
             {
                 width += frame.Gap;

@@ -17,7 +17,7 @@ public partial class RichTextBox
         var key = CaptureLayoutKey(document, layoutWidth);
         var invocation = ++_richLayoutInvocation;
         bool IsCurrent() => invocation == _richLayoutInvocation && IsRichSourceCurrent(document, key.Generation, measurer);
-        var builder = new FlowBlockLayoutBuilder(document, layoutWidth, measurer, IsCurrent, PageContext);
+        var builder = new FlowBlockLayoutBuilder(document, layoutWidth, measurer, IsCurrent, PageContext, GetHostPixelsPerDip());
         return new(builder.LayoutBlocksUntil, () => CompleteIncrementalLayout(builder, key));
     }
 

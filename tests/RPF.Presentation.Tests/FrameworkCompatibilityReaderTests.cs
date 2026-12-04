@@ -119,6 +119,53 @@ public sealed class FrameworkCompatibilityReaderTests
         }
     }
 
+    /// <summary>A clipboard that refuses a text box copy or cut is ignored by default and the cut keeps the text.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task TextBoxClipboardFailureIsIgnoredByDefault()
+    {
+        ResetSeal();
+        try
+        {
+            Clipboard.Backend = new BusyClipboard();
+            var box = new TextBox { Text = EditorText };
+            box.SelectAll();
+            box.Copy();
+            box.Cut();
+            await Assert.That(box.Text).IsEqualTo(EditorText);
+        }
+        finally
+        {
+            ResetSeal();
+        }
+    }
+
+    /// <summary>With the switch on, a clipboard failure of a text box copy or cut reaches the caller.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task TextBoxClipboardFailureIsThrownWhenTheSwitchAsksForIt()
+    {
+        ResetSeal();
+        FrameworkCompatibilityPreferences.ShouldThrowOnCopyOrCutFailure = true;
+        try
+        {
+            Clipboard.Backend = new BusyClipboard();
+            var box = new TextBox { Text = EditorText };
+            box.SelectAll();
+            var copy = Capture(box.Copy);
+            var cut = Capture(box.Cut);
+            await Assert.That(copy).IsAssignableTo<ExternalException>();
+            await Assert.That(cut).IsAssignableTo<ExternalException>();
+            await Assert.That(box.Text).IsEqualTo(EditorText);
+        }
+        finally
+        {
+            ResetSeal();
+            FrameworkCompatibilityPreferences.ShouldThrowOnCopyOrCutFailure = false;
+            ResetSeal();
+        }
+    }
+
     /// <summary>Clears the sealed state so that a test can change the switches.</summary>
     private static void ResetSeal() => SealedField.SetValue(null, false);
 

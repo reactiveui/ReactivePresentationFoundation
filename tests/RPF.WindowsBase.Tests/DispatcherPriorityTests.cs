@@ -43,8 +43,23 @@ public sealed class DispatcherPriorityTests
     public async Task BeginInvokeRejectsInvalidPriority(DispatcherPriority priority)
     {
         var dispatcher = new Dispatcher();
-        await Assert.That(() => dispatcher.BeginInvoke(static () => { }, priority)).Throws<ArgumentOutOfRangeException>();
+        await Assert.That(() => dispatcher.BeginInvoke(static () => { }, priority)).Throws<System.ComponentModel.InvalidEnumArgumentException>();
         await Assert.That(() => new DispatcherTimer(priority, dispatcher)).Throws<System.ComponentModel.InvalidEnumArgumentException>();
         await Assert.That(() => new DispatcherSequencer(dispatcher, priority)).Throws<ArgumentOutOfRangeException>();
+    }
+
+    /// <summary>Invoke and InvokeAsync reject an undefined priority with the enum exception of WPF, not with an out of range exception.</summary>
+    /// <param name="priority">The invalid priority.</param>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    [Arguments(DispatcherPriority.Invalid)]
+    [Arguments((DispatcherPriority)42)]
+    public async Task InvokeEntryPointsRejectInvalidPriorityWithTheEnumException(DispatcherPriority priority)
+    {
+        var dispatcher = new Dispatcher();
+        await Assert.That(() => dispatcher.Invoke(static () => { }, priority)).Throws<System.ComponentModel.InvalidEnumArgumentException>();
+        await Assert.That(() => dispatcher.InvokeAsync(static () => { }, priority)).Throws<System.ComponentModel.InvalidEnumArgumentException>();
+        await Assert.That(() => dispatcher.InvokeAsync(static () => 1, priority)).Throws<System.ComponentModel.InvalidEnumArgumentException>();
+        await Assert.That(() => dispatcher.BeginInvoke(priority, new Action(static () => { }))).Throws<System.ComponentModel.InvalidEnumArgumentException>();
     }
 }

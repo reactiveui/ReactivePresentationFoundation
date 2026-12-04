@@ -85,6 +85,7 @@ public partial class RichTextBox
             var rightToLeft = IsRightToLeft(paragraph);
             var anchors = HasAnchors(from, to) ? new ParagraphAnchors(this, box, contentX, contentY, contentWidth) : null;
             var builder = new RichLayoutBuilder(_document, _symbols, contentWidth, _isCurrent, firstLine, GetExclusions(contentX, contentY), anchors);
+            builder.SetHostPixelsPerDip(_pixelsPerDip);
             if (!builder.BuildRange(_segments, from, to, paragraph.LineHeight, IsExactLineHeight(paragraph), GetLineAlignment(paragraph, rightToLeft)))
             {
                 _cancelled = true;

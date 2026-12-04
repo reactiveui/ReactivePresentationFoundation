@@ -16,7 +16,7 @@ public partial class RichTextBox
     /// <param name="brush">The brush of the part.</param>
     /// <returns>The formatted text.</returns>
     private static FormattedText Part(RichChunk chunk, int start, int end, Brush brush) =>
-        new(chunk.Text[start..end], Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, chunk.Face, chunk.FontSize, brush);
+        chunk.Options.CreateFormattedText(chunk.Text[start..end], chunk.Face, chunk.FontSize, brush);
 
     /// <summary>Measures the width of the first characters of a partition.</summary>
     /// <param name="chunk">The partition.</param>
@@ -24,7 +24,7 @@ public partial class RichTextBox
     /// <param name="end">The character after the last one.</param>
     /// <returns>The width.</returns>
     private static double WidthOf(RichChunk chunk, int start, int end) =>
-        end <= start ? 0 : TextServices.MeasureFormatted(chunk.Text[start..end], chunk.FontSize, chunk.Face).Width;
+        end <= start ? 0 : chunk.Options.Measure(chunk.Text[start..end], chunk.FontSize, chunk.Face).Width;
 
     /// <summary>Draws a partition of text, with the selected part in the selection text brush when the brush was set.</summary>
     /// <param name="drawingContext">The recording target.</param>

@@ -70,6 +70,13 @@ internal static class DynamicPropertyReader
     internal static double GetDisplayPixelsPerDip(UIElement element) =>
         TextOptions.GetTextFormattingMode(element) == TextFormattingMode.Display ? VisualTreeHelper.GetDpi(element).PixelsPerDip : 0;
 
+    /// <summary>Gets the display scale an element or content element is measured at in display mode, or zero in ideal mode.</summary>
+    /// <param name="element">The element or content element whose <see cref="TextOptions.TextFormattingModeProperty"/> is read.</param>
+    /// <param name="hostPixelsPerDip">The device scale of the host that shows the element.</param>
+    /// <returns>The scale of the host when the mode is <see cref="TextFormattingMode.Display"/>, otherwise zero.</returns>
+    internal static double GetDisplayPixelsPerDip(DependencyObject element, double hostPixelsPerDip) =>
+        TextOptions.GetTextFormattingMode(element) == TextFormattingMode.Display ? hostPixelsPerDip : 0;
+
     /// <summary>Reads the language of an element or content element.</summary>
     /// <param name="element">The element.</param>
     /// <returns>The language.</returns>

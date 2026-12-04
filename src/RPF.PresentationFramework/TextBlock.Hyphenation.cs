@@ -102,6 +102,9 @@ public partial class TextBlock
             End = end,
             Alignment = range.Style.Alignment,
             Effects = range.Effects,
+
+            // The hyphen has the level of the paragraph, so that it ends a right-to-left line at its left edge.
+            Level = line.RightToLeft ? Bidi.RightToLeftLevel : Bidi.LeftToRightLevel,
         });
         line.Width += size.Width;
         line.Baseline = Math.Max(line.Baseline, baseline);

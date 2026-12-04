@@ -35,9 +35,6 @@ public partial class TextBox : Primitives.TextBoxBase
         typeof(TextBox),
         new FrameworkPropertyMetadata(TextWrapping.NoWrap, FrameworkPropertyMetadataOptions.AffectsMeasure));
 
-    /// <summary>Defines the line height relative to the font size.</summary>
-    private const double LineHeightRatio = 1.4;
-
     /// <summary>Builds visual lines while retaining source offsets for editing.</summary>
     private readonly TextBoxLineLayout _lineLayout = new();
 
@@ -60,7 +57,6 @@ public partial class TextBox : Primitives.TextBoxBase
     static TextBox()
     {
         DefaultStyleKeyProperty.OverrideMetadata(typeof(TextBox), new FrameworkPropertyMetadata(typeof(TextBox)));
-        OverrideNumberSubstitutionMetadata();
     }
 
     /// <summary>Gets or sets the text.</summary>
@@ -114,11 +110,11 @@ public partial class TextBox : Primitives.TextBoxBase
         }
     }
 
-    /// <summary>Gets the height of each text line.</summary>
-    private double LineHeight => FontSize * LineHeightRatio;
+    /// <summary>Gets the height of each text line: the line spacing of the typeface times the font size.</summary>
+    private double LineHeight => TextStyle.LineHeight;
 
     /// <summary>Gets the typeface, size, typography, number substitution and language the text is measured and drawn with.</summary>
-    private TextBoxTextStyle TextStyle => _textStyle ??= new(this);
+    private TextBoxTextStyle TextStyle => _textStyle is { } style && ReferenceEquals(style.Measurer, TextServices.Measurer) ? style : _textStyle = new(this);
 
     /// <summary>Selects a range without splitting a text element.</summary>
     /// <param name="start">The UTF-16 start offset.</param>
@@ -151,6 +147,7 @@ public partial class TextBox : Primitives.TextBoxBase
     /// <returns>The content size.</returns>
     protected override Size MeasureOverride(Size constraint)
     {
+        RefreshTextStyle();
         if (Template is not null)
         {
             _ = ApplyTemplate();

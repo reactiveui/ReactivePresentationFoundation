@@ -43,11 +43,11 @@ public partial class FormattedText
     {
         if (!UsesBidiLayout)
         {
-            return ShapingOptions;
+            return WithLanguage(ShapingOptions, _baseStyle);
         }
 
         var levels = GetLineLevels(0, Text.Length);
-        return ShapingOptions with { IsRightToLeft = Bidi.IsRightToLeft(levels.Length == 0 ? ParagraphLevel : levels[0]) };
+        return WithLanguage(ShapingOptions with { IsRightToLeft = Bidi.IsRightToLeft(levels.Length == 0 ? ParagraphLevel : levels[0]) }, _baseStyle);
     }
 
     /// <summary>Gets whether the single line of the text is one directional run.</summary>
@@ -168,7 +168,7 @@ public partial class FormattedText
     /// <param name="rightToLeft">The run direction, or null.</param>
     /// <returns>The advance width.</returns>
     private double MeasureRun(string text, Style style, bool? rightToLeft) =>
-        TextRunServices.Measure(ShapeText(text, style), style.Size, style.Face, ShapingOptions with { IsRightToLeft = rightToLeft ?? ShapingOptions.IsRightToLeft }).Width;
+        TextRunServices.Measure(ShapeText(text, style), style.Size, style.Face, WithLanguage(ShapingOptions with { IsRightToLeft = rightToLeft ?? ShapingOptions.IsRightToLeft }, style)).Width;
 
     /// <summary>Places the segments of a line in visual order, from the right edge of the paragraph width when the paragraph runs from right to left.</summary>
     /// <param name="pieces">The destination.</param>

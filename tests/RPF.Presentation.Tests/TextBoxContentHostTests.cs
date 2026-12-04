@@ -30,7 +30,7 @@ public sealed class TextBoxContentHostTests
     private const int ScrolledIndex = 2;
 
     /// <summary>The line height relative to the font size.</summary>
-    private const double LineHeightRatio = 1.4;
+    private const double LineHeightRatio = 1.0;
 
     /// <summary>The room the view keeps after the last character for the caret.</summary>
     private const double CaretRoom = 1;

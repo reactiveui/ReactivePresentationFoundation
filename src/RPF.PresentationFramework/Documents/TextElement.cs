@@ -552,6 +552,12 @@ public abstract partial class TextElement : FrameworkContentElement
             }
         }
 
+        CopyTextOption(target, LanguageProperty);
+        CopyTextOption(target, TextOptions.TextFormattingModeProperty);
+        CopyTextOption(target, NumberSubstitution.CultureSourceProperty);
+        CopyTextOption(target, NumberSubstitution.CultureOverrideProperty);
+        CopyTextOption(target, NumberSubstitution.SubstitutionProperty);
+
         // TextEffects is render-only and does not inherit, so keep its local ownership
         // alongside snapshots without treating it as an effective formatting value.
         if (HasLocalValue(TextEffectsProperty))
@@ -747,6 +753,21 @@ public abstract partial class TextElement : FrameworkContentElement
         var metadata = new FrameworkPropertyMetadata { AffectsRender = true };
         metadata.SetDefaultFrom(PropertyMetadata.CreateFreezableDefault(TextEffectCollection.Empty));
         return metadata;
+    }
+
+    /// <summary>Copies the local value of a text option to another element, or clears it there when this element has none.</summary>
+    /// <param name="target">The element that receives the value.</param>
+    /// <param name="property">The text option property.</param>
+    private void CopyTextOption(TextElement target, DependencyProperty property)
+    {
+        if (HasLocalValue(property))
+        {
+            target.SetValue(property, GetValue(property));
+        }
+        else
+        {
+            target.ClearValue(property);
+        }
     }
 
     /// <summary>Validates container bookkeeping after an equal local formatting source commits.</summary>

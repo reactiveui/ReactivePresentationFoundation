@@ -8,6 +8,9 @@ namespace System.Windows.Media;
 /// <content>The text options of the element that owns the text: the metrics mode and the digits of the number substitution.</content>
 public partial class FormattedText
 {
+    /// <summary>The language tag of the culture that selects no language specific glyph forms: the default culture of a text shapes like the language of the system.</summary>
+    private const string DefaultLanguageTag = "en-US";
+
     /// <summary>Gets the metrics mode of the text.</summary>
     internal TextFormattingMode FormattingMode => _formattingMode;
 
@@ -22,6 +25,21 @@ public partial class FormattedText
     {
         _pixelsPerDip = pixelsPerDip;
         SetFormattingMode(mode);
+    }
+
+    /// <summary>Adds the language of the culture of a style to the shaping options, unless the options name a language already.</summary>
+    /// <param name="options">The shaping options of the text.</param>
+    /// <param name="style">The style of the run, whose culture selects the language.</param>
+    /// <returns>The options with the language of the culture, or the options themselves for the invariant and the default culture.</returns>
+    private static TextShapingOptions WithLanguage(in TextShapingOptions options, Style style)
+    {
+        if (options.Language is not null)
+        {
+            return options;
+        }
+
+        var tag = style.Culture.Name;
+        return tag.Length == 0 || string.Equals(tag, DefaultLanguageTag, StringComparison.OrdinalIgnoreCase) ? options : options with { Language = tag };
     }
 
     /// <summary>Applies the number substitution of a style to a piece of the text; the substitution keeps the length of the text.</summary>

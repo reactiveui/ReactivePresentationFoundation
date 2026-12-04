@@ -39,7 +39,7 @@ public sealed class TextBoxTests
     private const double RenderHeight = 50;
 
     /// <summary>Matches the product line-height ratio for pointer geometry.</summary>
-    private const double LineHeightRatioForTest = 1.4;
+    private const double LineHeightRatioForTest = 1.0;
 
     /// <summary>The width used to force editable content beyond its viewport.</summary>
     private const double ClippedRenderWidth = 50;

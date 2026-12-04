@@ -7,10 +7,11 @@
 | Property | Effect |
 | --- | --- |
 | `FontFamily`, `FontWeight`, `FontStyle`, `FontStretch` | The `Typeface` of every width and of every drawn run, including the per-character font fallback of the text backend. |
-| `FontSize` | Size of the run; the line height stays `FontSize * 1.4`. |
+| `FontSize` | Size of the run. The line height is the line spacing of the font at that size (the height `TextRunServices.Measure` returns), rounded to whole pixels in display mode; without a text backend it falls back to `FontSize * 1.4`. The caret, hit testing, the extent, `LineUp` and `LineDown`, `MinLines`, `MaxLines` and the auto size follow it. |
+| `TextOptions.TextFormattingMode` | Read with the inherited value of the element; a change drops the style and invalidates measure. In display mode advances and the line height are rounded at the DPI of the element. |
 | `Typography.*` attached properties | Compiled by `TypographyFeatures.Compile` into the OpenType feature list that is passed with the shaping options to measure and draw. |
 | `NumberSubstitution.CultureSource`, `CultureOverride`, `Substitution` | `DigitSubstitution.Apply` replaces the digits of a line before it is measured and drawn. The text of the control is not changed, and the substituted line has the length of the original, so every offset is the same. On a `TextBox` the properties affect measure and render and `CultureSource` defaults to `User`, as on a WPF `FrameworkElement`. They are not inherited from ancestors yet: WPF gives every `FrameworkElement` the inheriting metadata, which RPF does not (see "Not done"). |
-| `Language` (`xml:lang`) | The specific culture of the language is the culture of the drawn `FormattedText` and the text culture of the digit substitution. |
+| `Language` (`xml:lang`) | The specific culture of the language is the culture of the drawn `FormattedText` and the text culture of the digit substitution. The tag is passed to the shaper as `TextShapingOptions.Language` (none for en-US and the invariant culture). |
 | `FlowDirection`, `TextAlignment` | As before: runs of a line that is right to left, bidirectional or justified are placed by `TextBox.TextDirection.cs` and drawn with the direction of their level. |
 | `TextDecorations` | Drawn by `FormattedText` as `TextBlock` draws them (underline, strikethrough, overline, baseline with their pens). The property has the render-only metadata and the per-owner default of WPF. |
 
@@ -26,12 +27,16 @@ The consumers are: the desired size and the extent (`MeasureOverride`, `ExtentSi
 
 The lines of an explicit paragraph, their wrapping and their widths are cached by paragraph text, wrapping, width and text style. A keystroke lays out and measures the paragraph it edits, and a text element boundary is found by walking the line of the caret, not the whole text. `TextBoxTypingCostTests` counts the measured characters of a keystroke in a text of 10,000 characters.
 
-## Not done
+## Viewport culling
 
-- The line height is `FontSize * 1.4`, not the line spacing of the font, so a font with a larger line spacing than that does not get a taller line.
-- The language does not reach the shaper for `locl` language system selection, because `TextShapingOptions` carries no language; it selects the culture of the drawn text and of the digits.
-- The number substitution properties do not inherit from the ancestors of a text box, because RPF registers their metadata only for `TextBox`; WPF overrides it in the static constructor of `FrameworkElement` and `FrameworkContentElement`.
-- `TextOptions.TextFormattingMode` is not read by `TextBox`.
-- Lines outside the viewport are still recorded when the text is drawn.
+Only the lines that intersect the viewport (the scroll viewer offset and extent, or the clip when there is no viewer) are recorded when the text is drawn. `TextBoxTypingCostTests` counts them with 10,000 lines.
+
+## Number substitution inheritance
+
+The three `NumberSubstitution` properties are inherited from `FrameworkElement` and `FrameworkContentElement`; `TextBox` registers no metadata of its own.
+
+## Clipboard
+
+Copy and cut read `FrameworkCompatibilityPreferences.ShouldThrowOnCopyOrCutFailure` (sealing the switches). A clipboard failure is swallowed when it is false and thrown as `ExternalException` when it is true; `RichTextBox` shares the path (`TextEditorClipboard`). `PasswordBox` never writes the clipboard.
 
 Verified on Linux. Not verified on Windows or macOS.

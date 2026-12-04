@@ -52,6 +52,7 @@ public partial class TextBox
     /// <returns>The size of the text.</returns>
     internal Size MeasureView(Size availableSize)
     {
+        RefreshTextStyle();
         _lineLayout.Update(EditingText, TextWrapping, double.IsFinite(availableSize.Width) ? availableSize.Width : double.PositiveInfinity, TextStyle);
         return new(_lineLayout.GetMaxWidth() + CaretWidth, Math.Max(1, _lineLayout.Lines.Count) * LineHeight);
     }
@@ -88,18 +89,19 @@ public partial class TextBox
     private void DrawText(DrawingContext drawingContext, Rect clip, Point origin, double layoutWidth)
     {
         drawingContext.PushClip(clip);
+        RefreshTextStyle();
         _lineLayout.Update(EditingText, TextWrapping, layoutWidth, TextStyle);
-        var row = 0;
-        for (var lineIndex = 0; lineIndex < _lineLayout.Lines.Count; lineIndex++)
+        var lineHeight = LineHeight;
+        var (firstLine, endLine) = GetVisibleLines(clip, origin.Y, lineHeight);
+        for (var lineIndex = firstLine; lineIndex < endLine; lineIndex++)
         {
             var visualLine = _lineLayout.Lines[lineIndex];
             var line = EditingText.AsSpan(visualLine.Start, visualLine.Length);
             var start = Math.Clamp(SelectionStart - visualLine.Start, 0, line.Length);
             var end = IsSelectionVisible ? Math.Clamp(SelectionStart + SelectionLength - visualLine.Start, 0, line.Length) : start;
-            var y = origin.Y + (row * LineHeight);
+            var y = origin.Y + (lineIndex * lineHeight);
             if (TryDrawPlacedLine(drawingContext, visualLine, lineIndex, origin.X, y))
             {
-                row++;
                 continue;
             }
 
@@ -107,7 +109,7 @@ public partial class TextBox
             if (end > start)
             {
                 drawingContext.PushOpacity(SelectionOpacity);
-                drawingContext.DrawRectangle(SelectionBrush, null, new(x + WidthOf(line[..start]), y, WidthOf(line[start..end]), LineHeight));
+                drawingContext.DrawRectangle(SelectionBrush, null, new(x + WidthOf(line[..start]), y, WidthOf(line[start..end]), lineHeight));
                 drawingContext.Pop();
             }
 
@@ -117,13 +119,35 @@ public partial class TextBox
             DrawDropCaret(drawingContext, visualLine, line, x, y);
             if (IsCaretVisible && IsCaretOnLine(lineIndex))
             {
-                drawingContext.DrawRectangle(CaretBrush ?? Foreground, null, new(x + WidthOf(line[..(_caret - visualLine.Start)]), y, CaretWidth, LineHeight));
+                drawingContext.DrawRectangle(CaretBrush ?? Foreground, null, new(x + WidthOf(line[..(_caret - visualLine.Start)]), y, CaretWidth, lineHeight));
             }
-
-            row++;
         }
 
         drawingContext.Pop();
+    }
+
+    /// <summary>Finds the lines that intersect the area the text is shown in, so that lines outside it are neither shaped nor recorded.</summary>
+    /// <param name="clip">The area that shows text, in the coordinates of the drawing context.</param>
+    /// <param name="originY">The top of the first line, in the coordinates of the drawing context.</param>
+    /// <param name="lineHeight">The height of a line.</param>
+    /// <returns>The index of the first line to draw and the index after the last one.</returns>
+    private (int First, int End) GetVisibleLines(Rect clip, double originY, double lineHeight)
+    {
+        var (top, bottom) = (clip.Top, clip.Bottom);
+        if (_contentHost is ScrollViewer host)
+        {
+            // A scroll viewer without a scrolling component reports no viewport, so its own height bounds what is shown.
+            var viewport = host.ViewportHeight > 0 ? host.ViewportHeight : host.RenderSize.Height;
+            if (viewport > 0)
+            {
+                (top, bottom) = (host.VerticalOffset, host.VerticalOffset + viewport);
+            }
+        }
+
+        var count = _lineLayout.Lines.Count;
+        var first = Math.Clamp((int)Math.Floor((top - originY) / lineHeight), 0, count);
+        var end = Math.Clamp((int)Math.Ceiling((bottom - originY) / lineHeight), first, count);
+        return (first, end);
     }
 
     /// <summary>Redraws the text, wherever the control shows it.</summary>

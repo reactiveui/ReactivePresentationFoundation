@@ -314,7 +314,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
             return;
         }
 
-        _ = TrySetClipboard(data);
+        _ = TextEditorClipboard.TrySetData(data);
     }
 
     /// <summary>Copies and removes selected text when editing is enabled.</summary>
@@ -330,7 +330,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
             return;
         }
 
-        if (!TrySetClipboard(data))
+        if (!TextEditorClipboard.TrySetData(data))
         {
             return;
         }
@@ -453,7 +453,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
             InvalidateContent();
         }
 
-        if (_document is null || !Documents.TextElement.IsFormattingProperty(e.Property))
+        if (_document is null || !(Documents.TextElement.IsFormattingProperty(e.Property) || IsTextOptionProperty(e.Property)))
         {
             return;
         }
@@ -523,23 +523,6 @@ public partial class RichTextBox : Primitives.TextBoxBase
         for (var parent = insertion.Parent as Documents.TextElement; parent is Documents.Run or Documents.Span; parent = parent.Parent as Documents.TextElement)
         {
             RPF.TextElementSplitTypeRegistry.VerifyCanSplit(parent.GetType());
-        }
-    }
-
-    /// <summary>Puts the data on the clipboard; a clipboard failure is ignored unless the compatibility switch asks for it to be thrown.</summary>
-    /// <param name="data">The data to publish.</param>
-    /// <returns>Whether the clipboard accepted the data.</returns>
-    private static bool TrySetClipboard(IDataObject data)
-    {
-        try
-        {
-            Clipboard.SetDataObject(data, true);
-            return true;
-        }
-        catch (ExternalException) when (!FrameworkCompatibilityPreferences.GetShouldThrowOnCopyOrCutFailure())
-        {
-            // The clipboard could not be opened, for example because another process owns it, so neither text nor clipboard changes.
-            return false;
         }
     }
 

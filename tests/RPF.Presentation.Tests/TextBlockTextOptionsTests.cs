@@ -264,6 +264,51 @@ public sealed class TextBlockTextOptionsTests
         }
     }
 
+    /// <summary>On a right-to-left line the hyphen is placed at the visual end, which is the left edge; with positions measured from the leading edge it lies after the head of the word.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task HyphenOfARightToLeftLineIsPlacedAtTheLeftEdge()
+    {
+        RegisterPatterns();
+        try
+        {
+            var target = CreateWordBlock(hyphenate: true);
+            target.FlowDirection = FlowDirection.RightToLeft;
+            target.Measure(new(SevenAndAHalf, double.PositiveInfinity));
+            target.Arrange(new(default, target.DesiredSize));
+            var drawn = Texts(target);
+            var hyphen = drawn.Find(static command => command.Text.Text == "-");
+            var head = drawn.Find(static command => command.Text.Text == "hyphen");
+            await Assert.That(hyphen).IsNotNull();
+            await Assert.That(head).IsNotNull();
+            await Assert.That(hyphen!.Origin.X).IsGreaterThan(head!.Origin.X);
+        }
+        finally
+        {
+            _ = HyphenationPatterns.Unregister(HyphenationCulture);
+        }
+    }
+
+    /// <summary>A line collapsed by trimming is not hyphenated, as in the reference line properties that carry no hyphenator.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task TrimmedLastLineIsNotHyphenated()
+    {
+        RegisterPatterns();
+        try
+        {
+            var target = CreateWordBlock(hyphenate: true);
+            target.TextTrimming = TextTrimming.CharacterEllipsis;
+            target.Measure(new(SevenAndAHalf, FontSize));
+            target.Arrange(new(default, target.DesiredSize));
+            await Assert.That(Texts(target).Exists(static command => command.Text.Text == "-")).IsFalse();
+        }
+        finally
+        {
+            _ = HyphenationPatterns.Unregister(HyphenationCulture);
+        }
+    }
+
     /// <summary>Registers the pattern file of the example for the language of the tests.</summary>
     private static void RegisterPatterns()
     {

@@ -44,12 +44,21 @@ The tests cover defaults, metadata, accepted enum values, independent local stor
 - The trimming ellipsis uses the default run properties of the host, as `Line.cs` does with `paraProperties.DefaultTextRunProperties`; it now also uses the language and the metrics mode of the host.
 - `TextEffects` fragments keep their effects when a line is broken by hyphenation.
 
+## Flow content
+
+`RichTextBox` (and with it the pages of a `FlowDocument` and the three viewers, which host their columns in a `RichTextBox`) reads the metrics mode, the language and the number substitution per run through `MS.Internal.Text.RunTextOptions`, the same `DynamicPropertyReader` helpers `TextBlock` uses. A change of one of these properties on the document or on the host lays the content out again. Display mode rounds the widths of runs; the line height of flow content stays the flow block metric. List markers still measure in ideal mode.
+
+## `FormattedText` language
+
+`FormattedText` derives the shaping language from the culture of the text, and `SetCulture(culture, start, count)` applies it per range. An invariant or en-US culture selects none.
+
+## Hyphenation placement
+
+On a right-to-left line the hyphen is placed at the visual end, the left edge. A line collapsed by trimming is not hyphenated, as upstream: `ParaEllipsisLineProperties` forces no wrap and has no hyphenator, and `LineServicesCallbacks` allows hyphenation only for wrapping paragraphs.
+
 ## Open
 
-- Flow content hosts (`FlowDocument` pages, `RichTextBox`) do not read the metrics mode, the language or the number substitution yet; their layout and paginator files are outside this batch.
-- `TextBox` does not pass `TextFormattingMode` yet; the services take it.
-- `FormattedText` does not derive the shaping language from its culture.
-- Right-to-left lines place the hyphen like left-to-right ones; lines re-flowed by trimming are not hyphenated.
+- The `FormattedText` formatter path (`MeasurerRunShaper`) measures without a language.
 
 Authority: local `artifacts/verification-packages/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.dll` and companion XML; official WPF [TextOptions.cs](https://github.com/dotnet/wpf/blob/main/src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Media/TextOptions.cs) and [TextOptionsInternal.cs](https://github.com/dotnet/wpf/blob/main/src/Microsoft.DotNet.Wpf/src/PresentationCore/MS/internal/Media/TextOptionsInternal.cs), inspected through the GitHub connector. Number substitution, metrics and hyphenation follow `DynamicPropertyReader.cs`, `FrameworkElement.cs` and `Line.cs` of dotnet/wpf v11.0.0.
 

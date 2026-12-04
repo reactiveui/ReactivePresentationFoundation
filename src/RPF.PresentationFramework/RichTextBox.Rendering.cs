@@ -269,23 +269,6 @@ public partial class RichTextBox
         return line;
     }
 
-    /// <summary>Measures text or an embedded visual.</summary>
-    /// <param name = "text">The text element.</param>
-    /// <param name = "element">The document element.</param>
-    /// <param name = "face">The font face.</param>
-    /// <param name = "width">The available width.</param>
-    /// <returns>The element size.</returns>
-    private static Size MeasureGlyph(string text, Documents.TextElement element, Typeface face, double width)
-    {
-        if (element is not Documents.InlineUIContainer { Child: { } child })
-        {
-            return TextServices.MeasureFormatted(text, ScriptFontSize(element), face);
-        }
-
-        child.Measure(new(width, double.PositiveInfinity));
-        return child.DesiredSize;
-    }
-
     /// <summary>Clamps scrolling after document or viewport changes.</summary>
     /// <param name = "layout">The current document layout.</param>
     private void ClampVerticalOffset(RichLayout layout)
@@ -431,7 +414,7 @@ public partial class RichTextBox
                 continue;
             }
 
-            var formatted = new FormattedText(chunk.Text, Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, chunk.Face, chunk.FontSize, chunk.Foreground);
+            var formatted = chunk.Options.CreateFormattedText(chunk.Text, chunk.Face, chunk.FontSize, chunk.Foreground);
             if (!isCurrent())
             {
                 return false;

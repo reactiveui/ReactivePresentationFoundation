@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using MS.Internal.Text;
 using TextEffectSnapshot = System.Windows.Controls.TextEffectRenderSupport.TextEffectSnapshot;
 
 namespace System.Windows.Controls;
@@ -71,14 +72,15 @@ public partial class RichTextBox
     /// <param name="document">The document.</param>
     /// <param name="width">The available width.</param>
     /// <returns>The inputs.</returns>
-    private static RichLayoutKey CaptureLayoutKey(Documents.FlowDocument document, double width) => new(
+    private RichLayoutKey CaptureLayoutKey(Documents.FlowDocument document, double width) => new(
         document.LayoutGeneration,
         BitConverter.DoubleToInt64Bits(width),
         document.FontFamily,
         BitConverter.DoubleToInt64Bits(document.FontSize),
         document.FontWeight,
         document.FontStyle,
-        document.FontStretch);
+        document.FontStretch,
+        CaptureTextOptions(document));
 
     /// <summary>Provides BuildLayout.</summary>
     /// <param name = "width">The width value.</param>
@@ -102,7 +104,7 @@ public partial class RichTextBox
 
             var invocation = ++_richLayoutInvocation;
             bool IsCurrent() => invocation == _richLayoutInvocation && IsRichSourceCurrent(document, key.Generation, measurer);
-            var layout = new FlowBlockLayoutBuilder(document, width, measurer, IsCurrent, PageContext).Build();
+            var layout = new FlowBlockLayoutBuilder(document, width, measurer, IsCurrent, PageContext, GetHostPixelsPerDip()).Build();
             CountLayoutBuild();
             if (layout is null || !IsCurrent())
             {
@@ -213,7 +215,16 @@ public partial class RichTextBox
     /// <param name="FontWeight">The inherited font weight.</param>
     /// <param name="FontStyle">The inherited font style.</param>
     /// <param name="FontStretch">The inherited font stretch.</param>
-    private readonly record struct RichLayoutKey(long Generation, long WidthBits, FontFamily FontFamily, long FontSizeBits, FontWeight FontWeight, FontStyle FontStyle, FontStretch FontStretch);
+    /// <param name="RunOptions">The text formatting mode, language and number substitution of the document.</param>
+    private readonly record struct RichLayoutKey(
+        long Generation,
+        long WidthBits,
+        FontFamily FontFamily,
+        long FontSizeBits,
+        FontWeight FontWeight,
+        FontStyle FontStyle,
+        FontStretch FontStretch,
+        RichTextOptionsKey RunOptions);
 
     /// <summary>Captures the desired dimensions of an inline visual.</summary>
     /// <param name="Child">The measured visual.</param>
@@ -241,6 +252,9 @@ public partial class RichTextBox
 
         /// <summary>Stores chunks.</summary>
         private readonly List<RichChunk> _chunks = [];
+
+        /// <summary>Stores the device scale of the host, which is the scale of the runs that are measured in display mode.</summary>
+        private double _hostPixelsPerDip;
 
         /// <summary>Captures resources once per effect identity.</summary>
         private TextEffectRenderSupport.TextEffectCapture? _effectCapture;
@@ -274,6 +288,12 @@ public partial class RichTextBox
 
         /// <summary>Stores alignment.</summary>
         private TextAlignment _alignment;
+
+        /// <summary>Stores the element whose text options were read last.</summary>
+        private Documents.TextElement? _optionsElement;
+
+        /// <summary>Stores the text options of <see cref="_optionsElement"/>.</summary>
+        private RunTextOptions _options = RunTextOptions.Ideal;
 
         /// <summary>Stores the height of an empty line.</summary>
         private double _baseLineHeight;
@@ -333,6 +353,10 @@ public partial class RichTextBox
 
         /// <summary>Gets the identity of the visual line after the lines that were built.</summary>
         internal int NextLineOrdinal => _glyphs.Count > _glyphLineStart ? _lineOrdinal + 1 : _lineOrdinal;
+
+        /// <summary>Sets the device scale of the host, which is the scale of the runs that are measured in display mode.</summary>
+        /// <param name="pixelsPerDip">The device scale of the host.</param>
+        internal void SetHostPixelsPerDip(double pixelsPerDip) => _hostPixelsPerDip = pixelsPerDip;
 
         /// <summary>Lays out the segments of one or more paragraphs.</summary>
         /// <param name="segments">The text segments of the document.</param>
@@ -492,7 +516,7 @@ public partial class RichTextBox
             {
                 var end = index < boundaries.Length ? boundaries[index] : text.Length;
                 var fragment = text[boundaries[first]..end];
-                var exceedsWidth = index > first + 1 && TextServices.MeasureFormatted(fragment, ScriptFontSize(element), face).Width > _lineRight - _lineStart;
+                var exceedsWidth = index > first + 1 && MeasureGlyph(fragment, element, face, _width).Width > _lineRight - _lineStart;
                 if (!_isCurrent())
                 {
                     return;
@@ -688,7 +712,8 @@ public partial class RichTextBox
         /// <param name="size">The measured partition size.</param>
         private void AppendTextGlyphs(string text, int start, Documents.TextElement element, Typeface face, int symbolStart, TextEffectSnapshot[] effects, Size size)
         {
-            var clusters = TextServices.ShapeFormatted(text, ScriptFontSize(element), face);
+            var options = OptionsFor(element);
+            var clusters = options.Shape(text, ScriptFontSize(element), face);
             if (!_isCurrent())
             {
                 return;
@@ -711,7 +736,7 @@ public partial class RichTextBox
             }
 
             var foreground = TextEffectRenderSupport.ResolveForeground(element.Foreground, effects);
-            _chunks.Add(new(text, _x, _y, size.Width, _lineHeight, element, face, symbolStart, effects, ScriptFontSize(element), foreground) { TextStart = start });
+            _chunks.Add(new(text, _x, _y, size.Width, _lineHeight, element, face, symbolStart, effects, ScriptFontSize(element), foreground) { TextStart = start, Options = options });
         }
 
         /// <summary>Provides FinishLine.</summary>
@@ -900,6 +925,9 @@ public partial class RichTextBox
         double FontSize,
         Brush Foreground)
     {
+        /// <summary>Gets the language, number substitution and metrics mode of the run the partition belongs to.</summary>
+        internal RunTextOptions Options { get; init; } = RunTextOptions.Ideal;
+
         /// <summary>Gets the editor UTF-16 offset of the first character of the partition.</summary>
         internal int TextStart { get; init; }
 

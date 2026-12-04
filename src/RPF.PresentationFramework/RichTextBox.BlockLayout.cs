@@ -33,6 +33,9 @@ public partial class RichTextBox
         /// <summary>The generation of the document the layout is made for.</summary>
         private readonly long _generation;
 
+        /// <summary>The device scale of the host, which is the scale of the runs that are measured in display mode.</summary>
+        private readonly double _pixelsPerDip;
+
         /// <summary>The text segments of the document in order.</summary>
         private readonly List<FlowDocument.DocumentSegment> _segments;
 
@@ -96,8 +99,10 @@ public partial class RichTextBox
         /// <param name="measurer">The captured measuring service.</param>
         /// <param name="isCurrent">The publication authority check.</param>
         /// <param name="page">The page the document is laid out for, or null for a document that is not shown in pages.</param>
-        internal FlowBlockLayoutBuilder(FlowDocument document, double width, ITextMeasurer? measurer, Func<bool> isCurrent, FlowPageContext? page = null)
+        /// <param name="pixelsPerDip">The device scale of the host, which is the scale of the runs that are measured in display mode.</param>
+        internal FlowBlockLayoutBuilder(FlowDocument document, double width, ITextMeasurer? measurer, Func<bool> isCurrent, FlowPageContext? page = null, double pixelsPerDip = 0)
         {
+            _pixelsPerDip = pixelsPerDip;
             _document = document;
             _width = width;
             _measurer = measurer;

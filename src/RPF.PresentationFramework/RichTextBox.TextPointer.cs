@@ -25,7 +25,8 @@ public partial class RichTextBox
             BitConverter.DoubleToInt64Bits(document.FontSize),
             document.FontWeight,
             document.FontStyle,
-            document.FontStretch);
+            document.FontStretch,
+            owner.CaptureTextOptions(document));
         return owner.CanReuseLayout(document, TextServices.Measurer, key);
     }
 

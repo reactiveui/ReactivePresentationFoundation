@@ -378,7 +378,7 @@ public sealed class DispatcherSequencerTests
         await Assert.That(() => new DispatcherSequencer(dispatcher, InvalidPriority)).Throws<ArgumentOutOfRangeException>();
         await Assert.That(() => dispatcher.BeginInvoke(null!)).Throws<ArgumentNullException>();
         await Assert.That(() => dispatcher.BeginInvoke((Delegate)null!)).Throws<ArgumentNullException>();
-        await Assert.That(() => dispatcher.BeginInvoke(static () => { }, InvalidPriority)).Throws<ArgumentOutOfRangeException>();
+        await Assert.That(() => dispatcher.BeginInvoke(static () => { }, InvalidPriority)).Throws<System.ComponentModel.InvalidEnumArgumentException>();
         await Assert.That(() => sequencer.Schedule(null!)).Throws<ArgumentNullException>();
         await Assert.That(() => sequencer.Schedule(null!, 0)).Throws<ArgumentNullException>();
         await Assert.That(static () => new DispatcherTimer(DispatcherPriority.Normal, null!)).Throws<ArgumentNullException>();

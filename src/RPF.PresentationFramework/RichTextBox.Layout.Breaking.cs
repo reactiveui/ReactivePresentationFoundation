@@ -320,6 +320,7 @@ public partial class RichTextBox
             RichChunk chunk = new(HyphenText, _x, _y, size.Width, _lineHeight, element, face, origin.SymbolStart + position, effects, ScriptFontSize(element), foreground)
             {
                 TextStart = origin.Start + position,
+                Options = OptionsFor(element),
             };
             _chunks.Add(chunk);
             _x += size.Width;

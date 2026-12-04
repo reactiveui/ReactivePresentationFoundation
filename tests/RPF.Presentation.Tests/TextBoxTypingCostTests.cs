@@ -31,6 +31,15 @@ public sealed class TextBoxTypingCostTests
     /// <summary>The number of bytes per kibibyte.</summary>
     private const double BytesPerKibibyte = 1024;
 
+    /// <summary>The number of lines of the text whose drawing is counted.</summary>
+    private const int LineCount = 10_000;
+
+    /// <summary>The line the drawing test scrolls to.</summary>
+    private const int ScrolledLine = 5000;
+
+    /// <summary>The number of lines of the viewport, plus the lines that may be partly visible at its edges.</summary>
+    private const int VisibleLines = (int)(Viewport / FontSize) + 2;
+
     /// <summary>The text every paragraph of the large text ends with.</summary>
     private static readonly string Filler = new('x', ParagraphLength);
 
@@ -87,6 +96,49 @@ public sealed class TextBoxTypingCostTests
             $"TextBox typing {wrapping}: {elapsed.TotalMilliseconds / Keystrokes:F3} ms, {kibibytes:F1} KiB, {perKey} measured characters per keystroke");
         await Assert.That(perKey).IsLessThan(MeasuredParagraphsPerKeystroke * ParagraphLength);
         await Assert.That(box.Text.Length).IsGreaterThan(ParagraphCount * ParagraphLength);
+    }
+
+    /// <summary>A text box of ten thousand lines records only the lines of its viewport, and scrolling records the next ones.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DrawingRecordsOnlyTheLinesInTheViewport()
+    {
+        var builder = new StringBuilder();
+        for (var line = 0; line < LineCount; line++)
+        {
+            _ = builder.Append("line ").Append(line.ToString(System.Globalization.CultureInfo.InvariantCulture)).Append('\n');
+        }
+
+        var box = TextBoxScrollTestSupport.Create(builder.ToString(), FontSize, Viewport);
+        Layout(box);
+        var top = DrawnLines(TextBoxScrollTestSupport.ViewOf(box));
+        box.ScrollToVerticalOffset(ScrolledLine * FontSize);
+        box.UpdateLayout();
+        var scrolled = DrawnLines(TextBoxScrollTestSupport.ViewOf(box));
+        await Assert.That(top.Count).IsGreaterThan(0);
+        await Assert.That(top.Count).IsLessThanOrEqualTo(VisibleLines);
+        await Assert.That(top[0]).IsEqualTo("line 0");
+        await Assert.That(scrolled.Count).IsLessThanOrEqualTo(VisibleLines);
+        await Assert.That(scrolled[0]).IsEqualTo("line 5000");
+    }
+
+    /// <summary>Records the drawing of a text box and lists the text of its text commands.</summary>
+    /// <param name="box">The text box.</param>
+    /// <returns>The texts in drawing order.</returns>
+    private static List<string> DrawnLines(UIElement box)
+    {
+        using var drawing = new DrawingRecorder();
+        box.RenderDrawing(drawing);
+        var lines = new List<string>();
+        foreach (var command in drawing.Commands)
+        {
+            if (command is FormattedTextDrawCommand text)
+            {
+                lines.Add(text.Text.Text);
+            }
+        }
+
+        return lines;
     }
 
     /// <summary>Types one character at the caret and lays out and draws the text box again.</summary>

@@ -579,8 +579,7 @@ public partial class TextBox
             return false;
         }
 
-        Clipboard.SetDataObject(data, true);
-        return true;
+        return TextEditorClipboard.TrySetData(data);
     }
 
     /// <summary>Raises the SettingData event for a format about to be added to the copied data.</summary>
