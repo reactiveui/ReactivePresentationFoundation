@@ -13,8 +13,47 @@ internal sealed partial class WaylandNativeWindowBackend : INativeCursorBackend
     public bool SetCursor(ulong handle, CursorType type, byte[] customCursor)
     {
         ArgumentNullException.ThrowIfNull(customCursor);
+        if (!_windows.TryGetValue(handle, out var window))
+        {
+            return false;
+        }
+
+        if (customCursor.Length != 0 && CursorFileDecoder.TryDecode(customCursor, out var decoded))
+        {
+            return Client().SetWindowCustomCursor(window, ToCustomCursor(decoded));
+        }
+
         var custom = customCursor.Length != 0;
-        return _windows.TryGetValue(handle, out var window) && Client().SetWindowCursor(window, ShapeOf(custom ? CursorType.Arrow : type)) && !custom;
+        return Client().SetWindowCursor(window, ShapeOf(custom ? CursorType.Arrow : type)) && !custom;
+    }
+
+    /// <summary>Gets the earlier of two waiting times, where a negative time means no limit.</summary>
+    /// <param name="first">The first time in milliseconds.</param>
+    /// <param name="second">The second time in milliseconds.</param>
+    /// <returns>The earlier time, or a negative time when neither is limited.</returns>
+    internal static int Earliest(int first, int second)
+    {
+        if (first < 0)
+        {
+            return second;
+        }
+
+        return second < 0 ? first : Math.Min(first, second);
+    }
+
+    /// <summary>Maps a decoded cursor file to the cursor that the Wayland client shows.</summary>
+    /// <param name="decoded">The decoded cursor.</param>
+    /// <returns>The cursor with the same images, order and timing.</returns>
+    internal static WaylandCustomCursor ToCustomCursor(DecodedCursor decoded)
+    {
+        var frames = new WaylandCursorFrame[decoded.Frames.Length];
+        for (var index = 0; index < frames.Length; index++)
+        {
+            var frame = decoded.Frames[index];
+            frames[index] = new(frame.Width, frame.Height, frame.HotspotX, frame.HotspotY, frame.Bgra);
+        }
+
+        return new(frames, decoded.Sequence, decoded.DelaysMilliseconds);
     }
 
     /// <summary>Maps a predefined cursor to the closest shape of the cursor-shape protocol.</summary>

@@ -117,18 +117,18 @@ public sealed class DragDropAndImagingTests
         await Assert.That(static () => new BitmapPalette(null!, CopyColorCount)).Throws<ArgumentNullException>();
     }
 
-    /// <summary>Native bitmaps, icons, and memory sections cannot be created on this platform.</summary>
+    /// <summary>A zero handle is rejected before the platform is asked, as in WPF.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task NativeImagingIsNotSupported()
+    public async Task NativeImagingRejectsZeroHandles()
     {
         var sizeOptions = BitmapSizeOptions.FromEmptyOptions();
-        await Assert.That(() => Imaging.CreateBitmapSourceFromHBitmap(IntPtr.Zero, IntPtr.Zero, default, sizeOptions)).Throws<PlatformNotSupportedException>();
-        await Assert.That(() => Imaging.CreateBitmapSourceFromHIcon(IntPtr.Zero, default, sizeOptions)).Throws<PlatformNotSupportedException>();
-        await Assert.That(static () => Imaging.CreateBitmapSourceFromMemorySection(IntPtr.Zero, 1, 1, PixelFormats.Bgr32, Stride, 0)).Throws<PlatformNotSupportedException>();
+        await Assert.That(() => Imaging.CreateBitmapSourceFromHBitmap(IntPtr.Zero, IntPtr.Zero, default, sizeOptions)).Throws<ArgumentNullException>();
+        await Assert.That(() => Imaging.CreateBitmapSourceFromHIcon(IntPtr.Zero, default, sizeOptions)).Throws<ArgumentNullException>();
+        await Assert.That(static () => Imaging.CreateBitmapSourceFromMemorySection(IntPtr.Zero, 1, 1, PixelFormats.Bgr32, Stride, 0)).Throws<ArgumentNullException>();
     }
 
-    /// <summary>An interop bitmap accepts invalidation and clones to another interop bitmap.</summary>
+    /// <summary>An interop bitmap without pixels accepts invalidation, rejects a dirty rectangle larger than itself and clones to another interop bitmap.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task InteropBitmapAcceptsInvalidation()
@@ -137,7 +137,8 @@ public sealed class DragDropAndImagingTests
         var bitmap = (InteropBitmap)constructor!.Invoke([]);
 
         bitmap.Invalidate();
-        bitmap.Invalidate(new Int32Rect(0, 0, 1, 1));
+        bitmap.Invalidate(new Int32Rect(0, 0, 0, 0));
+        await Assert.That(() => bitmap.Invalidate(new Int32Rect(0, 0, 1, 1))).Throws<ArgumentOutOfRangeException>();
         await Assert.That(bitmap.Clone() is InteropBitmap).IsTrue();
     }
 

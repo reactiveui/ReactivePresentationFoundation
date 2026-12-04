@@ -61,11 +61,8 @@ internal sealed partial class WaylandNativeWindowBackend : INativeWindowBackend,
     {
         foreach (var window in _windows.Values)
         {
-            var repeat = window.KeyRepeatTimeout;
-            if (repeat >= 0 && (timeoutMilliseconds < 0 || repeat < timeoutMilliseconds))
-            {
-                timeoutMilliseconds = repeat;
-            }
+            timeoutMilliseconds = Earliest(timeoutMilliseconds, window.KeyRepeatTimeout);
+            timeoutMilliseconds = Earliest(timeoutMilliseconds, window.CursorAnimationTimeout);
         }
 
         var client = Client();

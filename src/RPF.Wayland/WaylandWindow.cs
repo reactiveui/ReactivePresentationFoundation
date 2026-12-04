@@ -497,6 +497,7 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
 
         FlushScroll();
         PumpRepeat();
+        PumpCursorAnimation();
     }
 
     /// <summary>Records the pointer position and queues motion.</summary>

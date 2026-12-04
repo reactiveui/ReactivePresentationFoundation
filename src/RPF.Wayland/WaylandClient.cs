@@ -193,6 +193,7 @@ internal sealed partial class WaylandClient : IDisposable
     /// <inheritdoc />
     public void Dispose()
     {
+        _cursorBuffers?.Dispose();
         _xkb.Dispose();
         Connection.Dispose();
     }

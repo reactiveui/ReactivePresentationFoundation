@@ -48,6 +48,9 @@ public class BitmapSizeOptions
     /// <value>The requested rotation.</value>
     public Rotation Rotation => _rotationAngle;
 
+    /// <summary>Gets whether the options ask for a different size.</summary>
+    internal bool DoesScale => _pixelWidth != 0 || _pixelHeight != 0;
+
     /// <summary>Creates options with no scaling or rotation.</summary>
     /// <returns>Options with no scaling or rotation.</returns>
     public static BitmapSizeOptions FromEmptyOptions() => new()
@@ -96,6 +99,35 @@ public class BitmapSizeOptions
         }
 
         return new() { _preservesAspectRatio = true, _rotationAngle = rotation };
+    }
+
+    /// <summary>Gets the size that the options give a bitmap of a size.</summary>
+    /// <param name="width">The width in pixels.</param>
+    /// <param name="height">The height in pixels.</param>
+    /// <param name="newWidth">Receives the new width in pixels.</param>
+    /// <param name="newHeight">Receives the new height in pixels.</param>
+    internal void GetScaledWidthAndHeight(int width, int height, out int newWidth, out int newHeight)
+    {
+        if (_pixelWidth == 0 && _pixelHeight != 0)
+        {
+            newWidth = (int)((long)_pixelHeight * width / height);
+            newHeight = _pixelHeight;
+        }
+        else if (_pixelWidth != 0 && _pixelHeight == 0)
+        {
+            newWidth = _pixelWidth;
+            newHeight = (int)((long)_pixelWidth * height / width);
+        }
+        else if (_pixelWidth != 0)
+        {
+            newWidth = _pixelWidth;
+            newHeight = _pixelHeight;
+        }
+        else
+        {
+            newWidth = width;
+            newHeight = height;
+        }
     }
 
     /// <summary>Throws an exception for an unsupported bitmap rotation.</summary>

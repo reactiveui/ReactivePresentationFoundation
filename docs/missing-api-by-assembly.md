@@ -2,9 +2,9 @@
 
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
-| PresentationFramework | 60 | 46 |
-| PresentationCore | 35 | 90 |
-| WindowsBase | 2 | 0 |
+| PresentationFramework | 61 | 46 |
+| PresentationCore | 41 | 90 |
+| WindowsBase | 7 | 0 |
 | System.Xaml | 0 | 0 |
 | UIAutomationTypes | 1 | 0 |
 | UIAutomationProvider | 1 | 0 |
@@ -485,7 +485,7 @@ The Cocoa folder-name accessory label now uses shared translations and reserves 
 
 The Cocoa custom-places menu heading also uses the selected UI culture. On Fedora 45, 35 focused managed resource cases passed against both source-linked resources and freshly built platform and presentation assemblies, and 455 strict Native AOT folder-fixture cases passed with nine platform-specific or opt-in skips. Native AppKit compilation, menu layout and behavior remain unverified, as do Windows runtime and visual comparison.
 
-Missing types: 42. Missing members (including on missing types): 46.
+Missing types: 61. Missing members (including on missing types): 46.
 
 The GTK invalid-folder warning follows the current UI culture with neutral fallback and 13 supplemental translations. Fedora 45 real-chooser checks submitted a missing folder, inspected the warning and returned to the chooser in English, French, French-Canadian fallback and Japanese on X11 and headless Wayland. The showcase folder lab's French invalid-selection smoke passed on headless Wayland, and all 80 common-dialog resource cases passed under strict Native AOT. The warning is RPF-authored; translation review, WPF Shell wording, Windows runtime and visual comparison remain unverified.
 
@@ -1435,7 +1435,7 @@ The ReachFramework `PrintTicket` prerequisite supports XML and its strongly type
 
 ## PresentationCore.dll
 
-Missing types: 28. Missing members (including on missing types): 90.
+Missing types: 41. Missing members (including on missing types): 90.
 
 When a matching input binding clears its command, later command-gesture matching now receives its retained target and parameter, following the WPF `CommandManager.TranslateInput` source. All 29 routed-command tests and the showcase's F7 scenario passed on Fedora 45; the previous package fails the new regression. The WPF oracle and showcase cross-build, but Windows execution, physical input and visual comparison remain unverified.
 
@@ -1486,9 +1486,12 @@ The seven 3D math value types now carry WPF's serializable metadata. Seven focus
 - `System.Windows.Input.InputMethod` (class) - 0 members (partial: the state properties are kept and raise `StateChanged`; the preferred state, conversion mode, sentence mode, input scope and content hints of the focused text box and the state set on the current input method are carried to the platform input method (Wayland content type and hints, Windows open status and conversion mode, macOS ignores them), and Windows answers IMM32 reconversion and document feed; a change that the user makes in the input method is not read back into `ImeState`, `ImeConversionMode` or `ImeSentenceMode`, PreferredImeState Off disables the input method for the control, and the configuration and register-word dialogs are never shown; see [input method composition](ime-composition.md))
 
 ### System.Windows.Interop
-- `System.Windows.Interop.D3DImage` (class) - 0 members (partial: the lock, dirty rectangle and front buffer state follow WPF; `SetBackBuffer` accepts no surface, so no Direct3D content is shown)
+- `System.Windows.Interop.CursorInteropHelper` (class) - 0 members (awaiting verification: Windows and macOS. `Create(SafeHandle)` reads an HCURSOR on Windows (`GetIconInfo`) and an NSCursor pointer on macOS (through the additive `RPF.Presentation.NativeCursorHandles.Reader`), encodes a 32 bit `.cur` and keeps the handle until the cursor is disposed; tested on Linux with a fake, and the macOS reader was not compiled. On Wayland it throws `PlatformNotSupportedException`, because a native cursor handle has no meaning there. Custom `.cur` and `.ani` cursors are shown on Wayland (wl_shm cursor surface, buffer scale, animation from the window pump) and on macOS (NSCursor from the pixels, NSTimer animation); the decoder, the wire requests and the rules pass on Linux, a compositor run and a macOS run are open. See [cursor](cursor.md))
+- `System.Windows.Interop.D3DImage` (class) - 0 members (partial: `SetBackBuffer` on Windows opens an `IDirect3DSurface9` through COM vtable calls, keeps a reference, reads the dirty rectangles into a CPU copy on the last `Unlock` (A8R8G8B8, X8R8G8B8, A2R10G10B10), and drives `IsFrontBufferAvailable` and its event from `TestCooperativeLevel`, with `enableSoftwareFallback`; the logic passes on Linux with a fake surface (awaiting verification: the Direct3D 9 code compiles only for Windows targets and has not run). Deviation: the image shows a CPU copy, WPF composes the surface on the GPU. On Linux and macOS a non-zero buffer throws `PlatformNotSupportedException`. See [interop imaging](interop-imaging.md))
 - `System.Windows.Interop.HwndSource` (class) - 0 members (partial: presents a root visual and exposes a handle; the handle is synthetic, window message hooks are never called, and the source does not wrap the native window of the platform)
 - `System.Windows.Interop.HwndTarget` (class) - 0 members (partial: holds its settings; it is not a composition target of a native window)
+- `System.Windows.Interop.Imaging` (class) - 0 members (partial: `CreateBitmapSourceFromHBitmap` (`GetObject`, `GetDIBits`, palette, source rectangle, `BitmapSizeOptions`) and `CreateBitmapSourceFromHIcon` (`GetIconInfo`, colour and AND mask) are written for Windows and tested with a fake on Linux (awaiting verification: Windows run; alpha from the mask and the area-averaging scaler were not compared with WIC); they throw `PlatformNotSupportedException` off Windows. `CreateBitmapSourceFromMemorySection` works on Windows (`MapViewOfFile`) and, as an RPF addition, on Linux and macOS with a POSIX file descriptor mapped with `mmap` (tested on Linux with a real file))
+- `System.Windows.Interop.InteropBitmap` (class) - 0 members (awaiting verification: Windows with a real section. `Invalidate()` and `Invalidate(Int32Rect?)` copy the dirty rows from the view again and raise `Changed`; tested on Linux with a fake and with a real mapped file. The bitmap keeps a snapshot between invalidations instead of reading the section live)
 
 ### System.Windows.Media
 
@@ -1569,7 +1572,7 @@ Tested viewport opacity masks compose with viewport opacity and local clips, and
 
 ## WindowsBase.dll
 
-Missing types: 2. Missing members (including on missing types): 0.
+Missing types: 7. Missing members (including on missing types): 0.
 
 `Point`, `Vector`, `Size`, `Rect` and `Matrix` now carry WPF's serializable metadata. Five focused cases, five showcase math tests and the Weston showcase smoke test passed on Fedora 45. The WPF showcase and oracle cross-built; Windows runtime, visual comparison and serialized-format compatibility remain unverified.
 

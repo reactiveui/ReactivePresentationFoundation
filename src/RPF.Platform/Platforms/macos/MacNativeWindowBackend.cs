@@ -150,6 +150,11 @@ internal sealed partial class MacNativeWindowBackend : INativeWindowBackend, IIn
             return false;
         }
 
+        if (MacCursorRules.TryDecodeCustom(customCursor, out var decoded) && window.SetCustomCursor(decoded))
+        {
+            return true;
+        }
+
         window.SetCursor(customCursor.Length == 0 ? type : CursorType.Arrow);
         return customCursor.Length == 0;
     }

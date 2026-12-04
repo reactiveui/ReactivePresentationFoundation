@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.InteropServices;
+
 namespace System.Windows.Input;
 
 #nullable disable annotations
@@ -37,6 +39,9 @@ public sealed class Cursor : IDisposable
 
     /// <summary>Stores the cursor bytes, which are empty for a predefined system cursor.</summary>
     private byte[] _data;
+
+    /// <summary>Stores the native handle that the cursor was created from, so that it stays alive as long as the cursor.</summary>
+    private SafeHandle _handle;
 
     /// <summary>Initializes a new instance of the <see cref="Cursor"/> class from a cursor stream.</summary>
     /// <param name="cursorStream">The stream that contains cursor data.</param>
@@ -82,7 +87,12 @@ public sealed class Cursor : IDisposable
     }
 
     /// <summary>Releases the cursor data.</summary>
-    public void Dispose() => _data = null;
+    public void Dispose()
+    {
+        _data = null;
+        _handle?.Dispose();
+        _handle = null;
+    }
 
     /// <summary>Returns the name that identifies this cursor.</summary>
     /// <returns>The system cursor name, the file path, or the stream label.</returns>
@@ -98,6 +108,12 @@ public sealed class Cursor : IDisposable
     /// <param name="name">The name of the cursor.</param>
     /// <returns>The cursor.</returns>
     internal static Cursor CreateCustom(byte[] data, string name) => new(data, name, false);
+
+    /// <summary>Creates a cursor from a native cursor handle that was read into the data of a cursor file.</summary>
+    /// <param name="data">The data of the cursor file.</param>
+    /// <param name="handle">The native handle, which the cursor keeps alive.</param>
+    /// <returns>The cursor.</returns>
+    internal static Cursor CreateFromHandle(byte[] data, SafeHandle handle) => new(data, "Handle", false) { _handle = handle };
 
     /// <summary>Gets the cursor bytes, which are empty for a predefined system cursor.</summary>
     /// <returns>The cursor bytes.</returns>

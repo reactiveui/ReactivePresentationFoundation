@@ -14,6 +14,7 @@ public static class MacWpfBootstrap
         PlatformWpfBootstrap.Initialize(backend);
         PresentationRuntime.FolderDialogService = new MacFolderDialogService(backend);
         PresentationRuntime.MessageBoxService = new MacMessageBoxService(backend);
+        RPF.Presentation.NativeCursorHandles.Reader = new MacCursorHandleReader();
         MacShellIntegration.Install();
     }
 }

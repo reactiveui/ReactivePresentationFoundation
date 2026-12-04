@@ -39,4 +39,28 @@ internal static class MacPixels
 
         return pixels;
     }
+
+    /// <summary>Divides the colour of each pixel by its alpha, which undoes <see cref="Premultiply"/>.</summary>
+    /// <param name="premultiplied">The pixels with premultiplied alpha, four bytes each in the order blue, green, red, alpha.</param>
+    /// <returns>New pixels with straight alpha. A trailing partial pixel is dropped.</returns>
+    internal static byte[] Unpremultiply(ReadOnlySpan<byte> premultiplied)
+    {
+        var pixels = new byte[premultiplied.Length - (premultiplied.Length % BytesPerPixel)];
+        for (var offset = 0; offset < pixels.Length; offset += BytesPerPixel)
+        {
+            var alpha = premultiplied[offset + AlphaOffset];
+            pixels[offset + AlphaOffset] = alpha;
+            if (alpha == 0)
+            {
+                continue;
+            }
+
+            for (var channel = 0; channel < AlphaOffset; channel++)
+            {
+                pixels[offset + channel] = (byte)Math.Min(MaximumComponent, premultiplied[offset + channel] * MaximumComponent / alpha);
+            }
+        }
+
+        return pixels;
+    }
 }
