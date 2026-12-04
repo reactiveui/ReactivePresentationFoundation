@@ -21,18 +21,6 @@ public sealed class FontsPackageEnumerationTests
     /// <summary>The OpenType legacy face-name identifier.</summary>
     private const int LegacyFaceNameId = 2;
 
-    /// <summary>Multiple font content items and composite fonts remain outside the supported directory subset.</summary>
-    /// <returns>The asynchronous assertions.</returns>
-    [Test]
-    public async Task RejectsUnsupportedApplicationContentDirectories()
-    {
-        var packageUri = new Uri("application://");
-        var baseUri = PackUriHelper.Create(packageUri, new("/document.xaml", UriKind.Relative));
-        await Assert.That(() => Fonts.GetFontFamilies(baseUri, "multi/")).ThrowsExactly<NotSupportedException>();
-        await Assert.That(() => Fonts.GetTypefaces(baseUri, "multi/")).ThrowsExactly<NotSupportedException>();
-        await Assert.That(() => Fonts.GetFontFamilies(baseUri, "unsupported/")).ThrowsExactly<NotSupportedException>();
-    }
-
     /// <summary>A relative file reference uses the supplied application package and base URI.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

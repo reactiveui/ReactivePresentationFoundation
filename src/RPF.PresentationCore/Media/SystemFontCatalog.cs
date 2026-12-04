@@ -22,9 +22,6 @@ internal sealed partial class SystemFontCatalog
     /// <summary>The font file extensions that are enumerated.</summary>
     private static readonly string[] FontExtensions = [".ttf", ".otf", ".ttc", ".otc"];
 
-    /// <summary>The extensions WPF reads font sources from.</summary>
-    private static readonly string[] WpfFontExtensions = [".ttf", ".tte", ".ttc", ".otf", CompositeFontExtension];
-
     /// <summary>The collection that replaces the platform collection while a test seam is active.</summary>
     private static volatile SystemFontCatalog? _replacement;
 
@@ -49,11 +46,12 @@ internal sealed partial class SystemFontCatalog
     /// <summary>Initializes a new instance of the <see cref="SystemFontCatalog"/> class.</summary>
     /// <param name="files">The font files in the order that decides which of two equal faces is kept.</param>
     /// <param name="includesComposites">Whether the four system composite fonts belong to the collection.</param>
-    private SystemFontCatalog(List<string> files, bool includesComposites)
+    /// <param name="images">The bytes of the sources that are not files, keyed by the absolute location in <paramref name="files"/>, or null when every source is a file.</param>
+    private SystemFontCatalog(List<string> files, bool includesComposites, Dictionary<string, byte[]>? images = null)
     {
         _includesComposites = includesComposites;
-        _fileComposites = ReadCompositeFiles(files, skipUnreadable: includesComposites);
-        _families = Build(files);
+        _fileComposites = ReadCompositeFiles(files, images, skipUnreadable: includesComposites);
+        _families = Build(files, images);
         foreach (var family in _families)
         {
             _ = _byName.TryAdd(family.Name, family);
@@ -123,10 +121,11 @@ internal sealed partial class SystemFontCatalog
         return new(files, includesComposites);
     }
 
-    /// <summary>Reads the faces of one font file or collection file.</summary>
-    /// <param name="path">The font file.</param>
+    /// <summary>Reads the fonts of a list of sources, which are files or other locations whose bytes are given.</summary>
+    /// <param name="sources">The absolute locations of the sources in order, as file paths for files and as absolute URIs for the others.</param>
+    /// <param name="images">The bytes of the sources that are not files, keyed by their entry in <paramref name="sources"/>.</param>
     /// <returns>The collection.</returns>
-    internal static SystemFontCatalog FromFile(string path) => new([path], includesComposites: false);
+    internal static SystemFontCatalog FromSources(List<string> sources, Dictionary<string, byte[]> images) => new(sources, includesComposites: false, images);
 
     /// <summary>Gets the friendly name of a family at a location, as WPF writes it.</summary>
     /// <param name="familyName">The family name.</param>
@@ -142,11 +141,6 @@ internal sealed partial class SystemFontCatalog
 
         return reference.Replace(",", ",,", StringComparison.Ordinal);
     }
-
-    /// <summary>Checks whether a path has an extension WPF reads font sources from.</summary>
-    /// <param name="path">The path.</param>
-    /// <returns>Whether the extension is .ttf, .tte, .ttc, .otf or .compositefont.</returns>
-    internal static bool IsWpfFontFile(string path) => Array.IndexOf(WpfFontExtensions, Path.GetExtension(path).ToLowerInvariant()) >= 0;
 
     /// <summary>Creates the typefaces of a family.</summary>
     /// <param name="family">The family.</param>
@@ -262,9 +256,10 @@ internal sealed partial class SystemFontCatalog
 
     /// <summary>Parses the composite font files among a list of files.</summary>
     /// <param name="files">The files.</param>
+    /// <param name="images">The bytes of the sources that are not files, or null.</param>
     /// <param name="skipUnreadable">Whether a file that cannot be read or parsed is left out; otherwise its exception is thrown.</param>
     /// <returns>The composite fonts in file order.</returns>
-    private static SystemCompositeFont[] ReadCompositeFiles(List<string> files, bool skipUnreadable)
+    private static SystemCompositeFont[] ReadCompositeFiles(List<string> files, Dictionary<string, byte[]>? images, bool skipUnreadable)
     {
         var result = new List<SystemCompositeFont>();
         foreach (var file in files)
@@ -276,7 +271,7 @@ internal sealed partial class SystemFontCatalog
 
             try
             {
-                using var stream = File.OpenRead(file);
+                using Stream stream = images is not null && images.TryGetValue(file, out var image) ? new MemoryStream(image, writable: false) : File.OpenRead(file);
                 result.Add(SystemCompositeFont.FromFile(CompositeFontParser.Load(stream, new(file, UriKind.Absolute))));
             }
             catch (Exception ex) when (skipUnreadable && ex is IOException or UnauthorizedAccessException or FileFormatException)
@@ -350,8 +345,9 @@ internal sealed partial class SystemFontCatalog
 
     /// <summary>Reads the faces of the files and groups them into families.</summary>
     /// <param name="files">The font files.</param>
+    /// <param name="images">The bytes of the sources that are not files, or null.</param>
     /// <returns>The sealed families ordered by name.</returns>
-    private static SystemFontFamily[] Build(List<string> files)
+    private static SystemFontFamily[] Build(List<string> files, Dictionary<string, byte[]>? images)
     {
         var faces = new List<SystemFontFace>();
         var seen = new HashSet<string>(StringComparer.Ordinal);
@@ -359,7 +355,14 @@ internal sealed partial class SystemFontCatalog
         {
             if (!IsCompositeFontFile(file) && seen.Add(file))
             {
-                SystemFontFaceReader.ReadFile(file, faces);
+                if (images is not null && images.TryGetValue(file, out var image))
+                {
+                    SystemFontFaceReader.ReadBytes(image, file, faces);
+                }
+                else
+                {
+                    SystemFontFaceReader.ReadFile(file, faces);
+                }
             }
         }
 

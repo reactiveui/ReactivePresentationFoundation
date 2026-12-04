@@ -62,9 +62,6 @@ public class FontFamily
     /// <summary>Whether the line spacing was assigned rather than obtained from fallback.</summary>
     private bool _hasExplicitLineSpacing;
 
-    /// <summary>The version of the family maps that the resolved family and metrics belong to.</summary>
-    private int _mapsVersion;
-
     /// <summary>The first resolved family used for composite metric fallback.</summary>
     private FontFamily _firstCompositeFamily;
 
@@ -242,7 +239,6 @@ public class FontFamily
     /// <returns>The cached first mapped family.</returns>
     private FontFamily GetFirstCompositeFamily()
     {
-        RefreshResolvedMaps();
         if (_firstCompositeFamily is not null)
         {
             return _firstCompositeFamily;
@@ -257,7 +253,6 @@ public class FontFamily
     /// <returns>The baseline in em units.</returns>
     private double GetAnonymousBaseline()
     {
-        RefreshResolvedMaps();
         return _baseline != 0 ? _baseline : (_baseline = GetFirstCompositeFamily().Baseline);
     }
 
@@ -265,23 +260,7 @@ public class FontFamily
     /// <returns>The line spacing in em units.</returns>
     private double GetAnonymousLineSpacing()
     {
-        RefreshResolvedMaps();
         return _lineSpacing != 0 ? _lineSpacing : (_lineSpacing = GetFirstCompositeFamily().LineSpacing);
-    }
-
-    /// <summary>Discards the family and the metrics that were resolved from family maps that have changed since, keeping assigned metrics.</summary>
-    private void RefreshResolvedMaps()
-    {
-        var version = _familyMaps.Version;
-        if (_mapsVersion == version)
-        {
-            return;
-        }
-
-        _mapsVersion = version;
-        _firstCompositeFamily = null;
-        _baseline = _hasExplicitBaseline ? _baseline : 0;
-        _lineSpacing = _hasExplicitLineSpacing ? _lineSpacing : 0;
     }
 
     /// <summary>Checks that a family can be edited.</summary>
@@ -328,7 +307,9 @@ public class FontFamily
         var state = Volatile.Read(ref _systemState);
         if (state == NotDecided)
         {
-            var strict = FontFamilyIdentity.TryGetSingleLocation(_source, _baseUri, out var location, out _) && SystemFontResolver.IsSingleFontLocation(location!);
+            var strict = FontFamilyIdentity.TryGetSingleLocation(_source, _baseUri, out var location, out var familyName)
+                && SystemFontResolver.IsSingleFontLocation(location!)
+                && Fonts.SingleFontHasFamily(location!, familyName!);
             state = strict ? StrictSingleFont : InstalledFonts;
             Volatile.Write(ref _systemState, state);
         }

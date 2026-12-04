@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Media/FontFamily.cs.
 using System.Collections.Concurrent;
+using System.Text;
 
 namespace System.Windows.Media;
 
@@ -58,36 +59,65 @@ internal static class SystemFontResolver
     /// <returns>Whether the location is a file with one face, or a directory with no font or one single-face font.</returns>
     internal static bool IsSingleFontLocation(Uri location)
     {
-        if (!location.IsFile)
+        List<FontLocationSources.FontSourceEntry> sources;
+        try
+        {
+            sources = FontLocationSources.Get(location);
+        }
+        catch (DirectoryNotFoundException)
         {
             return true;
         }
 
-        var path = location.LocalPath;
-        return Path.EndsInDirectorySeparator(path)
-            ? !Directory.Exists(path) || HasAtMostOneSingleFace(path)
-            : !File.Exists(path) || (!SystemFontCatalog.IsCompositeFontFile(path) && SystemFontFaceReader.GetFaceCount(path) <= 1);
-    }
-
-    /// <summary>Gets the collection of a directory, without its subdirectories, or of a font file.</summary>
-    /// <param name="path">The directory or file path.</param>
-    /// <returns>The collection, reread when the files changed.</returns>
-    internal static SystemFontCatalog? GetLocationCatalog(string path)
-    {
-        var isDirectory = Path.EndsInDirectorySeparator(path);
-        if (isDirectory ? !Directory.Exists(path) : !File.Exists(path))
+        if (sources.Count != 1)
         {
-            return null;
+            return sources.Count == 0;
         }
 
-        var stamp = GetStamp(path, isDirectory);
-        if (Locations.TryGetValue(path, out var entry) && entry.Stamp == stamp)
+        var source = sources[0];
+        if (source.IsComposite)
+        {
+            return false;
+        }
+
+        return source.Uri.IsFile
+            ? !File.Exists(source.Uri.LocalPath) || SystemFontFaceReader.GetFaceCount(source.Uri.LocalPath) <= 1
+            : !TryReadFaceCount(source.Uri, out var count) || count <= 1;
+    }
+
+    /// <summary>Gets the collection of the fonts at a location: the font files of a directory, a font file, or the fonts of an application folder or other source.</summary>
+    /// <param name="location">The absolute font location, whose query and fragment are not part of it.</param>
+    /// <returns>The collection; one read from files is reread when the files changed.</returns>
+    /// <exception cref="DirectoryNotFoundException">The location is a directory that does not exist.</exception>
+    internal static SystemFontCatalog GetLocationCatalog(Uri location)
+    {
+        var sources = FontLocationSources.Get(location);
+        var key = new StringBuilder();
+        var stamp = default(HashCode);
+        for (var i = 0; i < sources.Count; i++)
+        {
+            if (!sources[i].Uri.IsFile)
+            {
+                return FontLocationSources.CreateCatalog(sources);
+            }
+
+            var path = sources[i].Uri.LocalPath;
+            var info = new FileInfo(path);
+            _ = key.Append(path).Append('\n');
+            stamp.Add(path, StringComparer.Ordinal);
+            stamp.Add(info.Exists ? info.Length : -1);
+            stamp.Add(info.Exists ? info.LastWriteTimeUtc.Ticks : 0);
+        }
+
+        var cacheKey = key.ToString();
+        var value = stamp.ToHashCode();
+        if (Locations.TryGetValue(cacheKey, out var entry) && entry.Stamp == value)
         {
             return entry.Catalog;
         }
 
-        var catalog = isDirectory ? SystemFontCatalog.FromDirectories([path], recurse: false, includesComposites: false) : SystemFontCatalog.FromFile(path);
-        Locations[path] = (stamp, catalog);
+        var catalog = FontLocationSources.CreateCatalog(sources);
+        Locations[cacheKey] = (value, catalog);
         return catalog;
     }
 
@@ -102,54 +132,37 @@ internal static class SystemFontResolver
             return SystemFontCatalog.Instance;
         }
 
-        if (location is { IsFile: true })
+        if (location is not null)
         {
-            return GetLocationCatalog(location.LocalPath);
+            try
+            {
+                return GetLocationCatalog(location);
+            }
+            catch (DirectoryNotFoundException)
+            {
+                return null;
+            }
         }
 
         var fontFile = fileName is null ? null : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts), Uri.UnescapeDataString(fileName));
-        return fontFile is not null && File.Exists(fontFile) ? GetLocationCatalog(fontFile) : null;
+        return fontFile is not null && File.Exists(fontFile) ? GetLocationCatalog(new(fontFile, UriKind.Absolute)) : null;
     }
 
-    /// <summary>Computes a value that changes when a font file or the files of a directory change.</summary>
-    /// <param name="path">The directory or file path.</param>
-    /// <param name="isDirectory">Whether the path is a directory.</param>
-    /// <returns>The stamp.</returns>
-    private static int GetStamp(string path, bool isDirectory)
+    /// <summary>Counts the faces of a font source that is not a file.</summary>
+    /// <param name="source">The absolute location.</param>
+    /// <param name="count">The number of faces when the source could be read.</param>
+    /// <returns>Whether the source could be read.</returns>
+    private static bool TryReadFaceCount(Uri source, out int count)
     {
-        var hash = default(HashCode);
-        foreach (var file in isDirectory ? Directory.GetFiles(path) : new[] { path })
+        try
         {
-            var info = new FileInfo(file);
-            hash.Add(file, StringComparer.Ordinal);
-            hash.Add(info.Length);
-            hash.Add(info.LastWriteTimeUtc.Ticks);
+            count = SystemFontFaceReader.GetFaceCount(FontLocationSources.ReadBytes(source));
+            return true;
         }
-
-        return hash.ToHashCode();
-    }
-
-    /// <summary>Checks whether a directory holds at most one font file and that file has a single face.</summary>
-    /// <param name="directory">The directory path.</param>
-    /// <returns>Whether the strict single-font reader serves the directory.</returns>
-    private static bool HasAtMostOneSingleFace(string directory)
-    {
-        string? only = null;
-        foreach (var file in Directory.EnumerateFiles(directory))
+        catch (Exception ex) when (ex is IOException or InvalidDataException or InvalidOperationException or NotSupportedException or FileFormatException)
         {
-            if (!SystemFontCatalog.IsWpfFontFile(file))
-            {
-                continue;
-            }
-
-            if (only is not null || SystemFontCatalog.IsCompositeFontFile(file))
-            {
-                return false;
-            }
-
-            only = file;
+            count = 0;
+            return false;
         }
-
-        return only is null || SystemFontFaceReader.GetFaceCount(only) <= 1;
     }
 }

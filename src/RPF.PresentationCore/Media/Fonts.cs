@@ -2,34 +2,21 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-using System.Buffers.Binary;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
-using System.IO.Packaging;
-using System.Reflection;
-using System.Resources;
-using System.Windows.Resources;
 
 namespace System.Windows.Media;
 
 #nullable disable annotations
 
 /// <summary>Provides font family enumeration.</summary>
-/// <remarks>Enumeration reads every well formed TrueType and OpenType font; font locations of other kinds are not supported.</remarks>
+/// <remarks>
+/// Enumeration reads every well formed TrueType and OpenType font at a location of the file system (a font file, a directory, a collection file or a composite font file),
+/// of an application (a part, or a folder of content files and generated resources of the entry assembly or, through <c>;component</c>, of a referenced assembly),
+/// of a package registered in the package store, and of a web address. The query and the fragment of a location are not part of it, as in WPF.
+/// </remarks>
 public static partial class Fonts
 {
-    /// <summary>The SFNT signature for a standalone TrueType font.</summary>
-    private const uint TrueTypeSignature = 0x00010000;
-
-    /// <summary>The SFNT signature for a standalone Apple TrueType font.</summary>
-    private const uint AppleTrueTypeSignature = 0x74727565;
-
-    /// <summary>The SFNT signature for a standalone OpenType font with CFF outlines.</summary>
-    private const uint CffSignature = 0x4f54544f;
-
-    /// <summary>The signature for a TrueType or OpenType font collection.</summary>
-    private const uint CollectionSignature = 0x74746366;
-
     /// <summary>Enumerates font families at an absolute location.</summary>
     /// <param name="location">An absolute font location.</param>
     /// <returns>The families found at the location.</returns>
@@ -52,7 +39,6 @@ public static partial class Fonts
     /// <param name="baseUri">An optional absolute base URI.</param>
     /// <param name="location">An optional absolute or relative location.</param>
     /// <returns>The families found at the location.</returns>
-    /// <exception cref="NotSupportedException">The font location is of a kind that is not supported.</exception>
     public static ICollection<FontFamily> GetFontFamilies(Uri baseUri, string location)
     {
         var fontLocation = ResolveFontLocation(baseUri, ref location);
@@ -87,7 +73,6 @@ public static partial class Fonts
     /// <param name="baseUri">An optional absolute base URI.</param>
     /// <param name="location">An optional absolute or relative location.</param>
     /// <returns>The typefaces found at the location.</returns>
-    /// <exception cref="NotSupportedException">The font location is of a kind that is not supported.</exception>
     public static ICollection<Typeface> GetTypefaces(Uri baseUri, string location)
     {
         var fontLocation = ResolveFontLocation(baseUri, ref location);
@@ -98,6 +83,70 @@ public static partial class Fonts
 
         var (family, face) = ReadStandaloneFamily(fontLocation, baseUri, location);
         return new StandaloneTypefaceCollection(family, face);
+    }
+
+    /// <summary>Resolves a supported physical family to its single font face.</summary>
+    /// <param name="source">The family source.</param>
+    /// <param name="baseUri">The optional base URI.</param>
+    /// <returns>The resolved physical face.</returns>
+    [SuppressMessage("Ordering", "SST1202", Justification = "The helper remains alongside the standalone font resolver it uses.")]
+    internal static GlyphTypeface ResolvePhysicalFamilyFace(string source, Uri baseUri)
+    {
+        if (!FontFamilyIdentity.TryGetSingleLocation(source, baseUri, out var location, out _))
+        {
+            throw new InvalidOperationException("The family does not name a single explicit font location.");
+        }
+
+        return ReadStandaloneFamily(location!, null, location!.AbsoluteUri).Face;
+    }
+
+    /// <summary>Resolves the localized names of a supported single-face physical family.</summary>
+    /// <param name="source">The family source.</param>
+    /// <param name="baseUri">The optional base URI.</param>
+    /// <returns>The localized family names.</returns>
+    [SuppressMessage("Ordering", "SST1202", Justification = "The helper remains alongside the standalone font resolver it uses.")]
+    internal static IDictionary<CultureInfo, string> ResolvePhysicalFamilyNames(string source, Uri baseUri) =>
+        ResolvePhysicalFamilyFace(source, baseUri).FamilyNames!;
+
+    /// <summary>Creates the supported physical typeface collection for a named family.</summary>
+    /// <param name="family">The requested family.</param>
+    /// <returns>The typefaces for the physical face.</returns>
+    [SuppressMessage("Ordering", "SST1202", Justification = "The helper is kept with the physical-family resolver.")]
+    internal static ICollection<Typeface> ResolvePhysicalTypefaces(FontFamily family) =>
+        new StandaloneTypefaceCollection(new FontFamily(family.BaseUri, family.Source), ResolvePhysicalFamilyFace(family.Source, family.BaseUri));
+
+    /// <summary>Checks whether the one font at an explicit location has a family of the requested name.</summary>
+    /// <param name="location">The explicit font location.</param>
+    /// <param name="familyName">The canonical family name of the reference.</param>
+    /// <returns>Whether the font has a family of that name, or the font cannot be read, which its later use reports.</returns>
+    [SuppressMessage("Ordering", "SST1202", Justification = "The helper is kept with the physical-family resolver.")]
+    internal static bool SingleFontHasFamily(Uri location, string familyName)
+    {
+        GlyphTypeface face;
+        try
+        {
+            face = ReadStandaloneFamily(location, null, location.AbsoluteUri).Face;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or FileFormatException or NotSupportedException)
+        {
+            return true;
+        }
+
+        var names = face?.FamilyNames;
+        if (names is null)
+        {
+            return false;
+        }
+
+        foreach (var name in names.Values)
+        {
+            if (string.Equals(name, familyName, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Resolves a font location against an optional base URI.</summary>
@@ -145,20 +194,20 @@ public static partial class Fonts
         return fontLocation;
     }
 
-    /// <summary>Finds the collection of fonts at a file location that holds several fonts or faces.</summary>
+    /// <summary>Finds the collection of fonts at a location that holds several fonts or faces, or composite fonts.</summary>
     /// <param name="fontLocation">The absolute font location.</param>
-    /// <param name="catalog">The collection, when the location holds several fonts or faces.</param>
+    /// <param name="catalog">The collection, when the location is not served by the strict single-font reader.</param>
     /// <returns>Whether the location is served by a collection rather than the strict single-font reader.</returns>
     private static bool TryGetLocationCatalog(Uri fontLocation, [NotNullWhen(true)] out SystemFontCatalog catalog)
     {
         catalog = null;
-        if (!fontLocation.IsFile || fontLocation.Fragment.Length != 0 || fontLocation.Query.Length != 0 || SystemFontResolver.IsSingleFontLocation(fontLocation))
+        if (SystemFontResolver.IsSingleFontLocation(fontLocation))
         {
             return false;
         }
 
-        catalog = SystemFontResolver.GetLocationCatalog(fontLocation.LocalPath);
-        return catalog is not null;
+        catalog = SystemFontResolver.GetLocationCatalog(fontLocation);
+        return true;
     }
 
     /// <summary>Reads a single unambiguous standalone font family.</summary>
@@ -168,327 +217,22 @@ public static partial class Fonts
     /// <returns>The family and face.</returns>
     private static (FontFamily Family, GlyphTypeface Face) ReadStandaloneFamily(Uri fontLocation, Uri baseUri, string location)
     {
-        if (fontLocation.Fragment.Length != 0 || fontLocation.Query.Length != 0)
-        {
-            throw new NotSupportedException("Font locations with a query or fragment are not currently supported.");
-        }
-
-        var faceLocation = ResolveFontFaceLocation(fontLocation);
-        if (faceLocation is null)
+        var sources = FontLocationSources.Get(fontLocation);
+        if (sources.Count == 0)
         {
             return (null, null);
         }
 
-        var face = new GlyphTypeface(faceLocation);
-        using var stream = face.GetFontStream();
-        Span<byte> signature = stackalloc byte[sizeof(uint)];
-        stream.ReadExactly(signature);
-        if (!IsSupportedFontStream(stream, BinaryPrimitives.ReadUInt32BigEndian(signature)))
+        if (sources.Count != 1 || sources[0].IsComposite)
         {
-            throw new NotSupportedException("Only single-face TrueType and OpenType font files are currently supported.");
+            throw new IOException("The fonts at the location changed while they were read.");
         }
 
+        var face = new GlyphTypeface(sources[0].Uri);
         var familyName = GetFirstFamilyName(face);
         var escapedName = familyName.Replace("%", "%25", StringComparison.Ordinal).Replace("#", "%23", StringComparison.Ordinal);
         var source = $"{location}#{escapedName}".Replace(",", ",,", StringComparison.Ordinal);
         return (new(baseUri, source), face);
-    }
-
-    /// <summary>Resolves the localized names of a supported single-face physical family.</summary>
-    /// <param name="source">The family source.</param>
-    /// <param name="baseUri">The optional base URI.</param>
-    /// <returns>The localized family names.</returns>
-    [SuppressMessage("Ordering", "SST1202", Justification = "The helper remains alongside the standalone font resolver it uses.")]
-    internal static IDictionary<CultureInfo, string> ResolvePhysicalFamilyNames(string source, Uri baseUri)
-    {
-        return ResolvePhysicalFamilyFace(source, baseUri).FamilyNames!;
-    }
-
-    /// <summary>Resolves a supported physical family to its single font face.</summary>
-    /// <param name="source">The family source.</param>
-    /// <param name="baseUri">The optional base URI.</param>
-    /// <returns>The resolved physical face.</returns>
-    [SuppressMessage("Ordering", "SST1202", Justification = "The helper remains alongside the standalone font resolver it uses.")]
-    [SuppressMessage("Performance", "PSH1100", Justification = "The supported font name set is bounded and already materialized.")]
-    [SuppressMessage("Style", "RCS1146", Justification = "The explicit checks document both missing names and an unmatched family.")]
-    internal static GlyphTypeface ResolvePhysicalFamilyFace(string source, Uri baseUri)
-    {
-        if (!FontFamilyIdentity.TryGetSingleLocation(source, baseUri, out var location, out var familyName))
-        {
-            throw new NotSupportedException("Only single explicit font locations are currently supported.");
-        }
-
-        var (_, face) = ReadStandaloneFamily(location!, null, location!.AbsoluteUri);
-        var names = face?.FamilyNames;
-        if (names is null || !names.Values.Any(name => string.Equals(name, familyName, StringComparison.OrdinalIgnoreCase)))
-        {
-            throw new NotSupportedException("The requested font family could not be resolved.");
-        }
-
-        return face;
-    }
-
-    /// <summary>Creates the supported physical typeface collection for a named family.</summary>
-    /// <param name="family">The requested family.</param>
-    /// <returns>The typefaces for the physical face.</returns>
-    [SuppressMessage("Ordering", "SST1202", Justification = "The helper is kept with the physical-family resolver.")]
-    internal static ICollection<Typeface> ResolvePhysicalTypefaces(FontFamily family) =>
-        new StandaloneTypefaceCollection(new FontFamily(family.BaseUri, family.Source), ResolvePhysicalFamilyFace(family.Source, family.BaseUri));
-
-    /// <summary>Resolves a supported file or application package font part.</summary>
-    /// <param name="fontLocation">The resolved font location.</param>
-    /// <returns>The font face URI, or null when there is no font source.</returns>
-    private static Uri ResolveFontFaceLocation(Uri fontLocation)
-    {
-        var faceLocation = fontLocation;
-        if (!fontLocation.IsFile)
-        {
-            return ResolveApplicationFontFaceLocation(fontLocation);
-        }
-
-        var path = fontLocation.LocalPath;
-        if (Path.EndsInDirectorySeparator(path))
-        {
-            path = FindSingleFontFile(path);
-            if (path is null)
-            {
-                return null;
-            }
-
-            faceLocation = new(path, UriKind.Absolute);
-        }
-        else if (!IsWpfFontExtension(Path.GetExtension(path)))
-        {
-            return null;
-        }
-
-        if (!IsSupportedStandaloneExtension(Path.GetExtension(path)) || !File.Exists(path))
-        {
-            throw new NotSupportedException("Only existing single-face TrueType and OpenType font files are currently supported.");
-        }
-
-        return faceLocation;
-    }
-
-    /// <summary>Resolves a supported application package font part.</summary>
-    /// <param name="fontLocation">The application package location.</param>
-    /// <returns>The part URI, or null for a non-font file.</returns>
-    private static Uri ResolveApplicationFontFaceLocation(Uri fontLocation)
-    {
-        if (!FontFamilyIdentity.IsEnumerableBase(fontLocation))
-        {
-            throw new NotSupportedException("Only application package font locations are currently supported.");
-        }
-
-        var path = fontLocation.GetComponents(UriComponents.Path, UriFormat.SafeUnescaped);
-        if (path.Length == 0 || path.EndsWith('/'))
-        {
-            return ResolveApplicationFontDirectory(fontLocation);
-        }
-
-        var partUri = PackUriHelper.GetPartUri(fontLocation)
-            ?? throw new NotSupportedException("The application font part URI is not supported.");
-        var extension = Path.GetExtension(partUri.OriginalString);
-        if (!IsWpfFontExtension(extension))
-        {
-            return null;
-        }
-
-        if (!IsSupportedStandaloneExtension(extension))
-        {
-            throw new NotSupportedException("Only supported single-face application package font parts are currently supported.");
-        }
-
-        return fontLocation;
-    }
-
-    /// <summary>Resolves a directory containing at most one entry-assembly font.</summary>
-    /// <param name="directory">The application package directory URI.</param>
-    /// <returns>The font URI, or null if no font content is listed.</returns>
-    private static Uri ResolveApplicationFontDirectory(Uri directory)
-    {
-        const string probeName = "rpf-font-probe";
-        var probe = new Uri(directory, probeName);
-        var part = PackUriHelper.GetPartUri(probe)
-            ?? throw new NotSupportedException("The application font directory is not supported.");
-        var partPath = part.OriginalString;
-        if (!partPath.EndsWith(probeName, StringComparison.Ordinal) || OpenTypeFontResourcePath.HasUnsupportedEscape(partPath) || partPath.Contains(';'))
-        {
-            throw new NotSupportedException("Only simple entry-assembly content directories are currently supported.");
-        }
-
-        var folder = partPath[1..^probeName.Length];
-        var assembly = Assembly.GetEntryAssembly();
-        return assembly is null ? null : FindSingleApplicationContentFont(directory, folder, assembly);
-    }
-
-    /// <summary>Finds the only supported font content or generated resource directly in a directory.</summary>
-    /// <param name="directory">The application package directory URI.</param>
-    /// <param name="folder">The unescaped relative directory path.</param>
-    /// <param name="assembly">The entry assembly.</param>
-    /// <returns>The font URI, or null if the directory has no font content.</returns>
-    private static Uri FindSingleApplicationContentFont(Uri directory, string folder, Assembly assembly)
-    {
-        string selected = null;
-        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var attribute in assembly.GetCustomAttributes<AssemblyAssociatedContentFileAttribute>())
-        {
-            selected = SelectApplicationFontName(attribute.RelativeContentFilePath, folder, seen, selected);
-        }
-
-        foreach (var resourceName in assembly.GetManifestResourceNames())
-        {
-            if (resourceName.EndsWith(".g.resources", StringComparison.OrdinalIgnoreCase))
-            {
-                selected = ReadGeneratedFontNames(assembly, resourceName, folder, seen, selected);
-            }
-        }
-
-        return selected is null ? null : new Uri(directory, selected);
-    }
-
-    /// <summary>Reads names from a supported main-assembly neutral resource set.</summary>
-    /// <param name="assembly">The entry assembly.</param>
-    /// <param name="resourceName">The manifest resource name.</param>
-    /// <param name="folder">The target folder.</param>
-    /// <param name="seen">The case-insensitive set of previously observed paths.</param>
-    /// <param name="selected">The previously selected font filename.</param>
-    /// <returns>The selected filename, if any.</returns>
-    private static string ReadGeneratedFontNames(Assembly assembly, string resourceName, string folder, HashSet<string> seen, string selected)
-    {
-        var assemblyName = assembly.GetName().Name;
-        if (assemblyName is null || assembly.GetCustomAttribute<NeutralResourcesLanguageAttribute>() is { Location: not UltimateResourceFallbackLocation.MainAssembly }
-            || (!string.Equals(resourceName, $"{assemblyName}.g.resources", StringComparison.Ordinal)
-                && !string.Equals(resourceName, $"{assemblyName}.unlocalizable.g.resources", StringComparison.Ordinal)))
-        {
-            throw new NotSupportedException("Only main-assembly generated font resources are currently supported.");
-        }
-
-        using var stream = assembly.GetManifestResourceStream(resourceName)
-            ?? throw new NotSupportedException("The generated font resource set could not be opened.");
-        using var reader = new ResourceReader(stream);
-        var enumerator = reader.GetEnumerator();
-        while (enumerator.MoveNext())
-        {
-            if (enumerator.Key is string path)
-            {
-                selected = SelectApplicationFontName(path, folder, seen, selected);
-            }
-        }
-
-        return selected;
-    }
-
-    /// <summary>Selects a supported direct font path without silently omitting another font.</summary>
-    /// <param name="path">The content or resource path.</param>
-    /// <param name="folder">The target folder.</param>
-    /// <param name="seen">The case-insensitive set of previously observed paths.</param>
-    /// <param name="selected">The previously selected font filename.</param>
-    /// <returns>The selected filename, if any.</returns>
-    private static string SelectApplicationFontName(string path, string folder, HashSet<string> seen, string selected)
-    {
-        if (!TryGetContentFontName(path, folder, seen, out var name))
-        {
-            return selected;
-        }
-
-        if (selected is not null || !IsSupportedApplicationContentName(name))
-        {
-            throw new NotSupportedException("Only directories with at most one single-face application font are currently supported.");
-        }
-
-        return name;
-    }
-
-    /// <summary>Finds a direct font content name, ignoring duplicates and unrelated paths.</summary>
-    /// <param name="path">The content path.</param>
-    /// <param name="folder">The target folder.</param>
-    /// <param name="seen">The case-insensitive set of previously observed paths.</param>
-    /// <param name="name">The direct filename, if present.</param>
-    /// <returns>Whether the path identifies a direct font content item.</returns>
-    private static bool TryGetContentFontName(string path, string folder, HashSet<string> seen, out string name)
-    {
-        name = null;
-        if (path is null || !seen.Add(path) || !path.StartsWith(folder, StringComparison.OrdinalIgnoreCase))
-        {
-            return false;
-        }
-
-        name = path[folder.Length..];
-        return !name.Contains('/') && !name.Contains('\\') && IsWpfFontExtension(Path.GetExtension(name));
-    }
-
-    /// <summary>Checks a simple font content filename supported by the current reader.</summary>
-    /// <param name="name">The direct filename.</param>
-    /// <returns>Whether the filename can be resolved safely.</returns>
-    private static bool IsSupportedApplicationContentName(string name) =>
-        !OpenTypeFontResourcePath.HasUnsupportedEscape(name) && !name.Contains('#') && !name.Contains('?')
-        && IsSupportedStandaloneExtension(Path.GetExtension(name));
-
-    /// <summary>Finds the only supported font file in a directory, if one exists.</summary>
-    /// <param name="path">The directory path.</param>
-    /// <returns>The font file path, or null when the directory contains no font sources.</returns>
-    private static string FindSingleFontFile(string path)
-    {
-        string selected = null;
-        foreach (var file in Directory.GetFiles(path))
-        {
-            var extension = Path.GetExtension(file);
-            if (!IsWpfFontExtension(extension))
-            {
-                continue;
-            }
-
-            if (selected is not null || !IsSupportedStandaloneExtension(extension))
-            {
-                throw new NotSupportedException("Only directories with at most one single-face TrueType or OpenType font are currently supported.");
-            }
-
-            selected = file;
-        }
-
-        return selected;
-    }
-
-    /// <summary>Checks the extensions WPF includes in a font source directory.</summary>
-    /// <param name="extension">The file extension.</param>
-    /// <returns>Whether WPF treats it as a font source.</returns>
-    private static bool IsWpfFontExtension(string extension) =>
-        string.Equals(extension, ".ttf", StringComparison.OrdinalIgnoreCase)
-        || string.Equals(extension, ".tte", StringComparison.OrdinalIgnoreCase)
-        || string.Equals(extension, ".ttc", StringComparison.OrdinalIgnoreCase)
-        || string.Equals(extension, ".otf", StringComparison.OrdinalIgnoreCase)
-        || string.Equals(extension, ".compositefont", StringComparison.OrdinalIgnoreCase);
-
-    /// <summary>Checks the extensions supported for standalone font enumeration.</summary>
-    /// <param name="extension">The file extension.</param>
-    /// <returns>Whether the extension is supported.</returns>
-    private static bool IsSupportedStandaloneExtension(string extension) =>
-        string.Equals(extension, ".ttf", StringComparison.OrdinalIgnoreCase)
-        || string.Equals(extension, ".otf", StringComparison.OrdinalIgnoreCase)
-        || string.Equals(extension, ".tte", StringComparison.OrdinalIgnoreCase)
-        || string.Equals(extension, ".ttc", StringComparison.OrdinalIgnoreCase);
-
-    /// <summary>Checks the signatures supported for standalone font enumeration.</summary>
-    /// <param name="signature">The SFNT signature.</param>
-    /// <returns>Whether the signature is supported.</returns>
-    private static bool IsSupportedStandaloneSignature(uint signature) => signature is TrueTypeSignature or AppleTrueTypeSignature or CffSignature;
-
-    /// <summary>Checks a standalone font or a collection containing exactly one face.</summary>
-    /// <param name="stream">The font stream, positioned after the signature.</param>
-    /// <param name="signature">The SFNT signature.</param>
-    /// <returns>Whether the container is in the supported subset.</returns>
-    private static bool IsSupportedFontStream(Stream stream, uint signature)
-    {
-        const int headerWordCount = 2;
-        if (signature != CollectionSignature)
-        {
-            return IsSupportedStandaloneSignature(signature);
-        }
-
-        Span<byte> header = stackalloc byte[headerWordCount * sizeof(uint)];
-        stream.ReadExactly(header);
-        return BinaryPrimitives.ReadUInt32BigEndian(header[sizeof(uint)..]) == 1;
     }
 
     /// <summary>Reads the family name of a face as the first of its localized family names in DirectWrite order.</summary>

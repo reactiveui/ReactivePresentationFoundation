@@ -13,7 +13,7 @@ namespace System.Windows.Media;
 /// <remarks>
 /// The caller resolves relative locations and removes font-face index fragments first.
 /// File URIs follow the operating system's filesystem semantics, including Windows UNC access.
-/// HTTP/FTP requests and component-assembly resource discovery are outside this loader's contract.
+/// HTTP and HTTPS sources are downloaded through the web request helper; FTP is not supported.
 /// A captured XPS origin is checked again at load time, including for deferred loading.
 /// </remarks>
 internal sealed class OpenTypeFontSource
@@ -62,6 +62,10 @@ internal sealed class OpenTypeFontSource
     /// <summary>Gets the resolved resource location.</summary>
     internal Uri SourceUri { get; }
 
+    /// <summary>Gets a value indicating whether the source is a web address that is downloaded.</summary>
+    private bool IsWebSource => string.Equals(SourceUri.Scheme, Uri.UriSchemeHttp, StringComparison.OrdinalIgnoreCase)
+        || string.Equals(SourceUri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase);
+
     /// <summary>Snapshots the remaining readable stream bytes within a strict budget.</summary>
     /// <param name="stream">The caller-owned stream, which remains open.</param>
     /// <param name="maximumBytes">The positive maximum number of returned bytes.</param>
@@ -92,6 +96,11 @@ internal sealed class OpenTypeFontSource
         {
             using var file = File.OpenRead(SourceUri.LocalPath);
             return CreateSnapshot(ReadBoundedBytes(file, _maximumBytes), faceIndex);
+        }
+
+        if (IsWebSource)
+        {
+            return CreateSnapshot(ReadWebBytes(), faceIndex);
         }
 
         if (!string.Equals(SourceUri.Scheme, PackUriHelper.UriSchemePack, StringComparison.OrdinalIgnoreCase))
@@ -133,6 +142,11 @@ internal sealed class OpenTypeFontSource
         if (SourceUri.IsFile)
         {
             return File.OpenRead(SourceUri.LocalPath);
+        }
+
+        if (IsWebSource)
+        {
+            return new MemoryStream(ReadWebBytes());
         }
 
         if (!string.Equals(SourceUri.Scheme, PackUriHelper.UriSchemePack, StringComparison.OrdinalIgnoreCase))
@@ -199,6 +213,15 @@ internal sealed class OpenTypeFontSource
         {
             return OpenTypeFontMetrics.GetFaceDirectoryOffset(bytes, faceIndex);
         }
+    }
+
+    /// <summary>Downloads the bytes of a web source within the byte budget.</summary>
+    /// <returns>The privately owned font bytes.</returns>
+    private byte[] ReadWebBytes()
+    {
+        using var response = WpfWebRequestHelper.CreateRequest(SourceUri).GetResponse();
+        using var stream = response.GetResponseStream();
+        return ReadBoundedBytes(stream, _maximumBytes);
     }
 
     /// <summary>Opens a seekable part stream that shares its package's synchronization.</summary>
@@ -285,6 +308,11 @@ internal sealed class OpenTypeFontSource
     /// <returns>The privately owned decoded font bytes.</returns>
     private byte[] ReadPackageSnapshot()
     {
+        if (IsWebSource)
+        {
+            return ReadWebBytes();
+        }
+
         var cached = GetCachedPackageBytes();
         if (cached is null)
         {

@@ -33,9 +33,6 @@ public sealed class CompositeFontLocationTests
     /// <summary>The number of families of the fixture folder: the physical family and the composite font.</summary>
     private const int FolderFamilies = 2;
 
-    /// <summary>The version of the maps after one addition, one replacement and another addition.</summary>
-    private const int ExpectedMapVersion = 3;
-
     /// <summary>A directory with a font and a composite font file lists both families.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -140,22 +137,23 @@ public sealed class CompositeFontLocationTests
         await Assert.That(HasFamilyName(beta!, SystemFontScope.Beta)).IsTrue();
     }
 
-    /// <summary>Changing the maps of an anonymous family discards the family and the metrics resolved from them, and keeps assigned metrics.</summary>
+    /// <summary>Changing the maps of an anonymous family keeps the first resolved family and its metrics, as WPF caches them once; assigned metrics win.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task ChangingMapsInvalidatesTheResolvedFirstFamily()
+    public async Task ChangingMapsKeepsTheFirstResolvedFamily()
     {
         using var scope = SystemFontScope.CreateSample();
         var composite = new FontFamily();
         composite.FamilyMaps.Add(new() { Target = SystemFontScope.Sample });
-        _ = composite.Baseline;
+        var baseline = composite.Baseline;
+        var lineSpacing = composite.LineSpacing;
 
         composite.FamilyMaps[0] = new() { Target = SystemFontScope.Alpha };
         composite.FamilyMaps.Add(new() { Target = SystemFontScope.Beta });
 
-        await Assert.That(composite.FamilyMaps.Version).IsEqualTo(ExpectedMapVersion);
-        await Assert.That(composite.Baseline).IsEqualTo(new FontFamily(SystemFontScope.Alpha).Baseline);
-        await Assert.That(composite.LineSpacing).IsEqualTo(new FontFamily(SystemFontScope.Alpha).LineSpacing);
+        await Assert.That(composite.Baseline).IsEqualTo(baseline);
+        await Assert.That(composite.LineSpacing).IsEqualTo(lineSpacing);
+        await Assert.That(composite.FindFamilyMap(LatinA, null)).IsNotNull();
 
         composite.Baseline = Baseline;
         composite.FamilyMaps.Clear();

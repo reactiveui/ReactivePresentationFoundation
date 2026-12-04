@@ -91,7 +91,7 @@ internal static class OpenTypeApplicationFontResource
 
         if ((font && path.Contains(';')) || HasComponentPrefix(path))
         {
-            path = GetComponentPath(path, ref assembly, font);
+            path = GetComponentPath(path, ref assembly);
         }
 
         return path[1..].ToLowerInvariant();
@@ -106,16 +106,15 @@ internal static class OpenTypeApplicationFontResource
         return slash >= 0 && path.AsSpan(1, slash - 1).EndsWith(";component", StringComparison.OrdinalIgnoreCase);
     }
 
-    /// <summary>Strips a component prefix and selects its assembly for image and profile resources.</summary>
+    /// <summary>Strips a component prefix and selects its assembly.</summary>
     /// <param name="path">The escaped application part path.</param>
     /// <param name="assembly">The selected assembly.</param>
-    /// <param name="font">Whether font-specific URI restrictions apply.</param>
     /// <returns>The path within the component assembly.</returns>
-    private static string GetComponentPath(string path, ref ReflectionAssembly? assembly, bool font)
+    private static string GetComponentPath(string path, ref ReflectionAssembly? assembly)
     {
         const string Suffix = ";component";
         int slash = path.IndexOf('/', 1);
-        if (font || slash < 0 || !path.AsSpan(1, slash - 1).EndsWith(Suffix, StringComparison.OrdinalIgnoreCase))
+        if (slash < 0 || !path.AsSpan(1, slash - 1).EndsWith(Suffix, StringComparison.OrdinalIgnoreCase))
         {
             throw new NotSupportedException("The application component resource URI is not supported.");
         }

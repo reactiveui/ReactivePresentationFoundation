@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 using System.Buffers;
 using System.Buffers.Binary;
-using Microsoft.Win32.SafeHandles;
 
 namespace System.Windows.Media;
 
@@ -68,7 +67,7 @@ internal static class SystemFontFaceReader
     private const int HeadPrefixBytes = 54;
 
     /// <summary>The largest number of tables in the image of a font.</summary>
-    private const int TablesWithFvar = 4;
+    private const int TablesWithFvar = 5;
 
     /// <summary>The largest variation table that is read.</summary>
     private const int MaximumVariationTableBytes = 64 * 1024;
@@ -104,30 +103,47 @@ internal static class SystemFontFaceReader
     {
         try
         {
-            using var handle = File.OpenHandle(path);
-            var length = RandomAccess.GetLength(handle);
-            Span<byte> header = stackalloc byte[HeaderSize];
-            if (!TryRead(handle, 0, header))
-            {
-                return;
-            }
-
-            var signature = BinaryPrimitives.ReadUInt32BigEndian(header);
-            if (signature == CollectionSignature)
-            {
-                ReadCollection(handle, length, path, header, faces);
-                return;
-            }
-
-            if (signature is TrueTypeSignature or CffSignature)
-            {
-                TryReadFace(handle, length, 0, 0, path, faces);
-            }
+            using var file = File.OpenHandle(path);
+            ReadSource(new(file), path, faces);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             // An unreadable file contributes no faces.
         }
+    }
+
+    /// <summary>Reads every face of a font that is not a file and adds it to a list.</summary>
+    /// <param name="bytes">The bytes of the font.</param>
+    /// <param name="location">The absolute location the faces are opened from.</param>
+    /// <param name="faces">The list that receives the faces.</param>
+    internal static void ReadBytes(byte[] bytes, string location, List<SystemFontFace> faces) => ReadSource(new(bytes), location, faces);
+
+    /// <summary>Counts the faces of a font that is not a file from its header.</summary>
+    /// <param name="bytes">The bytes of the font.</param>
+    /// <returns>The face count: the number of faces of a collection, one for a single font, and zero for an unrecognized font.</returns>
+    internal static int GetFaceCount(byte[] bytes)
+    {
+        var handle = new FontReadSource(bytes);
+        Span<byte> header = stackalloc byte[HeaderSize];
+        if (!TryRead(handle, 0, header))
+        {
+            return 0;
+        }
+
+        var signature = BinaryPrimitives.ReadUInt32BigEndian(header);
+        if (signature == CollectionSignature)
+        {
+            return (int)Math.Min(BinaryPrimitives.ReadUInt32BigEndian(header[FaceCountOffset..]), MaximumCollectionFaces);
+        }
+
+        if (signature is not (TrueTypeSignature or CffSignature))
+        {
+            return 0;
+        }
+
+        var faces = new List<SystemFontFace>();
+        ReadSource(handle, string.Empty, faces);
+        return Math.Max(faces.Count, 1);
     }
 
     /// <summary>Counts the faces of a font file from its header.</summary>
@@ -137,7 +153,8 @@ internal static class SystemFontFaceReader
     {
         try
         {
-            using var handle = File.OpenHandle(path);
+            using var file = File.OpenHandle(path);
+            var handle = new FontReadSource(file);
             Span<byte> header = stackalloc byte[HeaderSize];
             if (!TryRead(handle, 0, header))
             {
@@ -158,6 +175,32 @@ internal static class SystemFontFaceReader
         }
     }
 
+    /// <summary>Reads every face of an open font and adds it to a list.</summary>
+    /// <param name="handle">The open font.</param>
+    /// <param name="path">The path or absolute location the faces are opened from.</param>
+    /// <param name="faces">The list that receives the faces.</param>
+    private static void ReadSource(FontReadSource handle, string path, List<SystemFontFace> faces)
+    {
+        var length = handle.Length;
+        Span<byte> header = stackalloc byte[HeaderSize];
+        if (!TryRead(handle, 0, header))
+        {
+            return;
+        }
+
+        var signature = BinaryPrimitives.ReadUInt32BigEndian(header);
+        if (signature == CollectionSignature)
+        {
+            ReadCollection(handle, length, path, header, faces);
+            return;
+        }
+
+        if (signature is TrueTypeSignature or CffSignature)
+        {
+            TryReadFace(handle, length, 0, 0, path, faces);
+        }
+    }
+
     /// <summary>Counts the faces of a font file that is not a collection: one, or the number of named instances of a variable font.</summary>
     /// <param name="path">The font file.</param>
     /// <returns>The number of faces, at least one.</returns>
@@ -169,20 +212,19 @@ internal static class SystemFontFaceReader
     }
 
     /// <summary>Reads the bytes at an offset into a span.</summary>
-    /// <param name="handle">The open file.</param>
+    /// <param name="handle">The open font.</param>
     /// <param name="offset">The file offset.</param>
     /// <param name="destination">The span to fill.</param>
     /// <returns>Whether the span was filled completely.</returns>
-    private static bool TryRead(SafeFileHandle handle, long offset, Span<byte> destination) =>
-        RandomAccess.Read(handle, destination, offset) == destination.Length;
+    private static bool TryRead(FontReadSource handle, long offset, Span<byte> destination) => handle.TryRead(offset, destination);
 
     /// <summary>Reads the faces of a font collection.</summary>
-    /// <param name="handle">The open file.</param>
+    /// <param name="handle">The open font.</param>
     /// <param name="length">The file length.</param>
     /// <param name="path">The font file.</param>
     /// <param name="header">The collection header prefix.</param>
     /// <param name="faces">The list that receives the faces.</param>
-    private static void ReadCollection(SafeFileHandle handle, long length, string path, ReadOnlySpan<byte> header, List<SystemFontFace> faces)
+    private static void ReadCollection(FontReadSource handle, long length, string path, ReadOnlySpan<byte> header, List<SystemFontFace> faces)
     {
         var count = (int)Math.Min(BinaryPrimitives.ReadUInt32BigEndian(header[FaceCountOffset..]), MaximumCollectionFaces);
         var offsets = new byte[count * OffsetSize];
@@ -199,13 +241,13 @@ internal static class SystemFontFaceReader
     }
 
     /// <summary>Reads one face whose table directory starts at an offset.</summary>
-    /// <param name="handle">The open file.</param>
+    /// <param name="handle">The open font.</param>
     /// <param name="length">The file length.</param>
     /// <param name="offset">The offset of the table directory.</param>
     /// <param name="faceIndex">The index of the face within the file.</param>
     /// <param name="path">The font file.</param>
     /// <param name="faces">The list that receives the face.</param>
-    private static void TryReadFace(SafeFileHandle handle, long length, long offset, uint faceIndex, string path, List<SystemFontFace> faces)
+    private static void TryReadFace(FontReadSource handle, long length, long offset, uint faceIndex, string path, List<SystemFontFace> faces)
     {
         if (offset + HeaderSize > length)
         {
@@ -241,12 +283,12 @@ internal static class SystemFontFaceReader
     }
 
     /// <summary>Builds a small font image holding only the tables that naming and classification read.</summary>
-    /// <param name="handle">The open file.</param>
+    /// <param name="handle">The open font.</param>
     /// <param name="length">The file length.</param>
     /// <param name="entries">The table directory entries of the face.</param>
     /// <param name="image">The image, when the required tables exist.</param>
     /// <returns>Whether the image could be built.</returns>
-    private static bool TryBuildImage(SafeFileHandle handle, long length, ReadOnlySpan<byte> entries, out byte[] image)
+    private static bool TryBuildImage(FontReadSource handle, long length, ReadOnlySpan<byte> entries, out byte[] image)
     {
         image = [];
         var name = FindTable(entries, length, NameTag, MaximumNameTableBytes);
@@ -258,6 +300,7 @@ internal static class SystemFontFaceReader
         }
 
         var fvar = FindTable(entries, length, OpenTypeFontVariations.FvarTag, MaximumVariationTableBytes);
+        var stat = fvar.Length != 0 ? FindTable(entries, length, OpenTypeStatNames.StatTag, MaximumVariationTableBytes) : default;
         var tables = new List<(uint Tag, (long Offset, int Length) Range)>(TablesWithFvar) { (HeadTag, head), (NameTag, name) };
         if (os2.Length != 0)
         {
@@ -267,6 +310,11 @@ internal static class SystemFontFaceReader
         if (fvar.Length != 0)
         {
             tables.Add((OpenTypeFontVariations.FvarTag, fvar));
+
+            if (stat.Length != 0)
+            {
+                tables.Add((OpenTypeStatNames.StatTag, stat));
+            }
         }
 
         var count = tables.Count;
@@ -374,7 +422,7 @@ internal static class SystemFontFaceReader
             var instance = variations.Instances[index];
             var isDefault = variations.IsDefault(instance.Coordinates);
             hasDefault |= isDefault;
-            var names = instance.SubfamilyNameId == OpenTypeFontVariations.NoName ? [] : ReadNames(image, instance.SubfamilyNameId);
+            var names = instance.SubfamilyNameId == OpenTypeFontVariations.NoName ? ComposeStatNames(image, variations, instance.Coordinates) : ReadNames(image, instance.SubfamilyNameId);
             var traits = variations.GetTraits(instance.Coordinates, defaultFace.Traits);
             var faceIndex = isDefault ? defaultFace.FaceIndex : defaultFace.FaceIndex | ((uint)(index + 1) << InstanceShift);
             faces.Add(new(defaultFace.Path, faceIndex, traits, defaultFace.FamilyNames, names.Length == 0 ? defaultFace.FaceNames : names));
@@ -386,6 +434,92 @@ internal static class SystemFontFaceReader
         }
 
         faces.Add(defaultFace);
+    }
+
+    /// <summary>Composes the face names of an instance that has no subfamily name from the <c>STAT</c> table.</summary>
+    /// <param name="image">The reduced font image.</param>
+    /// <param name="variations">The axes and instances.</param>
+    /// <param name="coordinates">The user coordinates of the instance.</param>
+    /// <returns>The localized names; empty when the font names nothing for the location.</returns>
+    private static (string LocaleName, string Text)[] ComposeStatNames(byte[] image, OpenTypeFontVariations variations, double[] coordinates)
+    {
+        try
+        {
+            var tables = OpenTypeFontMetrics.ReadDirectory(image);
+            if (!tables.TryGetValue(OpenTypeStatNames.StatTag, out var range))
+            {
+                return [];
+            }
+
+            var ids = OpenTypeStatNames.ComposeNameIds(image.AsSpan(range.Offset, range.Length), variations, coordinates);
+            return JoinNames(image, ids);
+        }
+        catch (InvalidDataException)
+        {
+            return [];
+        }
+    }
+
+    /// <summary>Joins the names of several name identifiers with spaces, for each locale of the first.</summary>
+    /// <param name="image">The reduced font image.</param>
+    /// <param name="ids">The name identifiers in order.</param>
+    /// <returns>The localized names; empty when there is no identifier or one of them has no name.</returns>
+    private static (string LocaleName, string Text)[] JoinNames(byte[] image, ushort[] ids)
+    {
+        if (ids.Length == 0)
+        {
+            return [];
+        }
+
+        var parts = new (string LocaleName, string Text)[ids.Length][];
+        for (var i = 0; i < parts.Length; i++)
+        {
+            parts[i] = ReadNames(image, ids[i]);
+            if (parts[i].Length == 0)
+            {
+                return [];
+            }
+        }
+
+        var first = parts[0];
+        var result = new (string LocaleName, string Text)[first.Length];
+        for (var locale = 0; locale < result.Length; locale++)
+        {
+            var text = new System.Text.StringBuilder(first[locale].Text);
+            for (var part = 1; part < parts.Length; part++)
+            {
+                _ = text.Append(' ').Append(PickText(parts[part], first[locale].LocaleName));
+            }
+
+            result[locale] = (first[locale].LocaleName, text.ToString());
+        }
+
+        return result;
+    }
+
+    /// <summary>Picks the text of a locale, otherwise the English text, otherwise the first.</summary>
+    /// <param name="names">The localized names, which are not empty.</param>
+    /// <param name="localeName">The locale name.</param>
+    /// <returns>The text.</returns>
+    private static string PickText((string LocaleName, string Text)[] names, string localeName)
+    {
+        var english = names[0].Text;
+        var foundEnglish = false;
+        foreach (var (locale, text) in names)
+        {
+            if (string.Equals(locale, localeName, StringComparison.Ordinal))
+            {
+                return text;
+            }
+
+            if (!foundEnglish && string.Equals(locale, "en-us", StringComparison.Ordinal))
+            {
+                english = text;
+                foundEnglish = true;
+            }
+        }
+
+        return english;
     }
 
     /// <summary>Selects the family and face names with the precedence DirectWrite uses.</summary>
