@@ -400,7 +400,13 @@ public class Binding : BindingBase
     /// <param name="source">Whether the source was updated; otherwise the target.</param>
     internal static void NotifyDataTransfer(BindingBase definition, DependencyObject target, DependencyProperty? property, bool source)
     {
-        if (definition is not Binding { NotifyOnSourceUpdated: var onSource, NotifyOnTargetUpdated: var onTarget } || !(source ? onSource : onTarget) || property is null)
+        var (onSource, onTarget) = definition switch
+        {
+            Binding binding => (binding.NotifyOnSourceUpdated, binding.NotifyOnTargetUpdated),
+            MultiBinding multiBinding => (multiBinding.NotifyOnSourceUpdated, multiBinding.NotifyOnTargetUpdated),
+            _ => (false, false),
+        };
+        if (!(source ? onSource : onTarget) || property is null)
         {
             return;
         }

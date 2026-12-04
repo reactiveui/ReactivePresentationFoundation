@@ -9619,7 +9619,9 @@ namespace System.Windows.Data
     public sealed class MultiBindingExpression : System.Windows.Data.BindingExpressionBase
     {
         public System.Collections.ObjectModel.ReadOnlyCollection<System.Windows.Data.BindingExpressionBase> BindingExpressions { get; }
+        public override bool HasValidationError { get; }
         public System.Windows.Data.MultiBinding ParentMultiBinding { get; }
+        public override System.Windows.Controls.ValidationError? ValidationError { get; }
         protected override void Dispose(bool disposing) { }
         public override void UpdateSource() { }
         public override void UpdateTarget() { }

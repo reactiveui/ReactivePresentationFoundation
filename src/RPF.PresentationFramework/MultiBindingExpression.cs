@@ -50,6 +50,9 @@ public sealed partial class MultiBindingExpression : BindingExpressionBase
     /// <summary>Prevents nested aggregate source writes.</summary>
     private bool _updatingSource;
 
+    /// <summary>Stores whether the transfer in progress re-reads the sources after a source update.</summary>
+    private bool _afterSourceUpdate;
+
     /// <summary>Stores whether the target contains an uncommitted aggregate edit.</summary>
     private bool _isDirty;
 
@@ -111,7 +114,19 @@ public sealed partial class MultiBindingExpression : BindingExpressionBase
             return;
         }
 
-        if (!TryPrepareSourceUpdate(out var converted) || !WriteConvertedValues(converted) || IsDetached)
+        if (!TryPrepareSourceUpdate(out var converted))
+        {
+            return;
+        }
+
+        var wroteSource = WriteConvertedValues(converted);
+        if (IsDetached)
+        {
+            return;
+        }
+
+        Binding.NotifyDataTransfer(ParentBindingBase, Target, TargetProperty, source: true);
+        if (!wroteSource)
         {
             return;
         }
@@ -123,7 +138,7 @@ public sealed partial class MultiBindingExpression : BindingExpressionBase
             return;
         }
 
-        TransferTargetValue(true);
+        RetransferAfterSourceUpdate();
     }
 
     /// <inheritdoc/>
@@ -322,6 +337,11 @@ public sealed partial class MultiBindingExpression : BindingExpressionBase
         }
 
         converted = values is null ? null : PrepareSourceValues(values);
+        if (converted is null && !IsDetached && OwnValidationError is null)
+        {
+            UpdateValidationError(new(Controls.ConversionValidationRule.Instance, this, "The proposed value could not be converted.", null));
+        }
+
         return converted is not null && !IsDetached && ValidateRules(converted, ValidationStep.ConvertedProposedValue);
     }
 
@@ -400,8 +420,12 @@ public sealed partial class MultiBindingExpression : BindingExpressionBase
                     continue;
                 }
 
-                child.SetSourceValue(value);
-                wroteSource = true;
+                if (ReferenceEquals(value, DependencyProperty.UnsetValue))
+                {
+                    continue;
+                }
+
+                wroteSource |= child.SetSourceValue(value);
             }
 
             return wroteSource;
@@ -409,6 +433,20 @@ public sealed partial class MultiBindingExpression : BindingExpressionBase
         finally
         {
             _updatingSource = false;
+        }
+    }
+
+    /// <summary>Re-reads the sources after they were written; an unchanged target value raises no TargetUpdated event.</summary>
+    private void RetransferAfterSourceUpdate()
+    {
+        _afterSourceUpdate = true;
+        try
+        {
+            TransferTargetValue(true);
+        }
+        finally
+        {
+            _afterSourceUpdate = false;
         }
     }
 
@@ -512,8 +550,13 @@ public sealed partial class MultiBindingExpression : BindingExpressionBase
 
         if (!ReferenceEquals(value, Binding.DoNothing))
         {
+            var unchanged = _afterSourceUpdate && Equals(value, Target.GetValue(TargetProperty!));
             Target.SetExpressionValue(TargetProperty!, value, this, request, _template);
             _isDirty = false;
+            if (!unchanged)
+            {
+                Binding.NotifyDataTransfer(ParentBindingBase, Target, TargetProperty, source: false);
+            }
         }
 
         CaptureOneTimeRoots();
@@ -773,338 +816,6 @@ public sealed partial class MultiBindingExpression : BindingExpressionBase
         }
 
         return false;
-    }
-
-    /// <summary>Owns one child observer without publishing it as a target expression.</summary>
-    private sealed class MultiBindingChildExpression : BindingExpressionBase
-    {
-        /// <summary>The aggregate expression receiving change notifications.</summary>
-        private readonly MultiBindingExpression _parent;
-
-        /// <summary>The child definition.</summary>
-        private readonly Binding _binding;
-
-        /// <summary>The retained source observer.</summary>
-        private readonly BindingValueObserver _source;
-
-        /// <summary>Whether this child retains one value until its root changes or an explicit refresh occurs.</summary>
-        private readonly bool _oneTime;
-
-        /// <summary>Stores whether the resolved child direction accepts source writes.</summary>
-        private readonly bool _writesSource;
-
-        /// <summary>The source root associated with the retained one-time value.</summary>
-        private object? _oneTimeRoot;
-
-        /// <summary>The retained converted one-time value.</summary>
-        private object? _oneTimeValue;
-
-        /// <summary>Whether the child has completed its first one-time transfer.</summary>
-        private bool _hasOneTimeValue;
-
-        /// <summary>Forces the next read to replace the retained one-time value.</summary>
-        private bool _refreshOneTime;
-
-        /// <summary>Stores the last converted value offered to the aggregate converter.</summary>
-        private object? _currentValue = DependencyProperty.UnsetValue;
-
-        /// <summary>Initializes a new instance of the <see cref="MultiBindingChildExpression"/> class.</summary>
-        /// <param name="parent">The aggregate owner.</param>
-        /// <param name="target">The binding target.</param>
-        /// <param name="property">The target dependency property.</param>
-        /// <param name="binding">The retained child definition.</param>
-        internal MultiBindingChildExpression(MultiBindingExpression parent, DependencyObject target, DependencyProperty property, Binding binding)
-            : base(target, property, binding)
-        {
-            _parent = parent;
-            _binding = binding;
-            _oneTime = binding.Mode == BindingMode.OneTime || (binding.Mode == BindingMode.Default && parent._mode == BindingMode.OneTime);
-            _writesSource = ResolveWritesSource(binding.Mode, property.GetMetadata(target.GetType()) as FrameworkPropertyMetadata);
-            _source = target is FrameworkElement element
-                ? new(element, binding, SourceChanged, deferInitialization: true)
-                : new(target, binding, SourceChanged, binding.Path.Path, !_oneTime, property, _writesSource);
-        }
-
-        /// <summary>Gets the last converted value without reevaluating application converters.</summary>
-        internal object? CurrentValue => _currentValue;
-
-        /// <summary>Gets the current source root.</summary>
-        internal object? Root => _source.Root;
-
-        /// <summary>Gets the name of the resolved source property.</summary>
-        internal string? SourcePropertyName => _source.SourcePropertyName;
-
-        /// <summary>Gets the resolved source property's type.</summary>
-        internal Type SourceType => _source.ValueType;
-
-        /// <summary>Gets whether WPF supplies the resolved source type to the parent converter.</summary>
-        internal bool UsesDefaultConverter => _binding.Converter is null;
-
-        /// <summary>Gets whether this child accepts a reverse transfer from the parent.</summary>
-        internal bool WritesSource => _writesSource;
-
-        /// <inheritdoc/>
-        public override void UpdateTarget()
-        {
-            base.UpdateTarget();
-            _parent.UpdateTarget();
-        }
-
-        /// <summary>Initializes the replacement before activating the source observer.</summary>
-        internal void Initialize()
-        {
-            if (!InitializeTargetNullValue(_binding.TargetNullValue) || _parent.IsDetached)
-            {
-                return;
-            }
-
-            if (Target is FrameworkElement)
-            {
-                _source.Initialize();
-            }
-            else
-            {
-                _source.Refresh();
-            }
-        }
-
-        /// <inheritdoc/>
-        internal override object? GetSourceItem(object? newValue) => _source.SourceItem;
-
-        /// <summary>Refreshes the retained source route.</summary>
-        internal void RefreshSource()
-        {
-            _refreshOneTime = true;
-            _source.Refresh();
-        }
-
-        /// <summary>Gets the converted child value before parent aggregation.</summary>
-        /// <returns>The converted child value or transfer sentinel.</returns>
-        internal object? GetValue()
-        {
-            var root = _source.Root;
-            if (TryGetRetainedValue(root, out var retained))
-            {
-                _currentValue = retained;
-                return retained;
-            }
-
-            _refreshOneTime = false;
-            var value = ConvertValue(_source.Value);
-            value = ResolveTargetNull(value);
-            value = ResolveFallback(value);
-            RetainOneTimeValue(root, value);
-            _currentValue = value;
-            return value;
-        }
-
-        /// <summary>Applies the child converter and default source-type conversion.</summary>
-        /// <param name="value">The corresponding parent converter result.</param>
-        /// <returns>The converted source value or transfer sentinel.</returns>
-        internal object? ConvertBack(object? value)
-        {
-            if (ReferenceEquals(value, DependencyProperty.UnsetValue) || ReferenceEquals(value, Binding.DoNothing))
-            {
-                return value;
-            }
-
-            value = NormalizeRawTargetNull(value);
-            if (_parent.IsDetached)
-            {
-                return DependencyProperty.UnsetValue;
-            }
-
-            var culture = _binding.ConverterCulture ?? _parent.ParentMultiBinding.ConverterCulture ?? Globalization.CultureInfo.CurrentCulture;
-            return ConvertSourceValue(value, culture);
-        }
-
-        /// <summary>Applies an explicitly automatic child update before the parent's conversion and commit.</summary>
-        /// <param name="value">The raw proposal returned by the aggregate converter.</param>
-        /// <returns>The separately converted parent-commit value.</returns>
-        internal object? PrepareSourceValue(object? value)
-        {
-            if (_writesSource && _binding.UpdateSourceTrigger == UpdateSourceTrigger.PropertyChanged)
-            {
-                value = UpdateAutomaticSourceProposal(value);
-            }
-
-            return ConvertBack(value);
-        }
-
-        /// <summary>Writes one already converted result to the resolved child source.</summary>
-        /// <param name="value">The source value.</param>
-        internal void SetSourceValue(object? value) => _source.SetValue(value);
-
-        /// <inheritdoc/>
-        internal override bool ReceiveSourceChange(BindingValueObserver observer)
-        {
-            if (!ReferenceEquals(observer, _source))
-            {
-                return false;
-            }
-
-            if (_parent.UsesRawLocalStorage)
-            {
-                _source.Refresh();
-            }
-
-            if (_oneTime && _hasOneTimeValue && ReferenceEquals(_oneTimeRoot, _source.Root))
-            {
-                return true;
-            }
-
-            _parent.ChildChanged();
-            return true;
-        }
-
-        /// <inheritdoc/>
-        internal override void RefreshExpression() => _parent.RefreshExpression();
-
-        /// <inheritdoc/>
-        protected override void Dispose(bool disposing)
-        {
-            if (!disposing || IsDetached)
-            {
-                return;
-            }
-
-            base.Dispose(true);
-            _source.Dispose();
-        }
-
-        /// <summary>Checks whether a converter result still needs default source conversion.</summary>
-        /// <param name="value">The candidate result.</param>
-        /// <param name="targetType">The resolved source type.</param>
-        /// <returns>Whether default conversion is required.</returns>
-        private static bool NeedsDefaultConversion(object? value, Type targetType)
-        {
-            if (value is null || ReferenceEquals(value, DependencyProperty.UnsetValue) || ReferenceEquals(value, Binding.DoNothing))
-            {
-                return false;
-            }
-
-            var conversionType = Nullable.GetUnderlyingType(targetType) ?? targetType;
-            return !targetType.IsInstanceOfType(value) && !conversionType.IsInstanceOfType(value);
-        }
-
-        /// <summary>Resolves child Default against the target dependency property's metadata.</summary>
-        /// <param name="mode">The declared child direction.</param>
-        /// <param name="metadata">The target property metadata.</param>
-        /// <returns>Whether the effective child direction writes its source.</returns>
-        private static bool ResolveWritesSource(BindingMode mode, FrameworkPropertyMetadata? metadata)
-        {
-            if (mode == BindingMode.Default)
-            {
-                mode = metadata?.BindsTwoWayByDefault == true ? BindingMode.TwoWay : BindingMode.OneWay;
-            }
-
-            return mode is BindingMode.TwoWay or BindingMode.OneWayToSource;
-        }
-
-        /// <summary>Writes an explicit automatic child proposal and retransfers any setter normalization.</summary>
-        /// <param name="value">The raw child proposal.</param>
-        /// <returns>The accepted raw value for the parent's separate conversion.</returns>
-        private object? UpdateAutomaticSourceProposal(object? value)
-        {
-            var automaticValue = ConvertBack(value);
-            if (_parent.IsDetached || ReferenceEquals(automaticValue, Binding.DoNothing) ||
-                ReferenceEquals(automaticValue, DependencyProperty.UnsetValue))
-            {
-                return value;
-            }
-
-            SetSourceValue(automaticValue);
-            if (_binding.Mode == BindingMode.OneWayToSource)
-            {
-                return value;
-            }
-
-            _source.Refresh();
-            var acceptedValue = GetValue();
-            return ReferenceEquals(acceptedValue, Binding.DoNothing) ? value : acceptedValue;
-        }
-
-        /// <summary>Converts and normalizes a child source proposal.</summary>
-        /// <param name="value">The raw proposal.</param>
-        /// <param name="culture">The conversion culture.</param>
-        /// <returns>The source value or transfer sentinel.</returns>
-        private object? ConvertSourceValue(object? value, Globalization.CultureInfo culture)
-        {
-            if (_binding.Converter is { } converter)
-            {
-                value = converter.ConvertBack(value, _source.ValueType, _binding.ConverterParameter, culture);
-            }
-            else if (!BindingNullValue.IsNull(value))
-            {
-                value = DefaultValueConverter.ConvertBack(value, _source.ValueType, culture);
-            }
-
-            if (BindingNullValue.IsNull(value) && (value is null || !_source.ValueType.IsInstanceOfType(value)))
-            {
-                return _source.AcceptsDatabaseNull ? DBNull.Value : BindingNullValue.ForType(_source.ValueType);
-            }
-
-            return NeedsDefaultConversion(value, _source.ValueType)
-                ? DefaultValueConverter.ConvertBack(value, _source.ValueType, culture)
-                : value;
-        }
-
-        /// <summary>Applies the child converter while preserving transfer sentinels.</summary>
-        /// <param name="value">The raw child value.</param>
-        /// <returns>The converted value.</returns>
-        private object? ConvertValue(object? value)
-        {
-            var culture = _binding.ConverterCulture ?? _parent.ParentMultiBinding.ConverterCulture ?? Globalization.CultureInfo.CurrentCulture;
-            return !ReferenceEquals(value, DependencyProperty.UnsetValue) &&
-                !ReferenceEquals(value, Binding.DoNothing) &&
-                _binding.Converter is { } converter
-                ? converter.Convert(value, typeof(object), _binding.ConverterParameter, culture)
-                : value;
-        }
-
-        /// <summary>Applies the child fallback policy.</summary>
-        /// <param name="value">The converted child value.</param>
-        /// <returns>The original or fallback value.</returns>
-        private object? ResolveFallback(object? value) =>
-            ReferenceEquals(value, DependencyProperty.UnsetValue) && !ReferenceEquals(_binding.FallbackValue, DependencyProperty.UnsetValue)
-                ? _binding.FallbackValue
-                : value;
-
-        /// <summary>Applies the child null replacement policy.</summary>
-        /// <param name="value">The converted child value.</param>
-        /// <returns>The original or replacement value.</returns>
-        private object? ResolveTargetNull(object? value) =>
-            BindingNullValue.IsNull(value) && !ReferenceEquals(EffectiveTargetNullValue, DependencyProperty.UnsetValue)
-                ? EffectiveTargetNullValue
-                : value;
-
-        /// <summary>Reads the retained one-time value when its source root is unchanged.</summary>
-        /// <param name="root">The current source root.</param>
-        /// <param name="value">The retained value.</param>
-        /// <returns>Whether a retained value is available.</returns>
-        private bool TryGetRetainedValue(object? root, out object? value)
-        {
-            value = _oneTimeValue;
-            return _oneTime && _hasOneTimeValue && !_refreshOneTime && ReferenceEquals(_oneTimeRoot, root);
-        }
-
-        /// <summary>Retains one converted child value for one-time transfer semantics.</summary>
-        /// <param name="root">The current source root.</param>
-        /// <param name="value">The converted child value.</param>
-        private void RetainOneTimeValue(object? root, object? value)
-        {
-            if (!_oneTime)
-            {
-                return;
-            }
-
-            _oneTimeRoot = root;
-            _oneTimeValue = value;
-            _hasOneTimeValue = true;
-        }
-
-        /// <summary>Routes actual source notifications through the expression listener contract.</summary>
-        private void SourceChanged() => _ = ((IWeakEventListener)this).ReceiveWeakEvent(typeof(BindingValueObserver), _source, EventArgs.Empty);
     }
 
     /// <summary>Observes accepted target edits without treating source transfers as edits.</summary>

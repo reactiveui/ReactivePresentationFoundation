@@ -47,7 +47,7 @@ public sealed partial class BindingExpression
             return;
         }
 
-        var value = ResolveExpressionTargetValue(convertedValue);
+        var value = ResolveAcceptedTargetValue(ref convertedValue);
         RecordTargetTransferStatus(hasPathError, sourceValue, convertedValue, value, request, null);
     }
 
@@ -329,7 +329,7 @@ public sealed partial class BindingExpression
         catch (Exception exception) when (!IsCriticalException(exception))
         {
             System.Windows.Diagnostics.BindingTrace.WorkerUpdateFailed(this, UnwrapException(exception));
-            PublishExceptionValidationError(exception);
+            PublishExceptionValidationError(exception, sourceWrite: true);
             if (!IsDetached)
             {
                 _transferStatus = BindingStatus.UpdateSourceError;
@@ -443,6 +443,7 @@ public sealed partial class BindingExpression
         var priorityRequest = _priorityOwner?.CaptureValueRequestState();
         var (sourceValue, sourceAuthority) = ReadTargetSourceValue(refreshSource, request, sourceRead);
         var hasPathError = _source.HasPathError;
+        sourceValue = ResolveInitialSourceValue(sourceValue);
         RecordGetterRecovery(hasPathError, sourceValue);
         RecordSourcePathStatus(hasPathError, request, priorityRequest);
         if (!PrepareTargetTransferValidation(request))
@@ -468,7 +469,7 @@ public sealed partial class BindingExpression
         }
 
         var convertedValue = value;
-        value = ResolveExpressionTargetValue(value);
+        value = ResolveAcceptedTargetValue(ref convertedValue);
         RecordTargetTransferStatus(hasPathError, sourceValue, convertedValue, value, request, priorityRequest);
 
         if (!AcceptPriorityTargetValue(value, sourceValue, request, skipUnchanged, priorityRequest) || !CanPublishTargetValue(request, value))

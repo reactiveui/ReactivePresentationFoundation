@@ -48,19 +48,6 @@ public sealed partial class BindingExpression
         return !IsDetached;
     }
 
-    /// <summary>Finds the currently published error for one validation stage.</summary>
-    /// <param name="step">The stage about to be revalidated.</param>
-    /// <returns>The exact error eligible for retirement after successful revalidation.</returns>
-    private ValidationError? GetStageError(ValidationStep step)
-    {
-        var error = ValidationError;
-        return error?.RuleInError.ValidationStep == step &&
-            !ReferenceEquals(error.RuleInError, DataErrorValidationRule.Instance) &&
-            !ReferenceEquals(error.RuleInError, NotifyDataErrorValidationRule.Instance)
-            ? error
-            : null;
-    }
-
     /// <summary>Runs rules that explicitly opt into source-to-target validation.</summary>
     /// <param name="rawTargetValue">The current unconverted target value.</param>
     /// <param name="sourceValue">The current unconverted source value.</param>
@@ -121,39 +108,16 @@ public sealed partial class BindingExpression
     }
 
     /// <summary>Gets whether source-update exceptions participate in validation.</summary>
-    /// <returns>Whether an exception rule or convenience property is active.</returns>
-    private bool UsesExceptionValidation() => ParentBinding.ValidatesOnExceptions || FindRule<ExceptionValidationRule>() is not null;
+    /// <param name="sourceWrite">Whether the exception came from writing the source, where a binding group also turns it into an error.</param>
+    /// <returns>Whether an exception rule, the convenience property or the binding group is active.</returns>
+    private bool UsesExceptionValidation(bool sourceWrite) =>
+        ParentBinding.ValidatesOnExceptions || FindRule<ExceptionValidationRule>() is not null || (sourceWrite && BindingGroup is not null);
 
     /// <summary>Converts a caught source setter failure into a validation error.</summary>
     /// <param name="exception">The reflection or application exception.</param>
-    private void PublishExceptionValidationError(Exception exception)
-    {
-        var sourceException = UnwrapException(exception);
-        var filter = ParentBinding.UpdateSourceExceptionFilter;
-        var filtered = filter?.Invoke(this, sourceException);
-        if (IsDetached)
-        {
-            return;
-        }
-
-        if (filter is not null && filtered is null)
-        {
-            return;
-        }
-
-        if (filtered is ValidationError validationError)
-        {
-            UpdateValidationError(validationError);
-            return;
-        }
-
-        if (!UsesExceptionValidation())
-        {
-            return;
-        }
-
-        UpdateValidationError(new(ExceptionValidationRule.Instance, this, filter is null ? sourceException.Message : filtered, sourceException));
-    }
+    /// <param name="sourceWrite">Whether the exception came from writing the source.</param>
+    private void PublishExceptionValidationError(Exception exception, bool sourceWrite = false) =>
+        ProcessSourceException(exception, UsesExceptionValidation(sourceWrite), ParentBinding.UpdateSourceExceptionFilter);
 
     /// <summary>Applies the implicit synchronous source validation requested by the binding flag.</summary>
     /// <returns>Whether synchronous source validation currently reports no error.</returns>

@@ -156,8 +156,9 @@ public partial class BindingGroup : DependencyObject
         }
 
         _proposedValues.Clear();
-        _sharedProposedValues.Clear();
+        var dependents = TakeSharedProposalDependents();
         _isEditing = false;
+        RefreshDependents(dependents);
     }
 
     /// <summary>Validates and writes all proposals, then commits each editable source item.</summary>
@@ -331,6 +332,30 @@ public partial class BindingGroup : DependencyObject
             proposal.ConvertedValue = multi.GetGroupConvertedValue(proposal.ChildIndex);
             StoreSharedProposal(proposal);
         }
+    }
+
+    /// <summary>Gets the retained proposal that a one-way binding to a source property is initialized from.</summary>
+    /// <param name="dependent">The binding being initialized, which is refreshed when the proposal is released.</param>
+    /// <param name="item">The source item.</param>
+    /// <param name="propertyName">The source property.</param>
+    /// <param name="convertedValue">The converted proposed value, or the unavailable sentinel when the proposal did not convert.</param>
+    /// <returns>Whether a proposal exists.</returns>
+    internal bool TryUseSharedProposal(BindingExpression dependent, object item, string propertyName, out object? convertedValue)
+    {
+        convertedValue = DependencyProperty.UnsetValue;
+        if (FindProposal(_sharedProposedValues, item, propertyName) is not { } proposal)
+        {
+            return false;
+        }
+
+        convertedValue = proposal.ConvertedValue;
+        if (proposal.Dependents.Contains(dependent))
+        {
+            return true;
+        }
+
+        proposal.Dependents.Add(dependent);
+        return true;
     }
 
     /// <summary>Refreshes the source-item projection when a priority root changes its active child.</summary>
@@ -511,9 +536,10 @@ public partial class BindingGroup : DependencyObject
     /// <returns><paramref name="result"/>.</returns>
     private bool CompleteValidation(bool result, bool clearSharedProposals)
     {
+        List<BindingExpression>? dependents = null;
         if (clearSharedProposals)
         {
-            _sharedProposedValues.Clear();
+            dependents = TakeSharedProposalDependents();
         }
         else
         {
@@ -521,6 +547,7 @@ public partial class BindingGroup : DependencyObject
         }
 
         FinishValidation();
+        RefreshDependents(dependents);
         return result;
     }
 
@@ -709,10 +736,31 @@ public partial class BindingGroup : DependencyObject
         var existing = FindProposal(_sharedProposedValues, proposal.Item, proposal.PropertyName);
         if (existing is not null)
         {
+            proposal.Dependents.AddRange(existing.Dependents);
             _ = _sharedProposedValues.Remove(existing);
         }
 
         _sharedProposedValues.Add(proposal);
+    }
+
+    /// <summary>Removes every retained proposal and collects the bindings that were initialized from them.</summary>
+    /// <returns>The dependent one-way bindings, or null when there are none.</returns>
+    private List<BindingExpression>? TakeSharedProposalDependents()
+    {
+        List<BindingExpression>? dependents = null;
+        foreach (var proposal in _sharedProposedValues)
+        {
+            if (proposal.Dependents.Count == 0)
+            {
+                continue;
+            }
+
+            dependents ??= [];
+            dependents.AddRange(proposal.Dependents);
+        }
+
+        _sharedProposedValues.Clear();
+        return dependents;
     }
 
     /// <summary>Transfers a compatible retained proposal to a replacement source-writing expression.</summary>
@@ -725,7 +773,7 @@ public partial class BindingGroup : DependencyObject
             return;
         }
 
-        if (GetSourceBinding(expression) is not { } binding || binding.SourceItem is null || string.IsNullOrEmpty(binding.SourcePropertyName))
+        if (GetSourceBinding(expression) is not { CanUpdateSource: true } binding || binding.SourceItem is null || string.IsNullOrEmpty(binding.SourcePropertyName))
         {
             return;
         }
@@ -737,7 +785,7 @@ public partial class BindingGroup : DependencyObject
         }
 
         _ = _sharedProposedValues.Remove(proposal);
-        if (expression is not BindingExpression || !binding.CanUpdateSource || binding.TargetProperty is not { } property || !property.IsValidValue(proposal.RawValue!))
+        if (expression is not BindingExpression || binding.TargetProperty is not { } property || !property.IsValidValue(proposal.RawValue!))
         {
             return;
         }

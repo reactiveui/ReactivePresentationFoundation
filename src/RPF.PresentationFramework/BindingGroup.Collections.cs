@@ -193,6 +193,9 @@ public partial class BindingGroup
         /// <summary>Gets or sets the converted source value.</summary>
         internal object? ConvertedValue { get; set; }
 
+        /// <summary>Gets or sets the one-way bindings that were initialized from this proposal and are refreshed when it is released.</summary>
+        internal List<BindingExpression> Dependents { get; } = [];
+
         /// <summary>Gets whether conversion has supplied a non-sentinel value.</summary>
         internal bool HasConvertedValue => !ReferenceEquals(ConvertedValue, DependencyProperty.UnsetValue);
     }

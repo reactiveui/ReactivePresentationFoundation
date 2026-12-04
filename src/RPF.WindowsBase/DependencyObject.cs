@@ -930,7 +930,9 @@ public partial class DependencyObject : DispatcherObject
             return;
         }
 
-        throw new ArgumentException("The value fails dependency-property validation.");
+        // The message of WPF (InvalidPropertyValue) names the value and the property.
+        var text = Convert.ToString(value, Globalization.CultureInfo.CurrentCulture);
+        throw new ArgumentException(string.Concat("'", text, "' is not a valid value for property '", property.Name, "'."));
     }
 
     /// <summary>Rejects mutable foreign-thread children before changing any layer.</summary>

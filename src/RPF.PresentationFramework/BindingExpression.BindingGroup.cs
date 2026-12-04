@@ -55,17 +55,7 @@ public sealed partial class BindingExpression
             return;
         }
 
-        var requestedName = _priorityOwner?.ParentPriorityBinding.BindingGroupName ?? ParentBinding.BindingGroupName;
-        var candidate = string.IsNullOrEmpty(requestedName)
-            ? element.BindingGroup
-            : FindNamedBindingGroup(element, requestedName);
-        if (candidate is null)
-        {
-            SetBindingGroup(null, false);
-            return;
-        }
-
-        SetBindingGroup(JoinsBindingGroup(candidate, requestedName) ? candidate : null, false);
+        SetBindingGroup(FindProposalGroup(element), false);
     }
 
     /// <summary>Reads and validates the raw target proposal for a group transaction.</summary>
@@ -238,4 +228,36 @@ public sealed partial class BindingExpression
     private bool JoinsBindingGroup(BindingGroup candidate, string? requestedName) => !string.IsNullOrEmpty(requestedName)
         ? string.Equals(requestedName, candidate.Name, StringComparison.Ordinal)
         : ReferenceEquals(DataItem, candidate.Owner?.GetValue(FrameworkElement.DataContextProperty));
+
+    /// <summary>Finds the group this binding would join if it wrote its source, even when it is read-only.</summary>
+    /// <param name="element">The binding target.</param>
+    /// <returns>The group, or null.</returns>
+    private BindingGroup? FindProposalGroup(FrameworkElement element)
+    {
+        var requestedName = _priorityOwner?.ParentPriorityBinding.BindingGroupName ?? ParentBinding.BindingGroupName;
+        var candidate = string.IsNullOrEmpty(requestedName)
+            ? element.BindingGroup
+            : FindNamedBindingGroup(element, requestedName);
+        return candidate is not null && JoinsBindingGroup(candidate, requestedName) ? candidate : null;
+    }
+
+    /// <summary>Gets the value the initial transfer converts: a proposal retained by the group, or else the source value.</summary>
+    /// <param name="sourceValue">The value read from the source.</param>
+    /// <returns>The value to convert for the target.</returns>
+    private object? ResolveInitialSourceValue(object? sourceValue) => TryGetInitialSharedProposal(out var proposed) ? proposed : sourceValue;
+
+    /// <summary>Replaces the source value of the initial transfer with the proposal a group retained for the same source property.</summary>
+    /// <param name="sourceValue">The converted proposal, or the unavailable sentinel when it did not convert.</param>
+    /// <returns>Whether a retained proposal supplies the initial value.</returns>
+    private bool TryGetInitialSharedProposal(out object? sourceValue)
+    {
+        sourceValue = DependencyProperty.UnsetValue;
+        if (_hasCompletedTargetTransfer || WritesSource || IsDetached || !IsPriorityActive || Target is not FrameworkElement element ||
+            SourceItem is not { } item || SourcePropertyName is not { Length: > 0 } property)
+        {
+            return false;
+        }
+
+        return FindProposalGroup(element) is { SharesProposedValues: true } group && group.TryUseSharedProposal(this, item, property, out sourceValue);
+    }
 }

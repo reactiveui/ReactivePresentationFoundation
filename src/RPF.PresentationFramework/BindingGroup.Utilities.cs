@@ -6,6 +6,24 @@ namespace System.Windows.Data;
 /// <content>Provides identity-safe proposal and item helpers.</content>
 public partial class BindingGroup
 {
+    /// <summary>Re-reads the sources of one-way bindings that were initialized from a proposal that no longer exists.</summary>
+    /// <param name="dependents">The dependent bindings, or null.</param>
+    private static void RefreshDependents(List<BindingExpression>? dependents)
+    {
+        if (dependents is null)
+        {
+            return;
+        }
+
+        for (var index = dependents.Count - 1; index >= 0; index--)
+        {
+            if (!dependents[index].IsDetached)
+            {
+                dependents[index].UpdateTarget();
+            }
+        }
+    }
+
     /// <summary>Reads a raw value without running binding validation.</summary>
     /// <param name="binding">The binding whose target supplies the raw value.</param>
     /// <param name="value">The raw target value.</param>

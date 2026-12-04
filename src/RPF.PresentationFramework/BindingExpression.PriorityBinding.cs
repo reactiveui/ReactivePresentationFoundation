@@ -322,6 +322,23 @@ public sealed partial class BindingExpression
             : ConvertPriorityPolicyValue(ParentBinding.FallbackValue);
     }
 
+    /// <summary>Resolves the target value and does not use one the target property rejects.</summary>
+    /// <param name="convertedValue">The converted value; replaced by the unset value when the property rejects the result.</param>
+    /// <returns>The value to publish: the converted value, or the fallback or default value.</returns>
+    private object? ResolveAcceptedTargetValue(ref object? convertedValue)
+    {
+        var value = ResolveExpressionTargetValue(convertedValue);
+        if (_priorityOwner is not null || TargetProperty is not { } property || ReferenceEquals(value, Binding.DoNothing) ||
+            ReferenceEquals(value, DependencyProperty.UnsetValue) || property.IsValidValue(value!))
+        {
+            return value;
+        }
+
+        // WPF (BindingExpression.TransferValue) reports the transfer as failed and uses the fallback or default value.
+        convertedValue = DependencyProperty.UnsetValue;
+        return ResolveExpressionTargetValue(DependencyProperty.UnsetValue);
+    }
+
     /// <summary>Applies policies only to successfully converted values.</summary>
     /// <param name="value">The converted source value.</param>
     /// <param name="targetType">The shared target type.</param>

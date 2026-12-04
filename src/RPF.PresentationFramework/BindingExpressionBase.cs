@@ -90,6 +90,9 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
     /// <summary>Gets the target element supplying the source-resolution context.</summary>
     internal FrameworkElement TargetElement => (FrameworkElement)ExpressionTarget;
 
+    /// <summary>Gets the error this expression published itself, ignoring any error of a child expression.</summary>
+    internal ValidationError? OwnValidationError => _validationError;
+
     /// <summary>Gets the per-expression converted null replacement.</summary>
     internal object? EffectiveTargetNullValue => _effectiveTargetNullValue;
 
@@ -122,6 +125,14 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
 
     /// <summary>Gets whether collection membership must survive inherited-group reevaluation.</summary>
     internal bool HasExplicitBindingGroup => RootBindingExpression._explicitBindingGroup;
+
+    /// <summary>Gets whether errors published by this expression raise the validation error event.</summary>
+    internal bool NotifiesValidationErrors => ParentBindingBase switch
+    {
+        Binding binding => binding.NotifyOnValidationError,
+        MultiBinding multiBinding => multiBinding.NotifyOnValidationError,
+        _ => false,
+    };
 
     /// <summary>Copies the current target value to a supported source-writing binding.</summary>
     public virtual void UpdateSource()
@@ -355,6 +366,50 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
         ReconcileValidationErrors();
     }
 
+    /// <summary>Finds the error that an earlier run of one validation stage published.</summary>
+    /// <param name="step">The stage about to be validated again.</param>
+    /// <returns>The error that a successful run retires, or null.</returns>
+    internal ValidationError? GetStageError(ValidationStep step)
+    {
+        var error = _validationError;
+        return error?.RuleInError.ValidationStep == step &&
+            !ReferenceEquals(error.RuleInError, DataErrorValidationRule.Instance) &&
+            !ReferenceEquals(error.RuleInError, NotifyDataErrorValidationRule.Instance)
+            ? error
+            : null;
+    }
+
+    /// <summary>Turns a caught source-update exception into a validation error, consulting the exception filter first.</summary>
+    /// <param name="exception">The caught exception.</param>
+    /// <param name="validate">Whether an exception rule is in effect for this expression.</param>
+    /// <param name="filter">The exception filter that applies to this expression, if any.</param>
+    internal void ProcessSourceException(Exception exception, bool validate, UpdateSourceExceptionFilterCallback? filter)
+    {
+        while (exception is Reflection.TargetInvocationException { InnerException: { } inner })
+        {
+            exception = inner;
+        }
+
+        var filtered = filter?.Invoke(this, exception);
+        if (IsDetached || (filter is not null && filtered is null))
+        {
+            return;
+        }
+
+        if (filtered is ValidationError validationError)
+        {
+            UpdateValidationError(validationError);
+            return;
+        }
+
+        if (!validate)
+        {
+            return;
+        }
+
+        UpdateValidationError(new(ExceptionValidationRule.Instance, this, filter is null ? exception.Message : filtered, exception));
+    }
+
     /// <summary>Clears every validation source during common expression retirement.</summary>
     internal void ClearValidationErrors()
     {
@@ -468,7 +523,7 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
             desired.Clear();
         }
 
-        var notify = ParentBindingBase is Binding { NotifyOnValidationError: true };
+        var notify = NotifiesValidationErrors;
         if (!AttachDesiredErrors(desired, notify, revision) || !RemoveObsoleteErrors(desired, notify, revision) || !IsDetached)
         {
             return;

@@ -95,7 +95,8 @@ public sealed partial class MultiBindingExpression
         var converted = new object?[Math.Min(raw.Length, _children.Length)];
         for (var index = 0; index < converted.Length; index++)
         {
-            converted[index] = _children[index].ConvertBack(raw[index]);
+            var child = _children[index];
+            converted[index] = child.ValidateStep(raw[index], ValidationStep.RawProposedValue) ? child.ConvertBack(raw[index]) : DependencyProperty.UnsetValue;
             if (IsDetached)
             {
                 return false;
@@ -122,16 +123,23 @@ public sealed partial class MultiBindingExpression
             return true;
         }
 
-        if (!WriteConvertedValues(values) || IsDetached)
+        var wroteSource = WriteConvertedValues(values);
+        if (IsDetached)
         {
-            return IsDetached;
+            return true;
+        }
+
+        Binding.NotifyDataTransfer(ParentBindingBase, Target, TargetProperty, source: true);
+        if (!wroteSource)
+        {
+            return false;
         }
 
         _isDirty = false;
         var result = ValidateRules(values, ValidationStep.UpdatedValue);
         if (_mode == BindingMode.TwoWay && !IsDetached)
         {
-            TransferTargetValue(true);
+            RetransferAfterSourceUpdate();
         }
 
         return result;

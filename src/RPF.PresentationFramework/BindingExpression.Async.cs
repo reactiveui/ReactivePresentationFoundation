@@ -32,7 +32,7 @@ public sealed partial class BindingExpression
                 Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception).Throw();
             }
 
-            PublishExceptionValidationError(exception);
+            PublishExceptionValidationError(exception, sourceWrite: true);
             _transferStatus = BindingStatus.UpdateSourceError;
             return;
         }
