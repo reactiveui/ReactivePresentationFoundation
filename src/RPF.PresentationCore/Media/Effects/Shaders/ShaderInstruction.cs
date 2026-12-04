@@ -51,6 +51,12 @@ internal readonly record struct ShaderInstruction
     [UnscopedRef]
     internal ref readonly ShaderSources Sources => ref _sources;
 
+    /// <summary>Gets a value indicating whether the instruction runs only for the components that the predicate holds for.</summary>
+    internal bool IsPredicated { get; init; }
+
+    /// <summary>Gets the predicate operand of a predicated instruction.</summary>
+    internal ShaderOperand Predicate { get; init; }
+
     /// <summary>Gets the immediate value of a constant definition, or the declaration usage and index of a declaration.</summary>
     internal Vector4 Immediate { get; init; }
 

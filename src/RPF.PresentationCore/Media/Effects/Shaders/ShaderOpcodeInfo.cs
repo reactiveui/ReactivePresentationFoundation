@@ -73,6 +73,7 @@ internal readonly record struct ShaderOpcodeInfo(ShaderOpcode Opcode, string Mne
         new(ShaderOpcode.Endif, "endif", false, 0, 0, ShaderOpFamily.Branch),
         new(ShaderOpcode.Break, "break", false, 0, 0, ShaderOpFamily.Loop),
         new(ShaderOpcode.Breakc, "break", false, Two, Two, ShaderOpFamily.Loop),
+        new(ShaderOpcode.Breakp, "breakp", false, One, One, ShaderOpFamily.Loop),
         new(ShaderOpcode.Defb, "defb", true, 0, 0, ShaderOpFamily.None),
         new(ShaderOpcode.Defi, "defi", true, 0, 0, ShaderOpFamily.None),
         new(ShaderOpcode.Texkill, "texkill", true, 0, 0, ShaderOpFamily.Texture),
@@ -85,6 +86,7 @@ internal readonly record struct ShaderOpcodeInfo(ShaderOpcode Opcode, string Mne
         new(ShaderOpcode.Dsy, "dsy", true, One, One, ShaderOpFamily.Arithmetic),
         new(ShaderOpcode.Texldd, "texldd", true, Four, Four, ShaderOpFamily.Texture),
         new(ShaderOpcode.Texldl, "texldl", true, Two, Two, ShaderOpFamily.Texture),
+        new(ShaderOpcode.Setp, "setp", true, Two, Two, ShaderOpFamily.Compare),
     ];
 
     /// <summary>Finds the description of an opcode.</summary>

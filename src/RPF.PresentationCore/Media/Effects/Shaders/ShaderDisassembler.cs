@@ -54,6 +54,7 @@ internal static class ShaderDisassembler
         ShaderRegisterType.Sampler => FormattableString.Invariant($"s{index}"),
         ShaderRegisterType.ConstBool => FormattableString.Invariant($"b{index}"),
         ShaderRegisterType.Loop => "aL",
+        ShaderRegisterType.Predicate => "p0",
         ShaderRegisterType.MiscType => index == 0 ? "vPos" : "vFace",
         _ => FormattableString.Invariant($"l{index}"),
     };
@@ -157,6 +158,13 @@ internal static class ShaderDisassembler
     private static void WriteInstruction(StringWriter text, in ShaderInstruction statement)
     {
         _ = ShaderOpcodeInfo.TryGet((uint)statement.Opcode, out var info);
+        if (statement.IsPredicated)
+        {
+            text.Write(statement.Predicate.Modifier == ShaderSourceModifier.Not ? "(!" : "(");
+            WriteSource(text, statement.Predicate);
+            text.Write(") ");
+        }
+
         text.Write(GetMnemonic(in statement, in info));
         WriteResultModifiers(text, statement.Modifiers);
         var separator = " ";
@@ -198,7 +206,7 @@ internal static class ShaderDisassembler
     /// <returns>The mnemonic.</returns>
     private static string GetMnemonic(in ShaderInstruction statement, in ShaderOpcodeInfo info)
     {
-        if (statement.Opcode is ShaderOpcode.Ifc or ShaderOpcode.Breakc)
+        if (statement.Opcode is ShaderOpcode.Ifc or ShaderOpcode.Breakc or ShaderOpcode.Setp)
         {
             return $"{info.Mnemonic}_{Comparisons[statement.Control]}";
         }

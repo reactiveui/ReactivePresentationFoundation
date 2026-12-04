@@ -76,6 +76,9 @@ internal sealed class ShaderProgram
     /// <summary>Gets the declared usage index of each input register.</summary>
     internal int[] InputUsageIndices { get; }
 
+    /// <summary>Gets a value indicating whether the shader reads derivatives with dsx or dsy, which run over two by two quads of pixels.</summary>
+    internal bool UsesDerivatives { get; private set; }
+
     /// <summary>Gets a bit set of the sampler registers the shader reads.</summary>
     internal int UsedSamplers { get; private set; }
 
@@ -88,6 +91,7 @@ internal sealed class ShaderProgram
     {
         var index = statement.Destination.Index;
         var opcode = statement.Opcode;
+        UsesDerivatives |= opcode is ShaderOpcode.Dsx or ShaderOpcode.Dsy;
         if (opcode == ShaderOpcode.Def)
         {
             FloatDefaults[index] = statement.Immediate;

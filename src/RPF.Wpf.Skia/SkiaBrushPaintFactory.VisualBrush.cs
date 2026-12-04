@@ -52,6 +52,13 @@ internal static partial class SkiaBrushPaintFactory
             return CreateSolid(Colors.Transparent, 1);
         }
 
+        var cacheable = IsVisualTileCacheable(brush);
+        var version = cacheable ? GetVisualVersion(visual) : 0;
+        if (cacheable && TryGetCachedTile(brush, viewbox, viewport, visual, version) is { } cached)
+        {
+            return CreateImageBrushPaint(cached, brush, bounds, viewport);
+        }
+
         var resolution = Math.Min(1, MaximumTileEdge / Math.Max(viewport.Width, viewport.Height));
         var width = Math.Clamp((int)Math.Ceiling(viewport.Width * resolution), 1, MaximumTileEdge);
         var height = Math.Clamp((int)Math.Ceiling(viewport.Height * resolution), 1, MaximumTileEdge);
@@ -64,13 +71,43 @@ internal static partial class SkiaBrushPaintFactory
         _activeDrawingTilePixels += pixels;
         try
         {
-            using SKBitmap tile = new(width, height, SKColorType.Rgba8888, SKAlphaType.Premul);
-            PaintVisualBrushTile(tile, brush, visual, viewbox, viewport);
-            return CreateImageBrushPaint(tile, brush, bounds, viewport);
+            var mapping = new TileMapping(viewbox, viewport, bounds);
+            return PaintVisualTile(new(width, height), brush, visual, in mapping, cacheable, version);
         }
         finally
         {
             _activeDrawingTilePixels -= pixels;
+        }
+    }
+
+    /// <summary>Paints a visual tile and creates its paint, handing the tile to the cache when it may be kept.</summary>
+    /// <param name="size">The tile size in pixels.</param>
+    /// <param name="brush">The live brush.</param>
+    /// <param name="visual">The source visual.</param>
+    /// <param name="mapping">The source rectangle, the target rectangle and the painted bounds.</param>
+    /// <param name="cacheable">Whether the tile is kept for the next frame.</param>
+    /// <param name="version">The invalidation version of the visual before painting.</param>
+    /// <returns>The owned paint.</returns>
+    private static SKPaint PaintVisualTile(SKSizeI size, VisualBrush brush, Visual visual, in TileMapping mapping, bool cacheable, long version)
+    {
+        SKBitmap? tile = new(size.Width, size.Height, SKColorType.Rgba8888, SKAlphaType.Premul);
+        try
+        {
+            PaintVisualBrushTile(tile, brush, visual, mapping.Viewbox, mapping.Viewport);
+            CountVisualTileRender();
+            if (!cacheable)
+            {
+                return CreateImageBrushPaint(tile, brush, mapping.Bounds, mapping.Viewport);
+            }
+
+            var kept = tile;
+            tile = null;
+            CacheTile(brush, kept, mapping.Viewbox, mapping.Viewport, visual, version);
+            return CreateImageBrushPaint(kept, brush, mapping.Bounds, mapping.Viewport);
+        }
+        finally
+        {
+            tile?.Dispose();
         }
     }
 

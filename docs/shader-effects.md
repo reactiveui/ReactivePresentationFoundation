@@ -32,7 +32,7 @@ Changing a constant property, a sampler brush, a padding or the shader raises th
 | `s#` | The sampler properties registered with `RegisterPixelShaderSamplerProperty`. WPF allows registers 0 to 3 for ps_2_0 and 0 to 7 for ps_3_0 and so does this. |
 | `t0` (ps_2_0), `v#` declared as `texcoord0` (ps_3_0) | The texture coordinate of the pixel: x = (column + 0.5) / width, y = (row + 0.5) / height over the grid, z = 0, w = 1. Other texture coordinate and colour inputs are zero. |
 | `vPos` | (column, row, 0, 1) of the pixel in the grid; the register has no half pixel offset, as in Direct3D 9. `vFace` is 1. |
-| `DdxUvDdyUvRegisterIndex` | Float register (1 / width, 0, 0, 1 / height): the change of the texture coordinate for a step of one pixel, because the grid is axis aligned. |
+| `DdxUvDdyUvRegisterIndex` | Float register (1 / width, 0, 0, 1 / height), which is (ddx(u), ddx(v), ddy(u), ddy(v)) as the `ShaderEffect.DdxUvDdyUvRegisterIndex` page of the WPF documentation defines it: the change of the texture coordinate for a step of one pixel, because the grid is axis aligned. |
 | `oC0` | The colour of the pixel. `oC1` to `oC3` (ps_3_0) and `oDepth` are accepted and ignored. |
 
 The register limits and messages of `ShaderEffect` follow WPF (ports of `UpdateShaderConstant`, `UpdateShaderSampler`, `DetermineShaderConstantType` and the conversions from `ShaderEffect.cs`). A ps_2_0 shader cannot be set while ps_3_0 only registers are in use.
@@ -41,7 +41,7 @@ The register limits and messages of `ShaderEffect` follow WPF (ports of `UpdateS
 
 - Textures and the output are premultiplied alpha, as WPF defines for effects. A colour that is above the alpha in the output is limited to the alpha, so that the pixel stays valid.
 - Addressing is clamp. `SamplingMode.NearestNeighbor` reads the texel that contains the coordinate. `Bilinear` and `Auto` blend the four neighbouring texels around the coordinate (texel centres at half integers), in premultiplied space.
-- `texldp` divides the coordinate by its last component. `texldb`, `texldl` and `texldd` read the texture without mip levels: bias, level of detail and gradients are ignored because there are no mip levels.
+- `texldp` divides the coordinate by its last component. `texldb`, `texldl` and `texldd` select a mip level: `texldl` uses the fourth component of the coordinate, `texldb` the level the pixel step of the surface selects plus the fourth component, and `texldd` the level of the footprint of the two gradient sources (base two logarithm of the larger footprint in texels, zero below one texel). The levels are a 2 x 2 box filter chain built on first use per sampler. A bilinear sampler blends the two levels around a fractional level, a nearest sampler reads the nearest level.
 - `texkill` discards the pixel when any of the first three components of its register is negative; the pixel is transparent black.
 
 ## Instruction coverage
@@ -56,9 +56,9 @@ The register limits and messages of `ShaderEffect` follow WPF (ports of `UpdateS
 | `m3x2 m3x3 m3x4 m4x3 m4x4` | yes | yes | yes | Rows are consecutive constant registers. |
 | `lit dst sgn` | yes | yes | yes | `sgn` is a vertex shader instruction in Direct3D and is accepted. |
 | `sincos` | yes | yes | yes | The constants of the ps_2_0 form are read and ignored: the exact sine and cosine are computed. |
-| `dsx dsy` | no | yes | yes | Return zero: a pixel does not see its neighbours. |
+| `dsx dsy` | no | yes | yes | Difference over the 2 x 2 quad of the pixel: right minus left for `dsx` and bottom minus top for `dsy`. A shader that uses them runs in quads (see below). |
 | `texld texldp texldb` | yes | yes | yes | Plain sampling, see above. |
-| `texldl`, `texldd` | no | `texldd` | yes | Plain sampling. |
+| `texldl`, `texldd` | no | `texldd` | yes | Explicit level of detail and gradients, see above. |
 | `texkill` | yes | yes | yes | |
 | `if if_comp else endif` | no | yes | yes | Dynamic and static conditions. |
 | `rep endrep loop endloop break break_comp` | no | yes | yes | Up to 4 nested loops, as Direct3D. `loop` sets `aL` from `i#` (count, start, step). |
@@ -66,8 +66,9 @@ The register limits and messages of `ShaderEffect` follow WPF (ports of `UpdateS
 | Relative addressing `c[aL+n]`, `v[aL+n]` | no | no | yes | Clamped to the register file. |
 | Source modifiers | yes | yes | yes | negate, abs, abs and negate, bias, bx2, complement, x2 and their negations. |
 | Destination modifiers | yes | yes | yes | `_sat`, `_pp` (ignored), result shift `_x2 _d2` and other powers of two, write masks. |
-| `setp`, predicated instructions, `mova`, `phase`, `bem` and the ps 1.x texture instructions | no | no | no | Not valid. |
-| Cube and volume samplers | no | no | no | Not valid: only `dcl_2d` is supported. |
+| `setp`, predicated instructions, `breakp` | no | yes | yes | `p0` holds four booleans written by `setp` with a comparison and a write mask. A predicated instruction writes only the components where its predicate (with swizzle and `!`) holds; a predicated flow instruction runs when the first predicate component holds. `if`, `callnz` and `breakp` take `p0` as the condition. |
+| `mova`, `phase`, `bem` and the ps 1.x texture instructions | no | no | no | Not valid. |
+| Cube and volume samplers | no | no | no | Not valid: only `dcl_2d` is supported. WPF cannot reach them either: its sampler properties take a `Brush`, which always produces a 2D texture, so `dcl_cube` and `dcl_volume` are not implemented. |
 
 The format of the bytecode follows the Direct3D shader code format documentation (instruction tokens, destination and source parameter tokens, the `dcl`, `def`, `defi` and `defb` instructions, comment tokens and the end token). The constant table in a comment token is skipped. The instruction semantics follow the pixel shader instruction reference of ps_2_0 and ps_3_0 on learn.microsoft.com (pages `dx9-graphics-reference-asm-ps-instructions-ps-2-0`, `pow - ps`, `lrp - ps`, `nrm - ps`, `crs - ps`, `dp2add - ps`, `cmp - ps`, `cnd - ps`, `sincos - ps`, `rsq - ps`, `rcp - ps`, `log - ps`, `exp - ps`, `frc - ps`, `texkill - ps`, `texld - ps`, `texldl - ps`, `texldb - ps`, `texldp - ps` and `dsx - ps`).
 
@@ -80,8 +81,9 @@ Invalid bytecode (a length that is not a whole number of tokens, an unknown opco
 ## Deviations from Direct3D and WPF
 
 - The arithmetic is 32 bit float on the CPU, so results differ from a GPU in the last bits. Texture reads are not quantised to the precision of a GPU.
-- Derivatives (`dsx`, `dsy`) are zero, and `DdxUvDdyUvRegisterIndex` holds the pixel size in texture coordinates. The WPF documentation for the layout of that register was not available here; the layout (ddx.u, ddx.v, ddy.u, ddy.v) is an assumption.
-- No mip levels: `texldb`, `texldl` and `texldd` read the base level.
+- Derivatives work over quads: the four pixels of a 2 x 2 quad run in step while they execute the same instruction, and when branches split them the lanes with the lowest instruction index go first. A derivative then differences the current register values of the other lanes (Direct3D leaves this undefined). Pixels beyond the right and bottom edge of the grid run as helper lanes and are not written. Rows are chunked at even rows for parallel runs, so a quad is never split.
+- The mip levels use a 2 x 2 box filter and the level selection is the isotropic one (the larger footprint), not the anisotropic selection of a GPU. A GPU's level of detail is quantised in hardware; here it is computed in float.
+- The footprint of `texldb` is computed from the pixel step of the grid (the coordinate registers change by one pixel step), not from the derivatives of the coordinate the shader computed.
 - The texture coordinate of the pixel is the pixel centre over the rounded-out pixel grid of the effect bounds, not over the exact bounds, so a rotated or fractionally positioned element differs from WPF by up to a pixel.
 - A grid larger than 8,192 pixels in either direction or 16 Mi pixels is not run.
 - A sampler register that no property has set reads the element, as it is the default value of the property. WPF's behaviour for such a register was not verifiable.
@@ -89,3 +91,16 @@ Invalid bytecode (a length that is not a whole number of tokens, an unknown opco
 - The renderer-facing type `RPF.Presentation.ShaderEffectExecutor` is public because the Skia renderer is a separate assembly that cannot see internal types of `PresentationCore`. It is in an RPF namespace and does not change the WPF API surface.
 - The renderer reruns the shader at every render of the element. A bitmap cache keeps the result until the cache is invalidated.
 - Windows and macOS were not verified.
+
+## Rendering bias of blur and drop shadow
+
+`BlurEffect.RenderingBias` and `DropShadowEffect.RenderingBias` are read by the Skia renderer. WPF documents only that `Performance` favours speed and `Quality` favours accuracy, so the mapping is RPF's own:
+
+| Bias | Gaussian blur and drop shadow |
+| --- | --- |
+| `Quality` | One Gaussian convolution at the resolution of the layer with the standard deviation radius / 3. |
+| `Performance` (default) | When the standard deviation is at least 2 local units, the layer is scaled to half resolution, blurred with half the standard deviation and scaled back with linear sampling, which costs a quarter of the samples; narrower blurs use the `Quality` kernel. A drop shadow blurs only its shadow this way and draws the content over it at full resolution. |
+
+`KernelType.Box` blurs are not changed by the bias. The two kernels differ by sampling error at the edges of wide blurs. This is not WPF's kernel: it was not available to compare.
+
+Verified on Linux. Not verified on Windows or macOS.

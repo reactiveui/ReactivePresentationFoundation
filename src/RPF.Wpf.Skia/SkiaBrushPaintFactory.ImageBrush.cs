@@ -54,6 +54,12 @@ internal static partial class SkiaBrushPaintFactory
             return CreateSolid(Colors.Transparent, 1);
         }
 
+        var mapping = new TileMapping(viewbox, viewport, bounds);
+        if (TryCreateCachedRasterPaint(brush, source, in mapping) is { } cachedPaint)
+        {
+            return cachedPaint;
+        }
+
         using var ownedImage = SkiaBitmapSourceFactory.CanCache(source) ? null : DecodeBrushImage(source);
         var image = ownedImage ?? BrushImages.GetValue(source, DecodeBrushImage);
         var resolution = Math.Min(1, MaximumTileEdge / Math.Max(viewport.Width, viewport.Height));
@@ -68,13 +74,52 @@ internal static partial class SkiaBrushPaintFactory
         _activeDrawingTilePixels += pixels;
         try
         {
-            using var tile = new SKBitmap(width, height, SKColorType.Rgba8888, SKAlphaType.Premul);
-            DrawImageBrushTile(tile, image, brush, viewbox, viewport, source);
-            return CreateImageBrushPaint(tile, brush, bounds, viewport);
+            return PaintRasterTile(new(width, height), image, brush, in mapping, source, IsRasterTileCacheable(brush, source));
         }
         finally
         {
             _activeDrawingTilePixels -= pixels;
+        }
+    }
+
+    /// <summary>Creates the paint of a raster brush from its kept tile.</summary>
+    /// <param name="brush">The image brush.</param>
+    /// <param name="source">The bitmap.</param>
+    /// <param name="mapping">The source rectangle, the target rectangle and the painted bounds.</param>
+    /// <returns>The owned paint, or null when the tile has to be painted.</returns>
+    private static SKPaint? TryCreateCachedRasterPaint(ImageBrush brush, ImageSource source, in TileMapping mapping) =>
+        IsRasterTileCacheable(brush, source) && TryGetCachedTile(brush, mapping.Viewbox, mapping.Viewport, source, 0) is { } cached
+            ? CreateImageBrushPaint(cached, brush, mapping.Bounds, mapping.Viewport)
+            : null;
+
+    /// <summary>Paints a raster tile and creates its paint, handing the tile to the cache when it may be kept.</summary>
+    /// <param name="size">The tile size in pixels.</param>
+    /// <param name="image">The borrowed decoded source.</param>
+    /// <param name="brush">The image brush.</param>
+    /// <param name="mapping">The source rectangle, the target rectangle and the painted bounds.</param>
+    /// <param name="source">The source dimensions.</param>
+    /// <param name="cacheable">Whether the tile is kept for the next frame.</param>
+    /// <returns>The owned paint.</returns>
+    private static SKPaint PaintRasterTile(SKSizeI size, SKImage image, ImageBrush brush, in TileMapping mapping, ImageSource source, bool cacheable)
+    {
+        SKBitmap? tile = new(size.Width, size.Height, SKColorType.Rgba8888, SKAlphaType.Premul);
+        try
+        {
+            DrawImageBrushTile(tile, image, brush, mapping.Viewbox, mapping.Viewport, source);
+            CountRasterTileRender();
+            if (!cacheable)
+            {
+                return CreateImageBrushPaint(tile, brush, mapping.Bounds, mapping.Viewport);
+            }
+
+            var kept = tile;
+            tile = null;
+            CacheTile(brush, kept, mapping.Viewbox, mapping.Viewport, source, 0);
+            return CreateImageBrushPaint(kept, brush, mapping.Bounds, mapping.Viewport);
+        }
+        finally
+        {
+            tile?.Dispose();
         }
     }
 

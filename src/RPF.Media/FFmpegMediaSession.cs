@@ -117,6 +117,9 @@ internal sealed class FFmpegMediaSession : IMediaSession, IFFmpegMediaDiagnostic
     /// <summary>The latest playback rate accepted into native command ownership.</summary>
     private double _acceptedRate;
 
+    /// <summary>The embedded script commands of an ASF source, read in the background.</summary>
+    private AsfScriptCommandSource? _scripts;
+
     /// <summary>Initializes a new instance of the <see cref="FFmpegMediaSession"/> class.</summary>
     /// <param name="actor">The provider-owned native client actor.</param>
     /// <param name="request">Immutable configuration.</param>
@@ -136,6 +139,7 @@ internal sealed class FFmpegMediaSession : IMediaSession, IFFmpegMediaDiagnostic
             AllowSynchronousContinuations = false,
         });
         _openCancellation = cancellationToken.Register(Cancel);
+        _scripts = new(path);
     }
 
     /// <inheritdoc/>
@@ -264,6 +268,8 @@ internal sealed class FFmpegMediaSession : IMediaSession, IFFmpegMediaDiagnostic
     {
         Cancel();
         await _completed.Task.ConfigureAwait(false);
+        _scripts?.Dispose();
+        _scripts = null;
     }
 
     /// <summary>Maps independent controls without losing seek tick precision.</summary>
@@ -551,7 +557,9 @@ internal sealed class FFmpegMediaSession : IMediaSession, IFFmpegMediaDiagnostic
         const int PausedFrameMilliseconds = 50;
         const int StateNotificationMilliseconds = 50;
         var state = ReadState(handle);
-        Volatile.Write(ref _latestSnapshot, ToSnapshot(in state));
+        var current = ToSnapshot(in state);
+        Volatile.Write(ref _latestSnapshot, current);
+        _scripts?.Poll(current, _events.Writer);
         Volatile.Write(ref _statistics, new(
             state.DroppedFrames,
             state.AudioUnderruns,
@@ -725,6 +733,8 @@ internal sealed class FFmpegMediaSession : IMediaSession, IFFmpegMediaDiagnostic
         }
 
         ReplaceFrame(null);
+        _scripts?.Dispose();
+        _scripts = null;
         _ = _events.Writer.TryComplete();
         _ = _openCancellation.Unregister();
         if (teardownFailure is null)

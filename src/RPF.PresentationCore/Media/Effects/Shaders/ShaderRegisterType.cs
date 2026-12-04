@@ -41,4 +41,7 @@ internal enum ShaderRegisterType
 
     /// <summary>A label, l#.</summary>
     Label = 18,
+
+    /// <summary>The predicate register, p0.</summary>
+    Predicate = 19,
 }

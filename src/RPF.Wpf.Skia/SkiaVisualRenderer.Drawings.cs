@@ -119,12 +119,23 @@ public sealed partial class SkiaVisualRenderer
         _ = run.BuildGeometry();
     }
 
-    /// <summary>Checks retained vector brush references before recursive drawing bounds traversal.</summary>
-    /// <remarks>VisualBrush and BitmapCacheBrush visual targets are resolved during painting, so this validation does not guarantee atomic failure for those visual graphs.</remarks>
+    /// <summary>Checks retained vector, visual and bitmap cache brush references before recursive drawing bounds traversal.</summary>
     /// <param name="brush">The mask brush.</param>
     /// <param name="active">The active drawing path.</param>
     private static void ValidateMaskBrush(Brush? brush, HashSet<Drawing> active)
     {
+        if (brush is VisualBrush { Visual: { } visual })
+        {
+            ValidateBrushVisualGraph(visual, active);
+            return;
+        }
+
+        if (brush is BitmapCacheBrush { Target: { } target })
+        {
+            ValidateBrushVisualGraph(target, active);
+            return;
+        }
+
         var drawing = brush switch
         {
             DrawingBrush vector => vector.Drawing,

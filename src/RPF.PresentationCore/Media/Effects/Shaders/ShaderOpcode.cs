@@ -144,6 +144,9 @@ internal enum ShaderOpcode
     /// <summary>Leaves the innermost loop when a comparison holds.</summary>
     Breakc = 45,
 
+    /// <summary>Leaves the innermost loop when the predicate holds.</summary>
+    Breakp = 96,
+
     /// <summary>Defines a boolean constant.</summary>
     Defb = 47,
 
@@ -176,6 +179,9 @@ internal enum ShaderOpcode
 
     /// <summary>Samples a texture with explicit gradients.</summary>
     Texldd = 93,
+
+    /// <summary>Sets the predicate register by comparison.</summary>
+    Setp = 94,
 
     /// <summary>Samples a texture with an explicit level of detail.</summary>
     Texldl = 95,

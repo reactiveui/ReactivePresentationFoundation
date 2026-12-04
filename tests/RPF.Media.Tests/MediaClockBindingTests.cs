@@ -1181,6 +1181,21 @@ public sealed partial class MediaClockBindingTests
             Check(_events.Writer.TryWrite(new(kind, snapshot, null, scriptType, scriptParameter)), "Independent bounded driver event queue must accept the actual record.");
         }
 
+        /// <summary>Publishes a state snapshot with the player position the test drives.</summary>
+        /// <param name="position">The player position.</param>
+        /// <param name="state">The transport state the snapshot reports.</param>
+        /// <param name="traversal">Whether the snapshot starts a new traversal, as an accepted seek does.</param>
+        internal void PublishPosition(TimeSpan position, MediaPlaybackState state = MediaPlaybackState.Playing, bool traversal = false)
+        {
+            if (traversal)
+            {
+                _traversal++;
+            }
+
+            var snapshot = new MediaSnapshot(generation, 0, _traversal, state, position, false, null, null);
+            Check(_events.Writer.TryWrite(new(MediaEventKind.State, snapshot)), "Independent bounded driver event queue must accept the position record.");
+        }
+
         /// <summary>Publishes a deliberately independent driver acknowledgement only when the test tells its provider to apply a real received seek.</summary>
         /// <param name="command">The actual accepted provider command.</param>
         internal void PublishAcknowledgement(in MediaCommand command)

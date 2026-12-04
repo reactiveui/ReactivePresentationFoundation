@@ -79,7 +79,7 @@ internal static partial class SkiaBrushPaintFactory
         var width = Math.Clamp((int)Math.Ceiling(viewport.Width * resolution), 1, MaximumTileEdge);
         var height = Math.Clamp((int)Math.Ceiling(viewport.Height * resolution), 1, MaximumTileEdge);
         var cacheable = IsTileCacheable(brush, drawing);
-        if (cacheable && TryGetCachedTile(brush, viewbox, viewport) is { } cached)
+        if (cacheable && TryGetCachedTile(brush, viewbox, viewport, drawing, 0) is { } cached)
         {
             return CreateImageBrushPaint(cached, brush, bounds, viewport);
         }
@@ -124,7 +124,7 @@ internal static partial class SkiaBrushPaintFactory
 
             var kept = tile;
             tile = null;
-            CacheTile(brush, kept, viewbox, viewport);
+            CacheTile(brush, kept, viewbox, viewport, drawing, 0);
             return CreateImageBrushPaint(kept, brush, bounds, viewport);
         }
         finally

@@ -41,7 +41,7 @@ internal sealed partial class ShaderMachine
     /// <returns>The index of the next instruction.</returns>
     private int ExecuteBranch(in ShaderInstruction instruction, int pc) => instruction.Opcode switch
     {
-        ShaderOpcode.If => _bools[instruction.Sources.First.Index] ? pc + 1 : instruction.Target + 1,
+        ShaderOpcode.If => IsTrue(in instruction.Sources.First) ? pc + 1 : instruction.Target + 1,
         ShaderOpcode.Ifc => Compare(in instruction) ? pc + 1 : instruction.Target + 1,
         ShaderOpcode.Else => instruction.Target + 1,
         _ => pc + 1,
@@ -52,17 +52,7 @@ internal sealed partial class ShaderMachine
     /// <returns>Whether the comparison holds.</returns>
     private bool Compare(in ShaderInstruction instruction)
     {
-        var a = Fetch(instruction.Sources.First).X;
-        var b = Fetch(instruction.Sources.Second).X;
-        return instruction.Control switch
-        {
-            CompareGreater => a > b,
-            CompareEqual => MathF.Abs(a - b) <= float.Epsilon,
-            CompareGreaterEqual => a >= b,
-            CompareLess => a < b,
-            CompareNotEqual => MathF.Abs(a - b) > float.Epsilon,
-            _ => a <= b,
-        };
+        return Holds(Fetch(instruction.Sources.First).X, Fetch(instruction.Sources.Second).X, instruction.Control);
     }
 
     /// <summary>Executes rep, loop, endrep, endloop, break and break with a comparison.</summary>
@@ -75,6 +65,7 @@ internal sealed partial class ShaderMachine
         ShaderOpcode.Loop => BeginCountedLoop(in instruction, pc),
         ShaderOpcode.Endrep or ShaderOpcode.Endloop => EndIteration(in instruction, pc),
         ShaderOpcode.Break => LeaveLoop(in instruction),
+        ShaderOpcode.Breakp => IsTrue(in instruction.Sources.First) ? LeaveLoop(in instruction) : pc + 1,
         _ => Compare(in instruction) ? LeaveLoop(in instruction) : pc + 1,
     };
 
@@ -157,7 +148,7 @@ internal sealed partial class ShaderMachine
     private int ExecuteCall(in ShaderInstruction instruction, int pc) => instruction.Opcode switch
     {
         ShaderOpcode.Call => Enter(instruction.Target, pc),
-        ShaderOpcode.Callnz => _bools[instruction.Sources.Second.Index] ? Enter(instruction.Target, pc) : pc + 1,
+        ShaderOpcode.Callnz => IsTrue(in instruction.Sources.Second) ? Enter(instruction.Target, pc) : pc + 1,
         _ => LeaveSubroutine(),
     };
 

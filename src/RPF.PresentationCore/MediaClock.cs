@@ -6,7 +6,7 @@ namespace System.Windows.Media;
 /// <summary>Runs a source-bearing media timeline as an independent leaf clock.</summary>
 /// <remarks>
 /// This clock drives the source and transport requests of its player using leaf timing. Actual provider acknowledgements remain separate.
-/// The clock slips: while the provider reports that the media is buffering, the clock holds its time until the media plays again.
+/// The clock slips as WPF's sync slip does: while the player plays it advances by the progress of the player position, and it holds while the provider reports buffering.
 /// </remarks>
 public class MediaClock : Clock
 {
@@ -84,9 +84,9 @@ public class MediaClock : Clock
 
         for (var index = _bindings.Count - 1; index >= 0; index--)
         {
-            if (_bindings[index].TryGetTarget(out var binding) && binding.IsBuffering)
+            if (_bindings[index].TryGetTarget(out var binding))
             {
-                return 0;
+                return binding.ApplySlip(advanceTicks);
             }
         }
 
@@ -97,12 +97,7 @@ public class MediaClock : Clock
     protected override bool GetCanSlip() => true;
 
     /// <inheritdoc/>
-    [global::System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "StyleSharp",
-        "SST1181",
-        Justification = "The public WPF API inventory declares this protected MediaClock override; " +
-            "independent leaf timing currently delegates to the genuine base clock protocol.")]
-    protected override TimeSpan GetCurrentTimeCore() => base.GetCurrentTimeCore();
+    protected override TimeSpan GetCurrentTimeCore() => TryGetPlayerPosition(out var position) ? position : base.GetCurrentTimeCore();
 
     /// <inheritdoc/>
     protected override void DiscontinuousTimeMovement()
@@ -126,6 +121,28 @@ public class MediaClock : Clock
         Justification = "The public WPF API inventory declares this protected MediaClock override; " +
             "independent leaf timing currently delegates to the genuine base clock protocol.")]
     protected override void Stopped() => base.Stopped();
+
+    /// <summary>Reads the position of the associated player, as WPF's media clock does.</summary>
+    /// <param name="position">The player position.</param>
+    /// <returns>Whether an opened player is associated.</returns>
+    private bool TryGetPlayerPosition(out TimeSpan position)
+    {
+        position = TimeSpan.Zero;
+        if (_bindings is null)
+        {
+            return false;
+        }
+
+        for (var index = _bindings.Count - 1; index >= 0; index--)
+        {
+            if (_bindings[index].TryGetTarget(out var binding) && binding.TryGetPlayerPosition(out position))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     /// <summary>Reads the original reverse-index weak association query without invalidating enumeration during pruning.</summary>
     /// <returns>Actual accepted associated metadata, or Automatic.</returns>

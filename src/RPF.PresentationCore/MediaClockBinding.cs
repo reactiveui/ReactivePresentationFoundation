@@ -42,6 +42,24 @@ internal sealed class MediaClockBinding : IDisposable
     /// <summary>Coalesces clock callbacks raised while accepted metadata resolves natural duration.</summary>
     private bool _resolvingMetadata;
 
+    /// <summary>The last provider snapshot the sync slip has seen; a new reference marks the moment a new player position arrived.</summary>
+    private MediaSnapshot? _syncSnapshot;
+
+    /// <summary>The timestamp at which the sync slip first saw <see cref="_syncSnapshot"/>.</summary>
+    private long _syncStamp;
+
+    /// <summary>The player position, in ticks, that the previous sync slip step reached.</summary>
+    private double _syncPosition;
+
+    /// <summary>The traversal of the snapshot the sync baseline belongs to.</summary>
+    private ulong _syncTraversal;
+
+    /// <summary>The discontinuity revision the sync baseline belongs to.</summary>
+    private ulong _syncVersion;
+
+    /// <summary>Whether a sync baseline exists, which needs a playing provider.</summary>
+    private bool _hasSyncBaseline;
+
     /// <summary>Whether a real source/command failure has stopped further clock requests.</summary>
     private bool _failed;
 
@@ -101,6 +119,55 @@ internal sealed class MediaClockBinding : IDisposable
         _clock.RemoveRequested += OnRemove;
         _clock.Dispatcher.ShutdownStarted += _shutdown;
         _clock.RegisterBinding(this);
+    }
+
+    /// <summary>Follows the player position as the sync slip of WPF does: the clock advances by what the player advanced since the previous tick.</summary>
+    /// <param name="advanceTicks">The ticks the clock would advance without slipping.</param>
+    /// <returns>The ticks the clock advances, in the units of the clock position.</returns>
+    internal double ApplySlip(double advanceTicks)
+    {
+        if (advanceTicks <= 0 || !_ready || !TryGetController(out _, out var controller))
+        {
+            return advanceTicks;
+        }
+
+        var snapshot = controller.Snapshot;
+        var now = _clock.Dispatcher.TimeProvider.GetTimestamp();
+        if (!ReferenceEquals(snapshot, _syncSnapshot))
+        {
+            _syncSnapshot = snapshot;
+            _syncStamp = now;
+        }
+
+        if (snapshot.IsBuffering)
+        {
+            return 0;
+        }
+
+        if (snapshot.State != MediaPlaybackState.Playing)
+        {
+            _hasSyncBaseline = false;
+            return advanceTicks;
+        }
+
+        return FollowPlayer(snapshot, now, advanceTicks);
+    }
+
+    /// <summary>Gets the position of the player, extrapolated from the last provider snapshot while it plays, as the clock reads it.</summary>
+    /// <param name="position">The player position.</param>
+    /// <returns>Whether the clock is associated with an opened player.</returns>
+    internal bool TryGetPlayerPosition(out TimeSpan position)
+    {
+        position = TimeSpan.Zero;
+        if (!_ready || !TryGetController(out _, out var controller))
+        {
+            return false;
+        }
+
+        var snapshot = controller.Snapshot;
+        var now = _clock.Dispatcher.TimeProvider.GetTimestamp();
+        position = TimeSpan.FromTicks((long)EstimatePosition(snapshot, ReferenceEquals(snapshot, _syncSnapshot) ? _syncStamp : now, now));
+        return true;
     }
 
     /// <summary>Stops automatic requests after a genuinely failed provider generation.</summary>
@@ -214,6 +281,46 @@ internal sealed class MediaClockBinding : IDisposable
     /// <returns>The source URI, or null.</returns>
     private static Uri? ResolveSource(MediaTimeline timeline) =>
         timeline.Source is { } source ? RPF.Media.MediaSourceResolver.CombineWithBase(source, ((IUriContext)timeline).BaseUri) : null;
+
+    /// <summary>Estimates the player position at a moment from the snapshot, moving on at the requested rate while the media plays.</summary>
+    /// <param name="snapshot">The last provider snapshot.</param>
+    /// <param name="stamp">The timestamp at which the snapshot arrived.</param>
+    /// <param name="now">The current timestamp.</param>
+    /// <returns>The position in ticks.</returns>
+    private double EstimatePosition(MediaSnapshot snapshot, long stamp, long now)
+    {
+        var playing = snapshot.State == MediaPlaybackState.Playing && !snapshot.IsBuffering;
+        return playing ? snapshot.Position.Ticks + (_clock.Dispatcher.TimeProvider.GetElapsedTime(stamp, now).Ticks * RequestedSpeed) : snapshot.Position.Ticks;
+    }
+
+    /// <summary>Moves the clock by the progress of the playing player; a seek, a restart or a new baseline lets the clock run freely for one tick.</summary>
+    /// <param name="snapshot">The last provider snapshot.</param>
+    /// <param name="now">The current timestamp.</param>
+    /// <param name="advanceTicks">The ticks the clock would advance without slipping.</param>
+    /// <returns>The ticks the clock advances.</returns>
+    private double FollowPlayer(MediaSnapshot snapshot, long now, double advanceTicks)
+    {
+        var position = EstimatePosition(snapshot, _syncStamp, now);
+        var version = _clock.DiscontinuityVersion;
+        if (!_hasSyncBaseline || snapshot.Traversal != _syncTraversal || version != _syncVersion)
+        {
+            _hasSyncBaseline = true;
+            _syncTraversal = snapshot.Traversal;
+            _syncVersion = version;
+            _syncPosition = position;
+            return advanceTicks;
+        }
+
+        var elapsed = position - _syncPosition;
+        if (elapsed <= 0)
+        {
+            return 0;
+        }
+
+        _syncPosition = position;
+        var speed = _clock.Timeline.SpeedRatio;
+        return speed > 0 ? elapsed / speed : advanceTicks;
+    }
 
     /// <summary>Applies changed forward rates only, avoiding commands and allocations on unchanged timing ticks.</summary>
     /// <param name="player">The current mutable player.</param>

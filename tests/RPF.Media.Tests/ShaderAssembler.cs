@@ -106,6 +106,14 @@ internal static class ShaderAssembler
     /// <param name="tokens">The tokens so far.</param>
     private static void AssembleLine(string line, List<uint> tokens)
     {
+        var predicate = string.Empty;
+        if (line.StartsWith('('))
+        {
+            var close = line.IndexOf(')', StringComparison.Ordinal);
+            predicate = line[1..close];
+            line = line[(close + 1)..].TrimStart();
+        }
+
         var space = line.IndexOf(' ');
         var head = space < 0 ? line : line[..space];
         var operands = space < 0 ? [] : line[(space + 1)..].Split(',', StringSplitOptions.TrimEntries);
@@ -123,7 +131,7 @@ internal static class ShaderAssembler
         }
         else
         {
-            AssembleInstruction(head, operands, tokens);
+            AssembleInstruction(head, operands, tokens, predicate);
         }
     }
 
@@ -216,7 +224,8 @@ internal static class ShaderAssembler
     /// <param name="head">The mnemonic with its suffixes.</param>
     /// <param name="operands">The operands.</param>
     /// <param name="tokens">The tokens so far.</param>
-    private static void AssembleInstruction(string head, string[] operands, List<uint> tokens)
+    /// <param name="predicate">The predicate operand of a predicated instruction, such as p0.x or !p0.x, or empty.</param>
+    private static void AssembleInstruction(string head, string[] operands, List<uint> tokens, string predicate)
     {
         var parts = head.Split(MnemonicSeparator);
         var shape = ParseMnemonic(parts, out var control, out var destinationBits);
@@ -233,7 +242,13 @@ internal static class ShaderAssembler
             AppendSource(operands[i], body);
         }
 
-        tokens.Add(((uint)body.Count << ShaderTokens.LengthShift) | (control << ShaderTokens.ControlShift) | (uint)shape.Opcode);
+        var flag = predicate.Length == 0 ? 0 : ShaderTokens.PredicatedFlag;
+        if (predicate.Length != 0)
+        {
+            AppendSource(predicate, body);
+        }
+
+        tokens.Add(((uint)body.Count << ShaderTokens.LengthShift) | (control << ShaderTokens.ControlShift) | (uint)shape.Opcode | flag);
         tokens.AddRange(body);
     }
 
@@ -260,9 +275,14 @@ internal static class ShaderAssembler
         }
 
         _ = ShaderOpcodeInfo.TryGetByMnemonic(name, out var info);
-        if (comparison != 0)
+        if (comparison == 0)
         {
-            control = (uint)comparison;
+            return info;
+        }
+
+        control = (uint)comparison;
+        if (info.Opcode != ShaderOpcode.Setp)
+        {
             info = ShaderOpcodeInfo.TryGet(info.Opcode == ShaderOpcode.If ? (uint)ShaderOpcode.Ifc : (uint)ShaderOpcode.Breakc, out var comparing) ? comparing : info;
         }
 
@@ -324,9 +344,10 @@ internal static class ShaderAssembler
     /// <param name="body">The tokens of the instruction.</param>
     private static void AppendSource(string text, List<uint> body)
     {
+        var invert = text.StartsWith('!');
         var negate = text.StartsWith('-');
         var complement = text.StartsWith("1-", StringComparison.Ordinal);
-        var skip = negate ? 1 : 0;
+        var skip = negate || invert ? 1 : 0;
         skip = complement ? ComplementPrefixLength : skip;
         var trimmed = text[skip..];
         var dot = trimmed.LastIndexOf('.');
@@ -336,10 +357,26 @@ internal static class ShaderAssembler
         var suffix = underscore < 0 ? string.Empty : name[(underscore + 1)..];
         name = underscore < 0 ? name : name[..underscore];
         ParseRegister(name, out var type, out var index, out var relative);
-        var modifier = complement ? ShaderSourceModifier.Complement : GetModifier(suffix, negate);
+        var modifier = GetSourceModifier(complement, invert, suffix, negate);
         var token = EncodeRegister(type, index, (uint)swizzle << ShaderTokens.SwizzleShift) | ((uint)modifier << ShaderTokens.SourceModifierShift);
         body.Add(relative ? token | ShaderTokens.RelativeFlag : token);
         AppendRelativeAddress(body, relative);
+    }
+
+    /// <summary>Gets the modifier of a source operand from its prefixes and suffix.</summary>
+    /// <param name="complement">Whether a one minus prefix precedes the register.</param>
+    /// <param name="invert">Whether a predicate negation precedes the register.</param>
+    /// <param name="suffix">The suffix after the register name.</param>
+    /// <param name="negate">Whether a minus sign precedes the register.</param>
+    /// <returns>The modifier.</returns>
+    private static ShaderSourceModifier GetSourceModifier(bool complement, bool invert, string suffix, bool negate)
+    {
+        if (invert)
+        {
+            return ShaderSourceModifier.Not;
+        }
+
+        return complement ? ShaderSourceModifier.Complement : GetModifier(suffix, negate);
     }
 
     /// <summary>Appends the loop counter token that follows a relatively addressed source.</summary>
@@ -441,6 +478,7 @@ internal static class ShaderAssembler
             'i' => ShaderRegisterType.ConstInt,
             'b' => ShaderRegisterType.ConstBool,
             's' => ShaderRegisterType.Sampler,
+            'p' => ShaderRegisterType.Predicate,
             _ => ShaderRegisterType.Label,
         };
     }

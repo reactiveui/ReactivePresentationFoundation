@@ -127,8 +127,8 @@ public class MediaPlayer : Animatable
 
     /// <summary>Reports media-embedded commands when the provider reports them.</summary>
     /// <remarks>
-    /// A provider reports a command with a ScriptCommand lifecycle event. The FFmpeg provider never does: WPF script commands are the
-    /// script-command objects of ASF files, which FFmpeg does not expose as streams or packets.
+    /// A provider reports a command with a ScriptCommand lifecycle event. The FFmpeg provider reads the Script Command Object of the ASF
+    /// header of the source file, local or HTTP, and reports each command as the playback position passes its time.
     /// </remarks>
     public event EventHandler<MediaScriptCommandEventArgs> ScriptCommand
     {

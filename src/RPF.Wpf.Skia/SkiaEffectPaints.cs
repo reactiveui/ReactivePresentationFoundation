@@ -28,6 +28,15 @@ internal static class SkiaEffectPaints
     /// <summary>The number of channel values.</summary>
     private const double ChannelMaximum = 255;
 
+    /// <summary>The smallest standard deviation, in local units, for which the Performance kernel works at half resolution.</summary>
+    private const float HalfResolutionSigma = 2F;
+
+    /// <summary>The scale of the half resolution pipeline of the Performance kernel.</summary>
+    private const float HalfScale = 0.5F;
+
+    /// <summary>The factor that doubles the scale again after the half resolution blur.</summary>
+    private const float DoubleScale = 2F;
+
     /// <summary>The per-effect cached paints, replaced when an effect property or the device scale changes.</summary>
     private static readonly ConditionalWeakTable<Effect, PaintSnapshot> Snapshots = new();
 
@@ -119,7 +128,7 @@ internal static class SkiaEffectPaints
             var box = blur.KernelType == KernelType.Box;
             var scaleX = box ? MathF.Round(MathF.Sqrt((matrix.ScaleX * matrix.ScaleX) + (matrix.SkewY * matrix.SkewY)), ScaleDigits) : 0;
             var scaleY = box ? MathF.Round(MathF.Sqrt((matrix.SkewX * matrix.SkewX) + (matrix.ScaleY * matrix.ScaleY)), ScaleDigits) : 0;
-            key = new(box ? SkiaEffectKind.BoxBlur : SkiaEffectKind.GaussianBlur, blur.Radius, scaleX, scaleY, 0);
+            key = new(box ? SkiaEffectKind.BoxBlur : SkiaEffectKind.GaussianBlur, blur.Radius, scaleX, scaleY, 0, blur.RenderingBias == RenderingBias.Quality);
             return true;
         }
 
@@ -130,7 +139,7 @@ internal static class SkiaEffectPaints
 
         var alpha = Math.Clamp(shadow.Color.A * shadow.Opacity, 0, ChannelMaximum);
         var color = new SKColor(shadow.Color.R, shadow.Color.G, shadow.Color.B, (byte)Math.Round(alpha));
-        key = new(SkiaEffectKind.DropShadow, Math.Max(shadow.BlurRadius, 0), shadow.ShadowDepth, shadow.Direction, (uint)color);
+        key = new(SkiaEffectKind.DropShadow, Math.Max(shadow.BlurRadius, 0), shadow.ShadowDepth, shadow.Direction, (uint)color, shadow.RenderingBias == RenderingBias.Quality);
         return true;
     }
 
@@ -145,17 +154,58 @@ internal static class SkiaEffectPaints
             var shadow = (DropShadowEffect)effect;
             var (offsetX, offsetY) = GetShadowOffset(shadow);
             var sigma = (float)(key.First / RadiusPerSigma);
-            return new() { ImageFilter = SKImageFilter.CreateDropShadow((float)offsetX, (float)offsetY, sigma, sigma, new(key.Color)) };
+            return new() { ImageFilter = CreateShadow((float)offsetX, (float)offsetY, sigma, new(key.Color), key.Quality) };
         }
 
         var radius = key.First;
         if (key.Kind == SkiaEffectKind.GaussianBlur)
         {
             var sigma = (float)(radius / RadiusPerSigma);
-            return new() { ImageFilter = SKImageFilter.CreateBlur(sigma, sigma, SKShaderTileMode.Decal) };
+            return new() { ImageFilter = CreateGaussian(sigma, key.Quality) };
         }
 
         return new() { ImageFilter = CreateBoxBlur(radius, (float)key.Second, (float)key.Third) };
+    }
+
+    /// <summary>Creates a Gaussian blur with the kernel of a rendering bias: Quality convolves at full resolution; Performance blurs a half resolution copy.</summary>
+    /// <param name="sigma">The standard deviation in local units.</param>
+    /// <param name="quality">Whether the Quality kernel is wanted.</param>
+    /// <returns>The filter.</returns>
+    private static SKImageFilter CreateGaussian(float sigma, bool quality)
+    {
+        var full = quality || sigma < HalfResolutionSigma;
+        var scale = full ? 1F : HalfScale;
+        var blur = SKImageFilter.CreateBlur(sigma * scale, sigma * scale, SKShaderTileMode.Decal);
+        return full ? blur : CreateHalfResolution(blur);
+    }
+
+    /// <summary>Creates a drop shadow with the kernel of a rendering bias.</summary>
+    /// <param name="offsetX">The horizontal offset.</param>
+    /// <param name="offsetY">The vertical offset.</param>
+    /// <param name="sigma">The standard deviation in local units.</param>
+    /// <param name="color">The shadow colour.</param>
+    /// <param name="quality">Whether the Quality kernel is wanted.</param>
+    /// <returns>The filter, which draws the content over its shadow.</returns>
+    private static SKImageFilter CreateShadow(float offsetX, float offsetY, float sigma, SKColor color, bool quality)
+    {
+        if (quality || sigma < HalfResolutionSigma)
+        {
+            return SKImageFilter.CreateDropShadow(offsetX, offsetY, sigma, sigma, color);
+        }
+
+        var half = SKImageFilter.CreateDropShadowOnly(offsetX * HalfScale, offsetY * HalfScale, sigma * HalfScale, sigma * HalfScale, color);
+        return SKImageFilter.CreateMerge(CreateHalfResolution(half), null);
+    }
+
+    /// <summary>Runs a filter on a copy of the layer at half resolution and scales the result back.</summary>
+    /// <param name="filter">The filter, whose units are half resolution pixels.</param>
+    /// <returns>The filter in full resolution units.</returns>
+    private static SKImageFilter CreateHalfResolution(SKImageFilter filter)
+    {
+        var sampling = new SKSamplingOptions(SKFilterMode.Linear);
+        var down = SKImageFilter.CreateMatrix(SKMatrix.CreateScale(HalfScale, HalfScale), sampling, null);
+        var up = SKImageFilter.CreateMatrix(SKMatrix.CreateScale(DoubleScale, DoubleScale), sampling, null);
+        return SKImageFilter.CreateCompose(up, SKImageFilter.CreateCompose(filter, down));
     }
 
     /// <summary>Creates a separable box blur whose half width is the radius in device pixels.</summary>
@@ -194,7 +244,8 @@ internal static class SkiaEffectPaints
     /// <param name="Second">The first extra parameter.</param>
     /// <param name="Third">The second extra parameter.</param>
     /// <param name="Color">The packed shadow colour.</param>
-    private readonly record struct EffectKey(SkiaEffectKind Kind, double First, double Second, double Third, uint Color);
+    /// <param name="Quality">Whether the Quality rendering bias was asked for.</param>
+    private readonly record struct EffectKey(SkiaEffectKind Kind, double First, double Second, double Third, uint Color, bool Quality);
 
     /// <summary>Pairs a paint with the parameters it was built from.</summary>
     /// <param name="Key">The parameters.</param>

@@ -38,4 +38,7 @@ internal enum ShaderSourceModifier
 
     /// <summary>Takes the absolute value and negates.</summary>
     AbsoluteNegate = 12,
+
+    /// <summary>Inverts a predicate; only a predicate register has it.</summary>
+    Not = 13,
 }

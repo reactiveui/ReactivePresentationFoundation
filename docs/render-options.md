@@ -13,8 +13,21 @@
 
 All six use `UIPropertyMetadata` and real dependency-object storage, support `SetValue`, `GetValue`, and `ClearValue`, and reject null accessor targets with `ArgumentNullException`. The threshold values intentionally accept negative values, NaN, and infinities, and do not enforce ordering, matching the canonical registration. Enum validation also applies to direct dependency-property writes.
 
-`ProcessRenderMode` starts at `RenderMode.Default`, retains `Default` or `SoftwareOnly` across calls, and rejects other values with `InvalidEnumArgumentException` for parameter `value`. Its storage is process-wide and uses volatile access. This is a managed preference: the current renderer does not consume these settings to select a graphics backend or enforce scaling, antialiasing, ClearType, or caching behavior. The API makes no claim about GPU availability or actual software rendering.
+`ProcessRenderMode` starts at `RenderMode.Default`, retains `Default` or `SoftwareOnly` across calls, and rejects other values with `InvalidEnumArgumentException` for parameter `value`. Its storage is process-wide and uses volatile access. This is a managed preference: the current renderer does not consume these settings to select a graphics backend or enforce scaling, antialiasing or ClearType. The Skia renderer does consume the caching hint (see below). The API makes no claim about GPU availability or actual software rendering.
 
 The three general rendering getters carry the canonical `AttachedPropertyBrowsableForType(DependencyObject)` annotation. The three caching getters carry the canonical `AttachedPropertyBrowsableForType(TileBrush)` annotation, covered by `RenderOptionsTileBrushMetadataTests`.
 
 `RenderOptionsTests` covers defaults and metadata, independent storage, clearing, valid enum members and invalid values, nonfinite thresholds, null targets, and process preference retention with restoration of global state.
+
+## Caching hint in the Skia renderer
+
+`RenderOptions.CachingHint` set to `Cache` on a `DrawingBrush`, a raster `ImageBrush` or a `VisualBrush` keeps the painted tile of the brush between frames (`SkiaBrushPaintFactory` tile cache, one entry per brush, held weakly). A kept tile is used while the ratio of the tile size drawn now to the tile size painted lies between `CacheInvalidationThresholdMinimum` and `CacheInvalidationThresholdMaximum` (the ratio is checked on both axes), and while the brush content, stretch and alignment are unchanged; otherwise the tile is painted again and replaces the entry.
+
+- `DrawingBrush`: the brush must be frozen, so the drawing cannot change.
+- Raster `ImageBrush`: the bitmap must be frozen. The kept tile also avoids the decode of the bitmap.
+- `VisualBrush`: the tile is repainted whenever the target visual or one of its descendants is invalidated (`Visual.Invalidated`, observed through a weak per-visual watch), so animated visuals stay correct while static ones are painted once. Vector `ImageBrush` sources are drawn as drawings and follow the `DrawingBrush` rule.
+- Without the hint (`Unspecified`) or with `Unspecified` thresholds the tile is painted on every frame, as before.
+
+Open: the `SKPaint` and `SKShader` that wrap a kept tile are still created for each frame, so a cache hit saves the painting of the tile, not the allocation of the paint. Tests: `DrawingBrushCachingHintTests` and `TileBrushCachingHintTests`.
+
+Verified on Linux. Not verified on Windows or macOS.

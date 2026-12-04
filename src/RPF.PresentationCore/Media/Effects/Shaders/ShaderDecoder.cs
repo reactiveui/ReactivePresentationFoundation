@@ -65,6 +65,14 @@ internal sealed partial class ShaderDecoder
         return info;
     }
 
+    /// <summary>Tells whether an instruction needs ps_2_x or ps_3_0: flow control, predication, derivatives and gradient loads.</summary>
+    /// <param name="opcode">The opcode.</param>
+    /// <param name="predicated">Whether the instruction is predicated.</param>
+    /// <returns>Whether the model must be ps_2_x or later.</returns>
+    private static bool NeedsExtendedModel(ShaderOpcode opcode, bool predicated) =>
+        predicated || ShaderOpcodeInfo.GetFamily(opcode) is ShaderOpFamily.Branch or ShaderOpFamily.Loop or ShaderOpFamily.Call ||
+        opcode is ShaderOpcode.Dsx or ShaderOpcode.Dsy or ShaderOpcode.Texldd or ShaderOpcode.Setp or ShaderOpcode.Breakp;
+
     /// <summary>Reads and checks the version token.</summary>
     private void ReadVersion()
     {
@@ -123,12 +131,8 @@ internal sealed partial class ShaderDecoder
     private ShaderInstruction ReadInstruction(uint token, uint opcode)
     {
         var info = LookUp(opcode);
-        if ((token & ShaderTokens.PredicatedFlag) != 0)
-        {
-            throw ShaderBytecodeReader.Invalid("Predicated pixel shader instructions are not supported.");
-        }
-
-        CheckVersion(info.Opcode);
+        var predicated = (token & ShaderTokens.PredicatedFlag) != 0;
+        CheckVersion(info.Opcode, predicated);
         var length = (int)((token >> ShaderTokens.LengthShift) & ShaderTokens.LengthMask);
         var end = _position + 1 + length;
         if (end > _tokens.Length)
@@ -138,7 +142,7 @@ internal sealed partial class ShaderDecoder
 
         var control = (byte)((token >> ShaderTokens.ControlShift) & ShaderTokens.ControlMask);
         var cursor = _position + 1;
-        var instruction = ReadOperands(in info, control, ref cursor, end);
+        var instruction = ReadOperands(in info, control, predicated, ref cursor, end);
         if (cursor != end)
         {
             throw ShaderBytecodeReader.Invalid($"The pixel shader instruction {info.Mnemonic} has the wrong length.");
@@ -151,26 +155,29 @@ internal sealed partial class ShaderDecoder
     /// <summary>Reads the operands of a declaration, definition or executable instruction.</summary>
     /// <param name="info">The description of the opcode.</param>
     /// <param name="control">The instruction specific control bits.</param>
+    /// <param name="predicated">Whether the instruction ends with a predicate operand.</param>
     /// <param name="cursor">The index of the first operand token, advanced past the operands.</param>
     /// <param name="end">The index after the last token of the instruction.</param>
     /// <returns>The instruction.</returns>
-    private ShaderInstruction ReadOperands(in ShaderOpcodeInfo info, byte control, ref int cursor, int end) => info.Opcode switch
+    private ShaderInstruction ReadOperands(in ShaderOpcodeInfo info, byte control, bool predicated, ref int cursor, int end)
     {
-        ShaderOpcode.Dcl => ReadDeclaration(ref cursor, end),
-        ShaderOpcode.Def or ShaderOpcode.Defi or ShaderOpcode.Defb => ReadDefinition(info.Opcode, ref cursor, end),
-        _ => ReadOperation(in info, control, ref cursor, end),
-    };
+        if (info.Opcode is ShaderOpcode.Dcl or ShaderOpcode.Def or ShaderOpcode.Defi or ShaderOpcode.Defb)
+        {
+            ShaderBytecodeReader.Require(!predicated, "A pixel shader declaration or definition cannot be predicated.");
+            return info.Opcode == ShaderOpcode.Dcl ? ReadDeclaration(ref cursor, end) : ReadDefinition(info.Opcode, ref cursor, end);
+        }
+
+        return ReadOperation(in info, control, predicated, ref cursor, end);
+    }
 
     /// <summary>Checks that the shader model allows an opcode.</summary>
     /// <param name="opcode">The opcode.</param>
-    private void CheckVersion(ShaderOpcode opcode)
+    /// <param name="predicated">Whether the instruction is predicated.</param>
+    private void CheckVersion(ShaderOpcode opcode, bool predicated)
     {
-        var family = ShaderOpcodeInfo.GetFamily(opcode);
-        var needsFlowControl = family is ShaderOpFamily.Branch or ShaderOpFamily.Loop or ShaderOpFamily.Call ||
-            opcode is ShaderOpcode.Dsx or ShaderOpcode.Dsy or ShaderOpcode.Texldd;
         var allowed = opcode == ShaderOpcode.Texldl
             ? _major >= ShaderTokens.ShaderModelThree
-            : !needsFlowControl || _major >= ShaderTokens.ShaderModelThree || _minor >= 1;
+            : !NeedsExtendedModel(opcode, predicated) || _major >= ShaderTokens.ShaderModelThree || _minor >= 1;
         ShaderBytecodeReader.Require(allowed, $"The instruction {opcode} is not available in this pixel shader version.");
     }
 
@@ -233,10 +240,11 @@ internal sealed partial class ShaderDecoder
     /// <summary>Reads an executable instruction.</summary>
     /// <param name="info">The description of the opcode.</param>
     /// <param name="control">The instruction specific control bits.</param>
+    /// <param name="predicated">Whether the instruction ends with a predicate operand.</param>
     /// <param name="cursor">The index of the first operand token, advanced past the operands.</param>
     /// <param name="end">The index after the last token of the instruction.</param>
     /// <returns>The instruction.</returns>
-    private ShaderInstruction ReadOperation(in ShaderOpcodeInfo info, byte control, ref int cursor, int end)
+    private ShaderInstruction ReadOperation(in ShaderOpcodeInfo info, byte control, bool predicated, ref int cursor, int end)
     {
         var destination = default(ShaderOperand);
         var modifiers = default(ShaderDestinationModifiers);
@@ -247,11 +255,14 @@ internal sealed partial class ShaderDecoder
 
         var count = 0;
         Span<ShaderOperand> operands = stackalloc ShaderOperand[ShaderTokens.ComponentCount];
-        while (cursor < end && count < ShaderTokens.ComponentCount)
+        var sourceEnd = predicated ? end - 1 : end;
+        while (cursor < sourceEnd && count < ShaderTokens.ComponentCount)
         {
             operands[count] = ReadSource(ref cursor, end);
             count++;
         }
+
+        var predicate = predicated ? ReadPredicate(ref cursor, end) : default;
 
         if (count < info.MinSources || count > info.MaxSources)
         {
@@ -260,6 +271,18 @@ internal sealed partial class ShaderDecoder
 
         var sources = new ShaderSources(count, operands[0], operands[1], operands[2], operands[3]);
         ValidateOperation(in info, control, destination, in sources);
-        return new(info.Opcode, control, destination, modifiers, in sources);
+        return new(info.Opcode, control, destination, modifiers, in sources) { IsPredicated = predicated, Predicate = predicate };
+    }
+
+    /// <summary>Reads the predicate operand that ends a predicated instruction.</summary>
+    /// <param name="cursor">The index of the predicate token, advanced past it.</param>
+    /// <param name="end">The index after the last token of the instruction.</param>
+    /// <returns>The predicate operand.</returns>
+    private ShaderOperand ReadPredicate(ref int cursor, int end)
+    {
+        ShaderBytecodeReader.Require(cursor < end, ShaderBytecodeReader.TruncatedMessage);
+        var predicate = ReadSource(ref cursor, end);
+        ShaderBytecodeReader.Require(predicate.Type == ShaderRegisterType.Predicate, "The predicate operand of a pixel shader instruction must be p0.");
+        return predicate;
     }
 }

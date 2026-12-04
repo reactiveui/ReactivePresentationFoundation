@@ -42,8 +42,11 @@ internal static class ShaderRegisterFile
     /// <summary>The number of float constant registers a shader can address.</summary>
     internal const int ConstCount = 224;
 
+    /// <summary>The slot of the predicate register, p0, which holds one for a true component and zero for a false one.</summary>
+    internal const int PredicateSlot = ConstBase + ConstCount;
+
     /// <summary>The total number of slots.</summary>
-    internal const int Size = ConstBase + ConstCount;
+    internal const int Size = PredicateSlot + 1;
 
     /// <summary>The slot of a register that does not live in the float register file.</summary>
     internal const int NoSlot = -1;
@@ -85,6 +88,7 @@ internal static class ShaderRegisterFile
         ShaderRegisterType.DepthOut => DepthSlot,
         ShaderRegisterType.MiscType => MiscBase + index,
         ShaderRegisterType.Const => ConstBase + index,
+        ShaderRegisterType.Predicate => PredicateSlot,
         _ => NoSlot,
     };
 
@@ -103,7 +107,7 @@ internal static class ShaderRegisterFile
             ShaderRegisterType.Const => modelThree ? ConstCount : ModelTwoConstCount,
             ShaderRegisterType.ConstInt => IntCount,
             ShaderRegisterType.ColorOut => modelThree ? ColorOutCount : 1,
-            ShaderRegisterType.DepthOut or ShaderRegisterType.Loop => 1,
+            ShaderRegisterType.DepthOut or ShaderRegisterType.Loop or ShaderRegisterType.Predicate => 1,
             ShaderRegisterType.Sampler => SamplerCount,
             ShaderRegisterType.ConstBool => BoolCount,
             ShaderRegisterType.MiscType => modelThree ? MiscCount : 0,

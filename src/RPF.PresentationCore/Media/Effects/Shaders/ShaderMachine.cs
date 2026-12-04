@@ -85,6 +85,9 @@ internal sealed partial class ShaderMachine
     /// <summary>The loop counter of the enclosing loop of each active loop, which is restored when the loop ends.</summary>
     private readonly int[] _loopOuterCounters = new int[MaximumLoopDepth];
 
+    /// <summary>The height of the surface in pixels, known once rows are rendered.</summary>
+    private int _height = 1;
+
     /// <summary>The current value of the loop counter register.</summary>
     private int _loopCounter;
 
@@ -120,6 +123,7 @@ internal sealed partial class ShaderMachine
     /// <param name="output">The output pixels, premultiplied, in blue, green, red, alpha byte order.</param>
     internal void RenderRows(int firstRow, int endRow, int height, byte[] output)
     {
+        _height = height;
         var inverseWidth = 1F / _width;
         var inverseHeight = 1F / height;
         for (var y = firstRow; y < endRow; y++)
@@ -257,8 +261,20 @@ internal sealed partial class ShaderMachine
     /// <returns>The premultiplied colour, or transparent black when the pixel was discarded.</returns>
     private Vector4 ShadePixel(int x, int y, Vector4 coordinate)
     {
+        PreparePixel(x, y, coordinate);
+        Run();
+        return GetColor();
+    }
+
+    /// <summary>Resets the registers for one pixel.</summary>
+    /// <param name="x">The column.</param>
+    /// <param name="y">The row.</param>
+    /// <param name="coordinate">The texture coordinate of the pixel.</param>
+    private void PreparePixel(int x, int y, Vector4 coordinate)
+    {
         _file.AsSpan(ShaderRegisterFile.TempBase, _temporaryCount).Clear();
         _file[ShaderRegisterFile.ColorOutBase] = Vector4.Zero;
+        _file[ShaderRegisterFile.PredicateSlot] = Vector4.Zero;
         _file[ShaderRegisterFile.MiscBase] = new(x, y, 0, 1);
         foreach (var slot in _coordinateSlots)
         {
@@ -269,8 +285,6 @@ internal sealed partial class ShaderMachine
         _loopDepth = 0;
         _loopCounter = 0;
         _discarded = false;
-        Run();
-        return _discarded ? Vector4.Zero : _file[ShaderRegisterFile.ColorOutBase];
     }
 
     /// <summary>Executes the instructions of the current pixel.</summary>
@@ -304,7 +318,7 @@ internal sealed partial class ShaderMachine
 
         if (family is ShaderOpFamily.Branch or ShaderOpFamily.Loop or ShaderOpFamily.Call)
         {
-            return ExecuteFlow(in instruction, pc);
+            return instruction.IsPredicated && !IsPredicateTrue(instruction.Predicate) ? pc + 1 : ExecuteFlow(in instruction, pc);
         }
 
         ExecuteData(in instruction);
@@ -352,6 +366,31 @@ internal sealed partial class ShaderMachine
         return operand.Modifier == ShaderSourceModifier.None ? value : Modify(value, operand.Modifier);
     }
 
+    /// <summary>Reads the predicate register through the swizzle and inversion of a predicate operand.</summary>
+    /// <param name="predicate">The predicate operand.</param>
+    /// <returns>A vector whose components have every bit set where the predicate holds.</returns>
+    private Vector128<float> GetPredicateMask(in ShaderOperand predicate)
+    {
+        var value = _file[ShaderRegisterFile.PredicateSlot].AsVector128();
+        if (predicate.Components != ShaderTokens.IdentitySwizzle)
+        {
+            value = Vector128.Shuffle(value, predicate.Shuffle);
+        }
+
+        var holds = Vector128.OnesComplement(Vector128.Equals(value, Vector128<float>.Zero));
+        return predicate.Modifier == ShaderSourceModifier.Not ? Vector128.OnesComplement(holds) : holds;
+    }
+
+    /// <summary>Reads the first component of a predicate operand as a truth value.</summary>
+    /// <param name="predicate">The predicate operand.</param>
+    /// <returns>Whether the predicate holds.</returns>
+    private bool IsPredicateTrue(in ShaderOperand predicate) => (Vector128.ExtractMostSignificantBits(GetPredicateMask(in predicate)) & 1) != 0;
+
+    /// <summary>Reads a boolean constant or the first component of the predicate as a truth value.</summary>
+    /// <param name="operand">The boolean constant or predicate operand.</param>
+    /// <returns>Whether it is true.</returns>
+    private bool IsTrue(in ShaderOperand operand) => operand.Type == ShaderRegisterType.Predicate ? IsPredicateTrue(in operand) : _bools[operand.Index];
+
     /// <summary>Writes a result to the destination register through the destination modifiers and write mask.</summary>
     /// <param name="instruction">The instruction.</param>
     /// <param name="result">The result.</param>
@@ -370,13 +409,18 @@ internal sealed partial class ShaderMachine
         }
 
         ref readonly var destination = ref instruction.Destination;
-        if (destination.Components == ShaderTokens.FullWriteMask)
+        if (destination.Components == ShaderTokens.FullWriteMask && !instruction.IsPredicated)
         {
             _file[destination.Slot] = result;
             return;
         }
 
-        var selector = MaskSelectors[destination.Components];
-        _file[destination.Slot] = Vector128.ConditionalSelect(selector.AsVector128(), result.AsVector128(), _file[destination.Slot].AsVector128()).AsVector4();
+        var selector = MaskSelectors[destination.Components].AsVector128();
+        if (instruction.IsPredicated)
+        {
+            selector &= GetPredicateMask(instruction.Predicate);
+        }
+
+        _file[destination.Slot] = Vector128.ConditionalSelect(selector, result.AsVector128(), _file[destination.Slot].AsVector128()).AsVector4();
     }
 }

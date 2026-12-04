@@ -108,6 +108,7 @@ internal sealed partial class ShaderMachine
     {
         ShaderOpFamily.Arithmetic => ComputeArithmetic(in instruction),
         ShaderOpFamily.Select => ComputeSelect(in instruction),
+        ShaderOpFamily.Compare => ComputeSetp(in instruction),
         ShaderOpFamily.Vector => ComputeVector(in instruction),
         ShaderOpFamily.Scalar => ComputeScalar(in instruction),
         _ => ComputeMatrixOrLighting(in instruction),
@@ -154,6 +155,21 @@ internal sealed partial class ShaderMachine
             ShaderOpcode.Cnd => Choose(Vector128.GreaterThan(first.AsVector128(), Vector128.Create(Half)), second, Fetch(instruction.Sources.Third)),
             _ => Fetch(instruction.Sources.Third) + (first * (second - Fetch(instruction.Sources.Third))),
         };
+    }
+
+    /// <summary>Computes setp: one for each component where the comparison holds and zero where it does not.</summary>
+    /// <param name="instruction">The instruction, whose control selects the comparison.</param>
+    /// <returns>The result.</returns>
+    private Vector4 ComputeSetp(in ShaderInstruction instruction)
+    {
+        var a = Fetch(instruction.Sources.First);
+        var b = Fetch(instruction.Sources.Second);
+        var code = instruction.Control;
+        return new(
+            Holds(a.X, b.X, code) ? 1 : 0,
+            Holds(a.Y, b.Y, code) ? 1 : 0,
+            Holds(a.Z, b.Z, code) ? 1 : 0,
+            Holds(a.W, b.W, code) ? 1 : 0);
     }
 
     /// <summary>Computes dp3, dp4, dp2add, crs and nrm.</summary>

@@ -104,6 +104,15 @@ internal sealed class PixelShaderExecutor
         /// <summary>Runs a range of rows on a machine of its own.</summary>
         /// <param name="first">The first row.</param>
         /// <param name="end">The row after the last one.</param>
-        internal void RunRows(int first, int end) => new ShaderMachine(_program, _constants, _samplers, _width).RenderRows(first, end, _height, _output);
+        internal void RunRows(int first, int end)
+        {
+            if (_program.UsesDerivatives)
+            {
+                ShaderQuad.RenderRows(_program, _constants, _samplers, _width, (first, end, _height), _output);
+                return;
+            }
+
+            new ShaderMachine(_program, _constants, _samplers, _width).RenderRows(first, end, _height, _output);
+        }
     }
 }

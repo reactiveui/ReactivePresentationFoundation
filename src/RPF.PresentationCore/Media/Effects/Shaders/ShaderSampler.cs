@@ -31,11 +31,17 @@ internal readonly record struct ShaderSampler
     /// <summary>The offset of a texel centre from its corner.</summary>
     private const float Half = 0.5F;
 
+    /// <summary>The number two as a float, the exponent of the footprint.</summary>
+    private const float Two = 2F;
+
     /// <summary>What a shader reads from a sampler that has no texture, as Direct3D defines it.</summary>
     private static readonly Vector4 Unbound = new(0, 0, 0, 1);
 
     /// <summary>The premultiplied pixels, each a number whose bytes are blue, green, red and alpha.</summary>
     private readonly uint[]? _texels;
+
+    /// <summary>The levels of the texture, which are built when a shader first reads one.</summary>
+    private readonly ShaderMipChain? _mips;
 
     /// <summary>The width in pixels.</summary>
     private readonly int _width;
@@ -55,6 +61,7 @@ internal readonly record struct ShaderSampler
     {
         var valid = pixels is not null && width > 0 && height > 0 && pixels.Length >= (long)width * height * BytesPerPixel;
         _texels = valid ? CopyTexels(pixels!, width * height) : null;
+        _mips = _texels is null ? null : new ShaderMipChain(_texels, width, height);
         _width = width;
         _height = height;
         _bilinear = bilinear;
@@ -71,7 +78,52 @@ internal readonly record struct ShaderSampler
             return Unbound;
         }
 
-        return _bilinear ? SampleBilinear(_texels, u, v) : SampleNearest(_texels, u, v);
+        return _bilinear ? SampleBilinear(_texels, _width, _height, u, v) : SampleNearest(_texels, _width, _height, u, v);
+    }
+
+    /// <summary>Reads the colour at a texture coordinate from the level of detail a shader asks for; a fractional level blends two levels when the sampler is bilinear.</summary>
+    /// <param name="u">The horizontal coordinate.</param>
+    /// <param name="v">The vertical coordinate.</param>
+    /// <param name="level">The level of detail, zero for the texture itself; it is limited to the levels that exist.</param>
+    /// <returns>The premultiplied colour as red, green, blue, alpha.</returns>
+    internal Vector4 SampleLevel(float u, float v, float level)
+    {
+        if (_mips is null || _texels is null)
+        {
+            return Unbound;
+        }
+
+        if (!(level > 0))
+        {
+            return Sample(u, v);
+        }
+
+        var last = _mips.Count - 1;
+        var clamped = Math.Clamp(level, 0, last);
+        if (!_bilinear)
+        {
+            var nearest = _mips.Get(Math.Min(last, (int)MathF.Floor(clamped + Half)));
+            return SampleNearest(nearest.Texels, nearest.Width, nearest.Height, u, v);
+        }
+
+        var lower = (int)MathF.Floor(clamped);
+        var fraction = clamped - lower;
+        var near = SampleBilinearLevel(_mips.Get(lower), u, v);
+        return fraction <= 0 || lower >= last ? near : Vector4.Lerp(near, SampleBilinearLevel(_mips.Get(lower + 1), u, v), fraction);
+    }
+
+    /// <summary>Computes the level of detail that a footprint of gradients selects, as a hardware sampler does.</summary>
+    /// <param name="dudx">The change of the horizontal coordinate for a step of one pixel to the right.</param>
+    /// <param name="dvdx">The change of the vertical coordinate for a step of one pixel to the right.</param>
+    /// <param name="dudy">The change of the horizontal coordinate for a step of one pixel down.</param>
+    /// <param name="dvdy">The change of the vertical coordinate for a step of one pixel down.</param>
+    /// <returns>The base two logarithm of the larger footprint in texels, or zero when it is smaller than one texel.</returns>
+    internal float GetLevelFromGradients(float dudx, float dvdx, float dudy, float dvdy)
+    {
+        var horizontal = MathF.Sqrt(MathF.Pow(dudx * _width, Two) + MathF.Pow(dvdx * _height, Two));
+        var vertical = MathF.Sqrt(MathF.Pow(dudy * _width, Two) + MathF.Pow(dvdy * _height, Two));
+        var footprint = Math.Max(horizontal, vertical);
+        return footprint > 1 ? MathF.Log2(footprint) : 0;
     }
 
     /// <summary>Copies the pixels into numbers, which are read faster than separate bytes.</summary>
@@ -103,31 +155,42 @@ internal readonly record struct ShaderSampler
 
     /// <summary>Reads the texel that contains a coordinate.</summary>
     /// <param name="texels">The pixels.</param>
+    /// <param name="width">The width in pixels.</param>
+    /// <param name="height">The height in pixels.</param>
     /// <param name="u">The horizontal coordinate.</param>
     /// <param name="v">The vertical coordinate.</param>
     /// <returns>The colour.</returns>
-    private Vector4 SampleNearest(uint[] texels, float u, float v)
+    private static Vector4 SampleNearest(uint[] texels, int width, int height, float u, float v)
     {
-        var x = Math.Clamp((int)MathF.Floor(u * _width), 0, _width - 1);
-        var y = Math.Clamp((int)MathF.Floor(v * _height), 0, _height - 1);
-        return ToColor(texels[(y * _width) + x]);
+        var x = Math.Clamp((int)MathF.Floor(u * width), 0, width - 1);
+        var y = Math.Clamp((int)MathF.Floor(v * height), 0, height - 1);
+        return ToColor(texels[(y * width) + x]);
     }
+
+    /// <summary>Blends the four texels around a coordinate in one level.</summary>
+    /// <param name="level">The level.</param>
+    /// <param name="u">The horizontal coordinate.</param>
+    /// <param name="v">The vertical coordinate.</param>
+    /// <returns>The colour.</returns>
+    private static Vector4 SampleBilinearLevel(ShaderMipChain.Level level, float u, float v) => SampleBilinear(level.Texels, level.Width, level.Height, u, v);
 
     /// <summary>Blends the four texels around a coordinate.</summary>
     /// <param name="texels">The pixels.</param>
+    /// <param name="width">The width in pixels.</param>
+    /// <param name="height">The height in pixels.</param>
     /// <param name="u">The horizontal coordinate.</param>
     /// <param name="v">The vertical coordinate.</param>
     /// <returns>The colour.</returns>
-    private Vector4 SampleBilinear(uint[] texels, float u, float v)
+    private static Vector4 SampleBilinear(uint[] texels, int width, int height, float u, float v)
     {
-        var fx = (u * _width) - Half;
-        var fy = (v * _height) - Half;
+        var fx = (u * width) - Half;
+        var fy = (v * height) - Half;
         var left = MathF.Floor(fx);
         var top = MathF.Floor(fy);
-        var x0 = Math.Clamp((int)left, 0, _width - 1);
-        var x1 = Math.Clamp((int)left + 1, 0, _width - 1);
-        var row0 = Math.Clamp((int)top, 0, _height - 1) * _width;
-        var row1 = Math.Clamp((int)top + 1, 0, _height - 1) * _width;
+        var x0 = Math.Clamp((int)left, 0, width - 1);
+        var x1 = Math.Clamp((int)left + 1, 0, width - 1);
+        var row0 = Math.Clamp((int)top, 0, height - 1) * width;
+        var row1 = Math.Clamp((int)top + 1, 0, height - 1) * width;
         var upper = Vector4.Lerp(ToColor(texels[row0 + x0]), ToColor(texels[row0 + x1]), fx - left);
         var lower = Vector4.Lerp(ToColor(texels[row1 + x0]), ToColor(texels[row1 + x1]), fx - left);
         return Vector4.Lerp(upper, lower, fy - top);

@@ -42,7 +42,7 @@ internal sealed partial class ShaderDecoder
     /// <param name="modifier">The modifier.</param>
     /// <returns>Whether it is.</returns>
     private static bool IsKnownModifier(ShaderSourceModifier modifier) =>
-        modifier is >= ShaderSourceModifier.None and <= ShaderSourceModifier.Times2Negate or ShaderSourceModifier.Absolute or ShaderSourceModifier.AbsoluteNegate;
+        modifier is >= ShaderSourceModifier.None and <= ShaderSourceModifier.Times2Negate or ShaderSourceModifier.Absolute or ShaderSourceModifier.AbsoluteNegate or ShaderSourceModifier.Not;
 
     /// <summary>Decodes the register type of an operand token.</summary>
     /// <param name="token">The operand token.</param>
@@ -74,6 +74,7 @@ internal sealed partial class ShaderDecoder
     private static bool AreOperandsValid(in ShaderOpcodeInfo info, byte control, in ShaderSources sources) => info.Family switch
     {
         ShaderOpFamily.Texture => ValidateTexture(info.Opcode, control, in sources),
+        ShaderOpFamily.Compare => control is >= 1 and <= LastComparison && AreFloatSources(in sources, 0, sources.Count),
         ShaderOpFamily.None or ShaderOpFamily.Branch or ShaderOpFamily.Loop or ShaderOpFamily.Call => ValidateControlFlow(info.Opcode, control, in sources),
         _ => AreFloatSources(in sources, 0, sources.Count),
     };
@@ -83,9 +84,12 @@ internal sealed partial class ShaderDecoder
     /// <param name="destination">The destination operand.</param>
     private static void ValidateDestination(ShaderOpcode opcode, ShaderOperand destination)
     {
-        var valid = opcode == ShaderOpcode.Texkill
-            ? destination.Type is ShaderRegisterType.Temp or ShaderRegisterType.Texture
-            : destination.Type is ShaderRegisterType.Temp or ShaderRegisterType.ColorOut or ShaderRegisterType.DepthOut;
+        var valid = opcode switch
+        {
+            ShaderOpcode.Texkill => destination.Type is ShaderRegisterType.Temp or ShaderRegisterType.Texture,
+            ShaderOpcode.Setp => destination.Type == ShaderRegisterType.Predicate,
+            _ => destination.Type is ShaderRegisterType.Temp or ShaderRegisterType.ColorOut or ShaderRegisterType.DepthOut,
+        };
         ShaderBytecodeReader.Require(valid, $"The pixel shader instruction {opcode} cannot write to a {destination.Type} register.");
     }
 
@@ -134,12 +138,13 @@ internal sealed partial class ShaderDecoder
     /// <returns>Whether the operands are valid.</returns>
     private static bool ValidateControlFlow(ShaderOpcode opcode, byte control, in ShaderSources sources) => opcode switch
     {
-        ShaderOpcode.If => sources.First.Type == ShaderRegisterType.ConstBool,
+        ShaderOpcode.If => sources.First.Type is ShaderRegisterType.ConstBool or ShaderRegisterType.Predicate,
+        ShaderOpcode.Breakp => sources.First.Type == ShaderRegisterType.Predicate,
         ShaderOpcode.Ifc or ShaderOpcode.Breakc => control is >= 1 and <= LastComparison && AreFloatSources(in sources, 0, sources.Count),
         ShaderOpcode.Rep => sources.First.Type == ShaderRegisterType.ConstInt,
         ShaderOpcode.Loop => sources.First.Type == ShaderRegisterType.Loop && sources.Second.Type == ShaderRegisterType.ConstInt,
         ShaderOpcode.Call or ShaderOpcode.Label => sources.First.Type == ShaderRegisterType.Label,
-        ShaderOpcode.Callnz => sources.First.Type == ShaderRegisterType.Label && sources.Second.Type == ShaderRegisterType.ConstBool,
+        ShaderOpcode.Callnz => sources.First.Type == ShaderRegisterType.Label && sources.Second.Type is ShaderRegisterType.ConstBool or ShaderRegisterType.Predicate,
         _ => true,
     };
 

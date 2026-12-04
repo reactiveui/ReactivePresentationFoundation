@@ -84,7 +84,7 @@ internal sealed class ShaderFlowResolver
     /// <param name="index">The code index.</param>
     private void AddOther(ShaderOpcode opcode, int index)
     {
-        if (opcode is ShaderOpcode.Break or ShaderOpcode.Breakc)
+        if (opcode is ShaderOpcode.Break or ShaderOpcode.Breakc or ShaderOpcode.Breakp)
         {
             FindLoop().Breaks.Add(index);
         }

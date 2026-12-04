@@ -15,6 +15,9 @@ internal enum ShaderOpFamily
     /// <summary>Component-wise comparison and selection.</summary>
     Select,
 
+    /// <summary>Comparison that writes the predicate register.</summary>
+    Compare,
+
     /// <summary>Dot products, cross product and normalisation.</summary>
     Vector,
 
