@@ -25,6 +25,27 @@ internal readonly record struct BreakInfo(LineBreakClass Class, LineBreakConditi
     /// <summary>Gets whether the character of the cluster has a wide East Asian width.</summary>
     internal bool Wide { get; init; }
 
+    /// <summary>Gets the class of the last character of the cluster, which differs from its class when the cluster ends with a virama.</summary>
+    internal LineBreakClass Tail { get; init; }
+
+    /// <summary>Gets whether the cluster is a quotation mark of the general category Pi.</summary>
+    internal bool Initial { get; init; }
+
+    /// <summary>Gets whether the cluster is a quotation mark of the general category Pf.</summary>
+    internal bool Final { get; init; }
+
+    /// <summary>Gets whether the cluster before this one has a wide East Asian width.</summary>
+    internal bool PriorWide { get; init; }
+
+    /// <summary>Gets whether the last cluster that is not a space is an initial quotation mark that LB15a keeps together with what follows.</summary>
+    internal bool QuoteAnchor { get; init; }
+
+    /// <summary>Gets whether a dictionary of the script of the cluster allows a break before it.</summary>
+    internal bool DictionaryBreak { get; init; }
+
+    /// <summary>Gets the cluster after this one.</summary>
+    internal BreakLookahead Next { get; init; }
+
     /// <summary>Creates the information of a cluster of text.</summary>
     /// <param name="text">The text of the segment.</param>
     /// <param name="start">The index of the first character of the cluster.</param>
@@ -33,10 +54,32 @@ internal readonly record struct BreakInfo(LineBreakClass Class, LineBreakConditi
     internal static BreakInfo ForCluster(string text, int start, int end)
     {
         var codePoint = LineBreakClasses.CodePointAt(text, start);
-        return new(LineBreakClasses.GetClass(codePoint), null, null)
+        var value = LineBreakClasses.GetClass(codePoint);
+        return new(value, null, null)
         {
             Wide = LineBreakClasses.IsWide(codePoint),
+            Tail = end - start > 1 ? LineBreakClasses.GetClass(LineBreakClasses.LastCodePoint(text, start, end)) : value,
             AfterJoiner = LineBreakClasses.EndsWithJoiner(text, start, end),
+            Initial = value == LineBreakClass.Quotation && LineBreakClasses.IsInitialQuote(codePoint),
+            Final = value == LineBreakClass.Quotation && LineBreakClasses.IsFinalQuote(codePoint),
+            Next = BreakLookahead.Scan(text, end),
+        };
+    }
+
+    /// <summary>Creates the information of a cluster of a text segment of a line.</summary>
+    /// <param name="segments">The segments of the line, which supply the clusters after the end of the segment.</param>
+    /// <param name="index">The index of the segment.</param>
+    /// <param name="cluster">The index of the cluster in the segment.</param>
+    /// <returns>The information.</returns>
+    internal static BreakInfo ForCluster(List<LineSegment> segments, int index, int cluster)
+    {
+        var segment = segments[index];
+        var start = segment.GetClusterStart(cluster);
+        var info = ForCluster(segment.Text, start, segment.GetClusterStart(cluster + 1));
+        return info with
+        {
+            Next = info.Next.Present ? info.Next : BreakLookahead.AfterSegment(segments, index),
+            DictionaryBreak = segment.HasDictionaryBreakAt(start),
         };
     }
 
@@ -76,6 +119,10 @@ internal readonly record struct BreakInfo(LineBreakClass Class, LineBreakConditi
                 RegionalCount = previous.RegionalCount,
                 AfterJoiner = joiner,
                 Wide = previous.Wide,
+                Initial = previous.Initial,
+                Final = previous.Final,
+                PriorWide = previous.PriorWide,
+                QuoteAnchor = previous.QuoteAnchor,
             };
     }
 
@@ -92,5 +139,15 @@ internal readonly record struct BreakInfo(LineBreakClass Class, LineBreakConditi
         Prior = hasPrevious ? previous.Class : LineBreakClass.Other,
         RegionalCount = resolved == LineBreakClass.RegionalIndicator ? (hasPrevious ? previous.RegionalCount : 0) + 1 : 0,
         AfterJoiner = joiner,
+        PriorWide = hasPrevious && previous.Wide,
+        QuoteAnchor = resolved == LineBreakClass.Space ? hasPrevious && previous.QuoteAnchor : IsOpeningQuote(resolved, previous, hasPrevious),
     };
+
+    /// <summary>Gets whether a cluster is an initial quotation mark that stands at the start of the text or after the classes LB15a names.</summary>
+    /// <param name="resolved">The class of the cluster.</param>
+    /// <param name="previous">The cluster before this one.</param>
+    /// <param name="hasPrevious">Whether there is a cluster before this one.</param>
+    /// <returns>True when LB15a keeps the quotation mark together with what follows.</returns>
+    private bool IsOpeningQuote(LineBreakClass resolved, in BreakInfo previous, bool hasPrevious) =>
+        Initial && resolved == LineBreakClass.Quotation && (!hasPrevious || LineBreakRules.PrecedesOpeningQuote(previous.Class));
 }

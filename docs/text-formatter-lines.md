@@ -85,13 +85,14 @@ lines. A run that has no `GlyphTypeface` is drawn through a `FormattedText`, so 
 
 ## Paragraph measurement
 
-`FormatMinMaxParagraphWidth` (both overloads) formats the paragraph as one line of unlimited width, as
-`TextFormatterImp.FormatMinMaxParagraphWidth` does. The maximum is the width of that line without trailing white space
-(`TextLine.Width` of WPF) and the minimum is the width of the widest unbreakable unit (the stretch between two break
+`FormatMinMaxParagraphWidth` (both overloads) formats every line of the paragraph (the text between line breaks) with an unlimited width, as
+`TextFormatterImp.FormatMinMaxParagraphWidth` does. The maximum is the width of the widest line without trailing white space
+(`TextLine.Width` of WPF) and the minimum is the width of the widest unbreakable unit of any line (the stretch between two break
 opportunities of the line breaking rules, without its trailing spaces). Both include the start of the text (`Indent`,
 or where a marker puts the text) and exclude `ParagraphIndent`. Embedded objects are measured without a width limit.
-Alignment, flow direction, wrapping and line height do not matter. The measurement stops at the first line or paragraph
-terminator, so only the first line of a paragraph with line breaks is measured. The native line services compute the
+Alignment, flow direction, wrapping and line height do not matter. The measurement goes on after a line break inside a character run, and after a line end run that follows content, and
+stops at the end of the text, at a paragraph end run and at a source that has no run after the text. A line end run that
+stands alone is the terminal form and measures zero. Later lines have no marker. The native line services compute the
 minimum with their own algorithm that cannot be inspected; the rule above is the one the sources describe
 (`upMinStartTrailing`, "the smallest upStartTrailing possible") and is verified only against its own definition.
 The measurement uses the run cache like `FormatLine`.
@@ -179,13 +180,17 @@ the glyph positions of mixed-direction lines.
 
 ## Line breaking rules
 
-The classes and pair rules are those of Unicode Standard Annex 14 for Unicode 15.0 (rules LB4 to LB31). The Unicode line
+The classes and pair rules are those of Unicode Standard Annex 14 for Unicode 15.1 (rules LB4 to LB31, including LB15a, LB15b, LB19, LB19a and all four forms of LB28a). The Unicode line
 break data file is not available to the build, so the class of a code point is generated: the general category of the
 runtime (`Rune.GetUnicodeCategory`) gives the default (marks, controls and format characters are combining marks, decimal
 digits are digits, opening, closing, quotation and dash punctuation and currency symbols have their classes) and ranges
 written as code in `LineBreakClasses.Ranges.cs` assign the rest: spaces and glue, the break classes, Hangul jamo and
 syllables (LV and LVT by arithmetic), Hebrew letters, regional indicators, emoji bases and modifiers, ideographs by block,
-and a few Brahmic aksara and virama classes. The ranges were written from the Unicode 15.0 assignments without the data
+and the aksara classes (AK, AP, AS, VI and VF). The Unicode 15.0 data of the build tools has no values for the aksara classes, so their ranges
+were written from memory of Unicode 15.1 (the consonants of the Brahmic scripts of the standard, the dotted circle, the
+prebase and start characters and the viramas) and have not been compared with the data file. Khmer, Myanmar, Thai and Lao
+are not aksara scripts and take the dictionary breaking below. The East Asian width ranges (F, W and H) that LB19a and LB30
+need come from the Unicode 15.0 data of the build tools. The other ranges were written from the Unicode 15.0 assignments without the data
 file, so a character outside the ranges that UAX 14 gives a class of its own (many symbols, emoji outside the listed
 blocks and scripts that need a dictionary, such as Thai, Lao, Khmer and Myanmar) is a letter (AL, the LB1 default).
 The Unicode line break test file is not available either, so the rules are verified by the unit tests of this repository,
@@ -198,18 +203,38 @@ takes the class of the cluster before it, after a space, a zero width space or a
 LB13, LB14 to LB17 (opening punctuation, quotation marks and the other classes that forbid a break through spaces), LB18
 (break after spaces), LB19, LB20 (contingent breaks around the object replacement character), LB21 to LB21b (including
 Hebrew letter followed by a hyphen or break-after character), LB22, LB23 and LB23a, LB24, LB25 (as the pair rules of the
-standard), LB26 and LB27 (Hangul syllable blocks), LB28 and LB28a (the first three pairs of the aksara rule), LB29, LB30
+standard), LB26 and LB27 (Hangul syllable blocks), LB28 and LB28a (all four forms: `AP x (AK|dotted circle|AS)`, `(AK|dotted circle|AS) x (VF|VI)`, `(AK|dotted circle|AS) VI x (AK|dotted circle)` and
+`(AK|dotted circle|AS) x (AK|dotted circle) VF`, which looks one cluster ahead, across the segments of the line), LB29, LB30
 (letters and digits before opening brackets and closing brackets before letters and digits, unless the bracket has a wide
 East Asian width), LB30a (regional indicators pair up), LB30b (emoji base before emoji modifier) and LB31. A tab breaks as
 a break-after character (UAX 14 class BA) but still hangs at the end of a line like a space.
 
-Not implemented: LB15a, LB15b and LB19a (Unicode 15.1 and 16 rules for initial and final quotation marks and East Asian
-quotation marks; they look two clusters ahead), the second form of LB28a (`AK x AK VF`), the aksara classes AP, AS and VF
-(no code points are assigned to them), dictionary breaking of Thai, Lao, Khmer and Myanmar, and the line breaking
-tailorings of quotation marks. The ranges do not cover every class of UAX 14: they can differ from the data file for
+LB15a and LB15b hold a quotation mark with the general category Pi (or Pf) to the text around it and through spaces, LB19 and LB19a
+look at the East Asian width of the neighbors of a quotation mark, and the new LB19 replaces the old rule that forbade a
+break through spaces between a quotation mark and an opening punctuation mark.
+
+The line breaking tailorings of quotation marks are not implemented. The ranges do not cover every class of UAX 14: they can differ from the data file for
 characters that are rare in text. Spaces other than U+0020 that UAX 14 lists as break-after (U+1680, U+2000 to U+2006,
 U+2008 to U+200A, U+205F and U+3000) keep the behavior of spaces: a break after them, hanging past the end of the line.
 Lines are broken between clusters of the shaper; a combining mark inside a cluster never starts a line.
+
+## Dictionary breaking
+
+A run of Thai, Lao, Khmer or Myanmar characters has no spaces, so UAX 14 (LB1) treats it as letters that do not break. A
+line breaker behind the internal `IComplexScriptBreaker` finds the word boundaries inside such a run and the line breaking
+rules then allow a break there between two letters (a break that another rule forbids, such as a word joiner, glue or a
+quotation mark, stays forbidden). The breaker is chosen once for the process:
+
+- Windows: Uniscribe (`ScriptItemize` and `ScriptBreak` of `usp10.dll`), the soft break bit of the logical attributes.
+- macOS: `CFStringTokenizer` of CoreFoundation with the word boundary unit.
+- Linux: the word break iterator of the system `libicuuc` (`ubrk_open`, `ubrk_following`, `ubrk_close`). The exports carry
+  the major version of the library as a suffix, so versions 99 down to 50 are probed with `NativeLibrary.TryGetExport`, then
+  the unversioned names.
+- No breaker available, or one that fails or reports that it cannot analyze a run: the boundaries between clusters (text
+  elements) are used, which breaks between every Thai consonant and so breaks more often than a dictionary would.
+
+The interop uses `LibraryImport` and function pointers, no reflection. The Windows and macOS breakers compile but were not
+run; the Linux breaker was run against ICU 74. Tests replace the breaker with a fake one.
 
 ## How shaping is chosen
 
@@ -288,17 +313,25 @@ Line services features that are not reproduced, and anything else that differs:
 
 - Hyphenation needs registered patterns (no pattern data is part of RPF) and works inside one text segment; the hyphenation of the
   line services (Windows component) is not used. Total-fit breaking is the algorithm of Knuth and Plass, not the native one.
-- No East Asian compression, no kashida justification, no inter-character justification. Justify only stretches spaces.
+- No East Asian compression, no kashida justification (kashida insertion is done by the native line services; its rules and
+  its tables are not part of the sources and cannot be reproduced), no inter-character justification. Justify only stretches spaces.
 - Line breaking implements the rules of UAX 14 listed above with generated class tables, not the data file.
 - The managed shaper has no contextual shaping, ligatures, kerning or mirroring of paired punctuation in right-to-left
   runs; it maps one glyph to one code point. The renderer provider does the real shaping.
 - `FontHintingEmSize` is not used for shaping.
 - `DependentLength` follows the definition above, not native values.
-- `FormatMinMaxParagraphWidth` measures the first line only and the marker geometry is an interpretation (see above).
+- The marker geometry is an interpretation (see above).
 - Line height and the content of very long lines: a line fetches at most 4,194,304 source positions (hidden ones
   included) and throws `NotSupportedException` beyond that. Long paragraphs are shaped lazily, a few hundred characters
   past the width of the line.
-- `GetIndexedGlyphRuns` returns runs at their position on the line (WPF's simple line returns them at the origin).
+- `GetIndexedGlyphRuns` puts every glyph run at the origin (0, 0) for a line that WPF formats as a `SimpleTextLine` and
+  returns the runs at their position on the line for every other line. The conditions are those of WPF: no marker, indent,
+  paragraph indent, line height, justification, right-to-left flow, collapsibility or paragraph decorations, no previous
+  line break, no forced length, only text, tabs (with default tab stops only) and line ends, baseline alignment, no text
+  effects, no number substitution and no decorations but one underline. WPF decides on the characters with a native check
+  for nominal glyphs; RPF approximates it: a line with characters from U+0300 to U+036F, or from U+0590 up, or with
+  surrogates is not simple.
+- The aksara classes are not from the data file (see above), and the platform breakers of Windows and macOS have not been run.
 - Display metrics for a family that has neither explicit composite metrics nor a resolvable font file, and a
   terminator-only line with default layout in `Display` mode, keep the earlier terminal rules (`NotSupportedException`
   before the source is called) unless a font file resolves or a measurer is registered.
@@ -323,20 +356,23 @@ of the first line, `Extent`, `OverhangAfter`, `OverhangLeading` (relative to the
 
 Which layout is used depends on the registered text measurer:
 
-- With no measurer registered, and when every typeface resolves to a font file, the formatter describes the whole layout.
-  Without it these properties would throw because there is no measurer.
-- With a measurer that provides glyphs (`ITextGlyphProvider`, the Skia measurer), `Extent`, `OverhangAfter`, `OverhangLeading`
-  and `OverhangTrailing` come from the formatter lines; the sizes and the line breaking of the layout that is drawn still come
-  from the measurer.
-- With any other measurer (the fixed-advance measurers of headless tests) the measurer decides everything, `OverhangAfter`,
-  `OverhangLeading` and `OverhangTrailing` are zero, and `Extent` equals `Height`.
+- With no measurer, or with one that provides glyphs (`ITextGlyphProvider`, the Skia measurer), the formatter describes the
+  text: `Draw` (`DrawingContext.DrawText`) draws the lines with `TextLine.Draw` one below the other, `BuildGeometry` takes the
+  glyph outlines, the decoration lines (widened to the thickness of their pen) and rectangles of that drawing and combines
+  them with the non-zero fill rule, and `BuildHighlightGeometry` is the union of `GetTextBounds` of every line, mirrored
+  inside the paragraph width for right-to-left text, as in WPF. The measurer layout is used when a typeface has no font
+  file (and no glyph provider is registered), for text with shaping options, and for the fallback text of a line that has no
+  glyph run.
+- With any other measurer (the fixed-advance measurers of headless tests) the measurer decides the sizes, the line breaking,
+  the drawing and the geometries. `Extent`, `OverhangAfter`, `OverhangLeading` and `OverhangTrailing` still come from the
+  formatter lines when every typeface resolves to a font file, and are zero (`Extent` equals `Height`) otherwise.
 
-Differences that remain: the formatter always formats in `Ideal` mode (the `TextFormattingMode` of the constructor is not
-used); drawing and the geometries are still made from the single-style pieces of the measurer layout, not from the lines of
-the formatter, so a drawn line can break at another place than the line of the formatter; `TextAlignment.Justify` widens the
-inner spaces of every wrapped line in the drawn layout and in `BuildHighlightGeometry` (the last line of a paragraph and
-trimmed lines are not justified), and the formatter's own justification is used for the metrics. The shaping options of the
-internal bidirectional drawing path make the formatter unavailable (the measurer layout is used).
+The formatter formats in the `TextFormattingMode` of the constructor. Differences that remain: plain single-style text
+without justification is still recorded as one text command (`FormattedTextDrawCommand`) that the renderer draws with its
+own layout, not from the lines of the formatter, and with a glyph-providing measurer its `Width`,
+`WidthIncludingTrailingWhitespace`, `Height`, `Baseline` and `MinWidth` are those of the measurer, so that they agree with what
+the renderer draws (every other text takes them from the formatter lines it is drawn from); `TextAlignment.Justify` in the measurer layout widens the inner spaces of
+every wrapped line, while the formatter justifies its own lines.
 
 The line tests also run in a [Native AOT fixture](../validation/TextFormatterLinesAot/README.md) that publishes without trim or AOT warnings and passes on Linux x64 (Windows and macOS were not tested).
 

@@ -264,7 +264,10 @@ internal sealed partial class PortableTextLine
         }
 
         var flow = segment.IsRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
-        var formatted = new FormattedText(segment.Text, properties.CultureInfo, flow, properties.Typeface, properties.FontRenderingEmSize, properties.ForegroundBrush, PixelsPerDip);
+        var formatted = new FormattedText(segment.Text, properties.CultureInfo, flow, properties.Typeface, properties.FontRenderingEmSize, properties.ForegroundBrush, PixelsPerDip)
+        {
+            PrefersMeasurerLayout = true,
+        };
         var x = segment.IsRightToLeft ? baselineOrigin.X - formatted.Width : baselineOrigin.X;
         drawingContext.DrawText(formatted, new(x, baselineOrigin.Y - formatted.Baseline));
     }

@@ -7,6 +7,12 @@ namespace System.Windows.Media.TextFormatting;
 /// <summary>One piece of a line: a stretch of shaped text, a tab, an embedded object or a zero width marker, all from a single run.</summary>
 internal sealed class LineSegment
 {
+    /// <summary>The offsets before which a dictionary allows a break, or null when there are none; valid once <see cref="_dictionaryBreaksFound"/> is set.</summary>
+    private int[]? _dictionaryBreaks;
+
+    /// <summary>Whether the dictionary breaks of the text were looked for.</summary>
+    private bool _dictionaryBreaksFound;
+
     /// <summary>Initializes a new instance of the <see cref="LineSegment"/> class.</summary>
     /// <param name="kind">What the segment holds.</param>
     /// <param name="run">The source run.</param>
@@ -78,6 +84,20 @@ internal sealed class LineSegment
 
     /// <summary>Gets a value indicating whether the clusters of the segment run from right to left.</summary>
     internal bool IsRightToLeft => Bidi.IsRightToLeft(Level);
+
+    /// <summary>Gets whether a dictionary of the script of the text allows a line to break before a character of a text segment (Thai, Lao, Khmer and Myanmar).</summary>
+    /// <param name="offset">The index of the character relative to the segment.</param>
+    /// <returns>True when the platform breaker found a word boundary there.</returns>
+    internal bool HasDictionaryBreakAt(int offset)
+    {
+        if (!_dictionaryBreaksFound)
+        {
+            _dictionaryBreaks = Kind == LineSegmentKind.Text ? ComplexScriptBreaking.FindBoundaries(Text) : null;
+            _dictionaryBreaksFound = true;
+        }
+
+        return _dictionaryBreaks is not null && Array.BinarySearch(_dictionaryBreaks, offset) >= 0;
+    }
 
     /// <summary>Creates the table of hyphenation opportunities of the segment, with no opportunity marked.</summary>
     /// <returns>The table, one entry for each cluster and one more.</returns>

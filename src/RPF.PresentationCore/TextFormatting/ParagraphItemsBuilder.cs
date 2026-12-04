@@ -13,6 +13,9 @@ internal sealed class ParagraphItemsBuilder
     /// <summary>Holds the context.</summary>
     private readonly LineContext _context;
 
+    /// <summary>The segments of the hard line.</summary>
+    private readonly List<LineSegment> _segments;
+
     /// <summary>Holds the previous.</summary>
     private BreakInfo _previous;
 
@@ -30,9 +33,11 @@ internal sealed class ParagraphItemsBuilder
 
     /// <summary>Initializes a new instance of the <see cref="ParagraphItemsBuilder"/> class.</summary>
     /// <param name="context">The context.</param>
-    private ParagraphItemsBuilder(LineContext context)
+    /// <param name="segments">The segments of the hard line.</param>
+    private ParagraphItemsBuilder(LineContext context, List<LineSegment> segments)
     {
         _context = context;
+        _segments = segments;
     }
 
     /// <summary>Builds the items of a hard line.</summary>
@@ -41,22 +46,23 @@ internal sealed class ParagraphItemsBuilder
     /// <returns>The items.</returns>
     internal static ParagraphItems Build(LineContext context, List<LineSegment> segments)
     {
-        var builder = new ParagraphItemsBuilder(context);
-        foreach (var segment in segments)
+        var builder = new ParagraphItemsBuilder(context, segments);
+        for (var index = 0; index < segments.Count; index++)
         {
-            builder.AddSegment(segment);
+            builder.AddSegment(index);
         }
 
         return builder._items;
     }
 
     /// <summary>Adds a segment: text as one cluster for each shaped cluster, a tab or an object as one box, other segments as characters without width.</summary>
-    /// <param name="segment">The segment.</param>
-    private void AddSegment(LineSegment segment)
+    /// <param name="index">The index of the segment.</param>
+    private void AddSegment(int index)
     {
+        var segment = _segments[index];
         if (segment.Kind == LineSegmentKind.Text)
         {
-            AddText(segment);
+            AddText(index, segment);
         }
         else if (segment.Kind == LineSegmentKind.Tab)
         {
@@ -74,9 +80,10 @@ internal sealed class ParagraphItemsBuilder
         }
     }
 
-    /// <summary>Performs the step 'add text'.</summary>
+    /// <summary>Adds the clusters of a text segment.</summary>
+    /// <param name="index">The index of the segment.</param>
     /// <param name="segment">The segment.</param>
-    private void AddText(LineSegment segment)
+    private void AddText(int index, LineSegment segment)
     {
         if (_context.Hyphenator is { } service)
         {
@@ -86,7 +93,7 @@ internal sealed class ParagraphItemsBuilder
         for (var cluster = 0; cluster < segment.ClusterCount; cluster++)
         {
             var start = segment.GetClusterStart(cluster);
-            var current = BreakInfo.ForCluster(segment.Text, start, segment.GetClusterStart(cluster + 1)).Follow(_previous, _hasPrevious);
+            var current = BreakInfo.ForCluster(_segments, index, cluster).Follow(_previous, _hasPrevious);
             var decision = _hasPrevious && _hasContent ? BreakInfo.Decide(_previous, current) : BreakDecision.No;
             var hyphen = decision == BreakDecision.No && _hasContent && segment.HyphenDependent is { } marks && marks[cluster] > 0 ? GetHyphenWidth(segment) : 0;
             Add(current, segment.GetClusterWidth(cluster), segment.GetClusterStart(cluster + 1) - start, decision != BreakDecision.No, hyphen);

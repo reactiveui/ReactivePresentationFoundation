@@ -88,7 +88,10 @@ public abstract partial class DrawingContext : DispatcherObject, IDisposable
             return;
         }
 
-        formattedText.DrawPieces(this, origin);
+        if (!formattedText.TryDrawLines(this, origin))
+        {
+            formattedText.DrawPieces(this, origin);
+        }
     }
 
     /// <summary>Closes the context during explicit disposal.</summary>

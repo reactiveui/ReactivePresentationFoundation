@@ -520,7 +520,7 @@ public partial class FormattedText
     /// <summary>Builds the geometry of the glyphs, underlines and strikethroughs.</summary>
     /// <param name="origin">The top-left origin of the geometry.</param>
     /// <returns>The combined geometry, or <see cref="Geometry.Empty"/>.</returns>
-    public Geometry BuildGeometry(Point origin) => CreateGlyphGeometry(origin);
+    public Geometry BuildGeometry(Point origin) => BuildLineGeometry(origin) ?? CreateGlyphGeometry(origin);
 
     /// <summary>Builds a highlight geometry for the whole text.</summary>
     /// <param name="origin">The origin of the highlight region.</param>
@@ -535,7 +535,7 @@ public partial class FormattedText
     public Geometry BuildHighlightGeometry(Point origin, int startIndex, int count)
     {
         ValidateRange(startIndex, count);
-        return CreateHighlightGeometry(origin, startIndex, count)!;
+        return TryBuildLineHighlight(origin, startIndex, count, out var lines) ? lines! : CreateHighlightGeometry(origin, startIndex, count)!;
     }
 
     /// <summary>Validates a font size.</summary>

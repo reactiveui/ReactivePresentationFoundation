@@ -158,7 +158,7 @@ public sealed class XpsTextMarkupTests
         await Assert.That(XpsSavedPackage.Attribute(glyphs[^1], FillAttribute)).IsEqualTo("#FF000000");
         await Assert.That(lines.Count).IsEqualTo(TwoLines);
         await Assert.That(Math.Abs(lines.Min - (Top + Baseline))).IsLessThanOrEqualTo(Pixel);
-        await Assert.That(Math.Abs(lines.Max - lines.Min - (FontSize * XpsTextMeasurer.LineHeightFactor))).IsLessThanOrEqualTo(Pixel);
+        await Assert.That(Math.Abs(lines.Max - lines.Min - (text.Height / TwoLines))).IsLessThanOrEqualTo(Pixel);
         await Assert.That(Math.Abs(Absolute(glyphs[0]).X - Left)).IsLessThanOrEqualTo(Pixel);
         await Assert.That(XpsSavedPackage.CountElements(page, PathElement)).IsGreaterThanOrEqualTo(1);
     }

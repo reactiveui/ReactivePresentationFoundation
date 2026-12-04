@@ -34,11 +34,67 @@ public sealed partial class TextFormatterTests
     [Arguments("A\x2060\x0042", 3)]
     [Arguments("A\x200B\x0042", 2)]
     [Arguments("\x201C\x0041\x201D", 3)]
+    [Arguments("A \x201DB", 2)]
+    [Arguments("A\x201CB", 3)]
+    [Arguments("\x4E00\x201C\x4E00", 2)]
+    [Arguments("\x4E00\x201D\x4E00", 2)]
     public async Task SmallestWidthFollowsTheRemainingLineBreakingRules(string text, int characters)
     {
         using var formatter = TextFormatter.Create();
         var widths = formatter.FormatMinMaxParagraphWidth(new ScriptSource().Add(text, new LineRun()).End(), 0, new LineParagraph());
         var letter = LineAdvance("A");
         await Assert.That(widths.MinWidth).IsEqualTo(letter * characters).Within(LineTolerance);
+    }
+
+    /// <summary>The forms of LB28a keep an aksara with its virama and the aksara after it; two aksaras without a virama may break. The smallest width is the whole width or less.</summary>
+    /// <param name="text">The text.</param>
+    /// <param name="together">Whether the text is one unbreakable unit.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("\x0915\x0915", false)]
+    [Arguments("\x0915\x094D\x0915", true)]
+    [Arguments("\x25CC\x094D\x0915", true)]
+    [Arguments("\x0D4E\x0915", true)]
+    [Arguments("\x1B05\x1B05", false)]
+    [Arguments("\x1B05\x1B05\x1B44", true)]
+    public async Task SmallestWidthKeepsAksarasTogetherAsLb28aSays(string text, bool together)
+    {
+        using var formatter = TextFormatter.Create();
+        var widths = formatter.FormatMinMaxParagraphWidth(new ScriptSource().Add(text, new LineRun()).End(), 0, new LineParagraph());
+        if (together)
+        {
+            await Assert.That(widths.MinWidth).IsEqualTo(widths.MaxWidth).Within(LineTolerance);
+        }
+        else
+        {
+            await Assert.That(widths.MinWidth).IsLessThan(widths.MaxWidth - LineTolerance);
+        }
+    }
+
+    /// <summary>LB15a and LB15b keep an initial quotation mark with the text after its spaces and a final one with the text before them.</summary>
+    /// <param name="text">The text.</param>
+    /// <param name="unit">The widest unbreakable unit without trailing spaces, with a letter for every quotation mark (they take the width of a letter).</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("\x201C B", "A B")]
+    [Arguments("A \x201C B", "A B")]
+    [Arguments("A \x201D B", "A A")]
+    public async Task SmallestWidthKeepsQuotationMarksWithTheirSpaces(string text, string unit)
+    {
+        using var formatter = TextFormatter.Create();
+        var widths = formatter.FormatMinMaxParagraphWidth(new ScriptSource().Add(text, new LineRun()).End(), 0, new LineParagraph());
+        await Assert.That(widths.MinWidth).IsEqualTo(LineAdvance(unit)).Within(LineTolerance);
+    }
+
+    /// <summary>The minimum and the maximum cover every line of a paragraph, not only the first: the minimum is the widest unbreakable unit of any line and the maximum the widest line.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task MinMaxCoversEveryLineOfTheParagraph()
+    {
+        using var formatter = TextFormatter.Create();
+        var source = new ScriptSource().Add("AA\nAAAA BB\nA", new LineRun()).End();
+        var widths = formatter.FormatMinMaxParagraphWidth(source, 0, new LineParagraph());
+        await Assert.That(widths.MinWidth).IsEqualTo(LineAdvance("AAAA")).Within(LineTolerance);
+        await Assert.That(widths.MaxWidth).IsEqualTo(LineAdvance("AAAA BB")).Within(LineTolerance);
     }
 }

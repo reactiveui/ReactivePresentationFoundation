@@ -5,9 +5,9 @@
 namespace System.Windows.Media.TextFormatting;
 
 /// <summary>
-/// The pair rules LB4 to LB31 of Unicode Standard Annex 14 (Unicode 15.0), applied to two clusters whose state is in
-/// <see cref="BreakInfo"/>. Not implemented: LB19a and LB15a/LB15b (they look two clusters ahead), the second form of LB28a
-/// (<c>AK x AK VF</c>) and dictionary breaking of the complex context scripts, which stay letters (LB1).
+/// The pair rules LB4 to LB31 of Unicode Standard Annex 14 (the rules of Unicode 15.1, with LB15a, LB15b, LB19, LB19a and the four forms of LB28a),
+/// applied to two clusters whose state is in <see cref="BreakInfo"/>. Dictionary breaking of the complex context scripts is not a pair rule:
+/// a cluster that a dictionary allows a break before is marked in <see cref="BreakInfo.DictionaryBreak"/> and breaks between letters (LB1).
 /// </summary>
 internal static class LineBreakRules
 {
@@ -47,20 +47,27 @@ internal static class LineBreakRules
     /// <summary>The aksara classes a virama may follow (AK and AS).</summary>
     private static readonly ulong Aksaras = Mask(LineBreakClass.Aksara, LineBreakClass.AksaraStart);
 
+    /// <summary>The classes after which an initial quotation mark keeps the text after it together with it, at the start of the text or after one of them (LB15a).</summary>
+    private static readonly ulong BeforeOpeningQuote =
+        Mask(LineBreakClass.Newline, LineBreakClass.Opening, LineBreakClass.Quotation, LineBreakClass.Glue, LineBreakClass.Space, LineBreakClass.ZeroWidthSpace);
+
+    /// <summary>The classes and the end of the text after which a final quotation mark allows no break before it (LB15b).</summary>
+    private static readonly ulong AfterClosingQuote =
+        NoBreakAfterSpaces | Mask(LineBreakClass.Space, LineBreakClass.Glue, LineBreakClass.Quotation, LineBreakClass.Newline, LineBreakClass.ZeroWidthSpace);
+
     /// <summary>The pairs that allow no break after spaces: the class before the spaces and the class after them (LB14 to LB17).</summary>
     private static readonly PairRule[] ThroughSpaces =
     [
         new(Mask(LineBreakClass.Opening), Any),
-        new(Mask(LineBreakClass.Quotation), Mask(LineBreakClass.Opening)),
         new(Mask(LineBreakClass.Closing, LineBreakClass.CloseParenthesis), Mask(LineBreakClass.Nonstarter)),
         new(Mask(LineBreakClass.BreakBoth), Mask(LineBreakClass.BreakBoth)),
     ];
 
-    /// <summary>The pairs that allow no break and come before the contingent break rule (LB11 to LB13 and LB19).</summary>
+    /// <summary>The pairs that allow no break and come before the contingent break rule (LB11 to LB13).</summary>
     private static readonly PairRule[] FirstPairs =
     [
-        new(Mask(LineBreakClass.WordJoiner, LineBreakClass.Glue, LineBreakClass.Quotation), Any),
-        new(Any, Mask(LineBreakClass.WordJoiner, LineBreakClass.Quotation)),
+        new(Mask(LineBreakClass.WordJoiner, LineBreakClass.Glue), Any),
+        new(Any, Mask(LineBreakClass.WordJoiner)),
         new(~SpaceLike, Mask(LineBreakClass.Glue)),
         new(Any, NoBreakBefore),
     ];
@@ -97,6 +104,11 @@ internal static class LineBreakRules
     /// <returns>True when the mark attaches.</returns>
     internal static bool IsAttachable(LineBreakClass value) => value is not (LineBreakClass.Newline or LineBreakClass.Space or LineBreakClass.ZeroWidthSpace);
 
+    /// <summary>Gets whether an initial quotation mark that follows a cluster of this class keeps the text after it together with it (LB15a).</summary>
+    /// <param name="value">The class of the cluster before the quotation mark.</param>
+    /// <returns>True for the classes LB15a names.</returns>
+    internal static bool PrecedesOpeningQuote(LineBreakClass value) => Contains(BeforeOpeningQuote, value);
+
     /// <summary>Decides whether a line may end between two clusters.</summary>
     /// <param name="previous">The cluster before the position.</param>
     /// <param name="current">The cluster after the position.</param>
@@ -120,7 +132,7 @@ internal static class LineBreakRules
             return BreakDecision.Yes;
         }
 
-        if (previous.AfterJoiner || Contains(NoBreakAfterSpaces, second) || Blocks(ThroughSpaces, previous.Anchor, second))
+        if (previous.AfterJoiner || previous.QuoteAnchor || Contains(NoBreakAfterSpaces, second) || Blocks(ThroughSpaces, previous.Anchor, second) || BlocksFinalQuote(current, second))
         {
             return BreakDecision.No;
         }
@@ -179,9 +191,14 @@ internal static class LineBreakRules
     /// <returns>The decision.</returns>
     private static BreakDecision DecideWords(in BreakInfo previous, in BreakInfo current, LineBreakClass first, LineBreakClass second)
     {
-        if (Blocks(FirstPairs, first, second))
+        if (Blocks(FirstPairs, first, second) || BlocksQuotation(previous, current, first, second))
         {
             return BreakDecision.No;
+        }
+
+        if (current.DictionaryBreak && first == LineBreakClass.Other && second == LineBreakClass.Other)
+        {
+            return BreakDecision.Yes;
         }
 
         if (first == LineBreakClass.ContingentBreak || second == LineBreakClass.ContingentBreak)
@@ -192,7 +209,27 @@ internal static class LineBreakRules
         return Blocks(LaterPairs, first, second) || BlocksInContext(previous, current, first, second) ? BreakDecision.No : BreakDecision.Yes;
     }
 
-    /// <summary>Applies the rules that need more than the two classes: LB21a, LB28a, LB30 and LB30a.</summary>
+    /// <summary>Applies LB15b: a final quotation mark that is followed by a closing class, a space, glue or the end of the text takes no break before it.</summary>
+    /// <param name="current">The cluster after the position.</param>
+    /// <param name="second">The class of the cluster after the position, for the rules.</param>
+    /// <returns>True when no break is allowed.</returns>
+    private static bool BlocksFinalQuote(in BreakInfo current, LineBreakClass second) =>
+        second == LineBreakClass.Quotation && current.Final && (!current.Next.Present || Contains(AfterClosingQuote, current.Next.Class));
+
+    /// <summary>Applies LB19 and LB19a: quotation marks take no break on either side, except that an initial quotation mark may follow and a final one may precede East Asian text.</summary>
+    /// <param name="previous">The cluster before the position.</param>
+    /// <param name="current">The cluster after the position.</param>
+    /// <param name="first">The class of the cluster before the position, for the rules.</param>
+    /// <param name="second">The class of the cluster after the position, for the rules.</param>
+    /// <returns>True when no break is allowed.</returns>
+    private static bool BlocksQuotation(in BreakInfo previous, in BreakInfo current, LineBreakClass first, LineBreakClass second)
+    {
+        var before = second == LineBreakClass.Quotation && (!current.Initial || !previous.Wide || !current.Next.Wide);
+        var after = first == LineBreakClass.Quotation && (!previous.Final || !current.Wide || !previous.PriorWide);
+        return before || after;
+    }
+
+    /// <summary>Applies the rules that need more than the two classes: LB21a, the last two forms of LB28a, LB30 and LB30a.</summary>
     /// <param name="previous">The cluster before the position.</param>
     /// <param name="current">The cluster after the position.</param>
     /// <param name="first">The class of the cluster before the position, for the rules.</param>
@@ -202,8 +239,25 @@ internal static class LineBreakRules
     {
         var hebrewHyphen = previous.Prior == LineBreakClass.HebrewLetter && Contains(HebrewHyphens, first);
         var regionalPair = first == LineBreakClass.RegionalIndicator && second == LineBreakClass.RegionalIndicator && (previous.RegionalCount & 1) == 1;
-        var viramaPair = first == LineBreakClass.Virama && second == LineBreakClass.Aksara && Contains(Aksaras, previous.Prior);
-        return hebrewHyphen || regionalPair || viramaPair || BlocksNarrowBrackets(previous, current, first, second);
+        return hebrewHyphen || regionalPair || BlocksAksara(previous, current, first, second) || BlocksNarrowBrackets(previous, current, first, second);
+    }
+
+    /// <summary>Applies the last two forms of LB28a: an aksara and a virama stay with the aksara that follows, and an aksara stays with an aksara that ends in a final virama.</summary>
+    /// <param name="previous">The cluster before the position.</param>
+    /// <param name="current">The cluster after the position.</param>
+    /// <param name="first">The class of the cluster before the position, for the rules.</param>
+    /// <param name="second">The class of the cluster after the position, for the rules.</param>
+    /// <returns>True when no break is allowed.</returns>
+    private static bool BlocksAksara(in BreakInfo previous, in BreakInfo current, LineBreakClass first, LineBreakClass second)
+    {
+        if (second != LineBreakClass.Aksara)
+        {
+            return false;
+        }
+
+        var viramaPair = (first == LineBreakClass.Virama && Contains(Aksaras, previous.Prior)) || (previous.Tail == LineBreakClass.Virama && Contains(Aksaras, first));
+        var finalVirama = Contains(Aksaras, first) && (current.Tail == LineBreakClass.ViramaFinal || current.Next is { Present: true, Class: LineBreakClass.ViramaFinal });
+        return viramaPair || finalVirama;
     }
 
     /// <summary>Applies LB30: letters and digits stay with a narrow opening bracket after them and a narrow closing parenthesis before them.</summary>

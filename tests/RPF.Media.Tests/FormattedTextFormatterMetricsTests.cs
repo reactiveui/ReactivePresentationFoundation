@@ -5,6 +5,7 @@
 using System.Globalization;
 using System.Windows.Media.TextFormatting;
 using RPF.FontOracle;
+using RPF.Presentation;
 
 namespace RPF.Media.Tests;
 
@@ -220,6 +221,97 @@ public sealed class FormattedTextFormatterMetricsTests
         await Assert.That(line.OverhangTrailing).IsEqualTo(0.0).Within(Tolerance);
     }
 
+    /// <summary>Drawing wrapped text puts one glyph run on every line of the formatter, one line height below the other.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DrawPlacesTheGlyphRunsOfTheFormatterLines()
+    {
+        using var scope = CreateScope();
+        var text = Create(Sentence);
+        text.MaxTextWidth = TwoWordWidth();
+        using var first = FormatLine(Sentence, 0, text.MaxTextWidth);
+        using var recorder = new DrawingRecorder();
+        recorder.DrawText(text, new(0, 0));
+        var runs = GetGlyphRuns(recorder);
+
+        await Assert.That(runs.Count).IsEqualTo(WrappedLineCount);
+        await Assert.That(runs[1].BaselineOrigin.Y - runs[0].BaselineOrigin.Y).IsEqualTo(first.Height).Within(Tolerance);
+        await Assert.That(runs[0].BaselineOrigin.Y).IsEqualTo(first.Baseline).Within(Tolerance);
+    }
+
+    /// <summary>The geometry of the text is made from the glyph runs of the formatter lines and spans every line.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task BuildGeometrySpansEveryFormatterLine()
+    {
+        using var scope = CreateScope();
+        var text = Create(Sentence);
+        text.MaxTextWidth = TwoWordWidth();
+        text.SetTextDecorations(TextDecorations.Underline);
+        var geometry = text.BuildGeometry(new(0, 0));
+
+        await Assert.That(geometry.IsEmpty()).IsFalse();
+        await Assert.That(geometry.Bounds.Bottom).IsGreaterThan(text.Height - (text.Height / WrappedLineCount));
+        await Assert.That(geometry.Bounds.Bottom).IsLessThanOrEqualTo(text.Height + Tolerance);
+    }
+
+    /// <summary>The highlight geometry is the union of the text bounds of the formatter lines, offset by the line origins.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task BuildHighlightGeometryCoversTheTextBoundsOfEveryLine()
+    {
+        using var scope = CreateScope();
+        var text = Create(Sentence);
+        text.MaxTextWidth = TwoWordWidth();
+        var geometry = text.BuildHighlightGeometry(new(0, 0));
+
+        await Assert.That(geometry).IsNotNull();
+        await Assert.That(geometry!.Bounds.Top).IsEqualTo(0.0).Within(Tolerance);
+        await Assert.That(geometry.Bounds.Height).IsEqualTo(text.Height).Within(Tolerance);
+        var later = text.BuildHighlightGeometry(new(0, 0), Sentence.Length - 1, 1);
+        await Assert.That(later).IsNotNull();
+        await Assert.That(later!.Bounds.Top).IsGreaterThan(text.Height / Larger);
+    }
+
+    /// <summary>Extent and the overhangs come from the formatter lines even when a measurer is registered.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ExtentComesFromTheFormatterWithAMeasurer()
+    {
+        using var scope = CreateScope();
+        var without = Create(TwoWordsText);
+        var extent = without.Extent;
+        TextServices.Measurer = new FixedMeasurer();
+        var with = Create(TwoWordsText);
+
+        await Assert.That(with.Extent).IsEqualTo(extent).Within(Tolerance);
+    }
+
+    /// <summary>Gets the paragraph width at which the sentence wraps after every second word.</summary>
+    /// <returns>The width in device independent units.</returns>
+    private static double TwoWordWidth()
+    {
+        using var pair = FormatLine(TwoWordsText, 0, 0);
+        return pair.Width + (AdvanceOfWord() / Larger);
+    }
+
+    /// <summary>Gets the glyph runs a recorder holds.</summary>
+    /// <param name="recorder">The recorder.</param>
+    /// <returns>The glyph runs in drawing order.</returns>
+    private static List<GlyphRun> GetGlyphRuns(DrawingRecorder recorder)
+    {
+        List<GlyphRun> runs = [];
+        for (var index = 0; index < recorder.Commands.Count; index++)
+        {
+            if (recorder.Commands[index] is GeometryDrawCommand { GlyphRun: { } run })
+            {
+                runs.Add(run);
+            }
+        }
+
+        return runs;
+    }
+
     /// <summary>Creates the font directory with the primary family.</summary>
     /// <returns>The active scope.</returns>
     private static SystemFontScope CreateScope()
@@ -254,6 +346,13 @@ public sealed class FormattedTextFormatterMetricsTests
     {
         using var formatter = TextFormatter.Create();
         return formatter.FormatLine(new Source(text), position, width, new Paragraph(alignment), null);
+    }
+
+    /// <summary>A measurer with a fixed advance for every character.</summary>
+    private sealed class FixedMeasurer : ITextMeasurer
+    {
+        /// <inheritdoc/>
+        public Size Measure(string text, double fontSize) => new(text.Length * fontSize, fontSize);
     }
 
     /// <summary>The run properties of the tests.</summary>

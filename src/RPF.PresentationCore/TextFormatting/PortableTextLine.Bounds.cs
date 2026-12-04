@@ -52,10 +52,13 @@ internal sealed partial class PortableTextLine
     {
         ThrowIfDisposed();
         List<IndexedGlyphRun> runs = [];
+        var simple = IsSimpleTextLine();
         foreach (var index in _layout.FlowOrder)
         {
             var segment = _layout.Segments[index];
-            var origin = GetBaselineOrigin(segment, new(0, 0));
+
+            // WPF gives every glyph run of a simple text line the origin (0, 0).
+            var origin = simple ? new Point(0, 0) : GetBaselineOrigin(segment, new(0, 0));
             if (segment.Kind == LineSegmentKind.Text && LineGlyphRuns.Create(segment, PixelsPerDip, origin) is { } glyphRun)
             {
                 runs.Add(new(segment.Index, segment.Length, glyphRun));

@@ -20,6 +20,9 @@ internal static partial class LineBreakClasses
     /// <summary>Holds the carriage return line feed length.</summary>
     private const int CarriageReturnLineFeedLength = 2;
 
+    /// <summary>The number of UTF-16 code units of a supplementary code point.</summary>
+    private const int SurrogatePairLength = 2;
+
     /// <summary>Holds the bmp count.</summary>
     private const int BmpCount = 0x10000;
 
@@ -123,6 +126,21 @@ internal static partial class LineBreakClasses
         return InPairs(WideRanges, codePoint);
     }
 
+    /// <summary>Gets the number of UTF-16 code units a code point takes.</summary>
+    /// <param name="codePoint">The code point as <see cref="CodePointAt"/> returns it.</param>
+    /// <returns>The number of code units.</returns>
+    internal static int GetUtf16Length(int codePoint) => codePoint > char.MaxValue ? SurrogatePairLength : 1;
+
+    /// <summary>Gets whether a code point is a quotation mark of the general category Pi (initial punctuation), which LB15a and LB19 treat as an opening quote.</summary>
+    /// <param name="codePoint">The code point.</param>
+    /// <returns>True for an initial quotation mark.</returns>
+    internal static bool IsInitialQuote(int codePoint) => IsQuoteOfCategory(codePoint, UnicodeCategory.InitialQuotePunctuation);
+
+    /// <summary>Gets whether a code point is a quotation mark of the general category Pf (final punctuation), which LB15b and LB19 treat as a closing quote.</summary>
+    /// <param name="codePoint">The code point.</param>
+    /// <returns>True for a final quotation mark.</returns>
+    internal static bool IsFinalQuote(int codePoint) => IsQuoteOfCategory(codePoint, UnicodeCategory.FinalQuotePunctuation);
+
     /// <summary>Gets whether a class is a space, a tab or a terminator, which hangs at the end of a line.</summary>
     /// <param name="value">The class.</param>
     /// <returns>True for white space.</returns>
@@ -134,6 +152,24 @@ internal static partial class LineBreakClasses
     /// <returns>The code point.</returns>
     internal static int CodePointAt(ReadOnlySpan<char> text, int index) =>
         Rune.DecodeFromUtf16(text[index..], out var rune, out _) == Buffers.OperationStatus.Done ? rune.Value : text[index];
+
+    /// <summary>Gets the last code point of a range of a text (a lone surrogate is returned as it is).</summary>
+    /// <param name="text">The text.</param>
+    /// <param name="start">The index of the first character of the range.</param>
+    /// <param name="end">The index after the last character of the range.</param>
+    /// <returns>The code point.</returns>
+    internal static int LastCodePoint(string text, int start, int end)
+    {
+        var last = end - 1;
+        return last > start && char.IsLowSurrogate(text[last]) && char.IsHighSurrogate(text[last - 1]) ? char.ConvertToUtf32(text[last - 1], text[last]) : text[last];
+    }
+
+    /// <summary>Gets whether a quotation mark has a general category.</summary>
+    /// <param name="codePoint">The code point.</param>
+    /// <param name="category">The category.</param>
+    /// <returns>True when the code point is a quotation mark of that category.</returns>
+    private static bool IsQuoteOfCategory(int codePoint, UnicodeCategory category) =>
+        Rune.IsValid(codePoint) && Rune.GetUnicodeCategory(new(codePoint)) == category && GetClass(codePoint) == LineBreakClass.Quotation;
 
     /// <summary>Performs the step 'create bmp'.</summary>
     /// <returns>The result.</returns>

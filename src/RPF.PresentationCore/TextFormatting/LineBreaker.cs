@@ -129,13 +129,6 @@ internal sealed partial class LineBreaker
         return Take(_segments.Count, 0, false) with { ReachedEnd = true };
     }
 
-    /// <summary>Gets the class information of a cluster of a text segment.</summary>
-    /// <param name="segment">The segment.</param>
-    /// <param name="cluster">The cluster index.</param>
-    /// <returns>The information.</returns>
-    private static BreakInfo GetInfo(LineSegment segment, int cluster) =>
-        BreakInfo.ForCluster(segment.Text, segment.GetClusterStart(cluster), segment.GetClusterStart(cluster + 1));
-
     /// <summary>Builds the result for a line that ends at a position.</summary>
     /// <param name="segment">The index of the segment where the line ends.</param>
     /// <param name="cluster">The number of clusters of that segment the line keeps.</param>
@@ -168,7 +161,7 @@ internal sealed partial class LineBreaker
         PrepareHyphenation(segment);
         for (var cluster = 0; cluster < segment.ClusterCount; cluster++)
         {
-            if (ProcessCluster(index, cluster, GetInfo(segment, cluster), segment.GetClusterWidth(cluster)) is { } ended)
+            if (ProcessCluster(index, cluster, BreakInfo.ForCluster(_segments, index, cluster), segment.GetClusterWidth(cluster)) is { } ended)
             {
                 return ended;
             }

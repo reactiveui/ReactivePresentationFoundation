@@ -35,9 +35,12 @@ public partial class FormattedText
     /// <summary>Gets a value indicating whether the registered measurer leaves the shaping to the formatter, so that the formatter lines describe the text.</summary>
     private static bool MeasurerAllowsFormatter => TextServices.Measurer is null or ITextGlyphProvider;
 
-    /// <summary>Gets the metrics of the formatter lines when the formatter describes the whole layout: no measurer is registered and every typeface resolves to a font file.</summary>
+    /// <summary>Gets a value indicating whether a glyph-providing measurer is registered and the text is drawn from the formatter lines, not recorded as one plain run.</summary>
+    private bool DrawsFormatterLines => !PrefersMeasurerLayout && TextServices.Measurer is ITextGlyphProvider && !IsPlain;
+
+    /// <summary>Gets the metrics of the formatter lines when they describe the whole layout: no measurer is registered, or the text is drawn from them.</summary>
     /// <returns>The metrics, or null when the registered measurer determines the layout.</returns>
-    private FormatterMetrics? GetFullFormatterMetrics() => TextServices.Measurer is null ? GetFormatterMetrics() : null;
+    private FormatterMetrics? GetFullFormatterMetrics() => TextServices.Measurer is null || DrawsFormatterLines ? GetFormatterMetrics() : null;
 
     /// <summary>Gets the metrics of the formatter lines when the formatter can shape the text.</summary>
     /// <returns>The metrics, or null when the registered measurer cannot be replaced by the formatter or a typeface has no font.</returns>
@@ -57,15 +60,15 @@ public partial class FormattedText
     }
 
     /// <summary>Checks that the formatter can produce the lines of this text.</summary>
-    /// <returns>Whether the measurer and the typefaces allow the formatter.</returns>
+    /// <returns>Whether the typefaces allow the formatter: a glyph provider shapes every typeface, any other measurer or none needs a font file for each.</returns>
     private bool CanUseFormatter()
     {
-        if (!MeasurerAllowsFormatter || ShapingOptions.HasDirectionOrFeatures || Text.Length == 0)
+        if (ShapingOptions.HasDirectionOrFeatures || Text.Length == 0)
         {
             return false;
         }
 
-        if (TextServices.Measurer is not null)
+        if (TextServices.Measurer is ITextGlyphProvider)
         {
             return true;
         }
