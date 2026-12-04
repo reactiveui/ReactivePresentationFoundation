@@ -10,6 +10,8 @@
     <InternalsVisibleTo Include="RPF.Linux.AtSpi" />
     <InternalsVisibleTo Include="RPF.Linux.AtSpi.Tests" />
     <InternalsVisibleTo Include="RPF.Accessibility.Tests" />
+    <InternalsVisibleTo Include="RPF.Platform" />
+    <InternalsVisibleTo Include="RPF.Platform.Tests" />
     <InternalsVisibleTo Include="RPF.Accessibility.Benchmarks" />
     <InternalsVisibleTo Include="RPF.Linux.AtSpi.Benchmarks" />
   </ItemGroup>

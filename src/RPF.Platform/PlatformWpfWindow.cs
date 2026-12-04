@@ -421,6 +421,7 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
         IsOpen = true;
         SynchronizeSizeConstraints();
         RegisterDragDrop();
+        RegisterAccessibility();
         if (!CanPump)
         {
             return;
@@ -525,6 +526,7 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
             var handle = _handle;
             _handle = 0;
             CaptureDisposeFailure(() => UnregisterDragDrop(handle), ref failure);
+            CaptureDisposeFailure(UnregisterAccessibility, ref failure);
             CaptureDisposeFailure(() => CloseNativeWindow(_backend, handle), ref failure);
         }
 

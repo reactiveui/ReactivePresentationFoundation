@@ -122,6 +122,7 @@ internal sealed partial class MacWindow : IDisposable
             _window.Delegate = null;
             _closeDelegate.Dispose();
             _dragSource?.Dispose();
+            DetachAccessibility();
             _view?.Dispose();
             _backdropView?.Dispose();
             _customTimer?.Invalidate();

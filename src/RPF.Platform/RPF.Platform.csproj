@@ -26,6 +26,7 @@
     <Compile Include="../RPF.PresentationFramework/Microsoft/Win32/UnixFileSystemPath.cs" Link="UnixFileSystemPath.cs" />
     <ProjectReference Include="../RPF.Platform.Input/RPF.Platform.Input.csproj" />
     <ProjectReference Include="../RPF.Gpu/RPF.Gpu.csproj" />
+    <ProjectReference Include="../RPF.Accessibility/RPF.Accessibility.csproj" />
     <Using Include="RPF.Gpu" />
     <Using Include="RPF.Platform.Input" />
     <Using Include="RPF.Platform" />
