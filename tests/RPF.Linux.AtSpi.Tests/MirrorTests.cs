@@ -288,8 +288,15 @@ public sealed class MirrorTests
             fixture = await ui.InvokeAsync(static () => MirrorFixture.Create());
             var peer = await ui.InvokeAsync(() => fixture.Store.At(fixture.Find(AutomationControlType.Button)).Peer!);
             var expected = new InvalidOperationException("The dispatcher has shut down.");
+            var poster = 0;
             handler = (_, _) =>
             {
+                if (Environment.CurrentManagedThreadId != Volatile.Read(ref poster))
+                {
+                    // The UI thread may already run the posted work and post again before this handler is removed: only the post of the caller fails.
+                    return;
+                }
+
                 ui.Dispatcher.Hooks.OperationPosted -= handler;
                 ui.Dispose();
                 stopped = true;
@@ -297,7 +304,11 @@ public sealed class MirrorTests
             };
             ui.Dispatcher.Hooks.OperationPosted += handler;
 
-            var actual = await Assert.That(() => fixture.Mirror.PeerInvalidated(peer, AutomationPeerInvalidation.Data)).Throws<InvalidOperationException>();
+            var actual = await Assert.That(() =>
+            {
+                Volatile.Write(ref poster, Environment.CurrentManagedThreadId);
+                fixture.Mirror.PeerInvalidated(peer, AutomationPeerInvalidation.Data);
+            }).Throws<InvalidOperationException>();
             await Assert.That(actual).IsSameReferenceAs(expected);
         }
         finally
