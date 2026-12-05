@@ -14,7 +14,8 @@ namespace System.Windows.Controls;
 /// <summary>Displays the items of a data source in rows and columns.</summary>
 /// <remarks>
 /// The grid generates a <see cref="DataGridRow"/> container for each item and a cell for each visible column.
-/// Columns are always fully realized: <see cref="EnableColumnVirtualization"/> is stored and ignored. See docs/datagrid.md for the new item row, column reordering and row validation.
+/// With <see cref="EnableColumnVirtualization"/> the cells and the headers are realized only for the frozen columns and the columns in view.
+/// See docs/datagrid.md for the new item row, column reordering and row validation.
 /// </remarks>
 public partial class DataGrid : MultiSelector
 {
@@ -147,13 +148,11 @@ public partial class DataGrid : MultiSelector
     /// <summary>Recomputes the layout after a column changed its width.</summary>
     internal void InvalidateColumnWidths()
     {
+        InvalidateAverageColumnWidth();
         ShareStarWidth();
         _headers?.InvalidateMeasure();
         InvalidateMeasure();
-        for (var i = 0; i < Items.Count; i++)
-        {
-            RowAt(i)?.CellsPresenter?.InvalidateMeasure();
-        }
+        InvalidateColumnLayout(true);
     }
 
     /// <summary>Updates the visuals of a column after one of its properties changed.</summary>
@@ -255,6 +254,7 @@ public partial class DataGrid : MultiSelector
     /// <inheritdoc/>
     protected override void PrepareContainerForItemOverride(DependencyObject element, object item)
     {
+        EnsureItemBindingGroup();
         base.PrepareContainerForItemOverride(element, item);
         if (element is not DataGridRow row)
         {
@@ -263,7 +263,7 @@ public partial class DataGrid : MultiSelector
 
         row.SetIsNewItem(IsNewItemPlaceholder(item) || (IsAddingNewItem && Items is IEditableCollectionView { CurrentAddItem: { } added } && ReferenceEquals(added, item)));
         row.PrepareRow(this, item);
-        EnsureRowBindingGroup(row);
+        EnqueueNewItemMarginComputation();
         _syncingRows = true;
         try
         {
@@ -287,6 +287,7 @@ public partial class DataGrid : MultiSelector
             row.SetIsNewItem(false);
             OnUnloadingRow(new(row));
             row.ClearRow();
+            EnqueueNewItemMarginComputation();
         }
 
         base.ClearContainerForItemOverride(element, item);
@@ -304,6 +305,7 @@ public partial class DataGrid : MultiSelector
     /// <param name="newTemplate">The new template.</param>
     protected override void OnTemplateChanged(ControlTemplate? oldTemplate, ControlTemplate? newTemplate)
     {
+        DetachScrollHost();
         _headers = null;
         InvalidateMeasure();
     }
@@ -360,6 +362,7 @@ public partial class DataGrid : MultiSelector
 
         RowHeaderActualWidth = width;
         CellsPanelHorizontalOffset = width;
+        InvalidateColumnLayout(true);
         return width;
     }
 

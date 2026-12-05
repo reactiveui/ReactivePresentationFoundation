@@ -15,6 +15,12 @@ public partial class ItemsControl
     {
         _shouldCoerceScrollUnit = true;
         CoerceValue(VirtualizingPanel.ScrollUnitProperty);
+        OnIsGroupingChanged();
+    }
+
+    /// <summary>Called after the grouping state of the items changed.</summary>
+    internal virtual void OnIsGroupingChanged()
+    {
     }
 
     /// <summary>Brings the container of an item into view, as the WPF items control does for <c>ScrollIntoView</c>.</summary>

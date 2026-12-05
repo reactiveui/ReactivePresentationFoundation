@@ -147,6 +147,24 @@ public partial class ItemsControl
     [EditorBrowsable(EditorBrowsableState.Never)]
     public bool ShouldSerializeGroupStyle() => GroupStyle.Count > 0;
 
+    /// <summary>Gives a container its own binding group, a copy of <see cref="ItemBindingGroup"/>, unless it has a binding group of its own.</summary>
+    /// <param name="element">The container.</param>
+    internal void ApplyItemBindingGroup(DependencyObject element)
+    {
+        if (ItemBindingGroup is not { } master || element.ReadLocalValue(FrameworkElement.BindingGroupProperty) != DependencyProperty.UnsetValue)
+        {
+            return;
+        }
+
+        element.SetValue(FrameworkElement.BindingGroupProperty, new BindingGroup(master));
+    }
+
+    /// <summary>Lets an owner react to a new item binding group without widening the public surface.</summary>
+    /// <param name="newGroup">The new group.</param>
+    internal virtual void OnItemBindingGroupReplaced(BindingGroup newGroup)
+    {
+    }
+
     /// <summary>Responds to a change of the alternation count.</summary>
     /// <param name="oldAlternationCount">The previous count.</param>
     /// <param name="newAlternationCount">The new count.</param>
@@ -240,7 +258,17 @@ public partial class ItemsControl
     /// <param name="d">The items control.</param>
     /// <param name="e">The change.</param>
     private static void OnItemBindingGroupChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
-        ((ItemsControl)d).OnItemBindingGroupChanged((BindingGroup)e.OldValue!, (BindingGroup)e.NewValue!);
+        ForwardItemBindingGroupChanged((ItemsControl)d, (BindingGroup)e.OldValue!, (BindingGroup)e.NewValue!);
+
+    /// <summary>Raises the protected change method and then the internal hook.</summary>
+    /// <param name="owner">The items control.</param>
+    /// <param name="oldGroup">The previous group.</param>
+    /// <param name="newGroup">The new group.</param>
+    private static void ForwardItemBindingGroupChanged(ItemsControl owner, BindingGroup oldGroup, BindingGroup newGroup)
+    {
+        owner.OnItemBindingGroupChanged(oldGroup, newGroup);
+        owner.OnItemBindingGroupReplaced(newGroup);
+    }
 
     /// <summary>Forwards an item container style change to the owner.</summary>
     /// <param name="d">The items control.</param>
@@ -307,6 +335,7 @@ public partial class ItemsControl
     {
         ApplyAlternation(element, item);
         ApplyContainerStyle(element, item);
+        ApplyItemBindingGroup(element);
         if (ReferenceEquals(element, item) || element is HeaderedContentControl || element is not ContentControl { ContentStringFormat: null } content || ItemStringFormat is not { } format)
         {
             return;

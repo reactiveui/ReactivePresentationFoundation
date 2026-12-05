@@ -103,24 +103,24 @@ public sealed class DataGridRowValidationTests
         await Assert.That(Validation.GetHasError(row)).IsFalse();
     }
 
-    /// <summary>Rules that are added to the grid reach rows that are already shown, and removing the last one takes the group away.</summary>
+    /// <summary>Rules that are added to the grid reach rows that are already shown through the binding group that every row has, and removing them empties the rules.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task RulesAreAppliedToRealizedRows()
     {
         var (grid, _) = CreateGrid(false);
         var row = RowAt(grid, 0);
-        var before = row.BindingGroup;
+        var before = row.BindingGroup!.ValidationRules.Count;
 
         grid.RowValidationRules.Add(new AgeRule());
         var group = row.BindingGroup;
         var ruleCount = group?.ValidationRules.Count;
         grid.RowValidationRules.Clear();
 
-        await Assert.That(before).IsNull();
+        await Assert.That(before).IsEqualTo(0);
         await Assert.That(group).IsNotNull();
         await Assert.That(ruleCount).IsEqualTo(1);
-        await Assert.That(row.BindingGroup).IsNull();
+        await Assert.That(row.BindingGroup!.ValidationRules.Count).IsEqualTo(0);
     }
 
     /// <summary>The items panel of the grid hosts the rows.</summary>

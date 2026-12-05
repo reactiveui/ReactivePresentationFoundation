@@ -168,9 +168,6 @@ public class DataGridRow : Control
     /// <summary>Gets or sets the grid that owns the row.</summary>
     internal DataGrid? Owner { get; set; }
 
-    /// <summary>Gets or sets the binding group that the grid made for the row from its row validation rules, or null.</summary>
-    internal BindingGroup? GridBindingGroup { get; set; }
-
     /// <summary>Gets the presenter of the cells.</summary>
     internal DataGridCellsPresenter? CellsPresenter => _cells;
 
@@ -231,10 +228,9 @@ public class DataGridRow : Control
     /// <summary>Releases the grid and the item.</summary>
     internal void ClearRow()
     {
-        if (GridBindingGroup is not null)
+        if (ReadLocalValue(BindingGroupProperty) is BindingGroup { IsContainerCopy: true })
         {
             ClearValue(BindingGroupProperty);
-            GridBindingGroup = null;
         }
 
         Owner = null;

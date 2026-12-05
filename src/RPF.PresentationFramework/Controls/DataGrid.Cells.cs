@@ -132,23 +132,69 @@ public partial class DataGrid
     public void ScrollIntoView(object item)
     {
         ArgumentNullException.ThrowIfNull(item);
-        RowFromItem(item)?.BringIntoView();
+        BringItemIntoView(item);
     }
 
-    /// <summary>Brings a cell into view.</summary>
-    /// <param name="item">The item of the row.</param>
-    /// <param name="column">The column of the cell.</param>
+    /// <summary>Brings a cell into view, which realizes it when the columns are virtualized.</summary>
+    /// <param name="item">The item of the row, or null to scroll horizontally only.</param>
+    /// <param name="column">The column of the cell, or null to scroll vertically only.</param>
     public void ScrollIntoView(object item, DataGridColumn column)
     {
-        ArgumentNullException.ThrowIfNull(item);
-        ArgumentNullException.ThrowIfNull(column);
+        if (column is null)
+        {
+            ArgumentNullException.ThrowIfNull(item);
+            ScrollIntoView(item);
+            return;
+        }
+
         if (!ReferenceEquals(column.Owner, this))
         {
             throw new ArgumentException("The column does not belong to this grid.", nameof(column));
         }
 
-        var row = RowFromItem(item);
-        (row?.TryGetCell(column) ?? (FrameworkElement?)row)?.BringIntoView();
+        if (column.Visibility != Visibility.Visible)
+        {
+            return;
+        }
+
+        if (item is null)
+        {
+            BringColumnIntoView(column);
+            return;
+        }
+
+        var row = RowFromItem(item) ?? BringItemIndexIntoView(Items.IndexOf(item)) as DataGridRow;
+        if (row is null)
+        {
+            return;
+        }
+
+        row.BringIntoView();
+        var index = _visibleColumns.IndexOf(column);
+        if (row.CellsPresenter is { } cells)
+        {
+            cells.ScrollCellIntoView(index);
+            return;
+        }
+
+        BringColumnIntoView(column);
+    }
+
+    /// <summary>Checks whether a cell is one of the selected cells.</summary>
+    /// <param name="item">The item of the row.</param>
+    /// <param name="column">The column.</param>
+    /// <returns>Whether the cell is selected.</returns>
+    internal bool IsCellSelected(object item, DataGridColumn column)
+    {
+        for (var i = 0; i < _selectedCells.Count; i++)
+        {
+            if (ReferenceEquals(_selectedCells[i].Column, column) && Equals(_selectedCells[i].Item, item))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Reflects a changed selection of the items in the selected cells when whole rows are selected.</summary>

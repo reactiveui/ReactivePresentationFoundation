@@ -226,8 +226,8 @@ public abstract class DataGridColumn : DependencyObject
     }
 
     /// <summary>
-    /// Commits the binding of an editing element: when its binding group has validation rules, the group validates the proposal first, so that a value
-    /// that a rule rejects never reaches the source; then the binding writes its source.
+    /// Commits the binding of an editing element. A binding in the binding group of the row only validates what the editing element proposes, and the row writes the source when it is committed;
+    /// a binding without a group, such as an editing element that is not in a row, writes its source.
     /// </summary>
     /// <param name="expression">The binding of the editing element, or null.</param>
     /// <returns>True when the binding has no error.</returns>
@@ -238,9 +238,9 @@ public abstract class DataGridColumn : DependencyObject
             return true;
         }
 
-        if (expression.BindingGroup is { ValidationRules.Count: > 0 } group && !group.ValidateWithoutUpdate())
+        if (expression.BindingGroup is not null)
         {
-            return false;
+            return expression.ValidateWithoutUpdate();
         }
 
         expression.UpdateSource();

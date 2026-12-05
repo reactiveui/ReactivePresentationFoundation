@@ -12,6 +12,28 @@ namespace System.Windows.Controls;
 /// <summary>The validation of the rows of the <see cref="DataGrid"/>.</summary>
 public partial class DataGrid
 {
+    /// <summary>The binding group that the grid created for <see cref="ItemsControl.ItemBindingGroup"/>, so that a group that the user set is left alone.</summary>
+    private BindingGroup? _defaultBindingGroup;
+
+    /// <inheritdoc/>
+    internal override void OnItemBindingGroupReplaced(BindingGroup newGroup)
+    {
+        if (newGroup is null || ReferenceEquals(newGroup, _defaultBindingGroup))
+        {
+            return;
+        }
+
+        // The rows that exist hold copies of the previous group.
+        for (var i = 0; i < Items.Count; i++)
+        {
+            if (RowAt(i) is { } row && row.ReadLocalValue(FrameworkElement.BindingGroupProperty) is BindingGroup { IsContainerCopy: true })
+            {
+                row.ClearValue(FrameworkElement.BindingGroupProperty);
+                ApplyItemBindingGroup(row);
+            }
+        }
+    }
+
     /// <summary>Applies a change of <see cref="RowValidationErrorTemplate"/> to the realized rows.</summary>
     /// <param name="d">The grid.</param>
     /// <param name="e">The change.</param>
@@ -34,62 +56,36 @@ public partial class DataGrid
             _rowValidationRules.CollectionChanged += OnRowValidationRulesChanged;
         }
 
+        EnsureItemBindingGroup();
         return _rowValidationRules;
     }
 
-    /// <summary>Gives the realized rows the changed rules.</summary>
+    /// <summary>Gives the rows the changed rules: the rows share the validation rules of the item binding group.</summary>
     /// <param name="sender">The collection of the rules.</param>
     /// <param name="e">The change.</param>
-    private void OnRowValidationRulesChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    private void OnRowValidationRulesChanged(object? sender, NotifyCollectionChangedEventArgs e) => SyncDefaultRules();
+
+    /// <summary>Makes sure rows get a binding group of their own that shares the proposed values, as WPF does before the rows are generated.</summary>
+    private void EnsureItemBindingGroup()
     {
-        for (var i = 0; i < Items.Count; i++)
+        if (ItemBindingGroup is null)
         {
-            if (RowAt(i) is not { } row)
-            {
-                continue;
-            }
-
-            if (row.GridBindingGroup is { } group)
-            {
-                SyncRules(group);
-                if (_rowValidationRules is not { Count: > 0 })
-                {
-                    row.ClearValue(FrameworkElement.BindingGroupProperty);
-                    row.GridBindingGroup = null;
-                }
-
-                continue;
-            }
-
-            EnsureRowBindingGroup(row);
+            _defaultBindingGroup = new();
+            SetCurrentValue(ItemBindingGroupProperty, _defaultBindingGroup);
         }
+
+        ItemBindingGroup!.SharesProposedValues = true;
+        SyncDefaultRules();
     }
 
-    /// <summary>Gives a row a binding group with the row validation rules when it has none and the grid has rules.</summary>
-    /// <param name="row">The row.</param>
-    private void EnsureRowBindingGroup(DataGridRow row)
+    /// <summary>Copies the row validation rules into the binding group that the grid created.</summary>
+    private void SyncDefaultRules()
     {
-        if (row.GridBindingGroup is { } existing)
-        {
-            SyncRules(existing);
-            return;
-        }
-
-        if (row.BindingGroup is not null || _rowValidationRules is not { Count: > 0 })
+        if (_defaultBindingGroup is not { } group || !ReferenceEquals(ItemBindingGroup, group))
         {
             return;
         }
 
-        var group = new BindingGroup();
-        SyncRules(group);
-        row.GridBindingGroup = group;
-        row.BindingGroup = group;
-    }
-
-    /// <summary>Makes the rules of a binding group the row validation rules of the grid.</summary>
-    /// <param name="group">The binding group.</param>
-    private void SyncRules(BindingGroup group)
-    {
         group.ValidationRules.Clear();
         if (_rowValidationRules is null)
         {

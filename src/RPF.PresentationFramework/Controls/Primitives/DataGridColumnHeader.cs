@@ -64,6 +64,7 @@ public class DataGridColumnHeader : ButtonBase
     static DataGridColumnHeader()
     {
         DefaultStyleKeyProperty.OverrideMetadata(typeof(DataGridColumnHeader), new FrameworkPropertyMetadata(typeof(DataGridColumnHeader)));
+        ClipProperty.OverrideMetadata(typeof(DataGridColumnHeader), new FrameworkPropertyMetadata(null, null, DataGridCellsPanel.CoerceFrozenClip));
         CanUserSortProperty = CanUserSortPropertyKey.DependencyProperty;
         DisplayIndexProperty = DisplayIndexPropertyKey.DependencyProperty;
         IsFrozenProperty = IsFrozenPropertyKey.DependencyProperty;

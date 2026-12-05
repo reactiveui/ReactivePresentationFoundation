@@ -275,6 +275,7 @@ public partial class DataGrid
         }
 
         CurrentCell = new(target, _visibleColumns[column]);
+        ScrollIntoView(target, _visibleColumns[column]);
         if (SelectionUnit == DataGridSelectionUnit.FullRow)
         {
             ReplaceSelection(target);

@@ -44,6 +44,7 @@ public class DataGridCell : ContentControl
     static DataGridCell()
     {
         DefaultStyleKeyProperty.OverrideMetadata(typeof(DataGridCell), new FrameworkPropertyMetadata(typeof(DataGridCell)));
+        ClipProperty.OverrideMetadata(typeof(DataGridCell), new FrameworkPropertyMetadata(null, null, DataGridCellsPanel.CoerceFrozenClip));
         ColumnProperty = ColumnPropertyKey.DependencyProperty;
         IsReadOnlyProperty = IsReadOnlyPropertyKey.DependencyProperty;
     }
@@ -92,6 +93,11 @@ public class DataGridCell : ContentControl
 
         Column = column;
         SetValue(IsReadOnlyPropertyKey, column.IsReadOnly || (column.Owner?.IsReadOnly ?? false));
+        if (column.Owner is { SelectionUnit: not DataGridSelectionUnit.FullRow } owner)
+        {
+            IsSelected = item is not null && owner.IsCellSelected(item, column);
+        }
+
         RefreshContent();
     }
 
@@ -114,6 +120,7 @@ public class DataGridCell : ContentControl
         }
 
         RemoveBindingGroupExpressions();
+        RetainOutgoingContext();
         Content = column.BuildVisualTree(IsEditing, RowItem, this);
         if (column.CellStyle is not { } style)
         {
@@ -171,7 +178,16 @@ public class DataGridCell : ContentControl
 
     /// <summary>Called when <see cref="IsEditing"/> changes.</summary>
     /// <param name="isEditing">The new value.</param>
-    protected virtual void OnIsEditingChanged(bool isEditing) => RefreshContent();
+    protected virtual void OnIsEditingChanged(bool isEditing)
+    {
+        // The focus moves to the cell before the element that holds it is replaced, so that its binding is still in the binding group of the row when it loses the focus.
+        if (IsKeyboardFocusWithin && !IsKeyboardFocused)
+        {
+            _ = Focus();
+        }
+
+        RefreshContent();
+    }
 
     /// <inheritdoc/>
     protected override void OnRender(DrawingContext drawingContext)
@@ -235,6 +251,15 @@ public class DataGridCell : ContentControl
     {
         var cell = (DataGridCell)d;
         cell.RaiseSelectionEvent((bool)e.NewValue!);
+    }
+
+    /// <summary>Gives the outgoing element the row item as its data context, so that its dirty bindings keep their source and can still write the retained proposal.</summary>
+    private void RetainOutgoingContext()
+    {
+        if (Content is FrameworkElement outgoing && RowItem is { } item && ReferenceEquals(outgoing.ReadLocalValue(DataContextProperty), DependencyProperty.UnsetValue))
+        {
+            outgoing.DataContext = item;
+        }
     }
 
     /// <summary>Removes this cell's outgoing expressions before its visual tree is replaced.</summary>

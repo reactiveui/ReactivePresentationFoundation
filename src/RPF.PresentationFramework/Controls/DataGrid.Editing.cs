@@ -150,8 +150,23 @@ public partial class DataGrid
         var current = CurrentCell;
         column = current.Column;
         row = RowFromItem(current.Item);
-        cell = column is null ? null : row?.TryGetCell(column);
+        cell = column is null ? null : row?.TryGetCell(column) ?? RealizeCurrentCell(row, current);
         return row is not null && cell is not null && column is not null;
+    }
+
+    /// <summary>Realizes the current cell when column virtualization has not.</summary>
+    /// <param name="row">The row of the cell.</param>
+    /// <param name="current">The current cell.</param>
+    /// <returns>The cell, or null when it cannot be realized.</returns>
+    private DataGridCell? RealizeCurrentCell(DataGridRow? row, DataGridCellInfo current)
+    {
+        if (row is null || !EnableColumnVirtualization || current.Item is not { } rowItem || current.Column is not { Visibility: Visibility.Visible } column)
+        {
+            return null;
+        }
+
+        ScrollIntoView(rowItem, column);
+        return row.TryGetCell(column);
     }
 
     /// <summary>Starts the edit of the item and of the cell.</summary>

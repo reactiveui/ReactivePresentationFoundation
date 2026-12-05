@@ -12,7 +12,7 @@ namespace System.Windows.Data;
 public partial class BindingGroup : DependencyObject
 {
     /// <summary>Stores the ordered group validation rules.</summary>
-    private readonly Collection<ValidationRule> _validationRules = new NonNullValidationRuleCollection();
+    private readonly Collection<ValidationRule> _validationRules;
 
     /// <summary>Stores errors published directly by this group.</summary>
     private readonly List<ValidationError> _groupErrors = [];
@@ -49,6 +49,21 @@ public partial class BindingGroup : DependencyObject
 
     /// <summary>Coalesces foreign-thread notification refreshes.</summary>
     private int _notifyRefreshPending;
+
+    /// <summary>Initializes a new instance of the <see cref="BindingGroup"/> class.</summary>
+    public BindingGroup() => _validationRules = new NonNullValidationRuleCollection();
+
+    /// <summary>Initializes a new instance of the <see cref="BindingGroup"/> class for a container: it shares the rules of the master group and copies its settings.</summary>
+    /// <param name="master">The <see cref="ItemsControl.ItemBindingGroup"/> of the items control.</param>
+    internal BindingGroup(BindingGroup master)
+    {
+        IsContainerCopy = true;
+        _validationRules = master._validationRules;
+        Name = master.Name;
+        NotifyOnValidationError = master.NotifyOnValidationError;
+        _sharesProposedValues = master._sharesProposedValues;
+        _validatesOnNotifyDataError = master._validatesOnNotifyDataError;
+    }
 
     /// <summary>Gets the expressions currently coordinated by this group.</summary>
     public Collection<BindingExpressionBase> BindingExpressions => Expressions;
@@ -112,6 +127,9 @@ public partial class BindingGroup : DependencyObject
 
     /// <summary>Gets a snapshot of validation errors belonging to this group, or null when valid.</summary>
     public ReadOnlyCollection<ValidationError>? ValidationErrors => CreateValidationErrors();
+
+    /// <summary>Gets a value indicating whether an items control created the group as the copy of its item binding group for a container.</summary>
+    internal bool IsContainerCopy { get; }
 
     /// <summary>Gets the lazily created expression collection.</summary>
     private BindingExpressionCollection Expressions => _bindingExpressions ??= new(this);

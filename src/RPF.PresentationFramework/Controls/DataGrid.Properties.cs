@@ -60,7 +60,7 @@ public partial class DataGrid
     public static readonly DependencyProperty DropLocationIndicatorStyleProperty = Register<Style?>(nameof(DropLocationIndicatorStyle), null);
 
     /// <summary>Identifies the <see cref="EnableColumnVirtualization"/> property.</summary>
-    public static readonly DependencyProperty EnableColumnVirtualizationProperty = Register(nameof(EnableColumnVirtualization), false);
+    public static readonly DependencyProperty EnableColumnVirtualizationProperty = Register(nameof(EnableColumnVirtualization), false, OnEnableColumnVirtualizationChanged);
 
     /// <summary>Identifies the <see cref="EnableRowVirtualization"/> property.</summary>
     public static readonly DependencyProperty EnableRowVirtualizationProperty = Register(nameof(EnableRowVirtualization), true, OnEnableRowVirtualizationChanged);

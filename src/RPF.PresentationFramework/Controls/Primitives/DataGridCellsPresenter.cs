@@ -15,10 +15,21 @@ public class DataGridCellsPresenter : ItemsControl
     {
         DefaultStyleKeyProperty.OverrideMetadata(typeof(DataGridCellsPresenter), new FrameworkPropertyMetadata(typeof(DataGridCellsPresenter)));
         ItemsPanelProperty.OverrideMetadata(typeof(DataGridCellsPresenter), new FrameworkPropertyMetadata(CreatePanelTemplate()));
+        VirtualizingPanel.IsVirtualizingProperty.OverrideMetadata(typeof(DataGridCellsPresenter), new FrameworkPropertyMetadata(false, null, CoerceIsVirtualizing));
+        VirtualizingPanel.VirtualizationModeProperty.OverrideMetadata(typeof(DataGridCellsPresenter), new FrameworkPropertyMetadata(VirtualizationMode.Recycling));
     }
 
     /// <summary>Gets the data item of the row that contains the cells.</summary>
     public object? Item { get; protected set; }
+
+    /// <summary>Gets or sets the panel that hosts the cells, once it is the items host of the presenter.</summary>
+    internal DataGridCellsPanel? InternalItemsHost { get; set; }
+
+    /// <summary>Gets the row that contains the cells, or null for a presenter outside of a row.</summary>
+    internal DataGridRow? DataGridRowOwner => DataGridRow.GetRowContainingElement(this);
+
+    /// <summary>Gets the grid that contains the cells, or null for a presenter outside of a grid.</summary>
+    internal DataGrid? DataGridOwner => DataGridRowOwner?.Owner;
 
     /// <summary>Creates the template of the panel of the cells, which lays them out by the widths of their columns.</summary>
     /// <returns>The sealed template.</returns>
@@ -54,10 +65,58 @@ public class DataGridCellsPresenter : ItemsControl
         return null;
     }
 
+    /// <summary>Scrolls the grid horizontally until the cell of a column is in view, which also realizes it when the columns are virtualized.</summary>
+    /// <param name="index">The position of the column among the visible columns.</param>
+    internal void ScrollCellIntoView(int index)
+    {
+        if (DataGridOwner is not { } grid || index < 0 || index >= grid.VisibleColumns.Count)
+        {
+            return;
+        }
+
+        grid.BringColumnIntoView(grid.VisibleColumns[index]);
+        InternalItemsHost?.RealizeColumn(index);
+    }
+
+    /// <summary>Lays the cells out again after the horizontal scroll offset or the widths of the columns changed.</summary>
+    /// <param name="measure">Whether the realized cells can change.</param>
+    internal void NotifyColumnLayoutChanged(bool measure)
+    {
+        if (measure)
+        {
+            InvalidateMeasure();
+            InternalItemsHost?.InvalidateMeasure();
+            return;
+        }
+
+        InvalidateArrange();
+        InternalItemsHost?.InvalidateArrange();
+    }
+
+    /// <summary>Takes the transferred value of <see cref="VirtualizingPanel.IsVirtualizingProperty"/> from the grid again, after <see cref="DataGrid.EnableColumnVirtualization"/> changed.</summary>
+    internal void NotifyColumnVirtualizationChanged()
+    {
+        CoerceValue(VirtualizingPanel.IsVirtualizingProperty);
+        if (DataGridOwner is not { } grid)
+        {
+            return;
+        }
+
+        ItemsSource = null;
+        SetColumns(grid.VisibleColumns);
+        InternalItemsHost?.InvalidateMeasure();
+        InvalidateMeasure();
+    }
+
     /// <summary>Replaces the displayed columns.</summary>
     /// <param name="columns">The visible columns in display order.</param>
     internal void SetColumns(IReadOnlyList<DataGridColumn> columns)
     {
+        if (ItemsSource is DataGridColumn[] current && IsSameSequence(current, columns))
+        {
+            return;
+        }
+
         var array = new DataGridColumn[columns.Count];
         for (var i = 0; i < array.Length; i++)
         {
@@ -110,4 +169,36 @@ public class DataGridCellsPresenter : ItemsControl
     /// <param name="columns">The columns of the grid.</param>
     /// <param name="e">The change description.</param>
     protected virtual void OnColumnsChanged(ObservableCollection<DataGridColumn> columns, NotifyCollectionChangedEventArgs e) => InvalidateMeasure();
+
+    /// <summary>Takes the value of <see cref="DataGrid.EnableColumnVirtualization"/> unless the presenter has a value of its own.</summary>
+    /// <param name="d">The presenter.</param>
+    /// <param name="baseValue">The value that was set.</param>
+    /// <returns>The effective value.</returns>
+    private static object? CoerceIsVirtualizing(DependencyObject d, object? baseValue) =>
+        d is DataGridCellsPresenter { DataGridOwner: { } grid } presenter &&
+        DependencyPropertyHelper.GetValueSource(presenter, VirtualizingPanel.IsVirtualizingProperty).BaseValueSource == BaseValueSource.Default
+            ? grid.EnableColumnVirtualization
+            : baseValue;
+
+    /// <summary>Checks whether an array holds the same columns, in the same order, as a list.</summary>
+    /// <param name="current">The array.</param>
+    /// <param name="columns">The list.</param>
+    /// <returns>Whether they hold the same columns.</returns>
+    private static bool IsSameSequence(DataGridColumn[] current, IReadOnlyList<DataGridColumn> columns)
+    {
+        if (current.Length != columns.Count)
+        {
+            return false;
+        }
+
+        for (var i = 0; i < current.Length; i++)
+        {
+            if (!ReferenceEquals(current[i], columns[i]))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
 }

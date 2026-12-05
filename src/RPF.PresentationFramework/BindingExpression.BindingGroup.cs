@@ -252,11 +252,14 @@ public sealed partial class BindingExpression
     private bool TryGetInitialSharedProposal(out object? sourceValue)
     {
         sourceValue = DependencyProperty.UnsetValue;
-        if (_hasCompletedTargetTransfer || WritesSource || IsDetached || !IsPriorityActive || Target is not FrameworkElement element ||
+        if (_hasLookedForSharedProposal || WritesSource || IsDetached || !IsPriorityActive || Target is not FrameworkElement element ||
             SourceItem is not { } item || SourcePropertyName is not { Length: > 0 } property)
         {
             return false;
         }
+
+        // The first transfer can run before the data context reaches the target, so the lookup waits for the first one that has a source item.
+        _hasLookedForSharedProposal = true;
 
         return FindProposalGroup(element) is { SharesProposedValues: true } group && group.TryUseSharedProposal(this, item, property, out sourceValue);
     }

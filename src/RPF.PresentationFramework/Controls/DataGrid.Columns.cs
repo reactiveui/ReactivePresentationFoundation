@@ -37,6 +37,7 @@ public partial class DataGrid
     public override void OnApplyTemplate()
     {
         base.OnApplyTemplate();
+        AttachScrollHost();
         EnsureAutoColumns();
     }
 

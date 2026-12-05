@@ -142,6 +142,9 @@ public sealed partial class BindingExpression : BindingExpressionBase
     /// <summary>Distinguishes a settled expression from its callback-sensitive initial attachment.</summary>
     private bool _hasCompletedTargetTransfer;
 
+    /// <summary>Records that the first transfer from a resolved source item looked for a proposal that its binding group retained.</summary>
+    private bool _hasLookedForSharedProposal;
+
     /// <summary>Identifies the initial attached source read and its synchronous notifications.</summary>
     private bool _readingInitialSource;
 

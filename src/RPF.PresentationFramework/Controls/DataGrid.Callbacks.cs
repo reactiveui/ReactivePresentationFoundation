@@ -7,6 +7,19 @@ namespace System.Windows.Controls;
 /// <summary>Property change callbacks of the <see cref="DataGrid"/>.</summary>
 public partial class DataGrid
 {
+    /// <summary>Makes the headers and the cells realize their columns again, after column virtualization was switched on or off.</summary>
+    /// <param name="d">The grid.</param>
+    /// <param name="e">The change.</param>
+    private static void OnEnableColumnVirtualizationChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        var grid = (DataGrid)d;
+        grid._headers?.NotifyColumnVirtualizationChanged();
+        for (var i = 0; i < grid.Items.Count; i++)
+        {
+            grid.RowAt(i)?.CellsPresenter?.NotifyColumnVirtualizationChanged();
+        }
+    }
+
     /// <summary>Rebuilds the rows after a grid-level row setting changed.</summary>
     /// <param name="d">The grid.</param>
     /// <param name="e">The change.</param>
