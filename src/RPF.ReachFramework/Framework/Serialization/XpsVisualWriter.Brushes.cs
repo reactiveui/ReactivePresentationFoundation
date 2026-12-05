@@ -83,6 +83,19 @@ internal sealed partial class XpsVisualWriter
     /// <returns>The transform.</returns>
     private static Matrix UnitToBounds(Rect bounds) => new(bounds.Width, 0, 0, bounds.Height, bounds.X, bounds.Y);
 
+    /// <summary>Gets the transform from the space of the content of a tile brush to the space the brush fills.</summary>
+    /// <param name="viewbox">The part of the content that is shown.</param>
+    /// <param name="viewport">The rectangle it is stretched to.</param>
+    /// <param name="brushTransform">The transform of the brush in page units, or null.</param>
+    /// <returns>The transform.</returns>
+    private static Matrix ContentToParent(Rect viewbox, Rect viewport, Matrix? brushTransform)
+    {
+        var scaleX = viewport.Width / viewbox.Width;
+        var scaleY = viewport.Height / viewbox.Height;
+        var result = new Matrix(scaleX, 0, 0, scaleY, viewport.X - (viewbox.X * scaleX), viewport.Y - (viewbox.Y * scaleY));
+        return brushTransform is { } transform ? result * transform : result;
+    }
+
     /// <summary>Combines the relative transform and the transform of a brush into one transform in page units.</summary>
     /// <param name="brush">The brush.</param>
     /// <param name="bounds">The bounds the brush fills, which its relative transform refers to.</param>
@@ -400,10 +413,11 @@ internal sealed partial class XpsVisualWriter
         writer.WriteAttributeString(nameof(TileBrush.ViewboxUnits), XpsMarkup.Absolute);
         writer.WriteAttributeString(nameof(TileBrush.ViewportUnits), XpsMarkup.Absolute);
         writer.WriteAttributeString(nameof(TileBrush.TileMode), brush.TileMode.ToString());
-        WriteBrushState(brush, AbsoluteTransform(brush, bounds));
+        var transform = AbsoluteTransform(brush, bounds);
+        WriteBrushState(brush, transform);
         if (bitmap is null)
         {
-            WriteBrushContent(brush);
+            WriteBrushContent(brush, ContentToParent(tile.Viewbox, tile.Viewport, transform));
         }
 
         writer.WriteEndElement();
@@ -411,15 +425,17 @@ internal sealed partial class XpsVisualWriter
 
     /// <summary>Writes the drawing or the visual a brush paints with, inside the canvas a visual brush needs.</summary>
     /// <param name="brush">The drawing brush or visual brush.</param>
-    private void WriteBrushContent(TileBrush brush)
+    /// <param name="toParent">The transform from the space of the content to the space the brush fills.</param>
+    private void WriteBrushContent(TileBrush brush, Matrix toParent)
     {
         writer.WriteStartElement($"{nameof(VisualBrush)}.{nameof(VisualBrush.Visual)}");
         writer.WriteStartElement(XpsMarkup.Canvas);
 
-        // The content of a brush has a space of its own, which the viewbox maps to the tile; its resolution is that of the space itself.
+        // The content of a brush has a space of its own, which the viewbox maps to the tile and the brush transform to the shape; the resolution follows that mapping.
         var outer = _toPage;
-        _toPage = Matrix.Identity;
-        _brushDepth++;
+        _toPage = toParent * outer;
+        var repeats = brush.TileMode != TileMode.None;
+        _repeatingBrushes += repeats ? 1 : 0;
         if (brush is DrawingBrush drawing)
         {
             WriteDrawing(drawing.Drawing);
@@ -430,7 +446,7 @@ internal sealed partial class XpsVisualWriter
             WritePageContent(visual, true);
         }
 
-        _brushDepth--;
+        _repeatingBrushes -= repeats ? 1 : 0;
         _toPage = outer;
         writer.WriteEndElement();
         writer.WriteEndElement();

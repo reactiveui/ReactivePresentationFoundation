@@ -174,6 +174,53 @@ public sealed class XpsRasterizedContentTests
         await Assert.That(XpsPackageParts.ReadImageParts(stream).Count).IsEqualTo(0);
     }
 
+    /// <summary>Verifies the image of a shape with an effect inside a visual brush has the resolution the brush stretches the content to.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task EffectShapeInsideAStretchedBrushIsRasterizedAtTheResolutionOfThePage()
+    {
+        using var scope = new RasterizerScope();
+        await using var stream = new MemoryStream();
+        XpsSavedPackage.Save(stream, CreatePage(CreateBrushedShape(TileMode.None, ScaleFactor), Left, Top));
+
+        var images = XpsPackageParts.ReadImageParts(stream);
+        var (width, height) = ReadImageSize(stream, images[0]);
+
+        await Assert.That(scope.Rasterizer.Calls).IsEqualTo(1);
+        await Assert.That(width).IsEqualTo(BlurredPixelWidth * ScaleFactor);
+        await Assert.That(height).IsEqualTo(BlurredPixelHeight * ScaleFactor);
+    }
+
+    /// <summary>Verifies the image of a shape with an effect inside a visual brush that is shown once is cut to the page.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task EffectShapeInsideABrushThatLeavesThePageIsCutToIt()
+    {
+        using var scope = new RasterizerScope();
+        await using var stream = new MemoryStream();
+        XpsSavedPackage.Save(stream, CreatePage(CreateBrushedShape(TileMode.None, 1), PageWidth - ShapeHeight, Top));
+
+        var images = XpsPackageParts.ReadImageParts(stream);
+        var (width, _) = ReadImageSize(stream, images[0]);
+
+        await Assert.That(width).IsEqualTo(CutPixelWidth);
+    }
+
+    /// <summary>Verifies the image of a shape with an effect inside a tiled brush is not cut to the page, because each tile repeats it.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task EffectShapeInsideATiledBrushIsNotCutToThePage()
+    {
+        using var scope = new RasterizerScope();
+        await using var stream = new MemoryStream();
+        XpsSavedPackage.Save(stream, CreatePage(CreateBrushedShape(TileMode.Tile, 1), PageWidth - ShapeHeight, Top));
+
+        var images = XpsPackageParts.ReadImageParts(stream);
+        var (width, _) = ReadImageSize(stream, images[0]);
+
+        await Assert.That(width).IsEqualTo(BlurredPixelWidth);
+    }
+
     /// <summary>Verifies the children of a panel with an effect are part of its image and not written again.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]
@@ -267,6 +314,23 @@ public sealed class XpsRasterizedContentTests
         await Assert.That(XpsPackageParts.ReadImageParts(stream).Count).IsEqualTo(1);
     }
 
+    /// <summary>Verifies a three-dimensional viewport is not written when no rasterizer is registered, because markup cannot hold a scene.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task ViewportIsLeftOutWithoutARasterizer()
+    {
+        using var scope = new RasterizerScope(false);
+        var viewport = new Viewport3D { Width = ShapeWidth, Height = ShapeHeight, Camera = new PerspectiveCamera(new(0, 0, CameraDistance), new(0, 0, -1), new(0, 1, 0), FieldOfView) };
+        await using var stream = new MemoryStream();
+        XpsSavedPackage.Save(stream, CreatePage(viewport, Left, Top));
+
+        var page = XpsSavedPackage.ReadPage(stream, 0, 0);
+
+        await Assert.That(XpsSavedPackage.CountElements(page, PathElement)).IsEqualTo(0);
+        await Assert.That(XpsSavedPackage.CountElements(page, ImageBrushElement)).IsEqualTo(0);
+        await Assert.That(XpsPackageParts.ReadImageParts(stream).Count).IsEqualTo(0);
+    }
+
     /// <summary>Verifies the text of a font that must not be embedded is written as an image of the text, and as outlines without a rasterizer.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]
@@ -312,6 +376,31 @@ public sealed class XpsRasterizedContentTests
         {
             Directory.Delete(directory, true);
         }
+    }
+
+    /// <summary>Creates a shape filled with a visual brush whose content is a blurred rectangle.</summary>
+    /// <param name="tileMode">The tile mode of the brush.</param>
+    /// <param name="scale">The factor the brush stretches its content by.</param>
+    /// <returns>The shape.</returns>
+    private static Rectangle CreateBrushedShape(TileMode tileMode, int scale)
+    {
+        var content = new Canvas { Width = ShapeWidth, Height = ShapeHeight };
+        _ = content.Children.Add(new Rectangle { Width = ShapeWidth, Height = ShapeHeight, Fill = Brushes.Red, Effect = new BlurEffect { Radius = BlurRadius } });
+        content.Measure(new(ShapeWidth, ShapeHeight));
+        content.Arrange(new(0, 0, ShapeWidth, ShapeHeight));
+        var brush = new VisualBrush(content) { TileMode = tileMode, Stretch = Stretch.Fill, Viewport = new(0, 0, 1, 1), Viewbox = new(0, 0, 1, 1) };
+        return new() { Width = ShapeWidth * scale, Height = ShapeHeight * scale, Fill = brush };
+    }
+
+    /// <summary>Reads the pixel size of an image part.</summary>
+    /// <param name="stream">The saved package.</param>
+    /// <param name="part">The image part.</param>
+    /// <returns>The width and the height.</returns>
+    private static (int Width, int Height) ReadImageSize(MemoryStream stream, string part)
+    {
+        var (_, data) = XpsPackageParts.ReadPart(stream, part);
+        var (width, height, _) = XpsPackageParts.DecodePng(data);
+        return (width, height);
     }
 
     /// <summary>Creates a page that holds an element at a position.</summary>

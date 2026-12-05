@@ -18,16 +18,42 @@ internal sealed class SpoolerPrintTicketDefaults(IPrintSpooler spooler) : IPrint
     {
         try
         {
-            var separator = deviceName.StartsWith(ServerPrefix, StringComparison.Ordinal) ? deviceName.IndexOf('\\', ServerPrefix.Length) : -1;
-            using var server = spooler.OpenServer(separator < 0 ? null : deviceName[..separator], PrintSystemDesiredAccess.None);
-            using var queue = server.OpenQueue(separator < 0 ? deviceName : deviceName[(separator + 1)..], PrintSystemDesiredAccess.UsePrinter);
             var name = baseType == BaseDevModeType.PrinterDefault ? PrintQueueValueNames.DefaultPrintTicket : PrintQueueValueNames.UserPrintTicket;
-            return queue.GetValue(name) as PrintTicket;
+            return Open(deviceName, name, static (queue, valueName) => queue.GetValue(valueName) as PrintTicket);
         }
         catch (Win32Exception)
         {
-            // A printer the print system does not know has no defaults, and the settings are converted without them.
+            // A printer the print system does not know has no defaults; IsKnown reports it.
             return null;
         }
+    }
+
+    /// <inheritdoc/>
+    public bool IsKnown(string deviceName)
+    {
+        try
+        {
+            return Open(deviceName, 0, static (_, _) => true);
+        }
+        catch (Win32Exception)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>Opens the queue of a printer and reads from it while its server is open.</summary>
+    /// <typeparam name="TState">The type of the state the read needs.</typeparam>
+    /// <typeparam name="TResult">The type of the result.</typeparam>
+    /// <param name="deviceName">The name of the printer, with the name of its server in front for a printer of another machine.</param>
+    /// <param name="state">The state passed to <paramref name="read"/>.</param>
+    /// <param name="read">Reads from the queue.</param>
+    /// <returns>What <paramref name="read"/> returns.</returns>
+    /// <exception cref="Win32Exception">The print system has no printer of this name.</exception>
+    private TResult Open<TState, TResult>(string deviceName, TState state, Func<IPrintSpoolerQueue, TState, TResult> read)
+    {
+        var separator = deviceName.StartsWith(ServerPrefix, StringComparison.Ordinal) ? deviceName.IndexOf('\\', ServerPrefix.Length) : -1;
+        using var server = spooler.OpenServer(separator < 0 ? null : deviceName[..separator], PrintSystemDesiredAccess.None);
+        using var queue = server.OpenQueue(separator < 0 ? deviceName : deviceName[(separator + 1)..], PrintSystemDesiredAccess.UsePrinter);
+        return read(queue, state);
     }
 }

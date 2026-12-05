@@ -208,6 +208,9 @@ internal sealed class StorageBasedPackageProperties : PackageProperties
         set => Set(true, ContentTypeId, value is null ? null : new ContentType(value).ToString());
     }
 
+    /// <summary>Gets the code page that converts between ANSI strings and UTF-16 as the system does: the system ANSI code page on Windows, else the portable one.</summary>
+    private static int AnsiCodePage => OperatingSystem.IsWindows() ? checked((int)NativeMethods.GetACP()) : PortableAnsiCodePage;
+
     /// <summary>Resolves Windows ANSI code pages, including the built-in UTF-8 system locale.</summary>
     /// <param name="codePage">The Windows ANSI code page number.</param>
     /// <returns>The matching encoder.</returns>
@@ -238,7 +241,7 @@ internal sealed class StorageBasedPackageProperties : PackageProperties
 
             if (unicodeCodePage)
             {
-                bytes = Encoding.Unicode.GetBytes(GetAnsiEncoding(PortableAnsiCodePage).GetString(bytes));
+                bytes = Encoding.Unicode.GetBytes(GetAnsiEncoding(AnsiCodePage).GetString(bytes));
             }
 
             var terminatorSize = unicodeCodePage ? sizeof(char) : 1;
@@ -257,26 +260,13 @@ internal sealed class StorageBasedPackageProperties : PackageProperties
         return encoded;
     }
 
-    /// <summary>Restricts writes to the Windows ANSI code page verified against the native oracle.</summary>
-    private static void ValidateWriteCodePage()
-    {
-        const uint supportedCodePage = 1252;
-        if (!OperatingSystem.IsWindows() || NativeMethods.GetACP() == supportedCodePage)
-        {
-            return;
-        }
-
-        throw new NotSupportedException("Writing OLE package properties on Windows ANSI code pages other than 1252 is not supported.");
-    }
-
     /// <summary>Encodes strings using the Windows ANSI code page, falling back to UTF-8 when needed.</summary>
     /// <param name="text">The complete input string, including any embedded null.</param>
     /// <returns>The serialized bytes.</returns>
     /// <remarks>Linux and macOS use code page 1252 as the documented portable default.</remarks>
     private static byte[] EncodeString(string text)
     {
-        const int windowsAnsiCodePage = 1252;
-        var encoding = GetAnsiEncoding(OperatingSystem.IsWindows() ? checked((int)NativeMethods.GetACP()) : windowsAnsiCodePage);
+        var encoding = GetAnsiEncoding(AnsiCodePage);
         var bytes = encoding.GetBytes(text);
         var terminator = bytes.AsSpan().IndexOf((byte)0);
         var converted = encoding.GetString(terminator < 0 ? bytes : bytes.AsSpan(0, terminator));
@@ -302,11 +292,11 @@ internal sealed class StorageBasedPackageProperties : PackageProperties
             characters = characters[..terminator];
         }
 
-        var encoding = GetAnsiEncoding(PortableAnsiCodePage);
+        var encoding = GetAnsiEncoding(AnsiCodePage);
         var bytes = encoding.GetBytes(characters);
         if (!string.Equals(encoding.GetString(bytes), characters, StringComparison.Ordinal))
         {
-            if (OperatingSystem.IsWindows() && TryConvertBestFit(characters, out var bestFit))
+            if (TryConvertBestFit(characters, out var bestFit))
             {
                 return Encoding.UTF8.GetString(bestFit);
             }
@@ -317,17 +307,49 @@ internal sealed class StorageBasedPackageProperties : PackageProperties
         return Encoding.UTF8.GetString(bytes);
     }
 
-    /// <summary>Converts text to the portable ANSI code page with the Windows best-fit mapping.</summary>
+    /// <summary>Converts text to the portable ANSI code page with the best-fit mapping of the Windows code page tables.</summary>
+    /// <param name="characters">The UTF-16 text.</param>
+    /// <param name="bytes">Receives the converted bytes when every character mapped.</param>
+    /// <returns>Whether the conversion succeeded without a default replacement character.</returns>
+    private static bool TryConvertBestFit(string characters, out byte[] bytes) =>
+        OperatingSystem.IsWindows() ? TryConvertNativeBestFit(characters, out bytes) : TryConvertManagedBestFit(characters, out bytes);
+
+    /// <summary>Converts text to the portable ANSI code page through the code page tables of the runtime, whose best-fit mapping comes from the Windows tables.</summary>
+    /// <param name="characters">The UTF-16 text.</param>
+    /// <param name="bytes">Receives the converted bytes when every character mapped.</param>
+    /// <returns>Whether the conversion succeeded without a default replacement character; false for a character with no best fit and for a surrogate.</returns>
+    private static bool TryConvertManagedBestFit(string characters, out byte[] bytes)
+    {
+        const char defaultCharacter = '?';
+        var encoding = GetAnsiEncoding(AnsiCodePage);
+        bytes = [];
+        Span<char> single = stackalloc char[1];
+        Span<byte> mapped = stackalloc byte[sizeof(char)];
+        foreach (var character in characters)
+        {
+            single[0] = character;
+            var count = char.IsSurrogate(character) ? 0 : encoding.GetBytes(single, mapped);
+            if (count == 0 || (character != defaultCharacter && mapped[0] == defaultCharacter))
+            {
+                return false;
+            }
+        }
+
+        bytes = encoding.GetBytes(characters);
+        return true;
+    }
+
+    /// <summary>Converts text to the portable ANSI code page through the system.</summary>
     /// <param name="characters">The UTF-16 text.</param>
     /// <param name="bytes">Receives the converted bytes when every character mapped.</param>
     /// <returns>Whether the conversion succeeded without a default replacement character.</returns>
     [SupportedOSPlatform("windows")]
-    private static unsafe bool TryConvertBestFit(string characters, out byte[] bytes)
+    private static unsafe bool TryConvertNativeBestFit(string characters, out byte[] bytes)
     {
         bytes = [];
         fixed (char* wide = characters)
         {
-            var needed = NativeMethods.WideCharToMultiByte(PortableAnsiCodePage, 0U, wide, characters.Length, null, 0, 0, out _);
+            var needed = NativeMethods.WideCharToMultiByte((uint)AnsiCodePage, 0U, wide, characters.Length, null, 0, 0, out _);
             if (needed <= 0)
             {
                 return false;
@@ -336,7 +358,7 @@ internal sealed class StorageBasedPackageProperties : PackageProperties
             var converted = new byte[needed];
             fixed (byte* narrow = converted)
             {
-                var written = NativeMethods.WideCharToMultiByte(PortableAnsiCodePage, 0U, wide, characters.Length, narrow, needed, 0, out var usedDefault);
+                var written = NativeMethods.WideCharToMultiByte((uint)AnsiCodePage, 0U, wide, characters.Length, narrow, needed, 0, out var usedDefault);
                 if (written != needed || usedDefault != 0)
                 {
                     return false;
@@ -368,7 +390,6 @@ internal sealed class StorageBasedPackageProperties : PackageProperties
         var length = BinaryPrimitives.ReadUInt32LittleEndian(value.AsSpan(sizeof(uint)));
         if (set!.HasUnicodeCodePage)
         {
-            ValidateWriteCodePage();
             return DecodeUnicodeString(value, length);
         }
 
@@ -461,11 +482,6 @@ internal sealed class StorageBasedPackageProperties : PackageProperties
         if (_container.OpenAccess == FileAccess.Read)
         {
             throw EncryptedPackageEnvelope.CreateStorageFailure(unchecked((int)0x80030005));
-        }
-
-        if (value is string)
-        {
-            ValidateWriteCodePage();
         }
 
         (set ?? OlePackagePropertySet.Create(document)).Set(_container, id, encoded);

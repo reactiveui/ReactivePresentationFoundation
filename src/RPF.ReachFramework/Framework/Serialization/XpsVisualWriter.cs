@@ -33,8 +33,8 @@ internal sealed partial class XpsVisualWriter(XmlWriter writer, XpsImageWriter i
     /// <summary>The transform from the space of the content that is written to the page.</summary>
     private Matrix _toPage = Matrix.Identity;
 
-    /// <summary>The number of brushes whose content is being written, which has a space of its own that is not the page.</summary>
-    private int _brushDepth;
+    /// <summary>The number of brushes whose content is being written and repeats as a tile, so that the part of it on the page is not the part that is shown.</summary>
+    private int _repeatingBrushes;
 
     /// <summary>Gets or sets the size of the page the content is written to; content that is rasterized is cut to it. An empty size cuts nothing.</summary>
     internal Size PageSize { get; set; } = Size.Empty;

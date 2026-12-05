@@ -64,8 +64,8 @@ internal sealed partial class XpsVisualWriter
 
     /// <summary>Cuts a region of the content to the page, as the transforms of the canvases that are open place it.</summary>
     /// <param name="region">The region in the space of the content that is written.</param>
-    /// <returns>The part of the region on the page; the region itself inside the content of a brush, which has a space of its own, and when the page size is not known.</returns>
-    private Rect ClipToPage(Rect region) => _brushDepth > 0 ? region : XpsRasterizer.ClipToPage(region, _toPage, PageSize);
+    /// <returns>The part of the region on the page; the region itself inside the content of a brush that repeats as a tile, and when the page size is not known.</returns>
+    private Rect ClipToPage(Rect region) => _repeatingBrushes > 0 ? region : XpsRasterizer.ClipToPage(region, _toPage, PageSize);
 
     /// <summary>Starts the canvas that carries the name, the link target and the edge mode of a visual, when it has any.</summary>
     /// <param name="visual">The visual.</param>

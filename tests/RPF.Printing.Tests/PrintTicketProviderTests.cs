@@ -15,6 +15,12 @@ namespace RPF.Printing.Tests;
 /// </summary>
 public sealed class PrintTicketProviderTests
 {
+    /// <summary>The HRESULT of ERROR_INVALID_PRINTER_NAME.</summary>
+    private const int InvalidPrinterNameResult = unchecked((int)0x80070709);
+
+    /// <summary>The name of a printer the print system does not know.</summary>
+    private const string MissingPrinter = "Missing";
+
     /// <summary>The name of the test printer.</summary>
     private const string Printer = "Office";
 
@@ -211,11 +217,32 @@ public sealed class PrintTicketProviderTests
 
         var user = source.GetDefaults(Defaults, BaseDevModeType.UserDefault);
         var printer = source.GetDefaults(@"\\" + PrintSystemProbe.Machine + @"\" + Defaults, BaseDevModeType.PrinterDefault);
-        var missing = source.GetDefaults("Missing", BaseDevModeType.UserDefault);
+        var missing = source.GetDefaults(MissingPrinter, BaseDevModeType.UserDefault);
 
         await Assert.That(user!.CopyCount).IsEqualTo(UserCopies);
         await Assert.That(printer!.CopyCount).IsEqualTo(DefaultCopies);
         await Assert.That(missing).IsNull();
+    }
+
+    /// <summary>Verifies a printer the print system does not know fails to bind, as the print ticket provider of Windows reports it, and a printer it knows binds.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task UnknownPrinterFailsToBind()
+    {
+        var (_, spooler) = Create();
+        var source = new SpoolerPrintTicketDefaults(spooler);
+
+        var failure = PrintSystemProbe.Catch<PrintQueueException>(() => _ = new ManagedPrintTicketProvider(MissingPrinter, source));
+        var known = new ManagedPrintTicketProvider(Defaults, source);
+        var unasked = new ManagedPrintTicketProvider(MissingPrinter, null);
+
+        await Assert.That(failure).IsNotNull();
+        await Assert.That(failure!.PrinterName).IsEqualTo(MissingPrinter);
+        await Assert.That(failure.HResult).IsEqualTo(InvalidPrinterNameResult);
+        await Assert.That(source.IsKnown(Defaults)).IsTrue();
+        await Assert.That(source.IsKnown(MissingPrinter)).IsFalse();
+        await Assert.That(known).IsNotNull();
+        await Assert.That(unasked).IsNotNull();
     }
 
     /// <summary>Creates a DEVMODE with the private data of a driver after its public part.</summary>

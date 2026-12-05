@@ -59,8 +59,19 @@ Other systems need `CertificateSelector` to be set.
 
 ## Summary information strings
 
-An envelope's package properties keep their strings in the OLE property sets. A code page 1200 string whose text needs the
-Windows best-fit mapping to reach code page 1252 is converted on Windows with `WideCharToMultiByte` (`kernel32.dll`).
-On other systems such a string still throws `NotSupportedException`.
+An envelope's package properties keep their strings in the OLE property sets. A code page 1200 string is read through the system ANSI code page
+(the code page 1252 on Linux and macOS). A string whose text needs the best-fit mapping to reach that code page is converted on Windows with
+`WideCharToMultiByte` (`kernel32.dll`) and on other systems with the code page tables of the runtime (`System.Text.Encoding.CodePages`, part of
+the shared framework and free of reflection), whose best-fit mapping comes from the Windows tables. A character with no best fit (the system
+would use its default character) and a surrogate still throw `NotSupportedException`, as do malformed serialized values: which error the
+system property storage reports for them is not known.
+
+The code page for the conversion is the system ANSI code page on every Windows code page, where the writes were restricted to 1252 before; that
+is not verified against the system on a code page other than 1252.
+
+Changing a property appends a new section to the stream, and a change that keeps the size of a value overwrites it in place. When an appended
+section would take the stream beyond 16 MiB, the stream is rewritten with the sections the descriptors refer to laid out one after the other, the
+replaced section and the unreferenced bytes dropped, as the system does when it rewrites a property set. A stream whose sections alone exceed
+16 MiB still throws `NotSupportedException` before the storage is changed.
 
 Verified on Linux. Not verified on Windows or macOS.

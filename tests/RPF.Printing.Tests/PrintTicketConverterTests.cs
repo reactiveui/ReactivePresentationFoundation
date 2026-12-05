@@ -136,7 +136,7 @@ public sealed class PrintTicketConverterTests
     [Test]
     public async Task TicketSettingsRoundTripThroughADevMode()
     {
-        using var converter = new PrintTicketConverter(DeviceName, PrintTicketConverter.MaxPrintSchemaVersion);
+        using var converter = CreateConverter();
         var ticket = new PrintTicket
         {
             Collation = Collation.Collated,
@@ -178,7 +178,7 @@ public sealed class PrintTicketConverterTests
     [Test]
     public async Task DevModeFieldsBecomeTicketSettings()
     {
-        using var converter = new PrintTicketConverter(DeviceName, 1);
+        using var converter = CreateConverter();
         var devMode = new byte[DevModeSize];
         BinaryPrimitives.WriteUInt32LittleEndian(devMode.AsSpan(FieldsOffset), PageFields);
         WriteInt16(devMode, PaperWidthOffset, A4Width);
@@ -210,7 +210,7 @@ public sealed class PrintTicketConverterTests
     [Test]
     public async Task ScopeLimitsTheConvertedSettings()
     {
-        using var converter = new PrintTicketConverter(DeviceName, 1);
+        using var converter = CreateConverter();
         var devMode = new byte[DevModeSize];
         BinaryPrimitives.WriteUInt32LittleEndian(devMode.AsSpan(FieldsOffset), JobFields);
         WriteInt16(devMode, CopiesOffset, Copies);
@@ -236,7 +236,7 @@ public sealed class PrintTicketConverterTests
     [Test]
     public async Task ArgumentsAreChecked()
     {
-        var converter = new PrintTicketConverter(DeviceName, 1);
+        var converter = CreateConverter();
         var ticket = new PrintTicket();
 
         await Assert.That(PrintTicketConverter.MaxPrintSchemaVersion).IsEqualTo(1);
@@ -254,6 +254,10 @@ public sealed class PrintTicketConverterTests
         await Assert.That(() => converter.ConvertDevModeToPrintTicket(new byte[DevModeSize])).Throws<ObjectDisposedException>();
         await Assert.That(() => converter.ConvertPrintTicketToDevMode(ticket, BaseDevModeType.UserDefault)).Throws<ObjectDisposedException>();
     }
+
+    /// <summary>Creates a converter over the public part of the DEVMODE that is not bound to the print system, so no printer has to exist.</summary>
+    /// <returns>The converter.</returns>
+    private static PrintTicketConverter CreateConverter() => new(new ManagedPrintTicketProvider(DeviceName, null));
 
     /// <summary>Reads a 16-bit field of a DEVMODE.</summary>
     /// <param name="devMode">The bytes of the DEVMODE.</param>

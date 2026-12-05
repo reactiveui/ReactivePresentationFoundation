@@ -174,30 +174,21 @@ internal sealed class OlePackagePropertySet
             size += (property.Length + AlignmentMask) & ~AlignmentMask;
         }
 
-        var start = (_image.Length + AlignmentMask) & ~AlignmentMask;
-        var total = start + size;
-        if (total > MaximumImageLength)
-        {
-            throw new NotSupportedException("Updating this OLE property stream would exceed the supported 16 MiB image size.");
-        }
-
-        var image = new byte[(int)total];
-        _image.CopyTo(image, 0);
-        BinaryPrimitives.WriteUInt32LittleEndian(image.AsSpan(_descriptor + GuidSize), (uint)start);
-        var section = image.AsSpan(start);
+        var section = new byte[(int)size];
         BinaryPrimitives.WriteUInt32LittleEndian(section, (uint)size);
-        BinaryPrimitives.WriteUInt32LittleEndian(section[IntegerSize..], (uint)properties.Count);
+        BinaryPrimitives.WriteUInt32LittleEndian(section.AsSpan(IntegerSize), (uint)properties.Count);
         var table = SectionHeaderSize;
         var data = SectionHeaderSize + (properties.Count * SectionHeaderSize);
         foreach (var property in properties)
         {
-            BinaryPrimitives.WriteUInt32LittleEndian(section[table..], property.Key);
-            BinaryPrimitives.WriteUInt32LittleEndian(section[(table + IntegerSize)..], (uint)data);
-            property.Value.CopyTo(section[data..]);
+            BinaryPrimitives.WriteUInt32LittleEndian(section.AsSpan(table), property.Key);
+            BinaryPrimitives.WriteUInt32LittleEndian(section.AsSpan(table + IntegerSize), (uint)data);
+            property.Value.CopyTo(section, data);
             table += SectionHeaderSize;
             data += (property.Value.Length + AlignmentMask) & ~AlignmentMask;
         }
 
+        var image = BuildImage(section);
         var children = container.RootNode.Children!;
         var name = GetName(_document);
         if (!children.TryGetValue(name, out var node))
@@ -510,4 +501,67 @@ internal sealed class OlePackagePropertySet
     private bool IsUnchanged(uint id, byte[]? value) => value is null
         ? !_properties.ContainsKey(id)
         : _properties.TryGetValue(id, out var current) && value.AsSpan().SequenceEqual(current.AsSpan(0, Math.Min(value.Length, current.Length)));
+
+    /// <summary>Builds the image with a replacement of the standard section: appended to the image, or compacted when that would exceed the supported size.</summary>
+    /// <param name="section">The replacement section.</param>
+    /// <returns>The image.</returns>
+    /// <exception cref="NotSupportedException">The sections the stream keeps alone exceed the supported size.</exception>
+    private byte[] BuildImage(byte[] section)
+    {
+        var start = (_image.Length + AlignmentMask) & ~AlignmentMask;
+        if (start + (long)section.Length <= MaximumImageLength)
+        {
+            var image = new byte[start + section.Length];
+            _image.CopyTo(image, 0);
+            BinaryPrimitives.WriteUInt32LittleEndian(image.AsSpan(_descriptor + GuidSize), (uint)start);
+            section.CopyTo(image, start);
+            return image;
+        }
+
+        return Compact(section);
+    }
+
+    /// <summary>Lays the sections the descriptors refer to out one after the other, as the system rewrites a property stream, with the standard section replaced.</summary>
+    /// <param name="section">The replacement section.</param>
+    /// <returns>The compact image.</returns>
+    /// <exception cref="NotSupportedException">The sections alone exceed the supported size.</exception>
+    private byte[] Compact(byte[] section)
+    {
+        var count = (int)ReadUInt32(_image, SectionCountOffset);
+        var tableEnd = StreamHeaderSize + (count * SectionDescriptorSize);
+        long total = tableEnd;
+        for (var index = 0; index < count; index++)
+        {
+            total += (SectionLength(index, section) + AlignmentMask) & ~AlignmentMask;
+        }
+
+        if (total > MaximumImageLength)
+        {
+            throw new NotSupportedException("Updating this OLE property stream would exceed the supported 16 MiB image size.");
+        }
+
+        var image = new byte[(int)total];
+        _image.AsSpan(0, tableEnd).CopyTo(image);
+        var position = tableEnd;
+        for (var index = 0; index < count; index++)
+        {
+            var entry = StreamHeaderSize + (index * SectionDescriptorSize);
+            var source = entry == _descriptor ? section : _image.AsSpan((int)ReadUInt32(_image, entry + GuidSize), SectionLength(index, section));
+            BinaryPrimitives.WriteUInt32LittleEndian(image.AsSpan(entry + GuidSize), (uint)position);
+            source.CopyTo(image.AsSpan(position));
+            position += (source.Length + AlignmentMask) & ~AlignmentMask;
+        }
+
+        return image;
+    }
+
+    /// <summary>Gets the length of the section of a descriptor in the stream image, or of the replacement for the standard section.</summary>
+    /// <param name="index">The index of the descriptor.</param>
+    /// <param name="replacement">The replacement section.</param>
+    /// <returns>The length of the section in bytes.</returns>
+    private int SectionLength(int index, byte[] replacement)
+    {
+        var entry = StreamHeaderSize + (index * SectionDescriptorSize);
+        return entry == _descriptor ? replacement.Length : (int)ReadUInt32(_image, (int)ReadUInt32(_image, entry + GuidSize));
+    }
 }

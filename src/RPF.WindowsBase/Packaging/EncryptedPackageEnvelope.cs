@@ -68,14 +68,14 @@ public class EncryptedPackageEnvelope : IDisposable
     /// <summary>Gets the package metadata stored outside the encrypted payload.</summary>
     /// <remarks>
     /// RPF preserves opaque property-stream bytes by appending replacement sections. The resulting stream image is limited to 16 MiB;
-    /// exceeding that limit or adding a missing standard section to an existing property stream throws <see cref="NotSupportedException"/>.
+    /// an append that would exceed that limit rewrites the stream with the sections the descriptors refer to, and a stream whose sections alone
+    /// exceed it throws <see cref="NotSupportedException"/>, as does adding a missing standard section to an existing property stream.
     /// For tested Windows-origin property sets, string writes support code pages 437, 850, 932, 936, 949, 950, 1200, 1250–1258, 9999, 28591, 65000 and 65001.
-    /// On Windows, they require system ANSI code page 1252; unverified code pages throw <see cref="NotSupportedException"/> before modifying storage.
-    /// Linux and macOS use code page 1252 as their portable default.
+    /// The code page that converts between ANSI and UTF-16 is the system ANSI code page on Windows and code page 1252 on Linux and macOS.
     /// Strings fall back to UTF-8 when an ANSI round trip changes the string. Reading other ANSI code pages remains partial.
-    /// CP1200 strings store that byte sequence transcoded through CP1252 into UTF-16LE. Existing CP1200 strings requiring Windows
-    /// best-fit conversion are converted through the system on Windows and throw <see cref="NotSupportedException"/> on other systems,
-    /// as do strings containing malformed serialized values.
+    /// CP1200 strings store that byte sequence transcoded through the ANSI code page into UTF-16LE. Existing CP1200 strings requiring
+    /// best-fit conversion are converted through the system on Windows and through the code page tables of the runtime on other systems;
+    /// characters without a best fit, surrogates and strings containing malformed serialized values throw <see cref="NotSupportedException"/>.
     /// </remarks>
     public PackageProperties PackageProperties
     {

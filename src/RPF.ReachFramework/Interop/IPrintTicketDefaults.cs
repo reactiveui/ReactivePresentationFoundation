@@ -11,4 +11,9 @@ internal interface IPrintTicketDefaults
     /// <param name="baseType">Whether the defaults are those of the user or those of the printer.</param>
     /// <returns>The print ticket with the defaults; null when the print system has no printer of this name.</returns>
     PrintTicket? GetDefaults(string deviceName, BaseDevModeType baseType);
+
+    /// <summary>Determines whether the print system has a printer of a name.</summary>
+    /// <param name="deviceName">The name of the printer.</param>
+    /// <returns>True when the printer is known; false when the print system has none of this name.</returns>
+    bool IsKnown(string deviceName);
 }

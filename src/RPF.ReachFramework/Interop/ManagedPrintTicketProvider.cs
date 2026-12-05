@@ -7,21 +7,43 @@ namespace System.Printing.Interop;
 /// Converts print settings without a printer driver, over the public part of the DEVMODE. The settings a conversion does not state
 /// come from the defaults of the printer when the print system knows them, else they stay unset.
 /// </summary>
-/// <param name="deviceName">The name of the printer the settings are for.</param>
-/// <param name="defaults">Where the defaults of the printer come from; null when there are none.</param>
-internal sealed class ManagedPrintTicketProvider(string deviceName, IPrintTicketDefaults? defaults) : IPrintTicketProvider
+internal sealed class ManagedPrintTicketProvider : IPrintTicketProvider
 {
+    /// <summary>The HRESULT of the error the print system reports for a printer it does not know (ERROR_INVALID_PRINTER_NAME).</summary>
+    private const int UnknownPrinterResult = unchecked((int)0x80070709);
+
+    /// <summary>The name of the printer the settings are for.</summary>
+    private readonly string _deviceName;
+
+    /// <summary>Where the defaults of the printer come from; null when there are none.</summary>
+    private readonly IPrintTicketDefaults? _defaults;
+
+    /// <summary>Initializes a new instance of the <see cref="ManagedPrintTicketProvider"/> class and binds it to a printer.</summary>
+    /// <param name="deviceName">The name of the printer the settings are for.</param>
+    /// <param name="defaults">Where the defaults of the printer come from; null when the print system cannot be asked.</param>
+    /// <exception cref="PrintQueueException">The print system has no printer of this name, as the print ticket provider of Windows reports it.</exception>
+    internal ManagedPrintTicketProvider(string deviceName, IPrintTicketDefaults? defaults)
+    {
+        if (defaults is not null && !defaults.IsKnown(deviceName))
+        {
+            throw new PrintQueueException(UnknownPrinterResult, PrintSystemMessages.ProviderBindFail, deviceName);
+        }
+
+        _deviceName = deviceName;
+        _defaults = defaults;
+    }
+
     /// <inheritdoc/>
     public PrintTicket ConvertDevModeToPrintTicket(byte[] devMode, PrintTicketScope scope)
     {
         var ticket = DevModeTicketConverter.ToPrintTicket(new(devMode), scope);
-        if (defaults?.GetDefaults(deviceName, BaseDevModeType.UserDefault) is not { } baseline)
+        if (_defaults?.GetDefaults(_deviceName, BaseDevModeType.UserDefault) is not { } baseline)
         {
             return ticket;
         }
 
         // The defaults pass through a DEVMODE, which keeps only the settings of the scope.
-        var baseData = DevMode.Create(deviceName);
+        var baseData = DevMode.Create(_deviceName);
         DevModeTicketConverter.Apply(baseline, baseData, PrintTicketScope.JobScope);
         FillMissing(ticket, DevModeTicketConverter.ToPrintTicket(baseData, scope));
         return ticket;
@@ -30,8 +52,8 @@ internal sealed class ManagedPrintTicketProvider(string deviceName, IPrintTicket
     /// <inheritdoc/>
     public byte[] ConvertPrintTicketToDevMode(PrintTicket printTicket, BaseDevModeType baseType, PrintTicketScope scope)
     {
-        var devMode = DevMode.Create(deviceName);
-        if (defaults?.GetDefaults(deviceName, baseType) is { } baseline)
+        var devMode = DevMode.Create(_deviceName);
+        if (_defaults?.GetDefaults(_deviceName, baseType) is { } baseline)
         {
             DevModeTicketConverter.Apply(baseline, devMode, scope);
         }
