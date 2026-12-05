@@ -3,6 +3,7 @@
     <Description>Platform-neutral ordered input packets, queue and key codes shared by the per-OS window backends.</Description>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
+  <Import Project="../../build/NativeAotAnalysis.props" />
   <ItemGroup>
     <Using Include="System.Text" />
   </ItemGroup>

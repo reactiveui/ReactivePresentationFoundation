@@ -7,6 +7,7 @@
     <RPFRepositoryRoot>$([MSBuild]::GetDirectoryNameOfFileAbove('$(MSBuildThisFileDirectory)', 'RPF.slnx'))/</RPFRepositoryRoot>
     <AssemblyOriginatorKeyFile>$(RPFRepositoryRoot)build/keys/microsoft-ecma-public.snk</AssemblyOriginatorKeyFile>
   </PropertyGroup>
+  <Import Project="../../build/NativeAotAnalysis.props" />
   <Import Project="$(RPFRepositoryRoot)build/WpfAssemblyIdentity.props" />
   <ItemGroup>
     <None Include="DOTNET-WPF-LICENSE.txt" Pack="true" PackagePath="licenses/" />

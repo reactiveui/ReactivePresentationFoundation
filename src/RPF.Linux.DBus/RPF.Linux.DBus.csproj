@@ -1,3 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../build/NativeAotAnalysis.props" />
   <ItemGroup><PackageReference Include="Tmds.DBus.Protocol" /></ItemGroup>
 </Project>

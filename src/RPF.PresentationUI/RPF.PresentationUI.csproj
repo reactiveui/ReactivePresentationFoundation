@@ -8,6 +8,7 @@
     <Description>Portable PresentationUI style resource contract with canonical PresentationUI ownership.</Description>
     <AssemblyOriginatorKeyFile>$(MSBuildThisFileDirectory)../../build/keys/microsoft-ecma-public.snk</AssemblyOriginatorKeyFile>
   </PropertyGroup>
+  <Import Project="../../build/NativeAotAnalysis.props" />
   <Import Project="../../build/WpfAssemblyIdentity.props" />
   <ItemGroup>
     <ProjectReference Include="../RPF.WindowsBase/RPF.WindowsBase.csproj" />

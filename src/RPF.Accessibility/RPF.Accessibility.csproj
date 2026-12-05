@@ -3,6 +3,7 @@
     <PackageId>RPF.Accessibility</PackageId>
     <Description>Mirrors the RPF UI Automation peer tree into a compact table that platform accessibility backends read from any thread.</Description>
   </PropertyGroup>
+  <Import Project="../../build/NativeAotAnalysis.props" />
   <ItemGroup>
     <Compile Include="../RPF.WindowsBase/DispatcherShutdownMarker.cs" Link="DispatcherShutdownMarker.cs" />
     <ProjectReference Include="../RPF.PresentationFramework/RPF.PresentationFramework.csproj" />

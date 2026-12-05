@@ -6,6 +6,7 @@
     <PackageId>RPF.UIAutomationClient</PackageId>
     <Description>Portable UI Automation client enumeration and provider-description contracts with canonical UIAutomationClient ownership.</Description>
   </PropertyGroup>
+  <Import Project="../../build/NativeAotAnalysis.props" />
   <Import Project="../../build/WpfAssemblyIdentity.props" />
   <ItemGroup>
     <ProjectReference Include="../RPF.UIAutomationTypes/RPF.UIAutomationTypes.csproj" />

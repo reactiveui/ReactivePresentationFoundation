@@ -4,6 +4,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
+  <Import Project="../../build/NativeAotAnalysis.props" />
   <!-- Linux has no target framework of its own, so it ships as its own library that apps reference on Linux. -->
   <ItemGroup>
     <ProjectReference Include="../RPF.Platform/RPF.Platform.csproj" />

@@ -6,6 +6,7 @@
     <PackageId>RPF.UIAutomationTypes</PackageId>
     <Description>Portable UI Automation enumeration and provider interface contracts with canonical UIAutomationTypes ownership.</Description>
   </PropertyGroup>
+  <Import Project="../../build/NativeAotAnalysis.props" />
   <Import Project="../../build/WpfAssemblyIdentity.props" />
   <ItemGroup>
     <None Include="DOTNET-WPF-LICENSE.txt" Pack="true" PackagePath="licenses/" />

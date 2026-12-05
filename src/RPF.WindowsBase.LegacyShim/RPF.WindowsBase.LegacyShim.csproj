@@ -7,6 +7,7 @@
     <AssemblyVersion>0.0.0.0</AssemblyVersion>
     <RPFEnableRuntimeRegistrationGenerator>false</RPFEnableRuntimeRegistrationGenerator>
   </PropertyGroup>
+  <Import Project="../../build/NativeAotAnalysis.props" />
   <ItemGroup>
     <ProjectReference Include="../RPF.WindowsBase/RPF.WindowsBase.csproj" />
     <ProjectReference Include="../RPF.PresentationFramework/RPF.PresentationFramework.csproj" />

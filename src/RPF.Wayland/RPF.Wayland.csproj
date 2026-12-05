@@ -4,6 +4,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
+  <Import Project="../../build/NativeAotAnalysis.props" />
   <ItemGroup>
     <ProjectReference Include="../RPF.Platform.Input/RPF.Platform.Input.csproj" />
     <Using Include="RPF.Platform.Input" />

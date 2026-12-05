@@ -9,6 +9,7 @@
     <Description>Portable client-side provider description table with canonical UIAutomationClientSideProviders ownership.</Description>
     <AssemblyOriginatorKeyFile>$(MSBuildThisFileDirectory)../../build/keys/microsoft-ecma-public.snk</AssemblyOriginatorKeyFile>
   </PropertyGroup>
+  <Import Project="../../build/NativeAotAnalysis.props" />
   <Import Project="../../build/WpfAssemblyIdentity.props" />
   <ItemGroup>
     <ProjectReference Include="../RPF.UIAutomationClient/RPF.UIAutomationClient.csproj" />

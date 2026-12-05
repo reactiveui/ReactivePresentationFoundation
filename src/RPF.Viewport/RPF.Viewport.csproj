@@ -3,6 +3,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <Description>Managed Viewport3D renderer for portable scenes.</Description>
   </PropertyGroup>
+  <Import Project="../../build/NativeAotAnalysis.props" />
   <ItemGroup>
     <ProjectReference Include="../RPF.PresentationCore/RPF.PresentationCore.csproj" />
     <ProjectReference Include="../RPF.WindowsBase/RPF.WindowsBase.csproj" />

@@ -2,4 +2,5 @@
   <PropertyGroup>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
+  <Import Project="../../build/NativeAotAnalysis.props" />
 </Project>

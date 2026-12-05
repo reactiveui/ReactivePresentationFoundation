@@ -2,6 +2,7 @@
   <PropertyGroup>
     <Description>Optional SkiaSharp 4 CPU raster backend for RPF.</Description>
   </PropertyGroup>
+  <Import Project="../../build/NativeAotAnalysis.props" />
   <ItemGroup>
     <ProjectReference Include="../RPF.Rendering/RPF.Rendering.csproj" />
     <PackageReference Include="SkiaSharp" />
