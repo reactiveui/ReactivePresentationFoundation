@@ -228,6 +228,80 @@ public sealed class UiaBridgeTests
         }
     }
 
+    /// <summary>Verifies that the active text position event reaches the core with the native range, and that the range is released afterwards.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task ActiveTextPositionChangesReachTheCore()
+    {
+        var (bridge, services) = Create();
+        FakeUiaElement provider = new();
+        var pointer = bridge.Wrap(provider).Acquire(UiaElementVtables.SimpleIid);
+        List<string> log = [];
+        FakeUiaText range = new("range", log);
+        bridge.RaiseAutomationEvent(AutomationElementIdentifiers.ActiveTextPositionChangedEvent, provider, new ActiveTextPositionChangedEventArgs(range));
+        await Assert.That(services.Calls).IsEquivalentTo(["active text position"]);
+        await Assert.That(services.Providers).IsEquivalentTo([pointer]);
+        var native = services.ActiveRanges[0];
+        await Assert.That(native).IsNotEqualTo((nint)0);
+        await Assert.That(UiaTextCalls.GetFromPointer(native, 1, native, out int same)).IsEqualTo(OleConstants.Ok);
+        await Assert.That(same).IsEqualTo(1);
+        await Assert.That(log).IsEquivalentTo(["range compare range"]);
+    }
+
+    /// <summary>Verifies that every window answers on the thread that the thread source names, and that its elements keep that thread.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task EveryWindowKeepsTheThreadThatAnsweredItsRequest()
+    {
+        FakeUiaServices services = new();
+        InlineUiaThread first = new();
+        InlineUiaThread second = new();
+        var current = first;
+        var bridge = new UiaBridge(services, first) { ThreadSource = () => current };
+        FakeUiaElement child = new();
+        FakeUiaElement firstRoot = new();
+        FakeUiaElement secondRoot = new();
+        firstRoot.Neighbours[NavigateDirection.FirstChild] = child;
+        secondRoot.Neighbours[NavigateDirection.FirstChild] = new FakeUiaElement();
+        _ = bridge.ReturnRawElementProvider(Window, 0, (nint)UiaConstants.RootObjectId, firstRoot);
+        current = second;
+        _ = bridge.ReturnRawElementProvider(Window + 1, 0, (nint)UiaConstants.RootObjectId, secondRoot);
+        var firstElement = services.Answers[0].Provider;
+        var secondElement = services.Answers[1].Provider;
+        var (firstBefore, secondBefore) = (first.Calls, second.Calls);
+        await Assert.That(UiaCalls.Get(firstElement, OptionsMethod, out int _)).IsEqualTo(OleConstants.Ok);
+        await Assert.That((first.Calls, second.Calls)).IsEqualTo((firstBefore + 1, secondBefore));
+        await Assert.That(UiaCalls.Get(secondElement, OptionsMethod, out int _)).IsEqualTo(OleConstants.Ok);
+        await Assert.That((first.Calls, second.Calls)).IsEqualTo((firstBefore + 1, secondBefore + 1));
+        var firstFragment = UiaCalls.Query(firstElement, UiaElementVtables.FragmentIid);
+        await Assert.That(UiaCalls.GetWith(firstFragment, 0, (int)NavigateDirection.FirstChild, out nint childFragment)).IsEqualTo(OleConstants.Ok);
+        var childElement = UiaCalls.Query(childFragment, UiaElementVtables.SimpleIid);
+        (firstBefore, secondBefore) = (first.Calls, second.Calls);
+        await Assert.That(UiaCalls.Get(childElement, OptionsMethod, out int _)).IsEqualTo(OleConstants.Ok);
+        await Assert.That((first.Calls - firstBefore, second.Calls - secondBefore)).IsEqualTo((1, 0));
+    }
+
+    /// <summary>Verifies that an event raised on another window thread wraps the provider for that thread.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task EventsWrapProvidersForTheThreadThatRaisesThem()
+    {
+        FakeUiaServices services = new();
+        InlineUiaThread first = new();
+        InlineUiaThread second = new();
+        var current = second;
+        var bridge = new UiaBridge(services, first) { ThreadSource = () => current };
+        FakeUiaElement provider = new();
+        var held = bridge.ViewOf(second).Wrap(provider).Acquire(UiaElementVtables.SimpleIid);
+        bridge.RaiseAutomationEvent(InvokePatternIdentifiers.InvokedEvent, provider, new(InvokePatternIdentifiers.InvokedEvent));
+        var element = services.Providers[0];
+        await Assert.That(element).IsEqualTo(held);
+        var (firstBefore, secondBefore) = (first.Calls, second.Calls);
+        await Assert.That(UiaCalls.Get(element, OptionsMethod, out int _)).IsEqualTo(OleConstants.Ok);
+        await Assert.That((first.Calls - firstBefore, second.Calls - secondBefore)).IsEqualTo((0, 1));
+        await Assert.That(services.Calls).IsEquivalentTo([$"event {InvokePatternIdentifiers.InvokedEvent.Id}"]);
+    }
+
     /// <summary>Creates a bridge over fake services.</summary>
     /// <returns>The bridge and the services.</returns>
     private static (UiaBridge Bridge, FakeUiaServices Services) Create()

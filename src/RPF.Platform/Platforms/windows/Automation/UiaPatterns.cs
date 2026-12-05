@@ -4,6 +4,7 @@
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationCore/MS/internal/Automation/ElementProxy.cs.
 
 using System.Windows.Automation;
+using RPF.Platform.Windows.Interop;
 
 namespace RPF.Platform.Windows;
 
@@ -11,7 +12,7 @@ namespace RPF.Platform.Windows;
 internal static class UiaPatterns
 {
     /// <summary>The pattern wrappers by pattern identifier.</summary>
-    private static readonly Dictionary<int, Func<UiaBridge, object?, UiaComObject?>> Factories = new(16)
+    private static readonly Dictionary<int, Func<UiaBridge, object?, UiaComObject?>> Factories = new(32)
     {
         [InvokePatternIdentifiers.Pattern.Id] = UiaInvokePattern.Create,
         [SelectionPatternIdentifiers.Pattern.Id] = UiaSelectionPattern.Create,
@@ -28,6 +29,13 @@ internal static class UiaPatterns
         [TogglePatternIdentifiers.Pattern.Id] = UiaTogglePattern.Create,
         [TransformPatternIdentifiers.Pattern.Id] = UiaTransformPattern.Create,
         [ScrollItemPatternIdentifiers.Pattern.Id] = UiaScrollItemPattern.Create,
+        [TextPatternIdentifiers.Pattern.Id] = UiaTextPattern.Create,
+        [UiaConstants.Text2PatternId] = UiaTextPattern.Create,
+        [DockPatternIdentifiers.Pattern.Id] = UiaDockPattern.Create,
+        [MultipleViewPatternIdentifiers.Pattern.Id] = UiaMultipleViewPattern.Create,
+        [VirtualizedItemPatternIdentifiers.Pattern.Id] = UiaVirtualizedItemPattern.Create,
+        [ItemContainerPatternIdentifiers.Pattern.Id] = UiaItemContainerPattern.Create,
+        [SynchronizedInputPatternIdentifiers.Pattern.Id] = UiaSynchronizedInputPattern.Create,
     };
 
     /// <summary>Wraps the provider of a pattern.</summary>

@@ -27,6 +27,28 @@ internal static unsafe class UiaValueConverter
         }
     }
 
+    /// <summary>Writes the value of a text attribute into a variant; the caller clears the variant with <see cref="IUiaServices.ClearVariant"/>.</summary>
+    /// <remarks>The mixed value of a range and the not supported value are the reserved objects of UI Automation, which stand for them in a <c>VT_UNKNOWN</c> variant.</remarks>
+    /// <param name="bridge">The bridge, which supplies the services and the native objects of providers.</param>
+    /// <param name="value">The value, which may be <see cref="TextPatternIdentifiers.MixedAttributeValue"/> or <see cref="AutomationElementIdentifiers.NotSupported"/>.</param>
+    /// <param name="variant">Receives the variant.</param>
+    internal static void WriteAttribute(UiaBridge bridge, object? value, UiaVariant* variant)
+    {
+        *variant = default;
+        if (ReferenceEquals(value, TextPatternIdentifiers.MixedAttributeValue))
+        {
+            WriteReserved(variant, bridge.Services.GetReservedMixedValue(out var mixed), mixed);
+        }
+        else if (ReferenceEquals(value, AutomationElementIdentifiers.NotSupported))
+        {
+            WriteReserved(variant, bridge.Services.GetReservedNotSupportedValue(out var unsupported), unsupported);
+        }
+        else
+        {
+            Write(bridge, value, variant);
+        }
+    }
+
     /// <summary>Reads a variant into a managed value.</summary>
     /// <param name="services">The operating system services.</param>
     /// <param name="variant">The variant.</param>
@@ -66,6 +88,18 @@ internal static unsafe class UiaValueConverter
         new ReadOnlySpan<T>(data, length).CopyTo(values);
         services.UnaccessVector(array);
         return values;
+    }
+
+    /// <summary>Writes a reserved object of UI Automation into a variant.</summary>
+    /// <param name="variant">Receives the variant; it stays empty when the core could not supply the object.</param>
+    /// <param name="result">The <c>HRESULT</c> of the call that supplied the object.</param>
+    /// <param name="pointer">The <c>IUnknown</c> pointer of the object, which the variant owns.</param>
+    private static void WriteReserved(UiaVariant* variant, int result, nint pointer)
+    {
+        if (result >= 0 && pointer != 0)
+        {
+            _ = Set(variant, UiaConstants.VtUnknown, pointer);
+        }
     }
 
     /// <summary>Writes a value that fits in the union of a variant.</summary>

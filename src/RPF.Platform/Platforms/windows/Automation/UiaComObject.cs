@@ -86,6 +86,12 @@ internal sealed unsafe class UiaComObject
     internal static UiaComObject? From(nint self) =>
         self == 0 ? null : GCHandle.FromIntPtr(((nint*)self)[HandleIndex]).Target as UiaComObject;
 
+    /// <summary>Tells whether an interface pointer belongs to an object of this class, as opposed to a native object of another component.</summary>
+    /// <param name="self">The interface pointer.</param>
+    /// <returns><see langword="true"/> when the function table of the interface is one of ours: every table shares the <c>QueryInterface</c> thunk of this class.</returns>
+    internal static bool IsOwned(nint self) =>
+        self != 0 && (*(nint**)self)[ComCallable.QueryInterfaceSlot] == (nint)(delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)&QueryInterface;
+
     /// <summary>Finds the typed target behind an interface pointer.</summary>
     /// <typeparam name="T">The type of the target.</typeparam>
     /// <param name="self">The interface pointer.</param>

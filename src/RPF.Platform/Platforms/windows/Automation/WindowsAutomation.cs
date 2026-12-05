@@ -16,16 +16,24 @@ internal static class WindowsAutomation
     /// <summary>Gets the installed bridge, or null when UI Automation is not installed.</summary>
     internal static UiaBridge? Bridge => Volatile.Read(ref _bridge);
 
-    /// <summary>Installs the bridge over the UI Automation core of Windows, for the providers of the calling thread.</summary>
-    internal static void Install() => Install(Win32UiaServices.Instance, new DispatcherUiaThread(Dispatcher.CurrentDispatcher));
+    /// <summary>Installs the bridge over the UI Automation core of Windows. The providers of each window belong to the dispatcher of the thread that handles the requests of the window.</summary>
+    internal static void Install() =>
+        Install(Win32UiaServices.Instance, DispatcherUiaThread.For(Dispatcher.CurrentDispatcher), static () => DispatcherUiaThread.For(Dispatcher.CurrentDispatcher));
 
-    /// <summary>Installs a bridge and makes it the core of <see cref="System.Windows.Automation.Provider.AutomationInteropProvider"/>.</summary>
+    /// <summary>Installs a bridge and makes it the core of <see cref="System.Windows.Automation.Provider.AutomationInteropProvider"/>, with one thread for every provider.</summary>
     /// <param name="services">The operating system services.</param>
     /// <param name="thread">The thread that owns the providers.</param>
     /// <returns>The bridge.</returns>
-    internal static UiaBridge Install(IUiaServices services, IUiaThread thread)
+    internal static UiaBridge Install(IUiaServices services, IUiaThread thread) => Install(services, thread, null);
+
+    /// <summary>Installs a bridge and makes it the core of <see cref="System.Windows.Automation.Provider.AutomationInteropProvider"/>.</summary>
+    /// <param name="services">The operating system services.</param>
+    /// <param name="thread">The thread that owns the providers that no thread source claims.</param>
+    /// <param name="threadSource">Finds the thread of the window that the caller works for, or null when every provider belongs to <paramref name="thread"/>.</param>
+    /// <returns>The bridge.</returns>
+    internal static UiaBridge Install(IUiaServices services, IUiaThread thread, Func<IUiaThread>? threadSource)
     {
-        UiaBridge bridge = new(services, thread);
+        UiaBridge bridge = new(services, thread) { ThreadSource = threadSource };
         Volatile.Write(ref _bridge, bridge);
         AutomationInteropCore.Install(bridge);
         return bridge;

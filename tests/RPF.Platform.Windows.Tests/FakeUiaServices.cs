@@ -22,6 +22,12 @@ internal sealed unsafe class FakeUiaServices : IUiaServices
     /// <summary>The size of a double or a pointer element.</summary>
     private const int WideSize = 8;
 
+    /// <summary>The reserved object that stands for a mixed attribute value.</summary>
+    private readonly UiaComObject _mixed = FakeReservedValue.Create();
+
+    /// <summary>The reserved object that stands for an attribute that is not supported.</summary>
+    private readonly UiaComObject _unsupported = FakeReservedValue.Create();
+
     /// <summary>The live strings, by address.</summary>
     private readonly HashSet<nint> _strings = [];
 
@@ -45,6 +51,15 @@ internal sealed unsafe class FakeUiaServices : IUiaServices
 
     /// <summary>Gets the window requests that the bridge answered: the window, the two parameters and the interface pointer, to which a reference was added.</summary>
     internal List<(nint Window, nuint Word, nint Long, nint Provider)> Answers { get; } = [];
+
+    /// <summary>Gets the text ranges of the active text position events, to which a reference was added.</summary>
+    internal List<nint> ActiveRanges { get; } = [];
+
+    /// <summary>Gets the interface pointer that stands for a mixed attribute value; each read adds a reference.</summary>
+    internal nint MixedValue => _mixed.Acquire(OleConstants.IUnknown);
+
+    /// <summary>Gets the interface pointer that stands for an attribute that is not supported; each read adds a reference.</summary>
+    internal nint UnsupportedValue => _unsupported.Acquire(OleConstants.IUnknown);
 
     /// <summary>Gets or sets a value indicating whether a client listens.</summary>
     internal bool Listening { get; set; } = true;
@@ -130,6 +145,34 @@ internal sealed unsafe class FakeUiaServices : IUiaServices
     {
         Providers.Add(provider);
         Calls.Add($"notification {kind} {processing} {ReadString(displayString)} {ReadString(activityId)}");
+        return OleConstants.Ok;
+    }
+
+    /// <inheritdoc/>
+    public int RaiseActiveTextPositionChangedEvent(nint provider, nint range)
+    {
+        Providers.Add(provider);
+        if (range != 0)
+        {
+            _ = ComClient.AddRef(range);
+        }
+
+        ActiveRanges.Add(range);
+        Calls.Add("active text position");
+        return OleConstants.Ok;
+    }
+
+    /// <inheritdoc/>
+    public int GetReservedMixedValue(out nint value)
+    {
+        value = _mixed.Acquire(OleConstants.IUnknown);
+        return OleConstants.Ok;
+    }
+
+    /// <inheritdoc/>
+    public int GetReservedNotSupportedValue(out nint value)
+    {
+        value = _unsupported.Acquire(OleConstants.IUnknown);
         return OleConstants.Ok;
     }
 

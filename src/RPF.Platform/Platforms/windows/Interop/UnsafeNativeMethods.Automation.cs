@@ -49,6 +49,16 @@ internal static unsafe partial class UnsafeNativeMethods
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     internal static partial int UiaRaiseAutomationPropertyChangedEvent(nint provider, int propertyId, UiaVariant oldValue, UiaVariant newValue);
 
+    /// <summary>Raises a property changed event on 32-bit Windows, where each <c>VARIANT</c> that is passed by value is 16 bytes on the stack.</summary>
+    /// <param name="provider">The <c>IRawElementProviderSimple</c> interface pointer.</param>
+    /// <param name="propertyId">The property identifier.</param>
+    /// <param name="oldValue">The previous value.</param>
+    /// <param name="newValue">The new value.</param>
+    /// <returns>The <c>HRESULT</c>.</returns>
+    [LibraryImport("UIAutomationCore.dll", EntryPoint = "UiaRaiseAutomationPropertyChangedEvent")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    internal static partial int UiaRaiseAutomationPropertyChangedEventInline(nint provider, int propertyId, UiaVariantInline oldValue, UiaVariantInline newValue);
+
     /// <summary>Raises a structure changed event.</summary>
     /// <param name="provider">The <c>IRawElementProviderSimple</c> interface pointer.</param>
     /// <param name="changeType">The <c>StructureChangeType</c>.</param>
@@ -85,6 +95,20 @@ internal static unsafe partial class UnsafeNativeMethods
     [LibraryImport("UIAutomationCore.dll", EntryPoint = "UiaDisconnectProvider")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     internal static partial int UiaDisconnectProvider(nint provider);
+
+    /// <summary>Gets the value that a text range reports for an attribute whose value differs within the range.</summary>
+    /// <param name="value">Receives the <c>IUnknown</c> pointer of the value.</param>
+    /// <returns>The <c>HRESULT</c>.</returns>
+    [LibraryImport("UIAutomationCore.dll", EntryPoint = "UiaGetReservedMixedAttributeValue")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    internal static partial int UiaGetReservedMixedAttributeValue(nint* value);
+
+    /// <summary>Gets the value that a text range reports for an attribute that it does not support.</summary>
+    /// <param name="value">Receives the <c>IUnknown</c> pointer of the value.</param>
+    /// <returns>The <c>HRESULT</c>.</returns>
+    [LibraryImport("UIAutomationCore.dll", EntryPoint = "UiaGetReservedNotSupportedValue")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    internal static partial int UiaGetReservedNotSupportedValue(nint* value);
 
     /// <summary>Allocates a <c>BSTR</c> with a copy of a string.</summary>
     /// <param name="text">The characters, ending with a null character.</param>

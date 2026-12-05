@@ -12,6 +12,12 @@ internal sealed unsafe class Win32UiaServices : IUiaServices
     /// <summary>The first dimension of an array, which counts from one.</summary>
     private const uint FirstDimension = 1;
 
+    /// <summary>The name of the export that raises the active text position changed event; older versions of Windows do not have it.</summary>
+    private const string ActiveTextPositionExport = "UiaRaiseActiveTextPositionChangedEvent";
+
+    /// <summary>The address of <c>UiaRaiseActiveTextPositionChangedEvent</c>, or zero when the operating system does not export it.</summary>
+    private static readonly nint ActiveTextPositionFunction = FindActiveTextPositionFunction();
+
     /// <inheritdoc/>
     public bool ClientsAreListening => UnsafeNativeMethods.UiaClientsAreListening() != 0;
 
@@ -36,7 +42,9 @@ internal sealed unsafe class Win32UiaServices : IUiaServices
 
     /// <inheritdoc/>
     public int RaisePropertyChangedEvent(nint provider, int propertyId, UiaVariant oldValue, UiaVariant newValue) =>
-        UnsafeNativeMethods.UiaRaiseAutomationPropertyChangedEvent(provider, propertyId, oldValue, newValue);
+        sizeof(nint) == UiaConstants.X86PointerSize
+            ? UnsafeNativeMethods.UiaRaiseAutomationPropertyChangedEventInline(provider, propertyId, UiaVariantInline.Narrow(oldValue), UiaVariantInline.Narrow(newValue))
+            : UnsafeNativeMethods.UiaRaiseAutomationPropertyChangedEvent(provider, propertyId, oldValue, newValue);
 
     /// <inheritdoc/>
     public int RaiseStructureChangedEvent(nint provider, int changeType, ReadOnlySpan<int> runtimeId)
@@ -54,6 +62,30 @@ internal sealed unsafe class Win32UiaServices : IUiaServices
     /// <inheritdoc/>
     public int RaiseNotificationEvent(nint provider, int kind, int processing, nint displayString, nint activityId) =>
         UnsafeNativeMethods.UiaRaiseNotificationEvent(provider, kind, processing, displayString, activityId);
+
+    /// <inheritdoc/>
+    public int RaiseActiveTextPositionChangedEvent(nint provider, nint range) =>
+        ActiveTextPositionFunction == 0
+            ? OleConstants.NotImplemented
+            : ((delegate* unmanaged[Stdcall]<nint, nint, int>)ActiveTextPositionFunction)(provider, range);
+
+    /// <inheritdoc/>
+    public int GetReservedMixedValue(out nint value)
+    {
+        nint found = 0;
+        var result = UnsafeNativeMethods.UiaGetReservedMixedAttributeValue(&found);
+        value = found;
+        return result;
+    }
+
+    /// <inheritdoc/>
+    public int GetReservedNotSupportedValue(out nint value)
+    {
+        nint found = 0;
+        var result = UnsafeNativeMethods.UiaGetReservedNotSupportedValue(&found);
+        value = found;
+        return result;
+    }
 
     /// <inheritdoc/>
     public int DisconnectProvider(nint provider) => UnsafeNativeMethods.UiaDisconnectProvider(provider);
@@ -125,4 +157,9 @@ internal sealed unsafe class Win32UiaServices : IUiaServices
         scale = dpi == 0 ? 1 : dpi / UiaConstants.UnitsPerInch;
         return true;
     }
+
+    /// <summary>Looks up <c>UiaRaiseActiveTextPositionChangedEvent</c> by name, because older versions of Windows do not export it.</summary>
+    /// <returns>The address, or zero.</returns>
+    private static nint FindActiveTextPositionFunction() =>
+        NativeLibrary.TryLoad("UIAutomationCore.dll", out var library) && NativeLibrary.TryGetExport(library, ActiveTextPositionExport, out var address) ? address : 0;
 }

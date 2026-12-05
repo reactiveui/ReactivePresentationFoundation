@@ -216,5 +216,5 @@ internal static unsafe class UiaCalls
     /// <param name="self">The interface pointer.</param>
     /// <param name="method">The method index, counted after <c>IUnknown</c>.</param>
     /// <returns>The function pointer.</returns>
-    private static nint Slot(nint self, int method) => (*(nint**)self)[ComCallable.UnknownSlots + method];
+    internal static nint Slot(nint self, int method) => (*(nint**)self)[ComCallable.UnknownSlots + method];
 }

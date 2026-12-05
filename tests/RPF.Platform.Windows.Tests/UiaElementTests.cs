@@ -50,6 +50,9 @@ public sealed class UiaElementTests
     /// <summary>The index of <c>AdviseEventRemoved</c> in <c>IRawElementProviderAdviseEvents</c>.</summary>
     private const int AdviseRemovedMethod = 1;
 
+    /// <summary>The index of <c>GetOverrideProviderForHwnd</c> in <c>IRawElementProviderHwndOverride</c>, after the four methods of <c>IRawElementProviderSimple</c>.</summary>
+    private const int OverrideMethod = 4;
+
     /// <summary>The window handle that the tests use.</summary>
     private const nint Window = 0x4321;
 
@@ -301,6 +304,27 @@ public sealed class UiaElementTests
         services.FreeArray(properties);
     }
 
+    /// <summary>Verifies that only a provider that implements the window override interface answers it, and that the call reaches the provider with the window.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task HwndOverrideIsOfferedByOverrideProvidersOnly()
+    {
+        var (bridge, _, _) = Create();
+        FakeUiaElement replacement = new();
+        OverrideProvider provider = new(replacement);
+        var plain = bridge.Wrap(new PlainProvider()).Acquire(UiaElementVtables.SimpleIid);
+        var native = bridge.Wrap(provider).Acquire(UiaElementVtables.OverrideIid);
+        await Assert.That(UiaCalls.Query(plain, UiaElementVtables.OverrideIid)).IsEqualTo((nint)0);
+        await Assert.That(UiaCalls.Get(native, OptionsMethod, out int options)).IsEqualTo(OleConstants.Ok);
+        await Assert.That(options).IsEqualTo((int)ProviderOptions.ServerSideProvider);
+        await Assert.That(UiaTextCalls.GetWithPointer(native, OverrideMethod, Window, out nint found)).IsEqualTo(OleConstants.Ok);
+        await Assert.That(found).IsEqualTo(bridge.Wrap(replacement).Acquire(UiaElementVtables.SimpleIid));
+        provider.Replacement = null;
+        await Assert.That(UiaTextCalls.GetWithPointer(native, OverrideMethod, Window, out nint none)).IsEqualTo(OleConstants.Ok);
+        await Assert.That(none).IsEqualTo((nint)0);
+        await Assert.That(provider.Windows).IsEquivalentTo([Window, Window]);
+    }
+
     /// <summary>Creates a bridge over fake services with an origin and a scale.</summary>
     /// <returns>The bridge, the services and the thread.</returns>
     private static (UiaBridge Bridge, FakeUiaServices Services, InlineUiaThread Thread) Create()
@@ -321,6 +345,36 @@ public sealed class UiaElementTests
         var value = UiaValueConverter.Read(services, variant);
         services.ClearVariant(&variant);
         return value;
+    }
+
+    /// <summary>A provider that replaces the provider of a child window.</summary>
+    /// <param name="replacement">The provider that the override returns.</param>
+    private sealed class OverrideProvider(IRawElementProviderSimple? replacement) : IRawElementProviderHwndOverride
+    {
+        /// <inheritdoc/>
+        public ProviderOptions ProviderOptions => ProviderOptions.ServerSideProvider;
+
+        /// <inheritdoc/>
+        public IRawElementProviderSimple HostRawElementProvider => null!;
+
+        /// <summary>Gets or sets the provider that the override returns.</summary>
+        internal IRawElementProviderSimple? Replacement { get; set; } = replacement;
+
+        /// <summary>Gets the windows that were asked about.</summary>
+        internal List<nint> Windows { get; } = [];
+
+        /// <inheritdoc/>
+        public object GetPatternProvider(int patternId) => null!;
+
+        /// <inheritdoc/>
+        public object GetPropertyValue(int propertyId) => GetPatternProvider(propertyId);
+
+        /// <inheritdoc/>
+        public IRawElementProviderSimple GetOverrideProviderForHwnd(IntPtr hwnd)
+        {
+            Windows.Add(hwnd);
+            return Replacement!;
+        }
     }
 
     /// <summary>A provider that is only a simple element.</summary>

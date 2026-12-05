@@ -60,4 +60,10 @@ internal static class UiaConstants
 
     /// <summary>The number of device-independent units per inch.</summary>
     internal const double UnitsPerInch = 96.0;
+
+    /// <summary>The size of a pointer on 32-bit Windows, where a <c>VARIANT</c> that is passed by value is pushed on the stack.</summary>
+    internal const int X86PointerSize = 4;
+
+    /// <summary>The identifier of the Text pattern 2, which the Text pattern object of the bridge answers as well.</summary>
+    internal const int Text2PatternId = 10_024;
 }

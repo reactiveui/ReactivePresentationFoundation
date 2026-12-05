@@ -15,6 +15,12 @@ internal sealed unsafe partial class UiaBridge
     /// <inheritdoc/>
     public void RaiseAutomationEvent(AutomationEvent eventId, IRawElementProviderSimple provider, AutomationEventArgs e)
     {
+        if (BelongsToOtherThread(out var view))
+        {
+            view.RaiseAutomationEvent(eventId, provider, e);
+            return;
+        }
+
         var pointer = Pointer(provider, UiaElementVtables.SimpleIid);
         if (pointer == 0)
         {
@@ -31,7 +37,11 @@ internal sealed unsafe partial class UiaBridge
             {
                 RaiseNotification(pointer, notification);
             }
-            else if (e is not ActiveTextPositionChangedEventArgs)
+            else if (e is ActiveTextPositionChangedEventArgs textPosition)
+            {
+                RaiseActiveTextPosition(pointer, textPosition);
+            }
+            else
             {
                 _ = Services.RaiseAutomationEvent(pointer, eventId.Id);
             }
@@ -45,6 +55,12 @@ internal sealed unsafe partial class UiaBridge
     /// <inheritdoc/>
     public void RaiseAutomationPropertyChangedEvent(IRawElementProviderSimple element, AutomationPropertyChangedEventArgs e)
     {
+        if (BelongsToOtherThread(out var view))
+        {
+            view.RaiseAutomationPropertyChangedEvent(element, e);
+            return;
+        }
+
         var pointer = Pointer(element, UiaElementVtables.SimpleIid);
         if (pointer == 0)
         {
@@ -70,6 +86,12 @@ internal sealed unsafe partial class UiaBridge
     /// <inheritdoc/>
     public void RaiseStructureChangedEvent(IRawElementProviderSimple provider, StructureChangedEventArgs e)
     {
+        if (BelongsToOtherThread(out var view))
+        {
+            view.RaiseStructureChangedEvent(provider, e);
+            return;
+        }
+
         var pointer = Pointer(provider, UiaElementVtables.SimpleIid);
         if (pointer == 0)
         {
@@ -89,14 +111,22 @@ internal sealed unsafe partial class UiaBridge
     /// <summary>Creates a <c>SAFEARRAY</c> of integers.</summary>
     /// <param name="values">The integers, or null.</param>
     /// <returns>The array, which the receiver frees, or zero for null.</returns>
-    internal nint IntArray(int[]? values)
+    internal nint IntArray(int[]? values) => NumberArray(UiaConstants.VtInt, values);
+
+    /// <summary>Creates a <c>SAFEARRAY</c> of numbers.</summary>
+    /// <typeparam name="T">The type of the numbers.</typeparam>
+    /// <param name="type">The <c>VT_</c> type of the numbers.</param>
+    /// <param name="values">The numbers, or null.</param>
+    /// <returns>The array, which the receiver frees, or zero for null.</returns>
+    internal nint NumberArray<T>(ushort type, T[]? values)
+        where T : unmanaged
     {
         if (values is null)
         {
             return 0;
         }
 
-        var array = Services.CreateVector(UiaConstants.VtInt, values.Length);
+        var array = Services.CreateVector(type, values.Length);
         if (array == 0)
         {
             return 0;
@@ -158,6 +188,34 @@ internal sealed unsafe partial class UiaBridge
         }
 
         return value;
+    }
+
+    /// <summary>Tells whether the caller works for a window on another thread than the thread of this bridge.</summary>
+    /// <param name="view">Receives the bridge of the thread of the caller.</param>
+    /// <returns><see langword="true"/> when the caller's bridge is not this one.</returns>
+    private bool BelongsToOtherThread(out UiaBridge view)
+    {
+        view = ForCurrentThread();
+        return !ReferenceEquals(view, this);
+    }
+
+    /// <summary>Raises the event that the active text position changed.</summary>
+    /// <param name="pointer">The interface pointer of the provider.</param>
+    /// <param name="args">The event data, whose range may be null for the whole text.</param>
+    private void RaiseActiveTextPosition(nint pointer, ActiveTextPositionChangedEventArgs args)
+    {
+        var range = RangePointer(args.TextRange);
+        try
+        {
+            _ = Services.RaiseActiveTextPositionChangedEvent(pointer, range);
+        }
+        finally
+        {
+            if (range != 0)
+            {
+                _ = ComClient.Release(range);
+            }
+        }
     }
 
     /// <summary>Raises a notification event.</summary>

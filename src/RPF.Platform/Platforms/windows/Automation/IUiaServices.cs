@@ -63,6 +63,22 @@ internal unsafe interface IUiaServices
     /// <returns>The <c>HRESULT</c>.</returns>
     int RaiseNotificationEvent(nint provider, int kind, int processing, nint displayString, nint activityId);
 
+    /// <summary>Raises the event that the active text position of a text control changed.</summary>
+    /// <param name="provider">The interface pointer of the provider of the text control.</param>
+    /// <param name="range">The <c>ITextRangeProvider</c> pointer of the range where the position changed, or zero for the whole text.</param>
+    /// <returns>The <c>HRESULT</c>; <c>E_NOTIMPL</c> when the operating system has no such event.</returns>
+    int RaiseActiveTextPositionChangedEvent(nint provider, nint range);
+
+    /// <summary>Gets the value that a text range reports for an attribute whose value differs within the range.</summary>
+    /// <param name="value">Receives the <c>IUnknown</c> pointer of the value, which the caller releases.</param>
+    /// <returns>The <c>HRESULT</c>.</returns>
+    int GetReservedMixedValue(out nint value);
+
+    /// <summary>Gets the value that a text range reports for an attribute that it does not support.</summary>
+    /// <param name="value">Receives the <c>IUnknown</c> pointer of the value, which the caller releases.</param>
+    /// <returns>The <c>HRESULT</c>.</returns>
+    int GetReservedNotSupportedValue(out nint value);
+
     /// <summary>Tells the core that a provider is gone.</summary>
     /// <param name="provider">The interface pointer of the provider.</param>
     /// <returns>The <c>HRESULT</c>.</returns>

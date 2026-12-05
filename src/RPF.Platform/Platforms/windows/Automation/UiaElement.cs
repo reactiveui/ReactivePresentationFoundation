@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationCore/MS/internal/Automation/ElementProxy.cs.
 
+using System.Windows.Automation;
 using System.Windows.Automation.Provider;
 using RPF.Platform.Windows.Interop;
 
@@ -36,9 +37,15 @@ internal sealed unsafe class UiaElement(UiaBridge bridge, IRawElementProviderSim
     /// <returns>The interface pointer, which the receiver releases, or zero when the pattern is not supported.</returns>
     internal nint ReadPattern(int patternId)
     {
-        var pattern = UiaPatterns.Create(Bridge, patternId, Provider.GetPatternProvider(patternId));
+        var pattern = UiaPatterns.Create(Bridge, patternId, Provider.GetPatternProvider(patternId == UiaConstants.Text2PatternId ? TextPatternIdentifiers.Pattern.Id : patternId));
         return pattern?.Acquire(OleConstants.IUnknown) ?? 0;
     }
+
+    /// <summary>Gets the provider that replaces the provider of a child window.</summary>
+    /// <param name="window">The handle of the child window.</param>
+    /// <returns>The <c>IRawElementProviderSimple</c> pointer, which the receiver releases, or zero when the provider is not an override provider or has none for the window.</returns>
+    internal nint ReadOverride(nint window) =>
+        Provider is IRawElementProviderHwndOverride hwndOverride ? Bridge.Pointer(hwndOverride.GetOverrideProviderForHwnd(window), UiaElementVtables.SimpleIid) : 0;
 
     /// <summary>Gets the value of a property as a variant, which the receiver clears.</summary>
     /// <param name="propertyId">The property identifier.</param>

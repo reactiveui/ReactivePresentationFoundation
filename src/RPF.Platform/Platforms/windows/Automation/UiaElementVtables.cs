@@ -24,6 +24,9 @@ internal static unsafe class UiaElementVtables
     /// <summary>The interface id of <c>IRawElementProviderAdviseEvents</c>.</summary>
     internal static readonly Guid AdviseIid = new("a407b27b-0f6d-4427-9292-473c7bf93258");
 
+    /// <summary>The interface id of <c>IRawElementProviderHwndOverride</c>.</summary>
+    internal static readonly Guid OverrideIid = new("1d5df27c-8947-4425-b8d9-79787bb460b8");
+
     /// <summary>The number of methods of <c>IRawElementProviderSimple</c>.</summary>
     private const int SimpleMethods = 4;
 
@@ -36,6 +39,9 @@ internal static unsafe class UiaElementVtables
     /// <summary>The number of methods of <c>IRawElementProviderAdviseEvents</c>.</summary>
     private const int AdviseMethods = 2;
 
+    /// <summary>The number of methods of <c>IRawElementProviderHwndOverride</c>: the four of <c>IRawElementProviderSimple</c> and its own.</summary>
+    private const int OverrideMethods = 5;
+
     /// <summary>The function table of <c>IRawElementProviderSimple</c>.</summary>
     private static readonly nint* SimpleVtable = BuildSimple();
 
@@ -47,6 +53,9 @@ internal static unsafe class UiaElementVtables
 
     /// <summary>The function table of <c>IRawElementProviderAdviseEvents</c>.</summary>
     private static readonly nint* AdviseVtable = BuildAdvise();
+
+    /// <summary>The function table of <c>IRawElementProviderHwndOverride</c>.</summary>
+    private static readonly nint* OverrideVtable = BuildOverride();
 
     /// <summary>Creates the native object of a provider with the interfaces that the provider supports.</summary>
     /// <param name="bridge">The bridge that owns the object.</param>
@@ -65,6 +74,11 @@ internal static unsafe class UiaElementVtables
         {
             interfaces.Add((RootIid, (nint)RootVtable));
             interfaces.Add((AdviseIid, (nint)AdviseVtable));
+        }
+
+        if (provider is IRawElementProviderHwndOverride)
+        {
+            interfaces.Add((OverrideIid, (nint)OverrideVtable));
         }
 
         return new(new UiaElement(bridge, provider), [.. interfaces]);
@@ -116,6 +130,20 @@ internal static unsafe class UiaElementVtables
         return builder.Table;
     }
 
+    /// <summary>Builds the function table of <c>IRawElementProviderHwndOverride</c>, which starts with the methods of <c>IRawElementProviderSimple</c>.</summary>
+    /// <returns>The table.</returns>
+    private static nint* BuildOverride()
+    {
+        UiaVtableBuilder builder = new(OverrideMethods);
+        for (var method = 0; method < SimpleMethods; method++)
+        {
+            builder.Add(SimpleVtable[ComCallable.UnknownSlots + method]);
+        }
+
+        builder.Add((nint)(delegate* unmanaged[Stdcall]<nint, nint, nint*, int>)&GetOverrideProviderForHwnd);
+        return builder.Table;
+    }
+
     /// <summary>The <c>IRawElementProviderSimple::get_ProviderOptions</c> call.</summary>
     /// <param name="self">The interface pointer.</param>
     /// <param name="result">Receives the options.</param>
@@ -149,6 +177,15 @@ internal static unsafe class UiaElementVtables
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
     private static int GetHostRawElementProvider(nint self, nint* result) =>
         UiaThunk.Get<UiaElement, nint>(self, result, static t => t.ReadHost());
+
+    /// <summary>The <c>IRawElementProviderHwndOverride::GetOverrideProviderForHwnd</c> call.</summary>
+    /// <param name="self">The interface pointer.</param>
+    /// <param name="window">The handle of the child window.</param>
+    /// <param name="result">Receives the provider that replaces the provider of the window, or zero.</param>
+    /// <returns>The <c>HRESULT</c>.</returns>
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
+    private static int GetOverrideProviderForHwnd(nint self, nint window, nint* result) =>
+        UiaThunk.GetWith<UiaElement, nint, nint>(self, window, result, static (t, handle) => t.ReadOverride(handle));
 
     /// <summary>The <c>IRawElementProviderFragment::Navigate</c> call.</summary>
     /// <param name="self">The interface pointer.</param>

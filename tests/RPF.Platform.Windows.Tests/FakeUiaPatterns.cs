@@ -9,7 +9,8 @@ namespace RPF.Platform.Windows.Tests;
 
 /// <summary>A pattern provider that implements every pattern interface that the bridge wraps, and records the calls.</summary>
 internal sealed class FakeUiaPatterns : IInvokeProvider, IToggleProvider, IValueProvider, IRangeValueProvider, ISelectionProvider, ISelectionItemProvider,
-    IExpandCollapseProvider, IScrollProvider, IScrollItemProvider, ITableProvider, ITableItemProvider, IWindowProvider, ITransformProvider
+    IExpandCollapseProvider, IScrollProvider, IScrollItemProvider, ITableProvider, ITableItemProvider, IWindowProvider, ITransformProvider, IDockProvider,
+    IMultipleViewProvider, IVirtualizedItemProvider, IItemContainerProvider, ISynchronizedInputProvider
 {
     /// <summary>The current value of the range.</summary>
     public const double RangeCurrent = 2.5;
@@ -55,6 +56,12 @@ internal sealed class FakeUiaPatterns : IInvokeProvider, IToggleProvider, IValue
 
     /// <summary>The column span of the item.</summary>
     public const int ColumnsSpanned = 7;
+
+    /// <summary>The identifier of the current view.</summary>
+    public const int CurrentViewId = 3;
+
+    /// <summary>The identifier of the other view.</summary>
+    public const int OtherViewId = 8;
 
     /// <inheritdoc/>
     public ToggleState ToggleState { get; set; } = ToggleState.Indeterminate;
@@ -164,7 +171,13 @@ internal sealed class FakeUiaPatterns : IInvokeProvider, IToggleProvider, IValue
     /// <inheritdoc/>
     public bool CanRotate => true;
 
-    /// <summary>Gets the log of the calls.</summary>
+    /// <inheritdoc/>
+    public DockPosition DockPosition => DockPosition.Right;
+
+    /// <inheritdoc/>
+    public int CurrentView => CurrentViewId;
+
+        /// <summary>Gets the log of the calls.</summary>
     internal List<string> Log { get; } = [];
 
     /// <summary>Gets or sets the element that the element-valued members return.</summary>
@@ -249,4 +262,32 @@ internal sealed class FakeUiaPatterns : IInvokeProvider, IToggleProvider, IValue
 
     /// <inheritdoc/>
     public void Rotate(double degrees) => Log.Add($"rotate {degrees}");
+
+    /// <inheritdoc/>
+    public void SetDockPosition(DockPosition dockPosition) => Log.Add($"dock {dockPosition}");
+
+    /// <inheritdoc/>
+    public string GetViewName(int viewId) => viewId == CurrentViewId ? "current" : null!;
+
+    /// <inheritdoc/>
+    public void SetCurrentView(int viewId) => Log.Add($"view {viewId}");
+
+    /// <inheritdoc/>
+    public int[] GetSupportedViews() => [CurrentViewId, OtherViewId];
+
+    /// <inheritdoc/>
+    public void Realize() => Log.Add("realize");
+
+    /// <inheritdoc/>
+    public IRawElementProviderSimple FindItemByProperty(IRawElementProviderSimple startAfter, int propertyId, object value)
+    {
+        Log.Add($"find {startAfter is not null} {propertyId} {value}");
+        return Element!;
+    }
+
+    /// <inheritdoc/>
+    public void StartListening(SynchronizedInputType inputType) => Log.Add($"listen {inputType}");
+
+    /// <inheritdoc/>
+    public void Cancel() => Log.Add("cancel");
 }

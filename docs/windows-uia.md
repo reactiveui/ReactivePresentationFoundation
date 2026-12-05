@@ -16,9 +16,34 @@ Providers are exposed through hand-written COM vtables, in the same style as the
 
 - `UiaComObject` is one native object with one native block per interface and one shared reference count. `QueryInterface` answers the interfaces the provider supports.
 - Element objects (`UiaElementVtables`) implement `IRawElementProviderSimple`, plus `IRawElementProviderFragment` for fragments, and `IRawElementProviderFragmentRoot` and `IRawElementProviderAdviseEvents` for fragment roots. Property identifiers are mapped to the UI Automation property ids; values are written as `VARIANT`s by `UiaValueConverter`.
-- Pattern objects (`Patterns/Uia*Pattern.cs`) wrap Invoke, Toggle, Value, RangeValue, Selection, SelectionItem, ExpandCollapse, Scroll, ScrollItem, Grid, GridItem, Table, TableItem, Window and Transform. `UiaPatterns` maps a pattern id to its wrapper. Providers that implement the pattern interfaces explicitly, such as the ComboBox, MenuItem and ProgressBar peers, are wrapped through the provider interfaces.
+- Pattern objects (`Patterns/Uia*Pattern.cs`) wrap Invoke, Toggle, Value, RangeValue, Selection, SelectionItem, ExpandCollapse, Scroll, ScrollItem, Grid, GridItem, Table, TableItem, Window, Transform, Dock, MultipleView, VirtualizedItem, ItemContainer, SynchronizedInput and Text. `UiaPatterns` maps a pattern id to its wrapper. Providers that implement the pattern interfaces explicitly, such as the ComboBox, MenuItem and ProgressBar peers, are wrapped through the provider interfaces.
 - Exceptions of a provider become HRESULTs: `ElementNotAvailableException` 0x80040201, `ElementNotEnabledException` 0x80040200, `NotSupportedException` 0x80040204, `InvalidOperationException` 0x80131509, `ArgumentException` E_INVALIDARG, anything else E_FAIL.
 - Native providers (from `UiaHostProviderFromHwnd`) are wrapped by `UiaNativeProvider`, which gives managed code the simple provider members.
+
+## Text
+
+`UiaTextPattern` answers `ITextProvider` and `ITextProvider2` on one object, and pattern ids 10014 (Text) and 10024 (Text2) both reach the managed `ITextProvider`. `UiaTextRangePattern` answers `ITextRangeProvider` and `ITextRangeProvider2` for every managed `ITextRangeProvider` that the bridge hands out; the managed side is `UiaTextRange`.
+
+- Ranges that a client passes back (`Compare`, `CompareEndpoints`, `MoveEndpointByRange`) are unwrapped to the managed ranges. A pointer that is not a text range of this bridge gives `E_INVALIDARG`.
+- `GetBoundingRectangles` returns a `SAFEARRAY` of doubles in screen pixels (left, top, width and height of each rectangle). `GetSelection`, `GetVisibleRanges` and `GetChildren` return `SAFEARRAY`s of interface pointers.
+- `GetAttributeValue` writes `TextPatternIdentifiers.MixedAttributeValue` as the object of `UiaGetReservedMixedAttributeValue` and `AutomationElementIdentifiers.NotSupported` as the object of `UiaGetReservedNotSupportedValue`, both as `VT_UNKNOWN`.
+- WPF has no managed counterpart for `ITextProvider2` and `ITextRangeProvider2`, so the following are RPF decisions and not WPF behavior. `GetCaretRange` reports the empty range at the start of the first selected range, and no caret when nothing is selected. `RangeFromAnnotation` and `ShowContextMenu` return `UIA_E_NOTSUPPORTED`.
+- `FindAttribute` and `FindItemByProperty` read the value as an integer, boolean, double, string or an array of integers or doubles; other types arrive as null.
+- The managed side has no text edit event, so `UiaRaiseTextEditTextChangedEvent` is not raised.
+
+## Other patterns and the window override
+
+- `IDockProvider`, `IMultipleViewProvider`, `IVirtualizedItemProvider`, `IItemContainerProvider` and `ISynchronizedInputProvider` are wrapped one to one.
+- An element whose provider implements `IRawElementProviderHwndOverride` also answers that interface, and `GetOverrideProviderForHwnd` returns the native object of the replacement provider, or null.
+- `ActiveTextPositionChanged` events call `UiaRaiseActiveTextPositionChangedEvent`. The function is resolved by name when the first event is raised, because older versions of `UIAutomationCore.dll` do not export it; when it is missing the event is dropped and the call reports `E_NOTIMPL`.
+
+## `VARIANT` by value on x86
+
+Two methods receive a `VARIANT` by value: `ITextRangeProvider::FindAttribute` and `IItemContainerProvider::FindItemByProperty`, and `UiaRaiseAutomationPropertyChangedEvent` takes two. A `VARIANT` is 24 bytes on x64 and ARM64, where the calling convention passes a pointer to a copy, and 16 bytes on x86, where the 16 bytes are pushed on the stack. The vtables of those two patterns therefore exist in two forms, chosen by `sizeof(nint)`: the reference form (`UiaVariant*`) and the inline form (`UiaVariantInline`, the first 16 bytes, widened to a `UiaVariant`). `UiaRaiseAutomationPropertyChangedEvent` is imported twice under the same entry point in the same way. The inline forms are exercised on Linux by calling the tables directly; the x86 calling convention itself is verified only by this reasoning.
+
+## Threads
+
+A bridge has one root thread, and `WindowsAutomation.Install` also takes a thread source that names the dispatcher of the calling window (`DispatcherUiaThread.For(Dispatcher.CurrentDispatcher)`). The thread source runs on the thread that handles a window request or raises an event. For a thread other than the root thread the bridge uses a view: a bridge that shares the tables of the root but wraps providers with that thread. Elements, patterns and ranges inherit the view of the object that created them, so every provider call of a window runs on that window's dispatcher, also with several UI threads. Without a thread source every provider uses the root thread.
 
 ## Coordinates
 
@@ -30,16 +55,13 @@ Providers report rectangles in device independent units relative to their window
 
 ## Tests
 
-The operating system calls go through `IUiaServices`, and the dispatcher through `IUiaThread`. The tests in `tests/RPF.Platform.Windows.Tests` (`UiaElementTests`, `UiaPatternTests`, `UiaBridgeTests`) replace both with fakes and call the native objects through their function tables on Linux. `tests/RPF.UIAutomationClient.Tests/AutomationInteropCoreTests.cs` covers the hook in `AutomationInteropProvider`.
+The operating system calls go through `IUiaServices`, and the dispatcher through `IUiaThread`. The tests in `tests/RPF.Platform.Windows.Tests` (`UiaElementTests`, `UiaPatternTests`, `UiaTextTests`, `UiaBridgeTests`) replace both with fakes and call the native objects through their function tables on Linux. `tests/RPF.UIAutomationClient.Tests/AutomationInteropCoreTests.cs` covers the hook in `AutomationInteropProvider`.
 
 ## Not implemented
 
-- The Text pattern, and the Dock, MultipleView, VirtualizedItem, ItemContainer and SynchronizedInput patterns, are not wrapped.
-- `IRawElementProviderHwndOverride` is not implemented, and `NativeWindowHandle` is not reported by element objects.
-- `ActiveTextPositionChanged` events are ignored.
+- `NativeWindowHandle` is not reported by element objects.
 - Patterns of native providers are not reachable from managed code.
-- `VARIANT` is passed by value to `UiaRaiseAutomationPropertyChangedEvent`; this is correct for x64 and ARM64 only, not x86.
 - Events a client asked for through `IRawElementProviderAdviseEvents` are recorded but not used to filter events.
-- The dispatcher is captured when `WindowsAutomation.Install` runs.
+- The text edit changed event, text annotations and the text range context menu have no managed source.
 
 Verified on Linux. Not verified on Windows or macOS.

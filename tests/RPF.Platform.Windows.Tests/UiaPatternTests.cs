@@ -49,6 +49,12 @@ public sealed class UiaPatternTests
     /// <summary>The second number of the geometry calls.</summary>
     private const double SecondNumber = 2.5;
 
+    /// <summary>The property of the item search.</summary>
+    private const int ItemProperty = 30_005;
+
+    /// <summary>The value of the item search.</summary>
+    private const int ItemValue = 7;
+
     /// <summary>Verifies that a pattern that the provider does not offer, or whose provider does not implement the interface, gives a null object.</summary>
     /// <returns>A task that completes when the assertions finish.</returns>
     [Test]
@@ -250,6 +256,62 @@ public sealed class UiaPatternTests
         await Assert.That((canMove, canResize, canRotate)).IsEqualTo((1, 0, 1));
     }
 
+    /// <summary>Verifies the dock, multiple view, virtualized item and synchronized input patterns.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task DockViewsRealizeAndSynchronizedInput()
+    {
+        var (bridge, element, _, patterns) = Create();
+        var dock = Pattern(element, DockPatternIdentifiers.Pattern.Id);
+        var views = Pattern(element, MultipleViewPatternIdentifiers.Pattern.Id);
+        var virtualized = Pattern(element, VirtualizedItemPatternIdentifiers.Pattern.Id);
+        var input = Pattern(element, SynchronizedInputPatternIdentifiers.Pattern.Id);
+        await Assert.That(UiaCalls.Call(dock, 0, (int)DockPosition.Top)).IsEqualTo(OleConstants.Ok);
+        await Assert.That(UiaCalls.Get(dock, 1, out int position)).IsEqualTo(OleConstants.Ok);
+        await Assert.That(UiaCalls.GetWith(views, 0, FakeUiaPatterns.CurrentViewId, out nint name)).IsEqualTo(OleConstants.Ok);
+        await Assert.That(UiaCalls.GetWith(views, 0, FakeUiaPatterns.OtherViewId, out nint noName)).IsEqualTo(OleConstants.Ok);
+        await Assert.That(UiaCalls.Call(views, 1, FakeUiaPatterns.OtherViewId)).IsEqualTo(OleConstants.Ok);
+        await Assert.That(UiaCalls.Get(views, ThirdMethod, out int current)).IsEqualTo(OleConstants.Ok);
+        await Assert.That(UiaCalls.Get(views, FourthMethod, out nint supported)).IsEqualTo(OleConstants.Ok);
+        await Assert.That(UiaCalls.Call(virtualized, 0)).IsEqualTo(OleConstants.Ok);
+        await Assert.That(UiaCalls.Call(input, 0, (int)SynchronizedInputType.MouseLeftButtonDown)).IsEqualTo(OleConstants.Ok);
+        await Assert.That(UiaCalls.Call(input, 1)).IsEqualTo(OleConstants.Ok);
+        await Assert.That(position).IsEqualTo((int)DockPosition.Right);
+        await Assert.That(System.Runtime.InteropServices.Marshal.PtrToStringBSTR(name)).IsEqualTo("current");
+        await Assert.That(noName).IsEqualTo((nint)0);
+        await Assert.That(current).IsEqualTo(FakeUiaPatterns.CurrentViewId);
+        await Assert.That(UiaCalls.ReadInts((FakeUiaServices)bridge.Services, supported)).IsEquivalentTo([FakeUiaPatterns.CurrentViewId, FakeUiaPatterns.OtherViewId]);
+        await Assert.That(patterns.Log).IsEquivalentTo(
+            [$"dock {DockPosition.Top}", $"view {FakeUiaPatterns.OtherViewId}", "realize", $"listen {SynchronizedInputType.MouseLeftButtonDown}", "cancel"]);
+        System.Runtime.InteropServices.Marshal.FreeBSTR(name);
+    }
+
+    /// <summary>Verifies that the item container finds an item with the variant passed by reference and with the 16 bytes that 32-bit Windows pushes.</summary>
+    /// <param name="inlineVariant">Whether the object uses the table of 32-bit Windows.</param>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ItemContainerFindsItems(bool inlineVariant)
+    {
+        var (bridge, _, provider, patterns) = Create();
+        FakeUiaElement item = new();
+        patterns.Element = item;
+        var container = UiaItemContainerPattern.Create(bridge, patterns, inlineVariant)!.Acquire(UiaItemContainerPattern.Iid);
+        var expected = bridge.Wrap(item).Acquire(UiaElementVtables.SimpleIid);
+        var start = bridge.Wrap(provider).Acquire(UiaElementVtables.SimpleIid);
+        UiaVariant variant = new() { Type = UiaConstants.VtInt, Value = ItemValue };
+        var first = inlineVariant
+            ? UiaTextCalls.FindItemInline(container, 0, 0, ItemProperty, UiaVariantInline.Narrow(variant), out nint found)
+            : UiaTextCalls.FindItem(container, 0, 0, ItemProperty, variant, out found);
+        var second = inlineVariant
+            ? UiaTextCalls.FindItemInline(container, 0, start, ItemProperty, UiaVariantInline.Narrow(variant), out nint next)
+            : UiaTextCalls.FindItem(container, 0, start, ItemProperty, variant, out next);
+        await Assert.That((first, second)).IsEqualTo((OleConstants.Ok, OleConstants.Ok));
+        await Assert.That((found, next)).IsEqualTo((expected, expected));
+        await Assert.That(patterns.Log).IsEquivalentTo([$"find False {ItemProperty} {ItemValue}", $"find True {ItemProperty} {ItemValue}"]);
+    }
+
     /// <summary>Creates a bridge, an element whose provider offers every pattern and the pattern provider.</summary>
     /// <returns>The bridge, the element interface pointer, the element provider and the pattern provider.</returns>
     private static (UiaBridge Bridge, nint Element, FakeUiaElement Provider, FakeUiaPatterns Patterns) Create()
@@ -283,6 +345,11 @@ public sealed class UiaPatternTests
             TableItemPatternIdentifiers.Pattern,
             WindowPatternIdentifiers.Pattern,
             TransformPatternIdentifiers.Pattern,
+            DockPatternIdentifiers.Pattern,
+            MultipleViewPatternIdentifiers.Pattern,
+            VirtualizedItemPatternIdentifiers.Pattern,
+            SynchronizedInputPatternIdentifiers.Pattern,
+            ItemContainerPatternIdentifiers.Pattern,
         ];
         foreach (var pattern in all)
         {
