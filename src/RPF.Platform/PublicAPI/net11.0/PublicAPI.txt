@@ -60,6 +60,8 @@ namespace RPF.Platform
         bool RPF.Presentation.INativeChildWindowHost.TryGetChildSize(nint child, out int width, out int height) { }
         void RPF.Presentation.INativeDragSource.Cancel() { }
         bool RPF.Presentation.INativeDragSource.TryBegin(System.Windows.IDataObject data, System.Windows.DragDropEffects allowedEffects, RPF.Presentation.INativeDragProgress progress) { }
+        bool RPF.Presentation.IPopupWindowHost.TryGetCursorSize(out System.Windows.Size size, out System.Windows.Point hotSpot) { }
+        bool RPF.Presentation.IPopupWindowHost.TryGetMonitor(System.Windows.Rect area, out System.Windows.Rect monitor, out System.Windows.Rect workArea) { }
         void RPF.Presentation.ITextInputWindowHost.ResetTextInput() { }
         void RPF.Presentation.ITextInputWindowHost.SetTextInputCursorRectangle(System.Windows.Rect caret) { }
         void RPF.Presentation.ITextInputWindowHost.SetTextInputEnabled(bool enabled, RPF.Presentation.TextInputPurpose purpose) { }

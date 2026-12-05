@@ -30,11 +30,44 @@ internal sealed class TestWindowHost(Window window) : IPopupWindowHost
     /// <inheritdoc/>
     public Rect WorkArea => new(0, 0, DesktopSize, DesktopSize);
 
+    /// <summary>Gets the monitors of the desktop with their bounds and work areas; a window takes the monitors of the nearest owner that has some, and none means the host knows no monitors.</summary>
+    internal List<(Rect Bounds, Rect WorkArea)> Monitors { get; } = [];
+
     /// <summary>Gets the window the host presents.</summary>
     internal Window Window { get; } = window;
 
     /// <summary>Gets the bounds the popup was last given on the desktop; empty for a window that is no popup.</summary>
     internal Rect PopupBounds { get; private set; } = Rect.Empty;
+
+    /// <inheritdoc/>
+    public bool TryGetMonitor(Rect area, out Rect monitor, out Rect workArea)
+    {
+        monitor = default;
+        workArea = default;
+        for (var current = Window; current is not null; current = current.Owner)
+        {
+            if (RibbonTestSetup.Hosts.Find(current)?.Monitors is not { Count: > 0 } monitors)
+            {
+                continue;
+            }
+
+            var found = monitors[0];
+            foreach (var candidate in monitors)
+            {
+                if (candidate.Bounds.Contains(area.TopLeft))
+                {
+                    found = candidate;
+                    break;
+                }
+            }
+
+            monitor = found.Bounds;
+            workArea = found.WorkArea;
+            return true;
+        }
+
+        return false;
+    }
 
     /// <inheritdoc/>
     public void ConfigurePopup(Rect bounds, bool activate) => PopupBounds = bounds;

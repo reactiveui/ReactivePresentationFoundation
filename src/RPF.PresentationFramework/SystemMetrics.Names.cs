@@ -72,6 +72,7 @@ internal static partial class SystemMetrics
         SystemMetric.ListBoxSmoothScrolling => nameof(SystemParameters.ListBoxSmoothScrolling),
         SystemMetric.MinimizeAnimation => nameof(SystemParameters.MinimizeAnimation),
         SystemMetric.UIEffects => nameof(SystemParameters.UIEffects),
+        SystemMetric.MenuDropAlignment => nameof(SystemParameters.MenuDropAlignment),
         _ => null,
     };
 

@@ -359,6 +359,32 @@ public sealed class RibbonTabTests
             await Assert.That(hasGroupPeer).IsTrue();
     });
 
+    /// <summary>Verifies the visible bounding rectangle of a tab that is not selected is that of its header, and that of a selected tab is the one it has.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public Task TheVisibleBoundsOfATabThatIsNotSelectedAreThoseOfItsHeader() => OnFreshThread(static async () =>
+    {
+        var first = new RibbonTab { Header = Home };
+        _ = first.Items.Add(new RibbonGroup { Header = Home });
+        var second = new RibbonTab { Header = Insert };
+        using var scene = Create(first, second);
+        scene.Ribbon.SelectedIndex = 0;
+        scene.Layout();
+        var headersPeer = UIElementAutomationPeer.CreatePeerForElement(scene.Headers)!;
+        _ = headersPeer.GetChildren();
+        var selectedPeer = new RibbonTabAutomationPeer(first);
+        var otherPeer = new RibbonTabAutomationPeer(second);
+        _ = otherPeer.GetChildren();
+        var headerPeer = new RibbonTabHeaderAutomationPeer(scene.HeaderAt(1)!);
+        var method = typeof(AutomationPeer).GetMethod("GetVisibleBoundingRect", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var otherVisible = (Rect)method.Invoke(otherPeer, null)!;
+        var headerVisible = (Rect)method.Invoke(headerPeer, null)!;
+        var selectedVisible = (Rect)method.Invoke(selectedPeer, null)!;
+
+        await Assert.That(otherVisible).IsEqualTo(headerVisible);
+        await Assert.That(selectedVisible).IsEqualTo(selectedPeer.GetBoundingRectangle());
+    });
+
     /// <summary>Verifies the data peer of a tab supports selection, expanding of a minimized ribbon and scrolling into view.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]

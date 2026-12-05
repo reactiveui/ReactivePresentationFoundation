@@ -17,6 +17,9 @@ public sealed class PopupAndMenuCaptureTests
     /// <summary>The size of the popup children.</summary>
     private const double ChildSize = 50;
 
+    /// <summary>The size of the placement target of the popups: small enough to leave room for a child beside it on the screen of the test host.</summary>
+    private const double TargetSize = 20;
+
     /// <summary>The offset of a probe point inside an element.</summary>
     private const double Probe = 5;
 
@@ -285,7 +288,7 @@ public sealed class PopupAndMenuCaptureTests
     /// <returns>The owner window, the popup and its child.</returns>
     private static (Window Owner, Popup Popup, Border Child) CreatePopup(bool staysOpen)
     {
-        var content = new Border { Background = Brushes.Gray };
+        var content = new Border { Background = Brushes.Gray, Width = TargetSize, Height = TargetSize };
         var owner = new Window { Content = content };
         owner.Show();
         var child = new Border { Width = ChildSize, Height = ChildSize, Background = Brushes.Red };

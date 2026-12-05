@@ -182,7 +182,8 @@ public partial class ToolTip : ContentControl
     /// <summary>Copies presentation settings before the tooltip is attached to its independent surface.</summary>
     private void PreparePopup()
     {
-        _popup.Placement = FromKeyboard && Placement == Primitives.PlacementMode.Mouse ? Primitives.PlacementMode.Bottom : Placement;
+        _popup.Placement = Placement;
+        _popup.TreatMousePlacementAsBottom = FromKeyboard;
         _popup.PlacementTarget = PlacementTarget;
         _popup.PlacementRectangle = PlacementRectangle;
         _popup.HorizontalOffset = HorizontalOffset;

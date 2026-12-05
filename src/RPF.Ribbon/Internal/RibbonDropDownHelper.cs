@@ -54,17 +54,35 @@ internal static class RibbonDropDownHelper
     /// <summary>Gets the bounds of the screen of an element, which a popup cannot leave.</summary>
     /// <param name="targetElement">The element.</param>
     /// <param name="popup">The popup that is resized.</param>
-    /// <returns>The bounds: the work area for a menu item or a menu button, and an empty rectangle for other popups.</returns>
+    /// <returns>
+    /// The bounds: for a menu item the work area of the monitor of the element, for a menu button the whole monitor, and zeros for other popups. When the host of the window
+    /// does not know its monitors, the area it places popups in stands for both.
+    /// </returns>
     internal static Rect GetScreenBounds(FrameworkElement targetElement, Popup popup)
     {
-        // WPF restricts the popup of a menu item to the work area of its monitor, and the popup of a menu button to the whole monitor. RPF places a popup in
-        // the work area of the host of its window, which is the only screen area it knows, so that is the area for both.
-        return (targetElement, popup?.TemplatedParent) switch
+        if (targetElement is null)
         {
-            (null, _) => Rect.Empty,
-            (_, RibbonMenuItem or RibbonMenuButton) => (Window.GetWindow(targetElement)?.NativeHost as IPopupWindowHost)?.WorkArea ?? SystemParameters.WorkArea,
-            _ => default,
-        };
+            return Rect.Empty;
+        }
+
+        var parent = popup?.TemplatedParent;
+        if (parent is not (RibbonMenuItem or RibbonMenuButton))
+        {
+            return default;
+        }
+
+        if (Window.GetWindow(targetElement)?.NativeHost is not IPopupWindowHost host)
+        {
+            return SystemParameters.WorkArea;
+        }
+
+        var target = new Rect(targetElement.PointToScreen(default), targetElement.PointToScreen(new(targetElement.RenderSize.Width, targetElement.RenderSize.Height)));
+        if (!host.TryGetMonitor(target, out var monitor, out var workArea))
+        {
+            return host.WorkArea;
+        }
+
+        return parent is RibbonMenuItem ? workArea : monitor;
     }
 
     /// <summary>Clears the size and the placement a resizing gave to a drop down.</summary>

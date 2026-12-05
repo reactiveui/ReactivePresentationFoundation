@@ -140,4 +140,7 @@ public enum SystemMetric
 
     /// <summary>Whether the user interface effects, such as the animations, are on.</summary>
     UIEffects,
+
+    /// <summary>Whether menus drop down aligned to the right of their anchor, as left-handed settings of Windows ask.</summary>
+    MenuDropAlignment,
 }

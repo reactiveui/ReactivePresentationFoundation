@@ -84,6 +84,14 @@ public abstract class AutomationPeer : Threading.DispatcherObject
     /// <returns>The bounding rectangle.</returns>
     protected abstract Rect GetBoundingRectangleCore();
 
+    /// <summary>Gets the part of the bounding rectangle of the element that can be seen.</summary>
+    /// <returns>The visible bounding rectangle.</returns>
+    internal Rect GetVisibleBoundingRect() => GetVisibleBoundingRectCore();
+
+    /// <summary>Gets the part of the bounding rectangle of the element that can be seen, which is all of it unless a peer knows better.</summary>
+    /// <returns>The visible bounding rectangle.</returns>
+    internal virtual Rect GetVisibleBoundingRectCore() => GetBoundingRectangle();
+
     /// <summary>Gets the child peers of this peer.</summary>
     /// <returns>The child peers.</returns>
     public List<AutomationPeer> GetChildren()
@@ -219,7 +227,7 @@ public abstract class AutomationPeer : Threading.DispatcherObject
     /// <returns>The peer at the point, or null.</returns>
     protected virtual AutomationPeer? GetPeerFromPointCore(Point point)
     {
-        if (!GetBoundingRectangleCore().Contains(point))
+        if (!GetVisibleBoundingRect().Contains(point))
         {
             return null;
         }

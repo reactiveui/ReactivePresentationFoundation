@@ -69,6 +69,77 @@ public partial class Popup
     /// <returns>The popup that shows the window the popup is in, or null when that window is no surface of a popup.</returns>
     private static Popup? GetParentPopup(Popup popup) => FindWindow(popup)?.Parent as Popup;
 
+    /// <summary>Rounds a position to whole device pixels of the owner, as WPF rounds the position of the window.</summary>
+    /// <param name="owner">The window the popup is placed in.</param>
+    /// <param name="position">The position in the coordinates of the host.</param>
+    /// <returns>The rounded position.</returns>
+    private static Point RoundToPixels(Window owner, Point position)
+    {
+        var dpi = VisualTreeHelper.GetDpi(owner);
+        var scaleX = dpi.DpiScaleX > 0 ? dpi.DpiScaleX : 1;
+        var scaleY = dpi.DpiScaleY > 0 ? dpi.DpiScaleY : 1;
+        return new(Math.Round(position.X * scaleX, MidpointRounding.AwayFromZero) / scaleX, Math.Round(position.Y * scaleY, MidpointRounding.AwayFromZero) / scaleY);
+    }
+
+    /// <summary>Finds the rectangle of the cursor image below and to the right of its hot spot, with a margin of one unit above and below.</summary>
+    /// <param name="pointer">The position of the pointer.</param>
+    /// <param name="geometry">The owner's desktop geometry, which knows the size of the cursor.</param>
+    /// <returns>The rectangle.</returns>
+    private static Rect GetCursorRectangle(Point pointer, RPF.Presentation.IPopupWindowHost geometry)
+    {
+        var size = new Size(DefaultCursorSize, DefaultCursorSize);
+        var hotSpot = default(Point);
+        if (geometry.TryGetCursorSize(out var found, out var foundHotSpot))
+        {
+            size = found;
+            hotSpot = foundHotSpot;
+        }
+
+        return new(pointer.X, pointer.Y - CursorMargin, Math.Max(0, size.Width - hotSpot.X), Math.Max(0, size.Height - hotSpot.Y + CursorMargin + CursorMargin));
+    }
+
+    /// <summary>Moves the points of a child by the render transform of the child, which moves its corners inside the surface.</summary>
+    /// <param name="points">The points of the child.</param>
+    /// <param name="child">The child.</param>
+    /// <param name="local">The size of the child before the root transform of the surface, which stands for its render size before its first arrange.</param>
+    /// <returns>The moved points.</returns>
+    private static PopupInterestPoints ApplyRenderTransform(in PopupInterestPoints points, UIElement child, Size local)
+    {
+        var render = GetRenderMatrix(child, child.RenderSize is { Width: > 0, Height: > 0 } rendered ? rendered : local);
+        return render.IsIdentity ? points : points.Map(new MatrixTransform(render), default);
+    }
+
+    /// <summary>Moves the points of a child by the root transform of the surface, which scales or turns everything inside it; the surface takes the bounding box of the result.</summary>
+    /// <param name="points">The points of the child.</param>
+    /// <param name="local">The size of the child before the transform.</param>
+    /// <param name="matrix">The transform of the root of the surface.</param>
+    /// <returns>The moved points.</returns>
+    private static PopupInterestPoints ApplyRootMatrix(in PopupInterestPoints points, Size local, Matrix matrix)
+    {
+        var bounds = Rect.Transform(new(local), matrix);
+        matrix.Translate(-bounds.X, -bounds.Y);
+        return points.Map(new MatrixTransform(matrix), default);
+    }
+
+    /// <summary>Gets the matrix a render transform applies around its origin.</summary>
+    /// <param name="element">The element with the render transform.</param>
+    /// <param name="size">The size of the element.</param>
+    /// <returns>The matrix; the identity when there is no render transform.</returns>
+    private static Matrix GetRenderMatrix(UIElement element, Size size)
+    {
+        if (element.RenderTransform is not { } transform || transform.Value.IsIdentity)
+        {
+            return Matrix.Identity;
+        }
+
+        var origin = element.RenderTransformOrigin;
+        var matrix = Matrix.Identity;
+        matrix.Translate(-origin.X * size.Width, -origin.Y * size.Height);
+        matrix *= transform.Value;
+        matrix.Translate(origin.X * size.Width, origin.Y * size.Height);
+        return matrix;
+    }
+
     /// <summary>Tells whether the popup is placed relative to a target of its own tree.</summary>
     /// <param name="mode">The placement mode.</param>
     /// <param name="reference">The placement target or the element the popup sits in.</param>
@@ -149,28 +220,61 @@ public partial class Popup
         return MeasuredSize;
     }
 
-    /// <summary>Measures the child and finds the rectangle of the surface in the coordinates of the host.</summary>
+    /// <summary>
+    /// Finds the screen and the target, and measures the child against the screen. The first measure applies the template of the child, whose triggers can change
+    /// the placement of the popup, so the screen and the target are found again until they stay as they are.
+    /// </summary>
     /// <param name="geometry">The owner's desktop geometry.</param>
-    private void CalculateBounds(RPF.Presentation.IPopupWindowHost geometry)
+    /// <param name="constrained">Whether the host places surfaces in screen coordinates, so that the screen limits the size.</param>
+    /// <returns>The placement mode, the points of the target, the screen and the size of the surface.</returns>
+    private PopupSurfaceFit FitToScreen(RPF.Presentation.IPopupWindowHost geometry, bool constrained)
     {
-        var constrained = geometry.CoordinateSpace != RPF.Presentation.PopupCoordinateSpace.OwnerClient;
-        var area = constrained ? geometry.WorkArea : default;
-        if (constrained && !IsUsableWorkArea(area))
+        PopupSurfaceFit fit = default;
+        for (var pass = 0; pass < MeasurePassLimit; pass++)
         {
-            throw new InvalidOperationException(EmptyWorkAreaMessage);
+            var mode = PlacementInternal;
+            var reference = GetPlacementReference();
+            var target = GetTargetInterestPoints(mode, reference, geometry);
+            var area = constrained ? GetScreenBounds(geometry, target) : default;
+            if (constrained && !IsUsableWorkArea(area))
+            {
+                throw new InvalidOperationException(EmptyWorkAreaMessage);
+            }
+
+            var limit = constrained ? area.Size : new Size(PopupPlacement.MaximumDimension, PopupPlacement.MaximumDimension);
+            UpdateRootTransform();
+            var desired = MeasureAgainst(limit);
+            var size = new Size(Math.Clamp(desired.Width, 1, limit.Width), Math.Clamp(desired.Height, 1, limit.Height));
+            fit = new(mode, reference, target, area, size);
+            if (mode == PlacementInternal && target == GetTargetInterestPoints(mode, reference, geometry))
+            {
+                break;
+            }
         }
 
-        var limit = constrained ? area.Size : new Size(PopupPlacement.MaximumDimension, PopupPlacement.MaximumDimension);
-        var desired = MeasureAgainst(limit);
-        var size = new Size(Math.Clamp(desired.Width, 1, limit.Width), Math.Clamp(desired.Height, 1, limit.Height));
-        var mode = Placement;
-        var reference = GetPlacementReference();
-        var target = GetTargetInterestPoints(mode, reference, geometry);
+        return fit;
+    }
+
+    /// <summary>Measures the child and finds the rectangle of the surface in the coordinates of the host.</summary>
+    /// <param name="owner">The window the popup is placed in.</param>
+    /// <returns>False when the popup was closed while it was placed, by its custom placement callback; true otherwise.</returns>
+    private bool CalculateBounds(Window owner)
+    {
+        var geometry = (RPF.Presentation.IPopupWindowHost)owner.NativeHost!;
+        var constrained = geometry.CoordinateSpace != RPF.Presentation.PopupCoordinateSpace.OwnerClient;
+        var (mode, reference, target, area, size) = FitToScreen(geometry, constrained);
         var options = GetPlacementOptions();
         var custom = mode == PlacementMode.Custom ? GetCustomPlacements(size, target.GetBounds().Size) : null;
+        if (_window is null)
+        {
+            // The callback closed the popup.
+            return false;
+        }
+
         var request = new PopupPlacementRequest(mode, target, GetChildInterestPoints(mode, reference, size), size, constrained ? area : null, options, custom, _lastPosition);
         var result = PopupPlacement.Place(request);
-        _lastPosition = result.Position;
+        var position = RoundToPixels(owner, result.Position);
+        _lastPosition = position;
         _animateFromRight = result.AnimateFromRight;
         _animateFromBottom = result.AnimateFromBottom;
         if (result.DropOpposite != DropOpposite)
@@ -178,7 +282,8 @@ public partial class Popup
             DropOpposite = result.DropOpposite;
         }
 
-        PresentationBounds = new(result.Position.X, result.Position.Y, size.Width, size.Height);
+        PresentationBounds = new(position.X, position.Y, size.Width, size.Height);
+        return true;
     }
 
     /// <summary>Reads the settings that change how the popup is placed.</summary>
@@ -229,7 +334,7 @@ public partial class Popup
             // The rectangle is already in the coordinates of the host. The pointer rectangle stays the same until the surface closes.
             if (mode is PlacementMode.Mouse or PlacementMode.MousePoint)
             {
-                rectangle = GetMouseRectangle(mode);
+                rectangle = GetMouseRectangle(mode, geometry);
             }
             else if (rectangle.IsEmpty)
             {
@@ -252,8 +357,9 @@ public partial class Popup
 
     /// <summary>Gets the rectangle of the pointer, taking the position of the pointer when the surface is first placed.</summary>
     /// <param name="mode">Mouse or mouse point placement.</param>
+    /// <param name="geometry">The owner's desktop geometry, which knows the size of the cursor.</param>
     /// <returns>The rectangle that stands for the pointer.</returns>
-    private Rect GetMouseRectangle(PlacementMode mode)
+    private Rect GetMouseRectangle(PlacementMode mode, RPF.Presentation.IPopupWindowHost geometry)
     {
         if (_mouseRectangle is { } known)
         {
@@ -262,7 +368,7 @@ public partial class Popup
 
         var pointer = RPF.Presentation.PopupPresentationRuntime.GetPointer()
             ?? throw new NotSupportedException("Mouse placement requires a pointer coordinate reported by the presentation host.");
-        var rectangle = new Rect(pointer.X, pointer.Y, 0, mode == PlacementMode.Mouse ? MouseAnchorHeight : 0);
+        var rectangle = mode == PlacementMode.Mouse ? GetCursorRectangle(pointer, geometry) : new(pointer.X, pointer.Y, 0, 0);
         _mouseRectangle = rectangle;
         return rectangle;
     }
@@ -274,7 +380,9 @@ public partial class Popup
     /// <returns>The points of the child.</returns>
     private PopupInterestPoints GetChildInterestPoints(PlacementMode mode, UIElement? reference, Size size)
     {
-        var points = PopupInterestPoints.FromRect(new(size));
+        var rooted = !_rootMatrix.IsIdentity && _popupRoot is not null;
+        var local = rooted ? _popupRoot!.WantedSize : size;
+        var points = PopupInterestPoints.FromRect(new(local));
         if (Child is not { } child)
         {
             return points;
@@ -286,14 +394,20 @@ public partial class Popup
             points = points.SwapSides();
         }
 
+        points = ApplyRenderTransform(points, child, local);
+
         // When the flow direction differs between the child and the target, the child is treated as if it were flipped.
         if (IsRelativeToReference(mode, reference) && (FlowDirection)reference!.GetValue(FlowDirectionProperty)! != (FlowDirection)child.GetValue(FlowDirectionProperty)!)
         {
             points = points.SwapSides();
         }
 
-        return points;
+        return rooted ? ApplyRootMatrix(points, local, _rootMatrix) : points;
     }
+
+    /// <summary>Tells whether the window the popup is placed in is shown.</summary>
+    /// <returns>True when there is a shown window.</returns>
+    private bool HasShownOwner() => (FindWindow(PlacementTarget ?? this) ?? Application.CurrentOrNull?.MainWindow) is { IsVisible: true };
 
     /// <summary>Places the surface again when the size the child asks for changed since it was placed.</summary>
     /// <param name="sender">The root of the surface.</param>
@@ -303,6 +417,12 @@ public partial class Popup
         // The root measures the child against the largest size of the surface whatever its window offers, so the size the child asks
         // for is read here without a measure: a measure in this handler would make the layout it reports run again.
         if (_placing || _window is null || _popupRoot is not { } root || Child is null || root.Limit == default || root.WantedSize == _placedWantedSize)
+        {
+            return;
+        }
+
+        // The target can leave its window before the popup is told; there is nothing to place the surface against then.
+        if (!HasShownOwner())
         {
             return;
         }

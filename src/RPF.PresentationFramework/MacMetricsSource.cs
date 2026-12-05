@@ -85,7 +85,8 @@ internal sealed class MacMetricsSource : ISystemMetricsSource
     /// <param name="metric">The metric.</param>
     /// <returns>True for the animations; the fade and smooth scrolling switches have no setting of their own.</returns>
     private static bool IsMotionMetric(SystemMetric metric) =>
-        metric >= SystemMetric.ClientAreaAnimation && metric is not (SystemMetric.MenuFade or SystemMetric.ToolTipFade or SystemMetric.SelectionFade or SystemMetric.ListBoxSmoothScrolling);
+        metric is >= SystemMetric.ClientAreaAnimation and <= SystemMetric.UIEffects
+        && metric is not (SystemMetric.MenuFade or SystemMetric.ToolTipFade or SystemMetric.SelectionFade or SystemMetric.ListBoxSmoothScrolling);
 
     /// <summary>Reads a class property of NSEvent that is a time in seconds.</summary>
     /// <param name="property">The name of the property.</param>

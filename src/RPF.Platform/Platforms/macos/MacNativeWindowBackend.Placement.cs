@@ -5,8 +5,24 @@
 namespace RPF.Platform.MacOS;
 
 /// <summary>Provides the hidden creation, position, show and icon services of the Cocoa backend.</summary>
-internal sealed partial class MacNativeWindowBackend : IHiddenNativeWindowBackend, INativeWindowShowBackend, INativeWindowPlacementBackend, INativeWindowIconBackend, INativeWindowResizeBackend
+internal sealed partial class MacNativeWindowBackend : IHiddenNativeWindowBackend, INativeWindowShowBackend, INativeWindowPlacementBackend, INativeWindowIconBackend,
+    INativeWindowResizeBackend, INativePopupGeometryBackend
 {
+    /// <inheritdoc />
+    public bool TryGetMonitor(ulong handle, Rect area, out NativeMonitor monitor)
+    {
+        monitor = default;
+        return _windows.ContainsKey(handle) && NativeMonitorLookup.TryFind(MacWindow.GetMonitors(), area, out monitor);
+    }
+
+    /// <inheritdoc />
+    public bool TryGetCursorSize(ulong handle, out Size size, out Point hotSpot)
+    {
+        size = default;
+        hotSpot = default;
+        return _windows.ContainsKey(handle) && MacWindow.TryGetCursorSize(out size, out hotSpot);
+    }
+
     /// <inheritdoc />
     public ulong CreateHidden(ReadOnlySpan<byte> title, uint width, uint height)
     {

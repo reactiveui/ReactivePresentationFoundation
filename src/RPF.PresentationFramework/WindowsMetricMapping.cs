@@ -186,6 +186,7 @@ internal static class WindowsMetricMapping
         SystemMetric.MouseHoverHeight => new(WindowsMetricKind.ParameterPixels, SPI.GetMouseHoverHeight),
         SystemMetric.MenuShowDelay => new(WindowsMetricKind.ParameterInteger, SPI.GetMenuShowDelay),
         SystemMetric.CaretWidth => new(WindowsMetricKind.ParameterInteger, SPI.GetCaretWidth),
+        SystemMetric.MenuDropAlignment => new(WindowsMetricKind.ParameterBoolean, SPI.GetMenuDropAlignment),
         _ => GetAnimationCall(metric),
     };
 
@@ -288,6 +289,9 @@ internal static class WindowsMetricMapping
 
         /// <summary>The action SPI_GETKEYBOARDCUES of SystemParametersInfo.</summary>
         internal const uint GetKeyboardCues = 0x100A;
+
+        /// <summary>The action SPI_GETMENUDROPALIGNMENT of SystemParametersInfo.</summary>
+        internal const uint GetMenuDropAlignment = 0x001B;
 
         /// <summary>The action SPI_GETICONTITLELOGFONT of SystemParametersInfo.</summary>
         internal const uint GetIconTitleLogFont = 0x001F;

@@ -25,6 +25,9 @@ public sealed class PopupPlacementSearchTests
     /// <summary>The height of a child that does not fit on either side of a target in the middle of the work area.</summary>
     private const double TallChildHeight = 150;
 
+    /// <summary>The height the tall child is restricted to: the room above its target, which is more than the room below.</summary>
+    private const double TallRestrictedHeight = 95;
+
     /// <summary>The width of the deterministic work area of the test host.</summary>
     private const double WorkAreaExtent = 200;
 
@@ -55,8 +58,8 @@ public sealed class PopupPlacementSearchTests
     /// <summary>The expected left edge of a popup that is nudged against the right edge of the work area.</summary>
     private const double NudgedX = WorkAreaExtent - ChildWidth;
 
-    /// <summary>The expected left edge of the popup that is not nudged beside a target rotated by 45 degrees.</summary>
-    private const double RotatedFreeX = 165.858;
+    /// <summary>The expected left edge of the popup that is not nudged beside a target rotated by 45 degrees: 165.858, rounded to a whole device pixel as the position of every popup is.</summary>
+    private const double RotatedFreeX = 166;
 
     /// <summary>The expected top edge of the popup beside a target rotated by 45 degrees.</summary>
     private const double RotatedY = 10;
@@ -142,7 +145,7 @@ public sealed class PopupPlacementSearchTests
             null,
             static target => new Popup { PlacementTarget = target, Child = new Border { Width = ChildWidth, Height = TallChildHeight } });
 
-        await Assert.That(bounds).IsEqualTo(new(TallTargetX, 0, ChildWidth, TallChildHeight));
+        await Assert.That(bounds).IsEqualTo(new(TallTargetX, 0, ChildWidth, TallRestrictedHeight));
     }
 
     /// <summary>Verifies right placement at the right edge of the work area drops left of the target and remembers that it did.</summary>

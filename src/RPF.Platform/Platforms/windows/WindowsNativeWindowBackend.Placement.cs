@@ -5,8 +5,23 @@
 namespace RPF.Platform.Windows;
 
 /// <summary>Provides the position, show and icon services of the Win32 backend.</summary>
-internal sealed partial class WindowsNativeWindowBackend : INativeWindowPlacementBackend, INativeWindowShowBackend, INativeWindowIconBackend
+internal sealed partial class WindowsNativeWindowBackend : INativeWindowPlacementBackend, INativeWindowShowBackend, INativeWindowIconBackend, INativePopupGeometryBackend
 {
+    /// <inheritdoc />
+    public bool TryGetMonitor(ulong handle, Rect area, out NativeMonitor monitor)
+    {
+        monitor = default;
+        return _windows.TryGetValue(handle, out var window) && window.IsOpen && window.TryGetMonitor(area, out monitor);
+    }
+
+    /// <inheritdoc />
+    public bool TryGetCursorSize(ulong handle, out Size size, out Point hotSpot)
+    {
+        size = default;
+        hotSpot = default;
+        return _windows.TryGetValue(handle, out var window) && window.IsOpen && window.TryGetCursorSize(out size, out hotSpot);
+    }
+
     /// <inheritdoc />
     public bool TryGetBounds(ulong handle, out NativeWindowBounds bounds)
     {

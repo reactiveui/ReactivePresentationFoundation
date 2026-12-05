@@ -39,6 +39,16 @@ internal static partial class PopupPlacement
     internal static bool IsAbsolute(PlacementMode placement) =>
         placement is PlacementMode.MousePoint or PlacementMode.Mouse or PlacementMode.AbsolutePoint or PlacementMode.Absolute;
 
+    /// <summary>Gets the axis a popup placed by a mode is nudged along, across which its size is limited to the room beside the target.</summary>
+    /// <param name="placement">The placement mode.</param>
+    /// <returns>The axis; none for the modes that cover the target or sit at a point.</returns>
+    internal static PopupPrimaryAxis GetPrimaryAxis(PlacementMode placement) => placement switch
+    {
+        PlacementMode.Right or PlacementMode.Left => PopupPrimaryAxis.Vertical,
+        PlacementMode.Bottom or PlacementMode.Top or PlacementMode.RelativePoint or PlacementMode.AbsolutePoint => PopupPrimaryAxis.Horizontal,
+        _ => PopupPrimaryAxis.None,
+    };
+
     /// <summary>Gets the ith combination of points a mode tries.</summary>
     /// <param name="placement">The placement mode.</param>
     /// <param name="index">The index of the combination.</param>

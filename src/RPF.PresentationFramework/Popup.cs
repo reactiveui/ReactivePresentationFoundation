@@ -69,8 +69,18 @@ public partial class Popup : FrameworkElement
         typeof(CustomPopupPlacementCallback),
         typeof(Popup));
 
-    /// <summary>The portable distance below the pointer for mouse-relative placement.</summary>
-    private const double MouseAnchorHeight = 16;
+    /// <summary>Identifies whether mouse placement drops below the placement rectangle instead, as it does for a tool tip a key opened.</summary>
+    internal static readonly DependencyProperty TreatMousePlacementAsBottomProperty = DependencyProperty.Register(
+        nameof(TreatMousePlacementAsBottom),
+        typeof(bool),
+        typeof(Popup),
+        new(false));
+
+    /// <summary>The width and height of the cursor, in device-independent units, when the host cannot say how large it is.</summary>
+    private const double DefaultCursorSize = 16;
+
+    /// <summary>The space above and below the cursor that popups placed at the mouse keep clear.</summary>
+    private const double CursorMargin = 1;
 
     /// <summary>The number of times the child is measured at most before its size is taken as it is.</summary>
     private const int MeasurePassLimit = 4;
@@ -150,6 +160,23 @@ public partial class Popup : FrameworkElement
     /// <summary>Gets the screen bounds used by the presentation host.</summary>
     internal Rect PresentationBounds { get; private set; }
 
+    /// <summary>Gets or sets whether mouse and mouse point placement drop below the placement rectangle, as bottom placement does.</summary>
+    internal bool TreatMousePlacementAsBottom
+    {
+        get => (bool)GetValue(TreatMousePlacementAsBottomProperty)!;
+        set => SetValue(TreatMousePlacementAsBottomProperty, value);
+    }
+
+    /// <summary>Gets the placement mode the popup is placed by, which is bottom for mouse placements that are to be treated as bottom.</summary>
+    internal PlacementMode PlacementInternal
+    {
+        get
+        {
+            var mode = Placement;
+            return mode is PlacementMode.Mouse or PlacementMode.MousePoint && TreatMousePlacementAsBottom ? PlacementMode.Bottom : mode;
+        }
+    }
+
     /// <summary>Gets the size the root of the surface asks for, which holds the child to the size properties of the popup.</summary>
     private Size MeasuredSize => Child is not null && _popupRoot is { } root ? root.DesiredSize : default;
 
@@ -209,6 +236,7 @@ public partial class Popup : FrameworkElement
     /// <param name="property">The changed property.</param>
     /// <returns>Whether the surface needs repositioning.</returns>
     private static bool IsPlacementProperty(DependencyProperty property) => property == PlacementProperty || property == PlacementTargetProperty
+        || property == TreatMousePlacementAsBottomProperty
         || property == PlacementRectangleProperty || property == HorizontalOffsetProperty || property == VerticalOffsetProperty || property == CustomPopupPlacementCallbackProperty;
 
     /// <summary>Finds the containing desktop surface for placement and ownership.</summary>
@@ -282,7 +310,6 @@ public partial class Popup : FrameworkElement
 
         ValidateChild(Child);
         var owner = GetOwner();
-        var geometry = (RPF.Presentation.IPopupWindowHost)owner.NativeHost!;
 
         // As in WPF, the root of a popup is no window: it takes no theme style of a window (no background and no border).
         var window = new Window { Topmost = true, OverridesDefaultStyle = true };
@@ -300,14 +327,18 @@ public partial class Popup : FrameworkElement
         {
             window.Owner = owner;
             window.DataContext = DataContext;
-            _popupRoot ??= new PopupRoot();
+            _popupRoot ??= new PopupRoot { Owner = this };
             _popupRoot.LayoutUpdated -= HandleRootLayoutUpdated;
             _popupRoot.LayoutUpdated += HandleRootLayoutUpdated;
             ResetPlacementState();
             SynchronizeRootSize();
             _popupRoot.Content = Child;
             window.Content = _popupRoot;
-            CalculateBounds(geometry);
+            if (!CalculateBounds(owner))
+            {
+                return;
+            }
+
             window.Width = PresentationBounds.Width;
             window.Height = PresentationBounds.Height;
             RPF.Presentation.PopupPresentationRuntime.Register(window, this);
@@ -440,7 +471,11 @@ public partial class Popup : FrameworkElement
 
         var owner = GetOwner();
         var previous = PresentationBounds;
-        CalculateBounds((RPF.Presentation.IPopupWindowHost)owner.NativeHost!);
+        if (!CalculateBounds(owner))
+        {
+            return;
+        }
+
         try
         {
             ((RPF.Presentation.IPopupWindowHost)window.NativeHost!).ConfigurePopup(PresentationBounds, false);

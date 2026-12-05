@@ -586,7 +586,7 @@ public static class SystemParameters
     public static double MenuCheckmarkWidth => MenuCheckmarkWidthDefault;
 
     /// <summary>Gets the value of MenuDropAlignment.</summary>
-    public static bool MenuDropAlignment => MenuDropAlignmentDefault;
+    public static bool MenuDropAlignment => SystemMetrics.GetBoolean(RPF.Presentation.SystemMetric.MenuDropAlignment, MenuDropAlignmentDefault);
 
     /// <summary>Gets the value of MenuFade.</summary>
     public static bool MenuFade => SystemMetrics.GetBoolean(RPF.Presentation.SystemMetric.MenuFade, MenuFadeDefault);

@@ -33,6 +33,15 @@ public class RibbonTabAutomationPeer : ItemsControlAutomationPeer
             oldValue ? ExpandCollapseState.Expanded : ExpandCollapseState.Collapsed,
             newValue ? ExpandCollapseState.Expanded : ExpandCollapseState.Collapsed);
 
+    /// <summary>Gets the visible bounding rectangle of the tab: that of its header while it is not selected, as only the header of such a tab can be seen.</summary>
+    /// <returns>The rectangle.</returns>
+    internal override Rect GetVisibleBoundingRectCore()
+    {
+        // If this is not the selected tab, return the visible bounding rectangle of just the header.
+        var headerPeer = HeaderPeer;
+        return !OwningTab.IsSelected && headerPeer is not null ? headerPeer.GetVisibleBoundingRect() : base.GetVisibleBoundingRectCore();
+    }
+
     /// <summary>Raises the event that tells the tab was selected or is no longer selected.</summary>
     internal void RaiseTabSelectionEvents()
     {

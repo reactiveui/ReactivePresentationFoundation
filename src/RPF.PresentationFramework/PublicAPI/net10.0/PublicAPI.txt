@@ -504,6 +504,8 @@ namespace RPF.Presentation
         RPF.Presentation.PopupCoordinateSpace CoordinateSpace { get; }
         System.Windows.Rect WorkArea { get; }
         void ConfigurePopup(System.Windows.Rect bounds, bool activate) { }
+        bool TryGetCursorSize(out System.Windows.Size size, out System.Windows.Point hotSpot) { }
+        bool TryGetMonitor(System.Windows.Rect area, out System.Windows.Rect monitor, out System.Windows.Rect workArea) { }
     }
     public interface IPresentationEventLoop
     {
@@ -794,6 +796,7 @@ namespace RPF.Presentation
         ListBoxSmoothScrolling = 41,
         MinimizeAnimation = 42,
         UIEffects = 43,
+        MenuDropAlignment = 44,
     }
     [System.Flags]
     public enum TextInputHints

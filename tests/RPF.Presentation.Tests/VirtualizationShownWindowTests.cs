@@ -21,6 +21,15 @@ public sealed class VirtualizationShownWindowTests
     /// <summary>The most containers a list may hold while it is laid out or after its clean-up ran: the viewport and its cache.</summary>
     private const int RealizedLimit = 100;
 
+    /// <summary>The height of the combo box, which leaves the screen of the test host room for its drop-down.</summary>
+    private const double ComboHeight = 20;
+
+    /// <summary>The width of the combo box, which is narrower than the screen of the test host.</summary>
+    private const double ComboWidth = 150;
+
+    /// <summary>The largest height of the drop-down, which fits below the combo box on the screen of the test host, so the popup does not restrict it.</summary>
+    private const double DropDownHeight = 100;
+
     /// <summary>The divisor that gives the middle of an extent.</summary>
     private const double Halves = 2;
 
@@ -202,7 +211,8 @@ public sealed class VirtualizationShownWindowTests
         await Assert.That(counts.End).IsLessThan(limit);
         await Assert.That(counts.EndFailure).IsEqualTo(string.Empty);
         await Assert.That(counts.LastRealized).IsTrue();
-        await Assert.That(Math.Abs(counts.EndOffset - (counts.Extent - counts.Viewport))).IsLessThan(OffsetTolerance);
+        await Assert.That(Math.Abs(counts.EndOffset - (counts.Extent - counts.Viewport))).IsLessThan(OffsetTolerance)
+            .Because($"the end offset {counts.EndOffset} is the extent {counts.Extent} less the viewport {counts.Viewport}");
     }
 
     /// <summary>Creates a combo box whose drop-down hosts the items in a virtualizing stack panel, which a combo box does not have by default, as WPF.</summary>
@@ -210,7 +220,16 @@ public sealed class VirtualizationShownWindowTests
     private static ComboBox CreateVirtualizingCombo()
     {
         FrameworkElementFactoryTypeRegistry.Register(typeof(VirtualizingStackPanel));
-        return new() { ItemsSource = Items, ItemsPanel = new(new(typeof(VirtualizingStackPanel))) };
+        return new()
+        {
+            ItemsSource = Items,
+            ItemsPanel = new(new(typeof(VirtualizingStackPanel))),
+            Height = ComboHeight,
+            Width = ComboWidth,
+            MaxDropDownHeight = DropDownHeight,
+            HorizontalAlignment = HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Top,
+        };
     }
 
     /// <summary>Creates the items of the lists.</summary>

@@ -277,6 +277,43 @@ public sealed class StickyNoteBehaviorTests
         await Assert.That(textArgs.FormatToApply).IsEqualTo(DataFormats.UnicodeText);
     }
 
+    /// <summary>RTF that is pasted from the clipboard into a text note becomes XAML, so the paste restrictions of the note apply to a clipboard paste, not only to a raised event.</summary>
+    /// <returns>A task representing the asynchronous assertions.</returns>
+    [Test]
+    public async Task RtfPastedFromTheClipboardIsInsertedAsXaml()
+    {
+        _ = InMemoryClipboardBackend.Install();
+        var fixture = CreateFixture(false);
+        var box = Part<RichTextBox>(fixture.Note, ContentName);
+        DataObject data = new();
+        data.SetData(DataFormats.Rtf, PastedRtf);
+        Clipboard.SetDataObject(data);
+
+        box.Paste();
+
+        await Assert.That(new TextRange(box.Document.ContentStart, box.Document.ContentEnd).Text).Contains("Pasted");
+    }
+
+    /// <summary>An image that is pasted from the clipboard into a text note is refused, so the note keeps no content.</summary>
+    /// <returns>A task representing the asynchronous assertions.</returns>
+    [Test]
+    public async Task AnImagePastedFromTheClipboardIsRefused()
+    {
+        _ = InMemoryClipboardBackend.Install();
+        var fixture = CreateFixture(false);
+        var box = Part<RichTextBox>(fixture.Note, ContentName);
+        DataObject data = new();
+        data.SetData(DataFormats.Bitmap, ImageBytes);
+        Clipboard.SetDataObject(data);
+
+        // The handler of the note was added first, so this one sees what the note decided.
+        var cancelled = false;
+        DataObject.AddPastingHandler(box, (_, e) => cancelled = e.CommandCancelled);
+        box.Paste();
+
+        await Assert.That(cancelled).IsTrue();
+    }
+
     /// <summary>A request of a note to be brought into view makes the annotated element bring the area of the note into view.</summary>
     /// <returns>A task representing the asynchronous assertions.</returns>
     [Test]

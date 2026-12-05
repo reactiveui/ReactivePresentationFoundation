@@ -28,6 +28,9 @@ public sealed class PopupTests
     /// <summary>The oversized child extent that must be bounded by the work area.</summary>
     private const double OversizedExtent = 500;
 
+    /// <summary>The share of the area of the screen a popup may fill: an oversized square child keeps the width of the screen and takes this share of its height.</summary>
+    private const double ScreenAreaShare = 0.75;
+
     /// <summary>The rightmost bounded X coordinate for the original child.</summary>
     private const double ExpectedFlippedX = WorkAreaExtent - ChildWidth;
 
@@ -278,7 +281,7 @@ public sealed class PopupTests
             return (flipped, bounded);
         });
         await Assert.That(result.flipped).IsEqualTo(new(ExpectedFlippedX, ExpectedFlippedY, ChildWidth, ChildHeight));
-        await Assert.That(result.bounded).IsEqualTo(new(0, 0, WorkAreaExtent, WorkAreaExtent));
+        await Assert.That(result.bounded).IsEqualTo(new(0, 0, WorkAreaExtent, WorkAreaExtent * ScreenAreaShare));
     }
 
     /// <summary>Verifies owner-relative placement stays unconstrained for a native compositor.</summary>
@@ -754,6 +757,12 @@ public sealed class PopupTests
             ? throw new InvalidOperationException("Owner-relative hosts do not expose desktop work areas.")
             : new(0, 0, WorkAreaExtent, WorkAreaExtent);
 
+        /// <summary>Gets the monitors the host reports, with their bounds and work areas; when there are none, the host does not know its monitors.</summary>
+        internal List<(Rect Bounds, Rect WorkArea)> Monitors { get; } = [];
+
+        /// <summary>Gets or sets the size and hot spot of the mouse cursor the host reports; null when the host does not know the cursor.</summary>
+        internal (Size Size, Point HotSpot)? Cursor { get; set; }
+
         /// <summary>Gets the requested transient rectangle.</summary>
         internal Rect PopupBounds { get; private set; }
 
@@ -771,6 +780,46 @@ public sealed class PopupTests
 
         /// <summary>Gets the caret rectangles that text controls reported.</summary>
         internal List<Rect> CaretRectangles { get; } = [];
+
+        /// <summary>Finds the monitor that holds the top left corner of an area, or else the first one.</summary>
+        /// <param name="area">The area.</param>
+        /// <param name="monitor">Receives the bounds of the monitor.</param>
+        /// <param name="workArea">Receives the work area of the monitor.</param>
+        /// <returns>Whether the host has monitors.</returns>
+        public bool TryGetMonitor(Rect area, out Rect monitor, out Rect workArea)
+        {
+            monitor = default;
+            workArea = default;
+            if (Monitors.Count == 0)
+            {
+                return false;
+            }
+
+            var found = Monitors[0];
+            foreach (var candidate in Monitors)
+            {
+                if (candidate.Bounds.Contains(area.TopLeft))
+                {
+                    found = candidate;
+                    break;
+                }
+            }
+
+            monitor = found.Bounds;
+            workArea = found.WorkArea;
+            return true;
+        }
+
+        /// <summary>Reports the cursor of the test.</summary>
+        /// <param name="size">Receives the size of the cursor.</param>
+        /// <param name="hotSpot">Receives the hot spot of the cursor.</param>
+        /// <returns>Whether the test gave the host a cursor.</returns>
+        public bool TryGetCursorSize(out Size size, out Point hotSpot)
+        {
+            size = Cursor?.Size ?? default;
+            hotSpot = Cursor?.HotSpot ?? default;
+            return Cursor is not null;
+        }
 
         /// <summary>Opens the surface or throws the requested test failure.</summary>
         public void Show()
