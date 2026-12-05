@@ -30,9 +30,9 @@ public sealed partial class SkiaVisualRenderer
             return true;
         }
 
-        using var paint = SkiaBrushPaintFactory.Create(brush, bounds);
+        using var paint = SkiaBrushPaintFactory.Acquire(brush, bounds);
         using var path = CreateGeometryPath(widened, filledFiguresOnly: false);
-        canvas.DrawPath(path, paint);
+        canvas.DrawPath(path, paint.Paint);
         return true;
     }
 }

@@ -2,9 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/MS/Internal/Ink/ClipboardProcessor.cs.
-using System.Globalization;
 using System.Runtime.InteropServices;
-using System.Text;
 using System.Windows.Ink;
 using System.Windows.Markup;
 
@@ -18,9 +16,6 @@ internal sealed class InkCanvasClipboard
 {
     /// <summary>The name of the OEM text clipboard format.</summary>
     private const string OemTextFormat = "OEMText";
-
-    /// <summary>The XAML namespace of the presentation elements.</summary>
-    private const string PresentationNamespace = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
 
     /// <summary>The formats tried when pasting, without duplicates.</summary>
     private List<InkCanvasClipboardFormat> _preferred = [InkCanvasClipboardFormat.InkSerializedFormat];
@@ -71,7 +66,7 @@ internal sealed class InkCanvasClipboard
         return InkCanvasClipboardDataFormats.InkSerialized;
     }
 
-    /// <summary>Writes a copy of every selected element as XAML inside an ink canvas element; the writer omits the children of a panel, so the wrapper is assembled as text.</summary>
+    /// <summary>Writes a copy of every selected element as XAML inside an ink canvas element, which the writer saves as one element with its children, as WPF does.</summary>
     /// <param name="dataObject">The data to write to.</param>
     /// <param name="elements">The selected elements.</param>
     /// <param name="transform">The transform that moves the selection to the origin.</param>
@@ -84,17 +79,17 @@ internal sealed class InkCanvasClipboard
             return InkCanvasClipboardDataFormats.None;
         }
 
-        StringBuilder xaml = new();
-        _ = xaml.Append(CultureInfo.InvariantCulture, $"<InkCanvas xmlns=\"{PresentationNamespace}\" Width=\"{size.Width}\" Height=\"{size.Height}\">");
+        InkCanvas wrapper = new();
         foreach (var element in elements)
         {
             var copy = CloneElement(element);
             InkCanvasSelectionGeometry.UpdateElementBounds(element, copy, transform);
-            _ = xaml.Append(XamlWriter.Save(copy));
+            _ = wrapper.Children.Add(copy);
         }
 
-        _ = xaml.Append("</InkCanvas>");
-        dataObject.SetData(DataFormats.Xaml, xaml.ToString());
+        wrapper.Width = size.Width;
+        wrapper.Height = size.Height;
+        dataObject.SetData(DataFormats.Xaml, XamlWriter.Save(wrapper));
         return InkCanvasClipboardDataFormats.Xaml;
     }
 

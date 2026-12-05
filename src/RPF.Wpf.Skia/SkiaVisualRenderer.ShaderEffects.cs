@@ -55,8 +55,8 @@ public sealed partial class SkiaVisualRenderer
         target.Scale((float)grid.ScaleX, (float)grid.ScaleY);
         target.Translate((float)(-grid.Left / grid.ScaleX), (float)(-grid.Top / grid.ScaleY));
         var area = grid.GetLocalBounds();
-        using var paint = SkiaBrushPaintFactory.Create(brush, area);
-        target.DrawRect(new((float)area.Left, (float)area.Top, (float)area.Right, (float)area.Bottom), paint);
+        using var paint = SkiaBrushPaintFactory.Acquire(brush, area);
+        target.DrawRect(new((float)area.Left, (float)area.Top, (float)area.Right, (float)area.Bottom), paint.Paint);
         return bitmap.Bytes;
     }
 

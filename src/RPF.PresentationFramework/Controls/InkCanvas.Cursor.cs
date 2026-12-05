@@ -33,14 +33,15 @@ public partial class InkCanvas
     private FlowDirection _cursorFlowDirection;
 
     /// <summary>
-    /// Makes the cursors again when a transform of the canvas or its flow direction changes, as WPF does. A transform that is animated changes on every frame, so it is left to the
-    /// check of the transform that the cursor query makes, which keeps the cursor from being made a thousand times.
+    /// Makes the cursors again when a transform of the canvas or its flow direction changes, as WPF does, including a change inside a transform that is kept, which the
+    /// transform reports as a change of the property that holds it. A transform that is animated changes on every frame, so it is left to the check of the transform that the
+    /// cursor query makes, which keeps the cursor from being made a thousand times.
     /// </summary>
     /// <param name="e">The data of the change.</param>
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
-        if (!e.IsValueChange)
+        if (!e.IsValueChange && !IsChangeInsideFreezable(e))
         {
             return;
         }
@@ -57,6 +58,11 @@ public partial class InkCanvas
             InvalidateCursors();
         }
     }
+
+    /// <summary>Determines whether a property change reports a change inside the freezable that the property holds, which is the same instance as before.</summary>
+    /// <param name="e">The data of the change.</param>
+    /// <returns><see langword="true"/> when the value was not replaced but changed inside.</returns>
+    private static bool IsChangeInsideFreezable(DependencyPropertyChangedEventArgs e) => e.NewValue is Freezable && ReferenceEquals(e.OldValue, e.NewValue);
 
     /// <summary>Determines whether a transform, or a transform in a group, has an animated property.</summary>
     /// <param name="transform">The transform, or <see langword="null"/>.</param>

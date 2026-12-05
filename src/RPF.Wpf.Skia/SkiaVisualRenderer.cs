@@ -89,8 +89,8 @@ public sealed partial class SkiaVisualRenderer
         var radiusY = GetCornerRadius(command.RadiusY, command.Rect.Height);
         if (command.Brush is not null)
         {
-            using var fill = SkiaBrushPaintFactory.Create(command.Brush, command.Rect);
-            canvas.DrawRoundRect(rect, radiusX, radiusY, fill);
+            using var fill = SkiaBrushPaintFactory.Acquire(command.Brush, command.Rect);
+            canvas.DrawRoundRect(rect, radiusX, radiusY, fill.Paint);
         }
 
         if (command.Pen is not { Brush: { } } pen)
@@ -155,8 +155,8 @@ public sealed partial class SkiaVisualRenderer
         var rectangle = new SKRect((float)bounds.X, (float)bounds.Y, (float)bounds.Right, (float)bounds.Bottom);
         if (command.Brush is not null)
         {
-            using var fill = SkiaBrushPaintFactory.Create(command.Brush, bounds);
-            DrawGeometryShape(canvas, command.Geometry, rectangle, fill);
+            using var fill = SkiaBrushPaintFactory.Acquire(command.Brush, bounds);
+            DrawGeometryShape(canvas, command.Geometry, rectangle, fill.Paint);
         }
 
         if (command.Pen is not { Brush: { } } pen)
@@ -189,9 +189,9 @@ public sealed partial class SkiaVisualRenderer
 
         if (command.Brush is not null && bounds.Width > 0 && bounds.Height > 0)
         {
-            using var fill = SkiaBrushPaintFactory.Create(command.Brush, bounds);
+            using var fill = SkiaBrushPaintFactory.Acquire(command.Brush, bounds);
             using var fillPath = CreateGeometryPath(geometry, filledFiguresOnly: true);
-            canvas.DrawPath(fillPath, fill);
+            canvas.DrawPath(fillPath, fill.Paint);
         }
 
         if (command.Pen is not { Brush: { } } pen)
@@ -472,18 +472,18 @@ public sealed partial class SkiaVisualRenderer
         if (text.IsRightToLeft != true && SkiaFontProvider.Covers(font, text.Text))
         {
             var bounds = new Rect(text.Origin.X, text.Origin.Y, font.MeasureText(text.Text), font.Spacing);
-            using var paint = SkiaBrushPaintFactory.Create(text.Foreground, bounds);
-            canvas.DrawText(text.Text, (float)text.Origin.X, (float)text.Origin.Y + font.Metrics.CapHeight, SKTextAlign.Left, font, paint);
+            using var paint = SkiaBrushPaintFactory.Acquire(text.Foreground, bounds);
+            canvas.DrawText(text.Text, (float)text.Origin.X, (float)text.Origin.Y + font.Metrics.CapHeight, SKTextAlign.Left, font, paint.Paint);
         }
         else
         {
             using var layout = SkiaTextLayout.Create(text.Text, text.FontSize, SkiaFontProvider.DefaultTypeface, new(text.IsRightToLeft, null));
             var bounds = new Rect(text.Origin.X, text.Origin.Y, layout.Width, layout.Height);
-            using var paint = SkiaBrushPaintFactory.Create(text.Foreground, bounds);
+            using var paint = SkiaBrushPaintFactory.Acquire(text.Foreground, bounds);
 
             // A right-to-left run shares the baseline of the direct path, which the left-to-right runs of its line use.
             var top = text.IsRightToLeft == true ? (float)text.Origin.Y + font.Metrics.CapHeight - layout.Ascent : (float)text.Origin.Y;
-            layout.Draw(canvas, (float)text.Origin.X, top, (float)text.FontSize, paint);
+            layout.Draw(canvas, (float)text.Origin.X, top, (float)text.FontSize, paint.Paint);
         }
     }
 
@@ -746,8 +746,8 @@ public sealed partial class SkiaVisualRenderer
         {
             using var layout = SkiaTextLayout.Create(formatted.DrawnText, formatted.Text.FontSize, formatted.Text.Typeface, formatted.Shaping);
             var bounds = new Rect(formatted.Origin.X, formatted.Origin.Y, layout.Width, layout.Height);
-            using var paint = SkiaBrushPaintFactory.Create(formatted.Text.Foreground, bounds);
-            layout.Draw(canvas, (float)formatted.Origin.X, (float)formatted.Origin.Y, (float)formatted.Text.FontSize, paint);
+            using var paint = SkiaBrushPaintFactory.Acquire(formatted.Text.Foreground, bounds);
+            layout.Draw(canvas, (float)formatted.Origin.X, (float)formatted.Origin.Y, (float)formatted.Text.FontSize, paint.Paint);
         }
         else if (command is VisualDrawCommand embedded)
         {

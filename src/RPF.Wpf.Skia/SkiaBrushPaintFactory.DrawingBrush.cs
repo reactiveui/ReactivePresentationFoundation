@@ -26,6 +26,25 @@ internal static partial class SkiaBrushPaintFactory
     /// <returns>The owned paint.</returns>
     private static SKPaint CreateDrawingBrush(DrawingBrush brush, Rect bounds) => CreateDrawingTileBrush(brush, brush.Drawing, bounds);
 
+    /// <summary>Finds the kept tile that serves a drawing brush before the drawing is validated or measured, since a frozen drawing keeps its bounds.</summary>
+    /// <param name="brush">The tile brush.</param>
+    /// <param name="drawing">The retained vector content, or null.</param>
+    /// <param name="bounds">The painted bounds.</param>
+    /// <param name="viewport">Receives the target rectangle.</param>
+    /// <returns>The kept entry, or null when the tile has to be painted.</returns>
+    private static CachedTile? FindKeptDrawingTile(TileBrush brush, Drawing? drawing, Rect bounds, out Rect viewport)
+    {
+        viewport = Rect.Empty;
+        if (drawing is null || !IsTileCacheable(brush, drawing) || !CachedTiles.TryGetValue(brush, out var cached) || !ReferenceEquals(cached.Content, drawing))
+        {
+            return null;
+        }
+
+        var viewbox = ImageBrushRect(brush.Viewbox, brush.ViewboxUnits, cached.ContentBounds);
+        viewport = ImageBrushRect(brush.Viewport, brush.ViewportUnits, bounds);
+        return UsableImageRect(viewbox) && UsableImageRect(viewport) && cached.CanServe(brush, viewbox, viewport, drawing, 0) ? cached : null;
+    }
+
     /// <summary>Shares recursion protection and tile playback for retained vector brushes.</summary>
     /// <param name="brush">The live tile brush.</param>
     /// <param name="drawing">The retained vector content.</param>
@@ -66,6 +85,11 @@ internal static partial class SkiaBrushPaintFactory
             return CreateSolid(Colors.Transparent, 1);
         }
 
+        if (FindKeptDrawingTile(brush, drawing, bounds, out var keptViewport) is { } kept)
+        {
+            return kept.GetPaint(brush, bounds, keptViewport).CreateOwnedPaint();
+        }
+
         SkiaVisualRenderer.ValidateBrushDrawing(drawing);
         var contentBounds = drawing.Bounds;
         var viewbox = ImageBrushRect(brush.Viewbox, brush.ViewboxUnits, contentBounds);
@@ -81,7 +105,7 @@ internal static partial class SkiaBrushPaintFactory
         var cacheable = IsTileCacheable(brush, drawing);
         if (cacheable && TryGetCachedTile(brush, viewbox, viewport, drawing, 0) is { } cached)
         {
-            return CreateImageBrushPaint(cached, brush, bounds, viewport);
+            return cached.GetPaint(brush, bounds, viewport).CreateOwnedPaint();
         }
 
         var pixels = (long)width * height;
@@ -124,7 +148,7 @@ internal static partial class SkiaBrushPaintFactory
 
             var kept = tile;
             tile = null;
-            CacheTile(brush, kept, viewbox, viewport, drawing, 0);
+            CacheTile(brush, kept, viewbox, viewport, drawing, 0, drawing.Bounds);
             return CreateImageBrushPaint(kept, brush, bounds, viewport);
         }
         finally

@@ -47,6 +47,18 @@ internal static partial class SkiaBrushPaintFactory
         };
     }
 
+    /// <summary>Gets a paint for one brush and target bounds that the caller only reads; a kept tile hands out its shared paint, so a draw of an unchanged cached tile allocates nothing.</summary>
+    /// <param name="brush">The live paint graph.</param>
+    /// <param name="bounds">The painted content bounds used by relative brush coordinates.</param>
+    /// <returns>The lease; dispose it after the draw.</returns>
+    internal static SkiaBrushPaintLease Acquire(Brush brush, Rect bounds)
+    {
+        ArgumentNullException.ThrowIfNull(brush);
+        return brush is TileBrush tile && FindKeptTile(tile, bounds, out var viewport) is { } kept
+            ? new(kept.GetPaint(tile, bounds, viewport).Paint, false)
+            : new(Create(brush, bounds), true);
+    }
+
     /// <summary>Creates a solid paint while applying brush opacity to source alpha.</summary>
     /// <param name="color">The source color.</param>
     /// <param name="opacity">The brush opacity.</param>

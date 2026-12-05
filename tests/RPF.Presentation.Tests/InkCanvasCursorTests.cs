@@ -202,6 +202,44 @@ public sealed class InkCanvasCursorTests
         await Assert.That(ReferenceEquals(result.lasso, Cursors.Cross)).IsTrue();
     }
 
+    /// <summary>A change inside a transform of the canvas that is not replaced gives the pen cursor of the new size.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ChangeInsideAKeptTransformGivesTheNewPenCursor()
+    {
+        var result = InkCanvasPenHarness.Run(static host =>
+        {
+            ScaleTransform scale = new(1, 1);
+            host.Canvas.RenderTransform = scale;
+            var before = Query(host.Canvas).Cursor;
+            scale.ScaleX = Zoom;
+            var after = Query(host.Canvas).Cursor;
+            return (before, after);
+        });
+        await Assert.That(result.before).IsNotNull();
+        await Assert.That(ReferenceEquals(result.before, result.after)).IsFalse();
+    }
+
+    /// <summary>A change inside a child of a transform group of the layout transform gives the pen cursor of the new size.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ChangeInsideAChildOfATransformGroupGivesTheNewPenCursor()
+    {
+        var result = InkCanvasPenHarness.Run(static host =>
+        {
+            ScaleTransform scale = new(1, 1);
+            TransformGroup group = new();
+            group.Children.Add(scale);
+            host.Canvas.LayoutTransform = group;
+            var before = Query(host.Canvas).Cursor;
+            scale.ScaleY = Zoom;
+            var after = Query(host.Canvas).Cursor;
+            return (before, after);
+        });
+        await Assert.That(result.before).IsNotNull();
+        await Assert.That(ReferenceEquals(result.before, result.after)).IsFalse();
+    }
+
     /// <summary>Asks a canvas for its cursor, as the host does when the pointer moves over it.</summary>
     /// <param name="canvas">The canvas.</param>
     /// <param name="handled">Whether an element in front already supplied a cursor.</param>

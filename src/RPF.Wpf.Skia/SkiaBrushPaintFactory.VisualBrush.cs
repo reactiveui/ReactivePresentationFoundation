@@ -33,6 +33,24 @@ internal static partial class SkiaBrushPaintFactory
         }
     }
 
+    /// <summary>Finds the kept tile that serves a visual brush while the visual is unchanged, without painting.</summary>
+    /// <param name="brush">The live visual brush.</param>
+    /// <param name="bounds">The painted bounds.</param>
+    /// <param name="viewport">Receives the target rectangle.</param>
+    /// <returns>The kept entry, or null when the tile has to be painted.</returns>
+    private static CachedTile? FindKeptVisualTile(VisualBrush brush, Rect bounds, out Rect viewport)
+    {
+        viewport = Rect.Empty;
+        if (brush.Visual is not { } visual || !IsVisualTileCacheable(brush))
+        {
+            return null;
+        }
+
+        var viewbox = ImageBrushRect(brush.Viewbox, brush.ViewboxUnits, SkiaVisualRenderer.GetBrushVisualBounds(visual));
+        viewport = ImageBrushRect(brush.Viewport, brush.ViewportUnits, bounds);
+        return UsableImageRect(viewbox) && UsableImageRect(viewport) ? TryGetCachedTile(brush, viewbox, viewport, visual, GetVisualVersion(visual)) : null;
+    }
+
     /// <summary>Maps positioned visual bounds and plays the existing visual traversal.</summary>
     /// <param name="brush">The live brush.</param>
     /// <param name="bounds">The destination bounds.</param>
@@ -56,7 +74,7 @@ internal static partial class SkiaBrushPaintFactory
         var version = cacheable ? GetVisualVersion(visual) : 0;
         if (cacheable && TryGetCachedTile(brush, viewbox, viewport, visual, version) is { } cached)
         {
-            return CreateImageBrushPaint(cached, brush, bounds, viewport);
+            return cached.GetPaint(brush, bounds, viewport).CreateOwnedPaint();
         }
 
         var resolution = Math.Min(1, MaximumTileEdge / Math.Max(viewport.Width, viewport.Height));
@@ -102,7 +120,7 @@ internal static partial class SkiaBrushPaintFactory
 
             var kept = tile;
             tile = null;
-            CacheTile(brush, kept, mapping.Viewbox, mapping.Viewport, visual, version);
+            CacheTile(brush, kept, mapping.Viewbox, mapping.Viewport, visual, version, SkiaVisualRenderer.GetBrushVisualBounds(visual));
             return CreateImageBrushPaint(kept, brush, mapping.Bounds, mapping.Viewport);
         }
         finally

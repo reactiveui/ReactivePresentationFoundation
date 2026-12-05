@@ -89,8 +89,26 @@ internal static partial class SkiaBrushPaintFactory
     /// <returns>The owned paint, or null when the tile has to be painted.</returns>
     private static SKPaint? TryCreateCachedRasterPaint(ImageBrush brush, ImageSource source, in TileMapping mapping) =>
         IsRasterTileCacheable(brush, source) && TryGetCachedTile(brush, mapping.Viewbox, mapping.Viewport, source, 0) is { } cached
-            ? CreateImageBrushPaint(cached, brush, mapping.Bounds, mapping.Viewport)
+            ? cached.GetPaint(brush, mapping.Bounds, mapping.Viewport).CreateOwnedPaint()
             : null;
+
+    /// <summary>Finds the kept tile that serves a raster image brush, without decoding or painting.</summary>
+    /// <param name="brush">The image brush.</param>
+    /// <param name="source">The nonnull bitmap source.</param>
+    /// <param name="bounds">The painted bounds.</param>
+    /// <param name="viewport">Receives the target rectangle.</param>
+    /// <returns>The kept entry, or null when the tile has to be painted.</returns>
+    private static CachedTile? FindKeptRasterTile(ImageBrush brush, ImageSource source, Rect bounds, out Rect viewport)
+    {
+        viewport = ImageBrushRect(brush.Viewport, brush.ViewportUnits, bounds);
+        if (!IsRasterBrushSource(source) || !IsRasterTileCacheable(brush, source) || source.Width <= 0 || source.Height <= 0)
+        {
+            return null;
+        }
+
+        var viewbox = ImageBrushRect(brush.Viewbox, brush.ViewboxUnits, new(0, 0, source.Width, source.Height));
+        return UsableImageRect(viewbox) && UsableImageRect(viewport) ? TryGetCachedTile(brush, viewbox, viewport, source, 0) : null;
+    }
 
     /// <summary>Paints a raster tile and creates its paint, handing the tile to the cache when it may be kept.</summary>
     /// <param name="size">The tile size in pixels.</param>
@@ -114,7 +132,7 @@ internal static partial class SkiaBrushPaintFactory
 
             var kept = tile;
             tile = null;
-            CacheTile(brush, kept, mapping.Viewbox, mapping.Viewport, source, 0);
+            CacheTile(brush, kept, mapping.Viewbox, mapping.Viewport, source, 0, new(0, 0, source.Width, source.Height));
             return CreateImageBrushPaint(kept, brush, mapping.Bounds, mapping.Viewport);
         }
         finally
@@ -188,6 +206,20 @@ internal static partial class SkiaBrushPaintFactory
     /// <returns>The owned paint.</returns>
     private static SKPaint CreateImageBrushPaint(SKBitmap tile, TileBrush brush, Rect bounds, Rect viewport)
     {
+        var key = CreatePaintKey(tile, brush, bounds, viewport);
+        using var shader = SKShader.CreateBitmap(tile, key.TileX, key.TileY);
+        using var transformed = shader.WithLocalMatrix(key.Matrix);
+        return new SKPaint { Color = SKColors.White.WithAlpha(key.Alpha), IsAntialias = key.Antialias, Shader = transformed };
+    }
+
+    /// <summary>Collects what a paint around a tile depends on.</summary>
+    /// <param name="tile">The rasterized tile.</param>
+    /// <param name="brush">The image brush.</param>
+    /// <param name="bounds">The painted bounds.</param>
+    /// <param name="viewport">The destination viewport.</param>
+    /// <returns>The shader matrix, opacity, tile modes and antialias hint.</returns>
+    private static PaintKey CreatePaintKey(SKBitmap tile, TileBrush brush, Rect bounds, Rect viewport)
+    {
         var tileX = brush.TileMode switch
         {
             System.Windows.Media.TileMode.None => SKShaderTileMode.Decal,
@@ -208,9 +240,7 @@ internal static partial class SkiaBrushPaintFactory
             TransY = (float)viewport.Y,
             Persp2 = 1,
         };
-        using var shader = SKShader.CreateBitmap(tile, tileX, tileY);
-        using var transformed = shader.WithLocalMatrix(SKMatrix.Concat(BrushMatrix(brush, bounds), placement));
-        return new SKPaint { Color = SKColors.White.WithAlpha(ToChannelByte(brush.Opacity)), IsAntialias = SkiaHintState.Antialias, Shader = transformed };
+        return new(SKMatrix.Concat(BrushMatrix(brush, bounds), placement), ToChannelByte(brush.Opacity), tileX, tileY, SkiaHintState.Antialias);
     }
 
     /// <summary>Maps relative rectangles against their content bounds.</summary>
