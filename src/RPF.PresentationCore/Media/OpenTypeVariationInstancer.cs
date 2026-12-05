@@ -8,6 +8,7 @@ namespace System.Windows.Media;
 /// <summary>Creates the static font of an instance of a variable font: the tables of the instance replace those of the default instance and the variation tables are dropped.</summary>
 /// <remarks>
 /// Outlines of TrueType variable fonts are written to new 'glyf' and 'loca' tables, with the coordinates rounded to design units.
+/// The unrounded values go to the private 'RPFI' table (see <see cref="OpenTypeInstanceData"/>), which the readers of RPF prefer.
 /// The 'CFF2' table is kept as it is: its blend operators are evaluated at the instance by the
 /// reader of the CFF2 table. The advances, bearings and font-wide metrics come from 'HVAR', 'VVAR' and 'MVAR', or from the phantom points of 'gvar' when 'HVAR' is absent.
 /// </remarks>
@@ -294,15 +295,25 @@ internal static class OpenTypeVariationInstancer
         var glyphCount = BinaryPrimitives.ReadUInt16BigEndian(maxp.AsSpan(GlyphCountField));
         var horizontal = ReadHorizontal(hhea, hmtx, glyphCount);
         var glyphs = InstanceOutlines(font, tables, normalized, horizontal, glyphCount, head, output);
-        var advances = new int[glyphCount];
-        var bearings = new int[glyphCount];
-        ComputeHorizontal(font, tables, normalized, horizontal, glyphs, advances, bearings);
-        WriteHorizontal(output, hhea, advances, bearings);
+        var exact = new double[glyphCount * OpenTypeInstanceData.FieldCount];
+        Array.Fill(exact, double.NaN);
+        ComputeHorizontal(font, tables, normalized, horizontal, glyphs, exact);
+        WriteHorizontal(output, hhea, exact);
         PatchFontValues(font, tables, normalized, output);
-        PatchVertical(font, tables, normalized, output, glyphCount);
         PatchTraits(variations, user, output, head);
-        return Assemble(BinaryPrimitives.ReadUInt32BigEndian(font[directoryOffset..]), output);
+        var signature = BinaryPrimitives.ReadUInt32BigEndian(font[directoryOffset..]);
+        var flags = ComputeVertical(font, directoryOffset, tables, normalized, output, glyphs, exact);
+        AddInstanceData(output, flags | FillBounds(glyphs, exact), exact, glyphs);
+        return Assemble(signature, output);
     }
+
+    /// <summary>Adds the private table with the exact values of the instance to the tables of the new font.</summary>
+    /// <param name="output">The tables of the new font.</param>
+    /// <param name="flags">The flags of the values that are present.</param>
+    /// <param name="exact">The exact values of each glyph.</param>
+    /// <param name="glyphs">The instanced outlines, or null.</param>
+    private static void AddInstanceData(SortedDictionary<uint, byte[]> output, uint flags, double[] exact, OpenTypeTrueTypeInstancer? glyphs) =>
+        output[OpenTypeInstanceData.Tag] = OpenTypeInstanceData.Write(flags, exact, glyphs?.ExactCoordinates ?? new double[exact.Length / OpenTypeInstanceData.FieldCount][]);
 
     /// <summary>Reads the advance and left side bearing of each glyph at the default instance.</summary>
     /// <param name="hhea">The hhea table.</param>
@@ -366,63 +377,115 @@ internal static class OpenTypeVariationInstancer
         return instance;
     }
 
-    /// <summary>Computes the advance and left side bearing of each glyph at the instance.</summary>
+    /// <summary>Computes the advance and left side bearing of each glyph at the instance, unrounded, and the rounded values of the 'hmtx' table.</summary>
     /// <param name="font">The complete font file.</param>
     /// <param name="tables">The table directory.</param>
     /// <param name="normalized">The normalized coordinates.</param>
     /// <param name="horizontal">The advance and bearing of each glyph at the default instance.</param>
     /// <param name="glyphs">The instanced outlines, or null.</param>
-    /// <param name="advances">The array that receives the advances.</param>
-    /// <param name="bearings">The array that receives the bearings.</param>
+    /// <param name="exact">The exact values of each glyph; the advance and left side bearing are set.</param>
     private static void ComputeHorizontal(
         ReadOnlySpan<byte> font,
         Dictionary<uint, OpenTypeFontMetrics.TableRange> tables,
         double[] normalized,
         (ushort Advance, short Bearing)[] horizontal,
         OpenTypeTrueTypeInstancer? glyphs,
-        int[] advances,
-        int[] bearings)
+        double[] exact)
     {
-        var hvar = tables.TryGetValue(OpenTypeVariationMetrics.HvarTag, out var range) ? OpenTypeVariationMetrics.TryRead(font.Slice(range.Offset, range.Length)) : null;
+        var hvar = tables.TryGetValue(OpenTypeVariationMetrics.HvarTag, out var range) ? OpenTypeVariationMetrics.TryRead(font.Slice(range.Offset, range.Length), false) : null;
         var scalars = hvar?.GetScalars(normalized) ?? [];
         for (var glyph = 0; glyph < horizontal.Length; glyph++)
         {
-            var advance = (double)horizontal[glyph].Advance;
-            var bearing = (double)horizontal[glyph].Bearing;
-            if (hvar is not null)
+            var (advance, bearing) = GetHorizontal(horizontal[glyph], glyph, hvar, scalars, glyphs);
+            exact[(glyph * OpenTypeInstanceData.FieldCount) + OpenTypeInstanceData.AdvanceField] = Math.Max(advance, 0);
+            exact[(glyph * OpenTypeInstanceData.FieldCount) + OpenTypeInstanceData.LeftBearingField] = bearing;
+        }
+    }
+
+    /// <summary>Gets the advance and left side bearing of a glyph at the instance.</summary>
+    /// <param name="defaults">The advance and bearing of the glyph at the default instance.</param>
+    /// <param name="glyph">The glyph index.</param>
+    /// <param name="hvar">The HVAR table, or null.</param>
+    /// <param name="scalars">The region scalars of the HVAR table.</param>
+    /// <param name="glyphs">The instanced outlines, or null.</param>
+    /// <returns>The unrounded advance and bearing.</returns>
+    private static (double Advance, double Bearing) GetHorizontal(
+        (ushort Advance, short Bearing) defaults,
+        int glyph,
+        OpenTypeVariationMetrics? hvar,
+        double[] scalars,
+        OpenTypeTrueTypeInstancer? glyphs)
+    {
+        var advance = (double)defaults.Advance;
+        var bearing = (double)defaults.Bearing;
+        if (hvar is not null)
+        {
+            advance += hvar.GetAdvanceDelta(glyph, scalars);
+            bearing += hvar.GetBearingDelta(glyph, scalars);
+        }
+        else if (glyphs is not null)
+        {
+            advance += glyphs.AdvanceChanges[glyph];
+        }
+
+        if (glyphs is not null && hvar?.HasBearingMapping != true && glyphs.ExactBounds[glyph] is { } bounds)
+        {
+            // The left side bearing is the distance between the first phantom point and the left edge of the outline.
+            bearing = bounds[0] - glyphs.OriginX[glyph];
+        }
+
+        return (advance, bearing);
+    }
+
+    /// <summary>Copies the exact bounding boxes of the glyphs into the exact values.</summary>
+    /// <param name="glyphs">The instanced outlines, or null.</param>
+    /// <param name="exact">The exact values of each glyph.</param>
+    /// <returns>The flag of the bounds when the glyphs have them, otherwise zero.</returns>
+    private static uint FillBounds(OpenTypeTrueTypeInstancer? glyphs, double[] exact)
+    {
+        if (glyphs is null)
+        {
+            return 0;
+        }
+
+        for (var glyph = 0; glyph < glyphs.ExactBounds.Length; glyph++)
+        {
+            if (glyphs.ExactBounds[glyph] is not { } bounds)
             {
-                advance += hvar.GetAdvanceDelta(glyph, scalars);
-                bearing += hvar.GetBearingDelta(glyph, scalars);
-            }
-            else if (glyphs is not null)
-            {
-                advance += glyphs.AdvanceChanges[glyph];
+                continue;
             }
 
-            advances[glyph] = Math.Clamp((int)Math.Round(advance, MidpointRounding.AwayFromZero), 0, ushort.MaxValue);
-            var followsOutline = glyphs is not null && hvar?.HasBearingMapping != true;
-            bearings[glyph] = followsOutline ? glyphs!.MinimumX[glyph] : (int)Math.Round(bearing, MidpointRounding.AwayFromZero);
+            var at = (glyph * OpenTypeInstanceData.FieldCount) + OpenTypeInstanceData.MinimumXField;
+            exact[at] = bounds[0];
+            exact[at + 1] = bounds[1];
+            exact[at + WordSize] = bounds[WordSize];
+            exact[at + WordSize + 1] = bounds[WordSize + 1];
         }
+
+        return OpenTypeInstanceData.HasBoundsFlag;
     }
 
     /// <summary>Writes the hmtx table of the instance with a metric for each glyph, and patches the hhea table.</summary>
     /// <param name="output">The tables of the new font.</param>
     /// <param name="hhea">The hhea table.</param>
-    /// <param name="advances">The advance of each glyph.</param>
-    /// <param name="bearings">The left side bearing of each glyph.</param>
-    private static void WriteHorizontal(SortedDictionary<uint, byte[]> output, byte[] hhea, int[] advances, int[] bearings)
+    /// <param name="exact">The exact values of each glyph; the advance and left side bearing are rounded.</param>
+    private static void WriteHorizontal(SortedDictionary<uint, byte[]> output, byte[] hhea, double[] exact)
     {
-        var hmtx = new byte[DWordSize * advances.Length];
+        var glyphCount = exact.Length / OpenTypeInstanceData.FieldCount;
+        var hmtx = new byte[DWordSize * glyphCount];
         var maximum = 0;
-        for (var glyph = 0; glyph < advances.Length; glyph++)
+        for (var glyph = 0; glyph < glyphCount; glyph++)
         {
-            BinaryPrimitives.WriteUInt16BigEndian(hmtx.AsSpan(DWordSize * glyph), (ushort)advances[glyph]);
-            BinaryPrimitives.WriteInt16BigEndian(hmtx.AsSpan((DWordSize * glyph) + WordSize), (short)Math.Clamp(bearings[glyph], short.MinValue, short.MaxValue));
-            maximum = Math.Max(maximum, advances[glyph]);
+            var at = glyph * OpenTypeInstanceData.FieldCount;
+            var advance = Math.Clamp((int)Math.Round(exact[at + OpenTypeInstanceData.AdvanceField], MidpointRounding.AwayFromZero), 0, ushort.MaxValue);
+            var bearing = (int)Math.Round(exact[at + OpenTypeInstanceData.LeftBearingField], MidpointRounding.AwayFromZero);
+            BinaryPrimitives.WriteUInt16BigEndian(hmtx.AsSpan(DWordSize * glyph), (ushort)advance);
+            BinaryPrimitives.WriteInt16BigEndian(hmtx.AsSpan((DWordSize * glyph) + WordSize), (short)Math.Clamp(bearing, short.MinValue, short.MaxValue));
+            maximum = Math.Max(maximum, advance);
         }
 
         output[HmtxTag] = hmtx;
-        BinaryPrimitives.WriteUInt16BigEndian(hhea.AsSpan(MetricCountField), (ushort)advances.Length);
+        BinaryPrimitives.WriteUInt16BigEndian(hhea.AsSpan(MetricCountField), (ushort)glyphCount);
         BinaryPrimitives.WriteUInt16BigEndian(hhea.AsSpan(AdvanceMaximumField), (ushort)maximum);
     }
 
@@ -473,40 +536,218 @@ internal static class OpenTypeVariationInstancer
         BinaryPrimitives.WriteInt16BigEndian(table.AsSpan(offset), (short)Math.Clamp((int)Math.Round(signed, MidpointRounding.AwayFromZero), short.MinValue, short.MaxValue));
     }
 
-    /// <summary>Applies the changes of the vertical advances and bearings of the VVAR table.</summary>
+    /// <summary>Computes the vertical advances, top side bearings and vertical origins of the instance, unrounded, and patches the 'vmtx' table with the rounded values.</summary>
     /// <param name="font">The complete font file.</param>
+    /// <param name="directoryOffset">The offset of the table directory of the face.</param>
     /// <param name="tables">The table directory.</param>
     /// <param name="normalized">The normalized coordinates.</param>
     /// <param name="output">The tables of the new font.</param>
-    /// <param name="glyphCount">The number of glyphs.</param>
-    private static void PatchVertical(ReadOnlySpan<byte> font, Dictionary<uint, OpenTypeFontMetrics.TableRange> tables, double[] normalized, SortedDictionary<uint, byte[]> output, int glyphCount)
+    /// <param name="glyphs">The instanced outlines, or null.</param>
+    /// <param name="exact">The exact values of each glyph; the vertical values are set.</param>
+    /// <returns>The flags of the vertical values, or zero when nothing varies vertically.</returns>
+    private static uint ComputeVertical(
+        ReadOnlySpan<byte> font,
+        int directoryOffset,
+        Dictionary<uint, OpenTypeFontMetrics.TableRange> tables,
+        double[] normalized,
+        SortedDictionary<uint, byte[]> output,
+        OpenTypeTrueTypeInstancer? glyphs,
+        double[] exact)
     {
-        if (!tables.TryGetValue(OpenTypeVariationMetrics.VvarTag, out var range) || !output.TryGetValue(VheaTag, out var vhea) || vhea.Length < HheaLength
-            || !output.TryGetValue(VmtxTag, out var vmtx) || OpenTypeVariationMetrics.TryRead(font.Slice(range.Offset, range.Length)) is not { } variations)
+        var glyphCount = exact.Length / OpenTypeInstanceData.FieldCount;
+        var hasTable = TryReadVertical(output, glyphCount, out var vhea, out _, out var defaultAdvances, out var defaultTops);
+        var variations = hasTable ? ReadVvar(font, tables) : null;
+        var signature = BinaryPrimitives.ReadUInt32BigEndian(font[directoryOffset..]);
+        if ((variations is null && glyphs is null) || (!hasTable && !TryCreateFallback(output, signature, glyphCount, glyphs, out defaultAdvances, out defaultTops)))
         {
-            return;
+            return 0;
         }
 
-        var metricCount = Math.Min((int)BinaryPrimitives.ReadUInt16BigEndian(vhea.AsSpan(MetricCountField)), glyphCount);
-        if (metricCount == 0 || vmtx.Length < (DWordSize * metricCount) + (WordSize * (glyphCount - metricCount)))
+        var origins = glyphs is null && hasTable ? OpenTypeVerticalOrigins.Parse(font, directoryOffset) : null;
+        var defaults = new VerticalDefaults(defaultAdvances, defaultTops);
+        var rounded = FillVertical(glyphs, variations, origins, normalized, defaults, exact);
+        if (hasTable)
         {
-            return;
+            WriteVertical(output, vhea, rounded.Advances, rounded.Tops);
         }
 
-        var scalars = variations.GetScalars(normalized);
-        var result = new byte[DWordSize * glyphCount];
+        return GetVerticalFlags(origins);
+    }
+
+    /// <summary>Gets the flags of the instance data for a computed vertical layout.</summary>
+    /// <param name="origins">The vertical origins of the font, or null.</param>
+    /// <returns>The flags.</returns>
+    private static uint GetVerticalFlags(OpenTypeVerticalOrigins? origins) =>
+        origins is null ? OpenTypeInstanceData.HasVerticalFlag : OpenTypeInstanceData.HasVerticalFlag | OpenTypeInstanceData.VerticalOriginFlag;
+
+    /// <summary>Reads the VVAR table of a font.</summary>
+    /// <param name="font">The complete font file.</param>
+    /// <param name="tables">The table directory.</param>
+    /// <returns>The table, or null when the font has none or it is unreadable.</returns>
+    private static OpenTypeVariationMetrics? ReadVvar(ReadOnlySpan<byte> font, Dictionary<uint, OpenTypeFontMetrics.TableRange> tables) =>
+        tables.TryGetValue(OpenTypeVariationMetrics.VvarTag, out var range) ? OpenTypeVariationMetrics.TryRead(font.Slice(range.Offset, range.Length), true) : null;
+
+    /// <summary>Computes the vertical values of every glyph.</summary>
+    /// <param name="glyphs">The instanced outlines, or null.</param>
+    /// <param name="variations">The 'VVAR' table, or null.</param>
+    /// <param name="origins">The 'VORG' table, or null.</param>
+    /// <param name="normalized">The normalized coordinates.</param>
+    /// <param name="defaults">The advance heights and top side bearings of the default instance.</param>
+    /// <param name="exact">The exact values of each glyph; the vertical values are set.</param>
+    /// <returns>The rounded advance heights and top side bearings.</returns>
+    private static VerticalDefaults FillVertical(
+        OpenTypeTrueTypeInstancer? glyphs,
+        OpenTypeVariationMetrics? variations,
+        OpenTypeVerticalOrigins? origins,
+        double[] normalized,
+        VerticalDefaults defaults,
+        double[] exact)
+    {
+        var glyphCount = defaults.Advances.Length;
+        var scalars = variations?.GetScalars(normalized) ?? [];
+        var advances = new double[glyphCount];
+        var tops = new double[glyphCount];
         for (var glyph = 0; glyph < glyphCount; glyph++)
         {
-            var advance = BinaryPrimitives.ReadUInt16BigEndian(vmtx.AsSpan(DWordSize * Math.Min(glyph, metricCount - 1))) + variations.GetAdvanceDelta(glyph, scalars);
+            var at = glyph * OpenTypeInstanceData.FieldCount;
+            var change = variations is not null ? variations.GetAdvanceDelta(glyph, scalars) : glyphs!.HeightChanges[glyph];
+            var advance = Math.Max(defaults.Advances[glyph] + change, 0);
+            var bearingDelta = variations?.GetBearingDelta(glyph, scalars) ?? 0;
+            exact[at + OpenTypeInstanceData.AdvanceHeightField] = advance;
+            advances[glyph] = Math.Round(advance, MidpointRounding.AwayFromZero);
+            if (origins is not null)
+            {
+                var originDelta = variations is not null && variations.HasVerticalOriginMapping ? variations.GetVerticalOriginDelta(glyph, scalars) : 0;
+                exact[at + OpenTypeInstanceData.OriginField] = origins.GetOrigin((ushort)glyph) + originDelta;
+                tops[glyph] = Math.Round(defaults.Tops[glyph] + bearingDelta, MidpointRounding.AwayFromZero);
+                continue;
+            }
+
+            var top = GetTopBearing(glyphs, glyph, defaults.Tops[glyph], variations, bearingDelta);
+            exact[at + OpenTypeInstanceData.TopBearingField] = top;
+            tops[glyph] = Math.Round(top, MidpointRounding.AwayFromZero);
+        }
+
+        return new(advances, tops);
+    }
+
+    /// <summary>Gets the top side bearing of a glyph that has no vertical origin table.</summary>
+    /// <param name="glyphs">The instanced outlines, or null.</param>
+    /// <param name="glyph">The glyph index.</param>
+    /// <param name="defaultTop">The top side bearing at the default instance.</param>
+    /// <param name="variations">The 'VVAR' table, or null.</param>
+    /// <param name="bearingDelta">The change of the top side bearing that 'VVAR' gives.</param>
+    /// <returns>The bearing in design units.</returns>
+    private static double GetTopBearing(OpenTypeTrueTypeInstancer? glyphs, int glyph, double defaultTop, OpenTypeVariationMetrics? variations, double bearingDelta)
+    {
+        if (variations is not null && variations.HasBearingMapping)
+        {
+            return defaultTop + bearingDelta;
+        }
+
+        if (glyphs is null)
+        {
+            return defaultTop;
+        }
+
+        // The vertical origin moves with the third phantom point; the top bearing is its distance from the top of the outline.
+        var maximum = glyphs.ExactBounds[glyph] is { } bounds ? bounds[WordSize + 1] : 0;
+        return defaultTop + glyphs.OriginChanges[glyph] + glyphs.DefaultMaximumY[glyph] - maximum;
+    }
+
+    /// <summary>Reads the vertical advances and top side bearings of the default instance from the 'vhea' and 'vmtx' tables.</summary>
+    /// <param name="output">The tables of the new font.</param>
+    /// <param name="glyphCount">The number of glyphs.</param>
+    /// <param name="vhea">The 'vhea' table.</param>
+    /// <param name="vmtx">The 'vmtx' table.</param>
+    /// <param name="advances">The advance height of each glyph.</param>
+    /// <param name="tops">The top side bearing of each glyph.</param>
+    /// <returns>Whether the font has complete vertical metrics.</returns>
+    private static bool TryReadVertical(SortedDictionary<uint, byte[]> output, int glyphCount, out byte[] vhea, out byte[] vmtx, out double[] advances, out double[] tops)
+    {
+        advances = [];
+        tops = [];
+        vmtx = [];
+        if (!output.TryGetValue(VheaTag, out var header) || header.Length < HheaLength || !output.TryGetValue(VmtxTag, out var metrics))
+        {
+            vhea = [];
+            return false;
+        }
+
+        vhea = header;
+        var metricCount = Math.Min((int)BinaryPrimitives.ReadUInt16BigEndian(vhea.AsSpan(MetricCountField)), glyphCount);
+        if (metricCount == 0 || metrics.Length < (DWordSize * metricCount) + (WordSize * (glyphCount - metricCount)))
+        {
+            return false;
+        }
+
+        vmtx = metrics;
+        advances = new double[glyphCount];
+        tops = new double[glyphCount];
+        for (var glyph = 0; glyph < glyphCount; glyph++)
+        {
+            advances[glyph] = BinaryPrimitives.ReadUInt16BigEndian(vmtx.AsSpan(DWordSize * Math.Min(glyph, metricCount - 1)));
             var at = glyph < metricCount ? (DWordSize * glyph) + WordSize : (DWordSize * metricCount) + (WordSize * (glyph - metricCount));
-            var bearing = BinaryPrimitives.ReadInt16BigEndian(vmtx.AsSpan(at)) + variations.GetBearingDelta(glyph, scalars);
-            BinaryPrimitives.WriteUInt16BigEndian(result.AsSpan(DWordSize * glyph), (ushort)Math.Clamp((int)Math.Round(advance, MidpointRounding.AwayFromZero), 0, ushort.MaxValue));
-            var rounded = Math.Clamp((int)Math.Round(bearing, MidpointRounding.AwayFromZero), short.MinValue, short.MaxValue);
-            BinaryPrimitives.WriteInt16BigEndian(result.AsSpan((DWordSize * glyph) + WordSize), (short)rounded);
+            tops[glyph] = BinaryPrimitives.ReadInt16BigEndian(vmtx.AsSpan(at));
+        }
+
+        return true;
+    }
+
+    /// <summary>Synthesizes the vertical metrics of a font without 'vmtx' table the way WPF does, from the ascent and descent.</summary>
+    /// <param name="output">The tables of the new font.</param>
+    /// <param name="signature">The SFNT version of the font.</param>
+    /// <param name="glyphCount">The number of glyphs.</param>
+    /// <param name="glyphs">The instanced outlines, or null.</param>
+    /// <param name="advances">The advance height of each glyph.</param>
+    /// <param name="tops">The top side bearing of each glyph at the default instance.</param>
+    /// <returns>Whether the metrics could be synthesized.</returns>
+    private static bool TryCreateFallback(SortedDictionary<uint, byte[]> output, uint signature, int glyphCount, OpenTypeTrueTypeInstancer? glyphs, out double[] advances, out double[] tops)
+    {
+        advances = [];
+        tops = [];
+        if (glyphs is null)
+        {
+            return false;
+        }
+
+        OpenTypeFontVerticalFallback fallback;
+        try
+        {
+            fallback = OpenTypeFontVerticalFallback.Parse(Assemble(signature, output));
+        }
+        catch (InvalidDataException)
+        {
+            return false;
+        }
+
+        advances = new double[glyphCount];
+        tops = new double[glyphCount];
+        for (var glyph = 0; glyph < glyphCount; glyph++)
+        {
+            advances[glyph] = fallback.Ascent + fallback.Descent;
+            tops[glyph] = fallback.Ascent - glyphs.DefaultMaximumY[glyph];
+        }
+
+        return true;
+    }
+
+    /// <summary>Writes the 'vmtx' table of the instance with a metric for each glyph, and patches the 'vhea' table.</summary>
+    /// <param name="output">The tables of the new font.</param>
+    /// <param name="vhea">The 'vhea' table.</param>
+    /// <param name="advances">The rounded advance heights.</param>
+    /// <param name="tops">The rounded top side bearings.</param>
+    private static void WriteVertical(SortedDictionary<uint, byte[]> output, byte[] vhea, double[] advances, double[] tops)
+    {
+        var result = new byte[DWordSize * advances.Length];
+        for (var glyph = 0; glyph < advances.Length; glyph++)
+        {
+            BinaryPrimitives.WriteUInt16BigEndian(result.AsSpan(DWordSize * glyph), (ushort)Math.Clamp(advances[glyph], 0, ushort.MaxValue));
+            BinaryPrimitives.WriteInt16BigEndian(result.AsSpan((DWordSize * glyph) + WordSize), (short)Math.Clamp(tops[glyph], short.MinValue, short.MaxValue));
         }
 
         output[VmtxTag] = result;
-        BinaryPrimitives.WriteUInt16BigEndian(vhea.AsSpan(MetricCountField), (ushort)glyphCount);
+        BinaryPrimitives.WriteUInt16BigEndian(vhea.AsSpan(MetricCountField), (ushort)advances.Length);
     }
 
     /// <summary>Changes the weight, width and style fields to the values of the instance.</summary>
@@ -643,4 +884,9 @@ internal static class OpenTypeVariationInstancer
     /// <param name="HasStyleAxis">Whether the font has an italic or slant axis.</param>
     /// <param name="Slant">The slant angle in degrees, or null when the font has no slant axis.</param>
     private readonly record struct InstanceTraits(double Weight, double Width, bool IsItalic, bool IsOblique, bool HasStyleAxis, double? Slant);
+
+    /// <summary>The advance heights and top side bearings of the glyphs.</summary>
+    /// <param name="Advances">The advance height of each glyph.</param>
+    /// <param name="Tops">The top side bearing of each glyph.</param>
+    private readonly record struct VerticalDefaults(double[] Advances, double[] Tops);
 }

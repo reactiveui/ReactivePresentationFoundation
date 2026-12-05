@@ -14,6 +14,24 @@ internal sealed class OpenTypeVariationStore
     /// <summary>The size of a 32-bit value.</summary>
     private const int DWordSize = 4;
 
+    /// <summary>The size of a delta set index map header of format 0.</summary>
+    private const int MapHeaderSize0 = 4;
+
+    /// <summary>The size of a delta set index map header of format 1.</summary>
+    private const int MapHeaderSize1 = 6;
+
+    /// <summary>The mask of the inner index bit count of a map entry format.</summary>
+    private const int InnerBitsMask = 0x0F;
+
+    /// <summary>The mask of the entry size of a map entry format after the shift.</summary>
+    private const int EntrySizeMask = 0x03;
+
+    /// <summary>The shift of the entry size in a map entry format.</summary>
+    private const int EntrySizeShift = 4;
+
+    /// <summary>The number of bits of a byte.</summary>
+    private const int ByteBits = 8;
+
     /// <summary>The size of the fixed part of the store: format, region list offset and data count.</summary>
     private const int StoreHeaderSize = 8;
 
@@ -94,6 +112,49 @@ internal sealed class OpenTypeVariationStore
         }
 
         return new(store.ToArray(), axisCount, regions, tables);
+    }
+
+    /// <summary>Looks up an entry of a delta set index map.</summary>
+    /// <param name="map">The bytes of the map and what follows it.</param>
+    /// <param name="index">The index of the entry; an index past the last entry uses the last entry.</param>
+    /// <param name="outer">The index of the item variation data table.</param>
+    /// <param name="inner">The index of the delta set in the table.</param>
+    /// <returns>Whether the map is well formed and has the entry.</returns>
+    internal static bool TryReadIndexMap(ReadOnlySpan<byte> map, int index, out int outer, out int inner)
+    {
+        outer = 0;
+        inner = 0;
+        if (map.Length < MapHeaderSize0)
+        {
+            return false;
+        }
+
+        var wide = map[0] != 0;
+        var entryFormat = map[1];
+        var entrySize = ((entryFormat >> EntrySizeShift) & EntrySizeMask) + 1;
+        var innerBits = (entryFormat & InnerBitsMask) + 1;
+        var headerSize = wide ? MapHeaderSize1 : MapHeaderSize0;
+        var count = wide ? BinaryPrimitives.ReadUInt32BigEndian(map[WordSize..]) : BinaryPrimitives.ReadUInt16BigEndian(map[WordSize..]);
+        if (count == 0 || map.Length < headerSize)
+        {
+            return false;
+        }
+
+        var position = headerSize + ((int)Math.Min((uint)index, count - 1) * entrySize);
+        if (position + entrySize > map.Length)
+        {
+            return false;
+        }
+
+        uint entry = 0;
+        for (var part = 0; part < entrySize; part++)
+        {
+            entry = (entry << ByteBits) | map[position + part];
+        }
+
+        outer = (int)(entry >> innerBits);
+        inner = (int)(entry & ((1U << innerBits) - 1));
+        return true;
     }
 
     /// <summary>Computes the scalar of a coordinate in the range of one axis of a region.</summary>

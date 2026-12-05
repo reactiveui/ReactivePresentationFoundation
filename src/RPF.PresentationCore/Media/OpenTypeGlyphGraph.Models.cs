@@ -30,11 +30,11 @@ internal sealed partial class OpenTypeGlyphGraph
     /// <param name="YMax">The signed maximum y coordinate.</param>
     internal readonly record struct GlyphBounds(short XMin, short YMin, short XMax, short YMax);
 
-    /// <summary>Stores one exact accumulated point and its expanded source flags.</summary>
+    /// <summary>Stores one accumulated point and its expanded source flags; the coordinates are integers except in the exact outlines of a variable font instance.</summary>
     /// <param name="X">The accumulated x coordinate in design units.</param>
     /// <param name="Y">The accumulated y coordinate in design units.</param>
     /// <param name="Flags">The logical flags with the storage-only repeat bit cleared.</param>
-    internal readonly record struct GlyphPoint(int X, int Y, byte Flags);
+    internal readonly record struct GlyphPoint(double X, double Y, byte Flags);
 
     /// <summary>Stores signed F2DOT14 values without applying a transform or offset policy.</summary>
     /// <param name="XScale">The raw xscale coefficient.</param>
@@ -46,10 +46,10 @@ internal sealed partial class OpenTypeGlyphGraph
     /// <summary>Stores one composite component without resolving point attachments or phantom points.</summary>
     /// <param name="Flags">All original component flags.</param>
     /// <param name="GlyphId">The referenced glyph identifier.</param>
-    /// <param name="Argument1">The signed x offset or unsigned parent-point number.</param>
+    /// <param name="Argument1">The signed x offset, an integer except in a variable font instance, or unsigned parent-point number.</param>
     /// <param name="Argument2">The signed y offset or unsigned child-point number.</param>
     /// <param name="Transform">The raw affine coefficients.</param>
-    internal readonly record struct Component(ushort Flags, ushort GlyphId, int Argument1, int Argument2, ComponentTransform Transform);
+    internal readonly record struct Component(ushort Flags, ushort GlyphId, double Argument1, double Argument2, ComponentTransform Transform);
 
     /// <summary>Stores a decoded raw glyph; absent loca data differs from a zero-contour header.</summary>
     internal sealed class Glyph
@@ -86,13 +86,21 @@ internal sealed partial class OpenTypeGlyphGraph
         internal IReadOnlyList<ushort> ContourEnds { get; }
 
         /// <summary>Gets the simple glyph's decoded points without inserting implied on-curve points.</summary>
-        internal IReadOnlyList<GlyphPoint> Points { get; }
+        internal IReadOnlyList<GlyphPoint> Points { get; private set; }
 
         /// <summary>Gets the original-order component records, including all placement and metric flags.</summary>
-        internal IReadOnlyList<Component> Components { get; }
+        internal IReadOnlyList<Component> Components { get; private set; }
 
         /// <summary>Gets copied raw glyph instructions, which are not executed.</summary>
         internal IReadOnlyList<byte> Instructions { get; }
+
+        /// <summary>Replaces the points of a simple glyph with the exact points of a variable font instance.</summary>
+        /// <param name="points">The exclusively owned points.</param>
+        internal void ReplacePoints(GlyphPoint[] points) => Points = Array.AsReadOnly(points);
+
+        /// <summary>Replaces the components of a composite glyph with those of a variable font instance, whose offsets are exact.</summary>
+        /// <param name="components">The exclusively owned components.</param>
+        internal void ReplaceComponents(Component[] components) => Components = Array.AsReadOnly(components);
     }
 
     /// <summary>Groups the mutable storage used by one bounded iterative traversal.</summary>

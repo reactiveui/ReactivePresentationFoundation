@@ -119,7 +119,7 @@ internal sealed partial class OpenTypeFontNames
             var language = U16(table, record + LanguageOffset);
             var bytes = ReadStringData(table, storage, record + StringLengthOffset, record + StringOffsetOffset);
             var reference = GetLanguageTag(format, language, tags);
-            var text = reference.IsValid ? DecodeRecord(bytes, platform, encoding, decodeMacRoman, ref remaining) : null;
+            var text = reference.IsValid ? DecodeRecord(bytes, platform, encoding, language, decodeMacRoman, ref remaining) : null;
             records[i] = new(
                 platform,
                 encoding,
@@ -139,24 +139,25 @@ internal sealed partial class OpenTypeFontNames
     /// <param name="bytes">The raw record bytes.</param>
     /// <param name="platform">The platform identifier.</param>
     /// <param name="encoding">The platform encoding identifier.</param>
+    /// <param name="language">The language identifier.</param>
     /// <param name="decodeMacRoman">Whether to decode supported Macintosh Roman records.</param>
     /// <param name="remaining">The remaining decoded-text budget.</param>
     /// <returns>The decoded value, or null if unsupported.</returns>
-    private static string? DecodeRecord(ReadOnlySpan<byte> bytes, ushort platform, ushort encoding, bool decodeMacRoman, ref int remaining)
+    private static string? DecodeRecord(ReadOnlySpan<byte> bytes, ushort platform, ushort encoding, ushort language, bool decodeMacRoman, ref int remaining)
     {
         if (IsUnicodeEncoding(platform, encoding))
         {
             return Decode(bytes, ref remaining);
         }
 
-        if (!decodeMacRoman || platform != OpenTypeLegacyEncodings.MacintoshPlatform || OpenTypeLegacyEncodings.GetMacintoshNameEncoding(encoding) is not { } script)
+        if (!decodeMacRoman || platform != OpenTypeLegacyEncodings.MacintoshPlatform || !OpenTypeMacintoshEncodings.CanDecode(encoding, language))
         {
             return null;
         }
 
         Require(bytes.Length <= remaining);
         remaining -= bytes.Length;
-        return script.GetString(bytes);
+        return OpenTypeMacintoshEncodings.TryDecodeName(bytes, encoding, language, out var text) ? text : null;
     }
 
     /// <summary>Resolves only format-1 tag references, leaving platform-specific language IDs raw.</summary>

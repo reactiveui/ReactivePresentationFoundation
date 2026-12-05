@@ -187,9 +187,6 @@ internal static class OpenTypeFontVersion
         /// <summary>The locale DirectWrite assigns to Macintosh English.</summary>
         private const string MacintoshEnglishLocale = "en-us";
 
-        /// <summary>The Macintosh Roman code page.</summary>
-        private const int MacintoshRomanCodePage = 10_000;
-
         /// <summary>The kind of a Windows record.</summary>
         private const int WindowsSource = 0;
 
@@ -271,8 +268,7 @@ internal static class OpenTypeFontVersion
         private static string DecodeMacintoshName(ReadOnlySpan<byte> bytes)
         {
             var terminator = bytes.IndexOf((byte)0);
-            return CodePagesEncodingProvider.Instance.GetEncoding(MacintoshRomanCodePage)!
-                .GetString(terminator < 0 ? bytes : bytes[..terminator]);
+            return OpenTypeMacintoshEncodings.DecodeRoman(terminator < 0 ? bytes : bytes[..terminator]);
         }
 
         /// <summary>Keeps complete UTF-16 code units before the first NUL.</summary>

@@ -64,6 +64,11 @@ internal sealed partial class OpenTypeGlyphGraph
         var offsets = ReadLocations(data, tables, head, glyphCount, glyf.Length);
         var budget = new Budget(limits);
         var nodes = Traverse(glyf, offsets, (ushort)glyphId, budget, limits.MaximumDepth, out var rootComponentDepth);
+        if (tables.TryGetValue(OpenTypeInstanceData.Tag, out var instance))
+        {
+            ApplyExact(nodes, data.Slice(instance.Offset, instance.Length));
+        }
+
         var profile = new MaximumProfile(
             U16(maxp, MaxPointsOffset),
             U16(maxp, MaxContoursOffset),

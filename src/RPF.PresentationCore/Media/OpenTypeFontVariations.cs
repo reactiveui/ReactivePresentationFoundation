@@ -92,6 +92,18 @@ internal sealed class OpenTypeFontVariations
     /// <summary>The size of a pair of an avar segment map.</summary>
     private const int AvarPairSize = 4;
 
+    /// <summary>The offset of the major version in the avar header.</summary>
+    private const int AvarVersionField = 0;
+
+    /// <summary>The major version of an avar table that has an item variation store.</summary>
+    private const int AvarVersionTwo = 2;
+
+    /// <summary>The size of the two offsets that version 2 of the avar table adds after the segment maps.</summary>
+    private const int AvarVersionTwoTail = 8;
+
+    /// <summary>The size of a 32-bit value.</summary>
+    private const int DWordSize = 4;
+
     /// <summary>The largest weight.</summary>
     private const int MaximumWeight = 999;
 
@@ -137,15 +149,25 @@ internal sealed class OpenTypeFontVariations
     /// <summary>The segment map of each axis, or null for an axis without a map.</summary>
     private readonly (double From, double To)[]?[] _segments;
 
+    /// <summary>The item variation store of an avar table of version 2, or null.</summary>
+    private readonly OpenTypeVariationStore? _avarStore;
+
+    /// <summary>The delta set index map of the axes of an avar table of version 2, or null for the identity map.</summary>
+    private readonly byte[]? _avarMap;
+
     /// <summary>Initializes a new instance of the <see cref="OpenTypeFontVariations"/> class.</summary>
     /// <param name="axes">The axes.</param>
     /// <param name="instances">The named instances.</param>
     /// <param name="segments">The segment map of each axis.</param>
-    private OpenTypeFontVariations(Axis[] axes, NamedInstance[] instances, (double From, double To)[]?[] segments)
+    /// <param name="avarStore">The item variation store of a version 2 avar table, or null.</param>
+    /// <param name="avarMap">The delta set index map of a version 2 avar table, or null.</param>
+    private OpenTypeFontVariations(Axis[] axes, NamedInstance[] instances, (double From, double To)[]?[] segments, OpenTypeVariationStore? avarStore, byte[]? avarMap)
     {
         Axes = axes;
         Instances = instances;
         _segments = segments;
+        _avarStore = avarStore;
+        _avarMap = avarMap;
     }
 
     /// <summary>Gets the axes of the font.</summary>
@@ -189,7 +211,9 @@ internal sealed class OpenTypeFontVariations
             instances[index] = ReadInstance(fvar[(instancesOffset + (instanceSize * index))..], axisCount, instanceSize);
         }
 
-        return new(axes, instances, ReadSegments(avar, axisCount));
+        var segments = ReadSegments(avar, axisCount, out var segmentsEnd);
+        var (store, map) = ReadVersionTwo(avar, axisCount, segmentsEnd);
+        return new(axes, instances, segments, store, map);
     }
 
     /// <summary>Reads the axes and named instances from a font image that holds an fvar table, without the segment maps.</summary>
@@ -257,7 +281,7 @@ internal sealed class OpenTypeFontVariations
             result[index] = _segments[index] is { } map ? MapSegment(map, normalized) : normalized;
         }
 
-        return result;
+        return _avarStore is null ? result : ApplyVersionTwo(_avarStore, result);
     }
 
     /// <summary>Gets the default coordinate of each axis.</summary>
@@ -358,6 +382,36 @@ internal sealed class OpenTypeFontVariations
         return value + (map[^1].To - map[^1].From);
     }
 
+    /// <summary>Reads the item variation store and the delta set index map that version 2 of the avar table adds after the segment maps.</summary>
+    /// <param name="avar">The table, or an empty span.</param>
+    /// <param name="axisCount">The number of axes of the fvar table.</param>
+    /// <param name="position">The position after the segment maps, or zero when the table has no usable maps.</param>
+    /// <returns>The store and the map, which is null for the identity map; no store when the table is not of version 2 or the store is malformed.</returns>
+    private static (OpenTypeVariationStore? Store, byte[]? Map) ReadVersionTwo(ReadOnlySpan<byte> avar, int axisCount, int position)
+    {
+        if (!HasVersionTwoTail(avar, position))
+        {
+            return default;
+        }
+
+        var mapOffset = BinaryPrimitives.ReadUInt32BigEndian(avar[position..]);
+        var storeOffset = BinaryPrimitives.ReadUInt32BigEndian(avar[(position + DWordSize)..]);
+        if (storeOffset == 0 || storeOffset >= avar.Length || mapOffset >= avar.Length)
+        {
+            return default;
+        }
+
+        var store = OpenTypeVariationStore.TryRead(avar[(int)storeOffset..]);
+        return store is null || store.AxisCount != axisCount ? default : (store, mapOffset == 0 ? null : avar[(int)mapOffset..].ToArray());
+    }
+
+    /// <summary>Checks that an avar table is of version 2 and has the two offsets after its segment maps.</summary>
+    /// <param name="avar">The table.</param>
+    /// <param name="position">The position after the segment maps, or zero.</param>
+    /// <returns>Whether the offsets can be read.</returns>
+    private static bool HasVersionTwoTail(ReadOnlySpan<byte> avar, int position) =>
+        position != 0 && BinaryPrimitives.ReadUInt16BigEndian(avar[AvarVersionField..]) == AvarVersionTwo && position + AvarVersionTwoTail <= avar.Length;
+
     /// <summary>Reads an axis record.</summary>
     /// <param name="record">The bytes of the record.</param>
     /// <returns>The axis.</returns>
@@ -390,9 +444,11 @@ internal sealed class OpenTypeFontVariations
     /// <summary>Reads the segment maps of the 'avar' table.</summary>
     /// <param name="avar">The table, or an empty span.</param>
     /// <param name="axisCount">The number of axes of the 'fvar' table.</param>
+    /// <param name="end">The position after the last segment map, or zero when the table has no usable maps.</param>
     /// <returns>The map of each axis, or null for an axis without a map; a malformed table yields no maps.</returns>
-    private static (double From, double To)[]?[] ReadSegments(ReadOnlySpan<byte> avar, int axisCount)
+    private static (double From, double To)[]?[] ReadSegments(ReadOnlySpan<byte> avar, int axisCount, out int end)
     {
+        end = 0;
         var maps = new (double From, double To)[]?[axisCount];
         if (avar.Length < AvarHeaderSize || BinaryPrimitives.ReadUInt16BigEndian(avar[AvarAxisCountField..]) != axisCount)
         {
@@ -411,6 +467,7 @@ internal sealed class OpenTypeFontVariations
             maps[axis] = map;
         }
 
+        end = position;
         return maps;
     }
 
@@ -441,6 +498,28 @@ internal sealed class OpenTypeFontVariations
 
         position += pairs * AvarPairSize;
         return map;
+    }
+
+    /// <summary>Adds the changes of the item variation store of an avar table of version 2 to the normalized coordinates.</summary>
+    /// <param name="store">The store.</param>
+    /// <param name="coordinates">The normalized coordinates after the segment maps.</param>
+    /// <returns>The coordinates after the store, limited to the range from minus one to one.</returns>
+    private double[] ApplyVersionTwo(OpenTypeVariationStore store, double[] coordinates)
+    {
+        var scalars = store.GetRegionScalars(coordinates);
+        var result = new double[coordinates.Length];
+        for (var axis = 0; axis < result.Length; axis++)
+        {
+            var outer = 0;
+            var inner = axis;
+            var mapped = _avarMap is null || OpenTypeVariationStore.TryReadIndexMap(_avarMap, axis, out outer, out inner);
+            var delta = mapped ? store.GetDelta(outer, inner, scalars) : 0;
+
+            // The delta is in 2.14 units and is rounded to a whole unit before it is added, as the avar specification says.
+            result[axis] = Math.Clamp(coordinates[axis] + (Math.Round(delta, MidpointRounding.AwayFromZero) / Fixed14Divisor), -1, 1);
+        }
+
+        return result;
     }
 
     /// <summary>Derives the style code of an instance from its italic and slant coordinates.</summary>

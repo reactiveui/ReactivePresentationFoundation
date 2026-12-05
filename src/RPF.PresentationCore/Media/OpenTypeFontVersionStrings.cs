@@ -153,7 +153,7 @@ internal static class OpenTypeFontVersionStrings
         }
         else if (platform == MacintoshPlatform && encoding == 0 && language == 0)
         {
-            macintoshName ??= DecodeMacintoshName(bytes, encoding);
+            macintoshName ??= DecodeMacintoshName(bytes, encoding, language);
         }
         else if (platform == MacintoshPlatform)
         {
@@ -252,24 +252,29 @@ internal static class OpenTypeFontVersionStrings
     /// <param name="bytes">The encoded name.</param>
     private static void AddMacintoshScriptName(ref List<(string Locale, string Text)>? scripts, ushort encoding, ushort language, ReadOnlySpan<byte> bytes)
     {
-        if (OpenTypeMacintoshLanguages.GetLocale(language) is not { } locale || OpenTypeLegacyEncodings.GetMacintoshNameEncoding(encoding) is null)
+        if (OpenTypeMacintoshLanguages.GetLocale(language) is not { } locale || !OpenTypeMacintoshEncodings.CanDecode(encoding, language))
+        {
+            return;
+        }
+
+        if (DecodeMacintoshName(bytes, encoding, language) is not { } text)
         {
             return;
         }
 
         scripts ??= [];
-        scripts.Add((locale, DecodeMacintoshName(bytes, encoding)));
+        scripts.Add((locale, text));
     }
 
     /// <summary>Decodes a Macintosh name up to its first NUL.</summary>
     /// <param name="bytes">The encoded Macintosh name.</param>
     /// <param name="encoding">The Macintosh script identifier.</param>
-    /// <returns>The visible text.</returns>
-    private static string DecodeMacintoshName(ReadOnlySpan<byte> bytes, ushort encoding)
+    /// <param name="language">The Macintosh language identifier.</param>
+    /// <returns>The visible text, or null when the text cannot be decoded.</returns>
+    private static string? DecodeMacintoshName(ReadOnlySpan<byte> bytes, ushort encoding, ushort language)
     {
         var terminator = bytes.IndexOf((byte)0);
-        return OpenTypeLegacyEncodings.GetMacintoshNameEncoding(encoding)!
-            .GetString(terminator < 0 ? bytes : bytes[..terminator]);
+        return OpenTypeMacintoshEncodings.TryDecodeName(terminator < 0 ? bytes : bytes[..terminator], encoding, language, out var text) ? text : null;
     }
 
     /// <summary>Reads an unsigned word from validated name table metadata.</summary>

@@ -107,6 +107,9 @@ internal sealed class OpenTypeFontData
     /// <summary>The lazily read vertical origins of a face with PostScript outlines.</summary>
     private readonly Lazy<OpenTypeVerticalOrigins?> _verticalOrigins;
 
+    /// <summary>The lazily read exact values of an instance of a variable font.</summary>
+    private readonly Lazy<OpenTypeInstanceData?> _instance;
+
     /// <summary>The lazily interpreted version naming record.</summary>
     private readonly Lazy<double> _version;
 
@@ -134,6 +137,7 @@ internal sealed class OpenTypeFontData
         _verticalMetrics = new(CreateVerticalMetrics);
         _verticalFallback = new(CreateVerticalFallback);
         _verticalOrigins = new(CreateVerticalOrigins);
+        _instance = new(CreateInstanceData);
         _version = new(ReadVersion);
     }
 
@@ -189,6 +193,9 @@ internal sealed class OpenTypeFontData
 
     /// <summary>Gets the synthesized vertical ascent and descent.</summary>
     internal OpenTypeFontVerticalFallback VerticalFallback => _verticalFallback.Value;
+
+    /// <summary>Gets the exact, unrounded values of an instance of a variable font, or null for any other face.</summary>
+    internal OpenTypeInstanceData? Instance => _instance.Value;
 
     /// <summary>Gets the version interpreted from supported font naming records.</summary>
     internal double Version => _version.Value;
@@ -339,6 +346,10 @@ internal sealed class OpenTypeFontData
     /// <summary>Reads the WPF-style synthesized vertical metrics.</summary>
     /// <returns>The ascent and descent in design units.</returns>
     private OpenTypeFontVerticalFallback CreateVerticalFallback() => OpenTypeFontVerticalFallback.Parse(_bytes, _directoryOffset);
+
+    /// <summary>Reads the private table of the exact values of an instance of a variable font.</summary>
+    /// <returns>The values, or null when the face has no such table.</returns>
+    private OpenTypeInstanceData? CreateInstanceData() => OpenTypeInstanceData.TryRead(_bytes, _directoryOffset, Metrics.GlyphCount);
 
     /// <summary>Interprets the retained font's version naming record.</summary>
     /// <returns>The parsed version number.</returns>

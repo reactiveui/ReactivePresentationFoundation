@@ -51,7 +51,7 @@ internal sealed partial class OpenTypeGlyphOutline
     /// <param name="parentPointCount">The number of previously appended points.</param>
     /// <param name="policy">The coordinate domain for transform products and attachment indices.</param>
     /// <returns>The finite translation in parent design space.</returns>
-    private static OutlinePoint ComponentOffset(OpenTypeGlyphGraph.Component component, Shape child, RealPoint[] parentPoints, int parentPointCount, CoordinatePolicy policy)
+    private static OutlinePoint ComponentOffset(in OpenTypeGlyphGraph.Component component, Shape child, RealPoint[] parentPoints, int parentPointCount, CoordinatePolicy policy)
     {
         if ((component.Flags & XyArgumentsMask) != 0)
         {
@@ -61,8 +61,8 @@ internal sealed partial class OpenTypeGlyphOutline
             return scaled && !unscaled ? TransformPoint(offset, component.Transform, policy) : offset;
         }
 
-        var parentIndex = component.Argument1;
-        var childIndex = component.Argument2;
+        var parentIndex = (int)component.Argument1;
+        var childIndex = (int)component.Argument2;
         Require(parentIndex >= 0 && childIndex >= 0);
         if (policy is CoordinatePolicy.SignedWordRange or CoordinatePolicy.SignedWordRangeWithIntegralProducts)
         {

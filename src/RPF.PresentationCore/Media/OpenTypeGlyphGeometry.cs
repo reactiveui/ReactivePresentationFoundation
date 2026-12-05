@@ -71,7 +71,7 @@ internal static partial class OpenTypeGlyphGeometry
         var graph = OpenTypeGlyphGraph.Read(data, glyphId, limits, directoryOffset);
         var (clearsOutline, metricGlyphId) = ValidateGraph(graph);
         var metricGlyph = graph.Glyphs[metricGlyphId];
-        var origin = (metricGlyph.Bounds?.XMin ?? 0) - metrics.GetLeftSideBearing(metricGlyph.GlyphId);
+        var origin = GetOrigin(data, directoryOffset, metricGlyph, metrics);
         var outline = OpenTypeGlyphOutline.CreateForGeometry(
             graph,
             expansionLimits,
@@ -112,17 +112,39 @@ internal static partial class OpenTypeGlyphGeometry
         return (metrics, scale);
     }
 
+    /// <summary>Gets the horizontal origin of a glyph: its minimum x coordinate minus its left side bearing.</summary>
+    /// <param name="data">The complete TrueType font.</param>
+    /// <param name="directoryOffset">The selected SFNT directory offset.</param>
+    /// <param name="glyph">The glyph whose metrics the outline takes.</param>
+    /// <param name="metrics">The horizontal metrics of the font.</param>
+    /// <returns>The origin in design units; unrounded for an instance of a variable font, which keeps exact values in a private table.</returns>
+    private static double GetOrigin(ReadOnlySpan<byte> data, int directoryOffset, OpenTypeGlyphGraph.Glyph glyph, OpenTypeFontMetrics metrics)
+    {
+        if (OpenTypeFontMetrics.FindTableRange(data, directoryOffset, OpenTypeInstanceData.Tag) is { } range)
+        {
+            var table = data.Slice(range.Offset, range.Length);
+            var minimum = OpenTypeInstanceData.GetField(table, glyph.GlyphId, OpenTypeInstanceData.MinimumXField);
+            var bearing = OpenTypeInstanceData.GetField(table, glyph.GlyphId, OpenTypeInstanceData.LeftBearingField);
+            if (double.IsFinite(minimum) && double.IsFinite(bearing))
+            {
+                return minimum - bearing;
+            }
+        }
+
+        return (glyph.Bounds?.XMin ?? 0) - metrics.GetLeftSideBearing(glyph.GlyphId);
+    }
+
     /// <summary>Creates the per-glyph transform with its selected horizontal metric origin.</summary>
     /// <param name="origin">The horizontal metric origin.</param>
     /// <returns>The real-point transform.</returns>
-    private static Func<OpenTypeGlyphOutline.OutlinePoint, OpenTypeGlyphOutline.OutlinePoint> CreateItalicTransform(int origin) =>
+    private static Func<OpenTypeGlyphOutline.OutlinePoint, OpenTypeGlyphOutline.OutlinePoint> CreateItalicTransform(double origin) =>
         point => SimulateItalicPoint(point, origin);
 
     /// <summary>Corrects the baseline origin and shears a real point before constructing implied points.</summary>
     /// <param name="point">The real point in the assembled glyph.</param>
     /// <param name="origin">The horizontal metric origin.</param>
     /// <returns>The transformed design point with the corrected origin.</returns>
-    private static OpenTypeGlyphOutline.OutlinePoint SimulateItalicPoint(OpenTypeGlyphOutline.OutlinePoint point, int origin)
+    private static OpenTypeGlyphOutline.OutlinePoint SimulateItalicPoint(OpenTypeGlyphOutline.OutlinePoint point, double origin)
     {
         const int fractionScale = 64;
         return point with { X = OpenTypeItalicSimulation.GetOutlineX(point.X - origin, point.Y, fractionScale) };
@@ -133,7 +155,7 @@ internal static partial class OpenTypeGlyphGeometry
     /// <param name="outline">The exact design-space line/quadratic contours.</param>
     /// <param name="origin">The horizontal metric origin.</param>
     /// <param name="scale">The single-precision em scale.</param>
-    private static void WriteContours(StreamGeometryContext context, OpenTypeGlyphOutline outline, int origin, float scale)
+    private static void WriteContours(StreamGeometryContext context, OpenTypeGlyphOutline outline, double origin, float scale)
     {
         foreach (var contour in outline.Contours)
         {
@@ -167,7 +189,7 @@ internal static partial class OpenTypeGlyphGeometry
     /// <param name="origin">The declared minimum x minus the horizontal bearing.</param>
     /// <param name="scale">The validated single-precision em scale.</param>
     /// <returns>The finite single-precision rendering coordinate.</returns>
-    private static FloatPoint Scale(OpenTypeGlyphOutline.OutlinePoint point, int origin, float scale)
+    private static FloatPoint Scale(OpenTypeGlyphOutline.OutlinePoint point, double origin, float scale)
     {
         var horizontal = (float)(point.X - origin) * scale;
         var vertical = (float)-point.Y * scale;

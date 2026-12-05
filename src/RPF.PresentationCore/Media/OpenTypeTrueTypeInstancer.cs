@@ -104,6 +104,12 @@ internal sealed class OpenTypeTrueTypeInstancer
     /// <summary>The index of the maximum y coordinate of a bounding box.</summary>
     private const int MaximumYIndex = 3;
 
+    /// <summary>The position of the phantom point of the vertical origin after the points of a glyph.</summary>
+    private const int VerticalOriginPhantom = 2;
+
+    /// <summary>The position of the phantom point that ends the advance height after the points of a glyph.</summary>
+    private const int VerticalBottomPhantom = 3;
+
     /// <summary>The size of the flags and the glyph index of a component.</summary>
     private const int ComponentHeaderSize = 4;
 
@@ -117,7 +123,10 @@ internal sealed class OpenTypeTrueTypeInstancer
     private readonly Component[]?[] _components;
 
     /// <summary>The bounding box of each glyph: minimum x, minimum y, maximum x, maximum y.</summary>
-    private readonly int[]?[] _bounds;
+    private readonly double[]?[] _bounds;
+
+    /// <summary>The exact coordinates of each glyph: x then y of each point of a simple glyph, the offset of each component of a composite glyph.</summary>
+    private readonly double[]?[] _exact;
 
     /// <summary>The state of the bounding box of each glyph: zero unknown, one being computed, two known.</summary>
     private readonly byte[] _state;
@@ -128,17 +137,40 @@ internal sealed class OpenTypeTrueTypeInstancer
     {
         _glyphs = new byte[glyphCount][];
         _components = new Component[glyphCount][];
-        _bounds = new int[glyphCount][];
+        _bounds = new double[glyphCount][];
+        _exact = new double[glyphCount][];
         _state = new byte[glyphCount];
         AdvanceChanges = new double[glyphCount];
+        OriginX = new double[glyphCount];
+        OriginChanges = new double[glyphCount];
+        HeightChanges = new double[glyphCount];
+        DefaultMaximumY = new double[glyphCount];
         MinimumX = new int[glyphCount];
     }
 
-    /// <summary>Gets the change of the advance of each glyph that the phantom points give, in design units.</summary>
+    /// <summary>Gets the change of the advance of each glyph that the horizontal phantom points give, in design units.</summary>
     internal double[] AdvanceChanges { get; }
 
-    /// <summary>Gets the minimum x coordinate of each glyph at the instance.</summary>
+    /// <summary>Gets the x coordinate of the first phantom point of each glyph at the instance, which is the origin of the glyph.</summary>
+    internal double[] OriginX { get; }
+
+    /// <summary>Gets the change of the vertical origin of each glyph that the third phantom point gives, in design units.</summary>
+    internal double[] OriginChanges { get; }
+
+    /// <summary>Gets the change of the advance height of each glyph that the two vertical phantom points give, in design units.</summary>
+    internal double[] HeightChanges { get; }
+
+    /// <summary>Gets the maximum y coordinate of each glyph at the default instance, as its record declares it.</summary>
+    internal double[] DefaultMaximumY { get; }
+
+    /// <summary>Gets the minimum x coordinate of each glyph at the instance, rounded to design units.</summary>
     internal int[] MinimumX { get; }
+
+    /// <summary>Gets the exact coordinates of each glyph: x then y of each point of a simple glyph, the offset of each component of a composite glyph, or null.</summary>
+    internal double[]?[] ExactCoordinates => _exact;
+
+    /// <summary>Gets the exact bounding box of each glyph at the instance: minimum x, minimum y, maximum x, maximum y.</summary>
+    internal double[]?[] ExactBounds => _bounds;
 
     /// <summary>Gets the 'glyf' table of the instance.</summary>
     internal byte[] Glyf { get; private set; } = [];
@@ -207,9 +239,9 @@ internal sealed class OpenTypeTrueTypeInstancer
     /// <summary>Reads the bounding box from the header of a glyph record.</summary>
     /// <param name="data">The glyph record.</param>
     /// <returns>The bounding box.</returns>
-    private static int[] ReadHeaderBounds(ReadOnlySpan<byte> data)
+    private static double[] ReadHeaderBounds(ReadOnlySpan<byte> data)
     {
-        var bounds = new int[CornerCount];
+        var bounds = new double[CornerCount];
         for (var index = 0; index < bounds.Length; index++)
         {
             bounds[index] = BinaryPrimitives.ReadInt16BigEndian(data[(WordSize + (WordSize * index))..]);
@@ -357,7 +389,7 @@ internal sealed class OpenTypeTrueTypeInstancer
     /// <param name="ys">The y coordinates.</param>
     /// <param name="bounds">The bounding box.</param>
     /// <returns>The record, padded to four bytes.</returns>
-    private static byte[] WriteSimple(int[] ends, byte[] flags, int[] xs, int[] ys, int[] bounds)
+    private static byte[] WriteSimple(int[] ends, byte[] flags, int[] xs, int[] ys, double[] bounds)
     {
         var size = GlyphHeaderSize + (WordSize * ends.Length) + WordSize + flags.Length + (WordSize * flags.Length * WordSize);
         var record = new byte[(size + FourByteMask) & ~FourByteMask];
@@ -399,12 +431,12 @@ internal sealed class OpenTypeTrueTypeInstancer
 
     /// <summary>Writes a bounding box into the header of a glyph record.</summary>
     /// <param name="record">The record.</param>
-    /// <param name="bounds">The bounding box.</param>
-    private static void WriteBounds(byte[] record, int[] bounds)
+    /// <param name="bounds">The bounding box; the corners are rounded to design units.</param>
+    private static void WriteBounds(byte[] record, double[] bounds)
     {
         for (var index = 0; index < CornerCount; index++)
         {
-            BinaryPrimitives.WriteInt16BigEndian(record.AsSpan(WordSize + (WordSize * index)), (short)bounds[index]);
+            BinaryPrimitives.WriteInt16BigEndian(record.AsSpan(WordSize + (WordSize * index)), (short)Round(bounds[index]));
         }
     }
 
@@ -436,7 +468,7 @@ internal sealed class OpenTypeTrueTypeInstancer
             var offsets = (flags & ArgsAreOffsets) != 0;
             var first = ReadArgument(data, ref position, words, offsets);
             var second = ReadArgument(data, ref position, words, offsets);
-            components.Add(new((ushort)flags, glyph, first, second, data.Slice(position, transform).ToArray()));
+            components.Add(new((ushort)flags, glyph, first, second, data.Slice(position, transform).ToArray(), offsets ? first : 0, offsets ? second : 0));
             position += transform;
         }
         while ((flags & MoreComponents) != 0);
@@ -542,17 +574,15 @@ internal sealed class OpenTypeTrueTypeInstancer
     /// <param name="result">The bounding box that grows.</param>
     /// <param name="box">The bounding box of the component glyph.</param>
     /// <param name="component">The component.</param>
-    private static void IncludeComponent(int[] result, int[] box, Component component)
+    private static void IncludeComponent(double[] result, double[] box, in Component component)
     {
         var (a, b, c, d) = ReadTransform(component);
-        var offsetX = (component.Flags & ArgsAreOffsets) != 0 ? component.First : 0;
-        var offsetY = (component.Flags & ArgsAreOffsets) != 0 ? component.Second : 0;
         for (var corner = 0; corner < CornerCount; corner++)
         {
             var px = (corner & 1) == 0 ? box[MinimumXIndex] : box[MaximumXIndex];
             var py = (corner & WordSize) == 0 ? box[MinimumYIndex] : box[MaximumYIndex];
-            var x = Round((a * px) + (c * py) + offsetX);
-            var y = Round((b * px) + (d * py) + offsetY);
+            var x = (a * px) + (c * py) + component.OffsetX;
+            var y = (b * px) + (d * py) + component.OffsetY;
             result[MinimumXIndex] = Math.Min(result[MinimumXIndex], x);
             result[MinimumYIndex] = Math.Min(result[MinimumYIndex], y);
             result[MaximumXIndex] = Math.Max(result[MaximumXIndex], x);
@@ -563,7 +593,7 @@ internal sealed class OpenTypeTrueTypeInstancer
     /// <summary>Reads the transform of a component.</summary>
     /// <param name="component">The component.</param>
     /// <returns>The x scale, the first shear, the second shear and the y scale.</returns>
-    private static (double A, double B, double C, double D) ReadTransform(Component component)
+    private static (double A, double B, double C, double D) ReadTransform(in Component component)
     {
         var data = component.Transform;
         return data.Length switch
@@ -598,6 +628,7 @@ internal sealed class OpenTypeTrueTypeInstancer
 
         var contours = BinaryPrimitives.ReadInt16BigEndian(data);
         var leftEdge = BinaryPrimitives.ReadInt16BigEndian(data[WordSize..]);
+        DefaultMaximumY[glyph] = BinaryPrimitives.ReadInt16BigEndian(data[(WordSize * (MaximumYIndex + 1))..]);
         var instance = contours >= 0
             ? TryInstanceSimple(glyph, data, variations, coordinates, horizontal, leftEdge)
             : TryInstanceComposite(glyph, data, variations, coordinates, horizontal, leftEdge);
@@ -609,6 +640,7 @@ internal sealed class OpenTypeTrueTypeInstancer
         // A glyph that cannot be read keeps its record as it is.
         _glyphs[glyph] = data.ToArray();
         MinimumX[glyph] = leftEdge;
+        OriginX[glyph] = leftEdge - horizontal.Bearing;
         _components[glyph] = null;
         _bounds[glyph] = ReadHeaderBounds(data);
         _state[glyph] = Known;
@@ -625,13 +657,28 @@ internal sealed class OpenTypeTrueTypeInstancer
         var y = new double[OpenTypeGlyphVariations.PhantomPointCount];
         x[1] = horizontal.Advance - horizontal.Bearing;
         x[0] = -horizontal.Bearing;
-        var changed = (double[])x.Clone();
-        variations.Apply(glyph, coordinates, changed, y, []);
-        AdvanceChanges[glyph] = changed[1] - x[1] - (changed[0] - x[0]);
+        var original = (double[])x.Clone();
+        variations.Apply(glyph, coordinates, x, y, []);
+        RecordPhantoms(glyph, original, x, y, 0);
         MinimumX[glyph] = horizontal.Bearing;
         _glyphs[glyph] = [];
-        _bounds[glyph] = new int[CornerCount];
+        _bounds[glyph] = new double[CornerCount];
         _state[glyph] = Known;
+    }
+
+    /// <summary>Keeps what the four phantom points of a glyph give at the instance.</summary>
+    /// <param name="glyph">The glyph index.</param>
+    /// <param name="original">The x coordinates of the points at the default instance, the phantom points last.</param>
+    /// <param name="x">The x coordinates of the points at the instance.</param>
+    /// <param name="y">The y coordinates of the points at the instance; the vertical phantom points start at zero, so their coordinates are their changes.</param>
+    /// <param name="count">The number of points before the phantom points.</param>
+    private void RecordPhantoms(int glyph, double[] original, double[] x, double[] y, int count)
+    {
+        var left = x[count] - original[count];
+        AdvanceChanges[glyph] = x[count + 1] - original[count + 1] - left;
+        OriginX[glyph] = x[count];
+        OriginChanges[glyph] = y[count + VerticalOriginPhantom];
+        HeightChanges[glyph] = y[count + VerticalOriginPhantom] - y[count + VerticalBottomPhantom];
     }
 
     /// <summary>Builds the instance of a simple glyph.</summary>
@@ -662,27 +709,31 @@ internal sealed class OpenTypeTrueTypeInstancer
         x[count + 1] = x[count] + horizontal.Advance;
         var original = (double[])x.Clone();
         variations.Apply(glyph, coordinates, x, y, ends);
-        AdvanceChanges[glyph] = x[count + 1] - original[count + 1] - (x[count] - original[count]);
-        var bounds = new[] { int.MaxValue, int.MaxValue, int.MinValue, int.MinValue };
+        RecordPhantoms(glyph, original, x, y, count);
+        var bounds = new[] { double.MaxValue, double.MaxValue, double.MinValue, double.MinValue };
+        var exact = new double[count * WordSize];
         for (var index = 0; index < count; index++)
         {
             xs[index] = Round(x[index]);
             ys[index] = Round(y[index]);
-            bounds[MinimumXIndex] = Math.Min(bounds[MinimumXIndex], xs[index]);
-            bounds[MinimumYIndex] = Math.Min(bounds[MinimumYIndex], ys[index]);
-            bounds[MaximumXIndex] = Math.Max(bounds[MaximumXIndex], xs[index]);
-            bounds[MaximumYIndex] = Math.Max(bounds[MaximumYIndex], ys[index]);
+            exact[WordSize * index] = x[index];
+            exact[(WordSize * index) + 1] = y[index];
+            bounds[MinimumXIndex] = Math.Min(bounds[MinimumXIndex], x[index]);
+            bounds[MinimumYIndex] = Math.Min(bounds[MinimumYIndex], y[index]);
+            bounds[MaximumXIndex] = Math.Max(bounds[MaximumXIndex], x[index]);
+            bounds[MaximumYIndex] = Math.Max(bounds[MaximumYIndex], y[index]);
         }
 
         if (count == 0)
         {
-            bounds = new int[CornerCount];
+            bounds = new double[CornerCount];
         }
 
         _glyphs[glyph] = WriteSimple(ends, flags, xs, ys, bounds);
         _bounds[glyph] = bounds;
+        _exact[glyph] = exact;
         _state[glyph] = Known;
-        MinimumX[glyph] = bounds[MinimumXIndex];
+        MinimumX[glyph] = Round(bounds[MinimumXIndex]);
         return true;
     }
 
@@ -713,24 +764,29 @@ internal sealed class OpenTypeTrueTypeInstancer
         var y = new double[count + OpenTypeGlyphVariations.PhantomPointCount];
         for (var index = 0; index < count; index++)
         {
-            x[index] = (components[index].Flags & ArgsAreOffsets) != 0 ? components[index].First : 0;
-            y[index] = (components[index].Flags & ArgsAreOffsets) != 0 ? components[index].Second : 0;
+            x[index] = components[index].OffsetX;
+            y[index] = components[index].OffsetY;
         }
 
         x[count] = leftEdge - horizontal.Bearing;
         x[count + 1] = x[count] + horizontal.Advance;
         var original = (double[])x.Clone();
         variations.Apply(glyph, coordinates, x, y, []);
-        AdvanceChanges[glyph] = x[count + 1] - original[count + 1] - (x[count] - original[count]);
+        RecordPhantoms(glyph, original, x, y, count);
+        var exact = new double[count * WordSize];
         for (var index = 0; index < count; index++)
         {
             if ((components[index].Flags & ArgsAreOffsets) != 0)
             {
-                components[index] = components[index] with { First = Round(x[index]), Second = Round(y[index]) };
+                components[index] = components[index] with { First = Round(x[index]), Second = Round(y[index]), OffsetX = x[index], OffsetY = y[index] };
             }
+
+            exact[WordSize * index] = components[index].OffsetX;
+            exact[(WordSize * index) + 1] = components[index].OffsetY;
         }
 
         _components[glyph] = components;
+        _exact[glyph] = exact;
         _glyphs[glyph] = WriteComposite(components);
         MinimumX[glyph] = leftEdge;
         _state[glyph] = Unknown;
@@ -747,7 +803,7 @@ internal sealed class OpenTypeTrueTypeInstancer
             {
                 var bounds = GetBounds(glyph, 0);
                 WriteBounds(_glyphs[glyph], bounds);
-                MinimumX[glyph] = bounds[MinimumXIndex];
+                MinimumX[glyph] = Round(bounds[MinimumXIndex]);
             }
         }
 
@@ -760,30 +816,32 @@ internal sealed class OpenTypeTrueTypeInstancer
         Glyf = new byte[size];
         Loca = new byte[DWordSize * (glyphs + 1)];
         var position = 0;
-        FontBounds[MinimumXIndex] = int.MaxValue;
-        FontBounds[MinimumYIndex] = int.MaxValue;
-        FontBounds[MaximumXIndex] = int.MinValue;
-        FontBounds[MaximumYIndex] = int.MinValue;
+        var font = new[] { double.MaxValue, double.MaxValue, double.MinValue, double.MinValue };
         for (var glyph = 0; glyph < glyphs; glyph++)
         {
             BinaryPrimitives.WriteUInt32BigEndian(Loca.AsSpan(DWordSize * glyph), (uint)position);
             _glyphs[glyph].CopyTo(Glyf, position);
             position += _glyphs[glyph].Length;
-            AddToFontBounds(glyph);
+            AddToFontBounds(glyph, font);
         }
 
         BinaryPrimitives.WriteUInt32BigEndian(Loca.AsSpan(DWordSize * glyphs), (uint)position);
-        if (FontBounds[MinimumXIndex] != int.MaxValue)
+        if (font[MinimumXIndex] >= double.MaxValue)
         {
+            Array.Clear(FontBounds);
             return;
         }
 
-        Array.Clear(FontBounds);
+        for (var index = 0; index < CornerCount; index++)
+        {
+            FontBounds[index] = Round(font[index]);
+        }
     }
 
     /// <summary>Includes the bounding box of a glyph in the bounding box of the font.</summary>
     /// <param name="glyph">The glyph index.</param>
-    private void AddToFontBounds(int glyph)
+    /// <param name="font">The bounding box of the font that grows.</param>
+    private void AddToFontBounds(int glyph, double[] font)
     {
         if (_glyphs[glyph].Length == 0)
         {
@@ -791,25 +849,25 @@ internal sealed class OpenTypeTrueTypeInstancer
         }
 
         var bounds = GetBounds(glyph, 0);
-        FontBounds[MinimumXIndex] = Math.Min(FontBounds[MinimumXIndex], bounds[MinimumXIndex]);
-        FontBounds[MinimumYIndex] = Math.Min(FontBounds[MinimumYIndex], bounds[MinimumYIndex]);
-        FontBounds[MaximumXIndex] = Math.Max(FontBounds[MaximumXIndex], bounds[MaximumXIndex]);
-        FontBounds[MaximumYIndex] = Math.Max(FontBounds[MaximumYIndex], bounds[MaximumYIndex]);
+        font[MinimumXIndex] = Math.Min(font[MinimumXIndex], bounds[MinimumXIndex]);
+        font[MinimumYIndex] = Math.Min(font[MinimumYIndex], bounds[MinimumYIndex]);
+        font[MaximumXIndex] = Math.Max(font[MaximumXIndex], bounds[MaximumXIndex]);
+        font[MaximumYIndex] = Math.Max(font[MaximumYIndex], bounds[MaximumYIndex]);
     }
 
     /// <summary>Gets the bounding box of a glyph, computing the box of a composite glyph from its components.</summary>
     /// <param name="glyph">The glyph index.</param>
     /// <param name="depth">The nesting depth.</param>
     /// <returns>The bounding box: minimum x, minimum y, maximum x, maximum y.</returns>
-    private int[] GetBounds(int glyph, int depth)
+    private double[] GetBounds(int glyph, int depth)
     {
         if (_state[glyph] == Known || _components[glyph] is not { } components || depth > MaximumDepth || _state[glyph] == Computing)
         {
-            return _bounds[glyph] ?? new int[CornerCount];
+            return _bounds[glyph] ?? new double[CornerCount];
         }
 
         _state[glyph] = Computing;
-        var result = new[] { int.MaxValue, int.MaxValue, int.MinValue, int.MinValue };
+        var result = new[] { double.MaxValue, double.MaxValue, double.MinValue, double.MinValue };
         foreach (var component in components)
         {
             if (component.Glyph >= _glyphs.Length || _glyphs[component.Glyph].Length == 0)
@@ -820,9 +878,9 @@ internal sealed class OpenTypeTrueTypeInstancer
             IncludeComponent(result, GetBounds(component.Glyph, depth + 1), component);
         }
 
-        if (result[MinimumXIndex] == int.MaxValue)
+        if (result[MinimumXIndex] >= double.MaxValue)
         {
-            result = new int[CornerCount];
+            result = new double[CornerCount];
         }
 
         _bounds[glyph] = result;
@@ -836,5 +894,7 @@ internal sealed class OpenTypeTrueTypeInstancer
     /// <param name="First">The first argument, the x offset for an offset component.</param>
     /// <param name="Second">The second argument, the y offset for an offset component.</param>
     /// <param name="Transform">The bytes of the transform.</param>
-    private readonly record struct Component(ushort Flags, ushort Glyph, int First, int Second, byte[] Transform);
+    /// <param name="OffsetX">The exact x offset of the component, zero when the arguments are point numbers.</param>
+    /// <param name="OffsetY">The exact y offset of the component, zero when the arguments are point numbers.</param>
+    private readonly record struct Component(ushort Flags, ushort Glyph, int First, int Second, byte[] Transform, double OffsetX, double OffsetY);
 }

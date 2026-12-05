@@ -602,7 +602,7 @@ internal static class SyntheticVariations
     /// <param name="regions">The regions: start, peak and end.</param>
     /// <param name="rows">The delta of each item in each region, with 16 bits.</param>
     /// <returns>The store.</returns>
-    private static byte[] ItemStore((double Start, double Peak, double End)[] regions, int[][] rows)
+    internal static byte[] ItemStore((double Start, double Peak, double End)[] regions, int[][] rows)
     {
         var list = new List<byte>();
         AddWord(list, 1);

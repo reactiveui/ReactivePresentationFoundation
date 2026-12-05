@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Buffers.Binary;
+using System.Text;
 
 namespace System.Windows.Media;
 
@@ -67,6 +68,9 @@ internal sealed partial class OpenTypeFontMetrics
 
     /// <summary>The Macintosh Roman encoding identifier.</summary>
     private const int MacintoshRomanEncoding = 0;
+
+    /// <summary>The offset of the language field of a format-0, 2, 4 or 6 subtable.</summary>
+    private const int LanguageOffset = 4;
 
     /// <summary>The offset of the first code in a format-6 subtable.</summary>
     private const int TrimmedFirstCodeOffset = 6;
@@ -134,20 +138,32 @@ internal sealed partial class OpenTypeFontMetrics
         var platform = U16(cmap, record);
         var encoding = U16(cmap, record + WordSize);
         var isRoman = platform == MacintoshPlatform && encoding == MacintoshRomanEncoding;
-        var candidate = OpenTypeLegacyEncodings.GetCodePage(platform, encoding);
-        if (candidate == 0 || isRoman != romanOnly)
+        if (OpenTypeLegacyEncodings.GetCodePage(platform, encoding) == 0 || isRoman != romanOnly)
         {
             return default;
         }
 
         var selected = ValidateSelectedCharacterMap(cmap[(int)U32(cmap, record + DWordSize)..]);
-        if (selected.IsEmpty || U16(selected, 0) is not (ByteMapFormat or HighByteMapFormat or BmpMapFormat or TrimmedMapFormat) || OpenTypeLegacyEncodings.GetCodeDecoder(candidate) is null)
+        if (selected.IsEmpty || U16(selected, 0) is not (ByteMapFormat or HighByteMapFormat or BmpMapFormat or TrimmedMapFormat))
         {
             return default;
         }
 
-        codePage = candidate;
-        return selected;
+        codePage = GetSubtableCodePage(platform, encoding, selected);
+        return codePage == 0 ? default : selected;
+    }
+
+    /// <summary>Gets the code page of the character codes of a validated legacy subtable, taking the language of a Macintosh subtable into account.</summary>
+    /// <param name="platform">The platform identifier of the encoding record.</param>
+    /// <param name="encoding">The encoding identifier of the encoding record.</param>
+    /// <param name="subtable">The validated subtable.</param>
+    /// <returns>The .NET code page, a negative value that identifies a built-in Macintosh table, or zero when the host cannot convert the codes.</returns>
+    private static int GetSubtableCodePage(int platform, int encoding, ReadOnlySpan<byte> subtable)
+    {
+        // The language field of a Macintosh subtable is the Macintosh language plus one; zero means that the map is language independent.
+        var language = U16(subtable, LanguageOffset);
+        var candidate = OpenTypeLegacyEncodings.GetCodePage(platform, encoding, platform == MacintoshPlatform && language != 0 ? language - 1 : OpenTypeMacintoshEncodings.NoLanguage);
+        return candidate != 0 && OpenTypeLegacyEncodings.IsSupported(candidate) ? candidate : 0;
     }
 
     /// <summary>Creates the face metrics with the selected character map.</summary>
@@ -296,21 +312,39 @@ internal sealed partial class OpenTypeFontMetrics
 
     /// <summary>Converts a map indexed by the codes of a legacy code page into a map indexed by Unicode code units.</summary>
     /// <param name="codeMap">The glyph of each code.</param>
-    /// <param name="codePage">The .NET code page of the codes.</param>
+    /// <param name="codePage">The .NET code page of the codes, or the negative value that identifies a built-in Macintosh table.</param>
     /// <returns>The BMP map; when several codes stand for one character the lowest code wins.</returns>
     private static ushort[] ConvertToUnicode(ushort[] codeMap, int codePage)
     {
-        var decoder = OpenTypeLegacyEncodings.GetCodeDecoder(codePage)!;
+        var isTable = OpenTypeMacintoshEncodings.TryGetTable(codePage, out var table);
+        var decoder = isTable ? null : OpenTypeLegacyEncodings.GetCodeDecoder(codePage);
         var map = new ushort[BmpMapLength];
         for (var code = 0; code < codeMap.Length; code++)
         {
-            if (codeMap[code] != 0 && OpenTypeLegacyEncodings.TryDecode(decoder, code, out var character) && map[character] == 0)
+            if (codeMap[code] != 0 && TryDecodeCode(decoder, table, code, out var character) && map[character] == 0)
             {
                 map[character] = codeMap[code];
             }
         }
 
         return map;
+    }
+
+    /// <summary>Converts a character code of a legacy character map to a Unicode code unit.</summary>
+    /// <param name="decoder">The decoder of a code page, or null for a built-in Macintosh table.</param>
+    /// <param name="table">The identifier of the built-in table.</param>
+    /// <param name="code">The character code.</param>
+    /// <param name="character">The Unicode code unit.</param>
+    /// <returns>Whether the code is defined and stands for one BMP character.</returns>
+    private static bool TryDecodeCode(Encoding? decoder, int table, int code, out char character)
+    {
+        if (decoder is not null)
+        {
+            return OpenTypeLegacyEncodings.TryDecode(decoder, code, out character);
+        }
+
+        character = default;
+        return code < ByteMapEntries && OpenTypeMacintoshEncodings.TryDecode(table, code, out character);
     }
 
     /// <summary>Expands a format-10 subtable into single-character groups.</summary>

@@ -29,6 +29,9 @@ internal sealed class OpenTypeVariationMetrics
     /// <summary>The offset of the side bearing mapping offset in an HVAR or VVAR table.</summary>
     private const int BearingMappingField = 12;
 
+    /// <summary>The offset of the vertical origin mapping offset in a VVAR table.</summary>
+    private const int VerticalOriginMappingField = 20;
+
     /// <summary>The size of the fixed part of an MVAR table.</summary>
     private const int MvarHeaderSize = 12;
 
@@ -40,24 +43,6 @@ internal sealed class OpenTypeVariationMetrics
 
     /// <summary>The offset of the item variation store offset in an MVAR table.</summary>
     private const int MvarStoreField = 10;
-
-    /// <summary>The size of a delta set index map header of format 0.</summary>
-    private const int MapHeaderSize0 = 4;
-
-    /// <summary>The size of a delta set index map header of format 1.</summary>
-    private const int MapHeaderSize1 = 6;
-
-    /// <summary>The mask of the inner index bit count of a map entry format.</summary>
-    private const int InnerBitsMask = 0x0F;
-
-    /// <summary>The mask of the entry size of a map entry format after the shift.</summary>
-    private const int EntrySizeMask = 0x03;
-
-    /// <summary>The shift of the entry size in a map entry format.</summary>
-    private const int EntrySizeShift = 4;
-
-    /// <summary>The number of bits of a byte.</summary>
-    private const int ByteBits = 8;
 
     /// <summary>The size of an MVAR value record: tag, outer index and inner index.</summary>
     private const int MvarRecordMinimumSize = 8;
@@ -80,26 +65,35 @@ internal sealed class OpenTypeVariationMetrics
     /// <summary>The offset of the side bearing mapping, or zero.</summary>
     private readonly int _bearingMapping;
 
+    /// <summary>The offset of the vertical origin mapping, or zero.</summary>
+    private readonly int _verticalOriginMapping;
+
     /// <summary>Initializes a new instance of the <see cref="OpenTypeVariationMetrics"/> class.</summary>
     /// <param name="bytes">The bytes of the table.</param>
     /// <param name="store">The item variation store.</param>
     /// <param name="advanceMapping">The offset of the advance mapping.</param>
     /// <param name="bearingMapping">The offset of the side bearing mapping.</param>
-    private OpenTypeVariationMetrics(byte[] bytes, OpenTypeVariationStore store, int advanceMapping, int bearingMapping)
+    /// <param name="verticalOriginMapping">The offset of the vertical origin mapping.</param>
+    private OpenTypeVariationMetrics(byte[] bytes, OpenTypeVariationStore store, int advanceMapping, int bearingMapping, int verticalOriginMapping)
     {
         _bytes = bytes;
         _store = store;
         _advanceMapping = advanceMapping;
         _bearingMapping = bearingMapping;
+        _verticalOriginMapping = verticalOriginMapping;
     }
 
     /// <summary>Gets a value indicating whether the table has a mapping for the side bearings.</summary>
     internal bool HasBearingMapping => _bearingMapping != 0;
 
+    /// <summary>Gets a value indicating whether the table has a mapping for the vertical origins.</summary>
+    internal bool HasVerticalOriginMapping => _verticalOriginMapping != 0;
+
     /// <summary>Reads an HVAR or VVAR table.</summary>
     /// <param name="table">The table.</param>
+    /// <param name="vertical">Whether the table is a VVAR table, which has a vertical origin mapping; an HVAR table has the item variation store where that offset lies.</param>
     /// <returns>The metrics variations, or null when the table is malformed.</returns>
-    internal static OpenTypeVariationMetrics? TryRead(ReadOnlySpan<byte> table)
+    internal static OpenTypeVariationMetrics? TryRead(ReadOnlySpan<byte> table, bool vertical)
     {
         if (table.Length < MappingHeaderSize)
         {
@@ -109,12 +103,13 @@ internal sealed class OpenTypeVariationMetrics
         var storeOffset = BinaryPrimitives.ReadUInt32BigEndian(table[StoreOffsetField..]);
         var advance = BinaryPrimitives.ReadUInt32BigEndian(table[AdvanceMappingField..]);
         var bearing = table.Length >= BearingMappingField + sizeof(uint) ? BinaryPrimitives.ReadUInt32BigEndian(table[BearingMappingField..]) : 0;
-        if (storeOffset >= table.Length || advance > table.Length || bearing > table.Length)
+        var origin = vertical && table.Length >= VerticalOriginMappingField + sizeof(uint) ? BinaryPrimitives.ReadUInt32BigEndian(table[VerticalOriginMappingField..]) : 0;
+        if (storeOffset >= table.Length || advance > table.Length || bearing > table.Length || origin > table.Length)
         {
             return null;
         }
 
-        return OpenTypeVariationStore.TryRead(table[(int)storeOffset..]) is { } store ? new(table.ToArray(), store, (int)advance, (int)bearing) : null;
+        return OpenTypeVariationStore.TryRead(table[(int)storeOffset..]) is { } store ? new(table.ToArray(), store, (int)advance, (int)bearing, (int)origin) : null;
     }
 
     /// <summary>Reads the changes of the font-wide values of an MVAR table at an instance.</summary>
@@ -168,6 +163,12 @@ internal sealed class OpenTypeVariationMetrics
     /// <returns>The change in design units.</returns>
     internal double GetBearingDelta(int glyph, double[] scalars) => _bearingMapping == 0 ? 0 : GetDelta(_bearingMapping, glyph, scalars);
 
+    /// <summary>Gets the change of the vertical origin of a glyph; the table must have a vertical origin mapping.</summary>
+    /// <param name="glyph">The glyph index.</param>
+    /// <param name="scalars">The region scalars.</param>
+    /// <returns>The change in design units, or zero without a mapping.</returns>
+    internal double GetVerticalOriginDelta(int glyph, double[] scalars) => _verticalOriginMapping == 0 ? 0 : GetDelta(_verticalOriginMapping, glyph, scalars);
+
     /// <summary>Gets a delta through a delta set index map.</summary>
     /// <param name="mapping">The offset of the map, or zero for the identity map.</param>
     /// <param name="glyph">The glyph index.</param>
@@ -180,36 +181,6 @@ internal sealed class OpenTypeVariationMetrics
             return _store.GetDelta(0, glyph, scalars);
         }
 
-        var map = _bytes.AsSpan(mapping);
-        if (map.Length < MapHeaderSize0)
-        {
-            return 0;
-        }
-
-        var wide = map[0] != 0;
-        var entryFormat = map[1];
-        var entrySize = ((entryFormat >> EntrySizeShift) & EntrySizeMask) + 1;
-        var innerBits = (entryFormat & InnerBitsMask) + 1;
-        var headerSize = wide ? MapHeaderSize1 : MapHeaderSize0;
-        var count = wide ? BinaryPrimitives.ReadUInt32BigEndian(map[sizeof(ushort)..]) : BinaryPrimitives.ReadUInt16BigEndian(map[sizeof(ushort)..]);
-        if (count == 0 || map.Length < headerSize)
-        {
-            return 0;
-        }
-
-        var index = (int)Math.Min((uint)glyph, count - 1);
-        var position = headerSize + (index * entrySize);
-        if (position + entrySize > map.Length)
-        {
-            return 0;
-        }
-
-        uint entry = 0;
-        for (var part = 0; part < entrySize; part++)
-        {
-            entry = (entry << ByteBits) | map[position + part];
-        }
-
-        return _store.GetDelta((int)(entry >> innerBits), (int)(entry & ((1U << innerBits) - 1)), scalars);
+        return OpenTypeVariationStore.TryReadIndexMap(_bytes.AsSpan(mapping), glyph, out var outer, out var inner) ? _store.GetDelta(outer, inner, scalars) : 0;
     }
 }

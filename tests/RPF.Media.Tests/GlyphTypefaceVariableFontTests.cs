@@ -44,8 +44,14 @@ public sealed class GlyphTypefaceVariableFontTests
     /// <summary>The design units per em as a double.</summary>
     private const double Em = VariableFontFixture.UnitsPerEm;
 
-    /// <summary>The height of the square at the Light instance: the top moves down by a third of a hundred units.</summary>
-    private const double LightHeight = 667;
+    /// <summary>The numerator of the height at the Light instance, in design units: 2000 over 3 is 666.67.</summary>
+    private const double LightHeightNumerator = 2000.0;
+
+    /// <summary>
+    /// The height of the square at the Light instance: weight 300 normalizes to (300 - 400) / (400 - 100) = -1/3, so the top corners move down by 100 / 3 = 33.33 units
+    /// and the height is 700 - 33.33 = 666.67, which is 2000 / 3.
+    /// </summary>
+    private const double LightHeight = LightHeightNumerator / Three;
 
     /// <summary>The width of the square at the Semi instance.</summary>
     private const double SemiWidth = VariableFontFixture.SquareWidth + (VariableFontFixture.SquareWidening / Half);
@@ -53,8 +59,14 @@ public sealed class GlyphTypefaceVariableFontTests
     /// <summary>The width of the square at the Semi instance when the segment map moves the instance to three quarters.</summary>
     private const double MappedSemiWidth = VariableFontFixture.SquareWidth + (VariableFontFixture.SquareWidening * ThreeQuarters);
 
-    /// <summary>The y coordinate of the point of the shape that the tuple interpolates, rounded.</summary>
-    private const double InterpolatedY = 333;
+    /// <summary>
+    /// The y coordinate of the points of the shape that the tuple interpolates, unrounded. The tuple moves points 0 (y 0) and 2 (y 300) by 0 and 200.
+    /// Points 1 and 3 have y 200 between them, so the interpolated delta is 0 + ((200 - 0) / (300 - 0)) * (200 - 0) = 133.333 and the new y is 200 + 133.333 = 1000 / 3.
+    /// </summary>
+    private const double InterpolatedY = Em / Three;
+
+    /// <summary>The divisor of one third.</summary>
+    private const double Three = 3.0;
 
     /// <summary>The y coordinate of the top of the shape at the Heavy instance.</summary>
     private const double HeavyShapeTop = VariableFontFixture.ShapeTopY + VariableFontFixture.ShapeTopMove;

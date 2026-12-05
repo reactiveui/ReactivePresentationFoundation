@@ -17,36 +17,6 @@ internal static class OpenTypeLegacyEncodings
     /// <summary>The Macintosh Roman encoding identifier.</summary>
     internal const int MacintoshRomanEncoding = 0;
 
-    /// <summary>The Macintosh Japanese encoding identifier.</summary>
-    private const int MacintoshJapaneseEncoding = 1;
-
-    /// <summary>The Macintosh Traditional Chinese encoding identifier.</summary>
-    private const int MacintoshTraditionalChineseEncoding = 2;
-
-    /// <summary>The Macintosh Korean encoding identifier.</summary>
-    private const int MacintoshKoreanEncoding = 3;
-
-    /// <summary>The Macintosh Arabic encoding identifier.</summary>
-    private const int MacintoshArabicEncoding = 4;
-
-    /// <summary>The Macintosh Hebrew encoding identifier.</summary>
-    private const int MacintoshHebrewEncoding = 5;
-
-    /// <summary>The Macintosh Greek encoding identifier.</summary>
-    private const int MacintoshGreekEncoding = 6;
-
-    /// <summary>The Macintosh Russian (Cyrillic) encoding identifier.</summary>
-    private const int MacintoshCyrillicEncoding = 7;
-
-    /// <summary>The Macintosh Thai encoding identifier.</summary>
-    private const int MacintoshThaiEncoding = 21;
-
-    /// <summary>The Macintosh Simplified Chinese encoding identifier.</summary>
-    private const int MacintoshSimplifiedChineseEncoding = 25;
-
-    /// <summary>The Macintosh Slavic (Central European) encoding identifier.</summary>
-    private const int MacintoshSlavicEncoding = 29;
-
     /// <summary>The Windows Shift-JIS encoding identifier.</summary>
     private const int WindowsShiftJisEncoding = 2;
 
@@ -61,39 +31,6 @@ internal static class OpenTypeLegacyEncodings
 
     /// <summary>The Windows Johab encoding identifier.</summary>
     private const int WindowsJohabEncoding = 6;
-
-    /// <summary>The code page of Macintosh Roman.</summary>
-    private const int MacintoshRomanCodePage = 10_000;
-
-    /// <summary>The code page of Macintosh Japanese.</summary>
-    private const int MacintoshJapaneseCodePage = 10_001;
-
-    /// <summary>The code page of Macintosh Traditional Chinese.</summary>
-    private const int MacintoshTraditionalChineseCodePage = 10_002;
-
-    /// <summary>The code page of Macintosh Korean.</summary>
-    private const int MacintoshKoreanCodePage = 10_003;
-
-    /// <summary>The code page of Macintosh Arabic.</summary>
-    private const int MacintoshArabicCodePage = 10_004;
-
-    /// <summary>The code page of Macintosh Hebrew.</summary>
-    private const int MacintoshHebrewCodePage = 10_005;
-
-    /// <summary>The code page of Macintosh Greek.</summary>
-    private const int MacintoshGreekCodePage = 10_006;
-
-    /// <summary>The code page of Macintosh Cyrillic.</summary>
-    private const int MacintoshCyrillicCodePage = 10_007;
-
-    /// <summary>The code page of Macintosh Simplified Chinese.</summary>
-    private const int MacintoshSimplifiedChineseCodePage = 10_008;
-
-    /// <summary>The code page of Macintosh Thai.</summary>
-    private const int MacintoshThaiCodePage = 10_021;
-
-    /// <summary>The code page of Macintosh Central European.</summary>
-    private const int MacintoshSlavicCodePage = 10_029;
 
     /// <summary>The code page of Shift-JIS.</summary>
     private const int ShiftJisCodePage = 932;
@@ -125,10 +62,11 @@ internal static class OpenTypeLegacyEncodings
     /// <summary>Gets the code page of the character codes of an encoding record.</summary>
     /// <param name="platform">The platform identifier.</param>
     /// <param name="encoding">The platform-specific encoding identifier.</param>
+    /// <param name="language">The Macintosh language identifier of a platform 1 map, or <see cref="OpenTypeMacintoshEncodings.NoLanguage"/>.</param>
     /// <returns>The .NET code page, or zero when the encoding is not a supported legacy encoding.</returns>
-    internal static int GetCodePage(int platform, int encoding) => platform switch
+    internal static int GetCodePage(int platform, int encoding, int language = OpenTypeMacintoshEncodings.NoLanguage) => platform switch
     {
-        MacintoshPlatform => GetMacintoshCodePage(encoding),
+        MacintoshPlatform => OpenTypeMacintoshEncodings.GetCodePage(encoding, language),
         WindowsPlatform => encoding switch
         {
             WindowsShiftJisEncoding => ShiftJisCodePage,
@@ -141,14 +79,10 @@ internal static class OpenTypeLegacyEncodings
         _ => 0,
     };
 
-    /// <summary>Gets the encoding of the text of a Macintosh name record.</summary>
-    /// <param name="encoding">The Macintosh script identifier.</param>
-    /// <returns>The encoding, or null when the script is not supported or the host has no table for it.</returns>
-    internal static Encoding? GetMacintoshNameEncoding(int encoding)
-    {
-        var codePage = GetMacintoshCodePage(encoding);
-        return codePage == 0 ? null : CodePagesEncodingProvider.Instance.GetEncoding(codePage);
-    }
+    /// <summary>Checks whether the character codes of a code page value of <see cref="GetCodePage"/> can be converted on this host.</summary>
+    /// <param name="codePage">The value of <see cref="GetCodePage"/>.</param>
+    /// <returns>Whether the value identifies a built-in table or a code page the host has.</returns>
+    internal static bool IsSupported(int codePage) => codePage < 0 || GetCodeDecoder(codePage) is not null;
 
     /// <summary>Gets a decoder that turns an undefined byte sequence into a marker character instead of a replacement.</summary>
     /// <param name="codePage">The .NET code page.</param>
@@ -178,23 +112,4 @@ internal static class OpenTypeLegacyEncodings
         character = chars[0];
         return count == 1 && character != Undefined[0] && !char.IsSurrogate(character);
     }
-
-    /// <summary>Gets the code page of a Macintosh script.</summary>
-    /// <param name="encoding">The Macintosh script identifier.</param>
-    /// <returns>The .NET code page, or zero.</returns>
-    private static int GetMacintoshCodePage(int encoding) => encoding switch
-    {
-        MacintoshRomanEncoding => MacintoshRomanCodePage,
-        MacintoshJapaneseEncoding => MacintoshJapaneseCodePage,
-        MacintoshTraditionalChineseEncoding => MacintoshTraditionalChineseCodePage,
-        MacintoshKoreanEncoding => MacintoshKoreanCodePage,
-        MacintoshArabicEncoding => MacintoshArabicCodePage,
-        MacintoshHebrewEncoding => MacintoshHebrewCodePage,
-        MacintoshGreekEncoding => MacintoshGreekCodePage,
-        MacintoshCyrillicEncoding => MacintoshCyrillicCodePage,
-        MacintoshThaiEncoding => MacintoshThaiCodePage,
-        MacintoshSimplifiedChineseEncoding => MacintoshSimplifiedChineseCodePage,
-        MacintoshSlavicEncoding => MacintoshSlavicCodePage,
-        _ => 0,
-    };
 }
