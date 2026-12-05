@@ -132,14 +132,7 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
         }
 
         Paginate();
-        var offset = pointer.Utf16Offset;
-        var page = 0;
-        while (page + 1 < _pages.Count && GetPageStart(page + 1) <= offset)
-        {
-            page++;
-        }
-
-        return page;
+        return GetPageOfSlab(FindSlab(pointer.Utf16Offset));
     }
 
     /// <inheritdoc/>
@@ -211,6 +204,50 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
     {
         _paginatedRevision = -1;
         OnPagesChanged(new(0, int.MaxValue));
+    }
+
+    /// <summary>Finds the band that shows an offset: the last band that starts at or before it and does not leave it to another band.</summary>
+    /// <param name="offset">The UTF-16 offset.</param>
+    /// <returns>The index of the band, or -1 when no band starts at or before the offset.</returns>
+    private int FindSlab(int offset)
+    {
+        var fallback = -1;
+        for (var index = _slabs.Count - 1; index >= 0; index--)
+        {
+            var slab = _slabs[index];
+            if (slab.TextStart > offset || slab.InHole(offset))
+            {
+                continue;
+            }
+
+            if (offset < slab.TextEnd)
+            {
+                return index;
+            }
+
+            if (fallback < 0)
+            {
+                fallback = index;
+            }
+        }
+
+        return fallback;
+    }
+
+    /// <summary>Gets the page that holds a band.</summary>
+    /// <param name="slab">The index of the band, or -1.</param>
+    /// <returns>The zero based page number, or 0 for no band.</returns>
+    private int GetPageOfSlab(int slab)
+    {
+        for (var page = 0; slab >= 0 && page < _pages.Count; page++)
+        {
+            if (slab < _pages[page].First + _pages[page].Count)
+            {
+                return page;
+            }
+        }
+
+        return 0;
     }
 
     /// <summary>Gets the first UTF-16 offset of a page.</summary>

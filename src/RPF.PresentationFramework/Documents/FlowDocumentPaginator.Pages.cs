@@ -18,10 +18,11 @@ internal sealed partial class FlowDocumentPaginator
     {
         var range = _pages[pageNumber];
         var root = new Canvas { Width = _actualSize.Width, Height = _actualSize.Height, Background = _document.Background };
+        var hosts = new List<RichTextBox>(range.Count);
         for (var index = 0; index < range.Count; index++)
         {
             var slab = _slabs[range.First + index];
-            _ = root.Children.Add(CreateColumn(in slab, index));
+            _ = root.Children.Add(CreateColumn(in slab, index, hosts));
         }
 
         AddRules(root);
@@ -29,16 +30,18 @@ internal sealed partial class FlowDocumentPaginator
         root.Measure(size);
         root.Arrange(new(default, size));
         var content = new Rect(_margin.Left, _margin.Top, Math.Max(1, size.Width - _margin.Left - _margin.Right), _contentHeight);
-        return new(root, size, new(default, size), content, GetPageStart(pageNumber));
+        return new(root, size, new(default, size), content, GetPageStart(pageNumber), hosts);
     }
 
     /// <summary>Creates the view of one column: the whole document laid out in the width of the column, moved up so that the band of the column is at the top, clipped to the band.</summary>
     /// <param name="slab">The band of the document the column shows.</param>
     /// <param name="index">The index of the column on its page.</param>
+    /// <param name="hosts">Receives the text box of the column.</param>
     /// <returns>The view.</returns>
-    private Canvas CreateColumn(in FlowSlab slab, int index)
+    private Canvas CreateColumn(in FlowSlab slab, int index, List<RichTextBox> hosts)
     {
         var host = CreateColumnHost(in slab);
+        hosts.Add(host);
         host.Width = _columns.ColumnWidth;
         host.Height = _documentHeight;
         host.HighlightContainer = _document.TextContainer;
@@ -76,16 +79,35 @@ internal sealed partial class FlowDocumentPaginator
     /// <summary>Represents one page cut from the document.</summary>
     private sealed class FlowPage : DocumentPage
     {
+        /// <summary>The views of the columns, which hold the user interface elements of the block containers while the page is shown.</summary>
+        private readonly List<RichTextBox> _hosts;
+
         /// <summary>Initializes a new instance of the <see cref="FlowPage"/> class.</summary>
         /// <param name="visual">The page content.</param>
         /// <param name="pageSize">The size of the page.</param>
         /// <param name="bleedBox">The bleed box.</param>
         /// <param name="contentBox">The content box.</param>
         /// <param name="start">The first UTF-16 offset of the page.</param>
-        internal FlowPage(Visual visual, Size pageSize, Rect bleedBox, Rect contentBox, int start)
-            : base(visual, pageSize, bleedBox, contentBox) => Start = start;
+        /// <param name="hosts">The views of the columns.</param>
+        internal FlowPage(Visual visual, Size pageSize, Rect bleedBox, Rect contentBox, int start, List<RichTextBox> hosts)
+            : base(visual, pageSize, bleedBox, contentBox)
+        {
+            Start = start;
+            _hosts = hosts;
+        }
 
         /// <summary>Gets the first UTF-16 offset of the page.</summary>
         internal int Start { get; }
+
+        /// <inheritdoc/>
+        public override void Dispose()
+        {
+            for (var index = 0; index < _hosts.Count; index++)
+            {
+                _hosts[index].ReleasePageElements();
+            }
+
+            base.Dispose();
+        }
     }
 }

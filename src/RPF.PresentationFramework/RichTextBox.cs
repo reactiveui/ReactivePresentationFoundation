@@ -19,6 +19,9 @@ public partial class RichTextBox : Primitives.TextBoxBase
     /// <summary>Stores redo document snapshots.</summary>
     private readonly Stack<EditorState> _redo = new();
 
+    /// <summary>Whether the page padding of the document is being set for the caret, which is not an edit and records no undo.</summary>
+    private bool _applyingPagePadding;
+
     /// <summary>Stores the active document.</summary>
     private Documents.FlowDocument _document;
 
@@ -871,6 +874,11 @@ public partial class RichTextBox : Primitives.TextBoxBase
     /// <param name="args">The mutation spans for this notification.</param>
     private void DocumentChanged(object? sender, long attachmentVersion, EventArgs args)
     {
+        if (_applyingPagePadding)
+        {
+            return;
+        }
+
         if (sender is Documents.FlowDocument stranded &&
             _strandedDocumentHandlers?.TryGetValue(stranded, out var subscription) == true && subscription.Version == attachmentVersion)
         {

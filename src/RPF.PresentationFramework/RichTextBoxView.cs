@@ -65,6 +65,9 @@ internal sealed class RichTextBoxView : FrameworkElement, IScrollInfo, IContentH
     /// <summary>Gets the size of the document.</summary>
     internal Size Extent => _extent;
 
+    /// <summary>Gets the text box that owns the view.</summary>
+    internal RichTextBox Owner => _owner;
+
     /// <summary>Gets the size of the visible region.</summary>
     internal Size Viewport => _viewport;
 

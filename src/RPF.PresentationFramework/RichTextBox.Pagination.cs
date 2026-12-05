@@ -26,7 +26,7 @@ public partial class RichTextBox
         }
 
         var units = new List<FlowPaginationUnit>();
-        var obstacles = new List<double>();
+        var obstacles = new List<FlowObstacle>();
         var figures = new List<FlowFigureInfo>();
         if (layout.Root is { } root)
         {
@@ -59,7 +59,7 @@ public partial class RichTextBox
     /// <param name="units">Receives the units in vertical order.</param>
     /// <param name="obstacles">Receives the vertical ranges of floaters and figures, as pairs of top and bottom.</param>
     /// <param name="figures">Receives the figures with the place the layout gave them.</param>
-    private sealed class PaginationCollector(Dictionary<int, PaginationLine> lines, List<FlowPaginationUnit> units, List<double> obstacles, List<FlowFigureInfo> figures)
+    private sealed class PaginationCollector(Dictionary<int, PaginationLine> lines, List<FlowPaginationUnit> units, List<FlowObstacle> obstacles, List<FlowFigureInfo> figures)
     {
         /// <summary>The break that the next unit starts with.</summary>
         private FlowBreakKind _pending;
@@ -270,7 +270,17 @@ public partial class RichTextBox
                 return;
             }
 
-            figures.Add(new(box.AnchorOffset, box.AnchorTop, box.MarginBounds.Height, figure.CanDelayPlacement));
+            figures.Add(new(box.AnchorOffset, box.AnchorTop, box.MarginBounds.Height, figure.CanDelayPlacement, figure.VerticalAnchor));
+        }
+
+        /// <summary>Collects the lines of the content of a floater.</summary>
+        /// <param name="floater">The box of the floater.</param>
+        /// <returns>The top, bottom and text range of every line, as groups of four.</returns>
+        private double[] GetFloaterLines(FlowBlockBox floater)
+        {
+            var inner = new List<double>();
+            AddLines(floater, inner);
+            return inner.ToArray();
         }
 
         /// <summary>Records the vertical ranges of the floaters and figures anchored in a paragraph.</summary>
@@ -281,8 +291,8 @@ public partial class RichTextBox
             {
                 if (child.Kind is FlowBlockKind.Floater or FlowBlockKind.Figure)
                 {
-                    obstacles.Add(child.MarginBounds.Y);
-                    obstacles.Add(child.MarginBounds.Bottom);
+                    var bounds = child.MarginBounds;
+                    obstacles.Add(new(bounds.Y, bounds.Bottom, child.Kind == FlowBlockKind.Floater ? GetFloaterLines(child) : null, child.TextStart, child.TextEnd));
                     AddFigure(child);
                 }
             }

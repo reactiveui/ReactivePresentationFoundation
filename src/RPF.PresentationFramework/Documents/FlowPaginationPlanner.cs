@@ -4,16 +4,13 @@
 namespace System.Windows.Documents;
 
 /// <summary>Cuts a document that is laid out in one column into the columns of its pages, honouring breaks, keeps, widows and orphans.</summary>
-internal static class FlowPaginationPlanner
+internal static partial class FlowPaginationPlanner
 {
     /// <summary>The tolerance for coordinates that were computed from shares.</summary>
     private const double Tolerance = 0.01;
 
     /// <summary>The number of values that describe a line inside a unit: top, bottom, first offset and end offset.</summary>
     private const int LineStride = 4;
-
-    /// <summary>The number of values that describe an obstacle: top and bottom.</summary>
-    private const int PairStride = 2;
 
     /// <summary>The position of the first offset of a line among its values.</summary>
     private const int LineStartOffset = 2;
@@ -29,6 +26,7 @@ internal static class FlowPaginationPlanner
     {
         var units = model.Units;
         var slabs = new List<FlowSlab>();
+        var unitRanges = new List<(int Start, int End)>();
         var first = 0;
         while (first < units.Count)
         {
@@ -37,66 +35,20 @@ internal static class FlowPaginationPlanner
             if (end == first + 1 && TrySplitUnit(units[first], top, height, out var split))
             {
                 slabs.Add(new(top, split.At, units[first].TextStart, split.FirstEnd, FlowBreakKind.None));
+                unitRanges.Add((units[first].TextStart, split.FirstEnd));
                 units[first].Top = split.At;
                 units[first].TextStart = split.RestStart;
                 continue;
             }
 
-            slabs.Add(new(top, ExtendOverObstacles(model, top, units[end - 1].Bottom), units[first].TextStart, units[end - 1].TextEnd, forced));
+            slabs.Add(CreateBand(model, first, end, top, height, forced));
+            unitRanges.Add((units[first].TextStart, units[end - 1].TextEnd));
             first = end;
         }
 
-        AddTrailingObstacleBand(model, slabs);
+        AddTrailingBands(model, slabs, unitRanges, height);
+        AssignHoles(model, slabs, unitRanges);
         return slabs;
-    }
-
-    /// <summary>Adds a band for the floaters and figures that start below the last band, so that a figure that moved to the column after the text is shown.</summary>
-    /// <param name="model">The laid out document.</param>
-    /// <param name="slabs">The bands, to which the band is added.</param>
-    private static void AddTrailingObstacleBand(FlowPaginationModel model, List<FlowSlab> slabs)
-    {
-        if (slabs.Count == 0)
-        {
-            return;
-        }
-
-        var last = slabs[^1];
-        var reach = last.Bottom;
-        var obstacles = model.Obstacles;
-        for (var index = 0; index + 1 < obstacles.Count; index += PairStride)
-        {
-            if (obstacles[index] >= last.Bottom - Tolerance && obstacles[index + 1] > reach)
-            {
-                reach = obstacles[index + 1];
-            }
-        }
-
-        if (reach <= last.Bottom + Tolerance)
-        {
-            return;
-        }
-
-        slabs.Add(new(last.Bottom, reach, last.TextEnd, last.TextEnd, FlowBreakKind.None));
-    }
-
-    /// <summary>Extends the bottom of a band so that it holds the floaters and figures that start in it.</summary>
-    /// <param name="model">The laid out document.</param>
-    /// <param name="top">The top of the band.</param>
-    /// <param name="bottom">The bottom of the last unit of the band.</param>
-    /// <returns>The bottom of the band.</returns>
-    private static double ExtendOverObstacles(FlowPaginationModel model, double top, double bottom)
-    {
-        var result = bottom;
-        var obstacles = model.Obstacles;
-        for (var index = 0; index + 1 < obstacles.Count; index += PairStride)
-        {
-            if (obstacles[index] >= top - Tolerance && obstacles[index] < bottom - Tolerance && obstacles[index + 1] > result)
-            {
-                result = obstacles[index + 1];
-            }
-        }
-
-        return result;
     }
 
     /// <summary>Finds the unit that starts the next band.</summary>
@@ -122,7 +74,7 @@ internal static class FlowPaginationPlanner
 
             if (unit.Bottom > limit)
             {
-                return AdjustBoundary(model, first, index);
+                return AdjustBoundary(model, first, index, top + height);
             }
         }
 
@@ -133,13 +85,14 @@ internal static class FlowPaginationPlanner
     /// <param name="model">The laid out document.</param>
     /// <param name="first">The first unit of the band.</param>
     /// <param name="boundary">The index of the first unit that does not fit.</param>
+    /// <param name="limit">The bottom of the column.</param>
     /// <returns>The index of the first unit of the next band.</returns>
-    private static int AdjustBoundary(FlowPaginationModel model, int first, int boundary)
+    private static int AdjustBoundary(FlowPaginationModel model, int first, int boundary, double limit)
     {
         var candidate = boundary;
         while (candidate > first)
         {
-            var moved = MoveBoundary(model, first, candidate);
+            var moved = MoveBoundary(model, first, candidate, limit);
             if (moved == candidate)
             {
                 return candidate;
@@ -155,8 +108,9 @@ internal static class FlowPaginationPlanner
     /// <param name="model">The laid out document.</param>
     /// <param name="first">The first unit of the band.</param>
     /// <param name="boundary">The index of the first unit of the next band.</param>
+    /// <param name="limit">The bottom of the column.</param>
     /// <returns>The boundary itself when it is allowed, otherwise an earlier boundary.</returns>
-    private static int MoveBoundary(FlowPaginationModel model, int first, int boundary)
+    private static int MoveBoundary(FlowPaginationModel model, int first, int boundary, double limit)
     {
         var units = model.Units;
         var previous = units[boundary - 1];
@@ -170,7 +124,7 @@ internal static class FlowPaginationPlanner
             moved = previous.BlockFirst;
         }
 
-        return moved != boundary ? moved : MoveOutOfObstacle(model, first, boundary);
+        return moved != boundary ? moved : MoveOutOfObstacle(model, first, boundary, limit);
     }
 
     /// <summary>Moves a boundary that falls between two units of one block.</summary>
@@ -208,17 +162,19 @@ internal static class FlowPaginationPlanner
     /// <param name="model">The laid out document.</param>
     /// <param name="first">The first unit of the band.</param>
     /// <param name="boundary">The index of the first unit of the next band.</param>
+    /// <param name="limit">The bottom of the column.</param>
     /// <returns>The boundary itself when it is outside every obstacle, otherwise the first unit above the obstacle.</returns>
-    private static int MoveOutOfObstacle(FlowPaginationModel model, int first, int boundary)
+    private static int MoveOutOfObstacle(FlowPaginationModel model, int first, int boundary, double limit)
     {
         var units = model.Units;
         var y = units[boundary].Top;
         var obstacles = model.Obstacles;
-        for (var index = 0; index + 1 < obstacles.Count; index += PairStride)
+        for (var index = 0; index < obstacles.Count; index++)
         {
-            if (obstacles[index] + Tolerance < y && y < obstacles[index + 1] - Tolerance)
+            var obstacle = obstacles[index];
+            if (obstacle.Top + Tolerance < y && y < obstacle.Bottom - Tolerance)
             {
-                return FindUnitAtOrAbove(units, first, obstacles[index]);
+                return obstacle.IsSplittable ? MoveOutOfFloater(model, boundary, limit) : FindUnitAtOrAbove(units, first, obstacle.Top);
             }
         }
 

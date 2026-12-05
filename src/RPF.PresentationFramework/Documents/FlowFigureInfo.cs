@@ -8,4 +8,5 @@ namespace System.Windows.Documents;
 /// <param name="AnchorTop">The top of the line that holds the anchor.</param>
 /// <param name="Height">The height of the margin box of the figure.</param>
 /// <param name="CanDelay">Whether the figure may move to the next column when it does not fit.</param>
-internal readonly record struct FlowFigureInfo(int AnchorOffset, double AnchorTop, double Height, bool CanDelay);
+/// <param name="VerticalAnchor">What the figure is anchored to vertically.</param>
+internal readonly record struct FlowFigureInfo(int AnchorOffset, double AnchorTop, double Height, bool CanDelay, FigureVerticalAnchor VerticalAnchor);

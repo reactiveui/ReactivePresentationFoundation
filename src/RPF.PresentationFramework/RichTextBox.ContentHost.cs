@@ -11,6 +11,9 @@ public partial class RichTextBox
     /// <summary>The name of the template part that hosts the document.</summary>
     private const string ContentHostTemplatePart = "PART_ContentHost";
 
+    /// <summary>The page padding on the left and right of the document, which leaves the caret room at the edges of the content (CaretElement.CaretPaddingWidth).</summary>
+    private const double CaretPaddingWidth = 5;
+
     /// <summary>The element of the template that holds the view, or null while the template has no content host.</summary>
     private FrameworkElement? _contentHost;
 
@@ -44,6 +47,11 @@ public partial class RichTextBox
         InvalidateRichLayout();
         SynchronizeInlineChildren();
         var layout = ResolveScrollLayout(availableSize, false);
+        if (_layoutSource is not null)
+        {
+            SynchronizePageElements(layout);
+        }
+
         var extent = new Size(layout.Width, layout.Height);
         var viewport = new Size(double.IsFinite(availableSize.Width) ? availableSize.Width : extent.Width, double.IsFinite(availableSize.Height) ? availableSize.Height : extent.Height);
         _view?.UpdateMetrics(extent, viewport);
@@ -166,6 +174,29 @@ public partial class RichTextBox
         _view.InvalidateVisual();
     }
 
+    /// <summary>Gives the document the page padding that leaves the caret room at the edges, as the render scope of WPF does when it is created.</summary>
+    private void ApplyCaretPagePadding()
+    {
+        if (_contentHost is not ScrollViewer || _layoutSource is not null)
+        {
+            return;
+        }
+
+        var padding = new Thickness(CaretPaddingWidth, 0, CaretPaddingWidth, 0);
+        if (Document.PagePadding != padding)
+        {
+            _applyingPagePadding = true;
+            try
+            {
+                Document.PagePadding = padding;
+            }
+            finally
+            {
+                _applyingPagePadding = false;
+            }
+        }
+    }
+
     /// <summary>Shows the document in the content host.</summary>
     /// <param name="host">The template part, or null when the template has none.</param>
     private void AttachContentView(FrameworkElement? host)
@@ -190,6 +221,7 @@ public partial class RichTextBox
 
         _contentHost = host;
         _view = view;
+        ApplyCaretPagePadding();
         SynchronizeScrollHost();
         InvalidateRichLayout();
         InvalidateContent();
@@ -249,6 +281,7 @@ public partial class RichTextBox
         ClampVerticalOffset(layout);
         if (_layoutSource is not null)
         {
+            ArrangePageElements();
             return;
         }
 
@@ -272,13 +305,15 @@ public partial class RichTextBox
         DrawBlockBoxes(drawingContext, layout.Root, isCurrent) && DrawGlyphBackgrounds(drawingContext, layout.Glyphs, isCurrent)
         && DrawTextChunks(drawingContext, layout.Chunks, isCurrent) && DrawEmbeddedContent(drawingContext, layout, isCurrent);
 
-    /// <summary>Draws the user interface elements of the document; a column that shows the layout of another text box has none, because that text box holds them.</summary>
+    /// <summary>Draws the user interface elements of the document; a column that shows another layout draws the elements of its band.</summary>
     /// <param name="drawingContext">The drawing context.</param>
     /// <param name="layout">The layout to draw.</param>
     /// <param name="isCurrent">The source authority check.</param>
     /// <returns>Whether the captured source remains current.</returns>
     private bool DrawEmbeddedContent(DrawingContext drawingContext, RichLayout layout, Func<bool> isCurrent) =>
-        _layoutSource is not null || (DrawEmbeddedVisuals(drawingContext, layout.Glyphs, isCurrent) && DrawBlockContainers(drawingContext, layout.Root, isCurrent));
+        _layoutSource is not null
+            ? DrawPageElements(drawingContext, isCurrent)
+            : DrawEmbeddedVisuals(drawingContext, layout.Glyphs, isCurrent) && DrawBlockContainers(drawingContext, layout.Root, isCurrent);
 
     /// <summary>Draws the text, the selection, the embedded visuals and the carets of the document, clipped to the viewport.</summary>
     /// <param name="drawingContext">The drawing context.</param>

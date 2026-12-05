@@ -213,10 +213,10 @@ public sealed class FlowFloaterTests
         await Assert.That(next.Y).IsEqualTo(Inset + LineHeight);
     }
 
-    /// <summary>A page break does not fall inside a floater: the floater moves to the next page with its anchor.</summary>
+    /// <summary>A page break falls inside a floater that does not fit: its first line stays beside its anchor and the rest continues on the next page.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task PageBreakDoesNotFallInsideAFloater()
+    public async Task PageBreakFallsInsideAFloaterAtALineBoundary()
     {
         var document = Document(
             TextParagraph("p0"),
@@ -227,8 +227,8 @@ public sealed class FlowFloaterTests
         var paginator = Paginate(document, HundredWide, PageHeight);
 
         await Assert.That(paginator.PageCount).IsEqualTo(TwoPages);
-        await Assert.That(PageText(paginator, 0)).IsEqualTo("p0p1p2");
-        await Assert.That(PageText(paginator, 1)).IsEqualTo("f1f2f3xyzz");
+        await Assert.That(PageText(paginator, 0)).IsEqualTo("p0p1p2f1xy");
+        await Assert.That(PageText(paginator, 1)).IsEqualTo("f2f3zz");
     }
 
     /// <summary>Creates a floater that holds one paragraph for each text.</summary>

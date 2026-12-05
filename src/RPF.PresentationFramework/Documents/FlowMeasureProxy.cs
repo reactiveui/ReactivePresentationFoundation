@@ -7,6 +7,9 @@ namespace System.Windows.Documents;
 /// <param name="source">The element whose size the proxy reports.</param>
 internal sealed class FlowMeasureProxy(UIElement source) : FrameworkElement
 {
+    /// <summary>Gets the element that the stand-in measures, which a page shows in place of the stand-in.</summary>
+    internal UIElement Target => source;
+
     /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
