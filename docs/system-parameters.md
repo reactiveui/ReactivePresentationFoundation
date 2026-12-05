@@ -53,7 +53,7 @@ Linux screens come from the Wayland compositor. RPF has no X11 display server cl
 
 - **Removal.** `wl_registry.global_remove` of an output drops it from the screens, releases it (`wl_output.release` from version 3) and destroys its `xdg_output`. When the primary output goes, the next one becomes primary. A `SystemParameters` change notification follows (`PresentationRuntime.NotifySystemSettingsChanged`), so `PrimaryScreenWidth`, `PrimaryScreenHeight`, `WorkArea`, `VirtualScreen*` and the maximized sizes are read again.
 - **Logical geometry.** When the compositor has `zxdg_output_manager_v1`, every output gets a `zxdg_output_v1` (the manager is bound at version 3 at most; an output that is announced before the manager gets one when the manager appears). `logical_position` and `logical_size` replace the position of `wl_output.geometry` and the size computed from the mode and the integer scale, which is the only value for a fractional scale or for an output whose mode is not shown at its native size. From version 3 the changes are applied with `wl_output.done`; before version 3 the `done` event of the `zxdg_output_v1` ends the group. A group of changes raises one notification.
-- **Fractional scale.** When the compositor has `wp_fractional_scale_manager_v1`, each window asks for the preferred scale of its surface (`wp_fractional_scale_v1`, a multiple of 1/120). `WaylandWindow.FractionalScale` exposes it and a change raises the notification. The window still renders with the integer buffer scale: using `wp_viewport` to render at the fractional scale is not implemented.
+- **Fractional scale.** When the compositor has `wp_fractional_scale_manager_v1`, each window asks for the preferred scale of its surface (`wp_fractional_scale_v1`, a multiple of 1/120). `WaylandWindow.FractionalScale` exposes it and a change raises the notification. When the compositor also has `wp_viewporter`, the window renders at it: the buffer is allocated at the logical size times the scale rounded half away from zero, the viewport destination is the logical size and the buffer scale is 1. DPI, pointer and touch coordinates, popups and subsurfaces use the fraction; without the viewporter the integer scale is used. `SystemParameters` DPI follows the announced fraction.
 
 
 ## Fonts
@@ -82,7 +82,7 @@ When a presentation source is disposed or loses its root (a window closes), the 
 
 ## Not done
 
-The macOS input language (`TISCopyCurrentKeyboardInputSource`) is not implemented. Rendering at a fractional scale on Wayland (`wp_viewport`) is not implemented; the scale is read and exposed only.
+The macOS input language (`TISCopyCurrentKeyboardInputSource`) is not implemented.
 
 ## Verification
 

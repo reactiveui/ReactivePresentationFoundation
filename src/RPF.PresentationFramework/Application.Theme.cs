@@ -47,6 +47,9 @@ public partial class Application
         }
     }
 
+    /// <summary>Gets the theme dictionaries the application built, which it merges again when a theme state comes back.</summary>
+    internal ThemeDictionaryCache ThemeDictionaries { get; } = new();
+
     /// <summary>Gets or sets the Fluent theme mode as the value the framework works with, and loads or removes the Fluent dictionaries when it changes.</summary>
     internal ThemeModeKind ThemeKind
     {

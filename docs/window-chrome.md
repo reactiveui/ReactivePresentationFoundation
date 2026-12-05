@@ -19,9 +19,9 @@ The host answers the frame messages of `WindowChromeWorker` for a window that ha
 | `WM_NCACTIVATE` | answered: `DefWindowProc` with `lParam` -1, so the system does not draw over the caption. |
 | `WM_SETTEXT`, `WM_SETICON` | answered: the default handling runs with `WS_VISIBLE` removed, so the caption is not redrawn. |
 | `WM_DWMCOMPOSITIONCHANGED` | answered: the glass is extended or withdrawn and the frame is calculated again. |
-| `WM_NCRBUTTONUP` | not intercepted: `DefWindowProc` opens the system menu for `HTCAPTION`. WPF emulates it by calling the system menu itself. |
+| `WM_NCRBUTTONUP` | answered for `HTCAPTION`: the system menu opens at the pointer through `TrackPopupMenuEx` with `TPM_RETURNCMD`, and the chosen command is posted as `WM_SYSCOMMAND`, as `_HandleNCRButtonUp` of WPF does. `WindowsSystemMenuUpdater` does it behind `IWindowsSystemMenuApi`. |
 | `WM_WINDOWPOSCHANGED` (the rounded region) | answered: unless `SWP_NOSIZE` is set and while glass is off, `CornerRadius` becomes the window region, as `_SetRoundingRegion` of WPF does (see below). |
-| `WM_SIZE` (system menu items) | not ported. WPF enables and disables the items of the system menu itself so that the caption is not redrawn; RPF leaves the system menu to the system. |
+| `WM_SIZE`, `WM_WINDOWPOSCHANGED` and applying the frame (system menu items) | answered as `_UpdateSystemMenu` of WPF does: `SC_RESTORE`, `SC_MOVE`, `SC_SIZE`, `SC_MINIMIZE` and `SC_MAXIMIZE` are enabled or disabled from the window state and `WS_MINIMIZEBOX`, `WS_MAXIMIZEBOX` and `WS_THICKFRAME`, with `WS_VISIBLE` removed around the calls so the caption is not redrawn. `SIZE_MAXIMIZED` is taken as the maximized state, as in WPF. The decision table is `WindowsSystemMenuTable` and compiles everywhere; the calls are `Win32SystemMenuApi`. |
 
 The backdrop of a window (`WindowBackdropManager`) shares the frame with the chrome: a window with a custom frame and a backdrop extends the glass over the whole window, and removing the backdrop updates the frame again. See [ThemeMode](theme-mode.md#backdrop-and-dark-title-bar).
 
@@ -46,4 +46,8 @@ Members:
 
 The Windows code compiles and its arithmetic is tested on Linux (`WindowsChromeFrameTests`, `WindowsRoundingRegionTests`, with the region calls replaced by a fake); the messages were never run on Windows, so how the window manager draws the glass, the caption buttons and the shadow, and how the first frame calculation behaves for a window that is created with a chrome, are as documented by Microsoft and not observed. The behaviour of WPF was taken from `WindowChromeWorker.cs` and `WindowChrome.cs` of dotnet/wpf v11.0.0 and, for the negative margins that extend the glass over the whole window and for handling `WM_DWMCOMPOSITIONCHANGED`, the Microsoft Learn page "DwmExtendFrameIntoClientArea function (dwmapi.h)". The other Win32 behaviour is taken from the upstream source only.
 
-Verified on Linux. Not verified on Windows or macOS.
+## Composition background
+
+WPF sets the background colour of the composition target to transparent when a window has a backdrop or extended glass (`WindowBackdropManager`), and back to `SystemColors.WindowColor` when it is removed; `Window.Background` is painted on top. RPF asks the backend (`INativeWindowBackdropBackend.ShowsBehind`) before each frame: the frame is cleared to transparent and presented with alpha when the window allows transparency or something shows behind it (Windows: a backdrop or extended glass; macOS: a clear window or the visual effect view; Wayland: a window that presents with alpha), else it is cleared to `SystemColors.WindowColor`. A window background that is opaque still hides the backdrop.
+
+Verified on Linux. Not verified on Windows or macOS. The system menu code and the Windows and macOS composition paths compile (macOS against the reference assembly) and the Windows decisions are tested with fakes; they were not run on those systems.

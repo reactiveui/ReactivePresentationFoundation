@@ -250,7 +250,39 @@ internal static partial class ThemeManager
             return new() { Source = new(FluentThemeResourceDictionaryUri + FluentHighContrastDictionary, UriKind.Absolute) };
         }
 
-        var useLightColors = GetUseLightColors(themeMode);
+        var state = StateOf(themeMode, GetUseLightColors(themeMode));
+        var cache = HostApplication?.ThemeDictionaries;
+        if (cache is not null && cache.TryGet(in state, out var cached))
+        {
+            return cached;
+        }
+
+        // The new dictionary is merged nowhere yet, so what loading it changes concerns no element.
+        var published = ResourceDictionary.SuppressPublication();
+        ResourceDictionary built;
+        try
+        {
+            built = BuildThemeDictionary(themeMode, state.UseLightColors);
+        }
+        finally
+        {
+            ResourceDictionary.RestorePublication(published);
+        }
+
+        cache?.Add(state, built);
+        return built;
+    }
+
+    /// <summary>Gets a value indicating whether the resources of the application include a Fluent theme dictionary.</summary>
+    /// <returns>Whether a Fluent theme dictionary is included.</returns>
+    internal static bool IsFluentThemeDictionaryIncluded() => HostApplication is { } application && LastIndexOfFluentThemeDictionary(application.Resources) != -1;
+
+    /// <summary>Builds the theme dictionary of a theme mode and colour scheme from its sources.</summary>
+    /// <param name="themeMode">The theme mode, which is not <see cref="ThemeModeKind.None"/>.</param>
+    /// <param name="useLightColors">Whether the colours are the light ones.</param>
+    /// <returns>The dictionary.</returns>
+    private static ResourceDictionary BuildThemeDictionary(ThemeModeKind themeMode, bool useLightColors)
+    {
         if (themeMode != ThemeModeKind.System)
         {
             var themeFileName = useLightColors ? FluentLightDictionary : FluentDarkDictionary;
@@ -262,10 +294,6 @@ internal static partial class ThemeManager
         dictionary.MergedDictionaries.Insert(0, new() { Source = new(FluentColorDictionaryUri + colorFileName, UriKind.Absolute) });
         return dictionary;
     }
-
-    /// <summary>Gets a value indicating whether the resources of the application include a Fluent theme dictionary.</summary>
-    /// <returns>Whether a Fluent theme dictionary is included.</returns>
-    internal static bool IsFluentThemeDictionaryIncluded() => HostApplication is { } application && LastIndexOfFluentThemeDictionary(application.Resources) != -1;
 
     /// <summary>Removes the Fluent dictionaries from the application resources and the window styles that came with them.</summary>
     /// <param name="oldThemeMode">The previous theme mode.</param>
@@ -387,6 +415,7 @@ internal static partial class ThemeManager
     /// <param name="resources">The resources.</param>
     private static void RemoveFluentDictionaries(ResourceDictionary resources)
     {
+        HashSet<object> changedKeys = [];
         IgnoreWindowResourcesChange = true;
         var published = ResourceDictionary.SuppressPublication();
         try
@@ -395,6 +424,7 @@ internal static partial class ThemeManager
             {
                 if (IsFluentSource(resources.MergedDictionaries[i].Source))
                 {
+                    CollectKeys(changedKeys, resources.MergedDictionaries[i]);
                     resources.MergedDictionaries.RemoveAt(i);
                 }
             }
@@ -403,7 +433,7 @@ internal static partial class ThemeManager
         {
             ResourceDictionary.RestorePublication(published);
             IgnoreWindowResourcesChange = false;
-            ResourceDictionary.NotifyChanged();
+            ResourceDictionary.NotifyChanged(changedKeys);
         }
     }
 }

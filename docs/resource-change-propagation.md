@@ -52,7 +52,7 @@ On net10.0 the intervals overlap: unresolved. On net11.0 the change measured slo
 
 ## Not done
 
-- WPF's `TreeWalkHelper` walk with the `HasResourceReference`, `ShouldLookupImplicitStyles`, `HasStyleEverBeenFetched` and `HasTemplateGeneratedSubTree` flags is not ported: RPF elements refresh from a broadcast and from the dictionary version instead, so every element that has refreshed once is visited by a change, whether or not the changed keys can affect it. A key filter for elements (`ResourcesChangeInfo.Contains`) exists only for resource expressions.
-- The Fluent dictionary is rebuilt on each switch; keeping the dictionary of a mode and merging it again would remove most of the cost but changes the identity of the merged dictionary, which WPF code can observe.
+- WPF's `TreeWalkHelper` flags (`HasResourceReference`, `ShouldLookupImplicitStyles`, `HasStyleEverBeenFetched`, `HasTemplateGeneratedSubTree`) are not ported as such. A theme switch publishes the set of changed keys (`ResourceMutationEventArgs.ChangedKeys`), and an element that resolved completely, has no style, resource reference, trigger or refresh observer and whose type chain has no changed implicit style key keeps what it resolved. Other changes still reach every element that refreshed once.
+- The Fluent dictionary of a mode is kept by the application (`ThemeDictionaryCache`, keyed by mode, scheme and accent colour, at most eight, dropped when the dictionary was mutated) and merged again on a switch back; the instance is the same as before, which WPF would not give (it reloads), so code that holds the old merged dictionary sees the same object.
 
 Verified on Linux. Not verified on Windows or macOS.

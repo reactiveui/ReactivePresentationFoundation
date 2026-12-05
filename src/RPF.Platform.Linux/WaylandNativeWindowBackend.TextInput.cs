@@ -41,8 +41,8 @@ internal sealed partial class WaylandNativeWindowBackend : INativeTextInputModeB
             return TextInputStatus(window);
         }
 
-        var scale = Math.Max(1, window!.Scale);
-        input.SetCursorRectangle(window.SurfaceId, x / scale, y / scale, Math.Max(1, width / scale), Math.Max(1, height / scale));
+        var scale = Math.Max(1, window!.ScaleFactor);
+        input.SetCursorRectangle(window.SurfaceId, (int)(x / scale), (int)(y / scale), Math.Max(1, (int)(width / scale)), Math.Max(1, (int)(height / scale)));
         return 0;
     }
 

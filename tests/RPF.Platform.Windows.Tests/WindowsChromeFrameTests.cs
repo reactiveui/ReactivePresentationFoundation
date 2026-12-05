@@ -246,7 +246,8 @@ public sealed class WindowsChromeFrameTests
             await Assert.That(WindowsChromeFrame.IsFrameMessage(message)).IsTrue();
         }
 
-        await Assert.That(WindowsChromeFrame.IsFrameMessage(Win32.WmSize)).IsFalse();
+        // The size message is answered since the system menu items follow the window state.
+        await Assert.That(WindowsChromeFrame.IsFrameMessage(Win32.WmSize)).IsTrue();
         await Assert.That(WindowsChromeFrame.IsFrameMessage(Win32.WmKeyDown)).IsFalse();
     }
 

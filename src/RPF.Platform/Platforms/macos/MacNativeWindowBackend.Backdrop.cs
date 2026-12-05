@@ -16,4 +16,7 @@ internal sealed partial class MacNativeWindowBackend : INativeWindowBackdropBack
 
     /// <inheritdoc />
     public bool SetImmersiveDarkMode(ulong handle, bool useDarkMode) => _windows.TryGetValue(handle, out var window) && window.SetImmersiveDarkMode(useDarkMode);
+
+    /// <inheritdoc />
+    public bool ShowsBehind(ulong handle) => _windows.TryGetValue(handle, out var window) && window.ShowsBehind;
 }

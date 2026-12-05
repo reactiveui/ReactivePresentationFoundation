@@ -91,6 +91,21 @@ internal static class FluentThemeAccess
         manager.GetProperty("DarkModeHandler", BindingFlags.Static | BindingFlags.NonPublic)!.SetValue(null, darkMode);
     }
 
+    /// <summary>Gets how many times an element resolved its resources again.</summary>
+    /// <param name="element">The element.</param>
+    /// <returns>The count.</returns>
+    internal static int RefreshCount(FrameworkElement element) =>
+        (int)typeof(FrameworkElement).GetProperty("ResourceRefreshCount", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(element)!;
+
+    /// <summary>Gets how many theme dictionaries the cache of an application built.</summary>
+    /// <param name="application">The application.</param>
+    /// <returns>The count.</returns>
+    internal static int ThemeBuilds(Application application)
+    {
+        var cache = typeof(Application).GetProperty("ThemeDictionaries", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(application)!;
+        return (int)cache.GetType().GetProperty("Builds", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(cache)!;
+    }
+
     /// <summary>Sets the theme mode property of an object.</summary>
     /// <param name="owner">The type that declares the property.</param>
     /// <param name="instance">The object.</param>

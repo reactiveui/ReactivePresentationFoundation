@@ -12,6 +12,9 @@ internal sealed partial class WindowsWindow
     /// <summary>The backdrop that the window has; the glass of a chrome follows it while it is not <see cref="WindowBackdropKind.None"/>.</summary>
     private WindowBackdropKind _backdrop = WindowBackdropKind.None;
 
+    /// <summary>Gets a value indicating whether what is behind the window shows through the transparent pixels of its frames: a backdrop or extended glass.</summary>
+    internal bool ShowsBehind => _backdrop != WindowBackdropKind.None || _glassEnabled;
+
     /// <summary>Draws a backdrop behind the window, or removes it, and keeps the glass of a window chrome consistent with it.</summary>
     /// <param name="kind">The backdrop.</param>
     /// <returns>Whether the system accepted the backdrop.</returns>

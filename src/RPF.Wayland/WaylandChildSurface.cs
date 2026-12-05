@@ -204,11 +204,19 @@ internal sealed class WaylandChildSurface : IDisposable
             return;
         }
 
-        var scale = Math.Max(parent.Scale, 1);
-        var plan = WaylandSubsurfaceGeometry.Plan(_width, _height, ContentWidth, ContentHeight, scale, _clip);
+        var scale = Math.Max(parent.ScaleFactor, 1);
+        var bufferScale = parent.UsesViewport ? 1 : Math.Max(parent.Scale, 1);
+        var plan = WaylandSubsurfaceGeometry.Plan(_width, _height, ContentWidth, ContentHeight, bufferScale, scale, _clip);
         subsurface.SetPosition(WaylandSubsurfaceGeometry.ToSurface(_x, scale) + plan.OffsetX, WaylandSubsurfaceGeometry.ToSurface(_y, scale) + plan.OffsetY);
         ApplyViewport(plan);
-        _surface.SetBufferScale(scale);
+        _surface.SetBufferScale(bufferScale);
+        CommitContent();
+        parent.CommitBaseSurface();
+    }
+
+    /// <summary>Attaches the buffer when the child is shown, or none when it is hidden or clipped away, and commits the child surface.</summary>
+    private void CommitContent()
+    {
         var shown = _visible && _buffer is not null && (_clip is not { } clip || (clip.Width > 0 && clip.Height > 0));
         _surface.Attach(shown ? _buffer : null);
         if (shown)
@@ -217,7 +225,6 @@ internal sealed class WaylandChildSurface : IDisposable
         }
 
         _surface.Commit();
-        parent.CommitBaseSurface();
     }
 
     /// <summary>Crops and scales the content to the visible part, when the compositor has a viewporter.</summary>

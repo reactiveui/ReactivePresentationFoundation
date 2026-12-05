@@ -17,4 +17,7 @@ internal sealed partial class WaylandNativeWindowBackend : INativeWindowBackdrop
 
     /// <inheritdoc />
     public bool SetImmersiveDarkMode(ulong handle, bool useDarkMode) => false;
+
+    /// <inheritdoc />
+    public bool ShowsBehind(ulong handle) => _windows.TryGetValue(handle, out var window) && window.UsesAlpha;
 }

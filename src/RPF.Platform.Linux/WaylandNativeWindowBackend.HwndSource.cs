@@ -56,7 +56,7 @@ internal sealed partial class WaylandNativeWindowBackend
             return false;
         }
 
-        var scale = Math.Max(window.Scale, 1);
+        var scale = Math.Max(window.ScaleFactor, 1);
         window.SetRequestedSize((double)pixelWidth / scale, (double)pixelHeight / scale);
         return true;
     }

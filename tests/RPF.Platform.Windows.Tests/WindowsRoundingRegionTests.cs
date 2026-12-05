@@ -73,7 +73,7 @@ public sealed class WindowsRoundingRegionTests
     [Test]
     public async Task UniformCornersArePlannedAsOnePiece()
     {
-        Span<WindowRegionPiece> pieces = stackalloc WindowRegionPiece[WindowsRoundingRegion.MaximumPieces];
+        var pieces = new WindowRegionPiece[WindowsRoundingRegion.MaximumPieces];
 
         var count = WindowsRoundingRegion.Plan(Width, Height, new(Radius), 1, pieces);
 
@@ -89,7 +89,7 @@ public sealed class WindowsRoundingRegionTests
     [Test]
     public async Task RadiusFollowsTheScale()
     {
-        Span<WindowRegionPiece> pieces = stackalloc WindowRegionPiece[WindowsRoundingRegion.MaximumPieces];
+        var pieces = new WindowRegionPiece[WindowsRoundingRegion.MaximumPieces];
 
         _ = WindowsRoundingRegion.Plan(Width, Height, new(SmallRadius), Scale, pieces);
 
@@ -101,7 +101,7 @@ public sealed class WindowsRoundingRegionTests
     [Test]
     public async Task NoRadiusIsAPlainRectangle()
     {
-        Span<WindowRegionPiece> pieces = stackalloc WindowRegionPiece[WindowsRoundingRegion.MaximumPieces];
+        var pieces = new WindowRegionPiece[WindowsRoundingRegion.MaximumPieces];
 
         var count = WindowsRoundingRegion.Plan(Width, Height, default, 1, pieces);
 
@@ -117,7 +117,7 @@ public sealed class WindowsRoundingRegionTests
     [Test]
     public async Task DifferentCornersArePlannedAsFourPieces()
     {
-        Span<WindowRegionPiece> pieces = stackalloc WindowRegionPiece[WindowsRoundingRegion.MaximumPieces];
+        var pieces = new WindowRegionPiece[WindowsRoundingRegion.MaximumPieces];
 
         var count = WindowsRoundingRegion.Plan(Width, Height, new(TopLeft, TopRight, BottomRight, BottomLeft), 1, pieces);
 
@@ -136,7 +136,7 @@ public sealed class WindowsRoundingRegionTests
     [Test]
     public async Task RadiusIsClampedToHalfTheShortestSide()
     {
-        Span<WindowRegionPiece> pieces = stackalloc WindowRegionPiece[WindowsRoundingRegion.MaximumPieces];
+        var pieces = new WindowRegionPiece[WindowsRoundingRegion.MaximumPieces];
 
         _ = WindowsRoundingRegion.Plan(Width, Height, new(Width), 1, pieces);
 

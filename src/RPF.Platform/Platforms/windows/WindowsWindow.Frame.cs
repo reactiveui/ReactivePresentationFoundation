@@ -40,6 +40,7 @@ internal sealed unsafe partial class WindowsWindow
 
         if (frame is not null)
         {
+            _systemMenu.Update(Handle, State());
             UpdateFrameState(force: true);
             return;
         }
@@ -94,6 +95,8 @@ internal sealed unsafe partial class WindowsWindow
         WindowsChromeFrame.NonClientActivate => Default(window, message, wordParameter, -1),
         WindowsChromeFrame.CompositionChanged => CompositionChanged(window, message, wordParameter, longParameter),
         WindowsChromeFrame.WindowPositionChanged => WindowPositionChanged(window, message, wordParameter, longParameter),
+        WindowsChromeFrame.SizeChanged => SizeChanged(window, message, wordParameter, longParameter),
+        WindowsChromeFrame.NonClientRightButtonUp => NonClientRightButtonUp(window, message, wordParameter, longParameter),
         _ => SetWithoutRedraw(window, message, wordParameter, longParameter),
     };
 

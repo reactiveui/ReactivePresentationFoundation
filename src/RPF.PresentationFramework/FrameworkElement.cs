@@ -1105,6 +1105,7 @@ public partial class FrameworkElement : UIElement
 
         _refreshingResources = true;
         var version = ResourceDictionary.GetVersion();
+        ResourceRefreshCount++;
         _resourcesResolved = false;
         _resourceExpressionsChanged = false;
         try
@@ -1424,7 +1425,7 @@ public partial class FrameworkElement : UIElement
     {
         var weak = new WeakReference<FrameworkElement>(this);
         EventHandler? refresh = null;
-        refresh = (_, _) =>
+        refresh = (_, arguments) =>
         {
             if (!weak.TryGetTarget(out var element))
             {
@@ -1437,7 +1438,7 @@ public partial class FrameworkElement : UIElement
                 return;
             }
 
-            element.RefreshResources();
+            element.OnResourceDictionariesChanged(arguments);
         };
         ResourceDictionary.Changed += refresh;
     }

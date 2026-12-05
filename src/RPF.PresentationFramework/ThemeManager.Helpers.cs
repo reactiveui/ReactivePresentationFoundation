@@ -133,6 +133,19 @@ internal static partial class ThemeManager
             return;
         }
 
+        if (index >= 0 && ReferenceEquals(resources.MergedDictionaries[index], newDictionary))
+        {
+            // The dictionary of this state is merged already, so nothing changes and nothing needs to look anything up again.
+            return;
+        }
+
+        HashSet<object> changedKeys = [];
+        if (index >= 0)
+        {
+            CollectKeys(changedKeys, resources.MergedDictionaries[index]);
+        }
+
+        CollectKeys(changedKeys, newDictionary);
         IgnoreWindowResourcesChange = true;
         var published = ResourceDictionary.SuppressPublication();
         try
@@ -151,7 +164,24 @@ internal static partial class ThemeManager
         {
             ResourceDictionary.RestorePublication(published);
             IgnoreWindowResourcesChange = false;
-            ResourceDictionary.NotifyChanged();
+            ResourceDictionary.NotifyChanged(changedKeys);
+        }
+    }
+
+    /// <summary>Adds the keys of a dictionary and of its merged dictionaries to a set.</summary>
+    /// <param name="keys">The set.</param>
+    /// <param name="dictionary">The dictionary.</param>
+    private static void CollectKeys(HashSet<object> keys, ResourceDictionary dictionary)
+    {
+        foreach (var key in dictionary.Keys)
+        {
+            _ = keys.Add(key);
+        }
+
+        var merged = dictionary.MergedDictionaries;
+        for (var index = 0; index < merged.Count; index++)
+        {
+            CollectKeys(keys, merged[index]);
         }
     }
 

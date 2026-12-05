@@ -853,7 +853,7 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
         // A window that moves to an output of another scale reports it to its tree: DpiChanged of the window, of its images, and OnDpiChanged of its visuals.
         VisualTreeHelper.SetRootDpi(_window, new(_scale, _scale));
 
-        var size = new Size(state.Width / _scale, state.Height / _scale);
+        var size = ResolveClientSize(status, geometry.ClientWidth, geometry.ClientHeight, state.Width, state.Height, _scale);
         if (!_hasClientLayout)
         {
             _window.SetClientSize(size);
@@ -1182,6 +1182,7 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
     private bool Present(uint width, uint height)
     {
         _window.UpdateLayout();
+        UpdateCompositionBackground();
         var status = PresentDirect(width, height);
         if (status == NativeGpuFrameStatus.Presented)
         {
@@ -1213,10 +1214,10 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
     private bool PresentWithBitmap(uint width, uint height)
     {
         PresentedNativeGpuFrame = false;
-        if (_bitmap is null || _bitmap.Width != width || _bitmap.Height != height)
+        if (_bitmap is null || _bitmap.Width != width || _bitmap.Height != height || _bitmap.AlphaType != FrameAlphaType())
         {
             _bitmap?.Dispose();
-            _bitmap = new(checked((int)width), checked((int)height), SKColorType.Bgra8888, _window.AllowsTransparency ? SKAlphaType.Premul : SKAlphaType.Opaque);
+            _bitmap = new(checked((int)width), checked((int)height), SKColorType.Bgra8888, FrameAlphaType());
         }
 
         if (!TryRenderOnGpu(_bitmap))
@@ -1242,7 +1243,7 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
         var saved = canvas.Save();
         try
         {
-            canvas.Clear(SKColors.Transparent);
+            canvas.Clear(_clearColor);
             canvas.Scale((float)_scale);
             _renderer.Render(_window, canvas);
         }

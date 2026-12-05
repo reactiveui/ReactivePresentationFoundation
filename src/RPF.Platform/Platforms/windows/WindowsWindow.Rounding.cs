@@ -20,12 +20,16 @@ internal sealed unsafe partial class WindowsWindow
     /// <returns>The default result.</returns>
     private nint WindowPositionChanged(nint window, uint message, nuint wordParameter, nint longParameter)
     {
-        if (longParameter != 0 && !_glassEnabled)
+        if (longParameter != 0)
         {
             var position = (NativeWindowPos*)longParameter;
             if ((position->Flags & Win32.SwpNoSize) == 0)
             {
-                ApplyRoundingRegion(position);
+                _systemMenu.Update(window, null);
+                if (!_glassEnabled)
+                {
+                    ApplyRoundingRegion(position);
+                }
             }
         }
 

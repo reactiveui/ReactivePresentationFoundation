@@ -6,13 +6,20 @@ namespace System.Windows;
 /// <summary>Shares the existing dictionary lock and initialization state without retaining its owner.</summary>
 internal sealed class ResourceDictionaryState
 {
+    /// <summary>The number of accepted mutations.</summary>
+    private long _mutations;
+
     /// <summary>Gets or sets whether the owning dictionary is initializing, under this state's lock.</summary>
     internal bool IsInitializing { get; set; }
+
+    /// <summary>Gets the number of mutations this dictionary and its merged scope accepted.</summary>
+    internal long Mutations => Volatile.Read(ref _mutations);
 
     /// <summary>Records an accepted mutation while the caller holds this state's lock.</summary>
     /// <returns>Whether the accepted mutation permits immediate global publication.</returns>
     internal bool RecordMutation()
     {
+        _ = Interlocked.Increment(ref _mutations);
         ResourceDictionary.AdvanceVersion();
         return !IsInitializing;
     }

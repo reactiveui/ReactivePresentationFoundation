@@ -53,7 +53,7 @@ internal sealed class WaylandGpuFrameChain(EglFrameContext context, ZwpLinuxDmab
         }
 
         var slot = _first.Busy ? _second : _first;
-        if (slot is not { Busy: false } || !window.IsOpen || window.Width * window.Scale != width || window.Height * window.Scale != height)
+        if (slot is not { Busy: false } || !window.IsOpen || window.PixelWidth != width || window.PixelHeight != height)
         {
             return NativeGpuFrameStatus.Busy;
         }

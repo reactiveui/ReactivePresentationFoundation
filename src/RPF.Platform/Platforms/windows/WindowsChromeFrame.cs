@@ -31,6 +31,12 @@ internal static class WindowsChromeFrame
     /// <summary>The <c>WM_WINDOWPOSCHANGED</c> message, which tells that the size or position of a window changed.</summary>
     internal const uint WindowPositionChanged = 0x0047;
 
+    /// <summary>The <c>WM_SIZE</c> message.</summary>
+    internal const uint SizeChanged = 0x0005;
+
+    /// <summary>The <c>WM_NCRBUTTONUP</c> message.</summary>
+    internal const uint NonClientRightButtonUp = 0x00A5;
+
     /// <summary>The <c>WVR_REDRAW</c> result, which asks for the whole client area to be drawn again.</summary>
     internal const nint RedrawAll = 0x0300;
 
@@ -54,9 +60,9 @@ internal static class WindowsChromeFrame
 
     /// <summary>Tells whether a message is one the frame of a window with a chrome answers itself.</summary>
     /// <param name="message">The message.</param>
-    /// <returns>Whether the message is one of the frame messages of the chrome: text, icon, client size, hit test, activation, composition and position change.</returns>
+    /// <returns>Whether the message is a frame message of the chrome: text, icon, client size, hit test, activation, composition, position, size or a right click on the caption.</returns>
     internal static bool IsFrameMessage(uint message) =>
-        message is SetText or SetIcon or NonClientCalcSize or NonClientHitTest or NonClientActivate or CompositionChanged or WindowPositionChanged;
+        message is SetText or SetIcon or NonClientCalcSize or NonClientHitTest or NonClientActivate or CompositionChanged or WindowPositionChanged or SizeChanged or NonClientRightButtonUp;
 
     /// <summary>Gets the thickness of the sizing border that a flagged edge keeps.</summary>
     /// <param name="frameWidth">The <c>SM_CXSIZEFRAME</c> metric.</param>

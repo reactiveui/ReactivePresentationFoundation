@@ -16,8 +16,8 @@ internal sealed partial class WaylandWindow
     {
         Category = InputPacket.PointerCategory,
         Kind = sample.Kind,
-        X = (float)(sample.X * Scale),
-        Y = (float)(sample.Y * Scale),
+        X = (float)(sample.X * ScaleFactor),
+        Y = (float)(sample.Y * ScaleFactor),
         Button = sample.Kind is InputPacket.PointerPressed or InputPacket.PointerReleased ? 1U : 0U,
         Device = InputPacket.DevicePen,
         PointerId = toolId,
@@ -38,13 +38,13 @@ internal sealed partial class WaylandWindow
     {
         Category = InputPacket.PointerCategory,
         Kind = kind,
-        X = (float)(x * Scale),
-        Y = (float)(y * Scale),
+        X = (float)(x * ScaleFactor),
+        Y = (float)(y * ScaleFactor),
         Button = kind is InputPacket.PointerPressed or InputPacket.PointerReleased ? 1U : 0U,
         Device = InputPacket.DeviceTouch,
         PointerId = unchecked((uint)id),
         Pressure = kind is InputPacket.PointerReleased or InputPacket.PointerCanceled ? 0F : 1F,
-        ContactWidth = width * Scale,
-        ContactHeight = height * Scale,
+        ContactWidth = (float)(width * ScaleFactor),
+        ContactHeight = (float)(height * ScaleFactor),
     });
 }

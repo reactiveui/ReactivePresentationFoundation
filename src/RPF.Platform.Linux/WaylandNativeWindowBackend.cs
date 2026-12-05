@@ -156,8 +156,8 @@ internal sealed partial class WaylandNativeWindowBackend : INativeWindowBackend,
         window.Update();
         state = new()
         {
-            Width = (uint)(window.Width * window.Scale),
-            Height = (uint)(window.Height * window.Scale),
+            Width = (uint)window.PixelWidth,
+            Height = (uint)window.PixelHeight,
             MouseX = window.PointerX,
             MouseY = window.PointerY,
             LeftButton = window.LeftButtonDown ? 1U : 0U,
@@ -295,7 +295,7 @@ internal sealed partial class WaylandNativeWindowBackend : INativeWindowBackend,
             Version = version,
             ClientWidth = window.Width,
             ClientHeight = window.Height,
-            Scale = window.Scale,
+            Scale = window.ScaleFactor,
         };
         return LocalGeometryOnly;
     }
@@ -303,7 +303,7 @@ internal sealed partial class WaylandNativeWindowBackend : INativeWindowBackend,
     /// <inheritdoc />
     public int GetSystemScale(out double pixelsPerDip)
     {
-        pixelsPerDip = Client().OutputScale;
+        pixelsPerDip = Client().SystemScale;
         return 0;
     }
 

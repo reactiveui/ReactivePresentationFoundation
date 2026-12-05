@@ -367,6 +367,21 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
         PublishMutation(true);
     }
 
+    /// <summary>Notifies weak resource subscribers of a change of the theme dictionaries, naming the keys that can differ so that elements that use none of them can stay as they are.</summary>
+    /// <param name="changedKeys">The keys of the dictionaries that were added, removed or replaced.</param>
+    internal static void NotifyChanged(HashSet<object> changedKeys)
+    {
+        AdvanceVersion();
+        ResourceMutationEventArgs change = new(changedKeys);
+        InvalidatingHandlers.Raise(null, change);
+        if (_publicationSuppressed)
+        {
+            return;
+        }
+
+        ChangedHandlers.Raise(null, change);
+    }
+
     /// <summary>Refreshes resource scope selection without invalidating unrelated dictionary caches.</summary>
     internal static void NotifyScopeChanged()
     {
@@ -427,6 +442,20 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
     /// <summary>Reads the current mutation generation.</summary>
     /// <returns>The generation visible across UI threads.</returns>
     internal static long GetVersion() => Interlocked.Read(ref _version);
+
+    /// <summary>Gets a stamp that changes whenever this dictionary or one of its merged dictionaries accepts a mutation.</summary>
+    /// <returns>The sum of the mutation counts of the tree of dictionaries.</returns>
+    internal long GetMutationStamp()
+    {
+        var stamp = _gate.Mutations;
+        var merged = _mergedDictionaries.GetSnapshot();
+        for (var index = 0; index < merged.Length; index++)
+        {
+            stamp += merged[index].GetMutationStamp();
+        }
+
+        return stamp;
+    }
 
     /// <summary>Checks scope membership without materializing resource values.</summary>
     /// <param name="dictionary">The edited dictionary.</param>

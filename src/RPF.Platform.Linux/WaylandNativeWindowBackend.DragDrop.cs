@@ -23,7 +23,7 @@ internal sealed partial class WaylandNativeWindowBackend : INativeDragDropBacken
     private INativeDropSink? _activeSink;
 
     /// <summary>The scale of the window the drag is over.</summary>
-    private int _activeScale = 1;
+    private double _activeScale = 1;
 
     /// <summary>The effect the window applied at the last position of the drag.</summary>
     private DragDropEffects _activeEffect;
@@ -171,7 +171,7 @@ internal sealed partial class WaylandNativeWindowBackend : INativeDragDropBacken
             if (window.SurfaceId == surface && _dropSinks.TryGetValue(handle, out var sink))
             {
                 _activeSink = sink;
-                _activeScale = window.Scale;
+                _activeScale = window.ScaleFactor;
                 break;
             }
         }

@@ -474,12 +474,7 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
     /// <param name="height">The height in pixels.</param>
     internal void CommitFrame(WlBuffer buffer, int width, int height)
     {
-        if (_committedScale != Scale)
-        {
-            _surface.SetBufferScale(Scale);
-            _committedScale = Scale;
-        }
-
+        ApplyScale();
         _surface.Attach(buffer);
         _surface.DamageBuffer(0, 0, width, height);
         _surface.Commit();
@@ -506,8 +501,8 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
     /// <param name="y">The y position in surface units.</param>
     internal void OnPointerMoved(double x, double y)
     {
-        PointerX = (float)(x * Scale);
-        PointerY = (float)(y * Scale);
+        PointerX = (float)(x * ScaleFactor);
+        PointerY = (float)(y * ScaleFactor);
         Input.Push(PointerPacket(InputPacket.PointerMoved, 0));
     }
 
@@ -900,8 +895,8 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
     /// <param name="height">The presented height in pixels.</param>
     private void RetirePresentedRequests(int width, int height)
     {
-        _widthBeforeRequest = width == (long)Width * Scale ? null : _widthBeforeRequest;
-        _heightBeforeRequest = height == (long)Height * Scale ? null : _heightBeforeRequest;
+        _widthBeforeRequest = width == PixelWidth ? null : _widthBeforeRequest;
+        _heightBeforeRequest = height == PixelHeight ? null : _heightBeforeRequest;
     }
 
     /// <summary>Identifies a focus transition that only echoes the size before a pending request.</summary>
@@ -951,9 +946,11 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
         _popup!.Configured = OnPopupConfigured;
         _popup.Dismissed = OnPopupDismissed;
         _xdgSurface.Configured = OnSurfaceConfigured;
+        AttachFractionalScale();
+        _preferredFractionalScale = _owner!._preferredFractionalScale;
         _surface.PreferredScaleChanged = scale => Scale = Math.Max(1, scale);
-        _surface.SetBufferScale(Scale);
-        _committedScale = Scale;
+        _surface.SetBufferScale(BufferScale);
+        _committedScale = BufferScale;
         _client.Attach(_surface.Id, this);
         IsOpen = true;
         _surface.Commit();

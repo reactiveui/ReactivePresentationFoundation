@@ -24,4 +24,9 @@ internal interface INativeWindowBackdropBackend
     /// <param name="useDarkMode">Whether to use the dark mode.</param>
     /// <returns>Whether the system accepted the mode.</returns>
     bool SetImmersiveDarkMode(ulong handle, bool useDarkMode);
+
+    /// <summary>Tells whether what is behind a window shows through the pixels of its frames that are transparent: a backdrop, extended glass or per-pixel alpha.</summary>
+    /// <param name="handle">The native window identity.</param>
+    /// <returns>Whether the window presents its frames with alpha.</returns>
+    bool ShowsBehind(ulong handle);
 }

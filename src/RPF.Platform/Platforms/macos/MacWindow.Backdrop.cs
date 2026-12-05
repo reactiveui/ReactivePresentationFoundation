@@ -12,6 +12,9 @@ internal sealed partial class MacWindow
     /// <summary>The visual effect view behind the content, or null when the window has no backdrop.</summary>
     private NSVisualEffectView? _backdropView;
 
+    /// <summary>Gets a value indicating whether what is behind the window shows through the transparent pixels of its frames: a backdrop or per-pixel alpha.</summary>
+    internal bool ShowsBehind => _transparent || _backdropView is not null;
+
     /// <summary>Draws a backdrop behind the content or removes it: a visual effect view that blends with what is behind the window, below the content view.</summary>
     /// <param name="kind">The backdrop.</param>
     /// <returns>Whether the backdrop was set.</returns>

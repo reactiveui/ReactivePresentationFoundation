@@ -135,6 +135,55 @@ public sealed class FluentThemeSwitchTests
         await Assert.That(result.switched).IsEqualTo(result.expected);
     }
 
+    /// <summary>A switch of the theme refreshes the elements that read theme resources and leaves the elements that read none as they are.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task SwitchSkipsElementsThatReadNoResources()
+    {
+        var result = await OnOwner(static () =>
+        {
+            var application = new Application();
+            FluentThemeAccess.Activate(application);
+            FluentThemeAccess.SetMode(application, FluentThemeAccess.Mode(Light));
+            var plain = new Border();
+            var button = new Button { Content = "one" };
+            var host = new StackPanel();
+            _ = host.Children.Add(plain);
+            _ = host.Children.Add(button);
+            Expand(host);
+            var plainBefore = FluentThemeAccess.RefreshCount(plain);
+            var buttonBefore = FluentThemeAccess.RefreshCount(button);
+            FluentThemeAccess.SetMode(application, FluentThemeAccess.Mode(Dark));
+            var state = (FluentThemeAccess.RefreshCount(plain) - plainBefore, FluentThemeAccess.RefreshCount(button) - buttonBefore);
+            application.Shutdown();
+            return state;
+        });
+        await Assert.That(result.Item1).IsEqualTo(0);
+        await Assert.That(result.Item2).IsGreaterThan(0);
+    }
+
+    /// <summary>Switching back to a theme the application built before merges the same dictionary and builds none.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task SwitchBackReusesTheBuiltDictionary()
+    {
+        var result = await OnOwner(static () =>
+        {
+            var application = new Application();
+            FluentThemeAccess.Activate(application);
+            FluentThemeAccess.SetMode(application, FluentThemeAccess.Mode(Light));
+            var light = application.Resources.MergedDictionaries[0];
+            FluentThemeAccess.SetMode(application, FluentThemeAccess.Mode(Dark));
+            var buildsAfterDark = FluentThemeAccess.ThemeBuilds(application);
+            FluentThemeAccess.SetMode(application, FluentThemeAccess.Mode(Light));
+            var state = (buildsAfterDark, FluentThemeAccess.ThemeBuilds(application), ReferenceEquals(light, application.Resources.MergedDictionaries[0]));
+            application.Shutdown();
+            return state;
+        });
+        await Assert.That(result.Item2).IsEqualTo(result.buildsAfterDark);
+        await Assert.That(result.Item3).IsTrue();
+    }
+
     /// <summary>A disabled control takes the trigger values of the new theme, and the value of a static reference stays the old one.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]

@@ -20,8 +20,18 @@ internal sealed partial class WaylandClient
     /// <summary>The manager that creates the preferred scale objects of surfaces.</summary>
     private WpFractionalScaleManagerV1? _fractionalScaleManager;
 
+    /// <summary>The scale a window last announced, in 1/120, or zero before any did.</summary>
+    private uint _announcedScale;
+
     /// <summary>Gets the outputs that are bound now, in the order the compositor announced them.</summary>
     internal IReadOnlyList<WlOutput> Outputs => Volatile.Read(ref _outputs);
+
+    /// <summary>Gets or sets the device pixels per logical unit of the system: the fraction a window last announced, else the largest integer scale of the outputs.</summary>
+    internal double SystemScale
+    {
+        get => Volatile.Read(ref _announcedScale) is var announced and not 0 ? WaylandFractionalScale.ToFactor(announced) : OutputScale;
+        set => Volatile.Write(ref _announcedScale, (uint)Math.Round(value * WpFractionalScaleV1.Denominator));
+    }
 
     /// <summary>Gets the largest integer scale among the outputs, one when none report.</summary>
     internal int OutputScale

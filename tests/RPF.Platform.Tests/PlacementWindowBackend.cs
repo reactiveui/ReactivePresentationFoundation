@@ -62,6 +62,9 @@ internal sealed class PlacementWindowBackend : INativeWindowBackend, IHiddenNati
     /// <summary>Gets the dark mode values the host set, in order.</summary>
     internal List<bool> DarkModes { get; } = [];
 
+    /// <summary>Gets or sets a value indicating whether the fake window shows what is behind it through transparent pixels.</summary>
+    internal bool ShowsBehindResult { get; set; }
+
     /// <summary>Gets or sets the backdrop the fake system cannot draw.</summary>
     internal WindowBackdropKind? Unsupported { get; set; }
 
@@ -266,6 +269,9 @@ internal sealed class PlacementWindowBackend : INativeWindowBackend, IHiddenNati
         DarkModes.Add(useDarkMode);
         return true;
     }
+
+    /// <inheritdoc />
+    public bool ShowsBehind(ulong handle) => ShowsBehindResult;
 
     /// <summary>Queues a press of the left button.</summary>
     /// <param name="x">The horizontal position.</param>
