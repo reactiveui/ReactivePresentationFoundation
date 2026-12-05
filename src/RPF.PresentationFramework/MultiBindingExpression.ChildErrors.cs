@@ -1,0 +1,167 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+// Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Data/BindingExpression.cs.
+using System.ComponentModel;
+using System.Windows.Controls;
+
+namespace System.Windows.Data;
+
+/// <content>Observes the <see cref="INotifyDataErrorInfo"/> errors of the source of each child.</content>
+public sealed partial class MultiBindingExpression
+{
+    /// <summary>Owns the error observation of one child.</summary>
+    private sealed partial class MultiBindingChildExpression
+    {
+        /// <summary>Stores the weak subscription to errors on the owner of the bound property.</summary>
+        private ExpressionErrorsSubscription? _errorOwnerSubscription;
+
+        /// <summary>Stores the weak subscription to entity-level errors on the bound value.</summary>
+        private ExpressionErrorsSubscription? _errorValueSubscription;
+
+        /// <summary>Coalesces foreign-thread error notifications into one dispatcher refresh.</summary>
+        private int _errorsChangePending;
+
+        /// <summary>Gets whether the errors of the source are read, which both the child and the multi-binding must allow as in WPF.</summary>
+        private bool ValidatesOnNotifyDataErrors => _binding.ValidatesOnNotifyDataErrors && _parent.ParentMultiBinding.ValidatesOnNotifyDataErrors;
+
+        /// <summary>Gets whether source changes reach the target, so that the errors of the source are observed and not read once.</summary>
+        private bool ObservesSource =>
+            !_oneTime && ResolveChildMode() is BindingMode.OneWay or BindingMode.TwoWay && _parent._mode is BindingMode.OneWay or BindingMode.TwoWay;
+
+        /// <inheritdoc/>
+        internal override void NotifyDataErrorsChanged()
+        {
+            if (IsDetached || _parent.IsDetached)
+            {
+                return;
+            }
+
+            if (Target.CheckAccess())
+            {
+                RefreshNotifyErrors();
+            }
+            else if (System.Threading.Interlocked.CompareExchange(ref _errorsChangePending, 1, 0) == 0)
+            {
+                _ = Target.Dispatcher.BeginInvoke(RefreshQueuedErrors);
+            }
+        }
+
+        /// <summary>Follows the current source item and value and publishes their errors on the target.</summary>
+        private void RefreshNotifyErrors()
+        {
+            if (IsDetached || _parent.IsDetached)
+            {
+                return;
+            }
+
+            var enabled = ValidatesOnNotifyDataErrors;
+            SyncSubscriptions(enabled && ObservesSource);
+            if (IsDetached)
+            {
+                return;
+            }
+
+            if (!enabled)
+            {
+                UpdateNotifyValidationErrors(NotifyDataErrorValidationRule.Instance, []);
+            }
+            else if (TryCollectErrors(out var errors))
+            {
+                UpdateNotifyValidationErrors(NotifyDataErrorValidationRule.Instance, errors);
+            }
+        }
+
+        /// <summary>Subscribes to the source item and its value, or drops the subscriptions.</summary>
+        /// <param name="observes">Whether the source is observed.</param>
+        private void SyncSubscriptions(bool observes)
+        {
+            var owner = observes ? _source.SourceItem as INotifyDataErrorInfo : null;
+            var value = observes ? _source.Value as INotifyDataErrorInfo : null;
+            if (ReferenceEquals(owner, value))
+            {
+                value = null;
+            }
+
+            ExpressionErrorsSubscription.Replace(this, ref _errorOwnerSubscription, owner, _source.SourcePropertyName ?? string.Empty);
+            ExpressionErrorsSubscription.Replace(this, ref _errorValueSubscription, value, string.Empty);
+        }
+
+        /// <summary>Retires the error subscriptions.</summary>
+        private void ReleaseNotifyErrors()
+        {
+            var owner = _errorOwnerSubscription;
+            var value = _errorValueSubscription;
+            _errorOwnerSubscription = null;
+            _errorValueSubscription = null;
+            try
+            {
+                owner?.Dispose();
+            }
+            finally
+            {
+                value?.Dispose();
+            }
+        }
+
+        /// <summary>Runs one coalesced cross-thread refresh on the target dispatcher.</summary>
+        private void RefreshQueuedErrors()
+        {
+            System.Threading.Volatile.Write(ref _errorsChangePending, 0);
+            RefreshNotifyErrors();
+        }
+
+        /// <summary>Resolves the direction of this child, where Default follows the metadata of the target property.</summary>
+        /// <returns>The resolved mode.</returns>
+        private BindingMode ResolveChildMode()
+    {
+        if (_binding.Mode != BindingMode.Default)
+        {
+            return _binding.Mode;
+        }
+
+        var metadata = TargetProperty?.GetMetadata(Target.GetType()) as FrameworkPropertyMetadata;
+        return metadata?.BindsTwoWayByDefault == true ? BindingMode.TwoWay : BindingMode.OneWay;
+    }
+
+        /// <summary>Collects the errors of the property of the source and of its value.</summary>
+        /// <param name="errors">The error contents.</param>
+        /// <returns>Whether every query of the source succeeded; otherwise the earlier errors stay.</returns>
+        private bool TryCollectErrors(out List<object?> errors)
+        {
+            errors = [];
+            try
+            {
+                if (!ObservesSource)
+                {
+                    if (_source.SourceItem is INotifyDataErrorInfo source)
+                    {
+                        ExpressionErrorsSubscription.ReadErrors(source, _source.SourcePropertyName ?? string.Empty, errors);
+                    }
+
+                    return true;
+                }
+
+                if (_errorOwnerSubscription is { } owner)
+                {
+                    ExpressionErrorsSubscription.ReadErrors(owner.Source, owner.PropertyName, errors);
+                    if (ReferenceEquals(owner.Source, _source.Value))
+                    {
+                        ExpressionErrorsSubscription.ReadErrors(owner.Source, string.Empty, errors);
+                    }
+                }
+
+                if (_errorValueSubscription is { } value)
+                {
+                    ExpressionErrorsSubscription.ReadErrors(value.Source, value.PropertyName, errors);
+                }
+
+                return true;
+            }
+            catch (Exception exception) when (!BindingExpression.IsCriticalException(exception))
+            {
+                return false;
+            }
+        }
+    }
+}

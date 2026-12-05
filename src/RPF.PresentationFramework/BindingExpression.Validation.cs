@@ -9,6 +9,24 @@ namespace System.Windows.Data;
 /// <content>Provides validation and notification policies for a single-source binding expression.</content>
 public sealed partial class BindingExpression
 {
+    /// <inheritdoc/>
+    internal override void NotifyDataErrorsChanged()
+    {
+        if (IsDetached)
+        {
+            return;
+        }
+
+        if (Target.CheckAccess())
+        {
+            RefreshNotificationErrors();
+        }
+        else if (System.Threading.Interlocked.CompareExchange(ref _notifyDataErrorsChangePending, 1, 0) == 0)
+        {
+            _ = Target.Dispatcher.BeginInvoke(RefreshQueuedNotificationErrors);
+        }
+    }
+
     /// <summary>Runs application rules for one source-update stage.</summary>
     /// <param name="value">The value supplied to each rule.</param>
     /// <param name="step">The current validation step.</param>
@@ -186,24 +204,6 @@ public sealed partial class BindingExpression
         return null;
     }
 
-    /// <summary>Refreshes target validation when either weakly observed error source changes.</summary>
-    private void NotifyDataErrorsChanged()
-    {
-        if (IsDetached)
-        {
-            return;
-        }
-
-        if (Target.CheckAccess())
-        {
-            RefreshNotificationErrors();
-        }
-        else if (System.Threading.Interlocked.CompareExchange(ref _notifyDataErrorsChangePending, 1, 0) == 0)
-        {
-            _ = Target.Dispatcher.BeginInvoke(RefreshQueuedNotificationErrors);
-        }
-    }
-
     /// <summary>Runs one coalesced cross-thread notification refresh on the target dispatcher.</summary>
     private void RefreshQueuedNotificationErrors()
     {
@@ -257,7 +257,7 @@ public sealed partial class BindingExpression
     /// <param name="propertyName">The property queried for errors.</param>
     /// <param name="revision">The refresh revision that selected the desired source.</param>
     private void ReplaceNotifyDataErrorSubscription(
-        ref NotifyDataErrorSubscription? subscription,
+        ref ExpressionErrorsSubscription? subscription,
         INotifyDataErrorInfo? source,
         string propertyName,
         ulong revision)
@@ -275,7 +275,7 @@ public sealed partial class BindingExpression
             return;
         }
 
-        var replacement = NotifyDataErrorSubscription.Create(this, source, propertyName);
+        var replacement = ExpressionErrorsSubscription.Create(this, source, propertyName);
         subscription = replacement;
         try
         {
@@ -295,11 +295,6 @@ public sealed partial class BindingExpression
         replacement.Dispose();
     }
 
-    /// <summary>Associates one source handler with this binding's collectible lifetime.</summary>
-    /// <param name="subscription">The source handler to retire.</param>
-    private void TrackNotifyDataErrorSubscription(NotifyDataErrorSubscription subscription) =>
-        (_notifyDataErrorCleanup ??= new()).Add(subscription);
-
     /// <summary>Checks whether a subscription replacement still owns the current binding state.</summary>
     /// <param name="revision">The proposed replacement revision.</param>
     /// <returns>Whether no reentrant refresh invalidated the operation.</returns>
@@ -317,7 +312,7 @@ public sealed partial class BindingExpression
             {
                 if (ParentBinding.ValidatesOnNotifyDataErrors && _source.SourceItem is INotifyDataErrorInfo source)
                 {
-                    AddNotifyDataErrors(source, _source.SourcePropertyName ?? string.Empty, errors);
+                    ExpressionErrorsSubscription.ReadErrors(source, _source.SourcePropertyName ?? string.Empty, errors);
                 }
 
                 return true;
@@ -325,16 +320,16 @@ public sealed partial class BindingExpression
 
             if (_notifyDataErrorOwnerSubscription is { } owner)
             {
-                AddNotifyDataErrors(owner.Source, owner.PropertyName, errors);
+                ExpressionErrorsSubscription.ReadErrors(owner.Source, owner.PropertyName, errors);
                 if (ReferenceEquals(owner.Source, _source.Value))
                 {
-                    AddNotifyDataErrors(owner.Source, string.Empty, errors);
+                    ExpressionErrorsSubscription.ReadErrors(owner.Source, string.Empty, errors);
                 }
             }
 
             if (_notifyDataErrorValueSubscription is { } value)
             {
-                AddNotifyDataErrors(value.Source, value.PropertyName, errors);
+                ExpressionErrorsSubscription.ReadErrors(value.Source, value.PropertyName, errors);
             }
 
             return true;

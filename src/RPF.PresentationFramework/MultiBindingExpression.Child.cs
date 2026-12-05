@@ -5,6 +5,7 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Windows.Controls;
+using System.Windows.Diagnostics;
 
 namespace System.Windows.Data;
 
@@ -12,7 +13,7 @@ namespace System.Windows.Data;
 public sealed partial class MultiBindingExpression
 {
     /// <summary>Owns one child observer without publishing it as a target expression.</summary>
-    private sealed class MultiBindingChildExpression : BindingExpressionBase
+    private sealed partial class MultiBindingChildExpression : BindingExpressionBase
     {
         /// <summary>The aggregate expression receiving change notifications.</summary>
         private readonly MultiBindingExpression _parent;
@@ -82,6 +83,9 @@ public sealed partial class MultiBindingExpression
         /// <inheritdoc/>
         internal override BindingExpressionBase RootBindingExpression => _parent;
 
+        /// <inheritdoc/>
+        internal override Binding? TraceDefinition => _binding;
+
         /// <summary>Gets whether source-update exceptions of this child become validation errors, either through its own definition or through the multi-binding.</summary>
         private bool ValidatesOnExceptions =>
             _binding.ValidatesOnExceptions || HasRule<ExceptionValidationRule>(_binding.ValidationRules) ||
@@ -137,15 +141,19 @@ public sealed partial class MultiBindingExpression
             if (TryGetRetainedValue(root, out var retained))
             {
                 _currentValue = retained;
+                RefreshNotifyErrors();
                 return retained;
             }
 
             _refreshOneTime = false;
-            var value = ConvertValue(_source.Value);
+            var sourceValue = _source.Value;
+            var value = ConvertValue(sourceValue);
+            TraceTransfer(sourceValue, value);
             value = ResolveTargetNull(value);
             value = ResolveFallback(value);
             RetainOneTimeValue(root, value);
             _currentValue = value;
+            RefreshNotifyErrors();
             return value;
         }
 
@@ -172,6 +180,7 @@ public sealed partial class MultiBindingExpression
             }
             catch (Exception exception) when (!BindingExpression.IsCriticalException(exception))
             {
+                BindingTrace.BadConverterForUpdate(this, value, exception);
                 ProcessSourceException(exception, ValidatesOnExceptions, ExceptionFilter);
                 return DependencyProperty.UnsetValue;
             }
@@ -261,6 +270,7 @@ public sealed partial class MultiBindingExpression
             }
             catch (Exception exception) when (!BindingExpression.IsCriticalException(exception))
             {
+                BindingTrace.WorkerUpdateFailed(this, Unwrap(exception));
                 ProcessSourceException(exception, ValidatesOnExceptions || BindingGroup is not null, ExceptionFilter);
                 return false;
             }
@@ -299,8 +309,15 @@ public sealed partial class MultiBindingExpression
                 return;
             }
 
-            base.Dispose(true);
-            _source.Dispose();
+            try
+            {
+                base.Dispose(true);
+                _source.Dispose();
+            }
+            finally
+            {
+                ReleaseNotifyErrors();
+            }
         }
 
         /// <summary>Checks whether a rule collection holds a rule of one type.</summary>

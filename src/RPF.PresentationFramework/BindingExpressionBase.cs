@@ -43,6 +43,9 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
     /// <summary>Stores the converted replacement for this expression.</summary>
     private object? _effectiveTargetNullValue = DependencyProperty.UnsetValue;
 
+    /// <summary>Retires error-source handlers when this weakly observed expression becomes unreachable.</summary>
+    private ExpressionErrorsCleanup? _notifyDataErrorCleanup;
+
     /// <summary>Initializes a new instance of the <see cref="BindingExpressionBase"/> class.</summary>
     /// <param name="target">The target element.</param>
     /// <param name="property">The target dependency property, or null for the CLR-property extension.</param>
@@ -122,6 +125,9 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
 
     /// <summary>Gets whether this expression currently publishes errors on its target.</summary>
     internal virtual bool PublishesValidationErrors => true;
+
+    /// <summary>Gets the single-source definition that the binding trace describes, or null for an aggregate.</summary>
+    internal virtual Binding? TraceDefinition => null;
 
     /// <summary>Gets whether collection membership must survive inherited-group reevaluation.</summary>
     internal bool HasExplicitBindingGroup => RootBindingExpression._explicitBindingGroup;
@@ -257,6 +263,16 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
     internal virtual void RefreshBindingGroupMembership()
     {
     }
+
+    /// <summary>Refreshes the errors reported through <see cref="INotifyDataErrorInfo"/> after a source raised its change event.</summary>
+    internal virtual void NotifyDataErrorsChanged()
+    {
+    }
+
+    /// <summary>Associates one error-source handler with the collectible lifetime of this expression.</summary>
+    /// <param name="subscription">The source handler to retire.</param>
+    internal void TrackNotifyDataErrorSubscription(ExpressionErrorsSubscription subscription) =>
+        (_notifyDataErrorCleanup ??= new()).Add(subscription);
 
     /// <summary>Changes group membership while keeping the group's public collection synchronized.</summary>
     /// <param name="group">The new group, or null to leave the current group.</param>

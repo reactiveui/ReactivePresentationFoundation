@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Collections.ObjectModel;
+using System.Windows.Diagnostics;
 
 namespace System.Windows.Data;
 
@@ -308,21 +309,44 @@ public sealed partial class MultiBindingExpression : BindingExpressionBase
         }
 
         var values = converter.ConvertBack(targetValue!, targetTypes, ParentMultiBinding.ConverterParameter!, culture);
-        if (IsDetached || values is null)
+        if (IsDetached)
         {
             return null;
         }
 
+        if (values is null)
+        {
+            BindingTrace.BadMultiConverterForUpdate(this, converter, targetValue);
+            return null;
+        }
+
+        if (values.Length != _children.Length)
+        {
+            BindingTrace.MultiValueConverterMismatch(this, converter, _children.Length, values.Length);
+        }
+
+        return TraceUnsetValues(values, converter, targetTypes) ? null : values;
+    }
+
+    /// <summary>Reports every child value that the reverse converter left unset.</summary>
+    /// <param name="values">The converted values.</param>
+    /// <param name="converter">The converter.</param>
+    /// <param name="targetTypes">The requested types.</param>
+    /// <returns>Whether any value is unset.</returns>
+    private bool TraceUnsetValues(object[] values, IMultiValueConverter converter, Type[] targetTypes)
+    {
+        var hasUnset = false;
         var count = Math.Min(values.Length, _children.Length);
         for (var index = 0; index < count; index++)
         {
             if (ReferenceEquals(values[index], DependencyProperty.UnsetValue))
             {
-                return null;
+                BindingTrace.UnsetValueInMultiBindingUpdate(this, converter, index, targetTypes[index]);
+                hasUnset = true;
             }
         }
 
-        return values;
+        return hasUnset;
     }
 
     /// <summary>Validates the target value, splits it for the children and converts each part for its source.</summary>
@@ -595,9 +619,13 @@ public sealed partial class MultiBindingExpression : BindingExpressionBase
         }
 
         value = ResolveTargetNull(value);
-        return ReferenceEquals(value, DependencyProperty.UnsetValue) || !IsValidTargetValue(property, value)
-            ? ResolveFallback(property)
-            : value;
+        if (!ReferenceEquals(value, DependencyProperty.UnsetValue) && !IsValidTargetValue(property, value))
+        {
+            BindingTrace.BadValueAtTransfer(this, value);
+            value = DependencyProperty.UnsetValue;
+        }
+
+        return ReferenceEquals(value, DependencyProperty.UnsetValue) ? ResolveFallback(property) : value;
     }
 
     /// <summary>Creates the child observers only after the parent expression has been admitted.</summary>

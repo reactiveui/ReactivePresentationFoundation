@@ -1,7 +1,6 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-using System.ComponentModel;
 using System.Reflection;
 using System.Windows.Controls;
 
@@ -41,13 +40,10 @@ public sealed partial class BindingExpression : BindingExpressionBase
     private IDisposable? _targetSubscription;
 
     /// <summary>Stores the weak subscription to errors on the bound property owner.</summary>
-    private NotifyDataErrorSubscription? _notifyDataErrorOwnerSubscription;
+    private ExpressionErrorsSubscription? _notifyDataErrorOwnerSubscription;
 
     /// <summary>Stores the weak subscription to entity-level errors on the bound value.</summary>
-    private NotifyDataErrorSubscription? _notifyDataErrorValueSubscription;
-
-    /// <summary>Retires source handlers when this weakly observed binding becomes unreachable.</summary>
-    private NotifyDataErrorCleanup? _notifyDataErrorCleanup;
+    private ExpressionErrorsSubscription? _notifyDataErrorValueSubscription;
 
     /// <summary>Coalesces foreign-thread error notifications into one dispatcher refresh.</summary>
     private int _notifyDataErrorsChangePending;
@@ -309,6 +305,9 @@ public sealed partial class BindingExpression : BindingExpressionBase
 
     /// <summary>Gets whether the expression supplies a template value.</summary>
     internal override bool IsTemplate => _template;
+
+    /// <inheritdoc/>
+    internal override Binding? TraceDefinition => ParentBinding;
 
     /// <summary>Gets or sets whether the compiler lowered a TemplateBinding extension into this expression.</summary>
     internal override bool IsTemplateBinding { get; set; }
@@ -748,40 +747,6 @@ public sealed partial class BindingExpression : BindingExpressionBase
         }
     }
 
-    /// <summary>Reads one notification source with WPF-compatible concurrent-enumeration retries.</summary>
-    /// <param name="source">The application error source.</param>
-    /// <param name="propertyName">The requested property or empty entity-level name.</param>
-    /// <param name="destination">The successful payload destination.</param>
-    private static void AddNotifyDataErrors(INotifyDataErrorInfo source, string propertyName, List<object?> destination)
-    {
-        if (!source.HasErrors)
-        {
-            return;
-        }
-
-        const int retryCount = 3;
-        for (var attempt = 0; attempt <= retryCount; attempt++)
-        {
-            try
-            {
-                var current = new List<object?>();
-                if (source.GetErrors(propertyName) is { } reported)
-                {
-                    foreach (var error in reported)
-                    {
-                        current.Add(error);
-                    }
-                }
-
-                destination.AddRange(current);
-                return;
-            }
-            catch (InvalidOperationException) when (attempt < retryCount)
-            {
-            }
-        }
-    }
-
     /// <summary>Unwraps reflection invocation wrappers before application-exception policy is applied.</summary>
     /// <param name="exception">The captured exception.</param>
     /// <returns>The innermost reflected application exception.</returns>
@@ -799,8 +764,8 @@ public sealed partial class BindingExpression : BindingExpressionBase
     /// <param name="subscription">The subscription slot.</param>
     /// <param name="replacement">The replacement whose registration failed.</param>
     private static void ClearNotifyDataErrorSubscription(
-        ref NotifyDataErrorSubscription? subscription,
-        NotifyDataErrorSubscription replacement)
+        ref ExpressionErrorsSubscription? subscription,
+        ExpressionErrorsSubscription replacement)
     {
         if (!ReferenceEquals(subscription, replacement))
         {
@@ -815,7 +780,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
     /// <param name="registrationFailure">The original event-add failure.</param>
     /// <returns>The failure to throw.</returns>
     private static Exception RetireFailedNotifyDataErrorSubscription(
-        NotifyDataErrorSubscription subscription,
+        ExpressionErrorsSubscription subscription,
         Exception registrationFailure)
     {
         try

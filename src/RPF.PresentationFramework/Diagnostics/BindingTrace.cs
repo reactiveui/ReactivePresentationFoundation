@@ -13,6 +13,9 @@ internal static class BindingTrace
     /// <summary>The code of a source that cannot be found.</summary>
     internal const int NoSourceCode = 4;
 
+    /// <summary>The code of a value that the target property does not accept.</summary>
+    internal const int BadValueAtTransferCode = 5;
+
     /// <summary>The code of a converter that failed on the way to the target.</summary>
     internal const int BadConverterForTransferCode = 6;
 
@@ -21,6 +24,15 @@ internal static class BindingTrace
 
     /// <summary>The code of a value that could not be saved to the source.</summary>
     internal const int WorkerUpdateFailedCode = 8;
+
+    /// <summary>The code of a multi-value converter that failed on the way back to the sources.</summary>
+    internal const int BadMultiConverterForUpdateCode = 27;
+
+    /// <summary>The code of a multi-value converter that returned another number of values than there are children.</summary>
+    internal const int MultiValueConverterMismatchCode = 30;
+
+    /// <summary>The code of a multi-value converter that returned the unavailable value for a child.</summary>
+    internal const int UnsetValueInMultiBindingUpdateCode = 32;
 
     /// <summary>The code of a path that does not resolve.</summary>
     internal const int PathErrorCode = 40;
@@ -31,7 +43,7 @@ internal static class BindingTrace
     /// <summary>Reports that the source named by an element name or a relative source was not found.</summary>
     /// <param name="binding">The expression.</param>
     /// <param name="reference">The description of the reference, such as <c>ElementName=box</c>.</param>
-    internal static void NoSource(BindingExpression binding, string reference)
+    internal static void NoSource(BindingExpressionBase binding, string reference)
     {
         if (!BindingDiagnostics.IsEnabled)
         {
@@ -45,7 +57,7 @@ internal static class BindingTrace
     /// <param name="binding">The expression.</param>
     /// <param name="path">The path that failed.</param>
     /// <param name="dataItem">The object the path was resolved against.</param>
-    internal static void PathError(BindingExpression binding, string path, object? dataItem)
+    internal static void PathError(BindingExpressionBase binding, string path, object? dataItem)
     {
         if (!BindingDiagnostics.IsEnabled)
         {
@@ -60,7 +72,7 @@ internal static class BindingTrace
     /// <param name="binding">The expression.</param>
     /// <param name="converter">The converter.</param>
     /// <param name="value">The value that was converted.</param>
-    internal static void BadConverterForTransfer(BindingExpression binding, object? converter, object? value)
+    internal static void BadConverterForTransfer(BindingExpressionBase binding, object? converter, object? value)
     {
         if (!BindingDiagnostics.IsEnabled)
         {
@@ -79,7 +91,7 @@ internal static class BindingTrace
     /// <param name="binding">The expression.</param>
     /// <param name="value">The value that was converted back.</param>
     /// <param name="exception">The exception the conversion threw, or null.</param>
-    internal static void BadConverterForUpdate(BindingExpression binding, object? value, Exception? exception)
+    internal static void BadConverterForUpdate(BindingExpressionBase binding, object? value, Exception? exception)
     {
         if (!BindingDiagnostics.IsEnabled)
         {
@@ -97,7 +109,7 @@ internal static class BindingTrace
     /// <summary>Reports that a value of the target could not be saved to the source.</summary>
     /// <param name="binding">The expression.</param>
     /// <param name="exception">The exception the source setter threw.</param>
-    internal static void WorkerUpdateFailed(BindingExpression binding, Exception exception)
+    internal static void WorkerUpdateFailed(BindingExpressionBase binding, Exception exception)
     {
         if (!BindingDiagnostics.IsEnabled)
         {
@@ -107,11 +119,89 @@ internal static class BindingTrace
         Notify(TraceEventType.Error, WorkerUpdateFailedCode, "Cannot save value from target back to source.", binding, [exception]);
     }
 
+    /// <summary>Reports that a value of the target could not be converted back into values for the children.</summary>
+    /// <param name="binding">The multi-binding expression.</param>
+    /// <param name="converter">The multi-value converter.</param>
+    /// <param name="value">The value that was converted back.</param>
+    internal static void BadMultiConverterForUpdate(BindingExpressionBase binding, object? converter, object? value)
+    {
+        if (!BindingDiagnostics.IsEnabled)
+        {
+            return;
+        }
+
+        Notify(
+            TraceEventType.Error,
+            BadMultiConverterForUpdateCode,
+            $"'{converter?.GetType().Name}' MultiValueConverter failed to convert back value '{value}' (type '{value?.GetType().Name}'). Check the converter's ConvertBack method.",
+            binding,
+            null);
+    }
+
+    /// <summary>Reports that the reverse conversion returned another number of values than the multi-binding has children.</summary>
+    /// <param name="binding">The multi-binding expression.</param>
+    /// <param name="converter">The multi-value converter.</param>
+    /// <param name="childCount">The number of children.</param>
+    /// <param name="valueCount">The number of values returned.</param>
+    internal static void MultiValueConverterMismatch(BindingExpressionBase binding, object? converter, int childCount, int valueCount)
+    {
+        if (!BindingDiagnostics.IsEnabled)
+        {
+            return;
+        }
+
+        Notify(
+            TraceEventType.Information,
+            MultiValueConverterMismatchCode,
+            "MultiValueConverter did not return the same number of values as the count of inner bindings.",
+            binding,
+            [converter?.GetType().Name, childCount, valueCount]);
+    }
+
+    /// <summary>Reports that the reverse conversion returned the unavailable value for a child.</summary>
+    /// <param name="binding">The multi-binding expression.</param>
+    /// <param name="converter">The multi-value converter.</param>
+    /// <param name="index">The position of the child.</param>
+    /// <param name="type">The type the converter was asked to produce for the child.</param>
+    internal static void UnsetValueInMultiBindingUpdate(BindingExpressionBase binding, object? converter, int index, Type? type)
+    {
+        if (!BindingDiagnostics.IsEnabled)
+        {
+            return;
+        }
+
+        Notify(
+            TraceEventType.Information,
+            UnsetValueInMultiBindingUpdateCode,
+            $"'{converter?.GetType().Name}' MultiValueConverter returned UnsetValue after converting 'DependencyProperty.UnsetValue' for source binding '{index}' (type '{type?.Name}').",
+            binding,
+            null);
+    }
+
+    /// <summary>Reports that the value of an expression is not valid for its target property.</summary>
+    /// <param name="binding">The expression.</param>
+    /// <param name="value">The value that the target property rejected.</param>
+    internal static void BadValueAtTransfer(BindingExpressionBase binding, object? value)
+    {
+        if (!BindingDiagnostics.IsEnabled)
+        {
+            return;
+        }
+
+        Notify(LevelOf(binding), BadValueAtTransferCode, "Value produced by BindingExpression is not valid for target property.", binding, [value, binding]);
+    }
+
     /// <summary>Gets the severity of a failure of an expression: a warning when a fallback value stands in, an error otherwise.</summary>
     /// <param name="binding">The expression.</param>
     /// <returns>The severity.</returns>
-    private static TraceEventType LevelOf(BindingExpression binding) =>
-        ReferenceEquals(binding.ParentBinding.FallbackValue, DependencyProperty.UnsetValue) ? TraceEventType.Error : TraceEventType.Warning;
+    private static TraceEventType LevelOf(BindingExpressionBase binding) =>
+        ReferenceEquals(binding.ParentBindingBase.FallbackValue, DependencyProperty.UnsetValue) ? TraceEventType.Error : TraceEventType.Warning;
+
+    /// <summary>Describes the path of a single-source expression, or nothing for an aggregate.</summary>
+    /// <param name="binding">The expression.</param>
+    /// <returns>The description with its separator.</returns>
+    private static string Describe(BindingExpressionBase binding) =>
+        binding.TraceDefinition is { } definition ? $"BindingExpression:Path={definition.Path.Path}; " : string.Empty;
 
     /// <summary>Builds the message and hands the failure to the diagnostics.</summary>
     /// <param name="level">The severity.</param>
@@ -119,10 +209,10 @@ internal static class BindingTrace
     /// <param name="message">The message of the failure.</param>
     /// <param name="binding">The expression.</param>
     /// <param name="parameters">The values that describe the failure, or null.</param>
-    private static void Notify(TraceEventType level, int code, string message, BindingExpression binding, object?[]? parameters)
+    private static void Notify(TraceEventType level, int code, string message, BindingExpressionBase binding, object?[]? parameters)
     {
         var target = binding.Target;
-        var text = $"{Prefix}{code} : {message}; BindingExpression:Path={binding.ParentBinding.Path.Path}; target element is '{target?.GetType().Name}'; "
+        var text = $"{Prefix}{code} : {message}; {Describe(binding)}target element is '{target?.GetType().Name}'; "
             + $"target property is '{binding.TargetProperty?.Name}' (type '{binding.TargetProperty?.PropertyType.Name}')";
         BindingDiagnostics.NotifyBindingFailed(new(level, code, text, binding, parameters!));
     }

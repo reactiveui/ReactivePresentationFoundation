@@ -155,31 +155,80 @@ public sealed partial class MultiBindingExpression
         return values is null || IsDetached || ValidateRules(values, ValidationStep.CommittedValue);
     }
 
-    /// <summary>Finds the group of the data context when a child writes the source of that data context.</summary>
+    /// <summary>Checks whether a child writes its source, where Default follows the metadata of the target property as for a single binding.</summary>
+    /// <param name="child">The child definition.</param>
+    /// <param name="metadata">The metadata of the target property.</param>
+    /// <returns>Whether the child direction writes its source.</returns>
+    private static bool ChildWritesSource(Binding child, FrameworkPropertyMetadata? metadata)
+    {
+        var mode = child.Mode;
+        if (mode == BindingMode.Default)
+        {
+            mode = metadata?.BindsTwoWayByDefault == true ? BindingMode.TwoWay : BindingMode.OneWay;
+        }
+
+        return mode is BindingMode.TwoWay or BindingMode.OneWayToSource;
+    }
+
+    /// <summary>Checks whether a child resolves its source through the data context of the target; a previous-data child resolves against another container and is not considered.</summary>
+    /// <param name="child">The child definition.</param>
+    /// <returns>Whether the child uses the data context.</returns>
+    private static bool UsesDataContext(Binding child) =>
+        !child.HasExplicitSource && child.RelativeSource is null && string.IsNullOrEmpty(child.ElementName);
+
+    /// <summary>Gets the logical parent of an element, or else its visual parent.</summary>
+    /// <param name="current">The element.</param>
+    /// <returns>The parent, or null at the root.</returns>
+    private static DependencyObject? GetParent(DependencyObject current) => current switch
+    {
+        FrameworkElement { Parent: { } parent } => parent,
+        FrameworkContentElement { Parent: { } parent } => parent,
+        Visual visual => visual.ParentVisual,
+        _ => null,
+    };
+
+    /// <summary>Finds the implicit group the way WPF does for the children in order: the first child that writes its source through a data context decides.</summary>
     /// <param name="element">The binding target.</param>
     /// <returns>The group, or null when the multi-binding stays ungrouped.</returns>
     private BindingGroup? FindImplicitBindingGroup(FrameworkElement element)
     {
-        return element.BindingGroup is { Owner: { } owner } group && HasDataContextWriter() &&
-            Equals(element.GetValue(FrameworkElement.DataContextProperty), owner.GetValue(FrameworkElement.DataContextProperty))
-            ? group
-            : null;
-    }
-
-    /// <summary>Checks whether a child writes a source that it resolves through the data context.</summary>
-    /// <returns>Whether the multi-binding qualifies for the implicit group.</returns>
-    private bool HasDataContextWriter()
-    {
+        var metadata = TargetProperty!.GetMetadata(Target.GetType()) as FrameworkPropertyMetadata;
         foreach (var child in _definitions)
         {
-            var writes = child.Mode == BindingMode.Default ? _mode is BindingMode.TwoWay : child.Mode is BindingMode.TwoWay or BindingMode.OneWayToSource;
-            if (writes && !child.HasExplicitSource && child.RelativeSource is null && string.IsNullOrEmpty(child.ElementName))
+            if (!WritesSource || !ChildWritesSource(child, metadata) || !UsesDataContext(child))
             {
-                return true;
+                continue;
             }
+
+            var context = GetContextElement(element);
+            return context?.BindingGroup is { Owner: { } owner } group &&
+                Equals(context.GetValue(FrameworkElement.DataContextProperty), owner.GetValue(FrameworkElement.DataContextProperty))
+                ? group
+                : null;
         }
 
-        return false;
+        return null;
+    }
+
+    /// <summary>Gets the element whose data context a child resolves against: the target, or its framework parent where the target property sets the data context.</summary>
+    /// <param name="element">The binding target.</param>
+    /// <returns>The context element, or null when there is none.</returns>
+    private FrameworkElement? GetContextElement(FrameworkElement element)
+    {
+        var setsContext = TargetProperty == FrameworkElement.DataContextProperty ||
+            (element is ContentPresenter && TargetProperty == ContentPresenter.ContentProperty);
+        if (!setsContext)
+        {
+            return element;
+        }
+
+        var parent = GetParent(element);
+        while (parent is not null and not FrameworkElement)
+        {
+            parent = GetParent(parent);
+        }
+
+        return parent as FrameworkElement;
     }
 
     /// <summary>Creates the proposals of the writable children that have a resolved source property.</summary>
