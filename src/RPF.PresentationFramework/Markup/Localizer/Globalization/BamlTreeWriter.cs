@@ -100,7 +100,7 @@ internal sealed class BamlTreeWriter
     /// <param name="assemblyName">The full name of the assembly that defines the owner type.</param>
     /// <param name="ownerTypeFullName">The full name of the type that owns the property.</param>
     /// <param name="propertyName">The name of the property.</param>
-    /// <param name="value">The value, in which a leading brace is escaped with a pair of braces.</param>
+    /// <param name="value">The value, in which a leading brace is escaped with a pair of braces; a value that starts with a single brace is a markup extension.</param>
     /// <param name="changed">Whether the value differs from the value of the record.</param>
     internal void WriteProperty(BamlRecord record, string assemblyName, string ownerTypeFullName, string propertyName, string value, bool changed)
     {
@@ -110,7 +110,16 @@ internal sealed class BamlTreeWriter
             return;
         }
 
-        var text = value.StartsWith(EscapedBracePrefix, StringComparison.Ordinal) ? value[EscapedBracePrefix.Length..] : value;
+        var attributeId = record is not null
+            ? record.FirstId
+            : _tree.MapTable.EnsureAttribute(assemblyName, ownerTypeFullName, propertyName, Records);
+        var escaped = value.StartsWith(EscapedBracePrefix, StringComparison.Ordinal);
+        if (!escaped && value.StartsWith('{') && BamlMarkupExtensionWriter.TryWrite(_tree, Records, attributeId, value))
+        {
+            return;
+        }
+
+        var text = escaped ? value[EscapedBracePrefix.Length..] : value;
         if (record is { Type: BamlRecordType.Property or BamlRecordType.PropertyWithConverter })
         {
             var copy = record.Copy();
@@ -119,9 +128,6 @@ internal sealed class BamlTreeWriter
             return;
         }
 
-        var attributeId = record is not null
-            ? record.FirstId
-            : _tree.MapTable.EnsureAttribute(assemblyName, ownerTypeFullName, propertyName, Records);
         Emit(BamlRecord.Create(BamlRecordType.Property, [attributeId], text));
     }
 

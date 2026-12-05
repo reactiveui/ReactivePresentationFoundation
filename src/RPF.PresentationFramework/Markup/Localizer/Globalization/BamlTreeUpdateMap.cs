@@ -2,7 +2,6 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/MS/Internal/Globalization/BamlTreeUpdater.cs.
-using System.Reflection;
 using System.Windows.Markup;
 using System.Windows.Markup.Localizer;
 
@@ -105,7 +104,7 @@ internal sealed class BamlTreeUpdateMap
             return known;
         }
 
-        var type = FindType(assemblyName, fullTypeName);
+        var type = BamlNamespaceContext.FindType(assemblyName, fullTypeName);
         if (type is null)
         {
             return null;
@@ -121,27 +120,6 @@ internal sealed class BamlTreeUpdateMap
         _contentPropertyTable ??= [with(capacity: InitialCapacity)];
         _contentPropertyTable[fullTypeName] = contentProperty;
         return contentProperty;
-    }
-
-    /// <summary>Loads a type by the full names of its assembly and of the type.</summary>
-    /// <param name="assemblyName">The full name of the assembly.</param>
-    /// <param name="fullTypeName">The full name of the type.</param>
-    /// <returns>The type, or null when it cannot be loaded.</returns>
-    private static Type FindType(string assemblyName, string fullTypeName)
-    {
-        if (string.IsNullOrEmpty(assemblyName))
-        {
-            return null;
-        }
-
-        try
-        {
-            return Assembly.Load(assemblyName).GetType(fullTypeName);
-        }
-        catch (Exception ex) when (ex is IOException or BadImageFormatException or ArgumentException)
-        {
-            return null;
-        }
     }
 }
 

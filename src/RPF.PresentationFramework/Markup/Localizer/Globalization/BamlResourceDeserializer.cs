@@ -43,6 +43,15 @@ internal sealed class BamlResourceDeserializer
     /// <summary>The definitions of the map table records.</summary>
     private readonly BamlMapTable _map = new();
 
+    /// <summary>The namespace declarations of the stream.</summary>
+    private readonly BamlNamespaceContext _namespaces = new();
+
+    /// <summary>The keys of the deferred contents of the stream.</summary>
+    private readonly BamlDeferredKeyTracker _keys = new();
+
+    /// <summary>The text of the values of the property records that are not strings.</summary>
+    private readonly BamlPropertyValueResolver _values;
+
     /// <summary>The open node that receives new nodes as children.</summary>
     private BamlTreeNode _currentParent;
 
@@ -53,9 +62,7 @@ internal sealed class BamlResourceDeserializer
     private int _nodeCount;
 
     /// <summary>Initializes a new instance of the <see cref="BamlResourceDeserializer"/> class.</summary>
-    private BamlResourceDeserializer()
-    {
-    }
+    private BamlResourceDeserializer() => _values = new(_map, _namespaces, _keys);
 
     /// <summary>Builds the tree of a BAML stream.</summary>
     /// <param name="bamlStream">The stream, which is not closed.</param>
@@ -110,6 +117,10 @@ internal sealed class BamlResourceDeserializer
             {
                 _map.Load(record);
                 _tables.Add(record);
+                if (record.Type == BamlRecordType.AssemblyInfo)
+                {
+                    _namespaces.AddAssembly(record.Strings[0]);
+                }
             }
             else if (_root is not null && _bamlTreeStack.Count == 0)
             {
@@ -126,13 +137,14 @@ internal sealed class BamlResourceDeserializer
             throw new XamlParseException("The BAML stream ends before the end of the document.");
         }
 
-        return new(_root, _nodeCount, document.Version, _tables, _map);
+        return new(_root, _nodeCount, document.Version, _tables, _map, _namespaces);
     }
 
     /// <summary>Adds the nodes of a record to the tree.</summary>
     /// <param name="record">The record.</param>
     private void ReadRecord(BamlRecord record)
     {
+        _keys.Observe(record, _bamlTreeStack.Count);
         var type = record.Type;
         if (type == BamlRecordType.DocumentStart)
         {
@@ -174,7 +186,8 @@ internal sealed class BamlResourceDeserializer
             AddChildToCurrentParent(new BamlEndComplexPropertyNode(record));
             PopStack();
         }
-        else if (type is BamlRecordType.Property or BamlRecordType.PropertyWithConverter or BamlRecordType.PropertyStringReference)
+        else if (type is BamlRecordType.Property or BamlRecordType.PropertyWithConverter or BamlRecordType.PropertyStringReference
+            || BamlPropertyValueResolver.IsValueRecord(type))
         {
             ReadProperty(record);
         }
@@ -186,7 +199,19 @@ internal sealed class BamlResourceDeserializer
 
     /// <summary>Adds the node of a record that holds content, a definition attribute or something that the localization keeps unchanged.</summary>
     /// <param name="record">The record.</param>
-    private void ReadContent(BamlRecord record) => AddChildToCurrentParent(CreateContentNode(record));
+    private void ReadContent(BamlRecord record)
+    {
+        if (record.Type == BamlRecordType.XmlnsProperty)
+        {
+            _namespaces.AddXmlns(record);
+        }
+        else if (record.Type == BamlRecordType.PIMapping)
+        {
+            _namespaces.AddMapping(record, _map);
+        }
+
+        AddChildToCurrentParent(CreateContentNode(record));
+    }
 
     /// <summary>Creates the node of a record that holds content, a definition attribute or something that the localization keeps unchanged.</summary>
     /// <param name="record">The record.</param>
@@ -234,19 +259,36 @@ internal sealed class BamlResourceDeserializer
         PushNodeToStack(node);
     }
 
-    /// <summary>Adds the node of a property with a string value.</summary>
+    /// <summary>Gets the value that a property record offers for localization.</summary>
+    /// <param name="record">The record.</param>
+    /// <returns>The value, or null when the record is carried through because its value cannot be written as text.</returns>
+    private string GetPropertyValue(BamlRecord record) => record.Type switch
+    {
+        BamlRecordType.PropertyStringReference => _map.GetString((short)record.Numbers[1]),
+        BamlRecordType.Property or BamlRecordType.PropertyWithConverter => EscapeBrace(record.Value),
+        _ => _values.GetValue(record),
+    };
+
+    /// <summary>Adds the node of a property with a string value or with a value that has a text form.</summary>
     /// <param name="record">The record.</param>
     private void ReadProperty(BamlRecord record)
     {
+        var value = GetPropertyValue(record);
+        if (value is null)
+        {
+            ReadContent(record);
+            return;
+        }
+
         var attributeId = record.FirstId;
         var ownerId = _map.GetAttributeOwner(attributeId);
-        var value = record.Type == BamlRecordType.PropertyStringReference ? _map.GetString((short)record.Numbers[1]) : EscapeBrace(record.Value);
+        var usage = BamlPropertyValueResolver.IsValueRecord(record.Type) ? BamlAttributeUsage.Default : _map.GetAttributeUsage(attributeId);
         BamlPropertyNode node = new(
             _map.GetTypeAssemblyName(ownerId),
             _map.GetTypeName(ownerId),
             _map.GetAttributeName(attributeId),
             value,
-            _map.GetAttributeUsage(attributeId),
+            usage,
             record);
         node.LocalizabilityAncestor = PeekPropertyStack(node.PropertyName);
         PushPropertyToStack(node.PropertyName, node);
@@ -343,6 +385,7 @@ internal sealed class BamlResourceDeserializer
         }
 
         _currentParent = _bamlTreeStack.Count > 0 ? _bamlTreeStack.Peek() : null;
+        _keys.Closed(_bamlTreeStack.Count);
     }
 
     /// <summary>Adds a node to the stack of the nodes of a property.</summary>

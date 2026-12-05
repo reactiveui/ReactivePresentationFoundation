@@ -28,12 +28,14 @@ internal sealed class BamlTree
     /// <param name="version">The version header fields of the stream.</param>
     /// <param name="tables">The map table records of the stream.</param>
     /// <param name="mapTable">The definitions of the map table records.</param>
-    internal BamlTree(BamlTreeNode root, int size, ushort[] version, List<BamlRecord> tables, BamlMapTable mapTable)
+    /// <param name="namespaces">The namespace declarations of the stream.</param>
+    internal BamlTree(BamlTreeNode root, int size, ushort[] version, List<BamlRecord> tables, BamlMapTable mapTable, BamlNamespaceContext namespaces)
     {
         Root = root;
         Version = version;
         Tables = tables;
         MapTable = mapTable;
+        Namespaces = namespaces;
         _nodeList = [with(capacity: size)];
         _ = CreateInternalIndex(root, _nodeList, false);
     }
@@ -49,6 +51,9 @@ internal sealed class BamlTree
 
     /// <summary>Gets the definitions of the map table records.</summary>
     internal BamlMapTable MapTable { get; private set; }
+
+    /// <summary>Gets the namespace declarations of the stream.</summary>
+    internal BamlNamespaceContext Namespaces { get; private set; }
 
     /// <summary>Gets the number of nodes in the flat list.</summary>
     internal int Size => _nodeList.Count;
@@ -67,6 +72,7 @@ internal sealed class BamlTree
             Version = Version,
             Tables = Tables,
             MapTable = MapTable.Clone(),
+            Namespaces = Namespaces,
             _nodeList = [with(capacity: Size)],
         };
         copy.Root = CreateInternalIndex(Root, copy._nodeList, true);
