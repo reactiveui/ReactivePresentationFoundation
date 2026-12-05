@@ -141,7 +141,7 @@ public partial class TextRange
     public void ApplyPropertyValue(DependencyProperty formattingProperty, object? value)
     {
         ArgumentNullException.ThrowIfNull(formattingProperty);
-        if (!TextElement.IsEditorFormattingProperty(formattingProperty) && formattingProperty != Block.TextAlignmentProperty)
+        if (!TextElement.IsEditorFormattingProperty(formattingProperty) && !IsParagraphProperty(formattingProperty))
         {
             throw new ArgumentException("The property is not supported text formatting.");
         }
@@ -380,7 +380,13 @@ public partial class TextRange
     /// <param name="property">The formatting property.</param>
     /// <returns>The segment's formatting value.</returns>
     private static object? ReadSegmentValue(FlowDocument.DocumentSegment segment, DependencyProperty property)
-        => (property == Block.TextAlignmentProperty ? segment.Paragraph : segment.Element).GetValue(property);
+        => (IsParagraphProperty(property) ? segment.Paragraph : segment.Element).GetValue(property);
+
+    /// <summary>Gets whether a property is applied to the paragraphs of a range and not to its runs.</summary>
+    /// <param name="property">The property.</param>
+    /// <returns>Whether the property is the text alignment or the flow direction of a block.</returns>
+    private static bool IsParagraphProperty(DependencyProperty property) =>
+        ReferenceEquals(property, Block.TextAlignmentProperty) || ReferenceEquals(property, Block.FlowDirectionProperty);
 
     /// <summary>Normalizes block edges without changing inline or Unicode positions.</summary>
     /// <param name="snapshot">The document topology.</param>
@@ -552,6 +558,12 @@ public partial class TextRange
     /// <returns>Whether to raise the editor's formatting notification.</returns>
     private bool ApplyCollapsedProperty(DependencyProperty property, object? value)
     {
+        if (property == Block.FlowDirectionProperty)
+        {
+            Start.Document.ApplyParagraphFlowDirection(Start.Utf16Offset, 0, (FlowDirection)value!);
+            return true;
+        }
+
         var validation = new Run();
         validation.SetValue(property, value);
         if (property == Block.TextAlignmentProperty && Start.Paragraph is { } paragraph)
@@ -600,7 +612,7 @@ public partial class TextRange
     private bool IsSelectedSegment(FlowDocument.DocumentSegment segment, DependencyProperty property)
         => segment.Start + segment.Text.Length > Start.Utf16Offset
             && segment.Start < End.Utf16Offset
-            && (!segment.IsParagraphBreak || property == Block.TextAlignmentProperty);
+            && (!segment.IsParagraphBreak || IsParagraphProperty(property));
 
     /// <summary>Reads text after normalizing structural edges to insertion boundaries.</summary>
     /// <returns>The selected plain text.</returns>
@@ -649,20 +661,34 @@ public partial class TextRange
         }
 
         var start = Start.Utf16Offset;
-        var structuralReplacement = TryReplaceTextStructurally(normalized, out var unchanged);
-        if (!structuralReplacement)
+        if (!TryReplaceTextStructurally(normalized, out var unchanged))
         {
-            Start.Document.ReplaceText(start, End.Utf16Offset - start, normalized, _typingFormatting);
-            _start = TextPointer.FromTextOffset(Start.Document, start);
-            _end = TextPointer.FromTextOffset(Start.Document, start + normalized.Length);
+            ReplaceWithoutStructure(start, normalized);
+            Changed?.Invoke(this, EventArgs.Empty);
+            return;
         }
 
-        if (structuralReplacement && unchanged)
+        if (unchanged)
         {
             return;
         }
 
         Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Replaces the text of the range in place when the document has structure, and else by rebuilding the document from the flat text.</summary>
+    /// <param name="start">The text offset of the start of the range.</param>
+    /// <param name="normalized">The normalized replacement text.</param>
+    private void ReplaceWithoutStructure(int start, string normalized)
+    {
+        if (TryReplaceInPlace(normalized))
+        {
+            return;
+        }
+
+        Start.Document.ReplaceText(start, End.Utf16Offset - start, normalized, _typingFormatting);
+        _start = TextPointer.FromTextOffset(Start.Document, start);
+        _end = TextPointer.FromTextOffset(Start.Document, start + normalized.Length);
     }
 
     /// <summary>Replaces the entire access text mnemonic range when applicable.</summary>

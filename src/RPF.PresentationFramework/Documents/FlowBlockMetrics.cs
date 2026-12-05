@@ -86,18 +86,7 @@ internal static class FlowBlockMetrics
     /// <summary>Gets the flow direction of an element.</summary>
     /// <param name="element">The element.</param>
     /// <returns>The flow direction.</returns>
-    internal static FlowDirection GetFlowDirection(TextElement element)
-    {
-        for (var current = element; current is not null; current = current.Parent as TextElement)
-        {
-            if (GetLocalFlowDirection(current) is { } direction)
-            {
-                return direction;
-            }
-        }
-
-        return FlowDirection.LeftToRight;
-    }
+    internal static FlowDirection GetFlowDirection(TextElement element) => (FlowDirection)element.GetValue(FrameworkElement.FlowDirectionProperty)!;
 
     /// <summary>Gets the text alignment of a paragraph, which it has of its own or inherits from the list item, table cell, block or document around it.</summary>
     /// <param name="paragraph">The paragraph.</param>
@@ -108,18 +97,6 @@ internal static class FlowBlockMetrics
     /// <param name="value">The thickness.</param>
     /// <returns>The mirrored thickness.</returns>
     internal static Thickness Mirror(Thickness value) => new(value.Right, value.Top, value.Left, value.Bottom);
-
-    /// <summary>Reads the flow direction an element has set on itself.</summary>
-    /// <param name="element">The element.</param>
-    /// <returns>The flow direction, or null when the element has none of its own.</returns>
-    private static FlowDirection? GetLocalFlowDirection(TextElement element) => element switch
-    {
-        FlowDocument document when document.HasLocalValue(FlowDocument.FlowDirectionProperty) => document.FlowDirection,
-        ListItem item when item.HasLocalValue(ListItem.FlowDirectionProperty) => item.FlowDirection,
-        TableCell cell when cell.HasLocalValue(TableCell.FlowDirectionProperty) => cell.FlowDirection,
-        Block block when block.HasLocalValue(Block.FlowDirectionProperty) => block.FlowDirection,
-        _ => null,
-    };
 
     /// <summary>Checks whether a thickness has an automatic side.</summary>
     /// <param name="value">The thickness.</param>

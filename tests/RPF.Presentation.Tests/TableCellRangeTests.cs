@@ -18,6 +18,12 @@ public sealed class TableCellRangeTests
     /// <summary>The number of blocks of the document: the first paragraph and the table.</summary>
     private const int TwoBlocks = 2;
 
+    /// <summary>The width of the editor that is drawn.</summary>
+    private const double BoxWidth = 300;
+
+    /// <summary>The height of the editor that is drawn.</summary>
+    private const double BoxHeight = 200;
+
     /// <summary>The previous text measurement service.</summary>
     private ITextMeasurer? _previousMeasurer;
 
@@ -101,7 +107,7 @@ public sealed class TableCellRangeTests
         await Assert.That(table.RowGroups[0].Rows[0].Cells.Count).IsEqualTo(Size);
     }
 
-    /// <summary>Copying a range across cells puts the selected cells on the clipboard as a table in XAML and RTF, and as text in HTML, whose writer has no tables.</summary>
+    /// <summary>Copying a range across cells puts the selected cells on the clipboard as a table in XAML and RTF, and as a table in HTML.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task CopyingTableCellsWritesATable()
@@ -120,11 +126,31 @@ public sealed class TableCellRangeTests
         await Assert.That(xaml).Contains(">e<");
         await Assert.That(xaml).DoesNotContain(">c<");
         await Assert.That(xaml).DoesNotContain(">f<");
-        await Assert.That(html).Contains("d");
-        await Assert.That(html).DoesNotContain("f<");
+        await Assert.That(html).Contains("<table");
+        await Assert.That(html).Contains("<td");
+        await Assert.That(html).Contains(">d<");
+        await Assert.That(html).DoesNotContain(">f<");
         await Assert.That(rtf).Contains("\\trowd");
         await Assert.That(Clipboard.GetText()).Contains("d");
         await Assert.That(Clipboard.GetText()).DoesNotContain("c");
+    }
+
+    /// <summary>The text of the selected cells is drawn in the selection text brush once the brush is set, and the other text keeps its brush.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task SelectedCellsAreDrawnWithTheSelectionTextBrush()
+    {
+        var box = CreateTable();
+        box.Measure(new(BoxWidth, BoxHeight));
+        box.Arrange(new(0, 0, BoxWidth, BoxHeight));
+        Select(box, "a", "e");
+        _ = box.Focus();
+        var before = LettersInSelectionBrush(box);
+        box.SelectionTextBrush = Brushes.Red;
+        var after = LettersInSelectionBrush(box);
+
+        await Assert.That(before).IsEqualTo(string.Empty);
+        await Assert.That(after).IsEqualTo("abde");
     }
 
     /// <summary>Delete clears the selected cells and keeps the cells, and the clearing is one undo unit.</summary>
@@ -230,6 +256,25 @@ public sealed class TableCellRangeTests
         box.Document.Blocks.Add(table);
         box.ClearUndo();
         return box;
+    }
+
+    /// <summary>Records the drawing of the editor and joins the text that is drawn in the red selection text brush.</summary>
+    /// <param name="box">The arranged editor.</param>
+    /// <returns>The text drawn in the selection text brush, in drawing order.</returns>
+    private static string LettersInSelectionBrush(RichTextBox box)
+    {
+        using var drawing = new DrawingRecorder();
+        RichTextBoxTestViews.RenderDocument(box, drawing);
+        var letters = new System.Text.StringBuilder();
+        foreach (var command in drawing.Commands)
+        {
+            if (command is FormattedTextDrawCommand text && ReferenceEquals(text.Text.Foreground, Brushes.Red))
+            {
+                _ = letters.Append(text.Text.Text);
+            }
+        }
+
+        return letters.ToString();
     }
 
     /// <summary>Reads the internal property that tells whether a range selects whole table cells.</summary>

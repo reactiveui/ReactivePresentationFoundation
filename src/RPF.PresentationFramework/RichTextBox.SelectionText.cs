@@ -26,6 +26,27 @@ public partial class RichTextBox
     private static double WidthOf(RichChunk chunk, int start, int end) =>
         end <= start ? 0 : chunk.Options.Measure(chunk.Text[start..end], chunk.FontSize, chunk.Face).Width;
 
+    /// <summary>Gets whether a partition of text lies in a selected cell, whose text is drawn in the selection text brush when that brush was set.</summary>
+    /// <param name="chunk">The partition.</param>
+    /// <returns>Whether the partition is selected and the selection text brush applies.</returns>
+    private bool IsInSelectedCellWithBrush(RichChunk chunk)
+    {
+        if (!IsSelectionVisible || !UsesSelectionTextBrush)
+        {
+            return false;
+        }
+
+        for (var parent = chunk.Element.Parent; parent is Documents.TextElement element; parent = element.Parent)
+        {
+            if (IsCellSelected(element))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>Draws a partition of text, with the selected part in the selection text brush when the brush was set.</summary>
     /// <param name="drawingContext">The recording target.</param>
     /// <param name="chunk">The partition.</param>
@@ -33,9 +54,15 @@ public partial class RichTextBox
     private void DrawChunkText(DrawingContext drawingContext, RichChunk chunk, FormattedText formatted)
     {
         var origin = new Point(chunk.X - _horizontalOffset, chunk.Y + ScriptDrop(chunk.Element) - _verticalOffset);
+        if (IsTableCellRangeSelected)
+        {
+            drawingContext.DrawText(IsInSelectedCellWithBrush(chunk) ? Part(chunk, 0, chunk.Text.Length, SelectionTextBrush) : formatted, origin);
+            return;
+        }
+
         var start = Math.Max(SelectedStart, chunk.TextStart) - chunk.TextStart;
         var end = Math.Min(SelectedStart + SelectedLength, chunk.TextStart + chunk.Text.Length) - chunk.TextStart;
-        if (end <= start || !IsSelectionVisible || !UsesSelectionTextBrush || IsTableCellRangeSelected)
+        if (end <= start || !IsSelectionVisible || !UsesSelectionTextBrush)
         {
             drawingContext.DrawText(formatted, origin);
             return;

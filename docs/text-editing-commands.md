@@ -60,6 +60,14 @@ The commands change the block tree of the document of a `RichTextBox` in one und
 - `SelectionTextBrush` is applied in a `RichTextBox` when it was set (locally, by a style or by a theme); the selected text is then drawn in it. With the default value the selected text keeps its own color, as the highlight of a rich text box is translucent. WPF draws the selected text of a rich text box in `SystemColors.HighlightTextBrush`; the property is read in WPF by the text box only, so this is additive.
 - `ApplyFontSize`, `ApplyFontFamily`, `ApplyForeground`, `ApplyBackground` and the other internal commands of WPF are not public and not registered.
 
+## Lists and typing in structures
+
+- `RemoveListMarkers` (Ctrl+Shift+R) is registered in `RichTextBox` as an internal command of WPF; it turns the list items of the selection into paragraphs.
+- Bullets, numbering and indentation work in the paragraphs of table cells, floaters and figures.
+- Typing, paste, Delete, Backspace and Enter inside a table cell, a list item or a section change the text in place and keep the table, the list and the other cells (one undo unit); a range that crosses cells is handled as a cell range (see below). Paragraph breaks at the ends of a cell add a paragraph to the cell.
+- In a cell range selection the text of the selected cells is drawn in `SelectionTextBrush` when that brush was set.
+- `FlowDirection` of the selection and of a caret is applied as a paragraph property and read back by `TextRange.GetPropertyValue`.
+
 ## Table commands
 
 - `InsertTable` (Ctrl+Alt+Shift+T), `InsertRows` (R), `InsertColumns` (C), `DeleteRows` (no gesture), `DeleteColumns` (D), `MergeCells` (M) and `SplitCell` (S) are internal in WPF; RPF registers them in `RichTextBox` with the same gestures (Ctrl+Alt+Shift+key) and each runs as one undo unit. They are reachable through `EditingCommands` only inside the assembly.
@@ -75,11 +83,12 @@ The commands change the block tree of the document of a `RichTextBox` in one und
 ## Not implemented
 
 - `ApplicationCommands.CorrectionList`. `CopyFormat` and `PasteFormat` are registered and disabled, as in WPF.
-- Splitting a cell vertically (`SplitCell` splits horizontally only, as in WPF), undo of the resizing of columns, and selection of cell ranges that does not derive from the text offsets of the selection (the anchor and caret of a range are offsets; the cells are found from them).
-- The HTML writer has no tables, so a copied cell range reaches the clipboard as a table in XAML and RTF and as text in HTML and plain text.
+- Splitting a cell vertically (`SplitCell` splits horizontally only, as in WPF), undo of the resizing of columns (RPF has no interaction that resizes columns, so there is nothing to undo), and selection of cell ranges that does not derive from the text offsets of the selection (the anchor and caret of a range are offsets; the cells are found from them).
+- The HTML writer writes tables (`table`, `tbody`, `tr`, `td` with `colspan`, `rowspan`, border, padding and alignment) and lists (`ul`, `ol` with `start`, `li`) of a whole-document copy and of a copied cell range; a copy of a partial range that starts or ends inside a table or list still writes its paragraphs as flat text in every format. The strict HTML reader does not read the tables and lists back.
+- `BlockUIContainer` has no text offset (WPF gives it one embedded-object position), so the editor offsets, undo snapshots, clipboard and text patterns do not count it.
 - `ApplicationCommands.Delete` is not handled, as in WPF; `EditingCommands.Delete` is.
 - Commands run without checking `IsKeyboardFocused` (WPF checks it for the break and tab commands), so a command source can drive a control that has no focus.
 - Word movement and `AutoWordSelection` use the simplified word breaker above and not the re-entering heuristics of `TextSelection`.
-- Lists in the paragraphs of tables, floaters and figures are not converted (the commands do nothing there); the `FlowDirection` of a list is copied to its paragraphs but a change of the flow direction does not split lists.
+- A change of the flow direction of a selection splits the lists it crosses before and after the touched items, as `TextRangeEditLists.SplitListsForFlowDirectionChange` does. RPF changes a touched top-level item as a whole, with its sublists, where WPF unindents nested items first.
 
 Verified on Linux. Not verified on Windows or macOS.

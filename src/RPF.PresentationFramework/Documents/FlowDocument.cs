@@ -351,9 +351,15 @@ public partial class FlowDocument : TextElement
     {
         ValidateRange(start, length);
         ArgumentNullException.ThrowIfNull(property);
-        if (!IsEditorFormattingProperty(property) && property != Block.TextAlignmentProperty)
+        if (!IsEditorFormattingProperty(property) && property != Block.TextAlignmentProperty && property != Block.FlowDirectionProperty)
         {
             throw new ArgumentException("The property is not supported text formatting.", nameof(property));
+        }
+
+        if (property == Block.FlowDirectionProperty)
+        {
+            ApplyParagraphFlowDirection(start, length, (FlowDirection)value!);
+            return;
         }
 
         var validation = new Run();

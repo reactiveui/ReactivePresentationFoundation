@@ -398,6 +398,13 @@ public static class EditingCommands
         typeof(EditingCommands),
         new());
 
+    /// <summary>Gets the command named RemoveListMarkers, which is internal as in WPF.</summary>
+    internal static RoutedUICommand RemoveListMarkers { get; } = new(
+        "Remove List Markers",
+        nameof(RemoveListMarkers),
+        typeof(EditingCommands),
+        new());
+
     /// <summary>Gets the command named InsertTable, which is internal as in WPF.</summary>
     internal static RoutedUICommand InsertTable { get; } = new(
         "Insert Table",

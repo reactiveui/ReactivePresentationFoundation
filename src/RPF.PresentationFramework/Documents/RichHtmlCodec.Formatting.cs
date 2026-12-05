@@ -481,6 +481,11 @@ internal static partial class RichHtmlCodec
             return WriteElement(OnlyElement(source));
         }
 
+        if (IsTableOrListElement(name))
+        {
+            return WriteTableOrList(source);
+        }
+
         var target = new XElement(HtmlName(name));
         var style = new StringBuilder("white-space:pre-wrap;");
         foreach (var attribute in source.Attributes())

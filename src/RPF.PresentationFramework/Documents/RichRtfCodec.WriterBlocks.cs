@@ -72,9 +72,18 @@ internal static partial class RichRtfCodec
         var start = source.StartIndex.ToString(CultureInfo.InvariantCulture);
         _ = output.Append(@"{\listlevel\levelnfc").Append(format).Append(@"\levelnfcn").Append(format);
         _ = output.Append(@"\leveljc0\leveljcn0\levelfollow0\levelstartat").Append(start).Append(@"\levelspace0\levelindent0");
-        _ = output.Append(format == NumberFormatBullet ? @"{\leveltext\'01\u8226?;}{\levelnumbers;}" : @"{\leveltext\'02\'0" + level + @".;}{\levelnumbers\'01;}");
+        _ = output.Append(LevelText(format, source.MarkerStyle, level));
         _ = output.Append(@"\fi-").Append(ListHangingIndentTwips).Append(@"\li").Append((level + 1) * ListLevelIndentTwips).Append('}');
     }
+
+    /// <summary>Writes the text and the number placeholders of a list level.</summary>
+    /// <param name="format">The numbering format code.</param>
+    /// <param name="style">The marker style of the level.</param>
+    /// <param name="level">The level.</param>
+    /// <returns>The <c>\leveltext</c> and <c>\levelnumbers</c> groups.</returns>
+    private static string LevelText(int format, TextMarkerStyle style, int level) => format == NumberFormatBullet
+        ? @"{\leveltext\'" + "01\\u" + BulletCodeOf(style).ToString(CultureInfo.InvariantCulture) + @"?;}{\levelnumbers;}"
+        : @"{\leveltext\'02\'0" + level.ToString(CultureInfo.InvariantCulture) + @".;}{\levelnumbers\'01;}";
 
     /// <summary>Maps a marker style to the RTF numbering format code.</summary>
     /// <param name="style">The marker style.</param>

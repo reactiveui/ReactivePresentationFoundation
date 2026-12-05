@@ -27,6 +27,9 @@ public partial class RichTextBox
 
         /// <summary>Outdents by one step.</summary>
         DecreaseIndentation,
+
+        /// <summary>Takes the selected list items out of their lists and leaves their paragraphs.</summary>
+        RemoveListMarkers,
     }
 
     /// <summary>Registers the list and indentation commands.</summary>
@@ -35,6 +38,8 @@ public partial class RichTextBox
     {
         RegisterFormatting(type, EditingCommands.ToggleBullets, static box => box.RunListCommand(ListCommand.ToggleBullets));
         RegisterFormatting(type, EditingCommands.ToggleNumbering, static box => box.RunListCommand(ListCommand.ToggleNumbering));
+        RegisterFormatting(type, EditingCommands.RemoveListMarkers, static box => box.RunListCommand(ListCommand.RemoveListMarkers));
+        CommandManager.RegisterClassInputBinding(type, new KeyBinding(EditingCommands.RemoveListMarkers, Key.R, ModifierKeys.Control | ModifierKeys.Shift));
         RegisterIndentation(type, EditingCommands.IncreaseIndentation, ListCommand.IncreaseIndentation);
         RegisterIndentation(type, EditingCommands.DecreaseIndentation, ListCommand.DecreaseIndentation);
     }
@@ -67,6 +72,10 @@ public partial class RichTextBox
         else if (command == ListCommand.ToggleNumbering)
         {
             TextEditorLists.ToggleMarker(paragraphs, TextMarkerStyle.Decimal);
+        }
+        else if (command == ListCommand.RemoveListMarkers)
+        {
+            TextEditorLists.RemoveListMarkers(paragraphs);
         }
         else if (command == ListCommand.IncreaseIndentation)
         {

@@ -27,6 +27,40 @@ internal static partial class RichRtfCodec
     /// <summary>The numbering format code of lists without a marker.</summary>
     private const int NumberFormatNone = 255;
 
+    /// <summary>The code point of the disc bullet, which RTF writes in the text of a bullet level.</summary>
+    private const int BulletDisc = 8226;
+
+    /// <summary>The code point of the circle bullet.</summary>
+    private const int BulletCircle = 9702;
+
+    /// <summary>The code point of the square bullet.</summary>
+    private const int BulletSquare = 9642;
+
+    /// <summary>The code point of the box bullet.</summary>
+    private const int BulletBox = 9633;
+
+    /// <summary>Maps a bullet character of a level text to the marker style.</summary>
+    /// <param name="bullet">The code point of the bullet, or zero when the level has none.</param>
+    /// <returns>The marker style, which is the disc for a character that no marker style has.</returns>
+    private static TextMarkerStyle BulletMarkerOf(int bullet) => bullet switch
+    {
+        BulletCircle => TextMarkerStyle.Circle,
+        BulletSquare => TextMarkerStyle.Square,
+        BulletBox => TextMarkerStyle.Box,
+        _ => TextMarkerStyle.Disc,
+    };
+
+    /// <summary>Maps a bullet marker style to the code point that the level text of RTF holds.</summary>
+    /// <param name="style">The marker style.</param>
+    /// <returns>The code point.</returns>
+    private static int BulletCodeOf(TextMarkerStyle style) => style switch
+    {
+        TextMarkerStyle.Circle => BulletCircle,
+        TextMarkerStyle.Square => BulletSquare,
+        TextMarkerStyle.Box => BulletBox,
+        _ => BulletDisc,
+    };
+
     /// <summary>Maps a list numbering format code to the marker style WPF uses.</summary>
     /// <param name="format">The <c>\levelnfc</c> value.</param>
     /// <returns>The marker style.</returns>
@@ -127,6 +161,12 @@ internal static partial class RichRtfCodec
             _ => null,
         };
 
+        /// <summary>Reads the bullet character code of a list level.</summary>
+        /// <param name="group">The <c>\listlevel</c> group.</param>
+        /// <returns>The code, or 0 when the level text has none.</returns>
+        private static int BulletOf(Group group) =>
+            FindGroup(group, "leveltext") is { } levelText ? FindControl(levelText, "u")?.Value ?? 0 : 0;
+
         /// <summary>Reads a level of a list definition.</summary>
         /// <param name="group">The <c>\listlevel</c> group.</param>
         /// <returns>The level.</returns>
@@ -134,6 +174,8 @@ internal static partial class RichRtfCodec
         {
             var level = new ListLevelDef();
             var modern = false;
+            level.Bullet = BulletOf(group);
+
             foreach (var item in group.Items)
             {
                 if (item is not Control control)
@@ -375,7 +417,7 @@ internal static partial class RichRtfCodec
             }
 
             var level = definition.Levels.Count == 0 ? new ListLevelDef() : definition.Levels[Math.Min(depth, definition.Levels.Count - 1)];
-            list.MarkerStyle = MarkerOf(level.Format);
+            list.MarkerStyle = level.Format == NumberFormatBullet ? BulletMarkerOf(level.Bullet) : MarkerOf(level.Format);
             var start = _overrides.TryGetValue(key, out var listOverride) && listOverride.Starts.TryGetValue(depth, out var overridden) ? overridden : level.Start;
             if (start != 1)
             {
@@ -393,6 +435,9 @@ internal static partial class RichRtfCodec
 
             /// <summary>Gets or sets the first number.</summary>
             internal int Start { get; set; } = 1;
+
+            /// <summary>Gets or sets the code point of the bullet in the level text, or zero when the level text has none.</summary>
+            internal int Bullet { get; set; }
         }
 
         /// <summary>Stores a list definition.</summary>

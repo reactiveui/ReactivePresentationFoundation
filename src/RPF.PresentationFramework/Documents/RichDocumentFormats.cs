@@ -46,7 +46,7 @@ internal static class RichDocumentFormats
 
         if (Allowed(data, DataFormats.Html, confirm))
         {
-            data.SetData(DataFormats.Html, Encoding.UTF8.GetString(RichHtmlCodec.Write(GetHtmlSource(cells, document, offset, length))), false);
+            data.SetData(DataFormats.Html, WriteHtml(cells, document, offset, length), false);
         }
 
         if (Allowed(data, DataFormats.Rtf, confirm))
@@ -195,14 +195,24 @@ internal static class RichDocumentFormats
     private static string GetCopyText(TextRange range, FlowDocument? cells) =>
         cells is null ? range.Text : TextEditorTables.GetFragmentText(cells);
 
-    /// <summary>Gets the content that the HTML writer, which has no tables, writes for a copied range.</summary>
+    /// <summary>Writes the HTML representation of a copied range, with tables and lists where the HTML writer supports the content and as plain paragraphs of text where it does not.</summary>
     /// <param name="cells">The copied cells as a table, or null when the range is not a table cell range.</param>
     /// <param name="document">The document.</param>
     /// <param name="offset">The first UTF-16 offset of the range.</param>
     /// <param name="length">The length of the range.</param>
-    /// <returns>The content.</returns>
-    private static FlowDocument GetHtmlSource(FlowDocument? cells, FlowDocument document, int offset, int length) =>
-        cells is null ? document.ExtractRange(offset, length) : TextEditorTables.CreateTextFragment(cells);
+    /// <returns>The HTML.</returns>
+    private static string WriteHtml(FlowDocument? cells, FlowDocument document, int offset, int length)
+    {
+        try
+        {
+            return Encoding.UTF8.GetString(RichHtmlCodec.Write(GetRichSource(cells, document, offset, length)));
+        }
+        catch (NotSupportedException)
+        {
+            var text = cells is null ? document.ExtractRange(offset, length) : TextEditorTables.CreateTextFragment(cells);
+            return Encoding.UTF8.GetString(RichHtmlCodec.Write(text));
+        }
+    }
 
     /// <summary>Gets the content that the writers of the formats with tables and lists write for a copied range.</summary>
     /// <param name="cells">The copied cells as a table, or null when the range is not a table cell range.</param>
