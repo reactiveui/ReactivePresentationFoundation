@@ -24,7 +24,11 @@ public sealed class ComboBoxRenderingTests
         TextServices.Measurer = new SkiaTextMeasurer();
         var factory = new TestHostFactory();
         PresentationRuntime.HostFactory = factory;
-        var combo = new ComboBox();
+        var combo = new ComboBox
+        {
+            HorizontalAlignment = HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Top,
+        };
         _ = combo.Items.Add("first");
         _ = combo.Items.Add("second");
         var parent = new Window

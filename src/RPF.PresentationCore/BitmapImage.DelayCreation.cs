@@ -43,6 +43,12 @@ public sealed partial class BitmapImage
     /// <summary>Creates the delayed snapshot or starts its HTTP request.</summary>
     private void RealizeDelayedImage()
     {
+        if (_lazy is { } lazy)
+        {
+            RealizeLazy(lazy);
+            return;
+        }
+
         if (_deferredSnapshot is { } completed)
         {
             SetDeferredSnapshot(completed);

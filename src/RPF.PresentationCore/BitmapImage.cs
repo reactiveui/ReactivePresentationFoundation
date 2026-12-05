@@ -142,7 +142,11 @@ public sealed partial class BitmapImage : BitmapSource, ISupportInitialize
 
         var cacheKey = LoadSnapshot(false);
         var failed = _decodeFailure is not null;
-        _streamSource = null;
+        if (_lazy is null)
+        {
+            _streamSource = null;
+        }
+
         _initializing = false;
         _initialized = true;
         WritePostscript();
@@ -238,6 +242,7 @@ public sealed partial class BitmapImage : BitmapSource, ISupportInitialize
         _streamSource = source._streamSource;
         _cacheOption = source._cacheOption;
         _xpsOrigin = source._xpsOrigin;
+        CopyNoCacheState(source);
         CopyDownload(source);
         _delayPending = (_createOptions & BitmapCreateOptions.DelayCreation) != 0 && _download is null;
     }

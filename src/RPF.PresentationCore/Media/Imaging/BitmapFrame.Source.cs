@@ -59,6 +59,7 @@ public abstract partial class BitmapFrame
             _decoder = decoder;
             _frameIndex = frameIndex;
             InitializeFrom(source);
+            IsColorCorrected = source is BitmapFrame { IsColorCorrected: true };
             _pixels = SourcePixelState.Create(source);
             _thumbnailState = decoder is null ? null : new(decoder, frameIndex, _pixels.Snapshot);
         }

@@ -170,18 +170,45 @@ public sealed partial class BitmapImage : IUriContext
     private Uri ResolveAgainstBase(Uri uri) =>
         !uri.IsAbsoluteUri && _baseUri is { IsAbsoluteUri: true } ? new Uri(_baseUri, uri) : uri;
 
-    /// <summary>Applies the decode options to a decoded bitmap and adopts the result.</summary>
+    /// <summary>Crops, scales and rotates a decoded bitmap as the decode options say, and gives the result the pixel format of the options.</summary>
     /// <param name="decoded">The decoded bitmap.</param>
-    private void InitializeDecoded(BitmapSource decoded)
+    /// <param name="preserveBmpNative">Whether the native pixels of a BMP file replace the display pixels.</param>
+    /// <returns>The bitmap to adopt.</returns>
+    private BitmapSource ApplyDecodeOptions(BitmapSource decoded, out bool preserveBmpNative)
     {
         var transformed = BitmapDecodeTransform.Apply(decoded, SourceRect, Rotation, DecodePixelWidth, DecodePixelHeight);
-        var formatted = ReferenceEquals(transformed, decoded) ? transformed : ToOpaqueRenderingFormat(transformed);
-        InitializeFrom(formatted);
-        if (!ReferenceEquals(transformed, decoded) || (_createOptions & BitmapCreateOptions.PreservePixelFormat) == 0)
+        bool unchanged = ReferenceEquals(transformed, decoded);
+        preserveBmpNative = unchanged && (_createOptions & BitmapCreateOptions.PreservePixelFormat) != 0;
+        return unchanged ? transformed : ToTargetFormat(transformed);
+    }
+
+    /// <summary>Applies the decode options to a decoded bitmap and adopts the result.</summary>
+    /// <param name="decoded">The decoded bitmap.</param>
+    /// <param name="deferred">Whether the result replaces a deferred snapshot, which is allowed after initialization.</param>
+    private void InstallDecoded(BitmapSource decoded, bool deferred)
+    {
+        var formatted = ApplyDecodeOptions(decoded, out bool preserveBmpNative);
+        if (deferred)
+        {
+            SetDeferredSnapshot(formatted);
+        }
+        else
+        {
+            InitializeFrom(formatted);
+        }
+
+        if (!preserveBmpNative)
         {
             return;
         }
 
-        PreserveBmpNativeFormat();
+        if (deferred)
+        {
+            PreserveDeferredBmpNativeFormat();
+        }
+        else
+        {
+            PreserveBmpNativeFormat();
+        }
     }
 }

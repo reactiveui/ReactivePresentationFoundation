@@ -34,17 +34,50 @@ internal static class BitmapDecodeTransform
         return BitmapSource.CreateBgra32(raster.Pixels, raster.Width, raster.Height, source.DpiX, source.DpiY);
     }
 
+    /// <summary>Gets the size of the bitmap that <see cref="Apply"/> produces, without touching pixels.</summary>
+    /// <param name="width">The pixel width of the decoded bitmap.</param>
+    /// <param name="height">The pixel height of the decoded bitmap.</param>
+    /// <param name="sourceRect">The source rectangle, or empty for the whole image.</param>
+    /// <param name="rotation">The rotation to apply.</param>
+    /// <param name="decodeWidth">The requested pixel width, or zero.</param>
+    /// <param name="decodeHeight">The requested pixel height, or zero.</param>
+    /// <returns>The width and height of the result.</returns>
+    /// <exception cref="ArgumentException">The source rectangle does not lie within the image.</exception>
+    internal static (int Width, int Height) OutputSize(int width, int height, Int32Rect sourceRect, Rotation rotation, int decodeWidth, int decodeHeight)
+    {
+        var whole = new Int32Rect(0, 0, width, height);
+        var rect = sourceRect.IsEmpty || sourceRect.Equals(whole) ? whole : sourceRect;
+        ValidateCrop(rect, width, height);
+        int scaledWidth = rect.Width;
+        int scaledHeight = rect.Height;
+        if (decodeWidth != 0 || decodeHeight != 0)
+        {
+            scaledWidth = decodeWidth != 0 ? decodeWidth : Math.Max(1, (int)((long)rect.Width * decodeHeight / rect.Height));
+            scaledHeight = decodeHeight != 0 ? decodeHeight : Math.Max(1, (int)((long)rect.Height * decodeWidth / rect.Width));
+        }
+
+        return rotation is Rotation.Rotate90 or Rotation.Rotate270 ? (scaledHeight, scaledWidth) : (scaledWidth, scaledHeight);
+    }
+
+    /// <summary>Checks that a crop rectangle lies within an image.</summary>
+    /// <param name="rect">The crop rectangle.</param>
+    /// <param name="width">The image width.</param>
+    /// <param name="height">The image height.</param>
+    private static void ValidateCrop(Int32Rect rect, int width, int height)
+    {
+        if (rect.X < 0 || rect.Y < 0 || rect.Width <= 0 || rect.Height <= 0 || rect.X + rect.Width > width || rect.Y + rect.Height > height)
+        {
+            throw new ArgumentException("The source rectangle must lie within the image.", nameof(rect));
+        }
+    }
+
     /// <summary>Crops a raster.</summary>
     /// <param name="raster">The source.</param>
     /// <param name="rect">The crop rectangle.</param>
     /// <returns>The cropped raster.</returns>
     private static Raster Crop(Raster raster, Int32Rect rect)
     {
-        if (rect.X < 0 || rect.Y < 0 || rect.Width <= 0 || rect.Height <= 0 || rect.X + rect.Width > raster.Width || rect.Y + rect.Height > raster.Height)
-        {
-            throw new ArgumentException("The source rectangle must lie within the image.", nameof(rect));
-        }
-
+        ValidateCrop(rect, raster.Width, raster.Height);
         if (rect.Width == raster.Width && rect.Height == raster.Height)
         {
             return raster;

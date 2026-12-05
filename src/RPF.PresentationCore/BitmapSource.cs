@@ -126,7 +126,11 @@ public abstract partial class BitmapSource : ImageSource, RPF.Presentation.IBgra
         get
         {
             ReadPreamble();
-            EnsureImageCreated();
+            if (!HeaderKnowsSize)
+            {
+                EnsureImageCreated();
+            }
+
             return _pixelWidth;
         }
     }
@@ -137,7 +141,11 @@ public abstract partial class BitmapSource : ImageSource, RPF.Presentation.IBgra
         get
         {
             ReadPreamble();
-            EnsureImageCreated();
+            if (!HeaderKnowsSize)
+            {
+                EnsureImageCreated();
+            }
+
             return _pixelHeight;
         }
     }
@@ -148,7 +156,11 @@ public abstract partial class BitmapSource : ImageSource, RPF.Presentation.IBgra
         get
         {
             ReadPreamble();
-            EnsureImageCreated();
+            if (!HeaderKnowsDpi)
+            {
+                EnsureImageCreated();
+            }
+
             return _dpiX;
         }
     }
@@ -159,22 +171,26 @@ public abstract partial class BitmapSource : ImageSource, RPF.Presentation.IBgra
         get
         {
             ReadPreamble();
-            EnsureImageCreated();
+            if (!HeaderKnowsDpi)
+            {
+                EnsureImageCreated();
+            }
+
             return _dpiY;
         }
     }
 
     /// <summary>Gets whether the snapshot contains straight-alpha BGRA pixels.</summary>
-    bool RPF.Presentation.IBgraBitmapPixels.HasBgra32Pixels
-    {
-        get
-        {
-            ReadPreamble();
-            EnsureImageCreated();
-            EnsureDecodedPixels();
-            return _bgraPixels is not null;
-        }
-    }
+    bool RPF.Presentation.IBgraBitmapPixels.HasBgra32Pixels => HasBgraPixelsCore();
+
+    /// <summary>Gets the encoded bytes the snapshot holds, which are shared and must not be changed.</summary>
+    internal byte[] EncodedBytesView => _encodedBytes;
+
+    /// <summary>Gets whether the width and height are known from the header of an image whose pixels are not decoded yet.</summary>
+    internal virtual bool HeaderKnowsSize => false;
+
+    /// <summary>Gets whether the resolution is known from the header of an image whose pixels are not decoded yet.</summary>
+    internal virtual bool HeaderKnowsDpi => false;
 
     /// <summary>Decodes a bitmap using the host's image decoder.</summary>
     /// <param name="encodedBytes">Encoded image data.</param>
@@ -237,14 +253,56 @@ public abstract partial class BitmapSource : ImageSource, RPF.Presentation.IBgra
     internal static BitmapSource CreateEncodedOnly(ReadOnlySpan<byte> encodedBytes, int pixelWidth, int pixelHeight, double dpiX, double dpiY, IImageDecoder decoder) =>
         new SnapshotBitmapSource(encodedBytes, pixelWidth, pixelHeight, dpiX, dpiY) { _encodedOnlyDecoder = decoder };
 
+    /// <summary>Creates a snapshot that holds the encoded bytes and the size of an image but no pixels, for an image that is decoded again for every request.</summary>
+    /// <param name="encodedBytes">The encoded image, which the snapshot shares and which must not be changed.</param>
+    /// <param name="pixelWidth">The pixel width of the decoded image.</param>
+    /// <param name="pixelHeight">The pixel height of the decoded image.</param>
+    /// <param name="dpiX">The horizontal resolution.</param>
+    /// <param name="dpiY">The vertical resolution.</param>
+    /// <returns>The snapshot without pixels.</returns>
+    internal static BitmapSource CreateEncodedHeader(byte[] encodedBytes, int pixelWidth, int pixelHeight, double dpiX, double dpiY)
+    {
+        var result = new SnapshotBitmapSource(ReadOnlySpan<byte>.Empty, pixelWidth, pixelHeight, dpiX, dpiY);
+        result._encodedBytes = encodedBytes;
+        return result;
+    }
+
     /// <summary>Copies the internal tightly packed pixel snapshot.</summary>
     /// <param name="destination">The destination pixel buffer.</param>
-    void RPF.Presentation.IBgraBitmapPixels.CopyBgra32Pixels(Span<byte> destination)
+    void RPF.Presentation.IBgraBitmapPixels.CopyBgra32Pixels(Span<byte> destination) => CopyBgraPixelsCore(destination);
+
+    /// <summary>Tells whether the snapshot has straight-alpha BGRA pixels, realizing and decoding them first.</summary>
+    /// <returns>Whether BGRA pixels are available.</returns>
+    internal virtual bool HasBgraPixelsCore()
+    {
+        ReadPreamble();
+        EnsureImageCreated();
+        EnsureDecodedPixels();
+        return _bgraPixels is not null;
+    }
+
+    /// <summary>Copies the straight-alpha BGRA pixels, realizing and decoding them first.</summary>
+    /// <param name="destination">The destination pixel buffer.</param>
+    internal virtual void CopyBgraPixelsCore(Span<byte> destination)
     {
         ReadPreamble();
         EnsureImageCreated();
         EnsureDecodedPixels();
         (_bgraPixels ?? throw new InvalidOperationException("This bitmap snapshot stores encoded data.")).CopyTo(destination);
+    }
+
+    /// <summary>Gives the snapshot the size and resolution of an image that was read from its header, before any pixels exist.</summary>
+    /// <param name="pixelWidth">The width.</param>
+    /// <param name="pixelHeight">The height.</param>
+    /// <param name="dpiX">The horizontal resolution.</param>
+    /// <param name="dpiY">The vertical resolution.</param>
+    internal void SetHeaderSnapshot(int pixelWidth, int pixelHeight, double dpiX, double dpiY)
+    {
+        _pixelWidth = pixelWidth;
+        _pixelHeight = pixelHeight;
+        _dpiX = dpiX;
+        _dpiY = dpiY;
+        _hasData = true;
     }
 
     /// <summary>Verifies that an immutable bitmap snapshot is available.</summary>
@@ -263,6 +321,19 @@ public abstract partial class BitmapSource : ImageSource, RPF.Presentation.IBgra
     /// <summary>Realizes deferred pixel data before it is observed.</summary>
     internal virtual void EnsureImageCreated()
     {
+    }
+
+    /// <summary>Gives the pixel format of an image that is known from its header or that is decoded again for every request.</summary>
+    /// <returns>The format, or null when the stored snapshot has it.</returns>
+    internal virtual PixelFormat? GetPixelFormatOverride() => null;
+
+    /// <summary>Gives the palette of an image that is decoded again for every request.</summary>
+    /// <param name="palette">The palette of a fresh decode.</param>
+    /// <returns>True when the palette comes from a fresh decode and not from the stored snapshot.</returns>
+    internal virtual bool TryGetFreshPalette(out BitmapPalette? palette)
+    {
+        palette = null;
+        return false;
     }
 
     /// <summary>Replaces a deferred snapshot, including on a frozen bitmap under its realization lock.</summary>

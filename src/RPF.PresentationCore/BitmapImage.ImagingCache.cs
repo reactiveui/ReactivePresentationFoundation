@@ -13,37 +13,30 @@ public sealed partial class BitmapImage
     /// <returns>The URI the image is entered under, or null when the snapshot came from the cache or from a stream.</returns>
     private Uri? LoadSnapshot(bool deferred)
     {
-        byte[]? bytes = null;
+        bool lazy = !deferred && _cacheOption != BitmapCacheOption.OnLoad;
         Uri? key = null;
+        LazyImageSource source;
         if (_streamSource is { } stream)
         {
-            using var buffer = new MemoryStream();
-            stream.CopyTo(buffer);
-            bytes = buffer.ToArray();
+            source = LazyImageSource.FromStream(stream, lazy, false);
         }
         else
         {
             key = ResolveAgainstBase(_uriSource!);
+            if (TryUseCachedImage(key, deferred))
+            {
+                return null;
+            }
+
+            source = OpenUriSource(key, lazy);
         }
 
-        if (key is not null && TryUseCachedImage(key, deferred))
+        if (lazy && BeginLazy(source, key))
         {
-            return null;
-        }
-
-        var decoded = DecodeBytes(bytes ?? ReadUriBytes(key!, _xpsOrigin));
-        if (!deferred)
-        {
-            InitializeDecoded(decoded);
             return key;
         }
 
-        SetDeferredSnapshot(decoded);
-        if ((_createOptions & BitmapCreateOptions.PreservePixelFormat) != 0)
-        {
-            PreserveDeferredBmpNativeFormat();
-        }
-
+        InstallDecoded(DecodeBytes(source.Take()), deferred);
         return key;
     }
 
@@ -59,7 +52,7 @@ public sealed partial class BitmapImage
             return false;
         }
 
-        if (ImagingCache.CheckImageCache(uri) is not { } cached || !cached.CheckAccess() || !HasSameDecodeSettings(cached))
+        if (_cacheOption == BitmapCacheOption.None || ImagingCache.CheckImageCache(uri) is not { } cached || !cached.CheckAccess() || !HasSameDecodeSettings(cached))
         {
             return false;
         }
@@ -86,6 +79,7 @@ public sealed partial class BitmapImage
             && other.DecodePixelWidth == DecodePixelWidth
             && other.DecodePixelHeight == DecodePixelHeight
             && other.Rotation == Rotation
+            && other._cacheOption != BitmapCacheOption.None
             && (other._createOptions & PixelOptions) == (_createOptions & PixelOptions);
     }
 
@@ -94,7 +88,7 @@ public sealed partial class BitmapImage
     /// <param name="failed">Whether the decoded data is the placeholder of a failed decode.</param>
     private void InsertInImageCache(Uri? uri, bool failed)
     {
-        if (uri is null || failed)
+        if (uri is null || failed || _cacheOption == BitmapCacheOption.None)
         {
             return;
         }

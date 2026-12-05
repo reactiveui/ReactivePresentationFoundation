@@ -11,6 +11,11 @@ public partial class BitmapSource
     {
         get
         {
+            if (GetPixelFormatOverride() is { } overridden)
+            {
+                return overridden;
+            }
+
             VerifySnapshotInitialized();
             EnsureDecodedPixels();
             if (_bgraPixels is null)
@@ -27,6 +32,11 @@ public partial class BitmapSource
     {
         get
         {
+            if (TryGetFreshPalette(out var fresh))
+            {
+                return fresh;
+            }
+
             VerifySnapshotInitialized();
             EnsureDecodedPixels();
             return _bgraPixels is not null ? _nativePalette : throw new NotSupportedException("The encoded image's native palette is not available.");

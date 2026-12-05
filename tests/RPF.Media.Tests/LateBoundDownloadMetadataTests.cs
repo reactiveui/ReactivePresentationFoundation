@@ -68,6 +68,35 @@ public sealed class LateBoundDownloadMetadataTests
         await Assert.That(ReferenceEquals(contextsBefore, requested.ColorContexts)).IsFalse();
     }
 
+    /// <summary>After the download Decoder gives the inner decoder and the frame requested during the download keeps its identity (LateBoundBitmapDecoder.Decoder).</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CompletedDownloadExposesTheInnerDecoder()
+    {
+        await using var server = new FileServer(Png());
+        var uri = server.Start();
+        LateBoundBitmapDecoder? late = null;
+        BitmapFrame? requested = null;
+        var downloadingBefore = false;
+        WithHost(1, () =>
+        {
+            var decoder = BitmapDecoder.Create(uri, BitmapCreateOptions.None, BitmapCacheOption.OnDemand);
+            late = decoder as LateBoundBitmapDecoder;
+            requested = decoder.Frames[0];
+            downloadingBefore = decoder.IsDownloading;
+            var pump = new DispatcherFrame();
+            decoder.DownloadCompleted += (_, _) => pump.Continue = false;
+            decoder.DownloadFailed += (_, _) => pump.Continue = false;
+            Dispatcher.PushFrame(pump);
+        });
+        await Assert.That(late).IsNotNull();
+        await Assert.That(downloadingBefore).IsTrue();
+        await Assert.That(late!.IsDownloading).IsFalse();
+        await Assert.That(late.Decoder).IsNotNull();
+        await Assert.That(late.Decoder.Frames.Count).IsEqualTo(late.Frames.Count);
+        await Assert.That(late.Frames[0]).IsSameReferenceAs(requested);
+    }
+
     /// <summary>Builds a minimal valid ICC profile: a 128-byte header and an empty tag table, padded to the test size.</summary>
     /// <returns>The profile.</returns>
     private static byte[] Profile()
