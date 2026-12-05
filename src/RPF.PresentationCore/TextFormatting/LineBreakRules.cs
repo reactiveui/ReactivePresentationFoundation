@@ -5,7 +5,7 @@
 namespace System.Windows.Media.TextFormatting;
 
 /// <summary>
-/// The pair rules LB4 to LB31 of Unicode Standard Annex 14 (the rules of Unicode 15.1, with LB15a, LB15b, LB19, LB19a and the four forms of LB28a),
+/// The pair rules LB4 to LB31 of Unicode Standard Annex 14 (the rules of Unicode 15.1, with LB15a, LB15b, LB19 and the four forms of LB28a),
 /// applied to two clusters whose state is in <see cref="BreakInfo"/>. Dictionary breaking of the complex context scripts is not a pair rule:
 /// a cluster that a dictionary allows a break before is marked in <see cref="BreakInfo.DictionaryBreak"/> and breaks between letters (LB1).
 /// </summary>
@@ -18,10 +18,10 @@ internal static class LineBreakRules
     private static readonly ulong SpaceLike = Mask(LineBreakClass.Space, LineBreakClass.BreakAfter, LineBreakClass.Hyphen);
 
     /// <summary>The letters: alphabetic and Hebrew (AL and HL).</summary>
-    private static readonly ulong Letters = Mask(LineBreakClass.Other, LineBreakClass.HebrewLetter);
+    private static readonly ulong Letters = Mask(LineBreakClass.Other, LineBreakClass.HebrewLetter, LineBreakClass.DottedCircle);
 
     /// <summary>The letters and the decimal digits.</summary>
-    private static readonly ulong LettersAndDigits = Mask(LineBreakClass.Other, LineBreakClass.HebrewLetter, LineBreakClass.Digit);
+    private static readonly ulong LettersAndDigits = Mask(LineBreakClass.Other, LineBreakClass.HebrewLetter, LineBreakClass.DottedCircle, LineBreakClass.Digit);
 
     /// <summary>The ideographs and emoji that take the ideographic rules (ID, EB and EM).</summary>
     private static readonly ulong Ideographs = Mask(LineBreakClass.Ideograph, LineBreakClass.EmojiBase, LineBreakClass.EmojiModifier);
@@ -31,6 +31,13 @@ internal static class LineBreakRules
 
     /// <summary>The prefix and postfix classes (PR and PO).</summary>
     private static readonly ulong Affixes = Mask(LineBreakClass.Prefix, LineBreakClass.Postfix);
+
+    /// <summary>The classes that continue a number after its digits (NU, SY, IS, CL and CP; rule LB25 as tailored by Example 7 of UAX 14).</summary>
+    private static readonly ulong NumberContinuers =
+        Mask(LineBreakClass.Digit, LineBreakClass.SymbolBreak, LineBreakClass.InfixSeparator, LineBreakClass.Closing, LineBreakClass.CloseParenthesis);
+
+    /// <summary>The opening punctuation and hyphen that may stand between a prefix and the digits of a number (OP and HY).</summary>
+    private static readonly ulong NumberOpeners = Mask(LineBreakClass.Opening, LineBreakClass.Hyphen);
 
     /// <summary>The classes that allow no break before them (CL, CP, EX, IS and SY).</summary>
     private static readonly ulong NoBreakBefore = Mask(LineBreakClass.Closing, LineBreakClass.CloseParenthesis, LineBreakClass.Exclamation, LineBreakClass.InfixSeparator, LineBreakClass.SymbolBreak);
@@ -44,8 +51,11 @@ internal static class LineBreakRules
     /// <summary>The hyphen and break-after classes that can follow a Hebrew letter without a break (LB21a).</summary>
     private static readonly ulong HebrewHyphens = Mask(LineBreakClass.Hyphen, LineBreakClass.BreakAfter);
 
-    /// <summary>The aksara classes a virama may follow (AK and AS).</summary>
-    private static readonly ulong Aksaras = Mask(LineBreakClass.Aksara, LineBreakClass.AksaraStart);
+    /// <summary>The aksara classes a virama may follow (AK, the dotted circle and AS).</summary>
+    private static readonly ulong Aksaras = Mask(LineBreakClass.Aksara, LineBreakClass.AksaraStart, LineBreakClass.DottedCircle);
+
+    /// <summary>The consonants an aksara continues with after a virama (AK and the dotted circle).</summary>
+    private static readonly ulong AksaraConsonants = Mask(LineBreakClass.Aksara, LineBreakClass.DottedCircle);
 
     /// <summary>The classes after which an initial quotation mark keeps the text after it together with it, at the start of the text or after one of them (LB15a).</summary>
     private static readonly ulong BeforeOpeningQuote =
@@ -84,9 +94,6 @@ internal static class LineBreakRules
         new(Ideographs, Mask(LineBreakClass.Postfix)),
         new(Affixes, Letters),
         new(Letters, Affixes),
-        new(Mask(LineBreakClass.Closing, LineBreakClass.CloseParenthesis, LineBreakClass.Digit), Affixes),
-        new(Affixes, Mask(LineBreakClass.Opening, LineBreakClass.Digit)),
-        new(Mask(LineBreakClass.Hyphen, LineBreakClass.InfixSeparator, LineBreakClass.SymbolBreak, LineBreakClass.Digit), Mask(LineBreakClass.Digit)),
         new(Mask(LineBreakClass.JamoLeading), Mask(LineBreakClass.JamoLeading, LineBreakClass.JamoVowel, LineBreakClass.HangulLv, LineBreakClass.HangulLvt)),
         new(Mask(LineBreakClass.JamoVowel, LineBreakClass.HangulLv), Mask(LineBreakClass.JamoVowel, LineBreakClass.JamoTrailing)),
         new(Mask(LineBreakClass.JamoTrailing, LineBreakClass.HangulLvt), Mask(LineBreakClass.JamoTrailing)),
@@ -119,10 +126,10 @@ internal static class LineBreakRules
         var second = RuleClass(current.Class);
         if (first == LineBreakClass.Newline)
         {
-            return BreakDecision.Forced;
+            return previous.CarriageReturn && current.LineFeed ? BreakDecision.No : BreakDecision.Forced;
         }
 
-        if (Contains(Boundaries, second))
+        if (current.Attached || Contains(Boundaries, second))
         {
             return BreakDecision.No;
         }
@@ -132,7 +139,7 @@ internal static class LineBreakRules
             return BreakDecision.Yes;
         }
 
-        if (previous.AfterJoiner || previous.QuoteAnchor || Contains(NoBreakAfterSpaces, second) || Blocks(ThroughSpaces, previous.Anchor, second) || BlocksFinalQuote(current, second))
+        if (BlocksThroughSpaces(previous, current, second))
         {
             return BreakDecision.No;
         }
@@ -191,7 +198,7 @@ internal static class LineBreakRules
     /// <returns>The decision.</returns>
     private static BreakDecision DecideWords(in BreakInfo previous, in BreakInfo current, LineBreakClass first, LineBreakClass second)
     {
-        if (Blocks(FirstPairs, first, second) || BlocksQuotation(previous, current, first, second))
+        if (Blocks(FirstPairs, first, second) || BlocksQuotation(first, second))
         {
             return BreakDecision.No;
         }
@@ -209,6 +216,14 @@ internal static class LineBreakRules
         return Blocks(LaterPairs, first, second) || BlocksInContext(previous, current, first, second) ? BreakDecision.No : BreakDecision.Yes;
     }
 
+    /// <summary>Applies the rules that allow no break even after spaces and the rules that hold a joiner or an opening quotation mark with what follows (LB8a, LB11, LB13 to LB17).</summary>
+    /// <param name="previous">The cluster before the position.</param>
+    /// <param name="current">The cluster after the position.</param>
+    /// <param name="second">The class of the cluster after the position, for the rules.</param>
+    /// <returns>True when no break is allowed.</returns>
+    private static bool BlocksThroughSpaces(in BreakInfo previous, in BreakInfo current, LineBreakClass second) =>
+        previous.AfterJoiner || previous.QuoteAnchor || Contains(NoBreakAfterSpaces, second) || Blocks(ThroughSpaces, previous.Anchor, second) || BlocksFinalQuote(current, second);
+
     /// <summary>Applies LB15b: a final quotation mark that is followed by a closing class, a space, glue or the end of the text takes no break before it.</summary>
     /// <param name="current">The cluster after the position.</param>
     /// <param name="second">The class of the cluster after the position, for the rules.</param>
@@ -216,20 +231,13 @@ internal static class LineBreakRules
     private static bool BlocksFinalQuote(in BreakInfo current, LineBreakClass second) =>
         second == LineBreakClass.Quotation && current.Final && (!current.Next.Present || Contains(AfterClosingQuote, current.Next.Class));
 
-    /// <summary>Applies LB19 and LB19a: quotation marks take no break on either side, except that an initial quotation mark may follow and a final one may precede East Asian text.</summary>
-    /// <param name="previous">The cluster before the position.</param>
-    /// <param name="current">The cluster after the position.</param>
+    /// <summary>Applies LB19: quotation marks take no break on either side.</summary>
     /// <param name="first">The class of the cluster before the position, for the rules.</param>
     /// <param name="second">The class of the cluster after the position, for the rules.</param>
     /// <returns>True when no break is allowed.</returns>
-    private static bool BlocksQuotation(in BreakInfo previous, in BreakInfo current, LineBreakClass first, LineBreakClass second)
-    {
-        var before = second == LineBreakClass.Quotation && (!current.Initial || !previous.Wide || !current.Next.Wide);
-        var after = first == LineBreakClass.Quotation && (!previous.Final || !current.Wide || !previous.PriorWide);
-        return before || after;
-    }
+    private static bool BlocksQuotation(LineBreakClass first, LineBreakClass second) => first == LineBreakClass.Quotation || second == LineBreakClass.Quotation;
 
-    /// <summary>Applies the rules that need more than the two classes: LB21a, the last two forms of LB28a, LB30 and LB30a.</summary>
+    /// <summary>Applies the rules that need more than the two classes: LB21a, the numeric rules of LB25, the last two forms of LB28a, LB30, LB30a and LB30b.</summary>
     /// <param name="previous">The cluster before the position.</param>
     /// <param name="current">The cluster after the position.</param>
     /// <param name="first">The class of the cluster before the position, for the rules.</param>
@@ -238,8 +246,43 @@ internal static class LineBreakRules
     private static bool BlocksInContext(in BreakInfo previous, in BreakInfo current, LineBreakClass first, LineBreakClass second)
     {
         var hebrewHyphen = previous.Prior == LineBreakClass.HebrewLetter && Contains(HebrewHyphens, first);
+        return hebrewHyphen || BlocksNumbers(previous, current, first, second) || BlocksEmoji(previous, first, second)
+            || BlocksAksara(previous, current, first, second) || BlocksNarrowBrackets(previous, current, first, second);
+    }
+
+    /// <summary>Applies the numeric expression rules that replace LB25 (Example 7 of section 8.2 of UAX 14, the tailoring that the conformance test file uses).</summary>
+    /// <param name="previous">The cluster before the position.</param>
+    /// <param name="current">The cluster after the position.</param>
+    /// <param name="first">The class of the cluster before the position, for the rules.</param>
+    /// <param name="second">The class of the cluster after the position, for the rules.</param>
+    /// <returns>True when no break is allowed.</returns>
+    private static bool BlocksNumbers(in BreakInfo previous, in BreakInfo current, LineBreakClass first, LineBreakClass second)
+    {
+        var continues = previous.Numbers == NumberContext.Digits && Contains(NumberContinuers, second);
+        var suffix = previous.Numbers != NumberContext.None && Contains(Affixes, second);
+        return continues || suffix || BlocksNumberStart(current, first, second);
+    }
+
+    /// <summary>Applies the rules that keep the prefix, the opening punctuation or the hyphen of a number with its digits.</summary>
+    /// <param name="current">The cluster after the position.</param>
+    /// <param name="first">The class of the cluster before the position, for the rules.</param>
+    /// <param name="second">The class of the cluster after the position, for the rules.</param>
+    /// <returns>True when no break is allowed.</returns>
+    private static bool BlocksNumberStart(in BreakInfo current, LineBreakClass first, LineBreakClass second)
+    {
+        var digitsFollow = second == LineBreakClass.Digit || (Contains(NumberOpeners, second) && current.Next is { Present: true, Class: LineBreakClass.Digit });
+        return (Contains(Affixes, first) && digitsFollow) || (Contains(NumberOpeners, first) && second == LineBreakClass.Digit);
+    }
+
+    /// <summary>Applies LB30a (regional indicators in pairs) and LB30b (an unassigned pictographic code point stays with an emoji modifier).</summary>
+    /// <param name="previous">The cluster before the position.</param>
+    /// <param name="first">The class of the cluster before the position, for the rules.</param>
+    /// <param name="second">The class of the cluster after the position, for the rules.</param>
+    /// <returns>True when no break is allowed.</returns>
+    private static bool BlocksEmoji(in BreakInfo previous, LineBreakClass first, LineBreakClass second)
+    {
         var regionalPair = first == LineBreakClass.RegionalIndicator && second == LineBreakClass.RegionalIndicator && (previous.RegionalCount & 1) == 1;
-        return hebrewHyphen || regionalPair || BlocksAksara(previous, current, first, second) || BlocksNarrowBrackets(previous, current, first, second);
+        return regionalPair || (second == LineBreakClass.EmojiModifier && previous.UnassignedPictographic);
     }
 
     /// <summary>Applies the last two forms of LB28a: an aksara and a virama stay with the aksara that follows, and an aksara stays with an aksara that ends in a final virama.</summary>
@@ -250,13 +293,9 @@ internal static class LineBreakRules
     /// <returns>True when no break is allowed.</returns>
     private static bool BlocksAksara(in BreakInfo previous, in BreakInfo current, LineBreakClass first, LineBreakClass second)
     {
-        if (second != LineBreakClass.Aksara)
-        {
-            return false;
-        }
-
-        var viramaPair = (first == LineBreakClass.Virama && Contains(Aksaras, previous.Prior)) || (previous.Tail == LineBreakClass.Virama && Contains(Aksaras, first));
-        var finalVirama = Contains(Aksaras, first) && (current.Tail == LineBreakClass.ViramaFinal || current.Next is { Present: true, Class: LineBreakClass.ViramaFinal });
+        var afterVirama = (first == LineBreakClass.Virama && Contains(Aksaras, previous.Prior)) || (previous.Tail == LineBreakClass.Virama && Contains(Aksaras, first));
+        var viramaPair = Contains(AksaraConsonants, second) && afterVirama;
+        var finalVirama = Contains(Aksaras, second) && Contains(Aksaras, first) && (current.Tail == LineBreakClass.ViramaFinal || current.Next is { Present: true, Class: LineBreakClass.ViramaFinal });
         return viramaPair || finalVirama;
     }
 

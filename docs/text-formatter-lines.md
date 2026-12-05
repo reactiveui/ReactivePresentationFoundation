@@ -184,43 +184,74 @@ the glyph positions of mixed-direction lines.
 
 ## Line breaking rules
 
-The classes and pair rules are those of Unicode Standard Annex 14 for Unicode 15.1 (rules LB4 to LB31, including LB15a, LB15b, LB19, LB19a and all four forms of LB28a). The Unicode line
-break data file is not available to the build, so the class of a code point is generated: the general category of the
-runtime (`Rune.GetUnicodeCategory`) gives the default (marks, controls and format characters are combining marks, decimal
-digits are digits, opening, closing, quotation and dash punctuation and currency symbols have their classes) and ranges
-written as code in `LineBreakClasses.Ranges.cs` assign the rest: spaces and glue, the break classes, Hangul jamo and
-syllables (LV and LVT by arithmetic), Hebrew letters, regional indicators, emoji bases and modifiers, ideographs by block,
-and the aksara classes (AK, AP, AS, VI and VF). The Unicode 15.0 data of the build tools has no values for the aksara classes, so their ranges
-were written from memory of Unicode 15.1 (the consonants of the Brahmic scripts of the standard, the dotted circle, the
-prebase and start characters and the viramas) and have not been compared with the data file. Khmer, Myanmar, Thai and Lao
-are not aksara scripts and take the dictionary breaking below. The East Asian width ranges (F, W and H) that LB19a and LB30
-need come from the Unicode 15.0 data of the build tools. The other ranges were written from the Unicode 15.0 assignments without the data
-file, so a character outside the ranges that UAX 14 gives a class of its own (many symbols, emoji outside the listed
-blocks and scripts that need a dictionary, such as Thai, Lao, Khmer and Myanmar) is a letter (AL, the LB1 default).
-The Unicode line break test file is not available either, so the rules are verified by the unit tests of this repository,
-not against that file.
+The classes and pair rules are those of Unicode Standard Annex 14 for Unicode 15.1 (rules LB4 to LB31, including LB15a, LB15b and all four forms of LB28a;
+the rule LB19a belongs to Unicode 16 and is not part of them). The class of a code point comes from the Unicode line break data file (see "Line break data"
+below), so every class, including the aksara classes AK, AP, AS, VI and VF, is the one of the standard. Rule LB1 resolves them: AI, SG and XX are letters
+(AL), CJ is a nonstarter (NS), SA is a combining mark (CM) for the general categories Mn and Mc and a letter otherwise (so Thai, Lao, Khmer and Myanmar
+letters are letters that the dictionary breaking below can split), and a tab is the class BA that the standard gives it (RPF keeps it as a class of its
+own so that it still hangs at the end of a line like a space).
 
 The rules are held as pairs of class sets (bit masks) and evaluated in the order of UAX 14: LB4 to LB6 (mandatory breaks:
 CR, LF, CRLF, VT, FF, NEL, LS, PS), LB7 and LB8 (no break before spaces and zero width space; break after a zero width
 space, also through spaces), LB8a (a zero width joiner allows no break after it), LB9 and LB10 (a combining mark or joiner
-takes the class of the cluster before it, after a space, a zero width space or a terminator it is a letter), LB11 to
+takes the class of the cluster before it and allows no break before it; after a space, a zero width space or a terminator it is a letter), LB11 to
 LB13, LB14 to LB17 (opening punctuation, quotation marks and the other classes that forbid a break through spaces), LB18
 (break after spaces), LB19, LB20 (contingent breaks around the object replacement character), LB21 to LB21b (including
-Hebrew letter followed by a hyphen or break-after character), LB22, LB23 and LB23a, LB24, LB25 (as the pair rules of the
-standard), LB26 and LB27 (Hangul syllable blocks), LB28 and LB28a (all four forms: `AP x (AK|dotted circle|AS)`, `(AK|dotted circle|AS) x (VF|VI)`, `(AK|dotted circle|AS) VI x (AK|dotted circle)` and
-`(AK|dotted circle|AS) x (AK|dotted circle) VF`, which looks one cluster ahead, across the segments of the line), LB29, LB30
+Hebrew letter followed by a hyphen or break-after character), LB22, LB23 and LB23a, LB24, LB25, LB26 and LB27 (Hangul syllable blocks), LB28 and LB28a (all four forms: `AP x (AK|dotted circle|AS)`, `(AK|dotted circle|AS) x (VF|VI)`, `(AK|dotted circle|AS) VI x (AK|dotted circle)` and
+`(AK|dotted circle|AS) x (AK|dotted circle|AS) VF`, which looks one cluster ahead, across the segments of the line), LB29, LB30
 (letters and digits before opening brackets and closing brackets before letters and digits, unless the bracket has a wide
-East Asian width), LB30a (regional indicators pair up), LB30b (emoji base before emoji modifier) and LB31. A tab breaks as
-a break-after character (UAX 14 class BA) but still hangs at the end of a line like a space.
+East Asian width), LB30a (regional indicators pair up), LB30b (an emoji base, and an unassigned code point with the property
+Extended_Pictographic, before an emoji modifier) and LB31. The dotted circle U+25CC is a letter in the data file; RPF gives it a class of its own
+(`DottedCircle`) that the letter rules and LB28a both accept. A tab breaks as a break-after character (UAX 14 class BA) but still hangs at the end of a line
+like a space; so do the space separators that the data file puts in the class BA (U+1680, U+2000 to U+2006, U+2008 to U+200A, U+205F and U+3000): a break after them, hanging past the end of the line.
 
-LB15a and LB15b hold a quotation mark with the general category Pi (or Pf) to the text around it and through spaces, LB19 and LB19a
-look at the East Asian width of the neighbors of a quotation mark, and the new LB19 replaces the old rule that forbade a
-break through spaces between a quotation mark and an opening punctuation mark.
+LB25 is the tailoring of Example 7 of section 8.2 of UAX 14 (numbers as the regular expression `(PR|PO)? (OP|HY)? NU (NU|SY|IS)* (CL|CP)? (PR|PO)?`),
+because the conformance test file uses it: a symbol, separator or closing bracket stays with a number only when digits stand before it (`$9`, `-9`, `9,9`,
+`9)%`), so `/9`, `,9` and `}%` break. LB15a and LB15b hold a quotation mark with the general category Pi (or Pf) to the text around it and through spaces,
+and LB19 allows no break on either side of any quotation mark. A combining mark that follows a base takes its class and allows no break before it even when
+the shaper did not merge it into the cluster of the base.
 
-The line breaking tailorings of quotation marks are not implemented. The ranges do not cover every class of UAX 14: they can differ from the data file for
-characters that are rare in text. Spaces other than U+0020 that UAX 14 lists as break-after (U+1680, U+2000 to U+2006,
-U+2008 to U+200A, U+205F and U+3000) keep the behavior of spaces: a break after them, hanging past the end of the line.
-Lines are broken between clusters of the shaper; a combining mark inside a cluster never starts a line.
+A carriage return followed by a line feed is one terminator (LB5). Lines are broken between clusters of the shaper; a combining mark inside a cluster never
+starts a line. The line breaking tailorings of quotation marks are not implemented. A break position is decided only after the first character that is not
+white space of the line (a line does not end before it has content).
+
+### Line break data
+
+The tables of `LineBreakClasses.Data.cs` are generated from the files of the Unicode Character Database 15.1.0: `LineBreak.txt` (including the
+`@missing` default of the header, XX, and the defaults of its header that give unassigned code points of the CJK blocks, of planes 2 and 3 and of
+U+1F000 to U+1FAFF and U+1FC00 to U+1FFFD the class ID and those of U+20A0 to U+20CF the class PR), `EastAsianWidth.txt` (the widths F, W and H that LB30
+needs, with the W default of the unassigned CJK code points), `emoji-data.txt` (Extended_Pictographic) and `DerivedGeneralCategory.txt` (Cn for LB30b,
+Pi and Pf for LB15a and LB15b, and Mn and Mc for the resolution of SA). The general categories Pi and Pf come from the data file and not from the
+runtime, whose Unicode version is not 15.1. A class is stored as the value of `LineBreakClass`: the generator reads the order of the members from
+`LineBreakClass.cs`, so a change of the enum needs the tables to be generated again. The tables are two sorted lists of range starts with one value byte
+per range (`static ReadOnlySpan` properties that read the data of the assembly, no allocation): about 2,550 ranges of classes and about 320 ranges of the four property
+flags. A lookup in the Basic Multilingual Plane reads a 64 KB array that is filled once from the ranges; above the plane it is a binary search.
+
+To generate the tables again, read the four files for the new version, fill an array of the code points up to U+10FFFF with the defaults and then with the
+lines of each file, map the values of `LineBreak.txt` to the members of `LineBreakClass` as listed in "Line breaking rules" (BK, CR, LF and NL are `Newline`;
+BA of U+0009 is `Tab`; U+25CC is `DottedCircle`), set the flag bits (1 wide, 2 unassigned pictographic, 4 Pi, 8 Pf), merge neighbouring code points with the same
+value into ranges and write the two pairs of lists in the order and form of the generated file. The generator is a short script that is kept outside
+the repository; the form of the output is that of the file.
+
+### Conformance
+
+Every line of `LineBreakTest.txt` of Unicode 15.1.0 (10,274 lines) was run against the decision of the rules at the level where a break between two code
+points is decided (each code point is a cluster, so the rules LB9 and LB10 are exercised through `BreakInfo.Follow`, with no fonts). The result is
+10,274 lines of 10,274 as the file says, after the changes of this batch; before them 1,198 lines failed (919 for LB9, because a combining mark that was
+a cluster of its own could be separated from its base, 265 for LB31 and the rest for LB5, LB18, LB28, LB28a and LB30b). Dictionary breaking is outside the
+test (the file treats SA as AL or CM). `validation/COHORTS.md` has the row of the run. The permanent checks are in
+`tests/RPF.Media.Tests/LineBreakConformanceTests.cs`: one line of the file for every rule (68 rule numbers of the file), every line that failed before
+(as code point lists), the class and property tables and the hanging spaces.
+
+Where RPF differs from the conformance file or from UAX 14:
+
+- LB25 uses the tailoring of Example 7 (above), as the test file does; the default pair form of LB25 is not implemented.
+- LB19a is not implemented (Unicode 16).
+- `Tab` is a class of its own that behaves as BA in the rules, `DottedCircle` is a class of its own that behaves as AL and as AK in LB28a, and the
+  space separators of the class BA hang at the end of a line (see above): none of them changes a break decision.
+- A position before the first non-white-space character of a line is never a break opportunity, whatever the rules say.
+
+The rules and the tables are not compared with the native line services of WPF, which are not in the sources.
 
 ## Dictionary breaking
 
@@ -319,7 +350,9 @@ Line services features that are not reproduced, and anything else that differs:
   line services (Windows component) is not used. Total-fit breaking is the algorithm of Knuth and Plass, not the native one.
 - No East Asian compression, no kashida justification (kashida insertion is done by the native line services; its rules and
   its tables are not part of the sources and cannot be reproduced), no inter-character justification. Justify only stretches spaces.
-- Line breaking implements the rules of UAX 14 listed above with generated class tables, not the data file.
+- Line breaking implements the rules of UAX 14 for Unicode 15.1 with class tables generated from the Unicode data files, and passes the conformance
+  test file of the standard (see "Conformance"); the native line services are not in the sources, so it was not compared with them. LB25 is the
+  tailoring of Example 7 of UAX 14 and LB19a (Unicode 16) is not implemented.
 - The managed shaper has no contextual shaping, ligatures, kerning or mirroring of paired punctuation in right-to-left
   runs; it maps one glyph to one code point. The renderer provider does the real shaping.
 - `FontHintingEmSize` is not used for shaping.
@@ -335,7 +368,7 @@ Line services features that are not reproduced, and anything else that differs:
   effects, no number substitution and no decorations but one underline. WPF decides on the characters with a native check
   for nominal glyphs; RPF approximates it: a line with characters from U+0300 to U+036F, or from U+0590 up, or with
   surrogates is not simple.
-- The aksara classes are not from the data file (see above), and the platform breakers of Windows and macOS have not been run.
+- The dictionary breakers of Windows and macOS have not been run.
 - Display metrics for a family that has neither explicit composite metrics nor a resolvable font file, and a
   terminator-only line with default layout in `Display` mode, keep the earlier terminal rules (`NotSupportedException`
   before the source is called) unless a font file resolves or a measurer is registered.

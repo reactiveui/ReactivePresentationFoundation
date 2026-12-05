@@ -36,8 +36,8 @@ public sealed partial class TextFormatterTests
     [Arguments("\x201C\x0041\x201D", 3)]
     [Arguments("A \x201DB", 2)]
     [Arguments("A\x201CB", 3)]
-    [Arguments("\x4E00\x201C\x4E00", 2)]
-    [Arguments("\x4E00\x201D\x4E00", 2)]
+    [Arguments("\x4E00\x201C\x4E00", 3)]
+    [Arguments("\x4E00\x201D\x4E00", 3)]
     public async Task SmallestWidthFollowsTheRemainingLineBreakingRules(string text, int characters)
     {
         using var formatter = TextFormatter.Create();
@@ -46,17 +46,22 @@ public sealed partial class TextFormatterTests
         await Assert.That(widths.MinWidth).IsEqualTo(letter * characters).Within(LineTolerance);
     }
 
-    /// <summary>The forms of LB28a keep an aksara with its virama and the aksara after it; two aksaras without a virama may break. The smallest width is the whole width or less.</summary>
+    /// <summary>
+    /// The forms of LB28a keep an aksara with its virama and the aksara after it; two aksaras may break even when the second is followed by a joining
+    /// virama (VI; only a final virama, VF, holds them together). Devanagari letters are letters in the Unicode data file, so they never break.
+    /// </summary>
     /// <param name="text">The text.</param>
     /// <param name="together">Whether the text is one unbreakable unit.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments("\x0915\x0915", false)]
+    [Arguments("\x0915\x0915", true)]
     [Arguments("\x0915\x094D\x0915", true)]
-    [Arguments("\x25CC\x094D\x0915", true)]
-    [Arguments("\x0D4E\x0915", true)]
     [Arguments("\x1B05\x1B05", false)]
-    [Arguments("\x1B05\x1B05\x1B44", true)]
+    [Arguments("\x1B05\x1B44\x1B05", true)]
+    [Arguments("\x25CC\x1B44\x1B2C", true)]
+    [Arguments("\U00011003\x1B05", true)]
+    [Arguments("\x1BC0\x1BC0\x1BF2", true)]
+    [Arguments("\x1B05\x1B05\x1B44", false)]
     public async Task SmallestWidthKeepsAksarasTogetherAsLb28aSays(string text, bool together)
     {
         using var formatter = TextFormatter.Create();

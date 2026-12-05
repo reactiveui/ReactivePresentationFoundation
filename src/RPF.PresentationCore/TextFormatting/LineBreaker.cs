@@ -210,7 +210,7 @@ internal sealed partial class LineBreaker
             return forced;
         }
 
-        var whitespace = LineBreakClasses.IsWhitespace(current.Class);
+        var whitespace = current.Hanging;
         if (!whitespace && ExceedsLine(width) && ResolveOverflow(segment, cluster) is { } ended)
         {
             return ended;

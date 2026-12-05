@@ -54,7 +54,7 @@ internal static partial class LineBuilder
     private static TrailingInfo MeasureTrailingText(LineSegment segment, int index, TrailingInfo info, ref int pending)
     {
         var cluster = segment.ClusterCount;
-        while (cluster > 0 && LineBreakClasses.GetClassAt(segment.Text, segment.GetClusterStart(cluster - 1)) == LineBreakClass.Space)
+        while (cluster > 0 && LineBreakClasses.IsSpaceAt(segment.Text, segment.GetClusterStart(cluster - 1)))
         {
             cluster--;
             var characters = segment.GetClusterStart(cluster + 1) - segment.GetClusterStart(cluster);
@@ -143,7 +143,7 @@ internal static partial class LineBuilder
         var limit = index == trailing.Segment ? trailing.Cluster : segment.ClusterCount;
         for (var cluster = 0; cluster < limit; cluster++)
         {
-            if (LineBreakClasses.GetClassAt(segment.Text, segment.GetClusterStart(cluster)) == LineBreakClass.Space)
+            if (LineBreakClasses.IsSpaceAt(segment.Text, segment.GetClusterStart(cluster)))
             {
                 spaces.Add((index, cluster));
             }

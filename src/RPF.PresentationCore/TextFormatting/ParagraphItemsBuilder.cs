@@ -118,7 +118,7 @@ internal sealed class ParagraphItemsBuilder
     /// <param name="hyphenWidth">The hyphenWidth.</param>
     private void Add(in BreakInfo current, int width, int length, bool breakBefore, int hyphenWidth)
     {
-        var space = LineBreakClasses.IsWhitespace(current.Class);
+        var space = current.Hanging;
         _items.AddCluster(width, length, space, breakBefore, hyphenWidth);
         _hasContent |= !space;
         _previous = current;

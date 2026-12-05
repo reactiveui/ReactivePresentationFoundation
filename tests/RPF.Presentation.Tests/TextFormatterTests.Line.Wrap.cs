@@ -182,4 +182,20 @@ public sealed partial class TextFormatterTests
         await Assert.That(source.RequestCount).IsEqualTo(requests);
         await Assert.That(second.Length).IsEqualTo(Words.Length - FirstTwo.Length + EndLength);
     }
+
+    /// <summary>An ideographic space, which is in the break-after class of UAX 14, hangs past the wrapped line as a space does.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task WrapLetsAnIdeographicSpaceHangPastTheLine()
+    {
+        const string text = $"{FitLetters}\u3000{FitLetters}";
+        var source = new ScriptSource().Add(text, new LineRun()).End();
+        var paragraph = new LineParagraph();
+        using var first = FormatTextLine(source, 0, FourLetters, paragraph);
+        await Assert.That(first.Length).IsEqualTo(FitLetters.Length + 1);
+        await Assert.That(first.TrailingWhitespaceLength).IsEqualTo(1);
+        await Assert.That(first.Width).IsEqualTo(LineAdvance(FitLetters)).Within(LineTolerance);
+        await Assert.That(first.WidthIncludingTrailingWhitespace).IsGreaterThan(first.Width);
+        await Assert.That(first.HasOverflowed).IsFalse();
+    }
 }

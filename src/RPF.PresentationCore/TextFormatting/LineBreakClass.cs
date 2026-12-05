@@ -129,4 +129,7 @@ internal enum LineBreakClass
 
     /// <summary>A virama that joins consonants (VI).</summary>
     Virama,
+
+    /// <summary>The dotted circle U+25CC: a letter (AL) that LB28a also treats as the consonant of an aksara.</summary>
+    DottedCircle,
 }

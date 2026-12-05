@@ -8,15 +8,11 @@ using System.Text;
 namespace System.Windows.Media.TextFormatting;
 
 /// <summary>
-/// The line break class of a code point. The classes follow Unicode Standard Annex 14. The Unicode line break data file is not
-/// available to the build, so the class is derived from the general category of the runtime and from the ranges of
-/// <c>LineBreakClasses.Ranges.cs</c>, which are written to follow the assignments of Unicode 15.0.
+/// The line break class of a code point. The classes follow Unicode Standard Annex 14. The class and the properties the rules need
+/// come from the tables of <c>LineBreakClasses.Data.cs</c>, which are generated from the Unicode 15.1.0 data files.
 /// </summary>
 internal static partial class LineBreakClasses
 {
-    /// <summary>The number of entries of a range in a list of first and last code points.</summary>
-    private const int PairSize = 2;
-
     /// <summary>Holds the carriage return line feed length.</summary>
     private const int CarriageReturnLineFeedLength = 2;
 
@@ -26,14 +22,8 @@ internal static partial class LineBreakClasses
     /// <summary>Holds the bmp count.</summary>
     private const int BmpCount = 0x10000;
 
-    /// <summary>Holds the hangul syllable first.</summary>
-    private const int HangulSyllableFirst = 0xAC00;
-
-    /// <summary>Holds the hangul syllable last.</summary>
-    private const int HangulSyllableLast = 0xD7A3;
-
-    /// <summary>Holds the hangul trailing count.</summary>
-    private const int HangulTrailingCount = 28;
+    /// <summary>The largest Unicode code point.</summary>
+    private const int MaxCodePoint = 0x10FFFF;
 
     /// <summary>Holds the line feed.</summary>
     private const char LineFeed = '\n';
@@ -59,10 +49,7 @@ internal static partial class LineBreakClasses
     /// <summary>Holds the zero width joiner character.</summary>
     private const char ZeroWidthJoinerCharacter = (char)0x200D;
 
-    /// <summary>The explicit ranges of classes; declared before the table that is built from them, as static fields of a class run in order.</summary>
-    private static readonly ClassRange[] Ranges = CreateRanges();
-
-    /// <summary>The class of every code point of the Basic Multilingual Plane.</summary>
+    /// <summary>The class of every code point of the Basic Multilingual Plane, built once from the generated ranges.</summary>
     private static readonly byte[] Bmp = CreateBmp();
 
     /// <summary>Gets the length of the line terminator at <paramref name="index"/>, or 0 when there is none.</summary>
@@ -86,22 +73,17 @@ internal static partial class LineBreakClasses
     internal static bool IsNewline(char character) =>
         character is LineFeed or CarriageReturn or VerticalTab or FormFeed or NextLine or LineSeparator or ParagraphSeparator;
 
-    /// <summary>Gets the line break class of a code point.</summary>
+    /// <summary>Gets the line break class of a code point, with the resolution of rule LB1 applied.</summary>
     /// <param name="codePoint">The code point.</param>
     /// <returns>The class.</returns>
     internal static LineBreakClass GetClass(int codePoint)
     {
-        if (codePoint == '\t')
+        if (codePoint < BmpCount)
         {
-            return LineBreakClass.Tab;
+            return (LineBreakClass)Bmp[codePoint];
         }
 
-        if (codePoint < char.MaxValue && IsNewline((char)codePoint))
-        {
-            return LineBreakClass.Newline;
-        }
-
-        return codePoint < BmpCount ? (LineBreakClass)Bmp[codePoint] : GetSupplementaryClass(codePoint);
+        return codePoint > MaxCodePoint ? LineBreakClass.Other : (LineBreakClass)ClassValues[FindRange(ClassStarts, codePoint)];
     }
 
     /// <summary>Gets the class of the code point that starts at an index.</summary>
@@ -121,10 +103,12 @@ internal static partial class LineBreakClasses
     /// <summary>Gets whether a code point has an East Asian width of wide, full or half (as the line breaking rules use it for brackets).</summary>
     /// <param name="codePoint">The code point.</param>
     /// <returns>True for a wide character.</returns>
-    internal static bool IsWide(int codePoint)
-    {
-        return InPairs(WideRanges, codePoint);
-    }
+    internal static bool IsWide(int codePoint) => HasFlag(codePoint, WideFlag);
+
+    /// <summary>Gets whether a code point is unassigned and has the property Extended_Pictographic (rule LB30b).</summary>
+    /// <param name="codePoint">The code point.</param>
+    /// <returns>True for an unassigned pictographic code point.</returns>
+    internal static bool IsUnassignedPictographic(int codePoint) => HasFlag(codePoint, UnassignedPictographicFlag);
 
     /// <summary>Gets the number of UTF-16 code units a code point takes.</summary>
     /// <param name="codePoint">The code point as <see cref="CodePointAt"/> returns it.</param>
@@ -134,17 +118,35 @@ internal static partial class LineBreakClasses
     /// <summary>Gets whether a code point is a quotation mark of the general category Pi (initial punctuation), which LB15a and LB19 treat as an opening quote.</summary>
     /// <param name="codePoint">The code point.</param>
     /// <returns>True for an initial quotation mark.</returns>
-    internal static bool IsInitialQuote(int codePoint) => IsQuoteOfCategory(codePoint, UnicodeCategory.InitialQuotePunctuation);
+    internal static bool IsInitialQuote(int codePoint) => HasFlag(codePoint, InitialQuoteFlag);
 
     /// <summary>Gets whether a code point is a quotation mark of the general category Pf (final punctuation), which LB15b and LB19 treat as a closing quote.</summary>
     /// <param name="codePoint">The code point.</param>
     /// <returns>True for a final quotation mark.</returns>
-    internal static bool IsFinalQuote(int codePoint) => IsQuoteOfCategory(codePoint, UnicodeCategory.FinalQuotePunctuation);
+    internal static bool IsFinalQuote(int codePoint) => HasFlag(codePoint, FinalQuoteFlag);
 
     /// <summary>Gets whether a class is a space, a tab or a terminator, which hangs at the end of a line.</summary>
     /// <param name="value">The class.</param>
     /// <returns>True for white space.</returns>
     internal static bool IsWhitespace(LineBreakClass value) => value is LineBreakClass.Space or LineBreakClass.Tab or LineBreakClass.Newline;
+
+    /// <summary>Gets whether a code point is a space that hangs at the end of a line: UAX 14 class SP, or a space separator that the data file puts in the class break after.</summary>
+    /// <param name="codePoint">The code point.</param>
+    /// <param name="value">The class of the code point.</param>
+    /// <returns>True for a space.</returns>
+    internal static bool IsSpace(int codePoint, LineBreakClass value) =>
+        value == LineBreakClass.Space
+        || (value == LineBreakClass.BreakAfter && Rune.IsValid(codePoint) && Rune.GetUnicodeCategory(new(codePoint)) == UnicodeCategory.SpaceSeparator);
+
+    /// <summary>Gets whether the code point that starts at an index is a space that hangs at the end of a line.</summary>
+    /// <param name="text">The text.</param>
+    /// <param name="index">The index of the first character of the code point.</param>
+    /// <returns>True for a space.</returns>
+    internal static bool IsSpaceAt(ReadOnlySpan<char> text, int index)
+    {
+        var codePoint = CodePointAt(text, index);
+        return IsSpace(codePoint, GetClass(codePoint));
+    }
 
     /// <summary>Gets the code point that starts at an index (a lone surrogate is returned as it is).</summary>
     /// <param name="text">The text.</param>
@@ -164,101 +166,50 @@ internal static partial class LineBreakClasses
         return last > start && char.IsLowSurrogate(text[last]) && char.IsHighSurrogate(text[last - 1]) ? char.ConvertToUtf32(text[last - 1], text[last]) : text[last];
     }
 
-    /// <summary>Gets whether a quotation mark has a general category.</summary>
+    /// <summary>Gets whether a code point has a property flag of the generated flag table.</summary>
     /// <param name="codePoint">The code point.</param>
-    /// <param name="category">The category.</param>
-    /// <returns>True when the code point is a quotation mark of that category.</returns>
-    private static bool IsQuoteOfCategory(int codePoint, UnicodeCategory category) =>
-        Rune.IsValid(codePoint) && Rune.GetUnicodeCategory(new(codePoint)) == category && GetClass(codePoint) == LineBreakClass.Quotation;
+    /// <param name="flag">The flag.</param>
+    /// <returns>True when the flag is set.</returns>
+    private static bool HasFlag(int codePoint, byte flag) =>
+        codePoint <= MaxCodePoint && (FlagValues[FindRange(FlagStarts, codePoint)] & flag) != 0;
 
-    /// <summary>Performs the step 'create bmp'.</summary>
-    /// <returns>The result.</returns>
-    private static byte[] CreateBmp()
+    /// <summary>Finds the range of a sorted list of range starts that holds a code point.</summary>
+    /// <param name="starts">The first code points of the ranges; the first is 0.</param>
+    /// <param name="codePoint">The code point.</param>
+    /// <returns>The index of the last range that starts at or before the code point.</returns>
+    private static int FindRange(ReadOnlySpan<int> starts, int codePoint)
     {
-        var table = new byte[BmpCount];
-        for (var codePoint = 0; codePoint < BmpCount; codePoint++)
+        var low = 0;
+        var high = starts.Length - 1;
+        while (low < high)
         {
-            var fromCategory = FromCategory(codePoint);
-            table[codePoint] = (byte)(fromCategory == LineBreakClass.Other && InPairs(IdeographicRanges, codePoint) ? LineBreakClass.Ideograph : fromCategory);
-        }
-
-        foreach (var range in Ranges)
-        {
-            for (var codePoint = range.First; codePoint <= range.Last && codePoint < BmpCount; codePoint++)
+            var middle = (low + high + 1) >> 1;
+            if (starts[middle] <= codePoint)
             {
-                table[codePoint] = (byte)range.Class;
+                low = middle;
+            }
+            else
+            {
+                high = middle - 1;
             }
         }
 
-        for (var codePoint = HangulSyllableFirst; codePoint <= HangulSyllableLast; codePoint++)
+        return low;
+    }
+
+    /// <summary>Builds the table of the Basic Multilingual Plane from the generated ranges.</summary>
+    /// <returns>The class of every code point of the plane.</returns>
+    private static byte[] CreateBmp()
+    {
+        var table = new byte[BmpCount];
+        var starts = ClassStarts;
+        var values = ClassValues;
+        for (var index = 0; index < starts.Length && starts[index] < BmpCount; index++)
         {
-            table[codePoint] = (byte)((codePoint - HangulSyllableFirst) % HangulTrailingCount == 0 ? LineBreakClass.HangulLv : LineBreakClass.HangulLvt);
+            var end = index + 1 < starts.Length ? Math.Min(starts[index + 1], BmpCount) : BmpCount;
+            table.AsSpan(starts[index], end - starts[index]).Fill(values[index]);
         }
 
         return table;
     }
-
-    /// <summary>Performs the step 'get supplementary class'.</summary>
-    /// <param name="codePoint">The codePoint.</param>
-    /// <returns>The result.</returns>
-    private static LineBreakClass GetSupplementaryClass(int codePoint)
-    {
-        if (!Rune.IsValid(codePoint))
-        {
-            return LineBreakClass.Other;
-        }
-
-        var ranges = Ranges;
-        for (var index = ranges.Length - 1; index >= 0; index--)
-        {
-            if (codePoint >= ranges[index].First && codePoint <= ranges[index].Last)
-            {
-                return ranges[index].Class;
-            }
-        }
-
-        var category = FromCategory(codePoint);
-        return category == LineBreakClass.Other && InPairs(IdeographicRanges, codePoint) ? LineBreakClass.Ideograph : category;
-    }
-
-    /// <summary>Performs the step 'in pairs'.</summary>
-    /// <param name="pairs">The pairs.</param>
-    /// <param name="codePoint">The codePoint.</param>
-    /// <returns>The result.</returns>
-    private static bool InPairs(ReadOnlySpan<int> pairs, int codePoint)
-    {
-        for (var index = 0; index < pairs.Length; index += PairSize)
-        {
-            if (codePoint >= pairs[index] && codePoint <= pairs[index + 1])
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /// <summary>Gets the default class of a code point from its general category.</summary>
-    /// <param name="codePoint">The code point.</param>
-    /// <returns>The class, which is a letter for a value that is not a Unicode scalar.</returns>
-    private static LineBreakClass FromCategory(int codePoint) =>
-        Rune.IsValid(codePoint) ? FromCategory(Rune.GetUnicodeCategory(new(codePoint))) : LineBreakClass.Other;
-
-    /// <summary>Gets the default class of a general category.</summary>
-    /// <param name="category">The category.</param>
-    /// <returns>The class.</returns>
-    private static LineBreakClass FromCategory(UnicodeCategory category) =>
-        category switch
-        {
-            UnicodeCategory.NonSpacingMark or UnicodeCategory.EnclosingMark or UnicodeCategory.SpacingCombiningMark
-                or UnicodeCategory.Control or UnicodeCategory.Format => LineBreakClass.CombiningMark,
-            UnicodeCategory.DecimalDigitNumber => LineBreakClass.Digit,
-            UnicodeCategory.OpenPunctuation => LineBreakClass.Opening,
-            UnicodeCategory.ClosePunctuation => LineBreakClass.Closing,
-            UnicodeCategory.InitialQuotePunctuation or UnicodeCategory.FinalQuotePunctuation => LineBreakClass.Quotation,
-            UnicodeCategory.DashPunctuation => LineBreakClass.BreakAfter,
-            UnicodeCategory.CurrencySymbol => LineBreakClass.Prefix,
-            UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator => LineBreakClass.Newline,
-            _ => LineBreakClass.Other,
-        };
 }

@@ -154,7 +154,7 @@ internal sealed class LineMinMax
             _pending = 0;
         }
 
-        if (LineBreakClasses.IsWhitespace(current.Class))
+        if (current.Hanging)
         {
             _pending += width;
         }

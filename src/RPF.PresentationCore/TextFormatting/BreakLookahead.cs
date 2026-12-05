@@ -4,11 +4,10 @@
 
 namespace System.Windows.Media.TextFormatting;
 
-/// <summary>The cluster that follows a cluster, as the line breaking rules that look one cluster ahead see it (LB15b, LB19a and the second form of LB28a).</summary>
+/// <summary>The cluster that follows a cluster, as the line breaking rules that look one cluster ahead see it (LB15b and the second form of LB28a).</summary>
 /// <param name="Class">The class of the next cluster; combining marks and joiners that attach to the cluster before are skipped.</param>
-/// <param name="Wide">Whether the next cluster has an East Asian width of F, W or H.</param>
 /// <param name="Present">Whether there is a next cluster; false stands for the end of the text.</param>
-internal readonly record struct BreakLookahead(LineBreakClass Class, bool Wide, bool Present)
+internal readonly record struct BreakLookahead(LineBreakClass Class, bool Present)
 {
     /// <summary>Finds the next cluster that starts at or after an index of a text.</summary>
     /// <param name="text">The text.</param>
@@ -22,7 +21,7 @@ internal readonly record struct BreakLookahead(LineBreakClass Class, bool Wide, 
             var value = LineBreakClasses.GetClass(codePoint);
             if (value is not (LineBreakClass.CombiningMark or LineBreakClass.ZeroWidthJoiner))
             {
-                return new(value, LineBreakClasses.IsWide(codePoint), true);
+                return new(value, true);
             }
 
             position += LineBreakClasses.GetUtf16Length(codePoint);
@@ -54,11 +53,11 @@ internal readonly record struct BreakLookahead(LineBreakClass Class, bool Wide, 
                 }
 
                 case LineSegmentKind.Tab:
-                    return new(LineBreakClass.Tab, false, true);
+                    return new(LineBreakClass.Tab, true);
                 case LineSegmentKind.Embedded:
-                    return new(LineBreakClass.Ideograph, false, true);
+                    return new(LineBreakClass.Ideograph, true);
                 case LineSegmentKind.EndOfLine:
-                    return new(LineBreakClass.Newline, false, true);
+                    return new(LineBreakClass.Newline, true);
                 default:
                     break;
             }
