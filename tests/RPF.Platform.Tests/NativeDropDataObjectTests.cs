@@ -15,6 +15,9 @@ public sealed class NativeDropDataObjectTests
     /// <summary>A format an application defines.</summary>
     private const string CustomFormat = "application/x-test";
 
+    /// <summary>The numbers of the list that is dropped as a serialized object.</summary>
+    private static readonly int[] Numbers = [1, 2, FileCount + 1];
+
     /// <summary>The UTF-8 bytes of the dropped text.</summary>
     private static readonly byte[] TextBytes = "dropped text"u8.ToArray();
 
@@ -67,13 +70,31 @@ public sealed class NativeDropDataObjectTests
         await Assert.That(data.GetData(CustomFormat)).IsEqualTo(custom);
     }
 
-    /// <summary>The data of a drag cannot be changed.</summary>
+    /// <summary>As in WPF, storing data in the wrapped data object of a drag does nothing and raises nothing.</summary>
     /// <returns>The asynchronous assertion task.</returns>
     [Test]
-    public async Task RefusesToStoreData()
+    public async Task StoringDataDoesNothingAsInWpf()
     {
         var data = new NativeDropDataObject(new FakeData([]));
-        await Assert.That(() => data.SetData(CustomFormat, Text)).Throws<NotSupportedException>();
+        data.SetData(CustomFormat, Text);
+        data.SetData(Text);
+        await Assert.That(data.GetDataPresent(CustomFormat)).IsFalse();
+        await Assert.That(data.GetFormats().Length).IsEqualTo(0);
+    }
+
+    /// <summary>A serialized object that another process put in a drag is read as the type a typed request names, and a request without a resolver for another type is refused.</summary>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public async Task ReadsSerializedObjectsWithTheTypedApi()
+    {
+        DataObject source = new();
+        source.SetData(CustomFormat, new List<int>(Numbers));
+        _ = RPF.Presentation.DataObjectSerialization.TryEncode(source, CustomFormat, out var wire);
+        var data = new NativeDropDataObject(new FakeData(new() { [CustomFormat] = wire }));
+        var read = data.TryGetData<List<int>>(CustomFormat, out var numbers);
+        await Assert.That(read).IsTrue();
+        await Assert.That(numbers.Count).IsEqualTo(Numbers.Length);
+        await Assert.That(data.GetData(CustomFormat) is List<int> untyped && untyped[^1] == Numbers[^1]).IsTrue();
     }
 
     /// <summary>The data of a drag that records how often it was read.</summary>

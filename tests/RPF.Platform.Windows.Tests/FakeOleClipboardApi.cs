@@ -18,6 +18,9 @@ internal sealed class FakeOleClipboardApi : IOleClipboardApi
     /// <summary>Gets or sets the number of calls that fail with <c>CLIPBRD_E_CANT_OPEN</c> before one succeeds.</summary>
     internal int CannotOpenFailures { get; set; }
 
+    /// <summary>Gets or sets the failed result the scripted failures return; the default is <c>CLIPBRD_E_CANT_OPEN</c>.</summary>
+    internal int FailureResult { get; set; } = OleConstants.ClipboardCannotOpen;
+
     /// <summary>Gets the number of calls of <see cref="SetClipboard"/>.</summary>
     internal int SetCalls { get; private set; }
 
@@ -39,7 +42,7 @@ internal sealed class FakeOleClipboardApi : IOleClipboardApi
         SetCalls++;
         if (Fail())
         {
-            return OleConstants.ClipboardCannotOpen;
+            return FailureResult;
         }
 
         _content = dataObject;
@@ -54,7 +57,7 @@ internal sealed class FakeOleClipboardApi : IOleClipboardApi
         dataObject = 0;
         if (Fail())
         {
-            return OleConstants.ClipboardCannotOpen;
+            return FailureResult;
         }
 
         dataObject = _content;
@@ -72,7 +75,7 @@ internal sealed class FakeOleClipboardApi : IOleClipboardApi
         FlushCalls++;
         if (Fail())
         {
-            return OleConstants.ClipboardCannotOpen;
+            return FailureResult;
         }
 
         _flushed = true;

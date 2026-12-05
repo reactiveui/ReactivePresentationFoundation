@@ -112,8 +112,8 @@ public static partial class Clipboard
     /// <returns>Whether the data was read.</returns>
     public static bool TryGetData<T>(string format, out T data)
     {
-        ArgumentException.ThrowIfNullOrEmpty(format);
-        return GetDataObject().TryGetData(format, out data);
+        data = default;
+        return !string.IsNullOrWhiteSpace(format) && GetDataObject().TryGetData(format, false, out data);
     }
 
     /// <summary>Tries to read clipboard data in a format as a type, resolving stored type names.</summary>
@@ -124,9 +124,9 @@ public static partial class Clipboard
     /// <returns>Whether the data was read.</returns>
     public static bool TryGetData<T>(string format, Func<TypeName, Type> resolver, out T data)
     {
-        ArgumentException.ThrowIfNullOrEmpty(format);
         ArgumentNullException.ThrowIfNull(resolver);
-        return GetDataObject().TryGetData(format, resolver, true, out data);
+        data = default;
+        return !string.IsNullOrWhiteSpace(format) && GetDataObject().TryGetData(format, resolver, false, out data);
     }
 
     /// <summary>Compares the formats of two data objects.</summary>

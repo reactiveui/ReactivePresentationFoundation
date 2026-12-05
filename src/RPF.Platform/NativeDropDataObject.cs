@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 namespace RPF.Platform;
 
 /// <summary>The data of a drag of the operating system as an <see cref="IDataObject"/>: a format is read from the drag the first time it is asked for.</summary>
-internal sealed class NativeDropDataObject : IDataObject
+internal sealed class NativeDropDataObject : ITypedDataObject
 {
     /// <summary>The data of the drag.</summary>
     private readonly INativeDropData _data;
@@ -33,13 +33,24 @@ internal sealed class NativeDropDataObject : IDataObject
             return null;
         }
 
-        ref var value = ref CollectionsMarshal.GetValueRefOrAddDefault(_values, name, out var exists);
-        if (!exists)
-        {
-            value = Convert(name, _data.Read(name));
-        }
+        var value = Load(name);
+        return value is null or string or byte[] or string[] or Stream or System.Windows.Media.Imaging.BitmapSource ? value : Holder(name, value).GetData(name, false);
+    }
 
-        return value;
+    /// <inheritdoc/>
+    public bool TryGetData<T>(out T data) => TryGetData(typeof(T).FullName ?? string.Empty, true, out data);
+
+    /// <inheritdoc/>
+    public bool TryGetData<T>(string format, out T data) => TryGetData(format, true, out data);
+
+    /// <inheritdoc/>
+    public bool TryGetData<T>(string format, bool autoConvert, out T data) => TryGetTyped(format, null, autoConvert, out data);
+
+    /// <inheritdoc/>
+    public bool TryGetData<T>(string format, Func<System.Reflection.Metadata.TypeName, Type> resolver, bool autoConvert, out T data)
+    {
+        ArgumentNullException.ThrowIfNull(resolver);
+        return TryGetTyped(format, resolver, autoConvert, out data);
     }
 
     /// <inheritdoc/>
@@ -67,16 +78,25 @@ internal sealed class NativeDropDataObject : IDataObject
     }
 
     /// <inheritdoc/>
-    public void SetData(Type format, object data) => throw new NotSupportedException();
+    /// <remarks>As in WPF, the managed <c>SetData</c> members of a wrapped system data object do nothing: the data of a drag is not changed.</remarks>
+    public void SetData(Type format, object data)
+    {
+    }
 
-    /// <inheritdoc/>
-    public void SetData(object data) => throw new NotSupportedException();
+    /// <inheritdoc cref="SetData(Type, object)"/>
+    public void SetData(object data)
+    {
+    }
 
-    /// <inheritdoc/>
-    public void SetData(string format, object data) => throw new NotSupportedException();
+    /// <inheritdoc cref="SetData(Type, object)"/>
+    public void SetData(string format, object data)
+    {
+    }
 
-    /// <inheritdoc/>
-    public void SetData(string format, object data, bool autoConvert) => throw new NotSupportedException();
+    /// <inheritdoc cref="SetData(Type, object)"/>
+    public void SetData(string format, object data, bool autoConvert)
+    {
+    }
 
     /// <summary>Converts the bytes of a format to the value that an application reads.</summary>
     /// <param name="format">The name of the data format.</param>
@@ -104,7 +124,23 @@ internal sealed class NativeDropDataObject : IDataObject
             return new MemoryStream(bytes, writable: false);
         }
 
-        return IsText(format) ? Encoding.UTF8.GetString(bytes) : bytes;
+        if (IsText(format))
+        {
+            return Encoding.UTF8.GetString(bytes);
+        }
+
+        return RPF.Presentation.DataObjectSerialization.TryDecode(format, bytes, out var serialized) && serialized is not null ? serialized : bytes;
+    }
+
+    /// <summary>Wraps a value that was read in a data object, which reads serialized objects as a request names the type.</summary>
+    /// <param name="name">The name of the data format.</param>
+    /// <param name="value">The value that was read.</param>
+    /// <returns>The data object.</returns>
+    private static DataObject Holder(string name, object value)
+    {
+        DataObject holder = new();
+        holder.SetData(name, value, false);
+        return holder;
     }
 
     /// <summary>Decodes a dropped image.</summary>
@@ -135,6 +171,42 @@ internal sealed class NativeDropDataObject : IDataObject
     /// <returns><see langword="true"/> for the text formats.</returns>
     private static bool IsText(string format) => format == DataFormats.Text || format == DataFormats.UnicodeText
         || format == DataFormats.Rtf || format == DataFormats.Html || format == DataFormats.CommaSeparatedValue || format == DataFormats.Xaml;
+
+    /// <summary>Reads a format from the drag the first time it is asked for.</summary>
+    /// <param name="name">The name of the data format.</param>
+    /// <returns>The value that was read.</returns>
+    private object? Load(string name)
+    {
+        ref var value = ref CollectionsMarshal.GetValueRefOrAddDefault(_values, name, out var exists);
+        if (!exists)
+        {
+            value = Convert(name, _data.Read(name));
+        }
+
+        return value;
+    }
+
+    /// <summary>Reads a format as a type.</summary>
+    /// <typeparam name="T">The type to read.</typeparam>
+    /// <param name="format">The requested format.</param>
+    /// <param name="resolver">The resolver, or null.</param>
+    /// <param name="autoConvert">Whether text may be answered by the other text format.</param>
+    /// <param name="data">The data.</param>
+    /// <returns>Whether the data was read.</returns>
+    private bool TryGetTyped<T>(string format, Func<System.Reflection.Metadata.TypeName, Type>? resolver, bool autoConvert, out T data)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(format);
+        data = default!;
+        var name = Resolve(format, autoConvert);
+        var value = name is null ? null : Load(name);
+        if (name is null || value is null)
+        {
+            return false;
+        }
+
+        var holder = Holder(name, value);
+        return resolver is null ? holder.TryGetData(name, false, out data) : holder.TryGetData(name, resolver, false, out data);
+    }
 
     /// <summary>Gets whether the drag holds a format.</summary>
     /// <param name="format">The name of the data format.</param>

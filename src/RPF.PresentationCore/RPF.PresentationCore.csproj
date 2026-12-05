@@ -9,6 +9,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Clipper2" />
+    <PackageReference Include="System.Formats.Nrbf" />
     <PackageReference Include="System.IO.Packaging" />
     <ProjectReference Include="../RPF.WindowsBase/RPF.WindowsBase.csproj" />
     <ProjectReference Include="../RPF.System.Xaml/RPF.System.Xaml.csproj" />

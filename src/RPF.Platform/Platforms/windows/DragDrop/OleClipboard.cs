@@ -168,7 +168,7 @@ internal sealed class OleClipboard : IDisposable
         return false;
     }
 
-    /// <summary>Runs one clipboard call, trying again while another process holds the clipboard open.</summary>
+    /// <summary>Runs one clipboard call, trying again after any failed result, as the shared clipboard code of WPF does.</summary>
     /// <param name="operation">The call.</param>
     /// <param name="pointer">The data object for <see cref="Operation.Set"/>.</param>
     /// <param name="received">Receives the data object of <see cref="Operation.Get"/>.</param>
@@ -179,7 +179,7 @@ internal sealed class OleClipboard : IDisposable
         while (true)
         {
             var result = Call(operation, pointer, out received);
-            if (result != OleConstants.ClipboardCannotOpen || attempt == RetryCount)
+            if (!OleConstants.Failed(result) || attempt == RetryCount)
             {
                 return result;
             }

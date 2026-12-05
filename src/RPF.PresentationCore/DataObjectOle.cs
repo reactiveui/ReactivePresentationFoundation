@@ -36,6 +36,15 @@ internal static partial class DataObjectOle
     /// <summary>The marker that no format enumeration index is requested.</summary>
     internal const int AllIndexes = -1;
 
+    /// <summary>The name of the format with which the shell drag helper marks a data object as being in the drag loop.</summary>
+    internal const string InShellDragLoopFormat = "InShellDragLoop";
+
+    /// <summary>The names of the formats of the drag helper of the shell, which a caller may always store.</summary>
+    private static readonly string[] DragLoopFormats =
+    [
+        "DragContext", "DragImageBits", "DragSourceHelperFlags", "DragWindow", "DropDescription", InShellDragLoopFormat, "IsShowingLayered", "IsShowingText", "UsingDefaultDragImage",
+    ];
+
     /// <summary>Gets the exception for an unsupported advisory request.</summary>
     /// <returns>The exception to throw.</returns>
     internal static Exception AdviseNotSupported() => Failure(OleEAdviseNotSupported);
@@ -66,6 +75,17 @@ internal static partial class DataObjectOle
     /// <param name="format">The format description.</param>
     /// <returns>The registered format name.</returns>
     internal static string NameOf(FORMATETC format) => DataFormats.GetDataFormat((ushort)format.cfFormat).Name;
+
+    /// <summary>Answers whether a format is one that the drag helper of the shell stores in a data object.</summary>
+    /// <param name="name">The format name.</param>
+    /// <returns><see langword="true"/> for the drag helper formats.</returns>
+    internal static bool IsDragLoopFormat(string name) => Array.IndexOf(DragLoopFormats, name) >= 0;
+
+    /// <summary>Answers whether the shell drag helper marked a data object as being in the drag loop.</summary>
+    /// <param name="data">The data object.</param>
+    /// <returns><see langword="true"/> when the marker format holds a nonzero flag.</returns>
+    internal static bool IsInDragLoop(DataObject data) =>
+        data.GetRawData(InShellDragLoopFormat) is byte[] { Length: >= sizeof(int) } flag && BitConverter.ToInt32(flag) != 0;
 
     /// <summary>Answers whether the data object can supply a format through global memory.</summary>
     /// <param name="data">The data object.</param>
@@ -118,19 +138,14 @@ internal static partial class DataObjectOle
     /// <exception cref="COMException">The aspect, medium or format is unsupported.</exception>
     internal static void Store(DataObject data, FORMATETC format, ref STGMEDIUM medium, bool release)
     {
-        var request = ValidateRequest(format);
-        if (request != SOk || medium.tymed != TYMED.TYMED_HGLOBAL)
+        var name = format.cfFormat == 0 ? string.Empty : NameOf(format);
+        if (!IsDragLoopFormat(name) && !IsInDragLoop(data))
         {
-            throw Failure(request != SOk ? request : DvETymed);
+            // As in WPF, a managed data object takes data from a caller only while it is in the drag loop of the shell.
+            throw NotImplemented();
         }
 
-        var name = NameOf(format);
-        if (format.cfFormat == 0 || medium.unionmember == IntPtr.Zero || !TryReadHGlobal(name, medium.unionmember, out var value))
-        {
-            throw Failure(DvEFormatEtc);
-        }
-
-        data.SetData(name, value, true);
+        data.SetData(name, ReadMedium(name, format, medium), true);
         if (!release)
         {
             return;
@@ -164,5 +179,27 @@ internal static partial class DataObjectOle
         }
 
         return [.. result];
+    }
+
+    /// <summary>Checks a medium that a caller hands over and reads its global memory block.</summary>
+    /// <param name="name">The format name.</param>
+    /// <param name="format">The format description.</param>
+    /// <param name="medium">The medium holding the block.</param>
+    /// <returns>The value that the block holds.</returns>
+    /// <exception cref="COMException">The aspect, medium or format is unsupported.</exception>
+    private static object ReadMedium(string name, FORMATETC format, STGMEDIUM medium)
+    {
+        var request = ValidateRequest(format);
+        if (request != SOk || medium.tymed != TYMED.TYMED_HGLOBAL)
+        {
+            throw Failure(request != SOk ? request : DvETymed);
+        }
+
+        if (format.cfFormat == 0 || medium.unionmember == IntPtr.Zero || !TryReadHGlobal(name, medium.unionmember, out var value))
+        {
+            throw Failure(DvEFormatEtc);
+        }
+
+        return value;
     }
 }

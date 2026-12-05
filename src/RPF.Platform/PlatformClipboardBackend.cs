@@ -85,7 +85,7 @@ public sealed class PlatformClipboardBackend : IClipboardBackend
                 continue;
             }
 
-            if (TryEncode(format, value, out var name, out var bytes) && records.Count < MaximumFormats)
+            if (TryEncode(data, format, value, out var name, out var bytes) && records.Count < MaximumFormats)
             {
                 records.Add((name, bytes));
             }
@@ -118,12 +118,13 @@ public sealed class PlatformClipboardBackend : IClipboardBackend
         || format == DataFormats.Rtf || format == DataFormats.Html || format == DataFormats.CommaSeparatedValue || format == DataFormats.Xaml;
 
     /// <summary>Encodes one value as a packet record.</summary>
+    /// <param name="data">The data object that holds the value.</param>
     /// <param name="format">The format name.</param>
     /// <param name="value">The value.</param>
     /// <param name="name">The record name.</param>
     /// <param name="bytes">The record data.</param>
     /// <returns>Whether the value has a form another process can read.</returns>
-    private static bool TryEncode(string format, object? value, out string name, out byte[] bytes)
+    private static bool TryEncode(IDataObject data, string format, object? value, out string name, out byte[] bytes)
     {
         name = format;
         bytes = [];
@@ -134,8 +135,24 @@ public sealed class PlatformClipboardBackend : IClipboardBackend
             return true;
         }
 
+        var encoded = EncodeKnown(format, value);
+        if (encoded is null)
+        {
+            return RPF.Presentation.DataObjectSerialization.TryEncode(data, format, out bytes);
+        }
+
+        bytes = encoded;
+        return true;
+    }
+
+    /// <summary>Encodes a value that has a plain form: text, bytes, a stream or a file list.</summary>
+    /// <param name="format">The format name.</param>
+    /// <param name="value">The value.</param>
+    /// <returns>The record data, or null when the value has no plain form.</returns>
+    private static byte[]? EncodeKnown(string format, object? value)
+    {
         var files = format == DataFormats.FileDrop;
-        var encoded = value switch
+        return value switch
         {
             string[] paths when files => ClipboardFileList.EncodeRecord(paths),
             string path when files => ClipboardFileList.EncodeRecord([path]),
@@ -144,13 +161,21 @@ public sealed class PlatformClipboardBackend : IClipboardBackend
             Stream { CanRead: true } stream => StreamRecords.ReadAll(stream),
             _ => null,
         };
-        if (encoded is null)
-        {
-            return false;
-        }
+    }
 
-        bytes = encoded;
-        return true;
+    /// <summary>Decodes the data of a bitmap record.</summary>
+    /// <param name="data">The record data.</param>
+    /// <returns>The image, or the bytes when they do not decode.</returns>
+    private static object DecodeBitmap(byte[] data)
+    {
+        try
+        {
+            return System.Windows.Media.Imaging.BitmapSource.Decode(data);
+        }
+        catch (Exception exception) when (exception is NotSupportedException or InvalidOperationException or ArgumentException or FormatException or IOException)
+        {
+            return data;
+        }
     }
 
     /// <summary>Decodes one packet record into the value its format stands for.</summary>
@@ -159,6 +184,12 @@ public sealed class PlatformClipboardBackend : IClipboardBackend
     /// <returns>Text for text formats, a path array for file lists, an image for bitmaps that decode, otherwise the bytes.</returns>
     private static object Decode(string name, byte[] data)
     {
+        if (!IsText(name) && name != DataFormats.FileDrop && name != DataFormats.Bitmap
+            && RPF.Presentation.DataObjectSerialization.TryDecode(name, data, out var serialized) && serialized is not null)
+        {
+            return serialized;
+        }
+
         if (IsText(name))
         {
             return Encoding.UTF8.GetString(data);
@@ -169,19 +200,7 @@ public sealed class PlatformClipboardBackend : IClipboardBackend
             return ClipboardFileList.DecodeRecord(data).ToArray();
         }
 
-        if (name == DataFormats.Bitmap)
-        {
-            try
-            {
-                return System.Windows.Media.Imaging.BitmapSource.Decode(data);
-            }
-            catch (Exception exception) when (exception is NotSupportedException or InvalidOperationException or ArgumentException or FormatException or IOException)
-            {
-                return data;
-            }
-        }
-
-        return data;
+        return name == DataFormats.Bitmap ? DecodeBitmap(data) : data;
     }
 
     /// <summary>Converts a native status into the managed clipboard error.</summary>

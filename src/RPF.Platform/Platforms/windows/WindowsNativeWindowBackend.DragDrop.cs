@@ -87,6 +87,7 @@ internal sealed unsafe partial class WindowsNativeWindowBackend
         }
 
         var helper = Win32ShellDragHelper.CreateForSource();
+        data.MarkInDragLoop();
         _ = helper?.InitializeSource(drawn, data.Callable.Pointer);
         return helper;
     }

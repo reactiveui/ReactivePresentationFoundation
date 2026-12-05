@@ -9,6 +9,15 @@ namespace RPF.Platform.Windows;
 /// <summary>An <c>IDataObject</c> over the dragged data, callable from native code; formats are rendered into global memory on request and <c>SetData</c> stores the shell's private formats.</summary>
 internal sealed unsafe partial class ManagedDataObject : IComTarget
 {
+    /// <summary>The name of the format that tells that the data object is in the drag loop.</summary>
+    private const string InShellDragLoop = "InShellDragLoop";
+
+    /// <summary>The names of the formats of the drag helper of the shell, which a target may always set.</summary>
+    private static readonly string[] DragLoopFormats =
+    [
+        "DragContext", "DragImageBits", "DragSourceHelperFlags", "DragWindow", "DropDescription", InShellDragLoop, "IsShowingLayered", "IsShowingText", "UsingDefaultDragImage",
+    ];
+
     /// <summary>The function table shared by every data object.</summary>
     private static readonly nint* Vtable = BuildVtable();
 
@@ -40,8 +49,15 @@ internal sealed unsafe partial class ManagedDataObject : IComTarget
     /// <summary>Gets the object that native code calls through; the first caller owns its first reference.</summary>
     internal ComCallable Callable => _callable ??= new(this, Vtable);
 
+    /// <summary>Gets a value indicating whether the shell drag helper marked this data object as being in the drag loop, which is when targets may set any format.</summary>
+    internal bool InDragLoop =>
+        _private.TryGetValue(_services.RegisterFormat(InShellDragLoop), out var flag) && flag.Length >= sizeof(int) && BitConverter.ToInt32(flag) != 0;
+
     /// <inheritdoc/>
     public bool Implements(in Guid iid) => iid == OleConstants.IUnknown || iid == OleConstants.IDataObject;
+
+    /// <summary>Marks the data object as being in the drag loop, as WPF does when it gives the shell a drag image.</summary>
+    internal void MarkInDragLoop() => _private[_services.RegisterFormat(InShellDragLoop)] = BitConverter.GetBytes(1);
 
     /// <summary>Gets the data that a target set in a clipboard format.</summary>
     /// <param name="format">The clipboard format id.</param>
@@ -82,9 +98,21 @@ internal sealed unsafe partial class ManagedDataObject : IComTarget
     /// <returns>The <c>HRESULT</c>.</returns>
     internal int SetData(FormatEtc* format, StgMedium* medium, bool release)
     {
-        if (format is null || medium is null)
+        if (format is null)
+        {
+            return OleConstants.InvalidFormat;
+        }
+
+        if (medium is null)
         {
             return OleConstants.InvalidPointer;
+        }
+
+        // WPF takes data from a target only while the data object is in the drag loop of the shell, that is once it set the drag image, and for the
+        // formats of the drag helper; any other call (such as the target that reports the performed drop effect of an optimized move) is not implemented.
+        if (!IsDragLoopFormat(format->Format) && !InDragLoop)
+        {
+            return OleConstants.NotImplemented;
         }
 
         if (medium->Medium != OleConstants.MediumGlobal || medium->Handle == 0)
@@ -162,6 +190,15 @@ internal sealed unsafe partial class ManagedDataObject : IComTarget
         }
 
         return (allowed & OleConstants.MediumEnhancedMetafile) != 0 ? OleConstants.MediumEnhancedMetafile : OleConstants.MediumMetafilePicture;
+    }
+
+    /// <summary>Gets whether a clipboard format is one that the drag helper of the shell stores in the data object.</summary>
+    /// <param name="format">The clipboard format id.</param>
+    /// <returns><see langword="true"/> for the drag helper formats.</returns>
+    private bool IsDragLoopFormat(ushort format)
+    {
+        var name = _services.FormatName(format);
+        return name is not null && Array.IndexOf(DragLoopFormats, name) >= 0;
     }
 
     /// <summary>Validates a request for a format.</summary>

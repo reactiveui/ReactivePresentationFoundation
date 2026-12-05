@@ -40,6 +40,9 @@ public sealed class DataObjectComInterfaceTests
     /// <summary>The HRESULT for an unimplemented member.</summary>
     private const int NotImplementedFailure = unchecked((int)0x80004001);
 
+    /// <summary>The name of the format with which the shell drag helper marks a data object as being in the drag loop.</summary>
+    private const string InShellDragLoopFormat = "InShellDragLoop";
+
     /// <summary>The paths used in the file drop round trip.</summary>
     private static readonly string[] Paths = ["/tmp/first.txt", "/tmp/second file.txt"];
 
@@ -102,7 +105,7 @@ public sealed class DataObjectComInterfaceTests
             await Assert.That(Marshal.ReadInt32(medium.unionmember, DropFilesWideOffset)).IsEqualTo(1);
             await Assert.That(Marshal.PtrToStringUni(medium.unionmember + offset)).IsEqualTo(Paths[0]);
 
-            DataObject received = new();
+            DataObject received = InDragLoop();
             ComDataObject receivedCom = received;
             receivedCom.SetData(ref format, ref medium, false);
             await Assert.That(received.GetFileDropList().Count).IsEqualTo(Paths.Length);
@@ -121,7 +124,7 @@ public sealed class DataObjectComInterfaceTests
     {
         var format = Format(DataFormats.UnicodeText);
         var medium = new STGMEDIUM { tymed = TYMED.TYMED_HGLOBAL, unionmember = Marshal.StringToHGlobalUni(Text) };
-        DataObject data = new();
+        DataObject data = InDragLoop();
         ComDataObject com = data;
         com.SetData(ref format, ref medium, true);
 
@@ -138,7 +141,7 @@ public sealed class DataObjectComInterfaceTests
     {
         var format = Format(DataFormats.Text);
         var medium = new STGMEDIUM { tymed = TYMED.TYMED_HGLOBAL, unionmember = Marshal.StringToHGlobalAnsi(Text) };
-        DataObject data = new();
+        DataObject data = InDragLoop();
         ComDataObject com = data;
         com.SetData(ref format, ref medium, false);
         Marshal.FreeHGlobal(medium.unionmember);
@@ -189,13 +192,29 @@ public sealed class DataObjectComInterfaceTests
     {
         var format = Format(DataFormats.WaveAudio);
         var medium = new STGMEDIUM { tymed = TYMED.TYMED_HGLOBAL, unionmember = Marshal.AllocHGlobal(1) };
-        DataObject data = new();
+        DataObject data = InDragLoop();
         ComDataObject com = data;
         var failure = FailureOf(() => com.SetData(ref format, ref medium, false));
         Marshal.FreeHGlobal(medium.unionmember);
 
         await Assert.That(failure).IsEqualTo(FormatEtcFailure);
         await Assert.That(data.GetDataPresent(DataFormats.WaveAudio)).IsFalse();
+    }
+
+    /// <summary>As in WPF, a managed data object that is not in the drag loop answers a call to store data with E_NOTIMPL and keeps nothing; the formats of the drag helper are stored.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task SetDataOutsideTheDragLoopIsNotImplemented()
+    {
+        var format = Format(DataFormats.UnicodeText);
+        var medium = new STGMEDIUM { tymed = TYMED.TYMED_HGLOBAL, unionmember = Marshal.StringToHGlobalUni(Text) };
+        DataObject data = new();
+        ComDataObject com = data;
+        var failure = FailureOf(() => com.SetData(ref format, ref medium, false));
+        Marshal.FreeHGlobal(medium.unionmember);
+
+        await Assert.That(failure).IsEqualTo(NotImplementedFailure);
+        await Assert.That(data.GetDataPresent(DataFormats.UnicodeText)).IsFalse();
     }
 
     /// <summary>Storing through an unsupported medium is rejected.</summary>
@@ -205,7 +224,7 @@ public sealed class DataObjectComInterfaceTests
     {
         var format = Format(DataFormats.UnicodeText);
         var medium = new STGMEDIUM { tymed = TYMED.TYMED_GDI };
-        ComDataObject com = new DataObject();
+        ComDataObject com = InDragLoop();
 
         await Assert.That(FailureOf(() => com.SetData(ref format, ref medium, false))).IsEqualTo(TymedFailure);
     }
@@ -284,6 +303,15 @@ public sealed class DataObjectComInterfaceTests
         ptd = IntPtr.Zero,
         tymed = tymed,
     };
+
+    /// <summary>Creates a data object that the shell drag helper marked as being in the drag loop, which is when WPF takes data that a target sets.</summary>
+    /// <returns>The data object.</returns>
+    private static DataObject InDragLoop()
+    {
+        DataObject data = new();
+        data.SetData(InShellDragLoopFormat, BitConverter.GetBytes(1), false);
+        return data;
+    }
 
     /// <summary>Runs an action and returns the HRESULT of the external exception it throws.</summary>
     /// <param name="action">The action.</param>

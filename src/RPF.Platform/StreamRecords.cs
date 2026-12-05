@@ -8,13 +8,21 @@ namespace RPF.Platform;
 /// <summary>Turns the streams of a data object into the records that a drag or the clipboard carries; the contents of virtual files are one record for each file.</summary>
 internal static class StreamRecords
 {
-    /// <summary>Reads a stream from its current position, restoring the position of a seekable stream.</summary>
+    /// <summary>
+    /// Reads a stream from its start, as WPF does when it saves a stream to global memory.
+    /// A seekable stream gets its position back; a stream that cannot seek is read from where it is.
+    /// </summary>
     /// <param name="stream">The stream.</param>
     /// <returns>The bytes.</returns>
     internal static byte[] ReadAll(Stream stream)
     {
         ArgumentNullException.ThrowIfNull(stream);
         var position = stream.CanSeek ? stream.Position : 0;
+        if (stream.CanSeek)
+        {
+            stream.Position = 0;
+        }
+
         using MemoryStream buffer = new();
         stream.CopyTo(buffer);
         if (stream.CanSeek)

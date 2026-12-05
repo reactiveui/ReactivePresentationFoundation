@@ -25,11 +25,33 @@ stream. `SetFileDropList` rejects an empty list. `SetAudio` copies a stream into
 without conversion and rejects values outside `TextDataFormat` with `InvalidEnumArgumentException`. `ContainsFileDropList` and
 `ContainsImage` test the format without conversion, as WPF does.
 
-Custom objects: WPF serialises them with `BinaryFormatter`, which .NET removed. RPF stores a custom object in the data object by reference
-(`SetData("name", obj)` or `SetData(obj)`, named by the type's full name) and the object is returned to the same process as long as the
-clipboard still holds that data object. Another process receives a format only when its value is a string (UTF-8), a `byte[]` or a
-readable `Stream`; those arrive as `byte[]` (text formats as `string`). Any other object is not transferred (this includes `SetDataAsJson` values, which stay
-in the process that set them); send structured data as a string or as bytes yourself.
+Serialized .NET objects: WPF 11 writes them as the persistent object format: the identifier `FD9EA796-3B13-4370-A679-56106BB288FB` followed by
+.NET remoting binary records (MS-NRBF, what `BinaryFormatter` wrote), without `BinaryFormatter`, for a fixed set of types: `string`, the
+primitives (as their `System.X` class with `m_value`), `decimal`, `DateTime`, `TimeSpan`, `nint`, `nuint`, arrays of primitives and `string[]`,
+`List<T>` of primitives and `string`, `ArrayList` and `Hashtable` of primitives and strings, `NotSupportedException` (message only), `Point`,
+`PointF`, `Size`, `SizeF`, `Rectangle` and `RectangleF`, and JSON data (`SetDataAsJson`) as a class of the library `System.Private.Windows.VirtualJson`
+with the UTF-8 JSON bytes and the assembly qualified name of the type. RPF writes and reads exactly these (`NrbfRecordWriter`, `NrbfObjectWriter`,
+`NrbfObjectReader` with `System.Formats.Nrbf`), so other WPF 11 and WinForms 11 applications read them. They cross the process boundary on every
+platform as records of bytes; `RPF.Presentation.DataObjectSerialization` (additive public API) is how a platform backend encodes and decodes them.
+
+A serialized object is read only when a consumer asks: `GetDataPresent` and `GetFormats` never read it, `GetData` (untyped) and `TryGetData<T>` do.
+The typed requests follow WPF: a text or file format must be asked with `string` or `string[]` (`NotSupportedException` otherwise), an
+object, interface or abstract type needs a resolver for a format that is not predefined, a type that is not the stored type or what the resolver
+binds to is refused, and a stored class that only `BinaryFormatter` reads raises `NotSupportedException` with WPF's messages: the typed API
+without a resolver names `TryGetData<T>` with a resolver; with a resolver, or untyped, the messages are "BinaryFormatter serialization and
+deserialization are disabled within this application" when `System.Runtime.Serialization.EnableUnsafeBinaryFormatterSerialization` is false,
+"BinaryFormatter is not supported in clipboard or drag-and-drop operations." when `Windows.ClipboardDragDrop.EnableUnsafeBinaryFormatterSerialization`
+is not true, and when both are set the same message as the first one, because RPF has no `BinaryFormatter` package. A predefined format that holds
+such a class raises the restricted-type exception internally, so the untyped request returns null. `Clipboard.TryGetData<T>` does not convert
+(`autoConvert: false`), and returns false for a blank format.
+
+Reflection-free paths: the writer, the reader and the type table are plain C# over `System.Formats.Nrbf` and `BinaryWriter` with no reflection.
+JSON data is serialized and read through `JsonSerializerOptions.Default.GetTypeInfo(typeof(T))`, which needs metadata that the application
+supplies (a source generated context in the default options, or reflection when the application enables it); without it the serializer raises its own
+`NotSupportedException`, as in WPF. Not supported (and not claimed): `Color`, `BinaryFormatter` payloads, and reading JSON data as `object`
+(WPF binds the stored type name with `Type.GetType`, which is not trim safe; RPF returns nothing). Not done: `SetData(object)` does not also store a
+`PersistentObject` entry for `ISerializable` values, and an object that is not of a supported type stays in the process (WPF raises `NotSupportedException`
+when it renders such an object for the system).
 
 ## Events
 
@@ -61,7 +83,7 @@ clipboard manager must keep the content after the process exits (Wayland).
 
 ### Windows clipboard (OLE)
 
-On a single-threaded apartment thread the clipboard is the OLE clipboard, as in WPF: `SetDataObject` places a managed `IDataObject` with `OleSetClipboard` (formats are rendered when another process asks; with `copy: true` `OleFlushClipboard` renders them at once), `Flush` calls `OleFlushClipboard`, `Clear` clears it, `IsCurrent` uses `OleIsCurrentClipboard`, and reads use `OleGetClipboard`. A call that fails with `CLIPBRD_E_CANT_OPEN` is retried 10 times 100 ms apart; these constants are WPF's as remembered and could not be checked against the upstream source on disk. Deviation: WPF throws `ThreadStateException` on a multi-threaded apartment thread; RPF falls back to the Win32 clipboard (`OpenClipboard` and `SetClipboardData`) there. Formats added: `FileGroupDescriptorW` with `FileContents` by index (stream or global memory), `Shell IDList Array`, `CF_ENHMETAFILE` (`EnhancedMetafile`) and `CF_METAFILEPICT` (`MetaFilePict`, stored as mapping mode, width and height as little-endian 32-bit integers, then the bits), and bitmaps as `CF_DIBV5` (straight alpha), `CF_DIB`, `PNG` and the encoded bytes. See [drag and drop](drag-and-drop.md) for the record names.
+On a single-threaded apartment thread the clipboard is the OLE clipboard, as in WPF: `SetDataObject` places a managed `IDataObject` with `OleSetClipboard` (formats are rendered when another process asks; with `copy: true` `OleFlushClipboard` renders them at once), `Flush` calls `OleFlushClipboard`, `Clear` clears it, `IsCurrent` uses `OleIsCurrentClipboard`, and reads use `OleGetClipboard`. `OleSetClipboard`, `OleGetClipboard` and `OleFlushClipboard` are retried after any failed `HRESULT` (not only `CLIPBRD_E_CANT_OPEN`), 10 times with 100 ms between attempts (the first attempt plus 10 retries), as in the clipboard code of WPF 11 (checked against the v11.0.0 source); the flush runs only for `copy: true`. Deviation: WPF throws `ThreadStateException` on a multi-threaded apartment thread; RPF falls back to the Win32 clipboard (`OpenClipboard` and `SetClipboardData`) there. Formats added: `FileGroupDescriptorW` with `FileContents` by index (stream or global memory), `Shell IDList Array`, `CF_ENHMETAFILE` (`EnhancedMetafile`) and `CF_METAFILEPICT` (`MetaFilePict`, stored as mapping mode, width and height as little-endian 32-bit integers, then the bits), and bitmaps as `CF_DIBV5` (straight alpha), `CF_DIB`, `PNG` and the encoded bytes. See [drag and drop](drag-and-drop.md) for the record names.
 
 Between windows of the same application nothing is lost: Wayland and macOS also carry the whole packet under a private type.
 

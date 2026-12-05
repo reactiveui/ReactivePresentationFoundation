@@ -44,6 +44,9 @@ public sealed class ManagedDataObjectTests
     /// <summary>The name of a format that the shell sets.</summary>
     private const string ShellFormatName = "Performed DropEffect";
 
+    /// <summary>The name of a format of the drag helper of the shell.</summary>
+    private const string DragContextName = "DragContext";
+
     /// <summary>The bytes of a drop effect of move, as the shell sets them.</summary>
     private const string MoveEffectHex = "02000000";
 
@@ -171,6 +174,7 @@ public sealed class ManagedDataObjectTests
         ManagedDataObject data = new([(DataFormats.UnicodeText, "a"u8.ToArray())], services);
         var shellFormat = services.RegisterFormat(ShellFormatName);
         var moveBytes = Convert.FromHexString(MoveEffectHex);
+        data.MarkInDragLoop();
         var result = Set(data, services, shellFormat, moveBytes, release: true, OleConstants.MediumGlobal);
         var wrongMedium = Set(data, services, shellFormat, "x"u8.ToArray(), release: false, OleConstants.MediumStream);
         var back = Get(data, services, shellFormat, out var getResult);
@@ -181,6 +185,36 @@ public sealed class ManagedDataObjectTests
         await Assert.That(data.PrivateData(shellFormat)).IsEquivalentTo(moveBytes);
         await Assert.That(Walk(data).All).Contains(shellFormat);
         await Assert.That(services.LiveBlocks).IsEqualTo(0);
+    }
+
+    /// <summary>As in WPF, a target that sets data outside the drag loop, such as the performed drop effect of an optimized move, gets E_NOTIMPL and nothing is stored.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task SetDataOutsideTheDragLoopIsNotImplemented()
+    {
+        FakeOleServices services = new();
+        ManagedDataObject data = new([(DataFormats.UnicodeText, "a"u8.ToArray())], services);
+        var shellFormat = services.RegisterFormat(ShellFormatName);
+        var helperFormat = services.RegisterFormat(DragContextName);
+        var outside = Set(data, services, shellFormat, Convert.FromHexString(MoveEffectHex), release: true, OleConstants.MediumGlobal);
+        var helper = Set(data, services, helperFormat, Convert.FromHexString(MoveEffectHex), release: true, OleConstants.MediumGlobal);
+        await Assert.That(outside).IsEqualTo(OleConstants.NotImplemented);
+        await Assert.That(data.PrivateData(shellFormat)).IsNull();
+        await Assert.That(helper).IsEqualTo(OleConstants.Ok);
+        await Assert.That(data.InDragLoop).IsFalse();
+    }
+
+    /// <summary>A missing format description is DV_E_FORMATETC and a missing medium is E_POINTER, before any other check.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task SetDataChecksItsPointersFirst()
+    {
+        FakeOleServices services = new();
+        ManagedDataObject data = new([(DataFormats.UnicodeText, "a"u8.ToArray())], services);
+        var noFormat = SetWithoutPointer(data, services.RegisterFormat(ShellFormatName), withFormat: false);
+        var noMedium = SetWithoutPointer(data, services.RegisterFormat(ShellFormatName), withFormat: true);
+        await Assert.That(noFormat).IsEqualTo(OleConstants.InvalidFormat);
+        await Assert.That(noMedium).IsEqualTo(OleConstants.InvalidPointer);
     }
 
     /// <summary>Records written into the data object and read back through the reader of system data objects are unchanged.</summary>
@@ -352,6 +386,18 @@ public sealed class ManagedDataObjectTests
     /// <param name="pointer">The interface pointer.</param>
     /// <returns>The enumerator.</returns>
     private static FormatEnumerator ComEnumerator(nint pointer) => ComCallable.Resolve<FormatEnumerator>(pointer)!;
+
+    /// <summary>Sets data with one of the two pointers missing.</summary>
+    /// <param name="data">The data object.</param>
+    /// <param name="format">The clipboard format.</param>
+    /// <param name="withFormat">Whether the format description is given; otherwise the medium is.</param>
+    /// <returns>The <c>HRESULT</c>.</returns>
+    private static unsafe int SetWithoutPointer(ManagedDataObject data, ushort format, bool withFormat)
+    {
+        var request = FormatEtc.ForContent(format, OleConstants.MediumGlobal);
+        StgMedium storage = default;
+        return withFormat ? data.SetData(&request, null, release: false) : data.SetData(null, &storage, release: false);
+    }
 
     /// <summary>What the enumerator returned.</summary>
     private sealed class EnumerationResult

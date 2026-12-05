@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Windows.Ole;
 
 namespace System.Windows;
 
@@ -90,25 +91,8 @@ public sealed partial class DataObject : IDataObject
     public object? GetData(string format, bool autoConvert)
     {
         ArgumentException.ThrowIfNullOrEmpty(format);
-        if (_data.TryGetValue(format, out var value))
-        {
-            return Clone(value);
-        }
-
-        if (!autoConvert)
-        {
-            return null;
-        }
-
-        foreach (var alternate in MappedFormats(format))
-        {
-            if (alternate != format && _convertible.Contains(alternate) && _data.TryGetValue(alternate, out value))
-            {
-                return ConvertValue(format, alternate, value);
-            }
-        }
-
-        return null;
+        var found = FindRaw(format, autoConvert);
+        return found is null ? null : Unwrap(found);
     }
 
     /// <inheritdoc />
@@ -118,7 +102,11 @@ public sealed partial class DataObject : IDataObject
     public bool GetDataPresent(string format) => GetDataPresent(format, true);
 
     /// <inheritdoc />
-    public bool GetDataPresent(string format, bool autoConvert) => GetData(format, autoConvert) is not null;
+    public bool GetDataPresent(string format, bool autoConvert)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(format);
+        return FindRaw(format, autoConvert) is not null;
+    }
 
     /// <inheritdoc />
     public string[] GetFormats() => GetFormats(true);
@@ -214,6 +202,11 @@ public sealed partial class DataObject : IDataObject
         _ => [format],
     };
 
+    /// <summary>Gets the stored representation of a format as it is stored: a serialized object stays unread and JSON data stays JSON.</summary>
+    /// <param name="format">The format name.</param>
+    /// <returns>The stored representation, or null when the format is not stored.</returns>
+    internal object? GetRawData(string format) => _data.TryGetValue(format, out var value) ? value : null;
+
     /// <summary>Tests whether a format belongs to the text group.</summary>
     /// <param name="format">The format name.</param>
     /// <returns>Whether the format is text.</returns>
@@ -267,6 +260,35 @@ public sealed partial class DataObject : IDataObject
         _ => throw new System.ComponentModel.InvalidEnumArgumentException(nameof(format), (int)format, typeof(TextDataFormat)),
     };
 
+    /// <summary>Reads what a stored representation stands for: a serialized object is read as an untyped request, and JSON data is read as the type it was stored with.</summary>
+    /// <param name="value">The stored representation.</param>
+    /// <returns>The object, or null when the object is not readable.</returns>
+    private static object? Unwrap(object value)
+    {
+        switch (value)
+        {
+            case SerializedData serialized:
+                try
+                {
+                    return serialized.TryRead<object>(false, null, out var read) ? read : null;
+                }
+                catch (RestrictedTypeDeserializationException)
+                {
+                    return null;
+                }
+
+            case IJsonData json:
+                return json.Deserialize();
+            default:
+                return value;
+        }
+    }
+
+    /// <summary>Copies a mutable byte payload.</summary>
+    /// <param name="value">The representation.</param>
+    /// <returns>The independently owned representation.</returns>
+    private static object Clone(object value) => value is byte[] bytes ? bytes.Clone() : value;
+
     /// <summary>Maps a managed type to its format name.</summary>
     /// <param name="format">The managed type.</param>
     /// <returns>The format name.</returns>
@@ -276,8 +298,30 @@ public sealed partial class DataObject : IDataObject
         return format == typeof(string) ? DataFormats.UnicodeText : format.FullName ?? format.Name;
     }
 
-    /// <summary>Copies a mutable byte payload.</summary>
-    /// <param name="value">The representation.</param>
-    /// <returns>The independently owned representation.</returns>
-    private static object Clone(object value) => value is byte[] bytes ? bytes.Clone() : value;
+    /// <summary>Finds the representation of a format, converted to the shape of the format, without reading a serialized object.</summary>
+    /// <param name="format">The format name.</param>
+    /// <param name="autoConvert">Whether another format of the conversion group may stand in.</param>
+    /// <returns>The representation, or null when there is none.</returns>
+    private object? FindRaw(string format, bool autoConvert)
+    {
+        if (_data.TryGetValue(format, out var value))
+        {
+            return Clone(value);
+        }
+
+        if (!autoConvert)
+        {
+            return null;
+        }
+
+        foreach (var alternate in MappedFormats(format))
+        {
+            if (alternate != format && _convertible.Contains(alternate) && _data.TryGetValue(alternate, out value))
+            {
+                return ConvertValue(format, alternate, value);
+            }
+        }
+
+        return null;
+    }
 }

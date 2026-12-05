@@ -139,6 +139,22 @@ public sealed class OleClipboardTests
         await Assert.That(clipboard.IsCurrent()).IsTrue();
     }
 
+    /// <summary>Any failed result is retried, not only the one for a clipboard another process holds open, as the shared clipboard code of WPF retries.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task AnyFailedResultIsRetried()
+    {
+        FakeOleServices services = new();
+        FakeOleClipboardApi api = new() { CannotOpenFailures = FewFailures, FailureResult = OleConstants.Unexpected };
+        using OleClipboard clipboard = new(api, services);
+
+        var result = clipboard.Set([(DataFormats.UnicodeText, "a"u8.ToArray())], persist: false);
+
+        await Assert.That(result).IsEqualTo(OleConstants.Ok);
+        await Assert.That(api.SetCalls).IsEqualTo(FewFailures + 1);
+        await Assert.That(api.Delays.Count).IsEqualTo(FewFailures);
+    }
+
     /// <summary>A clipboard that stays busy fails with its error after the retries, and the data object that was not placed is released.</summary>
     /// <returns>A task that completes when the assertions finish.</returns>
     [Test]

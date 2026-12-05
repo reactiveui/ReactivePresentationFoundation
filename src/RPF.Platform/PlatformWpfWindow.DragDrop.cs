@@ -63,6 +63,11 @@ public sealed partial class PlatformWpfWindow : INativeDropSink, INativeDragSour
                 System.Windows.Media.Imaging.BitmapSource image when format == DataFormats.Bitmap => image.GetEncodedBytes(),
                 _ => null,
             };
+            if (bytes is null && RPF.Presentation.DataObjectSerialization.TryEncode(data, format, out var serialized))
+            {
+                bytes = serialized;
+            }
+
             if (bytes is not null)
             {
                 records.Add((format, bytes));
