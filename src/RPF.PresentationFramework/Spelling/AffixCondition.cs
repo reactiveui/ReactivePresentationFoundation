@@ -51,7 +51,7 @@ internal sealed class AffixCondition
     /// <summary>Checks the start of a stem, as the condition of a prefix does.</summary>
     /// <param name="stem">The stem.</param>
     /// <returns>Whether the start of the stem meets the condition.</returns>
-    internal bool MatchesStart(string stem)
+    internal bool MatchesStart(ReadOnlySpan<char> stem)
     {
         if (stem.Length < _parts.Length)
         {
@@ -72,7 +72,7 @@ internal sealed class AffixCondition
     /// <summary>Checks the end of a stem, as the condition of a suffix does.</summary>
     /// <param name="stem">The stem.</param>
     /// <returns>Whether the end of the stem meets the condition.</returns>
-    internal bool MatchesEnd(string stem)
+    internal bool MatchesEnd(ReadOnlySpan<char> stem)
     {
         if (stem.Length < _parts.Length)
         {

@@ -77,6 +77,15 @@ internal sealed class HunspellSuggester
     /// <summary>The rank of the words found by the scan.</summary>
     private const int ScanRank = 3000;
 
+    /// <summary>The rank of the words found by n-gram similarity, which come after those found by the scan.</summary>
+    private const int NgramRank = 3500;
+
+    /// <summary>The number of letters a word may be longer or shorter than the misspelled word, apart from half of its length, to be compared by n-gram similarity.</summary>
+    private const int NgramLengthAllowance = 2;
+
+    /// <summary>The divisor of the length of the misspelled word that gives the part of the length difference that n-gram similarity allows.</summary>
+    private const int NgramLengthDivisor = 2;
+
     /// <summary>The rank added for each edit of a word found by the scan.</summary>
     private const int DistanceWeight = 100;
 
@@ -180,6 +189,10 @@ internal sealed class HunspellSuggester
         if (_found.Count < maxCount)
         {
             AddScan();
+            if (_found.Count < maxCount)
+            {
+                AddNgrams();
+            }
         }
 
         _found.Sort(static (left, right) => left.Rank != right.Rank ? left.Rank.CompareTo(right.Rank) : string.CompareOrdinal(left.Text, right.Text));
@@ -486,6 +499,51 @@ internal sealed class HunspellSuggester
             {
                 Record(stem, ScanRank + (distance * DistanceWeight) + (Math.Abs(stem.Length - _base.Length) * LengthWeight));
             }
+        }
+    }
+
+    /// <summary>Adds the words of the list that share the most short letter sequences with the misspelled word.</summary>
+    private void AddNgrams()
+    {
+        var best = new HunspellNgramList(_affixes.MaxNgramSuggestions);
+        if (_affixes.MaxNgramSuggestions <= 0 || _base.Length == 0)
+        {
+            return;
+        }
+
+        var window = (_base.Length / NgramLengthDivisor) + NgramLengthAllowance;
+        var scanned = 0;
+        foreach (var (stem, flags) in _dictionary.Stems)
+        {
+            scanned++;
+            if (scanned > ScanBudget)
+            {
+                break;
+            }
+
+            if (Math.Abs(stem.Length - _base.Length) <= window && _dictionary.IsNgramSuggestible(flags))
+            {
+                best.Offer(stem, HunspellNgramList.Score(_base, stem));
+            }
+        }
+
+        RecordNgrams(best);
+    }
+
+    /// <summary>Adds the best n-gram words that are similar enough; the best one is kept even when it is not, unless the affix file says otherwise.</summary>
+    /// <param name="best">The best words.</param>
+    private void RecordNgrams(HunspellNgramList best)
+    {
+        var threshold = HunspellNgramList.Threshold(_base.Length, _affixes.MaxDiff);
+        for (var index = 0; index < best.Count; index++)
+        {
+            var score = best.ScoreAt(index);
+            if (score <= 0 || (score < threshold && (index > 0 || _affixes.OnlyMaxDiff)))
+            {
+                return;
+            }
+
+            Record(best.WordAt(index), NgramRank + index);
         }
     }
 

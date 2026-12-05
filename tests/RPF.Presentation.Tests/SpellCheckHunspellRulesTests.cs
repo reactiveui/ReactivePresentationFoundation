@@ -134,12 +134,12 @@ public sealed class SpellCheckHunspellRulesTests
         await Assert.That(suggestions).DoesNotContain("book");
     }
 
-    /// <summary>Without a phonetic table the same word gets no suggestion, so the suggestion comes from the table.</summary>
+    /// <summary>Without a phonetic table, and with the n-gram suggestions off, the same word gets no suggestion, so the suggestion comes from the table.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task WithoutPhoneRulesTheSoundIsNotUsed()
     {
-        Register(Header, "2\nphonograph\nbook\n");
+        Register($"{Header}MAXNGRAMSUGS 0\n", "2\nphonograph\nbook\n");
         var box = SpellCheckTestDictionaries.CreateBox("fonograf");
 
         await Assert.That(SuggestionsOf(box)).DoesNotContain("phonograph");

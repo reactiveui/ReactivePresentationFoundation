@@ -141,13 +141,18 @@ internal static class HunspellAffixParser
             return;
         }
 
+        if (data.SetSwitch(keyword))
+        {
+            return;
+        }
+
         if (fields.Length < ReplacementFields - 1)
         {
             return;
         }
 
         var value = fields[1];
-        if (data.SetFlagOption(keyword, value))
+        if (data.SetFlagOption(keyword, value) || data.SetNumber(keyword, value))
         {
             return;
         }
@@ -223,6 +228,12 @@ internal static class HunspellAffixParser
         if (keyword == "PHONE")
         {
             data.AddPhoneRule(fields);
+            return;
+        }
+
+        if (keyword == "CHECKCOMPOUNDPATTERN")
+        {
+            data.AddCompoundPattern(fields);
             return;
         }
 

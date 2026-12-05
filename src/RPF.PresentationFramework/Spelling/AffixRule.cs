@@ -46,13 +46,14 @@ internal sealed class AffixRule
     /// <summary>Gets the flags of further rules that may follow this one.</summary>
     internal int[] Continuation { get; }
 
-    /// <summary>Tries to undo the rule on a word.</summary>
+    /// <summary>Tries to undo the rule on a word, writing the stem into a buffer.</summary>
     /// <param name="word">The word with the affix.</param>
-    /// <param name="stem">The stem the rule would have been applied to.</param>
+    /// <param name="destination">The buffer for the stem, at least as long as the word plus the longest strip text.</param>
+    /// <param name="length">The length of the stem in the buffer.</param>
     /// <returns>Whether the word has the affix of the rule and the stem meets its condition.</returns>
-    internal bool TryRemove(string word, out string stem)
+    internal bool TryRemove(ReadOnlySpan<char> word, Span<char> destination, out int length)
     {
-        stem = string.Empty;
+        length = 0;
         if (word.Length <= Add.Length)
         {
             return false;
@@ -65,8 +66,10 @@ internal sealed class AffixRule
                 return false;
             }
 
-            stem = string.Concat(Strip, word.AsSpan(Add.Length));
-            return Condition.MatchesStart(stem);
+            length = Strip.Length + word.Length - Add.Length;
+            Strip.CopyTo(destination);
+            word[Add.Length..].CopyTo(destination[Strip.Length..]);
+            return Condition.MatchesStart(destination[..length]);
         }
 
         if (!word.EndsWith(Add, StringComparison.Ordinal))
@@ -74,8 +77,11 @@ internal sealed class AffixRule
             return false;
         }
 
-        stem = string.Concat(word.AsSpan(0, word.Length - Add.Length), Strip);
-        return Condition.MatchesEnd(stem);
+        var kept = word.Length - Add.Length;
+        length = kept + Strip.Length;
+        word[..kept].CopyTo(destination);
+        Strip.CopyTo(destination[kept..]);
+        return Condition.MatchesEnd(destination[..length]);
     }
 
     /// <summary>Checks whether a further rule may follow this one.</summary>

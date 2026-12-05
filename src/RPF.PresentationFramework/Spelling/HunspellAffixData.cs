@@ -28,6 +28,12 @@ internal sealed partial class HunspellAffixData
     /// <summary>The number of UTF-16 code units in a supplementary scalar.</summary>
     private const int SupplementaryWidth = 2;
 
+    /// <summary>The rules of a text that no rule adds.</summary>
+    private static readonly AffixRule[] NoRules = [];
+
+    /// <summary>The options that name the flag of a kind of word, by the keyword of the affix file.</summary>
+    private static readonly Dictionary<string, FlagOption> FlagOptionNames = CreateFlagOptionNames();
+
     /// <summary>The comparer whose scalar ordering follows valid UTF-8 byte sequences.</summary>
     private static readonly IComparer<string> Utf8PatternComparer = Comparer<string>.Create(static (left, right) => CompareUtf8Order(left.AsSpan(), right.AsSpan()));
 
@@ -36,6 +42,12 @@ internal sealed partial class HunspellAffixData
 
     /// <summary>The rules whose text is added at the end of a stem, by the text they add.</summary>
     private readonly Dictionary<string, List<AffixRule>> _suffixes = [with(StringComparer.Ordinal)];
+
+    /// <summary>Looks prefix rules up by a slice of a text, without a copy.</summary>
+    private readonly Dictionary<string, List<AffixRule>>.AlternateLookup<ReadOnlySpan<char>> _prefixLookup;
+
+    /// <summary>Looks suffix rules up by a slice of a text, without a copy.</summary>
+    private readonly Dictionary<string, List<AffixRule>>.AlternateLookup<ReadOnlySpan<char>> _suffixLookup;
 
     /// <summary>The flags that the options that mark words name, by <see cref="FlagOption"/>.</summary>
     private readonly int[] _optionFlags = CreateOptionFlags();
@@ -52,6 +64,8 @@ internal sealed partial class HunspellAffixData
     /// <summary>Initializes a new instance of the <see cref="HunspellAffixData"/> class.</summary>
     internal HunspellAffixData()
     {
+        _prefixLookup = _prefixes.GetAlternateLookup<ReadOnlySpan<char>>();
+        _suffixLookup = _suffixes.GetAlternateLookup<ReadOnlySpan<char>>();
         Replacements = [];
         Encoding = Encoding.Latin1;
         Culture = CultureInfo.InvariantCulture;
@@ -90,6 +104,33 @@ internal sealed partial class HunspellAffixData
 
         /// <summary>Words that can be a part of a compound word.</summary>
         Compound,
+
+        /// <summary>Words and affixes that can start a compound word.</summary>
+        CompoundBegin,
+
+        /// <summary>Words and affixes that can be inside a compound word.</summary>
+        CompoundMiddle,
+
+        /// <summary>Words and affixes that can end a compound word.</summary>
+        CompoundEnd,
+
+        /// <summary>Affixes that may be used on a part inside a compound word.</summary>
+        CompoundPermit,
+
+        /// <summary>Affixes and words that forbid compounding of the word they belong to.</summary>
+        CompoundForbid,
+
+        /// <summary>Words that count as two words of a compound word.</summary>
+        CompoundRoot,
+
+        /// <summary>Words that force a capital letter at the start of a compound word they end.</summary>
+        ForceUpperCase,
+
+        /// <summary>Affixes that only occur together with an affix of the other kind that has the flag.</summary>
+        Circumfix,
+
+        /// <summary>Words that are left out of n-gram suggestions.</summary>
+        NoNgramSuggest,
     }
 
     /// <summary>Gets the encoding of the word list.</summary>
@@ -137,6 +178,33 @@ internal sealed partial class HunspellAffixData
     /// <summary>Gets the flag of words that can be a part of a compound word.</summary>
     internal int CompoundFlag => _optionFlags[(int)FlagOption.Compound];
 
+    /// <summary>Gets the flag of words and affixes that can start a compound word.</summary>
+    internal int CompoundBeginFlag => _optionFlags[(int)FlagOption.CompoundBegin];
+
+    /// <summary>Gets the flag of words and affixes that can be inside a compound word.</summary>
+    internal int CompoundMiddleFlag => _optionFlags[(int)FlagOption.CompoundMiddle];
+
+    /// <summary>Gets the flag of words and affixes that can end a compound word.</summary>
+    internal int CompoundEndFlag => _optionFlags[(int)FlagOption.CompoundEnd];
+
+    /// <summary>Gets the flag of affixes that may be used on a part inside a compound word.</summary>
+    internal int CompoundPermitFlag => _optionFlags[(int)FlagOption.CompoundPermit];
+
+    /// <summary>Gets the flag that forbids compounding of the word it belongs to.</summary>
+    internal int CompoundForbidFlag => _optionFlags[(int)FlagOption.CompoundForbid];
+
+    /// <summary>Gets the flag of words that count as two words of a compound word.</summary>
+    internal int CompoundRootFlag => _optionFlags[(int)FlagOption.CompoundRoot];
+
+    /// <summary>Gets the flag of words that force a capital letter at the start of a compound word they end.</summary>
+    internal int ForceUpperCaseFlag => _optionFlags[(int)FlagOption.ForceUpperCase];
+
+    /// <summary>Gets the flag of affixes that only occur together with an affix of the other kind that has the flag.</summary>
+    internal int CircumfixFlag => _optionFlags[(int)FlagOption.Circumfix];
+
+    /// <summary>Gets the flag of words that are left out of n-gram suggestions.</summary>
+    internal int NoNgramSuggestFlag => _optionFlags[(int)FlagOption.NoNgramSuggest];
+
     /// <summary>Gets the minimum length of a part of a compound word.</summary>
     internal int CompoundMin { get; private set; } = DefaultCompoundMin;
 
@@ -145,6 +213,9 @@ internal sealed partial class HunspellAffixData
 
     /// <summary>Gets the longest text a suffix rule adds.</summary>
     internal int MaxSuffixLength { get; private set; }
+
+    /// <summary>Gets the longest text a rule strips.</summary>
+    internal int MaxStripLength { get; private set; }
 
     /// <summary>Converts input once using the dictionary's pattern search.</summary>
     /// <param name="word">The original input.</param>
@@ -192,12 +263,12 @@ internal sealed partial class HunspellAffixData
     /// <summary>Gets the rules that add one text at the start of a stem.</summary>
     /// <param name="added">The added text.</param>
     /// <returns>The rules, or an empty list.</returns>
-    internal IReadOnlyList<AffixRule> PrefixesAdding(string added) => _prefixes.TryGetValue(added, out var rules) ? rules : [];
+    internal IReadOnlyList<AffixRule> PrefixesAdding(ReadOnlySpan<char> added) => _prefixLookup.TryGetValue(added, out var rules) ? rules : NoRules;
 
     /// <summary>Gets the rules that add one text at the end of a stem.</summary>
     /// <param name="added">The added text.</param>
     /// <returns>The rules, or an empty list.</returns>
-    internal IReadOnlyList<AffixRule> SuffixesAdding(string added) => _suffixes.TryGetValue(added, out var rules) ? rules : [];
+    internal IReadOnlyList<AffixRule> SuffixesAdding(ReadOnlySpan<char> added) => _suffixLookup.TryGetValue(added, out var rules) ? rules : NoRules;
 
     /// <summary>Changes the way flags are written.</summary>
     /// <param name="format">The format.</param>
@@ -209,17 +280,7 @@ internal sealed partial class HunspellAffixData
     /// <returns>Whether the option is a known flag option.</returns>
     internal bool SetFlagOption(string option, string value)
     {
-        FlagOption? kind = option switch
-        {
-            "FORBIDDENWORD" => FlagOption.Forbidden,
-            "KEEPCASE" => FlagOption.KeepCase,
-            "NOSUGGEST" => FlagOption.NoSuggest,
-            "NEEDAFFIX" or "PSEUDOROOT" => FlagOption.NeedAffix,
-            "ONLYINCOMPOUND" => FlagOption.OnlyInCompound,
-            "COMPOUNDFLAG" => FlagOption.Compound,
-            _ => null,
-        };
-        if (kind is not { } known)
+        if (!FlagOptionNames.TryGetValue(option, out var known))
         {
             return false;
         }
@@ -245,6 +306,7 @@ internal sealed partial class HunspellAffixData
     /// <param name="rule">The rule.</param>
     internal void AddRule(AffixRule rule)
     {
+        MaxStripLength = Math.Max(MaxStripLength, rule.Strip.Length);
         var index = rule.IsPrefix ? _prefixes : _suffixes;
         ref var rules = ref CollectionsMarshal.GetValueRefOrAddDefault(index, rule.Add, out _);
         rules ??= [];
@@ -424,6 +486,29 @@ internal sealed partial class HunspellAffixData
     /// <returns>Whether the requirements are satisfied.</returns>
     private static bool AppliesAtBoundary(bool atStart, bool atEnd, int start, int end, int wordLength) =>
         (!atStart || start == 0) && (!atEnd || end == wordLength);
+
+    /// <summary>Creates the table of the keywords that name a flag option.</summary>
+    /// <returns>The table.</returns>
+    private static Dictionary<string, FlagOption> CreateFlagOptionNames() => new(StringComparer.Ordinal)
+    {
+        ["FORBIDDENWORD"] = FlagOption.Forbidden,
+        ["KEEPCASE"] = FlagOption.KeepCase,
+        ["NOSUGGEST"] = FlagOption.NoSuggest,
+        ["NEEDAFFIX"] = FlagOption.NeedAffix,
+        ["PSEUDOROOT"] = FlagOption.NeedAffix,
+        ["ONLYINCOMPOUND"] = FlagOption.OnlyInCompound,
+        ["COMPOUNDFLAG"] = FlagOption.Compound,
+        ["COMPOUNDBEGIN"] = FlagOption.CompoundBegin,
+        ["COMPOUNDMIDDLE"] = FlagOption.CompoundMiddle,
+        ["COMPOUNDEND"] = FlagOption.CompoundEnd,
+        ["COMPOUNDLAST"] = FlagOption.CompoundEnd,
+        ["COMPOUNDPERMITFLAG"] = FlagOption.CompoundPermit,
+        ["COMPOUNDFORBIDFLAG"] = FlagOption.CompoundForbid,
+        ["COMPOUNDROOT"] = FlagOption.CompoundRoot,
+        ["FORCEUCASE"] = FlagOption.ForceUpperCase,
+        ["CIRCUMFIX"] = FlagOption.Circumfix,
+        ["NONGRAMSUGGEST"] = FlagOption.NoNgramSuggest,
+    };
 
     /// <summary>Creates the flags of the options, none of which is set.</summary>
     /// <returns>The flags.</returns>

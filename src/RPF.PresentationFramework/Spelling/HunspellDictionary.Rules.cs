@@ -195,7 +195,7 @@ internal sealed partial class HunspellDictionary
         for (var end = position + _affixes.CompoundMin; end <= word.Length; end++)
         {
             // A single part that is the whole word is no compound word.
-            if ((position == 0 && end == word.Length) || !IsRulePart(word.AsSpan(position, end - position), rule.FlagAt(item), keepCaseAllowed))
+            if ((position == 0 && end == word.Length) || !IsRulePart(word.AsSpan(position, end - position), rule.FlagAt(item), keepCaseAllowed, end == word.Length))
             {
                 continue;
             }
@@ -209,11 +209,14 @@ internal sealed partial class HunspellDictionary
         return false;
     }
 
-    /// <summary>Checks whether a text is a word of the list that has a flag and may be a part of a compound word.</summary>
+    /// <summary>Checks whether a text is a word of the list that has a flag and may be a part of a compound word; the last part may also be a word with suffixes.</summary>
     /// <param name="part">The text.</param>
     /// <param name="flag">The flag.</param>
     /// <param name="keepCaseAllowed">Whether a part that has to keep its capitalisation may match.</param>
+    /// <param name="last">Whether the part ends the word, which may have suffixes.</param>
     /// <returns>Whether the text is such a part.</returns>
-    private bool IsRulePart(ReadOnlySpan<char> part, int flag, bool keepCaseAllowed) =>
-        _stemLookup.TryGetValue(part, out var flags) && HasFlag(flags, flag) && IsUsable(flags, false, keepCaseAllowed);
+    private bool IsRulePart(ReadOnlySpan<char> part, int flag, bool keepCaseAllowed, bool last) =>
+        last
+            ? TryMatch(part, new(LookupRole.RuleLast, keepCaseAllowed, flag), out _)
+            : _stemLookup.TryGetValue(part, out var flags) && HasFlag(flags, flag) && IsUsable(flags, false, keepCaseAllowed);
 }

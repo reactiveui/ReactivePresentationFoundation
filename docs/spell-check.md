@@ -80,8 +80,8 @@ rechecks every enabled control on its next query or background check.
 
 Supported: UTF-8 and every encoding `Encoding.GetEncoding` has without the code pages provider (in practice UTF-8 and ISO-8859-1; a dictionary that
 asks for another encoding is skipped, so its language is not checked); `FLAG` (`UTF-8`, `long`, `num`); prefixes and suffixes with their conditions,
-strip and add texts, the cross product, and one level of continuation flags on suffixes; `FORBIDDENWORD`; `KEEPCASE`; `NEEDAFFIX`/`PSEUDOROOT`;
-`ONLYINCOMPOUND`; `NOSUGGEST`; `COMPOUNDFLAG` with `COMPOUNDMIN` (up to four parts, no affixes on the parts); `WORDCHARS`; `TRY`; `KEY`; `REP`
+strip and add texts, the cross product, two stacked affixes of one kind (see Stacked affixes); `FORBIDDENWORD`; `KEEPCASE`; `NEEDAFFIX`/`PSEUDOROOT`;
+`ONLYINCOMPOUND`; `NOSUGGEST`; `CIRCUMFIX`; `COMPLEXPREFIXES`; the compound options (see Compound words); `WORDCHARS`; `TRY`; `KEY`; `REP`
 (with `^` and `$` anchors and `_` for a space); `LANG` for the casing rules of Turkic languages.
 
 `ICONV` applies input conversions before lookup and suggestion generation. The tested rules use the last duplicate
@@ -113,19 +113,66 @@ checks words, so a hyphenated word only reaches the dictionary when the dictiona
 
 `COMPOUNDRULE`: a word is correct when it can be cut into at least two parts, each at least `COMPOUNDMIN` long, that are words of the list and whose flags follow a rule
 in order. A rule is a sequence of flags, each optionally followed by `*` (any number of times, also none) or `?` (once or not at all); flags of the formats `long` and `num` are written
-in parentheses, such as `(aa)(bb)*`. A part with `ONLYINCOMPOUND` is allowed. The parts take no affixes, and `COMPOUNDWORDMAX` and `CHECKCOMPOUND*` are not read.
+in parentheses, such as `(aa)(bb)*`. A part with `ONLYINCOMPOUND` is allowed. As the manual says, a `COMPOUNDRULE` only handles the suffixation of the last part: the last part may be a word with
+suffixes (the flag of the rule is on the stem, no prefix is allowed), and the other parts are words of the list without affixes. `COMPOUNDRULE` works independently of the compound flags below.
+The ordinal-number example of the manual (`1st`, `2nd`, `11th`, `22nd`, `1000122nd`) is covered by a test that uses letters in place of digits, because words with digits are not checked; the exact `en_US` dictionary was not available.
 
 `PHONE`: the table turns a word into a code of its sound as the Aspell algorithm that Hunspell uses does (letters, `(abc)` classes, `-` look-ahead, `<`, `^`, `$`, priorities, `_` for no code).
 See Suggestions for how the code is used.
 
-Not supported: `CIRCUMFIX`, `COMPOUNDBEGIN`/`MIDDLE`/`END`, `CHECKCOMPOUND*`, `NGRAM` suggestions, and affix rules on the second level of prefixes.
 Homonym entries of the word list (the same word on several lines with different flags) are merged.
+
+### Stacked affixes
+
+A word is read as `[prefix] stem [suffix] [suffix]`: one prefix and up to two suffixes, or, with `COMPLEXPREFIXES`, up to two prefixes and one suffix. The continuation flags after the slash of an
+affix serve two purposes. They name the affixes that may follow it: the second suffix (or second prefix) has to be listed in the continuation flags of the first one (`SFX X 0 able/Y .` lets
+class `Y` follow `able`), and a prefix (or suffix) of the other kind is licensed by the continuation flags of the suffix (or prefix) it is used with, even when the stem has no flag for it
+(`SFX R 0 able/PS .` allows the prefix `P` only on words that have `able`). And they carry the option flags below. The stem has to carry the flag of the innermost affix of each kind (or the
+affix of the other kind has to license it), and prefixes and suffixes combine only when both of their classes allow the cross product.
+
+- `CIRCUMFIX`: an affix that has the flag is only correct together with an affix of the other kind that has it, and the other way round (the Hungarian `leg-` ... `-obb` superlative of the manual works).
+- `NEEDAFFIX`: a stem with the flag is only correct with an affix that has no `NEEDAFFIX` flag of its own; an affix with the flag is only correct together with another affix.
+- `ONLYINCOMPOUND` on an affix: the affix is only used inside a compound word. `ONLYINCOMPOUND` on a stem stops the stem from standing alone without an affix.
+- `COMPLEXPREFIXES`: two stacked prefixes, one suffix.
+
+### Compound words
+
+`COMPOUNDFLAG`, `COMPOUNDBEGIN`, `COMPOUNDMIDDLE`, `COMPOUNDEND` (also `COMPOUNDLAST`), `COMPOUNDMIN`, `COMPOUNDWORDMAX`, `COMPOUNDPERMITFLAG`, `COMPOUNDFORBIDFLAG`, `COMPOUNDROOT`, `FORCEUCASE`,
+`CHECKCOMPOUNDDUP`, `CHECKCOMPOUNDREP`, `CHECKCOMPOUNDCASE`, `CHECKCOMPOUNDTRIPLE`, `SIMPLIFIEDTRIPLE` and `CHECKCOMPOUNDPATTERN` are read.
+
+- A compound word has at least two parts, each at least `COMPOUNDMIN` long (default 3). A part is a word of the list, or a word with affixes. The first part needs `COMPOUNDFLAG` or `COMPOUNDBEGIN`,
+  the middle parts `COMPOUNDFLAG` or `COMPOUNDMIDDLE`, the last part `COMPOUNDFLAG` or `COMPOUNDEND`; the flag can be on the stem or in the continuation flags of an affix of the part.
+- A prefix is allowed on the first part and a suffix on the last part. An affix with `COMPOUNDPERMITFLAG` may be used on any part. An affix with `COMPOUNDFORBIDFLAG` is not allowed in a compound
+  word, and a word with the flag can only be the last part.
+- `COMPOUNDWORDMAX` limits the number of words, and a stem with `COMPOUNDROOT` counts as two. Without it the number of parts is not limited. RPF bounds the work for one word at 20,000 tried splits
+  (a deviation; Hunspell has no such bound), after which the word is not a compound word.
+- `FORCEUCASE`: a compound word whose last part has the flag is only correct when the input word started with a capital letter (`Foostraat` and `FOOSTRAAT`, not `foostraat`).
+- `CHECKCOMPOUNDDUP` forbids the same stem twice in a row. `CHECKCOMPOUNDCASE` forbids a capital letter on either side of a part boundary, except next to a hyphen. `CHECKCOMPOUNDTRIPLE` forbids three
+  equal letters at a boundary (UTF-16 code units, so no supplementary characters); `SIMPLIFIEDTRIPLE` accepts the form that writes the letter twice (`Schiffahrt`). `CHECKCOMPOUNDREP` forbids a compound
+  word when applying one `REP` replacement to it gives a word that is correct on its own.
+- `CHECKCOMPOUNDPATTERN end[/flag] begin[/flag] [replacement]` forbids a part that ends with `end` (and has the flag on its stem) followed by a part that starts with `begin`. The end text `0` limits the pattern
+  to a first part without an affix. With a replacement, the word in which the replacement stands for `end` and `begin` is correct and the plain form is not (`o b z`: `fozar`, not `foobar`).
+- Not implemented: `COMPOUNDSYLLABLE`, `SYLLABLENUM` (the Hungarian syllable rules), `COMPOUNDMORESUFFIXES`, `MAXCPDSUGS` and compound word suggestions, and `FULLSTRIP`.
+
+The German compounding example of the manual (with the decapitalizing prefixes reduced to the letters A and C) is covered by a test with the accepted and rejected words of the manual, except the forms
+that end with a hyphen, because the text splitter does not pass a trailing hyphen to the dictionary.
+
+
 
 ## Suggestions
 
 Suggestions are ranked: capitalisation variants, `MAP` related letters, `REP` replacements, two letters swapped, a letter replaced (keys next to it first, then `TRY` order), a
-letter removed, a letter added, the word split into two words, the words of the list whose `PHONE` code equals that of the misspelled word (only with a `PHONE` table), and then words of the list within two edits. The work for one word is capped (up to 6,000
+letter removed, a letter added, the word split into two words, the words of the list whose `PHONE` code equals that of the misspelled word (only with a `PHONE` table), then words of the list within two edits, and then, when fewer suggestions than the limit were found, the words found by n-gram similarity (see below). The work for one word is capped (up to 6,000
 related-character lookups, 6,000 other lookups, and 400,000 words compared) and at most ten suggestions are returned. The suggestions take the capitalisation of the misspelled word.
+
+### N-gram suggestions
+
+The roots of the list are scanned once. Each root up to half the length of the misspelled word (plus two letters) longer or shorter is scored: the number of letter sequences of one to four letters of the misspelled
+word (ignoring case) that the root contains, less the difference in length. A fixed-size list keeps the best `MAXNGRAMSUGS` roots (default 4, `0` turns n-gram suggestions off), without an allocation for a root.
+A root is similar enough when its score is at least `(10 - MAXDIFF) / 20` of the best possible score of the word (`MAXDIFF` default 5; `10` accepts every root). The best root is suggested even when it
+is not similar enough, unless `ONLYMAXDIFF` is set. Roots with `NOSUGGEST` or `NONGRAMSUGGEST`, forbidden roots and roots that need an affix are left out. The scan stops after 400,000 roots.
+The scoring is RPF's own, written from the description of the option in the manual; it does not reproduce the scores of Hunspell, so the order and the choice of the n-gram suggestions can differ from Hunspell. Only roots are
+suggested, not their affixed forms.
 
 ## Custom dictionaries
 
@@ -160,8 +207,9 @@ capital forms).
 - TextBox squiggles use positioned runs for bidirectional and justified lines. Fedora 45 geometry tests cover a right-to-left paragraph, mixed-direction text, a right-to-left word and a wrapped justified line; broader text shaping and Windows comparison remain unverified.
 - The squiggle is a red zig-zag of two device-independent units; WPF's exact pattern is not matched.
 - The language of a `.lex` file is matched by primary language only.
-- The `PHONE` algorithm is a port of the Aspell phonetic matcher as Hunspell uses it, compared line by line with the phonet.cxx of Hunspell but not against Hunspell output. Hunspell ranks phonetic candidates together with `NGRAM` similarity scores; RPF ranks the words with an equal code after the edit-based stages and before the scan, and ignores `NGRAM`.
-- The `BREAK` word-count limit and the order of the break patterns follow the Hunspell sources as understood; they were not compared with Hunspell output.
+- The `PHONE` algorithm is a port of the Aspell phonetic matcher as Hunspell uses it, compared line by line with the phonet.cxx of Hunspell but not against Hunspell output. Hunspell ranks phonetic candidates together with n-gram similarity scores; RPF ranks the words with an equal code after the edit-based stages and before the scan, and the n-gram words come last.
+- The `BREAK` rules follow the manual: breaks are recursive, `^x` cuts `x` from the start and `x$` from the end, other patterns split at the first occurrence, and a word with ten or more places where a pattern starts is not broken. The limit of ten comes from the Hunspell sources as understood; it was not compared with Hunspell output.
+- The compound and affix rules above are written from the description in the `hunspell(5)` manual and checked with its examples; they were not compared with Hunspell output, and dictionaries that depend on behaviour the manual does not describe (such as the Hungarian syllable rules) may be judged differently.
 - The Windows and macOS spell checkers (below) are compiled and unit-tested against fakes on Linux; they have not run on Windows or macOS.
 
 Verified on Linux. Not verified on Windows or macOS.

@@ -116,6 +116,20 @@ internal static class SpellCheckTestDictionaries
         return [.. errors];
     }
 
+    /// <summary>Finds the misspelled words of a text with spell checking.</summary>
+    /// <param name="text">The text.</param>
+    /// <returns>The misspelled words, in the order of the text.</returns>
+    internal static string[] ErrorsOfText(string text) => ErrorsOf(CreateBox(text));
+
+    /// <summary>Gets the suggestions for the first misspelled word of a text.</summary>
+    /// <param name="text">The text.</param>
+    /// <returns>The suggestions, or an empty array when no word is misspelled.</returns>
+    internal static string[] SuggestionsOfText(string text)
+    {
+        var error = CreateBox(text).GetSpellingError(0);
+        return error is null ? [] : [.. error.Suggestions];
+    }
+
     /// <summary>Creates a text box with spell checking and a text.</summary>
     /// <param name="text">The text.</param>
     /// <returns>The text box.</returns>
