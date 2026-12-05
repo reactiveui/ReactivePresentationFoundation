@@ -70,7 +70,8 @@ public partial class RichTextBox
         {
             if (element is not Documents.InlineUIContainer { Child: { } child })
             {
-                return OptionsFor(element).Measure(text, ScriptFontSize(element), face);
+                var options = OptionsFor(element);
+                return options.Measure(text, options.ScriptFontSize(text, element.FontSize, face), face);
             }
 
             child.Measure(new(width, double.PositiveInfinity));

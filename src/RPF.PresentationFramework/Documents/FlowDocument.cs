@@ -480,6 +480,11 @@ public partial class FlowDocument : TextElement
             return retained;
         }
 
+        if (preserveLists && length > 0 && HasListContent(this) && ExtractStructuredRange(start, length) is { } structured)
+        {
+            return structured;
+        }
+
         var fragments = new List<DocumentFragment>();
         AddFragments(GetSegments(), start, start + length, fragments);
         var document = new FlowDocument();

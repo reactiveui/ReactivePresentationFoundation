@@ -713,7 +713,8 @@ public partial class RichTextBox
         private void AppendTextGlyphs(string text, int start, Documents.TextElement element, Typeface face, int symbolStart, TextEffectSnapshot[] effects, Size size)
         {
             var options = OptionsFor(element);
-            var clusters = options.Shape(text, ScriptFontSize(element), face);
+            var fontSize = options.ScriptFontSize(text, element.FontSize, face);
+            var clusters = options.Shape(text, fontSize, face);
             if (!_isCurrent())
             {
                 return;
@@ -736,7 +737,7 @@ public partial class RichTextBox
             }
 
             var foreground = TextEffectRenderSupport.ResolveForeground(element.Foreground, effects);
-            _chunks.Add(new(text, _x, _y, size.Width, _lineHeight, element, face, symbolStart, effects, ScriptFontSize(element), foreground) { TextStart = start, Options = options });
+            _chunks.Add(new(text, _x, _y, size.Width, _lineHeight, element, face, symbolStart, effects, fontSize, foreground) { TextStart = start, Options = options });
         }
 
         /// <summary>Provides FinishLine.</summary>

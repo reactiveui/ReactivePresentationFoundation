@@ -53,7 +53,7 @@ public partial class RichTextBox
     /// <param name="formatted">The partition in its own brush.</param>
     private void DrawChunkText(DrawingContext drawingContext, RichChunk chunk, FormattedText formatted)
     {
-        var origin = new Point(chunk.X - _horizontalOffset, chunk.Y + ScriptDrop(chunk.Element) - _verticalOffset);
+        var origin = new Point(chunk.X - _horizontalOffset, chunk.Y + ScriptDrop(chunk) - _verticalOffset);
         if (IsTableCellRangeSelected)
         {
             drawingContext.DrawText(IsInSelectedCellWithBrush(chunk) ? Part(chunk, 0, chunk.Text.Length, SelectionTextBrush) : formatted, origin);

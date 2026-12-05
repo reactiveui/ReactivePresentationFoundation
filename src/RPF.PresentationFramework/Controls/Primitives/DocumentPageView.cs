@@ -149,6 +149,7 @@ public class DocumentPageView : FrameworkElement, IServiceProvider, IDisposable
     protected override Size MeasureOverride(Size availableSize)
     {
         ReflowContent(availableSize);
+        (_paginator as FlowDocumentPaginator)?.RefreshTextOptions();
         ConnectPage();
         if (_page is null)
         {

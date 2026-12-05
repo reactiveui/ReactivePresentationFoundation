@@ -136,7 +136,7 @@ public sealed class RichHtmlCodecTests
     [Arguments("<script>alert(1)</script>")]
     [Arguments("<span onclick='alert(1)'>x</span>")]
     [Arguments("<a href='javascript:alert(1)'>x</a>")]
-    [Arguments("<table><tr><td>x</td></tr></table>")]
+    [Arguments("<table border='1'><tr><td>x</td></tr></table>")]
     [Arguments("<span style='position:absolute'>x</span>")]
     [Arguments("<img src='https://example.org/a.png'>")]
     public async Task LoadUnsupportedContentRejects(string html)

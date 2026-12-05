@@ -141,8 +141,20 @@ internal static partial class RichHtmlCodec
             }
         }
 
-        return last is IElement element && (element.LocalName == ParagraphTag || (element.LocalName is DivisionTag or SectionTag && EndsWithParagraph(element)));
+        return last is IElement element && BlockEndsWithParagraph(element);
     }
+
+    /// <summary>Tests whether an HTML block ends with a paragraph.</summary>
+    /// <param name="element">The HTML block.</param>
+    /// <returns>Whether the block is a paragraph, or a container, table or list whose last block ends with one.</returns>
+    private static bool BlockEndsWithParagraph(IElement element) => element.LocalName switch
+    {
+        ParagraphTag => true,
+        DivisionTag or SectionTag or ListItemTag or CellTag => EndsWithParagraph(element),
+        TableTag => TableEndsWithParagraph(element),
+        UnorderedListTag or OrderedListTag => ListEndsWithParagraph(element),
+        _ => false,
+    };
 
     /// <summary>Maps supported inline tags to flow elements.</summary>
     /// <param name = "tag">The HTML tag.</param>
@@ -176,17 +188,33 @@ internal static partial class RichHtmlCodec
         _ => false,
     };
 
-    /// <summary>Finds the last paragraph in document order.</summary>
-    /// <param name = "root">The XAML root.</param>
-    /// <returns>The final paragraph, if any.</returns>
+    /// <summary>Finds the paragraph that ends a fragment, which is the last paragraph of the last block chain through sections, tables and lists.</summary>
+    /// <param name="root">The XAML root.</param>
+    /// <returns>The final paragraph, if the last block is one.</returns>
     private static XElement? LastParagraph(XElement root)
     {
-        XElement? last = null;
-        foreach (var element in root.Descendants())
+        var current = LastBlockChild(root);
+        while (current is not null && current.Name.LocalName != nameof(Paragraph))
         {
-            if (element.Name.LocalName == nameof(Paragraph))
+            current = current.Name.LocalName is nameof(Section) or nameof(Table) or nameof(TableRowGroup) or nameof(TableRow) or nameof(TableCell) or nameof(List) or nameof(ListItem)
+                ? LastBlockChild(current)
+                : null;
+        }
+
+        return current;
+    }
+
+    /// <summary>Finds the last child element that is no column definition.</summary>
+    /// <param name="parent">The XAML element.</param>
+    /// <returns>The last child, or null.</returns>
+    private static XElement? LastBlockChild(XElement parent)
+    {
+        XElement? last = null;
+        foreach (var child in parent.Elements())
+        {
+            if (child.Name.LocalName != TableColumnsName)
             {
-                last = element;
+                last = child;
             }
         }
 
@@ -289,10 +317,9 @@ internal static partial class RichHtmlCodec
         XElement? paragraph = null;
         foreach (var child in source.ChildNodes)
         {
-            if (child is IElement element && element.LocalName is ParagraphTag or DivisionTag or SectionTag)
+            if (TryReadBlockElement(child, target, depth))
             {
                 paragraph = null;
-                target.Add(ReadBlock(element, depth));
                 continue;
             }
 
@@ -309,6 +336,33 @@ internal static partial class RichHtmlCodec
 
             ReadInline(child, paragraph, depth + 1);
         }
+    }
+
+    /// <summary>Reads a child that is a paragraph, a division, a section, a table or a list as a block.</summary>
+    /// <param name = "child">The HTML child.</param>
+    /// <param name = "target">The XAML section that receives the block.</param>
+    /// <param name = "depth">The nesting depth.</param>
+    /// <returns>Whether the child was a block element.</returns>
+    private static bool TryReadBlockElement(INode child, XElement target, int depth)
+    {
+        if (child is not IElement element)
+        {
+            return false;
+        }
+
+        if (element.LocalName is ParagraphTag or DivisionTag or SectionTag)
+        {
+            target.Add(ReadBlock(element, depth));
+            return true;
+        }
+
+        if (!IsStructureTag(element.LocalName))
+        {
+            return false;
+        }
+
+        target.Add(ReadStructure(element, depth));
+        return true;
     }
 
     /// <summary>Copies one supported image dimension.</summary>

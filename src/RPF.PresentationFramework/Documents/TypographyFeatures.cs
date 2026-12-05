@@ -41,8 +41,9 @@ internal static class TypographyFeatures
 
     /// <summary>Compiles the effective typography of an element.</summary>
     /// <param name="element">The element or text element.</param>
+    /// <param name="includeVariants">Whether the font variants of the element, which select subscript and superscript glyphs, are compiled.</param>
     /// <returns>The comma-separated features, or null when they are those of the default typography.</returns>
-    internal static string? Compile(DependencyObject element)
+    internal static string? Compile(DependencyObject element, bool includeVariants = true)
     {
         var builder = new StringBuilder();
         foreach (var (property, tag) in Switches)
@@ -66,7 +67,7 @@ internal static class TypographyFeatures
         Append(builder, GetEastAsianLanguage((FontEastAsianLanguage)element.GetValue(Typography.EastAsianLanguageProperty)!));
         Append(builder, GetFraction((FontFraction)element.GetValue(Typography.FractionProperty)!));
         Append(builder, GetNumerals((FontNumeralAlignment)element.GetValue(Typography.NumeralAlignmentProperty)!, (FontNumeralStyle)element.GetValue(Typography.NumeralStyleProperty)!));
-        Append(builder, GetVariants((FontVariants)element.GetValue(Typography.VariantsProperty)!));
+        Append(builder, includeVariants ? GetVariants((FontVariants)element.GetValue(Typography.VariantsProperty)!) : null);
         Append(builder, GetEastAsianWidths((FontEastAsianWidths)element.GetValue(Typography.EastAsianWidthsProperty)!));
         var features = builder.ToString();
         return string.Equals(features, DefaultFeatures, StringComparison.Ordinal) ? null : features;

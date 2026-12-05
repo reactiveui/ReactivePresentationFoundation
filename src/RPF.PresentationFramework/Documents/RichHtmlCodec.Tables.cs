@@ -37,7 +37,7 @@ internal static partial class RichHtmlCodec
     /// <returns>The HTML table.</returns>
     private static XElement WriteTable(XElement source)
     {
-        var table = new XElement("table", new XAttribute(StyleAttributeName, $"border-collapse:collapse;{PreservedWhiteSpace}"));
+        var table = new XElement(TableTag, new XAttribute(StyleAttributeName, $"border-collapse:collapse;{PreservedWhiteSpace}"));
         if (source.Attribute(nameof(Table.CellSpacing)) is { } spacing)
         {
             table.SetAttributeValue("cellspacing", spacing.Value);
@@ -50,7 +50,7 @@ internal static partial class RichHtmlCodec
                 continue;
             }
 
-            var body = new XElement("tbody");
+            var body = new XElement(TableBodyTag);
             foreach (var row in group.Elements())
             {
                 if (row.Name.LocalName == nameof(TableRow))
@@ -70,7 +70,7 @@ internal static partial class RichHtmlCodec
     /// <returns>The HTML row.</returns>
     private static XElement WriteRow(XElement source)
     {
-        var row = new XElement("tr");
+        var row = new XElement(RowTag);
         foreach (var cell in source.Elements())
         {
             if (cell.Name.LocalName == nameof(TableCell))
@@ -87,7 +87,7 @@ internal static partial class RichHtmlCodec
     /// <returns>The HTML cell.</returns>
     private static XElement WriteCell(XElement source)
     {
-        var cell = new XElement("td");
+        var cell = new XElement(CellTag);
         var style = new StringBuilder(PreservedWhiteSpace);
         foreach (var attribute in source.Attributes())
         {
@@ -113,11 +113,11 @@ internal static partial class RichHtmlCodec
         var name = attribute.Name.LocalName;
         if (name == nameof(TableCell.ColumnSpan))
         {
-            cell.SetAttributeValue("colspan", value);
+            cell.SetAttributeValue(ColumnSpanAttribute, value);
         }
         else if (name == nameof(TableCell.RowSpan))
         {
-            cell.SetAttributeValue("rowspan", value);
+            cell.SetAttributeValue(RowSpanAttribute, value);
         }
         else if (name == nameof(TableCell.BorderThickness))
         {
@@ -137,19 +137,23 @@ internal static partial class RichHtmlCodec
         }
     }
 
-    /// <summary>Converts the comma separated sides of a thickness to CSS lengths in pixels.</summary>
-    /// <param name="value">The thickness, with one, two or four numbers.</param>
+    /// <summary>Converts a thickness to the CSS box shorthand in pixels, which lists top, right, bottom and left.</summary>
+    /// <param name="value">The thickness, as the XAML writer writes it: the left, top, right and bottom sides.</param>
     /// <returns>The CSS lengths.</returns>
     private static string CssLengths(string value)
     {
-        var lengths = new List<string>();
-        foreach (var part in value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-        {
-            lengths.Add($"{double.Parse(part, CultureInfo.InvariantCulture).ToString(CultureInfo.InvariantCulture)}px");
-        }
-
-        return string.Join(' ', lengths);
+        var thickness = (Thickness)new ThicknessConverter().ConvertFromInvariantString(value)!;
+        var top = CssLength(thickness.Top);
+        var right = CssLength(thickness.Right);
+        var bottom = CssLength(thickness.Bottom);
+        var left = CssLength(thickness.Left);
+        return top == right && top == bottom && top == left ? top : string.Create(CultureInfo.InvariantCulture, $"{top} {right} {bottom} {left}");
     }
+
+    /// <summary>Formats a length of a thickness in pixels, where an automatic side counts as zero.</summary>
+    /// <param name="length">The length.</param>
+    /// <returns>The CSS length.</returns>
+    private static string CssLength(double length) => string.Create(CultureInfo.InvariantCulture, $"{(double.IsFinite(length) ? length : 0D):R}px");
 
     /// <summary>Writes a list as an ordered or an unordered HTML list.</summary>
     /// <param name="source">The XAML list.</param>
@@ -159,7 +163,7 @@ internal static partial class RichHtmlCodec
         var marker = source.Attribute(nameof(List.MarkerStyle))?.Value ?? nameof(TextMarkerStyle.Disc);
         var style = Enum.TryParse<TextMarkerStyle>(marker, true, out var parsed) ? parsed : TextMarkerStyle.Disc;
         var ordered = style is >= TextMarkerStyle.LowerRoman and <= TextMarkerStyle.Decimal;
-        var list = new XElement(ordered ? "ol" : "ul", new XAttribute(StyleAttributeName, $"{PreservedWhiteSpace}list-style-type:{CssMarker(style)};"));
+        var list = new XElement(ordered ? OrderedListTag : UnorderedListTag, new XAttribute(StyleAttributeName, $"{PreservedWhiteSpace}list-style-type:{CssMarker(style)};"));
         if (ordered && source.Attribute(nameof(List.StartIndex)) is { } startIndex)
         {
             list.SetAttributeValue("start", startIndex.Value);

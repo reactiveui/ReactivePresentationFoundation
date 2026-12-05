@@ -16,6 +16,7 @@ namespace System.Windows.Documents;
 /// <param name="IsFlexible">Whether columns are flexible.</param>
 /// <param name="LineHeight">The line height of the document.</param>
 /// <param name="FontSize">The font size of the document.</param>
+/// <param name="TextOptions">The text options that the viewer of the document sets.</param>
 internal readonly record struct FlowPageKey(
     double Width,
     double Height,
@@ -28,7 +29,8 @@ internal readonly record struct FlowPageKey(
     double ColumnGap,
     bool IsFlexible,
     double LineHeight,
-    double FontSize)
+    double FontSize,
+    FlowTextOptionsKey TextOptions)
 {
     /// <summary>Reads the properties of a document that decide the size, margin and columns of its pages.</summary>
     /// <param name="document">The document.</param>
@@ -45,5 +47,6 @@ internal readonly record struct FlowPageKey(
         document.ColumnGap,
         document.IsColumnWidthFlexible,
         document.LineHeight,
-        document.FontSize);
+        document.FontSize,
+        FlowTextOptionsKey.Read(document));
 }

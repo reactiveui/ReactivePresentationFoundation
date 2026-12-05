@@ -318,7 +318,7 @@ internal static class RichDocumentFormats
         var length = range.End.Utf16Offset - range.Start.Utf16Offset;
         var xaml = format == DataFormats.Xaml || format == DataFormats.XamlPackage;
         var whole = preserveTextElements && xaml && range.Start.Utf16Offset == 0 && length == document.PlainText.Length;
-        return whole ? document : document.ExtractRange(range.Start.Utf16Offset, length, format != DataFormats.Html);
+        return whole ? document : document.ExtractRange(range.Start.Utf16Offset, length, true);
     }
 
     /// <summary>Parses native plain-text stream lines without normalizing literal carriage returns.</summary>

@@ -21,6 +21,16 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
     /// <summary>The template of the editor that shows a column: its background around the document, without a border, an inset or scroll bars.</summary>
     private static readonly ControlTemplate HostTemplate = CreateHostTemplate();
 
+    /// <summary>The text options that a document inherits from its viewer and that its columns are measured and drawn with.</summary>
+    private static readonly DependencyProperty[] InheritedTextOptions =
+    [
+        TextOptions.TextFormattingModeProperty,
+        NumberSubstitution.CultureSourceProperty,
+        NumberSubstitution.CultureOverrideProperty,
+        NumberSubstitution.SubstitutionProperty,
+        FrameworkContentElement.LanguageProperty,
+    ];
+
     /// <summary>Stores the document that is paginated.</summary>
     private readonly FlowDocument _document;
 

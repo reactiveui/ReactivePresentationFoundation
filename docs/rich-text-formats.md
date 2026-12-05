@@ -81,6 +81,22 @@ offsets) and, without a usable header, the `<!--StartFragment-->` comments. Nest
 Not converted: stylesheets and CSS classes, floats and positioning, image formats other than PNG and JPEG, `colgroup` widths, nested
 inline `display:block`.
 
+The strict reader reads back the tables and lists that the writer writes (`RichHtmlCodec.Structure.cs`): `table` with `tbody`, `tr` and
+`td` (`colspan`, `rowspan`, `border`, padding, spacing and text alignment in the CSS box order top, right, bottom, left), and `ul`/`ol`
+with `li` (marker style, `start`, nesting). The grammar stays strict: a `th`, `thead`, `caption`, other content of a row or a list, an
+unknown attribute or an unsupported style throws. The writer used to write the CSS box lengths of a border or padding in XAML order
+(left, top, right, bottom); it now writes the CSS order, so a document saved with the previous order reads back with the sides turned.
+
+## Copying part of a table or list
+
+A copy whose range starts or ends inside a table or list keeps the structure, as `TextRangeSerialization` does in WPF
+(`FlowDocument.ExtractStructuredRange`). The range is widened to the smallest block that holds it, ignoring tables, row groups, rows,
+lists and block containers as common ancestors, so a range that covers cells of one row copies that row and the cells, and a range
+from one list item into the next copies both items with the list. Rows and items that the range does not touch are left out. A table
+whose rows are all cut away and a list without items disappear. Block UI containers are not copied by this path. When the widened range
+holds no table or list, the copy is the flat run of paragraphs as before. `RichDocumentFormats.ExtractFragment` passes this mode to every
+format that is copied (HTML, RTF, XAML and the XAML package).
+
 ## Paste order
 
 `ApplicationCommands.Paste` and `EditingCommands.PasteFormat` of `RichTextBox` follow `TextEditorCopyPaste.PasteContentData`: the formats

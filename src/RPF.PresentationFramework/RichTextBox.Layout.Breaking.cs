@@ -316,11 +316,13 @@ public partial class RichTextBox
             }
 
             var size = MeasureGlyph(HyphenText, element, face, _width);
+            var options = OptionsFor(element);
             var foreground = TextEffectRenderSupport.ResolveForeground(element.Foreground, effects);
-            RichChunk chunk = new(HyphenText, _x, _y, size.Width, _lineHeight, element, face, origin.SymbolStart + position, effects, ScriptFontSize(element), foreground)
+            var fontSize = options.ScriptFontSize(HyphenText, element.FontSize, face);
+            RichChunk chunk = new(HyphenText, _x, _y, size.Width, _lineHeight, element, face, origin.SymbolStart + position, effects, fontSize, foreground)
             {
                 TextStart = origin.Start + position,
-                Options = OptionsFor(element),
+                Options = options,
             };
             _chunks.Add(chunk);
             _x += size.Width;

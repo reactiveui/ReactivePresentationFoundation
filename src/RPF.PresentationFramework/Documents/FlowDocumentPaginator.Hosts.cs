@@ -12,9 +12,52 @@ internal sealed partial class FlowDocumentPaginator
     internal static RichTextBox CreateDocumentHost(FlowDocument document)
     {
         var copy = document.Clone();
+        CopyInheritedTextOptions(document, copy);
         ReplaceElements(copy.Blocks);
         return CreateHost(copy);
     }
+
+    /// <summary>Reads a text option of a document: the value of the document, which is the value of the viewer that holds it when the document sets none itself.</summary>
+    /// <param name="document">The document.</param>
+    /// <param name="property">The text option.</param>
+    /// <returns>The value.</returns>
+    internal static object? ReadTextOption(FlowDocument document, DependencyProperty property) => FindTextOptionHolder(document, property).GetValue(property);
+
+    /// <summary>Checks whether a property is one of the text options that a viewer passes to the text of its pages.</summary>
+    /// <param name="property">The property.</param>
+    /// <returns>Whether the property is a text option.</returns>
+    internal static bool IsTextOption(DependencyProperty property) => Array.IndexOf(InheritedTextOptions, property) >= 0;
+
+    /// <summary>Reports the pages as changed when the text options of the document are not those that the pages were made with.</summary>
+    internal void RefreshTextOptions()
+    {
+        if (_paginatedRevision >= 0 && _paginatedKey.TextOptions != FlowTextOptionsKey.Read(_document))
+        {
+            OnPagesChanged(new(0, int.MaxValue));
+        }
+    }
+
+    /// <summary>Gives a copy of a document the metrics mode, number substitution and language that the document inherits from its viewer, which a copy without a parent cannot inherit.</summary>
+    /// <param name="source">The document of the viewer.</param>
+    /// <param name="copy">Its copy, which keeps the values that the document set on itself.</param>
+    private static void CopyInheritedTextOptions(FlowDocument source, FlowDocument copy)
+    {
+        foreach (var property in InheritedTextOptions)
+        {
+            var holder = FindTextOptionHolder(source, property);
+            if (!copy.HasLocalValue(property) && DependencyPropertyHelper.GetValueSource(holder, property).BaseValueSource != BaseValueSource.Default)
+            {
+                copy.SetValue(property, holder.GetValue(property));
+            }
+        }
+    }
+
+    /// <summary>Finds the element whose value of a text option the text of a document uses.</summary>
+    /// <param name="document">The document.</param>
+    /// <param name="property">The text option.</param>
+    /// <returns>The document when it sets the option itself or has no owner, otherwise the owner.</returns>
+    private static DependencyObject FindTextOptionHolder(FlowDocument document, DependencyProperty property) =>
+        !document.HasLocalValue(property) && document.Parent is { } owner ? owner : document;
 
     /// <summary>Replaces the user interface elements of block containers by stand-ins.</summary>
     /// <param name="blocks">The blocks.</param>

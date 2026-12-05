@@ -434,7 +434,7 @@ public partial class RichTextBox
             var pushes = 0;
             try
             {
-                var lineOrigin = new TranslateTransform(chunk.LineOriginX - _horizontalOffset, chunk.Y + ScriptDrop(chunk.Element) - _verticalOffset);
+                var lineOrigin = new TranslateTransform(chunk.LineOriginX - _horizontalOffset, chunk.Y + ScriptDrop(chunk) - _verticalOffset);
                 TextEffectRenderSupport.PushResource(drawingContext, lineOrigin, null, ref pushes);
                 if (!isCurrent() || !TextEffectRenderSupport.DrawText(drawingContext, formatted, chunk.Effects, new(chunk.X - chunk.LineOriginX, 0), isCurrent))
                 {
