@@ -398,6 +398,7 @@ public sealed partial class RuntimeRegistrationGenerator
         var readerOnly = FindReaderOnlyTypes(compilation);
         var retainedValues = ExcludeReaderOnlyTypes(values, readerOnly);
         var retainedEnumValues = ExcludeReaderOnlyTypes(enumValues, readerOnly);
+        var reflectionValues = TakeReflectionMetadataTypes(compilation, retainedValues);
         var valueNames = CollectStaticMemberRegistrations(context, compilation, retainedValues.ToImmutable(), "RPF.XamlValueSerializerRegistry.RegisterValueType(typeof(T))");
         var enumValueNames = CollectStaticMemberRegistrations(context, compilation, retainedEnumValues.ToImmutable(), "RPF.XamlValueSerializerRegistry.RegisterValueType(typeof(T))");
         ReportEnumSerializerLimitations(context, retainedEnumValues);
@@ -405,7 +406,12 @@ public sealed partial class RuntimeRegistrationGenerator
         var converterContract = FindStandaloneConverterRegistrationContract(compilation);
         var converterNames = converterContract is null ? [] : CollectStaticMemberRegistrations(context, compilation, converters.ToImmutable(), $"{converterContract}<T>.RegisterConverter()");
         var enumNames = converterContract is null ? [] : CollectStaticMemberRegistrations(context, compilation, enumConverters.ToImmutable(), $"{converterContract}<T>.RegisterConverter()");
-        if (valueNames.Count == 0 && enumValueNames.Count == 0 && serializerNames.Count == 0 && converterNames.Count == 0 && enumNames.Count == 0)
+        var readerNames = CollectStaticMemberRegistrations(
+            context,
+            compilation,
+            reflectionValues.ToImmutable(),
+            "RPF.XamlValueSerializerRegistry.RegisterValueTypeAttributeReader(typeof(T), reader)");
+        if (AllEmpty(valueNames, enumValueNames, serializerNames, converterNames, enumNames, readerNames))
         {
             return;
         }
@@ -421,6 +427,7 @@ public sealed partial class RuntimeRegistrationGenerator
             .Append("        if (!global::RPF.XamlValueSerializerRegistry.ReflectionFallbackEnabled)\n")
             .Append("        {\n");
         AppendSerializerRegistrations(source, ValueRegistrationName, valueNames);
+        AppendAttributeReaderRegistrations(source, readerNames, BuildAttributeReaders(reflectionValues));
         AppendSerializerRegistrations(source, SerializerRegistrationName, serializerNames);
         AppendEnumValueRegistrations(source, enumValueNames);
         _ = source.Append("        }\n");

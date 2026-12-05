@@ -1231,6 +1231,12 @@ public sealed partial class RuntimeRegistrationGenerator : IIncrementalGenerator
             return;
         }
 
+        if (!initializer && HasAnnotatedMemberRequirements(type))
+        {
+            context.ReportDiagnostic(Diagnostic.Create(ExplicitRegistrationRequired, resolution.Location, type.ToDisplayString(), "RPF.RuntimeTypeRegistration<T>.RegisterConverter()"));
+            return;
+        }
+
         var method = initializer ? "RPF.RuntimeTypeRegistry.RegisterInitializer(typeof(T))" : "RPF.RuntimeTypeRegistration<T>.RegisterConverter()";
         var name = RuntimeTypeName(type);
         var resolved = ResolveRegistration(context, compilation, type, resolution.ResolvedType, resolution.Location, method);

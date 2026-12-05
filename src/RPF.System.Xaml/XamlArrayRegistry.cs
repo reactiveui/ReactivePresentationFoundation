@@ -34,7 +34,7 @@ public static class XamlArrayRegistry
     {
         // Match the writer's original null dereference before consulting the registry.
         _ = type.GetType();
-        if (DynamicCodeFallbackEnabled)
+        if (RuntimeFeature.IsDynamicCodeSupported && DynamicCodeFallbackEnabled)
         {
             return type.MakeArrayType();
         }

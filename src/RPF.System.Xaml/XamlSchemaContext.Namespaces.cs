@@ -2,7 +2,9 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Windows.Markup;
 
@@ -320,7 +322,7 @@ public partial class XamlSchemaContext
                 return null;
             }
 
-            type = RPF.XamlSchemaTypeRegistry.DynamicCodeFallbackEnabled
+            type = RuntimeFeature.IsDynamicCodeSupported && RPF.XamlSchemaTypeRegistry.DynamicCodeFallbackEnabled
                 ? MakeArrayWithReflection(type, rank)
                 : RPF.XamlSchemaTypeRegistry.MakeArray(type, rank);
         }
@@ -332,6 +334,7 @@ public partial class XamlSchemaContext
     /// <param name="type">The array element type.</param>
     /// <param name="rank">The rank, where one means a vector and minus one means a rank-one non-vector.</param>
     /// <returns>The constructed array type.</returns>
+    [RequiresDynamicCode("Constructing an array type at run time needs code that Native AOT may not have generated.")]
     private static Type MakeArrayWithReflection(Type type, int rank) => rank switch
     {
         -1 => type.MakeArrayType(1),
@@ -412,15 +415,17 @@ public partial class XamlSchemaContext
         Type type = FindClrType(assembly, clrNamespace, lookupName);
         type ??= extensionFallback && arguments.Length == 0 ? GetLanguageFallback(assembly, clrNamespace, name) : null;
 
-        if (type is null || arguments.Length == 0)
-        {
-            return type;
-        }
+        return type is null || arguments.Length == 0 ? type : CloseGeneric(type, arguments);
+    }
 
-        return RPF.XamlSchemaTypeRegistry.DynamicCodeFallbackEnabled
+    /// <summary>Closes a generic type definition with reflection when dynamic code is available, otherwise through the registry.</summary>
+    /// <param name="type">The open generic type.</param>
+    /// <param name="arguments">The generic arguments.</param>
+    /// <returns>The closed type.</returns>
+    private static Type CloseGeneric(Type type, Type[] arguments) =>
+        RuntimeFeature.IsDynamicCodeSupported && RPF.XamlSchemaTypeRegistry.DynamicCodeFallbackEnabled
             ? type.MakeGenericType(arguments)
             : RPF.XamlSchemaTypeRegistry.CloseGeneric(type, arguments);
-    }
 
     /// <summary>Finds a CLR type through reflection or a complete registered namespace manifest.</summary>
     /// <param name="assembly">The declaring assembly.</param>

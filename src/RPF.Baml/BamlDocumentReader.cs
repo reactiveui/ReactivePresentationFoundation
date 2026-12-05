@@ -1,10 +1,12 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Diagnostics.CodeAnalysis;
 
 namespace RPF.Baml;
 
 /// <summary>Reads bounded Microsoft BAML component records.</summary>
+[RequiresUnreferencedCode("BAML records name types, members and converters by string, so the application must keep what the markup uses.")]
 internal sealed partial class BamlDocumentReader
 {
     /// <summary>Provides SignatureByteLength behavior.</summary>

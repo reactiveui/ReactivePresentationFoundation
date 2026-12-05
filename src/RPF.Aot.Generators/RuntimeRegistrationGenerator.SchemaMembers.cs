@@ -91,14 +91,19 @@ public sealed partial class RuntimeRegistrationGenerator
             return;
         }
 
+        var memberless = CollectStaticMemberRegistrations(
+            context,
+            compilation,
+            ExtractReflectionMetadataTypes(registry, MemberlessRegistrationName, ref candidates),
+            "RPF.XamlSchemaMemberRegistry.RegisterMemberless(typeof(T))");
         var registrations = CollectStaticMemberRegistrations(context, compilation, candidates, "RPF.XamlSchemaMemberRegistry.Register(typeof(T))");
         var handlers = CollectHandlerRegistrations(context, compilation, registry, candidates.AddRange(constructors));
-        if (registrations.Count == 0 && handlers.Count == 0)
+        if (AllEmpty(registrations, handlers, memberless))
         {
             return;
         }
 
-        EmitSchemaMemberRegistrations(context, compilation, registrations, handlers);
+        EmitSchemaMemberRegistrations(context, compilation, registrations, handlers, memberless);
     }
 
     /// <summary>Emits the guarded module initializer.</summary>
@@ -106,11 +111,13 @@ public sealed partial class RuntimeRegistrationGenerator
     /// <param name="compilation">The consumer compilation.</param>
     /// <param name="registrations">The schema member owners.</param>
     /// <param name="handlers">The handler owners.</param>
+    /// <param name="memberless">The reflection types recorded without members.</param>
     private static void EmitSchemaMemberRegistrations(
         in SourceProductionContext context,
         Compilation compilation,
         System.Collections.Generic.List<string> registrations,
-        System.Collections.Generic.List<string> handlers)
+        System.Collections.Generic.List<string> handlers,
+        System.Collections.Generic.List<string> memberless)
     {
         var className = new StringBuilder("RpfGeneratedSchemaMemberRegistrations");
         while (HasGlobalMember(compilation, className.ToString()))
@@ -129,6 +136,11 @@ public sealed partial class RuntimeRegistrationGenerator
         foreach (var type in handlers)
         {
             _ = source.Append("            global::RPF.XamlSchemaMemberRegistry.RegisterHandlerType(typeof(").Append(type).Append("));\n");
+        }
+
+        foreach (var type in memberless)
+        {
+            _ = source.Append("            global::RPF.XamlSchemaMemberRegistry.RegisterMemberless(typeof(").Append(type).Append("));\n");
         }
 
         _ = source.Append("        }\n    }\n}\n");

@@ -1,12 +1,16 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Diagnostics.CodeAnalysis;
 
 namespace RPF.Baml;
 
 /// <summary>Loads the supported Microsoft SDK BAML component records.</summary>
 public sealed class BamlComponentLoader : ICompiledComponentLoader, ICompiledRootLoader
 {
+    /// <summary>The reason BAML loading is not trim safe.</summary>
+    private const string Reflection = "BAML records name types, members and converters by string, so the application must keep what the markup uses.";
+
     /// <summary>Creates the root of a compiled resource and fills it from the resource.</summary>
     /// <param name="stream">The compiled markup stream, which is not closed.</param>
     /// <param name="baseUri">The URI of the resource, which becomes the base URI of the root.</param>
@@ -16,6 +20,7 @@ public sealed class BamlComponentLoader : ICompiledComponentLoader, ICompiledRoo
     /// The type of the root, and every type that the markup names, must be available to the application.
     /// A Native AOT application keeps them with the usual trimming roots, as it does for any activated type.
     /// </remarks>
+    [RequiresUnreferencedCode(Reflection)]
     public object LoadRoot(Stream stream, Uri baseUri, System.Reflection.Assembly? resourceAssembly)
     {
         ArgumentNullException.ThrowIfNull(stream);
@@ -34,6 +39,7 @@ public sealed class BamlComponentLoader : ICompiledComponentLoader, ICompiledRoo
     /// <summary>Populates an existing generated component from its assembly resources.</summary>
     /// <param name="component">The generated component.</param>
     /// <param name="resourceLocator">The compiled component URI.</param>
+    [RequiresUnreferencedCode(Reflection)]
     public void LoadComponent(object component, Uri resourceLocator)
     {
         ArgumentNullException.ThrowIfNull(component);
@@ -68,6 +74,7 @@ public sealed class BamlComponentLoader : ICompiledComponentLoader, ICompiledRoo
     /// <summary>Populates an existing root from a bounded BAML stream.</summary>
     /// <param name="component">The existing root.</param>
     /// <param name="stream">The compiled markup stream.</param>
+    [RequiresUnreferencedCode(Reflection)]
     public void Load(object component, Stream stream)
     {
         ArgumentNullException.ThrowIfNull(component);
@@ -81,6 +88,7 @@ public sealed class BamlComponentLoader : ICompiledComponentLoader, ICompiledRoo
     /// <param name="baseUri">The URI of the resource.</param>
     /// <param name="resourceAssembly">The assembly that holds the resource.</param>
     /// <returns>The root.</returns>
+    [RequiresUnreferencedCode(Reflection)]
     private static object LoadSeekableRoot(Stream source, Uri baseUri, System.Reflection.Assembly? resourceAssembly)
     {
         var start = source.Position;

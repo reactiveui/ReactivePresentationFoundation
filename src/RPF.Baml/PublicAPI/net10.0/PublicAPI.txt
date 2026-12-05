@@ -3,7 +3,10 @@ namespace RPF.Baml;
 public sealed class BamlComponentLoader : RPF.Presentation.ICompiledComponentLoader, RPF.Presentation.ICompiledRootLoader
 {
     public BamlComponentLoader() { }
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("BAML records name types, members and converters by string, so the application must keep what the markup uses.")]
     public void Load(object component, System.IO.Stream stream) { }
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("BAML records name types, members and converters by string, so the application must keep what the markup uses.")]
     public void LoadComponent(object component, System.Uri resourceLocator) { }
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("BAML records name types, members and converters by string, so the application must keep what the markup uses.")]
     public object LoadRoot(System.IO.Stream stream, System.Uri baseUri, System.Reflection.Assembly? resourceAssembly) { }
 }

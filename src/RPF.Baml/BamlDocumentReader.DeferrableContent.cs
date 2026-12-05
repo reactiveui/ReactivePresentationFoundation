@@ -345,12 +345,6 @@ internal sealed partial class BamlDocumentReader
         BrushConverterId, BooleanConverterId, BoolIListConverterId,
     ];
 
-    /// <summary>Preserves the component identity for the built-in compiled writer factory.</summary>
-    /// <param name="writer">The independently constructed resource writer.</param>
-    /// <param name="root">The original component root.</param>
-    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "SetRootObjectContext")]
-    private static extern void SetCompiledRoot(XamlObjectWriter writer, object root);
-
     /// <summary>Connects to the internal framework bridge using statically rooted framework types.</summary>
     /// <param name="target">The framework type declaring the static bridge method.</param>
     /// <param name="localAssembly">The component assembly.</param>
@@ -1453,7 +1447,7 @@ internal sealed partial class BamlDocumentReader
             var parser = _snapshot.CreateFragmentReader(stream);
             var keys = parser.ReadDeferredKeys(stream.Length, _schema, lineState ?? new());
             var length = stream.Length - stream.Position;
-            ValidateDeferredOffsets(keys, length, validateUniqueKeys: false, allowIndependentOffsets: true);
+            BamlDeferredOffsets.Validate(keys, length, validateUniqueKeys: false, allowIndependentOffsets: true);
             var bytes = parser._reader.ReadBytes(checked((int)length));
             List<(object Key, bool Shared, byte[] Bytes, int Offset)> sections = [];
             foreach (var key in keys)
@@ -1483,7 +1477,7 @@ internal sealed partial class BamlDocumentReader
         public XamlObjectWriter GetXamlObjectWriter(XamlObjectWriterSettings settings)
         {
             var writer = new XamlObjectWriter(schema, settings);
-            SetCompiledRoot(writer, root);
+            BamlCompiledRoot.Set(writer, root);
             foreach (var entry in namespaces)
             {
                 if (settings is not null || entry.Value.StartsWith("clr-namespace:", StringComparison.Ordinal))

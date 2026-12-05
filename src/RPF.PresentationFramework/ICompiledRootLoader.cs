@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Reflection;
 
@@ -19,5 +20,6 @@ public interface ICompiledRootLoader
     /// <param name="baseUri">The URI of the resource, which becomes the base URI of the root.</param>
     /// <param name="resourceAssembly">The assembly that holds the resource, in which the types of the local namespaces are looked up.</param>
     /// <returns>The root object.</returns>
+    [RequiresUnreferencedCode("Compiled markup names types, members and converters by string, so the application must keep what the markup uses.")]
     object LoadRoot(Stream stream, Uri baseUri, Assembly? resourceAssembly);
 }

@@ -247,3 +247,25 @@ registration; they do not establish full dependency-property or XAML Native AOT 
 They also do not execute the complete BindingExpression conversion pipeline under Native AOT. Windows/Linux native
 tests verify converter discovery and preserved Parse metadata directly; separate ordinary JIT tests verify dynamic
 TypeDescriptor compatibility. Full document/XAML AOT validation remains separate and must not be inferred from these tests.
+
+## Reflection types and annotated types
+
+The generator never registers `System.Type`, the other reflection types of the base class library (types derived from
+`MemberInfo`, `Assembly`, `Module` and `ParameterInfo`), or a value type whose public constructors or methods carry
+`DynamicallyAccessedMembers` annotations (such as `DependencyProperty`) through a registry method that keeps all members of
+the type, because that would keep every annotated member and the Native AOT analyzer reports each of them. A value
+type of this kind is registered with `XamlValueSerializerRegistry.RegisterValueTypeAttributeReader(typeof(T), reader)`. The
+reader returns `AttributeCollection.Empty`, or, when the type or a base class declares `TypeConverterAttribute` or
+`ValueSerializerAttribute` with a string or type argument, a collection holding exactly those attributes, so the
+registered-only serializer lookup finds the same answer as the descriptor path. A schema owner of this kind is
+recorded with `XamlSchemaMemberRegistry.RegisterMemberless(typeof(T))`: registered-only schema discovery then reports no
+constructors, properties, events or methods for the type. An earlier or later `Register(typeof(T))` for the same type takes
+precedence. A paired registry without these methods keeps the earlier registration.
+
+The generator also leaves out the typed converter registration `RuntimeTypeRegistration<T>.RegisterConverter()` for a type
+whose public constructors or methods carry `DynamicallyAccessedMembers` annotations, such as `DependencyProperty`: the typed
+registration keeps all public methods, and the analyzer reports each annotated method as reached by reflection (`IL2111`).
+The generator reports the informational diagnostic `RPFAOT001` for such a type; an application that needs registered-only
+conversion of it registers it explicitly.
+
+Verified on Linux. Not verified on Windows or macOS.

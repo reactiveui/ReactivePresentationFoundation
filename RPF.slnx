@@ -78,6 +78,7 @@
     <Project Path="tests/RPF.Wpf.Skia.Tests/RPF.Wpf.Skia.Tests.csproj" />
     <Project Path="samples/OperationsDashboard/OperationsDashboard.DataService/OperationsDashboard.DataService.csproj" />
     <Project Path="tests/RPF.App.Smoke.Tests/RPF.App.Smoke.Tests.csproj" />
+    <Project Path="tests/RPF.Aot.Generators.Tests/RPF.Aot.Generators.Tests.csproj" />
     <Project Path="tests/RPF.Baml.Tests/RPF.Baml.Tests.csproj" />
     <Project Path="tests/RPF.Browser.Servo.Tests/RPF.Browser.Servo.Tests.csproj" />
     <Project Path="tests/RPF.Core.Tests/RPF.Core.Tests.csproj" />

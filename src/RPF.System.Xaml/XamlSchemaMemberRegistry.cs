@@ -25,6 +25,9 @@ public static class XamlSchemaMemberRegistry
     /// <summary>Retains the broader method metadata required by the CLR delegate binder.</summary>
     private static readonly ConditionalWeakTable<Type, HandlerRegistration> HandlerTypes = new();
 
+    /// <summary>Records types whose schema members are not enumerated, without preserving any metadata.</summary>
+    private static readonly ConditionalWeakTable<Type, object> MemberlessTypes = new();
+
     /// <summary>Gets whether unrestricted schema member reflection is enabled.</summary>
     [FeatureSwitchDefinition("RPF.XamlSchemaMemberReflectionFallbackEnabled")]
     [FeatureGuard(typeof(RequiresUnreferencedCodeAttribute))]
@@ -53,6 +56,15 @@ public static class XamlSchemaMemberRegistry
         _ = HandlerTypes.TryAdd(type, new(type));
     }
 
+    /// <summary>Records a type that has no schema members to enumerate, so that registered-only discovery returns none for it.</summary>
+    /// <param name="type">The CLR type, normally a reflection type of the base class library such as <see cref="Type"/>.</param>
+    /// <remarks>This keeps no member metadata. A later or earlier <see cref="Register"/> call for the same type takes precedence.</remarks>
+    public static void RegisterMemberless(Type type)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        _ = MemberlessTypes.TryAdd(type, new());
+    }
+
     /// <summary>Creates a markup extension handler using the CLR delegate binder.</summary>
     /// <param name="type">The exact handler owner type.</param>
     /// <param name="name">The handler method name.</param>
@@ -75,24 +87,42 @@ public static class XamlSchemaMemberRegistry
     /// <param name="type">The inspected type.</param>
     /// <param name="flags">The schema binding flags.</param>
     /// <returns>The matching constructors.</returns>
-    internal static ConstructorInfo[] GetConstructors(Type type, BindingFlags flags) => ReflectionFallbackEnabled
-        ? GetConstructorsWithReflection(type, flags)
-        : GetRegisteredType(type).GetConstructors(flags);
+    internal static ConstructorInfo[] GetConstructors(Type type, BindingFlags flags)
+    {
+        if (ReflectionFallbackEnabled)
+        {
+            return GetConstructorsWithReflection(type, flags);
+        }
+
+        return IsMemberless(type) ? [] : GetRegisteredType(type).GetConstructors(flags);
+    }
 
     /// <summary>Enumerates public constructors using the parameterless reflection overload.</summary>
     /// <param name="type">The inspected type.</param>
     /// <returns>The public constructors.</returns>
-    internal static ConstructorInfo[] GetPublicConstructors(Type type) => ReflectionFallbackEnabled
-        ? GetPublicConstructorsWithReflection(type)
-        : GetRegisteredType(type).GetConstructors();
+    internal static ConstructorInfo[] GetPublicConstructors(Type type)
+    {
+        if (ReflectionFallbackEnabled)
+        {
+            return GetPublicConstructorsWithReflection(type);
+        }
+
+        return IsMemberless(type) ? [] : GetRegisteredType(type).GetConstructors();
+    }
 
     /// <summary>Finds a parameterless constructor with the caller's binding flags.</summary>
     /// <param name="type">The inspected type.</param>
     /// <param name="flags">The binding flags.</param>
     /// <returns>The matching constructor, if any.</returns>
-    internal static ConstructorInfo? GetParameterlessConstructor(Type type, BindingFlags flags) => ReflectionFallbackEnabled
-        ? GetParameterlessConstructorWithReflection(type, flags)
-        : GetRegisteredType(type).GetConstructor(flags, null, Type.EmptyTypes, null);
+    internal static ConstructorInfo? GetParameterlessConstructor(Type type, BindingFlags flags)
+    {
+        if (ReflectionFallbackEnabled)
+        {
+            return GetParameterlessConstructorWithReflection(type, flags);
+        }
+
+        return IsMemberless(type) ? null : GetRegisteredType(type).GetConstructor(flags, null, Type.EmptyTypes, null);
+    }
 
     /// <summary>Creates an instance using the standard reflection binder.</summary>
     /// <param name="type">The type to construct.</param>
@@ -106,34 +136,58 @@ public static class XamlSchemaMemberRegistry
     /// <param name="type">The inspected type.</param>
     /// <param name="flags">The schema binding flags.</param>
     /// <returns>The matching properties.</returns>
-    internal static PropertyInfo[] GetProperties(Type type, BindingFlags flags) => ReflectionFallbackEnabled
-        ? GetPropertiesWithReflection(type, flags)
-        : GetRegisteredType(type).GetProperties(flags);
+    internal static PropertyInfo[] GetProperties(Type type, BindingFlags flags)
+    {
+        if (ReflectionFallbackEnabled)
+        {
+            return GetPropertiesWithReflection(type, flags);
+        }
+
+        return IsMemberless(type) ? [] : GetRegisteredType(type).GetProperties(flags);
+    }
 
     /// <summary>Enumerates events with the schema's original flags.</summary>
     /// <param name="type">The inspected type.</param>
     /// <param name="flags">The schema binding flags.</param>
     /// <returns>The matching events.</returns>
-    internal static EventInfo[] GetEvents(Type type, BindingFlags flags) => ReflectionFallbackEnabled
-        ? GetEventsWithReflection(type, flags)
-        : GetRegisteredType(type).GetEvents(flags);
+    internal static EventInfo[] GetEvents(Type type, BindingFlags flags)
+    {
+        if (ReflectionFallbackEnabled)
+        {
+            return GetEventsWithReflection(type, flags);
+        }
+
+        return IsMemberless(type) ? [] : GetRegisteredType(type).GetEvents(flags);
+    }
 
     /// <summary>Enumerates methods with the schema's original flags.</summary>
     /// <param name="type">The inspected type.</param>
     /// <param name="flags">The schema binding flags.</param>
     /// <returns>The matching methods.</returns>
-    internal static MethodInfo[] GetMethods(Type type, BindingFlags flags) => ReflectionFallbackEnabled
-        ? GetMethodsWithReflection(type, flags)
-        : GetRegisteredType(type).GetMethods(flags);
+    internal static MethodInfo[] GetMethods(Type type, BindingFlags flags)
+    {
+        if (ReflectionFallbackEnabled)
+        {
+            return GetMethodsWithReflection(type, flags);
+        }
+
+        return IsMemberless(type) ? [] : GetRegisteredType(type).GetMethods(flags);
+    }
 
     /// <summary>Finds a parameterless method using the writer's original reflection overload.</summary>
     /// <param name="type">The inspected factory owner.</param>
     /// <param name="name">The factory method name.</param>
     /// <param name="flags">The writer's binding flags.</param>
     /// <returns>The matching method, if any.</returns>
-    internal static MethodInfo? GetParameterlessMethod(Type type, string name, BindingFlags flags) => ReflectionFallbackEnabled
-        ? GetParameterlessMethodWithReflection(type, name, flags)
-        : GetRegisteredType(type).GetMethod(name, flags, null, Type.EmptyTypes, null);
+    internal static MethodInfo? GetParameterlessMethod(Type type, string name, BindingFlags flags)
+    {
+        if (ReflectionFallbackEnabled)
+        {
+            return GetParameterlessMethodWithReflection(type, name, flags);
+        }
+
+        return IsMemberless(type) ? null : GetRegisteredType(type).GetMethod(name, flags, null, Type.EmptyTypes, null);
+    }
 
     /// <summary>Enumerates named methods using the writer's original reflection overload.</summary>
     /// <param name="type">The inspected factory owner.</param>
@@ -152,10 +206,20 @@ public static class XamlSchemaMemberRegistry
     private static MemberInfo[] GetRegisteredNamedMethods(Type type, string name, BindingFlags flags)
     {
         ArgumentNullException.ThrowIfNull(name);
+        if (IsMemberless(type))
+        {
+            return [];
+        }
+
         var comparison = (flags & BindingFlags.IgnoreCase) == 0 ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
         var methods = Array.FindAll(GetRegisteredType(type).GetMethods(flags), method => string.Equals(method.Name, name, comparison));
         return Array.ConvertAll(methods, static method => (MemberInfo)method);
     }
+
+    /// <summary>Checks whether a type was recorded without members and was not also registered with them.</summary>
+    /// <param name="type">The inspected type.</param>
+    /// <returns>Whether discovery reports no members for the type.</returns>
+    private static bool IsMemberless(Type type) => MemberlessTypes.TryGetValue(type, out _) && !Types.TryGetValue(type, out _);
 
     /// <summary>Retrieves preserved handler metadata for an exact registered type.</summary>
     /// <param name="type">The handler owner type.</param>

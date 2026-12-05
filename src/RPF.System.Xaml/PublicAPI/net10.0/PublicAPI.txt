@@ -63,6 +63,7 @@ namespace RPF
         public static bool ReflectionFallbackEnabled { get; }
         public static void Register(System.Type type) { }
         public static void RegisterHandlerType(System.Type type) { }
+        public static void RegisterMemberless(System.Type type) { }
     }
     public static class XamlSchemaTypeRegistration<T>
     {

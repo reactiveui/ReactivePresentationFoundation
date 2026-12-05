@@ -32,49 +32,6 @@ internal sealed partial class BamlDocumentReader
     /// <summary>One or more named static members have been written.</summary>
     private const int StaticKeyNamed = 4;
 
-    /// <summary>Rejects overlapping, missing, and out-of-range serialized value positions.</summary>
-    /// <param name="keys">The hoisted key table.</param>
-    /// <param name="length">The length of the serialized value section.</param>
-    /// <param name="validateUniqueKeys">Whether legacy parsing validates key uniqueness before consumer insertion.</param>
-    /// <param name="allowIndependentOffsets">Whether each value position is validated independently.</param>
-    private static void ValidateDeferredOffsets(List<DeferredKey> keys, long length, bool validateUniqueKeys = true, bool allowIndependentOffsets = false)
-    {
-        if (keys.Count == 0 && length != 0)
-        {
-            throw new InvalidDataException("BAML deferred values have no dictionary keys.");
-        }
-
-        var previous = -1;
-        HashSet<object> uniqueKeys = [];
-        foreach (var key in keys)
-        {
-            if (!IsValidDeferredOffset(key.Offset, previous, length, allowIndependentOffsets))
-            {
-                throw new InvalidDataException("BAML deferred value positions must describe ordered, bounded value trees.");
-            }
-
-            if (validateUniqueKeys && !uniqueKeys.Add(key.Key))
-            {
-                throw new InvalidDataException("BAML deferred content contains duplicate dictionary keys.");
-            }
-
-            previous = key.Offset;
-        }
-    }
-
-    /// <summary>Checks a single serialized value position in key-table order.</summary>
-    /// <param name="offset">The current value position.</param>
-    /// <param name="previous">The preceding value position, or -1 for the first key.</param>
-    /// <param name="length">The length of the serialized value section.</param>
-    /// <param name="allowIndependentOffsets">Whether each value position is validated independently.</param>
-    /// <returns>Whether the position is valid for the selected reader path.</returns>
-    private static bool IsValidDeferredOffset(int offset, int previous, long length, bool allowIndependentOffsets)
-    {
-        return allowIndependentOffsets
-            ? offset >= 0 && offset <= length
-            : offset > previous && offset < length && (previous != -1 || offset == 0);
-    }
-
     /// <summary>Checks whether a static key body can end at its current parsing stage.</summary>
     /// <param name="record">The serialized record kind.</param>
     /// <param name="stage">The current key parsing stage.</param>
@@ -129,7 +86,7 @@ internal sealed partial class BamlDocumentReader
         _reader.BaseStream.Position = start;
         var keys = ReadDeferredKeys(end);
         var valuesStart = _reader.BaseStream.Position;
-        ValidateDeferredOffsets(keys, end - valuesStart);
+        BamlDeferredOffsets.Validate(keys, end - valuesStart);
         var values = _reader.ReadBytes((int)(end - valuesStart));
         for (var index = 0; index < keys.Count; index++)
         {
@@ -765,5 +722,5 @@ internal sealed partial class BamlDocumentReader
     /// <param name="Key">The dictionary key.</param>
     /// <param name="Offset">The offset from the start of the value section.</param>
     /// <param name="Shared">Whether successful lookup may cache the constructed value.</param>
-    private sealed record DeferredKey(object Key, int Offset, bool Shared);
+    internal sealed record DeferredKey(object Key, int Offset, bool Shared);
 }

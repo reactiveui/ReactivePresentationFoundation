@@ -421,10 +421,12 @@ namespace RPF.Presentation
     }
     public interface ICompiledComponentLoader
     {
+        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Compiled markup names types, members and converters by string, so the application must keep what the markup uses.")]
         void LoadComponent(object component, System.Uri resourceLocator) { }
     }
     public interface ICompiledRootLoader
     {
+        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Compiled markup names types, members and converters by string, so the application must keep what the markup uses.")]
         object LoadRoot(System.IO.Stream stream, System.Uri baseUri, System.Reflection.Assembly? resourceAssembly) { }
     }
     public interface ICursorWindowHost
