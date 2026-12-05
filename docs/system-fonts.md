@@ -86,6 +86,8 @@ Coverage is checked for the requested character, not the first character of the 
 
 `Typeface.TryGetGlyphTypeface` for a family that does not exist does not throw and returns false, exactly as WPF does: the typeface resolves to the composite family, whose typefaces carry fixed metrics (`XHeight` 0.3, `CapsHeight` 0.5, underline and strikethrough values from the composite definition). Rendering code obtains the physical face for a character from the collection (`SystemFontCatalog.TryResolveFallbackFace`, internal). `FontFamily.FamilyMaps` stays empty for named families; user-defined composite families keep their own maps.
 
+`FontFamily.FamilyMaps` returns the maps of the composite font a named family resolves to (a system composite family or one from a location), the same collection for every family that resolves to it, as WPF does; a physical family or a family that does not exist reports an empty read-only collection, and an anonymous family reports its own maps. Changing the maps of a system composite font drops the fallbacks cached for it, so the next lookup uses the new maps.
+
 ## Deviations from WPF and DirectWrite
 
 - DirectWrite's internal matching, grouping and simulation rules are not available as source; the rules above (bold threshold 600, `MatchingStyle`, grouping by English family name) are this implementation's and may differ for unusual fonts.

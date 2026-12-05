@@ -17,19 +17,22 @@ public sealed partial class TextFormatterTests
     /// <summary>The indent of the marker tests, which is where the text starts.</summary>
     private const double MarkerIndent = 20;
 
-    /// <summary>The offset of a marker that starts before the text.</summary>
+    /// <summary>The offset of a marker that ends before the text: the distance from the start of the line to the end of the marker.</summary>
     private const double MarkerStart = 2;
 
     /// <summary>The offset of a marker that is not before the text.</summary>
     private const double MarkerLate = 30;
 
-    /// <summary>A small indent that the marker does not fit in.</summary>
+    /// <summary>A small indent that is less than the width of the marker.</summary>
     private const double MarkerNarrowIndent = 5;
 
-    /// <summary>A marker that starts before the text is drawn at its offset and the text starts at the indent.</summary>
+    /// <summary>The location of a tab stop between the end of the marker and the indent.</summary>
+    private const double MarkerStop = 12;
+
+    /// <summary>A marker whose offset is before the indent ends at its offset, as TextMarkerProperties.Offset says, and the text starts at the indent.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task MarkerStartsAtItsOffsetAndTheTextAtTheIndent()
+    public async Task MarkerEndsAtItsOffsetAndTheTextStartsAtTheIndent()
     {
         var source = new ScriptSource().Add(MarkerBody, new LineRun()).End();
         var paragraph = new LineParagraph { FirstIndent = MarkerIndent, Marker = CreateMarker(MarkerStart) };
@@ -41,8 +44,9 @@ public sealed partial class TextFormatterTests
         await Assert.That(line.MarkerHeight).IsEqualTo(line.Height);
         var glyphs = DrawnGlyphs(line);
         await Assert.That(glyphs.Count).IsEqualTo(PairLength);
-        await AssertInside(glyphs[0], OriginX + MarkerStart, OriginX + MarkerStart + LineAdvance(MarkerText));
+        await AssertInside(glyphs[0], OriginX + MarkerStart - LineAdvance(MarkerText), OriginX + MarkerStart);
         await AssertInside(glyphs[1], OriginX + MarkerIndent, OriginX + MarkerIndent + LineAdvance(MarkerBody));
+        await Assert.That(glyphs[0].Geometry!.Bounds.Right).IsGreaterThan(OriginX + MarkerStart - LineAdvance(MarkerText));
     }
 
     /// <summary>A marker whose offset is not before the text ends where the text starts.</summary>
@@ -60,16 +64,33 @@ public sealed partial class TextFormatterTests
         await Assert.That(line.Width).IsEqualTo(MarkerIndent + LineAdvance(MarkerBody)).Within(LineTolerance);
     }
 
-    /// <summary>A marker that does not fit before the text moves the text to the next tab stop.</summary>
+    /// <summary>A marker wider than the gap before the indent hangs to the left of the line and does not move the text.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task MarkerThatDoesNotFitMovesTheTextToTheNextTabStop()
+    public async Task MarkerWiderThanTheGapDoesNotMoveTheText()
     {
         var source = new ScriptSource().Add(MarkerBody, new LineRun()).End();
         var paragraph = new LineParagraph { FirstIndent = MarkerNarrowIndent, Marker = CreateMarker(MarkerStart) };
         using var line = FormatTextLine(source, 0, WideParagraph, paragraph);
-        await Assert.That(line.Width).IsEqualTo((LineEm * TabEms) + LineAdvance(MarkerBody)).Within(LineTolerance);
-        await Assert.That(line.GetDistanceFromCharacterHit(new(0, 0))).IsEqualTo(LineEm * TabEms).Within(LineTolerance);
+        await Assert.That(line.Width).IsEqualTo(MarkerNarrowIndent + LineAdvance(MarkerBody)).Within(LineTolerance);
+        await Assert.That(line.GetDistanceFromCharacterHit(new(0, 0))).IsEqualTo(MarkerNarrowIndent).Within(LineTolerance);
+        var glyphs = DrawnGlyphs(line);
+        await AssertInside(glyphs[0], OriginX + MarkerStart - LineAdvance(MarkerText), OriginX + MarkerStart);
+    }
+
+    /// <summary>The tab that follows the marker goes to the first tab stop after the end of the marker, which can be a stop of the paragraph before the indent.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task TextStartsAtTheFirstTabStopAfterTheMarker()
+    {
+        var source = new ScriptSource().Add(MarkerBody, new LineRun()).End();
+        List<TextTabProperties> stops = [new(TextTabAlignment.Left, MarkerStop, 0, 0)];
+        var paragraph = new LineParagraph { FirstIndent = MarkerIndent, Marker = CreateMarker(MarkerStart), Stops = stops };
+        using var line = FormatTextLine(source, 0, WideParagraph, paragraph);
+        await Assert.That(line.GetDistanceFromCharacterHit(new(0, 0))).IsEqualTo(MarkerStop).Within(LineTolerance);
+        stops[0] = new(TextTabAlignment.Left, MarkerStart, 0, 0);
+        using var behind = FormatTextLine(source, 0, WideParagraph, paragraph);
+        await Assert.That(behind.GetDistanceFromCharacterHit(new(0, 0))).IsEqualTo(MarkerIndent).Within(LineTolerance);
     }
 
     /// <summary>Hit testing, distances and text bounds ignore the marker.</summary>
@@ -112,7 +133,7 @@ public sealed partial class TextFormatterTests
         using var line = FormatTextLine(source, 0, WideParagraph, new() { FirstIndent = MarkerIndent, Marker = marker });
         var glyphs = DrawnGlyphs(line);
         await Assert.That(glyphs.Count).IsEqualTo(PairLength);
-        await AssertInside(glyphs[0], OriginX + MarkerStart, OriginX + MarkerStart + LineAdvance(MarkerText));
+        await AssertInside(glyphs[0], OriginX + MarkerStart - LineAdvance(MarkerText), OriginX + MarkerStart);
     }
 
     /// <summary>Paragraph measurement includes the distance to the text start of a marker.</summary>

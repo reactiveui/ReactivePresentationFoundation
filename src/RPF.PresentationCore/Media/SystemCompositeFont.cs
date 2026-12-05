@@ -43,7 +43,7 @@ internal sealed class SystemCompositeFont
     private static readonly Lazy<SystemCompositeFont[]> Fonts = new(Load, LazyThreadSafetyMode.ExecutionAndPublication);
 
     /// <summary>The family maps of the font, in lookup order.</summary>
-    private readonly List<FontFamilyMap> _maps = [];
+    private readonly FontFamilyMapCollection _maps;
 
     /// <summary>The family names of the font by language.</summary>
     private readonly Dictionary<XmlLanguage, string> _names = [];
@@ -67,18 +67,21 @@ internal sealed class SystemCompositeFont
     /// <param name="definition">The definition in the line format of <see cref="SystemCompositeFontData"/>.</param>
     private SystemCompositeFont(string definition)
     {
+        _maps = new(new object());
         foreach (var line in definition.AsSpan().EnumerateLines())
         {
             ApplyLine(line[0], line[TextOffset..].ToString());
         }
 
         FlushMap();
+        _maps.SetChangedAction(ForgetFallbacks);
     }
 
     /// <summary>Initializes a new instance of the <see cref="SystemCompositeFont"/> class from a parsed composite font file.</summary>
     /// <param name="info">The parsed file.</param>
     private SystemCompositeFont(CompositeFontInfo info)
     {
+        _maps = new(new object());
         IsFromFile = true;
         _name = info.PrimaryName;
         _names = info.FamilyNames;
@@ -89,7 +92,12 @@ internal sealed class SystemCompositeFont
             Typefaces.Add(face);
         }
 
-        _maps.AddRange(info.Maps);
+        foreach (var map in info.Maps)
+        {
+            _maps.Add(map);
+        }
+
+        _maps.SetChangedAction(ForgetFallbacks);
     }
 
     /// <summary>Gets the four system composite fonts in the order WPF lists them.</summary>
@@ -114,7 +122,7 @@ internal sealed class SystemCompositeFont
     internal FamilyTypefaceCollection Typefaces { get; } = new();
 
     /// <summary>Gets the family maps of the font, in lookup order.</summary>
-    internal IList<FontFamilyMap> Maps => _maps;
+    internal FontFamilyMapCollection Maps => _maps;
 
     /// <summary>Creates a composite font from a parsed composite font file.</summary>
     /// <param name="info">The parsed file.</param>
@@ -275,6 +283,13 @@ internal sealed class SystemCompositeFont
     /// <summary>Gets the family the first map names, which supplies the metrics the font leaves out.</summary>
     /// <returns>The family.</returns>
     private FontFamily GetFirstFamily() => _firstFamily ??= new(_maps[0].Target);
+
+    /// <summary>Forgets what was derived from the family maps after they changed.</summary>
+    private void ForgetFallbacks()
+    {
+        _firstFamily = null;
+        SystemFontCatalog.Instance.ForgetFallbacks(this);
+    }
 
     /// <summary>A family map that is being read.</summary>
     private sealed class PendingMap

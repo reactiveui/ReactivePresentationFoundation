@@ -68,6 +68,9 @@ public class FontFamily
     /// <summary>The first family of a named family that exists among the installed fonts, resolved on first use.</summary>
     private SystemFontMatch _systemMatch;
 
+    /// <summary>Whether the first installed family is the family WPF substitutes because no listed family exists.</summary>
+    private bool _systemMatchIsNullFont;
+
     /// <summary>Whether the named family is served by the installed fonts: 0 not decided, 1 strict single explicit font, 2 installed fonts.</summary>
     private int _systemState;
 
@@ -137,9 +140,9 @@ public class FontFamily
         }
     }
 
-    /// <summary>Gets the font family maps.</summary>
+    /// <summary>Gets the font family maps of an anonymous family, of the composite font a named family resolves to, or an empty read-only collection.</summary>
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Content)]
-    public FontFamilyMapCollection FamilyMaps => _familyMaps ?? EmptyFamilyMaps;
+    public FontFamilyMapCollection FamilyMaps => _familyMaps ?? GetNamedFamilyMaps();
 
     /// <summary>Gets the family names indexed by language.</summary>
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Content)]
@@ -339,9 +342,15 @@ public class FontFamily
         var weight = FontWeights.Normal;
         var stretch = FontStretches.Normal;
         var match = SystemFontResolver.ResolveFirst(_source, _baseUri, ref style, ref weight, ref stretch);
+        _systemMatchIsNullFont = !match.IsFound;
         _systemMatch = match.IsFound ? match : SystemFontResolver.ResolveNullFont();
         return _systemMatch;
     }
+
+    /// <summary>Gets the maps of the composite font a named family resolves to.</summary>
+    /// <returns>The maps of the composite font, shared by every family that resolves to it as in WPF, or the empty read-only collection.</returns>
+    private FontFamilyMapCollection GetNamedFamilyMaps() =>
+        UsesSystemFonts && GetSystemMatch() is { Composite: { } composite } && !_systemMatchIsNullFont ? composite.Maps : EmptyFamilyMaps;
 
     /// <summary>Gets the baseline and line spacing of the first installed family.</summary>
     /// <returns>The metrics in em units.</returns>

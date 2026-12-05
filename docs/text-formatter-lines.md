@@ -13,7 +13,7 @@ Fetching and line building:
 - Runs are fetched from the `TextSource` through the `TextRunCache` storage, which holds every kind of run.
   Supported runs: `TextCharacters`, `TextEndOfLine`, `TextEndOfParagraph`, `TextEndOfSegment`, `TextHidden`,
   `TextModifier` (including directional embedding through `HasDirectionalEmbedding`) and `TextEmbeddedObject`
-  (`Format`, `ComputeBoundingBox`, `Draw`, `BreakBefore`, `BreakAfter`). Any other run kind throws `NotSupportedException`.
+  (`Format`, `ComputeBoundingBox`, `Draw`, `BreakBefore`, `BreakAfter`). Any other run kind is treated as hidden text of its `Length`, as WPF does.
   The `PixelsPerDip` of the properties of every fetched run is set from the text source, as WPF does.
 - Modifier scopes apply to the runs inside them, innermost first. `GetTextLineBreak` returns a break that carries the
   scopes still open where the line ends, and `FormatLine` accepts it as `previousLineBreak`. A line with no open scope
@@ -64,8 +64,7 @@ lines. A run that has no `GlyphTypeface` is drawn through a `FormattedText`, so 
 - A line that has not overflowed is returned as it is. So is a line that is not wider than the width of the first
   collapsing properties (compared after rounding to device pixels in `Display` mode). An empty list or a null first entry
   is refused with `ArgumentNullException` for an overflowing line.
-- The symbol (`TextCollapsingProperties.Symbol`, which must be a `TextCharacters` run, otherwise the call throws
-  `NotSupportedException`) is shaped in the direction of the paragraph with its own properties. Its width is taken from
+- The symbol (`TextCollapsingProperties.Symbol`, a `TextCharacters` run as in WPF, whose `FullTextLine.Collapse` casts it) is shaped in the direction of the paragraph with its own properties. Its width is taken from
   the width, and the content is formatted again from the first character in what is left: `TrailingCharacter` breaks
   between any two clusters, `TrailingWord` at the word breaks of the line breaking rules, and both force wrapping even
   for `NoWrap` and `WrapWithOverflow`. When nothing is left, the collapsed line holds only the symbol at the start of
@@ -109,11 +108,7 @@ storage. This was already so and is now covered by tests with line formatting.
 `TextEndOfParagraph` with the run cache of its own, shaped in the direction of the paragraph, and drawn on the baseline
 of the line before the text. The geometry follows `FullTextState.GetMainTextToMarkerIdealDistance` and `FetchLineProps`:
 
-- When `Offset` is less than `Indent`, the line starts at `Offset`, the marker starts there and the text starts at
-  `Indent` (the marker requires a tab stop at the text start). When the marker is wider than the gap, the text moves to
-  the next tab stop (a tab stop of the paragraph after the end of the marker, else the next multiple of
-  `DefaultIncrementalTab`).
-- When `Offset` is not less than `Indent`, the text starts at `Indent` and the marker ends there. WPF does not support a
+- The marker ends at `Offset` (WPF places it right-aligned there; a marker wider than the distance from the line start hangs to the left of the line start and does not move the text). When `Offset` is less than `Indent`, the text starts at the first tab stop of the paragraph after the end of the marker, and `Indent` is a stop too, so it is `Indent` unless a stop lies between. When `Offset` is not less than `Indent`, the text starts at `Indent` and the marker ends there. WPF does not support a
   marker that overlaps the text; this is the placement chosen for it.
 - `Start`, `Width` and the distances of the line are those of the text: the marker has no caret stops, is skipped by hit
   testing, is not in `GetTextBounds`, `GetTextRunSpans` or `GetIndexedGlyphRuns`, and does not change the line height.
@@ -358,16 +353,14 @@ Line services features that are not reproduced, and anything else that differs:
 - `FontHintingEmSize` is not used for shaping.
 - `DependentLength` follows the definition above, not native values.
 - The marker geometry is an interpretation (see above).
-- Line height and the content of very long lines: a line fetches at most 4,194,304 source positions (hidden ones
-  included) and throws `NotSupportedException` beyond that. Long paragraphs are shaped lazily, a few hundred characters
-  past the width of the line.
+- A line takes at most 9600 characters of text (`MaxCharactersPerLine`, as `TextStore`): hidden runs and line ends do not count, and the rest of the paragraph goes to the next line. Long paragraphs are shaped lazily, a few hundred characters past the width of the line.
 - `GetIndexedGlyphRuns` puts every glyph run at the origin (0, 0) for a line that WPF formats as a `SimpleTextLine` and
   returns the runs at their position on the line for every other line. The conditions are those of WPF: no marker, indent,
   paragraph indent, line height, justification, right-to-left flow, collapsibility or paragraph decorations, no previous
   line break, no forced length, only text, tabs (with default tab stops only) and line ends, baseline alignment, no text
   effects, no number substitution and no decorations but one underline. WPF decides on the characters with a native check
   for nominal glyphs; RPF approximates it: a line with characters from U+0300 to U+036F, or from U+0590 up, or with
-  surrogates is not simple.
+  surrogates is not simple, and so is a line with a character without a glyph or a shaped cluster that is not one glyph for one character. The OpenType layout tables that the native check reads are not consulted.
 - The dictionary breakers of Windows and macOS have not been run.
 - Display metrics for a family that has neither explicit composite metrics nor a resolvable font file, and a
   terminator-only line with default layout in `Display` mode, keep the earlier terminal rules (`NotSupportedException`
@@ -375,10 +368,8 @@ Line services features that are not reproduced, and anything else that differs:
 
 ## Still throwing `NotSupportedException`
 
-- Run kinds other than the ones listed above, negative source indices, undefined `TextAlignment`, `TextWrapping` or
+- Negative source indices, undefined `TextAlignment`, `TextWrapping` or
   `FlowDirection` values.
-- A collapsing symbol that is not a `TextCharacters` run.
-- A line of more than 4,194,304 source positions.
 
 ## FormattedText
 

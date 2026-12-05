@@ -18,6 +18,9 @@ public sealed class TextLineIndexedGlyphRunTests
     /// <summary>The text of the lines.</summary>
     private const string Sentence = "aaa aaa aaa";
 
+    /// <summary>The text of a line whose characters all have a glyph in the font, which maps only some capital letters and no space.</summary>
+    private const string Letters = "ABABABAB";
+
     /// <summary>The paragraph width that breaks the sentence after its second word, as a fraction of the sentence.</summary>
     private const double NarrowFraction = 0.75;
 
@@ -42,7 +45,7 @@ public sealed class TextLineIndexedGlyphRunTests
     public async Task ASimpleLineHasItsGlyphRunsAtTheOrigin()
     {
         using var scope = CreateScope();
-        using var line = Format(TextAlignment.Left, 0);
+        using var line = Format(TextAlignment.Left, 0, Letters);
         var runs = new List<IndexedGlyphRun>(line.GetIndexedGlyphRuns());
 
         await Assert.That(runs.Count).IsGreaterThan(0);
@@ -50,6 +53,19 @@ public sealed class TextLineIndexedGlyphRunTests
         {
             await Assert.That(runs[index].GlyphRun.BaselineOrigin).IsEqualTo(default(Point));
         }
+    }
+
+    /// <summary>A line with a character the font has no glyph for is not a simple text line, as in Typeface.CheckFastPathNominalGlyphs.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ALineWithAMissingGlyphKeepsTheBaselinePositionOfItsGlyphRuns()
+    {
+        using var scope = CreateScope();
+        using var line = Format(TextAlignment.Left, 0);
+        var runs = new List<IndexedGlyphRun>(line.GetIndexedGlyphRuns());
+
+        await Assert.That(runs.Count).IsGreaterThan(0);
+        await Assert.That(runs[0].GlyphRun.BaselineOrigin.Y).IsEqualTo(line.Baseline).Within(Tolerance);
     }
 
     /// <summary>A justified line is not a simple text line: its glyph runs keep their position on the baseline.</summary>
@@ -94,12 +110,13 @@ public sealed class TextLineIndexedGlyphRunTests
     /// <summary>Formats the first line of the sentence.</summary>
     /// <param name="alignment">The alignment.</param>
     /// <param name="width">The paragraph width, where zero is unlimited.</param>
+    /// <param name="text">The text.</param>
     /// <returns>The line.</returns>
-    private static TextLine Format(TextAlignment alignment, double width)
+    private static TextLine Format(TextAlignment alignment, double width, string text = Sentence)
     {
         using var formatter = TextFormatter.Create();
         Paragraph paragraph = new(alignment);
-        return formatter.FormatLine(new Source(Sentence), 0, width, paragraph, null);
+        return formatter.FormatLine(new Source(text), 0, width, paragraph, null);
     }
 
     /// <summary>The run properties of the tests.</summary>

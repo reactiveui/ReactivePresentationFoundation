@@ -23,13 +23,8 @@ internal static class LineMarkers
         var width = LineBuilder.SumWidths(segments);
         var offset = LineUnits.ToIdeal(paragraph.TextMarkerProperties.Offset);
         var indent = LineUnits.ToIdeal(paragraph.Indent);
-        if (offset >= indent)
-        {
-            return new(segments, width, indent - width, indent);
-        }
-
-        var textStart = offset + width <= indent ? indent : NextStop(paragraph, offset + width);
-        return new(segments, width, offset, textStart);
+        var late = offset >= indent;
+        return new(segments, width, (late ? indent : offset) - width, late ? indent : FindTextStart(paragraph, offset, indent));
     }
 
     /// <summary>Fetches the runs of the marker and shapes their text.</summary>
@@ -55,30 +50,24 @@ internal static class LineMarkers
         return segments;
     }
 
-    /// <summary>Finds where the main text starts when the marker reaches past the indent: the next tab stop after the marker.</summary>
+    /// <summary>Finds where the text starts: the tab after the marker goes to the first tab stop after the marker end, and the indent is a stop.</summary>
     /// <param name="paragraph">The paragraph properties.</param>
-    /// <param name="markerEnd">The distance from the start of the line to the end of the marker, in ideal units.</param>
-    /// <returns>The distance from the start of the line to the next tab stop in ideal units.</returns>
-    private static int NextStop(TextParagraphProperties paragraph, int markerEnd)
+    /// <param name="markerEnd">The distance from the start of the line to the end of the marker, which is the offset of the marker properties, in ideal units.</param>
+    /// <param name="indent">The indent, in ideal units, which is the first tab stop the marker requires.</param>
+    /// <returns>The distance from the start of the line to the start of the main text in ideal units.</returns>
+    private static int FindTextStart(TextParagraphProperties paragraph, int markerEnd, int indent)
     {
-        var indent = LineUnits.ToIdeal(paragraph.ParagraphIndent);
-        var position = indent + markerEnd;
-        var stop = int.MaxValue;
+        var paragraphIndent = LineUnits.ToIdeal(paragraph.ParagraphIndent);
+        var stop = indent;
         if (paragraph.Tabs is { } tabs)
         {
             foreach (var tab in tabs)
             {
-                var location = LineUnits.ToIdeal(tab.Location);
-                stop = location > position && location < stop ? location : stop;
+                var location = LineUnits.ToIdeal(tab.Location) - paragraphIndent;
+                stop = location > markerEnd && location < stop ? location : stop;
             }
         }
 
-        var increment = LineUnits.ToIdeal(paragraph.DefaultIncrementalTab);
-        if (stop == int.MaxValue)
-        {
-            stop = increment <= 0 ? position : (((position / increment) + 1) * increment);
-        }
-
-        return stop - indent;
+        return stop;
     }
 }

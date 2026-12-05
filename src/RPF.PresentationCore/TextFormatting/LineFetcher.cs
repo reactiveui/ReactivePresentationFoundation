@@ -22,12 +22,6 @@ internal sealed class LineFetcher
     /// <summary>The pop directional format control.</summary>
     private const char PopDirectionalFormat = (char)0x202C;
 
-    /// <summary>The number of source positions, hidden ones included, after which a line is refused.</summary>
-    private const int MaximumFetchedPositions = 1 << 22;
-
-    /// <summary>The message for run types the formatter cannot place on a line.</summary>
-    private const string UnsupportedRunMessage = "The portable TextFormatter does not support this kind of TextRun.";
-
     /// <summary>The line context.</summary>
     private readonly LineContext _context;
 
@@ -36,6 +30,9 @@ internal sealed class LineFetcher
 
     /// <summary>Records which open scopes embed a direction.</summary>
     private readonly List<bool> _embeds = [];
+
+    /// <summary>The number of characters of text, tabs included and line ends and hidden text excluded, that were fetched so far.</summary>
+    private int _textCount;
 
     /// <summary>Initializes a new instance of the <see cref="LineFetcher"/> class.</summary>
     /// <param name="context">The line context.</param>
@@ -61,6 +58,9 @@ internal sealed class LineFetcher
     /// <summary>Gets a value indicating whether fetching stopped before the end of a line.</summary>
     internal bool IsTruncated { get; private set; }
 
+    /// <summary>Gets the number of characters of text after which the line is cut as if a line break stood there (TextStore.MaxCharactersPerLine in WPF).</summary>
+    internal int MaximumTextCharacters { get; init; } = int.MaxValue;
+
     /// <summary>Gets the modifier scopes that are open before the first fetched run.</summary>
     /// <returns>The scopes, outermost first.</returns>
     internal TextModifier[] GetInitialScopes() => [.. _scopes];
@@ -74,7 +74,6 @@ internal sealed class LineFetcher
         StringBuilder bidi = new();
         var index = _context.FirstIndex;
         var characters = 0;
-        var fetched = 0L;
         var finished = false;
         while (!finished)
         {
@@ -86,12 +85,6 @@ internal sealed class LineFetcher
 
             var (run, offset) = FetchRun(index);
             var length = run.Length - offset;
-            fetched += length;
-            if (fetched > MaximumFetchedPositions)
-            {
-                throw new NotSupportedException("The portable TextFormatter does not format a line of more than 4194304 source positions, hidden ones included.");
-            }
-
             var before = pieces.Count;
             finished = AddRun(pieces, bidi, run, index, offset, length, budget - characters);
             for (var piece = before; piece < pieces.Count; piece++)
@@ -255,14 +248,27 @@ internal sealed class LineFetcher
             return !embedded;
         }
 
+        // Every other kind of run, a custom subclass of TextRun included, is hidden text to the line services (TextRunInfo.GetRunType).
         pieces.Add(run switch
         {
-            TextHidden => Mark(LineSegmentKind.Hidden, run, index, length, null, bidi),
             TextModifier modifier => AddModifier(modifier, index, length, bidi),
             TextEndOfSegment => AddEndOfSegment(run, index, length, bidi),
-            _ => throw new NotSupportedException(UnsupportedRunMessage),
+            _ => Mark(LineSegmentKind.Hidden, run, index, length, null, bidi),
         });
         return false;
+    }
+
+    /// <summary>Counts one more character of text against the limit of the line.</summary>
+    /// <returns>False when the line already holds as many characters as it may.</returns>
+    private bool TakeCharacter()
+    {
+        if (_textCount >= MaximumTextCharacters)
+        {
+            return false;
+        }
+
+        _textCount++;
+        return true;
     }
 
     /// <summary>Opens the scope of a modifier.</summary>
@@ -329,6 +335,14 @@ internal sealed class LineFetcher
         for (var position = 0; position < text.Length; position++)
         {
             var newline = LineBreakClasses.GetNewlineLength(text, position);
+            if (newline == 0 && !TakeCharacter())
+            {
+                // The line holds as many characters of text as WPF lets one line hold: it ends here without a line end run.
+                AddText(pieces, bidi, run, index + start, text[start..position], properties);
+                IsTruncated = false;
+                return true;
+            }
+
             if (newline == 0 && text[position] != '\t')
             {
                 continue;

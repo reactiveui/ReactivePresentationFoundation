@@ -26,6 +26,7 @@ public sealed class FontFamilyMapCollection : IList<FontFamilyMap>, IList
     private readonly object _owner;
     private FontFamilyMap[] _items;
     private int _count;
+    private Action _changed;
 
     /// <summary>Initializes a new instance of the <see cref="FontFamilyMapCollection"/> class as read-only and empty.</summary>
     internal FontFamilyMapCollection()
@@ -60,6 +61,7 @@ public sealed class FontFamilyMapCollection : IList<FontFamilyMap>, IList
             RangeCheck(index);
             ValidateTarget(value);
             _items[index] = value;
+            _changed?.Invoke();
         }
     }
 
@@ -73,6 +75,7 @@ public sealed class FontFamilyMapCollection : IList<FontFamilyMap>, IList
         VerifyChangeable();
         _count = 0;
         _items = null;
+        _changed?.Invoke();
     }
 
     /// <summary>Determines whether the collection contains a map.</summary>
@@ -143,12 +146,14 @@ public sealed class FontFamilyMapCollection : IList<FontFamilyMap>, IList
             _items = replacement;
             _items[index] = item;
             _count++;
+            _changed?.Invoke();
             return;
         }
 
         Array.Copy(_items, index, _items, index + 1, _count - index);
         _items[index] = item;
         _count++;
+        _changed?.Invoke();
     }
 
     /// <summary>Removes a map if present.</summary>
@@ -176,6 +181,7 @@ public sealed class FontFamilyMapCollection : IList<FontFamilyMap>, IList
         _count--;
         Array.Copy(_items, index + 1, _items, index, _count - index);
         _items[_count] = null;
+        _changed?.Invoke();
     }
 
     bool ICollection.IsSynchronized => false;
@@ -209,6 +215,10 @@ public sealed class FontFamilyMapCollection : IList<FontFamilyMap>, IList
             Array.Copy(_items, 0, array, index, _count);
         }
     }
+
+    /// <summary>Sets the action that runs after the maps changed, which a shared composite font uses to forget what it derived from them.</summary>
+    /// <param name="action">The action.</param>
+    internal void SetChangedAction(Action action) => _changed = action;
 
     private static FontFamilyMap ConvertValue(object obj)
     {

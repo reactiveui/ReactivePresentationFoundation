@@ -110,7 +110,6 @@ public sealed partial class TextFormatterTests
     public async Task NonTerminalContentCannotProduceSuccessfulMeasurement()
     {
         using var formatter = TextFormatter.Create();
-        await Assert.That(() => formatter.FormatMinMaxParagraphWidth(new CallbackSource(static () => new TextHidden(1)), 0, new ParagraphProperties())).Throws<NotSupportedException>();
         await Assert.That(() => formatter.FormatMinMaxParagraphWidth(new TerminalSource(), -1, new ParagraphProperties())).Throws<NotSupportedException>();
     }
 

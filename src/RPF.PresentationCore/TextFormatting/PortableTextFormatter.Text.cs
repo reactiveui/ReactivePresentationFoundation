@@ -7,6 +7,9 @@ namespace System.Windows.Media.TextFormatting;
 /// <summary>Formatting of lines that hold text, embedded objects and modifiers.</summary>
 internal sealed partial class PortableTextFormatter
 {
+    /// <summary>The number of characters of text one line holds before it is cut as if a line break stood there (TextStore.MaxCharactersPerLine in WPF: 60 characters, 40 lines, 4 pages).</summary>
+    internal const int MaxCharactersPerLine = 9600;
+
     /// <summary>The number of characters fetched for a line before the width of the paragraph is taken into account.</summary>
     private const int BaseFetchBudget = 512;
 
@@ -26,7 +29,7 @@ internal sealed partial class PortableTextFormatter
         var budget = context.AvailableWidth == int.MaxValue ? int.MaxValue : BaseFetchBudget + (int)Math.Min((double)int.MaxValue / BudgetGrowth, FetchBudgetPerUnit * width);
         while (true)
         {
-            var fetcher = new LineFetcher(context, previousLineBreak);
+            var fetcher = new LineFetcher(context, previousLineBreak) { MaximumTextCharacters = MaxCharactersPerLine };
             var pieces = fetcher.Fetch(budget);
             var segments = LinePreparer.Prepare(context, pieces, fetcher.BidiText);
             var result = new LineBreaker(context, segments).Break();

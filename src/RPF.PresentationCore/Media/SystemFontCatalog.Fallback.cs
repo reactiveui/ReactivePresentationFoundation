@@ -17,6 +17,19 @@ internal sealed partial class SystemFontCatalog
     /// <returns>The family, or null when no installed family has the name.</returns>
     internal SystemFontFamily? FindFamily(string name) => _byName.GetValueOrDefault(name.Trim());
 
+    /// <summary>Forgets the fallback families found for a composite font whose family maps changed.</summary>
+    /// <param name="composite">The composite font.</param>
+    internal void ForgetFallbacks(object composite)
+    {
+        foreach (var pair in _fallbackFamilies)
+        {
+            if (ReferenceEquals(pair.Key.Composite, composite))
+            {
+                _ = _fallbackFamilies.TryRemove(pair.Key, out _);
+            }
+        }
+    }
+
     /// <summary>Finds the face a composite font uses for a character, substituting installed families for the Windows families it names.</summary>
     /// <param name="composite">The composite font, such as Global User Interface.</param>
     /// <param name="codePoint">The Unicode scalar value.</param>

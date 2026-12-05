@@ -66,7 +66,7 @@ internal sealed partial class PortableTextLine
     {
         LineSegmentKind.EndOfLine => true,
         LineSegmentKind.Tab => paragraph.Tabs is not { Count: > 0 } && paragraph.DefaultIncrementalTab > 0 && AreRunPropertiesSimple(segment),
-        LineSegmentKind.Text => AreCharactersSimple(segment.Text) && AreRunPropertiesSimple(segment),
+        LineSegmentKind.Text => AreCharactersSimple(segment.Text) && AreRunPropertiesSimple(segment) && IsNominal(segment),
         _ => false,
     };
 
@@ -90,6 +90,11 @@ internal sealed partial class PortableTextLine
             && simpleDecorations;
     }
 
+    /// <summary>Gets whether a text segment shows its characters with their nominal glyphs; a segment without glyphs is left to the test of its characters.</summary>
+    /// <param name="segment">The segment.</param>
+    /// <returns>False when the shaper changed the glyphs: a ligature, a substitution, or a character the font has no glyph for.</returns>
+    private static bool IsNominal(LineSegment segment) => segment.Shaped?.Glyphs is not { Length: > 0 } || LineGlyphRuns.HasNominalGlyphs(segment);
+
     /// <summary>Gets whether every character has a nominal glyph.</summary>
     /// <param name="text">The text.</param>
     /// <returns>False for combining marks, surrogates and the scripts that need shaping or reordering.</returns>
@@ -108,7 +113,7 @@ internal sealed partial class PortableTextLine
     }
 
     /// <summary>Gets whether WPF would format this line as a <c>SimpleTextLine</c>, whose glyph runs all have their origin at the top left of the line.</summary>
-    /// <returns>True when the paragraph, the line, the runs and the characters all qualify; the test of the characters approximates the native check for nominal glyphs.</returns>
+    /// <returns>True when the paragraph, line, runs and characters qualify; characters are tested by range and the glyphs by what the sources show.</returns>
     private bool IsSimpleTextLine() =>
         IsSimpleParagraph(_layout.Paragraph, _layout)
         && IsSimpleLine(_layout)

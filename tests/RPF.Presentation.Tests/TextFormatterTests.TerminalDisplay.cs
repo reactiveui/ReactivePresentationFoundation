@@ -111,7 +111,6 @@ public sealed partial class TextFormatterTests
     public async Task DisplayTerminalRetainsSourceAndLayoutBoundaries()
     {
         using var formatter = TextFormatter.Create(TextFormattingMode.Display);
-        await Assert.That(() => formatter.FormatLine(new CallbackSource(static () => new TextHidden(1)), TerminalIndex, ParagraphWidth, TerminalParagraph(), null)).Throws<NotSupportedException>();
         await Assert.That(() => formatter.FormatLine(new TerminalSource(length: UnsupportedTerminalLength), TerminalIndex, ParagraphWidth, TerminalParagraph(), null)).Throws<NotSupportedException>();
         var source = new TerminalSource();
         await Assert.That(() => formatter.FormatLine(source, -1, ParagraphWidth, TerminalParagraph(), null)).Throws<NotSupportedException>();

@@ -10,6 +10,12 @@ namespace RPF.Media.Tests;
 [NotInParallel]
 public sealed class SystemFontFallbackTests
 {
+    /// <summary>The name of the composite font that the fallback tests change.</summary>
+    private const string UserInterfaceName = "Global User Interface";
+
+    /// <summary>The file name of the Ebrima test font.</summary>
+    private const string EbrimaFile = "ebrima.ttf";
+
     /// <summary>The code point of the Latin capital letter A, which every fixture font covers.</summary>
     private const int LatinA = 0x41;
 
@@ -57,7 +63,7 @@ public sealed class SystemFontFallbackTests
         var fonts = SystemCompositeFont.All;
 
         await Assert.That(fonts.Length).IsEqualTo(CompositeFontCount);
-        await Assert.That(fonts[0].Name).IsEqualTo("Global User Interface");
+        await Assert.That(fonts[0].Name).IsEqualTo(UserInterfaceName);
         await Assert.That(fonts[1].Name).IsEqualTo("Global Monospace");
         await Assert.That(fonts[2].Name).IsEqualTo("Global Sans Serif");
         await Assert.That(fonts[3].Name).IsEqualTo("Global Serif");
@@ -145,20 +151,67 @@ public sealed class SystemFontFallbackTests
         await Assert.That(face.FontUri.LocalPath.EndsWith("beta.ttf", StringComparison.Ordinal)).IsTrue();
     }
 
-    /// <summary>Family maps stay empty for installed families and are not replaced by the system composite maps.</summary>
+    /// <summary>Family maps are empty for installed families and are those of the composite font for a family that resolves to one.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task FamilyMapsStayAsTheyAre()
+    public async Task FamilyMapsAreThoseOfTheCompositeFontAFamilyResolvesTo()
     {
         using var scope = SystemFontScope.CreateSample();
         var composite = new FontFamily();
         composite.FamilyMaps.Add(new() { Target = SystemFontScope.Beta });
 
         await Assert.That(new FontFamily(SystemFontScope.Beta).FamilyMaps.Count).IsEqualTo(0);
-        await Assert.That(new FontFamily("Global User Interface").FamilyMaps.Count).IsEqualTo(0);
+        await Assert.That(new FontFamily(UserInterfaceName).FamilyMaps.Count).IsEqualTo(UserInterfaceMaps);
         await Assert.That(composite.FamilyMaps.Count).IsEqualTo(1);
         await Assert.That(new Typeface(composite, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal).TryGetGlyphTypeface(out var face)).IsTrue();
         await Assert.That(face.FontUri.LocalPath.EndsWith("beta.ttf", StringComparison.Ordinal)).IsTrue();
+    }
+
+    /// <summary>Every system composite font reports its own maps, a family list reports the first family it finds, and an unknown family reports none.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task SystemCompositeFamiliesReportTheirMaps()
+    {
+        using var scope = SystemFontScope.CreateSample();
+
+        await Assert.That(new FontFamily("Global Monospace").FamilyMaps.Count).IsEqualTo(MonospaceMaps);
+        await Assert.That(new FontFamily("Global Sans Serif").FamilyMaps.Count).IsEqualTo(SansSerifMaps);
+        await Assert.That(new FontFamily("Global Serif").FamilyMaps.Count).IsEqualTo(SerifMaps);
+        await Assert.That(ReferenceEquals(new FontFamily("global user interface").FamilyMaps, SystemCompositeFont.All[0].Maps)).IsTrue();
+        await Assert.That(new FontFamily($"{MissingList}, Global Serif").FamilyMaps.Count).IsEqualTo(SerifMaps);
+        await Assert.That(new FontFamily($"Global Serif, {SystemFontScope.Beta}").FamilyMaps.Count).IsEqualTo(SerifMaps);
+        await Assert.That(new FontFamily(MissingList).FamilyMaps.Count).IsEqualTo(0);
+        await Assert.That(new FontFamily(MissingList).FamilyMaps.IsReadOnly).IsTrue();
+    }
+
+    /// <summary>A change of the maps of a system composite font is a change of the font, and the fallback results it kept are forgotten.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ChangingTheMapsOfASystemCompositeFontChangesItsFallback()
+    {
+        using var scope = SystemFontScope.CreateEmpty();
+        scope.WriteRegular(EbrimaFile, "Ebrima");
+        scope.WriteRegular(DejaVuFile, DejaVu);
+        scope.Activate();
+        var maps = new FontFamily(UserInterfaceName).FamilyMaps;
+        var added = new FontFamilyMap { Target = DejaVu };
+
+        await Assert.That(maps.IsReadOnly).IsFalse();
+        await Assert.That(Resolve(LatinA)!.FontUri.LocalPath.EndsWith(EbrimaFile, StringComparison.Ordinal)).IsTrue();
+        maps.Insert(0, added);
+        try
+        {
+            await Assert.That(maps.Count).IsEqualTo(UserInterfaceMaps + 1);
+            await Assert.That(ReferenceEquals(SystemCompositeFont.All[0].FindMap(LatinA, null), added)).IsTrue();
+            await Assert.That(Resolve(LatinA)!.FontUri.LocalPath.EndsWith(DejaVuFile, StringComparison.Ordinal)).IsTrue();
+        }
+        finally
+        {
+            await Assert.That(maps.Remove(added)).IsTrue();
+        }
+
+        await Assert.That(maps.Count).IsEqualTo(UserInterfaceMaps);
+        await Assert.That(Resolve(LatinA)!.FontUri.LocalPath.EndsWith(EbrimaFile, StringComparison.Ordinal)).IsTrue();
     }
 
     /// <summary>A character takes the family its map names when that family is installed and covers it.</summary>
@@ -167,14 +220,14 @@ public sealed class SystemFontFallbackTests
     public async Task FallbackUsesTheFamiliesTheMapNames()
     {
         using var scope = SystemFontScope.CreateEmpty();
-        scope.WriteRegular("ebrima.ttf", "Ebrima");
+        scope.WriteRegular(EbrimaFile, "Ebrima");
         scope.WriteRegular(DejaVuFile, DejaVu);
         scope.Activate();
 
         var face = Resolve(LatinA);
 
         await Assert.That(face).IsNotNull();
-        await Assert.That(face!.FontUri.LocalPath.EndsWith("ebrima.ttf", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(face!.FontUri.LocalPath.EndsWith(EbrimaFile, StringComparison.Ordinal)).IsTrue();
     }
 
     /// <summary>When no named family is installed the ordered list for the script decides, and an earlier entry wins.</summary>
