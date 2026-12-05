@@ -225,6 +225,7 @@ public abstract class BitmapEncoder : DispatcherObject
         {
             var encoderFrame = EncoderFrame.From(frame);
             encoderFrame.Metadata = frame.Metadata as BitmapMetadata;
+            encoderFrame.Thumbnail = _format == BitmapContainerFormat.Tiff && frame.Thumbnail is { } thumbnail ? EncoderFrame.From(thumbnail) : null;
             pixels.Add(encoderFrame);
         }
 

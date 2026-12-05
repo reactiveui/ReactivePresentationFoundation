@@ -19,6 +19,24 @@ internal static class InPlaceGifUpdater
     /// <summary>The application extension label.</summary>
     private const byte ApplicationLabel = 0xFF;
 
+    /// <summary>The plain text extension label.</summary>
+    private const byte PlainTextLabel = 0x01;
+
+    /// <summary>The size of the fixed fields of a plain text extension.</summary>
+    private const int PlainTextHeaderSize = 12;
+
+    /// <summary>The offset of the top position in the plain text header.</summary>
+    private const int PlainTextTopOffset = 2;
+
+    /// <summary>The offset of the grid width in the plain text header.</summary>
+    private const int PlainTextWidthOffset = 4;
+
+    /// <summary>The offset of the grid height in the plain text header.</summary>
+    private const int PlainTextHeightOffset = 6;
+
+    /// <summary>The offset of the cell width in the plain text header.</summary>
+    private const int PlainTextCellOffset = 8;
+
     /// <summary>The size of the application identifier and authentication code.</summary>
     private const int ApplicationSize = 11;
 
@@ -63,6 +81,12 @@ internal static class InPlaceGifUpdater
 
     /// <summary>The sort flag of the packed field of the logical screen descriptor.</summary>
     private const int SortBit = 0x08;
+
+    /// <summary>The name of the width item.</summary>
+    private const string WidthName = "Width";
+
+    /// <summary>The name of the height item.</summary>
+    private const string HeightName = "Height";
 
     /// <summary>The name of the image descriptor block.</summary>
     private const string DescriptorName = "imgdesc";
@@ -127,7 +151,8 @@ internal static class InPlaceGifUpdater
     /// <param name="after">The edited container block.</param>
     /// <returns>Whether every change fits.</returns>
     private static bool PatchContainer(byte[] file, GifLayout layout, MetadataNode before, MetadataNode after) =>
-        PatchScreen(file, before, after) && PatchComment(file, layout, before, after) && PatchApplications(file, layout, before, after);
+        PatchScreen(file, before, after) && PatchComment(file, layout, before, after) && PatchApplications(file, layout, before, after)
+        && PatchPlainTexts(file, layout, before, after);
 
     /// <summary>Rewrites the graphic control extension and the image position of a frame.</summary>
     /// <param name="file">The file bytes that are edited.</param>
@@ -250,7 +275,7 @@ internal static class InPlaceGifUpdater
     /// <returns>Whether both items are present as <see cref="ushort"/>.</returns>
     private static bool WriteScreenSize(byte[] file, MetadataNode edited)
     {
-        if (!TryGet(edited, "Width", out ushort width) || !TryGet(edited, "Height", out ushort height))
+        if (!TryGet(edited, WidthName, out ushort width) || !TryGet(edited, HeightName, out ushort height))
         {
             return false;
         }
@@ -380,6 +405,84 @@ internal static class InPlaceGifUpdater
             && Replace(file, extension, Extension(ApplicationLabel, application, data));
     }
 
+    /// <summary>Rewrites or removes the plain text extensions.</summary>
+    /// <param name="file">The file bytes that are edited.</param>
+    /// <param name="layout">The layout of the file.</param>
+    /// <param name="before">The original container block.</param>
+    /// <param name="after">The edited container block.</param>
+    /// <returns>Whether every change fits.</returns>
+    private static bool PatchPlainTexts(byte[] file, GifLayout layout, MetadataNode before, MetadataNode after)
+    {
+        var index = 0;
+        foreach (var extension in layout.Extensions)
+        {
+            if (extension.Label != PlainTextLabel || extension.DataLength < PlainTextHeaderSize)
+            {
+                continue;
+            }
+
+            var key = index == 0 ? "plaintext" : string.Create(CultureInfo.InvariantCulture, $"plaintext[{index}]");
+            index++;
+            if (!PatchPlainText(file, extension, Block(before, key), Block(after, key)))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Rewrites or removes one plain text extension.</summary>
+    /// <param name="file">The file bytes that are edited.</param>
+    /// <param name="extension">The extension.</param>
+    /// <param name="old">The original block.</param>
+    /// <param name="edited">The edited block, or null when it was removed.</param>
+    /// <returns>Whether the change fits.</returns>
+    private static bool PatchPlainText(byte[] file, GifExtension extension, MetadataNode? old, MetadataNode? edited)
+    {
+        if (old is null)
+        {
+            return true;
+        }
+
+        if (edited is null)
+        {
+            return Replace(file, extension, null);
+        }
+
+        if (MetadataEquality.NodesEqual(old, edited))
+        {
+            return true;
+        }
+
+        var text = Encoding.Latin1.GetBytes(edited.Values.GetValueOrDefault("TextEntry") as string ?? string.Empty);
+        return TryGetPlainTextHeader(edited, out var header) && Replace(file, extension, Extension(PlainTextLabel, header, text));
+    }
+
+    /// <summary>Builds the fixed fields of a plain text extension from its block.</summary>
+    /// <param name="block">The <c>plaintext</c> block.</param>
+    /// <param name="header">The 12 fixed bytes.</param>
+    /// <returns>Whether the grid position and size are present as <see cref="ushort"/>.</returns>
+    private static bool TryGetPlainTextHeader(MetadataNode block, out byte[] header)
+    {
+        header = new byte[PlainTextHeaderSize];
+        if (!TryGet(block, "Left", out ushort left) || !TryGet(block, "Top", out ushort top)
+            || !TryGet(block, WidthName, out ushort width) || !TryGet(block, HeightName, out ushort height))
+        {
+            return false;
+        }
+
+        BinaryPrimitives.WriteUInt16LittleEndian(header, left);
+        BinaryPrimitives.WriteUInt16LittleEndian(header.AsSpan(PlainTextTopOffset), top);
+        BinaryPrimitives.WriteUInt16LittleEndian(header.AsSpan(PlainTextWidthOffset), width);
+        BinaryPrimitives.WriteUInt16LittleEndian(header.AsSpan(PlainTextHeightOffset), height);
+        header[PlainTextCellOffset] = block.Values.GetValueOrDefault("CellWidth") is byte cellWidth ? cellWidth : (byte)0;
+        header[PlainTextCellOffset + 1] = block.Values.GetValueOrDefault("CellHeight") is byte cellHeight ? cellHeight : (byte)0;
+        header[PlainTextCellOffset + Word] = block.Values.GetValueOrDefault("ForegroundColorIndex") is byte foreground ? foreground : (byte)0;
+        header[PlainTextCellOffset + Word + 1] = block.Values.GetValueOrDefault("BackgroundColorIndex") is byte background ? background : (byte)0;
+        return true;
+    }
+
     /// <summary>Rewrites or removes the graphic control extension of a frame.</summary>
     /// <param name="file">The file bytes that are edited.</param>
     /// <param name="image">The image.</param>
@@ -451,7 +554,7 @@ internal static class InPlaceGifUpdater
             return Block(before, DescriptorName) is null;
         }
 
-        if (!Unchanged(old, edited, "Width", "Height", "LocalColorTableFlag", "InterlaceFlag", "SortFlag", "LocalColorTableSize")
+        if (!Unchanged(old, edited, WidthName, HeightName, "LocalColorTableFlag", "InterlaceFlag", "SortFlag", "LocalColorTableSize")
             || !TryGet<ushort>(edited, "Left", out var left)
             || !TryGet<ushort>(edited, "Top", out var top))
         {

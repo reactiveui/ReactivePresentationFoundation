@@ -37,21 +37,12 @@ internal static class BgraPngEncoder
     /// <returns>The PNG image bytes.</returns>
     internal static byte[] Encode(byte[] pixels, int width, int height, double dpiX, double dpiY)
     {
-        const int BitDepthOffset = 8;
-        const int ColorTypeOffset = 9;
         const byte BitDepth = 8;
         const byte RgbaColorType = 6;
         const int RedOffset = 2;
         const int AlphaOffset = 3;
         using var output = new MemoryStream();
-        output.Write(Signature);
-        Span<byte> header = stackalloc byte[HeaderLength];
-        header.Clear();
-        BinaryPrimitives.WriteUInt32BigEndian(header, (uint)width);
-        BinaryPrimitives.WriteUInt32BigEndian(header[sizeof(uint)..], (uint)height);
-        header[BitDepthOffset] = BitDepth;
-        header[ColorTypeOffset] = RgbaColorType;
-        WriteChunk(output, "IHDR"u8, header);
+        WriteHeader(output, width, height, BitDepth, RgbaColorType);
         WriteDensity(output, dpiX, dpiY);
         using var compressed = new MemoryStream();
         using (var zlib = new ZLibStream(compressed, CompressionLevel.Optimal, leaveOpen: true))
@@ -79,6 +70,26 @@ internal static class BgraPngEncoder
         return output.ToArray();
     }
 
+    /// <summary>Writes the PNG signature and the header chunk of a non-interlaced image.</summary>
+    /// <param name="output">The destination stream.</param>
+    /// <param name="width">The width in pixels.</param>
+    /// <param name="height">The height in pixels.</param>
+    /// <param name="bitDepth">The bits of one sample.</param>
+    /// <param name="colorType">The PNG color type.</param>
+    internal static void WriteHeader(Stream output, int width, int height, byte bitDepth, byte colorType)
+    {
+        const int BitDepthOffset = 8;
+        const int ColorTypeOffset = 9;
+        output.Write(Signature);
+        Span<byte> header = stackalloc byte[HeaderLength];
+        header.Clear();
+        BinaryPrimitives.WriteUInt32BigEndian(header, (uint)width);
+        BinaryPrimitives.WriteUInt32BigEndian(header[sizeof(uint)..], (uint)height);
+        header[BitDepthOffset] = bitDepth;
+        header[ColorTypeOffset] = colorType;
+        WriteChunk(output, "IHDR"u8, header);
+    }
+
     /// <summary>Writes one length-prefixed PNG chunk with a CRC over its type and data.</summary>
     /// <param name="output">The destination stream.</param>
     /// <param name="type">The four-byte chunk type.</param>
@@ -100,7 +111,7 @@ internal static class BgraPngEncoder
     /// <param name="output">The PNG stream.</param>
     /// <param name="dpiX">The horizontal DPI.</param>
     /// <param name="dpiY">The vertical DPI.</param>
-    private static void WriteDensity(Stream output, double dpiX, double dpiY)
+    internal static void WriteDensity(Stream output, double dpiX, double dpiY)
     {
         double x = Math.Round(dpiX / MetersPerInch, MidpointRounding.AwayFromZero);
         double y = Math.Round(dpiY / MetersPerInch, MidpointRounding.AwayFromZero);

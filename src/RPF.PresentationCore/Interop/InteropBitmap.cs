@@ -7,7 +7,8 @@ using RPF.Presentation.Native;
 
 namespace System.Windows.Interop;
 
-/// <summary>Holds a bitmap that is read from a native bitmap, a native icon or a memory section. A bitmap made from a memory section reads the section again when it is invalidated.</summary>
+/// <summary>Holds a bitmap that is read from a native bitmap, a native icon or a memory section.</summary>
+/// <remarks>A bitmap made from a memory section reads the section live in <c>CopyPixels</c> and draws the section as it was at the last invalidation.</remarks>
 public sealed class InteropBitmap : BitmapSource
 {
     /// <summary>The bits in a byte.</summary>
@@ -15,6 +16,27 @@ public sealed class InteropBitmap : BitmapSource
 
     /// <summary>The bytes in one 32 bit pixel.</summary>
     private const int BytesPerPixel = 4;
+
+    /// <summary>The mask of a full byte.</summary>
+    private const int ByteMask = 0xFF;
+
+    /// <summary>The formats that the render thread of WPF reads straight from the bitmap, so that an invalidated rectangle is copied alone.</summary>
+    private static readonly PixelFormat[] RenderFormats =
+    [
+        PixelFormats.Indexed1,
+        PixelFormats.BlackWhite,
+        PixelFormats.Indexed2,
+        PixelFormats.Gray2,
+        PixelFormats.Indexed4,
+        PixelFormats.Gray4,
+        PixelFormats.Indexed8,
+        PixelFormats.Gray8,
+        PixelFormats.Bgr555,
+        PixelFormats.Bgr565,
+        PixelFormats.Bgr32,
+        PixelFormats.Bgra32,
+        PixelFormats.Pbgra32,
+    ];
 
     /// <summary>The mapped section, or null when the bitmap was made from a native bitmap or icon.</summary>
     private SectionView? _section;
@@ -90,7 +112,7 @@ public sealed class InteropBitmap : BitmapSource
         WritePreamble();
         if (_section is not null)
         {
-            CopyFromSection(dirtyRect ?? new Int32Rect(0, 0, _width, _height));
+            CopyFromSection(DirtyArea(dirtyRect));
             _dirty = true;
         }
 
@@ -173,13 +195,41 @@ public sealed class InteropBitmap : BitmapSource
     /// <inheritdoc/>
     internal override void EnsureImageCreated()
     {
-        if (!_dirty || _section is null)
+        if (!_dirty)
         {
             return;
         }
 
         _dirty = false;
         SetDeferredSnapshot(Create(_width, _height, DpiX, DpiY, _sectionFormat, DefaultPalette(_sectionFormat), _pixels, BitmapPixelOperations.RowBytes(_width, _sectionFormat.BitsPerPixel)));
+    }
+
+    /// <inheritdoc/>
+    internal override byte[]? GetCopyPixelsOverride(Int32Rect region)
+    {
+        if (_section is null)
+        {
+            return null;
+        }
+
+        var bitsPerPixel = _sectionFormat.BitsPerPixel;
+        var rowBytes = BitmapPixelOperations.RowBytes(region.Width, bitsPerPixel);
+        var rows = new byte[checked(rowBytes * region.Height)];
+        for (var row = 0; row < region.Height; row++)
+        {
+            ReadSectionRow(region.Y + row, region.X, rows.AsSpan(row * rowBytes, rowBytes));
+        }
+
+        var unusedBits = (region.Width * bitsPerPixel) % BitsPerByte;
+        if (unusedBits != 0)
+        {
+            for (var row = 1; row <= region.Height; row++)
+            {
+                rows[(row * rowBytes) - 1] &= unchecked((byte)(ByteMask << (BitsPerByte - unusedBits)));
+            }
+        }
+
+        return rows;
     }
 
     /// <inheritdoc/>
@@ -225,11 +275,74 @@ public sealed class InteropBitmap : BitmapSource
         _ => null,
     };
 
+    /// <summary>Reports whether the render thread of WPF reads a pixel format straight from the bitmap.</summary>
+    /// <param name="format">The pixel format.</param>
+    /// <returns>True when only an invalidated rectangle is copied again.</returns>
+    private static bool IsRenderFormat(PixelFormat format) => Array.IndexOf(RenderFormats, format) >= 0;
+
     /// <summary>Reports whether a rectangle has a negative part or reaches outside the bitmap.</summary>
     /// <param name="rect">The rectangle in pixels.</param>
     /// <returns>True when the rectangle is not inside the bitmap.</returns>
     private bool IsOutside(Int32Rect rect) =>
         rect.X < 0 || rect.Y < 0 || rect.Width < 0 || rect.Height < 0 || rect.X > _width - rect.Width || rect.Y > _height - rect.Height;
+
+    /// <summary>Gets the part of the bitmap that an invalidation copies again: WPF caches a bitmap of another format again as a whole.</summary>
+    /// <param name="dirtyRect">The invalidated rectangle, or null for the whole bitmap.</param>
+    /// <returns>The rectangle to copy.</returns>
+    private Int32Rect DirtyArea(Int32Rect? dirtyRect) =>
+        dirtyRect is { } rect && IsRenderFormat(_sectionFormat) ? rect : new(0, 0, _width, _height);
+
+    /// <summary>Gets the packed rows of the bitmap as they are now: the live section, or the pixels that a copy of the bitmap holds.</summary>
+    /// <returns>A new array of packed rows.</returns>
+    private byte[] SnapshotPixels()
+    {
+        if (_section is null)
+        {
+            return (byte[])_pixels.Clone();
+        }
+
+        var rowBytes = BitmapPixelOperations.RowBytes(_width, _sectionFormat.BitsPerPixel);
+        var rows = new byte[checked(rowBytes * _height)];
+        for (var row = 0; row < _height; row++)
+        {
+            ReadSectionRow(row, 0, rows.AsSpan(row * rowBytes, rowBytes));
+        }
+
+        return rows;
+    }
+
+    /// <summary>Reads one row of the live section, shifting the bits when the first pixel does not start on a byte.</summary>
+    /// <param name="row">The row.</param>
+    /// <param name="column">The first pixel.</param>
+    /// <param name="destination">The packed bytes.</param>
+    private unsafe void ReadSectionRow(int row, int column, Span<byte> destination)
+    {
+        var bitsPerPixel = _sectionFormat.BitsPerPixel;
+        var rowBytes = BitmapPixelOperations.RowBytes(_width, bitsPerPixel);
+        var bitOffset = column * bitsPerPixel;
+        var shift = bitOffset % BitsPerByte;
+        var start = bitOffset / BitsPerByte;
+        var source = new ReadOnlySpan<byte>((byte*)_section!.Address + _sectionOffset + ((long)row * _sectionStride), rowBytes);
+        if (shift == 0)
+        {
+            source.Slice(start, destination.Length).CopyTo(destination);
+        }
+        else
+        {
+            for (var index = 0; index < destination.Length; index++)
+            {
+                var value = source[start + index] << shift;
+                if (start + index + 1 < rowBytes)
+                {
+                    value |= source[start + index + 1] >> (BitsPerByte - shift);
+                }
+
+                destination[index] = unchecked((byte)value);
+            }
+        }
+
+        GC.KeepAlive(_section);
+    }
 
     /// <summary>Adopts the image and the section of another instance.</summary>
     /// <param name="source">The bitmap to copy.</param>
@@ -237,12 +350,10 @@ public sealed class InteropBitmap : BitmapSource
     {
         _width = source._width;
         _height = source._height;
-        _section = source._section;
         _sectionFormat = source._sectionFormat;
-        _sectionOffset = source._sectionOffset;
-        _sectionStride = source._sectionStride;
-        _pixels = (byte[])source._pixels.Clone();
-        _dirty = source._section is not null;
+        _pixels = source.SnapshotPixels();
+        _section = null;
+        _dirty = _pixels.Length != 0;
     }
 
     /// <summary>Copies a rectangle of the section into the packed pixels.</summary>

@@ -64,7 +64,7 @@ Status: "same" the documented item and type are what RPF exposes; "fixed" RPF di
 | GIF `imgdesc` | `Left`, `Top`, `Width`, `Height` | `VT_UI2` | `ushort` | same |
 | | `LocalColorTableFlag`, `InterlaceFlag`, `SortFlag` | `VT_BOOL` | `bool` | same |
 | | `LocalColorTableSize` | `VT_UI1` | `byte`, the raw three-bit field | same; meaning not documented |
-| GIF | plain text extension `/plaintext` (`Left`, `Top`, `Width`, `Height` as `ushort`; `CellWidth`, `CellHeight`, `ForegroundColorIndex`, `BackgroundColorIndex` as `byte`; `TextEntry` as `string`) | not in the tables | block, names chosen by RPF | added (read, and written by the GIF encoder; not in place) |
+| GIF | plain text extension `/plaintext` (`Left`, `Top`, `Width`, `Height` as `ushort`; `CellWidth`, `CellHeight`, `ForegroundColorIndex`, `BackgroundColorIndex` as `byte`; `TextEntry` as `string`) | not in the tables | block, names chosen by RPF | added (read, written by the GIF encoder and rewritten in place) |
 | PNG `tEXt` | `/tEXt/{str=*}`, `/[*]tEXt/{plain keyword}` | `VT_LPSTR` | `string` (Latin-1), grouped in one block | same / added (plain keyword and `[*]`) |
 | | `/[*]tEXt/Keyword` (query language sample only) | not in the table | `string`, the keyword of the entry; set renames a block with one entry | added (read and rename) |
 | PNG `iTXt` | `Keyword` | `VT_LPSTR` | `string` | fixed (was `/iTXt/{str=keyword}` in one block) |
@@ -76,14 +76,14 @@ Status: "same" the documented item and type are what RPF exposes; "fixed" RPF di
 | | `RenderingIntent`, `Month`, `Day`, `Hour`, `Minute`, `Second` | `VT_UI1` | `byte` | same |
 | | `Year` | `VT_UI2` | `ushort` | same |
 | PNG `bKGD` | `BackgroundColor` | `VT_UI1`, `VT_UI2` or `VT_UI2 \| VT_VECTOR` | palette index `byte`, gray `ushort`, truecolor `ushort[3]` | fixed (truecolor was a packed `uint` of the high bytes) |
-| PNG `hIST` | `Frequencies` | `VT_VECTOR \| VT_UI2` | `ushort[]` | same |
+| PNG `hIST` | `Frequencies` | `VT_VECTOR \| VT_UI2` | `ushort[]` | same; also written, for a palette image whose palette has as many entries as the vector (see Writing) |
 | PNG `iCCP` | `ProfileName` | `VT_LPSTR` | `string` | added |
 | | `ProfileData` | `VT_VECTOR \| VT_UI1` | `byte[]`, inflated | added |
 | PNG `zTXt` | `Keyword`, `TextEntry` (inflated, Latin-1) | not in the tables | `string`, one block per chunk | added (RPF names; written, and rewritten in place) |
 | PNG `pHYs` | `PixelsPerUnitX`, `PixelsPerUnitY` (`uint`), `UnitSpecifier` (`byte`) | not in the tables | as listed | added (RPF names; replaces the encoder's own chunk when written) |
 | PNG `sPLT` | `PaletteName` (`string`), `SampleDepth` (`byte`), `Entries` (`byte[]`) | not in the tables | as listed | added (RPF names; written and rewritten in place) |
 | TIFF `/ifd` | `/ifd/{ushort=*}` | variable | stored type | same |
-| | `/ifd/thumb` = `{ushort=330}` | block | block read from the first sub-directory offset of tag 330, format `ifd` | added (read only; not written) |
+| | `/ifd/thumb` = `{ushort=330}` | block | block read from the first sub-directory offset of tag 330, format `ifd` | added (read, and written by the TIFF encoder from `BitmapFrame.Thumbnail` and the block; see Writing) |
 | | `/ifd/xmp` = `{ushort=700}` | block | block, alias accepted | added (alias) |
 | | `/ifd/exif` = `{ushort=34665}`, `/ifd/gps` = `{ushort=34853}`, `/ifd/exif/interop` = `{ushort=40965}` | block | block, alias accepted | added (alias) |
 | | `/ifd/iptc` = `{ushort=33723}` | block | block, alias accepted, bytes or LONG values | added (alias, LONG storage) |
@@ -103,7 +103,7 @@ Status: "same" the documented item and type are what RPF exposes; "fixed" RPF di
 | | `WidthUnit`, `HeightUnit`, `HResolutionUnit`, `VResolutionUnit` | `VT_UI2` | `ushort` | added |
 | | `/app13/irb/{ulonglong=n}/{}` | `VT_BLOB` | `BitmapMetadataBlob` | added |
 | JPEG `/com` | `TextEntry` | `LPSTR` | `string` | same |
-| JPEG `/luminance`, `/chrominance` | `TableEntry` | `VT_UI1 \| VT_VECTOR` | `byte[]` of the 64 entries as stored (8-bit tables only) | added; the entry order is not documented |
+| JPEG `/luminance`, `/chrominance` | `TableEntry` | `VT_UI1 \| VT_VECTOR` | `byte[]` of the 64 entries as stored (8-bit tables only) | added; the entry order is not documented. The JPEG codec page lists `Luminance` and `Chrominance` as encoder options (64 entries, `VT_UI4` array), not as metadata that can be written |
 | JPEG | `/xmp` | block | block | same |
 | JPEG | root alias `/ifd`, `/exif` for `/app1/ifd` | not documented | none: the full path is required | not documented |
 | IFD items | ImageWidth .. StripOffsets | `VT_UI2`, `VT_UI4`, vectors, `VT_UI8` for rationals, `VT_LPSTR` for text | the stored type of the file | same |
@@ -131,11 +131,11 @@ Status: "same" the documented item and type are what RPF exposes; "fixed" RPF di
 
 - The IPTC names beyond the seven that the policy pages use are unconfirmed, and repeated frame-level application extensions and JPEG `/ifd`, `/exif` aliases of the full path are not documented and not provided. Extended XMP, ICC, `/app14` and other segments are not exposed.
 - Other PNG chunks are not in the documentation and are not exposed. The names of `zTXt`, `pHYs`, `sPLT` and GIF `/plaintext` items are chosen by RPF.
-- TIFF `/ifd/thumb` (tag 330) is read but not written, and `BitmapFrame.Thumbnail` of a TIFF stays `null`; what native WIC returns for a TIFF thumbnail is unverified.
+- `BitmapFrame.Thumbnail` of a decoded TIFF stays `null`; what native WIC returns for a TIFF thumbnail is unverified. The TIFF encoder does write a thumbnail (see Writing); the "IWICBitmapFrameEncode::SetThumbnail" page says only that the codec decides whether it supports thumbnails (BMP and PNG do not).
 - GIF frames are numbered by image descriptor, so a host that returns a different number of frames than the file has image descriptors gets no metadata for the extra frames.
 - Decoder-level metadata is provided for GIF only. JPEG and TIFF decoders report `NotSupportedException` and BMP, ICO and PNG return `null` from `BitmapDecoder.Metadata`, as before.
 - `IsFixedSize` is true only for the metadata of a TIFF decoder frame and of a TIFF encoder, as in WPF; nested blocks and constructed metadata report false and clones copy the flag.
-- Writing: the JPEG quantization tables (WIC applies them while quantizing; RPF cannot re-quantize an encoded image, so `luminance` and `chrominance` stay read only), the thumbnail image, TIFF `/ifd/thumb`, GIF `/plaintext` in place, the PNG `hIST` chunk (the PNG encoder writes truecolor images only, a palette histogram has no image to describe) and unknown XMP namespaces (a property whose prefix is not in the list above is skipped when writing) are not written.
+- Writing: the JPEG quantization tables (the "JPEG Format Overview" page lists `Luminance` and `Chrominance` as encoder options of the codec, not as writable metadata; RPF's JPEG encoder has only `QualityLevel`, so `luminance` and `chrominance` stay read only and the JPEG encoder ignores them), the JPEG thumbnail image, and unknown XMP namespaces (a property whose prefix is not in the list above is skipped when writing) are not written. A WMP (JPEG XR) file cannot be written in place: no WMP metadata reader exists, so the in-place writer of a WMP decoder throws `NotSupportedException` like BMP and ICO.
 
 ## Writing
 
@@ -145,12 +145,23 @@ Encoders embed `BitmapFrame.Metadata` of the frames they save (the metadata of a
 
 | Encoder | Written | Not written |
 | --- | --- | --- |
-| JPEG | APP1 EXIF (`/app1/ifd` with `exif`, `gps`, `interop`, plus `/app1/thumb` as IFD1 entries), APP1 XMP (2048 bytes of padding), APP13 IPTC, COM; inserted after the JFIF segment | a payload above 65533 bytes is dropped silently; no thumbnail image or quantization tables; `/app0` fields replace the JFIF segment and `/app13/irb` writes the `8bimiptc` IPTC resource, the `8bimResInfo` resolution and blob resources |
-| TIFF | the directory tags (little-endian), EXIF/GPS/interop sub-directories, XMP (tag 700) and IPTC (tag 33723) and Photoshop resources (tag 34377, from `/ifd/irb`) of each frame; a string at the user comment tag is stored as a UNICODE user comment | tags the encoder writes itself (dimensions, compression, strip data, resolution) are not overridden; the thumbnail directory is not written |
-| PNG | `tEXt` text (non-Latin-1 values are written as `iTXt`), one `iTXt` chunk per `iTXt` block (compressed when `CompressionFlag` is not zero), `iCCP`, `pHYs` (replaces the encoder's own chunk), `zTXt` (an entry that is not Latin-1 becomes a compressed `iTXt`), `sPLT`, `gAMA`, `cHRM` (all eight values), `sRGB`, `tIME` (all six values), `bKGD` (truecolor `ushort[3]` for the truecolor images the encoder writes; placed before the image data), XMP as `iTXt` | `hIST` (palette images only) |
+| JPEG | APP1 EXIF (`/app1/ifd` with `exif`, `gps`, `interop`, plus `/app1/thumb` as IFD1 entries), APP1 XMP (2048 bytes of padding), APP13 IPTC, COM; inserted after the JFIF segment | a payload above 65533 bytes is dropped silently; no thumbnail image; the quantization tables are not written (the encoder builds them from `QualityLevel`); `/app0` fields replace the JFIF segment and `/app13/irb` writes the `8bimiptc` IPTC resource, the `8bimResInfo` resolution and blob resources |
+| TIFF | the directory tags (little-endian), EXIF/GPS/interop sub-directories, XMP (tag 700) and IPTC (tag 33723) and Photoshop resources (tag 34377, from `/ifd/irb`) of each frame; a string at the user comment tag is stored as a UNICODE user comment; the thumbnail of `BitmapFrame.Thumbnail` is written as an uncompressed sub-directory with its own strips, reached by tag 330 (SubIFDs), and the tags of `/ifd/thumb` are added to it | tags the encoder writes itself (dimensions, compression, strip data, resolution) are not overridden, in the thumbnail directory too; WIC documents neither the layout of a TIFF thumbnail nor how the TIFF codec stores `SetThumbnail`, so tag 330 is an RPF choice that the RPF reader reads back |
+| PNG | `tEXt` text (non-Latin-1 values are written as `iTXt`), one `iTXt` chunk per `iTXt` block (compressed when `CompressionFlag` is not zero), `iCCP`, `pHYs` (replaces the encoder's own chunk), `zTXt` (an entry that is not Latin-1 becomes a compressed `iTXt`), `sPLT`, `gAMA`, `cHRM` (all eight values), `sRGB`, `tIME` (all six values), `bKGD` (truecolor `ushort[3]` for the truecolor images the encoder writes; placed before the image data), XMP as `iTXt`, `hIST` (after `PLTE`, only for a palette image and only when `Frequencies` is a `ushort[]` with one value per palette entry; the encoder writes `Indexed1`, `Indexed2`, `Indexed4` and `Indexed8` sources with a palette as palette images, with `PLTE` and a `tRNS` chunk for transparent entries) | `hIST` of a truecolor image (it has no palette) |
 | GIF | per frame `Delay`, `Disposal`, `UserInputFlag` of `/grctlext`; container `/logscrdesc` `BackgroundColorIndex`, `PixelAspectRatio`, `ColorResolution`, `SortFlag`; `/commentext/TextEntry` (every comment block) and `/appext` (from `BitmapEncoder.Metadata`) | `logscrdesc` size and color table fields, `imgdesc`, transparency fields (derived from the pixels) |
 
 `BitmapEncoder.Metadata` is used by the GIF encoder only. The TIFF encoder writes correct next-directory offsets for multi-frame files.
+
+### Padding
+
+The "Overview of Reading and Writing Image Metadata" page (section "Adding Padding to Metadata Blocks") adds padding with a `VT_UI4` value, the number of padding bytes, at `/app1/ifd/PaddingSchema:Padding` (JPEG) or `/ifd/PaddingSchema:Padding` (TIFF), the same name below `exif` and `gps`, and at `/xmp/PaddingSchema:Padding` (JPEG) or `/ifd/xmp/PaddingSchema:Padding` (TIFF). RPF accepts these queries (the name is matched ignoring case, because the page's sample spells it `padding`) on `ifd`, `exif`, `gps` and `xmp` blocks, and only with a `uint`; other types throw `ArgumentException`. The encoders write the padding as follows; the file representation is not documented and is an RPF choice:
+
+| Block | Representation |
+| --- | --- |
+| `ifd`, `exif`, `gps` (JPEG APP1 and TIFF) | an UNDEFINED entry with tag 0xEA1C (59932) whose value points at that many zero bytes directly after the next-directory field of the directory. Readers that do not know the tag see an unknown entry; RPF's reader exposes it as `{ushort=59932}` |
+| `xmp` | that many spaces before the packet trailer (2048 when no padding is set) |
+
+An in-place save of a JPEG EXIF segment re-serializes the structure without the padding entry and fits it into the capacity of the existing segment, so the padding is the room for new entries. The padding entry is not part of the metadata that the in-place save compares.
 
 ## In-place writer
 
@@ -160,12 +171,31 @@ The showcase's inspection gallery edits an existing PNG title from `Pending` to 
 
 | Format | What is rewritten |
 | --- | --- |
-| JPEG | EXIF, XMP, IPTC and comment segments; EXIF, IPTC and comment are zero-padded, XMP uses the padding inside the packet; a block removed from the writer is written as an empty block. The JFIF segment (`/app0`) and the Photoshop resources are rewritten when the new bytes fit; the quantization tables are not written. A removed `/app0` block fails the save |
+| JPEG | EXIF, XMP, IPTC and comment segments; EXIF, IPTC and comment are zero-padded, XMP uses the padding inside the packet; a block removed from the writer is written as an empty block. The JFIF segment (`/app0`) and the Photoshop resources are rewritten when the new bytes fit; the quantization tables are not written: a new, removed or changed `luminance` or `chrominance` block fails the save and an unchanged one does not. A removed `/app0` block fails the save. New EXIF entries are added when the EXIF segment has room (padding) |
 | PNG | `tEXt` text of an existing keyword, the n-th `iTXt` block (its fields are rebuilt; compressed text is deflated again), the XMP `iTXt` packet (re-padded to the size of the chunk), `gAMA`, `cHRM`, `sRGB`, `tIME`, `bKGD` and `hIST`. A chunk that becomes shorter is followed by a private ancillary padding chunk (`rpAd`) so that the length is unchanged; a gap of one to eleven bytes cannot be filled and the save returns `false`. A removed text entry or block becomes a padding chunk. CRCs are recomputed. A non-Latin-1 value in a `tEXt` entry is rejected. `iCCP` is deflated again, and `zTXt`, `sPLT` and `pHYs` are rewritten the same way |
-| TIFF | the entries of the directory of the frame and of its EXIF, GPS and interoperability directories. A new value may have another type if it fits the old value space (four bytes inline, or the old external length); the old external location is reused. A removed entry is taken out of the directory (the entries move up and the next-directory offset moves with them; the value data stays as unused bytes). The XMP packet of tag 700 is re-padded to its size and the IPTC records of tag 33723 are zero-padded. Offsets of other data stay valid because nothing moves. Both byte orders are supported |
-| GIF | frame: the graphics control extension fields and the position (`Left`, `Top`) of the image; container: `ColorResolution`, `SortFlag`, `BackgroundColorIndex` and `PixelAspectRatio` of the logical screen, the first comment extension, application extensions (`Application` of 11 bytes and `Data`). A shorter comment or application block is followed by filler extensions (label 0xFC, which decoders skip); a gap of one, two or four bytes cannot be filled and the save returns `false`. The logical screen size is rewritten; changes of the global color table flag or size (they fix the layout of the file), plain text extensions, the image size, interlace flag or color table fields of an image are rejected. A removed comment or application block becomes filler |
+| TIFF | the entries of the directory of the frame and of its EXIF, GPS and interoperability directories. A new value may have another type if it fits the old value space (four bytes inline, or the old external length); the old external location is reused. A removed entry is taken out of the directory (the entries move up and the next-directory offset moves with them; the value data stays as unused bytes). The XMP packet of tag 700 is re-padded to its size and the IPTC records of tag 33723 are zero-padded. Offsets of other data stay valid because nothing moves. Both byte orders are supported. An added entry is possible when the directory carries the padding entry (tag 0xEA1C) directly after its next-directory field: the entries, the moved next-directory field and the values that do not fit inline are taken from the padding, and the padding entry shrinks; without padding or with too little the save returns `false` |
+| GIF | frame: the graphics control extension fields and the position (`Left`, `Top`) of the image; container: `ColorResolution`, `SortFlag`, `BackgroundColorIndex` and `PixelAspectRatio` of the logical screen, the first comment extension, application extensions (`Application` of 11 bytes and `Data`). A shorter comment or application block is followed by filler extensions (label 0xFC, which decoders skip); a gap of one, two or four bytes cannot be filled and the save returns `false`. The logical screen size is rewritten; the first plain text extension and the following ones (`plaintext`, `plaintext[1]`, ...; `Left`, `Top`, `Width`, `Height`, `CellWidth`, `CellHeight`, `ForegroundColorIndex`, `BackgroundColorIndex` and `TextEntry`, rewritten the same way as a comment); changes of the global color table flag or size (they fix the layout of the file), the image size, interlace flag or color table fields of an image are rejected. A removed comment, application or plain text block becomes filler |
 
 Creation throws `InvalidOperationException` when the stream is read-only, not seekable or the decoder was opened with `OnLoad`, and `NotSupportedException` for BMP, ICO, WMP and other formats.
+
+### Fast metadata encoding and the padding gaps
+
+The "IWICFastMetadataEncoder" page says that only the IFD, Exif, XMP and GPS handlers support fast metadata encoding, and "Overview of Reading and Writing Image Metadata" says the encoding fails when the padding of the block is too small, and that padding is added by re-encoding. RPF follows this where the file has a place for it, case by case:
+
+| Case | WIC documentation | RPF |
+| --- | --- | --- |
+| Change an existing IFD, Exif, GPS or XMP value that fits the existing space | supported | `true` |
+| Add an entry to an IFD, Exif or GPS block with enough padding | supported | `true` for JPEG EXIF and TIFF directories (tag 0xEA1C padding) |
+| Add an entry without padding, or with less padding than the entry needs (12 bytes plus an external value) | the fast encoder fails | `false`, file unchanged |
+| Add an XMP property | supported while the packet padding holds it | `true` while the packet has spaces to take it, else `false` |
+| Add an EXIF, XMP or comment block to a JPEG file that has no segment for it | not documented | `false` |
+| JFIF (`/app0`), Photoshop resources, `tEXt`, `iTXt`, `zTXt`, `sPLT`, `pHYs`, GIF and PNG chunks | not in the list of formats that support fast encoding | rewritten when the new bytes fit: an RPF extension |
+| Remove the JFIF block | not documented | `false` |
+| Change a JPEG quantization table | not documented (the tables are image data) | `false` |
+| PNG: a chunk becomes 1 to 11 bytes shorter | not documented (PNG has no padding concept) | `false`: a padding chunk takes 12 bytes |
+| GIF: an extension becomes 1, 2 or 4 bytes shorter | not documented | `false`: filler extensions cannot fill these gaps |
+| BMP, ICO | no metadata handler for fast encoding | `NotSupportedException` at creation |
+| WMP | JPEG XR metadata queries are listed for padding; the page does not describe fast encoding for it | `NotSupportedException` at creation: RPF has no WMP metadata reader or container writer |
 
 Repeated chunks or blocks beyond the first (a second chunk of the same PNG keyword, a second `gAMA`, a second GIF comment) are not addressable by the in-place writer and stay unchanged. Unconfirmed: the padding chunk and filler extension are RPF conventions; native WIC does not use them.
 

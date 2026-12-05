@@ -55,6 +55,9 @@ internal static class TiffIfdWriter
     /// <summary>The size of a 64-bit value.</summary>
     private const int QuadWord = 8;
 
+    /// <summary>The size of one directory entry.</summary>
+    private const int EntrySize = 12;
+
     /// <summary>The TIFF magic number.</summary>
     private const ushort Magic = 42;
 
@@ -113,7 +116,7 @@ internal static class TiffIfdWriter
         output.Write("II"u8);
         WriteUInt16(output, Magic);
         WriteUInt32(output, 0);
-        var first = WriteDirectory(output, Prepare(ifd0, output, []), 0, out var nextField);
+        var first = WriteDirectory(output, Prepare(ifd0, output, []), 0, out var nextField, MetadataPadding.Of(ifd0));
         var second = ifd1 is null ? 0 : WriteDirectory(output, Prepare(ifd1, output, []), 0, out _);
         var bytes = output.ToArray();
         BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(Word + Word), (uint)first);
@@ -153,8 +156,9 @@ internal static class TiffIfdWriter
     /// <param name="entries">The entries.</param>
     /// <param name="next">The offset of the next directory, or zero.</param>
     /// <param name="nextField">The offset of the next-directory field, for patching.</param>
+    /// <param name="padding">The bytes of padding that follow the directory, or zero; the directory gets an entry that holds them.</param>
     /// <returns>The offset of the directory.</returns>
-    internal static int WriteDirectory(Stream output, List<TiffEntry> entries, int next, out int nextField)
+    internal static int WriteDirectory(Stream output, List<TiffEntry> entries, int next, out int nextField, int padding = 0)
     {
         PadToWord(output);
         var offset = (int)output.Position;
@@ -166,6 +170,13 @@ internal static class TiffIfdWriter
             {
                 ordered.Add(entry);
             }
+        }
+
+        var padded = padding > 0 && seen.Add(MetadataPadding.Tag);
+        if (padded)
+        {
+            var paddingStart = offset + Word + ((ordered.Count + 1) * EntrySize) + DoubleWord;
+            ordered.Add(new(MetadataPadding.Tag, TypeUndefined, (uint)padding, (uint)paddingStart));
         }
 
         ordered.Sort(static (left, right) => left.Tag.CompareTo(right.Tag));
@@ -180,6 +191,11 @@ internal static class TiffIfdWriter
 
         nextField = (int)output.Position;
         WriteUInt32(output, (uint)next);
+        if (padded)
+        {
+            output.Write(new byte[padding]);
+        }
+
         return offset;
     }
 
@@ -305,7 +321,7 @@ internal static class TiffIfdWriter
             return;
         }
 
-        var offset = WriteDirectory(output, Prepare(child, output, []), 0, out _);
+        var offset = WriteDirectory(output, Prepare(child, output, []), 0, out _, MetadataPadding.Of(child));
         entries.Add(new(tag, TypeLong, 1, (uint)offset));
     }
 

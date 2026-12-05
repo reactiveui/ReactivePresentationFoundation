@@ -3,7 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows.Media.Imaging;
 
-/// <summary>Encodes a single frame as a PNG image.</summary>
+/// <summary>Encodes a single frame as a PNG image; an indexed frame is written with its palette, other frames as truecolor.</summary>
 public sealed class PngBitmapEncoder : BitmapEncoder
 {
     /// <summary>Initializes a new instance of the <see cref="PngBitmapEncoder"/> class.</summary>
@@ -19,7 +19,7 @@ public sealed class PngBitmapEncoder : BitmapEncoder
     internal override byte[] Encode(IReadOnlyList<EncoderFrame> frames)
     {
         var frame = EncoderFrame.RequireSingle(frames);
-        var png = BgraPngEncoder.Encode(frame.Pixels, frame.Width, frame.Height, frame.DpiX, frame.DpiY);
+        var png = frame.Indices is null ? BgraPngEncoder.Encode(frame.Pixels, frame.Width, frame.Height, frame.DpiX, frame.DpiY) : IndexedPngEncoder.Encode(frame);
         return FrameMetadataParts.From(frame.Metadata) is { IsEmpty: false } parts ? PngMetadataWriter.Embed(png, parts) : png;
     }
 }

@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Buffers.Binary;
+using System.Globalization;
 
 namespace System.Windows.Media.Imaging;
 
@@ -88,8 +89,19 @@ internal sealed class TiffDirectoryPatch(byte[] file, bool bigEndian)
             }
         }
 
-        WriteDirectory(entries, count, kept);
-        return true;
+        var added = new List<AddedEntry>();
+        if (!TryCollectAdded(before, after, added))
+        {
+            return false;
+        }
+
+        if (added.Count == 0)
+        {
+            WriteDirectory(entries, count, kept);
+            return true;
+        }
+
+        return Grow(entries, count, kept, added);
     }
 
     /// <summary>Gets the number of bytes between swapped units for a field type.</summary>
@@ -128,6 +140,32 @@ internal sealed class TiffDirectoryPatch(byte[] file, bool bigEndian)
         InteropPointerTag => "interop",
         _ => null,
     };
+
+    /// <summary>Sums the bytes that new entries take from the padding: the entries and the values that do not fit them.</summary>
+    /// <param name="added">The new entries.</param>
+    /// <returns>The bytes.</returns>
+    private static long SpaceNeeded(List<AddedEntry> added)
+    {
+        var needed = (long)added.Count * EntrySize;
+        foreach (var item in added)
+        {
+            needed += item.Bytes.Length > InlineSize ? (item.Bytes.Length + 1) & ~1 : 0;
+        }
+
+        return needed;
+    }
+
+    /// <summary>Parses a <c>{ushort=n}</c> item key.</summary>
+    /// <param name="key">The item key.</param>
+    /// <param name="tag">The tag.</param>
+    /// <returns>Whether the key addresses a directory tag.</returns>
+    private static bool TryGetTag(string key, out ushort tag)
+    {
+        const string Prefix = "{ushort=";
+        tag = 0;
+        return key.StartsWith(Prefix, StringComparison.Ordinal) && key.EndsWith('}')
+            && ushort.TryParse(key.AsSpan(Prefix.Length, key.Length - Prefix.Length - 1), NumberStyles.None, CultureInfo.InvariantCulture, out tag);
+    }
 
     /// <summary>Stores bytes in the inline value field.</summary>
     /// <param name="entry">The entry.</param>
@@ -270,17 +308,7 @@ internal sealed class TiffDirectoryPatch(byte[] file, bool bigEndian)
             return false;
         }
 
-        var bytes = field.Bytes;
-        var width = TiffIfdReader.ElementSize(field.Type);
-        var unit = SwapUnit(field.Type, width);
-        if (bigEndian && unit > 1)
-        {
-            for (var i = 0; i + unit <= bytes.Length; i += unit)
-            {
-                Array.Reverse(bytes, i, unit);
-            }
-        }
-
+        var bytes = FileOrder(field.Type, field.Bytes);
         var oldSize = TiffIfdReader.ElementSize(TiffIfdReader.ReadUInt16(entry, TypeOffset, bigEndian)) * (long)TiffIfdReader.ReadUInt32(entry, CountOffset, bigEndian);
         var space = oldSize > InlineSize ? oldSize : InlineSize;
         if (bytes.Length > space)
@@ -355,4 +383,149 @@ internal sealed class TiffDirectoryPatch(byte[] file, bool bigEndian)
             BinaryPrimitives.WriteUInt32LittleEndian(entry.AsSpan(offset), value);
         }
     }
+
+    /// <summary>Converts little-endian field bytes to the byte order of the file.</summary>
+    /// <param name="type">The field type.</param>
+    /// <param name="bytes">The little-endian bytes, which are changed.</param>
+    /// <returns>The bytes in the byte order of the file.</returns>
+    private byte[] FileOrder(ushort type, byte[] bytes)
+    {
+        var unit = SwapUnit(type, TiffIfdReader.ElementSize(type));
+        if (!bigEndian || unit <= 1)
+        {
+            return bytes;
+        }
+
+        for (var i = 0; i + unit <= bytes.Length; i += unit)
+        {
+            Array.Reverse(bytes, i, unit);
+        }
+
+        return bytes;
+    }
+
+    /// <summary>Collects the items that the edited block has and the original block did not have.</summary>
+    /// <param name="before">The block read from the original file.</param>
+    /// <param name="after">The edited block.</param>
+    /// <param name="added">The new entries.</param>
+    /// <returns>False when an added item cannot be stored as a directory entry.</returns>
+    private bool TryCollectAdded(MetadataNode before, MetadataNode after, List<AddedEntry> added)
+    {
+        foreach (var (key, value) in after.Values)
+        {
+            if (before.Values.ContainsKey(key) || value is MetadataNode || !TryGetTag(key, out var tag))
+            {
+                continue;
+            }
+
+            if (PointerName(tag) is not null || PacketName(tag) is not null || !TiffIfdWriter.TryEncode(value, out var field))
+            {
+                return false;
+            }
+
+            added.Add(new(tag, field.Type, field.Count, FileOrder(field.Type, field.Bytes)));
+        }
+
+        return true;
+    }
+
+    /// <summary>Adds entries to a directory from the padding entry that directly follows it.</summary>
+    /// <param name="entries">The position of the first entry.</param>
+    /// <param name="oldCount">The original number of entries.</param>
+    /// <param name="kept">The entries that stay.</param>
+    /// <param name="added">The new entries.</param>
+    /// <returns>Whether the padding is large enough for the entries and the values that do not fit the entries.</returns>
+    private bool Grow(int entries, int oldCount, List<byte[]> kept, List<AddedEntry> added)
+    {
+        var index = FindPadding(kept);
+        var oldNext = entries + (oldCount * EntrySize);
+        if (index < 0 || oldNext > file.Length - Unit32)
+        {
+            return false;
+        }
+
+        var padding = kept[index];
+        var start = TiffIfdReader.ReadUInt32(padding, ValueOffset, bigEndian);
+        var length = TiffIfdReader.ReadUInt32(padding, CountOffset, bigEndian);
+        var needed = SpaceNeeded(added);
+        if (start != oldNext + Unit32 || (long)start + length > file.Length || needed > length)
+        {
+            return false;
+        }
+
+        var nextValue = file.AsSpan(oldNext, Unit32).ToArray();
+        var end = (int)(start + length);
+        file.AsSpan(entries, end - entries).Clear();
+        var newNext = entries + ((kept.Count + added.Count) * EntrySize);
+        WriteUInt32(padding, CountOffset, (uint)(length - needed));
+        WriteUInt32(padding, ValueOffset, (uint)(newNext + Unit32));
+        var all = new List<byte[]>(kept);
+        var tail = end;
+        foreach (var item in added)
+        {
+            all.Add(NewEntry(item, ref tail));
+        }
+
+        all.Sort(CompareTags);
+        for (var i = 0; i < all.Count; i++)
+        {
+            all[i].CopyTo(file, entries + (i * EntrySize));
+        }
+
+        nextValue.CopyTo(file, newNext);
+        WriteUInt16(entries - Unit16, (ushort)all.Count);
+        return true;
+    }
+
+    /// <summary>Finds the padding entry of a directory.</summary>
+    /// <param name="kept">The entries.</param>
+    /// <returns>The index of the entry, or -1.</returns>
+    private int FindPadding(List<byte[]> kept)
+    {
+        for (var i = 0; i < kept.Count; i++)
+        {
+            if (TiffIfdReader.ReadUInt16(kept[i], 0, bigEndian) == MetadataPadding.Tag)
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    /// <summary>Builds the entry of an added item and stores a value that does not fit the entry at the end of the padding.</summary>
+    /// <param name="item">The item.</param>
+    /// <param name="tail">The end of the unused part of the padding, moved down by the stored value.</param>
+    /// <returns>The entry.</returns>
+    private byte[] NewEntry(AddedEntry item, ref int tail)
+    {
+        var entry = new byte[EntrySize];
+        WriteUInt16(entry, 0, item.Tag);
+        WriteUInt16(entry, TypeOffset, item.Type);
+        WriteUInt32(entry, CountOffset, item.Count);
+        if (item.Bytes.Length <= InlineSize)
+        {
+            item.Bytes.CopyTo(entry, ValueOffset);
+            return entry;
+        }
+
+        tail -= (item.Bytes.Length + 1) & ~1;
+        item.Bytes.CopyTo(file, tail);
+        WriteUInt32(entry, ValueOffset, (uint)tail);
+        return entry;
+    }
+
+    /// <summary>Orders two entries by tag.</summary>
+    /// <param name="left">The first entry.</param>
+    /// <param name="right">The second entry.</param>
+    /// <returns>The comparison of the tags.</returns>
+    private int CompareTags(byte[] left, byte[] right) =>
+        TiffIfdReader.ReadUInt16(left, 0, bigEndian).CompareTo(TiffIfdReader.ReadUInt16(right, 0, bigEndian));
+
+    /// <summary>An item that is added to a directory.</summary>
+    /// <param name="Tag">The tag.</param>
+    /// <param name="Type">The field type.</param>
+    /// <param name="Count">The element count.</param>
+    /// <param name="Bytes">The value bytes in the byte order of the file.</param>
+    private readonly record struct AddedEntry(ushort Tag, ushort Type, uint Count, byte[] Bytes);
 }

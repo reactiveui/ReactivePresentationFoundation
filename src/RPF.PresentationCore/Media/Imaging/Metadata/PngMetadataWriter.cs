@@ -33,6 +33,9 @@ internal static class PngMetadataWriter
     /// <summary>The color type of palette images.</summary>
     private const int PaletteType = 3;
 
+    /// <summary>The bytes of an entry of the palette chunk.</summary>
+    private const int PaletteEntrySize = 3;
+
     /// <summary>The largest code point of a Latin-1 character.</summary>
     private const char LatinMax = 'ÿ';
 
@@ -83,7 +86,7 @@ internal static class PngMetadataWriter
             WriteProfile(chunks, root);
             WriteTextChunks(chunks, root);
             WriteInternationalChunks(chunks, root);
-            WriteLateChunks(late, root, png[ColorTypeOffset]);
+            WriteLateChunks(late, root, png[ColorTypeOffset], PaletteEntries(png));
         }
 
         if (parts.Xmp is { Values.Count: > 0 } xmp)
@@ -233,15 +236,39 @@ internal static class PngMetadataWriter
     /// <param name="chunks">The destination.</param>
     /// <param name="root">The PNG root block.</param>
     /// <param name="colorType">The color type of the image.</param>
-    private static void WriteLateChunks(Stream chunks, MetadataNode root, int colorType)
+    /// <param name="paletteEntries">The number of entries of the palette of the image.</param>
+    private static void WriteLateChunks(Stream chunks, MetadataNode root, int colorType, int paletteEntries)
     {
         WriteFixedChunk(chunks, root, "bKGD", colorType);
-        if (colorType != PaletteType)
+        if (colorType != PaletteType || GetBlock(root, "hIST") is not { } block || block.Values.GetValueOrDefault("Frequencies") is not ushort[] frequencies
+            || frequencies.Length != paletteEntries)
         {
             return;
         }
 
         WriteFixedChunk(chunks, root, "hIST", colorType);
+    }
+
+    /// <summary>Counts the entries of the palette chunk of an encoded file.</summary>
+    /// <param name="png">The encoded file.</param>
+    /// <returns>The number of palette entries, or zero when the file has no palette chunk before its image data.</returns>
+    private static int PaletteEntries(byte[] png)
+    {
+        for (var position = AfterHeader; position <= png.Length - ChunkOverhead; position += ChunkSize(png, position))
+        {
+            var name = png.AsSpan(position + sizeof(uint), sizeof(uint));
+            if (name.SequenceEqual("PLTE"u8))
+            {
+                return (int)BinaryPrimitives.ReadUInt32BigEndian(png.AsSpan(position)) / PaletteEntrySize;
+            }
+
+            if (name.SequenceEqual("IDAT"u8))
+            {
+                break;
+            }
+        }
+
+        return 0;
     }
 
     /// <summary>Writes a fixed-layout chunk from its block when the block holds the values of the chunk.</summary>

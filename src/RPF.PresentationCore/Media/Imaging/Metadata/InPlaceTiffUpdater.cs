@@ -92,8 +92,8 @@ internal static class InPlaceTiffUpdater
     /// <returns>Whether the frames hold the same metadata.</returns>
     private static bool AreEqualIgnoringPackets(MetadataNode left, MetadataNode right)
     {
-        var first = left.Copy();
-        var second = right.Copy();
+        var first = MetadataPadding.WithoutPadding(left);
+        var second = MetadataPadding.WithoutPadding(right);
         StripPacket(first, "xmp", XmpItem);
         StripPacket(second, "xmp", XmpItem);
         StripPacket(first, "iptc", IptcItem);

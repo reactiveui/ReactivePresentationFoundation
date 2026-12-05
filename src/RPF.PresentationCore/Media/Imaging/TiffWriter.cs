@@ -6,6 +6,12 @@ namespace System.Windows.Media.Imaging;
 /// <summary>Writes little-endian uncompressed TIFF files with one IFD per frame.</summary>
 internal static class TiffWriter
 {
+    /// <summary>The tag of the sub-directories, whose first directory holds the thumbnail.</summary>
+    private const ushort SubIfdsTag = 330;
+
+    /// <summary>The name of the thumbnail directory block.</summary>
+    private const string ThumbnailName = "thumb";
+
     /// <summary>The XMP packet tag.</summary>
     private const ushort XmpTag = 700;
 
@@ -200,30 +206,66 @@ internal static class TiffWriter
         }
     }
 
-    /// <summary>Writes a frame's pixels, auxiliary values, metadata values and directory.</summary>
+    /// <summary>Writes the pixels, the values that the structural tags point at and returns the structural entries of an image.</summary>
     /// <param name="writer">The destination.</param>
-    /// <param name="frame">The frame.</param>
-    /// <returns>The offset of the directory and of its next-directory field.</returns>
-    private static (int Directory, int NextField) WriteFrame(BinaryWriter writer, EncoderFrame frame)
+    /// <param name="image">The pixels of the frame or of its thumbnail.</param>
+    /// <returns>The entries of the structural tags.</returns>
+    private static List<TiffEntry> WriteImage(BinaryWriter writer, EncoderFrame image)
     {
-        var samples = frame.IsOpaque ? RgbSamples : EncoderFrame.BytesPerPixel;
+        var samples = image.IsOpaque ? RgbSamples : EncoderFrame.BytesPerPixel;
         var start = (int)writer.BaseStream.Position;
-        WritePixels(writer, frame, samples);
+        WritePixels(writer, image, samples);
         for (var i = 0; i < EncoderFrame.BytesPerPixel; i++)
         {
             writer.Write(BitsPerSample);
         }
 
         var horizontalResolution = (int)writer.BaseStream.Position;
-        WriteResolution(writer, frame.DpiX);
+        WriteResolution(writer, image.DpiX);
         var verticalResolution = (int)writer.BaseStream.Position;
-        WriteResolution(writer, frame.DpiY);
-        var entries = StructuralEntries(frame, start, samples, (horizontalResolution, verticalResolution));
+        WriteResolution(writer, image.DpiY);
+        return StructuralEntries(image, start, samples, (horizontalResolution, verticalResolution));
+    }
+
+    /// <summary>Finds the thumbnail directory block of the metadata of a frame.</summary>
+    /// <param name="parts">The metadata blocks, or null.</param>
+    /// <returns>The block, or null when the metadata has none.</returns>
+    private static MetadataNode? FindThumbnailBlock(FrameMetadataParts? parts) =>
+        parts?.Ifd is { } ifd && ifd.Values.TryGetValue(ThumbnailName, out var value) ? value as MetadataNode : null;
+
+    /// <summary>Writes the thumbnail directory of a frame, when it has a thumbnail image or a thumbnail block, and adds its pointer.</summary>
+    /// <param name="entries">The entries of the directory of the frame.</param>
+    /// <param name="writer">The destination.</param>
+    /// <param name="frame">The frame.</param>
+    /// <param name="parts">The metadata blocks, or null.</param>
+    private static void AddThumbnail(List<TiffEntry> entries, BinaryWriter writer, EncoderFrame frame, FrameMetadataParts? parts)
+    {
+        var block = FindThumbnailBlock(parts);
+        if (frame.Thumbnail is null && block is null)
+        {
+            return;
+        }
+
+        List<TiffEntry> structural = frame.Thumbnail is null ? [] : WriteImage(writer, frame.Thumbnail);
+        writer.Flush();
+        var all = TiffIfdWriter.Prepare(block ?? new MetadataNode(), writer.BaseStream, structural);
+        var directory = TiffIfdWriter.WriteDirectory(writer.BaseStream, all, 0, out _);
+        entries.Add(new(SubIfdsTag, LongType, 1, (uint)directory));
+    }
+
+    /// <summary>Writes a frame's pixels, auxiliary values, metadata values, thumbnail and directory.</summary>
+    /// <param name="writer">The destination.</param>
+    /// <param name="frame">The frame.</param>
+    /// <returns>The offset of the directory and of its next-directory field.</returns>
+    private static (int Directory, int NextField) WriteFrame(BinaryWriter writer, EncoderFrame frame)
+    {
+        var entries = WriteImage(writer, frame);
         var parts = FrameMetadataParts.From(frame.Metadata);
         AddPackets(entries, writer.BaseStream, parts);
+        AddThumbnail(entries, writer, frame, parts);
         writer.Flush();
         var all = TiffIfdWriter.Prepare(parts?.Ifd ?? new MetadataNode(), writer.BaseStream, entries);
-        var directory = TiffIfdWriter.WriteDirectory(writer.BaseStream, all, 0, out var nextField);
+        var directory = TiffIfdWriter.WriteDirectory(writer.BaseStream, all, 0, out var nextField, MetadataPadding.Of(parts?.Ifd));
         return (directory, nextField);
     }
 }

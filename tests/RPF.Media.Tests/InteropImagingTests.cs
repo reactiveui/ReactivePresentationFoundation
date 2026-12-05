@@ -291,10 +291,10 @@ public sealed class InteropImagingTests
         await Assert.That(static () => Imaging.CreateBitmapSourceFromHIcon(IconHandle, Int32Rect.Empty, null!)).Throws<ArgumentException>();
     }
 
-    /// <summary>A memory section is read at its offset and stride, and Invalidate with a rectangle reads that part again and raises Changed.</summary>
+    /// <summary>A memory section is read at its offset and stride, CopyPixels reads it live, and every Invalidate raises Changed.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task MemorySectionIsReadAgainByInvalidate()
+    public async Task MemorySectionIsReadLiveAtItsOffsetAndStride()
     {
         using var fake = Install();
         var memory = new byte[SectionOffset + (Side * SectionStride)];
@@ -318,7 +318,7 @@ public sealed class InteropImagingTests
         await Assert.That(first[0]).IsEqualTo((byte)1);
         await Assert.That(first[1]).IsEqualTo((byte)Side);
         await Assert.That(partial[0]).IsEqualTo(FirstChange);
-        await Assert.That(partial[LastPixel]).IsEqualTo((byte)0);
+        await Assert.That(partial[LastPixel]).IsEqualTo(LastChange);
         await Assert.That(whole[LastPixel]).IsEqualTo(LastChange);
         await Assert.That(changed).IsEqualTo(Side);
         await Assert.That(source.Format).IsEqualTo(PixelFormats.Bgra32);
@@ -359,10 +359,10 @@ public sealed class InteropImagingTests
         await Assert.That(() => Imaging.CreateBitmapSourceFromMemorySection(UnknownHandle, 1, 1, format, Pixel, 0)).Throws<ArgumentException>();
     }
 
-    /// <summary>A clone of an interop bitmap keeps reading the same section.</summary>
+    /// <summary>A clone of an interop bitmap holds the pixels of the moment it was made, as the cached copy of WPF does.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task CloneKeepsTheSection()
+    public async Task CloneKeepsThePixelsOfTheMomentOfTheCopy()
     {
         using var fake = Install();
         var memory = new byte[RowBytes];
@@ -372,7 +372,8 @@ public sealed class InteropImagingTests
         memory[0] = CloneMarker;
         clone.Invalidate();
 
-        await Assert.That(PixelsOf(clone)[0]).IsEqualTo(CloneMarker);
+        await Assert.That(PixelsOf(clone)[0]).IsEqualTo((byte)0);
+        await Assert.That(PixelsOf(source)[0]).IsEqualTo(CloneMarker);
         await Assert.That(clone.PixelWidth).IsEqualTo(Side);
     }
 

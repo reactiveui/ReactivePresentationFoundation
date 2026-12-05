@@ -11,7 +11,7 @@
 
 ### InteropBitmap
 
-`Invalidate()` and `Invalidate(Int32Rect?)` copy the dirty rows of the section again and raise `Changed`. A rectangle outside the bitmap throws `ArgumentOutOfRangeException`; a rectangle without area does nothing. The pixels are copied from the view, so the bitmap keeps its own snapshot between invalidations (the same model as the other RPF sources). Clones share the view.
+A bitmap made from a memory section is a live view of the section (WPF keeps a WIC bitmap over the section). `CopyPixels` reads the section as it is now, at the offset and stride of the creation call, without calling `Invalidate`; a partial rectangle that starts inside a byte (an `Indexed1`, `Indexed2` or `Indexed4` pixel) is repacked from the live rows. What is drawn is the snapshot that `Invalidate()` and `Invalidate(Int32Rect?)` copy again before they raise `Changed`: for the formats that the WPF render thread reads straight from the bitmap (`Indexed1`, `BlackWhite`, `Indexed2`, `Gray2`, `Indexed4`, `Gray4`, `Indexed8`, `Gray8`, `Bgr555`, `Bgr565`, `Bgr32`, `Bgra32`, `Pbgra32`) only the rows and columns of the dirty rectangle are copied; for every other format the whole bitmap is copied again. A rectangle outside the bitmap throws `ArgumentOutOfRangeException`; a rectangle without area does nothing. `Clone()` and `CloneCurrentValue()` take a fixed copy of the pixels of the moment of the clone (the view is not shared, as the clones of WPF cache the pixels); a clone is not live and raises `Changed` only for its own changes. The behaviour of the live section is taken from the WPF reference implementation and has not been compared with WPF on Windows.
 
 ### Section handle on Linux and macOS (RPF addition)
 
@@ -33,4 +33,6 @@ On Linux and macOS there is no Direct3D 9: `SetBackBuffer` with a non-zero point
 
 The image is encoded as a 32 bits per pixel `.cur` and shown by the custom cursor path of each platform (docs/cursor.md).
 
-Verified on Linux (fake-backend tests, a real `mmap` of a temporary file). Not verified on Windows or macOS: the GDI, Direct3D 9 and AppKit code compiles only on its platform and has not been run, and equivalence with WIC and WPF for hot spots and premultiplied alpha is unchecked.
+The GDI, Direct3D 9 and AppKit code compiles only on its platform and has not been run, the equivalence with WIC and WPF for hot spots and premultiplied alpha is unchecked, and the live section is tested with fake backends and a real `mmap` of a temporary file only.
+
+Verified on Linux. Not verified on Windows or macOS.

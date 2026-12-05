@@ -69,7 +69,7 @@ internal static class InPlaceJpegUpdater
         stream.ReadExactly(file);
         var segments = FindSegments(file);
         var parts = FrameMetadataParts.From("jpg", root);
-        if (parts is null || !TryUpdate(file, segments, parts))
+        if (parts is null || QuantizationChanged(file, root) || !TryUpdate(file, segments, parts))
         {
             return false;
         }
@@ -78,6 +78,29 @@ internal static class InPlaceJpegUpdater
         stream.Write(file);
         stream.Flush();
         return true;
+    }
+
+    /// <summary>Determines whether the new metadata asks for other quantization tables than the file holds.</summary>
+    /// <param name="file">The file.</param>
+    /// <param name="root">The new metadata root block.</param>
+    /// <returns>Whether the <c>luminance</c> or <c>chrominance</c> block was added, removed or changed; the tables are image data and fast metadata encoding cannot change them.</returns>
+    private static bool QuantizationChanged(byte[] file, MetadataNode root)
+    {
+        var current = JpegMetadataReader.Read(file);
+        return TableChanged(current, root, "luminance") || TableChanged(current, root, "chrominance");
+    }
+
+    /// <summary>Compares one quantization table block of the file with the new metadata.</summary>
+    /// <param name="current">The metadata of the file, or null.</param>
+    /// <param name="root">The new metadata root block.</param>
+    /// <param name="name">The block name.</param>
+    /// <returns>Whether the block was added, removed or changed.</returns>
+    private static bool TableChanged(MetadataNode? current, MetadataNode root, string name)
+    {
+        object? before = null;
+        _ = current?.Values.TryGetValue(name, out before);
+        _ = root.Values.TryGetValue(name, out var after);
+        return !MetadataEquality.AreEqual(before, after);
     }
 
     /// <summary>Locates the first segment of each metadata kind.</summary>
@@ -219,7 +242,9 @@ internal static class InPlaceJpegUpdater
     /// <param name="parts">The new blocks.</param>
     /// <returns>The payload, or null when there is no primary directory.</returns>
     private static byte[]? ExifPayload(FrameMetadataParts parts) =>
-        parts.Ifd is { Values.Count: > 0 } ifd ? [.. ExifSignature, .. TiffIfdWriter.WriteStructure(ifd, parts.Thumbnail)] : null;
+        parts.Ifd is { Values.Count: > 0 } ifd
+            ? [.. ExifSignature, .. TiffIfdWriter.WriteStructure(MetadataPadding.WithoutPadding(ifd), parts.Thumbnail is { } thumbnail ? MetadataPadding.WithoutPadding(thumbnail) : null)]
+            : null;
 
     /// <summary>Builds the new XMP payload, padded with spaces to the capacity of the existing segment.</summary>
     /// <param name="parts">The new blocks.</param>
