@@ -182,6 +182,9 @@ public sealed class Viewport3DVisual : Visual
     /// <summary>Gets the local bounds of the viewport's retained drawing surface.</summary>
     public Rect DescendantBounds => ContentBounds;
 
+    /// <summary>Gets or sets the element that is the inheritance context of the child visuals, because a two-dimensional visual cannot be one.</summary>
+    internal DependencyObject? InheritanceContextForChildren { get; set; }
+
     /// <summary>Gets the lazily owned scene source.</summary>
     internal ViewportSceneSource SceneSource
     {

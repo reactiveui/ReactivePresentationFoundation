@@ -195,31 +195,6 @@ public sealed partial class NonvisualOneWayBindingTests
         await Assert.That(source.Removes).IsEqualTo(1);
     }
 
-    /// <summary>Rejected modes/targets still cannot retire an installed live owner or read the rejected source.</summary>
-    /// <param name="mode">Selects the mode test case.</param>
-    /// <returns>The asynchronous assertions.</returns>
-    [Test]
-    [Arguments(BindingMode.TwoWay)]
-    public async Task UnsupportedModesDoNotRetireLiveOwner(BindingMode mode)
-    {
-        var source = new NotificationSource();
-        var rejected = new NotificationSource();
-        var target = new DependencyObject();
-        var expression = BindingOperations.SetBinding(target, ValueProperty, Define(source));
-        var definition = Define(rejected);
-        definition.Mode = mode;
-        var error = Capture(() => BindingOperations.SetBinding(target, ValueProperty, definition));
-        source.Number = ChangedValue;
-        var value = target.GetValue(ValueProperty);
-        var raw = target.ReadLocalValue(ValueProperty);
-        BindingOperations.ClearBinding(target, ValueProperty);
-        await Assert.That(error).IsTypeOf<NotSupportedException>();
-        await Assert.That(value).IsEqualTo(ChangedValue);
-        await Assert.That(raw).IsSameReferenceAs(expression);
-        await Assert.That(rejected.Reads).IsEqualTo(0);
-        await Assert.That(rejected.Adds).IsEqualTo(0);
-    }
-
     /// <summary>Default mode resolves to a live OneWay binding for nonvisual targets.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

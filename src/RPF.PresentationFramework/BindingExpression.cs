@@ -188,7 +188,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
         : base(target, property, binding)
     {
         _mode = mode;
-        _trigger = ResolveNonvisualTrigger(target, property, binding, mode);
+        _trigger = ResolveNonvisualTrigger(target, property, binding);
         _nonvisualSource = source;
         _nonvisualPath = path;
         _source = new(target, binding, SourceChanged, source, path, IsDynamicBinding, WritesSource);
@@ -206,10 +206,30 @@ public sealed partial class BindingExpression : BindingExpressionBase
         : base(target, property, binding)
     {
         _mode = mode;
-        _trigger = ResolveNonvisualTrigger(target, property, binding, mode);
+        _trigger = ResolveNonvisualTrigger(target, property, binding);
         _nonvisualPath = path;
         _usesNonvisualContext = true;
         _source = new(target, binding, SourceChanged, path, IsDynamicBinding, property, WritesSource);
+        ConfigureDefaultConverter();
+        ConfigureSourceOnlyCurrency();
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="BindingExpression"/> class as a child of a priority binding on a target that is not an element.</summary>
+    /// <param name="target">The nonvisual target.</param>
+    /// <param name="property">The shared target property.</param>
+    /// <param name="binding">The child definition.</param>
+    /// <param name="owner">The expression coordinating child selection.</param>
+    internal BindingExpression(DependencyObject target, DependencyProperty property, Binding binding, PriorityBindingExpression owner)
+        : base(target, property, binding)
+    {
+        _priorityOwner = owner;
+        var metadata = property.GetMetadata(target.GetType()) as FrameworkPropertyMetadata;
+        var defaultMode = metadata?.BindsTwoWayByDefault == true ? BindingMode.TwoWay : BindingMode.OneWay;
+        _mode = binding.Mode == BindingMode.Default ? defaultMode : binding.Mode;
+        _trigger = ResolveNonvisualTrigger(target, property, binding);
+        _nonvisualPath = binding.Path?.Path ?? string.Empty;
+        _usesNonvisualContext = !binding.HasExplicitSource;
+        _source = CreateNonvisualPrioritySource();
         ConfigureDefaultConverter();
         ConfigureSourceOnlyCurrency();
     }
@@ -263,7 +283,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
     internal string? SourcePropertyName => ResolvedSourcePropertyName;
 
     /// <inheritdoc/>
-    internal override bool UsesRawLocalStorage => Target is not FrameworkElement;
+    internal override bool UsesRawLocalStorage => Target is not FrameworkElement && _priorityOwner is null;
 
     /// <inheritdoc/>
     internal override bool UsesInitialPendingDefault => UsesRawLocalStorage;
@@ -295,6 +315,9 @@ public sealed partial class BindingExpression : BindingExpressionBase
 
     /// <summary>Gets whether a target assignment keeps this source-writing expression.</summary>
     internal override bool PreservesTargetAssignment => !IsDetached && WritesSource;
+
+    /// <summary>Gets whether this expression writes the source, so that edits of the target have to be observed.</summary>
+    internal bool WritesSourceValue => WritesSource;
 
     /// <summary>Gets whether this expression can participate in a group source update.</summary>
     internal bool CanUpdateSource => !IsDetached && WritesSource && IsPriorityActive;
@@ -685,28 +708,15 @@ public sealed partial class BindingExpression : BindingExpressionBase
         ReleaseBindingResources();
     }
 
-    /// <summary>Resolves source-update timing for content while retaining existing generic target policy.</summary>
+    /// <summary>Resolves source-update timing from the target metadata.</summary>
     /// <param name="target">The receiving nonvisual owner.</param>
     /// <param name="property">The receiving property.</param>
     /// <param name="binding">The retained definition.</param>
-    /// <param name="mode">The effective binding direction.</param>
     /// <returns>The admitted source-update trigger.</returns>
-    private static UpdateSourceTrigger ResolveNonvisualTrigger(DependencyObject target, DependencyProperty property, Binding binding, BindingMode mode)
-    {
-        if (target is not (FrameworkContentElement or Freezable))
-        {
-            if (mode != BindingMode.OneWayToSource)
-            {
-                return UpdateSourceTrigger.Explicit;
-            }
-
-            return binding.UpdateSourceTrigger == UpdateSourceTrigger.Default ? UpdateSourceTrigger.PropertyChanged : binding.UpdateSourceTrigger;
-        }
-
-        return binding.UpdateSourceTrigger == UpdateSourceTrigger.Default
+    private static UpdateSourceTrigger ResolveNonvisualTrigger(DependencyObject target, DependencyProperty property, Binding binding) =>
+        binding.UpdateSourceTrigger == UpdateSourceTrigger.Default
             ? (property.GetMetadata(target.GetType()) as FrameworkPropertyMetadata)?.DefaultUpdateSourceTrigger ?? UpdateSourceTrigger.PropertyChanged
             : binding.UpdateSourceTrigger;
-    }
 
     /// <summary>Checks whether a non-sentinel converter result still needs WPF's default conversion.</summary>
     /// <param name="value">The converter result.</param>
@@ -1199,7 +1209,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
             return;
         }
 
-        TransferTargetValue(UsesRawLocalStorage);
+        TransferTargetValue(Target is not FrameworkElement);
     }
 
     /// <summary>Handles the distinct initial conversion and publication reentry phases.</summary>

@@ -68,8 +68,16 @@ public sealed partial class BindingExpression
         if (_prioritySourceRetired)
         {
             _prioritySourceRetired = false;
-            _source = new(TargetElement, ParentBinding, SourceChanged, true, WritesSource, observeVisualSource: ObservesVisualSource);
-            _source.ConfigureVisualParentContext(TargetProperty);
+            if (Target is FrameworkElement element)
+            {
+                _source = new(element, ParentBinding, SourceChanged, true, WritesSource, observeVisualSource: ObservesVisualSource);
+                _source.ConfigureVisualParentContext(TargetProperty);
+            }
+            else
+            {
+                _source = CreateNonvisualPrioritySource();
+            }
+
             ConfigureDefaultConverter();
             ConfigureSourceOnlyCurrency();
         }
@@ -262,8 +270,25 @@ public sealed partial class BindingExpression
             return false;
         }
 
-        _source.Initialize();
+        if (Target is FrameworkElement)
+        {
+            _source.Initialize();
+        }
+
         return !IsDetached && _priorityAttentive;
+    }
+
+    /// <summary>Creates the source observer of a child whose target is not an element; it resolves its context through the mentor of the target.</summary>
+    /// <returns>The observer, which reports an unavailable value while the target has no mentor.</returns>
+    private BindingValueObserver CreateNonvisualPrioritySource()
+    {
+        var binding = ParentBinding;
+        var path = _nonvisualPath ?? string.Empty;
+        BindingValueObserver observer = binding.HasExplicitSource
+            ? new(Target, binding, SourceChanged, binding.Source, path, ObservesVisualSource, WritesSource)
+            : new(Target, binding, SourceChanged, path, ObservesVisualSource, TargetProperty, WritesSource);
+        observer.UnsetWhenWaitingForMentor = true;
+        return observer;
     }
 
     /// <summary>Publishes a child's selection result only while both parent and child retain authority.</summary>

@@ -31,6 +31,16 @@ internal sealed partial class BindingValueObserver
         _ => null,
     };
 
+    /// <summary>Selects the parent of a node on the inheritance-context route that a non-element target follows, as WPF does for a target that is neither a visual nor an element.</summary>
+    /// <param name="node">The node whose parent is required.</param>
+    /// <returns>The visual or logical parent, else the inheritance context.</returns>
+    private static DependencyObject? GetInheritanceParent(DependencyObject node) => node switch
+    {
+        FrameworkContentElement content => content.Parent ?? content.InheritanceContext,
+        FrameworkElement or Visual => RelativeParent(node) ?? node.InheritanceContext,
+        _ => node.InheritanceContext,
+    };
+
     /// <summary>Finds the nearest local data scope, skipping a presenter that forwards its owner's context.</summary>
     /// <param name="target">The target whose containing data scope is required.</param>
     /// <returns>The scope, or null if it is not available yet.</returns>
@@ -127,6 +137,11 @@ internal sealed partial class BindingValueObserver
         return null;
     }
 
+    /// <summary>Selects the parent that the current relative search follows from a node.</summary>
+    /// <param name="node">The node whose parent is required.</param>
+    /// <returns>The next node of the route, or null at its end.</returns>
+    private DependencyObject? NextRelative(DependencyObject node) => WalksInheritanceAncestors ? GetInheritanceParent(node) : RelativeParent(node);
+
     /// <summary>Captures relative invalidation authority without adding ordinary observer fields.</summary>
     /// <returns>The tree-dependent revision, or null for other source modes.</returns>
     private SourceRevision? CaptureRelativeSourceRevision()
@@ -190,7 +205,7 @@ internal sealed partial class BindingValueObserver
     private DependencyObject? FindRelativeAncestor(RelativeSource relative)
     {
         var remaining = relative.AncestorLevel;
-        for (var ancestor = _target is FrameworkElement ? RelativeParent(_target) : _lookupRoot; ancestor is not null; ancestor = RelativeParent(ancestor))
+        for (var ancestor = NextRelative(_target); ancestor is not null; ancestor = NextRelative(ancestor))
         {
             if (relative.AncestorType?.IsInstanceOfType(ancestor) != true)
             {
@@ -286,7 +301,7 @@ internal sealed partial class BindingValueObserver
         ClearRelativeScopes();
         _relativeScopes ??= [];
         _relativeContext ??= new(this);
-        for (DependencyObject? element = RelativeStart; element is not null; element = RelativeParent(element))
+        for (DependencyObject? element = RelativeStart; element is not null; element = NextRelative(element))
         {
             if (element is not FrameworkElement framework)
             {
@@ -304,7 +319,7 @@ internal sealed partial class BindingValueObserver
     {
         var index = 0;
         var unchanged = _relativeScopes is not null;
-        for (DependencyObject? element = RelativeStart; element is not null; element = RelativeParent(element))
+        for (DependencyObject? element = RelativeStart; element is not null; element = NextRelative(element))
         {
             if (element is FrameworkElement)
             {

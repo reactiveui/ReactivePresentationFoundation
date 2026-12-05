@@ -62,6 +62,15 @@ public class PriorityBinding : BindingBase, Markup.IAddChild
     internal override BindingExpressionBase CreateExpression(FrameworkElement target, DependencyProperty property, bool template) =>
         new PriorityBindingExpression(target, property, this, template, GetSealedBindings());
 
+    /// <inheritdoc/>
+    internal override BindingExpressionBase? CreateNonvisualExpression(DependencyObject target, DependencyProperty property)
+    {
+        ValidateForTarget(target, property);
+        var children = GetSealedBindings();
+        PriorityBindingExpression.ValidateNonvisualChildren(target, property, children);
+        return new PriorityBindingExpression(target, property, this, false, children);
+    }
+
     /// <summary>Seals the parent before taking the ordered child definition snapshot.</summary>
     /// <returns>The child definitions used by a targeted or untargeted expression.</returns>
     internal Binding[] GetSealedBindings()

@@ -206,6 +206,9 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <summary>Gets whether the current notification came from collection currency.</summary>
     internal bool IsCurrencyChange { get; private set; }
 
+    /// <summary>Gets or sets whether a source waiting for its mentor reports an unavailable value, so that a priority selection moves on to the next child.</summary>
+    internal bool UnsetWhenWaitingForMentor { get; set; }
+
     /// <summary>Gets or sets the source-only callback for a pending current-item change.</summary>
     internal Action? CurrencyChanging { get; set; }
 
@@ -238,7 +241,16 @@ internal sealed partial class BindingValueObserver : IDisposable
     private FrameworkElement ContextTarget => _target as FrameworkElement ?? _lookupRoot!;
 
     /// <summary>Gets the object a tree-relative source or a named source is resolved from.</summary>
-    private DependencyObject RelativeStart => _target as FrameworkElement ?? _lookupRoot!;
+    private DependencyObject RelativeStart => WalksInheritanceAncestors ? _target : _target as FrameworkElement ?? _lookupRoot!;
+
+    /// <summary>Gets whether the source belongs to a mentor that the target does not have yet.</summary>
+    private bool WaitsForMentor => _usesNonvisualContext && !_usesContentParentContext && _nonvisualMentor is null && !WalksInheritanceAncestors;
+
+    /// <summary>Gets the value reported while the target has no mentor.</summary>
+    private object MentorWaitValue => UnsetWhenWaitingForMentor ? DependencyProperty.UnsetValue : Binding.DoNothing;
+
+    /// <summary>Gets whether an ancestor search of a target that is not an element follows the inheritance-context route of the target.</summary>
+    private bool WalksInheritanceAncestors => _target is not FrameworkElement && _binding.RelativeSource?.Mode == RelativeSourceMode.FindAncestor;
 
     /// <summary>Gets whether the source of a mentored nonvisual target is the DataContext of its mentor.</summary>
     private bool UsesMentorDataContext => string.IsNullOrEmpty(_binding.ElementName) && _binding.RelativeSource is null;
@@ -425,9 +437,9 @@ internal sealed partial class BindingValueObserver : IDisposable
             return;
         }
 
-        if (_usesNonvisualContext && !_usesContentParentContext && _nonvisualMentor is null)
+        if (WaitsForMentor)
         {
-            Value = Binding.DoNothing;
+            Value = MentorWaitValue;
             return;
         }
 

@@ -225,7 +225,7 @@ public static partial class BindingOperations
     /// <param name="binding">The requested definition.</param>
     /// <returns>The admitted single-source binding.</returns>
     private static Binding GetNonvisualBinding(BindingBase binding) =>
-        binding as Binding ?? throw new NotSupportedException("Nonvisual binding targets support single-source bindings and multi-bindings; a PriorityBinding needs an element target.");
+        binding as Binding ?? throw new NotSupportedException("Nonvisual binding targets support single-source bindings, multi-bindings and priority bindings.");
 
     /// <summary>Attaches one admitted nonvisual binding.</summary>
     /// <param name="owner">The verified target.</param>
@@ -242,7 +242,6 @@ public static partial class BindingOperations
 
         var single = GetNonvisualBinding(binding);
         var mode = GetNonvisualMode(owner, dp, single);
-        ValidateNonvisualSource(owner, mode);
         var path = single.Path?.Path ?? string.Empty;
         if (mode is BindingMode.TwoWay or BindingMode.OneWayToSource && path.Length == 0)
         {
@@ -263,31 +262,9 @@ public static partial class BindingOperations
     /// <returns>The effective source-transfer direction.</returns>
     private static BindingMode GetNonvisualMode(DependencyObject owner, DependencyProperty dp, Binding single)
     {
-        var defaultMode = owner is FrameworkContentElement or Freezable && dp.GetMetadata(owner.GetType()) is FrameworkPropertyMetadata { BindsTwoWayByDefault: true }
+        var defaultMode = dp.GetMetadata(owner.GetType()) is FrameworkPropertyMetadata { BindsTwoWayByDefault: true }
             ? BindingMode.TwoWay
             : BindingMode.OneWay;
         return single.Mode == BindingMode.Default ? defaultMode : single.Mode;
     }
-
-    /// <summary>Validates the nonvisual source route and effective mode.</summary>
-    /// <param name="owner">The target owner.</param>
-    /// <param name="mode">The resolved mode.</param>
-    private static void ValidateNonvisualSource(DependencyObject owner, BindingMode mode)
-    {
-        if (IsSupportedNonvisualMode(owner, mode))
-        {
-            return;
-        }
-
-        throw new NotSupportedException(
-            "Nonvisual binding targets admit OneTime, OneWay, or OneWayToSource mode, with TwoWay also supported on framework content and Freezables.");
-    }
-
-    /// <summary>Checks whether a nonvisual target admits the requested direction.</summary>
-    /// <param name="owner">The target owner.</param>
-    /// <param name="mode">The resolved binding mode.</param>
-    /// <returns>Whether the mode is supported.</returns>
-    private static bool IsSupportedNonvisualMode(DependencyObject owner, BindingMode mode) =>
-        mode is BindingMode.OneTime or BindingMode.OneWay or BindingMode.OneWayToSource ||
-        (owner is FrameworkContentElement or Freezable && mode == BindingMode.TwoWay);
 }

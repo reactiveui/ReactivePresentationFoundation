@@ -168,27 +168,6 @@ public sealed partial class NonvisualOneTimeBindingTests
         await Assert.That(lower).IsEqualTo(LowerEffectiveValue);
     }
 
-    /// <summary>Unsupported directions preserve an existing real expression and never touch the attempted source.</summary>
-    /// <param name="mode">The deferred source mode.</param>
-    /// <returns>The assertion task.</returns>
-    [Test]
-    [Arguments(BindingMode.TwoWay)]
-    public async Task UnsupportedDirectionsRejectBeforeReplacingOwner(BindingMode mode)
-    {
-        var target = new DependencyObject();
-        var original = BindingOperations.SetBinding(target, PlainProperty, Define(new()));
-        var attempted = new ValueSource();
-        var definition = Define(attempted);
-        definition.Mode = mode;
-        var error = Capture(() => BindingOperations.SetBinding(target, PlainProperty, definition));
-        var retained = BindingOperations.GetBindingExpressionBase(target, PlainProperty);
-        BindingOperations.ClearBinding(target, PlainProperty);
-        await Assert.That(error).IsTypeOf<NotSupportedException>();
-        await Assert.That(retained).IsSameReferenceAs(original);
-        await Assert.That(attempted.Reads).IsEqualTo(0);
-        await Assert.That(attempted.Adds).IsEqualTo(0);
-    }
-
     /// <summary>Mutable Freezable targets accept snapshots while frozen targets reject before source-side effects.</summary>
     /// <param name="animation">Whether the target also has animation semantics.</param>
     /// <param name="frozen">Whether the target is immutable.</param>

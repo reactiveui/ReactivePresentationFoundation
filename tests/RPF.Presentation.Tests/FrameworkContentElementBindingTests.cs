@@ -176,29 +176,6 @@ public sealed class FrameworkContentElementBindingTests
         await Assert.That((nullFailure as ArgumentException)?.ParamName).IsEqualTo("dp");
     }
 
-    /// <summary>Unsupported aggregates, source routes and directions fail before replacing an installed value.</summary>
-    /// <param name="shape">The currently unsupported content binding route.</param>
-    /// <returns>The asynchronous assertions.</returns>
-    [Test]
-    [Arguments("priority")]
-    public async Task UnsupportedRoutesPreserveInstalledBinding(string shape)
-    {
-        var run = new Run { DataContext = new Source() };
-        var property = FrameworkContentElement.TagProperty;
-        var original = run.SetBinding(property, new Binding(nameof(Source.Name)) { Source = new Source(), Mode = BindingMode.OneWay });
-        BindingBase requested = shape switch
-        {
-            "priority" => new PriorityBinding(),
-            _ => new Binding(nameof(Source.Name)),
-        };
-        var failure = Capture(() => run.SetBinding(property, requested));
-        var queried = run.GetBindingExpression(property);
-        var value = run.GetValue(property);
-        await Assert.That(failure).IsTypeOf<NotSupportedException>();
-        await Assert.That(queried).IsSameReferenceAs(original);
-        await Assert.That(value).IsEqualTo(InitialValue);
-    }
-
     /// <summary>Null arguments follow the native wrapper's dependency-property-first validation.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

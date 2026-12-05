@@ -9,7 +9,7 @@ using System.Collections.ObjectModel;
 namespace System.Windows.Data;
 
 /// <summary>Selects the first child binding that supplies a legal target value.</summary>
-public sealed class PriorityBindingExpression : BindingExpressionBase
+public sealed partial class PriorityBindingExpression : BindingExpressionBase
 {
     /// <summary>Bounds source callbacks that continuously change the priority selection.</summary>
     private const int SelectionPassLimit = 32;
@@ -60,12 +60,12 @@ public sealed class PriorityBindingExpression : BindingExpressionBase
     private object? _currentValue = DependencyProperty.UnsetValue;
 
     /// <summary>Initializes a new instance of the <see cref="PriorityBindingExpression"/> class.</summary>
-    /// <param name="target">The receiving element.</param>
+    /// <param name="target">The receiving object.</param>
     /// <param name="property">The receiving dependency property.</param>
     /// <param name="binding">The retained priority definition.</param>
     /// <param name="template">Whether the expression supplies the template layer.</param>
     /// <param name="definitions">The admitted child definitions.</param>
-    internal PriorityBindingExpression(FrameworkElement target, DependencyProperty property, PriorityBinding binding, bool template, Binding[] definitions)
+    internal PriorityBindingExpression(DependencyObject target, DependencyProperty property, PriorityBinding binding, bool template, Binding[] definitions)
         : base(target, property, binding)
     {
         _template = template;
@@ -214,6 +214,12 @@ public sealed class PriorityBindingExpression : BindingExpressionBase
     /// <inheritdoc/>
     protected override void Dispose(bool disposing)
     {
+        if (disposing && !IsDetached && UsesRawLocalStorage && TargetProperty is { } property)
+        {
+            Target.DisposeLocalExpression(property, this);
+            return;
+        }
+
         try
         {
             DisposePriorityResources(disposing);
@@ -249,6 +255,12 @@ public sealed class PriorityBindingExpression : BindingExpressionBase
         }
 
         _ = DetachExpression();
+        ReleasePriorityResources();
+    }
+
+    /// <summary>Releases the children, the target observation and the validation state.</summary>
+    private void ReleasePriorityResources()
+    {
         var subscription = _targetSubscription;
         _targetSubscription = null;
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
@@ -268,7 +280,7 @@ public sealed class PriorityBindingExpression : BindingExpressionBase
         }
 
         Release(subscription, ref failure);
-        TargetElement.LostFocus -= TargetLostFocus;
+        SetLostFocusSubscription(false);
         ClearValidationErrors();
         failure?.Throw();
     }
@@ -281,7 +293,9 @@ public sealed class PriorityBindingExpression : BindingExpressionBase
         var view = new BindingExpressionBase[_definitions.Length];
         for (var index = 0; index < _definitions.Length; index++)
         {
-            var child = new BindingExpression(TargetElement, TargetProperty!, _definitions[index], _template, this);
+            BindingExpression child = Target is FrameworkElement element
+                ? new(element, TargetProperty!, _definitions[index], _template, this)
+                : new(Target, TargetProperty!, _definitions[index], this);
             _children[index] = child;
             view[index] = child;
         }
@@ -295,6 +309,11 @@ public sealed class PriorityBindingExpression : BindingExpressionBase
     {
         _initialized = true;
         if (_changed is not null)
+        {
+            return true;
+        }
+
+        if (Target is not FrameworkElement && !AnyChildWritesSource())
         {
             return true;
         }
@@ -314,7 +333,7 @@ public sealed class PriorityBindingExpression : BindingExpressionBase
         }
 
         _targetSubscription = subscription;
-        TargetElement.LostFocus += TargetLostFocus;
+        SetLostFocusSubscription(true);
         return !IsDetached;
     }
 

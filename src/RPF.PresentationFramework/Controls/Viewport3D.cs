@@ -165,7 +165,7 @@ public class Viewport3D : FrameworkElement, IAddChild
     /// <returns>The attached viewport visual.</returns>
     private Viewport3DVisual CreateViewport()
     {
-        Viewport3DVisual viewport = new() { CanBeInheritanceContext = false };
+        Viewport3DVisual viewport = new() { CanBeInheritanceContext = false, InheritanceContextForChildren = this };
         _viewport = viewport;
         SetValue(ChildrenPropertyKey, viewport.Children);
         AttachVisual(viewport);

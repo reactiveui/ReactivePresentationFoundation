@@ -68,6 +68,11 @@ internal sealed partial class BindingValueObserver
     /// <returns>The selected source, or null while it is unavailable.</returns>
     private object? ResolveMentoredRelativeSource(RelativeSource relative, DependencyObject? mentor)
     {
+        if (WalksInheritanceAncestors)
+        {
+            return ResolveRelativeSource();
+        }
+
         if (mentor is null)
         {
             ClearRelativeSubscriptions();

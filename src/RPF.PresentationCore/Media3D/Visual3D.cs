@@ -314,6 +314,8 @@ public abstract partial class Visual3D : DependencyObject
     {
         var previous = Parent3D;
         Parent3D = parent;
+        GetContextProvider(previous)?.RemoveSelfAsInheritanceContext(this, null);
+        GetContextProvider(parent)?.ProvideSelfAsInheritanceContext(this, null);
         return previous;
     }
 

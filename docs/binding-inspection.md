@@ -21,15 +21,14 @@ A `Freezable`, `CollectionViewSource`, `InputBinding` or `FrameworkContentElemen
 
 - `DataContext` is the `DataContext` of the mentor, followed live. Without a mentor the binding stays inactive (the target keeps its default) and starts as soon as a mentor exists, with no trace output.
 - `ElementName` is looked up in the name scope that holds the mentor, with the same scope rules as for an element (template scopes, popups, content roots). A `FrameworkContentElement` mentor looks through its logical parents to the nearest `FrameworkElement`.
-- `RelativeSource` `Self` is the target itself and needs no mentor; `TemplatedParent` is the templated parent of the mentor; `PreviousData` starts at the mentor, which must be a generated container; `FindAncestor` starts at the mentor and includes it. In WPF a `FindAncestor` lookup that starts at a target that is neither an element nor a visual finds nothing; RPF starts it at the mentor, which is an additive deviation.
+- `RelativeSource` `Self` is the target itself and needs no mentor. `FindAncestor` needs no mentor either: from a target that is not an element it starts at the inheritance context of the target and follows the inheritance-context chain, a step at a time, through the host element and on through its visual and logical parents, as WPF does (`RelativeObjectRef` through `FrameworkObject.GetPreferVisualParent`). It includes the host element and counts levels from the target. `TemplatedParent` is the templated parent of the mentor, and `PreviousData` starts at the mentor, which must be a generated container; both stay on the mentor.
 - `MultiBinding` is accepted on such targets with the same child sources and the same deferral. Its children use the same observer as a single `Binding`. `UpdateSourceTrigger=LostFocus` never fires on them because they have no focus.
 - A `Binding` with an explicit `Source` needs no mentor.
+- `PriorityBinding` is accepted on such targets. Its children are real single-source expressions that resolve through the mentor of the target; they activate in priority order, a child that has no mentor or no value yet is skipped, and the active child switches when a higher child becomes available, as for an element. Edits of the target are observed only when a child writes its source. The parent expression is stored as a raw local value of the target.
+- `TwoWay` and `OneWayToSource` are accepted on a plain `DependencyObject`; the default mode follows `FrameworkPropertyMetadata.BindsTwoWayByDefault` of the property, as in WPF.
+- A `Visual3D` takes its inheritance context from its parent visual (a `Viewport3D` element for the children of its viewport), so `DataContext`, `ElementName` and `RelativeSource` bindings on its properties, and on its `Model3D`, `Material` and `Transform3D` sub-objects, resolve and follow changes.
 
-Still `NotSupportedException` on a target that is not an element:
-
-- `PriorityBinding`. Its child expressions reuse the element-only priority-selection path (parent-owned target publication, validation and group membership); a nonvisual form would need a second copy of that machinery. Elements, which cover almost all uses of `PriorityBinding`, are unaffected.
-- `TwoWay` on a plain `DependencyObject` that is neither a `Freezable` nor a `FrameworkContentElement`.
-- A `Visual3D` and the columns of data grids have no inheritance-context chain in RPF, so their bindings stay inactive.
+Still open: the columns of data grids have no inheritance-context chain in RPF, so their bindings stay inactive. A `FindAncestor` search that starts at an element does not fall back to the inheritance context of an element without a parent, as WPF does.
 
 The `NotSupportedException` that `MultiBinding.Bindings`, `PriorityBinding.Bindings` and the condition of a trigger throw for a child that is not a `Binding` is the WPF contract (`BindingCollection` accepts `Binding` only) and stays. `BindingConverterContext.BaseUri` is read-only for the same reason, and the `CompositeCollection` view and the cross-thread collection view refuse changes as in WPF.
 
@@ -52,5 +51,7 @@ Verified on Linux. Not verified on Windows or macOS.
 ## Binding.AsyncState
 
 `Binding.IsAsync` reads the source on a worker thread and shows the fallback value meanwhile; this already works. In WPF 11.0.0 `Binding.AsyncState` is only copied into the asynchronous request objects (`AsyncGetValueRequest` and `AsyncSetValueRequest`, as their binding state) and nothing reads it, so RPF stores it and does not pass it on.
+
+A `DataGridColumn` has no inheritance context, as in WPF: it derives from `DependencyObject` and the grid provides none. A binding on a column that needs the data context of the grid therefore stays inactive; give it a `Source`, or reach the data context through a `Freezable` resource.
 
 Verified on Linux. Not verified on Windows or macOS.
