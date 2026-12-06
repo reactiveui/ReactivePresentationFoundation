@@ -15,9 +15,11 @@ public static class XamlValueConverterRegistry
     private static readonly ConditionalWeakTable<Type, ConverterType> ConverterTypes = new();
 
     /// <summary>Gets whether unrestricted converter construction is enabled.</summary>
+    /// <remarks>It is also off while RPF.ReflectionFallbackEnabled is off, which the build assets set for trimming and Native AOT publication.</remarks>
     [FeatureSwitchDefinition("RPF.XamlValueConverterReflectionFallbackEnabled")]
     public static bool ReflectionFallbackEnabled =>
-        !AppContext.TryGetSwitch("RPF.XamlValueConverterReflectionFallbackEnabled", out var enabled) || enabled;
+        XamlValueSerializerRegistry.ConverterReflectionFallbackEnabled &&
+        (!AppContext.TryGetSwitch("RPF.XamlValueConverterReflectionFallbackEnabled", out var enabled) || enabled);
 
     /// <summary>Preserves the public constructors of an exact converter type.</summary>
     /// <param name="type">The converter implementation type.</param>
@@ -30,7 +32,8 @@ public static class XamlValueConverterRegistry
     /// <summary>Creates a converter using its registered constructor metadata.</summary>
     /// <param name="type">The requested converter type.</param>
     /// <returns>The newly constructed instance.</returns>
-    internal static object? CreateInstance(Type type) => Activator.CreateInstance(GetRegisteredType(type), null);
+    internal static object? CreateInstance(Type type) =>
+        System.Xaml.XamlFrameworkConverters.TryCreate(type, out var instance) ? instance : Activator.CreateInstance(GetRegisteredType(type), null);
 
     /// <summary>Gets a converter type with its public constructors preserved.</summary>
     /// <param name="type">The requested converter type.</param>

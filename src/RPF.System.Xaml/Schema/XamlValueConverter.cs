@@ -164,10 +164,16 @@ public class XamlValueConverter<TConverterBase> : IEquatable<XamlValueConverter<
             throw new XamlSchemaException($"Converter type '{ConverterType}' must derive from '{typeof(TConverterBase)}'.");
         }
 
-        return (TConverterBase)(RPF.XamlValueConverterRegistry.ReflectionFallbackEnabled
-            ? Activator.CreateInstance(ConverterType, null)
+        return (TConverterBase)(RPF.XamlValueSerializerRegistry.ConverterReflectionFallbackEnabled && RPF.XamlValueConverterRegistry.ReflectionFallbackEnabled
+            ?CreateInstanceWithReflection(ConverterType)
             : RPF.XamlValueConverterRegistry.CreateInstance(ConverterType));
     }
+
+    /// <summary>Creates a converter through its public parameterless constructor, which trimming may have removed.</summary>
+    /// <param name="converterType">The converter implementation type.</param>
+    /// <returns>The newly constructed instance.</returns>
+    [RequiresUnreferencedCode("Converter construction by type requires the converter's public constructor to be preserved.")]
+    private static object CreateInstanceWithReflection(Type converterType) => Activator.CreateInstance(converterType, null);
 
     /// <summary>Derives the descriptor name from its available type information.</summary>
     /// <returns>The default converter name.</returns>

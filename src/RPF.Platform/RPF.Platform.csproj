@@ -4,6 +4,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'macos'">12.0</SupportedOSPlatformVersion>
   </PropertyGroup>
+  <Import Project="../../build/NativeAotAnalysis.props" />
   <!-- Per-OS backends live under Platforms/<os>. Linux and Windows are plain .NET and compile everywhere; the Cocoa backend compiles for the macOS targets only. -->
   <ItemGroup>
     <Compile Remove="Platforms\**\*.cs" />

@@ -7,6 +7,7 @@
     <PackageId>RPF.PresentationCore</PackageId>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
+  <Import Project="../../build/NativeAotAnalysis.props" />
   <ItemGroup>
     <PackageReference Include="Clipper2" />
     <PackageReference Include="System.Formats.Nrbf" />

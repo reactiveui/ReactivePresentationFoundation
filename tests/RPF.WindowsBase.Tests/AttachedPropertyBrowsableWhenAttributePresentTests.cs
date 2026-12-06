@@ -132,6 +132,31 @@ public sealed class AttachedPropertyBrowsableWhenAttributePresentTests
         await Assert.That(nullability.Create(equalsParameter).ReadState).IsEqualTo(NullabilityState.Unknown);
     }
 
+    /// <summary>With reflection discovery off, the predicate reads the attributes of registered types.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task BrowsabilityUsesRegisteredTypesWhenReflectionIsOff()
+    {
+        const string ReflectionSwitch = "RPF.ReflectionFallbackEnabled";
+        var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
+        var policy = new AttachedPropertyBrowsableWhenAttributePresentAttribute(typeof(ModeAttribute));
+        TypeDescriptor.Refresh(typeof(RegisteredMissingModeOwner));
+        TypeDescriptor.RegisterType<RegisteredMissingModeOwner>();
+        TypeDescriptor.Refresh(typeof(RegisteredActiveModeOwner));
+        TypeDescriptor.RegisterType<RegisteredActiveModeOwner>();
+        var missing = new RegisteredMissingModeOwner();
+        AppContext.SetSwitch(ReflectionSwitch, false);
+        try
+        {
+            await Assert.That(IsBrowsable(policy, missing, ValueProperty)).IsFalse();
+            await Assert.That(IsBrowsable(policy, new RegisteredActiveModeOwner(), ValueProperty)).IsTrue();
+        }
+        finally
+        {
+            AppContext.SetSwitch(ReflectionSwitch, previous);
+        }
+    }
+
     /// <summary>Captures an exception for exact boundary checks.</summary>
     /// <param name="action">The operation to inspect.</param>
     /// <returns>The exception or null.</returns>
@@ -168,6 +193,13 @@ public sealed class AttachedPropertyBrowsableWhenAttributePresentTests
             throw;
         }
     }
+
+    /// <summary>Has no mode attribute and is registered with the type descriptor.</summary>
+    public sealed class RegisteredMissingModeOwner : DependencyObject;
+
+    /// <summary>Has a nondefault mode attribute and is registered with the type descriptor.</summary>
+    [Mode(isActive: true)]
+    public sealed class RegisteredActiveModeOwner : DependencyObject;
 
     /// <summary>Supplies an attribute whose inactive value is its default.</summary>
     /// <param name="isActive">Whether the mode is active.</param>

@@ -344,6 +344,22 @@ public static partial class RuntimeTypeRegistry
         return parsingType is not null;
     }
 
+    /// <summary>Gets the current type-level attributes of an instance using the supported discovery path.</summary>
+    /// <param name="instance">The object, including any instance-specific provider.</param>
+    /// <returns>The instance's current attributes.</returns>
+    /// <remarks>Registered-only applications must register the instance type or provide registered-type descriptors.</remarks>
+    internal static AttributeCollection GetAttributesForInstance(object instance)
+    {
+        if (ReflectionFallbackEnabled)
+        {
+            return GetAttributesForInstanceWithReflection(instance);
+        }
+
+        var type = instance.GetType();
+        _ = EnsureRegisteredConverterProvider(type);
+        return TypeDescriptor.GetProvider(instance).GetTypeDescriptorFromRegisteredType(type, instance)!.GetAttributes();
+    }
+
     /// <summary>
     /// Runs the static constructors of the base types of an owner before the owner overrides metadata, as WPF does: the override merges
     /// with the metadata of the base type, which the base type supplies in its own static constructor. The runtime runs the static
@@ -447,6 +463,12 @@ public static partial class RuntimeTypeRegistry
     /// <returns>The type returned by the current provider.</returns>
     [RequiresUnreferencedCode("Reflection-type discovery requires the input type's preserved public fields and constructor.")]
     private static Type GetProviderReflectionTypeWithReflection(Type type) => TypeDescriptor.GetReflectionType(type);
+
+    /// <summary>Reads instance attributes through ordinary TypeDescriptor discovery.</summary>
+    /// <param name="instance">The object whose attributes are requested.</param>
+    /// <returns>The current attributes.</returns>
+    [RequiresUnreferencedCode("TypeDescriptor attribute discovery requires the instance type's preserved members and interfaces.")]
+    private static AttributeCollection GetAttributesForInstanceWithReflection(object instance) => TypeDescriptor.GetAttributes(instance);
 
     /// <summary>Performs legacy CLR property discovery when reflection fallback is enabled.</summary>
     /// <param name="type">The runtime type.</param>

@@ -304,4 +304,35 @@ when `JsonSerializer.IsReflectionEnabledByDefault` is `true`, as before; with it
 throws `NotSupportedException` and names the registry. The context must cover every stored type, including primitive
 types and collections that are stored directly.
 
+## Reflection switches in WindowsBase and System.Xaml
+
+These members read `RPF.ReflectionFallbackEnabled` (`RuntimeTypeRegistry.ReflectionFallbackEnabled`, or its System.Xaml
+copy `XamlValueSerializerRegistry.ConverterReflectionFallbackEnabled`), which the build assets turn off for trimmed and
+Native AOT publishes. Nothing changes while it is on.
+
+- `DependencyPropertyDescriptor.Converter` reads the converter of the registered property type
+  (`PropertyDescriptor.ConverterFromRegisteredType`), `GetChildProperties` lists the registered properties of the value
+  (or of the property type when no value is given) and applies the attribute filter as TypeDescriptor does,
+  and `GetEditor` returns `null`, since editors are design-time types created by name. Register the types with
+  `TypeDescriptor.RegisterType<T>()`.
+- `DependencyPropertyDescriptor.FromName` carries `DynamicallyAccessedMembers` (public properties and methods) on its owner
+  type, so a trimmed application keeps the CLR accessors it looks up.
+- `AttachedPropertyBrowsableWhenAttributePresentAttribute` reads the attributes of the target from the registered type
+  description; its attribute type is annotated for public fields and the parameterless constructor.
+- The XAML `EventConverter` binds a handler name with reflection and throws `NotSupportedException` with the switch off.
+- `XamlValueConverter<T>` creates converters through `XamlValueConverterRegistry` when the general switch is off, even if
+  `RPF.XamlValueConverterReflectionFallbackEnabled` is left at its default. `XamlValueConverterRegistry.ReflectionFallbackEnabled`
+  now reports `false` in that case, so the generated registrations are emitted for a published application. The converters
+  that the XAML schema selects itself (the primitive, `TimeSpan`, `Guid`, `CultureInfo`, `Uri`, `DateTime`, `Type` and event
+  converters, and the string value serializer) are built by a fixed table of static factories and need no registration;
+  any other converter type must be registered.
+- Package digital signatures (`PackageDigitalSignatureManager.Sign`, reading a stored signature and verifying it) need the
+  switch on and dynamic code, because `System.Security.Cryptography.Xml` creates algorithms by name and compiles XSLT
+  transforms. With the switch off, or without dynamic code, they throw `NotSupportedException`. A Native AOT application
+  cannot sign or verify packages.
+
+Still reflection based and not tied to the general switch (awaiting an owner decision, because tying them would make
+name-based XAML loading in published applications need complete namespace manifests): `XamlSchemaContext` namespace
+enumeration and type lookup, and `XamlWriterAttributeRegistry`.
+
 Verified on Linux. Not verified on Windows or macOS.

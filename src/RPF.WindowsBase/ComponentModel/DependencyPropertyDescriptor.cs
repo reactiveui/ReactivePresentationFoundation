@@ -120,8 +120,7 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
         [UnconditionalSuppressMessage("Trimming", "IL2046", Justification = "WPF's public override does not declare RequiresUnreferencedCode; preserve its metadata contract.")]
         get
         {
-            var property = ResolveProperty();
-            var converter = property is null ? base.Converter : property.Converter;
+            var converter = ReadConverter(ResolveProperty());
             return converter.GetType().IsPublic ? converter : null;
         }
     }
@@ -199,7 +198,10 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
     /// <param name="ownerType">The registered owner type.</param>
     /// <param name="targetType">The component type.</param>
     /// <returns>The descriptor, or null when the property is unavailable.</returns>
-    public static DependencyPropertyDescriptor FromName(string name, Type ownerType, Type targetType) => FromName(name, ownerType, targetType, false);
+    public static DependencyPropertyDescriptor FromName(
+        string name,
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties | DynamicallyAccessedMemberTypes.PublicMethods)] Type ownerType,
+        Type targetType) => FromName(name, ownerType, targetType, false);
 
     /// <summary>Finds a descriptor, optionally accepting a CLR accessor with a different property type.</summary>
     /// <param name="name">The exact property name.</param>
@@ -207,7 +209,11 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
     /// <param name="targetType">The component type.</param>
     /// <param name="ignorePropertyType">Whether to ignore the CLR accessor's property type.</param>
     /// <returns>The descriptor, or null when the property is unavailable.</returns>
-    public static DependencyPropertyDescriptor FromName(string name, Type ownerType, Type targetType, bool ignorePropertyType)
+    public static DependencyPropertyDescriptor FromName(
+        string name,
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties | DynamicallyAccessedMemberTypes.PublicMethods)] Type ownerType,
+        Type targetType,
+        bool ignorePropertyType)
     {
         ArgumentNullException.ThrowIfNull(name);
         ArgumentNullException.ThrowIfNull(ownerType);
@@ -379,12 +385,27 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
 
     /// <inheritdoc/>
     [UnconditionalSuppressMessage("Trimming", "IL2046", Justification = "WPF's public override does not declare RequiresUnreferencedCode; preserve its metadata contract.")]
-    public override PropertyDescriptorCollection GetChildProperties(object instance, Attribute[] filter) =>
-        ResolveProperty() is { } property ? property.GetChildProperties(instance, filter) : base.GetChildProperties(instance, filter);
+    public override PropertyDescriptorCollection GetChildProperties(object instance, Attribute[] filter)
+    {
+        if (!RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled)
+        {
+            return GetRegisteredChildProperties(PropertyType, instance, filter);
+        }
+
+        return ResolveProperty() is { } property ? property.GetChildProperties(instance, filter) : base.GetChildProperties(instance, filter);
+    }
 
     /// <inheritdoc/>
     [UnconditionalSuppressMessage("Trimming", "IL2046", Justification = "WPF's public override does not declare RequiresUnreferencedCode; preserve its metadata contract.")]
-    public override object GetEditor(Type editorBaseType) => ResolveProperty() is { } property ? property.GetEditor(editorBaseType) : base.GetEditor(editorBaseType);
+    public override object GetEditor(Type editorBaseType)
+    {
+        if (!RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled)
+        {
+            return null;
+        }
+
+        return ResolveProperty() is { } property ? property.GetEditor(editorBaseType) : base.GetEditor(editorBaseType);
+    }
 
     /// <summary>Invalidates descriptors after a metadata or type-description change.</summary>
     internal static void ClearCache()
@@ -481,6 +502,73 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
         }
 
         throw new ArgumentException("The target type must derive from DependencyObject.");
+    }
+
+    /// <summary>Lists the child properties of a value from registered type descriptions, applying the attribute filter.</summary>
+    /// <param name="propertyType">The property type, described when no value is supplied.</param>
+    /// <param name="instance">The property value, or null to describe the property type.</param>
+    /// <param name="filter">The attributes a child property must match, or null for all.</param>
+    /// <returns>The matching child properties.</returns>
+    private static PropertyDescriptorCollection GetRegisteredChildProperties(Type propertyType, object instance, Attribute[] filter)
+    {
+        var all = instance is null ? RPF.RuntimeTypeRegistry.GetPropertiesForType(propertyType) : RPF.RuntimeTypeRegistry.GetPropertiesForInstance(instance);
+        if (filter is null || filter.Length == 0)
+        {
+            return all;
+        }
+
+        var matches = new List<PropertyDescriptor>(all.Count);
+        foreach (PropertyDescriptor candidate in all)
+        {
+            if (MatchesFilter(candidate.Attributes, filter))
+            {
+                matches.Add(candidate);
+            }
+        }
+
+        return new([.. matches], true);
+    }
+
+    /// <summary>Checks the attributes of a property against a filter, as TypeDescriptor does: a missing attribute matches when the wanted one is its default.</summary>
+    /// <param name="attributes">The attributes of the candidate property.</param>
+    /// <param name="filter">The wanted attributes.</param>
+    /// <returns>Whether every wanted attribute matches.</returns>
+    private static bool MatchesFilter(AttributeCollection attributes, Attribute[] filter)
+    {
+        foreach (var wanted in filter)
+        {
+            var found = FindAttribute(attributes, wanted.GetType());
+            var matches = found is null ? wanted.IsDefaultAttribute() : wanted.Match(found);
+            if (!matches)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Finds the attribute of a type, preferring an exact type over a derived one.</summary>
+    /// <param name="attributes">The attributes to search.</param>
+    /// <param name="type">The attribute type.</param>
+    /// <returns>The attribute, or null.</returns>
+    private static Attribute FindAttribute(AttributeCollection attributes, Type type)
+    {
+        Attribute derived = null;
+        foreach (Attribute attribute in attributes)
+        {
+            if (attribute.GetType() == type)
+            {
+                return attribute;
+            }
+
+            if (derived is null && type.IsInstanceOfType(attribute))
+            {
+                derived = attribute;
+            }
+        }
+
+        return derived;
     }
 
     /// <summary>Resolves component associations to the dependency object.</summary>
@@ -612,6 +700,19 @@ public sealed class DependencyPropertyDescriptor : PropertyDescriptor
         ? _property
         : _property = RPF.RuntimeTypeRegistry.GetPropertiesForType(ComponentType)[Name] ??
             CreateMissingDirectProperty();
+
+    /// <summary>Reads the converter of the composed descriptor, or of this descriptor's own property type, using the configured discovery path.</summary>
+    /// <param name="property">The composed CLR descriptor, or null.</param>
+    /// <returns>The current converter.</returns>
+    private TypeConverter ReadConverter(PropertyDescriptor property)
+    {
+        if (!RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled)
+        {
+            return property is null ? ConverterFromRegisteredType : property.ConverterFromRegisteredType;
+        }
+
+        return property is null ? base.Converter : property.Converter;
+    }
 
     /// <summary>Creates a hidden-property fallback using the configured discovery path.</summary>
     /// <returns>The resolved CLR property descriptor.</returns>

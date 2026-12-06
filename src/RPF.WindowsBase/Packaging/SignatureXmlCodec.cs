@@ -34,6 +34,11 @@ internal static class SignatureXmlCodec
     /// <returns>The parsed signature.</returns>
     internal static Signature Parse(Stream stream)
     {
+        if (!RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled || !RuntimeFeature.IsDynamicCodeSupported)
+        {
+            throw SignatureXmlSupport.Unavailable();
+        }
+
         var document = new XmlDocument { PreserveWhitespace = true, XmlResolver = null };
         using var reader = XmlReader.Create(stream, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, CloseInput = false });
         document.Load(reader);
@@ -321,10 +326,13 @@ internal static class SignatureXmlCodec
     /// <summary>Signs with WPF's runtime algorithm and reference compatibility.</summary>
     /// <param name="signature">The signature.</param>
     /// <param name="key">The private key.</param>
-    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "WPF registered XML signature algorithms require runtime metadata.")]
-    [UnconditionalSuppressMessage("AOT", "IL3050", Justification = "WPF custom algorithms require SignedXml; no AOT support is claimed for this path.")]
     private static void SignFallback(Signature signature, AsymmetricAlgorithm key)
     {
+        if (!RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled || !RuntimeFeature.IsDynamicCodeSupported)
+        {
+            throw SignatureXmlSupport.Unavailable();
+        }
+
         var signer = new CompatibleSignedXml { SigningKey = key };
         signer.LoadXml(GetXml(signature));
         signer.ComputeSignature();
@@ -340,10 +348,13 @@ internal static class SignatureXmlCodec
     /// <param name="signature">The signature.</param>
     /// <param name="key">The public key.</param>
     /// <returns>Whether the envelope is authenticated.</returns>
-    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "WPF registered XML signature algorithms require runtime metadata.")]
-    [UnconditionalSuppressMessage("AOT", "IL3050", Justification = "WPF custom algorithms require SignedXml; no AOT support is claimed for this path.")]
     private static bool VerifyFallback(Signature signature, AsymmetricAlgorithm key)
     {
+        if (!RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled || !RuntimeFeature.IsDynamicCodeSupported)
+        {
+            throw SignatureXmlSupport.Unavailable();
+        }
+
         var verifier = new CompatibleSignedXml();
         verifier.LoadXml(GetXml(signature));
         return verifier.CheckSignature(key);
@@ -400,6 +411,8 @@ internal static class SignatureXmlCodec
     }
 
     /// <summary>Uses SignedXml's extension point for WPF object and XAdES resolution.</summary>
+    [RequiresUnreferencedCode("SignedXml creates algorithm implementations by name.")]
+    [RequiresDynamicCode("SignedXml compiles XSLT transforms.")]
     private sealed class CompatibleSignedXml : SignedXml
     {
         /// <summary>The XAdES version recognized by WPF.</summary>

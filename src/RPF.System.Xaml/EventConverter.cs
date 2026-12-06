@@ -26,7 +26,9 @@ internal sealed class EventConverter : TypeConverter
                 var delegateType = destination.GetDestinationType();
                 if (target is not null && delegateType is not null)
                 {
-                    return Delegate.CreateDelegate(delegateType, target, name);
+                    return RPF.XamlValueSerializerRegistry.ConverterReflectionFallbackEnabled
+                        ? Delegate.CreateDelegate(delegateType, target, name)
+                        : throw new NotSupportedException("Event handlers are bound by name only while RPF.ReflectionFallbackEnabled is true.");
                 }
             }
         }

@@ -4,7 +4,6 @@
 // Adapted from dotnet/wpf v10.0.0 AttachedPropertyBrowsableWhenAttributePresentAttribute.cs:
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
-using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 
 namespace System.Windows;
@@ -18,11 +17,13 @@ public sealed class AttachedPropertyBrowsableWhenAttributePresentAttribute : Att
     /// <summary>Stores the attribute type required on the target object.</summary>
     [SuppressMessage("Style", "RCS1169", Justification = "Preserve the canonical WPF mutable private field.")]
     [SuppressMessage("Style", "SST1424", Justification = "Preserve the canonical WPF mutable private field.")]
+    [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor | DynamicallyAccessedMemberTypes.PublicFields)]
     private Type _attributeType;
 
     /// <summary>Initializes a new instance of the <see cref="AttachedPropertyBrowsableWhenAttributePresentAttribute"/> class.</summary>
     /// <param name="attributeType">The attribute type whose nondefault presence makes the attached property browsable.</param>
-    public AttachedPropertyBrowsableWhenAttributePresentAttribute(Type attributeType)
+    public AttachedPropertyBrowsableWhenAttributePresentAttribute(
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor | DynamicallyAccessedMemberTypes.PublicFields)] Type attributeType)
     {
         ArgumentNullException.ThrowIfNull(attributeType);
         _attributeType = attributeType;
@@ -52,7 +53,7 @@ public sealed class AttachedPropertyBrowsableWhenAttributePresentAttribute : Att
         ArgumentNullException.ThrowIfNull(d);
         ArgumentNullException.ThrowIfNull(dp);
 
-        Attribute attribute = TypeDescriptor.GetAttributes(d)[_attributeType];
+        Attribute attribute = RPF.RuntimeTypeRegistry.GetAttributesForInstance(d)[_attributeType];
         return attribute?.IsDefaultAttribute() == false;
     }
 }
