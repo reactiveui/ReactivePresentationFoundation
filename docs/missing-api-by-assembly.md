@@ -170,6 +170,12 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 ## PresentationFramework.dll
 
+A bounded native configuration check found that WPF 11 on Windows and the
+working-tree GTK shortcut installer on Fedora accept the same existing custom
+folder twice. It does not establish whether the visible duplicate rows match;
+the broader custom-place ordering and appearance work remains open. See the
+[validation catalog](../validation/COHORTS.md).
+
 For a literal `.` custom place, a Windows WPF 11.0.0 fake-COM observation
 raises `ArgumentException` (0x80070057) before adding later places. Focused
 source-linked tests for that case passed on Windows and Fedora 45, and the
