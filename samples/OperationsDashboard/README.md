@@ -118,6 +118,14 @@ The **Virtualization lab** compares a flat telemetry list, site-grouped work ord
 
 ## Run
 
+On 6 December 2026, a snapshot of the current showcase working tree based on
+`2d2a521e2` built against Windows WPF 11 with zero warnings and errors. The
+build used the cached `0.1.0-preview.0.2202` RPF SDK and packages with an
+isolated SDK version mapping; it included the test-only dashboard probe. The
+snapshot includes uncommitted showcase changes and does not verify the latest
+portable framework package closure. The desktop launch tool returned an error,
+so this attempt did not run the application or establish visual parity.
+
 From the repository root, after building the local RPF verification packages:
 
 ```powershell
