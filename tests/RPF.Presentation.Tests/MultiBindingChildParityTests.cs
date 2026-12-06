@@ -17,9 +17,6 @@ public sealed class MultiBindingChildParityTests
     /// <summary>The name of the second person.</summary>
     private const string Second = "second";
 
-    /// <summary>The extent of the layout of the items host.</summary>
-    private const double LayoutExtent = 200;
-
     /// <summary>The name of the property all test sources share.</summary>
     private const string NameProperty = "Name";
 
@@ -125,13 +122,13 @@ public sealed class MultiBindingChildParityTests
         var second = new Border { DataContext = secondData };
         (targetInFirst ? first : second).Child = target;
         var owner = new ItemsControl { BindingGroup = group, DataContext = ownerData, ItemsSource = new object[] { first, second } };
-        owner.Measure(new(LayoutExtent, LayoutExtent));
+        ItemsLayout.Run(owner);
         var definition = new MultiBinding { Converter = new JoinConverter(), Mode = BindingMode.TwoWay };
         definition.Bindings.Add(new Binding(NameProperty) { RelativeSource = RelativeSource.PreviousData, Mode = BindingMode.TwoWay });
         definition.Bindings.Add(new Binding(NameProperty) { Mode = BindingMode.TwoWay });
         var expression = (MultiBindingExpression)target.SetBinding(TextBox.TextProperty, definition);
         _ = Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.DataBind, new Action(static () => { }));
-        owner.Measure(new(LayoutExtent, LayoutExtent));
+        ItemsLayout.Run(owner);
         return (group, expression);
     }
 
