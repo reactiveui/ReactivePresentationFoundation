@@ -17,7 +17,7 @@
   </ItemGroup>
   <Target Name="RPFCollectPermissionsPackageFiles" BeforeTargets="_GetPackageFiles">
     <PropertyGroup>
-      <_RPFPermissionsRoot>$(NuGetPackageRoot)system.security.permissions/10.0.13/</_RPFPermissionsRoot>
+      <_RPFPermissionsRoot>$(NuGetPackageRoot)/system.security.permissions/10.0.13/</_RPFPermissionsRoot>
     </PropertyGroup>
     <Error Condition="!Exists('$(_RPFPermissionsRoot)lib/net10.0/System.Security.Permissions.dll')" Code="RPF0010" Text="The System.Security.Permissions 10.0.13 package input is missing. Restore RPF.System.Xaml before packing." />
     <ItemGroup>
