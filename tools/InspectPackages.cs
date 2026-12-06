@@ -29,6 +29,9 @@ internal static class InspectPackages
     /// <summary>Foundation entry point package identity.</summary>
     private const string FoundationFacadeId = "RPF.WindowsBase.Facade";
 
+    /// <summary>The package that owns the XAML assembly and its private payloads.</summary>
+    private const string SystemXamlPackageId = "RPF.System.Xaml";
+
     /// <summary>Canonical foundation assembly name.</summary>
     private const string FoundationAssemblyName = "WindowsBase";
 
@@ -88,7 +91,7 @@ internal static class InspectPackages
             "RPF.ReachFramework",
             "RPF.System.Printing",
             "RPF.Input.Manipulations",
-            FoundationFacadeId, "RPF.System.Xaml", "RPF.Baml", "RPF.Wpf.Compatibility",
+            FoundationFacadeId, SystemXamlPackageId, "RPF.Baml", "RPF.Wpf.Compatibility",
             "RPF.Rendering", "RPF.Rendering.Skia", "RPF.Native",
             "RPF.Wpf.Skia", "RPF.Platform.Input", "RPF.Gpu", "RPF.Platform", "RPF.Wayland", "RPF.Platform.Linux", "RPF.Linux.DBus",
             "RPF.Accessibility", "RPF.Linux.AtSpi", "RPF.Media", "RPF.Viewport", "RPF.Browser.Servo", SdkPackageId,
@@ -444,7 +447,7 @@ internal static class InspectPackages
         {
             string[] required = id switch
             {
-                CanonicalFoundationId => ["RPF.Core", "RPF.System.Xaml", PrimitivesId, ConfigurationId, PackagingId, PkcsId, CryptoXmlId],
+                CanonicalFoundationId => ["RPF.Core", SystemXamlPackageId, PrimitivesId, ConfigurationId, PackagingId, PkcsId, CryptoXmlId],
                 LegacyFoundationId => [CanonicalFoundationId, "RPF.PresentationFramework", PrimitivesId, AngleSharpId, ClipperId,
                     ConfigurationId, PackagingId, PkcsId, CryptoXmlId],
                 _ => [LegacyFoundationId, PrimitivesId, AngleSharpId, ClipperId, ConfigurationId, PackagingId, PkcsId, CryptoXmlId],
@@ -1120,19 +1123,14 @@ internal static class InspectPackages
                 return;
             }
 
-            if (IsSupportedAssemblyName(assembly))
+            if (IsSupportedAssemblyName(assembly, packageId))
             {
                 return;
             }
 
-            if (assembly == "System.Windows.Extensions" && packageId == "RPF.System.Xaml")
+            if (assembly == "System.Windows.Extensions" && packageId == SystemXamlPackageId)
             {
                 ValidateExtensions(entry, copy.ToArray());
-                return;
-            }
-
-            if (assembly == "System.Security.Permissions" && packageId == "RPF.System.Xaml")
-            {
                 return;
             }
 
@@ -1211,12 +1209,14 @@ internal static class InspectPackages
             throw new InvalidDataException($"Unapproved genuine Extensions payload {entry.FullName}: {Convert.ToHexString(hash)}.");
         }
 
-        /// <summary>Identifies the supported first-party assembly names.</summary>
+        /// <summary>Identifies first-party assemblies and the permission assembly owned by the XAML package.</summary>
         /// <param name="assembly">Assembly name declared by the DLL.</param>
-        /// <returns>Whether the assembly belongs to the supported first-party set.</returns>
-        private static bool IsSupportedAssemblyName(string assembly) =>
+        /// <param name="packageId">The owning package identity.</param>
+        /// <returns>Whether the assembly is supported.</returns>
+        private static bool IsSupportedAssemblyName(string assembly, string packageId) =>
             assembly.StartsWith("RPF.", StringComparison.Ordinal) || assembly is "PresentationCore" or "PresentationFramework" or "PresentationUI" or
-                FoundationAssemblyName or "System.Xaml" or "UIAutomationTypes";
+                FoundationAssemblyName or "System.Xaml" or "UIAutomationTypes" ||
+            (assembly, packageId) is ("System.Security.Permissions", SystemXamlPackageId);
 
         /// <summary>Requires the canonical PresentationUI identity and payload path.</summary>
         /// <param name="entry">PresentationUI DLL archive entry to inspect.</param>

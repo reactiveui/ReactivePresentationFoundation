@@ -12,4 +12,4 @@ WPF's `WindowsBase` assembly forwards `System.Security.Permissions.MediaPermissi
 
 `SecurityPermissionsForwardingTests` in `tests/RPF.WindowsBase.Tests` lists the forwarded types of both assemblies and resolves each type by an assembly-qualified name that names WindowsBase or System.Xaml.
 
-Verified on Linux. Not verified on Windows or macOS.
+The four forwarding tests pass on Windows and Linux with .NET 11. macOS runtime verification is pending.
