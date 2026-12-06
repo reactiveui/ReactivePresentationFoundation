@@ -15,6 +15,12 @@ public sealed partial class GtkRecentLaunchTests
     /// <summary>The isolated display initialization failure.</summary>
     private const string DisplayFailure = "GTK could not initialize the isolated display.";
 
+    /// <summary>The alternate supplied file URI.</summary>
+    private const string OtherFileUri = "file:///tmp/other%20folder";
+
+    /// <summary>The local path represented by the alternate supplied file URI.</summary>
+    private const string OtherFilePath = "/tmp/other folder";
+
     /// <summary>Checks shell forwarding of an escaped item to one executable through both GIO launch modes.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -96,7 +102,7 @@ public sealed partial class GtkRecentLaunchTests
         var direct = harness.Launch(command, uri, direct: true);
         var noFile = harness.Launch(command, uri);
         var withFile = harness.Launch(command, uri, passFile: true);
-        var otherFile = harness.Launch(command, uri, passFile: true, suppliedUri: "file:///tmp/other%20folder");
+        var otherFile = harness.Launch(command, uri, passFile: true, suppliedUri: OtherFileUri);
         const int expectedCount = 3;
         foreach (var result in new[] { direct.Arguments, noFile.Arguments, withFile.Arguments, otherFile.Arguments })
         {
@@ -108,7 +114,7 @@ public sealed partial class GtkRecentLaunchTests
         await Assert.That(direct.Arguments[2]).IsEqualTo(uri);
         await Assert.That(noFile.Arguments[2]).IsEqualTo(uri);
         await Assert.That(withFile.Arguments[2]).IsEqualTo("/tmp/rpf space%u'\"$`日");
-        await Assert.That(otherFile.Arguments[2]).IsEqualTo("/tmp/other folder");
+        await Assert.That(otherFile.Arguments[2]).IsEqualTo(OtherFilePath);
         await Assert.That(File.Exists(sentinel)).IsFalse();
         var fallback = GtkRecentLaunchCommand.ForBookmarkItem(harness.ScriptPath, ["/invalid", "bad\nargument"], uri);
         var fallbackResult = harness.Launch(fallback, uri, direct: true);
@@ -159,7 +165,7 @@ public sealed partial class GtkRecentLaunchTests
         var direct = harness.Launch(command, Uri, direct: true);
         var gio = harness.Launch(command, Uri);
         var withFile = harness.Launch(command, Uri, passFile: true);
-        var otherFile = harness.Launch(command, Uri, passFile: true, suppliedUri: "file:///tmp/other%20folder");
+        var otherFile = harness.Launch(command, Uri, passFile: true, suppliedUri: OtherFileUri);
         foreach (var result in new[] { direct.Arguments, gio.Arguments, withFile.Arguments, otherFile.Arguments })
         {
             await Assert.That(result.Length).IsEqualTo(ExpectedCount);
@@ -170,7 +176,7 @@ public sealed partial class GtkRecentLaunchTests
         await Assert.That(direct.Arguments[2]).IsEqualTo(Uri);
         await Assert.That(gio.Arguments[2]).IsEqualTo(Uri);
         await Assert.That(withFile.Arguments[2]).IsEqualTo("/tmp/chunked folder%u");
-        await Assert.That(otherFile.Arguments[2]).IsEqualTo("/tmp/other folder");
+        await Assert.That(otherFile.Arguments[2]).IsEqualTo(OtherFilePath);
         await Assert.That(File.Exists(sentinel)).IsFalse();
     }
 
@@ -202,7 +208,7 @@ public sealed partial class GtkRecentLaunchTests
         var direct = harness.Launch(command, Uri, direct: true);
         var gio = harness.Launch(command, Uri);
         var withFile = harness.Launch(command, Uri, passFile: true);
-        var otherFile = harness.Launch(command, Uri, passFile: true, suppliedUri: "file:///tmp/other%20folder");
+        var otherFile = harness.Launch(command, Uri, passFile: true, suppliedUri: OtherFileUri);
         foreach (var result in new[] { direct.Arguments, gio.Arguments, withFile.Arguments, otherFile.Arguments })
         {
             await Assert.That(result.Length).IsEqualTo(ArgumentCount + 1);
@@ -215,7 +221,7 @@ public sealed partial class GtkRecentLaunchTests
         await Assert.That(direct.Arguments[ArgumentCount]).IsEqualTo(Uri);
         await Assert.That(gio.Arguments[ArgumentCount]).IsEqualTo(Uri);
         await Assert.That(withFile.Arguments[ArgumentCount]).IsEqualTo("/tmp/large folder%u");
-        await Assert.That(otherFile.Arguments[ArgumentCount]).IsEqualTo("/tmp/other folder");
+        await Assert.That(otherFile.Arguments[ArgumentCount]).IsEqualTo(OtherFilePath);
     }
 
     /// <summary>Accepts supplementary characters across possible script-chunk boundaries.</summary>
@@ -226,7 +232,8 @@ public sealed partial class GtkRecentLaunchTests
         const int ChunkCharacters = 8192;
         const string Uri = "file:///tmp/space%20name";
         const string ScriptPrefix = "if [ \"$#\" -gt 0 ]; then item=$1; else item=$(printf 'file\\072///tmp/space\\04520name'); fi; exec \"$(printf '/app')\" \"$(printf '";
-        var baseLength = (10 * ChunkCharacters) - 1 - ScriptPrefix.Length;
+        const int ChunkCount = 10;
+        var baseLength = (ChunkCount * ChunkCharacters) - 1 - ScriptPrefix.Length;
         const int Variations = 3;
         bool allChunked = true;
         for (var index = 0; index < Variations; index++)

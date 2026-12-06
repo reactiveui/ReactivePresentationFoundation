@@ -564,7 +564,8 @@ public sealed class ScrollContentPresenter : ContentPresenter, IScrollInfo
         {
             if (children[index] is UIElement child && !ReferenceEquals(child, _adornerLayer))
             {
-                child.Arrange(new(child.Bounds.X - offset.X, child.Bounds.Y - offset.Y, child.Bounds.Width, child.Bounds.Height));
+                var slot = child.LayoutSlot;
+                child.Arrange(new(slot.X - offset.X, slot.Y - offset.Y, slot.Width, slot.Height));
             }
         }
 

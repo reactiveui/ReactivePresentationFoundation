@@ -18,6 +18,7 @@ Start with the [consumer guide](consumer/README.md) for installation and usage, 
 | Backend selection and frameworks | [Platforms and targeting](consumer/platforms-and-targeting.md) |
 | Build and deployment | [Build and publish](consumer/build-and-publish.md) |
 | Controls, binding and XAML | [Controls and XAML](consumer/controls-and-xaml.md) |
+| Scrolling content margins | [ScrollViewer content margins](scroll-viewer-content-margin.md) |
 | API patterns and examples | [API and examples](consumer/api-and-examples.md) |
 | Typed binding extension | [Compiled bindings](compiled-bindings.md) |
 | Text and documents | [Text and documents](consumer/text-and-documents.md) |
