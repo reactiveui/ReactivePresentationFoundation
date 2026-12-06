@@ -9,6 +9,7 @@ Reach full WPF 11.0.0 public API parity in RPF, working on Windows, Linux and ma
 - [docs/missing-api-by-assembly.md](docs/missing-api-by-assembly.md) is the single list of work. It lists the WPF types RPF does not have, with their missing member counts.
 - Pick the next entry from that list and implement it. Do not claim, lock, reserve, or hand off tasks. No coordination files, tokens, leases, or queues are used.
 - When a type is complete (implemented, matches WPF, tests pass), remove its entry and recompute the table totals in the same commit.
+- The "Work status of the remaining entries" section of that file splits the entries into open code work, needs a Windows or macOS host, awaiting verification only, and owner decision. When an entry's state changes, move its name to the matching list and recompute that table in the same commit. The open code work column is the progress figure.
 - Other agents may be working in the repo. Read the current file before editing it. Never revert changes you did not make. Stage only the files you changed.
 
 ## Implementation

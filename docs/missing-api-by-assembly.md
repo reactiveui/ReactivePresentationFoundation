@@ -23,6 +23,141 @@
 | WindowsFormsIntegration | out of scope | - |
 | System.Windows.Presentation | 0 | 0 |
 
+## Work status of the remaining entries
+
+The table above counts entries. An entry stays until it is complete and verified on Windows and macOS, so that count cannot fall while the Windows and macOS runs are outstanding. This section splits the entries of PresentationFramework, PresentationCore, WindowsBase, UIAutomationTypes and UIAutomationProvider by what is still to do. **Open code work** is the number that falls as code is written. When an entry's state changes, move its name between the lists below and recompute this table in the same commit.
+
+| Assembly | Open code work | Needs a Windows or macOS host | Awaiting Windows/macOS verification only | Owner decision | Entries |
+|---|---:|---:|---:|---:|---:|
+| PresentationFramework | 26 | 11 | 24 | 0 | 61 |
+| PresentationCore | 14 | 8 | 19 | 0 | 41 |
+| WindowsBase | 1 | 6 | 0 | 0 | 7 |
+| UIAutomationTypes | 0 | 0 | 1 | 0 | 1 |
+| UIAutomationProvider | 1 | 0 | 0 | 0 | 1 |
+| **Total** | **42** | **25** | **44** | **0** | **111** |
+
+Open code items counted inside the open-code entries: 137 (classified from the entry text on 6 December 2026; an entry lists several items, and a missing member count above zero counts as one).
+
+### Open code work (42 entries)
+
+- `Microsoft.Win32.OpenFolderDialog` (15): 10 members missing; strict AOT publish fails; GTK setters sync; ValidateNames, recent history, nav tree, Wayland parenting w/o xdg-foreign
+- `System.Windows.ColorConvertedBitmapExtension` (4): Still open: siteoforigin/other image schemes, ftp, compiled XAML, strict Native AOT (TLS configs unverified)
+- `System.Windows.DragDrop` (8): Not implemented: lazy IStream, ISerializable, unsupported types, Color/BinaryFormatter, JSON as object, SetData forwarding, media
+- `System.Windows.SystemParameters` (2): KDE DesktopIcons approximates SM_CXICON; frame/scroll/caption metrics stay constant (ambiguous: no desktop source)
+- `System.Windows.Controls.DataGrid` (2): Column move regenerates realized cells, ending an edit; NewItemMargin test checks shape not pixel offset
+- `System.Windows.Controls.GridViewColumnHeader` (1): Floating header is a GridViewColumnHeader, not dragged header's type (AOT; WPF uses Activator)
+- `System.Windows.Controls.InkCanvas` (1): DynamicRenderer does not react to a change inside a non-replaced transform
+- `System.Windows.Controls.RichTextBox` (3): No column-resize interaction/undo; paste flattens with floaters/figures/line breaks; OLE data object/SetDataAsJson in-process
+- `System.Windows.Controls.SpellCheck` (6): Hunspell COMPOUNDSYLLABLE, SYLLABLENUM, COMPOUNDMORESUFFIXES, FULLSTRIP, compound suggestions; COM retry not ported
+- `System.Windows.Data.MultiBinding` (5): Still open: PreviousData in implicit group, child RuleInError, trace suffix, MultiBindingChildExpression, converter rerun
+- `System.Windows.Documents.BlockUIContainer` (2): Block has no text offset (WPF: one embedded object position); paginated page steals single visual parent
+- `System.Windows.Documents.DocumentReference` (1): 5 members missing; Windows WinINet/urlmon calls not run; HTML/XBAP unverified
+- `System.Windows.Documents.Figure` (1): Figure wider than a column is cut at the column (no column spanning)
+- `System.Windows.Documents.FixedDocument` (3): Own model not FixedPageStructure/FixedTextContainer/ITextView; leftover hyperlink copy; non-http destinations dropped
+- `System.Windows.Documents.FixedDocumentSequence` (2): 7 members missing; shares FixedDocument open model items
+- `System.Windows.Documents.FixedPage` (2): FixedPageStructure/FixedFlowMap/FlowNode not ported; FixedElement tree not a TextElement tree over ITextContainer
+- `System.Windows.Documents.Floater` (1): Floater pieces cut from one tall layout, not reformatted per column (also centered-floater side is a decision)
+- `System.Windows.Documents.FlowDocument` (3): First page not async; no incremental repagination/shared layout; background slice stall not bounded
+- `System.Windows.Documents.FrameworkRichTextComposition` (2): 4 members missing; X11 input methods (TSF, reconversion, display attributes Windows-only)
+- `System.Windows.Documents.FrameworkTextComposition` (2): 5 members missing; X11 input methods (TSF items Windows-only)
+- `System.Windows.Documents.List` (3): Empty boxes, complete list editing, serialization incomplete; marker text on pages untested
+- `System.Windows.Documents.PageContent` (2): 11 members missing; ICC RGB matrix/TRC colors are a managed approximation off Windows
+- `System.Windows.Documents.Table` (2): Cell range from text offsets (spans differ from SpannedCells); text range of rows cut across pages
+- `System.Windows.Input.CommandConverter` (3): Strict AOT XAML schema publication linker errors; AOT generator command-owner registration not started; AOT discovery untested
+- `System.Windows.Interop.HwndHost` (4): Open: HwndSource as parent, WM_GETOBJECT UIA interop, layered child windows, Wayland child focus/enabled
+- `System.Windows.Markup.Localizer.BamlLocalizer` (7): PropertyCustom others, system resource key, non-optimized StaticResourceId, other extensions/custom as literal, ns prefix, reflection
+- `System.Windows.Input.InputMethod` (2): User IME changes not read back into ImeState/ConversionMode/SentenceMode; config/register-word dialogs never shown
+- `System.Windows.Interop.HwndSource` (4): Wayland child source: keyboard focus to parent, no show/hide alone, no reattach, no popup (macOS NSWindow not NSView)
+- `System.Windows.Media.Fonts` (3): 6 members missing; ftp locations unsupported; family/face names ordered by RPF rule
+- `System.Windows.Media.FormattedText` (2): Single-style text drawn as one text command with renderer layout; fixed-advance measurer keeps own layout
+- `System.Windows.Media.GlyphRun` (2): Curve normalization approximate; sideways oblique and bold outline are RPF rules
+- `System.Windows.Media.GlyphRunDrawing` (1): Rendering does not match WPF hinted text rasterization
+- `System.Windows.Media.GlyphTypeface` (6): 46 members missing; unrounded instance values unused; CFF2 LSB; composite bounds; infinite size throws; cvar no effect
+- `System.Windows.Media.Imaging.BitmapDecoder` (8): Still incomplete: decoder metadata, WMP contexts, previews/thumbnails, format decoders, URI schemes, codec info, HTTP cache, alpha
+- `System.Windows.Media.Imaging.BitmapImage` (6): GIF/TIFF/ICO/WMP decode at EndInit; JPEG resolution; DelayCreation; GetEncodedBytes; PreservePixelFormat; other formats
+- `System.Windows.Media.Imaging.BitmapMetadata` (2): Not implemented: JPEG quantization table writing; Thumbnail from TIFF thumbnail directory
+- `System.Windows.Media.Imaging.CachedBitmap` (1): BitmapCacheOption.None is not a live link to a mutable source
+- `System.Windows.Media.Imaging.WmpBitmapEncoder` (1): Save throws NotSupportedException: no JPEG XR encoder
+- `System.Windows.Media.TextFormatting.IndexedGlyphRun` (1): Nominal-glyph native check approximated by a character test without OpenType layout tables
+- `System.Windows.Media.TextFormatting.TextFormatter` (2): Not reproduced: native min-width algorithm; total-fit emergency letter expansion
+- `System.IO.Packaging.EncryptedPackageEnvelope` (4): Code-page string writes, deferred access/exception parity, dirty stream handling, file-share replacement incomplete
+- `System.Windows.Automation.Provider.AutomationInteropProvider` (5): NativeWindowHandle; native provider patterns; event filtering; TextEditTextChanged/annotations/ShowContextMenu; caret from selection
+
+### Needs a Windows or macOS host (25 entries)
+
+- `System.Windows.Application`: macOS delegate not compiled/run, Windows WM_QUERYENDSESSION path not run; Linux only against fakes
+- `System.Windows.MessageBox`: macOS NSAlert not compiled or run; RTL button/icon mirroring would be macOS code
+- `System.Windows.SystemFonts`: Windows and macOS font sources compiled, mapping tested, not run there
+- `System.Windows.Window`: macOS min/max size, DWM backdrop, system menu: compiled/fakes only, never run on Windows/Mac
+- `System.Windows.Controls.InkPresenter`: Windows high-contrast palette notification not run on Windows
+- `System.Windows.Controls.PrintDialog`: PrintDlgExW and NSPrintPanel backends compiled, tested via fakes, never run on Windows/macOS
+- `System.Windows.Controls.Primitives.Popup`: Windows/macOS monitor and cursor lookups and Windows capture path compiled, not run
+- `System.Windows.Interop.ActiveXHost`: OLE container only run against fake; needs real ActiveX on Windows
+- `System.Windows.Shell.JumpList`: ICustomDestinationList and macOS dock menu compiled, never run (Linux lacks categories by platform)
+- `System.Windows.Shell.TaskbarItemInfo`: ITaskbarList3 and macOS dock tile compiled, never run
+- `System.Windows.Shell.WindowChrome`: DWM/WM_NC* paths never run on Windows; "no effect" on macOS/Wayland is platform-imposed
+- `System.Windows.Input.Stylus`: WM_TABLET_QUERYSYSTEMGESTURESTATUS answer compiled, not run on Windows
+- `System.Windows.Input.InputLanguageManager`: Windows layout APIs not run; macOS TIS backend never run on a Mac
+- `System.Windows.Interop.CursorInteropHelper`: macOS reader not compiled; HCURSOR path and compositor run open
+- `System.Windows.Interop.D3DImage`: D3D9 code compiles only for Windows, not run; CPU-copy deviation needs Windows GPU path
+- `System.Windows.Interop.HwndTarget`: WM_DPICHANGED/composition target run only against fake; not run on Windows/macOS
+- `System.Windows.Interop.Imaging`: HBITMAP/HICON paths need Windows run and WIC comparison
+- `System.Windows.Interop.InteropBitmap`: needs Windows run with a real section
+- `System.Windows.Media.Imaging.ColorConvertedBitmap`: Windows system colour manager path not run; WIC comparison pending
+- `System.IO.Packaging.RightsManagementInformation`: Windows msdrm run, WPF-written files, macOS compile pending
+- `System.Security.RightsManagement.CryptoProvider`: Windows msdrm run
+- `System.Security.RightsManagement.PublishLicense`: Windows msdrm run
+- `System.Security.RightsManagement.SecureEnvironment`: Windows msdrm run
+- `System.Security.RightsManagement.UnsignedPublishLicense`: Windows msdrm run
+- `System.Security.RightsManagement.UseLicense`: Windows msdrm run
+
+### Awaiting Windows/macOS verification only (44 entries)
+
+- `System.Windows.Annotations.AnnotationDocumentPaginator`
+- `System.Windows.Annotations.AnnotationHelper`
+- `System.Windows.Annotations.AnnotationResource`
+- `System.Windows.Annotations.AnnotationService`
+- `System.Windows.Annotations.Annotation`
+- `System.Windows.Annotations.ContentLocatorGroup`
+- `System.Windows.Annotations.ContentLocatorPart`
+- `System.Windows.Annotations.ContentLocator`
+- `System.Windows.Annotations.TextAnchor`
+- `System.Windows.Annotations.Storage.XmlStreamStore`
+- `System.Windows.Automation.Peers.DataGridAutomationPeer`
+- `System.Windows.Automation.Peers.DocumentAutomationPeer`
+- `System.Windows.Automation.Peers.DocumentViewerAutomationPeer`
+- `System.Windows.Automation.Peers.GroupItemAutomationPeer`
+- `System.Windows.Automation.Peers.PasswordBoxAutomationPeer`
+- `System.Windows.Controls.PasswordBox`
+- `System.Windows.Controls.StickyNoteControl`
+- `System.Windows.Controls.TextBox`
+- `System.Windows.Data.BindingOperations`
+- `System.Windows.Documents.Block`
+- `System.Windows.Documents.ListItem`
+- `System.Windows.Documents.Paragraph`
+- `System.Windows.Documents.TableCell`
+- `System.Windows.Media.Media3D.Viewport2DVisual3D`
+- `System.Windows.Automation.Peers.UIElementAutomationPeer`
+- `System.Windows.Media.FontFamily`
+- `System.Windows.Media.FontFamilyMapCollection`
+- `System.Windows.Media.MediaClock`
+- `System.Windows.Media.MediaPlayer`
+- `System.Windows.Media.RenderOptions`
+- `System.Windows.Media.Typeface`
+- `System.Windows.Media.Effects.PixelShader`
+- `System.Windows.Media.Effects.BlurEffect`
+- `System.Windows.Media.Effects.DropShadowEffect`
+- `System.Windows.Media.Effects.ShaderEffect`
+- `System.Windows.Media.Imaging.BitmapFrame`
+- `System.Windows.Media.Imaging.FormatConvertedBitmap`
+- `System.Windows.Media.Imaging.InPlaceBitmapMetadataWriter`
+- `System.Windows.Media.Imaging.LateBoundBitmapDecoder`
+- `System.Windows.Media.Media3D.GeneralTransform3DTo2D`
+- `System.Windows.Media.TextFormatting.TextLine`
+- `System.Windows.Media.TextFormatting.TextLineBreak`
+- `System.Windows.Media.TextFormatting.TextRunCache`
+- `System.Windows.Automation.ControlType`
+
 The rows below `System.Xaml` and the sections from `UIAutomationTypes.dll` onward come from a member-level comparison with the WPF 11.0.0 reference assemblies on 11 November 2026. It covers nested and forwarded types, kind, base type, public interfaces and public and protected members. To repeat it, build the RPF assemblies and run `dotnet run --project tools/MissingApiInventory -- --members <rpfDir> <wpfRefDir> <fxRefDir> [assembly.dll ...]`, where the reference directories are the `ref/net11.0` folders of `Microsoft.WindowsDesktop.App.Ref` and `Microsoft.NETCore.App.Ref` 11.0.0. The first four rows still count only missing top-level types; their declared-shape differences are listed in their own section.
 
 The parity target is WPF 11.0.0. The entries and totals below were generated from WPF 10.0.13 reference assemblies and retained for incomplete implementations; they have not yet been fully rebaselined against WPF 11.0.0. Member gaps on other types RPF already defines are not listed here. Entries remain until implementation and platform verification are complete; a partially implemented entry is marked below.
