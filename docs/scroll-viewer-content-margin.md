@@ -6,6 +6,8 @@ The folder chooser workspace in the Operations Dashboard exposed the problem wit
 
 The `ScrollPresenterMarginTests` regression checks the margin, clip, scrolling and return to the origin. On Windows .NET 11, it failed against the original presenter and passed with the change. The broader `Scroll*` presentation suite passed 73 tests on Windows and Fedora 45 under .NET 11; the Windows coverage report covered all lines and branches of `ArrangeScrolledContent`. The Windows visual check used the existing packaged showcase with locally rebuilt framework assemblies temporarily substituted, rather than a newly packed SDK.
 
+A separate two-axis check used a 400-by-400 child with the same margin in a 100-by-100 viewer. Genuine WPF 11 reported the panel at `(16, 16)` initially, `(-8, -8)` after scrolling both axes by 24 pixels, and `(16, 16)` after `ScrollToHome`, without a panel layout clip. Both focused RPF margin tests passed on Windows and Fedora 45 under .NET 11 with the same offsets and clip expectations.
+
 On Fedora 45, the same workspace was opened under nested Weston with the Pixman software renderer and synthetic pointer input. Its long explanations wrapped within the panel without the horizontal cutoff observed on Windows before the fix. This observation also used the existing packaged showcase with locally rebuilt framework assemblies temporarily substituted; the original assemblies were restored and byte-checked afterward. It covers this workspace at one window size and does not establish complete WPF visual parity. macOS execution was not part of this check.
 
 ## Scrolling measurements

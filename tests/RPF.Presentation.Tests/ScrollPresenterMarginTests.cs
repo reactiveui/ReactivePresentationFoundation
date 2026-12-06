@@ -42,4 +42,35 @@ public sealed class ScrollPresenterMarginTests
         await Assert.That(VisualTreeHelper.GetOffset(panel)).IsEqualTo(new(Margin, Margin));
         await Assert.That(LayoutInformation.GetLayoutClip(panel)).IsNull();
     }
+
+    /// <summary>Scrolling both axes preserves the panel margin and its unclipped content slot.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ContentMarginIsAppliedOnceWhenBothAxesScroll()
+    {
+        var panel = new StackPanel { Margin = new(Margin) };
+        _ = panel.Children.Add(new Border { Width = ContentHeight, Height = ContentHeight });
+        var viewer = new ScrollViewer
+        {
+            Content = panel,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+        };
+        ScrollViewerTemplateTests.Layout(viewer);
+
+        await Assert.That(VisualTreeHelper.GetOffset(panel)).IsEqualTo(new(Margin, Margin));
+        await Assert.That(LayoutInformation.GetLayoutClip(panel)).IsNull();
+
+        viewer.ScrollToHorizontalOffset(ScrollOffset);
+        viewer.ScrollToVerticalOffset(ScrollOffset);
+        viewer.UpdateLayout();
+        await Assert.That((viewer.HorizontalOffset, viewer.VerticalOffset)).IsEqualTo((ScrollOffset, ScrollOffset));
+        await Assert.That(VisualTreeHelper.GetOffset(panel)).IsEqualTo(new(Margin - ScrollOffset, Margin - ScrollOffset));
+        await Assert.That(LayoutInformation.GetLayoutClip(panel)).IsNull();
+
+        viewer.ScrollToHome();
+        viewer.UpdateLayout();
+        await Assert.That(VisualTreeHelper.GetOffset(panel)).IsEqualTo(new(Margin, Margin));
+        await Assert.That(LayoutInformation.GetLayoutClip(panel)).IsNull();
+    }
 }
