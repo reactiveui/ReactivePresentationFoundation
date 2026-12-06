@@ -176,7 +176,9 @@ public sealed class WindowsFolderDialogResultTests
             }
 
             var method = dialogType.GetMethod("ShowCore", BindingFlags.Static | BindingFlags.NonPublic)!;
-            return (bool)method.Invoke(null, [(nint)(&instance), new OpenFolderDialog(), (nint)OwnerValue, callbacks])!;
+            var eventsType = assembly.GetType("Microsoft.Win32.WindowsFolderDialogEvents", throwOnError: true)!;
+            var events = Activator.CreateInstance(eventsType, [new OpenFolderDialog(), callbacks])!;
+            return (bool)method.Invoke(null, [(nint)(&instance), events, (nint)OwnerValue, callbacks])!;
         }
     }
 
