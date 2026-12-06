@@ -21,6 +21,14 @@ dotnet run --project samples/OperationsDashboard/OperationsDashboard.App -c Rele
 
 First-party packages contain managed implementations; they require no first-party Rust adapter build or six-RID native payload collection. The separately licensed Servo engine and its dependencies remain external deployment inputs. Packing writes packages to `artifacts/packages`, sets the actual SDK package version in the sample project declarations, and generates the sample package-version props. [samples/NuGet.Config](../../samples/NuGet.Config) resolves that feed and nuget.org using an isolated verification cache.
 
+On Windows or macOS, platform packages include macOS targets by default and
+need the matching .NET macOS workloads. If those workloads are unavailable and
+you need a Windows or Linux verification cohort, set the environment variable
+`RPFWithoutAppleTargets=true` for the build process before running the pack
+command. The resulting platform package does not contain the macOS assets and
+cannot verify or deploy the macOS backend. Leave the variable unset when
+building the complete package cohort.
+
 ### Fedora development host
 
 Install the pinned SDK, the .NET 10 and 11 runtimes for the sample verification matrix, with no Rust toolchain required for the managed package build. On Fedora 45, install the compositor, font, media and GPU prerequisites with:

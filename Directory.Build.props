@@ -6,7 +6,7 @@
     <RPFAppleTargetFrameworks>net10.0-macos;net11.0-macos</RPFAppleTargetFrameworks>
     <!-- Apple targets need the macos workload, which exists on macOS and Windows hosts only; other hosts build the portable targets. -->
     <RPFPlatformTargetFrameworks>$(RPFRuntimeTargetFrameworks)</RPFPlatformTargetFrameworks>
-    <RPFPlatformTargetFrameworks Condition="$([MSBuild]::IsOsPlatform('Windows')) or $([MSBuild]::IsOsPlatform('OSX'))">$(RPFRuntimeTargetFrameworks);$(RPFAppleTargetFrameworks)</RPFPlatformTargetFrameworks>
+    <RPFPlatformTargetFrameworks Condition="($([MSBuild]::IsOsPlatform('Windows')) or $([MSBuild]::IsOsPlatform('OSX'))) and '$(RPFWithoutAppleTargets)' != 'true'">$(RPFRuntimeTargetFrameworks);$(RPFAppleTargetFrameworks)</RPFPlatformTargetFrameworks>
     <Copyright>Copyright © https://github.com/ChrisPulman $([System.DateTime]::Now.ToString(yyyy))</Copyright>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
