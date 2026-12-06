@@ -25,6 +25,7 @@ This file is the record of the validation work done for RPF. It replaces the har
 
 | Cohort | Subject | What was checked | Retained record | Files | Receipts | Last change |
 | --- | --- | --- | --- | ---: | ---: | --- |
+| `SingleDotCustomPlaceOracle` | WPF 11 folder custom-place configuration | On Windows, genuine WPF 11.0.0 configured a fake COM dialog with literal `.` followed by another place. It threw `ArgumentException` with HRESULT 0x80070057 before calling AddPlace. This does not characterize other relative paths or the visible dialog. |  | 1 | 0 | 2026-12-06 |
 | `AcceptedStorageHookParityV1782` | Accepted storage hook v1782 — source acceptance fixture | This fixture targets the actual candidate production assemblies. It is not a Windows oracle and does not claim WPF document-cursor parity. Root verified the strict build with zero warnings/errors, all 17 tests in plain and covered runs, and 23/23 lines plus 14/14 branches across the complete changed... | [record](../docs/validation/accepted-property-storage-2026-10-18/README.md) | 5 | 0 | 7e6ad086 2026-11-11 |
 | `AccessTextFocusedTests` | AccessTextFocusedTests | Sources and fixtures only; no guide was written. |  | 1 | 0 | 7e6ad086 2026-11-11 |
 | `AccessTextOracle` | AccessText WPF oracle | Run on Windows with the genuine Microsoft.WindowsDesktop.App and Microsoft.NETCore.App 10.0.13 runtimes installed: |  | 7 | 0 | 7e6ad086 2026-11-11 |

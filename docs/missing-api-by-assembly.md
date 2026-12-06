@@ -170,6 +170,13 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 ## PresentationFramework.dll
 
+For a literal `.` custom place, a Windows WPF 11.0.0 fake-COM observation
+raises `ArgumentException` (0x80070057) before adding later places. Focused
+source-linked tests for that case passed on Windows and Fedora 45, and the
+working-tree GTK dialog was exercised on Fedora X11 and Wayland. This is a
+bounded observation; the `OpenFolderDialog` entry remains open, and macOS and
+visual parity have not been verified by these checks.
+
 The GTK custom-place preflight checks chooser lifetime before reading a caller's
 collection count and checks again after that callback, so a closed chooser does
 not start enumeration. Focused source-linked cancellation tests passed on Windows

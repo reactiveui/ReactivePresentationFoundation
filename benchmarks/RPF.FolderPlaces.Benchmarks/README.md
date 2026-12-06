@@ -69,3 +69,56 @@ adapter at 13.41% self / 30.08% inclusive baseline and 13.55% / 30.23% changed.
 The busy-wait test harness and concurrent worker influence these percentages;
 they do not identify a production UI bottleneck. Raw reports and traces are
 outside the repository under `C:/Temp/rpf-place-*`.
+
+## Literal-dot custom-place measurements
+
+`SingleDotBenchmarks` invokes the source-linked GTK worker and shared resolver
+with a single `fixture` path or a literal `.`. Filesystem checks are replaced
+by deterministic callbacks. The input is prepared outside the measurement;
+worker scheduling, resolution and exception handling remain inside it. Set
+`RPF_BENCHMARK_DOT_EXPECTATION` to `accept` for the baseline or `reject` for
+the change to check that the intended source was loaded before measurement.
+The compared sources were the committed baseline and that baseline with only
+the literal-dot fix applied; unrelated working-tree changes were excluded.
+
+On the same Windows machine and runtimes described above, the profiler-off
+repeat produced the following means ± 99.9% confidence interval (ns/op):
+
+| Runtime | Resolver | Input | Baseline | Changed |
+|---|---|---|---:|---:|
+| .NET 10 | GTK | `.` | 1,926.45 ± 17.89 | 11,095.46 ± 205.15 |
+| .NET 10 | Shared | `.` | 21.18 ± 0.36 | 2,479.84 ± 35.94 |
+| .NET 10 | GTK | `fixture` | 1,897.83 ± 19.53 | 1,775.73 ± 15.81 |
+| .NET 10 | Shared | `fixture` | 8.77 ± 0.20 | 18.11 ± 0.19 |
+| .NET 11 | GTK | `.` | 1,737.78 ± 24.89 | 9,255.03 ± 72.78 |
+| .NET 11 | Shared | `.` | 9.06 ± 0.21 | 1,776.15 ± 33.76 |
+| .NET 11 | GTK | `fixture` | 1,778.48 ± 18.69 | 1,758.08 ± 9.92 |
+| .NET 11 | Shared | `fixture` | 17.48 ± 0.34 | 22.50 ± 0.18 |
+
+The dot cases perform different operations: the baseline accepts the input,
+whereas the change creates and propagates the exception required by the WPF
+observation. They are not an ordinary speed comparison. The normal-path GTK
+intervals overlap on .NET 11. Earlier .NET 10 shared-path runs gave 20.99 ±
+0.26 ns baseline and 9.54 ± 0.22 ns changed, reversing the repeat's direction;
+the cause of the variation is unresolved, so no speedup or regression is
+concluded. The worker and busy-wait harness are not a native chooser.
+
+Separate 12-second .NET 10 `GcVerbose` traces of `--trace gtk-dot` sampled
+6,402 baseline `Place[]` ticks (weighted 682 MB), 5,330 probe ticks (568 MB)
+and 4,080 `string[]` ticks attributed to `Read` (435 MB). The changed trace
+sampled 848 `ArgumentException` ticks attributed to `Read` (90 MB) and 73
+attributed to `ResolveUsablePath` (7.8 MB), along with stack-trace and worker
+allocations. Exception allocation is necessary for the observed failure; no
+alternative can return successfully and preserve that behavior. Fixed-duration
+sampling covered different operation counts, so these are not per-operation
+rates. The shared-normal trace had no sampled RPF allocation ticks; it does not
+prove zero allocation.
+
+Separate CPU samples for `gtk-dot` showed GC polling at 38.14% self/inclusive
+baseline and 20.81% changed, semaphore waiting at 31.09% self / 32.38%
+inclusive baseline and 31.40% / 33.07% changed, and adapter execution at
+13.62% / 30.09% baseline and 13.87% / 29.75% changed. Exception dispatch
+accounted for 11.70% self / 12.50% inclusive in the changed run. Harness
+polling and worker scheduling influence these samples; they do not establish a
+production bottleneck. Raw traces and reports are under `C:/Temp/rpf-dot-*`
+and `C:/Temp/rpf-single-dot-*`.

@@ -243,6 +243,11 @@ internal sealed class GtkFolderCustomPlacesProbe : IDisposable
             return null;
         }
 
+        if (path == ".")
+        {
+            throw new ArgumentException("A single-dot custom place cannot be resolved by the Shell.", nameof(path));
+        }
+
         if (_directoryExists is { } exists)
         {
             return exists(path) ? path : null;

@@ -146,7 +146,17 @@ internal static class FolderDialogPlaces
             return downloads is not null && Path.IsPathFullyQualified(downloads) ? downloads : null;
         }
 
-        return KnownFolders.TryGetValue(knownFolder, out var folder) ? GetKnownFolderPath(knownFolder, folder, getKnownFolder) : path;
+        if (KnownFolders.TryGetValue(knownFolder, out var folder))
+        {
+            return GetKnownFolderPath(knownFolder, folder, getKnownFolder);
+        }
+
+        if (path == ".")
+        {
+            throw new ArgumentException("A single-dot custom place cannot be resolved by the Shell.", nameof(path));
+        }
+
+        return path;
     }
 
     /// <summary>Maps Contacts to the conventional profile subdirectory on Unix.</summary>

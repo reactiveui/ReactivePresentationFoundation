@@ -15,10 +15,21 @@ public static class TraceWorkload
     /// <summary>The length of the sampled workload.</summary>
     private const int DurationSeconds = 12;
 
+    /// <summary>The GTK single-dot trace selector.</summary>
+    private const string GtkDot = "gtk-dot";
+
     /// <summary>Runs one probe mode until enough events can be sampled.</summary>
-    /// <param name="mode">Either open or closed.</param>
+    /// <param name="mode">The selected probe or single-place scenario.</param>
     public static void Run(string mode)
     {
+        if (mode is GtkDot or "shared-normal")
+        {
+            var single = new SingleDotBenchmarkAdapter(mode == GtkDot ? "." : "fixture");
+            Func<bool> operation = mode == GtkDot ? single.RunGtk : single.RunShared;
+            RunSingle(operation);
+            return;
+        }
+
         var open = mode switch { "open" => true, "closed" => false, _ => throw new ArgumentException("Unknown trace mode.", nameof(mode)) };
         var adapter = new GtkPlaceBenchmarkAdapter(1);
         for (var i = 0; i < WarmupCount; i++)
@@ -31,6 +42,23 @@ public static class TraceWorkload
         while (Stopwatch.GetElapsedTime(start) < duration)
         {
             adapter.Run(open);
+        }
+    }
+
+    /// <summary>Samples an individual resolver path after warmup.</summary>
+    /// <param name="operation">The cached resolver operation.</param>
+    private static void RunSingle(Func<bool> operation)
+    {
+        for (var i = 0; i < WarmupCount; i++)
+        {
+            _ = operation();
+        }
+
+        var start = Stopwatch.GetTimestamp();
+        var duration = TimeSpan.FromSeconds(DurationSeconds);
+        while (Stopwatch.GetElapsedTime(start) < duration)
+        {
+            _ = operation();
         }
     }
 }
