@@ -83,6 +83,12 @@ public sealed partial class ColorConvertedBitmap
         ValidateCmykLutProfiles(sourceFormat, sourceProfile, destinationProfile);
 
         ValidateProfileSpaces(sourceFormat, sourceProfile, format, destinationProfile);
+        if (IsPackedColor(format))
+        {
+            byte[] packed = ConvertPacked(source, sourceProfile, destinationProfile, format);
+            return BitmapSource.Create(width, height, source.DpiX, source.DpiY, format, null, packed, PixelRowCodec.RowBytes(width, format));
+        }
+
         if (!IccPixelLayout.TryGet(format, out IccPixelLayout layout))
         {
             throw new NotSupportedException(UnsupportedPixelFormatMessage);

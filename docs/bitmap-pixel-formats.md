@@ -95,7 +95,30 @@ When `DestinationPalette` is null for an indexed destination, WPF passes `WICBit
 
 ## Colour-converted bitmaps
 
-`ColorConvertedBitmap` converts sources and destinations of `Cmyk32`, `Prgba64`, `Gray32Float`, `Rgb128Float`, `Rgba128Float` and `Prgba128Float` through the managed ICC pipeline (see `icc-color-conversion.md`), in addition to the formats listed there. Integer samples enter the profile as they are. Float samples are encoded with the sRGB transfer function before the profile and decoded after it, because ICC profiles describe encoded values; alpha is never transformed. Premultiplied samples are un-premultiplied before and premultiplied after the profile (in linear light for `Prgba128Float`). `Cmyk32` carries four ink channels (0 means no ink, 255 full ink) with no alpha. Profile checks are unchanged: a profile whose colour space does not match the pixels throws `FileFormatException`, and packed gray sources throw `NotSupportedException`. `Bgr555`, `Bgr565` and `Bgr101010` destinations remain unsupported (`NotSupportedException`).
+`ColorConvertedBitmap` converts sources and destinations of `Cmyk32`, `Prgba64`, `Gray32Float`, `Rgb128Float`, `Rgba128Float` and `Prgba128Float` through the managed ICC pipeline (see `icc-color-conversion.md`), in addition to the formats listed there. Integer samples enter the profile as they are. Float samples are encoded with the sRGB transfer function before the profile and decoded after it, because ICC profiles describe encoded values; alpha is never transformed. Premultiplied samples are un-premultiplied before and premultiplied after the profile (in linear light for `Prgba128Float`). `Cmyk32` carries four ink channels (0 means no ink, 255 full ink) with no alpha. Profile checks are unchanged: a profile whose colour space does not match the pixels throws `FileFormatException`, and packed gray sources throw `NotSupportedException`. `Bgr555`, `Bgr565` and `Bgr101010` destinations are supported (the documentation of `IWICColorTransform::Initialize` lists them): the conversion runs at 16-bit precision and each channel is then rounded to nearest. Packed gray and indexed destinations remain unsupported (`NotSupportedException`).
+
+## Rules checked against sources
+
+This table records what the rules of this page rest on. "Documented" means a Microsoft Learn page or the WPF source states it; "Wine" means that the open-source `windowscodecs` converter (`converter.c`, a reimplementation, not WIC) implements the same rule, which supports but does not confirm it; "Measured" means a value measured on WPF 10.0.13 on Windows in an earlier batch. Nothing in the first two groups is evidence of byte equality with WIC.
+
+| Rule | Source | Status |
+| --- | --- | --- |
+| WPF initializes the converter with error diffusion, the given palette or null, the alpha threshold and the optimal palette type | WPF source `FormatConvertedBitmap.FinalizeCreation` | Documented |
+| The optimal palette type is a median cut palette derived from the image | WIC `WICBitmapPaletteType` page | Documented (the algorithm itself is not) |
+| The palette is computed from the opaque RGB value of each pixel and ignores alpha | `IWICPalette::InitializeFromBitmap` page | Documented, implemented |
+| With a transparent entry, one fewer colour is computed and a fully transparent entry is added | `IWICPalette::InitializeFromBitmap` page | Documented, implemented; the position of the transparent entry (last here) is not documented |
+| Error diffusion may be used with any palette; an ordered 4x4 dither is suggested for 8-bit to 5 or 6-bit conversion | `IWICFormatConverter::Initialize` page | Documented; whether WIC dithers `Bgr555` and `Bgr565` destinations under error diffusion is not stated, so they are not dithered here (open) |
+| The destinations `Gray8`, `Gray16`, `Bgr555`, `Bgr565`, `Bgr24`, `Rgb24`, `Bgr32`, `Bgra32`, `Pbgra32`, `Bgr101010`, `Cmyk32`, `Rgba64`, `Prgba64` are valid for a colour transform | `IWICColorTransform::Initialize` page | Documented, implemented |
+| `Gray8`, packed gray and `Gray16` to 8-bit projection; `Gray16` to `Rgb48`/`Rgba64` | WPF 10.0.13 on Windows x64 | Measured |
+| `Gray16` and 16-bit sources reduce to 8 bits by keeping the high byte | Wine (`Gray16` and `Rgb48` to BGRA) and measured `Gray16` | Wine, measured |
+| `Cmyk32` to BGRA is `(255 - c) * (255 - k) / 255` | Wine truncates the division; this implementation rounds to nearest | Unconfirmed: truncation or rounding in WIC is unknown (it may also apply a colour context) |
+| `Bgr555` to BGRA expands 5 bits as `(v << 3) \| (v >> 2)` | Wine | Wine only |
+| Rounding of colour to `Bgr555`, `Bgr565`, `Bgr101010`, `Cmyk32` destinations | none (Wine implements none of these destinations) | Unconfirmed |
+| Rounding of colour to `Gray16` and of float, `Rgb48`, `Rgba64`, `Prgba64` destinations; premultiplication rounding of `Prgba64` | none (Wine truncates `c * a / 65536` for `Prgba64`, which is not adopted) | Unconfirmed |
+| Median cut box choice, split point, ordering and rounding of the centroids | none | Unconfirmed |
+| sRGB transfer function between integer and float formats | scRGB definition; WPF float formats are scRGB | Documented in principle, rounding unconfirmed |
+
+Because none of the unconfirmed rules has a source on a machine without Windows, they were not changed in this batch; a Windows capture of `FormatConvertedBitmap` and `ColorConvertedBitmap` over a corpus of pixels for these destinations is what can confirm or replace them.
 
 ## Deviations from WPF
 

@@ -167,11 +167,25 @@ public partial class ColorContext
             throw new NotSupportedException("Color profiles support filesystem, HTTP and PackageStore-backed pack part URIs.");
         }
 
-        var package = PackageStore.GetPackage(PackUriHelper.GetPackageUri(uri));
+        return LoadPackProfile(uri);
+    }
+
+    /// <summary>Loads a profile from a pack URI: an application resource, the site of origin or a registered package part.</summary>
+    /// <param name="uri">The absolute pack URI.</param>
+    /// <returns>The source bytes.</returns>
+    private static byte[] LoadPackProfile(Uri uri)
+    {
+        var packageUri = PackUriHelper.GetPackageUri(uri);
+        var package = PackageStore.GetPackage(packageUri);
         if (package is null && OpenTypeApplicationFontResource.IsApplicationUri(uri))
         {
             using var resource = OpenTypeApplicationFontResource.OpenImageOrProfile(uri);
             return ReadStreamProfile(resource);
+        }
+
+        if (package is null && PackApplicationParts.Find(packageUri) == PackApplicationParts.Location.SiteOfOrigin)
+        {
+            return LoadSiteOfOriginProfile(uri);
         }
 
         if (package is null)
@@ -183,6 +197,24 @@ public partial class ColorContext
             ?? throw new FileNotFoundException("The color profile URI does not name a package part.", uri.AbsoluteUri);
         using var stream = package.GetPart(partUri).GetStream(FileMode.Open, FileAccess.Read);
         return ReadStreamProfile(stream);
+    }
+
+    /// <summary>Reads a profile from a file beside the application named by a <c>pack://siteoforigin:,,,/</c> URI.</summary>
+    /// <param name="uri">The pack URI.</param>
+    /// <returns>The source bytes.</returns>
+    private static byte[] LoadSiteOfOriginProfile(Uri uri)
+    {
+        var partUri = PackUriHelper.GetPartUri(uri)
+            ?? throw new FileNotFoundException("The color profile URI does not name a package part.", uri.AbsoluteUri);
+        if (!PackApplicationParts.TryOpen(PackApplicationParts.Location.SiteOfOrigin, partUri, out var stream, out _))
+        {
+            throw new FileNotFoundException("The color profile was not found beside the application.", uri.AbsolutePath);
+        }
+
+        using (stream)
+        {
+            return ReadStreamProfile(stream);
+        }
     }
 
     /// <summary>Reads a profile from a filesystem URI.</summary>
