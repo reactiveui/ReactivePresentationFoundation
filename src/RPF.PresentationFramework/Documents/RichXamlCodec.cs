@@ -336,11 +336,7 @@ internal static partial class RichXamlCodec
             list.StartIndex = int.Parse(start.Value, CultureInfo.InvariantCulture);
         }
 
-        if (node.Attribute(nameof(Block.Padding)) is { } padding)
-        {
-            list.Padding = (Thickness)new ThicknessConverter().ConvertFromInvariantString(padding.Value)!;
-        }
-
+        ReadBoxProperties(node, list, Block.PaddingProperty, Block.MarginProperty);
         var itemDepth = depth + 1;
         foreach (var child in node.Elements())
         {
@@ -350,22 +346,51 @@ internal static partial class RichXamlCodec
                 throw new NotSupportedException($"XAML list child '{child.Name.LocalName}' is not supported.");
             }
 
-            var item = new ListItem();
-            ReadFormatting(child, item);
-            if (child.Attribute(nameof(TextAlignment)) is { } alignment)
-            {
-                item.TextAlignment = Enum.Parse<TextAlignment>(alignment.Value, true);
-            }
-
-            foreach (var block in child.Elements())
-            {
-                item.Blocks.Add(ReadBlock(block, imageReader, itemDepth + 1));
-            }
-
-            list.ListItems.Add(item);
+            list.ListItems.Add(ReadListItem(child, imageReader, itemDepth));
         }
 
         return list;
+    }
+
+    /// <summary>Reads a list item and the blocks it holds.</summary>
+    /// <param name="node">The list item element.</param>
+    /// <param name="imageReader">The optional package image reader.</param>
+    /// <param name="itemDepth">The nesting depth of the item.</param>
+    /// <returns>The parsed list item.</returns>
+    private static ListItem ReadListItem(XElement node, Func<string, BitmapSource>? imageReader, int itemDepth)
+    {
+        var item = new ListItem();
+        ReadFormatting(node, item);
+        if (node.Attribute(nameof(TextAlignment)) is { } alignment)
+        {
+            item.TextAlignment = Enum.Parse<TextAlignment>(alignment.Value, true);
+        }
+
+        ReadBoxProperties(node, item, ListItem.PaddingProperty, ListItem.MarginProperty);
+        foreach (var block in node.Elements())
+        {
+            item.Blocks.Add(ReadBlock(block, imageReader, itemDepth + 1));
+        }
+
+        return item;
+    }
+
+    /// <summary>Reads the padding and the margin that an element sets on itself.</summary>
+    /// <param name="node">The XML source.</param>
+    /// <param name="element">The element.</param>
+    /// <param name="padding">The padding property of the element.</param>
+    /// <param name="margin">The margin property of the element.</param>
+    private static void ReadBoxProperties(XElement node, DependencyObject element, DependencyProperty padding, DependencyProperty margin)
+    {
+        if (node.Attribute(nameof(Block.Padding)) is { } paddingValue)
+        {
+            element.SetValue(padding, (Thickness)new ThicknessConverter().ConvertFromInvariantString(paddingValue.Value)!);
+        }
+
+        if (node.Attribute(nameof(Block.Margin)) is { } marginValue)
+        {
+            element.SetValue(margin, (Thickness)new ThicknessConverter().ConvertFromInvariantString(marginValue.Value)!);
+        }
     }
 
     /// <summary>Checks whether an XML block belongs to a list item.</summary>
@@ -808,6 +833,10 @@ internal static partial class RichXamlCodec
         {
             WriteListProperties(node, list);
         }
+        else if (element is ListItem listItem)
+        {
+            WriteListItemProperties(node, listItem);
+        }
 
         WriteTableProperties(node, element);
 
@@ -895,6 +924,11 @@ internal static partial class RichXamlCodec
             node.SetAttributeValue(nameof(Block.Padding), list.Padding.ToString());
         }
 
+        if (list.HasLocalValue(Block.MarginProperty))
+        {
+            node.SetAttributeValue(nameof(Block.Margin), list.Margin.ToString());
+        }
+
         if (list.HasLocalValue(List.MarkerStyleProperty))
         {
             node.SetAttributeValue(nameof(List.MarkerStyle), list.MarkerStyle);
@@ -911,6 +945,22 @@ internal static partial class RichXamlCodec
         }
 
         node.SetAttributeValue(nameof(List.StartIndex), list.StartIndex.ToString(CultureInfo.InvariantCulture));
+    }
+
+    /// <summary>Writes the explicitly set margin and padding of a list item.</summary>
+    /// <param name="node">The XML destination.</param>
+    /// <param name="item">The list item being written.</param>
+    private static void WriteListItemProperties(XElement node, ListItem item)
+    {
+        if (item.HasLocalValue(ListItem.PaddingProperty))
+        {
+            node.SetAttributeValue(nameof(ListItem.Padding), item.Padding.ToString());
+        }
+
+        if (item.HasLocalValue(ListItem.MarginProperty))
+        {
+            node.SetAttributeValue(nameof(ListItem.Margin), item.Margin.ToString());
+        }
     }
 
     /// <summary>Writes effective character formatting.</summary>

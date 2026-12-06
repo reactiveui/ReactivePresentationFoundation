@@ -62,8 +62,8 @@ internal static partial class TextRangeEditTables
         var rowIndex = after && selection.IsRange ? selection.Bounds.LastRow : selection.Bounds.FirstRow;
         var current = selection.Grid.Rows[rowIndex];
         var groupFirst = selection.GetGroupFirstRow();
-        var boundary = after ? rowIndex : rowIndex - 1;
-        GrowSpansAcross(selection.Grid, groupFirst, current.Group.Rows.Count, boundary, count);
+        var lastOwner = after ? rowIndex : rowIndex - 1;
+        GrowSpansAcross(selection.Grid, groupFirst, current.Group.Rows.Count, rowIndex, lastOwner, count);
         var insertionIndex = rowIndex - groupFirst + (after ? 1 : 0);
         for (var added = 0; added < count; added++)
         {
@@ -253,17 +253,18 @@ internal static partial class TextRangeEditTables
         columnIndex + 1 < columnCount ? 0 : CellBorderThickness,
         rowIndex + 1 < rowCount ? 0 : CellBorderThickness);
 
-    /// <summary>Makes the cells that span over the line between two rows of a row group span the rows that are inserted there.</summary>
+    /// <summary>Makes the cells that span the row of the insertion span the new rows, as WPF does with the spanned cells of the row; a cell that ends there grows too.</summary>
     /// <param name="grid">The grid.</param>
     /// <param name="groupFirst">The index of the first row of the row group.</param>
     /// <param name="groupRows">The number of rows of the row group.</param>
-    /// <param name="boundary">The index of the row above the line.</param>
+    /// <param name="covered">The index of the row that the cells have to span.</param>
+    /// <param name="lastOwner">The index of the last row that a growing cell may start in: the covered row when rows are added after it, the row above it when rows are added before it.</param>
     /// <param name="count">The number of rows that are inserted.</param>
-    private static void GrowSpansAcross(FlowTableGrid grid, int groupFirst, int groupRows, int boundary, int count)
+    private static void GrowSpansAcross(FlowTableGrid grid, int groupFirst, int groupRows, int covered, int lastOwner, int count)
     {
         foreach (var cell in grid.Cells)
         {
-            if (cell.Row >= groupFirst && cell.Row < groupFirst + groupRows && cell.Row <= boundary && cell.Row + cell.RowSpan - 1 > boundary)
+            if (cell.Row >= groupFirst && cell.Row < groupFirst + groupRows && cell.Row <= lastOwner && cell.RowSpan > 1 && cell.Row + cell.RowSpan - 1 >= covered)
             {
                 cell.Element.RowSpan = cell.RowSpan + count;
             }

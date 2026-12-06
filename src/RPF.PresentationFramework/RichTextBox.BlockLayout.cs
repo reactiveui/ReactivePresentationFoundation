@@ -128,18 +128,31 @@ public partial class RichTextBox
         internal bool LayoutBlocksUntil(long deadline)
         {
             var blocks = _document.Blocks;
-            while (_nextBlock < blocks.Count && !_cancelled)
+            while (!_cancelled)
             {
-                var block = blocks[_nextBlock];
-                _nextBlock++;
-                LayoutBlock(block, _root, 0, _width, ref _blockBottom, ref _blockPending);
-                if (Stopwatch.GetTimestamp() >= deadline)
+                if (_frames.Count == 0)
+                {
+                    if (_nextBlock >= blocks.Count)
+                    {
+                        break;
+                    }
+
+                    var block = blocks[_nextBlock];
+                    _nextBlock++;
+                    StartTopLevelBlock(block);
+                    if (_frames.Count == 0 && Stopwatch.GetTimestamp() >= deadline)
+                    {
+                        break;
+                    }
+                }
+
+                if (RunFrames(0, deadline, ref _blockBottom, ref _blockPending))
                 {
                     break;
                 }
             }
 
-            return _nextBlock < blocks.Count && !_cancelled;
+            return (_frames.Count > 0 || _nextBlock < blocks.Count) && !_cancelled;
         }
 
         /// <summary>Completes the layout of a document whose blocks were all laid out.</summary>
@@ -260,80 +273,6 @@ public partial class RichTextBox
             }
 
             LayoutContainer(block, parent, x, width, ref y, ref pending);
-        }
-
-        /// <summary>Lays out a block that holds other blocks or list items: a section, a list or a list item.</summary>
-        /// <param name="element">The container.</param>
-        /// <param name="parent">The box that receives the box of the container.</param>
-        /// <param name="x">The left edge of the area of the container.</param>
-        /// <param name="width">The width of the area of the container.</param>
-        /// <param name="y">The bottom of the content so far.</param>
-        /// <param name="pending">The pending bottom margin.</param>
-        private void LayoutContainer(TextElement element, FlowBlockBox parent, double x, double width, ref double y, ref double pending)
-        {
-            var box = CreateBox(element, ResolveKind(element));
-            var margin = box.Margin;
-            var border = box.Border;
-            var padding = box.Padding;
-            var left = x + margin.Left;
-            var boxWidth = Math.Max(0, width - margin.Left - margin.Right);
-            var insetLeft = border.Left + padding.Left;
-            var contentWidth = Math.Max(0, boxWidth - insetLeft - border.Right - padding.Right);
-            var topOpen = border.Top == 0 && padding.Top == 0;
-            var bottomOpen = border.Bottom == 0 && padding.Bottom == 0;
-            pending = Math.Max(pending, margin.Top);
-            var top = y + pending;
-            if (!topOpen)
-            {
-                top = y + TakePending(pending);
-                y = top + border.Top + padding.Top;
-                pending = 0;
-            }
-
-            var textStart = NextOffset();
-            LayoutChildren(element, box, left + insetLeft, contentWidth, ref y, ref pending);
-            if (bottomOpen)
-            {
-                pending = Math.Max(pending, margin.Bottom);
-            }
-            else
-            {
-                y += pending + padding.Bottom + border.Bottom;
-                pending = margin.Bottom;
-            }
-
-            if (topOpen && box.Children.Count > 0)
-            {
-                top = box.Children[0].Bounds.Y;
-            }
-
-            box.Bounds = new(left, top, boxWidth, Math.Max(0, y - top));
-            box.TextStart = textStart;
-            box.TextEnd = NextOffset();
-            parent.Children.Add(box);
-        }
-
-        /// <summary>Lays out the children of a container.</summary>
-        /// <param name="element">The container.</param>
-        /// <param name="box">The box of the container.</param>
-        /// <param name="x">The left edge of the content.</param>
-        /// <param name="width">The width of the content.</param>
-        /// <param name="y">The bottom of the content so far.</param>
-        /// <param name="pending">The pending bottom margin.</param>
-        private void LayoutChildren(TextElement element, FlowBlockBox box, double x, double width, ref double y, ref double pending)
-        {
-            if (element is Section section)
-            {
-                LayoutBlocks(section.Blocks, box, x, width, ref y, ref pending);
-            }
-            else if (element is ListItem item)
-            {
-                LayoutBlocks(item.Blocks, box, x, width, ref y, ref pending);
-            }
-            else if (element is List list)
-            {
-                LayoutListItems(list, box, x, width, ref y, ref pending);
-            }
         }
 
         /// <summary>Lays out a block that holds a user interface element.</summary>
