@@ -133,6 +133,22 @@ Escape returned to the workspace with no selected name and zero `FolderOk`
 attempts. This manual check did not compare RPF visuals or verify the current
 portable framework.
 
+On 6 December 2026, an isolated checkout based on `88677ac75` included the
+then-current tracked changes and untracked source files. It produced a fresh
+`0.1.0-preview.0.2202` package cohort; its System.Xaml package was repacked
+after the framework-selection fix. The portable showcase built with zero
+warnings and errors on Windows and Fedora 45 using separate package caches.
+All 39 installed RPF packages in each cache matched the local feed by
+hash. The Fedora instrumented folder lab passed both cancellation cases on X11
+and nested Wayland, using synthetic interaction. On Windows, a manual RPF
+desktop check opened and cancelled the native folder picker and observed zero
+`FolderOk` attempts. The WPF picker had the same observed cancellation result.
+The nested Wayland runner reported a MinVer warning, keyboard-map warnings and
+missing drag-and-drop cursors. Some explanatory text appeared clipped in the
+Windows RPF folder workspace; its cause and a controlled visual comparison
+remain to be investigated. These checks do not establish complete visual parity,
+physical input behavior, macOS behavior or coverage of later changes.
+
 From the repository root, after building the local RPF verification packages:
 
 ```powershell
