@@ -1,7 +1,7 @@
 # XAML schema type identities
 
 This fixture exercises protected schema type lookup in the real System.Xaml source project with
-`RPF.XamlSchemaDynamicCodeFallbackEnabled` and `RPF.XamlSchemaReflectionFallbackEnabled` disabled. It registers the
+`RPF.XamlSchemaDynamicCodeFallbackEnabled` and `RPF.ReflectionFallbackEnabled` disabled. It registers the
 fixture's namespace manifests and closed generic, vector, jagged and rectangular array identities. Tests cover nongeneric
 arrays, nested generic arguments, missing registrations, retry, cached descriptors, and ordered namespace mappings.
 Managed-only tests cover a forwarded type, rank-one non-vector arrays, and both mixed switch configurations. Tests verify

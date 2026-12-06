@@ -17,12 +17,7 @@ public static class XamlStaticMemberRegistry
     /// <summary>Gets whether ordinary reflection discovery is available.</summary>
     [FeatureSwitchDefinition("RPF.ReflectionFallbackEnabled")]
     [FeatureGuard(typeof(RequiresUnreferencedCodeAttribute))]
-#if RPF_REGISTERED_TYPES_ONLY
-    private static bool ReflectionFallbackEnabled => false;
-#else
-    private static bool ReflectionFallbackEnabled =>
-        AppContext.TryGetSwitch("RPF.ReflectionFallbackEnabled", out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
-#endif
+    private static bool ReflectionFallbackEnabled => RPF.XamlValueSerializerRegistry.ConverterReflectionFallbackEnabled;
 
     /// <summary>Preserves a type's public field and property metadata for XAML static member lookup.</summary>
     /// <param name="type">The exact type used by the static extension.</param>

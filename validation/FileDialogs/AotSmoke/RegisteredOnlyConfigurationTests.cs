@@ -26,7 +26,6 @@ public sealed class RegisteredOnlyConfigurationTests
             "RPF.XamlPrivateAccessReflectionFallbackEnabled",
             "RPF.XamlSchemaMemberReflectionFallbackEnabled",
             "RPF.XamlSchemaDynamicCodeFallbackEnabled",
-            "RPF.XamlSchemaReflectionFallbackEnabled",
             "RPF.XamlShouldSerializeReflectionFallbackEnabled",
             "RPF.XamlValueConverterReflectionFallbackEnabled",
             "RPF.ValueSerializerReflectionFallbackEnabled",

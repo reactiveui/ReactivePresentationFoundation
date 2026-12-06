@@ -74,15 +74,16 @@ public partial class XamlSchemaContext
         }
 
         var result = new List<XamlType>();
+        bool bound = false;
         foreach (var binding in GetNamespaceBindings(xamlNamespace))
         {
-            foreach (Type type in binding.Assembly.GetTypes())
-            {
-                if (type.Namespace == binding.ClrNamespace)
-                {
-                    result.Add(GetXamlType(type));
-                }
-            }
+            bound = true;
+            AddNamespaceTypes(result, binding.Assembly, binding.ClrNamespace);
+        }
+
+        if (!bound)
+        {
+            ThrowIfNotRegistered(xamlNamespace);
         }
 
         return _namespaceTypes.GetOrAdd(xamlNamespace, result.AsReadOnly());
@@ -97,7 +98,7 @@ public partial class XamlSchemaContext
         string prefix = null;
         foreach (Assembly assembly in GetAssemblies())
         {
-            foreach (var attribute in assembly.GetCustomAttributes<XmlnsPrefixAttribute>())
+            foreach (var attribute in GetPrefixes(assembly))
             {
                 if (attribute.XmlNamespace == xmlns)
                 {
@@ -194,7 +195,26 @@ public partial class XamlSchemaContext
     /// <summary>Reads namespace definitions declared on an assembly.</summary>
     /// <param name="assembly">The declaring assembly.</param>
     /// <returns>The namespace definitions.</returns>
-    private static IEnumerable<XmlnsDefinitionAttribute> GetDefinitions(Assembly assembly) => assembly.GetCustomAttributes<XmlnsDefinitionAttribute>();
+    private static IEnumerable<XmlnsDefinitionAttribute> GetDefinitions(Assembly assembly) =>
+        RPF.XamlSchemaTypeRegistry.ReflectionFallbackEnabled
+            ? assembly.GetCustomAttributes<XmlnsDefinitionAttribute>()
+            : RPF.XamlSchemaTypeRegistry.GetRegisteredDefinitions(assembly);
+
+    /// <summary>Reads preferred prefixes declared on an assembly.</summary>
+    /// <param name="assembly">The declaring assembly.</param>
+    /// <returns>The prefix declarations.</returns>
+    private static IEnumerable<XmlnsPrefixAttribute> GetPrefixes(Assembly assembly) =>
+        RPF.XamlSchemaTypeRegistry.ReflectionFallbackEnabled
+            ? assembly.GetCustomAttributes<XmlnsPrefixAttribute>()
+            : RPF.XamlSchemaTypeRegistry.GetRegisteredPrefixes(assembly);
+
+    /// <summary>Reads namespace compatibility declarations on an assembly.</summary>
+    /// <param name="assembly">The declaring assembly.</param>
+    /// <returns>The compatibility declarations.</returns>
+    private static IEnumerable<XmlnsCompatibleWithAttribute> GetCompatibilities(Assembly assembly) =>
+        RPF.XamlSchemaTypeRegistry.ReflectionFallbackEnabled
+            ? assembly.GetCustomAttributes<XmlnsCompatibleWithAttribute>()
+            : RPF.XamlSchemaTypeRegistry.GetRegisteredCompatibilities(assembly);
 
     /// <summary>Chooses the shortest prefix, with an ordinal tie break.</summary>
     /// <param name="first">The first prefix.</param>
@@ -418,12 +438,12 @@ public partial class XamlSchemaContext
         return type is null || arguments.Length == 0 ? type : CloseGeneric(type, arguments);
     }
 
-    /// <summary>Closes a generic type definition with reflection when dynamic code is available, otherwise through the registry.</summary>
+    /// <summary>Closes a generic type definition with reflection when reflection and dynamic code are available, otherwise through the registry.</summary>
     /// <param name="type">The open generic type.</param>
     /// <param name="arguments">The generic arguments.</param>
     /// <returns>The closed type.</returns>
     private static Type CloseGeneric(Type type, Type[] arguments) =>
-        RuntimeFeature.IsDynamicCodeSupported && RPF.XamlSchemaTypeRegistry.DynamicCodeFallbackEnabled
+        RPF.XamlSchemaTypeRegistry.ReflectionFallbackEnabled && RuntimeFeature.IsDynamicCodeSupported && RPF.XamlSchemaTypeRegistry.DynamicCodeFallbackEnabled
             ? type.MakeGenericType(arguments)
             : RPF.XamlSchemaTypeRegistry.CloseGeneric(type, arguments);
 
@@ -451,6 +471,23 @@ public partial class XamlSchemaContext
                 _ => null,
             }
             : null;
+
+    /// <summary>Reports a namespace that no registered assembly maps, when schema lookup relies on registrations.</summary>
+    /// <param name="xamlNamespace">The requested namespace URI.</param>
+    /// <exception cref="XamlSchemaException">Schema lookup is registered-only and nothing registers the namespace.</exception>
+    private static void ThrowIfNotRegistered(string xamlNamespace)
+    {
+        if (RPF.XamlSchemaTypeRegistry.ReflectionFallbackEnabled ||
+            XamlLanguage.XamlNamespaces.Contains(xamlNamespace) ||
+            XamlLanguage.XmlNamespaces.Contains(xamlNamespace))
+        {
+            return;
+        }
+
+        throw new XamlSchemaException(
+            $"The XAML namespace '{xamlNamespace}' is not registered. Register the assembly that maps it with " +
+            "RPF.XamlSchemaTypeRegistry.RegisterXmlnsAttributes and RegisterNamespace, or build the assembly with the RPF registration generator.");
+    }
 
     /// <summary>Finds a single compatibility mapping and detects conflicting declarations.</summary>
     /// <param name="xamlNamespace">The requested namespace.</param>
@@ -485,7 +522,7 @@ public partial class XamlSchemaContext
         var mappings = new Dictionary<string, string>(StringComparer.Ordinal);
         try
         {
-            foreach (var attribute in assembly.GetCustomAttributes<XmlnsCompatibleWithAttribute>())
+            foreach (var attribute in GetCompatibilities(assembly))
             {
                 if (!mappings.TryAdd(attribute.OldNamespace, attribute.NewNamespace))
                 {
@@ -501,6 +538,52 @@ public partial class XamlSchemaContext
         return mappings;
     }
 
+    /// <summary>Adds the descriptors of the types a CLR namespace holds, from the assembly or from its registered manifest.</summary>
+    /// <param name="result">The descriptors collected so far.</param>
+    /// <param name="assembly">The declaring assembly.</param>
+    /// <param name="clrNamespace">The CLR namespace.</param>
+    private void AddNamespaceTypes(List<XamlType> result, Assembly assembly, string clrNamespace)
+    {
+        if (!RPF.XamlSchemaTypeRegistry.ReflectionFallbackEnabled)
+        {
+            foreach (var type in RPF.XamlSchemaTypeRegistry.GetManifest(assembly, clrNamespace).Values)
+            {
+                result.Add(GetXamlType(type));
+            }
+
+            return;
+        }
+
+        foreach (Type type in assembly.GetTypes())
+        {
+            if (type.Namespace == clrNamespace)
+            {
+                result.Add(GetXamlType(type));
+            }
+        }
+    }
+
+    /// <summary>Resolves the assembly of a CLR namespace URI, remembering the answer for this context.</summary>
+    /// <param name="xmlns">The CLR namespace URI.</param>
+    /// <param name="assemblyName">The assembly identity in the URI.</param>
+    /// <returns>The assembly, or null.</returns>
+    private Assembly ResolveClrAssembly(string xmlns, string assemblyName)
+    {
+        if (_clrAssemblies.TryGetValue(xmlns, out var cached))
+        {
+            return cached[0];
+        }
+
+        Assembly assembly = OnAssemblyResolve(assemblyName);
+        if (assembly is null && !RPF.XamlSchemaTypeRegistry.ReflectionFallbackEnabled)
+        {
+            // An assembly that registers later must still be found by this context.
+            return null;
+        }
+
+        return _clrAssemblies.GetOrAdd(xmlns, [assembly])[0];
+    }
+
     /// <summary>Enumerates assemblies and CLR namespaces bound to a XAML namespace.</summary>
     /// <param name="xmlns">The namespace URI.</param>
     /// <returns>The assembly and CLR namespace bindings.</returns>
@@ -508,7 +591,7 @@ public partial class XamlSchemaContext
     {
         if (TryParseClrNamespace(xmlns, out string clrNamespace, out string assemblyName))
         {
-            Assembly assembly = _clrAssemblies.GetOrAdd(xmlns, static (_, state) => [state.Context.OnAssemblyResolve(state.Name)], (Context: this, Name: assemblyName))[0];
+            Assembly assembly = ResolveClrAssembly(xmlns, assemblyName);
             if (assembly is not null)
             {
                 yield return (assembly, clrNamespace);

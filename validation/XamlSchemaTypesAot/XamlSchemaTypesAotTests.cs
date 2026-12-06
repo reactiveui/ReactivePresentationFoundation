@@ -26,7 +26,7 @@ public sealed class XamlSchemaTypesAotTests
     private const string DynamicFallbackSwitch = "RPF.XamlSchemaDynamicCodeFallbackEnabled";
 
     /// <summary>The schema CLR-name reflection fallback switch.</summary>
-    private const string ReflectionFallbackSwitch = "RPF.XamlSchemaReflectionFallbackEnabled";
+    private const string ReflectionFallbackSwitch = "RPF.ReflectionFallbackEnabled";
 
     /// <summary>Resolves exact registered generic and array identities through the protected schema lookup.</summary>
     /// <returns>The assertion task.</returns>

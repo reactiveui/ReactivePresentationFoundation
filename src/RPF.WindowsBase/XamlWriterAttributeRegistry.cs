@@ -9,7 +9,8 @@ namespace RPF;
 /// <summary>Type-level attribute discovery for XAML writing.</summary>
 internal static class XamlWriterAttributeRegistry
 {
-    /// <summary>Gets whether the XAML writer uses ordinary TypeDescriptor attribute discovery.</summary>
+    /// <summary>Gets whether the XAML writer asks for TypeDescriptor attribute discovery when reflection is available.</summary>
+    /// <remarks>Discovery also needs <see cref="RuntimeTypeRegistry.ReflectionFallbackEnabled"/>, which the build assets turn off for trimmed and Native AOT publishes.</remarks>
     [FeatureSwitchDefinition("RPF.XamlWriterAttributeReflectionFallbackEnabled")]
     internal static bool ReflectionFallbackEnabled =>
         !AppContext.TryGetSwitch("RPF.XamlWriterAttributeReflectionFallbackEnabled", out var enabled) || enabled;
@@ -19,7 +20,7 @@ internal static class XamlWriterAttributeRegistry
     /// <returns>The current type-level attributes.</returns>
     internal static AttributeCollection GetAttributesForType(Type? type)
     {
-        if (ReflectionFallbackEnabled)
+        if (RuntimeTypeRegistry.ReflectionFallbackEnabled && ReflectionFallbackEnabled)
         {
             return GetAttributesWithReflection(type);
         }

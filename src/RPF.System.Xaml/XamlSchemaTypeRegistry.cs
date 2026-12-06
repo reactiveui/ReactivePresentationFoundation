@@ -12,10 +12,11 @@ namespace RPF;
 /// When RPF.XamlSchemaDynamicCodeFallbackEnabled is false, register every closed generic type and
 /// array shape used by schema lookup. Missing registrations throw rather than selecting a later
 /// namespace. Registration keeps the supplied types alive for the lifetime of the process.
-/// When RPF.XamlSchemaReflectionFallbackEnabled is false, every searched CLR namespace must also be registered
-/// with a complete manifest using <see cref="RegisterNamespace"/>. Other schema reflection may still require trimming support.
+/// While <see cref="ReflectionFallbackEnabled"/> is false, every searched CLR namespace must also be registered with a complete manifest
+/// using <see cref="RegisterNamespace(Assembly, string, Type[])"/>, and every XAML namespace through <see cref="RegisterXmlnsAttributes"/>.
+/// The RPF registration generator does both at module initialization for an assembly that declares XmlnsDefinition attributes.
 /// </remarks>
-public static class XamlSchemaTypeRegistry
+public static partial class XamlSchemaTypeRegistry
 {
     /// <summary>Synchronizes registration and lookup.</summary>
     private static readonly Lock Gate = new();
@@ -34,10 +35,15 @@ public static class XamlSchemaTypeRegistry
     public static bool DynamicCodeFallbackEnabled =>
         !AppContext.TryGetSwitch("RPF.XamlSchemaDynamicCodeFallbackEnabled", out var enabled) || enabled;
 
-    /// <summary>Gets whether schema lookup may discover CLR types through assembly reflection.</summary>
-    [FeatureSwitchDefinition("RPF.XamlSchemaReflectionFallbackEnabled")]
-    public static bool ReflectionFallbackEnabled =>
-        !AppContext.TryGetSwitch("RPF.XamlSchemaReflectionFallbackEnabled", out var enabled) || enabled;
+    /// <summary>Gets whether schema lookup may discover XAML namespaces and CLR types through assembly reflection.</summary>
+    /// <remarks>
+    /// This follows RPF.ReflectionFallbackEnabled, which the build assets turn off for trimmed and Native AOT publishes and which defaults to off
+    /// without dynamic code. While it is off, schema lookup reads the namespace declarations and type manifests that assemblies register,
+    /// and reports a namespace that nothing registered.
+    /// </remarks>
+    [FeatureSwitchDefinition("RPF.ReflectionFallbackEnabled")]
+    [FeatureGuard(typeof(RequiresUnreferencedCodeAttribute))]
+    public static bool ReflectionFallbackEnabled => XamlValueSerializerRegistry.ConverterReflectionFallbackEnabled;
 
     /// <summary>Registers the complete set of CLR types discoverable in one assembly namespace.</summary>
     /// <param name="assembly">The assembly searched by schema lookup, including its type forwarders.</param>
@@ -50,23 +56,10 @@ public static class XamlSchemaTypeRegistry
         ArgumentNullException.ThrowIfNull(assembly);
         ArgumentNullException.ThrowIfNull(clrNamespace);
         ArgumentNullException.ThrowIfNull(types);
-        var manifest = new Dictionary<string, Type>(StringComparer.Ordinal);
-        foreach (var type in types)
-        {
-            ArgumentNullException.ThrowIfNull(type);
-            if ((type.Namespace ?? string.Empty) != clrNamespace || type.FullName is not { } name)
-            {
-                throw new ArgumentException("Each type must have a CLR name in the supplied namespace.", nameof(types));
-            }
-
-            if (!manifest.TryAdd(name, type))
-            {
-                throw new ArgumentException("A namespace manifest cannot contain duplicate CLR type names.", nameof(types));
-            }
-        }
-
+        var manifest = BuildManifest(clrNamespace, types);
         lock (Gate)
         {
+            NoteAssembly(assembly);
             if (NamespaceTypes.TryGetValue((assembly, clrNamespace), out var existing))
             {
                 if (!ManifestMatches(existing, manifest))
@@ -77,6 +70,7 @@ public static class XamlSchemaTypeRegistry
                 return;
             }
 
+            _ = PendingManifests.Remove((assembly, clrNamespace));
             NamespaceTypes.Add((assembly, clrNamespace), manifest);
         }
     }
@@ -127,18 +121,8 @@ public static class XamlSchemaTypeRegistry
     /// <param name="clrNamespace">The declaring CLR namespace.</param>
     /// <param name="name">The full CLR type name.</param>
     /// <returns>The registered type, or null when absent from the manifest.</returns>
-    internal static Type? FindType(Assembly assembly, string clrNamespace, string name)
-    {
-        lock (Gate)
-        {
-            if (NamespaceTypes.TryGetValue((assembly, clrNamespace), out var manifest))
-            {
-                return manifest.GetValueOrDefault(name);
-            }
-        }
-
-        throw new InvalidOperationException($"Register a complete schema type manifest for namespace '{clrNamespace}' in '{assembly}' before registered-only schema lookup.");
-    }
+    /// <exception cref="XamlSchemaException">No manifest is registered for the namespace.</exception>
+    internal static Type? FindType(Assembly assembly, string clrNamespace, string name) => GetManifest(assembly, clrNamespace).GetValueOrDefault(name);
 
     /// <summary>Finds a registered closed type for the selected generic definition.</summary>
     /// <param name="definition">The selected open generic definition.</param>
@@ -185,6 +169,30 @@ public static class XamlSchemaTypeRegistry
         }
 
         throw new InvalidOperationException($"Register the array of '{element}' with rank {rank} using RPF.XamlSchemaTypeRegistration<T>.Register() before registered-only schema lookup.");
+    }
+
+    /// <summary>Builds a manifest from the supplied types.</summary>
+    /// <param name="clrNamespace">The exact CLR namespace.</param>
+    /// <param name="types">The types of the namespace.</param>
+    /// <returns>The manifest, keyed by full CLR type name.</returns>
+    private static Dictionary<string, Type> BuildManifest(string clrNamespace, Type[] types)
+    {
+        var manifest = new Dictionary<string, Type>(types.Length, StringComparer.Ordinal);
+        foreach (var type in types)
+        {
+            ArgumentNullException.ThrowIfNull(type);
+            if ((type.Namespace ?? string.Empty) != clrNamespace || type.FullName is not { } name)
+            {
+                throw new ArgumentException("Each type must have a CLR name in the supplied namespace.", nameof(types));
+            }
+
+            if (!manifest.TryAdd(name, type))
+            {
+                throw new ArgumentException("A namespace manifest cannot contain duplicate CLR type names.", nameof(types));
+            }
+        }
+
+        return manifest;
     }
 
     /// <summary>Checks that a repeated namespace registration contains the same identities.</summary>

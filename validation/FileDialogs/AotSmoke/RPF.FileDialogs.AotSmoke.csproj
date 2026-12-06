@@ -36,7 +36,6 @@
     <RuntimeHostConfigurationOption Include="RPF.XamlPrivateAccessReflectionFallbackEnabled" Value="false" Trim="true" />
     <RuntimeHostConfigurationOption Include="RPF.XamlSchemaMemberReflectionFallbackEnabled" Value="false" Trim="true" />
     <RuntimeHostConfigurationOption Include="RPF.XamlSchemaDynamicCodeFallbackEnabled" Value="false" Trim="true" />
-    <RuntimeHostConfigurationOption Include="RPF.XamlSchemaReflectionFallbackEnabled" Value="false" Trim="true" />
     <RuntimeHostConfigurationOption Include="RPF.XamlShouldSerializeReflectionFallbackEnabled" Value="false" Trim="true" />
     <RuntimeHostConfigurationOption Include="RPF.XamlValueConverterReflectionFallbackEnabled" Value="false" Trim="true" />
     <RuntimeHostConfigurationOption Include="RPF.ValueSerializerReflectionFallbackEnabled" Value="false" Trim="true" />
