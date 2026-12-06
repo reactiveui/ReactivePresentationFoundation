@@ -2,7 +2,6 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Security.Cryptography.Xml;
@@ -13,18 +12,36 @@ namespace System.IO.Packaging;
 
 /// <summary>Processes the XML signature envelope independently of package manifest contents.</summary>
 /// <remarks>
-/// Uses explicit cryptographic algorithms rather than SignedXml's reflection-based algorithm registry.
-/// Common algorithms use explicit primitives; other algorithms and fragment forms use SignedXml.
-/// The SignedXml fallback depends on the runtime algorithm registry and is not Native AOT compatible.
-/// Manifest digests and certificate trust must be checked separately by the caller.
+/// Digests, canonicalization and signatures use explicit managed code: the Signature, SignedInfo, Reference and DataObject
+/// classes of System.Security.Cryptography.Xml only carry the data that the WPF public API exposes, and SignedXml, its
+/// transforms and its algorithm registry are not used. Manifest digests and certificate trust must be checked separately
+/// by the caller.
 /// </remarks>
 internal static class SignatureXmlCodec
 {
     /// <summary>The reserved package object identifier.</summary>
     internal const string PackageObjectId = "idPackageObject";
 
-    /// <summary>The namespace declaration namespace.</summary>
-    private const string XmlnsNamespace = "http://www.w3.org/2000/xmlns/";
+    /// <summary>The XPointer function that selects an element by identifier.</summary>
+    private const string XPointerIdPrefix = "xpointer(id(";
+
+    /// <summary>The XPointer expression that selects the whole document.</summary>
+    private const string XPointerDocument = "xpointer(/)";
+
+    /// <summary>The XPointer scheme prefix.</summary>
+    private const string XPointerPrefix = "xpointer(";
+
+    /// <summary>The closing of an XPointer identifier selection.</summary>
+    private const string XPointerIdSuffix = "))";
+
+    /// <summary>The error for XPointer forms other than a whole-document or id selection.</summary>
+    private const string UnsupportedXPointer = "Unsupported XPointer reference.";
+
+    /// <summary>The SignedInfo element name.</summary>
+    private const string SignedInfoName = nameof(SignedInfo);
+
+    /// <summary>The attribute names XMLDSIG implementations accept as identifiers.</summary>
+    private static readonly string[] IdAttributes = ["Id", "ID", "id"];
 
     /// <summary>Original envelope context associated with mutable signatures.</summary>
     private static readonly ConditionalWeakTable<Signature, XmlElement> EnvelopeContexts = new();
@@ -34,16 +51,11 @@ internal static class SignatureXmlCodec
     /// <returns>The parsed signature.</returns>
     internal static Signature Parse(Stream stream)
     {
-        if (!RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled || !RuntimeFeature.IsDynamicCodeSupported)
-        {
-            throw SignatureXmlSupport.Unavailable();
-        }
-
         var document = new XmlDocument { PreserveWhitespace = true, XmlResolver = null };
         using var reader = XmlReader.Create(stream, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, CloseInput = false });
         document.Load(reader);
         var root = document.DocumentElement;
-        if (root is null || root.LocalName != "Signature" || root.NamespaceURI != SignatureManifest.Namespace)
+        if (root is null || root.LocalName != nameof(Signature) || root.NamespaceURI != SignatureManifest.Namespace)
         {
             throw new XmlException("Expected an XML digital signature.");
         }
@@ -116,19 +128,8 @@ internal static class SignatureXmlCodec
             reference.DigestValue = [];
         }
 
-        if (RequiresFallback(signature))
-        {
-            SignFallback(signature, key);
-            return;
-        }
-
-        foreach (Reference reference in info.References)
-        {
-            var document = GetXml(signature);
-            reference.DigestValue = SignatureAlgorithms.ComputeDigest(reference.DigestMethod!, ReferenceBytes(document, reference));
-        }
-
-        signature.SignatureValue = SignatureAlgorithms.Sign(info.SignatureMethod!, key, SignedInfoBytes(signature));
+        ComputeDigests(signature, info);
+        signature.SignatureValue = SignatureAlgorithms.Sign(RequireSignatureMethod(info), key, SignedInfoBytes(signature));
     }
 
     /// <summary>Verifies the live signature envelope and object references.</summary>
@@ -144,21 +145,16 @@ internal static class SignatureXmlCodec
             return false;
         }
 
-        if (RequiresFallback(signature))
-        {
-            return VerifyFallback(signature, key);
-        }
-
         var root = GetXml(signature);
         foreach (Reference reference in info.References)
         {
-            if (reference.DigestValue is null || !SignatureAlgorithms.VerifyDigest(reference.DigestMethod!, ReferenceBytes(root, reference), reference.DigestValue))
+            if (reference.DigestValue is null || !SignatureAlgorithms.VerifyDigest(RequireDigestMethod(reference), ReferenceBytes(root, reference), reference.DigestValue))
             {
                 return false;
             }
         }
 
-        return SignatureAlgorithms.Verify(info.SignatureMethod!, key, SignedInfoBytes(signature), signature.SignatureValue);
+        return SignatureAlgorithms.Verify(RequireSignatureMethod(info), key, SignedInfoBytes(signature), signature.SignatureValue);
     }
 
     /// <summary>Canonicalizes a subtree with its inherited context.</summary>
@@ -172,28 +168,7 @@ internal static class SignatureXmlCodec
             throw new XmlException("Unsupported XML canonicalization algorithm.");
         }
 
-        var document = new XmlDocument { PreserveWhitespace = true, XmlResolver = null };
-        var root = (XmlElement)document.ImportNode(element, true);
-        _ = document.AppendChild(root);
-
-        // Inclusive canonicalization retains the namespace and xml:* context of the selected subtree.
-        for (var ancestor = element.ParentNode as XmlElement; ancestor is not null; ancestor = ancestor.ParentNode as XmlElement)
-        {
-            foreach (XmlAttribute attribute in ancestor.Attributes)
-            {
-                if ((attribute.NamespaceURI == XmlnsNamespace || attribute.NamespaceURI == "http://www.w3.org/XML/1998/namespace") && !root.HasAttribute(attribute.LocalName, attribute.NamespaceURI))
-                {
-                    _ = root.SetAttributeNode((XmlAttribute)document.ImportNode(attribute, true));
-                }
-            }
-        }
-
-        var transform = new XmlDsigC14NTransform(algorithm == SignatureManifest.CanonicalizationWithComments);
-        transform.LoadInput(document);
-        using var output = (Stream)transform.GetOutput(typeof(Stream));
-        using var buffer = new MemoryStream();
-        output.CopyTo(buffer);
-        return buffer.ToArray();
+        return SignatureCanonicalizer.Canonicalize(element, algorithm == SignatureManifest.CanonicalizationWithComments);
     }
 
     /// <summary>Obtains the required signed information.</summary>
@@ -201,21 +176,40 @@ internal static class SignatureXmlCodec
     /// <returns>The signed information.</returns>
     private static SignedInfo RequireSignedInfo(Signature signature) => signature.SignedInfo ?? throw new XmlException("SignedInfo is required.");
 
+    /// <summary>Obtains the signature method of signed information.</summary>
+    /// <param name="info">The signed information.</param>
+    /// <returns>The signature method URI.</returns>
+    private static string RequireSignatureMethod(SignedInfo info) => info.SignatureMethod ?? throw new XmlException("A signature method is required.");
+
+    /// <summary>Obtains the digest method of a reference.</summary>
+    /// <param name="reference">The reference.</param>
+    /// <returns>The digest method URI.</returns>
+    private static string RequireDigestMethod(Reference reference) => reference.DigestMethod ?? throw new XmlException("A digest method is required.");
+
     /// <summary>Obtains the canonical signed information.</summary>
     /// <param name="signature">The signature.</param>
     /// <returns>The canonical bytes.</returns>
     private static byte[] SignedInfoBytes(Signature signature)
     {
         var root = GetXml(signature);
-        foreach (XmlNode child in root.ChildNodes)
+        var element = FindSignedInfo(root) ?? throw new XmlException("SignedInfo is required.");
+        return Canonicalize(element, RequireSignedInfo(signature).CanonicalizationMethod);
+    }
+
+    /// <summary>Finds the SignedInfo child of a signature element.</summary>
+    /// <param name="root">The signature element.</param>
+    /// <returns>The SignedInfo element, or null.</returns>
+    private static XmlElement? FindSignedInfo(XmlElement root)
+    {
+        for (var child = root.FirstChild; child is not null; child = child.NextSibling)
         {
-            if (child is XmlElement element && element.LocalName == nameof(SignedInfo) && element.NamespaceURI == SignatureManifest.Namespace)
+            if (child is XmlElement element && element.LocalName == SignedInfoName && element.NamespaceURI == SignatureManifest.Namespace)
             {
-                return Canonicalize(element, RequireSignedInfo(signature).CanonicalizationMethod);
+                return element;
             }
         }
 
-        throw new XmlException("SignedInfo is required.");
+        return null;
     }
 
     /// <summary>Enforces OPC restrictions on reference URIs and transforms.</summary>
@@ -263,7 +257,8 @@ internal static class SignatureXmlCodec
         {
             foreach (XmlAttribute attribute in original.Attributes)
             {
-                if ((attribute.NamespaceURI == XmlnsNamespace || attribute.NamespaceURI == "http://www.w3.org/XML/1998/namespace") && !root.HasAttribute(attribute.LocalName, attribute.NamespaceURI))
+                if ((attribute.NamespaceURI == SignatureCanonicalizer.XmlnsNamespace || attribute.NamespaceURI == SignatureCanonicalizer.XmlNamespace)
+                    && !root.HasAttribute(attribute.LocalName, attribute.NamespaceURI))
                 {
                     _ = root.SetAttributeNode((XmlAttribute)root.OwnerDocument.ImportNode(attribute, true));
                 }
@@ -273,25 +268,67 @@ internal static class SignatureXmlCodec
         return root;
     }
 
-    /// <summary>Determines whether runtime XML signature compatibility is needed.</summary>
-    /// <param name="signature">The signature.</param>
-    /// <returns>Whether the runtime fallback is needed.</returns>
-    private static bool RequiresFallback(Signature signature)
+    /// <summary>Computes every reference digest, processing a reference after the references its target contains.</summary>
+    /// <param name="signature">The signature whose digests are cleared.</param>
+    /// <param name="info">The signed information.</param>
+    private static void ComputeDigests(Signature signature, SignedInfo info)
     {
-        var info = RequireSignedInfo(signature);
-        if (!IsBuiltInSignatureAlgorithm(info.SignatureMethod))
+        var pending = new List<int>(info.References.Count);
+        for (var index = 0; index < info.References.Count; index++)
         {
-            return true;
+            pending.Add(index);
         }
 
-        foreach (Reference reference in info.References)
+        while (pending.Count != 0)
         {
-            if (reference.DigestMethod is not (SignatureAlgorithms.Sha1 or SignatureAlgorithms.Sha256 or SignatureAlgorithms.Sha384 or SignatureAlgorithms.Sha512))
+            var root = GetXml(signature);
+            var position = FindReady(root, info, pending);
+            var reference = (Reference)info.References[pending[position]]!;
+            reference.DigestValue = SignatureAlgorithms.ComputeDigest(RequireDigestMethod(reference), ReferenceBytes(root, reference));
+            pending.RemoveAt(position);
+        }
+    }
+
+    /// <summary>Finds a pending reference whose target contains no other pending reference element.</summary>
+    /// <param name="root">The signature envelope.</param>
+    /// <param name="info">The signed information.</param>
+    /// <param name="pending">The indexes of the references without a digest.</param>
+    /// <returns>The position in <paramref name="pending"/> of a reference that can be digested.</returns>
+    private static int FindReady(XmlElement root, SignedInfo info, List<int> pending)
+    {
+        var elements = GetReferenceElements(root);
+        for (var position = 0; position < pending.Count; position++)
+        {
+            var target = ResolveTarget(root, (Reference)info.References[pending[position]]!, out _);
+            if (elements.Count != info.References.Count)
             {
-                return true;
+                return position;
             }
 
-            if (!IsObjectReference(signature, reference))
+            if (Contains(target, elements[pending[position]]))
+            {
+                throw new CryptographicException("An XML signature reference cannot cover its own digest.");
+            }
+
+            if (!ContainsAnyPending(target, elements, pending))
+            {
+                return position;
+            }
+        }
+
+        throw new CryptographicException("XML signature references depend on each other.");
+    }
+
+    /// <summary>Checks whether a target contains the element of a pending reference.</summary>
+    /// <param name="target">The referenced node.</param>
+    /// <param name="elements">The Reference elements of SignedInfo.</param>
+    /// <param name="pending">The indexes of the references without a digest.</param>
+    /// <returns>Whether any pending reference element lies inside the target.</returns>
+    private static bool ContainsAnyPending(XmlNode target, List<XmlElement> elements, List<int> pending)
+    {
+        for (var index = 0; index < pending.Count; index++)
+        {
+            if (Contains(target, elements[pending[index]]))
             {
                 return true;
             }
@@ -300,21 +337,37 @@ internal static class SignatureXmlCodec
         return false;
     }
 
-    /// <summary>Checks whether the signature method has an explicit implementation.</summary>
-    /// <param name="method">The signature method URI.</param>
-    /// <returns>Whether explicit primitives support the method.</returns>
-    private static bool IsBuiltInSignatureAlgorithm(string? method) => method is
-        SignatureAlgorithms.RsaSha1 or SignatureAlgorithms.RsaSha256 or SignatureAlgorithms.RsaSha384 or SignatureAlgorithms.RsaSha512 or SignatureAlgorithms.DsaSha1;
-
-    /// <summary>Checks whether a reference targets an object directly.</summary>
-    /// <param name="signature">The signature.</param>
-    /// <param name="reference">The reference.</param>
-    /// <returns>Whether an object has the referenced ID.</returns>
-    private static bool IsObjectReference(Signature signature, Reference reference)
+    /// <summary>Lists the Reference elements of the SignedInfo element in order.</summary>
+    /// <param name="root">The signature envelope.</param>
+    /// <returns>The Reference elements.</returns>
+    private static List<XmlElement> GetReferenceElements(XmlElement root)
     {
-        foreach (DataObject item in signature.ObjectList)
+        var result = new List<XmlElement>();
+        if (FindSignedInfo(root) is not { } info)
         {
-            if (reference.Uri == $"#{item.Id}")
+            return result;
+        }
+
+        for (var child = info.FirstChild; child is not null; child = child.NextSibling)
+        {
+            if (child is XmlElement element && element.LocalName == nameof(Reference) && element.NamespaceURI == SignatureManifest.Namespace)
+            {
+                result.Add(element);
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>Checks whether a node is, or lies inside, an ancestor node.</summary>
+    /// <param name="ancestor">The possible ancestor, a document or an element.</param>
+    /// <param name="node">The node to test.</param>
+    /// <returns>Whether the node is the ancestor or one of its descendants.</returns>
+    private static bool Contains(XmlNode ancestor, XmlNode node)
+    {
+        for (XmlNode? current = node; current is not null; current = current.ParentNode)
+        {
+            if (ReferenceEquals(current, ancestor))
             {
                 return true;
             }
@@ -323,207 +376,159 @@ internal static class SignatureXmlCodec
         return false;
     }
 
-    /// <summary>Signs with WPF's runtime algorithm and reference compatibility.</summary>
-    /// <param name="signature">The signature.</param>
-    /// <param name="key">The private key.</param>
-    private static void SignFallback(Signature signature, AsymmetricAlgorithm key)
-    {
-        if (!RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled || !RuntimeFeature.IsDynamicCodeSupported)
-        {
-            throw SignatureXmlSupport.Unavailable();
-        }
-
-        var signer = new CompatibleSignedXml { SigningKey = key };
-        signer.LoadXml(GetXml(signature));
-        signer.ComputeSignature();
-        signature.SignatureValue = signer.Signature.SignatureValue;
-        var references = RequireSignedInfo(signature).References;
-        for (var index = 0; index < references.Count; index++)
-        {
-            ((Reference)references[index]!).DigestValue = ((Reference)signer.SignedInfo!.References[index]!).DigestValue;
-        }
-    }
-
-    /// <summary>Verifies with WPF's runtime algorithm and reference compatibility.</summary>
-    /// <param name="signature">The signature.</param>
-    /// <param name="key">The public key.</param>
-    /// <returns>Whether the envelope is authenticated.</returns>
-    private static bool VerifyFallback(Signature signature, AsymmetricAlgorithm key)
-    {
-        if (!RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled || !RuntimeFeature.IsDynamicCodeSupported)
-        {
-            throw SignatureXmlSupport.Unavailable();
-        }
-
-        var verifier = new CompatibleSignedXml();
-        verifier.LoadXml(GetXml(signature));
-        return verifier.CheckSignature(key);
-    }
-
-    /// <summary>Obtains canonical bytes for an ordinary object reference.</summary>
+    /// <summary>Obtains canonical bytes for a reference after its transforms.</summary>
     /// <param name="root">The signature envelope.</param>
     /// <param name="reference">The reference.</param>
     /// <returns>The transformed reference bytes.</returns>
     private static byte[] ReferenceBytes(XmlElement root, Reference reference)
     {
-        root = (XmlElement)root.CloneNode(true);
-        var identifier = reference.Uri![1..];
-        XmlElement? element = null;
-        foreach (XmlElement candidate in root.SelectNodes("descendant-or-self::*")!)
+        var target = ResolveTarget(root, reference, out var keepComments);
+        var chain = reference.TransformChain;
+        var algorithm = chain.Count == 0 ? SignatureManifest.Canonicalization : chain[0].Algorithm!;
+
+        // A bare-name fragment removes comments before any transform runs; an XPointer selection keeps them.
+        var bytes = SignatureCanonicalizer.Canonicalize(target, keepComments && algorithm == SignatureManifest.CanonicalizationWithComments);
+        for (var index = 1; index < chain.Count; index++)
         {
-            if (candidate.GetAttribute("Id") != identifier && candidate.GetAttribute("id") != identifier && candidate.GetAttribute("ID") != identifier)
-            {
-                continue;
-            }
-
-            if (element is not null)
-            {
-                throw new XmlException("Duplicate reference target.");
-            }
-
-            element = candidate;
-        }
-
-        if (element is null)
-        {
-            throw new XmlException("A signature reference must resolve to one element.");
-        }
-
-        // A bare-name fragment removes comments before any transforms.
-        var comments = element.SelectNodes(".//comment()")!;
-        for (var index = comments.Count - 1; index >= 0; index--)
-        {
-            var comment = comments[index]!;
-            _ = comment.ParentNode!.RemoveChild(comment);
-        }
-
-        var algorithm = reference.TransformChain.Count == 0 ? SignatureManifest.Canonicalization : reference.TransformChain[0].Algorithm!;
-        var bytes = Canonicalize(element, algorithm);
-        for (var index = 1; index < reference.TransformChain.Count; index++)
-        {
-            var document = new XmlDocument { PreserveWhitespace = true, XmlResolver = null };
-            using var stream = new MemoryStream(bytes, false);
-            document.Load(stream);
-            bytes = Canonicalize(document.DocumentElement!, reference.TransformChain[index].Algorithm!);
+            bytes = SignatureCanonicalizer.Canonicalize(bytes, chain[index].Algorithm == SignatureManifest.CanonicalizationWithComments);
         }
 
         return bytes;
     }
 
-    /// <summary>Uses SignedXml's extension point for WPF object and XAdES resolution.</summary>
-    [RequiresUnreferencedCode("SignedXml creates algorithm implementations by name.")]
-    [RequiresDynamicCode("SignedXml compiles XSLT transforms.")]
-    private sealed class CompatibleSignedXml : SignedXml
+    /// <summary>Resolves a same-document reference to the node it selects.</summary>
+    /// <param name="root">The signature envelope.</param>
+    /// <param name="reference">The reference.</param>
+    /// <param name="keepComments">Whether comments of the target take part in a with-comments canonicalization.</param>
+    /// <returns>The selected element, or the document for a whole-document selection.</returns>
+    private static XmlNode ResolveTarget(XmlElement root, Reference reference, out bool keepComments)
     {
-        /// <summary>The XAdES version recognized by WPF.</summary>
-        private const string XadesNamespace = "http://uri.etsi.org/01903/v1.2.2#";
-
-        /// <inheritdoc/>
-        public override XmlElement? GetIdElement(XmlDocument? document, string idValue)
+        var fragment = reference.Uri!.AsSpan(1);
+        keepComments = true;
+        if (fragment.SequenceEqual(XPointerDocument))
         {
-            var result = base.GetIdElement(document, idValue);
-            if (result is not null)
-            {
-                return result;
-            }
-
-            try
-            {
-                _ = XmlConvert.VerifyNCName(idValue);
-            }
-            catch (XmlException)
-            {
-                return null;
-            }
-
-            result = FindObject(idValue);
-            return result ?? FindXades(idValue);
+            return root.OwnerDocument;
         }
 
-        /// <summary>Finds a unique object with the requested ID.</summary>
-        /// <param name="identifier">The target ID.</param>
-        /// <returns>The target object, if present.</returns>
-        private XmlElement? FindObject(string identifier)
+        string identifier;
+        if (fragment.StartsWith(XPointerIdPrefix, StringComparison.Ordinal))
         {
-            XmlElement? result = null;
-            foreach (DataObject item in Signature.ObjectList)
-            {
-                if (item.Id != identifier)
-                {
-                    continue;
-                }
-
-                if (result is not null)
-                {
-                    throw new XmlException("Duplicate object identifier.");
-                }
-
-                result = item.GetXml();
-            }
-
-            return result;
+            identifier = ParseXPointerId(fragment);
+        }
+        else if (fragment.StartsWith(XPointerPrefix, StringComparison.Ordinal))
+        {
+            throw new XmlException(UnsupportedXPointer);
+        }
+        else
+        {
+            identifier = fragment.ToString();
+            keepComments = false;
         }
 
-        /// <summary>Checks whether WPF's XAdES reference type applies.</summary>
-        /// <param name="identifier">The target ID.</param>
-        /// <returns>Whether this target is an XAdES signed property.</returns>
-        private bool HasXadesReference(string identifier)
+        var element = FindById(root, identifier) ?? throw new XmlException("A signature reference must resolve to one element.");
+        if (reference.Uri == $"#{PackageObjectId}")
         {
-            foreach (Reference reference in SignedInfo!.References)
-            {
-                if (reference.Type == $"{XadesNamespace}SignedProperties" && reference.Uri == $"#{identifier}")
-                {
-                    return true;
-                }
-            }
-
-            return false;
+            RequirePackageObject(root, element);
         }
 
-        /// <summary>Resolves a unique XAdES signed property outside the package object.</summary>
-        /// <param name="identifier">The target ID.</param>
-        /// <returns>The XAdES property, if present.</returns>
-        private XmlElement? FindXades(string identifier)
+        return element;
+    }
+
+    /// <summary>Reads the identifier of an XPointer id() selection.</summary>
+    /// <param name="fragment">The URI fragment.</param>
+    /// <returns>The identifier.</returns>
+    private static string ParseXPointerId(ReadOnlySpan<char> fragment)
+    {
+        const int minimumQuotedLength = 2;
+        if (!fragment.EndsWith(XPointerIdSuffix, StringComparison.Ordinal))
         {
-            return HasXadesReference(identifier) ? FindXadesCandidate(identifier) : null;
+            throw new XmlException(UnsupportedXPointer);
         }
 
-        /// <summary>Finds a unique candidate in the non-package objects.</summary>
-        /// <param name="identifier">The target ID.</param>
-        /// <returns>The candidate in the supported XAdES namespace.</returns>
-        private XmlElement? FindXadesCandidate(string identifier)
+        var quoted = fragment[XPointerIdPrefix.Length..^XPointerIdSuffix.Length];
+        if (quoted.Length < minimumQuotedLength || quoted[0] is not ('\'' or '"') || quoted[^1] != quoted[0])
         {
-            XmlElement? result = null;
-            foreach (DataObject item in Signature.ObjectList)
-            {
-                if (item.Id == PackageObjectId)
-                {
-                    continue;
-                }
-
-                foreach (XmlElement candidate in item.GetXml().SelectNodes(".//*[@Id]")!)
-                {
-                    if (candidate.GetAttribute("Id") != identifier)
-                    {
-                        continue;
-                    }
-
-                    if (result is not null)
-                    {
-                        throw new XmlException("Duplicate XAdES identifier.");
-                    }
-
-                    result = candidate;
-                }
-            }
-
-            XmlNode? ancestor = result;
-            while (ancestor?.NamespaceURI.Length == 0)
-            {
-                ancestor = ancestor.ParentNode;
-            }
-
-            return ancestor?.NamespaceURI == XadesNamespace ? result : null;
+            throw new XmlException(UnsupportedXPointer);
         }
+
+        return quoted[1..^1].ToString();
+    }
+
+    /// <summary>Requires the package reference to select the Object child of the signature element.</summary>
+    /// <param name="root">The signature envelope.</param>
+    /// <param name="element">The selected element.</param>
+    private static void RequirePackageObject(XmlElement root, XmlElement element)
+    {
+        if (ReferenceEquals(element.ParentNode, root) && element.LocalName == nameof(Object) && element.NamespaceURI == SignatureManifest.Namespace)
+        {
+            return;
+        }
+
+        throw new XmlException("The package object reference must select the Object element of the signature.");
+    }
+
+    /// <summary>Finds the one element of the envelope that carries an identifier.</summary>
+    /// <param name="root">The signature envelope.</param>
+    /// <param name="identifier">The identifier.</param>
+    /// <returns>The element, or null when none carries the identifier.</returns>
+    private static XmlElement? FindById(XmlElement root, string identifier)
+    {
+        if (identifier.Length == 0)
+        {
+            return null;
+        }
+
+        XmlElement? result = null;
+        XmlNode? node = root;
+        while (node is not null)
+        {
+            if (node is XmlElement candidate && HasIdentifier(candidate, identifier))
+            {
+                result = result is null ? candidate : throw new XmlException("Duplicate reference target.");
+            }
+
+            node = NextInDocumentOrder(node, root);
+        }
+
+        return result;
+    }
+
+    /// <summary>Checks whether an element has an identifier attribute with the given value.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="identifier">The identifier.</param>
+    /// <returns>Whether an identifier attribute matches.</returns>
+    private static bool HasIdentifier(XmlElement element, string identifier)
+    {
+        for (var index = 0; index < IdAttributes.Length; index++)
+        {
+            if (element.GetAttributeNode(IdAttributes[index]) is { } attribute && attribute.Value == identifier)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Gets the node after a node in document order, without leaving a subtree.</summary>
+    /// <param name="node">The current node.</param>
+    /// <param name="root">The subtree root.</param>
+    /// <returns>The next node, or null at the end of the subtree.</returns>
+    private static XmlNode? NextInDocumentOrder(XmlNode node, XmlNode root)
+    {
+        if (node.FirstChild is { } child)
+        {
+            return child;
+        }
+
+        for (XmlNode? current = node; current is not null && !ReferenceEquals(current, root); current = current.ParentNode)
+        {
+            if (current.NextSibling is { } sibling)
+            {
+                return sibling;
+            }
+        }
+
+        return null;
     }
 }
