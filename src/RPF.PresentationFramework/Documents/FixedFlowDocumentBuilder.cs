@@ -2,8 +2,10 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Documents/FixedTextBuilder.cs.
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 
 namespace System.Windows.Documents;
@@ -86,6 +88,8 @@ internal static class FixedFlowDocumentBuilder
             FixedFlowKind.Image => CreateImage(node, context),
             FixedFlowKind.List => CreateList(node, context),
             FixedFlowKind.Table => CreateTable(node, context),
+            FixedFlowKind.Figure => CreateFigure(node, context),
+            FixedFlowKind.Link => CreateLink(node, context),
             _ => CreateSection(node, context),
         });
     }
@@ -112,13 +116,15 @@ internal static class FixedFlowDocumentBuilder
         return section.Blocks.Count == 0 ? null : section;
     }
 
-    /// <summary>Creates the paragraph of a leaf: one run of text for each text run of the page that the range covers.</summary>
+    /// <summary>Creates the paragraph of a leaf: one run of text for each text run of the page that the range covers, in a hyperlink where the run is a link.</summary>
     /// <param name="node">The leaf.</param>
     /// <param name="context">The page and the range.</param>
     /// <returns>The paragraph; null when the range covers no character of it.</returns>
     private static Paragraph? CreateParagraph(FixedFlowNode node, in Context context)
     {
         Paragraph? paragraph = null;
+        Hyperlink? link = null;
+        Uri? currentUri = null;
         var runs = context.Flow.Runs;
         for (var index = node.FirstRun; index < node.FirstRun + node.RunCount; index++)
         {
@@ -135,10 +141,65 @@ internal static class FixedFlowDocumentBuilder
             }
 
             paragraph ??= new();
-            paragraph.Inlines.Add(run);
+            if (!FixedLogicalLinks.IsSame(currentUri, runs[index].NavigateUri))
+            {
+                currentUri = runs[index].NavigateUri;
+                link = CreateHyperlink(runs[index]);
+                AddInlineIfNotNull(paragraph.Inlines, link);
+            }
+
+            (link is null ? paragraph.Inlines : link.Inlines).Add(run);
         }
 
         return paragraph;
+    }
+
+    /// <summary>Adds an inline to a collection unless it is null.</summary>
+    /// <param name="target">The collection.</param>
+    /// <param name="inline">The inline, or null.</param>
+    private static void AddInlineIfNotNull(InlineCollection target, Inline? inline)
+    {
+        if (inline is not null)
+        {
+            target.Add(inline);
+        }
+    }
+
+    /// <summary>Gets whether the clipboard formats can hold a destination: a relative one, or an HTTP, HTTPS or mailto address.</summary>
+    /// <param name="uri">The destination.</param>
+    /// <returns>True when the destination can be written.</returns>
+    private static bool IsCopyable(Uri uri) => !uri.IsAbsoluteUri || uri.Scheme is "http" or "https" or "mailto";
+
+    /// <summary>Creates the hyperlink of a run, with the name and help text that its element has for automation.</summary>
+    /// <param name="run">The run.</param>
+    /// <returns>The hyperlink; null when the run is not a link.</returns>
+    private static Hyperlink? CreateHyperlink(FixedTextRun run)
+    {
+        if (run.NavigateUri is not { } uri || !IsCopyable(uri))
+        {
+            return null;
+        }
+
+        var link = new Hyperlink { NavigateUri = uri };
+        SetAutomation(link, (string?)run.Element.GetValue(AutomationProperties.NameProperty), (string?)run.Element.GetValue(AutomationProperties.HelpTextProperty));
+        return link;
+    }
+
+    /// <summary>Sets the name and help text of a hyperlink for automation, where it has them.</summary>
+    /// <param name="link">The hyperlink.</param>
+    /// <param name="name">The name, or null.</param>
+    /// <param name="helpText">The help text, or null.</param>
+    private static void SetAutomation(Hyperlink link, string? name, string? helpText)
+    {
+        if (name is not null)
+        {
+            AutomationProperties.SetName(link, name);
+        }
+
+        if (helpText is not null)
+        {
+            AutomationProperties.SetHelpText(link, helpText);
+        }
     }
 
     /// <summary>Creates the paragraph of an image: an inline UI container that holds an image of the size the element has on the page.</summary>
@@ -153,15 +214,72 @@ internal static class FixedFlowDocumentBuilder
             return null;
         }
 
+        var container = new InlineUIContainer(CreateImageElement(run));
+        if (CreateHyperlink(run) is not { } link)
+        {
+            return new(container);
+        }
+
+        link.Inlines.Add(container);
+        return new(link);
+    }
+
+    /// <summary>Creates the image of a run, as WPF copies it: a bitmap is copied; any other source (a drawing, for instance) leaves the container without an image.</summary>
+    /// <param name="run">The run of the image.</param>
+    /// <returns>The image; null when the source is not a bitmap.</returns>
+    private static Image? CreateImageElement(FixedTextRun run)
+    {
+        if (GetImageSource(run.Element) is not BitmapSource source)
+        {
+            return null;
+        }
+
         var area = FixedSomImage.GetArea(run.Element);
-        var image = new Image { Source = GetImageSource(run.Element), Stretch = Stretch.Fill };
+        var image = new Image { Source = source, Stretch = Stretch.Fill };
         if (!area.IsEmpty)
         {
             image.Width = area.Width;
             image.Height = area.Height;
         }
 
-        return new(new InlineUIContainer(image));
+        return image;
+    }
+
+    /// <summary>Creates a figure of the blocks and images that a figure of the page structure holds, in a paragraph that anchors it.</summary>
+    /// <param name="node">The figure.</param>
+    /// <param name="context">The page and the range.</param>
+    /// <returns>The paragraph; null when the range covers nothing of the figure.</returns>
+    private static Paragraph? CreateFigure(FixedFlowNode node, in Context context)
+    {
+        var figure = new Figure();
+        AddChildren(node, context, figure.Blocks);
+        return figure.Blocks.Count == 0 ? null : new Paragraph(figure);
+    }
+
+    /// <summary>Creates the paragraph of a hyperlink that no run of the page matched, which holds an empty hyperlink.</summary>
+    /// <param name="node">The link.</param>
+    /// <param name="context">The page and the range.</param>
+    /// <returns>The paragraph; null when the range does not reach the end of the page, where WPF puts these links.</returns>
+    private static Paragraph? CreateLink(FixedFlowNode node, in Context context)
+    {
+        var runs = context.Flow.Runs;
+        if (runs.Count > 0)
+        {
+            var end = new FixedTextPosition(context.Page, runs.Count - 1, runs[^1].Text.Length);
+            if (context.Range.End < end || context.Range.Start >= end)
+            {
+                return null;
+            }
+        }
+
+        if (node.NavigateUri is not { } uri || !IsCopyable(uri))
+        {
+            return null;
+        }
+
+        var link = new Hyperlink { NavigateUri = uri };
+        SetAutomation(link, node.Name, node.HelpText);
+        return new(link);
     }
 
     /// <summary>Creates the list of a container: one list item for each of its items.</summary>

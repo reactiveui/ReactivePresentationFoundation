@@ -2,6 +2,9 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Documents/FixedTextView.cs.
+using System.Windows.Media;
+using System.Windows.Media.TextFormatting;
+
 namespace System.Windows.Documents;
 
 /// <summary>
@@ -59,6 +62,61 @@ internal sealed class FixedTextView(FixedTextContainer container, int page)
         }
 
         return snapToText || IsOnRun(position, point) ? position : null;
+    }
+
+    /// <summary>Checks whether a position is at the edge of a caret unit: a group of characters that map to one rendered glyph.</summary>
+    /// <param name="position">The position.</param>
+    /// <returns>True when the position is on the page and a caret may stand there.</returns>
+    internal bool IsAtCaretUnitBoundary(FixedTextPosition position) => position.Page == page && container.IsAtCaretUnitBoundary(position);
+
+    /// <summary>Gets the position one caret unit away from a position, as the caret stops of the glyph run give it.</summary>
+    /// <param name="position">The position.</param>
+    /// <param name="forward">Whether to move forward.</param>
+    /// <returns>The position at the edge of the next caret unit; the position itself when there is none further on the page.</returns>
+    internal FixedTextPosition GetNextCaretUnitPosition(FixedTextPosition position, bool forward)
+    {
+        var runs = container.GetRuns(page);
+        if (!Contains(position) || runs[position.Run] is not { Glyphs: { } glyphs } run || glyphs.ToGlyphRun() is not { } glyphRun)
+        {
+            return position;
+        }
+
+        var index = run.StartIndex + Math.Min(position.Offset, run.GlyphLength);
+        var count = glyphRun.Characters.Count;
+        var start = index >= count ? new CharacterHit(count - 1, 1) : new CharacterHit(index, 0);
+        var next = forward ? glyphRun.GetNextCaretCharacterHit(start) : glyphRun.GetPreviousCaretCharacterHit(start);
+        return next.Equals(start) ? position : new(page, position.Run, Math.Clamp(next.FirstCharacterIndex + next.TrailingLength - run.StartIndex, 0, run.GlyphLength));
+    }
+
+    /// <summary>Gets the geometry that the characters between two positions cover on the page, as the union of the rectangles of the highlight of each run.</summary>
+    /// <param name="start">The start position.</param>
+    /// <param name="end">The end position.</param>
+    /// <returns>The geometry in the coordinates of the page; empty when the range covers no text of the page.</returns>
+    internal PathGeometry GetTightBoundingGeometryFromTextPositions(FixedTextPosition start, FixedTextPosition end)
+    {
+        var geometry = new PathGeometry();
+        if (RenderScope is not { } scope)
+        {
+            return geometry;
+        }
+
+        foreach (var highlight in container.GetHighlights(new(start, end), page))
+        {
+            var bounds = highlight.Bounds;
+            if (bounds.IsEmpty)
+            {
+                continue;
+            }
+
+            if (highlight.Element.Clip is { } clip)
+            {
+                bounds.Intersect(clip.Bounds);
+            }
+
+            geometry.AddGeometry(new RectangleGeometry(bounds) { Transform = highlight.Element.TransformToAncestor(scope) as Transform ?? Transform.Identity });
+        }
+
+        return geometry;
     }
 
     /// <summary>Gets the rectangle of the caret at a position.</summary>

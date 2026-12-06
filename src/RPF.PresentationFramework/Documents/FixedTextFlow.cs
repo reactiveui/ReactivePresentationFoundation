@@ -27,17 +27,8 @@ internal static class FixedTextFlow
     /// <returns>The runs in reading order, each with what separates it from the run before it, and the flow elements that hold them.</returns>
     internal static FixedFlowPage Order(List<FixedTextRun> markupRuns, FixedPage page, StoryFragments? structure = null)
     {
-        if (structure is not null && FixedStructureFlow.TryBuild(markupRuns, page, structure) is { } explicitFlow)
-        {
-            return explicitFlow;
-        }
-
-        var flow = new FixedFlowPage();
-        foreach (var group in FixedSomPageBuilder.Build(markupRuns, page))
-        {
-            AddBoxes(group.Boxes, flow, flow.Root);
-        }
-
+        var flow = structure is not null && FixedStructureFlow.TryBuild(markupRuns, page, structure) is { } explicitFlow ? explicitFlow : BuildFromLayout(markupRuns, page);
+        FixedLogicalLinks.Apply(flow, page);
         return flow;
     }
 
@@ -68,6 +59,21 @@ internal static class FixedTextFlow
             ordered.Add(run.Source with { Break = previous is null ? FixedTextBreak.Paragraph : FixedTextBreak.None, Line = line, Paragraph = paragraph });
             previous = run;
         }
+    }
+
+    /// <summary>Puts the text runs of a page in reading order and divides them into flow elements as the layout of the page suggests.</summary>
+    /// <param name="markupRuns">The runs in markup order.</param>
+    /// <param name="page">The page.</param>
+    /// <returns>The runs and flow elements.</returns>
+    private static FixedFlowPage BuildFromLayout(List<FixedTextRun> markupRuns, FixedPage page)
+    {
+        var flow = new FixedFlowPage();
+        foreach (var group in FixedSomPageBuilder.Build(markupRuns, page))
+        {
+            AddBoxes(group.Boxes, flow, flow.Root);
+        }
+
+        return flow;
     }
 
     /// <summary>Adds the runs of the blocks and tables of a group or a cell to the runs in reading order; a table is read cell by cell, row by row.</summary>

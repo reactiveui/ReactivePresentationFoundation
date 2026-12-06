@@ -477,6 +477,11 @@ internal static partial class RichXamlCodec
     /// <returns>The image.</returns>
     private static Image ReadImageChild(XElement node, Func<string, BitmapSource>? imageReader)
     {
+        if (!node.HasElements)
+        {
+            return new();
+        }
+
         var child = SingleChild(node);
         CheckElement(child, 0);
         var source = ReadImageSource(child);
@@ -541,6 +546,7 @@ internal static partial class RichXamlCodec
             nameof(Underline) => new Underline(),
             nameof(Hyperlink) => new Hyperlink(),
             nameof(InlineUIContainer) => ReadImage(node, imageReader),
+            nameof(Figure) => new Figure(),
             _ => throw new NotSupportedException($"XAML inline '{node.Name.LocalName}' is not supported."),
         };
 
@@ -552,10 +558,7 @@ internal static partial class RichXamlCodec
             inline.BaselineAlignment = alignment;
         }
 
-        if (inline is Span span)
-        {
-            ReadInlines(node, span.Inlines, imageReader, depth + 1);
-        }
+        ReadContent(node, inline, imageReader, depth);
 
         if (inline is Hyperlink link)
         {
@@ -571,6 +574,26 @@ internal static partial class RichXamlCodec
         }
 
         return inline;
+    }
+
+    /// <summary>Reads the content of a span, which is inlines, or of a figure, which is blocks.</summary>
+    /// <param name = "node">The XML element.</param>
+    /// <param name = "inline">The inline that receives the content.</param>
+    /// <param name = "imageReader">The image reader.</param>
+    /// <param name = "depth">The nesting depth.</param>
+    private static void ReadContent(XElement node, Inline inline, Func<string, BitmapSource>? imageReader, int depth)
+    {
+        if (inline is Span span)
+        {
+            ReadInlines(node, span.Inlines, imageReader, depth + 1);
+        }
+        else if (inline is Figure figure)
+        {
+            foreach (var child in node.Elements())
+            {
+                figure.Blocks.Add(ReadBlock(child, imageReader, depth + 1));
+            }
+        }
     }
 
     /// <summary>Reads the inline children.</summary>
@@ -730,6 +753,19 @@ internal static partial class RichXamlCodec
     private static bool IsWritable(TextElement element, Func<BitmapSource, string>? imageWriter) =>
         element is not BlockUIContainer container || (imageWriter is not null && container.Child is Image { Source: BitmapSource });
 
+    /// <summary>Writes the image of a block or inline container, which keeps no content without a child.</summary>
+    /// <param name = "node">The XML element of the container.</param>
+    /// <param name = "element">The container.</param>
+    /// <param name = "imageWriter">The image writer.</param>
+    private static void WriteContainerChild(XElement node, TextElement element, Func<BitmapSource, string>? imageWriter)
+    {
+        var child = element is InlineUIContainer inline ? inline.Child : ((BlockUIContainer)element).Child;
+        if (child is not null || element is BlockUIContainer)
+        {
+            node.Add(WriteImage(child, imageWriter));
+        }
+    }
+
     /// <summary>Serializes a typed element.</summary>
     /// <param name = "element">The content element.</param>
     /// <param name = "imageWriter">The image writer.</param>
@@ -737,7 +773,7 @@ internal static partial class RichXamlCodec
     /// <returns>The XML element.</returns>
     private static XElement WriteElement(TextElement element, Func<BitmapSource, string>? imageWriter, bool preserveTextElements)
     {
-        if (element is InlineUIContainer && imageWriter is null)
+        if (element is InlineUIContainer { Child: not null } && imageWriter is null)
         {
             return WriteElement(new Run(" "), null, false);
         }
@@ -761,6 +797,7 @@ internal static partial class RichXamlCodec
             Underline => nameof(Underline),
             Span => nameof(Span),
             InlineUIContainer => nameof(InlineUIContainer),
+            Figure => nameof(Figure),
             _ => throw new NotSupportedException("This document element cannot be serialized."),
         };
         var node = CreateNode(element, name, preserveTextElements);
@@ -782,13 +819,9 @@ internal static partial class RichXamlCodec
                 node.Add(WriteElement(child, imageWriter, preserveTextElements));
             }
         }
-        else if (element is InlineUIContainer container)
+        else if (element is InlineUIContainer or BlockUIContainer)
         {
-            node.Add(WriteImage(container.Child, imageWriter));
-        }
-        else if (element is BlockUIContainer blockContainer)
-        {
-            node.Add(WriteImage(blockContainer.Child, imageWriter));
+            WriteContainerChild(node, element, imageWriter);
         }
         else
         {

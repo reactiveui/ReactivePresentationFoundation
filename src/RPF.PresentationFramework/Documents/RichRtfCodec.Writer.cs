@@ -251,14 +251,61 @@ internal static partial class RichRtfCodec
             return;
         }
 
-        if (inline is InlineUIContainer { Child: Image { Source: BitmapSource bitmap } image })
+        if (!WriteObject(output, inline, context))
+        {
+            throw new NotSupportedException("This inline cannot be represented by RTF.");
+        }
+    }
+
+    /// <summary>Writes a figure, a picture, or an empty inline container, which writes nothing.</summary>
+    /// <param name="output">The RTF output buffer.</param>
+    /// <param name="inline">The inline.</param>
+    /// <param name="context">The writer state.</param>
+    /// <returns>True when the inline is one of these.</returns>
+    private static bool WriteObject(StringBuilder output, Inline inline, WriterContext context)
+    {
+        if (inline is Figure figure)
+        {
+            WriteFigure(output, figure, context);
+        }
+        else if (inline is InlineUIContainer { Child: Image { Source: BitmapSource bitmap } image })
         {
             context.Remaining--;
             WritePicture(output, bitmap, image);
-            return;
+        }
+        else if (inline is not InlineUIContainer { Child: null })
+        {
+            return false;
         }
 
-        throw new NotSupportedException("This inline cannot be represented by RTF.");
+        return true;
+    }
+
+    /// <summary>Writes the paragraphs of a figure as inline text, with a line break between them, as RTF has no anchored blocks.</summary>
+    /// <param name="output">The RTF output buffer.</param>
+    /// <param name="figure">The figure.</param>
+    /// <param name="context">The writer state.</param>
+    private static void WriteFigure(StringBuilder output, Figure figure, WriterContext context)
+    {
+        var first = true;
+        foreach (var block in figure.Blocks)
+        {
+            if (block is not Paragraph paragraph)
+            {
+                continue;
+            }
+
+            if (!first)
+            {
+                WriteLineBreak(output, context);
+            }
+
+            first = false;
+            foreach (var child in paragraph.Inlines)
+            {
+                WriteInline(output, child, context);
+            }
+        }
     }
 
     /// <summary>Writes a physical prefix followed by any retained nested shell.</summary>

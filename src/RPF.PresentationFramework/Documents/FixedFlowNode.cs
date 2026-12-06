@@ -29,6 +29,15 @@ internal sealed class FixedFlowNode(FixedFlowKind kind)
     /// <summary>Gets or sets how many table rows a cell covers.</summary>
     internal int RowSpan { get; set; } = 1;
 
+    /// <summary>Gets or sets the destination of a link element.</summary>
+    internal Uri? NavigateUri { get; set; }
+
+    /// <summary>Gets or sets the automation name of a link element.</summary>
+    internal string? Name { get; set; }
+
+    /// <summary>Gets or sets the automation help text of a link element.</summary>
+    internal string? HelpText { get; set; }
+
     /// <summary>Gets a value indicating whether the element holds text runs itself and not other elements.</summary>
     internal bool IsLeaf => Kind is FixedFlowKind.Paragraph or FixedFlowKind.Image;
 

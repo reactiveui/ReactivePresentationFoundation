@@ -184,6 +184,7 @@ internal static partial class RichHtmlCodec
         nameof(Underline) => "u",
         nameof(Hyperlink) => AnchorTag,
         nameof(LineBreak) => "br",
+        nameof(Figure) => "figure",
         _ => throw new NotSupportedException("Unsupported HTML document element."),
     };
 
@@ -471,29 +472,33 @@ internal static partial class RichHtmlCodec
     private static XElement WriteElement(XElement source)
     {
         var name = source.Name.LocalName;
-        if (name == nameof(Image))
+        return name switch
         {
-            return WriteImageElement(source);
-        }
+            nameof(Image) => WriteImageElement(source),
+            nameof(InlineUIContainer) => source.HasElements ? WriteElement(OnlyElement(source)) : new XElement("span"),
+            nameof(BlockUIContainer) => WriteBlockContainer(source),
+            _ when IsTableOrListElement(name) => WriteTableOrList(source),
+            _ => WriteTextElement(source, name),
+        };
+    }
 
-        if (name == nameof(InlineUIContainer))
-        {
-            return WriteElement(OnlyElement(source));
-        }
+    /// <summary>Wraps the element of a block container in a paragraph.</summary>
+    /// <param name = "source">The block container node.</param>
+    /// <returns>The HTML paragraph.</returns>
+    private static XElement WriteBlockContainer(XElement source)
+    {
+        var paragraph = new XElement(HtmlName(nameof(Paragraph)));
+        paragraph.SetAttributeValue(StyleAttributeName, "white-space:pre-wrap;");
+        paragraph.Add(WriteElement(OnlyElement(source)));
+        return paragraph;
+    }
 
-        if (name == nameof(BlockUIContainer))
-        {
-            var paragraph = new XElement(HtmlName(nameof(Paragraph)));
-            paragraph.SetAttributeValue(StyleAttributeName, "white-space:pre-wrap;");
-            paragraph.Add(WriteElement(OnlyElement(source)));
-            return paragraph;
-        }
-
-        if (IsTableOrListElement(name))
-        {
-            return WriteTableOrList(source);
-        }
-
+    /// <summary>Writes a text element with its attributes as style and its children.</summary>
+    /// <param name = "source">The XAML node.</param>
+    /// <param name = "name">The local name of the node.</param>
+    /// <returns>The HTML element.</returns>
+    private static XElement WriteTextElement(XElement source, string name)
+    {
         var target = new XElement(HtmlName(name));
         var style = new StringBuilder("white-space:pre-wrap;");
         foreach (var attribute in source.Attributes())

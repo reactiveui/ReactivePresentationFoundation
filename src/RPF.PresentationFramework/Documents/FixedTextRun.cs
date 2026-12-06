@@ -13,6 +13,7 @@ namespace System.Windows.Documents;
 /// <param name="Paragraph">The index of the paragraph of the run on its page, in reading order.</param>
 /// <param name="StartIndex">The index in the Unicode string of the element of the first character of the run.</param>
 /// <param name="TrailingSpace">Whether the last character of the text is the space that the flow text adds and not a character of the element.</param>
+/// <param name="NavigateUri">The hyperlink destination of the element, resolved as a link; null when the element is not a link.</param>
 internal sealed record FixedTextRun(
     FixedNode Node,
     UIElement Element,
@@ -21,7 +22,8 @@ internal sealed record FixedTextRun(
     int Line = 0,
     int Paragraph = 0,
     int StartIndex = 0,
-    bool TrailingSpace = false)
+    bool TrailingSpace = false,
+    Uri? NavigateUri = null)
 {
     /// <summary>Gets the glyph run element of the run, or null for an image.</summary>
     internal Glyphs? Glyphs => Element as Glyphs;

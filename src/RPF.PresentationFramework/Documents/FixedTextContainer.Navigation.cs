@@ -31,19 +31,34 @@ internal sealed partial class FixedTextContainer
         var stop = flat.GetStop(from);
         return movement switch
         {
-            FixedTextMovement.NextCharacter => flat.GetPosition(Math.Min(stop + 1, last)),
-            FixedTextMovement.PreviousCharacter => flat.GetPosition(Math.Max(stop - 1, 0)),
-            FixedTextMovement.NextWord => flat.GetPosition(flat.GetStop(NextWordIndex(flat, stop))),
-            FixedTextMovement.PreviousWord => flat.GetPosition(flat.GetStop(PreviousWordIndex(flat, stop))),
-            FixedTextMovement.LineStart => GetLineStart(from),
-            FixedTextMovement.LineEnd => GetLineEnd(from),
-            FixedTextMovement.NextLine => MoveByLine(from, true, flat),
-            FixedTextMovement.PreviousLine => MoveByLine(from, false, flat),
-            FixedTextMovement.NextParagraph => flat.GetPosition(NextParagraphStop(flat, stop)),
-            FixedTextMovement.PreviousParagraph => flat.GetPosition(PreviousParagraphStop(flat, stop)),
+            FixedTextMovement.NextCharacter => flat.GetPosition(StepCaretUnit(flat, stop, 1)),
+            FixedTextMovement.PreviousCharacter => flat.GetPosition(StepCaretUnit(flat, stop, -1)),
             FixedTextMovement.DocumentStart => flat.GetPosition(0),
-            _ => flat.GetPosition(last),
+            FixedTextMovement.DocumentEnd => flat.GetPosition(last),
+            _ => MoveByUnit(from, movement, flat, stop),
         };
+    }
+
+    /// <summary>Gets whether a position is at the edge of a caret unit: a group of characters that map to one rendered glyph, as the caret stops of the glyph run say.</summary>
+    /// <param name="position">The position.</param>
+    /// <returns>True when a caret may stand at the position; false for a position that is not on a run or lies inside a caret unit.</returns>
+    internal bool IsAtCaretUnitBoundary(FixedTextPosition position)
+    {
+        var runs = GetRuns(position.Page);
+        if (!IsOnRun(runs, position))
+        {
+            return false;
+        }
+
+        var run = runs[position.Run];
+        if (run.Glyphs is not { UnicodeString: { } characters } glyphs || position.Offset >= run.GlyphLength)
+        {
+            return true;
+        }
+
+        var index = run.StartIndex + position.Offset;
+        var stops = index < characters.Length ? glyphs.ToGlyphRun()?.CaretStops : null;
+        return stops is null || index >= stops.Count || stops[index];
     }
 
     /// <summary>Gets the word around a position, with the white space that follows it, limited to its paragraph.</summary>
@@ -158,6 +173,48 @@ internal sealed partial class FixedTextContainer
     {
         var start = flat.GetParagraphStart(stop);
         return start < stop || start == 0 ? start : flat.GetParagraphStart(start - 1);
+    }
+
+    /// <summary>Gets whether a position lies on a run, with an offset inside its text.</summary>
+    /// <param name="runs">The runs of the page.</param>
+    /// <param name="position">The position.</param>
+    /// <returns>True when the run exists and the offset is within its text.</returns>
+    private static bool IsOnRun(IReadOnlyList<FixedTextRun> runs, FixedTextPosition position) =>
+        (uint)position.Run < (uint)runs.Count && (uint)position.Offset <= (uint)runs[position.Run].Text.Length;
+
+    /// <summary>Gets the position that a move by word, line or paragraph leads to.</summary>
+    /// <param name="from">The position to move from.</param>
+    /// <param name="movement">The move.</param>
+    /// <param name="flat">The flat text.</param>
+    /// <param name="stop">The stop of the position.</param>
+    /// <returns>The new position.</returns>
+    private FixedTextPosition MoveByUnit(FixedTextPosition from, FixedTextMovement movement, FixedTextFlat flat, int stop) => movement switch
+    {
+        FixedTextMovement.NextWord => flat.GetPosition(flat.GetStop(NextWordIndex(flat, stop))),
+        FixedTextMovement.PreviousWord => flat.GetPosition(flat.GetStop(PreviousWordIndex(flat, stop))),
+        FixedTextMovement.LineStart => GetLineStart(from),
+        FixedTextMovement.LineEnd => GetLineEnd(from),
+        FixedTextMovement.NextLine => MoveByLine(from, true, flat),
+        FixedTextMovement.PreviousLine => MoveByLine(from, false, flat),
+        FixedTextMovement.NextParagraph => flat.GetPosition(NextParagraphStop(flat, stop)),
+        _ => flat.GetPosition(PreviousParagraphStop(flat, stop)),
+    };
+
+    /// <summary>Gets the stop one caret unit away from a stop: the next stop in the direction that is at the edge of a caret unit.</summary>
+    /// <param name="flat">The flat text.</param>
+    /// <param name="stop">The stop to start from.</param>
+    /// <param name="direction">One to move forward, minus one to move back.</param>
+    /// <returns>The stop; the first or last stop when there is none further.</returns>
+    private int StepCaretUnit(FixedTextFlat flat, int stop, int direction)
+    {
+        var last = flat.Count - 1;
+        var next = Math.Clamp(stop + direction, 0, last);
+        while (next > 0 && next < last && !IsAtCaretUnitBoundary(flat.GetPosition(next)))
+        {
+            next += direction;
+        }
+
+        return next;
     }
 
     /// <summary>Gets the start of the line of a position.</summary>

@@ -36,4 +36,7 @@ internal enum FixedFlowKind
 
     /// <summary>An image, which flow content holds in an inline UI container.</summary>
     Image,
+
+    /// <summary>A hyperlink that no text run or image of the page matched: a paragraph that holds an empty hyperlink, at the end of the page.</summary>
+    Link,
 }
