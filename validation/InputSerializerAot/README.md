@@ -2,7 +2,21 @@
 
 This TUnit fixture links the production key, modifier and mouse-action serializers, enums, converters and runtime registry, and references the real `System.Xaml` project. The framework registration generator is disabled for the fixture, so its tests explicitly register the three enum types. They exercise ordinary converters and late custom providers in both conversion directions, including provider removal and culture arguments. `InputSerializerIntegration` separately uses the real framework assemblies with reflection fallback disabled and checks that their generated registrations are sufficient without application registration. It also checks `ParserContext` XML whitespace conversion with default and late custom converters, including culture, invalid input and provider removal; its `RPFReflectionFallbackEnabled` build property permits the same provider test in ordinary reflection mode.
 
-The strict Native AOT publish currently fails with three IL3050 diagnostics from .NET's `EnumConverter` path rooted by enum registration. To execute the native tests while investigating those diagnostics, override the warning-as-error setting for that run; this does not establish a passing strict AOT gate:
+The `EnumProviderRegistrationTests` case also installs a later provider that
+requires and forwards the typed registration callback before serving the `Key`
+converter. It checks conversion in both directions, callback reuse, and normal
+conversion after provider removal. With registered-only lookup enabled, all
+three fixture tests passed on Windows and Fedora 45 using the same Windows-built
+managed .NET 10 assembly. This does not establish a strict Native AOT pass.
+
+On 6 December 2026, a fresh strict Fedora 45 publish with SDK 11.0.100 and
+the .NET 10.0.15 Native AOT compiler failed with four IL3050 diagnostics from
+enum registrations, including the new provider-lifecycle test, and produced no
+verified executable. The retained log is
+`/home/rpf/rpf-enum-provider-strict.log`. The preceding fixture had three such
+diagnostics. To execute the native tests while investigating those diagnostics,
+override the warning-as-error setting for that run; this does not establish a
+passing strict AOT gate:
 
 ```sh
 dotnet publish validation/InputSerializerAot/InputSerializerAot.csproj -c Release -r linux-x64 --self-contained true -p:IlcTreatWarningsAsErrors=false
