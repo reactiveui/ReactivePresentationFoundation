@@ -23,7 +23,7 @@ internal sealed partial class SkiaTextLayout
         foreach (var run in _runs)
         {
             var count = run.Result.Codepoints.Length;
-            var offsets = GetUtf8Offsets(text.AsSpan(run.Start, run.Length));
+            var offsets = Utf8OffsetMap.Create(text.AsSpan(run.Start, run.Length));
             var glyphs = new ushort[count];
             var advances = new double[count];
             var clusters = new int[count];

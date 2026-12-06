@@ -13,6 +13,8 @@ namespace RPF.ThemeSwitch.Benchmarks;
 /// <summary>
 /// Switches the theme mode back and forth, which merges the dictionary that the application built before and names the changed keys, so that elements
 /// that use none of them stay as they are. Without elements the switch measures the lookup of the cached dictionary and the notification alone.
+/// A process allows one application, which belongs to the thread that created it, so run one parameter combination per process: select it with a filter such as
+/// <c>*ThemeModeKeyFilterBenchmarks.Switch(Elements: 1000, References: True)*</c>.
 /// </summary>
 [MemoryDiagnoser]
 public class ThemeModeKeyFilterBenchmarks

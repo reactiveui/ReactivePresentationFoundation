@@ -242,25 +242,6 @@ internal sealed partial class SkiaTextLayout : IDisposable
         }
     }
 
-    /// <summary>Maps native UTF-8 clusters to UTF-16 offsets.</summary>
-    /// <param name="text">The span's text.</param>
-    /// <returns>The offset map.</returns>
-    private static Dictionary<int, int> GetUtf8Offsets(ReadOnlySpan<char> text)
-    {
-        var offsets = new Dictionary<int, int>();
-        var bytes = 0;
-        var characters = 0;
-        foreach (var rune in text.EnumerateRunes())
-        {
-            offsets.Add(bytes, characters);
-            bytes += rune.Utf8SequenceLength;
-            characters += rune.Utf16SequenceLength;
-        }
-
-        offsets.Add(bytes, characters);
-        return offsets;
-    }
-
     /// <summary>Finds the scratch capacity shared by all runs without retaining drawing data during measurement.</summary>
     /// <returns>The largest shaped run's glyph count.</returns>
     private int GetMaximumGlyphCount()

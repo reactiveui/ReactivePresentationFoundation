@@ -174,15 +174,36 @@ internal static partial class ThemeManager
     /// <param name="dictionary">The dictionary.</param>
     private static void CollectKeys(HashSet<object> keys, ResourceDictionary dictionary)
     {
-        foreach (var key in dictionary.Keys)
-        {
-            _ = keys.Add(key);
-        }
+        // One growth of the set covers every dictionary of the tree, instead of one doubling after the other.
+        _ = keys.EnsureCapacity(keys.Count + CountKeys(dictionary));
+        AddKeys(keys, dictionary);
+    }
 
+    /// <summary>Counts the local keys of a dictionary and of its merged dictionaries.</summary>
+    /// <param name="dictionary">The dictionary.</param>
+    /// <returns>The number of keys, counting a key of two dictionaries twice.</returns>
+    private static int CountKeys(ResourceDictionary dictionary)
+    {
+        var count = dictionary.Count;
         var merged = dictionary.MergedDictionaries;
         for (var index = 0; index < merged.Count; index++)
         {
-            CollectKeys(keys, merged[index]);
+            count += CountKeys(merged[index]);
+        }
+
+        return count;
+    }
+
+    /// <summary>Adds the local keys of a dictionary and of its merged dictionaries to a set that has the capacity.</summary>
+    /// <param name="keys">The set.</param>
+    /// <param name="dictionary">The dictionary.</param>
+    private static void AddKeys(HashSet<object> keys, ResourceDictionary dictionary)
+    {
+        dictionary.AddLocalKeysTo(keys);
+        var merged = dictionary.MergedDictionaries;
+        for (var index = 0; index < merged.Count; index++)
+        {
+            AddKeys(keys, merged[index]);
         }
     }
 

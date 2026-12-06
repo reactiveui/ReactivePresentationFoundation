@@ -106,7 +106,7 @@ internal sealed partial class SkiaTextLayout
         var clusters = new List<TextCluster>();
         foreach (var run in _runs)
         {
-            var offsets = GetUtf8Offsets(text.AsSpan(run.Start, run.Length));
+            var offsets = Utf8OffsetMap.Create(text.AsSpan(run.Start, run.Length));
             var positions = new SortedDictionary<int, ClusterBounds>();
             for (var index = 0; index < run.Result.Clusters.Length; index++)
             {
