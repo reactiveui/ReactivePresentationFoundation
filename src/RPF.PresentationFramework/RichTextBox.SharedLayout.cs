@@ -22,6 +22,9 @@ public partial class RichTextBox
     /// <summary>Stores the column views that show the layout of this text box, which are not kept alive by it.</summary>
     private List<WeakReference<RichTextBox>>? _layoutViews;
 
+    /// <summary>Stores whether this text box lays out its own copy of a document for one column of a page and takes the elements of the block containers in its band.</summary>
+    private bool _isPageColumn;
+
     /// <summary>Stores the top of the vertical band of the document that is drawn.</summary>
     private double _renderBandTop = double.NegativeInfinity;
 
@@ -61,6 +64,18 @@ public partial class RichTextBox
 
     /// <summary>Gets the text box that edits and selects the document this text box shows: the text box that owns the layout of a column view, otherwise this text box.</summary>
     internal RichTextBox SelectionHost => _layoutSource ?? this;
+
+    /// <summary>Gets a value indicating whether the text box shows a band of a page: it takes the elements of the block containers that lie in its band.</summary>
+    private bool ShowsPageElements => _layoutSource is not null || _isPageColumn;
+
+    /// <summary>Makes the text box the column of a page that lays out its own copy of the document: it shows the elements of the block containers in a band.</summary>
+    /// <param name="top">The top of the band.</param>
+    /// <param name="bottom">The bottom of the band.</param>
+    internal void SetPageColumnBand(double top, double bottom)
+    {
+        _isPageColumn = true;
+        SetRenderBand(top, bottom);
+    }
 
     /// <summary>Limits what the text box draws to a vertical band of the document, in the coordinates the document is laid out in.</summary>
     /// <param name="top">The top of the band.</param>
@@ -127,7 +142,7 @@ public partial class RichTextBox
     /// <returns>Whether the text box shows the line.</returns>
     private bool ShowsLine(double y, double height)
     {
-        if (_layoutSource is null)
+        if (!ShowsPageElements)
         {
             return true;
         }

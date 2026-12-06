@@ -147,6 +147,7 @@ internal sealed partial class FlowDocumentPaginator
         {
             var own = CreateDocumentHost(_document);
             own.PageContext = GetPageContext();
+            own.SetPageColumnBand(slab.Top, slab.Bottom);
             return own;
         }
 

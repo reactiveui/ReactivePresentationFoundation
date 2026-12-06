@@ -96,6 +96,12 @@ public partial class RichTextBox
     {
         if (block is BlockUIContainer { Child: { } child })
         {
+            if (_isPageColumn)
+            {
+                // A page column holds stand-ins; it takes the elements of the containers in its band when it is measured.
+                return;
+            }
+
             current.Add(child);
             if (!_inlineChildren.Contains(child))
             {

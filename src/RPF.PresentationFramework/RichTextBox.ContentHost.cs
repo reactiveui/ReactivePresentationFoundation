@@ -47,7 +47,7 @@ public partial class RichTextBox
         InvalidateRichLayout();
         SynchronizeInlineChildren();
         var layout = ResolveScrollLayout(availableSize, false);
-        if (_layoutSource is not null)
+        if (ShowsPageElements)
         {
             SynchronizePageElements(layout);
         }
@@ -293,6 +293,12 @@ public partial class RichTextBox
             }
         }
 
+        if (_isPageColumn)
+        {
+            ArrangePageElements();
+            return;
+        }
+
         ArrangeBlockContainers(layout.Root);
     }
 
@@ -310,10 +316,16 @@ public partial class RichTextBox
     /// <param name="layout">The layout to draw.</param>
     /// <param name="isCurrent">The source authority check.</param>
     /// <returns>Whether the captured source remains current.</returns>
-    private bool DrawEmbeddedContent(DrawingContext drawingContext, RichLayout layout, Func<bool> isCurrent) =>
-        _layoutSource is not null
-            ? DrawPageElements(drawingContext, isCurrent)
-            : DrawEmbeddedVisuals(drawingContext, layout.Glyphs, isCurrent) && DrawBlockContainers(drawingContext, layout.Root, isCurrent);
+    private bool DrawEmbeddedContent(DrawingContext drawingContext, RichLayout layout, Func<bool> isCurrent)
+    {
+        if (_layoutSource is not null)
+        {
+            return DrawPageElements(drawingContext, isCurrent);
+        }
+
+        return DrawEmbeddedVisuals(drawingContext, layout.Glyphs, isCurrent)
+            && (_isPageColumn ? DrawPageElements(drawingContext, isCurrent) : DrawBlockContainers(drawingContext, layout.Root, isCurrent));
+    }
 
     /// <summary>Draws the text, the selection, the embedded visuals and the carets of the document, clipped to the viewport.</summary>
     /// <param name="drawingContext">The drawing context.</param>

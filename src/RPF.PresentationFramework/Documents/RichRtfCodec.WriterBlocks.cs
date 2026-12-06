@@ -148,6 +148,12 @@ internal static partial class RichRtfCodec
             return;
         }
 
+        if (block is BlockUIContainer)
+        {
+            // RTF has no block level element: a container with an element that is not an image has no text to write.
+            return;
+        }
+
         throw new NotSupportedException("This block cannot be represented by RTF.");
     }
 

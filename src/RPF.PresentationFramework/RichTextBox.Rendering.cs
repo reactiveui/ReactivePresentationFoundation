@@ -486,6 +486,12 @@ public partial class RichTextBox
         var current = new List<UIElement>();
         foreach (var segment in Document.GetSegments())
         {
+            if (segment.Element is Documents.AnchoredBlock anchored)
+            {
+                AttachBlockContainers(anchored.Blocks, current);
+                continue;
+            }
+
             if (segment.Element is not Documents.InlineUIContainer { Child: { } child })
             {
                 continue;
@@ -500,13 +506,23 @@ public partial class RichTextBox
         }
 
         AttachBlockContainers(Document.Blocks, current);
+        DetachObsoleteInlineChildren(current);
+    }
+
+    /// <summary>Detaches the embedded visuals that the document no longer holds; the elements of a page column are kept, as the column synchronizes them itself.</summary>
+    /// <param name="current">The elements that the document holds.</param>
+    private void DetachObsoleteInlineChildren(List<UIElement> current)
+    {
         for (var index = _inlineChildren.Count - 1; index >= 0; index--)
         {
-            if (!current.Contains(_inlineChildren[index]))
+            var child = _inlineChildren[index];
+            if (current.Contains(child) || (_isPageColumn && _pageElements is { } kept && ContainsPageElement(kept, child)))
             {
-                DetachInlineVisual(_inlineChildren[index]);
-                _inlineChildren.RemoveAt(index);
+                continue;
             }
+
+            DetachInlineVisual(child);
+            _inlineChildren.RemoveAt(index);
         }
     }
 }

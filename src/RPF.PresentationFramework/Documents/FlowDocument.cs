@@ -511,6 +511,12 @@ public partial class FlowDocument : TextElement
             return insertedLength;
         }
 
+        var merged = TryMergeFragment(start, length, fragment, insertedLength);
+        if (merged >= 0)
+        {
+            return merged;
+        }
+
         var fragments = new List<DocumentFragment>();
         var destinationSegments = GetSegments();
         AddFragments(destinationSegments, 0, start, fragments, retainEmbedded: true);
@@ -591,12 +597,12 @@ public partial class FlowDocument : TextElement
         physicalClone.AttachClonedPhysicalChild((Run)CloneInline(physicalChild, effectiveFormatting: effectiveFormatting, cloneEmbedded: cloneEmbedded));
     }
 
-    /// <summary>Finds list structure in a document subtree.</summary>
+    /// <summary>Finds block structure that the plain paragraphs of a copy cannot hold in a document subtree: a list, a table or a block container.</summary>
     /// <param name="element">The subtree root.</param>
-    /// <returns>Whether the subtree contains a list.</returns>
+    /// <returns>Whether the subtree contains such a block.</returns>
     private static bool HasListContent(TextElement element)
     {
-        if (element is List or Table)
+        if (element is List or Table or BlockUIContainer)
         {
             return true;
         }

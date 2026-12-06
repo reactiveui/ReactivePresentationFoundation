@@ -481,6 +481,14 @@ internal static partial class RichHtmlCodec
             return WriteElement(OnlyElement(source));
         }
 
+        if (name == nameof(BlockUIContainer))
+        {
+            var paragraph = new XElement(HtmlName(nameof(Paragraph)));
+            paragraph.SetAttributeValue(StyleAttributeName, "white-space:pre-wrap;");
+            paragraph.Add(WriteElement(OnlyElement(source)));
+            return paragraph;
+        }
+
         if (IsTableOrListElement(name))
         {
             return WriteTableOrList(source);

@@ -128,7 +128,7 @@ public partial class FlowDocument
     /// <returns>The fragment, or null when the range crosses no list and no table.</returns>
     private FlowDocument? ExtractStructuredRange(int start, int length)
     {
-        var blocks = UnwrapCommonAncestor(new RangeExtraction(start, start + length).ExtractBlocks(Blocks));
+        var blocks = UnwrapCommonAncestor(new RangeExtraction(start, start + length, PlainText.Length).ExtractBlocks(Blocks));
         var structured = false;
         foreach (var block in blocks)
         {
@@ -163,16 +163,21 @@ public partial class FlowDocument
         /// <summary>The offset after the range.</summary>
         private readonly int _end;
 
+        /// <summary>The length of the text of the document.</summary>
+        private readonly int _total;
+
         /// <summary>The offset of the next paragraph in the document.</summary>
         private int _offset;
 
         /// <summary>Initializes a new instance of the <see cref="RangeExtraction"/> class.</summary>
         /// <param name="start">The first offset of the range.</param>
         /// <param name="end">The offset after the range.</param>
-        internal RangeExtraction(int start, int end)
+        /// <param name="total">The length of the text of the document.</param>
+        internal RangeExtraction(int start, int end, int total)
         {
             _start = start;
             _end = end;
+            _total = total;
         }
 
         /// <summary>Copies the blocks of a collection that the range touches.</summary>
@@ -183,7 +188,7 @@ public partial class FlowDocument
             var result = new List<Block>();
             foreach (var block in source)
             {
-                if (_offset >= _end)
+                if (_offset >= _end && block is not BlockUIContainer)
                 {
                     break;
                 }
@@ -215,6 +220,27 @@ public partial class FlowDocument
             {
                 AppendTable(table, result);
             }
+            else if (block is BlockUIContainer container)
+            {
+                AppendContainer(container, result);
+            }
+        }
+
+        /// <summary>Copies a block container when the range contains its place: the range starts before it and ends after it, or reaches the start or end of the document there.</summary>
+        /// <param name="container">The block container.</param>
+        /// <param name="result">Receives the copy, which holds the same element.</param>
+        private void AppendContainer(BlockUIContainer container, List<Block> result)
+        {
+            var startsBefore = _start < _offset || (_start == 0 && _offset == 0);
+            var endsAfter = _offset < _end || (_end == _total && _offset == _total);
+            if (!startsBefore || !endsAfter)
+            {
+                return;
+            }
+
+            var copy = new BlockUIContainer(container.Child);
+            CopyBlockShell(container, copy);
+            result.Add(copy);
         }
 
         /// <summary>Copies the part of a paragraph that the range selects.</summary>

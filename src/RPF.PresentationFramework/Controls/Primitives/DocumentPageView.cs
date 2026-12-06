@@ -43,6 +43,9 @@ public class DocumentPageView : FrameworkElement, IServiceProvider, IDisposable
     /// <summary>Stores whether the view has been disposed.</summary>
     private bool _isDisposed;
 
+    /// <summary>Stores whether the first page of the view was requested from the paginator and has not arrived.</summary>
+    private bool _requestPending;
+
     /// <summary>Stores the zoom of the page, which scales the page and divides the room that reflowing content gets.</summary>
     private double _pageZoom = 1;
 
@@ -69,6 +72,7 @@ public class DocumentPageView : FrameworkElement, IServiceProvider, IDisposable
                 return;
             }
 
+            CancelPendingRequest();
             if (_paginator is not null)
             {
                 _paginator.PagesChanged -= OnPagesChanged;
@@ -96,6 +100,12 @@ public class DocumentPageView : FrameworkElement, IServiceProvider, IDisposable
     /// <summary>Gets or sets the directions in which the page may be stretched.</summary>
     public StretchDirection StretchDirection { get => (StretchDirection)GetValue(StretchDirectionProperty)!; set => SetValue(StretchDirectionProperty, value); }
 
+    /// <summary>
+    /// Gets or sets a value indicating whether the first page of a flow document is requested from the paginator and delivered by the dispatcher, as WPF does, while a dispatcher frame runs.
+    /// Without a running frame nothing would deliver the page, so the page is made by the measure.
+    /// </summary>
+    internal bool UseAsynchronousGetPage { get; set; } = true;
+
     /// <summary>Gets a value indicating whether the view has been disposed.</summary>
     protected bool IsDisposed => _isDisposed;
 
@@ -104,6 +114,9 @@ public class DocumentPageView : FrameworkElement, IServiceProvider, IDisposable
 
     /// <summary>Gets a value indicating whether the paginator lays a flow document out for the room the view has.</summary>
     private bool IsReflowingContent => _paginator?.Source is FlowDocument;
+
+    /// <summary>Gets a value indicating whether the first page is requested asynchronously: the paginator is that of a flow document and a dispatcher frame runs to deliver the page.</summary>
+    private bool RequestsPageAsynchronously => UseAsynchronousGetPage && _paginator is FlowDocumentPaginator && Dispatcher.FrameDepth > 0;
 
     /// <inheritdoc/>
     void IDisposable.Dispose()
@@ -211,6 +224,11 @@ public class DocumentPageView : FrameworkElement, IServiceProvider, IDisposable
     /// <inheritdoc/>
     protected override AutomationPeer? OnCreateAutomationPeer() => new DocumentPageViewAutomationPeer(this);
 
+    /// <summary>Checks whether a page that a paginator produced can be shown.</summary>
+    /// <param name="page">The page.</param>
+    /// <returns>Whether the page is neither null nor <see cref="DocumentPage.Missing"/>.</returns>
+    private static bool IsShowable(DocumentPage? page) => page is not null && page != DocumentPage.Missing;
+
     /// <summary>Raises <see cref="PageConnected"/>.</summary>
     /// <param name="e">The event data.</param>
     private void OnPageConnected(EventArgs e) => PageConnected?.Invoke(this, e);
@@ -222,6 +240,7 @@ public class DocumentPageView : FrameworkElement, IServiceProvider, IDisposable
     /// <summary>Replaces the displayed page after the page number changed.</summary>
     private void OnPageNumberChanged()
     {
+        CancelPendingRequest();
         DisconnectPage();
         InvalidateMeasure();
     }
@@ -343,25 +362,60 @@ public class DocumentPageView : FrameworkElement, IServiceProvider, IDisposable
     /// <param name="e">The completion data.</param>
     private void OnGetPageCompleted(object sender, GetPageCompletedEventArgs e)
     {
-        if (!ReferenceEquals(e.UserState, this) || e.Cancelled || e.Error is not null || _isDisposed)
+        if (!ReferenceEquals(e.UserState, this))
+        {
+            return;
+        }
+
+        _requestPending = false;
+        if (e.Cancelled || e.Error is not null)
         {
             return;
         }
 
         var page = e.DocumentPage;
-        DisconnectPage();
-        if (page is not null && page != DocumentPage.Missing)
+        var hasPage = IsShowable(page);
+        if (IsOutdated(e))
         {
-            AttachPage(page);
+            page?.Dispose();
+            return;
+        }
+
+        if (!hasPage && _page is null)
+        {
+            return;
+        }
+
+        DisconnectPage();
+        if (hasPage)
+        {
+            AttachPage(page!);
         }
 
         InvalidateMeasure();
     }
 
+    /// <summary>Checks whether a completed request no longer applies: the view is gone or the request asked for another page number.</summary>
+    /// <param name="e">The completion data.</param>
+    /// <returns>Whether the page is not wanted.</returns>
+    private bool IsOutdated(GetPageCompletedEventArgs e) => _isDisposed || e.PageNumber != PageNumber;
+
+    /// <summary>Cancels the request for the first page, which is no longer wanted.</summary>
+    private void CancelPendingRequest()
+    {
+        if (!_requestPending)
+        {
+            return;
+        }
+
+        _requestPending = false;
+        _paginator?.CancelAsync(this);
+    }
+
     /// <summary>Requests the page for the current page number from the paginator.</summary>
     private void ConnectPage()
     {
-        if (_page is not null || _isDisposed || _paginator is null)
+        if (_page is not null || _isDisposed || _paginator is null || _requestPending)
         {
             return;
         }
@@ -369,6 +423,13 @@ public class DocumentPageView : FrameworkElement, IServiceProvider, IDisposable
         var number = PageNumber;
         if (number >= _paginator.PageCount)
         {
+            return;
+        }
+
+        if (RequestsPageAsynchronously)
+        {
+            _requestPending = true;
+            _paginator.GetPageAsync(number, this);
             return;
         }
 

@@ -167,6 +167,18 @@ internal static partial class RichXamlCodec
         }
 
         WriteFormatting(root, document);
+        WriteRootChildren(root, document, inlineFragment, imageWriter, preserveTextElements);
+        return root;
+    }
+
+    /// <summary>Writes the blocks of a fragment, or the inlines of its only paragraph when the fragment is part of a paragraph, under the root.</summary>
+    /// <param name="root">The root element.</param>
+    /// <param name="document">The fragment.</param>
+    /// <param name="inlineFragment">Whether the fragment is part of a paragraph.</param>
+    /// <param name="imageWriter">The optional image writer.</param>
+    /// <param name="preserveTextElements">Whether to preserve custom element names.</param>
+    private static void WriteRootChildren(XElement root, FlowDocument document, bool inlineFragment, Func<BitmapSource, string>? imageWriter, bool preserveTextElements)
+    {
         foreach (var block in document.Blocks)
         {
             if (inlineFragment && block is Paragraph paragraph)
@@ -176,13 +188,11 @@ internal static partial class RichXamlCodec
                     root.Add(WriteElement(inline, imageWriter, preserveTextElements));
                 }
             }
-            else
+            else if (IsWritable(block, imageWriter))
             {
                 root.Add(WriteElement(block, imageWriter, preserveTextElements));
             }
         }
-
-        return root;
     }
 
     /// <summary>Rejects foreign namespaces and excessive nesting.</summary>
@@ -276,6 +286,10 @@ internal static partial class RichXamlCodec
         else if (node.Name.LocalName == nameof(Table))
         {
             block = ReadTable(node, imageReader, depth);
+        }
+        else if (node.Name.LocalName == nameof(BlockUIContainer))
+        {
+            block = new BlockUIContainer(ReadImageChild(node, imageReader));
         }
         else
         {
@@ -455,14 +469,20 @@ internal static partial class RichXamlCodec
     /// <param name = "node">The inline container.</param>
     /// <param name = "imageReader">The image reader.</param>
     /// <returns>The image container.</returns>
-    private static InlineUIContainer ReadImage(XElement node, Func<string, BitmapSource>? imageReader)
+    private static InlineUIContainer ReadImage(XElement node, Func<string, BitmapSource>? imageReader) => new(ReadImageChild(node, imageReader));
+
+    /// <summary>Reads the packaged image that an inline or block container holds.</summary>
+    /// <param name = "node">The container element.</param>
+    /// <param name = "imageReader">The image reader.</param>
+    /// <returns>The image.</returns>
+    private static Image ReadImageChild(XElement node, Func<string, BitmapSource>? imageReader)
     {
         var child = SingleChild(node);
         CheckElement(child, 0);
         var source = ReadImageSource(child);
         if (child.Name.LocalName != nameof(Image) || imageReader is null || source is null)
         {
-            throw new NotSupportedException("Only packaged bitmap images are supported in inline containers.");
+            throw new NotSupportedException("Only packaged bitmap images are supported in containers.");
         }
 
         Image image = new()
@@ -479,7 +499,7 @@ internal static partial class RichXamlCodec
             image.Height = double.Parse(height.Value, CultureInfo.InvariantCulture);
         }
 
-        return new(image);
+        return image;
     }
 
     /// <summary>Reads a bitmap source URI without creating XAML objects.</summary>
@@ -696,9 +716,19 @@ internal static partial class RichXamlCodec
 
         foreach (var child in element.Children)
         {
-            node.Add(WriteElement(child, imageWriter, preserveTextElements));
+            if (IsWritable(child, imageWriter))
+            {
+                node.Add(WriteElement(child, imageWriter, preserveTextElements));
+            }
         }
     }
+
+    /// <summary>Checks whether an element has a XAML representation: a block container has one only when it holds a bitmap image that the package can store.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="imageWriter">The package image writer, or null when images cannot be written.</param>
+    /// <returns>Whether the element is written.</returns>
+    private static bool IsWritable(TextElement element, Func<BitmapSource, string>? imageWriter) =>
+        element is not BlockUIContainer container || (imageWriter is not null && container.Child is Image { Source: BitmapSource });
 
     /// <summary>Serializes a typed element.</summary>
     /// <param name = "element">The content element.</param>
@@ -716,6 +746,7 @@ internal static partial class RichXamlCodec
         {
             Section => nameof(Section),
             Paragraph => nameof(Paragraph),
+            BlockUIContainer => nameof(BlockUIContainer),
             List => nameof(List),
             ListItem => nameof(ListItem),
             Table => nameof(Table),
@@ -753,7 +784,11 @@ internal static partial class RichXamlCodec
         }
         else if (element is InlineUIContainer container)
         {
-            node.Add(WriteImage(container, imageWriter));
+            node.Add(WriteImage(container.Child, imageWriter));
+        }
+        else if (element is BlockUIContainer blockContainer)
+        {
+            node.Add(WriteImage(blockContainer.Child, imageWriter));
         }
         else
         {
@@ -878,13 +913,13 @@ internal static partial class RichXamlCodec
         node.SetAttributeValue(nameof(TextDecorations), string.Join(',', locations));
     }
 
-    /// <summary>Writes an inline image into a package-local bitmap element.</summary>
-    /// <param name = "container">The inline container.</param>
+    /// <summary>Writes an image of an inline or block container into a package-local bitmap element.</summary>
+    /// <param name = "child">The element of the container.</param>
     /// <param name = "imageWriter">The package image writer.</param>
     /// <returns>The serialized image element.</returns>
-    private static XElement WriteImage(InlineUIContainer container, Func<BitmapSource, string>? imageWriter)
+    private static XElement WriteImage(UIElement? child, Func<BitmapSource, string>? imageWriter)
     {
-        if (container.Child is not Image { Source: BitmapSource bitmap } image || imageWriter is null)
+        if (child is not Image { Source: BitmapSource bitmap } image || imageWriter is null)
         {
             throw new NotSupportedException("Only bitmap images can be packaged.");
         }

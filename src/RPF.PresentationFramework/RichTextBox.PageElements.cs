@@ -16,7 +16,7 @@ public partial class RichTextBox
     /// <summary>Gives up every element of the page that the view shows, so that the page that is shown next, or the owner of the element, can take it.</summary>
     internal void ReleasePageElements()
     {
-        if (_layoutSource is null)
+        if (!ShowsPageElements)
         {
             return;
         }
@@ -71,6 +71,7 @@ public partial class RichTextBox
     /// <param name="layout">The layout the column shows.</param>
     private void SynchronizePageElements(RichLayout layout)
     {
+        var before = _pageElements;
         var current = CollectPageElements(layout);
         _pageElements = current;
         for (var index = 0; index < current.Count; index++)
@@ -90,12 +91,17 @@ public partial class RichTextBox
             _inlineChildren.Add(element);
         }
 
-        for (var index = _inlineChildren.Count - 1; index >= 0; index--)
+        if (before is null)
         {
-            if (!ContainsPageElement(current, _inlineChildren[index]))
+            return;
+        }
+
+        for (var index = 0; index < before.Count; index++)
+        {
+            var element = before[index].Element;
+            if (!ContainsPageElement(current, element) && _inlineChildren.Remove(element))
             {
-                DetachInlineVisual(_inlineChildren[index]);
-                _inlineChildren.RemoveAt(index);
+                DetachInlineVisual(element);
             }
         }
     }
