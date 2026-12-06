@@ -182,7 +182,7 @@ internal static partial class FlowPaginationPlanner
     /// <param name="slabs">The bands, to which the bands are added.</param>
     /// <param name="unitRanges">The text of the units of each band, to which an empty range is added for every new band.</param>
     /// <param name="height">The height of a column.</param>
-    private static void AddTrailingBands(FlowPaginationModel model, List<FlowSlab> slabs, List<(int Start, int End)> unitRanges, double height)
+    private static void AddTrailingBands(FlowPaginationModel model, List<FlowSlab> slabs, List<BandText> unitRanges, double height)
     {
         while (slabs.Count != 0)
         {
@@ -237,7 +237,7 @@ internal static partial class FlowPaginationPlanner
     /// <param name="model">The laid out document.</param>
     /// <param name="slabs">The bands, which receive their holes.</param>
     /// <param name="unitRanges">The text of the units of each band.</param>
-    private static void AssignHoles(FlowPaginationModel model, List<FlowSlab> slabs, List<(int Start, int End)> unitRanges)
+    private static void AssignHoles(FlowPaginationModel model, List<FlowSlab> slabs, List<BandText> unitRanges)
     {
         if (!HasOverlappingRanges(slabs))
         {
@@ -252,6 +252,7 @@ internal static partial class FlowPaginationPlanner
             {
                 shown[band].Add(unitRanges[band].Start);
                 shown[band].Add(unitRanges[band].End);
+                RemoveLines(shown[band], unitRanges[band].Outside);
             }
         }
 
@@ -373,6 +374,17 @@ internal static partial class FlowPaginationPlanner
                 ranges.Add(end);
                 ranges.Add(to);
             }
+        }
+    }
+
+    /// <summary>Takes the text of the lines that another band shows out of the ranges that a band shows.</summary>
+    /// <param name="ranges">The pairs of the first offset and the offset after it.</param>
+    /// <param name="outside">Pairs of the first offset and the offset after the text to remove, or null.</param>
+    private static void RemoveLines(List<int> ranges, int[]? outside)
+    {
+        for (var index = 0; outside is not null && index + 1 < outside.Length; index += FlowObstacle.RangeStride)
+        {
+            RemoveRange(ranges, outside[index], outside[index + 1]);
         }
     }
 

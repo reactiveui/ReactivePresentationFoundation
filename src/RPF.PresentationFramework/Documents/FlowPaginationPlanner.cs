@@ -26,7 +26,7 @@ internal static partial class FlowPaginationPlanner
     {
         var units = model.Units;
         var slabs = new List<FlowSlab>();
-        var unitRanges = new List<(int Start, int End)>();
+        var unitRanges = new List<BandText>();
         var first = 0;
         while (first < units.Count)
         {
@@ -35,14 +35,14 @@ internal static partial class FlowPaginationPlanner
             if (end == first + 1 && TrySplitUnit(units[first], top, height, out var split))
             {
                 slabs.Add(new(top, split.At, units[first].TextStart, split.FirstEnd, FlowBreakKind.None));
-                unitRanges.Add((units[first].TextStart, split.FirstEnd));
+                unitRanges.Add(new(units[first].TextStart, split.FirstEnd, GetLinesOutside(units[first], top, split.At)));
                 units[first].Top = split.At;
                 units[first].TextStart = split.RestStart;
                 continue;
             }
 
             slabs.Add(CreateBand(model, first, end, top, height, forced));
-            unitRanges.Add((units[first].TextStart, units[end - 1].TextEnd));
+            unitRanges.Add(new(units[first].TextStart, units[end - 1].TextEnd, GetLinesOutside(units[first], top, double.PositiveInfinity)));
             first = end;
         }
 
@@ -255,6 +255,42 @@ internal static partial class FlowPaginationPlanner
         return new(at, firstEnd, restStart);
     }
 
+    /// <summary>Collects the text of the lines of a unit that another band shows: the lines that end above a coordinate or start below another.</summary>
+    /// <param name="unit">The unit.</param>
+    /// <param name="top">The top of the part of the unit that the band shows.</param>
+    /// <param name="bottom">The bottom of the part of the unit that the band shows.</param>
+    /// <returns>Pairs of the first offset and the offset after the text, or null when the unit has no lines inside or the band shows all of them.</returns>
+    private static int[]? GetLinesOutside(FlowPaginationUnit unit, double top, double bottom)
+    {
+        if (unit.InnerLines is not { } lines)
+        {
+            return null;
+        }
+
+        List<int>? ranges = null;
+        for (var index = 0; index < lines.Length; index += LineStride)
+        {
+            if (lines[index + 1] > top + Tolerance && lines[index] < bottom - Tolerance)
+            {
+                continue;
+            }
+
+            ranges ??= [];
+            var start = (int)lines[index + LineStartOffset];
+            var end = (int)lines[index + LineEndOffset];
+            if (ranges.Count > 0 && ranges[^1] == start)
+            {
+                ranges[^1] = end;
+                continue;
+            }
+
+            ranges.Add(start);
+            ranges.Add(end);
+        }
+
+        return ranges?.ToArray();
+    }
+
     /// <summary>Checks whether a coordinate falls inside one of the lines.</summary>
     /// <param name="lines">The top, bottom and text range of every line, as groups of four.</param>
     /// <param name="y">The coordinate.</param>
@@ -271,6 +307,12 @@ internal static partial class FlowPaginationPlanner
 
         return false;
     }
+
+    /// <summary>The text that a band shows of its units.</summary>
+    /// <param name="Start">The first UTF-16 offset.</param>
+    /// <param name="End">The UTF-16 offset after the text.</param>
+    /// <param name="Outside">Pairs of the first offset and the offset after text inside the range that another band shows (the lines of a table row that the page break cuts away), or null.</param>
+    private readonly record struct BandText(int Start, int End, int[]? Outside);
 
     /// <summary>Where a unit that is taller than a column is cut.</summary>
     /// <param name="At">The coordinate of the cut.</param>

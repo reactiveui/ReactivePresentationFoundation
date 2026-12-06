@@ -17,44 +17,6 @@ public partial class RichTextBox
         /// <summary>The marker that the next paragraph places on its first line, or null.</summary>
         private PendingMarker? _pendingMarker;
 
-        /// <summary>Lays out the items of a list.</summary>
-        /// <param name="list">The list.</param>
-        /// <param name="box">The box of the list.</param>
-        /// <param name="x">The left edge of the content of the list.</param>
-        /// <param name="width">The width of the content of the list.</param>
-        /// <param name="y">The bottom of the content so far.</param>
-        /// <param name="pending">The pending bottom margin.</param>
-        private void LayoutListItems(List list, FlowBlockBox box, double x, double width, ref double y, ref double pending)
-        {
-            FlushMarker(x, y + pending);
-            var number = list.StartIndex;
-            foreach (var item in list.ListItems)
-            {
-                if (_cancelled)
-                {
-                    return;
-                }
-
-                var waiting = new PendingMarker(list, number);
-                _pendingMarker = waiting;
-                LayoutContainer(item, box, x, width, ref y, ref pending);
-                if (_pendingMarker is not null && box.Children.Count > 0)
-                {
-                    var itemBox = box.Children[^1];
-                    var content = itemBox.ContentBounds;
-                    FlushMarker(content.X, content.Y);
-                }
-
-                if (box.Children.Count > 0)
-                {
-                    box.Children[^1].Marker = waiting.Placed;
-                }
-
-                _pendingMarker = null;
-                number++;
-            }
-        }
-
         /// <summary>Places the marker of a list item on the first line of the paragraph that was laid out first in the item.</summary>
         /// <param name="builder">The line layout of the paragraph.</param>
         /// <param name="paragraph">The paragraph.</param>
