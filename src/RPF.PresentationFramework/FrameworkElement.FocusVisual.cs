@@ -29,6 +29,7 @@ public partial class FrameworkElement : RPF.Presentation.IFocusVisualProvider
         EventManager.RegisterClassHandler(typeof(FrameworkElement), ToolTipOpeningEvent, new ToolTipEventHandler(static (sender, e) => ((FrameworkElement)sender).OnToolTipOpening(e)));
         EventManager.RegisterClassHandler(typeof(FrameworkElement), ToolTipClosingEvent, new ToolTipEventHandler(static (sender, e) => ((FrameworkElement)sender).OnToolTipClosing(e)));
         KeyboardNavigation.RegisterClassHandlers(typeof(FrameworkElement));
+        KeyboardNavigation.RegisterClassHandlers(typeof(UIElement3D));
         AllowDropProperty.OverrideMetadata(typeof(FrameworkElement), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
         StylusPropertyInheritance.AddOwner(typeof(FrameworkElement));
         FocusVisualStyleProperty = DependencyProperty.Register(

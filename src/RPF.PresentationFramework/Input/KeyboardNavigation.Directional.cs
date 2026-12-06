@@ -47,6 +47,11 @@ public sealed partial class KeyboardNavigation
             return GetContentRectangle(content);
         }
 
+        if (element is UIElement3D element3D)
+        {
+            return GetSceneRectangle(element3D);
+        }
+
         if (element is not UIElement uiElement)
         {
             return Rect.Empty;
@@ -216,19 +221,19 @@ public sealed partial class KeyboardNavigation
     /// <summary>Gets the nearest ancestor that takes part in the navigation: a visible element.</summary>
     /// <param name="element">The element.</param>
     /// <returns>The ancestor, or null.</returns>
-    private static Visual? GetParent(DependencyObject element)
+    private static DependencyObject? GetParent(DependencyObject element)
     {
         if (element is ContentElement content)
         {
             return FindContentHost(content) as Visual;
         }
 
-        if (element is not Visual visual)
+        if (element is not (Visual or Visual3D))
         {
             return null;
         }
 
-        for (var parent = visual.InputParentVisual; parent is not null; parent = parent.InputParentVisual)
+        for (var parent = GetNavigationParent(element); parent is not null; parent = GetNavigationParent(parent))
         {
             if (IsInNavigationTree(parent))
             {
@@ -242,7 +247,7 @@ public sealed partial class KeyboardNavigation
     /// <summary>Tells whether a visual takes part in the navigation: a visible element.</summary>
     /// <param name="visual">The visual.</param>
     /// <returns>Whether the visual takes part.</returns>
-    private static bool IsInNavigationTree(Visual visual) => visual is UIElement { Visibility: Visibility.Visible };
+    private static bool IsInNavigationTree(DependencyObject visual) => visual is UIElement { Visibility: Visibility.Visible } or UIElement3D { Visibility: Visibility.Visible };
 
     /// <summary>Gets the nearest ancestor of an element that is a group for one navigation-mode property, or the root.</summary>
     /// <param name="element">The element.</param>
@@ -271,28 +276,25 @@ public sealed partial class KeyboardNavigation
     /// <param name="parent">The visual whose children are walked.</param>
     /// <param name="property">The navigation-mode property that defines the groups.</param>
     /// <param name="result">The collected elements.</param>
-    private static void CollectNavigationTree(Visual parent, DependencyProperty property, List<DependencyObject> result)
+    private static void CollectNavigationTree(DependencyObject parent, DependencyProperty property, List<DependencyObject> result)
     {
-        CollectContentElements(parent, result);
-        foreach (var child in parent.VisualChildren)
+        if (parent is Visual visual)
         {
-            CollectNavigationChild(child, property, result);
-        }
-
-        if (parent is Viewport3DVisual viewport && viewport.GetHostedVisuals() is { } hosted)
-        {
-            foreach (var root in hosted)
+            CollectContentElements(visual, result);
+            foreach (var child in visual.VisualChildren)
             {
-                CollectNavigationChild(root, property, result);
+                CollectNavigationChild(child, property, result);
             }
         }
+
+        CollectNavigationSceneChildren(parent, property, result);
     }
 
     /// <summary>Collects one child of a visual for the walk: an element is a stop that is entered only when it continues the group, other visuals are walked through.</summary>
     /// <param name="child">The visual child, or the root of a visual that a surface hosts.</param>
     /// <param name="property">The navigation-mode property that defines the groups.</param>
     /// <param name="result">The collected elements.</param>
-    private static void CollectNavigationChild(Visual child, DependencyProperty property, List<DependencyObject> result)
+    private static void CollectNavigationChild(DependencyObject child, DependencyProperty property, List<DependencyObject> result)
     {
         if (IsInNavigationTree(child))
         {
@@ -302,7 +304,7 @@ public sealed partial class KeyboardNavigation
                 CollectNavigationTree(child, property, result);
             }
         }
-        else if (child is not UIElement)
+        else if (child is not (UIElement or UIElement3D))
         {
             CollectNavigationTree(child, property, result);
         }
@@ -315,7 +317,7 @@ public sealed partial class KeyboardNavigation
     private static bool IsElementEligible(DependencyObject element, bool treeViewNavigation) =>
         treeViewNavigation
             ? element is TreeViewItem and UIElement treeItem && IsFocusable(treeItem)
-            : (element is UIElement uiElement && IsCandidate(uiElement)) || (element is ContentElement content && IsContentStop(content));
+            : GetCandidate(element) is not null || (element is ContentElement content && IsContentStop(content));
 
     /// <summary>Tells whether an element can take focus.</summary>
     /// <param name="element">The element.</param>
@@ -330,7 +332,7 @@ public sealed partial class KeyboardNavigation
     private static bool IsGroupElementEligible(DependencyObject element, DependencyProperty property, bool treeViewNavigation) =>
         treeViewNavigation
             ? element is TreeViewItem && element is UIElement uiElement && IsFocusable(uiElement)
-            : (element is UIElement tabStop && IsCandidate(tabStop)) || (element is ContentElement content && IsContentStop(content)) || GetMode(element, property) != KeyboardNavigationMode.Continue;
+            : GetCandidate(element) is not null || (element is ContentElement content && IsContentStop(content)) || GetMode(element, property) != KeyboardNavigationMode.Continue;
 
     /// <summary>Extends a band to the baseline, when one is kept.</summary>
     /// <param name="startRange">The start of the band.</param>
@@ -538,9 +540,9 @@ public sealed partial class KeyboardNavigation
         var resultRect = Rect.Empty;
         var resultScore = 0D;
         var tree = new List<DependencyObject>();
-        if (container is Visual containerVisual)
+        if (container is Visual or Visual3D)
         {
-            CollectNavigationTree(containerVisual, _navigationProperty, tree);
+            CollectNavigationTree(container, _navigationProperty, tree);
         }
 
         foreach (var current in tree)

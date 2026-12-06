@@ -203,8 +203,8 @@ public sealed partial class KeyboardNavigation
     /// <returns>The selected target, or null.</returns>
     private static IInputElement? SelectLogical(DependencyObject source, FocusNavigationDirection direction, bool wrapped, DependencyProperty property)
     {
-        var sourceVisual = ContainingVisual(source);
-        if (sourceVisual is null)
+        var sourceNode = GetNavigationNode(source);
+        if (sourceNode is null)
         {
             return null;
         }
@@ -213,12 +213,12 @@ public sealed partial class KeyboardNavigation
         var backwards = direction is FocusNavigationDirection.Previous or FocusNavigationDirection.Last;
         if (direction is FocusNavigationDirection.First or FocusNavigationDirection.Last)
         {
-            var descendants = BuildSequence(sourceVisual, property, current, backwards, includeContainer: true);
+            var descendants = BuildSequence(sourceNode, property, current, backwards, includeContainer: true);
             return SequenceEdge(descendants, backwards);
         }
 
-        var root = Root(sourceVisual);
-        var boundary = FindRestrictingAncestor(sourceVisual, property);
+        var root = RootNode(sourceNode);
+        var boundary = FindRestrictingAncestor(sourceNode, property);
         var container = boundary ?? root;
         var sequence = BuildSequence(container, property, current, backwards, includeContainer: true);
         return sequence.Count == 0 ? null : SelectLogicalContinuation(root, boundary, property, current, backwards, wrapped, sequence);
@@ -234,15 +234,15 @@ public sealed partial class KeyboardNavigation
     /// <param name="sequence">The boundary sequence.</param>
     /// <returns>The continuation target, or null.</returns>
     private static IInputElement? SelectLogicalContinuation(
-        Visual root,
-        Visual? boundary,
+        DependencyObject root,
+        DependencyObject? boundary,
         DependencyProperty property,
         IInputElement? current,
         bool backwards,
         bool wrapped,
         List<IInputElement> sequence)
     {
-        var skipped = FindAncestorWithMode(GetHostVisual(current), property, KeyboardNavigationMode.None);
+        var skipped = FindAncestorWithMode(GetNavigationNode(current as DependencyObject), property, KeyboardNavigationMode.None);
         return skipped is not null
             ? SelectOutsideSubtree(root, sequence, skipped, backwards)
             : SelectAdjacent(sequence, current, backwards) ?? SelectLogicalEdge(root, boundary, property, current, backwards, wrapped, sequence);
@@ -253,9 +253,9 @@ public sealed partial class KeyboardNavigation
     /// <param name="property">The navigation-mode property.</param>
     /// <param name="mode">The requested mode.</param>
     /// <returns>The matching ancestor, or null.</returns>
-    private static Visual? FindAncestorWithMode(Visual? start, DependencyProperty property, KeyboardNavigationMode mode)
+    private static DependencyObject? FindAncestorWithMode(DependencyObject? start, DependencyProperty property, KeyboardNavigationMode mode)
     {
-        for (var current = start; current is not null; current = current.InputParentVisual)
+        for (var current = start; current is not null; current = GetNavigationParent(current))
         {
             if (GetEffectiveMode(current, property) == mode)
             {
@@ -272,9 +272,9 @@ public sealed partial class KeyboardNavigation
     /// <param name="subtree">The excluded subtree.</param>
     /// <param name="backwards">Whether navigation moves backwards.</param>
     /// <returns>The adjacent outer target, or null.</returns>
-    private static IInputElement? SelectOutsideSubtree(Visual root, List<IInputElement> sequence, Visual subtree, bool backwards)
+    private static IInputElement? SelectOutsideSubtree(DependencyObject root, List<IInputElement> sequence, DependencyObject subtree, bool backwards)
     {
-        var visuals = new List<Visual>();
+        var visuals = new List<DependencyObject>();
         CollectVisualOrder(root, visuals);
         var start = visuals.IndexOf(subtree);
         var end = start;
@@ -287,7 +287,7 @@ public sealed partial class KeyboardNavigation
         var best = backwards ? -1 : int.MaxValue;
         foreach (var candidate in sequence)
         {
-            var position = visuals.IndexOf(GetHostVisual(candidate)!);
+            var position = visuals.IndexOf(GetNavigationNode(candidate as DependencyObject)!);
             if (backwards ? position < start && position > best : position > end && position < best)
             {
                 best = position;
@@ -301,30 +301,27 @@ public sealed partial class KeyboardNavigation
     /// <summary>Collects visuals in depth-first display order.</summary>
     /// <param name="visual">The current visual.</param>
     /// <param name="result">The collected order.</param>
-    private static void CollectVisualOrder(Visual visual, List<Visual> result)
+    private static void CollectVisualOrder(DependencyObject visual, List<DependencyObject> result)
     {
         result.Add(visual);
-        foreach (var child in visual.VisualChildren)
+        if (visual is Visual twoDimensional)
         {
-            CollectVisualOrder(child, result);
-        }
-
-        if (visual is Viewport3DVisual viewport && viewport.GetHostedVisuals() is { } hosted)
-        {
-            foreach (var root in hosted)
+            foreach (var child in twoDimensional.VisualChildren)
             {
-                CollectVisualOrder(root, result);
+                CollectVisualOrder(child, result);
             }
         }
+
+        CollectSceneOrder(visual, result);
     }
 
     /// <summary>Checks whether a visual belongs to a subtree.</summary>
     /// <param name="visual">The candidate visual.</param>
     /// <param name="ancestor">The subtree root.</param>
     /// <returns>Whether the candidate is a descendant.</returns>
-    private static bool IsDescendantOf(Visual visual, Visual ancestor)
+    private static bool IsDescendantOf(DependencyObject visual, DependencyObject ancestor)
     {
-        for (var current = visual.InputParentVisual; current is not null; current = current.InputParentVisual)
+        for (var current = GetNavigationParent(visual); current is not null; current = GetNavigationParent(current))
         {
             if (ReferenceEquals(current, ancestor))
             {
@@ -373,8 +370,8 @@ public sealed partial class KeyboardNavigation
     /// <param name="sequence">The boundary sequence.</param>
     /// <returns>The edge target, or null.</returns>
     private static IInputElement? SelectLogicalEdge(
-        Visual root,
-        Visual? boundary,
+        DependencyObject root,
+        DependencyObject? boundary,
         DependencyProperty property,
         IInputElement? current,
         bool backwards,
@@ -406,7 +403,7 @@ public sealed partial class KeyboardNavigation
     /// <param name="wrapped">Whether the request already crossed a boundary.</param>
     /// <returns>The fallback target, or null.</returns>
     private static IInputElement? SelectContainedEdge(
-        Visual root,
+        DependencyObject root,
         DependencyProperty property,
         IInputElement? current,
         bool backwards,
@@ -427,7 +424,7 @@ public sealed partial class KeyboardNavigation
     /// <param name="current">The current focused element.</param>
     /// <param name="backwards">Whether navigation moves backwards.</param>
     /// <returns>The outer target, or null.</returns>
-    private static IInputElement? SelectOuterEdge(Visual root, DependencyProperty property, IInputElement? current, bool backwards)
+    private static IInputElement? SelectOuterEdge(DependencyObject root, DependencyProperty property, IInputElement? current, bool backwards)
     {
         var outer = BuildSequence(root, property, current, backwards, includeContainer: true);
         var outerIndex = IndexOf(outer, current);
@@ -443,7 +440,7 @@ public sealed partial class KeyboardNavigation
     /// <param name="includeContainer">Whether the container itself may be a target.</param>
     /// <returns>The ordered targets.</returns>
     private static List<IInputElement> BuildSequence(
-        Visual container,
+        DependencyObject container,
         DependencyProperty property,
         IInputElement? current,
         bool backwards,
@@ -451,9 +448,9 @@ public sealed partial class KeyboardNavigation
     {
         var entries = new List<NavigationEntry>();
         var order = 0;
-        if (includeContainer && container is UIElement element && IsCandidate(element))
+        if (includeContainer && GetCandidate(container) is { } element)
         {
-            entries.Add(new(GetTabIndex(element), order, [element]));
+            entries.Add(new(GetTabIndex(container), order, [element]));
             order++;
         }
 
@@ -476,29 +473,26 @@ public sealed partial class KeyboardNavigation
     /// <param name="entries">The collected entries.</param>
     /// <param name="order">The next stable visual order.</param>
     private static void CollectLogicalEntries(
-        Visual parent,
+        DependencyObject parent,
         DependencyProperty property,
         IInputElement? current,
         bool backwards,
         List<NavigationEntry> entries,
         ref int order)
     {
-        var hosted = parent is IContentHost host ? CollectHostedEntries(parent, host, property, current, backwards, entries, ref order) : null;
-        foreach (var child in parent.VisualChildren)
+        if (parent is Visual visual)
         {
-            if (hosted is null || !hosted.Contains(child))
+            var hosted = visual is IContentHost host ? CollectHostedEntries(visual, host, property, current, backwards, entries, ref order) : null;
+            foreach (var child in visual.VisualChildren)
             {
-                CollectLogicalChild(child, property, current, backwards, entries, ref order);
+                if (hosted is null || !hosted.Contains(child))
+                {
+                    CollectLogicalChild(child, property, current, backwards, entries, ref order);
+                }
             }
         }
 
-        if (parent is Viewport3DVisual viewport && viewport.GetHostedVisuals() is { } surfaces)
-        {
-            foreach (var root in surfaces)
-            {
-                CollectLogicalChild(root, property, current, backwards, entries, ref order);
-            }
-        }
+        CollectLogicalSceneChildren(parent, property, current, backwards, entries, ref order);
     }
 
     /// <summary>Collects the stops of a content host in document order: the content elements that are tab stops, and the elements embedded in the content.</summary>
@@ -548,24 +542,30 @@ public sealed partial class KeyboardNavigation
     /// <param name="entries">The collected entries.</param>
     /// <param name="order">The next stable visual order.</param>
     private static void CollectLogicalChild(
-        Visual child,
+        DependencyObject child,
         DependencyProperty property,
         IInputElement? current,
         bool backwards,
         List<NavigationEntry> entries,
         ref int order)
     {
-        if (child is UIElement { Visibility: not Visibility.Visible } or UIElement { IsEnabled: false })
+        if (IsExcludedFromNavigation(child))
         {
+            return;
+        }
+
+        if (child is Visual3D and not UIElement3D)
+        {
+            CollectLogicalEntries(child, property, current, backwards, entries, ref order);
             return;
         }
 
         var mode = GetEffectiveMode(child, property);
         if (mode == KeyboardNavigationMode.Continue)
         {
-            if (child is UIElement candidate && IsCandidate(candidate))
+            if (GetCandidate(child) is { } candidate)
             {
-                entries.Add(new(GetTabIndex(candidate), order, [candidate]));
+                entries.Add(new(GetTabIndex(child), order, [candidate]));
                 order++;
             }
 
@@ -589,13 +589,13 @@ public sealed partial class KeyboardNavigation
     /// <param name="backwards">Whether the group is entered backwards.</param>
     /// <returns>The targets representing the group.</returns>
     private static List<IInputElement> GroupTargets(
-        Visual group,
+        DependencyObject group,
         DependencyProperty property,
         KeyboardNavigationMode mode,
         IInputElement? current,
         bool backwards)
     {
-        var own = group is UIElement element && IsCandidate(element) ? element : null;
+        var own = GetCandidate(group);
         if (mode == KeyboardNavigationMode.None)
         {
             return own is null ? [] : [own];
@@ -614,7 +614,7 @@ public sealed partial class KeyboardNavigation
     /// <param name="current">The current focused element.</param>
     /// <param name="backwards">Whether the group is entered backwards.</param>
     /// <returns>The group representative.</returns>
-    private static IInputElement SelectOnceTarget(Visual group, DependencyProperty property, List<IInputElement> inner, IInputElement? current, bool backwards)
+    private static IInputElement SelectOnceTarget(DependencyObject group, DependencyProperty property, List<IInputElement> inner, IInputElement? current, bool backwards)
     {
         if (current is not null && IndexOf(inner, current) >= 0)
         {
@@ -629,7 +629,7 @@ public sealed partial class KeyboardNavigation
     /// <param name="property">The active navigation-mode property.</param>
     /// <param name="inner">The current eligible targets.</param>
     /// <returns>The remembered target, or null.</returns>
-    private static IInputElement? TryGetRememberedTarget(Visual group, DependencyProperty property, List<IInputElement> inner)
+    private static IInputElement? TryGetRememberedTarget(DependencyObject group, DependencyProperty property, List<IInputElement> inner)
     {
         var remembered = GetActiveElement(group, property) as IInputElement;
         return IndexOf(inner, remembered) >= 0 ? remembered : null;
@@ -639,9 +639,9 @@ public sealed partial class KeyboardNavigation
     /// <param name="start">The starting visual.</param>
     /// <param name="property">The navigation-mode property.</param>
     /// <returns>The restricting container, or null.</returns>
-    private static Visual? FindRestrictingAncestor(Visual start, DependencyProperty property)
+    private static DependencyObject? FindRestrictingAncestor(DependencyObject start, DependencyProperty property)
     {
-        for (var current = start; current is not null; current = current.InputParentVisual)
+        for (var current = start; current is not null; current = GetNavigationParent(current))
         {
             if (GetMode(current, property) is KeyboardNavigationMode.Cycle or KeyboardNavigationMode.Contained)
             {
@@ -706,12 +706,12 @@ public sealed partial class KeyboardNavigation
     /// <param name="target">The selected target.</param>
     /// <param name="focused">The current focused visual.</param>
     /// <returns>Whether focus lies within the target.</returns>
-    private static bool IsWithin(IInputElement target, Visual? focused)
+    private static bool IsWithin(IInputElement target, DependencyObject? focused)
     {
-        var targetVisual = GetHostVisual(target);
-        for (var current = focused; current is not null; current = current.InputParentVisual)
+        var targetNode = GetNavigationNode(target as DependencyObject);
+        for (var current = focused; current is not null; current = GetNavigationParent(current))
         {
-            if (ReferenceEquals(current, targetVisual))
+            if (ReferenceEquals(current, targetNode))
             {
                 return true;
             }
@@ -734,7 +734,7 @@ public sealed partial class KeyboardNavigation
     /// <param name="visual">The visual.</param>
     /// <param name="property">The navigation-mode property.</param>
     /// <returns>The mode.</returns>
-    private static KeyboardNavigationMode GetEffectiveMode(Visual visual, DependencyProperty property) =>
+    private static KeyboardNavigationMode GetEffectiveMode(DependencyObject visual, DependencyProperty property) =>
         visual is RichTextBox { PageSelection: not null } ? KeyboardNavigationMode.Continue : GetMode(visual, property);
 
     /// <summary>Sets one validated navigation mode.</summary>

@@ -137,7 +137,7 @@ public partial class UIElement
     /// </summary>
     internal void UpdateKeyboardFocusWithin()
     {
-        var focusedChain = Input.Keyboard.FocusedElement is UIElement focused
+        var focusedChain = (Input.Keyboard.FocusedElement as UIElement ?? (Input.Keyboard.FocusedElement as UIElement3D)?.GetUIElementAncestor()) is { } focused
             ? Input.MouseGeometry.InputChain(focused)
             : new List<UIElement>();
         var ancestors = Input.MouseGeometry.InputChain(this);

@@ -124,7 +124,7 @@ public sealed class FlowViewerTextPatternTests
         await Assert.That(text.DocumentRange.GetText(-1)).IsEqualTo(mask);
         await Assert.That(UiaTextTestSupport.SelectedText(text)).IsEqualTo(mask);
         await Assert.That(text.DocumentRange.GetText(-1)).DoesNotContain(Secret);
-        await Assert.That(() => ((IValueProvider)peer).Value).Throws<InvalidOperationException>();
+        await Assert.That(((IValueProvider)peer).Value).IsEqualTo(string.Empty);
     }
 
     /// <summary>Creates a document of one paragraph.</summary>

@@ -159,7 +159,7 @@ public sealed partial class Viewport2DVisual3D : Visual3D
     /// <summary>Measures and arranges the hosted element at its desired size once, as a detached root, when it has no valid layout yet.</summary>
     internal void EnsureHostedLayout()
     {
-        if (Visual is not UIElement { ParentVisual: null } element || (element.IsMeasureValid && element.IsArrangeValid))
+        if (Visual is not UIElement element || !IsHostedRoot(element) || (element.IsMeasureValid && element.IsArrangeValid))
         {
             return;
         }
@@ -279,6 +279,12 @@ public sealed partial class Viewport2DVisual3D : Visual3D
         }
 
         BitmapCacheBrush.BitmapCache = newCache;
+        if ((oldCache is null) != (newCache is null))
+        {
+            WrapHosted(newCache is not null);
+            RefreshHostedTreeServices();
+        }
+
         if (Material is not null)
         {
             GenerateMaterial();
@@ -304,7 +310,7 @@ public sealed partial class Viewport2DVisual3D : Visual3D
         {
             var oldSource = OwningViewport is { } oldViewport ? PresentationSource.FromVisual(oldViewport) : null;
             oldVisual.Invalidated -= HostedInvalidated;
-            oldVisual.SetHost3D(null);
+            DetachHosted(oldVisual);
             SetBrushVisual(null);
             RefreshHostedContext(oldVisual);
             UIElement.UpdateIsVisibleSubtree(oldVisual);
@@ -314,7 +320,7 @@ public sealed partial class Viewport2DVisual3D : Visual3D
 
         if (newVisual is not null)
         {
-            newVisual.SetHost3D(this);
+            AttachHosted(newVisual);
             SetBrushVisual(newVisual);
             newVisual.Invalidated += HostedInvalidated;
             EnsureHostedLayout();

@@ -75,6 +75,10 @@ A group that navigates `Once` remembers the element that had focus on every focu
 - `KeyboardNavigation.PredictFocusedElementAtViewportEdge` finds the element at the edge of a viewport in a direction, preferring elements that are completely in the viewport. A `ListBox` (which handles scrolling itself, `HandlesScrolling` is true as in WPF, so its scroll viewer leaves the keys to it) whose items host does not virtualize uses it for PageDown and PageUp: focus moves to the item at the bottom or top edge of the viewport, and when focus is on that item already, the viewport scrolls a page first. Virtualizing hosts keep their index based page step.
 - `ScrollViewer` itself only scrolls for PageUp and PageDown, as WPF's does.
 
+## Three-dimensional elements
+
+`UIElement3D` is a stop of Tab, Shift+Tab and the arrow keys. The walks run over visuals and three-dimensional visuals alike: a `Visual3D` that is not a `UIElement3D` is passed through, a `Viewport2DVisual3D` continues into its hosted visual, and `TabIndex`, `IsTabStop`, `TabNavigation` (Once, Cycle, Contained, None) and the active element of a container work as they do for two-dimensional elements. An element that is not focusable, disabled or not visible is skipped. The arrow keys use the bounds that the model of an element projects to in the viewport. `Keyboard.Focus`, `Focus()`, `IsKeyboardFocused`, `IsKeyboardFocusWithin` and the keyboard focus events work for the elements, and a `ContainerUIElement3D` can be a focus scope. As in WPF, `MoveFocus` of a `UIElement3D` does nothing and `PredictFocus` returns null; the navigation starts from the viewport control.
+
 ## Not done
 
 - Tab does not turn the page of a page viewer to reach a link on another page (WPF does not either).

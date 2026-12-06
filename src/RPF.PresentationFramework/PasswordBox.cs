@@ -99,6 +99,12 @@ public sealed partial class PasswordBox : Control
     /// <summary>The horizontal mask viewport offset.</summary>
     private double _horizontalOffset;
 
+    /// <summary>The caret position at which automation scrolled the mask away from the caret, or -1 when the offset follows the caret.</summary>
+    private int _pinnedCaret = -1;
+
+    /// <summary>The password length at which automation scrolled the mask away from the caret.</summary>
+    private int _pinnedLength;
+
     /// <summary>Initializes independent default password chrome.</summary>
     static PasswordBox()
     {

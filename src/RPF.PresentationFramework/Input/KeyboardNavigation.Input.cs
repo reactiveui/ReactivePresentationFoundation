@@ -219,7 +219,7 @@ public sealed partial class KeyboardNavigation
     {
         BringContentIntoView(target);
         var focused = Keyboard.Focus(target);
-        return ReferenceEquals(focused, target) || IsWithin(target, GetHostVisual(focused));
+        return ReferenceEquals(focused, target) || IsWithin(target, GetNavigationNode(focused as DependencyObject));
     }
 
     /// <summary>Finds the element a request reaches: by the tab order for the logical directions, by the geometry for the others.</summary>

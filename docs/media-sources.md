@@ -33,8 +33,12 @@ WPF refuses `http`/`https` media for Internet-zone hosts when the default creden
 
 Not done: streams as sources, proxy or credential configuration, `ftp`/`mms`/`rtsp`, caching to disk.
 
+## Clocks and failures
+
+A relative `MediaTimeline.Source` without a `BaseUri` under a clock resolves against the application directory as `MediaPlayer.Open` does (a test covers it), and a source that the provider cannot find (for example a missing file) raises `MediaFailed` with the exception of the provider; the player then opens the next source.
+
 ## Not covered
 
-- A relative `MediaTimeline.Source` without a `BaseUri` under a clock still throws `ArgumentException` when the clock is assigned (in `MediaClockBinding`), where WPF resolves it against the application directory. A timeline with an absolute source or a base goes through the resolution above.
+- No real file was played on Windows or macOS, and no ASF file with script commands was read by a test; the reader ran on hand-built headers.
 
 Verified on Linux. Not verified on Windows or macOS.

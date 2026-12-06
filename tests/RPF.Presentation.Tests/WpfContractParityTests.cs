@@ -306,7 +306,7 @@ public class WpfContractParityTests
 
         await Assert.That(box.Password).IsEqualTo("secret");
         await Assert.That(provider.IsReadOnly).IsFalse();
-        await Assert.That(() => provider.Value).Throws<InvalidOperationException>();
+        await Assert.That(provider.Value).IsEqualTo(string.Empty);
         await Assert.That(peer.GetPattern(PatternInterface.Value)).IsSameReferenceAs(peer);
         await Assert.That(range.GetPattern(PatternInterface.RangeValue)).IsSameReferenceAs(range);
     }

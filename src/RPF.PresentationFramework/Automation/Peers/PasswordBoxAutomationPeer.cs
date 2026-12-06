@@ -23,7 +23,7 @@ public class PasswordBoxAutomationPeer : TextAutomationPeer, IValueProvider
     bool IValueProvider.IsReadOnly => false;
 
     /// <inheritdoc/>
-    string IValueProvider.Value => throw new InvalidOperationException("The password value is not available to automation clients.");
+    string IValueProvider.Value => string.Empty;
 
     /// <inheritdoc/>
     public override object? GetPattern(PatternInterface patternInterface) => patternInterface switch

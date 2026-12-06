@@ -40,7 +40,9 @@ public sealed partial class PasswordBox
         var top = area.Y;
         var width = area.Width;
         var caretX = WidthOf(mask.AsSpan(0, _caret));
-        _horizontalOffset = Math.Clamp(_horizontalOffset, Math.Max(0, caretX - Math.Max(1, width) + 1), caretX);
+        _horizontalOffset = OffsetIsPinned
+            ? Math.Clamp(_horizontalOffset, 0, Math.Max(0, WidthOf(mask) - width))
+            : Math.Clamp(_horizontalOffset, Math.Max(0, caretX - Math.Max(1, width) + 1), caretX);
         drawingContext.PushClip(area);
         var selected = SelectionLength > 0 && (IsSelectionActive || IsInactiveSelectionHighlightEnabled);
         if (selected)

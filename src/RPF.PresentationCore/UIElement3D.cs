@@ -423,7 +423,34 @@ public abstract partial class UIElement3D : Visual3D, IInputElement
     {
         var focused = ReferenceEquals(Keyboard.FocusedElement, this);
         SetState(UIElement.IsKeyboardFocusedPropertyKey, focused);
-        SetState(UIElement.IsKeyboardFocusWithinPropertyKey, focused);
+        UpdateKeyboardFocusWithin();
+    }
+
+    /// <summary>Publishes the keyboard focus within state of this element and of the elements above it, up to the viewport and beyond.</summary>
+    internal void UpdateKeyboardFocusWithin()
+    {
+        var focused = Keyboard.FocusedElement as UIElement3D;
+        DependencyObject? node = this;
+        while (node is UIElement3D element)
+        {
+            element.SetState(UIElement.IsKeyboardFocusWithinPropertyKey, IsSelfOrAncestorOf(element, focused));
+            node = element.GetUIParentCore();
+        }
+
+        (node as UIElement)?.UpdateKeyboardFocusWithin();
+    }
+
+    /// <summary>Gets the nearest two-dimensional element above this element.</summary>
+    /// <returns>The element, or null when the element is not in a viewport.</returns>
+    internal UIElement? GetUIElementAncestor()
+    {
+        var node = GetUIParentCore();
+        while (node is UIElement3D element)
+        {
+            node = element.GetUIParentCore();
+        }
+
+        return node as UIElement;
     }
 
     /// <summary>Publishes logical focus and raises the routed notification.</summary>
@@ -485,6 +512,28 @@ public abstract partial class UIElement3D : Visual3D, IInputElement
     /// <summary>Creates the automation peer for this element.</summary>
     /// <returns>The peer, or null.</returns>
     protected virtual AutomationPeer? OnCreateAutomationPeer() => null;
+
+    /// <summary>Tells whether an element is the focused element or one of its ancestors.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="focused">The focused element, or null.</param>
+    /// <returns>Whether the element has or contains keyboard focus.</returns>
+    private static bool IsSelfOrAncestorOf(UIElement3D element, UIElement3D? focused)
+    {
+        for (DependencyObject? node = focused; node is not null; node = UIParentOf(node))
+        {
+            if (ReferenceEquals(node, element))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Gets the nearest input-element ancestor of a node, which only an element of three dimensions has.</summary>
+    /// <param name="node">The node.</param>
+    /// <returns>The ancestor, or null.</returns>
+    private static DependencyObject? UIParentOf(DependencyObject node) => node is UIElement3D element ? element.GetUIParentCore() : null;
 
     /// <summary>Registers metadata overrides that need access to private callbacks.</summary>
     private static void RegisterCoreMetadata() =>

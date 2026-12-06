@@ -31,12 +31,12 @@ The image reaches the renderer as `RPF.Presentation.ViewportTextureResource` on 
 
 ## Caching options
 
-`RenderOptions.CachingHint`, `CacheInvalidationThresholdMinimum` and `CacheInvalidationThresholdMaximum` set on the surface (they are owned by the surface as in WPF) are copied to an internal `VisualBrush` that is the brush of the host material of the copy, with the hosted visual as its visual. A `BitmapCache` in `CacheMode` makes an internal `BitmapCacheBrush` with that cache the brush instead, and removing it restores the visual brush. RPF paints the host material from its own texture, so the hints do not change when the image is rendered; they are carried and visible on the brush. WPF puts a dummy visual between the surface and the hosted visual for `BitmapCacheBrush`; RPF keeps the hosted visual as the child of the surface.
+`RenderOptions.CachingHint`, `CacheInvalidationThresholdMinimum` and `CacheInvalidationThresholdMaximum` set on the surface (they are owned by the surface as in WPF) are copied to an internal `VisualBrush` that is the brush of the host material of the copy, with the hosted visual as its visual. A `BitmapCache` in `CacheMode` makes an internal `BitmapCacheBrush` with that cache the brush instead, and removing it restores the visual brush. RPF paints the host material from its own texture, so the hints do not change when the image is rendered; they are carried and visible on the brush. As in WPF, a `BitmapCache` also puts a dummy `ContainerVisual` between the surface and the hosted visual: `VisualTreeHelper.GetParent` of the hosted visual is the dummy, the parent of the dummy is the surface, and `VisualTreeHelper.GetChild(surface, 0)` still returns the hosted visual itself. Layout, inherited values, enabled state, hit testing, input routing and navigation reach the hosted tree through the dummy. Removing the cache removes the dummy and the surface is the parent again.
 
 ## Not covered
 
 - Stylus and touch reach hosted elements through the same dispatcher calls as the mouse; no test drives the native touch packets over a surface.
-- `UIElement3D` is not a stop of tab or directional navigation, and a hosted visual that is not a `UIElement` has no focus of its own.
+- A hosted visual that is not a `UIElement` has no focus of its own.
 - A bitmap cache on the surface changes the brush only: the image is still rendered by the fixed rule above.
 - The hosted visual is drawn at its own origin; content whose outer bounds start away from the origin is clipped.
 

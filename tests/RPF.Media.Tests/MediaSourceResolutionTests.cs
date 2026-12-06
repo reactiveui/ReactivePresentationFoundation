@@ -172,6 +172,27 @@ public sealed class MediaSourceResolutionTests
         await Assert.That(provider.Request).IsNull();
     }
 
+    /// <summary>A provider that cannot find the source makes the player raise MediaFailed with its exception, and the player opens the next source.</summary>
+    /// <returns>Completion of the assertions.</returns>
+    [Test]
+    public async Task MissingSourceRaisesMediaFailedAndThePlayerOpensTheNextSource()
+    {
+        var missing = new FileNotFoundException("The media file does not exist.");
+        var recording = new RecordingProvider();
+        using var scope = new ProviderScope(new FailingProvider(missing, recording));
+        var dispatcher = Dispatcher.CurrentDispatcher;
+        Exception? failure = null;
+        var player = new MediaPlayer();
+        player.MediaFailed += (_, e) => failure = e.ErrorException;
+        player.Open(AppFile(MediaDirectory, "missing.mp4"));
+        PumpUntil(dispatcher, () => failure is not null);
+        player.Open(AppFile(MediaDirectory, ClipName));
+        PumpUntil(dispatcher, () => recording.Request is not null);
+        player.Close();
+        await Assert.That(failure).IsSameReferenceAs(missing);
+        await Assert.That(recording.Request!.Source).IsEqualTo(AppFile(MediaDirectory, ClipName));
+    }
+
     /// <summary>Parses an absolute URI.</summary>
     /// <param name="text">The URI text.</param>
     /// <returns>The URI.</returns>
@@ -296,6 +317,19 @@ public sealed class MediaSourceResolutionTests
             Volatile.Write(ref _request, request);
             return ValueTask.FromResult<IMediaSession>(new QuietSession(request.SourceGeneration));
         }
+    }
+
+    /// <summary>Fails the first open with a given exception and serves the later ones with another provider.</summary>
+    /// <param name="failure">The exception.</param>
+    /// <param name="next">The provider of the later opens.</param>
+    private sealed class FailingProvider(Exception failure, IMediaProvider next) : IMediaProvider
+    {
+        /// <summary>Whether the failure was delivered.</summary>
+        private int _failed;
+
+        /// <inheritdoc/>
+        public ValueTask<IMediaSession> OpenAsync(MediaOpenRequest request, CancellationToken cancellationToken) =>
+            Interlocked.Exchange(ref _failed, 1) == 0 ? ValueTask.FromException<IMediaSession>(failure) : next.OpenAsync(request, cancellationToken);
     }
 
     /// <summary>A paused session with fixed metadata and no events.</summary>
