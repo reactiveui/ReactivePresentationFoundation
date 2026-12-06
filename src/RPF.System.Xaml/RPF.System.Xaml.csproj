@@ -7,4 +7,22 @@
   <Import Project="../../build/WpfAssemblyIdentity.props" />
   <Import Project="../../build/SystemWindowsExtensions.Official.props" />
   <Import Project="../../build/SystemWindowsExtensions.Official.targets" />
+  <ItemGroup>
+    <!-- XamlLoadPermission is forwarded to System.Security.Permissions, as WPF does. Compile and copy-local input only. -->
+    <PackageReference Include="System.Security.Permissions" PrivateAssets="all" IncludeAssets="none" GeneratePathProperty="true" />
+    <Reference Include="System.Security.Permissions" Condition="'$(_RPFExtensionsAssetFramework)' != ''">
+      <HintPath>$(PkgSystem_Security_Permissions)/lib/$(_RPFExtensionsAssetFramework)/System.Security.Permissions.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+  <Target Name="RPFCollectPermissionsPackageFiles" BeforeTargets="_GetPackageFiles">
+    <PropertyGroup>
+      <_RPFPermissionsRoot>$(NuGetPackageRoot)system.security.permissions/10.0.13/</_RPFPermissionsRoot>
+    </PropertyGroup>
+    <Error Condition="!Exists('$(_RPFPermissionsRoot)lib/net10.0/System.Security.Permissions.dll')" Code="RPF0010" Text="The System.Security.Permissions 10.0.13 package input is missing. Restore RPF.System.Xaml before packing." />
+    <ItemGroup>
+      <None Include="$(_RPFPermissionsRoot)lib/net10.0/System.Security.Permissions.dll;$(_RPFPermissionsRoot)lib/net10.0/System.Security.Permissions.xml" Pack="true" PackagePath="lib/net10.0/;lib/net11.0/" Visible="false" />
+      <None Include="$(_RPFPermissionsRoot)THIRD-PARTY-NOTICES.TXT" Pack="true" PackagePath="third-party/System.Security.Permissions/10.0.13/" Visible="false" />
+    </ItemGroup>
+  </Target>
 </Project>

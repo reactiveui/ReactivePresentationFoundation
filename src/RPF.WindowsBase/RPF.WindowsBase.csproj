@@ -19,6 +19,13 @@
       <HintPath>$(PkgSystem_Windows_Extensions)/runtimes/win/lib/$(_RPFCertificatePickerExtensionsFramework)/System.Windows.Extensions.dll</HintPath>
       <Private>true</Private>
     </Reference>
+    <!-- WindowsBase forwards the CAS media and web-browser permission types to System.Security.Permissions, as WPF does.
+         Compile and copy-local input only; the package ships the assembly next to System.Xaml. -->
+    <PackageReference Include="System.Security.Permissions" PrivateAssets="all" IncludeAssets="none" GeneratePathProperty="true" />
+    <Reference Include="System.Security.Permissions">
+      <HintPath>$(PkgSystem_Security_Permissions)/lib/$(_RPFCertificatePickerExtensionsFramework)/System.Security.Permissions.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
     <!-- These definitions retain their source and now belong to the real WindowsBase implementation. -->
     <Compile Include="../RPF.WindowsBase.Facade/AttachedPropertyBrowsableAttribute.cs" Link="AttachedPropertyBrowsableAttribute.cs" />
     <Compile Include="../RPF.WindowsBase.Facade/AttachedPropertyBrowsableForTypeAttribute.cs" Link="AttachedPropertyBrowsableForTypeAttribute.cs" />

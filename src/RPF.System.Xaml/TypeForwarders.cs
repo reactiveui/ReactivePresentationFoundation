@@ -4,3 +4,4 @@
 using System.Runtime.CompilerServices;
 
 [assembly: TypeForwardedTo(typeof(System.Windows.Markup.ValueSerializerAttribute))]
+[assembly: TypeForwardedTo(typeof(System.Xaml.Permissions.XamlLoadPermission))]

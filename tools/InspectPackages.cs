@@ -1131,6 +1131,11 @@ internal static class InspectPackages
                 return;
             }
 
+            if (assembly == "System.Security.Permissions" && packageId == "RPF.System.Xaml")
+            {
+                return;
+            }
+
             throw new InvalidDataException($"Unexpected managed payload {assembly}.");
         }
 

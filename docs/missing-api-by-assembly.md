@@ -4,8 +4,8 @@
 |---|---:|---:|
 | PresentationFramework | 0 | 0 |
 | PresentationCore | 0 | 0 |
-| WindowsBase | 8 (type forwards) | 0 |
-| System.Xaml | 1 (type forward) | 0 |
+| WindowsBase | 0 | 0 |
+| System.Xaml | 0 | 0 |
 | UIAutomationTypes | 0 | 0 |
 | UIAutomationProvider | 0 | 0 |
 | UIAutomationClient | 0 missing, 0 declared only | 0 missing, 0 declared only |
@@ -23,7 +23,7 @@
 | WindowsFormsIntegration | out of scope | - |
 | System.Windows.Presentation | 0 | 0 |
 
-Missing types and members in the rows above come from the member-level comparison (`tools/MissingApiInventory --members`) run on 6 December 2026 against a net11.0 Release build of the RPF assemblies and the WPF 11.0.0 reference assemblies. Earlier versions of this table counted every entry that still had open work, and the per-entry "N members" counts that remain in the lists below (checked for DocumentReference, FixedDocumentSequence, PageContent, FrameworkTextComposition, FrameworkRichTextComposition, Fonts and GlyphTypeface, which are now 0) may be the size of a type's public surface rather than missing members and are not progress figures; the work that remains is behaviour and platform verification and is counted in the next section. The WindowsBase and System.Xaml differences are the `System.Security.Permissions` type forwards (`MediaPermission` and related types, `WebBrowserPermission`, `XamlLoadPermission`). The ReachFramework, System.Printing and Ribbon rows were not re-measured on 6 December.
+Missing types and members in the rows above come from the member-level comparison (`tools/MissingApiInventory --members`) run on 6 December 2026 against a net11.0 Release build of the RPF assemblies and the WPF 11.0.0 reference assemblies. Earlier versions of this table counted every entry that still had open work, and the per-entry "N members" counts that remain in the lists below (checked for DocumentReference, FixedDocumentSequence, PageContent, FrameworkTextComposition, FrameworkRichTextComposition, Fonts and GlyphTypeface, which are now 0) may be the size of a type's public surface rather than missing members and are not progress figures; the work that remains is behaviour and platform verification and is counted in the next section. The WindowsBase and System.Xaml rows were 8 and 1 differences, all `System.Security.Permissions` type forwards (`MediaPermission` and related types, `WebBrowserPermission`, `XamlLoadPermission`); both assemblies now declare them and the check prints `differences=0` for each (see [the forwarders page](security-permissions-forwarders.md)). The ReachFramework, System.Printing and Ribbon rows were not re-measured on 6 December.
 
 ## Work status of the remaining entries
 
@@ -1914,7 +1914,7 @@ These types exist in RPF but differ from the WPF 11.0.0 reference declaration. E
 
 WPF forwards these types from the listed assembly. RPF defines each type elsewhere but the listed RPF assembly does not forward it, so source builds are unaffected while assemblies compiled against WPF cannot bind to them.
 
-- WindowsBase: 46 types
-- System.Xaml: 2 types
 - PresentationCore: 3 types
 - PresentationFramework: 6 types
+
+Verified on Linux. Not verified on Windows or macOS.
