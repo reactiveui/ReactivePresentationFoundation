@@ -81,7 +81,15 @@ public sealed partial class PlatformWpfWindow
             }
 
             var recipient = ResolveKeyboardRecipient(_window).NativeHost as PlatformWpfWindow;
-            (recipient is { CanPump: true, _inputSuppressed: false } ? recipient._input : _input).DispatchTextInput(in input);
+            if (recipient is { CanPump: true, _inputSuppressed: false })
+            {
+                recipient._input.DispatchTextInput(in input);
+            }
+            // Do not redirect a live suppressed popup's input to its owner.
+            else if (recipient is not { CanPump: true })
+            {
+                _input.DispatchTextInput(in input);
+            }
         }
     }
 }

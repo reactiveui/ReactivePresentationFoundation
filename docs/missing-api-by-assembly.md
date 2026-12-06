@@ -176,6 +176,13 @@ existing cancellation scenarios passed on Fedora X11 and headless Wayland
 using a cached framework cohort. This test-infrastructure refactor does not
 close the `OpenFolderDialog` implementation or visual-parity work.
 
+When an input-suppressed popup is the focused recipient, the built-in host now
+discards an owner text-input notification instead of redirecting it to the owner.
+Fake-native Windows and Fedora tests cover suppression and delivery after release;
+physical input, native macOS behavior, and custom-host input modality remain open.
+The measured route and its performance limits are documented in the
+[modal text-input benchmark](../benchmarks/RPF.ModalTextInput.Benchmarks/README.md).
+
 WPF 11 raises `ArgumentException` for a custom place consisting of `.`
 followed by NUL, with or without trailing text. The shared resolver now checks
 that native-string prefix before filesystem resolution, while retaining
