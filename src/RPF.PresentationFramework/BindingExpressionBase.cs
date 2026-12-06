@@ -129,6 +129,9 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
     /// <summary>Gets the single-source definition that the binding trace describes, or null for an aggregate.</summary>
     internal virtual Binding? TraceDefinition => null;
 
+    /// <summary>Gets the data item that the binding trace describes for a single-source expression, or null.</summary>
+    internal virtual object? TraceDataItem => null;
+
     /// <summary>Gets whether collection membership must survive inherited-group reevaluation.</summary>
     internal bool HasExplicitBindingGroup => RootBindingExpression._explicitBindingGroup;
 

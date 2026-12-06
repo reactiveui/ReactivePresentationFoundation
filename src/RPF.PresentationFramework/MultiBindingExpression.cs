@@ -504,6 +504,11 @@ public sealed partial class MultiBindingExpression : BindingExpressionBase
             return;
         }
 
+        if (_previousDataGroupPending)
+        {
+            RefreshBindingGroupMembership();
+        }
+
         if (_mode == BindingMode.OneWayToSource)
         {
             return;

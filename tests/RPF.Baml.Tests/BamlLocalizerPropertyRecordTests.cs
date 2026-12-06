@@ -72,8 +72,11 @@ public sealed class BamlLocalizerPropertyRecordTests
     /// <summary>The flag of an extension record whose key is a static member.</summary>
     private const long StaticValueFlag = 0x2000;
 
-    /// <summary>The identifier of a system resource key.</summary>
-    private const long SystemKeyId = -1;
+    /// <summary>The negative identifier of no system resource, which is outside of every range of WPF's SystemResourceKeyID.</summary>
+    private const long UnknownSystemKeyId = -2000;
+
+    /// <summary>The number of identifiers of the original system resource keys, which is the distance between a key and its value.</summary>
+    private const long SystemResourceKeyEnd = 232;
 
     /// <summary>The comment document that declares the content of the button readable.</summary>
     private const string ReadableComments =
@@ -157,14 +160,38 @@ public sealed class BamlLocalizerPropertyRecordTests
         await Assert.That(resources[new(ButtonUid, ContentOwner, ContentProperty)].Content).IsEqualTo("{TemplateBinding Control.Background}");
     }
 
-    /// <summary>A reference to a system resource key is carried through and not offered.</summary>
+    /// <summary>A reference to a system resource is offered with the static member that it names, as WPF's BamlReader gives it.</summary>
+    /// <param name="extension">The full name of the extension type.</param>
+    /// <param name="flags">The flags of the value.</param>
+    /// <param name="valueId">The negative BAML identifier of the system resource.</param>
+    /// <param name="expected">The text that the property is offered with.</param>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task SystemResourceKeysAreNotOffered()
+    [Arguments(DynamicResourceClass, StaticValueFlag, -1L, "{DynamicResource {x:Static SystemColors.ActiveBorderBrushKey}}")]
+    [Arguments("System.Windows.Markup.StaticExtension", 0L, -(SystemResourceKeyEnd + 1L), "{x:Static SystemColors.ActiveBorderBrush}")]
+    [Arguments("System.Windows.Markup.StaticExtension", 0L, -63L, "{x:Static SystemFonts.CaptionFontSizeKey}")]
+    [Arguments("System.Windows.Markup.StaticExtension", 0L, -95L, "{x:Static SystemParameters.ThinHorizontalBorderHeightKey}")]
+    [Arguments("System.Windows.Markup.StaticExtension", 0L, -219L, "{x:Static MenuItem.SeparatorStyleKey}")]
+    [Arguments("System.Windows.Markup.StaticExtension", 0L, -224L, "{x:Static ToolBar.ButtonStyleKey}")]
+    [Arguments("System.Windows.Markup.StaticExtension", 0L, -((2L * SystemResourceKeyEnd) + 1L), "{x:Static SystemColors.InactiveSelectionHighlightBrushKey}")]
+    public async Task SystemResourceKeysAreOfferedAsStaticMembers(string extension, long flags, long valueId, string expected)
+    {
+        var bytes = Single(BamlRecordType.PropertyWithExtension, [Content(), ExtensionId(extension) | flags, valueId]);
+
+        var resources = Extract(bytes, true);
+
+        await Assert.That(resources[new(ButtonUid, ContentOwner, ContentProperty)].Content).IsEqualTo(expected);
+        await Assert.That(Update(bytes, resources)).IsEquivalentTo(bytes);
+    }
+
+    /// <summary>A negative identifier that names no system resource is carried through and not offered.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task UnknownSystemResourceIdentifiersAreNotOffered()
     {
         var bytes = Single(
             BamlRecordType.PropertyWithExtension,
-            [Content(), ExtensionId(DynamicResourceClass) | StaticValueFlag, SystemKeyId]);
+            [Content(), ExtensionId(DynamicResourceClass) | StaticValueFlag, UnknownSystemKeyId]);
 
         var resources = Extract(bytes, true);
 

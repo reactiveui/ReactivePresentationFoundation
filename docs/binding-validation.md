@@ -9,7 +9,7 @@ A multi-binding creates one expression for the target and one child expression f
 | Switch on `MultiBinding` | What it does |
 | --- | --- |
 | `ValidatesOnExceptions`, or an `ExceptionValidationRule` in `ValidationRules` | The children treat their failures as validation errors: a source setter exception and an exception of the child converter's `ConvertBack`. Upstream this is the parent walk of `LookupValidationRule` in the `BindingExpressionBase` constructor. |
-| `ValidatesOnDataErrors` | Only recorded. Upstream reads the flag of each child binding (`BindingExpression.Validate`), never the one of the multi-binding, and so does RPF: a child checks `IDataErrorInfo` after its source was written when its own binding has `ValidatesOnDataErrors` (or a `DataErrorValidationRule`). |
+| `ValidatesOnDataErrors` | Only recorded. Upstream reads the flag of each child binding (`BindingExpression.Validate`), never the one of the multi-binding, and so does RPF: a child checks `IDataErrorInfo` after its source was written when its own binding has `ValidatesOnDataErrors`; an explicit `DataErrorValidationRule` in the rules of a child runs as the rule of that child (`RuleInError` is that instance), reading `IDataErrorInfo` of the source item that the child resolved. |
 | `ValidatesOnNotifyDataErrors` | Not yet read, see the open items. |
 | `NotifyOnValidationError` | `Validation.Error` is raised, with `Added` and `Removed`, for the errors that the multi-binding expression itself publishes (rule failures, conversion failure). Errors of a child follow the switch of the child binding, as upstream. |
 | `NotifyOnTargetUpdated` | `Binding.TargetUpdated` is raised after a value reached the target. A re-read after a source update that leaves the target value unchanged raises nothing, as upstream. |
@@ -42,7 +42,6 @@ A binding never throws for a value its target property does not take (wrong type
 
 * `ValidatesOnNotifyDataErrors` of a multi-binding and of its children: the child expressions do not subscribe to `INotifyDataErrorInfo`, so there is nothing to switch off yet.
 * Explicit `DataErrorValidationRule` and `NotifyDataErrorValidationRule` on a multi-binding itself.
-* The WPF binding trace messages for a failing child converter or setter are not written for child expressions.
 
 ## Performance
 

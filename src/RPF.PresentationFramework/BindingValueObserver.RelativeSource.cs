@@ -21,6 +21,35 @@ internal sealed partial class BindingValueObserver
     /// <summary>Retains the explicit ancestor source selected when this observer first attaches successfully.</summary>
     private DependencyObject? _ancestorSource;
 
+    /// <summary>Resolves the visual sibling whose data context a previous-data source reads, as WPF does for the context element of such a binding.</summary>
+    /// <param name="sibling">The sibling, or null when the source has no predecessor.</param>
+    /// <returns>False while the predecessor cannot be determined yet or when the source is not a previous-data source; otherwise true.</returns>
+    internal bool TryGetPreviousDataElement(out FrameworkElement? sibling)
+    {
+        sibling = null;
+        if (_disposed || _binding.RelativeSource?.Mode != RelativeSourceMode.PreviousData)
+        {
+            return false;
+        }
+
+        if (!_previousDataAttached)
+        {
+            _ = CaptureRelativeSourceRevision();
+            _ = ResolvePreviousData();
+            if (!_previousDataAttached)
+            {
+                return false;
+            }
+        }
+
+        if (_previousDataContext is not null && _previousDataContext.TryGetTarget(out var attached))
+        {
+            sibling = attached;
+        }
+
+        return true;
+    }
+
     /// <summary>Selects visual ancestry before falling back to logical ownership.</summary>
     /// <param name="element">The child whose parent is required.</param>
     /// <returns>The current relative-source parent.</returns>

@@ -231,6 +231,12 @@ internal static class HunspellAffixParser
             return;
         }
 
+        if (keyword == "COMPOUNDSYLLABLE")
+        {
+            data.SetCompoundSyllable(fields);
+            return;
+        }
+
         if (keyword == "CHECKCOMPOUNDPATTERN")
         {
             data.AddCompoundPattern(fields);

@@ -37,7 +37,7 @@ Windows, as in WPF `WinRTSpellerInterop`: a word is clean when `ComprehensiveChe
 an error that asks for suggestions and the replacement of an automatic correction; a deletion has none. A custom dictionary is written to a temporary UTF-16 `.dic` file (with the byte order mark the service needs) and registered with
 `IUserDictionariesRegistrar` for the language of its `#LID` line (a dictionary without one is registered for every language that has a checker); it is unregistered and the file deleted when the dictionary leaves
 `SpellCheck.CustomDictionaries`, or the control stops spell checking. The service is called through function pointers of the COM tables (no runtime COM marshalling), so it works with Native AOT.
-The retries upstream makes around COM calls are not ported; a failing call reports no error and no suggestion.
+The retries upstream makes around COM calls are not ported; a failing call reports no error and no suggestion. They concern the Windows spell checking service only (COM does not exist on Linux and macOS), so the open item is Windows-only and cannot be written or run on Linux.
 
 macOS: the IETF tag is mapped to a language of `NSSpellChecker.availableLanguages` (the same tag, then the tag without its last parts, then the first language of the same primary language). A word is correct when
 `checkSpellingOfString` finds no misspelling in it, the suggestions are `guessesForWordRange`, and `ignoreWord` and the words of custom dictionaries are held in the spell document of the control
@@ -152,7 +152,10 @@ affix of the other kind has to license it), and prefixes and suffixes combine on
   word when applying one `REP` replacement to it gives a word that is correct on its own.
 - `CHECKCOMPOUNDPATTERN end[/flag] begin[/flag] [replacement]` forbids a part that ends with `end` (and has the flag on its stem) followed by a part that starts with `begin`. The end text `0` limits the pattern
   to a first part without an affix. With a replacement, the word in which the replacement stands for `end` and `begin` is correct and the plain form is not (`o b z`: `fozar`, not `foobar`).
-- Not implemented: `COMPOUNDSYLLABLE`, `SYLLABLENUM` (the Hungarian syllable rules), `COMPOUNDMORESUFFIXES`, `MAXCPDSUGS` and compound word suggestions, and `FULLSTRIP`.
+- `COMPOUNDSYLLABLE max vowels`: a compound word that has more words than `COMPOUNDWORDMAX` allows is still correct while the vowels of its written text (the characters of the second field) do not exceed the first field. Hunspell counts the syllables of the stems and takes off those of the suffix for the Hungarian language only; RPF counts the written text for every language, which was written from the hunspell(5) manual and not compared with Hunspell output.
+- `COMPOUNDMORESUFFIXES`: a part of a compound word may have two suffixes (with `COMPLEXPREFIXES`, two prefixes). Without the option a part has at most one, while a word of its own keeps two.
+- `FULLSTRIP`: a rule may be used on a word that is only its added text, so that the stem is the text it strips; without the option the stem has to keep at least one character of the word. Both were written from the hunspell(5) manual.
+- Not implemented: `SYLLABLENUM` (the Hungarian syllable rules for flags of suffixes), `MAXCPDSUGS` and compound word suggestions.
 
 The German compounding example of the manual (with the decapitalizing prefixes reduced to the letters A and C) is covered by a test with the accepted and rejected words of the manual, except the forms
 that end with a hyphen, because the text splitter does not pass a trailing hyphen to the dictionary.

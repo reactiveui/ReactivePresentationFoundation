@@ -136,7 +136,7 @@ has the Windows input method APIs.
 - Reconversion through TSF (`TextStore.QueryRangeOrReconvertSelection`), the TSF display attribute providers (colours and the other line
   styles of a TSF clause) and speech/handwriting are not implemented. IMM32 reconversion is answered (see below); no other host reconverts.
 - `InputMethod.ImeState` and the other state properties are carried to the input method, but a change that the user makes in the input method
-  (the open status, the conversion mode) is not read back into `InputMethod.Current`. `ShowConfigureUI` and `ShowRegisterWordUI` show nothing.
+  (the open status, the conversion mode) is not read back into `InputMethod.Current`. No Linux protocol reports it: `zwp_text_input_v3` has requests for the content type and the surrounding text and events for the preedit, the commit and the deletion of text only, and there is no X11 input method backend. The Windows read back (`WM_IME_NOTIFY` with `IMN_SETOPENSTATUS`, `IMN_SETCONVERSIONMODE` and `IMN_SETSENTENCEMODE`) and the macOS one are not written. `ShowConfigureUI` and `ShowRegisterWordUI` show nothing.
 
 ## Composition classes and what a TSF host adds
 

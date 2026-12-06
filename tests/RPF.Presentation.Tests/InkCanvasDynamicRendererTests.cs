@@ -22,6 +22,15 @@ public sealed class InkCanvasDynamicRendererTests
     /// <summary>The distance between two reports.</summary>
     private const double Step = 20;
 
+    /// <summary>The horizontal scale that a transform changes to while a stroke is drawn.</summary>
+    private const double ScaledFactor = 2;
+
+    /// <summary>The horizontal host position of the report after the scale changed.</summary>
+    private const double ScaledHostX = 80;
+
+    /// <summary>The allowed difference between a position and its expected value.</summary>
+    private const double Tolerance = 0.5;
+
     /// <summary>The number of parts that are drawn for a down and two moves, and then for a down and a move.</summary>
     private const int FiveParts = 5;
 
@@ -106,6 +115,27 @@ public sealed class InkCanvasDynamicRendererTests
         await Assert.That(result.enabledInverted).IsFalse();
         await Assert.That(result.wet).IsEqualTo(0);
         await Assert.That(result.enabledAfter).IsTrue();
+    }
+
+    /// <summary>A change inside the render transform of the canvas, which is not replaced, reaches the next report of the pen.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ChangeInsideTheRenderTransformReachesTheNextPenReport()
+    {
+        var result = InkCanvasPenHarness.Run(static host =>
+        {
+            var scale = new ScaleTransform(1, 1);
+            host.Canvas.RenderTransform = scale;
+            host.Pen(HostPointerAction.ProximityIn, StartX, Level);
+            host.Pen(HostPointerAction.Down, StartX, Level);
+            scale.ScaleX = ScaledFactor;
+            host.Pen(HostPointerAction.Move, ScaledHostX, Level);
+            host.Pen(HostPointerAction.Up, ScaledHostX, Level);
+            var points = host.Strokes[0].StylusPoints;
+            return (first: points[0].X, last: points[points.Count - 1].X);
+        });
+        await Assert.That(result.first).IsEqualTo(StartX).Within(Tolerance);
+        await Assert.That(result.last).IsEqualTo(ScaledHostX / ScaledFactor).Within(Tolerance);
     }
 
     /// <summary>Replacing the renderer takes the old one out of the plug-ins, puts the new one in its place and shares the drawing attributes; null removes it.</summary>

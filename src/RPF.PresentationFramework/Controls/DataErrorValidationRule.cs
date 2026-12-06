@@ -41,12 +41,13 @@ public sealed class DataErrorValidationRule : ValidationRule
             return ValidationResult.ValidResult;
         }
 
-        if (value is not BindingExpression expression)
+        var (item, propertyName) = value switch
         {
-            throw new InvalidOperationException($"The validation rule '{this}' received an unexpected value '{value}'.");
-        }
-
-        if (expression.SourceItem is not IDataErrorInfo dataErrors || string.IsNullOrEmpty(expression.SourcePropertyName))
+            BindingExpression expression => (expression.SourceItem, expression.SourcePropertyName),
+            IDataErrorSource source => (source.DataErrorSourceItem, source.DataErrorSourcePropertyName),
+            _ => throw new InvalidOperationException($"The validation rule '{this}' received an unexpected value '{value}'."),
+        };
+        if (item is not IDataErrorInfo dataErrors || string.IsNullOrEmpty(propertyName))
         {
             return ValidationResult.ValidResult;
         }
@@ -54,7 +55,7 @@ public sealed class DataErrorValidationRule : ValidationRule
         string? error;
         try
         {
-            error = dataErrors[expression.SourcePropertyName];
+            error = dataErrors[propertyName];
         }
         catch (Exception exception) when (!BindingExpression.IsCriticalException(exception))
         {

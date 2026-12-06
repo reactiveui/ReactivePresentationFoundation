@@ -37,12 +37,13 @@ This page describes what `DataGrid` does for adding rows, reordering columns by 
 
 - The headers and the cells of all rows share one horizontal offset (`DataGrid.HorizontalScrollOffset`, internal) taken from the scroll viewer of the grid template; `HorizontalScrollBarVisibility` decides whether the bar shows. Frozen columns stay at the left (the right in a right-to-left grid) while the other columns scroll under them and are clipped at the frozen boundary, `NonFrozenColumnsViewportHorizontalOffset` carries the width of the frozen columns, and the header presenter sets `CellsPanelActualWidth`.
 - Star columns are distributed against the viewport width minus the frozen columns, and a grid whose columns are wider than the viewport scrolls. `ScrollIntoView(item, column)`, `BringIndexIntoView` of the cells panel and the keyboard navigation (`MoveCurrentCell` and the arrow keys) change the offset until the cell is inside the viewport, up to four layout passes because widths of columns that are not realized are estimated. Hit testing and the resize grips of the headers use the scrolled positions.
+- Moving or hiding a column keeps the cell instances of the columns that stay: the cells of a realized row keep their instances in the new order and an edit that is in progress in a cell is not ended (tests `MovingAColumnKeepsTheRealizedCellsAndAnEditInProgress` and `HidingAColumnKeepsTheCellsOfTheOtherColumns`). The earlier note that a move regenerated the cells was stale.
 - With `EnableColumnVirtualization` true, `DataGridCellsPanel` realizes only the columns that intersect the viewport, the frozen columns and the column of the current cell (so that an edit survives a scroll). The panel is a `VirtualizingPanel` that generates on demand, the header presenter follows the realized columns, `VirtualizingPanel.VirtualizationMode` selects whether the cells that leave the view are removed (`Standard`) or reused (`Recycling`), and cell selection is applied again when a cell is realized. Changing `EnableColumnVirtualization` at run time regenerates the cells and the headers. The automation peer of a cell that is not realized offers `VirtualizedItemPattern` (`Realize` scrolls it into view) and the row peer offers `ItemContainerPattern.FindItemByProperty`.
 - The width of a column that was never realized is estimated with the average width of the columns that were, as WPF does.
 
 ### New item margin
 
-- For a grouped grid, `NewItemMargin` is computed (WPF's value: the left space that the group headers take, so that the new item row lines up with the data rows). It is computed when grouping changes and when the grid is loaded, and stays zero for an ungrouped grid.
+- For a grouped grid, `NewItemMargin` is computed (WPF's value: the left space that the group headers take, so that the new item row lines up with the data rows). It is computed when grouping changes and when the grid is loaded, and stays zero for an ungrouped grid. A test compares it with the pixel offset of the first row in the scroll viewer.
 
 ### Automation
 
@@ -50,7 +51,6 @@ This page describes what `DataGrid` does for adding rows, reordering columns by 
 
 ## What does not work
 
-- Moving a column regenerates the cells of all realized rows instead of moving them, so an edit that is in progress in a cell ends.
 - No test of this page drives physical pointer input or a window on Windows or macOS.
 
 Verified on Linux. Not verified on Windows or macOS.

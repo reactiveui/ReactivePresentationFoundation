@@ -50,11 +50,12 @@ internal sealed class AffixRule
     /// <param name="word">The word with the affix.</param>
     /// <param name="destination">The buffer for the stem, at least as long as the word plus the longest strip text.</param>
     /// <param name="length">The length of the stem in the buffer.</param>
+    /// <param name="fullStrip">Whether the affix may be the whole word, which <c>FULLSTRIP</c> allows.</param>
     /// <returns>Whether the word has the affix of the rule and the stem meets its condition.</returns>
-    internal bool TryRemove(ReadOnlySpan<char> word, Span<char> destination, out int length)
+    internal bool TryRemove(ReadOnlySpan<char> word, Span<char> destination, out int length, bool fullStrip)
     {
         length = 0;
-        if (word.Length <= Add.Length)
+        if (word.Length < Add.Length || (word.Length == Add.Length && !fullStrip))
         {
             return false;
         }

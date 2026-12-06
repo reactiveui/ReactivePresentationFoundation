@@ -338,6 +338,23 @@ public sealed class DataGridScrollTests
         await Assert.That(indented - plain).IsEqualTo(GroupIndent).Within(Tolerance);
     }
 
+    /// <summary>The margin of the new item row is the offset of the left edge of the first row from the scroll viewer in pixels, as WPF computes it, and has no other side.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task NewItemMarginIsThePixelOffsetOfTheFirstRowInTheScrollViewer()
+    {
+        var grid = await GroupedGridAsync(GroupIndent);
+        var viewer = Find<ScrollViewer>(grid)!;
+        var row = (DataGridRow)grid.ItemContainerGenerator.ContainerFromIndex(0)!;
+        var offset = row.TranslatePoint(default, viewer).X;
+
+        await Assert.That(grid.NewItemMargin.Left).IsEqualTo(offset).Within(Tolerance);
+        await Assert.That(grid.NewItemMargin.Left).IsGreaterThanOrEqualTo(GroupIndent - Tolerance);
+        await Assert.That(grid.NewItemMargin.Top).IsEqualTo(0);
+        await Assert.That(grid.NewItemMargin.Right).IsEqualTo(0);
+        await Assert.That(grid.NewItemMargin.Bottom).IsEqualTo(0);
+    }
+
     /// <summary>The headers and the cells still line up when the grid is scrolled in a right-to-left flow.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -426,7 +443,12 @@ public sealed class DataGridScrollTests
     /// <summary>Groups a grid by name with group containers of a left margin and reads the left margin of the new item row.</summary>
     /// <param name="indent">The left margin of every group container.</param>
     /// <returns>The left of <see cref="DataGrid.NewItemMargin"/>.</returns>
-    private static async Task<double> GroupedMarginAsync(double indent)
+    private static async Task<double> GroupedMarginAsync(double indent) => (await GroupedGridAsync(indent)).NewItemMargin.Left;
+
+    /// <summary>Groups a grid by name with group containers of a left margin and waits until the margin of the new item row is computed.</summary>
+    /// <param name="indent">The left margin of every group container.</param>
+    /// <returns>The grid.</returns>
+    private static async Task<DataGrid> GroupedGridAsync(double indent)
     {
         var grid = CreateGrid(Three, false);
         var style = new Style(typeof(GroupItem));
@@ -439,7 +461,7 @@ public sealed class DataGridScrollTests
         await grid.Dispatcher.InvokeAsync(static () => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
         Layout(grid);
         await grid.Dispatcher.InvokeAsync(static () => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
-        return grid.NewItemMargin.Left;
+        return grid;
     }
 
     /// <summary>Lays a grid out again.</summary>
