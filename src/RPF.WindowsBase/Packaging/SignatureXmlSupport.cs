@@ -4,16 +4,16 @@
 
 namespace System.IO.Packaging;
 
-/// <summary>Reports that the XML signature classes, which depend on runtime algorithm discovery and dynamic code, cannot be used.</summary>
+/// <summary>Reports XML signature algorithms that RPF does not implement.</summary>
 /// <remarks>
-/// The signature classes of System.Security.Cryptography.Xml create algorithm and transform implementations by name and
-/// compile XSLT transforms, so they are not available in a trimmed or Native AOT application. Callers check
-/// <c>RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled</c> and <c>RuntimeFeature.IsDynamicCodeSupported</c> before using them.
+/// RPF implements the digests, signature methods and canonicalization that OPC uses without runtime algorithm discovery.
+/// Only an algorithm registered by the application through <c>CryptoConfig</c> needs reflection, as in WPF.
 /// </remarks>
 internal static class SignatureXmlSupport
 {
-    /// <summary>Creates the exception that reports the unavailable XML signature support.</summary>
+    /// <summary>Creates the exception that reports an algorithm that cannot be used without runtime discovery.</summary>
+    /// <param name="algorithm">The algorithm URI or name.</param>
     /// <returns>The exception to throw.</returns>
-    internal static NotSupportedException Unavailable() =>
-        new("Package digital signatures need RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled and dynamic code, which this application does not have.");
+    internal static NotSupportedException UnsupportedAlgorithm(string algorithm) =>
+        new($"The XML signature algorithm '{algorithm}' is not implemented by RPF, and application-registered algorithms need RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled and dynamic code.");
 }

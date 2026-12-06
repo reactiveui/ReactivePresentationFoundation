@@ -2,7 +2,6 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-using System.Security.Cryptography.Xml;
 using System.Text;
 using System.Xml;
 
@@ -25,12 +24,7 @@ internal static class SignatureRelationshipTransform
     internal static byte[] Transform(Package package, IEnumerable<PackageRelationshipSelector> selectors, bool includeComments)
     {
         using var input = Serialize(package, selectors);
-        var transform = new XmlDsigC14NTransform(includeComments);
-        transform.LoadInput(input);
-        using var output = (Stream)transform.GetOutput(typeof(Stream));
-        using var result = new MemoryStream();
-        output.CopyTo(result);
-        return result.ToArray();
+        return SignatureCanonicalizer.Canonicalize(input, includeComments);
     }
 
     /// <summary>Serializes the OPC relationship transform before optional canonicalization.</summary>

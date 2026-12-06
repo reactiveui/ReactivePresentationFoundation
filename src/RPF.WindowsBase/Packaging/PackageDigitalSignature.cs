@@ -231,7 +231,7 @@ public class PackageDigitalSignature
         }
 
         using var certificate = X509CertificateLoader.LoadCertificate(signingCertificate.GetRawCertData());
-        using AsymmetricAlgorithm? key = (AsymmetricAlgorithm?)certificate.GetRSAPublicKey() ?? certificate.GetDSAPublicKey();
+        using AsymmetricAlgorithm? key = (AsymmetricAlgorithm?)certificate.GetRSAPublicKey() ?? (AsymmetricAlgorithm?)certificate.GetDSAPublicKey() ?? certificate.GetECDsaPublicKey();
         return key is null || !SignatureXmlCodec.Verify(Signature, key) ? VerifyResult.InvalidSignature : VerifyEntries(entries);
     }
 
@@ -253,11 +253,6 @@ public class PackageDigitalSignature
         IReadOnlyList<DataObject> objects,
         IReadOnlyList<Reference> references)
     {
-        if (!RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled || !System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported)
-        {
-            throw SignatureXmlSupport.Unavailable();
-        }
-
         var entries = new List<SignatureManifest.Entry>();
         foreach (var uri in parts)
         {
@@ -375,22 +370,31 @@ public class PackageDigitalSignature
         return properties;
     }
 
+    /// <summary>Chooses the digest that the signature method of a key uses.</summary>
+    /// <param name="key">The signing key.</param>
+    /// <param name="digest">The digest of the package reference.</param>
+    /// <returns>The package digest for DSA keys, and SHA-2 digests, defaulting to SHA-256, for RSA and ECDSA keys.</returns>
+    private static string SelectDigest(AsymmetricAlgorithm key, string digest)
+    {
+        if (key is DSA)
+        {
+            return digest;
+        }
+
+        var matches = digest is SignatureAlgorithms.Sha256 or SignatureAlgorithms.Sha384 or SignatureAlgorithms.Sha512
+            && System.Windows.BaseCompatibilityPreferences.MatchPackageSignatureMethodToPackagePartDigestMethod;
+        return matches ? digest : SignatureAlgorithms.Sha256;
+    }
+
     /// <summary>Signs with the certificate private key.</summary>
     /// <param name="signature">The signature.</param>
     /// <param name="certificate">The certificate.</param>
     private static void SignWithPrivateKey(Signature signature, X509Certificate2 certificate)
     {
-        using AsymmetricAlgorithm key = (AsymmetricAlgorithm?)certificate.GetRSAPrivateKey() ?? certificate.GetDSAPrivateKey()
+        using AsymmetricAlgorithm key = (AsymmetricAlgorithm?)certificate.GetRSAPrivateKey() ?? (AsymmetricAlgorithm?)certificate.GetDSAPrivateKey() ?? certificate.GetECDsaPrivateKey()
             ?? throw new CryptographicException("The signing certificate has no supported private key.");
 
-        var digest = ((Reference)signature.SignedInfo!.References[0]!).DigestMethod!;
-        if (key is RSA && (digest is not (SignatureAlgorithms.Sha256 or SignatureAlgorithms.Sha384 or SignatureAlgorithms.Sha512)
-            || !System.Windows.BaseCompatibilityPreferences.MatchPackageSignatureMethodToPackagePartDigestMethod))
-        {
-            digest = SignatureAlgorithms.Sha256;
-        }
-
-        signature.SignedInfo.SignatureMethod = SignatureAlgorithms.GetSignatureMethod(key, digest);
+        signature.SignedInfo!.SignatureMethod = SignatureAlgorithms.GetSignatureMethod(key, SelectDigest(key, ((Reference)signature.SignedInfo.References[0]!).DigestMethod!));
         try
         {
             SignatureXmlCodec.Sign(signature, key);
@@ -425,13 +429,7 @@ public class PackageDigitalSignature
                 throw new InvalidOperationException("Unsupported canonicalization transform.");
             }
 
-            using var source = new MemoryStream(result);
-            var transform = new XmlDsigC14NTransform(algorithm == SignatureManifest.CanonicalizationWithComments);
-            transform.LoadInput(source);
-            using var output = (Stream)transform.GetOutput(typeof(Stream));
-            using var transformed = new MemoryStream();
-            output.CopyTo(transformed);
-            result = transformed.ToArray();
+            result = SignatureCanonicalizer.Canonicalize(result, algorithm == SignatureManifest.CanonicalizationWithComments);
         }
 
         return result;
