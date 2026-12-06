@@ -154,6 +154,9 @@ internal static class TiffFrameDecoder
     /// <summary>The TIFF straight-alpha extra-sample value.</summary>
     private const uint StraightAlpha = 2;
 
+    /// <summary>The TIFF associated, premultiplied alpha extra-sample value.</summary>
+    private const uint AssociatedAlpha = 1;
+
     /// <summary>The supported bits per sample.</summary>
     private const uint SampleBits = 8;
 
@@ -301,7 +304,8 @@ internal static class TiffFrameDecoder
         double dpiX = Resolution(data, directory, ResolutionXTag, bigEndian, unit);
         double dpiY = Resolution(data, directory, ResolutionYTag, bigEndian, unit);
 
-        return BitmapSource.Create((int)width, (int)height, dpiX, dpiY, PixelFormats.Bgra32, null, pixels, checked((int)width * BytesPerPixel));
+        var format = samples == RgbaSamples && Scalar(data, directory, ExtraSamplesTag, bigEndian, 0) == AssociatedAlpha ? PixelFormats.Pbgra32 : PixelFormats.Bgra32;
+        return BitmapSource.Create((int)width, (int)height, dpiX, dpiY, format, null, pixels, checked((int)width * BytesPerPixel));
     }
 
     /// <summary>Checks the supported pixel layout and sample representation.</summary>
@@ -331,7 +335,24 @@ internal static class TiffFrameDecoder
         HasSupportedCompression(data, directory, bigEndian) &&
         HasSupportedColorModel(data, directory, bigEndian, samples) &&
         HasSupportedPlanarConfiguration(data, directory, bigEndian) &&
-        (samples is not (GrayAlphaSamples or RgbaSamples) || Scalar(data, directory, ExtraSamplesTag, bigEndian, 0) == StraightAlpha);
+        HasSupportedAlpha(data, directory, bigEndian, samples);
+
+    /// <summary>Checks the meaning of the alpha sample: straight alpha for gray and RGB images, and also associated alpha for RGB images.</summary>
+    /// <param name="data">The encoded image.</param>
+    /// <param name="directory">The frame directory.</param>
+    /// <param name="bigEndian">Whether the values are big-endian.</param>
+    /// <param name="samples">The number of samples per pixel.</param>
+    /// <returns>Whether the alpha sample is supported, or there is none.</returns>
+    private static bool HasSupportedAlpha(ReadOnlySpan<byte> data, Dictionary<ushort, Entry> directory, bool bigEndian, uint samples)
+    {
+        if (samples is not (GrayAlphaSamples or RgbaSamples))
+        {
+            return true;
+        }
+
+        uint meaning = Scalar(data, directory, ExtraSamplesTag, bigEndian, 0);
+        return meaning == StraightAlpha || (samples == RgbaSamples && meaning == AssociatedAlpha);
+    }
 
     /// <summary>Checks the color model and sample count.</summary>
     /// <param name="data">The encoded image.</param>

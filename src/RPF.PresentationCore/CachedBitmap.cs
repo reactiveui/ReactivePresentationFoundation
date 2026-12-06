@@ -21,6 +21,10 @@ public sealed partial class CachedBitmap : BitmapSource
         source.VerifySnapshotInitialized();
         _source = source;
         InitializeFrom(Prepare(source, createOptions, cacheOption));
+        if (cacheOption == BitmapCacheOption.None)
+        {
+            FollowSource(source);
+        }
     }
 
     /// <summary>Initializes a new instance of the <see cref="CachedBitmap"/> class for cloning.</summary>
@@ -55,28 +59,28 @@ public sealed partial class CachedBitmap : BitmapSource
     protected override void CloneCore(Freezable sourceFreezable)
     {
         base.CloneCore(sourceFreezable);
-        CopySource((CachedBitmap)sourceFreezable);
+        CopySource((CachedBitmap)sourceFreezable, true);
     }
 
     /// <inheritdoc/>
     protected override void CloneCurrentValueCore(Freezable sourceFreezable)
     {
         base.CloneCurrentValueCore(sourceFreezable);
-        CopySource((CachedBitmap)sourceFreezable);
+        CopySource((CachedBitmap)sourceFreezable, true);
     }
 
     /// <inheritdoc/>
     protected override void GetAsFrozenCore(Freezable sourceFreezable)
     {
         base.GetAsFrozenCore(sourceFreezable);
-        CopySource((CachedBitmap)sourceFreezable);
+        CopySource((CachedBitmap)sourceFreezable, false);
     }
 
     /// <inheritdoc/>
     protected override void GetCurrentValueAsFrozenCore(Freezable sourceFreezable)
     {
         base.GetCurrentValueAsFrozenCore(sourceFreezable);
-        CopySource((CachedBitmap)sourceFreezable);
+        CopySource((CachedBitmap)sourceFreezable, false);
     }
 
     /// <summary>Applies the conversions that WPF performs when it caches a source: the embedded color profile of a decoded frame, then the closest rendering format.</summary>
@@ -102,10 +106,15 @@ public sealed partial class CachedBitmap : BitmapSource
 
     /// <summary>Retains the original bitmap after verifying its dispatcher access.</summary>
     /// <param name="source">The bitmap cache being cloned.</param>
-    private void CopySource(CachedBitmap source)
+    /// <param name="follow">Whether a modifiable clone keeps showing the later changes of a live source.</param>
+    private void CopySource(CachedBitmap source, bool follow)
     {
         BitmapSource? original = source._source;
         original?.VerifyAccess();
         _source = original;
+        if (follow && source._live is { } live)
+        {
+            FollowSource(live);
+        }
     }
 }

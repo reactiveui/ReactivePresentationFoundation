@@ -3,7 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows.Media.Imaging;
 
-/// <summary>Reads the size, resolution and native pixel format of PNG, JPEG and BMP images from their headers, as a Windows imaging codec reports them for the first frame.</summary>
+/// <summary>Reads the size, resolution and native pixel format of PNG, JPEG, BMP, GIF, TIFF and single-entry icon images from their headers.</summary>
 internal static partial class ImageHeaderProbe
 {
     /// <summary>The number of leading bytes that identify a container.</summary>
@@ -31,6 +31,9 @@ internal static partial class ImageHeaderProbe
             BitmapContainerFormat.Png => ReadPng(bytes, out header),
             BitmapContainerFormat.Jpeg => ReadJpeg(bytes, out header),
             BitmapContainerFormat.Bmp => ReadBmp(bytes, out header),
+            BitmapContainerFormat.Gif => ReadGif(bytes, out header),
+            BitmapContainerFormat.Tiff => ReadTiff(bytes, out header),
+            BitmapContainerFormat.Icon => ReadIco(bytes, complete, out header),
             _ => bytes.Length < SignatureLength ? ImageHeaderStatus.NeedMore : ImageHeaderStatus.Unsupported,
         };
 

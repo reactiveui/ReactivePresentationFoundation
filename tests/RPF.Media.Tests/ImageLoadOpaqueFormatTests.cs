@@ -74,7 +74,7 @@ public sealed class ImageLoadOpaqueFormatTests
         await Assert.That(OpaqueImageProbe.IsOpaqueColor(Png(TrueColor, false).AsSpan(0, SignatureLength))).IsFalse();
     }
 
-    /// <summary>An opaque color image becomes Bgr32 unless the pixel format is preserved.</summary>
+    /// <summary>An opaque color image becomes Bgr32 unless the pixel format is preserved, which keeps the native Bgr24 of a three-component JPEG.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task OpaqueImageTakesTheRenderingFormat()
@@ -88,7 +88,7 @@ public sealed class ImageLoadOpaqueFormatTests
         });
 
         await Assert.That(rendered == PixelFormats.Bgr32).IsTrue();
-        await Assert.That(preserved == PixelFormats.Bgra32).IsTrue();
+        await Assert.That(preserved == PixelFormats.Bgr24).IsTrue();
     }
 
     /// <summary>Loads an image from memory.</summary>

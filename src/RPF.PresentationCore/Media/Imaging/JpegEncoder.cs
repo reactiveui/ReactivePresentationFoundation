@@ -33,8 +33,10 @@ internal static class JpegEncoder
     /// <param name="quality">The quality from one to one hundred.</param>
     /// <param name="dpiX">The horizontal resolution.</param>
     /// <param name="dpiY">The vertical resolution.</param>
+    /// <param name="metadata">The frame metadata whose quantization tables replace the tables of the quality level, or null.</param>
     /// <returns>The JPEG file bytes.</returns>
-    internal static byte[] Encode(byte[] bgra, int width, int height, int quality, double dpiX, double dpiY)
+    /// <exception cref="ArgumentException">A quantization table in the metadata does not have 64 entries from 1 to 255.</exception>
+    internal static byte[] Encode(byte[] bgra, int width, int height, int quality, double dpiX, double dpiY, BitmapMetadata? metadata)
     {
         if (width > MaximumDimension || height > MaximumDimension)
         {
@@ -42,8 +44,8 @@ internal static class JpegEncoder
         }
 
         using MemoryStream output = new();
-        var luma = JpegTables.Scale(JpegTables.LuminanceQuantization, quality);
-        var chroma = JpegTables.Scale(JpegTables.ChrominanceQuantization, quality);
+        var luma = JpegQuantization.ReadTable(metadata, JpegQuantization.LuminanceBlock) ?? JpegTables.Scale(JpegTables.LuminanceQuantization, quality);
+        var chroma = JpegQuantization.ReadTable(metadata, JpegQuantization.ChrominanceBlock) ?? JpegTables.Scale(JpegTables.ChrominanceQuantization, quality);
         JpegHeaders.Write(output, width, height, luma, chroma, dpiX, dpiY);
         JpegBitWriter writer = new(output);
         JpegPlanes planes = new(bgra, width, height);

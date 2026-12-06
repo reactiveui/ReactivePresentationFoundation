@@ -149,7 +149,7 @@ public sealed class BitmapImageClosestFormatTests
         await Assert.That(afterDecode == PixelFormats.Bgr32).IsTrue();
     }
 
-    /// <summary>With PreservePixelFormat the image keeps the format of the decoded pixels and no rendering format is chosen (BitmapCreateOptions.PreservePixelFormat).</summary>
+    /// <summary>With PreservePixelFormat the image keeps the native format of the encoded pixels and no rendering format is chosen (BitmapCreateOptions.PreservePixelFormat).</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task PreservePixelFormatSkipsTheConversion()
@@ -157,7 +157,7 @@ public sealed class BitmapImageClosestFormatTests
         PixelFormat? format = null;
         WithHost(() => format = Load(Png(SixteenBits, PngTrueColor), BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad).Format);
 
-        await Assert.That(format == PixelFormats.Bgra32).IsTrue();
+        await Assert.That(format == PixelFormats.Rgb48).IsTrue();
     }
 
     /// <summary>Runs an action with a counting host registered.</summary>

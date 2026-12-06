@@ -13,7 +13,7 @@ public sealed partial class BitmapImage
     /// <returns>The URI the image is entered under, or null when the snapshot came from the cache or from a stream.</returns>
     private Uri? LoadSnapshot(bool deferred)
     {
-        bool lazy = !deferred && _cacheOption != BitmapCacheOption.OnLoad;
+        bool lazy = _cacheOption != BitmapCacheOption.OnLoad;
         Uri? key = null;
         LazyImageSource source;
         if (_streamSource is { } stream)

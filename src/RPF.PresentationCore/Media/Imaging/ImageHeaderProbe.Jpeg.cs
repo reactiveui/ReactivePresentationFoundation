@@ -118,13 +118,26 @@ internal static partial class ImageHeaderProbe
 
             if (IsFrameMarker(marker))
             {
-                return ReadJpegFrame(marker, jpeg.Slice(position + JpegSegmentHeader, length - MarkerSize), out header);
+                return ReadJpegFrameWithDensity(jpeg, marker, jpeg.Slice(position + JpegSegmentHeader, length - MarkerSize), out header);
             }
 
             position += MarkerSize + length;
         }
 
         return ImageHeaderStatus.NeedMore;
+    }
+
+    /// <summary>Reads the frame header of a JPEG image and the resolution that precedes the first scan.</summary>
+    /// <param name="jpeg">The encoded image, or its first bytes.</param>
+    /// <param name="marker">The start-of-frame marker.</param>
+    /// <param name="frame">The payload of the frame header.</param>
+    /// <param name="header">The header.</param>
+    /// <returns>The outcome.</returns>
+    private static ImageHeaderStatus ReadJpegFrameWithDensity(ReadOnlySpan<byte> jpeg, byte marker, ReadOnlySpan<byte> frame, out ImageHeader? header)
+    {
+        var status = ReadJpegFrame(marker, frame, out var withoutDpi);
+        header = null;
+        return status == ImageHeaderStatus.Ready ? ReadJpegDensity(jpeg, withoutDpi!, out header) : status;
     }
 
     /// <summary>Tells whether the segment at a position cannot lead to a frame header.</summary>

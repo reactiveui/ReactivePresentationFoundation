@@ -76,7 +76,7 @@ public sealed partial class BitmapImage
     /// <param name="image">The decoded or transformed image.</param>
     /// <returns>
     /// The image in the closest rendering format of its native format; in its native format when the cache option is <see cref="BitmapCacheOption.None"/>,
-    /// as no cached bitmap follows the frame then; unchanged when the pixel format is to be preserved.
+    /// as no cached bitmap follows the frame then, or when the pixel format is to be preserved.
     /// </returns>
     /// <remarks>
     /// An image host hands over BGRA pixels for most containers. The header of the encoded image gives the format that a Windows imaging codec reports
@@ -92,13 +92,19 @@ public sealed partial class BitmapImage
 
         PixelFormat current = image.Format;
         PixelFormat native = _probe is { } probe && NativeFormatConversion.IsHostFormat(current) ? probe.Format : current;
-        bool closest = _profileApplied || (_cacheOption != BitmapCacheOption.None && (_createOptions & BitmapCreateOptions.PreservePixelFormat) == 0);
-        PixelFormat unchanged = _cacheOption == BitmapCacheOption.None ? native : current;
+        bool keepNative = KeepsNativePixelFormat();
+        bool closest = _profileApplied || !keepNative;
+        PixelFormat unchanged = keepNative ? native : current;
         PixelFormat target = closest ? CachedBitmap.GetClosestRenderingFormat(native) : unchanged;
 
         var palette = _probe is { } header && header.Format == target ? header.Palette : null;
         return KeepEncodedBytes(NativeFormatConversion.ToFormat(image, target, palette), image);
     }
+
+    /// <summary>Tells whether the pixels stay in the native format of the encoded image.</summary>
+    /// <returns>True for the cache option <see cref="BitmapCacheOption.None"/> and for <see cref="BitmapCreateOptions.PreservePixelFormat"/>.</returns>
+    private bool KeepsNativePixelFormat() =>
+        _cacheOption == BitmapCacheOption.None || (_createOptions & BitmapCreateOptions.PreservePixelFormat) != 0;
 
     /// <summary>Reports the failure of the last decode that was recovered from.</summary>
     private void PublishDecodeFailure()

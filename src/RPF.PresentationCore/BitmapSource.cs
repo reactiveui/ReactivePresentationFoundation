@@ -128,7 +128,7 @@ public abstract partial class BitmapSource : ImageSource, RPF.Presentation.IBgra
             ReadPreamble();
             if (!HeaderKnowsSize)
             {
-                EnsureImageCreated();
+                EnsureHeaderCreated();
             }
 
             return _pixelWidth;
@@ -143,7 +143,7 @@ public abstract partial class BitmapSource : ImageSource, RPF.Presentation.IBgra
             ReadPreamble();
             if (!HeaderKnowsSize)
             {
-                EnsureImageCreated();
+                EnsureHeaderCreated();
             }
 
             return _pixelHeight;
@@ -158,7 +158,7 @@ public abstract partial class BitmapSource : ImageSource, RPF.Presentation.IBgra
             ReadPreamble();
             if (!HeaderKnowsDpi)
             {
-                EnsureImageCreated();
+                EnsureDpiCreated();
             }
 
             return _dpiX;
@@ -173,7 +173,7 @@ public abstract partial class BitmapSource : ImageSource, RPF.Presentation.IBgra
             ReadPreamble();
             if (!HeaderKnowsDpi)
             {
-                EnsureImageCreated();
+                EnsureDpiCreated();
             }
 
             return _dpiY;
@@ -321,6 +321,19 @@ public abstract partial class BitmapSource : ImageSource, RPF.Presentation.IBgra
     /// <summary>Realizes deferred pixel data before it is observed.</summary>
     internal virtual void EnsureImageCreated()
     {
+    }
+
+    /// <summary>Realizes as much of a delayed image as the size needs, which may be only its header.</summary>
+    internal virtual void EnsureHeaderCreated() => EnsureImageCreated();
+
+    /// <summary>Realizes as much of a delayed image as the resolution needs; the pixels when the header does not give the resolution.</summary>
+    internal void EnsureDpiCreated()
+    {
+        EnsureHeaderCreated();
+        if (!HeaderKnowsDpi)
+        {
+            EnsureImageCreated();
+        }
     }
 
     /// <summary>Gives the pixel format of an image that is known from its header or that is decoded again for every request.</summary>

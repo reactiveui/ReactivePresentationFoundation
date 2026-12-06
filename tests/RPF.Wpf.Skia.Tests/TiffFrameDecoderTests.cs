@@ -590,6 +590,34 @@ public sealed class TiffFrameDecoderTests
         await Assert.That(decoder.DecodeBgra32(PlanarRgba, out _, out _).SequenceEqual(AlphaPixels)).IsTrue();
     }
 
+    /// <summary>An RGBA image whose extra sample is associated alpha keeps its premultiplied samples and reports the premultiplied format.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task AssociatedAlphaRgbaDecodesAsPremultiplied()
+    {
+        const int ExtraSamplesValueLowByte = 139;
+        byte[] encoded = (byte[])PlanarRgba.Clone();
+        encoded[ExtraSamplesValueLowByte] = 1;
+        var frame = new SkiaImageDecoder().DecodeFrames(encoded, BitmapCreateOptions.None)[0];
+        var pixels = new byte[AlphaPixels.Length];
+        frame.CopyPixels(pixels, Stride, 0);
+
+        await Assert.That(frame.Format == PixelFormats.Pbgra32).IsTrue();
+        await Assert.That(pixels.SequenceEqual(AlphaPixels)).IsTrue();
+    }
+
+    /// <summary>An RGBA image with an unspecified extra sample is rejected, as before.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task UnspecifiedAlphaRgbaIsRejected()
+    {
+        const int ExtraSamplesValueLowByte = 139;
+        byte[] encoded = (byte[])PlanarRgba.Clone();
+        encoded[ExtraSamplesValueLowByte] = 0;
+
+        await Assert.That(() => new SkiaImageDecoder().DecodeFrames(encoded, BitmapCreateOptions.None)).Throws<NotSupportedException>();
+    }
+
     /// <summary>Planar grayscale applies both intensity interpretations while retaining straight alpha.</summary>
     /// <param name="blackIsZero">Whether zero represents black.</param>
     /// <returns>The asynchronous assertions.</returns>
