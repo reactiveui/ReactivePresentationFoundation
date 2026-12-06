@@ -23,21 +23,33 @@ whole-suite run (`WindowsBase.Tests`, `Sdk.Tests`, `Presentation.Tests`, then ne
 was still running and has not been read. Re-run it, and build `tools/InspectPackages.cs`, which was
 edited but never compiled.
 
-## Unmerged agent work (pushed as `handover/*` branches)
+## Landed after the first handover
 
-Each branch holds one commit, "wip: unverified work in progress", on top of an older main. Nothing on
-these branches was verified end to end. Merge with `git merge --no-commit origin/handover/<name>` or
-cherry-pick, resolve conflicts, build with analyzers on, run the affected suites, update the
-inventory in the same commit, then commit with a Conventional Commits message.
+All verified on Linux only (not Windows, not macOS); their inventory entries are NOT yet updated.
+The agents' replacement inventory text is in `docs/handover-notes/<name>.inventory.txt`; apply it to
+`docs/missing-api-by-assembly.md`, then recompute the work-status table (`recount.pl` logic: counts
+of the four lists).
+
+- `9fc96e94` imetsf2: Windows TSF text store, IMM32 read-back, macOS input sources (macOS not compiled).
+- `b9b2d16f` misc8: MultiBinding child parity, BamlLocalizer system keys, SpellCheck options, native window handle.
+- `bc5f0343` flowdocs6: empty list boxes, table spans, sliced flow layout. Not done from that brief:
+  BlockUIContainer text position, Floater, Figure, RichTextBox.
+- sig1: managed XML signatures for packages. Eight IL2026/IL3050 findings remain in Packaging.
+- forwards1 and the `System.Security.Permissions` forwards (`0f2c0471`).
+
+## Unmerged agent work (pushed as `handover/*` branches)
 
 | Branch | Content | Notes |
 | --- | --- | --- |
-| `handover/imetsf2` | Windows TSF text store and IME read-back (re-applies a parked patch) | Agent report: builds clean with analyzers on (net11.0 and net10.0); focused Platform, Windows, Linux and Presentation IME tests pass against fakes; never run on Windows, macOS code not compiled. Whole suites not run. Check the pre-existing `EventHandler<T>` SuppressMessage pair in `InputMethod.cs`. The owner approved a justified `SuppressMessage` for SST1472 on the two text-input thunks only. No other suppression. |
-| `handover/sig1` | Managed AOT-safe XMLDSig for `System.IO.Packaging` | Replaces the `SignatureXmlSupport` guard. The owner chose AOT-safe signing. |
-| `handover/xamlns1` | Registered XAML namespace manifests when trimmed or AOT, five IL4000 findings, leftover System.Xaml/WindowsBase AOT findings | Owner chose "require manifests when trimmed". Import `build/NativeAotAnalysis.props` only where findings are clear. |
-| `handover/misc8` | MultiBinding, DataGrid, InkCanvas, BamlLocalizer, SpellCheck, AutomationInteropProvider, InputMethod leftovers | The agent had reported waiting on background work. |
-| `handover/flowdocs6` | List, Table, FlowDocument, Floater, Figure, BlockUIContainer, RichTextBox leftovers | Based on `daf8cce1`. |
+| `handover/xamlns1` | Registered XAML namespace manifests when trimmed or AOT; WindowsBase and System.Xaml reach zero IL findings | Needs an owner decision before merging: it adds one `UnconditionalSuppressMessage("Trimming","IL4000")` on `XamlValueSerializerRegistry.ConverterReflectionFallbackEnabled` (the analyzer rejects every other guard shape the agent tried). It also removes the `RPF.XamlSchemaReflectionFallbackEnabled` switch and makes registered-only schema lookup apply wherever the general reflection switch is off, so other Presentation tests that turn it off may need namespace registration; the whole Presentation suite was not run. |
 | `handover/imaging5` | `EncryptedPackageEnvelope`, `ColorConvertedBitmapExtension` | INCOMPLETE: nothing was compiled; FtpDownload analyzer fixes were not rebuilt. |
+
+The `handover/imetsf2`, `handover/misc8`, `handover/flowdocs6` and `handover/sig1` branches are
+superseded by the commits above and can be deleted.
+
+Merge procedure for the rest: `git merge --no-commit origin/handover/<name>`, resolve conflicts, build
+with analyzers on, run the affected suites, update the inventory, commit with a Conventional Commits
+message. Other contributors push to `main` too: fetch and merge before pushing.
 
 ## Remaining open code work (not assigned)
 

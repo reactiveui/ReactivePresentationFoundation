@@ -1,0 +1,11 @@
+Table rows (first table) of docs/missing-api-by-assembly.md:
+| WindowsBase | 0 | 0 |
+| System.Xaml | 0 | 0 |
+
+Work status table: no change (no listed entry referred to these forwards).
+
+"Type forwards" section: remove the lines "- WindowsBase: 46 types" and "- System.Xaml: 2 types" (the member-level check prints differences=0 for both). PresentationCore and PresentationFramework lines unchanged.
+
+Sentence below the first table: replace "The WindowsBase and System.Xaml differences are the System.Security.Permissions type forwards (...)" with: "The WindowsBase and System.Xaml rows were 8 and 1 differences, all System.Security.Permissions type forwards; both assemblies now declare them and the check prints differences=0 for each."
+
+No entry stays open for these nine types (awaiting verification: Windows and macOS runs; the types resolve through the forwarders on Linux; the package pack of System.Security.Permissions.dll into RPF.System.Xaml and tools/InspectPackages.cs were not run).
