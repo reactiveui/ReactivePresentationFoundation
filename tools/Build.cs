@@ -58,9 +58,6 @@ namespace RPF.Tools
         /// <summary>The reusable control application used by compatibility smoke tests.</summary>
         private const string CompatibilityApp = "RPF_COMPATIBILITY_APP";
 
-        /// <summary>The SDK-switch sample project.</summary>
-        private const string WpfSdkSwitchProject = "validation/COHORTS.md (cohort WpfSdkSwitch); license: third-party/dotnet-wpf/LICENSE.TXT";
-
         /// <summary>The portable SDK backend argument.</summary>
         private const string PortableBackend = "-p:RPFBackend=Portable";
 
@@ -93,6 +90,15 @@ namespace RPF.Tools
 
         /// <summary>The SolutionFile command or configuration value ("RPF.slnx").</summary>
         private const string SolutionFile = "RPF.slnx";
+
+        /// <summary>The SDK-switch sample project.</summary>
+        private static readonly string WpfSdkSwitchProject = VerificationProjects.WpfSdkSwitch;
+
+        /// <summary>The packaged headless reactive-frame regression fixture.</summary>
+        private static readonly string ReactiveFrameProject = VerificationProjects.ReactiveFrame;
+
+        /// <summary>The retained compatibility application project.</summary>
+        private static readonly string CompatibilityProject = VerificationProjects.Compatibility;
 
         /// <summary>The absolute repository directory.</summary>
         private readonly string _root = FindRoot();
@@ -468,11 +474,11 @@ namespace RPF.Tools
             }
 
             await ConfigureSampleSdkVersions(Full("samples"), version, CancellationToken.None);
-            await ConfigureSampleSdkVersions(Full("validation/COHORTS.md (cohort WpfSdkSwitch); license: third-party/dotnet-wpf/LICENSE.TXT"), version, CancellationToken.None);
-            await ConfigureSampleSdkVersions(Full("validation/COHORTS.md (cohort CompatibilityApp); license: third-party/dotnet-wpf/LICENSE.TXT"), version, CancellationToken.None);
-            await ConfigureSampleSdkVersions(Full("validation/RPF.MigrationSample"), version, CancellationToken.None);
-            await ConfigureSampleSdkVersions(Full("validation/COHORTS.md (cohort DesktopControlLab); license: third-party/dotnet-wpf/LICENSE.TXT"), version, CancellationToken.None);
-            await ConfigureSampleSdkVersions(Full("validation/COHORTS.md (cohort ReactiveFrame); license: third-party/dotnet-wpf/LICENSE.TXT"), version, CancellationToken.None);
+            await ConfigureSampleSdkVersions(Path.GetDirectoryName(Full(WpfSdkSwitchProject))!, version, CancellationToken.None);
+            await ConfigureSampleSdkVersions(Path.GetDirectoryName(Full(CompatibilityProject))!, version, CancellationToken.None);
+            await ConfigureSampleSdkVersions(Path.GetDirectoryName(Full(VerificationProjects.Migration))!, version, CancellationToken.None);
+            await ConfigureSampleSdkVersions(Path.GetDirectoryName(Full(VerificationProjects.DesktopControlLab))!, version, CancellationToken.None);
+            await ConfigureSampleSdkVersions(Path.GetDirectoryName(Full(ReactiveFrameProject))!, version, CancellationToken.None);
 
             await Log($"Samples resolve RPF.Sdk and first-party packages at {version}.");
         }
@@ -562,13 +568,13 @@ namespace RPF.Tools
             }
 
             await Run(DotNet, build);
-            await ValidateSdkOnlySwitch("validation/COHORTS.md (cohort CompatibilityApp); license: third-party/dotnet-wpf/LICENSE.TXT");
+            await ValidateSdkOnlySwitch(CompatibilityProject);
             await ValidateSdkOnlySwitch("samples/CompatibilityControls/CompatibilityControls.csproj");
             var compatibilityOutput = Full(native ? "artifacts/compatibility-windows/Release" : "artifacts/compatibility-app/Release");
             ResetPublishedOutput(compatibilityOutput);
             var compatibilityBuild = new List<string>
             {
-                PublishCommand, "validation/COHORTS.md (cohort CompatibilityApp); license: third-party/dotnet-wpf/LICENSE.TXT", "-c", ReleaseConfiguration,
+                PublishCommand, CompatibilityProject, "-c", ReleaseConfiguration,
                 "-r", HostRid(), SelfContainedOption, FrameworkDependent, "-o", compatibilityOutput,
                 $"-p:RPFCompatibilityProbeSource={Full("scripts/CompatibilitySmokeProbe.cs")}",
                 DisableBuildServers
@@ -777,7 +783,8 @@ namespace RPF.Tools
         /// <returns>A task that completes when the operation finishes.</returns>
         private async Task VerifySamples()
         {
-            await Run(DotNet, ["run", ProjectOption, "validation/COHORTS.md (cohort ReactiveFrame); license: third-party/dotnet-wpf/LICENSE.TXT", "-c", ReleaseConfiguration, DisableBuildServers, "--", Full("artifacts/reactive-frame.png")]);
+            await Run(DotNet, ["run", ProjectOption, ReactiveFrameProject, "-c", ReleaseConfiguration,
+                DisableBuildServers, "--", Full("artifacts/reactive-frame.png")]);
             await Run(DotNet, [BuildCommand, WpfSdkSwitchProject, "-c", ReleaseConfiguration, DisableBuildServers]);
             await VerifyBinaryContracts();
             await VerifyGuideLibrary();

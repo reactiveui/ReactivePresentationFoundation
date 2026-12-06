@@ -1,0 +1,4 @@
+<Project>
+  <!-- Preserve the consumer settings used by the original example. -->
+  <Import Project="../../samples/Directory.Build.props" />
+</Project>
