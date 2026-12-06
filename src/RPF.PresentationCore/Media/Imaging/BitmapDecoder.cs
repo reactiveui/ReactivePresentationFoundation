@@ -181,7 +181,7 @@ public abstract partial class BitmapDecoder : DispatcherObject
         return created;
     }
 
-    /// <summary>Creates a decoder from an absolute file, package, HTTP or HTTPS URI.</summary>
+    /// <summary>Creates a decoder from an absolute file, package, FTP, HTTP or HTTPS URI.</summary>
     /// <param name="bitmapUri">The encoded image URI.</param>
     /// <param name="createOptions">The bitmap creation options.</param>
     /// <param name="cacheOption">The bitmap caching option.</param>
@@ -189,7 +189,7 @@ public abstract partial class BitmapDecoder : DispatcherObject
     public static BitmapDecoder Create(Uri bitmapUri, BitmapCreateOptions createOptions, BitmapCacheOption cacheOption) =>
         Create(bitmapUri, createOptions, cacheOption, null);
 
-    /// <summary>Creates a decoder from an absolute file, package, HTTP or HTTPS URI.</summary>
+    /// <summary>Creates a decoder from an absolute file, package, FTP, HTTP or HTTPS URI.</summary>
     /// <param name="bitmapUri">The encoded image URI.</param>
     /// <param name="createOptions">The bitmap creation options.</param>
     /// <param name="cacheOption">The bitmap caching option.</param>
@@ -198,10 +198,10 @@ public abstract partial class BitmapDecoder : DispatcherObject
     public static BitmapDecoder Create(Uri bitmapUri, BitmapCreateOptions createOptions, BitmapCacheOption cacheOption, RequestCachePolicy? uriCachePolicy)
     {
         ArgumentNullException.ThrowIfNull(bitmapUri);
-        if (!bitmapUri.IsAbsoluteUri || (!bitmapUri.IsFile && !IsHttpUri(bitmapUri) &&
+        if (!bitmapUri.IsAbsoluteUri || (!bitmapUri.IsFile && !IsHttpUri(bitmapUri) && !IsFtpUri(bitmapUri) &&
             !string.Equals(bitmapUri.Scheme, System.IO.Packaging.PackUriHelper.UriSchemePack, StringComparison.OrdinalIgnoreCase)))
         {
-            throw new NotSupportedException("BitmapDecoder supports only absolute file, pack, HTTP and HTTPS URIs.");
+            throw new NotSupportedException("BitmapDecoder supports only absolute file, pack, FTP, HTTP and HTTPS URIs.");
         }
 
         if (!MS.Internal.XpsLoadingContext.IsUriAllowedInCurrentContext(bitmapUri))
@@ -282,6 +282,11 @@ public abstract partial class BitmapDecoder : DispatcherObject
     /// <summary>Notifies decoder subscribers after frame progress has been published.</summary>
     /// <param name="args">The progress notification.</param>
     internal void RaiseDownloadProgress(DownloadProgressEventArgs args) => _downloadProgress?.Invoke(this, args);
+
+    /// <summary>Identifies the FTP scheme, which is read synchronously.</summary>
+    /// <param name="uri">The absolute image URI.</param>
+    /// <returns>Whether the URI uses FTP.</returns>
+    private static bool IsFtpUri(Uri uri) => string.Equals(uri.Scheme, Uri.UriSchemeFtp, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Identifies supported network schemes.</summary>
     /// <param name="uri">The absolute image URI.</param>
