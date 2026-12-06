@@ -59,3 +59,21 @@ Verified on Linux. Not verified on Windows or macOS.
 A `DataGridColumn` has no inheritance context, as in WPF: it derives from `DependencyObject` and the grid provides none. A binding on a column that needs the data context of the grid therefore stays inactive; give it a `Source`, or reach the data context through a `Freezable` resource.
 
 Verified on Linux. Not verified on Windows or macOS.
+
+## MultiBinding status and sentinels
+
+A `MultiBindingExpression` reports a `Status` as WPF does. It is `Unattached` until its children attach and `Active` afterwards. `UpdateTargetError` is set, and stays set, when the result is unavailable and the multi-binding has no `FallbackValue`. `UpdateSourceError` is set when the reverse conversion or a child setter fails, and is reset at the start of the next update of the sources. A child reports `PathError` when its path does not resolve.
+
+A child converter that returns `Binding.DoNothing` keeps the previous value of that child. On the first transfer the child offers its fallback value, or `DependencyProperty.UnsetValue` when it has none.
+
+A multi-binding without a converter applies its `StringFormat` to a string target only. For any other target nothing is transferred, trace code 28 is reported and the target reads the fallback value or its default.
+
+Still open: the children are not `BindingExpression` instances, a child `DataErrorValidationRule` does not set `RuleInError`, and the suffix of the trace text is not verified.
+
+Verified on Linux. Not verified on Windows or macOS.
+
+## FindAncestor through an inheritance context
+
+A `RelativeSource` with `Mode=FindAncestor` continues from the last visual or logical parent to the inheritance context, as `FrameworkObject.GetPreferVisualParent` does. An element in the content of a `VisualBrush` or `BitmapCacheBrush` therefore finds the ancestors of the element that owns the brush, and the binding re-resolves when the inheritance context changes.
+
+Verified on Linux. Not verified on Windows or macOS.

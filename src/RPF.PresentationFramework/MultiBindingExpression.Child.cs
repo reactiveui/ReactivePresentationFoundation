@@ -45,6 +45,9 @@ public sealed partial class MultiBindingExpression
         /// <summary>Stores the last converted value offered to the aggregate converter.</summary>
         private object? _currentValue = DependencyProperty.UnsetValue;
 
+        /// <summary>Stores the status of the child, which WPF recomputes whenever the source of the child changes.</summary>
+        private BindingStatus _status;
+
         /// <summary>Initializes a new instance of the <see cref="MultiBindingChildExpression"/> class.</summary>
         /// <param name="parent">The aggregate owner.</param>
         /// <param name="target">The binding target.</param>
@@ -84,6 +87,9 @@ public sealed partial class MultiBindingExpression
         internal override BindingExpressionBase RootBindingExpression => _parent;
 
         /// <inheritdoc/>
+        internal override BindingStatus StatusCore => _source.HasPathError && _status != BindingStatus.Unattached ? BindingStatus.PathError : _status;
+
+        /// <inheritdoc/>
         internal override Binding? TraceDefinition => _binding;
 
         /// <summary>Gets whether source-update exceptions of this child become validation errors, either through its own definition or through the multi-binding.</summary>
@@ -113,6 +119,7 @@ public sealed partial class MultiBindingExpression
                 return;
             }
 
+            _status = BindingStatus.Active;
             if (Target is FrameworkElement)
             {
                 _source.Initialize();
@@ -134,8 +141,9 @@ public sealed partial class MultiBindingExpression
         }
 
         /// <summary>Gets the converted child value before parent aggregation.</summary>
+        /// <param name="reportDoNothing">Whether a converter result of DoNothing is returned instead of the retained value.</param>
         /// <returns>The converted child value or transfer sentinel.</returns>
-        internal object? GetValue()
+        internal object? GetValue(bool reportDoNothing = false)
         {
             var root = _source.Root;
             if (TryGetRetainedValue(root, out var retained))
@@ -149,10 +157,17 @@ public sealed partial class MultiBindingExpression
             var sourceValue = _source.Value;
             var value = ConvertValue(sourceValue);
             TraceTransfer(sourceValue, value);
+            if (ReferenceEquals(value, Binding.DoNothing))
+            {
+                return reportDoNothing ? value : KeepCurrentValue();
+            }
+
+            var unavailable = IsUnavailable(sourceValue, value);
             value = ResolveTargetNull(value);
             value = ResolveFallback(value);
             RetainOneTimeValue(root, value);
             _currentValue = value;
+            RecordTransferStatus(unavailable);
             RefreshNotifyErrors();
             return value;
         }
@@ -272,6 +287,7 @@ public sealed partial class MultiBindingExpression
             {
                 BindingTrace.WorkerUpdateFailed(this, Unwrap(exception));
                 ProcessSourceException(exception, ValidatesOnExceptions || BindingGroup is not null, ExceptionFilter);
+                _status = BindingStatus.UpdateSourceError;
                 return false;
             }
         }
@@ -282,6 +298,11 @@ public sealed partial class MultiBindingExpression
             if (!ReferenceEquals(observer, _source))
             {
                 return false;
+            }
+
+            if (_status == BindingStatus.UpdateSourceError)
+            {
+                _status = BindingStatus.Active;
             }
 
             if (_parent.UsesRawLocalStorage)
@@ -386,7 +407,7 @@ public sealed partial class MultiBindingExpression
             }
 
             _source.Refresh();
-            var acceptedValue = GetValue();
+            var acceptedValue = GetValue(true);
             return ReferenceEquals(acceptedValue, Binding.DoNothing) ? value : acceptedValue;
         }
 
@@ -426,6 +447,35 @@ public sealed partial class MultiBindingExpression
                 _binding.Converter is { } converter
                 ? converter.Convert(value, typeof(object), _binding.ConverterParameter, culture)
                 : value;
+        }
+
+        /// <summary>Keeps the value the child offered before, as WPF does when the converter of the child returns DoNothing.</summary>
+        /// <returns>The previous value, or the fallback value while the child has none.</returns>
+        private object? KeepCurrentValue()
+        {
+            _currentValue = ResolveFallback(_currentValue);
+            RefreshNotifyErrors();
+            return _currentValue;
+        }
+
+        /// <summary>Checks whether the child has no value after conversion for a reason other than its path.</summary>
+        /// <param name="sourceValue">The value read from the source.</param>
+        /// <param name="converted">The converter result.</param>
+        /// <returns>Whether a converter rejected a value, or no value and no fallback value exist.</returns>
+        private bool IsUnavailable(object? sourceValue, object? converted) =>
+            ReferenceEquals(converted, DependencyProperty.UnsetValue) && !_source.HasPathError &&
+            (!ReferenceEquals(sourceValue, DependencyProperty.UnsetValue) || ReferenceEquals(_binding.FallbackValue, DependencyProperty.UnsetValue));
+
+        /// <summary>Records the status of the latest transfer unless a failed source update still stands.</summary>
+        /// <param name="unavailable">Whether the transfer produced no value.</param>
+        private void RecordTransferStatus(bool unavailable)
+        {
+            if (_status == BindingStatus.UpdateSourceError)
+            {
+                return;
+            }
+
+            _status = unavailable ? BindingStatus.UpdateTargetError : BindingStatus.Active;
         }
 
         /// <summary>Applies the child fallback policy.</summary>

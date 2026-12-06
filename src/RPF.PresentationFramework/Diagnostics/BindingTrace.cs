@@ -28,6 +28,9 @@ internal static class BindingTrace
     /// <summary>The code of a multi-value converter that failed on the way back to the sources.</summary>
     internal const int BadMultiConverterForUpdateCode = 27;
 
+    /// <summary>The code of a multi-binding that has no converter and no format for its target, so it transfers nothing.</summary>
+    internal const int MultiValueConverterMissingForTransferCode = 28;
+
     /// <summary>The code of a multi-value converter that returned another number of values than there are children.</summary>
     internal const int MultiValueConverterMismatchCode = 30;
 
@@ -136,6 +139,18 @@ internal static class BindingTrace
             $"'{converter?.GetType().Name}' MultiValueConverter failed to convert back value '{value}' (type '{value?.GetType().Name}'). Check the converter's ConvertBack method.",
             binding,
             null);
+    }
+
+    /// <summary>Reports that a multi-binding has neither a converter nor a format that applies to its target property.</summary>
+    /// <param name="binding">The multi-binding expression.</param>
+    internal static void MultiValueConverterMissingForTransfer(BindingExpressionBase binding)
+    {
+        if (!BindingDiagnostics.IsEnabled)
+        {
+            return;
+        }
+
+        Notify(TraceEventType.Error, MultiValueConverterMissingForTransferCode, "MultiBinding failed because it has no valid Converter.", binding, null);
     }
 
     /// <summary>Reports that the reverse conversion returned another number of values than the multi-binding has children.</summary>

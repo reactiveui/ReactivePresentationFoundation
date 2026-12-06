@@ -57,6 +57,9 @@ public sealed partial class MultiBindingExpression : BindingExpressionBase
     /// <summary>Stores whether the target contains an uncommitted aggregate edit.</summary>
     private bool _isDirty;
 
+    /// <summary>Stores the status that WPF keeps from attachment on and changes only when a transfer lacks a value or an update fails.</summary>
+    private BindingStatus _status;
+
     /// <summary>Initializes a new instance of the <see cref="MultiBindingExpression"/> class.</summary>
     /// <param name="target">The binding target.</param>
     /// <param name="property">The target dependency property.</param>
@@ -89,6 +92,9 @@ public sealed partial class MultiBindingExpression : BindingExpressionBase
     internal override bool IsDirtyCore => _isDirty;
 
     /// <inheritdoc/>
+    internal override BindingStatus StatusCore => _status;
+
+    /// <inheritdoc/>
     internal override bool PreservesTargetAssignment => !IsDetached && WritesSource;
 
     /// <summary>Gets whether target values can update the child sources.</summary>
@@ -113,6 +119,11 @@ public sealed partial class MultiBindingExpression : BindingExpressionBase
         if (!CanWriteSources || !EnsureChildren())
         {
             return;
+        }
+
+        if (_status == BindingStatus.UpdateSourceError)
+        {
+            _status = BindingStatus.Active;
         }
 
         if (!TryPrepareSourceUpdate(out var converted))
@@ -361,9 +372,13 @@ public sealed partial class MultiBindingExpression : BindingExpressionBase
         }
 
         converted = values is null ? null : PrepareSourceValues(values);
-        if (converted is null && !IsDetached && OwnValidationError is null)
+        if (converted is null && !IsDetached)
         {
-            UpdateValidationError(new(Controls.ConversionValidationRule.Instance, this, "The proposed value could not be converted.", null));
+            SetUpdateSourceError();
+            if (OwnValidationError is null)
+            {
+                UpdateValidationError(new(Controls.ConversionValidationRule.Instance, this, "The proposed value could not be converted.", null));
+            }
         }
 
         return converted is not null && !IsDetached && ValidateRules(converted, ValidationStep.ConvertedProposedValue);
@@ -449,7 +464,14 @@ public sealed partial class MultiBindingExpression : BindingExpressionBase
                     continue;
                 }
 
-                wroteSource |= child.SetSourceValue(value);
+                if (child.SetSourceValue(value))
+                {
+                    wroteSource = true;
+                }
+                else
+                {
+                    SetUpdateSourceError();
+                }
             }
 
             return wroteSource;
@@ -602,6 +624,13 @@ public sealed partial class MultiBindingExpression : BindingExpressionBase
     {
         var values = GetChildValues();
         var property = TargetProperty!;
+        if (ParentMultiBinding.Converter is null && property.PropertyType != typeof(string))
+        {
+            // WPF applies a format to a string target only, so without a converter nothing is transferred and the target reads its fallback.
+            BindingTrace.MultiValueConverterMissingForTransfer(this);
+            return ResolveFallback(property);
+        }
+
         var culture = ParentMultiBinding.ConverterCulture ?? Globalization.CultureInfo.CurrentCulture;
         object? value = ParentMultiBinding.Converter is { } converter
             ? converter.Convert(values!, property.PropertyType, ParentMultiBinding.ConverterParameter!, culture)
@@ -613,11 +642,15 @@ public sealed partial class MultiBindingExpression : BindingExpressionBase
 
         value = ApplyStringFormat(value, values, property, culture);
 
-        if (ReferenceEquals(value, Binding.DoNothing))
-        {
-            return value;
-        }
+        return ReferenceEquals(value, Binding.DoNothing) ? value : FinishTargetValue(property, value);
+    }
 
+    /// <summary>Applies the target-null value and the validity check to a combined value, falling back when it is unavailable.</summary>
+    /// <param name="property">The target property.</param>
+    /// <param name="value">The combined value.</param>
+    /// <returns>The value to publish.</returns>
+    private object? FinishTargetValue(DependencyProperty property, object? value)
+    {
         value = ResolveTargetNull(value);
         if (!ReferenceEquals(value, DependencyProperty.UnsetValue) && !IsValidTargetValue(property, value))
         {
@@ -688,6 +721,11 @@ public sealed partial class MultiBindingExpression : BindingExpressionBase
 
         _children = children;
         _bindingExpressions = Array.AsReadOnly(expressions);
+        if (_status == BindingStatus.Unattached)
+        {
+            _status = BindingStatus.Active;
+        }
+
         return true;
     }
 
@@ -806,10 +844,30 @@ public sealed partial class MultiBindingExpression : BindingExpressionBase
     /// <summary>Resolves an unavailable aggregate to the explicit fallback or metadata default.</summary>
     /// <param name="property">The target dependency property.</param>
     /// <returns>The fallback target value.</returns>
-    private object? ResolveFallback(DependencyProperty property) =>
-        !ReferenceEquals(ParentMultiBinding.FallbackValue, DependencyProperty.UnsetValue)
-            ? ParentMultiBinding.FallbackValue
-            : property.GetMetadata(Target.GetType()).DefaultValue;
+    private object? ResolveFallback(DependencyProperty property)
+    {
+        if (!ReferenceEquals(ParentMultiBinding.FallbackValue, DependencyProperty.UnsetValue))
+        {
+            return ParentMultiBinding.FallbackValue;
+        }
+
+        // WPF reports the missing value once, and only while the aggregate is otherwise active.
+        if (_status == BindingStatus.Active)
+        {
+            _status = BindingStatus.UpdateTargetError;
+        }
+
+        return property.GetMetadata(Target.GetType()).DefaultValue;
+    }
+
+    /// <summary>Records that an update of the sources failed, as WPF does for an unconvertible edit or a source that rejects its part.</summary>
+    private void SetUpdateSourceError()
+    {
+        if (!IsDetached)
+        {
+            _status = BindingStatus.UpdateSourceError;
+        }
+    }
 
     /// <summary>Captures current roots after a successful one-time transfer.</summary>
     private void CaptureOneTimeRoots()

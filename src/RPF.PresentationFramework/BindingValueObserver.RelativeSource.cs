@@ -140,7 +140,8 @@ internal sealed partial class BindingValueObserver
     /// <summary>Selects the parent that the current relative search follows from a node.</summary>
     /// <param name="node">The node whose parent is required.</param>
     /// <returns>The next node of the route, or null at its end.</returns>
-    private DependencyObject? NextRelative(DependencyObject node) => WalksInheritanceAncestors ? GetInheritanceParent(node) : RelativeParent(node);
+    private DependencyObject? NextRelative(DependencyObject node) =>
+        _binding.RelativeSource?.Mode == RelativeSourceMode.FindAncestor ? GetInheritanceParent(node) : RelativeParent(node);
 
     /// <summary>Captures relative invalidation authority without adding ordinary observer fields.</summary>
     /// <returns>The tree-dependent revision, or null for other source modes.</returns>
@@ -310,6 +311,11 @@ internal sealed partial class BindingValueObserver
 
             _relativeScopes.Add(framework);
             framework.NameScopeParentChanged += _relativeContext.ParentChanged;
+            if (_binding.RelativeSource?.Mode == RelativeSourceMode.FindAncestor)
+            {
+                // The ancestor search continues through the inheritance context of an element without a parent, such as the content of a brush.
+                framework.InheritanceContextChanged += _relativeContext.ParentChanged;
+            }
         }
     }
 
@@ -342,6 +348,7 @@ internal sealed partial class BindingValueObserver
         foreach (var element in _relativeScopes)
         {
             element.NameScopeParentChanged -= _relativeContext!.ParentChanged;
+            element.InheritanceContextChanged -= _relativeContext.ParentChanged;
         }
 
         _relativeScopes.Clear();
@@ -424,6 +431,7 @@ internal sealed partial class BindingValueObserver
                 if (sender is FrameworkElement element)
                 {
                     element.NameScopeParentChanged -= ParentChanged;
+                    element.InheritanceContextChanged -= ParentChanged;
                 }
 
                 return;
