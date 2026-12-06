@@ -81,5 +81,6 @@ Not verified on a Mac: the appearance of the bar and the badge, the bounce, the 
 ## Not done
 
 - `WindowChrome` is covered by [window chrome](window-chrome.md).
+- Decided on 6 December 2026: on Linux and macOS the `TaskbarItemInfo` values `Overlay`, `Description`, `ThumbnailClipMargin` and `ThumbButtonInfos` are accepted and have no effect, because the desktops have no equivalent (`com.canonical.Unity.LauncherEntry` carries progress and a count only). `JumpList` has no frequent or recent category on those platforms and does not report items the user removed. RPF adds no surface beyond WPF for these.
 
 Verified on Linux. Not verified on Windows or macOS.
