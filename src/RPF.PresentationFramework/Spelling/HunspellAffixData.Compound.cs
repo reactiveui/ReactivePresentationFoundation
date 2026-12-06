@@ -26,6 +26,9 @@ internal sealed partial class HunspellAffixData
     /// <summary>The index of the field of a compound pattern line that holds the text the second part starts with.</summary>
     private const int PatternBeginField = 2;
 
+    /// <summary>The index of the field of a <c>COMPOUNDSYLLABLE</c> line that holds the vowels.</summary>
+    private const int SyllableVowelsField = 2;
+
     /// <summary>The marker of a first-part pattern that only applies to stems.</summary>
     private const string StemOnlyPattern = "0";
 
@@ -51,6 +54,8 @@ internal sealed partial class HunspellAffixData
         "CHECKCOMPOUNDTRIPLE",
         "SIMPLIFIEDTRIPLE",
         "ONLYMAXDIFF",
+        "FULLSTRIP",
+        "COMPOUNDMORESUFFIXES",
     ];
 
     /// <summary>The switches that are set, by the position of the keyword in <see cref="SwitchNames"/>.</summary>
@@ -79,6 +84,12 @@ internal sealed partial class HunspellAffixData
 
         /// <summary>Drop n-gram suggestions that are not similar enough.</summary>
         OnlyMaxDiff,
+
+        /// <summary>An affix may strip the whole word.</summary>
+        FullStrip,
+
+        /// <summary>A part of a compound word may have two suffixes.</summary>
+        CompoundMoreSuffixes,
     }
 
     /// <summary>Gets the table of the <c>CHECKCOMPOUNDPATTERN</c> lines.</summary>
@@ -113,6 +124,18 @@ internal sealed partial class HunspellAffixData
 
     /// <summary>Gets a value indicating whether n-gram suggestions that are not similar enough are dropped.</summary>
     internal bool OnlyMaxDiff => _switches[(int)SwitchKind.OnlyMaxDiff];
+
+    /// <summary>Gets a value indicating whether an affix may strip the whole word it is added to, so that the stem is the text it strips (<c>FULLSTRIP</c>).</summary>
+    internal bool FullStrip => _switches[(int)SwitchKind.FullStrip];
+
+    /// <summary>Gets a value indicating whether a part of a compound word may have two suffixes (<c>COMPOUNDMORESUFFIXES</c>).</summary>
+    internal bool CompoundMoreSuffixes => _switches[(int)SwitchKind.CompoundMoreSuffixes];
+
+    /// <summary>Gets the most syllables a compound word may have when it has more words than <c>COMPOUNDWORDMAX</c> allows, or 0 when the file gives no limit (<c>COMPOUNDSYLLABLE</c>).</summary>
+    internal int CompoundMaxSyllables { get; private set; }
+
+    /// <summary>Gets the characters that count as one syllable each in a compound word (<c>COMPOUNDSYLLABLE</c>).</summary>
+    internal string CompoundVowels { get; private set; } = string.Empty;
 
     /// <summary>Gets a value indicating whether the file names a flag that lets words be a part of a compound word, apart from <c>COMPOUNDRULE</c>.</summary>
     internal bool HasCompoundFlags =>
@@ -160,6 +183,47 @@ internal sealed partial class HunspellAffixData
         else
         {
             MaxDiff = Math.Min(number, LargestMaxDiff);
+        }
+
+        return true;
+    }
+
+    /// <summary>Stores the limit and the vowels of a <c>COMPOUNDSYLLABLE</c> line.</summary>
+    /// <param name="fields">The fields of the line, with the keyword first: the number of syllables and the vowels.</param>
+    internal void SetCompoundSyllable(string[] fields)
+    {
+        if (fields.Length <= SyllableVowelsField || !int.TryParse(fields[1], NumberStyles.None, CultureInfo.InvariantCulture, out var syllables))
+        {
+            return;
+        }
+
+        CompoundMaxSyllables = syllables;
+        CompoundVowels = fields[SyllableVowelsField];
+    }
+
+    /// <summary>Checks whether a text has no more syllables than <c>COMPOUNDSYLLABLE</c> allows; a syllable is a vowel of the line.</summary>
+    /// <param name="text">The written text of the parts of a compound word.</param>
+    /// <returns>Whether the file gives a limit and the text stays within it.</returns>
+    internal bool IsWithinSyllableLimit(ReadOnlySpan<char> text)
+    {
+        if (CompoundMaxSyllables <= 0)
+        {
+            return false;
+        }
+
+        var count = 0;
+        for (var index = 0; index < text.Length; index++)
+        {
+            if (!CompoundVowels.Contains(text[index], StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            count++;
+            if (count > CompoundMaxSyllables)
+            {
+                return false;
+            }
         }
 
         return true;

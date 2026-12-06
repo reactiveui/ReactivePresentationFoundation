@@ -159,7 +159,7 @@ internal sealed partial class HunspellDictionary
         }
 
         var total = weight + WordsOf(match);
-        if (ExceedsMaximum(total + 1))
+        if (ExceedsMaximum(total + 1, search.Word[..split]))
         {
             return false;
         }
@@ -176,7 +176,7 @@ internal sealed partial class HunspellDictionary
     private bool TryLastPart(ref CompoundSearch search, int split, int weight, in AffixMatch previous)
     {
         var context = new LookupContext(LookupRole.Last, search.KeepCaseAllowed, HunspellAffixData.NoFlag);
-        if (!TryMatch(search.Word[split..], context, out var last) || ExceedsMaximum(weight + WordsOf(last)))
+        if (!TryMatch(search.Word[split..], context, out var last) || ExceedsMaximum(weight + WordsOf(last), search.Word))
         {
             return false;
         }
@@ -222,8 +222,10 @@ internal sealed partial class HunspellDictionary
 
     /// <summary>Checks a number of words against <c>COMPOUNDWORDMAX</c>.</summary>
     /// <param name="words">The number of words.</param>
-    /// <returns>Whether the file limits the words and the number is above the limit.</returns>
-    private bool ExceedsMaximum(int words) => _affixes.CompoundWordMax > 0 && words > _affixes.CompoundWordMax;
+    /// <param name="text">The written text of the parts so far, for the syllable limit of <c>COMPOUNDSYLLABLE</c>.</param>
+    /// <returns>Whether the file limits the words, the number is above the limit and the syllables do not allow more words.</returns>
+    private bool ExceedsMaximum(int words, ReadOnlySpan<char> text) =>
+        _affixes.CompoundWordMax > 0 && words > _affixes.CompoundWordMax && !_affixes.IsWithinSyllableLimit(text);
 
     /// <summary>Checks the rules that depend on two parts that meet: repeated word, capital, triple letter, pattern and replacement.</summary>
     /// <param name="search">The state of the search.</param>

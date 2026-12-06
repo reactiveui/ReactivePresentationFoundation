@@ -13,7 +13,7 @@ namespace System.Windows.Data;
 public sealed partial class MultiBindingExpression
 {
     /// <summary>Owns one child observer without publishing it as a target expression.</summary>
-    private sealed partial class MultiBindingChildExpression : BindingExpressionBase
+    private sealed partial class MultiBindingChildExpression : BindingExpressionBase, IDataErrorSource
     {
         /// <summary>The aggregate expression receiving change notifications.</summary>
         private readonly MultiBindingExpression _parent;
@@ -48,6 +48,9 @@ public sealed partial class MultiBindingExpression
         /// <summary>Stores the status of the child, which WPF recomputes whenever the source of the child changes.</summary>
         private BindingStatus _status;
 
+        /// <summary>Stores whether <see cref="_currentValue"/> is the result of the latest read of the source.</summary>
+        private bool _valueCurrent;
+
         /// <summary>Initializes a new instance of the <see cref="MultiBindingChildExpression"/> class.</summary>
         /// <param name="parent">The aggregate owner.</param>
         /// <param name="target">The binding target.</param>
@@ -64,6 +67,12 @@ public sealed partial class MultiBindingExpression
                 ? new(element, binding, SourceChanged, deferInitialization: true)
                 : new(target, binding, SourceChanged, binding.Path.Path, !_oneTime, property, _writesSource);
         }
+
+        /// <inheritdoc/>
+        object? IDataErrorSource.DataErrorSourceItem => _source.SourceItem;
+
+        /// <inheritdoc/>
+        string? IDataErrorSource.DataErrorSourcePropertyName => _source.SourcePropertyName;
 
         /// <summary>Gets the last converted value without reevaluating application converters.</summary>
         internal object? CurrentValue => _currentValue;
@@ -83,6 +92,9 @@ public sealed partial class MultiBindingExpression
         /// <summary>Gets whether this child accepts a reverse transfer from the parent.</summary>
         internal bool WritesSource => _writesSource;
 
+        /// <summary>Gets whether this child reads the data context of the previous sibling.</summary>
+        internal bool UsesPreviousData => _binding.RelativeSource?.Mode == RelativeSourceMode.PreviousData;
+
         /// <inheritdoc/>
         internal override BindingExpressionBase RootBindingExpression => _parent;
 
@@ -91,6 +103,9 @@ public sealed partial class MultiBindingExpression
 
         /// <inheritdoc/>
         internal override Binding? TraceDefinition => _binding;
+
+        /// <inheritdoc/>
+        internal override object? TraceDataItem => _source.Root;
 
         /// <summary>Gets whether source-update exceptions of this child become validation errors, either through its own definition or through the multi-binding.</summary>
         private bool ValidatesOnExceptions =>
@@ -102,12 +117,13 @@ public sealed partial class MultiBindingExpression
             _binding.UpdateSourceExceptionFilter ?? _parent.ParentMultiBinding.UpdateSourceExceptionFilter;
 
         /// <summary>Gets whether the implicit data-error check applies to this child.</summary>
-        private bool ValidatesOnDataErrors => _binding.ValidatesOnDataErrors || HasRule<DataErrorValidationRule>(_binding.ValidationRules);
+        private bool ValidatesOnDataErrors => _binding.ValidatesOnDataErrors;
 
         /// <inheritdoc/>
         public override void UpdateTarget()
         {
             base.UpdateTarget();
+            _valueCurrent = false;
             _parent.UpdateTarget();
         }
 
@@ -119,6 +135,7 @@ public sealed partial class MultiBindingExpression
                 return;
             }
 
+            _valueCurrent = false;
             _status = BindingStatus.Active;
             if (Target is FrameworkElement)
             {
@@ -133,10 +150,16 @@ public sealed partial class MultiBindingExpression
         /// <inheritdoc/>
         internal override object? GetSourceItem(object? newValue) => _source.SourceItem;
 
+        /// <summary>Resolves the sibling whose data context this previous-data child reads, which decides the implicit binding group as in WPF.</summary>
+        /// <param name="element">The sibling, or null when there is no predecessor.</param>
+        /// <returns>False while the predecessor is not known yet; otherwise true.</returns>
+        internal bool TryGetPreviousDataElement(out FrameworkElement? element) => _source.TryGetPreviousDataElement(out element);
+
         /// <summary>Refreshes the retained source route.</summary>
         internal void RefreshSource()
         {
             _refreshOneTime = true;
+            _valueCurrent = false;
             _source.Refresh();
         }
 
@@ -145,10 +168,16 @@ public sealed partial class MultiBindingExpression
         /// <returns>The converted child value or transfer sentinel.</returns>
         internal object? GetValue(bool reportDoNothing = false)
         {
+            if (_valueCurrent && !reportDoNothing)
+            {
+                return _currentValue;
+            }
+
             var root = _source.Root;
             if (TryGetRetainedValue(root, out var retained))
             {
                 _currentValue = retained;
+                _valueCurrent = true;
                 RefreshNotifyErrors();
                 return retained;
             }
@@ -159,7 +188,13 @@ public sealed partial class MultiBindingExpression
             TraceTransfer(sourceValue, value);
             if (ReferenceEquals(value, Binding.DoNothing))
             {
-                return reportDoNothing ? value : KeepCurrentValue();
+                if (reportDoNothing)
+                {
+                    return value;
+                }
+
+                _valueCurrent = true;
+                return KeepCurrentValue();
             }
 
             var unavailable = IsUnavailable(sourceValue, value);
@@ -167,6 +202,7 @@ public sealed partial class MultiBindingExpression
             value = ResolveFallback(value);
             RetainOneTimeValue(root, value);
             _currentValue = value;
+            _valueCurrent = true;
             RecordTransferStatus(unavailable);
             RefreshNotifyErrors();
             return value;
@@ -300,6 +336,7 @@ public sealed partial class MultiBindingExpression
                 return false;
             }
 
+            _valueCurrent = false;
             if (_status == BindingStatus.UpdateSourceError)
             {
                 _status = BindingStatus.Active;
@@ -407,6 +444,7 @@ public sealed partial class MultiBindingExpression
             }
 
             _source.Refresh();
+            _valueCurrent = false;
             var acceptedValue = GetValue(true);
             return ReferenceEquals(acceptedValue, Binding.DoNothing) ? value : acceptedValue;
         }
@@ -528,7 +566,7 @@ public sealed partial class MultiBindingExpression
             var culture = _binding.ConverterCulture ?? _parent.ParentMultiBinding.ConverterCulture ?? Globalization.CultureInfo.CurrentCulture;
             foreach (var rule in _binding.ValidationRules)
             {
-                if (rule.ValidationStep != step || rule is DataErrorValidationRule or NotifyDataErrorValidationRule)
+                if (rule.ValidationStep != step || rule is NotifyDataErrorValidationRule)
                 {
                     continue;
                 }

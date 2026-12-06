@@ -220,6 +220,41 @@ public sealed class MultiBindingFailedEventTests
         await Assert.That(failure.Binding).IsSameReferenceAs(expression);
     }
 
+    /// <summary>Covers BindingTrace: the text of a failure of a child ends with the description of the child as WPF writes it.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task ChildFailureTextEndsWithTheDescriptionOfTheChild()
+    {
+        var (failures, _) = Run(static () =>
+        {
+            var target = new TextBlock();
+            var definition = CreateDefinition(new(MissingName) { Source = new Provider() }, new(nameof(Provider.Name)) { Source = new Provider() });
+            return (MultiBindingExpression)target.SetBinding(TextBlock.TextProperty, definition);
+        });
+
+        var message = Find(failures, PathErrorCode).Message;
+        var start = message.IndexOf("BindingExpression:Path=Missing; DataItem='Provider' (HashCode=", StringComparison.Ordinal);
+        await Assert.That(start).IsGreaterThan(0);
+        await Assert.That(message[start..]).EndsWith("); target element is 'TextBlock' (Name=''); target property is 'Text' (type 'String')");
+        await Assert.That(message[(start - 1)..start]).IsEqualTo(" ");
+    }
+
+    /// <summary>Covers BindingTrace: the text of a failure of the multi-binding names the type of the expression and describes only its target.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task MultiBindingFailureTextEndsWithTheDescriptionOfTheTarget()
+    {
+        var (failures, _) = Run(static () =>
+        {
+            var target = new TextBlock();
+            var definition = CreateDefinition(new(nameof(Provider.Name)) { Source = new Provider() }, new(nameof(Provider.Name)) { Source = new Provider() });
+            return (MultiBindingExpression)target.SetBinding(FrameworkElement.WidthProperty, definition);
+        });
+
+        await Assert.That(Find(failures, BadValueCode).Message)
+            .EndsWith("not valid for target property. MultiBindingExpression:target element is 'TextBlock' (Name=''); target property is 'Width' (type 'Double')");
+    }
+
     /// <summary>Covers BindingTrace: nothing is raised while diagnostics are off, which is the normal state of an application.</summary>
     /// <returns>The assertions.</returns>
     [Test]

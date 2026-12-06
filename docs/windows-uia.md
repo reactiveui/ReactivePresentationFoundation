@@ -59,7 +59,7 @@ The operating system calls go through `IUiaServices`, and the dispatcher through
 
 ## Not implemented
 
-- `NativeWindowHandle` is not reported by element objects.
+- `NativeWindowHandle` is answered with no value by the provider of a peer, as WPF's `AutomationPeer` does (its property table returns null); UI Automation takes the handle from the host provider of the window.
 - Patterns of native providers are not reachable from managed code.
 - Events a client asked for through `IRawElementProviderAdviseEvents` are recorded but not used to filter events.
 - The text edit changed event, text annotations and the text range context menu have no managed source.

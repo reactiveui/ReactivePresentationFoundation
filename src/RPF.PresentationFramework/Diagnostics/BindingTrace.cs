@@ -212,11 +212,38 @@ internal static class BindingTrace
     private static TraceEventType LevelOf(BindingExpressionBase binding) =>
         ReferenceEquals(binding.ParentBindingBase.FallbackValue, DependencyProperty.UnsetValue) ? TraceEventType.Error : TraceEventType.Warning;
 
-    /// <summary>Describes the path of a single-source expression, or nothing for an aggregate.</summary>
+    /// <summary>Describes an expression the way the trace of WPF does: its type name, then for a single-source expression the path and the data item, then the target.</summary>
     /// <param name="binding">The expression.</param>
-    /// <returns>The description with its separator.</returns>
-    private static string Describe(BindingExpressionBase binding) =>
-        binding.TraceDefinition is { } definition ? $"BindingExpression:Path={definition.Path.Path}; " : string.Empty;
+    /// <returns>The description.</returns>
+    private static string Describe(BindingExpressionBase binding)
+    {
+        var target = DescribeTarget(binding.Target, binding.TargetProperty);
+        return binding.TraceDefinition is { } definition
+            ? $"BindingExpression:Path={definition.Path.Path}; DataItem={DescribeSource(binding.TraceDataItem)}; {target}"
+            : $"{binding.GetType().Name}:{target}";
+    }
+
+    /// <summary>Describes an object that is a source or a target: an element by its type and name, any other object by its type and hash code.</summary>
+    /// <param name="source">The object, or null.</param>
+    /// <returns>The description.</returns>
+    private static string DescribeSource(object? source) => source switch
+    {
+        null => "null",
+        FrameworkElement element => $"'{element.GetType().Name}' (Name='{element.Name}')",
+        _ => $"'{source.GetType().Name}' (HashCode={source.GetHashCode()})",
+    };
+
+    /// <summary>Describes the target element and the target property of an expression.</summary>
+    /// <param name="target">The target element, or null.</param>
+    /// <param name="property">The target property, or null.</param>
+    /// <returns>The description.</returns>
+    private static string DescribeTarget(DependencyObject? target, DependencyProperty? property)
+    {
+        var element = target is null ? string.Empty : $"target element is {DescribeSource(target)}";
+        var separator = target is null || property is null ? string.Empty : "; ";
+        var name = property is null ? string.Empty : $"target property is '{property.Name}' (type '{property.PropertyType.Name}')";
+        return element + separator + name;
+    }
 
     /// <summary>Builds the message and hands the failure to the diagnostics.</summary>
     /// <param name="level">The severity.</param>
@@ -226,9 +253,7 @@ internal static class BindingTrace
     /// <param name="parameters">The values that describe the failure, or null.</param>
     private static void Notify(TraceEventType level, int code, string message, BindingExpressionBase binding, object?[]? parameters)
     {
-        var target = binding.Target;
-        var text = $"{Prefix}{code} : {message}; {Describe(binding)}target element is '{target?.GetType().Name}'; "
-            + $"target property is '{binding.TargetProperty?.Name}' (type '{binding.TargetProperty?.PropertyType.Name}')";
+        var text = $"{Prefix}{code} : {message} {Describe(binding)}";
         BindingDiagnostics.NotifyBindingFailed(new(level, code, text, binding, parameters!));
     }
 }

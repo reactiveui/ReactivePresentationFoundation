@@ -135,7 +135,7 @@ internal sealed partial class HunspellDictionary
             return false;
         }
 
-        var longest = Math.Min(_affixes.MaxPrefixLength, word.Length - 1);
+        var longest = Math.Min(_affixes.MaxPrefixLength, word.Length - (_affixes.FullStrip ? 0 : 1));
         for (var length = 0; length <= longest; length++)
         {
             var rules = _affixes.PrefixesAdding(word[..length]);
@@ -170,7 +170,7 @@ internal sealed partial class HunspellDictionary
             return false;
         }
 
-        var longest = Math.Min(_affixes.MaxSuffixLength, word.Length - 1);
+        var longest = Math.Min(_affixes.MaxSuffixLength, word.Length - (_affixes.FullStrip ? 0 : 1));
         for (var length = 0; length <= longest; length++)
         {
             var rules = _affixes.SuffixesAdding(word[^length..]);
@@ -197,7 +197,7 @@ internal sealed partial class HunspellDictionary
     private bool TryStrip(AffixRule rule, ReadOnlySpan<char> word, in AffixChain chain, in LookupContext context, Span<char> scratch, out AffixMatch match)
     {
         match = default;
-        if (!IsStackable(rule, chain) || !rule.TryRemove(word, scratch, out var length))
+        if (!IsStackable(rule, chain) || !rule.TryRemove(word, scratch, out var length, _affixes.FullStrip))
         {
             return false;
         }
@@ -301,6 +301,11 @@ internal sealed partial class HunspellDictionary
     private bool IsAllowedInCompound(in AffixMatch match, LookupRole role)
     {
         var chain = match.Chain;
+        if (HasTooManyAffixesForCompound(chain))
+        {
+            return false;
+        }
+
         if (chain.Any(_affixes.CompoundForbidFlag) || (role != LookupRole.Last && HasFlag(match.Flags, _affixes.CompoundForbidFlag)))
         {
             return false;
@@ -313,6 +318,12 @@ internal sealed partial class HunspellDictionary
 
         return Carries(match, _affixes.CompoundFlag) || Carries(match, PositionFlag(role));
     }
+
+    /// <summary>Checks whether a part of a compound word has more suffixes than <c>COMPOUNDMORESUFFIXES</c> allows: one, or one prefix with <c>COMPLEXPREFIXES</c>.</summary>
+    /// <param name="chain">The rules that were removed from the part.</param>
+    /// <returns>Whether the part has two of the kind and the file does not allow it.</returns>
+    private bool HasTooManyAffixesForCompound(in AffixChain chain) =>
+        !_affixes.CompoundMoreSuffixes && (_affixes.ComplexPrefixes ? chain.PrefixCount : chain.SuffixCount) > OneLevel;
 
     /// <summary>Gets the flag that lets a word stand in one part of a compound word.</summary>
     /// <param name="role">The part.</param>

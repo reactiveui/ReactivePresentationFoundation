@@ -13,6 +13,9 @@ public sealed partial class MultiBindingExpression
     /// <summary>The child values after their own conversion for the group transaction in progress, or null when none are pending.</summary>
     private object?[]? _groupConverted;
 
+    /// <summary>Stores whether the implicit group waits for a previous-data child to find its predecessor.</summary>
+    private bool _previousDataGroupPending;
+
     /// <summary>Gets whether the group transaction in progress holds the split edit of this expression.</summary>
     internal bool HasGroupProposals => _groupRaw is not null;
 
@@ -170,7 +173,7 @@ public sealed partial class MultiBindingExpression
         return mode is BindingMode.TwoWay or BindingMode.OneWayToSource;
     }
 
-    /// <summary>Checks whether a child resolves its source through the data context of the target; a previous-data child resolves against another container and is not considered.</summary>
+    /// <summary>Checks whether a child resolves its source through the data context of the target; a previous-data child has its own context element.</summary>
     /// <param name="child">The child definition.</param>
     /// <returns>Whether the child uses the data context.</returns>
     private static bool UsesDataContext(Binding child) =>
@@ -187,27 +190,76 @@ public sealed partial class MultiBindingExpression
         _ => null,
     };
 
-    /// <summary>Finds the implicit group the way WPF does for the children in order: the first child that writes its source through a data context decides.</summary>
+    /// <summary>Gets the group of a context element when the element has the data context of the owner of that group.</summary>
+    /// <param name="context">The element whose data context a child resolves against.</param>
+    /// <returns>The group, or null when there is none or the data contexts differ.</returns>
+    private static BindingGroup? GetGroupSharingDataContext(FrameworkElement? context) =>
+        context?.BindingGroup is { Owner: { } owner } group &&
+        Equals(context.GetValue(FrameworkElement.DataContextProperty), owner.GetValue(FrameworkElement.DataContextProperty))
+            ? group
+            : null;
+
+    /// <summary>Finds the implicit group the way WPF does for the children in order: the first child that writes its source and has a context element decides.</summary>
     /// <param name="element">The binding target.</param>
     /// <returns>The group, or null when the multi-binding stays ungrouped.</returns>
     private BindingGroup? FindImplicitBindingGroup(FrameworkElement element)
     {
-        var metadata = TargetProperty!.GetMetadata(Target.GetType()) as FrameworkPropertyMetadata;
-        foreach (var child in _definitions)
+        _previousDataGroupPending = false;
+        if (!WritesSource)
         {
-            if (!WritesSource || !ChildWritesSource(child, metadata) || !UsesDataContext(child))
-            {
-                continue;
-            }
+            return null;
+        }
 
-            var context = GetContextElement(element);
-            return context?.BindingGroup is { Owner: { } owner } group &&
-                Equals(context.GetValue(FrameworkElement.DataContextProperty), owner.GetValue(FrameworkElement.DataContextProperty))
-                ? group
-                : null;
+        var metadata = TargetProperty!.GetMetadata(Target.GetType()) as FrameworkPropertyMetadata;
+        for (var index = 0; index < _definitions.Length; index++)
+        {
+            if (ChildWritesSource(_definitions[index], metadata) && TryDecideImplicitBindingGroup(index, element, out var group))
+            {
+                return group;
+            }
         }
 
         return null;
+    }
+
+    /// <summary>Lets one writing child decide the implicit group: a child through the data context uses the target, a previous-data child uses its predecessor.</summary>
+    /// <param name="index">The position of the child.</param>
+    /// <param name="element">The binding target.</param>
+    /// <param name="group">The group the child decided on, or null when it decided against joining or the decision waits.</param>
+    /// <returns>Whether the child decided; a child without a context element does not.</returns>
+    private bool TryDecideImplicitBindingGroup(int index, FrameworkElement element, out BindingGroup? group)
+    {
+        group = null;
+        var child = _definitions[index];
+        if (child.RelativeSource?.Mode != RelativeSourceMode.PreviousData)
+        {
+            if (!UsesDataContext(child))
+            {
+                return false;
+            }
+
+            group = GetGroupSharingDataContext(GetContextElement(element));
+            return true;
+        }
+
+        if (!TryGetPreviousDataElement(index, out var previous))
+        {
+            _previousDataGroupPending = true;
+            return true;
+        }
+
+        group = previous is null ? null : GetGroupSharingDataContext(previous);
+        return previous is not null;
+    }
+
+    /// <summary>Resolves the predecessor element of a previous-data child, creating the children when they do not exist yet.</summary>
+    /// <param name="index">The position of the child.</param>
+    /// <param name="previous">The predecessor, or null when the child has none.</param>
+    /// <returns>False while the predecessor is not known yet.</returns>
+    private bool TryGetPreviousDataElement(int index, out FrameworkElement? previous)
+    {
+        previous = null;
+        return EnsureChildren() && index < _children.Length && _children[index].TryGetPreviousDataElement(out previous);
     }
 
     /// <summary>Gets the element whose data context a child resolves against: the target, or its framework parent where the target property sets the data context.</summary>

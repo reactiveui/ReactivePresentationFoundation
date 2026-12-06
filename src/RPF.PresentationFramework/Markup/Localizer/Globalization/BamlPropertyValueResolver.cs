@@ -202,10 +202,23 @@ internal sealed class BamlPropertyValueResolver
 
     /// <summary>Gets the text of a static extension.</summary>
     /// <param name="memberId">The identifier of the attribute that names the member.</param>
-    /// <returns>The text, such as "{x:Static local:Colors.Accent}", or null for a reference to a system resource key.</returns>
-    private string GetStaticValue(short memberId) => memberId < 0
-        ? null
-        : $"{GetExtensionStart(BamlNamespaceContext.DefinitionNamespace, "Static")}{GetOwnerName(memberId)}.{_map.GetAttributeName(memberId)}}}";
+    /// <returns>The text, such as "{x:Static local:Colors.Accent}" or "{x:Static SystemColors.ControlBrushKey}"; null when a negative identifier names no system resource.</returns>
+    private string GetStaticValue(short memberId)
+    {
+        var start = GetExtensionStart(BamlNamespaceContext.DefinitionNamespace, "Static");
+        if (memberId >= 0)
+        {
+            return $"{start}{GetOwnerName(memberId)}.{_map.GetAttributeName(memberId)}}}";
+        }
+
+        if (!BamlSystemResourceKeys.TryGetStaticMember(-memberId, out var typeName, out var memberName))
+        {
+            return null;
+        }
+
+        var prefix = _namespaces.GetPrefix(BamlNamespaceContext.DefaultNamespace);
+        return prefix.Length == 0 ? $"{start}{typeName}.{memberName}}}" : $"{start}{prefix}:{typeName}.{memberName}}}";
+    }
 
     /// <summary>Gets the text of a template binding extension.</summary>
     /// <param name="memberId">The identifier of the attribute of the bound property; a negative identifier names a known property.</param>

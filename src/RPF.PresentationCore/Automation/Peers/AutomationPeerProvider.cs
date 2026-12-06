@@ -98,7 +98,7 @@ internal sealed partial class AutomationPeerProvider : IRawElementProviderFragme
     /// <summary>The labeled by property identifier.</summary>
     private const int LabeledById = 30_018;
 
-    /// <summary>The native window handle property identifier.</summary>
+    /// <summary>The native window handle property identifier. A peer answers null for it, as in WPF; the host provider of the window gives the handle.</summary>
     private const int NativeWindowHandleId = 30_020;
 
     /// <summary>The framework identifier property identifier.</summary>
@@ -197,7 +197,7 @@ internal sealed partial class AutomationPeerProvider : IRawElementProviderFragme
         OrientationId => (int)Peer.GetOrientation(),
         IsRequiredForFormId => Peer.IsRequiredForForm(),
         ProcessIdId => Environment.ProcessId,
-        NativeWindowHandleId => 0,
+        NativeWindowHandleId => null,
         FrameworkIdId => "WPF",
         ClickablePointId => ClickablePointOrNull(),
         LabeledById => Peer.GetLabeledBy() is { } labeledBy ? ProviderOf(labeledBy) : null,

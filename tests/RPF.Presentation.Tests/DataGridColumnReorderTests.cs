@@ -74,6 +74,51 @@ public sealed class DataGridColumnReorderTests
         await Assert.That(changed[0]).IsEqualTo("C");
     }
 
+    /// <summary>Moving a column keeps the realized cells, in their new order, so that a cell that is being edited stays in edit mode.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task MovingAColumnKeepsTheRealizedCellsAndAnEditInProgress()
+    {
+        var (grid, _) = CreateGrid();
+        grid.CurrentCell = new(grid.Items[0], grid.Columns[1]);
+        var began = grid.BeginEdit();
+        var before = CellsOf(grid, 0);
+
+        grid.Columns[ColumnCount - 1].DisplayIndex = 0;
+        Layout(grid);
+        var after = CellsOf(grid, 0);
+
+        await Assert.That(began).IsTrue();
+        await Assert.That(before.Count).IsEqualTo(ColumnCount);
+        await Assert.That(after.Count).IsEqualTo(ColumnCount);
+        await Assert.That(after[0]).IsSameReferenceAs(before[Two]);
+        await Assert.That(after[1]).IsSameReferenceAs(before[0]);
+        await Assert.That(after[Two]).IsSameReferenceAs(before[1]);
+        await Assert.That(after[Two].IsEditing).IsTrue();
+        await Assert.That(after[0].Column).IsSameReferenceAs(grid.Columns[ColumnCount - 1]);
+    }
+
+    /// <summary>Hiding a column removes only its cell, so the cells of the other columns and an edit in them stay.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task HidingAColumnKeepsTheCellsOfTheOtherColumns()
+    {
+        var (grid, _) = CreateGrid();
+        grid.CurrentCell = new(grid.Items[0], grid.Columns[1]);
+        var began = grid.BeginEdit();
+        var before = CellsOf(grid, 0);
+
+        grid.Columns[0].Visibility = Visibility.Collapsed;
+        Layout(grid);
+        var after = CellsOf(grid, 0);
+
+        await Assert.That(began).IsTrue();
+        await Assert.That(after.Count).IsEqualTo(Two);
+        await Assert.That(after[0]).IsSameReferenceAs(before[1]);
+        await Assert.That(after[1]).IsSameReferenceAs(before[Two]);
+        await Assert.That(after[0].IsEditing).IsTrue();
+    }
+
     /// <summary>A display index outside the columns of the grid is rejected.</summary>
     /// <returns>The assertion task.</returns>
     [Test]

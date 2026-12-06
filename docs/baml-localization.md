@@ -30,7 +30,7 @@ Properties whose value is a markup extension are not offered unless a localizati
 | Record | Value text |
 | --- | --- |
 | `PropertyTypeReference` | `{x:Type prefix:Name}` |
-| `PropertyWithExtension` for a type, static, static resource or dynamic resource extension | `{x:Static prefix:Type.Member}`, `{StaticResource Key}`, `{DynamicResource Key}`; the key of a resource is a string, `{x:Type ...}` or `{x:Static ...}` |
+| `PropertyWithExtension` for a type, static, static resource or dynamic resource extension | `{x:Static prefix:Type.Member}`, `{StaticResource Key}`, `{DynamicResource Key}`; the key of a resource is a string, `{x:Type ...}` or `{x:Static ...}`. A negative identifier names a system resource, as `SystemResourceKey.GetSystemResourceKeyIdFromBamlId` and `SystemKeyConverter` resolve it: `{x:Static SystemColors.ControlBrushKey}` for the key of a colour, a font, a parameter or a theme style, `{x:Static SystemColors.ControlBrush}` for its value, `{x:Static MenuItem.SeparatorStyleKey}` and `{x:Static ToolBar.ButtonStyleKey}` for the styles of the controls. The names come from the table `BamlSystemResourceKeys`, in the order of WPF's `SystemResourceKeyID`, without reflection. An identifier that names no system resource is carried through and not offered. |
 | `PropertyWithStaticResourceId` | `{StaticResource Key}`, where the key is the static resource of the key of the deferred value that holds the property |
 | `PropertyCustom` of a boolean | `True` or `False` |
 | `PropertyCustom` of an enumeration | the member name; the type is the type of the property, or for the value of a setter the type of the dependency property that the property record before it names |
@@ -45,9 +45,9 @@ A prefix is the prefix that the stream declares for the namespace of the type (t
 
 ## Differences from WPF
 
-- WPF turns every property record into a string with the reflection based serializers, and compiles the strings again. RPF reads the records listed above. A `PropertyCustom` of any other serializer (points, rectangles, transforms, geometries and the like), a `PropertyWithExtension` that refers to a system resource key (a negative identifier) and a `PropertyWithStaticResourceId` whose resource is not an optimized static resource are carried through unchanged and not offered as resources.
+- WPF turns every property record into a string with the reflection based serializers, and compiles the strings again. RPF reads the records listed above. A `PropertyCustom` of any other serializer (WPF has five more: the collections of points, of 3D points, of 3D vectors and of integers, and path data) is carried through unchanged and not offered as a resource, because the binary decoders of those serializers are not ported. A `PropertyWithStaticResourceId` whose resource is not an optimized static resource is carried through unchanged and not offered; WPF's `BamlReader` throws an `InvalidCastException` there.
 - A translated property value that is a markup extension with named parameters, several positional arguments, a quoted argument, or any extension other than the four above is written as a literal string, and not compiled as WPF would compile it. A property that is a custom record (boolean, enumeration, brush, dependency property) and whose text is changed is also written as a literal string.
-- The prefix of a type in a value text comes from the namespace declarations of the stream. A type whose namespace the stream does not declare is written without a prefix; this case has not been compared with WPF.
+- The prefix of a type in a value text comes from the namespace declarations of the stream. A type whose namespace the stream does not declare is written without a prefix, which is what `BamlReader.GetXmlnsPrefix` gives when no prefix is registered.
 - Dictionary keys, static resources, deferred content, line records and connection ids are kept as the records that they are. A resource of a dictionary value whose element has an `x:Uid` is extracted and updated like any other element.
 - The map table records of the stream move to the front of the output, so child elements can be reordered safely.
 

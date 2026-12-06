@@ -309,6 +309,9 @@ public sealed partial class BindingExpression : BindingExpressionBase
     /// <inheritdoc/>
     internal override Binding? TraceDefinition => ParentBinding;
 
+    /// <inheritdoc/>
+    internal override object? TraceDataItem => DataItem;
+
     /// <summary>Gets or sets whether the compiler lowered a TemplateBinding extension into this expression.</summary>
     internal override bool IsTemplateBinding { get; set; }
 
