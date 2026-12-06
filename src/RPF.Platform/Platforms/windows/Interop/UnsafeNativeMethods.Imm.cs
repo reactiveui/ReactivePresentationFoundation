@@ -92,4 +92,28 @@ internal static unsafe partial class UnsafeNativeMethods
     [LibraryImport("imm32.dll", EntryPoint = "ImmSetConversionStatus")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     internal static partial int ImmSetConversionStatus(nint context, uint conversion, uint sentence);
+
+    /// <summary>Gets whether the input method is open.</summary>
+    /// <param name="context">The input context.</param>
+    /// <returns>Nonzero when the input method is open.</returns>
+    [LibraryImport("imm32.dll", EntryPoint = "ImmGetOpenStatus")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    internal static partial int ImmGetOpenStatus(nint context);
+
+    /// <summary>Tells whether a keyboard layout is an IMM32 input method editor.</summary>
+    /// <param name="layout">The keyboard layout handle.</param>
+    /// <returns>Nonzero when the layout is an IME.</returns>
+    [LibraryImport("imm32.dll", EntryPoint = "ImmIsIME")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    internal static partial int ImmIsIme(nint layout);
+
+    /// <summary>Shows the configuration dialog of an IMM32 input method editor.</summary>
+    /// <param name="layout">The keyboard layout handle of the IME.</param>
+    /// <param name="window">The owner window.</param>
+    /// <param name="mode">The IME_CONFIG_ dialog.</param>
+    /// <param name="data">A pointer to the <c>REGISTERWORDW</c> of the word registration dialog, or null.</param>
+    /// <returns>Nonzero on success.</returns>
+    [LibraryImport("imm32.dll", EntryPoint = "ImmConfigureIMEW")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    internal static partial int ImmConfigureIme(nint layout, nint window, uint mode, void* data);
 }

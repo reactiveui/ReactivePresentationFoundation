@@ -7,7 +7,7 @@ namespace System.Windows.Input;
 
 #nullable disable annotations
 
-/// <summary>Provides input-method attached properties and state. Native input-method services are not available, so state is stored only.</summary>
+/// <summary>Provides input-method attached properties and state, which the native input method of the platform keeps up to date.</summary>
 public class InputMethod : DispatcherObject
 {
     /// <summary>Identifies the input scope attached property.</summary>
@@ -55,6 +55,10 @@ public class InputMethod : DispatcherObject
     /// <summary>Stores the input method of each UI thread.</summary>
     [ThreadStatic]
     private static InputMethod _current;
+
+    /// <summary>Stores whether the state of the current thread is being set from what the user did in the native input method, which the focused control must not send back.</summary>
+    [ThreadStatic]
+    private static bool _isReportingNativeState;
 
     /// <summary>Initializes a new instance of the <see cref="InputMethod"/> class.</summary>
     internal InputMethod()
@@ -112,10 +116,20 @@ public class InputMethod : DispatcherObject
     } = ImeSentenceModeValues.DoNotCare;
 
     /// <summary>Gets whether a configuration UI can be shown.</summary>
-    public bool CanShowConfigurationUI => false;
+    public bool CanShowConfigurationUI => Service?.CanShowConfigurationUI ?? false;
 
     /// <summary>Gets whether a register-word UI can be shown.</summary>
-    public bool CanShowRegisterWordUI => false;
+    public bool CanShowRegisterWordUI => Service?.CanShowRegisterWordUI ?? false;
+
+    /// <summary>Gets or sets a value indicating whether the state of the current thread is being set from what the user did in the native input method.</summary>
+    internal static bool IsReportingNativeState
+    {
+        get => _isReportingNativeState;
+        set => _isReportingNativeState = value;
+    }
+
+    /// <summary>Gets or sets the service of the native input method, or null when the platform has none.</summary>
+    internal RPF.Presentation.IInputMethodService Service { get; set; }
 
     /// <summary>Gets the suggested input scope for a dependency object.</summary>
     /// <param name="target">The input scope owner.</param>
@@ -231,39 +245,24 @@ public class InputMethod : DispatcherObject
         target.SetValue(PreferredImeSentenceModeProperty, value);
     }
 
-    /// <summary>Shows the input-method configuration UI; unavailable on this platform.</summary>
-    public void ShowConfigureUI()
-    {
-        // No native input-method configuration UI exists on this platform.
-    }
+    /// <summary>Shows the configuration UI of the current input method.</summary>
+    public void ShowConfigureUI() => ShowConfigureUI(null);
 
-    /// <summary>Shows the input-method configuration UI for an element; unavailable on this platform.</summary>
+    /// <summary>Shows the configuration UI of the current input method.</summary>
     /// <param name="element">The owner element.</param>
-    public void ShowConfigureUI(UIElement element)
-    {
-        // No native input-method configuration UI exists on this platform.
-    }
+    public void ShowConfigureUI(UIElement element) => Service?.ShowConfigureUI(element);
 
-    /// <summary>Shows the register-word UI; unavailable on this platform.</summary>
-    public void ShowRegisterWordUI()
-    {
-        // No native register-word UI exists on this platform.
-    }
+    /// <summary>Shows the register-word UI of the current input method.</summary>
+    public void ShowRegisterWordUI() => ShowRegisterWordUI(string.Empty);
 
-    /// <summary>Shows the register-word UI with a registration string; unavailable on this platform.</summary>
+    /// <summary>Shows the register-word UI of the current input method with a registration string.</summary>
     /// <param name="registeredText">The text to register.</param>
-    public void ShowRegisterWordUI(string registeredText)
-    {
-        // No native register-word UI exists on this platform.
-    }
+    public void ShowRegisterWordUI(string registeredText) => ShowRegisterWordUI(null, registeredText);
 
-    /// <summary>Shows the register-word UI for an element; unavailable on this platform.</summary>
+    /// <summary>Shows the register-word UI of the current input method for an element.</summary>
     /// <param name="element">The owner element.</param>
     /// <param name="registeredText">The text to register.</param>
-    public void ShowRegisterWordUI(UIElement element, string registeredText)
-    {
-        // No native register-word UI exists on this platform.
-    }
+    public void ShowRegisterWordUI(UIElement element, string registeredText) => Service?.ShowRegisterWordUI(element, registeredText);
 
     /// <summary>Stores a new value and raises <see cref="StateChanged"/> when it differs.</summary>
     /// <typeparam name="T">The value type.</typeparam>

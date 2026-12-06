@@ -32,7 +32,7 @@ inventory in the same commit, then commit with a Conventional Commits message.
 
 | Branch | Content | Notes |
 | --- | --- | --- |
-| `handover/imetsf2` | Windows TSF text-input thunks (re-applies a parked patch) | The owner approved a justified `SuppressMessage` for SST1472 on the two text-input thunks only. No other suppression. |
+| `handover/imetsf2` | Windows TSF text store and IME read-back (re-applies a parked patch) | Agent report: builds clean with analyzers on (net11.0 and net10.0); focused Platform, Windows, Linux and Presentation IME tests pass against fakes; never run on Windows, macOS code not compiled. Whole suites not run. Check the pre-existing `EventHandler<T>` SuppressMessage pair in `InputMethod.cs`. The owner approved a justified `SuppressMessage` for SST1472 on the two text-input thunks only. No other suppression. |
 | `handover/sig1` | Managed AOT-safe XMLDSig for `System.IO.Packaging` | Replaces the `SignatureXmlSupport` guard. The owner chose AOT-safe signing. |
 | `handover/xamlns1` | Registered XAML namespace manifests when trimmed or AOT, five IL4000 findings, leftover System.Xaml/WindowsBase AOT findings | Owner chose "require manifests when trimmed". Import `build/NativeAotAnalysis.props` only where findings are clear. |
 | `handover/misc8` | MultiBinding, DataGrid, InkCanvas, BamlLocalizer, SpellCheck, AutomationInteropProvider, InputMethod leftovers | The agent had reported waiting on background work. |

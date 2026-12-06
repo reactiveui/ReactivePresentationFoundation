@@ -82,6 +82,11 @@ internal sealed class MacTextInputState
     /// <returns>True when a notification was waiting.</returns>
     internal bool TryDequeue(out NativeTextInputEvent input) => _events.TryDequeue(out input);
 
+    /// <summary>Queues the open status after another input source was selected: an ASCII capable source is closed, any other is open.</summary>
+    /// <param name="asciiCapable">Whether the selected input source can type ASCII (<c>kTISPropertyInputSourceIsASCIICapable</c>).</param>
+    internal void QueueInputSourceSelected(bool asciiCapable) =>
+        _events.Enqueue(NativeTextInputEvent.ModeChanged(asciiCapable ? 0 : 1, NativeTextInputMode.Unchanged, NativeTextInputMode.Unchanged));
+
     /// <summary>Enables or disables the input method, which ends marked text.</summary>
     /// <param name="enabled">Whether the focused control accepts composition.</param>
     /// <param name="purpose">The kind of text the control takes.</param>

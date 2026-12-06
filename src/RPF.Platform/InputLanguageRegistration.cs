@@ -14,12 +14,20 @@ internal static class InputLanguageRegistration
     /// <param name="backend">The native window services.</param>
     internal static void EnsureRegistered(INativeWindowBackend backend)
     {
-        if (_registered || backend is not INativeInputLanguageBackend languages)
+        if (_registered)
         {
             return;
         }
 
         _registered = true;
-        InputLanguageManager.Current.RegisterInputLanguageSource(new PlatformInputLanguageSource(languages));
+        if (backend is INativeInputLanguageBackend languages)
+        {
+            InputLanguageManager.Current.RegisterInputLanguageSource(new PlatformInputLanguageSource(languages));
+        }
+
+        if (backend is INativeInputMethodUiBackend dialogs)
+        {
+            InputMethodServices.Register(new PlatformInputMethodService(dialogs));
+        }
     }
 }

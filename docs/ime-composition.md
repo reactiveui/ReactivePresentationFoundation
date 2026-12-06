@@ -127,16 +127,72 @@ has the Windows input method APIs.
   Wayland the input method reads the selection from the cursor and anchor of `set_surrounding_text`, which `WaylandTextInput` sends in UTF-8
   offsets.
 
+### Input method state read back
+
+- A change that the user makes in the input method reaches `InputMethod.Current` through `InputMethodServices.ReportState` (an RPF
+  addition in PresentationCore). `WindowInputDispatcher.DispatchTextInput` handles the `NativeTextInputEventKind.ModeChanged` notification
+  of the backend, converts the native bits with `NativeTextInputMode.StateValue`, `ConversionValues` and `SentenceValues` (the inverse of
+  `ConversionBits` and `SentenceBits`; Alphanumeric when neither the native nor the Katakana bit is set, as `InputMethod.ImeConversionMode`
+  reads it, and sentence mode None when no bit is set) and sets only the values the notification carries, so `StateChanged` is raised
+  for each changed value. While a state is being reported, `TextBox` and `RichTextBox` do not send their own preference back to the
+  window, so the state of the user is not overridden.
+- Windows: `WM_IME_NOTIFY` with `IMN_SETOPENSTATUS`, `IMN_SETCONVERSIONMODE` or `IMN_SETSENTENCEMODE` is decoded by `ImeModeNotification`
+  (pure C#, reads the input context through `IImeModeReader`) and queued by `WindowsWindow.ImeNotify`; the message still goes to
+  `DefWindowProc`. With the TSF text store (below) the three compartments of the keyboard give the same notification.
+- macOS: `NSTextInputContext.KeyboardSelectionDidChangeNotification` is observed by `MacInputSourceObserver` and maps to the open status
+  (an input source that is not ASCII capable is open); the conversion and sentence modes have no equivalent.
+- Wayland: not possible. `zwp_text_input_v3` has no input method state, so `ImeState`, `ImeConversionMode` and `ImeSentenceMode` keep
+  the values the application set.
+- `PreferredImeState` `Off` and `IsInputMethodEnabled` `false` disable the input method for the focused control: Windows
+  `ImmAssociateContextEx` with no context, macOS no marked text, Wayland `zwp_text_input_v3.disable`. `On` opens it on Windows with
+  `ImmSetOpenStatus`; macOS and Wayland cannot open an input method from the application.
+
+### Configuration dialogs
+
+- `InputMethod.CanShowConfigurationUI`, `CanShowRegisterWordUI`, `ShowConfigureUI` and `ShowRegisterWordUI` use the
+  `IInputMethodService` that the platform registers with `InputMethodServices.Register` (RPF additions). `PlatformInputMethodService`
+  implements it over `INativeInputMethodUiBackend` and finds the window of the element (or of the focused element).
+- Windows: true when the keyboard layout is an input method editor (`ImmIsIme`); `ImmConfigureIME` with `IME_CONFIG_GENERAL` and
+  `IME_CONFIG_REGISTERWORD` (a `REGISTERWORD` with the text). A text service that is not an IME layout (a TSF-only TIP) answers false,
+  because the `ITfFnConfigure` function of its provider is not called.
+- macOS and Wayland: false, and the show methods do nothing. Neither platform has a dialog of the input method that the application can show.
+
+### Text Services Framework text store (Windows, off by default)
+
+- The switch `RPF.Platform.UseTextServicesFramework` (an `AppContext` switch) turns it on. When it is off, or when creating the thread
+  manager or the document fails, only IMM32 is used.
+- `TsfTextStore` implements `ITextStoreACP` and `ITfContextOwnerCompositionSink` as manual vtable COM objects over `ComCallable`
+  (`ComClient`, `TsfClient` call the other side through function tables; no built-in COM interop, so it is Native AOT compatible). One
+  object offers both interfaces with a shared reference count. `Win32TsfApi` creates the thread manager (`CLSID_TF_ThreadMgr`),
+  `Win32TsfDocument` creates the document, the context (the store is its owner) and associates it with the window on focus.
+- `TsfTextStoreModel` mirrors the text around the caret that the control reports (`SetTextInputSurroundingText`), the selection and the
+  composition range. It answers `RequestLock`, `GetSelection`, `SetSelection`, `GetText`, `SetText`, `QueryInsert`,  `InsertTextAtSelection`, `GetEnd`, `GetTextExt` (the caret rectangle for any range) and `GetScreenExt`; write requests during a read lock are
+  granted when the read lock call returns (`TS_S_ASYNC`). Edits leave as the existing notifications: a Preedit with the clauses and the caret
+  while composing, a Commit when the composition ends (an empty range cancels it), a Delete and a Commit for text that the text
+  services insert next to the caret, for example the result of a reconversion.
+- Display attributes: `Win32TsfDocument.ReadRuns` reads `GUID_PROP_ATTRIBUTE` of the context with the edit cookie of its creation
+  (as `TextStore` does) and maps `TF_DISPLAYATTRIBUTE` like the WPF adorner draws it: solid bold line to target converted, solid line to
+  target not converted, dot, dash and squiggle to input (dash and squiggle are drawn dotted, because the text controls draw no other
+  line), no line to fixed text. Colours are not used.
+- Reconversion: `TsfSession.QueryReconversion` asks `ITfFnReconversion` (`QueryRange`, `Reconvert`) for the selection; the
+  window offers it as `WindowsWindow.ReconvertSelection`. No keyboard shortcut or context menu calls it yet.
+- The compartments `GUID_COMPARTMENT_KEYBOARD_OPENCLOSE` and the two input mode compartments are written for the preferred state and
+  read back through an `ITfCompartmentEventSink`.
+- Limits: edits that the text services make away from the caret are mirrored only and corrected by the next report of the control (no
+  notification for them); `GetFormattedText`, embedded objects and attributes return not implemented; one sink per store. Reads of the
+  display attributes and reconversion use the edit cookie of the context creation instead of an edit session.
+- Not verified: never run against a real text service. The vtable calls are tested through function tables with a fake sink on Linux.
+
 ## What does not work
 
-- No Windows TSF backend (IMM32 only), no X11 (XIM/IBus) backend. The Windows and macOS backends compile and their decoding is unit tested on
+- The Windows TSF text store is off by default (IMM32 is the default), no X11 (XIM/IBus) backend. The Windows and macOS backends compile and their decoding is unit tested on
   Linux, but they were never run against a real input method. See below.
 - `RichTextBox` does not edit formatting for a composition: the composition text takes the formatting that typed text would get.
 - `zwp_text_input_v3` has no clause styles, so on Wayland the whole preedit text is drawn as "being input" (dotted).
-- Reconversion through TSF (`TextStore.QueryRangeOrReconvertSelection`), the TSF display attribute providers (colours and the other line
-  styles of a TSF clause) and speech/handwriting are not implemented. IMM32 reconversion is answered (see below); no other host reconverts.
-- `InputMethod.ImeState` and the other state properties are carried to the input method, but a change that the user makes in the input method
-  (the open status, the conversion mode) is not read back into `InputMethod.Current`. `ShowConfigureUI` and `ShowRegisterWordUI` show nothing.
+- The TSF colours and the dash and squiggle line styles of a clause, speech and handwriting are not implemented; reconversion through TSF has no
+  keyboard shortcut or menu entry. IMM32 reconversion is answered (see below); no other host reconverts.
+- Wayland has no input method state: `InputMethod.ImeState` and the other state properties are not read back there, and `ShowConfigureUI` and
+  `ShowRegisterWordUI` show nothing on Wayland and macOS.
 
 ## Composition classes and what a TSF host adds
 
@@ -175,7 +231,7 @@ has the Windows input method APIs.
   (`IACE_DEFAULT` to enable, no context to disable); a password purpose disables it; a new top-level window starts disabled.
 - `ResetTextInput` calls `ImmNotifyIME(NI_COMPOSITIONSTR, CPS_CANCEL)`: the host has already completed the composition with its
   preedit text, so the input method must not send that text again as a result.
-- `SetTextInputSurroundingText` returns the unsupported status: IMM32 has no surrounding text (TSF would).
+- `SetTextInputSurroundingText` returns the unsupported status of IMM32, which has no surrounding text; the TSF text store keeps the text.
 - Not verified: this code was written from the documentation of IMM32 and the upstream WPF source and never ran on Windows, with or
   without a real input method.
 
