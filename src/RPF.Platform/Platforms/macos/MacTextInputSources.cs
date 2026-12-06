@@ -31,6 +31,9 @@ internal static partial class MacTextInputSources
     /// <summary>The name of the constant that is the category of the keyboard input sources.</summary>
     private const string KeyboardCategoryName = "kTISCategoryKeyboardInputSource";
 
+    /// <summary>The name of the constant that is the key that tells whether an input source can type ASCII.</summary>
+    private const string AsciiCapableKeyName = "kTISPropertyInputSourceIsASCIICapable";
+
     /// <summary>The name of the constant that is the key that tells whether an application can select an input source.</summary>
     private const string SelectCapableKeyName = "kTISPropertyInputSourceIsSelectCapable";
 
@@ -47,6 +50,26 @@ internal static partial class MacTextInputSources
         try
         {
             return LanguagesOf(source);
+        }
+        finally
+        {
+            NativeMethods.Release(source);
+        }
+    }
+
+    /// <summary>Tells whether the input source that is selected types ASCII, which means that no input method is open.</summary>
+    /// <returns>Whether the selected input source is ASCII capable; true when the system names no source.</returns>
+    internal static bool IsCurrentAsciiCapable()
+    {
+        var source = NativeMethods.CopyCurrentKeyboardInputSource();
+        if (source == 0)
+        {
+            return true;
+        }
+
+        try
+        {
+            return Runtime.GetNSObject<NSNumber>(NativeMethods.GetProperty(source, Constant(AsciiCapableKeyName)))?.BoolValue ?? true;
         }
         finally
         {

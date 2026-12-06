@@ -22,6 +22,15 @@ internal sealed partial class WindowInputDispatcher
     internal void DispatchTextInput(in NativeTextInputEvent input)
     {
         root.VerifyAccess();
+        if (input.Kind == NativeTextInputEventKind.ModeChanged)
+        {
+            InputMethodServices.ReportState(
+                NativeTextInputMode.StateValue(input.Open),
+                NativeTextInputMode.ConversionValues(input.Conversion),
+                NativeTextInputMode.SentenceValues(input.Sentence));
+            return;
+        }
+
         var target = FocusedTarget();
         var router = TextInputRouter();
         if (target is null)

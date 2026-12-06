@@ -5,8 +5,24 @@
 namespace RPF.Platform.MacOS;
 
 /// <summary>Provides the input method of the windows over <c>NSTextInputClient</c>.</summary>
-internal sealed partial class MacNativeWindowBackend : INativeTextInputBackend
+internal sealed partial class MacNativeWindowBackend : INativeTextInputBackend, INativeInputMethodUiBackend
 {
+    /// <summary>The observer of the selected keyboard input source, which is created when the first control takes text input.</summary>
+    private MacInputSourceObserver? _inputSources;
+
+    /// <inheritdoc />
+    /// <remarks>macOS has no dialog of an application for its input methods; the user configures them in System Settings.</remarks>
+    public bool CanShowConfigurationUI => false;
+
+    /// <inheritdoc />
+    public bool CanShowRegisterWordUI => false;
+
+    /// <inheritdoc />
+    public int ShowConfigureUI(ulong handle) => Unsupported;
+
+    /// <inheritdoc />
+    public int ShowRegisterWordUI(ulong handle, string registeredText) => Unsupported;
+
     /// <inheritdoc />
     public int SetTextInputEnabled(ulong handle, bool enabled, TextInputPurpose purpose)
     {
@@ -15,6 +31,7 @@ internal sealed partial class MacNativeWindowBackend : INativeTextInputBackend
             return InvalidHandle;
         }
 
+        (_inputSources ??= new(OnInputSourceSelected)).Start();
         return window.SetTextInputEnabled(enabled, purpose) ? 0 : Unsupported;
     }
 
@@ -64,5 +81,15 @@ internal sealed partial class MacNativeWindowBackend : INativeTextInputBackend
         }
 
         return window.TextInput.TryDequeue(out input) ? 1 : 0;
+    }
+
+    /// <summary>Tells every window that the user selected another keyboard input source, so that the open status of the input method is read back.</summary>
+    /// <param name="asciiCapable">Whether the selected input source types ASCII.</param>
+    private void OnInputSourceSelected(bool asciiCapable)
+    {
+        foreach (var window in _windows.Values)
+        {
+            window.TextInput.QueueInputSourceSelected(asciiCapable);
+        }
     }
 }

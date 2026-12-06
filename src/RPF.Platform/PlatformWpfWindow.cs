@@ -357,6 +357,9 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
     /// <summary>Gets whether the most recent frame was handed directly to the native compositor.</summary>
     internal bool PresentedNativeGpuFrame { get; private set; }
 
+    /// <summary>Gets the identity of the native window in the backend, or zero when the window is not open.</summary>
+    internal ulong WindowIdentity => IsOpen ? _handle : 0;
+
     /// <summary>Gets whether callbacks have left a valid open host to pump.</summary>
     private bool CanPump => IsOpen && _handle != 0 && !_prepared;
 

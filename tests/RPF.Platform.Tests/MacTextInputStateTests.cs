@@ -124,6 +124,24 @@ public sealed class MacTextInputStateTests
         await Assert.That(commit.Text).IsEqualTo("é");
     }
 
+    /// <summary>Selecting an input source that is not ASCII capable reports the input method as open, and an ASCII capable one as closed, without touching the other modes.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task InputSourceSelectionReportsTheOpenStatus()
+    {
+        var state = new MacTextInputState();
+        state.QueueInputSourceSelected(false);
+        state.QueueInputSourceSelected(true);
+        _ = state.TryDequeue(out var open);
+        _ = state.TryDequeue(out var closed);
+
+        await Assert.That(open.Kind).IsEqualTo(NativeTextInputEventKind.ModeChanged);
+        await Assert.That(open.Open).IsEqualTo(1);
+        await Assert.That(open.Conversion).IsEqualTo(NativeTextInputMode.Unchanged);
+        await Assert.That(open.Sentence).IsEqualTo(NativeTextInputMode.Unchanged);
+        await Assert.That(closed.Open).IsEqualTo(0);
+    }
+
     /// <summary>A replacement range that does not touch the caret, lies outside the text or comes while text is marked queues no deletion.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

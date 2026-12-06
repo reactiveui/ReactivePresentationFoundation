@@ -23,6 +23,10 @@ internal sealed class ImeCompositionDecoder
     /// <returns>True when a notification was waiting.</returns>
     internal bool TryDequeue(out NativeTextInputEvent input) => _events.TryDequeue(out input);
 
+    /// <summary>Queues a notification that does not come from a composition message, such as a change of the state of the input method.</summary>
+    /// <param name="input">The notification.</param>
+    internal void Enqueue(in NativeTextInputEvent input) => _events.Enqueue(input);
+
     /// <summary>Forgets the preedit text that is outstanding, after the host cancelled the composition itself.</summary>
     internal void Reset() => _preeditShown = false;
 

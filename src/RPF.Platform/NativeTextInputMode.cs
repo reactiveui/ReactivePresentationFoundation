@@ -93,6 +93,54 @@ internal readonly record struct NativeTextInputMode(int Open, int Conversion, in
         return bits;
     }
 
+    /// <summary>Converts the open status of the native input method to the state of WPF.</summary>
+    /// <param name="open">One for open, zero for closed, or <see cref="Unchanged"/>.</param>
+    /// <returns>On, Off, or DoNotCare for <see cref="Unchanged"/>.</returns>
+    internal static InputMethodState StateValue(int open)
+    {
+        if (open == Unchanged)
+        {
+            return InputMethodState.DoNotCare;
+        }
+
+        return open == 0 ? InputMethodState.Off : InputMethodState.On;
+    }
+
+    /// <summary>Converts the <c>IME_CMODE_*</c> bits to a conversion mode of WPF, as <c>InputMethod.ImeConversionMode</c> reads them.</summary>
+    /// <param name="bits">The bits.</param>
+    /// <returns>The mode; Alphanumeric when neither the native nor the Katakana bit is set.</returns>
+    internal static ImeConversionModeValues ConversionValues(int bits)
+    {
+        if (bits == Unchanged)
+        {
+            return ImeConversionModeValues.DoNotCare;
+        }
+
+        var mode = (bits & (ConversionNative | ConversionKatakana)) == 0 ? ImeConversionModeValues.Alphanumeric : 0;
+        mode |= (bits & ConversionNative) != 0 ? ImeConversionModeValues.Native : 0;
+        mode |= (bits & ConversionKatakana) != 0 ? ImeConversionModeValues.Katakana : 0;
+        return mode | OtherConversionValues(bits);
+    }
+
+    /// <summary>Converts the <c>IME_SMODE_*</c> bits to a sentence mode of WPF, as <c>InputMethod.ImeSentenceMode</c> reads them.</summary>
+    /// <param name="bits">The bits.</param>
+    /// <returns>The mode; None when no bit is set.</returns>
+    internal static ImeSentenceModeValues SentenceValues(int bits)
+    {
+        if (bits == Unchanged)
+        {
+            return ImeSentenceModeValues.DoNotCare;
+        }
+
+        var mode = ImeSentenceModeValues.None;
+        mode |= (bits & SentencePluralClause) != 0 ? ImeSentenceModeValues.PluralClause : 0;
+        mode |= (bits & SentenceSingleConvert) != 0 ? ImeSentenceModeValues.SingleConversion : 0;
+        mode |= (bits & SentenceAutomatic) != 0 ? ImeSentenceModeValues.Automatic : 0;
+        mode |= (bits & SentencePhrasePredict) != 0 ? ImeSentenceModeValues.PhrasePrediction : 0;
+        mode |= (bits & SentenceConversation) != 0 ? ImeSentenceModeValues.Conversation : 0;
+        return mode;
+    }
+
     /// <summary>Converts a sentence mode of WPF to the <c>IME_SMODE_*</c> bits.</summary>
     /// <param name="mode">The sentence mode, which is not DoNotCare.</param>
     /// <returns>The bits.</returns>
@@ -105,5 +153,21 @@ internal readonly record struct NativeTextInputMode(int Open, int Conversion, in
         bits |= (mode & ImeSentenceModeValues.PhrasePrediction) != 0 ? SentencePhrasePredict : 0;
         bits |= (mode & ImeSentenceModeValues.Conversation) != 0 ? SentenceConversation : 0;
         return bits;
+    }
+
+    /// <summary>Converts the <c>IME_CMODE_*</c> bits other than native and Katakana to conversion mode values.</summary>
+    /// <param name="bits">The bits.</param>
+    /// <returns>The values.</returns>
+    private static ImeConversionModeValues OtherConversionValues(int bits)
+    {
+        ImeConversionModeValues mode = 0;
+        mode |= (bits & ConversionFullShape) != 0 ? ImeConversionModeValues.FullShape : 0;
+        mode |= (bits & ConversionRoman) != 0 ? ImeConversionModeValues.Roman : 0;
+        mode |= (bits & ConversionCharCode) != 0 ? ImeConversionModeValues.CharCode : 0;
+        mode |= (bits & ConversionNoConversion) != 0 ? ImeConversionModeValues.NoConversion : 0;
+        mode |= (bits & ConversionEudc) != 0 ? ImeConversionModeValues.Eudc : 0;
+        mode |= (bits & ConversionSymbol) != 0 ? ImeConversionModeValues.Symbol : 0;
+        mode |= (bits & ConversionFixed) != 0 ? ImeConversionModeValues.Fixed : 0;
+        return mode;
     }
 }

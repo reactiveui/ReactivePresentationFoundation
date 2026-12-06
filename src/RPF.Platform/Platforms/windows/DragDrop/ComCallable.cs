@@ -33,6 +33,9 @@ internal sealed unsafe class ComCallable
     /// <summary>The object that answers the calls.</summary>
     private readonly IComTarget _target;
 
+    /// <summary>The callable whose reference count this one shares, or null when it counts its own references.</summary>
+    private readonly ComCallable? _owner;
+
     /// <summary>The handle that keeps this object alive while native code holds references.</summary>
     private GCHandle _handle;
 
@@ -42,8 +45,10 @@ internal sealed unsafe class ComCallable
     /// <summary>Initializes a new instance of the <see cref="ComCallable"/> class with one reference, which the creator owns.</summary>
     /// <param name="target">The object that answers the calls.</param>
     /// <param name="vtable">The function table of the interface.</param>
-    internal ComCallable(IComTarget target, nint* vtable)
+    /// <param name="owner">The callable that counts the references of an object that offers several interfaces, or null.</param>
+    internal ComCallable(IComTarget target, nint* vtable, ComCallable? owner = null)
     {
+        _owner = owner;
         _target = target;
         _block = (nint*)NativeMemory.Alloc((nuint)(BlockPointers * sizeof(nint)));
         _handle = GCHandle.Alloc(this);
@@ -102,12 +107,25 @@ internal sealed unsafe class ComCallable
 
     /// <summary>Adds a reference.</summary>
     /// <returns>The new count.</returns>
-    internal int AddRef() => Interlocked.Increment(ref _references);
+    internal int AddRef() => _owner is null ? Interlocked.Increment(ref _references) : _owner.AddRef();
+
+    /// <summary>Frees the native block of a callable that shares the reference count of its owner, when the owner is destroyed.</summary>
+    internal void FreeShared()
+    {
+        IsDestroyed = true;
+        _handle.Free();
+        NativeMemory.Free(_block);
+    }
 
     /// <summary>Releases a reference and frees the native block with the last one.</summary>
     /// <returns>The new count.</returns>
     internal int Release()
     {
+        if (_owner is not null)
+        {
+            return _owner.Release();
+        }
+
         var remaining = Interlocked.Decrement(ref _references);
         if (remaining != 0)
         {
@@ -156,13 +174,14 @@ internal sealed unsafe class ComCallable
                 return OleConstants.Ok;
             }
 
-            if (!callable._target.Implements(*iid))
+            var answer = callable._target.Find(*iid, callable);
+            if (answer is null)
             {
                 return OleConstants.NoInterface;
             }
 
-            _ = callable.AddRef();
-            *result = self;
+            _ = answer.AddRef();
+            *result = answer.Pointer;
             return OleConstants.Ok;
         }
         catch (Exception error) when (Swallow(error))
