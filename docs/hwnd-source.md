@@ -20,8 +20,8 @@ The presentation source of a shown `Window` is an `HwndSource`.
 | --- | --- | --- | --- |
 | Window | `CreateWindowEx` with the class style, style, extended style, position, size, name and parent | An `NSWindow`, or a borderless child window attached to the parent window | An `xdg_toplevel` |
 | Window messages | Yes, through the window procedure | No | No |
-| Child (`WS_CHILD`) | A child window | A child `NSWindow` (not an `NSView`) | Not supported yet: no window is created |
-| Position | Honoured | Honoured | Ignored, the compositor places the window |
+| Child (`WS_CHILD`) | A child window | A child `NSWindow` (not an `NSView`) | A `wl_subsurface` of the parent window, when the compositor has `wl_subcompositor` (the parent handle is the `wl_surface` object id that `Handle` returns); otherwise no window is created |
+| Position | Honoured | Honoured | A top-level window: ignored, the compositor places it. A child: `wl_subsurface.set_position` in the logical units of the parent, from the parameters and again when an `HwndHost` sets the bounds of the child |
 | Title bar, sizing border | `WS_CAPTION`, `WS_THICKFRAME`, `WS_MINIMIZEBOX` | Mapped to the Cocoa window style and resize mode | `WS_THICKFRAME` decides whether the compositor may resize |
 
 The source honours `SizeToContent` (it is `WidthAndHeight` when the parameters give no size; `AutoResized` and `SizeToContentChanged` are raised), `UsesPerPixelOpacity` (adds `WS_EX_LAYERED`), `AdjustSizingForNonClientArea`, `RestoreFocusMode`, `AcquireHwndFocusInMenuMode`, `DpiChanged` and the keyboard sinks. `Dispose` destroys the window and raises `Disposed`; destroying the window disposes the source.
@@ -44,7 +44,7 @@ Core cannot reference the platform assembly, so the window of a source is reache
 
 ## Known gaps
 
-- Wayland has no subsurface support yet, so a `WS_CHILD` source gets no window.
+- A Wayland child source takes pointer input on its own surface and presents without waiting for its parent (`wl_subsurface.set_desync`), at the scale of the parent (the fractional scale when the compositor offers it). Wayland gives the keyboard focus to the top-level window, never to a subsurface, so the keys of a child source arrive at the parent window and are not forwarded; a child cannot be shown or hidden alone, and cannot be attached to another parent than the one it was created for. A subsurface cannot be the owner of a popup.
 - macOS child windows are `NSWindow`s, so they can leave the bounds of the parent.
 
 Verified on Linux. Not verified on Windows or macOS.

@@ -109,6 +109,51 @@ public sealed class MacMessageBoxPlanTests
         await Assert.That(MacMessageBoxPlan.TitleOf(MessageBoxResult.OK)).IsEqualTo("OK");
     }
 
+    /// <summary>Verifies right alignment aligns the texts to the right edge and reading order stays the one of the alert.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RightAlignAlignsTheTexts()
+    {
+        var plan = Plan(MessageBoxOptions.RightAlign);
+
+        await Assert.That(plan.TextAlignment).IsEqualTo(MacAlertTextAlignment.Right);
+        await Assert.That(plan.IsRightToLeft).IsFalse();
+    }
+
+    /// <summary>Verifies right-to-left reading writes the texts from right to left and leaves their alignment to the writing direction.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RtlReadingWritesTheTextsFromRightToLeft()
+    {
+        var plan = Plan(MessageBoxOptions.RtlReading);
+
+        await Assert.That(plan.IsRightToLeft).IsTrue();
+        await Assert.That(plan.TextAlignment).IsEqualTo(MacAlertTextAlignment.Natural);
+    }
+
+    /// <summary>Verifies the options combine, and that the desktop options and no options change nothing.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DesktopOptionsAreNoOps()
+    {
+        var both = Plan(MessageBoxOptions.RightAlign | MessageBoxOptions.RtlReading);
+        var desktop = Plan(MessageBoxOptions.DefaultDesktopOnly | MessageBoxOptions.ServiceNotification);
+        var none = Plan(MessageBoxOptions.None);
+
+        await Assert.That(both.TextAlignment).IsEqualTo(MacAlertTextAlignment.Right);
+        await Assert.That(both.IsRightToLeft).IsTrue();
+        await Assert.That(desktop.TextAlignment).IsEqualTo(MacAlertTextAlignment.Natural);
+        await Assert.That(desktop.IsRightToLeft).IsFalse();
+        await Assert.That(desktop.Buttons).IsEquivalentTo(none.Buttons);
+        await Assert.That(desktop.MessageText).IsEqualTo(none.MessageText);
+    }
+
+    /// <summary>Plans the alert of a box with an OK button and options.</summary>
+    /// <param name="options">The options.</param>
+    /// <returns>The plan.</returns>
+    private static MacMessageBoxPlan Plan(MessageBoxOptions options) =>
+        MacMessageBoxPlan.Create(MessageBoxButton.OK, MessageBoxImage.None, MessageBoxResult.OK, Caption, Message, options);
+
     /// <summary>Gets the alert style of an icon.</summary>
     /// <param name="icon">The icon.</param>
     /// <returns>The style.</returns>

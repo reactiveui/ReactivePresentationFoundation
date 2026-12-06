@@ -46,8 +46,8 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
     /// <summary>The base surface.</summary>
     private readonly WlSurface _surface;
 
-    /// <summary>The xdg role of the surface.</summary>
-    private readonly XdgSurface _xdgSurface;
+    /// <summary>The xdg role of the surface, or null for a subsurface.</summary>
+    private readonly XdgSurface? _xdgSurface;
 
     /// <summary>The top-level role, or null for a popup.</summary>
     private readonly XdgToplevel? _toplevel;
@@ -57,6 +57,12 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
 
     /// <summary>The window that anchors this popup, or null for a top-level window.</summary>
     private readonly WaylandWindow? _owner;
+
+    /// <summary>The subsurface role of this window, when it is a child of another window.</summary>
+    private readonly WlSubsurface? _subsurface;
+
+    /// <summary>The window this subsurface is a child of.</summary>
+    private readonly WaylandWindow? _parent;
 
     /// <summary>Exported references which must retire before the surface.</summary>
     private readonly HashSet<XdgExported> _exports = [];
@@ -196,8 +202,26 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
         _surface = client.Compositor.CreateSurface();
         _xdgSurface = client.WmBase.GetXdgSurface(_surface);
         var positioner = CreatePositioner(client, owner, bounds);
-        _popup = _xdgSurface.GetPopup(owner._xdgSurface, positioner);
+        _popup = _xdgSurface.GetPopup(owner._xdgSurface!, positioner);
         positioner.Destroy();
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="WaylandWindow"/> class as a subsurface of another window.</summary>
+    /// <param name="client">The client.</param>
+    /// <param name="parent">The window the subsurface is a child of.</param>
+    /// <param name="subcompositor">The subcompositor that makes the surface a subsurface.</param>
+    /// <param name="bounds">The rectangle of the subsurface in the logical client coordinates of the parent.</param>
+    private WaylandWindow(WaylandClient client, WaylandWindow parent, WlSubcompositor subcompositor, PopupBounds bounds)
+    {
+        _client = client;
+        _parent = parent;
+        Width = bounds.Width;
+        Height = bounds.Height;
+        Scale = parent.Scale;
+        _surface = client.Compositor.CreateSurface();
+        _subsurface = subcompositor.GetSubsurface(_surface, parent._surface);
+        _subsurfaceX = bounds.X;
+        _subsurfaceY = bounds.Y;
     }
 
     /// <summary>Gets the surface id used to route input.</summary>
@@ -262,10 +286,16 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
         _toplevel?.Destroy();
         DestroyFractionalScale();
         _icon?.Dispose();
-        _xdgSurface.Destroy();
+        _subsurface?.Destroy();
+        _xdgSurface?.Destroy();
         _surface.Destroy();
         _client.Connection.Flush();
         IsOpen = false;
+        if (_parent is { IsOpen: true } parent)
+        {
+            // Removing a subsurface takes effect with the next commit of its parent.
+            parent.CommitBaseSurface();
+        }
     }
 
     /// <summary>Creates a window and waits for the compositor to configure it.</summary>
@@ -350,6 +380,12 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
     /// <param name="height">Requested height, or NaN to retain it.</param>
     internal void SetRequestedSize(double width, double height)
     {
+        if (_subsurface is not null)
+        {
+            ResizeSubsurface(width, height);
+            return;
+        }
+
         if (!IsOpen || _toplevel is null)
         {
             return;
@@ -865,7 +901,7 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
     /// <param name="serial">The configure serial.</param>
     private void OnSurfaceConfigured(uint serial)
     {
-        _xdgSurface.AckConfigure(serial);
+        _xdgSurface!.AckConfigure(serial);
 
         // An activation-only configure can echo the last submitted size after an application
         // request but before its new buffer is presented. It is not a new resize proposal.
@@ -880,7 +916,7 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
 
         if (_popup is not null)
         {
-            _xdgSurface.SetWindowGeometry(0, 0, Width, Height);
+            _xdgSurface!.SetWindowGeometry(0, 0, Width, Height);
         }
 
         IsActive = _proposedActive;
@@ -914,7 +950,7 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
         _toplevel!.Configured = OnToplevelConfigured;
         _toplevel.CloseRequested = OnToplevelCloseRequested;
         _toplevel.MaximizedChanged = maximized => IsMaximized = maximized;
-        _xdgSurface.Configured = OnSurfaceConfigured;
+        _xdgSurface!.Configured = OnSurfaceConfigured;
         AttachFractionalScale();
         _surface.PreferredScaleChanged = scale => Scale = Math.Max(1, scale);
         _toplevel.SetTitle(title);
@@ -945,7 +981,7 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
     {
         _popup!.Configured = OnPopupConfigured;
         _popup.Dismissed = OnPopupDismissed;
-        _xdgSurface.Configured = OnSurfaceConfigured;
+        _xdgSurface!.Configured = OnSurfaceConfigured;
         AttachFractionalScale();
         _preferredFractionalScale = _owner!._preferredFractionalScale;
         _surface.PreferredScaleChanged = scale => Scale = Math.Max(1, scale);

@@ -14,7 +14,7 @@ public partial class FrameworkElement
     /// <param name="arguments">The change.</param>
     private void OnResourceDictionariesChanged(EventArgs arguments)
     {
-        if (arguments is ResourceMutationEventArgs { ChangedKeys: not null } change && IsIndependentOfResources(change))
+        if (arguments is ResourceMutationEventArgs { ChangedKeys: not null } change && (IsOutsideScope(change) || IsIndependentOfResources(change)))
         {
             // What the element resolved stays valid, so it is current for the new generation of the dictionaries too.
             _resourceVersion = ResourceDictionary.GetVersion();
@@ -22,6 +22,27 @@ public partial class FrameworkElement
         }
 
         RefreshResources();
+    }
+
+    /// <summary>Checks whether a change of the resources of one element cannot reach this element, as the tree walk of WPF starts at that element.</summary>
+    /// <param name="change">The change.</param>
+    /// <returns>True when the element resolved completely and its resource lookup never passes the element whose resources changed.</returns>
+    private bool IsOutsideScope(ResourceMutationEventArgs change)
+    {
+        if (change.Scope is not { } scope || !_resourcesResolved || _refreshingResources)
+        {
+            return false;
+        }
+
+        for (DependencyObject? ancestor = this; ancestor is not null; ancestor = InheritanceBoundary.GetNextResourceScope(ancestor, out _))
+        {
+            if (ReferenceEquals(ancestor, scope))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>Tells whether the last resolution of the element depends on none of the changed keys.</summary>

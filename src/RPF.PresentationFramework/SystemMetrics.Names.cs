@@ -73,6 +73,12 @@ internal static partial class SystemMetrics
         SystemMetric.MinimizeAnimation => nameof(SystemParameters.MinimizeAnimation),
         SystemMetric.UIEffects => nameof(SystemParameters.UIEffects),
         SystemMetric.MenuDropAlignment => nameof(SystemParameters.MenuDropAlignment),
+        SystemMetric.CursorWidth => nameof(SystemParameters.CursorWidth),
+        SystemMetric.CursorHeight => nameof(SystemParameters.CursorHeight),
+        SystemMetric.IconWidth => nameof(SystemParameters.IconWidth),
+        SystemMetric.IconHeight => nameof(SystemParameters.IconHeight),
+        SystemMetric.SmallIconWidth => nameof(SystemParameters.SmallIconWidth),
+        SystemMetric.SmallIconHeight => nameof(SystemParameters.SmallIconHeight),
         _ => null,
     };
 

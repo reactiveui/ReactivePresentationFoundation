@@ -13,7 +13,7 @@ namespace System.Windows;
 internal static partial class SystemMetrics
 {
     /// <summary>The number of metrics.</summary>
-    private const int MetricCount = (int)SystemMetric.MenuDropAlignment + 1;
+    private const int MetricCount = (int)SystemMetric.SmallIconHeight + 1;
 
     /// <summary>The number of fonts.</summary>
     private const int FontCount = (int)SystemFontRole.Icon + 1;

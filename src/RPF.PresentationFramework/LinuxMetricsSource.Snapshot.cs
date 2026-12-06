@@ -12,7 +12,7 @@ namespace System.Windows;
 internal sealed partial class LinuxMetricsSource
 {
     /// <summary>The number of metrics.</summary>
-    private const int MetricCount = (int)SystemMetric.MenuDropAlignment + 1;
+    private const int MetricCount = (int)SystemMetric.SmallIconHeight + 1;
 
     /// <summary>The number of fonts.</summary>
     private const int FontCount = (int)SystemFontRole.Icon + 1;
@@ -77,6 +77,11 @@ internal sealed partial class LinuxMetricsSource
         if (IsKeyboardMetric(metric))
         {
             return TryGetKeyboardMetric(metric, out value);
+        }
+
+        if (IsShellMetric(metric))
+        {
+            return TryGetShellMetric(metric, out value);
         }
 
         value = 0;

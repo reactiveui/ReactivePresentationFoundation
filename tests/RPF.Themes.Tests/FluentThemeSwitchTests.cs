@@ -162,6 +162,36 @@ public sealed class FluentThemeSwitchTests
         await Assert.That(result.Item2).IsGreaterThan(0);
     }
 
+    /// <summary>A switch of the theme mode of a window walks the tree of that window only, as the tree walk of WPF starts at the window, and leaves the elements of another window alone.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task WindowSwitchLeavesTheElementsOfAnotherWindowAlone()
+    {
+        var result = await OnOwner(static () =>
+        {
+            var application = new Application();
+            FluentThemeAccess.Activate(application);
+            var inside = new Button { Content = "inside" };
+            var outside = new Button { Content = "outside" };
+            var window = new Window { Content = inside };
+            var other = new Window { Content = outside };
+            FluentThemeAccess.Register(application, window);
+            FluentThemeAccess.Register(application, other);
+            FluentThemeAccess.SetMode(window, FluentThemeAccess.Mode(Light));
+            FluentThemeAccess.SetMode(other, FluentThemeAccess.Mode(Light));
+            Expand(inside);
+            Expand(outside);
+            var insideBefore = FluentThemeAccess.RefreshCount(inside);
+            var outsideBefore = FluentThemeAccess.RefreshCount(outside);
+            FluentThemeAccess.SetMode(window, FluentThemeAccess.Mode(Dark));
+            var state = (FluentThemeAccess.RefreshCount(inside) - insideBefore, FluentThemeAccess.RefreshCount(outside) - outsideBefore);
+            application.Shutdown();
+            return state;
+        });
+        await Assert.That(result.Item1).IsGreaterThan(0);
+        await Assert.That(result.Item2).IsEqualTo(0);
+    }
+
     /// <summary>Switching back to a theme the application built before merges the same dictionary and builds none.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]

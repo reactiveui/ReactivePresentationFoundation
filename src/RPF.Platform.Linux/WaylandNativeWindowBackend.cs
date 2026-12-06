@@ -248,13 +248,13 @@ internal sealed partial class WaylandNativeWindowBackend : INativeWindowBackend,
         : null;
 
     /// <inheritdoc />
-    public int SupportsPopup(ulong owner) => _windows.ContainsKey(owner) ? OwnerRelativePopups : 0;
+    public int SupportsPopup(ulong owner) => _windows.TryGetValue(owner, out var window) && !window.IsSubsurface ? OwnerRelativePopups : 0;
 
     /// <inheritdoc />
     public int CreatePopup(ulong owner, ReadOnlySpan<byte> title, uint version, uint size, NativePopupConfiguration configuration, out ulong handle)
     {
         handle = 0;
-        if (configuration.Activate != 0 || !_windows.TryGetValue(owner, out var ownerWindow))
+        if (configuration.Activate != 0 || !_windows.TryGetValue(owner, out var ownerWindow) || ownerWindow.IsSubsurface)
         {
             return Unsupported;
         }

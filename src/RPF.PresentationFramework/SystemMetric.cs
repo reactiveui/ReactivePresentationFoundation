@@ -143,4 +143,22 @@ public enum SystemMetric
 
     /// <summary>Whether menus drop down aligned to the right of their anchor, as left-handed settings of Windows ask.</summary>
     MenuDropAlignment,
+
+    /// <summary>The width of the mouse cursor.</summary>
+    CursorWidth,
+
+    /// <summary>The height of the mouse cursor.</summary>
+    CursorHeight,
+
+    /// <summary>The width of the default icon.</summary>
+    IconWidth,
+
+    /// <summary>The height of the default icon.</summary>
+    IconHeight,
+
+    /// <summary>The width of the small icon of a title bar or a menu.</summary>
+    SmallIconWidth,
+
+    /// <summary>The height of the small icon of a title bar or a menu.</summary>
+    SmallIconHeight,
 }

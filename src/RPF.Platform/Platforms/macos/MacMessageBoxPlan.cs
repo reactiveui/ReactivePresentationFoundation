@@ -58,14 +58,31 @@ internal sealed class MacMessageBoxPlan
     /// <summary>Gets the result when the alert is closed without a button, which is what Windows reports for the close box.</summary>
     internal MessageBoxResult CloseResult { get; }
 
+    /// <summary>Gets how the texts are aligned: to the right edge for <see cref="MessageBoxOptions.RightAlign"/>, otherwise as the alert does.</summary>
+    internal MacAlertTextAlignment TextAlignment { get; init; }
+
+    /// <summary>Gets a value indicating whether the texts are written from right to left, which <see cref="MessageBoxOptions.RtlReading"/> asks for.</summary>
+    internal bool IsRightToLeft { get; init; }
+
     /// <summary>Plans the alert of a message box.</summary>
     /// <param name="button">The button set.</param>
     /// <param name="icon">The icon.</param>
     /// <param name="defaultResult">The requested default result; a result outside the set selects the first button in reading order.</param>
     /// <param name="caption">The caption.</param>
     /// <param name="text">The text.</param>
+    /// <param name="options">
+    /// The options. Only <see cref="MessageBoxOptions.RightAlign"/> and <see cref="MessageBoxOptions.RtlReading"/> change an alert:
+    /// <see cref="MessageBoxOptions.DefaultDesktopOnly"/> and <see cref="MessageBoxOptions.ServiceNotification"/> name Windows window stations and desktops,
+    /// and an alert always shows on the desktop of the user.
+    /// </param>
     /// <returns>The plan.</returns>
-    internal static MacMessageBoxPlan Create(MessageBoxButton button, MessageBoxImage icon, MessageBoxResult defaultResult, string caption, string text)
+    internal static MacMessageBoxPlan Create(
+        MessageBoxButton button,
+        MessageBoxImage icon,
+        MessageBoxResult defaultResult,
+        string caption,
+        string text,
+        MessageBoxOptions options = MessageBoxOptions.None)
     {
         // The buttons read from left to right as on Windows, and an alert puts its first button on the right.
         var reading = ReadingOrder(button);
@@ -85,7 +102,11 @@ internal sealed class MacMessageBoxPlan
             buttons,
             reading.Length - 1 - readingDefault,
             Array.IndexOf(buttons, close),
-            close);
+            close)
+        {
+            TextAlignment = (options & MessageBoxOptions.RightAlign) != 0 ? MacAlertTextAlignment.Right : MacAlertTextAlignment.Natural,
+            IsRightToLeft = (options & MessageBoxOptions.RtlReading) != 0,
+        };
     }
 
     /// <summary>Gets the title of a button.</summary>

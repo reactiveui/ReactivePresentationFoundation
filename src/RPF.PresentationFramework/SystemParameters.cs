@@ -421,13 +421,13 @@ public static class SystemParameters
     public static PopupAnimation ComboBoxPopupAnimation => ComboBoxAnimation ? PopupAnimation.Slide : PopupAnimation.None;
 
     /// <summary>Gets the value of CursorHeight.</summary>
-    public static double CursorHeight => CursorHeightDefault;
+    public static double CursorHeight => SystemMetrics.Get(RPF.Presentation.SystemMetric.CursorHeight, CursorHeightDefault);
 
     /// <summary>Gets the value of CursorShadow.</summary>
     public static bool CursorShadow => CursorShadowDefault;
 
     /// <summary>Gets the value of CursorWidth.</summary>
-    public static double CursorWidth => CursorWidthDefault;
+    public static double CursorWidth => SystemMetrics.Get(RPF.Presentation.SystemMetric.CursorWidth, CursorWidthDefault);
 
     /// <summary>Gets the value of DragFullWindows.</summary>
     public static bool DragFullWindows => DragFullWindowsDefault;
@@ -490,7 +490,7 @@ public static class SystemParameters
     public static double IconGridWidth => IconGridWidthDefault;
 
     /// <summary>Gets the value of IconHeight.</summary>
-    public static double IconHeight => IconHeightDefault;
+    public static double IconHeight => SystemMetrics.Get(RPF.Presentation.SystemMetric.IconHeight, IconHeightDefault);
 
     /// <summary>Gets the value of IconHorizontalSpacing.</summary>
     public static double IconHorizontalSpacing => IconHorizontalSpacingDefault;
@@ -502,7 +502,7 @@ public static class SystemParameters
     public static double IconVerticalSpacing => IconVerticalSpacingDefault;
 
     /// <summary>Gets the value of IconWidth.</summary>
-    public static double IconWidth => IconWidthDefault;
+    public static double IconWidth => SystemMetrics.Get(RPF.Presentation.SystemMetric.IconWidth, IconWidthDefault);
 
     /// <summary>Gets the value of IsGlassEnabled.</summary>
     public static bool IsGlassEnabled => IsGlassEnabledDefault;
@@ -679,10 +679,10 @@ public static class SystemParameters
     public static double SmallCaptionWidth => SmallCaptionWidthDefault;
 
     /// <summary>Gets the value of SmallIconHeight.</summary>
-    public static double SmallIconHeight => SmallIconHeightDefault;
+    public static double SmallIconHeight => SystemMetrics.Get(RPF.Presentation.SystemMetric.SmallIconHeight, SmallIconHeightDefault);
 
     /// <summary>Gets the value of SmallIconWidth.</summary>
-    public static double SmallIconWidth => SmallIconWidthDefault;
+    public static double SmallIconWidth => SystemMetrics.Get(RPF.Presentation.SystemMetric.SmallIconWidth, SmallIconWidthDefault);
 
     /// <summary>Gets the value of SmallWindowCaptionButtonHeight.</summary>
     public static double SmallWindowCaptionButtonHeight => SmallWindowCaptionButtonHeightDefault;

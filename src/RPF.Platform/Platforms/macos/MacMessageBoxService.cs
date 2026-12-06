@@ -23,7 +23,7 @@ internal sealed class MacMessageBoxService(MacNativeWindowBackend backend) : IMe
             cocoaOwner = window;
         }
 
-        // The options only matter on Windows: a Cocoa alert is always left to right in the language of the system and always on the desktop of the user.
-        return MacMessageBox.Show(cocoaOwner, text, caption, button, icon, defaultResult);
+        // Right alignment and right-to-left reading reach the texts; the desktop options name Windows window stations, and an alert is always on the desktop of the user.
+        return MacMessageBox.Show(cocoaOwner, text, caption, button, icon, defaultResult, options);
     }
 }

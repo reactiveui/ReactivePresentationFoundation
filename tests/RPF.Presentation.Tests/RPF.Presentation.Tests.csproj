@@ -9,6 +9,7 @@
     <Compile Include="../../src/RPF.Platform/Platforms/macos/FolderTreeVisibility.cs" Link="FolderTreeVisibility.cs" />
     <Compile Include="../../src/RPF.Platform/Platforms/macos/MacMessageBoxPlan.cs" Link="MacMessageBoxPlan.cs" />
     <Compile Include="../../src/RPF.Platform/Platforms/macos/MacAlertStyle.cs" Link="MacAlertStyle.cs" />
+    <Compile Include="../../src/RPF.Platform/Platforms/macos/MacAlertTextAlignment.cs" Link="MacAlertTextAlignment.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Interop/HwndHostGeometry.cs" Link="HwndHostGeometry.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Interop/HwndHostWindowPos.cs" Link="HwndHostWindowPos.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/DesktopFontStrings.cs" Link="DesktopFontStrings.cs" />
@@ -17,6 +18,7 @@
     <Compile Include="../../src/RPF.PresentationFramework/LinuxMetricsSource.cs" Link="LinuxMetricsSource.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/LinuxMetricsSource.Fonts.cs" Link="LinuxMetricsSource.Fonts.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/LinuxMetricsSource.Snapshot.cs" Link="LinuxMetricsSource.Snapshot.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/LinuxMetricsSource.Shell.cs" Link="LinuxMetricsSource.Shell.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/ILinuxChangeStamp.cs" Link="ILinuxChangeStamp.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/WindowsMetricCall.cs" Link="WindowsMetricCall.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/WindowsMetricKind.cs" Link="WindowsMetricKind.cs" />

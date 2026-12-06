@@ -10,11 +10,19 @@ internal sealed class ResourceMutationEventArgs(object? key, NotifyCollectionCha
 {
     /// <summary>Initializes a new instance of the <see cref="ResourceMutationEventArgs"/> class for a change of the dictionaries of a theme, which names every key that can differ.</summary>
     /// <param name="changedKeys">The keys of the dictionaries that were added, removed or replaced.</param>
-    internal ResourceMutationEventArgs(HashSet<object> changedKeys)
-        : this(null, null) => ChangedKeys = changedKeys;
+    /// <param name="scope">The element whose resources changed, or null when the application resources changed.</param>
+    internal ResourceMutationEventArgs(HashSet<object> changedKeys, FrameworkElement? scope)
+        : this((object?)null, (NotifyCollectionChangedEventArgs?)null)
+    {
+        ChangedKeys = changedKeys;
+        Scope = scope;
+    }
 
     /// <summary>Gets the keys that can differ after the change, or null when the change names one key or a whole scope.</summary>
     internal HashSet<object>? ChangedKeys { get; }
+
+    /// <summary>Gets the element whose resources changed, which only its tree sees; null when the change reaches every element.</summary>
+    internal FrameworkElement? Scope { get; }
 
     /// <summary>Checks affected keys without invoking value materialization hooks.</summary>
     /// <param name="resourceKey">The expression's resource key.</param>

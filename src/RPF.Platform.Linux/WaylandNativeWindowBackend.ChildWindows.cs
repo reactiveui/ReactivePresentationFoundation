@@ -20,10 +20,21 @@ internal sealed partial class WaylandNativeWindowBackend : INativeChildWindowBac
     public nint GetChildParentHandle(ulong handle) => _windows.TryGetValue(handle, out var window) && window.IsOpen ? (nint)window.SurfaceId : 0;
 
     /// <inheritdoc />
-    public NativeChildAttachResult AttachChild(ulong handle, nint child, HwndSourceHook? messageHook) =>
-        _windows.TryGetValue(handle, out var window) && ChildSurface(child) is { } surface && surface.Attach(window)
-            ? NativeChildAttachResult.Attached
-            : NativeChildAttachResult.NotAWindow;
+    public NativeChildAttachResult AttachChild(ulong handle, nint child, HwndSourceHook? messageHook)
+    {
+        if (!_windows.TryGetValue(handle, out var window))
+        {
+            return NativeChildAttachResult.NotAWindow;
+        }
+
+        // A source window is a subsurface of the window it was created for from the start, so it can only be attached to that window.
+        if (SubsurfaceSource(child) is { } source)
+        {
+            return ReferenceEquals(source.Parent, window) ? NativeChildAttachResult.Attached : NativeChildAttachResult.NotAWindow;
+        }
+
+        return ChildSurface(child) is { } surface && surface.Attach(window) ? NativeChildAttachResult.Attached : NativeChildAttachResult.NotAWindow;
+    }
 
     /// <inheritdoc />
     public void DetachChild(ulong handle, nint child)
@@ -38,7 +49,7 @@ internal sealed partial class WaylandNativeWindowBackend : INativeChildWindowBac
     }
 
     /// <inheritdoc />
-    public bool IsChild(ulong handle, nint child) => ChildSurface(child) is not null;
+    public bool IsChild(ulong handle, nint child) => ChildSurface(child) is not null || SubsurfaceSource(child) is not null;
 
     /// <inheritdoc />
     public bool TryGetChildSize(ulong handle, nint child, out int width, out int height)
@@ -56,7 +67,19 @@ internal sealed partial class WaylandNativeWindowBackend : INativeChildWindowBac
     }
 
     /// <inheritdoc />
-    public void SetChildBounds(ulong handle, nint child, int x, int y, int width, int height) => ChildSurface(child)?.SetBounds(x, y, width, height);
+    public void SetChildBounds(ulong handle, nint child, int x, int y, int width, int height)
+    {
+        if (SubsurfaceSource(child) is not { Parent: { } parent } source)
+        {
+            ChildSurface(child)?.SetBounds(x, y, width, height);
+            return;
+        }
+
+        // The bounds are device pixels of the parent; the subsurface is placed and sized in its logical units.
+        var scale = parent.ScaleFactor;
+        source.SetRequestedSize(WaylandSubsurfaceGeometry.ToSurface(width, scale), WaylandSubsurfaceGeometry.ToSurface(height, scale));
+        source.SetPosition(WaylandSubsurfaceGeometry.ToSurface(x, scale), WaylandSubsurfaceGeometry.ToSurface(y, scale));
+    }
 
     /// <inheritdoc />
     public void SetChildClip(ulong handle, nint child, int x, int y, int width, int height) => ChildSurface(child)?.SetClip((x, y, width, height));
@@ -103,6 +126,12 @@ internal sealed partial class WaylandNativeWindowBackend : INativeChildWindowBac
     /// <summary>Destroys a child surface.</summary>
     /// <param name="child">The id of the surface.</param>
     internal void DestroyChildSurface(nint child) => ChildSurface(child)?.Dispose();
+
+    /// <summary>Finds the window of a child source, which is a subsurface, by the native handle of its surface.</summary>
+    /// <param name="child">The native handle of the child, which is the object id of its <c>wl_surface</c>.</param>
+    /// <returns>The window; null when the handle names no subsurface window.</returns>
+    private WaylandWindow? SubsurfaceSource(nint child) =>
+        WaylandChildSource.FindBySurface(_windows.Values, child) is { IsSubsurface: true } window ? window : null;
 
     /// <summary>Finds a child surface by its handle.</summary>
     /// <param name="child">The id of the surface.</param>

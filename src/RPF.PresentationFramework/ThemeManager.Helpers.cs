@@ -124,7 +124,8 @@ internal static partial class ThemeManager
     /// <summary>Replaces the last Fluent dictionary of a resource dictionary with a new one, or inserts it first.</summary>
     /// <param name="resources">The resources.</param>
     /// <param name="newDictionary">The new dictionary.</param>
-    private static void AddOrUpdateThemeResources(ResourceDictionary resources, ResourceDictionary newDictionary)
+    /// <param name="scope">The window whose resources these are, or null for the application resources.</param>
+    private static void AddOrUpdateThemeResources(ResourceDictionary resources, ResourceDictionary newDictionary, FrameworkElement? scope)
     {
         var index = LastIndexOfFluentThemeDictionary(resources);
         if (index >= 0 && _synchronizing)
@@ -164,7 +165,7 @@ internal static partial class ThemeManager
         {
             ResourceDictionary.RestorePublication(published);
             IgnoreWindowResourcesChange = false;
-            ResourceDictionary.NotifyChanged(changedKeys);
+            ResourceDictionary.NotifyChanged(changedKeys, scope);
         }
     }
 

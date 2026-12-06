@@ -799,6 +799,12 @@ namespace RPF.Presentation
         MinimizeAnimation = 42,
         UIEffects = 43,
         MenuDropAlignment = 44,
+        CursorWidth = 45,
+        CursorHeight = 46,
+        IconWidth = 47,
+        IconHeight = 48,
+        SmallIconWidth = 49,
+        SmallIconHeight = 50,
     }
     [System.Flags]
     public enum TextInputHints

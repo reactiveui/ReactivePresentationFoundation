@@ -89,7 +89,7 @@ internal static class WindowsMetricMapping
             SystemMetric.IsMouseWheelPresent => new(WindowsMetricKind.MetricFlag, SM.MouseWheelPresent),
             SystemMetric.IsPenWindows => new(WindowsMetricKind.MetricFlag, SM.PenWindows),
             SystemMetric.IsTabletPC => new(WindowsMetricKind.MetricFlag, SM.TabletPC),
-            _ => GetParameterCall(metric),
+            _ => GetShellMetricCall(metric),
         };
 
         return call.Kind != WindowsMetricKind.None;
@@ -172,6 +172,20 @@ internal static class WindowsMetricMapping
         return true;
     }
 
+    /// <summary>Gets the call of a metric that GetSystemMetrics answers with the size of the cursor or of an icon.</summary>
+    /// <param name="metric">The metric.</param>
+    /// <returns>The call; the call of SystemParametersInfo for a metric that is not a size.</returns>
+    private static WindowsMetricCall GetShellMetricCall(SystemMetric metric) => metric switch
+    {
+        SystemMetric.CursorWidth => new(WindowsMetricKind.Pixels, SM.CXCursor),
+        SystemMetric.CursorHeight => new(WindowsMetricKind.Pixels, SM.CYCursor),
+        SystemMetric.IconWidth => new(WindowsMetricKind.Pixels, SM.CXIcon),
+        SystemMetric.IconHeight => new(WindowsMetricKind.Pixels, SM.CYIcon),
+        SystemMetric.SmallIconWidth => new(WindowsMetricKind.Pixels, SM.CXSmallIcon),
+        SystemMetric.SmallIconHeight => new(WindowsMetricKind.Pixels, SM.CYSmallIcon),
+        _ => GetParameterCall(metric),
+    };
+
     /// <summary>Gets the call of a metric that SystemParametersInfo answers.</summary>
     /// <param name="metric">The metric.</param>
     /// <returns>The call; none for a metric Windows has no call for.</returns>
@@ -225,6 +239,24 @@ internal static class WindowsMetricMapping
 
         /// <summary>The index SM_CYSCREEN of GetSystemMetrics.</summary>
         internal const int CYScreen = 1;
+
+        /// <summary>The index SM_CXICON of GetSystemMetrics.</summary>
+        internal const int CXIcon = 11;
+
+        /// <summary>The index SM_CYICON of GetSystemMetrics.</summary>
+        internal const int CYIcon = 12;
+
+        /// <summary>The index SM_CXCURSOR of GetSystemMetrics.</summary>
+        internal const int CXCursor = 13;
+
+        /// <summary>The index SM_CYCURSOR of GetSystemMetrics.</summary>
+        internal const int CYCursor = 14;
+
+        /// <summary>The index SM_CXSMICON of GetSystemMetrics.</summary>
+        internal const int CXSmallIcon = 49;
+
+        /// <summary>The index SM_CYSMICON of GetSystemMetrics.</summary>
+        internal const int CYSmallIcon = 50;
 
         /// <summary>The index SM_MOUSEPRESENT of GetSystemMetrics.</summary>
         internal const int MousePresent = 19;

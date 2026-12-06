@@ -23,16 +23,24 @@ internal static class MacMessageBox
     /// <param name="button">The button set.</param>
     /// <param name="icon">The icon.</param>
     /// <param name="defaultResult">The button that answers Return.</param>
+    /// <param name="options">The options; right alignment and right-to-left reading reach the texts of the alert, the others have no meaning on macOS.</param>
     /// <returns>The button the user chose.</returns>
     /// <exception cref="InvalidOperationException">The call is not made on the main thread.</exception>
-    internal static MessageBoxResult Show(NSWindow? owner, string text, string caption, MessageBoxButton button, MessageBoxImage icon, MessageBoxResult defaultResult)
+    internal static MessageBoxResult Show(
+        NSWindow? owner,
+        string text,
+        string caption,
+        MessageBoxButton button,
+        MessageBoxImage icon,
+        MessageBoxResult defaultResult,
+        MessageBoxOptions options)
     {
         if (!NSThread.IsMain)
         {
             throw new InvalidOperationException("A macOS message box must be shown on the main thread.");
         }
 
-        var plan = MacMessageBoxPlan.Create(button, icon, defaultResult, caption, text);
+        var plan = MacMessageBoxPlan.Create(button, icon, defaultResult, caption, text, options);
         using var alert = new NSAlert
         {
             AlertStyle = plan.Style switch
@@ -55,9 +63,55 @@ internal static class MacMessageBox
             buttons[i].KeyEquivalent = plan.KeyEquivalentOf(i);
         }
 
+        ApplyTextOptions(alert, plan);
+
         var response = owner is null ? RunApplicationModal(alert) : RunSheet(alert, owner);
         return response is { } value ? plan.ResultOf(value) : plan.CloseResult;
     }
+
+    /// <summary>Aligns the texts of an alert to the right edge and sets their writing direction, as the options of the message box ask.</summary>
+    /// <param name="alert">The alert.</param>
+    /// <param name="plan">The plan of the alert.</param>
+    private static void ApplyTextOptions(NSAlert alert, MacMessageBoxPlan plan)
+    {
+        if (plan.TextAlignment == MacAlertTextAlignment.Natural && !plan.IsRightToLeft)
+        {
+            return;
+        }
+
+        ApplyTextOptions(alert.Window.ContentView, plan);
+    }
+
+    /// <summary>Applies the alignment and the writing direction to the text fields of a view and of its subviews that show the texts of the alert.</summary>
+    /// <param name="view">The view.</param>
+    /// <param name="plan">The plan of the alert.</param>
+    private static void ApplyTextOptions(NSView? view, MacMessageBoxPlan plan)
+    {
+        if (view is null)
+        {
+            return;
+        }
+
+        if (view is NSTextField field && IsAlertText(field, plan))
+        {
+            field.BaseWritingDirection = plan.IsRightToLeft ? NSWritingDirection.RightToLeft : NSWritingDirection.Natural;
+            field.Alignment = plan.TextAlignment == MacAlertTextAlignment.Right ? NSTextAlignment.Right : NSTextAlignment.Natural;
+            return;
+        }
+
+        var subviews = view.Subviews;
+        for (var i = 0; i < subviews.Length; i++)
+        {
+            ApplyTextOptions(subviews[i], plan);
+        }
+    }
+
+    /// <summary>Checks whether a text field shows the bold text or the informative text of the alert.</summary>
+    /// <param name="field">The text field.</param>
+    /// <param name="plan">The plan of the alert.</param>
+    /// <returns>True when the field shows one of the texts.</returns>
+    private static bool IsAlertText(NSTextField field, MacMessageBoxPlan plan) =>
+        field.StringValue == plan.MessageText || (plan.InformativeText.Length > 0 && field.StringValue == plan.InformativeText);
 
     /// <summary>Runs an alert in AppKit's application-modal event loop, servicing managed dispatcher work from a timer.</summary>
     /// <param name="alert">The alert.</param>

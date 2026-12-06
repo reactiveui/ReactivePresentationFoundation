@@ -79,7 +79,7 @@ internal static partial class ThemeManager
             var newState = StateOf(application.ThemeKind, useLightColors);
             if (_currentFluentThemeState != newState)
             {
-                AddOrUpdateThemeResources(application.Resources, GetThemeDictionary(application.ThemeKind));
+                AddOrUpdateThemeResources(application.Resources, GetThemeDictionary(application.ThemeKind), null);
             }
 
             foreach (var window in application.Windows.Snapshot())
@@ -133,7 +133,7 @@ internal static partial class ThemeManager
             }
 
             var useLightColors = GetUseLightColors(newThemeMode);
-            AddOrUpdateThemeResources(owner.Resources, GetThemeDictionary(newThemeMode));
+            AddOrUpdateThemeResources(owner.Resources, GetThemeDictionary(newThemeMode), null);
             foreach (var window in owner.Windows.Snapshot())
             {
                 if (!EnabledWindows.Contains(window))
@@ -304,7 +304,7 @@ internal static partial class ThemeManager
             return;
         }
 
-        RemoveFluentDictionaries(application.Resources);
+        RemoveFluentDictionaries(application.Resources, null);
         _currentFluentThemeState = StateOf(ThemeModeKind.None, false);
         foreach (var window in application.Windows.Snapshot())
         {
@@ -324,7 +324,7 @@ internal static partial class ThemeManager
             return;
         }
 
-        RemoveFluentDictionaries(window.Resources);
+        RemoveFluentDictionaries(window.Resources, window);
         RemoveStyleFromWindow(window);
         _ = EnabledWindows.Remove(window);
     }
@@ -339,7 +339,7 @@ internal static partial class ThemeManager
         }
 
         var useLightColors = GetUseLightColors(window.ThemeKind);
-        AddOrUpdateThemeResources(window.Resources, GetThemeDictionary(window.ThemeKind));
+        AddOrUpdateThemeResources(window.Resources, GetThemeDictionary(window.ThemeKind), window);
         ApplyStyleOnWindow(window, useLightColors);
         if (EnabledWindows.Contains(window))
         {
@@ -413,7 +413,8 @@ internal static partial class ThemeManager
 
     /// <summary>Removes every Fluent theme dictionary from a resource dictionary.</summary>
     /// <param name="resources">The resources.</param>
-    private static void RemoveFluentDictionaries(ResourceDictionary resources)
+    /// <param name="scope">The window whose resources these are, or null for the application resources.</param>
+    private static void RemoveFluentDictionaries(ResourceDictionary resources, FrameworkElement? scope)
     {
         HashSet<object> changedKeys = [];
         IgnoreWindowResourcesChange = true;
@@ -433,7 +434,7 @@ internal static partial class ThemeManager
         {
             ResourceDictionary.RestorePublication(published);
             IgnoreWindowResourcesChange = false;
-            ResourceDictionary.NotifyChanged(changedKeys);
+            ResourceDictionary.NotifyChanged(changedKeys, scope);
         }
     }
 }

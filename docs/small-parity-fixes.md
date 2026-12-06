@@ -71,11 +71,13 @@ Verified on Linux. Not verified on Windows or macOS.
 - the icon selects the alert style (`Error` is critical, `Warning` is a warning, everything else is informational, because an alert has no question or empty icon); the caption is the bold text and the message the text under it;
 - the buttons read from left to right as on Windows (an alert puts its first button on the right, so they are added in reverse); `defaultResult` answers Return and the button Windows reports for the close box answers Escape;
 - with an owner the alert is a sheet of the owner's window; without one it is application modal, and the dispatcher keeps running while it is up, as it does for the folder dialog;
-- `MessageBoxOptions` have no effect: a Cocoa alert follows the language of the system and has no right-aligned or service-notification mode.
+- `MessageBoxOptions`: `RightAlign` aligns the two texts of the alert to the right edge (`NSTextField.alignment` of the text fields that show the bold text and the text under it, found in the view tree of the alert window), and `RtlReading` sets their writing direction to right to left (`NSControl.baseWritingDirection`; with the natural alignment the texts then start on the right). The buttons, the icon and the window are not mirrored, because the alert lays them out itself. `DefaultDesktopOnly` and `ServiceNotification` name the window stations and desktops of Windows services and are no-ops on macOS: an alert always shows on the desktop of the user. The decision is `MacMessageBoxPlan.TextAlignment` and `IsRightToLeft`, tested on every platform; that AppKit leaves the text fields where the walk looks for them and shows the alignment was not run on a Mac. The documentation of the Windows flags is the MessageBoxOptions page of Microsoft Learn (MB_RIGHT, MB_RTLREADING, MB_DEFAULT_DESKTOP_ONLY, MB_SERVICE_NOTIFICATION).
 
 The mapping is a pure class (`MacMessageBoxPlan`) that is unit tested on every platform. The AppKit code compiles against the macOS reference assemblies (checked here with the macOS compile check; only the CA1416 platform-compatibility warnings remain), but it cannot be run here: it was not run on macOS.
 
-Verified on Linux (mapping tests, compile check). Not verified on Windows or macOS.
+The text option code (`ApplyTextOptions` in `MacMessageBox`) was written after that compile check and was not compiled against the macOS reference, which is not installed on the machine that wrote it.
+
+Verified on Linux. Not verified on Windows or macOS.
 
 ## Events that nothing raised
 

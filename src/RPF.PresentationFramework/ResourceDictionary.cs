@@ -369,17 +369,19 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
 
     /// <summary>Notifies weak resource subscribers of a change of the theme dictionaries, naming the keys that can differ so that elements that use none of them can stay as they are.</summary>
     /// <param name="changedKeys">The keys of the dictionaries that were added, removed or replaced.</param>
-    internal static void NotifyChanged(HashSet<object> changedKeys)
+    /// <param name="scope">The element whose resources changed, so that only the elements below it and the expressions that read them are told; null for the application resources.</param>
+    internal static void NotifyChanged(HashSet<object> changedKeys, FrameworkElement? scope)
     {
         AdvanceVersion();
-        ResourceMutationEventArgs change = new(changedKeys);
-        InvalidatingHandlers.Raise(null, change);
+        ResourceMutationEventArgs change = new(changedKeys, scope);
+        var dictionary = scope?.Resources;
+        InvalidatingHandlers.Raise(dictionary, change);
         if (_publicationSuppressed)
         {
             return;
         }
 
-        ChangedHandlers.Raise(null, change);
+        ChangedHandlers.Raise(dictionary, change);
     }
 
     /// <summary>Refreshes resource scope selection without invalidating unrelated dictionary caches.</summary>
