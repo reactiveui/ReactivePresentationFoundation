@@ -170,6 +170,12 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 ## PresentationFramework.dll
 
+The GTK custom-place preflight checks chooser lifetime before reading a caller's
+collection count and checks again after that callback, so a closed chooser does
+not start enumeration. Focused source-linked cancellation tests passed on Windows
+and Fedora 45; the Fedora Native AOT fixture also passed. Native chooser timing,
+visual parity, and macOS remain unverified.
+
 A [WPF 11 Windows oracle](../validation/COHORTS.md) records repeated activation messages and canceled and accepted session-ending queries sent to the application parking HWND. RPF passes direct-message tests for deferred shutdown, retaining the first exit code, updating the process exit code, late window presentation and shutdown requested reentrantly by a canceling handler, plus a posted-activation test with no presentation windows on Windows. A nested dispatcher-frame comparison verifies that later queued work remains pending as the frame unwinds and is aborted when the outer application run exits. Focused tests cover callback exception routing and clearing an externally destroyed owner. Native broadcasts, real OS session termination, callback failures in native modal loops, cross-thread shutdown admission, and broader application lifecycle parity remain unverified.
 
 For `OpenFolderDialog`, Windows WPF 11 expands percent-delimited environment variables in submitted single folder names, including quoted and untouched initial names. RPF's Unix entry resolution follows that behavior while keeping native selections literal; Fedora 45 GTK tests cover defined and unknown variables and a literal-name collision on X11 and headless Wayland. Managed name-state tests do not establish native Cocoa behavior, and macOS remains unverified. This is partial behavior, not completion of the inventory entry.

@@ -12,6 +12,36 @@ public sealed class GtkPlaceCancellationTests
     /// <summary>The stage at which the current-value callback closes the chooser.</summary>
     private const int CurrentStage = 2;
 
+    /// <summary>The stage at which the count callback closes the chooser.</summary>
+    private const int CountStage = 3;
+
+    /// <summary>An already closed chooser does not touch the caller's collection.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ClosedChooserDoesNotReadCollectionCount()
+    {
+        var places = new ClosingPlaces(static () => { }, 0);
+        using var probe = new GtkFolderCustomPlacesProbe(places, canContinue: static () => false);
+
+        await Assert.That(places.CountCalls).IsEqualTo(0);
+        await Assert.That(places.MoveNextCalls).IsEqualTo(0);
+        await Assert.That(probe.TryTake(out _)).IsFalse();
+    }
+
+    /// <summary>Closure during the count callback prevents enumeration and worker delivery.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ClosureDuringCountStopsEnumeration()
+    {
+        var open = true;
+        var places = new ClosingPlaces(() => open = false, CountStage);
+        using var probe = new GtkFolderCustomPlacesProbe(places, canContinue: () => open);
+
+        await Assert.That(places.CountCalls).IsEqualTo(1);
+        await Assert.That(places.EnumeratorCalls).IsEqualTo(0);
+        await Assert.That(probe.TryTake(out _)).IsFalse();
+    }
+
     /// <summary>Enumeration stops when either callback closes its chooser.</summary>
     /// <param name="stage">The collection callback that closes the chooser.</param>
     /// <returns>The assertion task.</returns>
@@ -51,7 +81,25 @@ public sealed class GtkPlaceCancellationTests
         /// <summary>Gets the number of current-value reads.</summary>
         public int CurrentCalls { get; private set; }
 
-        int ICollection<FileDialogCustomPlace>.Count => 1;
+        /// <summary>Gets the number of collection count reads.</summary>
+        public int CountCalls { get; private set; }
+
+        /// <summary>Gets the number of enumerator requests.</summary>
+        public int EnumeratorCalls { get; private set; }
+
+        int ICollection<FileDialogCustomPlace>.Count
+        {
+            get
+            {
+                CountCalls++;
+                if (stage == CountStage)
+                {
+                    close();
+                }
+
+                return 1;
+            }
+        }
 
         bool ICollection<FileDialogCustomPlace>.IsReadOnly => true;
 
@@ -71,6 +119,7 @@ public sealed class GtkPlaceCancellationTests
 
         IEnumerator<FileDialogCustomPlace> IEnumerable<FileDialogCustomPlace>.GetEnumerator()
         {
+            EnumeratorCalls++;
             if (stage == 0)
             {
                 close();

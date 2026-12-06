@@ -150,7 +150,7 @@ internal sealed class GtkFolderCustomPlacesProbe : IDisposable
     private static Place?[] SnapshotPlaces(IList<FileDialogCustomPlace>? places, Func<bool>? canContinue)
     {
         var snapshot = new List<Place?>();
-        if (places is not null && places.Count != 0 && (canContinue?.Invoke() ?? true))
+        if (places is not null && (canContinue?.Invoke() ?? true) && places.Count != 0 && (canContinue?.Invoke() ?? true))
         {
             CaptureEnumerator(places, snapshot, canContinue);
         }
