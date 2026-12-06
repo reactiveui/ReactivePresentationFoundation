@@ -151,7 +151,7 @@ internal static class FolderDialogPlaces
             return GetKnownFolderPath(knownFolder, folder, getKnownFolder);
         }
 
-        if (path == ".")
+        if (path == "." || (path is { Length: > 1 } && path[0] == '.' && path[1] == '\0'))
         {
             throw new ArgumentException("A single-dot custom place cannot be resolved by the Shell.", nameof(path));
         }

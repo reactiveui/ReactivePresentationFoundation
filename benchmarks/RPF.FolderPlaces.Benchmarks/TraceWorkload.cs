@@ -22,9 +22,9 @@ public static class TraceWorkload
     /// <param name="mode">The selected probe or single-place scenario.</param>
     public static void Run(string mode)
     {
-        if (mode is GtkDot or "shared-normal")
+        if (mode is GtkDot or "shared-normal" or "shared-nul")
         {
-            var single = new SingleDotBenchmarkAdapter(mode == GtkDot ? "." : "fixture");
+            var single = new SingleDotBenchmarkAdapter(mode switch { GtkDot => ".", "shared-nul" => ".\0ignored", _ => "fixture" });
             Func<bool> operation = mode == GtkDot ? single.RunGtk : single.RunShared;
             RunSingle(operation);
             return;

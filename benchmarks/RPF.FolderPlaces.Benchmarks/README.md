@@ -122,3 +122,48 @@ accounted for 11.70% self / 12.50% inclusive in the changed run. Harness
 polling and worker scheduling influence these samples; they do not establish a
 production bottleneck. Raw traces and reports are under `C:/Temp/rpf-dot-*`
 and `C:/Temp/rpf-single-dot-*`.
+
+## NUL-terminated dot measurements
+
+`NulDotBenchmarks` calls the shared resolver using the source-linked adapter,
+with either a normal `fixture` path or `.\0ignored`. Input construction is
+outside the timed operation; resolver and exception handling are inside it.
+`RPF_BENCHMARK_NUL_EXPECTATION=accept` checks the baseline and `reject` checks
+the changed behavior. The measurements used committed baseline sources and
+the same sources with only the NUL-prefix check overlaid. They used the same
+machine, runtime versions, GC settings and toolchains as above. .NET 11 used
+BenchmarkDotNet's in-process toolchain because its standard toolchain did not
+recognize that runtime.
+
+The profiler-off repeat produced means ± the 99.9% confidence interval, in
+nanoseconds per operation:
+
+| Runtime | Scenario | Baseline | Changed |
+|---|---|---:|---:|
+| .NET 10 | dot followed by NUL | 21.91 ± 0.40 | 2,439.57 ± 44.03 |
+| .NET 10 | normal | 18.42 ± 0.37 | 31.97 ± 0.29 |
+| .NET 11 | dot followed by NUL | 21.62 ± 0.22 | 1,752.84 ± 30.52 |
+| .NET 11 | normal | 21.68 ± 0.45 | 23.12 ± 0.29 |
+
+The NUL cases do different work: the baseline accepts the value; the change
+constructs and throws the WPF-compatible exception. Earlier normal-path
+measurements were 21.69 ± 0.21 ns baseline versus 10.00 ± 0.23 ns changed on
+.NET 10, and 21.53 ± 0.29 ns versus 11.31 ± 0.26 ns on .NET 11. Their reversal
+relative to the repeat leaves the cause of the normal-path variation unresolved;
+neither a speedup nor a regression is established by these runs.
+
+Separate 12-second .NET 10 EventPipe allocation samples for `--trace shared-nul`
+found 1,110 changed `ArgumentException` ticks attributed to `ResolvePlace`
+(weighted 118 MB) and 1,516 `SByte[]` ticks at the same frame (weighted 162 MB).
+The baseline NUL trace and both normal-path traces sampled no RPF allocation
+frame; that does not prove zero allocation. Different operation counts over the
+fixed trace duration prevent a per-operation comparison. An exception must be
+created to preserve the observed WPF failure; reusing a mutable exception across
+threads or calls would also change its stack and lifecycle.
+
+Separate sampled-thread traces of the NUL case reported GC polling at 99.50%
+self/inclusive in the baseline and 35.01% in the changed run. Exception
+dispatch in the changed run was 50.97% self and 54.56% inclusive. Sampling and
+the tight harness affect these figures; they do not establish a production UI
+bottleneck. Raw timing reports and traces are outside the repository under
+`C:/Temp/rpf-nul-*`.

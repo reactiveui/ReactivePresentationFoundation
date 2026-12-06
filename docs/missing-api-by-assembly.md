@@ -170,6 +170,12 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 ## PresentationFramework.dll
 
+WPF 11 raises `ArgumentException` for a custom place consisting of `.`
+followed by NUL, with or without trailing text. The shared resolver now checks
+that native-string prefix before filesystem resolution, while retaining
+known-folder precedence. This observation does not complete the remaining
+folder-dialog behavior, appearance or platform verification.
+
 A bounded native configuration check found that WPF 11 on Windows and the
 working-tree GTK shortcut installer on Fedora accept the same existing custom
 folder twice. It does not establish whether the visible duplicate rows match;

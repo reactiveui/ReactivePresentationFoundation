@@ -13,13 +13,17 @@ public sealed class SingleDotCustomPlaceTests
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 
     /// <summary>GTK rejects the single-dot place before checking it or a later place.</summary>
+    /// <param name="path">The literal place and optional NUL suffix.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task GtkRejectsSingleDotBeforeFilesystemChecks()
+    [Arguments(".")]
+    [Arguments(".\0")]
+    [Arguments(".\0ignored")]
+    public async Task GtkRejectsSingleDotBeforeFilesystemChecks(string path)
     {
         var checks = 0;
         using var probe = new GtkFolderCustomPlacesProbe(
-            [new("."), new("later")],
+            [new(path), new("later")],
             directoryExists: path =>
             {
                 _ = path;
@@ -33,9 +37,13 @@ public sealed class SingleDotCustomPlaceTests
     }
 
     /// <summary>The shared folder resolver rejects the single-dot place before filesystem lookup.</summary>
+    /// <param name="path">The literal place and optional NUL suffix.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task SharedResolverRejectsSingleDotBeforeFilesystemChecks()
+    [Arguments(".")]
+    [Arguments(".\0")]
+    [Arguments(".\0ignored")]
+    public async Task SharedResolverRejectsSingleDotBeforeFilesystemChecks(string path)
     {
         var checks = 0;
         string? Resolve(string? path, string? current, System.Runtime.ExceptionServices.ExceptionDispatchInfo? error, Func<bool> cancelled)
@@ -49,7 +57,7 @@ public sealed class SingleDotCustomPlaceTests
         }
 
         var observed = await Assert.That(() => FolderDialogPlaces.ResolveCancellable(
-            new(Guid.Empty, ".", null),
+            new(Guid.Empty, path, null),
             string.Empty,
             null,
             static () => false,
@@ -59,22 +67,29 @@ public sealed class SingleDotCustomPlaceTests
     }
 
     /// <summary>Both synchronous shared resolver entry points reject a single-dot place.</summary>
+    /// <param name="path">The literal place and optional NUL suffix.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task SharedSynchronousResolversRejectSingleDot()
+    [Arguments(".")]
+    [Arguments(".\0")]
+    [Arguments(".\0ignored")]
+    public async Task SharedSynchronousResolversRejectSingleDot(string path)
     {
-        _ = await Assert.That(static () => FolderDialogPlaces.Resolve(new(Guid.Empty, ".", null), string.Empty)).Throws<ArgumentException>();
-        _ = await Assert.That(static () => FolderDialogPlaces.Resolve([new FileDialogCustomPlace(".")])).Throws<ArgumentException>();
+        _ = await Assert.That(() => FolderDialogPlaces.Resolve(new(Guid.Empty, path, null), string.Empty)).Throws<ArgumentException>();
+        _ = await Assert.That(() => FolderDialogPlaces.Resolve([new FileDialogCustomPlace(path)])).Throws<ArgumentException>();
     }
 
     /// <summary>A known-folder identifier takes precedence over the unused literal path.</summary>
+    /// <param name="path">The unused literal place.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task KnownFolderTakesPrecedenceOverSingleDot()
+    [Arguments(".")]
+    [Arguments(".\0ignored")]
+    public async Task KnownFolderTakesPrecedenceOverSingleDot(string path)
     {
         var expected = Path.GetPathRoot(Environment.CurrentDirectory)!;
         var result = FolderDialogPlaces.ResolveCancellable(
-            new(FileDialogCustomPlaces.Documents.KnownFolder, ".", null),
+            new(FileDialogCustomPlaces.Documents.KnownFolder, path, null),
             string.Empty,
             null,
             static () => false,
@@ -82,5 +97,26 @@ public sealed class SingleDotCustomPlaceTests
             static (path, _, _, _) => path);
 
         await Assert.That(result).IsEqualTo(expected);
+    }
+
+    /// <summary>A dot occurring after a different prefix does not trigger single-dot rejection.</summary>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    public async Task NonDotPrefixBeforeNulIsNotRejected()
+    {
+        var calls = 0;
+        var result = FolderDialogPlaces.ResolveCancellable(
+            new(Guid.Empty, "name\0.", null),
+            string.Empty,
+            null,
+            static () => false,
+            resolvePath: (path, _, _, _) =>
+            {
+                calls++;
+                return path;
+            });
+
+        await Assert.That(calls).IsEqualTo(1);
+        await Assert.That(result).IsNotNull();
     }
 }
