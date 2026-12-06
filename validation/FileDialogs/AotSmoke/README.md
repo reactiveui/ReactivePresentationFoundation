@@ -1,5 +1,14 @@
 # GTK folder dialog Native AOT smoke test
 
+A fresh strict `net11.0` Linux x64 publish on Fedora 45 on 6 December 2026,
+using SDK 11.0.100 and ILCompiler 11.0.0, failed native analysis and produced no
+executable. The working checkout was based on `7081d52c4` and included unrelated
+uncommitted changes. The retained log contained 440 IL3050 and 32 IL2026
+analysis-error lines, including enum registration and XAML reflection paths.
+These counts describe this checkout and invocation; they do not establish that
+those diagnostics can be removed without preserving provider behavior.
+The log is at `/home/rpf/rpf-folder-aot-7081.log` on the Fedora host.
+
 A registered-only strict publish on Fedora 45 based on `786b2ac4` with the nullable Boolean converter preservation change overlaid failed with 626 emitted analysis-error lines and produced no executable. It no longer reported the converter's `NullableConverter` constructor diagnostic; other generated registration and reflection diagnostics remain. The [source-linked converter fixture](../../NullableBoolConverterAot/README.md) checks that bounded path independently and does not establish full folder-dialog Native AOT support.
 
 On the subsequent `c9185ba9` baseline, a registered-only publish with the binding-list filter registration change overlaid failed with 625 emitted analysis-error lines. Comparing the logs removed only the `BindingListCollectionView.ApplyFilter` setter diagnostic. The [registry fixture](../../CollectionViewTypeRegistryAot/README.md) and [collection-view integration fixture](../../COHORTS.md) cover the bounded registered path; the full folder dialog still has no verified Native AOT executable.
