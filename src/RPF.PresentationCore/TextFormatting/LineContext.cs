@@ -61,6 +61,9 @@ internal sealed class LineContext(TextSource source, TextParagraphProperties par
     /// <summary>Gets the shaped collapsing symbol that follows the content of the line, or null.</summary>
     internal List<LineSegment>? CollapsingSymbol { get; init; }
 
+    /// <summary>Gets a value indicating whether a line that did not overflow can still be collapsed: the paragraph is always collapsible or has a tab leader.</summary>
+    internal bool KeepsState => paragraph.AlwaysCollapsible || HasTabLeader();
+
     /// <summary>Gets the wrapping that applies to the line.</summary>
     internal TextWrapping Wrapping => ForceWrap ? TextWrapping.Wrap : paragraph.TextWrapping;
 
@@ -72,5 +75,25 @@ internal sealed class LineContext(TextSource source, TextParagraphProperties par
             var width = FormatWidth ?? paragraphWidth;
             return Wrapping == TextWrapping.NoWrap || width <= 0 ? int.MaxValue : Math.Max(0, width - ParagraphIndent - TextIndent);
         }
+    }
+
+    /// <summary>Checks whether a tab stop of the paragraph has a leader, which makes FullTextLine keep its state.</summary>
+    /// <returns>True when a tab stop has a leader character.</returns>
+    private bool HasTabLeader()
+    {
+        if (paragraph.Tabs is not { } tabs)
+        {
+            return false;
+        }
+
+        for (var index = 0; index < tabs.Count; index++)
+        {
+            if (tabs[index].TabLeader != 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

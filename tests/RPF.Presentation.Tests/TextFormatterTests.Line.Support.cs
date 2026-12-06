@@ -202,6 +202,9 @@ public sealed partial class TextFormatterTests
         /// <summary>Gets the em size.</summary>
         public double Size { get; init; } = LineEm;
 
+        /// <summary>Gets the hinting em size, or null for the rendering size.</summary>
+        public double? Hinting { get; init; }
+
         /// <summary>Gets the foreground.</summary>
         public Brush Foreground { get; init; } = Brushes.Black;
 
@@ -233,7 +236,7 @@ public sealed partial class TextFormatterTests
         public override double FontRenderingEmSize => Size;
 
         /// <inheritdoc/>
-        public override double FontHintingEmSize => Size;
+        public override double FontHintingEmSize => Hinting ?? Size;
 
         /// <inheritdoc/>
         public override TextDecorationCollection TextDecorations => Decorations!;
@@ -290,6 +293,9 @@ public sealed partial class TextFormatterTests
         /// <summary>Gets the paragraph decorations.</summary>
         public TextDecorationCollection? Decorations { get; init; }
 
+        /// <summary>Gets a value indicating whether a line that does not overflow can still be collapsed.</summary>
+        public bool Collapsible { get; init; }
+
         /// <summary>Gets the marker properties, or null.</summary>
         public TextMarkerProperties? Marker { get; init; }
 
@@ -334,6 +340,9 @@ public sealed partial class TextFormatterTests
 
         /// <inheritdoc/>
         public override TextDecorationCollection TextDecorations => Decorations!;
+
+        /// <inheritdoc/>
+        public override bool AlwaysCollapsible => Collapsible;
     }
 
     /// <summary>A text source built from a list of runs.</summary>

@@ -14,6 +14,9 @@ public partial class FormattedText
     /// <summary>The widest paragraph the formatter accepts.</summary>
     private const double MaximumParagraphWidth = 0x3FFFFFFE * (1.0 / 300);
 
+    /// <summary>The hinting size of the run properties of the text, which WPF fixes at 12 whatever the font size is; nothing reads it.</summary>
+    private const double DefaultHintingEmSize = 12;
+
     /// <summary>The empty decorations that runs without decorations report.</summary>
     private static readonly TextDecorationCollection NoDecorations = new();
 
@@ -339,7 +342,7 @@ public partial class FormattedText
         public override double FontRenderingEmSize => style.Size;
 
         /// <inheritdoc/>
-        public override double FontHintingEmSize => style.Size;
+        public override double FontHintingEmSize => DefaultHintingEmSize;
 
         /// <inheritdoc/>
         public override TextDecorationCollection TextDecorations => style.Decorations ?? NoDecorations;

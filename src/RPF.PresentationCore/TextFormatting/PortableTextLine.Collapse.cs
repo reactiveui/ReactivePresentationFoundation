@@ -15,7 +15,7 @@ internal sealed partial class PortableTextLine
     public override TextLine Collapse(params TextCollapsingProperties[] collapsingPropertiesList)
     {
         ThrowIfDisposed();
-        if (!HasOverflowed)
+        if (!HasOverflowed && !KeepsState())
         {
             return this;
         }
@@ -34,6 +34,10 @@ internal sealed partial class PortableTextLine
         ThrowIfDisposed();
         return _layout.CollapsedRange is { } range ? [range] : null!;
     }
+
+    /// <summary>Gets whether the line keeps the state that lets it collapse without overflowing: a <c>FullTextLine</c> of a paragraph that is always collapsible or has a tab leader.</summary>
+    /// <returns>False for a line that WPF formats as a <c>SimpleTextLine</c>, which collapses only when it has overflowed.</returns>
+    private bool KeepsState() => _layout.Context?.KeepsState == true && !IsSimpleTextLine();
 
     /// <summary>Hit tests the collapsing symbol, which stands for the whole collapsed range.</summary>
     /// <param name="x">The distance from the start edge of the paragraph in ideal units.</param>

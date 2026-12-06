@@ -61,7 +61,11 @@ lines. A run that has no `GlyphTypeface` is drawn through a `FormattedText`, so 
 
 `TextLine.Collapse(params TextCollapsingProperties[])` follows `FullTextLine.Collapse` (and `SimpleTextLine.Collapse`):
 
-- A line that has not overflowed is returned as it is. So is a line that is not wider than the width of the first
+- A line that has not overflowed is returned as it is, unless it keeps the state of its formatting, as `FullTextLine` does when the
+  paragraph is `AlwaysCollapsible` or has a tab stop with a leader (`FullTextLine` sets `KeepState` for both): such a line is
+  collapsed when it is wider than the width of the collapsing properties although it did not overflow. A line that WPF formats as a
+  `SimpleTextLine` never keeps the state, so a line of a paragraph with leader stops and no tab character in it is returned as it is
+  (an always-collapsible paragraph is never simple). So is a line that is not wider than the width of the first
   collapsing properties (compared after rounding to device pixels in `Display` mode). An empty list or a null first entry
   is refused with `ArgumentNullException` for an overflowing line.
 - The symbol (`TextCollapsingProperties.Symbol`, a `TextCharacters` run as in WPF, whose `FullTextLine.Collapse` casts it) is shaped in the direction of the paragraph with its own properties. Its width is taken from
@@ -163,7 +167,11 @@ the glyph positions of mixed-direction lines.
 - `TypographyProperties`: compiled to the OpenType feature list WPF compiles for DirectWrite (a feature is only added
   to turn it on; the default typography passes none) and passed to the shaper as `TextShapingOptions.Features`: the
   renderer provider (`ITextGlyphProvider`) and a measurer that implements `ITextRunShaper` receive it. The managed font
-  file shaper has no feature support and ignores it. `FontHintingEmSize` is not used.
+  file shaper has no feature support and ignores it.
+- `FontHintingEmSize` is carried by the run properties and read by nothing, as in WPF: `GlyphTypeface.ComputeUnshapedGlyphRun`
+  receives it and does not pass it on (`GlyphRun.TryCreate` takes no hinting size), and `GlyphTypeface.GetGlyphOutline` documents its
+  `hintingEmSize` as unused. The metrics, the glyph runs and the extent of a line do not depend on it. The run properties that
+  `FormattedText` hands to the formatter report 12, the hinting size WPF gives the text it formats whatever the font size is.
 - `CultureInfo`: the IETF tag of the culture is passed to the shaper as `TextShapingOptions.Language` (language specific
   glyph forms and fallback fonts), to the renderer provider and to a measurer that implements `ITextRunShaper`; the
   invariant culture and en-US, the default culture of a text, pass none. The managed font file shaper uses the tag for
@@ -343,17 +351,23 @@ Line services features that are not reproduced, and anything else that differs:
 
 - Hyphenation needs registered patterns (no pattern data is part of RPF) and works inside one text segment; the hyphenation of the
   line services (Windows component) is not used. Total-fit breaking is the algorithm of Knuth and Plass, not the native one.
-- No East Asian compression, no kashida justification (kashida insertion is done by the native line services; its rules and
-  its tables are not part of the sources and cannot be reproduced), no inter-character justification. Justify only stretches spaces.
+- Justify only stretches spaces, which is all that WPF asks of the line services: `LineServicesCallbacks.GetParaProperties` sets
+  `lsbrjBreakJustify` with `lskjFullInterWord` for justified paragraphs (`lsbrjBreakOptimal` with `lskjFullMixed` for total-fit
+  paragraphs), never `lsbrjBreakWithCompJustify` (the East Asian punctuation compression of the line services), the character
+  properties of a run only ever carry `fGlyphBased`, `fUnderline`, `fStrike` and `fInvisible` (never the `fCompress*` and `fExpand*`
+  flags), and the glyph and character callbacks of full mixed justification expand and compress at spaces
+  only (`LsExpType.AddWhiteSpace`; the ink expansion types that insert kashida, `AddInkContinuous` and `AddInkDiscrete`, are
+  declared and never returned). So neither East Asian compression nor kashida insertion exists in WPF output, and RPF applies
+  neither. What WPF's full mixed callbacks allow in total-fit paragraphs and RPF does not do: expanding between letters of a
+  left-to-right run when no space can absorb the stretch (as an emergency measure, up to the column width).
 - Line breaking implements the rules of UAX 14 for Unicode 15.1 with class tables generated from the Unicode data files, and passes the conformance
   test file of the standard (see "Conformance"); the native line services are not in the sources, so it was not compared with them. LB25 is the
   tailoring of Example 7 of UAX 14 and LB19a (Unicode 16) is not implemented.
 - The managed shaper has no contextual shaping, ligatures, kerning or mirroring of paired punctuation in right-to-left
   runs; it maps one glyph to one code point. The renderer provider does the real shaping.
-- `FontHintingEmSize` is not used for shaping.
 - `DependentLength` follows the definition above, not native values.
 - The marker geometry is an interpretation (see above).
-- A line takes at most 9600 characters of text (`MaxCharactersPerLine`, as `TextStore`): hidden runs and line ends do not count, and the rest of the paragraph goes to the next line. Long paragraphs are shaped lazily, a few hundred characters past the width of the line.
+- A line takes at most 9600 characters of text (`MaxCharactersPerLine`, as `TextStore`): hidden runs and line ends do not count (the fetch loop of `TextStore` and `IsForceBreakRequired` count only `Plsrun.Text`, and WPF does not chop a hidden run as it chops a text run, so a hidden run of any length that ends at an index that fits in `Int32` belongs to the line whole), and the rest of the paragraph goes to the next line. Long paragraphs are shaped lazily, a few hundred characters past the width of the line.
 - `GetIndexedGlyphRuns` puts every glyph run at the origin (0, 0) for a line that WPF formats as a `SimpleTextLine` and
   returns the runs at their position on the line for every other line. The conditions are those of WPF: no marker, indent,
   paragraph indent, line height, justification, right-to-left flow, collapsibility or paragraph decorations, no previous
