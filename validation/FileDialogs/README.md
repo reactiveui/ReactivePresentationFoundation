@@ -1,5 +1,15 @@
 # Linux file-dialog compatibility validation
 
+On 6 December 2026, the folder-lab probe's initial state checks were extracted
+from its startup method to address CA1505, and its constant environment-name
+array was cached to address CA1861, without suppressing either analyzer. An
+isolated showcase snapshot containing uncommitted changes built with analyzers
+enabled against the cached `0.1.0-preview.0.2202` framework cohort. Its two
+owned and implicit-owner cancellation cases passed on Fedora 45 X11 and
+headless Weston Wayland. A coverage-instrumented X11 repeat also passed; the
+extracted helper covered 19 of 27 lines. Windows runtime behavior, current
+portable package closure, physical input and visual parity remain unverified.
+
 The focused initial-directory scenario sends Escape while its resolver is blocked. It passed on Fedora 45 using the
 private nested Weston runner: XTest input entered Weston's X11 host and reached the native GTK Wayland chooser, which
 returned before the resolver was released. Set `RPF_INITIAL_HINT_FOCUSED_TESTS=1` in the nested runner recipe in

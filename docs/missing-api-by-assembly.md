@@ -170,6 +170,12 @@ WPF 11 reference assemblies use binary version `11.0.0.0`, but RPF's WPF assembl
 
 ## PresentationFramework.dll
 
+The folder-lab probe's initial checks were extracted to fix CA1505 and its
+constant environment-name array was cached to fix CA1861; the
+existing cancellation scenarios passed on Fedora X11 and headless Wayland
+using a cached framework cohort. This test-infrastructure refactor does not
+close the `OpenFolderDialog` implementation or visual-parity work.
+
 WPF 11 raises `ArgumentException` for a custom place consisting of `.`
 followed by NUL, with or without trailing text. The shared resolver now checks
 that native-string prefix before filesystem resolution, while retaining

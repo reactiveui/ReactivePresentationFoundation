@@ -13,6 +13,26 @@ namespace OperationsDashboard.App;
 
 internal static partial class FolderDialogApplicationProbe
 {
+    private static readonly string[] ReopenExcludedEnvironmentVariables =
+    [
+        "RPF_FOLDER_LAB_MULTI_ROOT",
+        "RPF_FOLDER_LAB_DENIED_ROOT",
+        "RPF_FOLDER_LAB_INVALID_ROOT",
+        "RPF_FOLDER_LAB_ATSPI_SELECT_ROOT",
+        "RPF_FOLDER_LAB_ATSPI_CLIENT",
+        "RPF_FOLDER_LAB_CUSTOM_PLACES_ROOT",
+        "RPF_FOLDER_LAB_EXPECT_VIDEOS",
+        "RPF_FOLDER_LAB_EXPECT_PROFILE",
+        "RPF_FOLDER_LAB_EXPECT_CONTACTS",
+        "RPF_FOLDER_LAB_EXPECT_DOWNLOADS",
+        "RPF_FOLDER_LAB_EXPECT_DISABLED_DOWNLOADS",
+        "RPF_FOLDER_LAB_EXPECT_DISABLED_VIDEOS",
+        "RPF_FOLDER_LAB_EXPECT_INVALID_PROFILE",
+        "RPF_FOLDER_LAB_EXPECT_INVALID_CONTACTS",
+        "RPF_FOLDER_LAB_EXPECT_INVALID_MUSIC",
+        "RPF_FOLDER_LAB_EXPECT_INDEPENDENT_MUSIC",
+    ];
+
     private static DispatcherTimer? _startup;
     private static DispatcherTimer? _cancel;
     private static int _startupTicks;
@@ -89,32 +109,7 @@ internal static partial class FolderDialogApplicationProbe
             }
 
             await Task.CompletedTask;
-            if (!controls.OfType<TextBlock>().Any(t => t.Text == "Selecting a folder does not grant permission to access its contents."))
-                throw new InvalidOperationException("The folder access guidance was not displayed.");
-            if (!controls.OfType<TextBlock>().Any(t => t.Text == "To try folder validation, allow multiple folders and enter quoted folder names in the chooser, including a name that does not exist."))
-                throw new InvalidOperationException("The folder validation guidance was not displayed.");
-            var whitespaceOptions = new FolderDialogOptions(string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, " ", null, false, true, true, false, true, false);
-            var whitespaceDialog = FolderDialogDemo.Create(whitespaceOptions);
-            if (whitespaceDialog.CustomPlaces.Count != 1 || whitespaceDialog.CustomPlaces[0].Path != " ")
-                throw new InvalidOperationException("The whitespace custom-place path was discarded.");
-            var knownFolder = Guid.Parse("B4BFCC3A-DB2C-424C-B029-7FE99A87C641");
-            var knownDialog = FolderDialogDemo.Create(whitespaceOptions with { KnownFolder = knownFolder });
-            if (knownDialog.CustomPlaces.Count != 2 || knownDialog.CustomPlaces[1].KnownFolder != knownFolder)
-                throw new InvalidOperationException("The known-folder shortcut was not configured.");
-            var selectedPath = Path.Combine("parent", "child");
-            var selectedDialog = new Microsoft.Win32.OpenFolderDialog { FolderName = selectedPath };
-            lab.DisplayResult(true, selectedDialog);
-            if (!controls.OfType<TextBlock>().Any(t => t.Text == $"Dialog description: {selectedDialog}"))
-                throw new InvalidOperationException("The dialog description was not displayed.");
-            var namesText = $"First folder: {selectedPath}{Environment.NewLine}First safe name: child{Environment.NewLine}Safe names:{Environment.NewLine}child";
-            if (!controls.OfType<TextBlock>().Any(t => t.Text == namesText))
-                throw new InvalidOperationException("Accepted safe names were not displayed.");
-            lab.DisplayResult(false, selectedDialog);
-            if (!controls.OfType<TextBlock>().Any(t => t.Text == $"Dialog description: {selectedDialog}"))
-                throw new InvalidOperationException("Cancellation did not display the dialog description.");
-            var retainedText = $"Folder name after cancellation: {selectedPath}{Environment.NewLine}Stored folder count: 1{Environment.NewLine}Safe name after cancellation: child";
-            if (!controls.OfType<TextBlock>().Any(t => t.Text == retainedText))
-                throw new InvalidOperationException("Cancellation did not display the retained folder state.");
+            VerifyInitialFolderState(lab, controls);
             var choose = controls.OfType<ButtonBase>().Single(b => Equals(b.Content, "Choose folder"));
             var reopen = controls.OfType<ButtonBase>().Single(b => Equals(b.Content, "Reopen last dialog"));
             if (reopen.IsEnabled) throw new InvalidOperationException("Reopen was enabled before a dialog was shown.");
@@ -284,6 +279,36 @@ internal static partial class FolderDialogApplicationProbe
         }
     }
 
+    private static void VerifyInitialFolderState(FolderDialogWindow lab, DependencyObject[] controls)
+    {
+        if (!controls.OfType<TextBlock>().Any(t => t.Text == "Selecting a folder does not grant permission to access its contents."))
+            throw new InvalidOperationException("The folder access guidance was not displayed.");
+        if (!controls.OfType<TextBlock>().Any(t => t.Text == "To try folder validation, allow multiple folders and enter quoted folder names in the chooser, including a name that does not exist."))
+            throw new InvalidOperationException("The folder validation guidance was not displayed.");
+        var whitespaceOptions = new FolderDialogOptions(string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, " ", null, false, true, true, false, true, false);
+        var whitespaceDialog = FolderDialogDemo.Create(whitespaceOptions);
+        if (whitespaceDialog.CustomPlaces.Count != 1 || whitespaceDialog.CustomPlaces[0].Path != " ")
+            throw new InvalidOperationException("The whitespace custom-place path was discarded.");
+        var knownFolder = Guid.Parse("B4BFCC3A-DB2C-424C-B029-7FE99A87C641");
+        var knownDialog = FolderDialogDemo.Create(whitespaceOptions with { KnownFolder = knownFolder });
+        if (knownDialog.CustomPlaces.Count != 2 || knownDialog.CustomPlaces[1].KnownFolder != knownFolder)
+            throw new InvalidOperationException("The known-folder shortcut was not configured.");
+        var selectedPath = Path.Combine("parent", "child");
+        var selectedDialog = new Microsoft.Win32.OpenFolderDialog { FolderName = selectedPath };
+        lab.DisplayResult(true, selectedDialog);
+        if (!controls.OfType<TextBlock>().Any(t => t.Text == $"Dialog description: {selectedDialog}"))
+            throw new InvalidOperationException("The dialog description was not displayed.");
+        var namesText = $"First folder: {selectedPath}{Environment.NewLine}First safe name: child{Environment.NewLine}Safe names:{Environment.NewLine}child";
+        if (!controls.OfType<TextBlock>().Any(t => t.Text == namesText))
+            throw new InvalidOperationException("Accepted safe names were not displayed.");
+        lab.DisplayResult(false, selectedDialog);
+        if (!controls.OfType<TextBlock>().Any(t => t.Text == $"Dialog description: {selectedDialog}"))
+            throw new InvalidOperationException("Cancellation did not display the dialog description.");
+        var retainedText = $"Folder name after cancellation: {selectedPath}{Environment.NewLine}Stored folder count: 1{Environment.NewLine}Safe name after cancellation: child";
+        if (!controls.OfType<TextBlock>().Any(t => t.Text == retainedText))
+            throw new InvalidOperationException("Cancellation did not display the retained folder state.");
+    }
+
     private static int SelectPreset(ComboBox presets)
     {
         if (Environment.GetEnvironmentVariable("RPF_FOLDER_LAB_EXPECT_INVALID_MUSIC") is not null ||
@@ -408,7 +433,7 @@ internal static partial class FolderDialogApplicationProbe
     private static string VerifyReopen(FolderDialogWindow lab, ButtonBase reopen, DependencyObject[] controls, bool cancelledState)
     {
         if (!OperatingSystem.IsLinux() || !cancelledState ||
-            new[] { "RPF_FOLDER_LAB_MULTI_ROOT", "RPF_FOLDER_LAB_DENIED_ROOT", "RPF_FOLDER_LAB_INVALID_ROOT", "RPF_FOLDER_LAB_ATSPI_SELECT_ROOT", "RPF_FOLDER_LAB_ATSPI_CLIENT", "RPF_FOLDER_LAB_CUSTOM_PLACES_ROOT", "RPF_FOLDER_LAB_EXPECT_VIDEOS", "RPF_FOLDER_LAB_EXPECT_PROFILE", "RPF_FOLDER_LAB_EXPECT_CONTACTS", "RPF_FOLDER_LAB_EXPECT_DOWNLOADS", "RPF_FOLDER_LAB_EXPECT_DISABLED_DOWNLOADS", "RPF_FOLDER_LAB_EXPECT_DISABLED_VIDEOS", "RPF_FOLDER_LAB_EXPECT_INVALID_PROFILE", "RPF_FOLDER_LAB_EXPECT_INVALID_CONTACTS", "RPF_FOLDER_LAB_EXPECT_INVALID_MUSIC", "RPF_FOLDER_LAB_EXPECT_INDEPENDENT_MUSIC" }
+            ReopenExcludedEnvironmentVariables
                 .Any(name => Environment.GetEnvironmentVariable(name) is not null))
             return string.Empty;
 
