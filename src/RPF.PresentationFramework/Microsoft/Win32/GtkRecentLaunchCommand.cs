@@ -27,12 +27,11 @@ internal static class GtkRecentLaunchCommand
     /// <remarks>
     /// Escaped URIs and percent-containing launch arguments use a fixed shell script with safe literal and
     /// octal-encoded bytes, avoiding both stages' percent expansion. A supplied file takes precedence. Large scripts
-    /// are reassembled from bounded arguments; exceptionally large scripts retain the previous bookmark command.
+    /// are reassembled from bounded arguments. The operating system still limits the total launch arguments.
     /// </remarks>
     internal static string ForBookmarkItem(string fallbackProgram, string[]? prefix, string uri)
     {
         const int maximumScriptLength = 65_536;
-        const int maximumChunkedScriptLength = 512 * 1024;
         ArgumentNullException.ThrowIfNull(uri);
         var arguments = IsSafePrefix(prefix) ? prefix! : [fallbackProgram];
         if (!RequiresEncodedCommand(uri, arguments))
@@ -58,11 +57,6 @@ internal static class GtkRecentLaunchCommand
         _ = script.Append(" \"$item\"");
         var command = script.ToString();
         int byteCount = Encoding.UTF8.GetByteCount(command);
-        if (byteCount > maximumChunkedScriptLength)
-        {
-            return ForBookmark(fallbackProgram, prefix);
-        }
-
         return byteCount > maximumScriptLength
             ? CreateChunked(command)
             : Create(["/bin/sh", "-c", command], CommandMarker, GtkRecentLaunchSuffixMode.Literal);
@@ -123,7 +117,12 @@ internal static class GtkRecentLaunchCommand
     /// <summary>Rejects XML-invalid or attribute-normalized characters and malformed UTF-16.</summary>
     /// <param name="value">The argument to inspect.</param>
     /// <returns>Whether GTK can preserve the literal argument.</returns>
-    internal static bool IsBookmarkSafe(string value)
+    internal static bool IsBookmarkSafe(string value) => IsBookmarkSafe(value.AsSpan());
+
+    /// <summary>Checks a character span for GTK bookmark compatibility.</summary>
+    /// <param name="value">The argument to inspect.</param>
+    /// <returns>Whether GTK can preserve the literal argument.</returns>
+    private static bool IsBookmarkSafe(ReadOnlySpan<char> value)
     {
         for (var index = 0; index < value.Length; index++)
         {
@@ -184,7 +183,7 @@ internal static class GtkRecentLaunchCommand
     {
         const int ChunkCharacters = 8192;
         const string Loader = "n=$1; shift; script=; while [ \"$n\" -gt 0 ]; do script=$script$1; shift; n=$((n - 1)); done; shift; eval \"$script\"";
-        var chunks = new List<string>();
+        var count = 0;
         for (var offset = 0; offset < script.Length;)
         {
             var length = Math.Min(ChunkCharacters, script.Length - offset);
@@ -193,13 +192,36 @@ internal static class GtkRecentLaunchCommand
                 length--;
             }
 
-            chunks.Add(script[offset..(offset + length)]);
+            count++;
             offset += length;
         }
 
-        var arguments = new List<string> { "/bin/sh", "-c", Loader, CommandMarker, chunks.Count.ToString(CultureInfo.InvariantCulture) };
-        arguments.AddRange(chunks);
-        return Create(arguments, CommandMarker, GtkRecentLaunchSuffixMode.Literal);
+        var result = new StringBuilder();
+        AppendLiteral(result, "/bin/sh");
+        _ = result.Append(' ');
+        AppendLiteral(result, "-c");
+        _ = result.Append(' ');
+        AppendLiteral(result, Loader);
+        _ = result.Append(' ');
+        AppendLiteral(result, CommandMarker);
+        _ = result.Append(' ');
+        AppendLiteral(result, count.ToString(CultureInfo.InvariantCulture));
+        for (var offset = 0; offset < script.Length;)
+        {
+            var length = Math.Min(ChunkCharacters, script.Length - offset);
+            if (offset + length < script.Length && char.IsHighSurrogate(script[offset + length - 1]))
+            {
+                length--;
+            }
+
+            _ = result.Append(' ');
+            AppendLiteral(result, script.AsSpan(offset, length));
+            offset += length;
+        }
+
+        _ = result.Append(' ');
+        AppendLiteral(result, CommandMarker);
+        return result.ToString();
     }
 
     /// <summary>Appends the suffix at the requested expansion stage.</summary>
@@ -235,7 +257,7 @@ internal static class GtkRecentLaunchCommand
     /// <summary>Quotes one literal for GIO and escapes percents for both processing stages.</summary>
     /// <param name="result">The destination command.</param>
     /// <param name="value">The argument to preserve.</param>
-    private static void AppendLiteral(StringBuilder result, string value)
+    private static void AppendLiteral(StringBuilder result, ReadOnlySpan<char> value)
     {
         if (!IsBookmarkSafe(value))
         {

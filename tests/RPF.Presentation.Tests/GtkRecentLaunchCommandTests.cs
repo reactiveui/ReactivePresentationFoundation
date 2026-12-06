@@ -116,21 +116,21 @@ public sealed partial class GtkRecentLaunchTests
         await Assert.That(fallbackResult.Arguments[0]).IsEqualTo(uri);
     }
 
-    /// <summary>Retains ordinary commands and bounds per-item shell script size.</summary>
-    /// <param name="character">The character used to build an oversized argument.</param>
+    /// <summary>Retains ordinary commands and encodes large per-item scripts.</summary>
+    /// <param name="character">The character used to build a large argument.</param>
     /// <param name="length">The number of characters.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     [Arguments('x', 530_000)]
     [Arguments('日', 180_000)]
-    public async Task EncodedItemUsesLegacyCommandForPlainOrOversizedInputs(char character, int length)
+    public async Task EncodedItemUsesChunkedCommandForLargeInputs(char character, int length)
     {
         string[] prefix = ["/app", "fixed"];
         string[] oversized = ["/app", new string(character, length)];
         await Assert.That(GtkRecentLaunchCommand.ForBookmarkItem(Fallback, prefix, "file:///tmp/plain"))
             .IsEqualTo(GtkRecentLaunchCommand.ForBookmark(Fallback, prefix));
         await Assert.That(GtkRecentLaunchCommand.ForBookmarkItem(Fallback, oversized, "file:///tmp/space%20name"))
-            .IsEqualTo(GtkRecentLaunchCommand.ForBookmark(Fallback, oversized));
+            .StartsWith("\"/bin/sh\"");
     }
 
     /// <summary>Reassembles oversized scripts without changing arguments or escaped folder URIs.</summary>
@@ -174,18 +174,65 @@ public sealed partial class GtkRecentLaunchTests
         await Assert.That(File.Exists(sentinel)).IsFalse();
     }
 
+    /// <summary>Preserves a launchable multi-argument command beyond the encoded-script cutoff.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task LargeChunkedItemPreservesArgumentsAcrossConsumers()
+    {
+        if (!OperatingSystem.IsLinux() || Environment.GetEnvironmentVariable(NativeTestVariable) != "1")
+        {
+            Skip.Test(NativeTestSkip);
+            return;
+        }
+
+        if (NativeMethods.Init(0, 0) == 0)
+        {
+            throw new InvalidOperationException(DisplayFailure);
+        }
+
+        const int ArgumentCount = 8;
+        const int ArgumentLength = 20_000;
+        const string Uri = "file:///tmp/large%20folder%25u";
+        var argument = new string('%', ArgumentLength);
+        using var harness = new RecentLaunchHarness();
+        var prefix = new string[ArgumentCount + 1];
+        prefix[0] = harness.ScriptPath;
+        Array.Fill(prefix, argument, 1, ArgumentCount);
+        var command = GtkRecentLaunchCommand.ForBookmarkItem(Fallback, prefix, Uri);
+        var direct = harness.Launch(command, Uri, direct: true);
+        var gio = harness.Launch(command, Uri);
+        var withFile = harness.Launch(command, Uri, passFile: true);
+        var otherFile = harness.Launch(command, Uri, passFile: true, suppliedUri: "file:///tmp/other%20folder");
+        foreach (var result in new[] { direct.Arguments, gio.Arguments, withFile.Arguments, otherFile.Arguments })
+        {
+            await Assert.That(result.Length).IsEqualTo(ArgumentCount + 1);
+            for (var index = 0; index < ArgumentCount; index++)
+            {
+                await Assert.That(result[index]).IsEqualTo(argument);
+            }
+        }
+
+        await Assert.That(direct.Arguments[ArgumentCount]).IsEqualTo(Uri);
+        await Assert.That(gio.Arguments[ArgumentCount]).IsEqualTo(Uri);
+        await Assert.That(withFile.Arguments[ArgumentCount]).IsEqualTo("/tmp/large folder%u");
+        await Assert.That(otherFile.Arguments[ArgumentCount]).IsEqualTo("/tmp/other folder");
+    }
+
     /// <summary>Accepts supplementary characters across possible script-chunk boundaries.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task ChunkedItemKeepsSupplementaryCharactersTogether()
     {
-        const int BaseLength = 73_728;
-        const int Variations = 256;
+        const int ChunkCharacters = 8192;
+        const string Uri = "file:///tmp/space%20name";
+        const string ScriptPrefix = "if [ \"$#\" -gt 0 ]; then item=$1; else item=$(printf 'file\\072///tmp/space\\04520name'); fi; exec \"$(printf '/app')\" \"$(printf '";
+        var baseLength = (10 * ChunkCharacters) - 1 - ScriptPrefix.Length;
+        const int Variations = 3;
         bool allChunked = true;
         for (var index = 0; index < Variations; index++)
         {
-            string argument = $"{new string('x', BaseLength + index)}😀";
-            string command = GtkRecentLaunchCommand.ForBookmarkItem(Fallback, ["/app", argument], "file:///tmp/space%20name");
+            string argument = $"{new string('x', baseLength + index - 1)}😀";
+            string command = GtkRecentLaunchCommand.ForBookmarkItem(Fallback, ["/app", argument], Uri);
             allChunked &= command.StartsWith("\"/bin/sh\"", StringComparison.Ordinal);
         }
 
