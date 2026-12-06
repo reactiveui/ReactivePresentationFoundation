@@ -9,16 +9,14 @@ namespace System.Windows.Documents;
 
 /// <summary>References an inline or registered package-backed fixed document.</summary>
 /// <remarks>
-/// Registered sources use schema validation and restrictive object construction. Loose filesystem and basic
-/// HTTP XAML sources use generic restrictive parsing, including filesystem-supported UNC locations.
-/// Restrictive and normal dictionaries support registered package, loose filesystem and HTTP(S) XAML sources,
-/// including nested dictionary sources subject to package boundaries. Restrictive parsing blocks implicitly allowed
-/// MediaElement types by default; trusted types can override the filter and the WPF navigation-type compatibility switch
-/// can opt out. Other navigation-type implementations and restrictive URI filtering remain incomplete. The application-level inheritance boundary is applied.
-/// HTTPS runtime behavior is unverified; WPF HTTP authentication, cookies, user agent and zone-based default credentials
-/// remain incomplete. Registered package streams are disposed on failed conversion, and disposal exceptions
-/// propagate; WPF retains streams on the tested failure paths. Application-resource BAML decoding and HTML/XBAP conversion remain
-/// incomplete. BAML and other document source transports are unsupported.
+/// Registered package parts load through the validating XPS loader. Application resources (compiled markup first, loose XAML
+/// second, through the installed compiled root loader), loose files (including UNC locations) and HTTP(S) addresses load through
+/// the restrictive XAML reader or the BAML reader, with the WPF content type selection and exception types. Restrictive parsing
+/// blocks MediaElement and WebBrowser by default; the WPF navigation-type switch opts out and trusted types can override the filter.
+/// HTTP requests carry the default user agent, the cookies and, on Windows, the default credentials for local, intranet and trusted
+/// zone hosts, as WPF's web request helper does; the Windows calls compile but were not run, and the HTTPS runtime is unverified.
+/// Registered package streams are disposed on failed conversion and disposal exceptions propagate, where WPF retains the streams on
+/// the tested failure paths. HTML and XBAP conversion are not part of the loader. See docs/fixed-document-sources.md.
 /// </remarks>
 [UsableDuringInitialization(false)]
 public sealed partial class DocumentReference : FrameworkElement, IUriContext

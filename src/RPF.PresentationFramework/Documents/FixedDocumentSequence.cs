@@ -10,10 +10,12 @@ namespace System.Windows.Documents;
 
 /// <summary>Composes inline fixed documents into one ordered document.</summary>
 /// <remarks>
-/// Supports inline pagination, dispatcher page requests, cancellation, and child pagination notifications.
-/// Object positions support opaque page-number lookup across child references. Positions obtained from
-/// sequence document pages, fixed-text offsets, document automation, navigation, and external document loading
-/// are not implemented. Full WPF parity is pending.
+/// Paginates the documents of its references (inline, or loaded from a package, file, application resource or HTTP source),
+/// serves dispatcher page requests with cancellation, forwards the child pagination notifications with global page numbers,
+/// and navigates to a numbered page or a named element. Content positions are opaque RPF values that identify the child
+/// reference and its position; WPF's sequence text pointer is internal, so no caller can tell them apart.
+/// The text container, rubber band selector and automation text pattern use the same fixed-document model as
+/// <see cref="FixedDocument"/>. See docs/fixed-document-text.md.
 /// </remarks>
 [ContentProperty(nameof(References))]
 public partial class FixedDocumentSequence : FrameworkContentElement, IDocumentPaginatorSource, IAddChild, IServiceProvider, IFixedNavigate, IUriContext

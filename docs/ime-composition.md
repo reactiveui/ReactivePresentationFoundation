@@ -138,6 +138,26 @@ has the Windows input method APIs.
 - `InputMethod.ImeState` and the other state properties are carried to the input method, but a change that the user makes in the input method
   (the open status, the conversion mode) is not read back into `InputMethod.Current`. `ShowConfigureUI` and `ShowRegisterWordUI` show nothing.
 
+## Composition classes and what a TSF host adds
+
+`FrameworkTextComposition` (`Complete`, `ResultOffset`, `ResultLength`, `CompositionOffset`, `CompositionLength`) and
+`FrameworkRichTextComposition` (`ResultStart`, `ResultEnd`, `CompositionStart`, `CompositionEnd`) have every public member of WPF 11.0.0;
+`FixedDocumentTypesPublicSurfaceTests` pins the list. None of the nine members needs Windows: they read a range that the editor stores
+(`SetCompositionPositions`, `SetResultPositions`, and for the `TextBox` the offset variants), and the portable composition events of
+`ImeCompositionRouter` fill it, so the members work from the Wayland, IMM32 and macOS backends alike.
+
+- `Complete()` records the request, as WPF does, and does not call `TextComposition.Complete`. WPF's `TextStore` then ends the composition
+  with `ITfContextOwnerCompositionServices.TerminateComposition` (`FrameworkTextComposition.CompleteCurrentComposition`); `ImmComposition`
+  and RPF stop applying the composition when the flag is set after a start or update event. RPF's router finishes the composition with
+  the preedit text as result and resets the native input method (`ITextInputWindowHost.ResetTextInput`).
+- The offsets and positions are cached when the editor sets them, so they do not move with later document changes; the positions keep
+  the gravity WPF gives them (backward at the start, forward at the end).
+- A real TSF host (`TextStore`, not written) adds three things that no portable code can supply: the composition ranges come from the
+  `ITfCompositionView` of the text services context instead of from the editor, `Complete()` terminates the composition inside the
+  text service (so that the service stops its own state), and the display attribute providers and reconversion run through the same
+  context. `FrameworkTextComposition.CompleteCurrentComposition` and `GetCurrentCompositionView` are internal in WPF and have no
+  portable equivalent.
+
 ## Stage 5, Windows (IMM32)
 
 - `WindowsNativeWindowBackend.TextInput.cs` implements `INativeTextInputBackend`; `WindowsWindow.TextInput.cs` is the window part and
