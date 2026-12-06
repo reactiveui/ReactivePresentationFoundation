@@ -155,6 +155,7 @@ internal sealed unsafe partial class WindowsWindow : IDisposable
         var handle = Handle;
         Handle = 0;
         IsOpen = false;
+        StopTextServices();
         _ = UnsafeNativeMethods.DestroyWindow(handle);
         _ = Windows.Remove(handle);
         ReleaseOwnedIcon();
@@ -753,6 +754,7 @@ internal sealed unsafe partial class WindowsWindow : IDisposable
         Win32.WmChar => Text(wordParameter, InputPacket.TextCommitted),
         Win32.WmDeadChar => Text(wordParameter, InputPacket.DeadTextCommitted),
         Imm32.WmImeStartComposition or Imm32.WmImeComposition or Imm32.WmImeEndComposition => ImeComposition(window, message, wordParameter, longParameter),
+        Imm32.WmImeNotify => ImeNotify(window, message, wordParameter, longParameter),
         Imm32.WmImeSetContext => ImeSetContext(window, message, wordParameter, longParameter),
         Imm32.WmImeRequest => ImeRequest(window, message, wordParameter, longParameter),
         Win32.WmDpiChanged => DpiChanged(longParameter),
@@ -1049,6 +1051,7 @@ internal sealed unsafe partial class WindowsWindow : IDisposable
     private nint Destroyed(nint window, uint message, nuint wordParameter, nint longParameter)
     {
         WindowsAutomation.Bridge?.Disconnect(window);
+        StopTextServices();
         _ = Windows.Remove(window);
         IsOpen = false;
         Handle = 0;

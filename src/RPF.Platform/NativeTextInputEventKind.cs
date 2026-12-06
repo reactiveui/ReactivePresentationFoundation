@@ -15,4 +15,7 @@ internal enum NativeTextInputEventKind
 
     /// <summary>The input method asks to delete text around the caret.</summary>
     DeleteSurroundingText = 3,
+
+    /// <summary>The user changed the open status, the conversion mode or the sentence mode of the input method.</summary>
+    ModeChanged = 4,
 }

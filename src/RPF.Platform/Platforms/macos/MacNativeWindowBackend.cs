@@ -40,6 +40,7 @@ internal sealed partial class MacNativeWindowBackend : INativeWindowBackend, IIn
     /// <inheritdoc />
     public void Dispose()
     {
+        _inputSources?.Dispose();
         foreach (var window in _windows.Values)
         {
             window.Dispose();

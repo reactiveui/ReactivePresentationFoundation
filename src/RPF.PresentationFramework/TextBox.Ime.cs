@@ -222,7 +222,14 @@ public partial class TextBox : IImeCompositionEditor, IImeSurroundingTextEditor
     /// <summary>Tells the input method the state and the hints that the application asked for when the state of the input method changed.</summary>
     /// <param name="sender">The input method.</param>
     /// <param name="e">The change.</param>
-    private void OnInputMethodStateChanged(object sender, InputMethodStateChangedEventArgs e) => ReportImeMode();
+    private void OnInputMethodStateChanged(object sender, InputMethodStateChangedEventArgs e)
+    {
+        // A state that the user set in the native input method is already there; sending it back would override it with the preference of the control.
+        if (!InputMethod.IsReportingNativeState)
+        {
+            ReportImeMode();
+        }
+    }
 
     /// <summary>Tells the input method of the window the state, conversion mode, sentence mode and hints that this control asks for.</summary>
     private void ReportImeMode()

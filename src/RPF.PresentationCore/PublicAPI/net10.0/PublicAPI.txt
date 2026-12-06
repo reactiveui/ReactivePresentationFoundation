@@ -379,6 +379,13 @@ namespace RPF.Presentation
     {
         RPF.Presentation.IHwndSourceWindow? Create(System.Windows.Interop.HwndSourceParameters parameters, RPF.Presentation.IHwndSourceWindowClient client) { }
     }
+    public interface IInputMethodService
+    {
+        bool CanShowConfigurationUI { get; }
+        bool CanShowRegisterWordUI { get; }
+        void ShowConfigureUI(System.Windows.UIElement? element) { }
+        void ShowRegisterWordUI(System.Windows.UIElement? element, string registeredText) { }
+    }
     public interface IInternetSettingsProvider
     {
         string? UserAgent { get; }
@@ -433,6 +440,11 @@ namespace RPF.Presentation
         {
             public System.Windows.Rect GetCurrentRectangle() { }
         }
+    }
+    public static class InputMethodServices
+    {
+        public static void Register(RPF.Presentation.IInputMethodService? service) { }
+        public static void ReportState(System.Windows.Input.InputMethodState state, System.Windows.Input.ImeConversionModeValues conversionMode, System.Windows.Input.ImeSentenceModeValues sentenceMode) { }
     }
     public static class InternetSettings
     {

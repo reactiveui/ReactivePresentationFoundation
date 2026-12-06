@@ -43,6 +43,7 @@ internal sealed unsafe partial class WindowsWindow
 
         _imeEnabled = enabled && purpose != TextInputPurpose.Password;
         var associated = UnsafeNativeMethods.ImmAssociateContextEx(Handle, 0, _imeEnabled ? Imm32.IaceDefault : 0) != 0;
+        UpdateTextServices(_imeEnabled);
         if (_imeEnabled)
         {
             ApplyImeCaret();
@@ -59,6 +60,7 @@ internal sealed unsafe partial class WindowsWindow
     internal void SetTextInputCursorRectangle(int x, int y, int width, int height)
     {
         _imeCaret = new NativeRect { Left = x, Top = y, Right = x + width, Bottom = y + height };
+        _tsf?.SetCaret(_imeCaret.Value);
         ApplyImeCaret();
     }
 
@@ -67,6 +69,7 @@ internal sealed unsafe partial class WindowsWindow
     internal bool ResetTextInput()
     {
         _imeDecoder.Reset();
+        _tsf?.Reset();
         var context = Handle == 0 ? 0 : UnsafeNativeMethods.ImmGetContext(Handle);
         if (context == 0)
         {
@@ -92,6 +95,7 @@ internal sealed unsafe partial class WindowsWindow
         _imeSurroundingText = text;
         _imeSurroundingCursor = cursor;
         _imeSurroundingAnchor = anchor;
+        _tsf?.SetSurroundingText(text, cursor, anchor);
     }
 
     /// <summary>Opens or closes the input method and sets its conversion and sentence mode, as the focused control asks.</summary>
@@ -109,6 +113,7 @@ internal sealed unsafe partial class WindowsWindow
             return true;
         }
 
+        _tsf?.ApplyMode(mode);
         var context = UnsafeNativeMethods.ImmGetContext(Handle);
         if (context == 0)
         {
@@ -169,6 +174,22 @@ internal sealed unsafe partial class WindowsWindow
         }
 
         return _imeDecoder.Handle(message, longParameter, new ImmContextReader(Handle)) ? 0 : Default(window, message, wordParameter, longParameter);
+    }
+
+    /// <summary>Reads back a change that the user made to the open status, the conversion mode or the sentence mode of the input method.</summary>
+    /// <param name="window">The window receiving the message.</param>
+    /// <param name="message">The message.</param>
+    /// <param name="wordParameter">The <c>IMN_</c> command.</param>
+    /// <param name="longParameter">The command data.</param>
+    /// <returns>The default result, so that the input method keeps showing its own interface.</returns>
+    private nint ImeNotify(nint window, uint message, nuint wordParameter, nint longParameter)
+    {
+        if (ImeModeNotification.TryDecode((uint)wordParameter, new ImmModeReader(Handle), out var input))
+        {
+            _imeDecoder.Enqueue(in input);
+        }
+
+        return Default(window, message, wordParameter, longParameter);
     }
 
     /// <summary>Lets the input method show its candidate window but not its own composition window, which the text control draws inline.</summary>

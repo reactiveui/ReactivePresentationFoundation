@@ -16,6 +16,24 @@ internal static class Imm32
     /// <summary>The WM_IME_COMPOSITION constant.</summary>
     internal const uint WmImeComposition = 0x010F;
 
+    /// <summary>The WM_IME_NOTIFY constant: the input method reports a change of its state to the window.</summary>
+    internal const uint WmImeNotify = 0x0282;
+
+    /// <summary>The IMN_SETCONVERSIONMODE constant: the conversion mode changed.</summary>
+    internal const uint ImnSetConversionMode = 0x0006;
+
+    /// <summary>The IMN_SETSENTENCEMODE constant: the sentence mode changed.</summary>
+    internal const uint ImnSetSentenceMode = 0x0007;
+
+    /// <summary>The IMN_SETOPENSTATUS constant: the open status changed.</summary>
+    internal const uint ImnSetOpenStatus = 0x0008;
+
+    /// <summary>The IME_CONFIG_GENERAL constant: the general configuration dialog of the input method.</summary>
+    internal const uint ImeConfigGeneral = 1;
+
+    /// <summary>The IME_CONFIG_REGISTERWORD constant: the word registration dialog of the input method.</summary>
+    internal const uint ImeConfigRegisterWord = 2;
+
     /// <summary>The WM_IME_SETCONTEXT constant.</summary>
     internal const uint WmImeSetContext = 0x0281;
 
