@@ -16,7 +16,7 @@ namespace RPF.Platform
         public System.Windows.IDataObject GetDataObject() { }
         public void SetDataObject(System.Windows.IDataObject data, bool copy) { }
     }
-    public sealed class PlatformWpfWindow : RPF.Presentation.IActiveWindowHost, RPF.Presentation.ICursorWindowHost, RPF.Presentation.IDialogInputModalHost, RPF.Presentation.IDialogModalHost, RPF.Presentation.IDialogOwnerFocusHost, RPF.Presentation.IHwndMessageHookWindowHost, RPF.Presentation.IMouseCaptureWindowHost, RPF.Presentation.INativeChildWindowHost, RPF.Presentation.INativeDragSource, RPF.Presentation.IPopupWindowHost, RPF.Presentation.ITextInputWindowHost, RPF.Presentation.IWaylandDialogParentHost, RPF.Presentation.IWin32WindowHost, RPF.Presentation.IWin32WindowOwnerHost, RPF.Presentation.IWindowChromeHost, RPF.Presentation.IWindowIconHost, RPF.Presentation.IWindowPlacementHost, RPF.Presentation.IWindowResizeHost, RPF.Presentation.IWindowStateHost
+    public sealed class PlatformWpfWindow : RPF.Presentation.IActiveWindowHost, RPF.Presentation.ICursorWindowHost, RPF.Presentation.IDialogInputModalHost, RPF.Presentation.IDialogModalHost, RPF.Presentation.IDialogOwnerFocusHost, RPF.Presentation.IHwndMessageHookWindowHost, RPF.Presentation.IMouseCaptureWindowHost, RPF.Presentation.INativeChildWindowHost, RPF.Presentation.INativeDragSource, RPF.Presentation.IPopupWindowHost, RPF.Presentation.ITextInputWindowHost, RPF.Presentation.IWaylandDialogParentHost, RPF.Presentation.IWin32WindowHost, RPF.Presentation.IWin32WindowOwnerHost, RPF.Presentation.IWindowBackdropHost, RPF.Presentation.IWindowChromeFrameHost, RPF.Presentation.IWindowChromeHost, RPF.Presentation.IWindowIconHost, RPF.Presentation.IWindowPlacementHost, RPF.Presentation.IWindowResizeHost, RPF.Presentation.IWindowStateHost
     {
         public System.Windows.Point ClientOrigin { get; }
         public RPF.Presentation.PopupCoordinateSpace CoordinateSpace { get; }
@@ -70,6 +70,10 @@ namespace RPF.Platform
         void RPF.Presentation.ITextInputWindowHost.SetTextInputSurroundingText(string text, int cursor, int anchor) { }
         System.IDisposable? RPF.Presentation.IWaylandDialogParentHost.TryExportDialogParent(System.Action<string> handleReady) { }
         void RPF.Presentation.IWin32WindowOwnerHost.SetOwner(nint owner) { }
+        bool RPF.Presentation.IWindowBackdropHost.IsBackdropSupported(RPF.Presentation.WindowBackdropKind kind) { }
+        bool RPF.Presentation.IWindowBackdropHost.SetBackdrop(RPF.Presentation.WindowBackdropKind kind) { }
+        bool RPF.Presentation.IWindowBackdropHost.SetImmersiveDarkMode(bool useDarkMode) { }
+        System.Windows.Thickness RPF.Presentation.IWindowChromeFrameHost.GetNonClientFrameBorder() { }
         void RPF.Presentation.IWindowChromeHost.UpdateNativeChrome() { }
         void RPF.Presentation.IWindowIconHost.SetNativeIcon(System.Windows.Media.ImageSource? icon) { }
         void RPF.Presentation.IWindowPlacementHost.RequestNativeClientSize(double width, double height) { }

@@ -45,6 +45,11 @@ internal static class HwndHostFixtures
                 completion.SetException(error);
             }
         }) { IsBackground = true };
+        if (OperatingSystem.IsWindows())
+        {
+            thread.SetApartmentState(ApartmentState.STA);
+        }
+
         thread.Start();
         try
         {

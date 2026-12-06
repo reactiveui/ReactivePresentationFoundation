@@ -7,6 +7,7 @@ namespace RPF.WindowsBase.Tests;
 
 /// <summary>Checks the argument validation that precedes Windows Rights Management service calls, and the explicit unsupported paths that follow it.</summary>
 [NotInParallel]
+[TUnit.Core.Executors.TestExecutor<UnavailableRightsManagementTestExecutor>]
 public sealed class RightsManagementParityUnsupportedTests
 {
     /// <summary>The fragment that every unsupported-operation message contains.</summary>

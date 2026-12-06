@@ -13,6 +13,7 @@ namespace RPF.WindowsBase.Tests;
 
 /// <summary>Verifies the activation states, the placement, the keys and the disposal of an <see cref="ActiveXHost"/> against a fake control.</summary>
 [NotInParallel]
+[TUnit.Core.Executors.TestExecutor<WindowsStaTestExecutor>]
 public sealed class ActiveXHostTests
 {
     /// <summary>The window handle of the parent.</summary>
