@@ -128,8 +128,10 @@ so this attempt did not run the application or establish visual parity.
 
 A later Windows desktop check opened that same WPF snapshot through the Run
 dialog. The main dashboard and its three live-view windows appeared. This was
-an observation of startup only; it did not exercise the folder chooser, compare
-RPF visuals, or verify the current portable framework.
+followed by opening the folder workspace and its native Windows folder picker;
+Escape returned to the workspace with no selected name and zero `FolderOk`
+attempts. This manual check did not compare RPF visuals or verify the current
+portable framework.
 
 From the repository root, after building the local RPF verification packages:
 
