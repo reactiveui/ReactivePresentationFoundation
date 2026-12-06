@@ -14,7 +14,7 @@ public static class ShaderEffectTypeRegistry
     /// <summary>Stores preserved constructor metadata without preventing type unloading.</summary>
     private static readonly ConditionalWeakTable<Type, RegisteredType> Types = new();
 
-    /// <summary>Gets whether cloning can use unregistered constructor metadata.</summary>
+    /// <summary>Gets whether cloning can use unregistered constructor metadata; it also needs <see cref="RuntimeTypeRegistry.ReflectionFallbackEnabled"/>.</summary>
     [FeatureSwitchDefinition("RPF.ShaderEffectReflectionFallbackEnabled")]
     public static bool ReflectionFallbackEnabled =>
         !AppContext.TryGetSwitch("RPF.ShaderEffectReflectionFallbackEnabled", out var enabled) || enabled;
@@ -35,7 +35,7 @@ public static class ShaderEffectTypeRegistry
     /// <summary>Constructs a clone target using preserved constructor metadata.</summary>
     /// <param name="type">The exact source effect type.</param>
     /// <returns>The clone target.</returns>
-    internal static ShaderEffect Create(Type type) => ReflectionFallbackEnabled
+    internal static ShaderEffect Create(Type type) => RuntimeTypeRegistry.ReflectionFallbackEnabled && ReflectionFallbackEnabled
         ? CreateWithReflection(type)
         : (ShaderEffect)Activator.CreateInstance(GetRegisteredType(type), nonPublic: true)!;
 

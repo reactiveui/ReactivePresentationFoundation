@@ -31,6 +31,10 @@
 [assembly: System.Windows.Markup.XmlnsPrefix("http://schemas.microsoft.com/xps/2005/06", "xps")]
 namespace RPF
 {
+    public static class DataObjectJsonResolverRegistry
+    {
+        public static void Register(System.Text.Json.Serialization.Metadata.IJsonTypeInfoResolver resolver) { }
+    }
     public static class ShaderEffectTypeRegistry
     {
         [System.Diagnostics.CodeAnalysis.FeatureSwitchDefinition("RPF.ShaderEffectReflectionFallbackEnabled")]

@@ -184,7 +184,7 @@ internal sealed class Baml2006Tables
     {
         foreach (var assembly in s_knownAssemblies)
         {
-            var type = assembly.GetType(fullName, false);
+            var type = RPF.RegisteredTypeLookup.Find(assembly, fullName);
             if (type is not null)
             {
                 return type;
@@ -286,7 +286,8 @@ internal sealed class Baml2006Tables
 
         _ = _assemblies.TryGetValue(entry.Key, out var assemblyName);
         var assembly = assemblyName is null ? _localAssembly : FindAssembly(assemblyName);
-        var type = assembly?.GetType(entry.Value, false) ?? _localAssembly?.GetType(entry.Value, false);
+        var type = (assembly is null ? null : RPF.RegisteredTypeLookup.Find(assembly, entry.Value))
+            ?? (_localAssembly is null ? null : RPF.RegisteredTypeLookup.Find(_localAssembly, entry.Value));
         if (type is not null)
         {
             return _context.GetXamlType(type);

@@ -103,18 +103,16 @@ internal sealed class BamlPropertyValueResolver
     /// <returns>The type of the property, or null when there is no such property.</returns>
     private static Type GetPropertyType(Type owner, string name)
     {
-        for (var type = owner; type is not null; type = type.BaseType)
+        var dependencyProperty = DependencyProperty.FromName(name, owner);
+        if (dependencyProperty is not null)
         {
-            var field = type.GetField($"{name}Property", BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly);
-            if (field?.GetValue(null) is DependencyProperty dependencyProperty)
-            {
-                return dependencyProperty.PropertyType;
-            }
+            return dependencyProperty.PropertyType;
         }
 
         try
         {
-            return owner.GetProperty(name, BindingFlags.Public | BindingFlags.Instance)?.PropertyType;
+            var property = RPF.RuntimeTypeRegistry.GetPublicProperty(owner, name);
+            return property is not null && (property.GetMethod ?? property.SetMethod)?.IsStatic != true ? property.PropertyType : null;
         }
         catch (AmbiguousMatchException)
         {

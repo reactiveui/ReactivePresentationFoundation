@@ -241,7 +241,7 @@ internal sealed class SerializedData
         }
 
         // The serializer raises its own exception when the type has no generated metadata and runtime reflection is off.
-        if (JsonSerializer.Deserialize(bytes.GetArray(), JsonSerializerOptions.Default.GetTypeInfo(bound)) is not T typed)
+        if (JsonSerializer.Deserialize(bytes.GetArray(), RPF.DataObjectJsonResolverRegistry.GetTypeInfo(bound)) is not T typed)
         {
             return ReadOutcome.Refused;
         }

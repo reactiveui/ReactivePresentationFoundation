@@ -36,16 +36,12 @@ internal sealed class JsonData<T> : IJsonData
         return result ?? throw new InvalidOperationException();
     }
 
-    /// <summary>Serializes a value with the default options of the JSON serializer.</summary>
+    /// <summary>Serializes a value with the registered JSON metadata or, when reflection is allowed, the default options of the JSON serializer.</summary>
     /// <param name="data">The value.</param>
     /// <returns>The JSON data.</returns>
     internal static JsonData<T> Create(T data) => new(JsonSerializer.SerializeToUtf8Bytes(data, TypeInfo()));
 
-    /// <summary>Gets the metadata of the type from the default options of the JSON serializer.</summary>
+    /// <summary>Gets the metadata of the type.</summary>
     /// <returns>The metadata.</returns>
-#if NET11_0_OR_GREATER
-    private static JsonTypeInfo<T> TypeInfo() => JsonSerializerOptions.Default.GetTypeInfo<T>();
-#else
-    private static JsonTypeInfo<T> TypeInfo() => (JsonTypeInfo<T>)JsonSerializerOptions.Default.GetTypeInfo(typeof(T));
-#endif
+    private static JsonTypeInfo<T> TypeInfo() => RPF.DataObjectJsonResolverRegistry.GetTypeInfo<T>();
 }

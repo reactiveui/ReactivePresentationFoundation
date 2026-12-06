@@ -85,7 +85,7 @@ internal sealed class BamlMapTable
     {
         foreach (var assembly in s_knownAssemblies)
         {
-            if (assembly.GetType(typeFullName, false) is not null)
+            if (RegisteredTypeLookup.Find(assembly, typeFullName) is not null)
             {
                 return assembly.FullName ?? string.Empty;
             }

@@ -73,7 +73,7 @@ internal sealed class BamlNamespaceContext
 
         try
         {
-            return Assembly.Load(assemblyName).GetType(fullTypeName);
+            return RPF.RegisteredTypeLookup.Find(Assembly.Load(assemblyName), fullTypeName);
         }
         catch (Exception ex) when (ex is IOException or BadImageFormatException or ArgumentException)
         {

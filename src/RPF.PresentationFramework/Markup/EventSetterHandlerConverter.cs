@@ -46,7 +46,9 @@ public sealed class EventSetterHandlerConverter : TypeConverter
             source is string handlerName &&
             typeDescriptorContext.GetService(typeof(IProvideValueTarget)) is IProvideValueTarget { TargetObject: EventSetter setter })
         {
-            return Delegate.CreateDelegate(setter.Event.HandlerType, root.RootObject, handlerName.Trim());
+            return RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled
+                ? Delegate.CreateDelegate(setter.Event.HandlerType, root.RootObject, handlerName.Trim())
+                : throw new NotSupportedException("Event handlers are bound by name only while RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled is true.");
         }
 
         throw GetConvertFromException(source);

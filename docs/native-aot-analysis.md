@@ -43,12 +43,12 @@ These were analyzed for net11.0 on 2026-12-05 and still have findings, so they d
 | Project | Findings | Where |
 | --- | ---: | --- |
 | `RPF.WindowsBase` | 17 | `DependencyPropertyDescriptor` (`IL2026`, `IL2070`), the package signatures (`SignedXml`, `IL2026`, `IL3050`), `RuntimeTypeRegistry` (`IL4000`) and `XamlWriterAttributeRegistry` |
-| `RPF.PresentationFramework` | 19 | The XAML and BAML type mapping (`XamlTypeMapper`, `Baml2006Tables`, `BamlMapTable`, `BamlTreeUpdateMap`), `ObjectDataProvider`, `PropertyGroupDescription`, `SerializerDescriptor`, `DynamicScriptObject`, `EventSetterHandlerConverter`, and three calls of the compiled markup loaders (`Application`, `XpsSourceStreamLoader`, `NavigationContentLoader`), which the loader interfaces now mark with `RequiresUnreferencedCode` |
+| `RPF.PresentationFramework` | 4 | Three calls of the compiled markup loaders (`Application`, `XpsSourceStreamLoader`, `NavigationContentLoader`), which the loader interfaces mark with `RequiresUnreferencedCode`, and `ObjectDataProvider`, which stores `object.GetType()` of an object instance in the annotated `ObjectType` (`IL2072`; the return value of `GetType` cannot be annotated, and marking the public `ObjectInstance` setter would change the public surface) |
 | `RPF.System.Xaml` | 9 | `XamlSchemaContext` (types by name, `IL2026`, `IL2055`), `EventConverter`, `XamlValueConverter`, and four feature guards whose body the analyzer cannot verify (`IL4000`) |
-| `RPF.PresentationCore` | 5 | `DataObject.SetDataAsJson` and `TryGetData`, which serialize any type with reflection-based JSON (`IL2026`, `IL3050`), and `ShaderEffectTypeRegistry` |
 | `RPF.Wpf.Compatibility` | 9 | Loads the WPF assemblies of an installed runtime by path, which Native AOT cannot do |
 | `RPF.WindowsBase.Facade` | 2 | `AttachedPropertyBrowsableWhenAttributePresentAttribute` |
-| `RPF.Platform` | 1 | `PlatformWpfWindow.ApplyApplicationIcon` reads `Assembly.Location` (`IL3000`) |
+
+`RPF.PresentationCore` and `RPF.Platform` reported no `IL2xxx`, `IL3xxx` or `IL4xxx` finding in the last analysis of net11.0 on 2026-12-06 (`DataObject` JSON data now goes through `RPF.DataObjectJsonResolverRegistry`, `ShaderEffectTypeRegistry` clones only registered types unless reflection discovery is on, and the application icon path no longer reads `Assembly.Location`). They do not import the file yet.
 
 The generated registrations no longer produce findings. The generator records `System.Type`, the reflection types of the base class library and value types with annotated public members through an attribute reader instead of a registration that keeps all members; see `native-aot-type-registration.md`.
 

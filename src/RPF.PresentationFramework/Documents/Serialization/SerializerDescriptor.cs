@@ -195,18 +195,22 @@ public sealed class SerializerDescriptor
         }
     }
 
-    /// <summary>Loads a plug-in assembly and instantiates the named factory.</summary>
+    /// <summary>Loads a plug-in assembly and instantiates the named factory, which is only possible while reflection discovery is enabled.</summary>
+    /// <param name="assemblyPath">The plug-in assembly path.</param>
+    /// <param name="factoryName">The factory type name.</param>
+    /// <returns>The factory, or null when the type is missing, is not a serializer factory, or reflection discovery is off.</returns>
+    private static ISerializerFactory? CreateFactory(string assemblyPath, string factoryName) =>
+        RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled ? CreateFactoryWithReflection(assemblyPath, factoryName) : null;
+
+    /// <summary>Loads a plug-in assembly by path and instantiates the named factory.</summary>
     /// <param name="assemblyPath">The plug-in assembly path.</param>
     /// <param name="factoryName">The factory type name.</param>
     /// <returns>The factory, or null when the type is missing or is not a serializer factory.</returns>
-    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage(
-        "Trimming",
-        "IL2026",
-        Justification = "WPF plug-in serializers are discovered by name at run time, so the factory type must be preserved by the plug-in's host; the load fails cleanly when it is trimmed.")]
+    [RequiresUnreferencedCode("WPF plug-in serializers are discovered by name at run time, so the factory type must be preserved by the plug-in's host.")]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Security", "SES1402", Justification = "The WPF contract loads the registered plug-in from its persisted path; " +
         "the registry or catalog is the trust boundary.")]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2486", Justification = "WPF loads registered serializers with LoadFrom " +
         "because only the path, not a full display name, is persisted.")]
-    private static ISerializerFactory? CreateFactory(string assemblyPath, string factoryName) =>
+    private static ISerializerFactory? CreateFactoryWithReflection(string assemblyPath, string factoryName) =>
         Assembly.LoadFrom(assemblyPath).CreateInstance(factoryName) as ISerializerFactory;
 }

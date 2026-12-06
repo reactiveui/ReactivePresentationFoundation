@@ -76,7 +76,7 @@ public partial class XamlTypeMapper
         }
     }
 
-    /// <summary>Loads an assembly from its registered file or identity.</summary>
+    /// <summary>Loads an assembly from its registered file or identity; the file is only loaded while reflection discovery is enabled.</summary>
     /// <param name="requested">The assembly identity.</param>
     /// <param name="path">The optional registered path.</param>
     /// <returns>The assembly, or null for a missing identity.</returns>
@@ -84,7 +84,7 @@ public partial class XamlTypeMapper
     [SuppressMessage("Reliability", "SST2486", Justification = "WPF SetAssemblyPath requires LoadFile's path and assembly identity behavior.")]
     private static Assembly LoadUncachedAssembly(AssemblyName requested, string path)
     {
-        if (!string.IsNullOrEmpty(path))
+        if (!string.IsNullOrEmpty(path) && RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled)
         {
             return Assembly.LoadFile(path);
         }

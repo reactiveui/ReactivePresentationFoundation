@@ -236,9 +236,9 @@ public class PropertyGroupDescription : GroupDescription
         }
 
         PropertyInfo property = null;
-        foreach (var member in value.GetType().GetDefaultMembers())
+        foreach (var candidate in RPF.RuntimeTypeRegistry.GetBindingIndexerCandidates(value.GetType(), null))
         {
-            if (member is PropertyInfo candidate && candidate.GetIndexParameters().Length == 1)
+            if (candidate.GetIndexParameters().Length == 1)
             {
                 property = candidate;
                 break;

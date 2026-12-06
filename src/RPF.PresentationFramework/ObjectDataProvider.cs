@@ -13,7 +13,7 @@ namespace System.Windows.Data;
 #nullable disable
 
 /// <summary>Creates an object, or calls a method on an object, to supply the data of a binding source.</summary>
-/// <remarks>Construction and method lookup use reflection, as in WPF, so the type that is queried must be preserved when trimming.</remarks>
+/// <remarks>Construction and method lookup use reflection, as in WPF; <see cref="ObjectType"/> keeps the constructors and public methods of its type when trimming.</remarks>
 [Localizability(LocalizationCategory.NeverLocalize)]
 public class ObjectDataProvider : DataSourceProvider
 {
@@ -36,6 +36,13 @@ public class ObjectDataProvider : DataSourceProvider
     private const BindingFlags InvokeMethodFlags =
         BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.InvokeMethod | BindingFlags.FlattenHierarchy | BindingFlags.OptionalParamBinding;
 
+    /// <summary>The members of the object type that construction and method calls reach.</summary>
+    private const DynamicallyAccessedMemberTypes ObjectTypeMembers =
+        DynamicallyAccessedMemberTypes.PublicConstructors | DynamicallyAccessedMemberTypes.NonPublicConstructors |
+        DynamicallyAccessedMemberTypes.PublicMethods | DynamicallyAccessedMemberTypes.NonPublicMethods |
+        DynamicallyAccessedMemberTypes.PublicFields | DynamicallyAccessedMemberTypes.NonPublicFields |
+        DynamicallyAccessedMemberTypes.PublicProperties | DynamicallyAccessedMemberTypes.NonPublicProperties;
+
     /// <summary>Holds the constructor arguments.</summary>
     private readonly ObjectDataProviderParameters _constructorParameters;
 
@@ -46,6 +53,7 @@ public class ObjectDataProvider : DataSourceProvider
     private readonly EventHandler _sourceDataChangedHandler;
 
     /// <summary>Stores the type of the object instance.</summary>
+    [DynamicallyAccessedMembers(ObjectTypeMembers)]
     private Type _objectType;
 
     /// <summary>Stores the effective object instance.</summary>
@@ -83,6 +91,7 @@ public class ObjectDataProvider : DataSourceProvider
 
     /// <summary>Gets or sets the type to create for the object instance.</summary>
     /// <exception cref="InvalidOperationException">An object instance was assigned.</exception>
+    [DynamicallyAccessedMembers(ObjectTypeMembers)]
     public Type ObjectType
     {
         get => _objectType;
@@ -240,7 +249,7 @@ public class ObjectDataProvider : DataSourceProvider
     /// <summary>Stores the object type and raises the change notification.</summary>
     /// <param name="newType">The new object type.</param>
     /// <returns>Whether the object type changed.</returns>
-    private bool SetObjectType(Type newType)
+    private bool SetObjectType([DynamicallyAccessedMembers(ObjectTypeMembers)] Type newType)
     {
         if (_objectType == newType)
         {
@@ -304,7 +313,6 @@ public class ObjectDataProvider : DataSourceProvider
     /// <summary>Creates the object with the constructor that best matches the constructor arguments.</summary>
     /// <param name="error">Receives the failure, or null.</param>
     /// <returns>The new object, or null when the construction failed.</returns>
-    [RequiresUnreferencedCode("The constructors of the object type might have been trimmed.")]
     private object CreateObjectInstance(out Exception error)
     {
         object instance = null;
@@ -338,7 +346,6 @@ public class ObjectDataProvider : DataSourceProvider
     /// <summary>Calls the method with the method arguments, using the same binding rules as WPF.</summary>
     /// <param name="error">Receives the failure, or null.</param>
     /// <returns>The result of the method, or null when the call failed.</returns>
-    [RequiresUnreferencedCode("The methods of the object type might have been trimmed.")]
     private object InvokeMethodOnInstance(out Exception error)
     {
         object data = null;

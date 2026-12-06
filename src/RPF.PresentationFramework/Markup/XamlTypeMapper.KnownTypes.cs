@@ -806,7 +806,7 @@ public partial class XamlTypeMapper
         {
             if (assembly.FullName == entry.AssemblyName)
             {
-                return assembly.GetType(fullName);
+                return RPF.RegisteredTypeLookup.Find(assembly, fullName);
             }
         }
 

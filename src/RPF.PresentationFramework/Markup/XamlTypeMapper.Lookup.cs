@@ -159,7 +159,7 @@ public partial class XamlTypeMapper
         string fullName = $"{entry.ClrNamespace}.{localName}";
         try
         {
-            return assembly.GetType(fullName);
+            return RPF.RegisteredTypeLookup.Find(assembly, fullName);
         }
         catch (Exception exception) when (!IsCritical(exception))
         {
@@ -189,7 +189,7 @@ public partial class XamlTypeMapper
 
         try
         {
-            return assembly.GetType(fullName);
+            return RPF.RegisteredTypeLookup.Find(assembly, fullName);
         }
         catch (ArgumentException)
         {

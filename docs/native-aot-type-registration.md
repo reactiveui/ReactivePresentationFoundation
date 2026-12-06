@@ -268,4 +268,40 @@ registration keeps all public methods, and the analyzer reports each annotated m
 The generator reports the informational diagnostic `RPFAOT001` for such a type; an application that needs registered-only
 conversion of it registers it explicitly.
 
+## Lookups by name and JSON data in the framework
+
+These framework paths used reflection that the trim and Native AOT analyzers reported. They now follow
+`RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled`: the ordinary behavior is unchanged while it is `true`, and with it
+`false` they use registered metadata instead.
+
+- Type names in compiled and loose markup (`XamlTypeMapper`, the BAML reader tables and the BAML localizer) are found
+  through `RuntimeTypeRegistry.TryGetRegisteredType`; a type whose name was not registered with `RegisterTypeName` (the
+  generator does this for the types it discovers) is reported as missing. `XamlTypeMapper.SetAssemblyPath` loads a file
+  only while the fallback is enabled; with it off the assembly is taken from the loaded assemblies or by name.
+- `PropertyGroupDescription` indexer paths use the registered indexer candidates; the item type needs
+  `RegisterPropertyLookup`, otherwise the group name is unset.
+- The BAML localizer finds a property's type from the dependency property name registry first and from registered CLR
+  property metadata second.
+- `EventSetterHandlerConverter` binds a handler name to a method of the document root with reflection, so with the
+  fallback off it throws `NotSupportedException`. Behavior change: none while the fallback is on.
+- A plug-in serializer (`SerializerDescriptor`) is loaded by assembly path and type name only while the fallback is on;
+  with it off the factory is unavailable (`null`).
+- `ShaderEffectTypeRegistry` clones unregistered effect types with reflection only while both
+  `RuntimeTypeRegistry.ReflectionFallbackEnabled` and `ShaderEffectTypeRegistry.ReflectionFallbackEnabled` are `true`;
+  with the global switch off, register each effect type.
+- `ObjectDataProvider.ObjectType` carries `DynamicallyAccessedMembers` for the public and non-public constructors and the
+  public methods of the type assigned to it, so a trimmed application keeps what construction and the method call need.
+
+`DataObject.SetDataAsJson`, `DataObject.TryGetData` and the clipboard JSON paths take their `System.Text.Json` metadata
+from the additive `RPF.DataObjectJsonResolverRegistry`. Register the application's source-generated context once:
+
+```csharp
+RPF.DataObjectJsonResolverRegistry.Register(MyJsonContext.Default);
+```
+
+Registered resolvers are consulted first. A type that none of them knows uses the default options of the JSON serializer
+when `JsonSerializer.IsReflectionEnabledByDefault` is `true`, as before; with it `false` (the Native AOT default) the call
+throws `NotSupportedException` and names the registry. The context must cover every stored type, including primitive
+types and collections that are stored directly.
+
 Verified on Linux. Not verified on Windows or macOS.

@@ -13,6 +13,7 @@ namespace System.Windows.Interop;
 public sealed class DynamicScriptObject : DynamicObject
 {
     /// <summary>Initializes a new instance of the <see cref="DynamicScriptObject"/> class; kept internal as in WPF.</summary>
+    [System.Diagnostics.CodeAnalysis.RequiresDynamicCode("Dynamic objects create call sites, which may need run-time code generation.")]
     internal DynamicScriptObject()
     {
     }

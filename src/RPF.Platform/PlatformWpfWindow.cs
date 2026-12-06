@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Reflection;
 using System.Runtime.ExceptionServices;
 using System.Windows.Input;
 using RPF.Presentation;
@@ -572,6 +573,11 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
     internal static (bool HasScreenGeometry, double Scale) ResolveClientScale(int status, double nativeScale, double previousScale) =>
         (status == 0, status is 0 or 1 ? nativeScale : previousScale);
 
+    /// <summary>Gets the path of the apphost that sits beside the application when it runs from its DLL.</summary>
+    /// <param name="assembly">The assembly that defines the window type.</param>
+    /// <returns>The apphost path, built from the application directory so that bundled and Native AOT applications need no assembly location.</returns>
+    internal static string GetApplicationExecutablePath(Assembly assembly) => Path.Combine(AppContext.BaseDirectory, $"{assembly.GetName().Name}.exe");
+
     /// <summary>Updates managed layout only when native geometry changes its logical client size.</summary>
     /// <param name="window">The managed window.</param>
     /// <param name="size">The sampled logical client size.</param>
@@ -933,7 +939,7 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
             return;
         }
 
-        var executable = Path.ChangeExtension(_window.GetType().Assembly.Location, ".exe");
+        var executable = GetApplicationExecutablePath(_window.GetType().Assembly);
         if (!File.Exists(executable))
         {
             return;
