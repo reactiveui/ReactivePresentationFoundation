@@ -13,12 +13,19 @@ public sealed class SecurityPermissionsPackTests
 
     /// <summary>Collects package files when the NuGet cache path has either separator form.</summary>
     /// <param name="trailingSeparator">Whether the cache path ends in a directory separator.</param>
+    /// <param name="frameworks">The configured package frameworks.</param>
+    /// <param name="framework">An explicitly selected inner framework, or an empty string for the outer build.</param>
+    /// <param name="destinations">The expected library destinations.</param>
     /// <param name="cancellationToken">The test cancellation token.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments(false)]
-    [Arguments(true)]
-    public async Task PermissionInputsUseNuGetRootWithOrWithoutTrailingSeparator(bool trailingSeparator, CancellationToken cancellationToken)
+    [Arguments(false, "net10.0;net11.0", "", "lib/net10.0/;lib/net11.0/")]
+    [Arguments(true, "net10.0;net11.0", "", "lib/net10.0/;lib/net11.0/")]
+    [Arguments(false, "net11.0", "", "lib/net11.0/")]
+    [Arguments(false, "net10.0", "", "lib/net10.0/")]
+    [Arguments(false, "net10.0;net11.0", "net11.0", "lib/net11.0/")]
+    [Arguments(false, "net10.0;net11.0", "net10.0", "lib/net10.0/")]
+    public async Task PermissionInputsUseNuGetRootWithOrWithoutTrailingSeparator(bool trailingSeparator, string frameworks, string framework, string destinations, CancellationToken cancellationToken)
     {
         var root = FindRoot();
         var temporary = Directory.CreateTempSubdirectory("rpf-permission-pack-");
@@ -32,8 +39,8 @@ public sealed class SecurityPermissionsPackTests
             await File.WriteAllTextAsync(Path.Combine(package, "THIRD-PARTY-NOTICES.TXT"), string.Empty, cancellationToken);
 
             var cache = temporary.FullName + (trailingSeparator ? Path.DirectorySeparatorChar : string.Empty);
-            var output = await RunTarget(root, cache, cancellationToken);
-            await AssertPackageItems(output, library, package);
+            var output = await RunTarget(root, cache, frameworks, framework, cancellationToken);
+            await AssertPackageItems(output, library, package, destinations);
         }
         finally
         {
@@ -50,9 +57,11 @@ public sealed class SecurityPermissionsPackTests
     /// <summary>Runs the real package-input target with an explicit cache path.</summary>
     /// <param name="root">The repository root.</param>
     /// <param name="cache">The NuGet cache path.</param>
+    /// <param name="frameworks">The configured package frameworks.</param>
+    /// <param name="framework">An explicitly selected inner framework.</param>
     /// <param name="cancellationToken">The test cancellation token.</param>
     /// <returns>The MSBuild item JSON.</returns>
-    private static async Task<string> RunTarget(string root, string cache, CancellationToken cancellationToken)
+    private static async Task<string> RunTarget(string root, string cache, string frameworks, string framework, CancellationToken cancellationToken)
     {
         using var process = new Process
         {
@@ -61,7 +70,8 @@ public sealed class SecurityPermissionsPackTests
         foreach (var argument in new[]
         {
             "msbuild", Path.Combine(root, "src", "RPF.System.Xaml", "RPF.System.Xaml.csproj"), "-nologo",
-            "-target:RPFCollectPermissionsPackageFiles", "-getItem:None", "-p:TargetFramework=net11.0", $"-p:NuGetPackageRoot={cache}",
+            "-target:RPFCollectPermissionsPackageFiles", "-getItem:None", $"-p:TargetFramework={framework}", $"-p:NuGetPackageRoot={cache}",
+            $"-p:TargetFrameworks={frameworks.Replace(";", "%3B", StringComparison.Ordinal)}",
         })
         {
             process.StartInfo.ArgumentList.Add(argument);
@@ -103,15 +113,16 @@ public sealed class SecurityPermissionsPackTests
     /// <param name="output">The MSBuild item JSON.</param>
     /// <param name="library">The package library directory.</param>
     /// <param name="package">The package root directory.</param>
+    /// <param name="destinations">The expected library destinations.</param>
     /// <returns>The asynchronous assertions.</returns>
-    private static async Task AssertPackageItems(string output, string library, string package)
+    private static async Task AssertPackageItems(string output, string library, string package, string destinations)
     {
         using var json = JsonDocument.Parse(output);
         var items = json.RootElement.GetProperty("Items").GetProperty("None");
         foreach (var (expectedPath, expectedPackagePath) in new[]
         {
-            (Path.Combine(library, "System.Security.Permissions.dll"), "lib/net10.0/;lib/net11.0/"),
-            (Path.Combine(library, "System.Security.Permissions.xml"), "lib/net10.0/;lib/net11.0/"),
+            (Path.Combine(library, "System.Security.Permissions.dll"), destinations),
+            (Path.Combine(library, "System.Security.Permissions.xml"), destinations),
             (Path.Combine(package, "THIRD-PARTY-NOTICES.TXT"), "third-party/System.Security.Permissions/10.0.13/"),
         })
         {

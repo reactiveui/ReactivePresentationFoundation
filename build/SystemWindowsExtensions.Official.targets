@@ -5,10 +5,13 @@
     <_RPFExtensionsRuntime>$(_RPFExtensionsInput)/runtimes/win/lib/$(_RPFExtensionsAssetFramework)/System.Windows.Extensions.dll</_RPFExtensionsRuntime>
   </PropertyGroup>
   <!-- NuGet emits GeneratePathProperty per TFM. The outer pack evaluation has
-       no TargetFramework, so ask a restored inner evaluation for its real path. -->
+       no TargetFramework, so ask a configured, restored inner evaluation for its real path. -->
   <Target Name="RPFGetOfficialExtensionsInput" Returns="$(_RPFExtensionsInput)" />
   <Target Name="RPFResolveOfficialExtensionsOuterInput" BeforeTargets="RPFCollectOfficialExtensionsPackageFiles;RPFVerifyOfficialExtensionsInput" Condition="'$(TargetFramework)' == '' and '$(_RPFExtensionsInput)' == ''">
-    <MSBuild Projects="$(MSBuildProjectFullPath)" Targets="RPFGetOfficialExtensionsInput" Properties="TargetFramework=net10.0" RemoveProperties="TargetFrameworks;RuntimeIdentifier;SelfContained">
+    <PropertyGroup>
+      <_RPFExtensionsRestoreFramework>$([System.String]::Copy('$(TargetFrameworks)').Split(';')[0])</_RPFExtensionsRestoreFramework>
+    </PropertyGroup>
+    <MSBuild Projects="$(MSBuildProjectFullPath)" Targets="RPFGetOfficialExtensionsInput" Properties="TargetFramework=$(_RPFExtensionsRestoreFramework)" RemoveProperties="TargetFrameworks;RuntimeIdentifier;SelfContained">
       <Output TaskParameter="TargetOutputs" ItemName="_RPFExtensionsRestoredInput" />
     </MSBuild>
     <PropertyGroup>
@@ -29,7 +32,9 @@
        NuGet gathers package files, after its normal build has completed. -->
   <Target Name="RPFCollectOfficialExtensionsPackageFiles" BeforeTargets="_GetPackageFiles">
     <ItemGroup>
-      <None Include="$(_RPFExtensionsInput)/runtimes/win/lib/net10.0/System.Windows.Extensions.dll;$(_RPFExtensionsInput)/runtimes/win/lib/net10.0/System.Windows.Extensions.xml" Pack="true" PackagePath="lib/net10.0/;lib/net11.0/" Visible="false" />
+      <_RPFExtensionsPackageFramework Include="$(TargetFramework)" Condition="'$(TargetFramework)' != ''" />
+      <_RPFExtensionsPackageFramework Include="$([System.String]::Copy('$(TargetFrameworks)').Split(';'))" Condition="'$(TargetFramework)' == ''" />
+      <None Include="$(_RPFExtensionsInput)/runtimes/win/lib/net10.0/System.Windows.Extensions.dll;$(_RPFExtensionsInput)/runtimes/win/lib/net10.0/System.Windows.Extensions.xml" Pack="true" PackagePath="@(_RPFExtensionsPackageFramework->'lib/%(Identity)/')" Visible="false" />
       <None Include="$(_RPFExtensionsInput)/THIRD-PARTY-NOTICES.TXT;$(_RPFExtensionsInput)/PACKAGE.md;$(_RPFExtensionsInput)/system.windows.extensions.nuspec" Pack="true" PackagePath="third-party/System.Windows.Extensions/10.0.13/" Visible="false" />
       <None Include="$(MSBuildThisFileDirectory)../third-party/System.Windows.Extensions/10.0.13/*" Pack="true" PackagePath="third-party/System.Windows.Extensions/10.0.13/" Visible="false" />
       <None Include="$(MSBuildThisFileDirectory)../src/RPF.System.Xaml/buildTransitive/*.targets" Pack="true" PackagePath="buildTransitive/" Visible="false" />

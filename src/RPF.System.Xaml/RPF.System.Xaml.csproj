@@ -21,7 +21,9 @@
     </PropertyGroup>
     <Error Condition="!Exists('$(_RPFPermissionsRoot)lib/net10.0/System.Security.Permissions.dll')" Code="RPF0010" Text="The System.Security.Permissions 10.0.13 package input is missing. Restore RPF.System.Xaml before packing." />
     <ItemGroup>
-      <None Include="$(_RPFPermissionsRoot)lib/net10.0/System.Security.Permissions.dll;$(_RPFPermissionsRoot)lib/net10.0/System.Security.Permissions.xml" Pack="true" PackagePath="lib/net10.0/;lib/net11.0/" Visible="false" />
+      <_RPFPermissionsPackageFramework Include="$(TargetFramework)" Condition="'$(TargetFramework)' != ''" />
+      <_RPFPermissionsPackageFramework Include="$([System.String]::Copy('$(TargetFrameworks)').Split(';'))" Condition="'$(TargetFramework)' == ''" />
+      <None Include="$(_RPFPermissionsRoot)lib/net10.0/System.Security.Permissions.dll;$(_RPFPermissionsRoot)lib/net10.0/System.Security.Permissions.xml" Pack="true" PackagePath="@(_RPFPermissionsPackageFramework->'lib/%(Identity)/')" Visible="false" />
       <None Include="$(_RPFPermissionsRoot)THIRD-PARTY-NOTICES.TXT" Pack="true" PackagePath="third-party/System.Security.Permissions/10.0.13/" Visible="false" />
     </ItemGroup>
   </Target>
