@@ -22,6 +22,15 @@ public sealed class InkCanvasDynamicRendererTests
     /// <summary>The distance between two reports.</summary>
     private const double Step = 20;
 
+    /// <summary>The horizontal scale applied while the pen is down.</summary>
+    private const double ScaledFactor = 2;
+
+    /// <summary>The host position of the next pen report after scaling.</summary>
+    private const double ScaledHostX = 80;
+
+    /// <summary>The allowed difference in stylus point coordinates.</summary>
+    private const double Tolerance = 0.5;
+
     /// <summary>The number of parts that are drawn for a down and two moves, and then for a down and a move.</summary>
     private const int FiveParts = 5;
 
@@ -83,6 +92,37 @@ public sealed class InkCanvasDynamicRendererTests
         await Assert.That(result.strokesWhileDown).IsEqualTo(0);
         await Assert.That(result.wetAfter).IsEqualTo(0);
         await Assert.That(result.strokesAfter).IsEqualTo(1);
+    }
+
+    /// <summary>Verifies that an in-place render transform change reaches the wet ink on the next pen report.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task ChangingRenderTransformDuringStrokeMapsTheNextWetInkPoint()
+    {
+        var result = InkCanvasPenHarness.Run(static host =>
+        {
+            var renderer = new RecordingRenderer();
+            var scale = new ScaleTransform(1, 1);
+            host.Canvas.Renderer = renderer;
+            host.Canvas.RenderTransform = scale;
+            host.Pen(HostPointerAction.ProximityIn, StartX, Level);
+            host.Pen(HostPointerAction.Down, StartX, Level);
+            var start = renderer.LastDrawnX;
+            scale.ScaleX = ScaledFactor;
+            host.Pen(HostPointerAction.Move, ScaledHostX, Level);
+            var move = renderer.LastDrawnX;
+            var geometry = renderer.LastDrawnGeometry;
+            var coversScaledPoint = geometry?.FillContains(new Point(ScaledHostX / ScaledFactor, Level)) == true;
+            var coversUnscaledPoint = geometry?.FillContains(new Point(ScaledHostX, Level)) == true;
+            host.Pen(HostPointerAction.Up, ScaledHostX, Level);
+            var committed = host.Strokes[0].StylusPoints[^1].X;
+            return (start, move, coversScaledPoint, coversUnscaledPoint, committed);
+        });
+        await Assert.That(result.start).IsEqualTo(StartX).Within(Tolerance);
+        await Assert.That(result.move).IsEqualTo(ScaledHostX / ScaledFactor).Within(Tolerance);
+        await Assert.That(result.coversScaledPoint).IsTrue();
+        await Assert.That(result.coversUnscaledPoint).IsFalse();
+        await Assert.That(result.committed).IsEqualTo(result.move).Within(Tolerance);
     }
 
     /// <summary>The eraser end of the pen leaves the renderer switched off, so it draws no ink.</summary>
@@ -223,6 +263,12 @@ public sealed class InkCanvasDynamicRendererTests
         /// <summary>Gets the colours of the drawn parts.</summary>
         internal List<Color> DrawnColors { get; } = [];
 
+        /// <summary>Gets the most recent point's horizontal coordinate in a drawn part.</summary>
+        internal double LastDrawnX { get; private set; }
+
+        /// <summary>Gets the geometry of the most recently drawn part.</summary>
+        internal Geometry? LastDrawnGeometry { get; private set; }
+
         /// <summary>Gets the callbacks that were seen.</summary>
         internal List<string> Log { get; } = [];
 
@@ -265,6 +311,8 @@ public sealed class InkCanvasDynamicRendererTests
         protected override void OnDraw(DrawingContext drawingContext, StylusPointCollection stylusPoints, Geometry geometry, Brush fillBrush)
         {
             DrawnColors.Add(((SolidColorBrush)fillBrush).Color);
+            LastDrawnX = stylusPoints[^1].X;
+            LastDrawnGeometry = geometry;
             base.OnDraw(drawingContext, stylusPoints, geometry, fillBrush);
         }
     }
