@@ -6,7 +6,6 @@ using System.IO;
 using System.IO.Packaging;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
-using System.Text;
 using System.Xml;
 
 namespace RPF.WindowsBase.Tests;
@@ -138,7 +137,7 @@ public sealed class SignatureForgeryTests
     public async Task MissingRelationshipTransformIsRejected()
     {
         using var certificate = SignaturePackageTestSupport.CreateCertificate();
-        using var stream = new MemoryStream();
+        await using var stream = new MemoryStream();
         using (var package = Package.Open(stream, FileMode.Create, FileAccess.ReadWrite))
         {
             await using (var writer = new StreamWriter(package.CreatePart(SignaturePackageTestSupport.PayloadUri, SignaturePackageTestSupport.PayloadContentType).GetStream()))
@@ -173,11 +172,8 @@ public sealed class SignatureForgeryTests
         var edited = SignaturePackageTestSupport.VerifyEdited(bytes, certificate, static document =>
         {
             var reference = SignaturePackageTestSupport.Select(document, ReferenceName)[0];
-            var transforms = document.CreateElement("Transforms", SignatureManifest.Namespace);
-            var transform = document.CreateElement("Transform", SignatureManifest.Namespace);
-            transform.SetAttribute(AlgorithmAttribute, "http://www.w3.org/2000/09/xmldsig#enveloped-signature");
-            _ = transforms.AppendChild(transform);
-            _ = reference.InsertBefore(transforms, reference.FirstChild);
+            const string transforms = $"<Transforms xmlns=\"{SignatureManifest.Namespace}\"><Transform Algorithm=\"http://www.w3.org/2000/09/xmldsig#base64\"/></Transforms>";
+            reference.InnerXml = transforms + reference.InnerXml;
         });
         await Assert.That(edited).IsNotEqualTo(VerifyResult.Success);
     }

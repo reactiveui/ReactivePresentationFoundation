@@ -104,6 +104,7 @@ public sealed class SignatureSignedXmlInteropTests
         await Assert.That(verifier.CheckSignature(key)).IsTrue();
         document = SignaturePackageTestSupport.ReadSignature(package);
         SignaturePackageTestSupport.Select(document, "Value", SignatureManifest.OpcNamespace)[0].InnerText = "1999-01-01T00:00:00.0+00:00";
+        verifier = new(document);
         verifier.LoadXml(document.DocumentElement!);
         await Assert.That(verifier.CheckSignature(key)).IsFalse();
     }
@@ -114,7 +115,7 @@ public sealed class SignatureSignedXmlInteropTests
     public async Task ManagedSignatureWithCustomObjectsIsAcceptedBySignedXml()
     {
         using var certificate = SignaturePackageTestSupport.CreateCertificate();
-        using var stream = new MemoryStream();
+        await using var stream = new MemoryStream();
         using (var package = Package.Open(stream, FileMode.Create, FileAccess.ReadWrite))
         {
             await using (var writer = new StreamWriter(package.CreatePart(SignaturePackageTestSupport.PayloadUri, SignaturePackageTestSupport.PayloadContentType).GetStream()))
@@ -163,7 +164,7 @@ public sealed class SignatureSignedXmlInteropTests
         var envelope = new XmlDocument { PreserveWhitespace = true };
         envelope.LoadXml(signed.GetXml().OuterXml);
         envelope.DocumentElement!.SetAttribute("xmlns:extra", "urn:extra");
-        _ = envelope.DocumentElement.SetAttribute("lang", "http://www.w3.org/XML/1998/namespace", "en");
+        envelope.DocumentElement.SetAttribute("xml:lang", "en");
         await using var stream = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(envelope.OuterXml));
         var parsed = SignatureXmlCodec.Parse(stream);
         var checker = new SignedXml(envelope);

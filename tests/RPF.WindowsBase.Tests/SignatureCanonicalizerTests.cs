@@ -101,6 +101,27 @@ public sealed class SignatureCanonicalizerTests
             .IsEqualTo("<root xmlns=\"urn:d\" xmlns:p=\"urn:p\" xml:lang=\"en\"><x xmlns=\"\" xml:lang=\"de\"><y></y></x></root>");
     }
 
+    /// <summary>A DOM built in memory canonicalizes as its serialized form, and a subtree inherits the namespaces its ancestors only imply.</summary>
+    /// <returns>A task representing the test.</returns>
+    [Test]
+    public async Task SynthesizedNamespacesMatchSerializedForm()
+    {
+        var document = new XmlDocument { PreserveWhitespace = true };
+        var root = document.CreateElement("p", "root", "urn:p");
+        _ = document.AppendChild(root);
+        var child = document.CreateElement("child", "urn:d");
+        var attribute = document.CreateAttribute("q", "x", "urn:q");
+        attribute.Value = "1";
+        _ = child.SetAttributeNode(attribute);
+        var plain = document.CreateElement("plain", string.Empty);
+        _ = child.AppendChild(plain);
+        _ = root.AppendChild(child);
+        var serialized = PlatformCanonicalize(document.OuterXml, false);
+        await Assert.That(Encoding.UTF8.GetString(SignatureCanonicalizer.Canonicalize(document, false))).IsEqualTo(serialized);
+        await Assert.That(Encoding.UTF8.GetString(SignatureCanonicalizer.Canonicalize(child, false)))
+            .IsEqualTo("<child xmlns=\"urn:d\" xmlns:p=\"urn:p\" xmlns:q=\"urn:q\" q:x=\"1\"><plain xmlns=\"\"></plain></child>");
+    }
+
     /// <summary>Whitespace around the root element is dropped and comments are separated from it by line feeds.</summary>
     /// <returns>A task representing the test.</returns>
     [Test]

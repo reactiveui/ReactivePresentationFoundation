@@ -425,7 +425,7 @@ internal static class SignatureXmlCodec
             keepComments = false;
         }
 
-        var element = FindById(root, identifier) ?? throw new XmlException("A signature reference must resolve to one element.");
+        var element = FindById(root, identifier) ?? throw new CryptographicException("A signature reference must resolve to one element.");
         if (reference.Uri == $"#{PackageObjectId}")
         {
             RequirePackageObject(root, element);

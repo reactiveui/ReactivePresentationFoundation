@@ -379,6 +379,8 @@ internal static class SignatureCanonicalizer
                     _attributes.Add(attribute);
                 }
             }
+
+            AddImplicit(element);
         }
 
         /// <summary>Adds the namespace declarations and xml:* attributes an apex element inherits from its ancestors.</summary>
@@ -402,7 +404,36 @@ internal static class SignatureCanonicalizer
                         _attributes.Add(attribute);
                     }
                 }
+
+                AddImplicit(ancestor);
             }
+        }
+
+        /// <summary>Adds the declarations that serializing an element and its attributes would need but the DOM does not hold.</summary>
+        /// <param name="element">The element.</param>
+        private void AddImplicit(XmlElement element)
+        {
+            TryDeclare(element.Prefix, element.NamespaceURI);
+            foreach (XmlAttribute attribute in element.Attributes)
+            {
+                if (attribute.NamespaceURI != XmlnsNamespace && attribute.Prefix.Length != 0)
+                {
+                    TryDeclare(attribute.Prefix, attribute.NamespaceURI);
+                }
+            }
+        }
+
+        /// <summary>Adds a declaration unless the prefix is reserved or already declared.</summary>
+        /// <param name="prefix">The prefix.</param>
+        /// <param name="uri">The namespace name.</param>
+        private void TryDeclare(string prefix, string uri)
+        {
+            if (prefix is XmlPrefix or XmlnsPrefix || HasDeclaration(prefix))
+            {
+                return;
+            }
+
+            _declarations.Add(new(prefix, uri));
         }
 
         /// <summary>Checks whether the element being started already declares a prefix.</summary>
