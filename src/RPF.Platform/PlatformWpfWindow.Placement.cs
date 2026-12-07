@@ -132,11 +132,19 @@ public sealed partial class PlatformWpfWindow : IWindowPlacementHost, IWindowIco
         bounds = known ? requested : Rect.Empty;
     }
 
+    /// <summary>Checks whether a resize request changes either dimension.</summary>
+    /// <param name="width">The requested width.</param>
+    /// <param name="height">The requested height.</param>
+    /// <returns>Whether at least one dimension is finite.</returns>
+    private static bool HasFiniteDimension(double width, double height) => double.IsFinite(width) || double.IsFinite(height);
+
     /// <summary>Creates the native window of a new host and shows it, hidden first and placed when the backend supports that.</summary>
     /// <returns>Whether the window can go on being shown.</returns>
     private bool OpenNativeWindow()
     {
         _handle = CanStageShow ? CreateStagedWindow() : CreateNativeWindow();
+        SynchronizeSizeConstraints();
+        ApplyInitialOuterSize();
         ApplyMessageHook();
         if (_nativeOwner != 0)
         {
@@ -144,6 +152,24 @@ public sealed partial class PlatformWpfWindow : IWindowPlacementHost, IWindowIco
         }
 
         return _handle == 0 || !_prepared || ShowPreparedWindow();
+    }
+
+    /// <summary>Applies explicit WPF dimensions as outer dimensions before showing the window.</summary>
+    private void ApplyInitialOuterSize()
+    {
+        if (_handle == 0 || _backend is not INativeWindowResizeBackend resize || _backend is not INativeWindowPlacementBackend ||
+            PopupPresentationRuntime.TryGetPopupBounds(_window, out _))
+        {
+            return;
+        }
+
+        var mode = _window.SizeToContent;
+        var width = mode is SizeToContent.Width or SizeToContent.WidthAndHeight ? double.NaN : _window.Width;
+        var height = mode is SizeToContent.Height or SizeToContent.WidthAndHeight ? double.NaN : _window.Height;
+        if (HasFiniteDimension(width, height))
+        {
+            resize.SetRequestedSize(_handle, width, height);
+        }
     }
 
     /// <summary>Creates the native window hidden, so that it can be placed before it is shown.</summary>

@@ -49,7 +49,7 @@ The Cocoa folder-name state rejects an existing regular file supplied as an init
 ### Open code work (39 entries)
 
 - `Microsoft.Win32.OpenFolderDialog` (15): strict AOT publish fails; GTK setters sync; ValidateNames, recent history, nav tree, Wayland parenting w/o xdg-foreign
-- `System.Windows.Window`: initial explicit dimensions are passed as client size rather than WPF's observed outer size; client dimensions are also published to public properties and need comparison. macOS constraints, DWM backdrop and system menu still need native verification. See [initial window-size evidence](window-initial-size.md).
+- `System.Windows.Window`: Windows initial outer sizing has bounded native coverage; Wayland compositor sizing, non-normal states, DPI changes, other constraints, native macOS behavior, DWM backdrop and system menu remain open. See [initial window-size evidence](window-initial-size.md).
 - `System.Windows.ColorConvertedBitmapExtension` (4): Still open: siteoforigin/other image schemes, ftp, compiled XAML, strict Native AOT (TLS configs unverified)
 - `System.Windows.DragDrop` (8): Not implemented: lazy IStream, ISerializable, unsupported types, Color/BinaryFormatter, JSON as object, SetData forwarding, media
 - `System.Windows.SystemParameters` (2): KDE DesktopIcons approximates SM_CXICON; frame/scroll/caption metrics stay constant (ambiguous: no desktop source)

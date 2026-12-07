@@ -23,6 +23,9 @@ public partial class Window : ContentControl
     /// <summary>The latest native client size used for presentation-root layout.</summary>
     private Size? _clientLayoutSize;
 
+    /// <summary>The outer dimensions paired with the latest native client layout.</summary>
+    private Size? _nativeOuterLayoutSize;
+
     /// <summary>Tracks whether a newer client layout is waiting to be applied.</summary>
     private bool _clientLayoutPending;
 
@@ -168,42 +171,7 @@ public partial class Window : ContentControl
     public void SetClientSize(Size size)
     {
         VerifyAccess();
-        if (size.IsEmpty || !double.IsFinite(size.Width) || !double.IsFinite(size.Height))
-        {
-            throw new ArgumentOutOfRangeException(nameof(size));
-        }
-
-        if (IsSizeToContentEcho(size))
-        {
-            return;
-        }
-
-        if (_updatingClientLayout && _clientLayoutSize is { } current && current.Equals(size))
-        {
-            return;
-        }
-
-        _clientLayoutSize = size;
-        _clientLayoutPending = true;
-        if (_updatingClientLayout)
-        {
-            return;
-        }
-
-        _updatingClientLayout = true;
-        try
-        {
-            DrainClientLayouts();
-        }
-        catch
-        {
-            InvalidateMeasure();
-            throw;
-        }
-        finally
-        {
-            _updatingClientLayout = false;
-        }
+        SetClientSizeCore(size, GetNativeOuterLayoutSize());
     }
 
     /// <summary>Performs the pump host operation.</summary>
@@ -327,6 +295,12 @@ public partial class Window : ContentControl
     /// <returns>Whether ownership can be assigned.</returns>
     private static bool CanUseOwner(Window? owner) => owner?.IsVisible != false || GetOwnerWindowHandle(owner) != IntPtr.Zero;
 
+    /// <summary>Checks that a reported layout size is finite and not empty.</summary>
+    /// <param name="size">The reported size.</param>
+    /// <returns>Whether the size is valid.</returns>
+    private static bool IsFiniteLayoutSize(Size size) =>
+        !size.IsEmpty && double.IsFinite(size.Width) && double.IsFinite(size.Height);
+
     /// <summary>Attempts one cleanup operation while preserving the first failure.</summary>
     /// <param name="cleanup">The independent cleanup operation.</param>
     /// <param name="failure">The first captured failure, when any.</param>
@@ -340,6 +314,21 @@ public partial class Window : ContentControl
         {
             failure ??= System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
         }
+    }
+
+    /// <summary>Reads normal outer dimensions when the host can report them.</summary>
+    /// <returns>The native outer size, or null when unavailable.</returns>
+    private Size? GetNativeOuterLayoutSize()
+    {
+        if (WindowState != WindowState.Normal || RPF.Presentation.PopupPresentationRuntime.TryGetPopupBounds(this, out _) ||
+            _host is not RPF.Presentation.IWindowPlacementHost placement ||
+            !placement.TryGetNativeBounds(out var bounds) || bounds.IsEmpty)
+        {
+            return null;
+        }
+
+        var size = new Size(bounds.Width, bounds.Height);
+        return IsFiniteLayoutSize(size) ? size : null;
     }
 
     /// <summary>Forwards application dimension changes to the native host.</summary>
@@ -550,13 +539,82 @@ public partial class Window : ContentControl
         _owner = null;
     }
 
+    /// <summary>Queues the latest client layout with its corresponding outer dimensions.</summary>
+    /// <param name="size">The client area.</param>
+    /// <param name="outerSize">The native outer dimensions when available.</param>
+    private void SetClientSizeCore(Size size, Size? outerSize)
+    {
+        if (!IsFiniteLayoutSize(size) || (outerSize is { } outer && !IsFiniteLayoutSize(outer)))
+        {
+            throw new ArgumentOutOfRangeException(nameof(size));
+        }
+
+        if (ShouldIgnoreClientLayout(size, outerSize))
+        {
+            return;
+        }
+
+        _clientLayoutSize = size;
+        _nativeOuterLayoutSize = outerSize;
+        _clientLayoutPending = true;
+        if (_updatingClientLayout)
+        {
+            return;
+        }
+
+        _updatingClientLayout = true;
+        try
+        {
+            DrainClientLayouts();
+        }
+        catch
+        {
+            InvalidateMeasure();
+            throw;
+        }
+        finally
+        {
+            _updatingClientLayout = false;
+        }
+    }
+
+    /// <summary>Checks whether a native layout repeats the current or requested geometry.</summary>
+    /// <param name="size">The reported client area.</param>
+    /// <param name="outerSize">The reported outer size, when available.</param>
+    /// <returns>Whether no layout update is required.</returns>
+    private bool ShouldIgnoreClientLayout(Size size, Size? outerSize)
+    {
+        var sameOuter = _nativeOuterLayoutSize == outerSize;
+        return (!IsInitialContentGeometry(size, outerSize) && IsSizeToContentEcho(size) && sameOuter) ||
+            (_updatingClientLayout && _clientLayoutSize == size && sameOuter);
+    }
+
+    /// <summary>Recognizes the first framed client report for a one-axis content request.</summary>
+    /// <param name="size">The reported client size.</param>
+    /// <param name="outerSize">The reported outer size.</param>
+    /// <returns>Whether only the fixed axis acquired a native frame.</returns>
+    private bool IsInitialContentGeometry(Size size, Size? outerSize)
+    {
+        if (_nativeOuterLayoutSize is not null || outerSize is not { } outer || _sizeToContentRequested is not { } requested)
+        {
+            return false;
+        }
+
+        return SizeToContent switch
+        {
+            SizeToContent.Width => Math.Abs(size.Width - requested.Width) < NativeSizeTolerance && Math.Abs(outer.Height - Height) < NativeSizeTolerance,
+            SizeToContent.Height => Math.Abs(size.Height - requested.Height) < NativeSizeTolerance && Math.Abs(outer.Width - Width) < NativeSizeTolerance,
+            _ => false,
+        };
+    }
+
     /// <summary>Applies the latest client request after any reentrant property or layout callbacks.</summary>
     private void DrainClientLayouts()
     {
         while (_clientLayoutPending && !_closed)
         {
             _clientLayoutPending = false;
-            var requested = _clientLayoutSize!.Value;
+            var requested = _nativeOuterLayoutSize ?? _clientLayoutSize!.Value;
             InvalidateMeasure();
             SetClientDimension(WidthProperty, requested.Width);
             if (_clientLayoutPending)

@@ -120,3 +120,124 @@ they also included setup, font loading and rendering. Sampled bytes are
 statistical weights, not exact per-operation allocations. Changed-code
 measurements and phase-separated allocation attribution are still required
 before making a keep-or-revert performance decision.
+
+The first candidate correction was measured with the same settings and machine:
+
+| Explicit dimensions | SizeToContent | .NET 10 candidate | .NET 11 candidate |
+|---|---|---:|---:|
+| No | Manual | 899.3 ± 29.48 | 804.4 ± 39.46 |
+| No | Width | 397.7 ± 26.04 | 430.6 ± 28.89 |
+| No | Height | 389.2 ± 26.84 | 431.0 ± 32.81 |
+| No | WidthAndHeight | 415.0 ± 27.27 | 373.1 ± 31.12 |
+| Yes | Manual | 790.4 ± 28.39 | 709.2 ± 35.22 |
+| Yes | Width | 517.5 ± 46.50 | 486.5 ± 55.05 |
+| Yes | Height | 491.6 ± 69.60 | 544.6 ± 84.25 |
+| Yes | WidthAndHeight | 400.1 ± 22.93 | 383.7 ± 26.72 |
+
+The .NET 10 explicit/manual and explicit/width intervals do not overlap their
+baselines; on .NET 11 automatic/height, explicit/width and explicit/height do
+not overlap.
+This indicates potential regressions in this workload, though its warnings,
+in-process execution and the different client layout sizes limit attribution.
+The other intervals overlap. This first candidate was subsequently revised.
+
+The corresponding candidate `GcVerbose` traces recorded 574 and 569
+allocation samples on .NET 10 and 11, with no reported lost events, versus
+516 and 511 baseline samples. Sampled dispatcher event-removal arrays were
+approximately 10.2 MB and 10.7 MB in the candidate, versus approximately
+5.3 MB on each baseline. These sampling weights include setup, font work and
+rendering; they do not establish exact bytes per window or the cause of the
+timing difference. Candidate sampled-thread-time for `Window.Show` was
+46.74% inclusive / 0% self on .NET 10 and 55.36% / 0% on .NET 11.
+The `.NET 10` sample was again dominated by GC waiting (22.90% self).
+
+The workload closes each window but does not pump the dispatcher between
+operations. Closing can queue deferred unload work and shutdown handlers until
+the dispatcher runs; accumulation may explain some of the changing iteration
+times and event-removal samples. A balanced dispatcher-pumping workload and a
+fresh unchanged-code comparison were needed before attributing the observed
+differences to the sizing change.
+
+### Dispatcher-pumped comparison
+
+The workload was then changed to pump through application-idle priority after
+each close. The unchanged build used an isolated checkout of `eab8d0c32`
+with the same existing unrelated source and build-file edits as the candidate;
+both used the same benchmark source. Windows x64 in-process runs used six
+warmups and 20 iterations of 250 ms. Means and 99.9% error bounds in
+microseconds per operation:
+
+The candidate measurements precede the later correction that distinguishes an
+initial framed report from a genuine one-axis user resize. That final change
+requires another timed and traced comparison.
+
+| Explicit | SizeToContent | .NET 10 baseline | .NET 10 changed | .NET 11 baseline | .NET 11 changed |
+|---|---|---:|---:|---:|---:|
+| No | Manual | 768.3 ± 16.74 | 791.6 ± 14.41 | 827.3 ± 27.21 | 776.7 ± 23.99 |
+| No | Width | 245.0 ± 11.00 | 267.0 ± 10.68 | 234.4 ± 10.90 | 273.9 ± 7.88 |
+| No | Height | 237.8 ± 9.44 | 268.1 ± 15.08 | 236.8 ± 9.48 | 259.9 ± 8.76 |
+| No | WidthAndHeight | 246.9 ± 11.41 | 248.2 ± 6.78 | 229.3 ± 9.46 | 236.1 ± 9.30 |
+| Yes | Manual | 670.5 ± 9.47 | 660.7 ± 11.57 | 660.8 ± 18.82 | 589.0 ± 12.52 |
+| Yes | Width | 264.0 ± 21.47 | 281.4 ± 12.63 | 259.6 ± 8.66 | 267.1 ± 14.45 |
+| Yes | Height | 250.6 ± 11.51 | 279.8 ± 11.52 | 235.4 ± 7.27 | 264.0 ± 11.53 |
+| Yes | WidthAndHeight | 235.5 ± 12.09 | 240.1 ± 10.62 | 223.1 ± 10.32 | 218.4 ± 7.94 |
+
+Several intervals do not overlap, including slower single-axis content-sizing
+cases and a faster .NET 11 explicit/manual case. Other intervals overlap.
+Because the corrected implementation lays out a different client size, these
+measurements do not isolate overhead; they also use a fake backend and several
+distributions are multimodal. No general speedup or regression is established.
+
+Separate 1,000-operation `GcVerbose` traces, including setup and rendering,
+recorded 470/475 allocation samples on .NET 10 and 465/469 on .NET 11
+(baseline/changed), with no reported lost events. Sampled
+`ValuePublicationPhase` weights were approximately 3.94/5.97 MB on .NET 10
+and 4.48/4.79 MB on .NET 11, attributed to
+`DependencyObject.BeginValuePublication`. These weights are statistical,
+not exact bytes per operation, and the additional property and layout work
+has not been separated from setup. Dispatcher event-removal arrays did not
+appear among the largest sampled sites in the pumped baseline.
+
+Sampled-thread-time `Window.Show` self/inclusive proportions were
+0%/44.47% baseline and 0%/44.40% changed on .NET 10, and 0%/52.51% and
+0%/48.57% on .NET 11. These are not isolated CPU costs. The implementation
+still performs two bounds queries for an applied paired layout; removing one
+without changing public API or breaking reentrant geometry remains unverified.
+
+### Final candidate comparison
+
+After correcting first-report user-resize detection, the same pumped workload
+and settings were rerun on the candidate. The baseline columns remain the
+unchanged checkout above. Results are microseconds per operation with 99.9%
+error bounds:
+
+| Explicit | SizeToContent | .NET 10 baseline | .NET 10 final | .NET 11 baseline | .NET 11 final |
+|---|---|---:|---:|---:|---:|
+| No | Manual | 768.3 ± 16.74 | 958.5 ± 103.70 | 827.3 ± 27.21 | 855.4 ± 57.36 |
+| No | Width | 245.0 ± 11.00 | 265.6 ± 15.18 | 234.4 ± 10.90 | 251.6 ± 9.73 |
+| No | Height | 237.8 ± 9.44 | 277.1 ± 10.07 | 236.8 ± 9.48 | 250.4 ± 10.41 |
+| No | WidthAndHeight | 246.9 ± 11.41 | 261.7 ± 9.04 | 229.3 ± 9.46 | 231.3 ± 14.21 |
+| Yes | Manual | 670.5 ± 9.47 | 687.9 ± 31.21 | 660.8 ± 18.82 | 688.8 ± 36.83 |
+| Yes | Width | 264.0 ± 21.47 | 277.1 ± 13.92 | 259.6 ± 8.66 | 263.5 ± 9.06 |
+| Yes | Height | 250.6 ± 11.51 | 281.1 ± 14.39 | 235.4 ± 7.27 | 254.6 ± 11.12 |
+| Yes | WidthAndHeight | 235.5 ± 12.09 | 249.5 ± 12.58 | 223.1 ± 10.32 | 225.1 ± 3.65 |
+
+On .NET 10 the automatic/manual and both height-only cases have
+non-overlapping intervals with the final measurement higher. The .NET 11
+intervals overlap; the remaining .NET 10 intervals overlap. The automatic/manual
+final result was particularly variable. The operation does different layout
+work after the correctness change, and the fake backend excludes native
+window costs, so attribution remains unresolved.
+
+Final `GcVerbose` traces of 1,000 explicit/manual operations recorded 475 and
+469 samples on .NET 10 and 11, respectively, with no reported lost events.
+`ValuePublicationPhase` at `DependencyObject.BeginValuePublication`
+accounted for about 5.54 MB and 5.44 MB of sampled weight; the baseline was
+3.94 MB and 4.48 MB. These are statistical weights including setup and
+rendering, not exact per-operation allocations. The changed layout requires
+publishing native outer dimensions and arranging the client area separately;
+avoiding the observed publication work without changing that behavior has not
+been demonstrated. Final `Window.Show` sampled-thread-time self/inclusive
+proportions were 0%/46.74% on .NET 10 and 0%/42.56% on .NET 11, versus
+0%/44.47% and 0%/52.51% in the baseline. These proportions include waits and
+are not isolated CPU times.

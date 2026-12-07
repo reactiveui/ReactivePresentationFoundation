@@ -151,6 +151,22 @@ public sealed class WindowPlacementTests
         await Assert.That(mode).IsEqualTo(SizeToContent.Manual);
     }
 
+    /// <summary>Verifies the first report still recognizes a user resize of a content-sized axis.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task FirstUserResizeTurnsOneAxisSizeToContentOff()
+    {
+        var mode = await OnUiThread(static host =>
+        {
+            var window = new Window { SizeToContent = SizeToContent.Width, Height = FixedHeight, Content = new Border { Width = ContentWidth, Height = ContentHeight } };
+            window.Show();
+            host.Bounds = new(0, 0, UserWidth, FixedHeight);
+            window.SetClientSize(new(UserWidth, ContentHeight));
+            return window.SizeToContent;
+        });
+        await Assert.That(mode).IsEqualTo(SizeToContent.Manual);
+    }
+
     /// <summary>Verifies the native window reporting the requested size, or its rounding, does not count as a resize by the user.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

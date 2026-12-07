@@ -136,6 +136,9 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
     /// <summary>Records whether the native client has supplied an initial layout slot.</summary>
     private bool _hasClientLayout;
 
+    /// <summary>The most recent client and outer dimensions applied together.</summary>
+    private (Size Client, Size Outer)? _pairedLayoutSize;
+
     /// <summary>The last size constraints sent to this native window.</summary>
     private (double MinWidth, double MinHeight, double MaxWidth, double MaxHeight)? _nativeSizeConstraints;
 
@@ -422,6 +425,7 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
         }
 
         _hasClientLayout = false;
+        _pairedLayoutSize = null;
         IsOpen = true;
         SynchronizeSizeConstraints();
         RegisterDragDrop();
@@ -627,6 +631,7 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
         _prepared = true;
         IsOpen = true;
         SynchronizeSizeConstraints();
+        ApplyInitialOuterSize();
         SynchronizeInputSuppression();
         SynchronizeSystemGestureSource();
     }
@@ -863,6 +868,13 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
         VisualTreeHelper.SetRootDpi(_window, new(_scale, _scale));
 
         var size = ResolveClientSize(status, geometry.ClientWidth, geometry.ClientHeight, state.Width, state.Height, _scale);
+        if (TryApplyNativeClientSize(size))
+        {
+            _hasClientLayout = true;
+            return;
+        }
+
+        _pairedLayoutSize = null;
         if (!_hasClientLayout)
         {
             _window.SetClientSize(size);
@@ -871,6 +883,54 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
         }
 
         _ = ApplyClientSize(_window, size);
+    }
+
+    /// <summary>Applies client geometry with a native outer size when the normal bounds are available.</summary>
+    /// <param name="size">The logical client size.</param>
+    /// <returns>Whether paired geometry was available.</returns>
+    private bool TryApplyNativeClientSize(Size size)
+    {
+        if (!TryGetNormalOuterSize(out var outerSize))
+        {
+            return false;
+        }
+
+        if (NeedsPairedClientLayout(size, outerSize))
+        {
+            _window.SetClientSize(size);
+            _pairedLayoutSize = (size, outerSize);
+        }
+
+        return true;
+    }
+
+    /// <summary>Checks whether paired geometry or the client layout needs updating.</summary>
+    /// <param name="client">The current client dimensions.</param>
+    /// <param name="outer">The current outer dimensions.</param>
+    /// <returns>Whether layout must be applied.</returns>
+    private bool NeedsPairedClientLayout(Size client, Size outer) =>
+        !_hasClientLayout || _pairedLayoutSize != (client, outer) ||
+        !_window.IsMeasureValid || !_window.IsArrangeValid ||
+        Math.Abs(_window.RenderSize.Width - client.Width) > ClientGeometryTolerance ||
+        Math.Abs(_window.RenderSize.Height - client.Height) > ClientGeometryTolerance;
+
+    /// <summary>Reads normal outer dimensions when the backend reports them.</summary>
+    /// <param name="size">The resulting outer dimensions.</param>
+    /// <returns>Whether a usable size was reported.</returns>
+    private bool TryGetNormalOuterSize(out Size size)
+    {
+        size = default;
+        if (_window.WindowState != WindowState.Normal ||
+            PopupPresentationRuntime.TryGetPopupBounds(_window, out _) ||
+            _backend is not INativeWindowPlacementBackend placement ||
+            !placement.TryGetBounds(_handle, out var bounds) ||
+            !double.IsFinite(bounds.Width) || !double.IsFinite(bounds.Height) || bounds.Width < 0 || bounds.Height < 0)
+        {
+            return false;
+        }
+
+        size = new(bounds.Width, bounds.Height);
+        return true;
     }
 
     /// <summary>Updates input admission when the managed window changes its enabled state.</summary>

@@ -258,10 +258,31 @@ public partial class Window
         _sizeToContentPrevious = size;
         _sizeToContentRequested = content;
         _clientLayoutSize = content;
-        SetClientDimension(WidthProperty, content.Width);
-        SetClientDimension(HeightProperty, content.Height);
+        var published = GetContentOuterSize(content, size, toWidth, toHeight);
+        SetClientDimension(WidthProperty, published.Width);
+        SetClientDimension(HeightProperty, published.Height);
         (_host as IWindowPlacementHost)?.RequestNativeClientSize(toWidth ? content.Width : double.NaN, toHeight ? content.Height : double.NaN);
         return content;
+    }
+
+    /// <summary>Builds outer dimensions for a content-sized client area.</summary>
+    /// <param name="content">The desired client size.</param>
+    /// <param name="size">The current client size.</param>
+    /// <param name="toWidth">Whether width follows content.</param>
+    /// <param name="toHeight">Whether height follows content.</param>
+    /// <returns>The dimensions to publish.</returns>
+    private Size GetContentOuterSize(Size content, Size size, bool toWidth, bool toHeight)
+    {
+        if (_nativeOuterLayoutSize is not { } bounds)
+        {
+            return content;
+        }
+
+        var published = new Size(
+            toWidth ? content.Width + Math.Max(0, bounds.Width - size.Width) : bounds.Width,
+            toHeight ? content.Height + Math.Max(0, bounds.Height - size.Height) : bounds.Height);
+        _nativeOuterLayoutSize = published;
+        return published;
     }
 
     /// <summary>Limits the desired size by the minimum and maximum of the window on the axes that follow the content.</summary>
@@ -270,9 +291,18 @@ public partial class Window
     /// <param name="toWidth">Whether the width follows the content.</param>
     /// <param name="toHeight">Whether the height follows the content.</param>
     /// <returns>The client size.</returns>
-    private Size LimitToContent(Size desired, Size size, bool toWidth, bool toHeight) => new(
-        toWidth ? Math.Clamp(desired.Width, MinWidth, Math.Max(MinWidth, MaxWidth)) : size.Width,
-        toHeight ? Math.Clamp(desired.Height, MinHeight, Math.Max(MinHeight, MaxHeight)) : size.Height);
+    private Size LimitToContent(Size desired, Size size, bool toWidth, bool toHeight)
+    {
+        var frameWidth = _nativeOuterLayoutSize is { } outer ? Math.Max(0, outer.Width - size.Width) : 0;
+        var frameHeight = _nativeOuterLayoutSize is { } bounds ? Math.Max(0, bounds.Height - size.Height) : 0;
+        var minimumWidth = Math.Max(0, MinWidth - frameWidth);
+        var minimumHeight = Math.Max(0, MinHeight - frameHeight);
+        var maximumWidth = Math.Max(minimumWidth, MaxWidth - frameWidth);
+        var maximumHeight = Math.Max(minimumHeight, MaxHeight - frameHeight);
+        return new(
+            toWidth ? Math.Clamp(desired.Width, minimumWidth, maximumWidth) : size.Width,
+            toHeight ? Math.Clamp(desired.Height, minimumHeight, maximumHeight) : size.Height);
+    }
 
     /// <summary>Measures the window with no limit on the axes that follow the content.</summary>
     /// <param name="size">The current client size.</param>

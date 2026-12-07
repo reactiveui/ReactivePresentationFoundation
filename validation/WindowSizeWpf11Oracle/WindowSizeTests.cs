@@ -240,6 +240,30 @@ public partial class WindowSizeTests
         await Assert.That(shown.ClientHeight).IsEqualTo(ContentHeight).Within(1);
         await Assert.That(shown.OuterWidth).IsGreaterThan(shown.ClientWidth);
         await Assert.That(shown.OuterHeight).IsGreaterThan(shown.ClientHeight);
+        await Assert.That(shown.Width).IsEqualTo(shown.OuterWidth).Within(1);
+        await Assert.That(shown.Height).IsEqualTo(shown.OuterHeight).Within(1);
+    }
+
+    /// <summary>Checks that a content-sized minimum applies to the outer width.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task SizeToContentMinimumConstrainsOuterWidth()
+    {
+        var window = new Window { SizeToContent = SizeToContent.WidthAndHeight, MinWidth = MinimumWidth, ShowInTaskbar = false, Content = new Border { Width = ContentWidth, Height = ContentHeight } };
+        Observation shown;
+        try
+        {
+            window.Show();
+            shown = Observe(window, new WindowInteropHelper(window).Handle);
+        }
+        finally
+        {
+            window.Close();
+        }
+
+        await Assert.That(shown.OuterWidth).IsEqualTo(MinimumWidth).Within(1);
+        await Assert.That(shown.ClientWidth).IsLessThan(shown.OuterWidth);
+        await Assert.That(shown.Width).IsEqualTo(shown.OuterWidth).Within(1);
     }
 
     /// <summary>Reads the managed dimensions and native rectangles.</summary>

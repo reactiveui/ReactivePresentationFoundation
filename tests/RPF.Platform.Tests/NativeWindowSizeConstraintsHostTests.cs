@@ -76,6 +76,20 @@ public sealed class NativeWindowSizeConstraintsHostTests
         await Assert.That(backend.Polls).IsEqualTo(0);
     }
 
+    /// <summary>A backend without outer placement support keeps its own initial geometry.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task InitialSizeDoesNotOverrideBackendWithoutOuterBounds()
+    {
+        const double width = 420;
+        const double height = 300;
+        var window = new Window { Width = width, Height = height };
+        var backend = new ConstraintBackend();
+        using var host = new PlatformWpfWindow(window, backend);
+        host.PrepareHidden();
+        await Assert.That(backend.ResizeRequests).IsEqualTo(0);
+    }
+
     /// <summary>Records constraints and ordering without opening a native window.</summary>
     private sealed class ConstraintBackend : InertWindowBackend, INativeWindowBackend, IHiddenNativeWindowBackend, INativeWindowSizeConstraintsBackend, INativeWindowResizeBackend
     {
@@ -105,6 +119,9 @@ public sealed class NativeWindowSizeConstraintsHostTests
 
         /// <summary>Gets the requested height.</summary>
         internal double RequestedHeight { get; private set; }
+
+        /// <summary>Gets the number of explicit native resize requests.</summary>
+        internal int ResizeRequests { get; private set; }
 
         /// <inheritdoc />
         public ulong CreateHidden(ReadOnlySpan<byte> title, uint width, uint height)
@@ -136,6 +153,7 @@ public sealed class NativeWindowSizeConstraintsHostTests
         /// <inheritdoc />
         public void SetRequestedSize(ulong handle, double width, double height)
         {
+            ResizeRequests++;
             RequestedWidth = width;
             RequestedHeight = height;
         }
