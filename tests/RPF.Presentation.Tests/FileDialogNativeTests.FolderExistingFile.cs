@@ -1,0 +1,60 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.IO;
+
+namespace RPF.Presentation.Tests;
+
+/// <summary>Exercises real GTK chooser windows on an isolated Linux display.</summary>
+public sealed partial class FileDialogNativeTests
+{
+    /// <summary>Existing files are rejected while existing folders are accepted for both validation settings.</summary>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public async Task NativeFolderInitialExistingFileIsRejected()
+    {
+        if (!OperatingSystem.IsLinux() || Environment.GetEnvironmentVariable("RPF_FILE_DIALOG_NATIVE_TESTS") != "1")
+        {
+            Skip.Test("Run on an isolated Linux display with RPF_FILE_DIALOG_NATIVE_TESTS=1.");
+            return;
+        }
+
+        var data = Environment.GetEnvironmentVariable(DataHomeVariable);
+        var state = Environment.GetEnvironmentVariable("XDG_STATE_HOME");
+        if (!IsIsolatedRecentDirectory(data, Path.GetTempPath()) || !GlibUsesRecentDirectory(data!) ||
+            !IsIsolatedRecentDirectory(state, Path.GetTempPath()) || string.Equals(data, state, StringComparison.Ordinal))
+        {
+            Skip.Test("Set XDG_DATA_HOME and XDG_STATE_HOME to separate fresh, empty rpf-dialog-test-* temporary directories.");
+            return;
+        }
+
+        var root = Directory.CreateTempSubdirectory("rpf-folder-existing-file-");
+        try
+        {
+            var file = Path.Combine(root.FullName, "existing-file.txt");
+            await File.WriteAllTextAsync(file, "folder chooser fixture");
+            var directory = Directory.CreateDirectory(Path.Combine(root.FullName, "existing-folder")).FullName;
+            foreach (var validateNames in new[] { true, false })
+            {
+                var rejected = ExerciseFolderEnvironment(root.FullName, file, validateNames, multiselect: false, initialHint: true);
+                await Assert.That(rejected.Submitted).IsTrue();
+                await Assert.That(rejected.ValidationMessage).IsTrue();
+                await Assert.That(rejected.Result).IsFalse();
+                await Assert.That(rejected.Events).IsEqualTo(0);
+                await Assert.That(rejected.Names).IsEquivalentTo(new[] { file });
+
+                var accepted = ExerciseFolderEnvironment(root.FullName, directory, validateNames, multiselect: false, initialHint: true);
+                await Assert.That(accepted.Submitted).IsTrue();
+                await Assert.That(accepted.ValidationMessage).IsFalse();
+                await Assert.That(accepted.Result).IsTrue();
+                await Assert.That(accepted.Events).IsEqualTo(1);
+                await Assert.That(accepted.EventNames).IsEquivalentTo(new[] { directory });
+                await Assert.That(accepted.Names).IsEquivalentTo(new[] { directory });
+            }
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+}
