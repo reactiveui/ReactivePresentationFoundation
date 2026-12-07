@@ -34,6 +34,12 @@ public partial class WindowSizeTests
     /// <summary>The major version of the genuine WPF runtime.</summary>
     private const int RuntimeMajorVersion = 11;
 
+    /// <summary>The minimum width used by the constraint test.</summary>
+    private const double MinimumWidth = 500;
+
+    /// <summary>The maximum height used by the constraint test.</summary>
+    private const double MaximumHeight = 500;
+
     /// <summary>Confirms the fixture uses WPF 11 on an STA thread.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -98,6 +104,94 @@ public partial class WindowSizeTests
         await Assert.That(shown.Height).IsEqualTo(InitialHeight).Within(1);
         await Assert.That(shown.ClientWidth).IsLessThan(shown.OuterWidth);
         await Assert.That(shown.ClientHeight).IsLessThan(shown.OuterHeight);
+    }
+
+    /// <summary>Checks the direct show path without preparing a handle first.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DirectShowUsesExplicitOuterDimensions()
+    {
+        var window = new Window { Width = InitialWidth, Height = InitialHeight, ShowInTaskbar = false };
+        Observation shown;
+        try
+        {
+            window.Show();
+            shown = Observe(window, new WindowInteropHelper(window).Handle);
+        }
+        finally
+        {
+            window.Close();
+        }
+
+        await Assert.That(shown.OuterWidth).IsEqualTo(InitialWidth).Within(1);
+        await Assert.That(shown.OuterHeight).IsEqualTo(InitialHeight).Within(1);
+        await Assert.That(shown.Width).IsEqualTo(InitialWidth).Within(1);
+        await Assert.That(shown.Height).IsEqualTo(InitialHeight).Within(1);
+    }
+
+    /// <summary>Checks an explicitly requested width when height is unset.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DirectShowKeepsAnExplicitWidthWithUnsetHeight()
+    {
+        var window = new Window { Width = InitialWidth, ShowInTaskbar = false };
+        Observation shown;
+        try
+        {
+            window.Show();
+            shown = Observe(window, new WindowInteropHelper(window).Handle);
+        }
+        finally
+        {
+            window.Close();
+        }
+
+        await Assert.That(shown.OuterWidth).IsEqualTo(InitialWidth).Within(1);
+        await Assert.That(shown.OuterHeight).IsGreaterThan(0);
+        await Assert.That(shown.Width).IsEqualTo(InitialWidth).Within(1);
+    }
+
+    /// <summary>Checks an explicitly requested height when width is unset.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DirectShowKeepsAnExplicitHeightWithUnsetWidth()
+    {
+        var window = new Window { Height = InitialHeight, ShowInTaskbar = false };
+        Observation shown;
+        try
+        {
+            window.Show();
+            shown = Observe(window, new WindowInteropHelper(window).Handle);
+        }
+        finally
+        {
+            window.Close();
+        }
+
+        await Assert.That(shown.OuterWidth).IsGreaterThan(0);
+        await Assert.That(shown.OuterHeight).IsEqualTo(InitialHeight).Within(1);
+        await Assert.That(shown.Height).IsEqualTo(InitialHeight).Within(1);
+    }
+
+    /// <summary>Checks that minimum and maximum constraints apply to the outer bounds.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DirectShowClampsOuterDimensionsToConstraints()
+    {
+        var window = new Window { Width = ContentWidth, Height = InitialHeight, MinWidth = MinimumWidth, MaxHeight = MaximumHeight, ShowInTaskbar = false };
+        Observation shown;
+        try
+        {
+            window.Show();
+            shown = Observe(window, new WindowInteropHelper(window).Handle);
+        }
+        finally
+        {
+            window.Close();
+        }
+
+        await Assert.That(shown.OuterWidth).IsEqualTo(MinimumWidth).Within(1);
+        await Assert.That(shown.OuterHeight).IsEqualTo(MaximumHeight).Within(1);
     }
 
     /// <summary>Checks a width change on a shown window.</summary>
