@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Globalization;
 using System.Windows.Shell;
 
 namespace RPF.Platform.Tests;
@@ -87,7 +88,7 @@ internal sealed class PlacementWindowBackend : INativeWindowBackend, IHiddenNati
     /// <inheritdoc />
     public void SetPosition(ulong handle, double left, double top)
     {
-        Log.Add(FormattableString.Invariant($"position {left},{top}"));
+        Log.Add(string.Create(CultureInfo.InvariantCulture, $"position {left},{top}"));
         Bounds[handle] = Bounds.GetValueOrDefault(handle, DefaultBounds) with { Left = left, Top = top };
     }
 
@@ -116,7 +117,7 @@ internal sealed class PlacementWindowBackend : INativeWindowBackend, IHiddenNati
     public bool SetIcon(ulong handle, int width, int height, byte[]? bgra)
     {
         LastIcon = bgra;
-        Log.Add(bgra is null ? "icon default" : FormattableString.Invariant($"icon {width}x{height}"));
+        Log.Add(bgra is null ? "icon default" : string.Create(CultureInfo.InvariantCulture, $"icon {width}x{height}"));
         return true;
     }
 
