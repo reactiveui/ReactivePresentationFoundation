@@ -473,6 +473,7 @@ public sealed class Aero2DatePickerThemeTests
     [Test]
     public async Task PickerAndTextBoxDrawTheirBorders()
     {
+        const int DrawingCount = 2;
         var picker = Aero2ButtonThemeTests.Host(new DatePicker { Background = Brushes.White });
         var border = (Border)VisualTreeHelper.GetChild(picker, 0);
         var text = Aero2ButtonThemeTests.Part<DatePickerTextBox>(picker, TextBoxName);
@@ -481,12 +482,16 @@ public sealed class Aero2DatePickerThemeTests
         picker.RenderDrawing(own);
         using var outline = new DrawingRecorder();
         border.RenderDrawing(outline);
-        var command = (RectangleDrawCommand)outline.Commands[0];
+        var stroke = (GeometryDrawCommand)outline.Commands[0];
+        var fill = (GeometryDrawCommand)outline.Commands[1];
         var textBorder = Aero2ButtonThemeTests.Part<Border>(text, BorderName);
         var texts = Aero2ButtonThemeTests.Record(textBorder);
         await Assert.That(own.Commands.Count).IsEqualTo(0);
-        await Assert.That(command.Brush).IsSameReferenceAs(Brushes.White);
-        await Assert.That(command.Pen!.Brush).IsSameReferenceAs(picker.BorderBrush);
+        await Assert.That(outline.Commands.Count).IsEqualTo(DrawingCount);
+        await Assert.That(fill.Brush).IsSameReferenceAs(Brushes.White);
+        await Assert.That(stroke.Brush).IsSameReferenceAs(picker.BorderBrush);
+        await Assert.That(stroke.Pen).IsNull();
+        await Assert.That(fill.Pen).IsNull();
         await Assert.That(texts.Background).IsEqualTo(Aero2ButtonThemeTests.ColorOf(SystemColors.WindowBrush));
     }
 

@@ -241,13 +241,14 @@ public sealed class Aero2ScrollBarThemeTests
     [Test]
     public async Task ScrollBarRendersItsTemplate()
     {
+        const double HalfBorder = 0.5;
         var scrollBar = Host(new ScrollBar { Maximum = Maximum, ViewportSize = Maximum });
         using var own = new DrawingRecorder();
         scrollBar.RenderDrawing(own);
         var face = Aero2ButtonThemeTests.Record((Border)VisualTreeHelper.GetChild(Part<RepeatButton>(scrollBar, LineUpName), 0));
 
         await Assert.That(own.Commands.Count).IsEqualTo(0);
-        await Assert.That(face).IsEqualTo((StaticBackground, StaticBackground, 1.0, new Rect(0, 0, SystemBar, SystemBar)));
+        await Assert.That(face).IsEqualTo((StaticBackground, StaticBackground, 1.0, new Rect(HalfBorder, HalfBorder, SystemBar - 1, SystemBar - 1)));
     }
 
     /// <summary>Puts a scroll bar in a panel, which activates its theme template, and lays it out at its length.</summary>

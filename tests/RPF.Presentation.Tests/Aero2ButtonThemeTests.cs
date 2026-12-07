@@ -201,6 +201,7 @@ public sealed class Aero2ButtonThemeTests
     [Test]
     public async Task ButtonRendersTheBorderOfItsTemplate()
     {
+        const double HalfBorder = 0.5;
         var button = Host(new Button { Content = CreateContent() });
         var border = Part<Border>(button, BorderName);
         using var own = new DrawingRecorder();
@@ -209,8 +210,9 @@ public sealed class Aero2ButtonThemeTests
         button.DispatchPointerMoved(new(1, 1));
         var hover = Record(border);
         await Assert.That(own.Commands.Count).IsEqualTo(0);
-        await Assert.That(normal).IsEqualTo((StaticBackground, StaticBorder, 1.0, new Rect(0, 0, ArrangeSize, ArrangeSize)));
-        await Assert.That(hover).IsEqualTo((MouseOverBackground, MouseOverBorder, 1.0, new Rect(0, 0, ArrangeSize, ArrangeSize)));
+        var strokeBounds = new Rect(HalfBorder, HalfBorder, ArrangeSize - 1, ArrangeSize - 1);
+        await Assert.That(normal).IsEqualTo((StaticBackground, StaticBorder, 1.0, strokeBounds));
+        await Assert.That(hover).IsEqualTo((MouseOverBackground, MouseOverBorder, 1.0, strokeBounds));
     }
 
     /// <summary>The focus visual style of the system and the button focus visual of the theme draw a dotted rectangle.</summary>

@@ -643,6 +643,7 @@ public sealed class Aero2CalendarThemeTests
     [Test]
     public async Task ItemAndDayDrawTheirParts()
     {
+        const int DrawingCount = 2;
         var calendar = Aero2ButtonThemeTests.Host(new Calendar { DisplayDate = Display });
         var item = Item(calendar);
         var outer = (Border)VisualTreeHelper.GetChild(VisualTreeHelper.GetChild(item, 0), 0);
@@ -650,14 +651,18 @@ public sealed class Aero2CalendarThemeTests
         calendar.RenderDrawing(own);
         using var outline = new DrawingRecorder();
         outer.RenderDrawing(outline);
-        var command = (RectangleDrawCommand)outline.Commands[0];
+        var stroke = (GeometryDrawCommand)outline.Commands[0];
+        var fill = (GeometryDrawCommand)outline.Commands[1];
         var day = Day(item, new(2026, 11, 19, 0, 0, 0, DateTimeKind.Unspecified));
         var face = Aero2ButtonThemeTests.Part<Rectangle>(day, SelectedBackgroundName);
         using var selected = new DrawingRecorder();
         face.RenderDrawing(selected);
         await Assert.That(own.Commands.Count).IsEqualTo(0);
-        await Assert.That(command.Brush).IsSameReferenceAs(calendar.Background);
-        await Assert.That(command.Pen!.Brush).IsSameReferenceAs(calendar.BorderBrush);
+        await Assert.That(outline.Commands.Count).IsEqualTo(DrawingCount);
+        await Assert.That(fill.Brush).IsSameReferenceAs(calendar.Background);
+        await Assert.That(stroke.Brush).IsSameReferenceAs(calendar.BorderBrush);
+        await Assert.That(stroke.Pen).IsNull();
+        await Assert.That(fill.Pen).IsNull();
         await Assert.That(selected.Commands.Count).IsGreaterThan(0);
         await Assert.That(Aero2ButtonThemeTests.ColorOf(((GeometryDrawCommand)selected.Commands[0]).Brush)).IsEqualTo("#FFBADDE9");
     }

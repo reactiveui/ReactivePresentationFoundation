@@ -33,6 +33,10 @@ The bitmap component assembly test now checks the initially unloaded case in a f
 
 ## Recent verification progress — 7 December 2026
 
+- Aero2 theme tests now check WPF 11's separate border and background draws,
+  including inset uniform strokes and geometry for gradient borders. The 346
+  Aero2 presentation cases pass on Windows and Fedora 45 with the in-progress
+  package candidate. Other full-suite failures and visual differences remain.
 - The menu-navigation rendering test now releases its own mouse capture in a
   `finally` block. This fixes a Fedora full-suite interaction with a later
   GridSplitter test. With the in-progress guideline candidate and its focused

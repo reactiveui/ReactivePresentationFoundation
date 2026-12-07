@@ -234,6 +234,7 @@ public sealed class Aero2OptionThemeTests
     [Test]
     public async Task RadioButtonRendersTheRoundBorder()
     {
+        const int DrawingCount = 2;
         var radioButton = Aero2ButtonThemeTests.Host(new RadioButton { Content = CreateContent() });
         var border = Aero2ButtonThemeTests.Part<Border>(radioButton, RadioButtonBorderName);
         using var own = new DrawingRecorder();
@@ -243,8 +244,12 @@ public sealed class Aero2OptionThemeTests
         radioButton.DispatchPointerMoved(new(1, 1));
         var hover = Aero2ButtonThemeTests.Record(border);
         var command = (RectangleDrawCommand)normal.Commands[0];
+        var fill = (RectangleDrawCommand)normal.Commands[1];
         await Assert.That(own.Commands.Count).IsEqualTo(0);
-        await Assert.That((Aero2ButtonThemeTests.ColorOf(command.Brush), Aero2ButtonThemeTests.ColorOf(command.Pen?.Brush))).IsEqualTo((StaticBackground, StaticBorder));
+        await Assert.That(normal.Commands.Count).IsEqualTo(DrawingCount);
+        await Assert.That(command.Brush).IsNull();
+        await Assert.That(fill.Pen).IsNull();
+        await Assert.That((Aero2ButtonThemeTests.ColorOf(fill.Brush), Aero2ButtonThemeTests.ColorOf(command.Pen?.Brush))).IsEqualTo((StaticBackground, StaticBorder));
         await Assert.That(command.RadiusX).IsEqualTo(RoundRadius);
         await Assert.That((hover.Background, hover.Pen)).IsEqualTo((MouseOverBackground, MouseOverBorder));
     }

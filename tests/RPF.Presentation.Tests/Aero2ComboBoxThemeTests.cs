@@ -412,14 +412,16 @@ public sealed class Aero2ComboBoxThemeTests
     private static (Brush? Background, string? Border, string? Arrow) Describe(Border root, ShapePath arrow) =>
         (root.Background, Aero2ButtonThemeTests.ColorOf(root.BorderBrush), Aero2ButtonThemeTests.ColorOf(arrow.Fill));
 
-    /// <summary>Records the first rectangle a border draws.</summary>
+    /// <summary>Records the separate background and stroke drawn by a border.</summary>
     /// <param name="border">The border.</param>
-    /// <returns>The command.</returns>
-    private static RectangleDrawCommand Record(Border border)
+    /// <returns>The background brush and border pen.</returns>
+    private static (Brush? Brush, Pen? Pen) Record(Border border)
     {
         using var drawing = new DrawingRecorder();
         border.RenderDrawing(drawing);
-        return (RectangleDrawCommand)drawing.Commands[0];
+        var stroke = (RectangleDrawCommand)drawing.Commands[0];
+        var fill = (RectangleDrawCommand)drawing.Commands[1];
+        return (fill.Brush, stroke.Pen);
     }
 
     /// <summary>Finds a named part of the template of a control.</summary>
