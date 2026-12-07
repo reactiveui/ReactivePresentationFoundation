@@ -10,6 +10,9 @@ Reach full WPF 11.0.0 public API parity in RPF, working on Windows, Linux and ma
 - Pick the next entry from that list and implement it. Do not claim, lock, reserve, or hand off tasks. No coordination files, tokens, leases, or queues are used.
 - When a type is complete (implemented, matches WPF, tests pass), remove its entry and recompute the table totals in the same commit.
 - The "Work status of the remaining entries" section of that file splits the entries into open code work, needs a Windows or macOS host, awaiting verification only, and owner decision. When an entry's state changes, move its name to the matching list and recompute that table in the same commit. The open code work column is the progress figure.
+- Keep the inventory verification progress current when relevant tests or native comparisons change the evidence.
+  Record platforms and passing, failing and skipped coverage. Distinguish uncommitted candidates from committed
+  behavior; do not reduce API totals for tests alone.
 - Other agents may be working in the repo. Read the current file before editing it. Never revert changes you did not make. Stage only the files you changed.
 
 ## Implementation
