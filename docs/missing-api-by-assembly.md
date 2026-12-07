@@ -46,6 +46,8 @@ On 7 December 2026, the member-level inventory compared the current Windows and 
 
 The Cocoa folder-name state rejects an existing regular file supplied as an initial or edited entry, including quoted names, while accepting an existing directory control. Four deterministic state tests passed on Windows and Fedora 45. Windows WPF 11 Shell checks separately rejected an initial existing regular file with an invalid-folder warning and no FolderOk callback for both ValidateNames settings; existing-directory controls were accepted with one callback. On Fedora 45 X11 and headless Weston Wayland, the real GTK chooser also showed a validation message without a callback for initial existing files and accepted directory controls with one callback for both settings. GTK input was driven programmatically; native Cocoa, edited WPF names, physical input and visual parity remain unverified for this case, and broader ValidateNames behavior remains open.
 
+Managed .NET 11 tests now cover an enum converter provider installed before RPF registration and an instance provider installed afterward. Both providers receive typed registration and their converters remain visible on Windows and Fedora 45. This does not establish strict Native AOT enum support; the folder-dialog publish still fails analysis.
+
 ### Open code work (39 entries)
 
 - `Microsoft.Win32.OpenFolderDialog` (15): strict AOT publish fails; GTK setters sync; ValidateNames, recent history, nav tree, Wayland parenting w/o xdg-foreign
