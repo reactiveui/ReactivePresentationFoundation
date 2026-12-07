@@ -44,6 +44,8 @@ IME focus ownership now keeps a newer editor's input state when a composition-co
 
 On 7 December 2026, the member-level inventory compared the current Windows and Fedora `PresentationFramework.dll` builds against the WPF 11.0.0 reference and reported zero differences for the assembly. The former claim that `OpenFolderDialog` had 10 missing members was stale. This comparison does not establish behavioral, native AOT, platform or visual parity.
 
+The Cocoa folder-name state rejects an existing regular file supplied as an initial or edited entry, including quoted names, while accepting an existing directory control. Four deterministic state tests passed on Windows and Fedora 45. These checks do not exercise the native Cocoa panel or establish the WPF Shell response to an existing file; `ValidateNames` behavior and native visual parity remain open.
+
 ### Open code work (38 entries)
 
 - `Microsoft.Win32.OpenFolderDialog` (15): strict AOT publish fails; GTK setters sync; ValidateNames, recent history, nav tree, Wayland parenting w/o xdg-foreign
