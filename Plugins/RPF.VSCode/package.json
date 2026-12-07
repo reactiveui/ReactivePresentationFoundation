@@ -193,7 +193,7 @@
     "typescript": "^7.0.0"
   },
   "overrides": {
-    "minimatch": "^11.0.1"
+    "minimatch": "^11.0.10"
   },
   "allowScripts": {
     "@vscode/vsce-sign@2.1.0": true
