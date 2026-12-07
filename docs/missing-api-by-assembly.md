@@ -29,6 +29,8 @@ Uniform `Border` drawing now uses WPF's inset stroke and inner background; non-s
 
 `FrameworkElement` now gives `SnapsToDevicePixels` the WPF inheritable, arrange-affecting metadata. A native WPF 11 probe and focused RPF tests cover inheritance, a local override, clearing it and reparenting. Inherited-value propagation still allocates and scales with subtree size; its measured costs are recorded in the same benchmark evidence. This does not establish full visual parity.
 
+The bitmap component assembly test now checks the initially unloaded case in a fresh TUnit process, so other tests cannot preload its fixture. The full Fedora 45 Skia suite passed with 16 skips; the Windows suite retained the existing text-decoration failure and 36 skips. This fixes test isolation and does not change the component resolver or establish additional API parity.
+
 ## Work status of the remaining entries
 
 The table above counts entries. An entry stays until it is complete and verified on Windows and macOS, so that count cannot fall while the Windows and macOS runs are outstanding. This section splits the entries of PresentationFramework, PresentationCore, WindowsBase, UIAutomationTypes and UIAutomationProvider by what is still to do. **Open code work** is the number that falls as code is written. When an entry's state changes, move its name between the lists below and recompute this table in the same commit.

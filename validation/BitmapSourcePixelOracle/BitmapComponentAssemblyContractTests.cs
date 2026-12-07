@@ -1,11 +1,14 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Diagnostics;
 using System.IO;
 using System.IO.Packaging;
+using System.Reflection;
 using System.Windows;
 using System.Windows.Markup;
 using System.Windows.Media.Imaging;
+using ReflectionAssembly = System.Reflection.Assembly;
 
 namespace RPF.Wpf.Skia.Tests;
 
@@ -21,6 +24,12 @@ public sealed class BitmapComponentAssemblyContractTests
 
     /// <summary>The application package identity.</summary>
     private const string ApplicationPackage = "application:///";
+
+    /// <summary>Marks the fresh process that performs the unloaded-assembly checks.</summary>
+    private const string IsolatedProcessVariable = "RPF_BITMAP_COMPONENT_ASSEMBLY_CHILD";
+
+    /// <summary>The maximum duration of the isolated test process.</summary>
+    private const int ChildTimeoutSeconds = 60;
 
     /// <summary>Loads a signed component's image and profile through matching token-qualified URIs.</summary>
     /// <returns>The asynchronous assertions.</returns>
@@ -61,10 +70,17 @@ public sealed class BitmapComponentAssemblyContractTests
     }
 
     /// <summary>Loads a referenced assembly that was not previously loaded, then uses version qualifiers.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task ReferencedAssemblyLoadsAndHonorsVersions()
+    public async Task ReferencedAssemblyLoadsAndHonorsVersions(CancellationToken cancellationToken)
     {
+        if (Environment.GetEnvironmentVariable(IsolatedProcessVariable) != "1")
+        {
+            await RunIsolatedAssemblyTest(cancellationToken);
+            return;
+        }
+
         const string FullVersion = ";v1.2.3.4";
         const string PartialVersion = ";v1.2";
         const string RedPixels = "0000FFFF0000FFFF";
@@ -86,6 +102,17 @@ public sealed class BitmapComponentAssemblyContractTests
         await Assert.That(static () => LoadPixels($"{FixtureAssembly};xyz")).Throws<FormatException>();
     }
 
+    /// <summary>The unloaded-assembly check remains valid when another test already loaded the fixture in the parent process.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ReferencedAssemblyCheckIsIsolatedFromTheParent(CancellationToken cancellationToken)
+    {
+        _ = ReflectionAssembly.Load(new AssemblyName(FixtureAssembly));
+        await Assert.That(IsFixtureLoaded()).IsTrue();
+        await RunIsolatedAssemblyTest(cancellationToken);
+    }
+
     /// <summary>Accepts the entry assembly's exact version and rejects a different one.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -100,6 +127,55 @@ public sealed class BitmapComponentAssemblyContractTests
         await Assert.That(exact).IsEqualTo(RedPixels);
         await Assert.That(() => LoadPixels($"{identity.Name};v999.0.0.0")).Throws<FileNotFoundException>();
         await Assert.That(() => LoadPixels($"{identity.Name};vbogus")).Throws<ArgumentException>();
+    }
+
+    /// <summary>Runs the same TUnit check in a fresh process where the fixture has not been loaded.</summary>
+    /// <param name="cancellationToken">Cancellation of the test run.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    private static async Task RunIsolatedAssemblyTest(CancellationToken cancellationToken)
+    {
+        var executable = Environment.ProcessPath ?? throw new InvalidOperationException("The test process path is unavailable.");
+        using var child = new Process
+        {
+            StartInfo = new(executable) { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true },
+        };
+        if (string.Equals(Path.GetFileNameWithoutExtension(executable), "dotnet", StringComparison.OrdinalIgnoreCase))
+        {
+            child.StartInfo.ArgumentList.Add(typeof(BitmapComponentAssemblyContractTests).Assembly.Location);
+        }
+
+        child.StartInfo.ArgumentList.Add("--treenode-filter");
+        child.StartInfo.ArgumentList.Add("/*/*/BitmapComponentAssemblyContractTests/ReferencedAssemblyLoadsAndHonorsVersions");
+        child.StartInfo.ArgumentList.Add("--zero-tests-policy");
+        child.StartInfo.ArgumentList.Add("strict");
+        child.StartInfo.Environment[IsolatedProcessVariable] = "1";
+        await Assert.That(child.Start()).IsTrue();
+        var stdout = child.StandardOutput.ReadToEndAsync(cancellationToken);
+        var stderr = child.StandardError.ReadToEndAsync(cancellationToken);
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(TimeSpan.FromSeconds(ChildTimeoutSeconds));
+        try
+        {
+#if NET11_0_OR_GREATER
+            var status = await child.WaitForExitStatusAsync(timeout.Token);
+            var output = await stdout + await stderr;
+            await Assert.That(status.Canceled).IsFalse().Because(output);
+            await Assert.That(status.Signal).IsNull().Because(output);
+            await Assert.That(status.ExitCode).IsEqualTo(0).Because(output);
+#else
+            await child.WaitForExitAsync(timeout.Token);
+            var output = await stdout + await stderr;
+            await Assert.That(child.ExitCode).IsEqualTo(0).Because(output);
+#endif
+        }
+        finally
+        {
+            if (!child.HasExited)
+            {
+                child.Kill(entireProcessTree: true);
+                await child.WaitForExitAsync(CancellationToken.None);
+            }
+        }
     }
 
     /// <summary>Checks whether the fixture was loaded before the component URI was used.</summary>
