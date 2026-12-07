@@ -12,6 +12,10 @@ using var error = new StreamWriter(Console.OpenStandardError());
 
 const double bytesPerMebibyte = 1_048_576;
 
+const int progressEntryMask = 255;
+
+const int progressIntervalSeconds = 5;
+
 try
 {
     var root = Directory.GetCurrentDirectory();
@@ -46,6 +50,10 @@ try
 
     root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(root));
     EnsureOrdinaryPath(root);
+    output.WriteLine(apply
+        ? "Scanning repository for generated files."
+        : "Scanning repository for generated files (dry run; no files will be removed).");
+    output.Flush();
     var gitRoot = Path.TrimEndingDirectorySeparator(Path.GetFullPath((await Git(root, "rev-parse", "--show-toplevel")).Trim()));
     if (!string.Equals(root, gitRoot, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
     {
@@ -58,11 +66,23 @@ try
     pending.Push(root);
     var preserved = 0;
     var links = 0;
+    long entries = 0;
+    long directories = 0;
+    var lastProgress = Stopwatch.GetTimestamp();
     while (pending.TryPop(out var directory))
     {
         EnsureOrdinaryPath(directory);
+        directories++;
         foreach (var path in Directory.EnumerateFileSystemEntries(directory))
         {
+            entries++;
+            if ((entries & progressEntryMask) == 0 && Stopwatch.GetElapsedTime(lastProgress) >= TimeSpan.FromSeconds(progressIntervalSeconds))
+            {
+                output.WriteLine($"Scanning: {directories:N0} directories, {entries:N0} entries, {candidates.Count:N0} candidates so far.");
+                output.Flush();
+                lastProgress = Stopwatch.GetTimestamp();
+            }
+
             var relative = Relative(root, path);
             if (Path.GetFileName(path).Equals(".git", StringComparison.OrdinalIgnoreCase))
             {
@@ -120,8 +140,20 @@ try
     var count = 0;
     var failed = 0;
     candidates.Sort(static (left, right) => StringComparer.Ordinal.Compare(left.Path, right.Path));
+    output.WriteLine($"Scan complete; checking {candidates.Count:N0} candidates.");
+    output.Flush();
+    lastProgress = Stopwatch.GetTimestamp();
+    long checkedCandidates = 0;
     foreach (var candidate in candidates)
     {
+        checkedCandidates++;
+        if ((checkedCandidates & progressEntryMask) == 0 && Stopwatch.GetElapsedTime(lastProgress) >= TimeSpan.FromSeconds(progressIntervalSeconds))
+        {
+            output.WriteLine($"Checking candidate {checkedCandidates:N0} of {candidates.Count:N0}.");
+            output.Flush();
+            lastProgress = Stopwatch.GetTimestamp();
+        }
+
         var relative = Relative(root, candidate.Path);
         if (tracked.Contains(relative))
         {
@@ -147,7 +179,15 @@ try
 
     output.WriteLine($"{(apply ? "Deleted" : "Dry-run:")} {count:N0} files, {bytes:N0} bytes ({bytes / bytesPerMebibyte:N2} MiB).");
     output.WriteLine($"Protected tracked candidates: {preserved:N0}; skipped links: {links:N0}.");
-    output.WriteLine($"Unremoved files: {failed:N0}.");
+    if (apply)
+    {
+        output.WriteLine($"Unremoved files: {failed:N0}.");
+    }
+    else
+    {
+        output.WriteLine("No files were removed. Run with --apply to remove the recognized candidates.");
+    }
+
     return failed == 0 ? 0 : 1;
 }
 catch (Exception exception)
@@ -239,11 +279,19 @@ namespace RPF.Tools
             using var process = Process.Start(start) ?? throw new InvalidOperationException("Could not start Git.");
             var output = process.StandardOutput.ReadToEndAsync();
             var error = process.StandardError.ReadToEndAsync();
+#if NET11_0_OR_GREATER
+            var status = await process.WaitForExitStatusAsync();
+            if (status.ExitCode != 0 || status.Signal is not null)
+            {
+                throw new InvalidOperationException($"Git failed (exit {status.ExitCode}, signal {status.Signal?.ToString() ?? "none"}): {await error}");
+            }
+#else
             await process.WaitForExitAsync();
             if (process.ExitCode != 0)
             {
                 throw new InvalidOperationException($"Git failed ({process.ExitCode}): {await error}");
             }
+#endif
 
             return await output;
         }
