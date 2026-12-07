@@ -76,18 +76,38 @@ public sealed partial class DesktopControlRenderingTests
         var second = new MenuItem { Width = MenuRowWidth, Height = MenuRowHeight, Background = Brushes.White };
         _ = menu.Items.Add(first);
         _ = menu.Items.Add(second);
-        using var initial = Render(menu, SurfaceWidth, MenuRowHeight);
-        first.DispatchPointerEntered(new(MenuMarkX, MenuMarkY));
-        using var selected = Render(menu, SurfaceWidth, MenuRowHeight);
-        first.RaiseEvent(new KeyEventArgs(Key.Right) { RoutedEvent = UIElement.KeyDownEvent, Source = first });
-        using var moved = Render(menu, SurfaceWidth, MenuRowHeight);
-        _ = Keyboard.Focus(null);
-        var highlight = selected.GetPixel(MenuMarkX, MenuMarkY);
-        await Assert.That(initial.GetPixel(MenuMarkX, MenuMarkY)).IsEqualTo(SKColors.White);
+        SKColor initialPixel;
+        SKColor highlight;
+        SKColor movedFirst;
+        SKColor movedSecond;
+        try
+        {
+            using var initial = Render(menu, SurfaceWidth, MenuRowHeight);
+            first.DispatchPointerEntered(new(MenuMarkX, MenuMarkY));
+            using var selected = Render(menu, SurfaceWidth, MenuRowHeight);
+            first.RaiseEvent(new KeyEventArgs(Key.Right) { RoutedEvent = UIElement.KeyDownEvent, Source = first });
+            using var moved = Render(menu, SurfaceWidth, MenuRowHeight);
+            initialPixel = initial.GetPixel(MenuMarkX, MenuMarkY);
+            highlight = selected.GetPixel(MenuMarkX, MenuMarkY);
+            movedFirst = moved.GetPixel(MenuMarkX, MenuMarkY);
+            movedSecond = moved.GetPixel(SecondPixel, MenuMarkY);
+        }
+        finally
+        {
+            _ = Keyboard.Focus(null);
+            if (ReferenceEquals(Mouse.Captured, menu))
+            {
+                menu.ReleaseMouseCapture();
+            }
+        }
+
+        var capturedMenu = ReferenceEquals(Mouse.Captured, menu);
+        await Assert.That(initialPixel).IsEqualTo(SKColors.White);
         await Assert.That(highlight).IsNotEqualTo(SKColors.White);
         await Assert.That(highlight.Blue).IsGreaterThan(highlight.Red);
-        await Assert.That(moved.GetPixel(MenuMarkX, MenuMarkY)).IsEqualTo(SKColors.White);
-        await Assert.That(moved.GetPixel(SecondPixel, MenuMarkY)).IsEqualTo(highlight);
+        await Assert.That(capturedMenu).IsFalse();
+        await Assert.That(movedFirst).IsEqualTo(SKColors.White);
+        await Assert.That(movedSecond).IsEqualTo(highlight);
     }
 
     /// <summary>Checks submenu arrow/checked pixels on their real owned windows and complete owner teardown.</summary>
