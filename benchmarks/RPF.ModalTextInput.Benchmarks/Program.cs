@@ -4,7 +4,58 @@
 using BenchmarkDotNet.Running;
 using RPF.ModalTextInput.Benchmarks;
 
-if (args is ["--trace", var mode])
+if (args is ["--preflight-ime"])
+{
+    foreach (var rich in new[] { false, true })
+    {
+        foreach (var loss in new[] { FocusLoss.None, FocusLoss.Start, FocusLoss.Update })
+        {
+            var fixture = new ImeFocusBenchmarks { Rich = rich, Loss = loss };
+            fixture.Setup();
+            fixture.Cleanup();
+        }
+    }
+}
+else if (args is ["--trace-ime", var editor, var focus])
+{
+    const int TraceBatches = 1_250;
+    var rich = editor switch
+    {
+        "text" => false,
+        "rich" => true,
+        _ => throw new ArgumentException("Editor must be text or rich."),
+    };
+    var loss = focus switch
+    {
+        "none" => FocusLoss.None,
+        "start" => FocusLoss.Start,
+        "update" => FocusLoss.Update,
+        _ => throw new ArgumentException("Focus case must be none, start, or update."),
+    };
+    var fixture = new ImeFocusBenchmarks { Rich = rich, Loss = loss };
+    fixture.Setup();
+    var operations = 0;
+    try
+    {
+        for (var i = 0; i < TraceBatches; i++)
+        {
+            fixture.SetupBatch();
+            fixture.PumpPreedit();
+            operations += ImeFocusBenchmarks.BatchSize;
+            fixture.CleanupBatch();
+        }
+    }
+    finally
+    {
+        fixture.Cleanup();
+    }
+
+    if (operations != TraceBatches * ImeFocusBenchmarks.BatchSize)
+    {
+        throw new InvalidOperationException($"Incomplete trace workload: {operations} operations.");
+    }
+}
+else if (args is ["--trace", var mode])
 {
     const int TraceOperations = 5_000_000;
     var fixture = new ModalTextInputBenchmarks { Suppressed = mode == "suppressed" };

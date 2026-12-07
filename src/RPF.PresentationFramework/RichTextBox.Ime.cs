@@ -28,6 +28,9 @@ public partial class RichTextBox : IImeCompositionEditor, IImeSurroundingTextEdi
     /// <summary>Stores whether the editor is changing the document for the composition, which is not a change by someone else.</summary>
     private bool _imeEditing;
 
+    /// <summary>Stores whether the composition start event is being delivered before its text is applied.</summary>
+    private bool _imeStartPending;
+
     /// <summary>Stores the clause styles of the composition text.</summary>
     private IReadOnlyList<ImePreeditRun>? _imeRuns;
 
@@ -55,6 +58,11 @@ public partial class RichTextBox : IImeCompositionEditor, IImeSurroundingTextEdi
     /// <inheritdoc/>
     void IImeCompositionEditor.PrepareComposition(Documents.FrameworkTextComposition composition, ImeCompositionStep step)
     {
+        if (step == ImeCompositionStep.Start)
+        {
+            _imeStartPending = true;
+        }
+
         if (step != ImeCompositionStep.Complete)
         {
             _imeSnapshotText = Text;
@@ -87,6 +95,8 @@ public partial class RichTextBox : IImeCompositionEditor, IImeSurroundingTextEdi
     /// <inheritdoc/>
     bool IImeCompositionEditor.ApplyComposition(Documents.FrameworkTextComposition composition, ImeCompositionStep step)
     {
+        _imeStartPending = false;
+
         if (step == ImeCompositionStep.Complete)
         {
             return false;
@@ -176,7 +186,7 @@ public partial class RichTextBox : IImeCompositionEditor, IImeSurroundingTextEdi
     }
 
     /// <summary>Completes the composition in progress, which keeps its text, and tells the input method to forget it.</summary>
-    private void CompleteImeComposition() => (IsImeComposing ? Window.GetWindow(this)?.NativeHost as ITextInputWindowHost : null)?.ResetTextInput();
+    private void CompleteImeComposition() => (IsImeComposing || _imeStartPending ? Window.GetWindow(this)?.NativeHost as ITextInputWindowHost : null)?.ResetTextInput();
 
     /// <summary>Forgets the composition after the document changed under it, and tells the input method to forget it.</summary>
     private void AbandonImeComposition()
@@ -193,6 +203,7 @@ public partial class RichTextBox : IImeCompositionEditor, IImeSurroundingTextEdi
     /// <summary>Forgets where the composition is and that its undo state was recorded.</summary>
     private void ClearImeState()
     {
+        _imeStartPending = false;
         ClearImeRange();
         _imeUndoDepth = -1;
     }

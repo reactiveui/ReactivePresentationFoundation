@@ -186,6 +186,13 @@ composition, queued input and custom-host input modality remain open.
 The measured route and its performance limits are documented in the
 [modal text-input benchmark](../benchmarks/RPF.ModalTextInput.Benchmarks/README.md).
 
+If `TextBox` or `RichTextBox` loses keyboard focus inside its composition start or
+update callback, RPF now finishes the pending composition after that callback and
+resets the native input method. [WPF 11 requests completion on focus loss](https://github.com/dotnet/wpf/blob/v11.0.0/src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Documents/TextEditor.cs#L1566-L1596).
+Windows and Fedora fake-host tests cover focus moving away and back, handled and
+mutating callbacks, and callback failures. Physical IME interaction, native macOS,
+and exact WPF ordering and results in these reentrant cases remain unverified.
+
 WPF 11 raises `ArgumentException` for a custom place consisting of `.`
 followed by NUL, with or without trailing text. The shared resolver now checks
 that native-string prefix before filesystem resolution, while retaining

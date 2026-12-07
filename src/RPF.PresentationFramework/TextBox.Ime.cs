@@ -24,6 +24,9 @@ public partial class TextBox : IImeCompositionEditor, IImeSurroundingTextEditor
     /// <summary>Stores whether the undo state before the composition was recorded.</summary>
     private bool _imeUndoRecorded;
 
+    /// <summary>Stores whether the composition start event is being delivered before its text is applied.</summary>
+    private bool _imeStartPending;
+
     /// <summary>Stores the clause styles of the composition text.</summary>
     private IReadOnlyList<ImePreeditRun> _imeRuns;
 
@@ -51,6 +54,11 @@ public partial class TextBox : IImeCompositionEditor, IImeSurroundingTextEditor
     /// <inheritdoc/>
     void IImeCompositionEditor.PrepareComposition(FrameworkTextComposition composition, ImeCompositionStep step)
     {
+        if (step == ImeCompositionStep.Start)
+        {
+            _imeStartPending = true;
+        }
+
         if (step != ImeCompositionStep.Complete)
         {
             _imeSnapshotText = EditingText;
@@ -81,6 +89,8 @@ public partial class TextBox : IImeCompositionEditor, IImeSurroundingTextEditor
     /// <inheritdoc/>
     bool IImeCompositionEditor.ApplyComposition(FrameworkTextComposition composition, ImeCompositionStep step)
     {
+        _imeStartPending = false;
+
         if (step == ImeCompositionStep.Complete)
         {
             return false;
@@ -166,7 +176,7 @@ public partial class TextBox : IImeCompositionEditor, IImeSurroundingTextEditor
     }
 
     /// <summary>Completes the composition in progress, which keeps its text, and tells the input method to forget it.</summary>
-    private void CompleteImeComposition() => (IsImeComposing ? Window.GetWindow(this)?.NativeHost as ITextInputWindowHost : null)?.ResetTextInput();
+    private void CompleteImeComposition() => (IsImeComposing || _imeStartPending ? Window.GetWindow(this)?.NativeHost as ITextInputWindowHost : null)?.ResetTextInput();
 
     /// <summary>Forgets the composition after the text changed under it, and tells the input method to forget it.</summary>
     private void AbandonImeComposition()
@@ -183,6 +193,7 @@ public partial class TextBox : IImeCompositionEditor, IImeSurroundingTextEditor
     /// <summary>Forgets where the composition is and that its undo state was recorded.</summary>
     private void ClearImeState()
     {
+        _imeStartPending = false;
         ClearImeRange();
         _imeUndoRecorded = false;
     }

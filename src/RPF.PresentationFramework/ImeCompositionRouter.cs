@@ -25,6 +25,9 @@ public sealed class ImeCompositionRouter
     /// <summary>Stores whether a notification is being handled, which makes nested notifications from event handlers ignored.</summary>
     private bool _handling;
 
+    /// <summary>Stores a completion requested while the current notification is being delivered.</summary>
+    private bool _completionPending;
+
     /// <summary>Initializes a new instance of the <see cref="ImeCompositionRouter"/> class that has no native input method to reset.</summary>
     public ImeCompositionRouter()
     {
@@ -65,20 +68,43 @@ public sealed class ImeCompositionRouter
             if (text.Length == 0)
             {
                 Finish(string.Empty);
-                return;
             }
-
-            if (_composition is null)
+            else if (_composition is null)
             {
                 Start(target, text, caret, runs);
-                return;
+            }
+            else
+            {
+                Update(text, caret, runs);
+            }
+        }
+        catch (Exception failure)
+        {
+            _completionPending = false;
+
+            if (_composition is not null)
+            {
+                try
+                {
+                    Abort();
+                }
+                catch (Exception cleanupFailure)
+                {
+                    throw new AggregateException(failure, cleanupFailure);
+                }
             }
 
-            Update(text, caret, runs);
+            throw;
         }
         finally
         {
             _handling = false;
+        }
+
+        if (_completionPending)
+        {
+            _completionPending = false;
+            Complete();
         }
     }
 
@@ -119,8 +145,14 @@ public sealed class ImeCompositionRouter
     /// <summary>Completes the composition in progress with its preedit text as the result and tells the native input method to forget it.</summary>
     public void Complete()
     {
-        if (_handling || _composition is null)
+        if (_composition is null)
         {
+            return;
+        }
+
+        if (_handling)
+        {
+            _completionPending = true;
             return;
         }
 
@@ -308,9 +340,28 @@ public sealed class ImeCompositionRouter
     /// <summary>Drops the composition when the application handled its start or update event, and tells the input method to forget it.</summary>
     private void Abort()
     {
-        (_target as IImeCompositionEditor)?.EndComposition();
+        var editor = _target as IImeCompositionEditor;
         _composition = null;
         _target = null;
+
+        try
+        {
+            editor?.EndComposition();
+        }
+        catch (Exception failure)
+        {
+            try
+            {
+                _reset?.Invoke();
+            }
+            catch (Exception cleanupFailure)
+            {
+                throw new AggregateException(failure, cleanupFailure);
+            }
+
+            throw;
+        }
+
         _reset?.Invoke();
     }
 }
