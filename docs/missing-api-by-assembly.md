@@ -31,6 +31,28 @@ Uniform `Border` drawing now uses WPF's inset stroke and inner background; non-s
 
 The bitmap component assembly test now checks the initially unloaded case in a fresh TUnit process, so other tests cannot preload its fixture. The full Fedora 45 Skia suite passed with 16 skips; the Windows suite retained the existing text-decoration failure and 36 skips. This fixes test isolation and does not change the component resolver or establish additional API parity.
 
+## Recent verification progress — 7 December 2026
+
+- The menu-navigation rendering test now releases its own mouse capture in a
+  `finally` block. This fixes a Fedora full-suite interaction with a later
+  GridSplitter test. With the in-progress guideline candidate and its focused
+  tests present, the Fedora 45 .NET 11 Skia suite passed 1,344 tests and skipped
+  16; the three later-added nearest-guideline pixel cases were not in that run.
+  Windows .NET 11 passed all 12 desktop-control rendering tests. The capture
+  cleanup is committed as `b1879b13e`; it does not complete a WPF API entry.
+- WPF 11 pixel checks found that dynamic guideline offsets are rounded separately
+  from their leading coordinate. An earlier isolated RPF candidate passed
+  12 focused X/Y, transformed and retained-drawing tests on Windows and Fedora.
+  A separate nearest-guideline selection and rounding helper passed 17 focused cases on
+  each system, but full geometry integration is not complete.
+- WPF maps individual geometry points to their nearest guideline, preserves the
+  order of coincident guidelines, and snaps widened stroke outlines. Three
+  Windows pixel tests for intermediate and coincident guidelines still fail with
+  the candidate. The existing Windows TextBlock underline comparison also remains
+  failing. Rotation, nested scopes, brush and bitmap sampling, other DPI values,
+  visual parity and macOS remain unverified; no inventory totals have been reduced.
+  See [guideline prerequisites](drawing-guideline-prerequisites.md).
+
 ## Work status of the remaining entries
 
 The table above counts entries. An entry stays until it is complete and verified on Windows and macOS, so that count cannot fall while the Windows and macOS runs are outstanding. This section splits the entries of PresentationFramework, PresentationCore, WindowsBase, UIAutomationTypes and UIAutomationProvider by what is still to do. **Open code work** is the number that falls as code is written. When an entry's state changes, move its name between the lists below and recompute this table in the same commit.
