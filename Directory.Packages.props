@@ -34,7 +34,7 @@
     <!-- The CAS permission types WPF forwards (MediaPermission, WebBrowserPermission, XamlLoadPermission). Compile and
          copy-local input of RPF.System.Xaml and RPF.WindowsBase only. 10.0.13 depends on the same System.Windows.Extensions
          version as the pin above, so the owned Extensions closure is unchanged. -->
-    <PackageVersion Include="System.Security.Permissions" Version="[10.0.13]" />
+    <PackageVersion Include="System.Security.Permissions" Version="[10.0.15]" />
     <PackageVersion Include="Clipper2" Version="2.0.0" />
     <PackageVersion Include="SkiaSharp" Version="4.158.0" />
     <PackageVersion Include="SkiaSharp.HarfBuzz" Version="4.158.0" />
