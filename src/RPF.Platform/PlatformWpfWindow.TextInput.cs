@@ -75,17 +75,25 @@ public sealed partial class PlatformWpfWindow
 
         while (CanPump && backend.NextTextInputEvent(_handle, out var input) == 1)
         {
+            // Input-method state is dispatcher-wide, even when this window cannot receive text.
+            if (input.Kind == NativeTextInputEventKind.ModeChanged)
+            {
+                _input.DispatchTextInput(in input);
+                continue;
+            }
+
             if (_inputSuppressed)
             {
                 continue;
             }
 
             var recipient = ResolveKeyboardRecipient(_window).NativeHost as PlatformWpfWindow;
+
+            // Do not redirect a live suppressed popup's input to its owner.
             if (recipient is { CanPump: true, _inputSuppressed: false })
             {
                 recipient._input.DispatchTextInput(in input);
             }
-            // Do not redirect a live suppressed popup's input to its owner.
             else if (recipient is not { CanPump: true })
             {
                 _input.DispatchTextInput(in input);

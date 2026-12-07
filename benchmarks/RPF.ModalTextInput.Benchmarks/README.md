@@ -2,7 +2,7 @@
 
 This fixture creates an owner window and a focused popup over a fake native backend. Each measured operation resets the dispatcher input method to `Off`, enqueues one native `ModeChanged` notification, and calls the real owner `PlatformWpfWindow.Pump`. Setup verifies that the popup is the keyboard recipient and that an unsuppressed notification reaches the input method. The `Suppressed` parameter enters a dialog input suppression lease on the popup.
 
-The state reset is part of the measured operation. In an implementation that incorrectly delivers the notification while the popup is suppressed, every iteration changes `On` to `Off` before dispatching the notification. With correct suppression, only the first reset changes state. Therefore a comparison includes the consequences of delivering the event, including the reset and its notification, and does not isolate just the cost of the suppression check.
+The state reset is part of the measured operation. A mode notification reports the dispatcher input method's state; it is not a text-editing operation, so it must remain observable while text input is suppressed. A comparison with an implementation that discarded it includes the different state-reset and notification work, and does not isolate just the cost of the suppression check.
 
 Build each runtime in Release with `-p:RPFWithoutAppleTargets=true -m:1`. The serialized build avoids concurrent writes in the project graph when the benchmark-only friend-access property is present. For example:
 
@@ -15,7 +15,7 @@ Repeat with `net11.0`, using an idle machine and the same settings for baseline 
 
 For separate EventPipe captures, execute the built DLL with `--trace unsuppressed` or `--trace suppressed`. Each runs five million operations of the same fixture. Capture CPU sampling and `gc-verbose` separately from timing, and keep traces outside the repository. Startup and teardown are included in each trace; distinguish their allocations from the repeated operation.
 
-On Windows x64 on 6 December 2026, the unchanged and revised routes were measured with six warmups and 20 measured iterations of 250 ms, using the in-process toolchain and .NET 10.0.15 and 11.0.0. Values below are mean nanoseconds per operation with 99.9% confidence intervals:
+The following historical measurements compared the original route with commit `cd9c3254e`, which incorrectly treated mode notifications as suppressed text. They are retained for the earlier experiment, not as evidence that discarding a mode change is correct. On Windows x64 on 6 December 2026, the routes were measured with six warmups and 20 measured iterations of 250 ms, using the in-process toolchain and .NET 10.0.15 and 11.0.0. Values below are mean nanoseconds per operation with 99.9% confidence intervals:
 
 | Runtime and popup | Before | Revised |
 |---|---:|---:|
@@ -27,3 +27,16 @@ On Windows x64 on 6 December 2026, the unchanged and revised routes were measure
 The unsuppressed intervals overlap, so neither comparison establishes a timing change. An earlier .NET 11 result showed a non-overlapping difference for an intermediate implementation; sampled CPU data did not isolate a cause, and that result is not a measurement of the final route. Suppressed results include the intentionally different state-change and reset behavior described above, so they do not isolate dispatch overhead.
 
 Separate `GcVerbose` traces sampled approximately 240 MB of `InputMethodStateChangedEventArgs` across five million unsuppressed operations on both runtimes before and after the change, split between dispatch and the benchmark's state reset. The revised suppressed traces sampled no steady-state instances of that event-argument type; startup allocations remained, and sampling cannot establish zero allocations. For suppressed operations, sampled CPU self/inclusive proportions in `DrainTextInput` were 23.77%/28.16% before and 5.77%/19.07% after on .NET 10, and 24.38%/30.92% before and 5.96%/21.96% after on .NET 11. Corresponding `Pump` proportions were 1.50%/38.79% and 5.79%/58.74% on .NET 10, and 1.05%/40.33% and 5.32%/63.72% on .NET 11. Samples include setup and are proportions, not exact per-operation costs. The retained event-argument allocation supports input-method change notifications; removing it would change that event contract.
+
+After identifying the mode-notification distinction, a separate Windows x64 comparison used an isolated `cd9c3254e` archive as the baseline, with an analyzer-required comment placement corrected without changing behavior. The revised build used the same snapshot with only the text-input routing correction. Both Release builds had analyzers enabled; the archive produced a MinVer warning because it has no Git metadata. Each case used six warmups and 20 iterations of 250 ms with the in-process toolchain. Mean nanoseconds per operation and 99.9% confidence intervals were:
+
+| Runtime and popup | Baseline | Mode-state correction |
+|---|---:|---:|
+| .NET 10, unsuppressed | 846.6 ± 24.79 | 775.0 ± 28.09 |
+| .NET 10, suppressed | 263.4 ± 3.41 | 748.3 ± 8.76 |
+| .NET 11, unsuppressed | 788.9 ± 10.86 | 734.8 ± 21.80 |
+| .NET 11, suppressed | 269.7 ± 6.15 | 705.3 ± 5.74 |
+
+The unsuppressed intervals do not overlap in this run; the corrected route handles the dispatcher-wide mode notification without resolving a popup recipient. The suppressed comparisons measure different behavior: the baseline discards the notification, while the correction updates state and raises the applicable event. Separate five-million-operation `GcVerbose` traces sampled approximately 240 MB of `InputMethodStateChangedEventArgs` for unsuppressed baseline and both corrected cases on each runtime, with approximately 118 MB attributed to the dispatch path and the remainder predominantly to the benchmark's reset. The suppressed baseline sampled no such steady-state event arguments because it discarded the notification. These are statistical samples, and startup allocations include font and byte-array initialization.
+
+CPU sampling for the corrected suppressed workload attributed self/inclusive proportions of 10.84%/61.73% to `GetValue` and 7.08%/53.58% to `ReportImeMode` on .NET 10; the corresponding .NET 11 proportions were 10.18%/67.09% and 3.29%/55.88%. The baseline unsuppressed proportions were 24.18%/60.58% and 4.01%/52.14% on .NET 10, and 20.10%/59.66% and 3.64%/45.85% on .NET 11. Inclusive samples overlap and include setup; they are not absolute execution times. The event-argument allocations are part of publishing input-method state changes. The fake backend does not measure native IME delivery.
