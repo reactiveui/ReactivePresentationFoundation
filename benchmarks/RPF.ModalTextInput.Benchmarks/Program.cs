@@ -4,7 +4,45 @@
 using BenchmarkDotNet.Running;
 using RPF.ModalTextInput.Benchmarks;
 
-if (args is ["--preflight-ime"])
+if (args is ["--preflight-window"])
+{
+    foreach (var explicitDimensions in new[] { false, true })
+    {
+        foreach (var sizing in new[] { SizeToContent.Manual, SizeToContent.Width, SizeToContent.Height, SizeToContent.WidthAndHeight })
+        {
+            var fixture = new WindowCreationBenchmarks { ExplicitDimensions = explicitDimensions, Sizing = sizing };
+            fixture.Setup();
+            fixture.Cleanup();
+        }
+    }
+}
+else if (args is ["--trace-window", var dimension])
+{
+    const int TraceOperations = 1_000;
+    var fixture = new WindowCreationBenchmarks
+    {
+        ExplicitDimensions = dimension switch
+        {
+            "explicit" => true,
+            "auto" => false,
+            _ => throw new ArgumentException("Dimension case must be explicit or auto."),
+        },
+        Sizing = SizeToContent.Manual,
+    };
+    fixture.Setup();
+    try
+    {
+        for (var i = 0; i < TraceOperations; i++)
+        {
+            fixture.ShowAndClose();
+        }
+    }
+    finally
+    {
+        fixture.Cleanup();
+    }
+}
+else if (args is ["--preflight-ime"])
 {
     foreach (var rich in new[] { false, true })
     {

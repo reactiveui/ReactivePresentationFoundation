@@ -82,3 +82,41 @@ The first three intervals overlap. The last barely separates, but short-iteratio
 Separate 20-second EventPipe sampled-thread-time and `GcVerbose` traces of TextBox/restore used phase events to exclude setup and cleanup. The baseline and changed traces contained 2,768 and 2,832 complete operations on .NET 10, and 2,688 each on .NET 11; each ended partway through another batch, with no reported lost events. Sampled allocation weights were approximately 6.55 GB and 6.68 GB on .NET 10, and 6.34 GB each on .NET 11. They are statistical weights, not exact allocation totals or proof of zero allocations. The pump includes rendering: `LineSegment` from `GeometryAlgorithms.FromPolygons` and dependency-property value publication dominate the sampled allocations in both versions. These existing rendering allocations require separate investigation against the zero-allocation rendering requirement.
 
 For `SkiaVisualRenderer.CreateGeometryPath`, sampled self/inclusive proportions were 7.47%/10.25% baseline and 6.84%/9.44% changed on .NET 10; on .NET 11 they were 6.51%/9.09% and 6.51%/9.61%. These are sampled thread-time proportions, not isolated CPU costs; .NET 10 samples were dominated by GC waits. Focus ownership adds a weak-table generation object per native host, retained only with that host; the trace sampling did not resolve its size or rate, and no per-focus allocation claim is made. The benchmark's baseline and changed results do not establish whether that allocation can be eliminated while retaining host-identity ownership and lifetime behavior.
+
+## Window creation sizing baseline
+
+The `WindowCreationBenchmarks` workload creates, shows and closes a fresh
+window through `PlatformWpfWindow`, using a simulated 16 × 39-DIP frame and
+native geometry. Its setup verifies the staged chrome, show, poll, geometry and
+close paths; it does not measure an operating-system window. On Windows x64,
+the unchanged implementation was measured on .NET 10.0.15 and .NET 11.0.0
+with BenchmarkDotNet 0.15.8 in-process, six warmups and 20 iterations of 250 ms.
+Means and 99.9% error bounds in microseconds per operation were:
+
+| Explicit dimensions | SizeToContent | .NET 10 baseline | .NET 11 baseline |
+|---|---|---:|---:|
+| No | Manual | 899.9 ± 54.73 | 824.5 ± 24.69 |
+| No | Width | 409.6 ± 27.71 | 377.9 ± 25.33 |
+| No | Height | 407.1 ± 26.31 | 370.6 ± 23.38 |
+| No | WidthAndHeight | 381.9 ± 26.93 | 357.1 ± 22.77 |
+| Yes | Manual | 707.6 ± 25.43 | 713.5 ± 36.28 |
+| Yes | Width | 421.3 ± 26.10 | 382.0 ± 34.61 |
+| Yes | Height | 402.4 ± 31.09 | 380.0 ± 19.46 |
+| Yes | WidthAndHeight | 385.1 ± 22.83 | 370.1 ± 26.64 |
+
+Several distributions were multimodal. These measurements are baseline only,
+not a performance comparison. Separate EventPipe sampled-thread-time and
+`GcVerbose` traces used 1,000 explicit/manual operations plus setup. On
+.NET 10, `Window.Show` accounted for 45.81% inclusive and 0% self sampled
+thread time; on .NET 11 it was 48.31% inclusive and 0% self. GC waiting
+accounted for 20.70% self on .NET 10; on .NET 11 the largest self sample was
+`Buffer.BulkMoveWithWriteBarrier` at 30.88%. These are sampled thread-time
+proportions, not isolated CPU costs.
+
+The allocation traces had 516 and 511 allocation samples on .NET 10 and 11
+respectively, with no reported lost events. The largest identified RPF sites
+included dependency-property value publication and dispatcher event removal;
+they also included setup, font loading and rendering. Sampled bytes are
+statistical weights, not exact per-operation allocations. Changed-code
+measurements and phase-separated allocation attribution are still required
+before making a keep-or-revert performance decision.
