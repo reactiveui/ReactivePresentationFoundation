@@ -48,6 +48,8 @@ The Cocoa folder-name state rejects an existing regular file supplied as an init
 
 Managed .NET 11 tests now cover an enum converter provider installed before RPF registration and an instance provider installed afterward. Both providers receive typed registration and their converters remain visible on Windows and Fedora 45. This does not establish strict Native AOT enum support; the folder-dialog publish still fails analysis.
 
+GTK custom-place display order remains open: the public shortcut list preserves insertion order, but asynchronous sidebar updates can display a different order. GTK does not expose its existing sidebar comparator for wrapping, so an ordering policy that delegates to that comparator is not a production adapter. Any replacement must preserve native rows, bookmarks and rebuild behavior, identify application-owned rows without relying only on matching paths, and verify accessibility and visual order. The WPF 11 observation covers literal folders, not mixed known-folder places.
+
 ### Open code work (39 entries)
 
 - `Microsoft.Win32.OpenFolderDialog` (15): strict AOT publish fails; GTK setters sync; ValidateNames, recent history, nav tree, Wayland parenting w/o xdg-foreign
