@@ -50,11 +50,22 @@ dispatcher.UnhandledExceptionFilter += (_, e) => e.RequestCatch = false;
 
 A false decision wins across the event's subscribers. If an earlier handler sets `RequestCatch` to false, a later handler setting it to true cannot reverse that decision. This supports the public contract's debugging use case.
 
-A callback failure does not disable a recurring timer. The timer remains scheduled unless application code stops it or shuts down its dispatcher. Animation callbacks also finish publishing the other subscribers and clocks in the current tick before their first failure enters this route.
+A timer callback that throws without stopping its timer leaves it enabled, but
+the current tick does not rearm it: rearming follows the callback and is not reached when it throws.
+Handling the exception at the dispatcher does not resume that timer. This matches
+the ordering in [WPF's DispatcherTimer implementation](https://github.com/dotnet/wpf/blob/main/src/Microsoft.DotNet.Wpf/src/WindowsBase/System/Windows/Threading/DispatcherTimer.cs).
+Animation callbacks also finish publishing the other subscribers and clocks in
+the current tick before their first failure enters this route.
 
 ## Verification and remaining limits
 
-Strict Release builds with zero warnings and errors and all 84 WindowsBase scenarios pass on each of .NET 8, 9, 10 and 11 on Linux, including propagation, event identity and owner-thread delivery, handled continuation, competing filter decisions, task-only asynchronous faults, timer rearming, callback release and cancellation. All 772 presentation scenarios, including the 17 staged leaf-animation scenarios, and facade builds also pass per runtime with this dispatcher dependency. These results do not establish Windows or macOS runtime compatibility.
+Earlier Linux verification covered propagation, event identity and owner-thread delivery, handled continuation, competing filter decisions, task-only asynchronous faults, callback release and cancellation. Its former claim that a throwing timer callback automatically rearms is superseded by the current implementation and WPF source. The GTK callback-failure fixture now uses a separate one-shot failing timer so its automation timer can continue after the dispatcher handles the exception. Windows and macOS runtime comparisons of this behavior remain unverified.
+
+On 7 December 2026, the current RPF source-built .NET 11 timer parity fixture
+passed all 14 cases on Windows and Fedora 45, including a handled throwing tick
+that leaves the timer enabled without a pending operation. The Windows coverage
+run recorded 93 of 111 timer lines and 29 of 44 branches; this is not a genuine
+Windows WPF runtime comparison.
 
 Synchronous `Dispatcher.Invoke` overloads, `DispatcherHooks`, nested dispatcher frames, generic operations, foreign-thread synchronous `Send` and WPF Application-level exception forwarding remain absent. The existing synchronization-context `Send` requires owner-thread access and executes directly. Exact filter/handler exception behavior, reentrancy, `Handled` setter interactions across subscribers and native legacy-operation task outcomes still need Windows comparison tests.
 

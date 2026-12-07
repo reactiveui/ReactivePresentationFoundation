@@ -33,6 +33,11 @@ The bitmap component assembly test now checks the initially unloaded case in a f
 
 ## Recent verification progress — 7 December 2026
 
+- The 14 `DispatcherTimerParityTests` cases passed with no skips on Windows
+  and Fedora 45 using source-built .NET 11 fixtures. They include the handled
+  throwing-tick case used to correct the GTK dialog test; genuine WPF runtime
+  comparison remains unverified. The Windows coverage run reached 93 of 111
+  executable timer lines and 29 of 44 branches.
 - The VS Code extension's `minimatch` development dependency is locked to
   11.0.10 and its override requires at least that version. Clean npm installs
   and audits on Windows and Fedora 45 report zero vulnerabilities. GitHub's

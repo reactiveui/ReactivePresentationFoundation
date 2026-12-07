@@ -93,12 +93,18 @@ public sealed partial class FileDialogNativeTests
     private static (bool Injected, bool Propagated, int UnhandledCount, int OtherCount, bool? Retry) ExerciseHandledDispatcherFailure(string root)
     {
         const int CancelTick = 8;
+        const int FailureIntervalMilliseconds = 50;
         var expected = new IOException("captured GTK callback failure");
         var other = new InvalidOperationException("unrelated dispatcher timer failure");
         var dispatcher = Dispatcher.CurrentDispatcher;
         var failures = new HandledDispatcherFailures(expected, other);
         var injected = false;
-        var controlSent = false;
+        var failingTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(FailureIntervalMilliseconds) };
+        failingTimer.Tick += (_, _) =>
+        {
+            failingTimer.Stop();
+            throw other;
+        };
         Exception? failure = null;
         dispatcher.UnhandledException += failures.Handle;
         try
@@ -108,12 +114,12 @@ public sealed partial class FileDialogNativeTests
             var captured = entry.GetType().GetField("_failure", BindingFlags.Instance | BindingFlags.NonPublic)!;
             try
             {
+                failingTimer.Start();
                 _ = Drive(() => InvokeBackend(backend, "Show"), (window, _, tick) =>
                 {
-                    if (!controlSent)
+                    if (failures.OtherCount == 0)
                     {
-                        controlSent = true;
-                        throw other;
+                        return;
                     }
 
                     if (!injected)
@@ -134,6 +140,7 @@ public sealed partial class FileDialogNativeTests
         }
         finally
         {
+            failingTimer.Stop();
             dispatcher.UnhandledException -= failures.Handle;
         }
 
