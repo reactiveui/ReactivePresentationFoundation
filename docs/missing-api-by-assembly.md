@@ -31,14 +31,14 @@ The table above counts entries. An entry stays until it is complete and verified
 
 | Assembly | Open code work | Needs a Windows or macOS host | Awaiting Windows/macOS verification only | Owner decision | Entries |
 |---|---:|---:|---:|---:|---:|
-| PresentationFramework | 23 | 11 | 27 | 0 | 61 |
+| PresentationFramework | 24 | 10 | 27 | 0 | 61 |
 | PresentationCore | 13 | 8 | 20 | 0 | 41 |
 | WindowsBase | 1 | 6 | 0 | 0 | 7 |
 | UIAutomationTypes | 0 | 0 | 1 | 0 | 1 |
 | UIAutomationProvider | 1 | 0 | 0 | 0 | 1 |
-| **Total** | **38** | **25** | **48** | **0** | **111** |
+| **Total** | **39** | **24** | **48** | **0** | **111** |
 
-Open code items counted inside the open-code entries: 120 (classified from the entry text on 6 December 2026 and corrected on 7 December after rechecking the OpenFolderDialog member count; an entry lists several items, and a missing member count above zero counts as one).
+Open code items counted inside the open-code entries: 121 (classified from the entry text on 6 December 2026 and corrected on 7 December after rechecking the OpenFolderDialog member count and identifying the initial window-size issue; an entry lists several items, and a missing member count above zero counts as one).
 
 IME focus ownership now keeps a newer editor's input state when a composition-completion handler redirects focus, and clears a failed composition while preserving cleanup failures. Deterministic host tests cover focus restoration, transfers between hosts, subscription and selection state, and callback failures. Native IME reentry, native reset ordering, visual parity and macOS behavior remain unverified; the composition entries below remain open.
 
@@ -46,9 +46,10 @@ On 7 December 2026, the member-level inventory compared the current Windows and 
 
 The Cocoa folder-name state rejects an existing regular file supplied as an initial or edited entry, including quoted names, while accepting an existing directory control. Four deterministic state tests passed on Windows and Fedora 45. Windows WPF 11 Shell checks separately rejected an initial existing regular file with an invalid-folder warning and no FolderOk callback for both ValidateNames settings; existing-directory controls were accepted with one callback. On Fedora 45 X11 and headless Weston Wayland, the real GTK chooser also showed a validation message without a callback for initial existing files and accepted directory controls with one callback for both settings. GTK input was driven programmatically; native Cocoa, edited WPF names, physical input and visual parity remain unverified for this case, and broader ValidateNames behavior remains open.
 
-### Open code work (38 entries)
+### Open code work (39 entries)
 
 - `Microsoft.Win32.OpenFolderDialog` (15): strict AOT publish fails; GTK setters sync; ValidateNames, recent history, nav tree, Wayland parenting w/o xdg-foreign
+- `System.Windows.Window`: initial explicit dimensions are passed as client size rather than WPF's observed outer size; client dimensions are also published to public properties and need comparison. macOS constraints, DWM backdrop and system menu still need native verification. See [initial window-size evidence](window-initial-size.md).
 - `System.Windows.ColorConvertedBitmapExtension` (4): Still open: siteoforigin/other image schemes, ftp, compiled XAML, strict Native AOT (TLS configs unverified)
 - `System.Windows.DragDrop` (8): Not implemented: lazy IStream, ISerializable, unsupported types, Color/BinaryFormatter, JSON as object, SetData forwarding, media
 - `System.Windows.SystemParameters` (2): KDE DesktopIcons approximates SM_CXICON; frame/scroll/caption metrics stay constant (ambiguous: no desktop source)
@@ -87,12 +88,11 @@ The Cocoa folder-name state rejects an existing regular file supplied as an init
 - `System.IO.Packaging.EncryptedPackageEnvelope` (4): Code-page string writes, deferred access/exception parity, dirty stream handling, file-share replacement incomplete
 - `System.Windows.Automation.Provider.AutomationInteropProvider` (5): NativeWindowHandle; native provider patterns; event filtering; TextEditTextChanged/annotations/ShowContextMenu; caret from selection
 
-### Needs a Windows or macOS host (25 entries)
+### Needs a Windows or macOS host (24 entries)
 
 - `System.Windows.Application`: macOS delegate not compiled/run, Windows WM_QUERYENDSESSION path not run; Linux only against fakes
 - `System.Windows.MessageBox`: macOS NSAlert not compiled or run; RTL button/icon mirroring would be macOS code
 - `System.Windows.SystemFonts`: Windows and macOS font sources compiled, mapping tested, not run there
-- `System.Windows.Window`: macOS min/max size, DWM backdrop, system menu: compiled/fakes only, never run on Windows/Mac
 - `System.Windows.Controls.InkPresenter`: Windows high-contrast palette notification not run on Windows
 - `System.Windows.Controls.PrintDialog`: PrintDlgExW and NSPrintPanel backends compiled, tested via fakes, never run on Windows/macOS
 - `System.Windows.Controls.Primitives.Popup`: Windows/macOS monitor and cursor lookups and Windows capture path compiled, not run
