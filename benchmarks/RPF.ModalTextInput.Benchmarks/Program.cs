@@ -4,7 +4,30 @@
 using BenchmarkDotNet.Running;
 using RPF.ModalTextInput.Benchmarks;
 
-if (args is ["--preflight-window"])
+if (args is ["--trace-folder-selection", var selection])
+{
+    const int TraceOperations = 2_000_000;
+    const int TraceChildren = 4;
+    var fixture = new FolderMixedSelectionBenchmarks
+    {
+        Children = TraceChildren,
+        Mixed = selection switch
+        {
+            "mixed" => true,
+            "current" => false,
+            _ => throw new ArgumentException("Selection case must be mixed or current."),
+        },
+    };
+    fixture.Setup();
+    string? result = null;
+    for (var index = 0; index < TraceOperations; index++)
+    {
+        result = fixture.ReconcileSelection();
+    }
+
+    GC.KeepAlive(result);
+}
+else if (args is ["--preflight-window"])
 {
     foreach (var explicitDimensions in new[] { false, true })
     {

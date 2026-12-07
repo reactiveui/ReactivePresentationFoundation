@@ -241,3 +241,20 @@ been demonstrated. Final `Window.Show` sampled-thread-time self/inclusive
 proportions were 0%/46.74% on .NET 10 and 0%/42.56% on .NET 11, versus
 0%/44.47% and 0%/52.51% in the baseline. These proportions include waits and
 are not isolated CPU times.
+
+## Folder selection reconciliation (7 December 2026)
+
+`FolderMixedSelectionBenchmarks` runs the real managed selection state through a previous selection, navigation, and a current report with 1, 4, or 16 new children. The mixed report also includes a previous-folder path. This is a managed-state workload; it does not establish that AppKit emits this report. On Windows 11, Intel Core Ultra 9 185H, BenchmarkDotNet 0.15.8 in-process, Release, 6 warmups and 20 iterations of 250 ms, the mean and BenchmarkDotNet error bounds in nanoseconds were:
+
+| Children | Mixed | .NET 10 baseline | .NET 10 changed | .NET 11 baseline | .NET 11 changed |
+|---:|:---:|---:|---:|---:|---:|
+| 1 | No | 222.5 ± 8.48 | 207.2 ± 7.44 | 198.0 ± 4.62 | 200.4 ± 2.41 |
+| 4 | No | 349.8 ± 11.87 | 339.4 ± 8.89 | 322.2 ± 5.49 | 349.3 ± 9.23 |
+| 16 | No | 800.2 ± 4.16 | 789.7 ± 8.95 | 729.9 ± 8.84 | 786.2 ± 16.89 |
+| 1 | Yes | 156.0 ± 3.92 | 251.9 ± 8.16 | 137.8 ± 4.56 | 264.4 ± 8.55 |
+| 4 | Yes | 196.2 ± 4.02 | 482.7 ± 8.51 | 162.5 ± 2.43 | 492.9 ± 7.69 |
+| 16 | Yes | 367.3 ± 14.47 | 1,413.8 ± 12.53 | 297.1 ± 3.18 | 1,436.4 ± 31.41 |
+
+The baseline rejects mixed reports; the changed implementation validates and formats their new children. These rows therefore do different work. The unchanged controls' intervals overlap except for the 4- and 16-child .NET 11 cases; attribution of those differences is unresolved. The baseline binary used the unchanged platform DLL with the same surrounding assemblies as the changed binary.
+
+Separate GcVerbose traces ran two million mixed operations. For the changed .NET 10/.NET 11 runs, samples attributed to `FolderDialogNameState.SelectionChanged` included respectively 478/486 MB of `System.String`, 348/356 MB of `System.Char[]`, and 250/255 MB of `StringBuilder` sampled weight. Formatting the retained selection accounts for work absent from the baseline; the filtered array is reused instead of cloned. Other samples were attributed outside RPF methods due to inlining, including baseline strings and arrays, so the figures include harness/setup and cannot establish exact per-operation allocation or a complete comparison. Sampled-thread-time reports attributed baseline `Program.Main` self/inclusive 73.93%/92.67% (.NET 10) and 85.49%/91.99% (.NET 11), while changed reports showed `Object.MemberwiseClone` 83.64%/84.14% and 90.88%/90.88%; symbol attribution and inlining prevent a reliable bottleneck conclusion. Raw traces and the inspection tool are under `C:\Temp`.

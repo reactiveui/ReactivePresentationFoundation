@@ -111,6 +111,7 @@ internal sealed class FolderDialogNameState
         }
 
         ObserveSelectionFolder(currentFolder);
+        var ownsSelection = false;
 
         if (selected.Length == 1 && SamePath(selected[0], currentFolder))
         {
@@ -119,7 +120,14 @@ internal sealed class FolderDialogNameState
 
         if (ContainsPreviousSelection(selected))
         {
-            return;
+            var currentSelection = RemovePreviousFromMixedSelection(currentFolder, selected);
+            if (ReferenceEquals(currentSelection, selected))
+            {
+                return;
+            }
+
+            selected = currentSelection;
+            ownsSelection = true;
         }
 
         if (selected.Length == 0)
@@ -135,15 +143,7 @@ internal sealed class FolderDialogNameState
             return;
         }
 
-        _selection = (string[])selected.Clone();
-        _selectionFolder = currentFolder;
-        if (currentFolder is not null)
-        {
-            _folder = currentFolder;
-        }
-
-        Text = FolderDialogNameSyntax.Format(selected);
-        _source = Selection;
+        StoreSelection(currentFolder, selected, ownsSelection);
     }
 
     /// <summary>Records a user edit to the entry.</summary>
@@ -184,6 +184,7 @@ internal sealed class FolderDialogNameState
         ThrowIfCancelled(isCancelled);
         UnixFileSystemPath.Validate(currentFolder);
         ReconcileNavigation(currentFolder, nativeSelection);
+        nativeSelection = RemovePreviousFromMixedSelection(currentFolder, nativeSelection);
         if (!TryObserveSelection(currentFolder, nativeSelection, isCancelled))
         {
             names = [];
@@ -276,6 +277,40 @@ internal sealed class FolderDialogNameState
         }
 
         return true;
+    }
+
+    /// <summary>Checks a direct-child path without allocating its parent directory.</summary>
+    /// <param name="path">The reported child path.</param>
+    /// <param name="folder">The current chooser folder.</param>
+    /// <returns>Whether the reported path has this folder as its parent.</returns>
+    private static bool IsDirectChild(string? path, string folder)
+    {
+        if (string.IsNullOrEmpty(path) || path.AsSpan().Contains('\0'))
+        {
+            return false;
+        }
+
+        var parent = Path.GetDirectoryName(TrimSeparators(path.AsSpan()));
+        return parent.Equals(TrimSeparators(folder.AsSpan()), OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+    }
+
+    /// <summary>Trims redundant separators from a path without removing its root.</summary>
+    /// <param name="path">The path to inspect.</param>
+    /// <returns>The path without redundant trailing separators.</returns>
+    private static ReadOnlySpan<char> TrimSeparators(ReadOnlySpan<char> path)
+    {
+        while (Path.EndsInDirectorySeparator(path))
+        {
+            var trimmed = Path.TrimEndingDirectorySeparator(path);
+            if (trimmed.Length == path.Length)
+            {
+                break;
+            }
+
+            path = trimmed;
+        }
+
+        return path;
     }
 
     /// <summary>Gets a folder's display name, preserving filesystem roots.</summary>
@@ -465,6 +500,23 @@ internal sealed class FolderDialogNameState
         SetCurrentFolder(folder);
     }
 
+    /// <summary>Records the current selection while retaining ownership of a filtered copy.</summary>
+    /// <param name="folder">The chooser's current folder.</param>
+    /// <param name="selected">The selected paths.</param>
+    /// <param name="ownsSelection">Whether the paths are already a detached copy.</param>
+    private void StoreSelection(string? folder, string[] selected, bool ownsSelection)
+    {
+        _selection = ownsSelection ? selected : (string[])selected.Clone();
+        _selectionFolder = folder;
+        if (folder is not null)
+        {
+            _folder = folder;
+        }
+
+        Text = FolderDialogNameSyntax.Format(selected);
+        _source = Selection;
+    }
+
     /// <summary>Validates and copies the current or remembered native selection.</summary>
     /// <param name="currentFolder">The chooser's current folder.</param>
     /// <param name="nativeSelection">The current native selection.</param>
@@ -511,6 +563,78 @@ internal sealed class FolderDialogNameState
                 {
                     return true;
                 }
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Retains new direct children when a report also contains known previous-folder paths.</summary>
+    /// <param name="folder">The current chooser folder.</param>
+    /// <param name="selected">The reported native selection.</param>
+    /// <returns>A filtered selection, or the original report when it is ambiguous.</returns>
+    private string[] RemovePreviousFromMixedSelection(string? folder, string[] selected)
+    {
+        if (_source == Entry || folder is null || selected.Length < 2 || _previousSelection.Length == 0 || !ContainsPreviousSelection(selected))
+        {
+            return selected;
+        }
+
+        var count = CountCurrentChildren(folder, selected);
+        if (count <= 0)
+        {
+            return selected;
+        }
+
+        var current = new string[count];
+        var index = 0;
+        foreach (var path in selected)
+        {
+            if (!IsPreviousSelection(path))
+            {
+                current[index] = path;
+                index++;
+            }
+        }
+
+        return current;
+    }
+
+    /// <summary>Counts unambiguous new children while leaving external selections untouched.</summary>
+    /// <param name="folder">The current chooser folder.</param>
+    /// <param name="selected">The reported native selection.</param>
+    /// <returns>The child count, or minus one when the report contains an external path.</returns>
+    private int CountCurrentChildren(string folder, string[] selected)
+    {
+        var count = 0;
+        foreach (var path in selected)
+        {
+            if (IsPreviousSelection(path))
+            {
+                continue;
+            }
+
+            if (!IsDirectChild(path, folder))
+            {
+                return -1;
+            }
+
+            count++;
+        }
+
+        return count;
+    }
+
+    /// <summary>Checks whether a path belongs to the preceding folder's recorded selection.</summary>
+    /// <param name="path">The reported path.</param>
+    /// <returns>Whether the path was previously selected.</returns>
+    private bool IsPreviousSelection(string path)
+    {
+        foreach (var previous in _previousSelection)
+        {
+            if (SamePath(path, previous))
+            {
+                return true;
             }
         }
 
