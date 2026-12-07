@@ -121,7 +121,7 @@ public sealed class GlyphTypefaceCffMoveContractTests
         const int totalY = 80;
         const int baseline = 800;
         var firstFigure = afterDrawing ? "M30,-40L130,-40 130,-140z " : string.Empty;
-        var expected = Geometry.Parse(FormattableString.Invariant($"F1{firstFigure}M{x},{-y}L{x + lineOneX},{-y - lineOneY} {x + totalX},{-y - totalY}z"));
+        var expected = Geometry.Parse(string.Create(CultureInfo.InvariantCulture, $"F1{firstFigure}M{x},{-y}L{x + lineOneX},{-y - lineOneY} {x + totalX},{-y - totalY}z"));
         var bounds = expected.Bounds;
         foreach (var face in CreateFaces(program))
         {

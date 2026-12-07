@@ -44,19 +44,19 @@ internal static class ShaderDisassembler
     /// <returns>The name, such as r0 or oC0.</returns>
     internal static string GetRegisterName(ShaderRegisterType type, int index) => type switch
     {
-        ShaderRegisterType.Temp => FormattableString.Invariant($"r{index}"),
-        ShaderRegisterType.Input => FormattableString.Invariant($"v{index}"),
-        ShaderRegisterType.Const => FormattableString.Invariant($"c{index}"),
-        ShaderRegisterType.Texture => FormattableString.Invariant($"t{index}"),
-        ShaderRegisterType.ConstInt => FormattableString.Invariant($"i{index}"),
-        ShaderRegisterType.ColorOut => FormattableString.Invariant($"oC{index}"),
+        ShaderRegisterType.Temp => string.Create(CultureInfo.InvariantCulture, $"r{index}"),
+        ShaderRegisterType.Input => string.Create(CultureInfo.InvariantCulture, $"v{index}"),
+        ShaderRegisterType.Const => string.Create(CultureInfo.InvariantCulture, $"c{index}"),
+        ShaderRegisterType.Texture => string.Create(CultureInfo.InvariantCulture, $"t{index}"),
+        ShaderRegisterType.ConstInt => string.Create(CultureInfo.InvariantCulture, $"i{index}"),
+        ShaderRegisterType.ColorOut => string.Create(CultureInfo.InvariantCulture, $"oC{index}"),
         ShaderRegisterType.DepthOut => "oDepth",
-        ShaderRegisterType.Sampler => FormattableString.Invariant($"s{index}"),
-        ShaderRegisterType.ConstBool => FormattableString.Invariant($"b{index}"),
+        ShaderRegisterType.Sampler => string.Create(CultureInfo.InvariantCulture, $"s{index}"),
+        ShaderRegisterType.ConstBool => string.Create(CultureInfo.InvariantCulture, $"b{index}"),
         ShaderRegisterType.Loop => "aL",
         ShaderRegisterType.Predicate => "p0",
         ShaderRegisterType.MiscType => index == 0 ? "vPos" : "vFace",
-        _ => FormattableString.Invariant($"l{index}"),
+        _ => string.Create(CultureInfo.InvariantCulture, $"l{index}"),
     };
 
     /// <summary>Writes a shader as assembly text.</summary>
@@ -65,7 +65,7 @@ internal static class ShaderDisassembler
     internal static string Disassemble(ShaderProgram program)
     {
         using var text = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
-        text.WriteLine(FormattableString.Invariant($"ps_{program.Major}_{(program.Minor == 0 ? "0" : "x")}"));
+        text.WriteLine(string.Create(CultureInfo.InvariantCulture, $"ps_{program.Major}_{(program.Minor == 0 ? "0" : "x")}"));
         foreach (var statement in program.Statements)
         {
             WriteStatement(text, program, in statement);
@@ -198,7 +198,7 @@ internal static class ShaderDisassembler
     /// <summary>Gets the suffix that scales a result by a power of two.</summary>
     /// <param name="shift">The power of two, which is not zero.</param>
     /// <returns>The suffix, such as _x2 or _d2.</returns>
-    private static string GetShiftSuffix(int shift) => FormattableString.Invariant($"{(shift > 0 ? "_x" : "_d")}{1 << Math.Abs(shift)}");
+    private static string GetShiftSuffix(int shift) => string.Create(CultureInfo.InvariantCulture, $"{(shift > 0 ? "_x" : "_d")}{1 << Math.Abs(shift)}");
 
     /// <summary>Gets the mnemonic of an instruction including its comparison or texture load suffix.</summary>
     /// <param name="statement">The instruction.</param>
@@ -271,7 +271,7 @@ internal static class ShaderDisassembler
     private static string GetRelativeName(ShaderOperand operand)
     {
         var prefix = operand.Type == ShaderRegisterType.Input ? 'v' : 'c';
-        var offset = operand.Index == 0 ? string.Empty : FormattableString.Invariant($"+{operand.Index}");
+        var offset = operand.Index == 0 ? string.Empty : string.Create(CultureInfo.InvariantCulture, $"+{operand.Index}");
         return $"{prefix}[aL{offset}]";
     }
 

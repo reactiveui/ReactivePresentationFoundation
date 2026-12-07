@@ -198,7 +198,7 @@ public sealed class PixelShaderInterpreterTests
     public async Task ShaderCanMultiplyByAConstant(float red, float green, float blue)
     {
         byte[] white = [byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue];
-        var constant = FormattableString.Invariant($"def c0, {red}, {green}, {blue}, 1\n");
+        var constant = string.Create(CultureInfo.InvariantCulture, $"def c0, {red}, {green}, {blue}, 1\n");
         var output = RunShader($"{constant}dcl t0.xy\ndcl_2d s0\ntexld r0, t0, s0\nmul r0, r0, c0\nmov oC0, r0", 1, 1, white);
         await AssertPixel(output, 0, red, green, blue, 1F);
     }

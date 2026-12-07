@@ -138,7 +138,7 @@ public sealed class PixelShaderQuadTests
     [Arguments(9F, Gray)]
     public async Task ExplicitLevelSelectsTheMipLevel(float level, float expected)
     {
-        var shader = FormattableString.Invariant($"{SamplerHeader}def c1, 0.125, 0.125, 0, {level}\ntexldl r0, c1, s0\nmov oC0, r0");
+        var shader = string.Create(CultureInfo.InvariantCulture, $"{SamplerHeader}def c1, 0.125, 0.125, 0, {level}\ntexldl r0, c1, s0\nmov oC0, r0");
         var output = RunShader(shader, 1, 1, CreateStripes(), TextureSide);
         await AssertPixel(output, 0, expected, expected, expected, 1F);
     }
@@ -152,7 +152,7 @@ public sealed class PixelShaderQuadTests
     [Arguments(-2F, 0F)]
     public async Task BiasedLoadAddsToTheDerivedLevel(float bias, float expected)
     {
-        var shader = FormattableString.Invariant($"{SamplerHeader}def c1, 0.125, 0.125, 0, {bias}\ntexldb r0, c1, s0\nmov oC0, r0");
+        var shader = string.Create(CultureInfo.InvariantCulture, $"{SamplerHeader}def c1, 0.125, 0.125, 0, {bias}\ntexldb r0, c1, s0\nmov oC0, r0");
         var output = RunShader(shader, 1, 1, CreateStripes(), TextureSide);
         await AssertPixel(output, 0, expected, expected, expected, 1F);
     }
@@ -167,7 +167,7 @@ public sealed class PixelShaderQuadTests
     [Arguments(1F, Gray)]
     public async Task GradientLoadSelectsTheLevelFromTheFootprint(float gradient, float expected)
     {
-        var shader = FormattableString.Invariant($"{SamplerHeader}def c1, {gradient}, 0, 0, 0\ndef c2, 0, {gradient}, 0, 0\ntexldd r0, c0, s0, c1, c2\nmov oC0, r0");
+        var shader = string.Create(CultureInfo.InvariantCulture, $"{SamplerHeader}def c1, {gradient}, 0, 0, 0\ndef c2, 0, {gradient}, 0, 0\ntexldd r0, c0, s0, c1, c2\nmov oC0, r0");
         var output = RunShader(shader, 1, 1, CreateStripes(), TextureSide);
         await AssertPixel(output, 0, expected, expected, expected, 1F);
     }

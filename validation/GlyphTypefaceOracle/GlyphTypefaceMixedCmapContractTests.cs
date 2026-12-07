@@ -2,8 +2,8 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Globalization;
 using System.Windows.Media;
-using static System.FormattableString;
 using CmapCase = (string Name, System.Func<byte[]> CreateFont, bool Symbol, System.Func<System.Collections.Generic.KeyValuePair<int, ushort>[]> CreateExpected);
 using CmapRecord = (int Platform, int Encoding, int Format, (int Code, int Glyph)[] Mappings);
 
@@ -41,15 +41,15 @@ public sealed class GlyphTypefaceMixedCmapContractTests
             var (symbol, symbolExpected) = CreateSymbolRecord(format, format == fullFormat);
             foreach (var (text, expected) in new[] { (bmp, bmpExpected), (windowsFullMap, fullExpected), (unicodeFullMap, fullExpected), (unicodeConstantMap, constantExpected) })
             {
-                yield return Case(Invariant($"Symbol {format} before {text.Platform},{text.Encoding}/{text.Format}"), false, expected, symbol, text);
-                yield return Case(Invariant($"{text.Platform},{text.Encoding}/{text.Format} before symbol {format}"), false, expected, text, symbol);
+                yield return Case(string.Create(CultureInfo.InvariantCulture, $"Symbol {format} before {text.Platform},{text.Encoding}/{text.Format}"), false, expected, symbol, text);
+                yield return Case(string.Create(CultureInfo.InvariantCulture, $"{text.Platform},{text.Encoding}/{text.Format} before symbol {format}"), false, expected, text, symbol);
             }
 
             for (var encoding = 0; encoding <= unicodeBmp; encoding++)
             {
                 CmapRecord legacy = (unicode, encoding, bmpFormat, bmp.Mappings);
-                yield return Case(Invariant($"Symbol {format} before Unicode BMP {encoding}"), true, symbolExpected, symbol, legacy);
-                yield return Case(Invariant($"Unicode BMP {encoding} before symbol {format}"), true, symbolExpected, legacy, symbol);
+                yield return Case(string.Create(CultureInfo.InvariantCulture, $"Symbol {format} before Unicode BMP {encoding}"), true, symbolExpected, symbol, legacy);
+                yield return Case(string.Create(CultureInfo.InvariantCulture, $"Unicode BMP {encoding} before symbol {format}"), true, symbolExpected, legacy, symbol);
             }
 
             CmapRecord emptySymbol = (windows, 0, format, []);
@@ -57,14 +57,16 @@ public sealed class GlyphTypefaceMixedCmapContractTests
             CmapRecord emptyFull = (windows, windowsFull, fullFormat, []);
             CmapRecord nextSymbol = (windows, 0, format == bmpFormat ? fullFormat : bmpFormat, [(0xF046, glyphFive)]);
             CmapRecord legacyBmp = (unicode, unicodeBmp, bmpFormat, bmp.Mappings);
-            yield return Case(Invariant($"First symbol {format} wins the symbol tie"), true, symbolExpected, legacyBmp, symbol, nextSymbol);
-            yield return Case(Invariant($"Empty first symbol {format} wins the symbol tie"), true, [], emptySymbol, legacyBmp, symbol);
-            yield return Case(Invariant($"Empty Windows BMP beats symbol {format}"), false, [], symbol, emptyBmp, bmp);
-            yield return Case(Invariant($"Empty Windows full repertoire beats symbol {format} and Windows BMP"), false, [], bmp, symbol, emptyFull);
-            yield return Case(Invariant($"Windows BMP beats symbol {format} and Unicode BMP"), false, bmpExpected, legacyBmp, symbol, bmp);
-            yield return Case(Invariant($"Full repertoire beats an empty symbol {format} and Windows BMP"), false, fullExpected, emptySymbol, bmp, windowsFullMap);
-            yield return Case(Invariant($"First full repertoire wins the tie with symbol {format} between"), false, fullExpected, windowsFullMap, symbol, unicodeConstantMap);
-            yield return Case(Invariant($"First constant map wins the tie with symbol {format} between"), false, constantExpected, unicodeConstantMap, symbol, windowsFullMap);
+            yield return Case(string.Create(CultureInfo.InvariantCulture, $"First symbol {format} wins the symbol tie"), true, symbolExpected, legacyBmp, symbol, nextSymbol);
+            yield return Case(string.Create(CultureInfo.InvariantCulture, $"Empty first symbol {format} wins the symbol tie"), true, [], emptySymbol, legacyBmp, symbol);
+            yield return Case(string.Create(CultureInfo.InvariantCulture, $"Empty Windows BMP beats symbol {format}"), false, [], symbol, emptyBmp, bmp);
+            yield return Case(string.Create(CultureInfo.InvariantCulture, $"Empty Windows full repertoire beats symbol {format} and Windows BMP"), false, [], bmp, symbol, emptyFull);
+            yield return Case(string.Create(CultureInfo.InvariantCulture, $"Windows BMP beats symbol {format} and Unicode BMP"), false, bmpExpected, legacyBmp, symbol, bmp);
+            yield return Case(string.Create(CultureInfo.InvariantCulture, $"Full repertoire beats an empty symbol {format} and Windows BMP"), false, fullExpected, emptySymbol, bmp, windowsFullMap);
+            var fullTieName = string.Create(CultureInfo.InvariantCulture, $"First full repertoire wins the tie with symbol {format} between");
+            yield return Case(fullTieName, false, fullExpected, windowsFullMap, symbol, unicodeConstantMap);
+            var constantTieName = string.Create(CultureInfo.InvariantCulture, $"First constant map wins the tie with symbol {format} between");
+            yield return Case(constantTieName, false, constantExpected, unicodeConstantMap, symbol, windowsFullMap);
         }
     }
 

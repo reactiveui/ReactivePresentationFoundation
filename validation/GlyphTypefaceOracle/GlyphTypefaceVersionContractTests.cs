@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.ComponentModel;
+using System.Globalization;
 using System.Windows.Media;
 using TUnit.Core.Executors;
 
@@ -107,8 +108,8 @@ public sealed class GlyphTypefaceVersionContractTests
     {
         var face = CreateFace(
             0x00010000,
-            new ControlledTrueTypeFont.VersionName(FormattableString.Invariant($"Version {first}")),
-            new ControlledTrueTypeFont.VersionName(FormattableString.Invariant($"Version {second}")));
+            new ControlledTrueTypeFont.VersionName(string.Create(CultureInfo.InvariantCulture, $"Version {first}")),
+            new ControlledTrueTypeFont.VersionName(string.Create(CultureInfo.InvariantCulture, $"Version {second}")));
         await Assert.That(face.Version).IsEqualTo(first);
     }
 

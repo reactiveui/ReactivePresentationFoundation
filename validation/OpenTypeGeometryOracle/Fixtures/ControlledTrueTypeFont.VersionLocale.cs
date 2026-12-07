@@ -2,6 +2,8 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Globalization;
+
 namespace RPF.FontOracle;
 
 /// <summary>Provides localized version-name records in controlled physical orders.</summary>
@@ -33,19 +35,19 @@ internal static partial class ControlledTrueTypeFont
         const double neutralEnglishVersion = 12.5;
         const double fullEncodingGermanVersion = 14.5;
 
-        var de = new VersionName(FormattableString.Invariant($"Version {germanVersion}"), Language: german);
-        var en = new VersionName(FormattableString.Invariant($"Version {englishVersion}"));
-        var fr = new VersionName(FormattableString.Invariant($"Version {frenchVersion}"), Language: french);
-        var ja = new VersionName(FormattableString.Invariant($"Version {japaneseVersion}"), Language: japanese);
-        var es = new VersionName(FormattableString.Invariant($"Version {spanishVersion}"), Language: spanish);
+        var de = new VersionName(string.Create(CultureInfo.InvariantCulture, $"Version {germanVersion}"), Language: german);
+        var en = new VersionName(string.Create(CultureInfo.InvariantCulture, $"Version {englishVersion}"));
+        var fr = new VersionName(string.Create(CultureInfo.InvariantCulture, $"Version {frenchVersion}"), Language: french);
+        var ja = new VersionName(string.Create(CultureInfo.InvariantCulture, $"Version {japaneseVersion}"), Language: japanese);
+        var es = new VersionName(string.Create(CultureInfo.InvariantCulture, $"Version {spanishVersion}"), Language: spanish);
         var traditionalSpanishName = new VersionName("Version 7.5", Language: traditionalSpanish);
         var zh = new VersionName("Version 8.5", Language: simplifiedChinese);
-        var und = new VersionName(FormattableString.Invariant($"Version {undeterminedVersion}"), Language: undetermined);
-        var mac = new VersionName(FormattableString.Invariant($"Version {macintoshVersion}"), Platform: 1, Encoding: 0, Language: 0);
-        var neutralDe = new VersionName(FormattableString.Invariant($"Version {neutralGermanVersion}"), Language: neutralGerman);
-        var neutralEn = new VersionName(FormattableString.Invariant($"Version {neutralEnglishVersion}"), Language: neutralEnglish);
+        var und = new VersionName(string.Create(CultureInfo.InvariantCulture, $"Version {undeterminedVersion}"), Language: undetermined);
+        var mac = new VersionName(string.Create(CultureInfo.InvariantCulture, $"Version {macintoshVersion}"), Platform: 1, Encoding: 0, Language: 0);
+        var neutralDe = new VersionName(string.Create(CultureInfo.InvariantCulture, $"Version {neutralGermanVersion}"), Language: neutralGerman);
+        var neutralEn = new VersionName(string.Create(CultureInfo.InvariantCulture, $"Version {neutralEnglishVersion}"), Language: neutralEnglish);
         var ignored = new VersionName("Version 13.5", Language: invariant);
-        var fullEncodingDe = new VersionName(FormattableString.Invariant($"Version {fullEncodingGermanVersion}"), Encoding: 10, Language: german);
+        var fullEncodingDe = new VersionName(string.Create(CultureInfo.InvariantCulture, $"Version {fullEncodingGermanVersion}"), Encoding: 10, Language: german);
         var emptyDe = new VersionName("Version 15.5", Language: german, DeclaredLength: 0);
 
         yield return ("German sorts before English, French, Japanese and undetermined", [und, ja, fr, en, de], germanVersion);

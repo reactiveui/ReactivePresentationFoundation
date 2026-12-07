@@ -110,7 +110,7 @@ public sealed class GlyphTypefaceItalicSimulationContractTests
     {
         var face = OpenSimulated(Create(verticalOffset: offset), ".ttf");
 
-        await AssertMetrics(face, TestGlyph, FormattableString.Invariant($"600 {left} {right} 1000 {DefaultDescent - offset} {DefaultDescent + offset} {-offset}"));
+        await AssertMetrics(face, TestGlyph, string.Create(CultureInfo.InvariantCulture, $"600 {left} {right} 1000 {DefaultDescent - offset} {DefaultDescent + offset} {-offset}"));
         await AssertPath(face, TestGlyph, UnitsPerEm, outline);
     }
 
@@ -322,7 +322,7 @@ public sealed class GlyphTypefaceItalicSimulationContractTests
             ? OpenSimulated(CreateCff(CffTriangle(origin, origin)), ".otf")
             : OpenSimulated(Create(horizontalOffset: origin, verticalOffset: origin, bearing: origin), ".ttf");
 
-        await AssertMetrics(face, TestGlyph, FormattableString.Invariant($"{(cff ? 0 : DefaultAdvance)} {left} {right} 1000 {top} {DefaultDescent + origin} {-origin}"));
+        await AssertMetrics(face, TestGlyph, string.Create(CultureInfo.InvariantCulture, $"{(cff ? 0 : DefaultAdvance)} {left} {right} 1000 {top} {DefaultDescent + origin} {-origin}"));
         await AssertPath(face, TestGlyph, UnitsPerEm, outline);
     }
 
