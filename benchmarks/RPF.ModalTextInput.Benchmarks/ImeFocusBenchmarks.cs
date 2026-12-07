@@ -35,7 +35,7 @@ public class ImeFocusBenchmarks
     public bool Rich { get; set; }
 
     /// <summary>Gets or sets the event in which focus is cleared, or none.</summary>
-    [Params(FocusLoss.None, FocusLoss.Start, FocusLoss.Update)]
+    [Params(FocusLoss.None, FocusLoss.Start, FocusLoss.Update, FocusLoss.Restore)]
     public FocusLoss Loss { get; set; }
 
     /// <summary>Installs services and verifies a complete batch before measurement.</summary>
@@ -102,6 +102,11 @@ public class ImeFocusBenchmarks
                     item.Backend.Events.Enqueue(NativeTextInputEvent.Preedit("ni"));
                     item.Host.Pump();
                 }
+
+                if (Loss == FocusLoss.Restore)
+                {
+                    _ = Keyboard.Focus(null);
+                }
             }
 
             _batchesPumped++;
@@ -130,7 +135,7 @@ public class ImeFocusBenchmarks
                 _cases[i]!.Validate();
             }
 
-            var expectedFocus = Loss == FocusLoss.None ? _cases[^1]!.Editor : null;
+            var expectedFocus = Loss is FocusLoss.None or FocusLoss.Restore ? _cases[^1]!.Editor : null;
             if (!ReferenceEquals(Keyboard.FocusedElement, expectedFocus))
             {
                 throw new InvalidOperationException("The batch ended with unexpected keyboard focus.");
@@ -204,6 +209,11 @@ public class ImeFocusBenchmarks
             Editor.Height = Extent;
             TextCompositionManager.AddPreviewTextInputStartHandler(Editor, OnStart);
             TextCompositionManager.AddPreviewTextInputUpdateHandler(Editor, OnUpdate);
+            if (loss == FocusLoss.Restore)
+            {
+                Editor.AddHandler(UIElement.TextInputEvent, new TextCompositionEventHandler(OnComplete), true);
+            }
+
             _window = new Window { Content = Editor, Width = Extent, Height = Extent };
         }
 
@@ -238,6 +248,11 @@ public class ImeFocusBenchmarks
         {
             TextCompositionManager.RemovePreviewTextInputStartHandler(Editor, OnStart);
             TextCompositionManager.RemovePreviewTextInputUpdateHandler(Editor, OnUpdate);
+            if (_loss == FocusLoss.Restore)
+            {
+                Editor.RemoveHandler(UIElement.TextInputEvent, new TextCompositionEventHandler(OnComplete));
+            }
+
             _window.Close();
         }
 
@@ -265,6 +280,15 @@ public class ImeFocusBenchmarks
                 _ = Keyboard.Focus(null);
                 _lostFocusInHandler = !ReferenceEquals(Keyboard.FocusedElement, Editor);
             }
+        }
+
+        /// <summary>Restores focus synchronously during completion.</summary>
+        /// <param name="sender">The event source.</param>
+        /// <param name="e">The event arguments.</param>
+        private void OnComplete(object sender, TextCompositionEventArgs e)
+        {
+            _ = Keyboard.Focus(Editor);
+            _lostFocusInHandler = ReferenceEquals(Keyboard.FocusedElement, Editor);
         }
     }
 

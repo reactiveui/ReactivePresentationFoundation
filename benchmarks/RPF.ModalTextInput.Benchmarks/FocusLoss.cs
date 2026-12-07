@@ -14,4 +14,7 @@ public enum FocusLoss
 
     /// <summary>Clear focus from the update handler.</summary>
     Update,
+
+    /// <summary>Restore focus from the completion event raised during focus loss.</summary>
+    Restore,
 }

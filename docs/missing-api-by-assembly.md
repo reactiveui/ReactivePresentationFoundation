@@ -40,6 +40,8 @@ The table above counts entries. An entry stays until it is complete and verified
 
 Open code items counted inside the open-code entries: 121 (classified from the entry text on 6 December 2026; an entry lists several items, and a missing member count above zero counts as one).
 
+IME focus ownership now keeps a newer editor's input state when a composition-completion handler redirects focus, and clears a failed composition while preserving cleanup failures. Deterministic host tests cover focus restoration, transfers between hosts, subscription and selection state, and callback failures. Native IME reentry, native reset ordering, visual parity and macOS behavior remain unverified; the composition entries below remain open.
+
 ### Open code work (38 entries)
 
 - `Microsoft.Win32.OpenFolderDialog` (15): 10 members missing; strict AOT publish fails; GTK setters sync; ValidateNames, recent history, nav tree, Wayland parenting w/o xdg-foreign

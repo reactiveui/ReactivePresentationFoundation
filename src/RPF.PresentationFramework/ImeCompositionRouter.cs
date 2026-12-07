@@ -156,10 +156,45 @@ public sealed class ImeCompositionRouter
             return;
         }
 
+        var editor = _target as IImeCompositionEditor;
         _handling = true;
         try
         {
             Finish(_composition.CompositionText);
+        }
+        catch (Exception failure)
+        {
+            _completionPending = false;
+            _composition = null;
+            _target = null;
+            try
+            {
+                editor?.EndComposition();
+            }
+            catch (Exception cleanupFailure)
+            {
+                try
+                {
+                    _reset?.Invoke();
+                }
+                catch (Exception resetFailure)
+                {
+                    throw new AggregateException(failure, cleanupFailure, resetFailure);
+                }
+
+                throw new AggregateException(failure, cleanupFailure);
+            }
+
+            try
+            {
+                _reset?.Invoke();
+            }
+            catch (Exception resetFailure)
+            {
+                throw new AggregateException(failure, resetFailure);
+            }
+
+            throw;
         }
         finally
         {

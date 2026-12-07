@@ -65,3 +65,20 @@ On Windows x64, isolated baseline and changed source builds used .NET 10.0.15 an
 Every case warned that iterations were short, and several distributions were multimodal. A repeat of the ordinary rich-text case had overlapping intervals on both runtimes, so its comparison is inconclusive. Focus-loss cases perform different work: the baseline left a composition active, while the change completes it. The observed differences therefore do not isolate implementation overhead and are not a general performance claim.
 
 Phase-filtered .NET 10 rich-text/start traces included 8,496 complete baseline and 6,400 complete changed operations, with a partial final phase and no reported lost events. Sampled `FlowDocument.Clone` allocation weight was approximately 22 MB and 32 MB respectively; totals are statistical estimates, not exact bytes per operation. Pump-phase sampled-thread-time self/inclusive proportions for `RichTextBox.Capture` were 0.019%/31.19% baseline and 0%/47.48% changed, and for `FlowDocument.Clone` were 0.078%/31.13% and 0.017%/47.46%. GC waits dominated these samples, so they are not pure CPU times. Completion now performs rich-document edit and snapshot work absent from the defective baseline. The editor uses cloned snapshots for document and selection state; whether some cloning can be avoided without changing formatting, undo, or text-change semantics remains open, and no alternative has yet been validated.
+
+## Focus restored during completion
+
+The `Restore` case completes preedit on focus loss and refocuses the editor from the completion event. Each iteration pumps 16 freshly prepared editors; setup and cleanup are outside the timed operation. A Windows x64 in-process comparison used .NET 10.0.15 and 11.0.0, six warmups and 20 measured iterations for all eight editor/focus cases. Restore means in milliseconds per editor, with BenchmarkDotNet's 99.9% error bounds, were:
+
+| Runtime and editor | Baseline | Changed |
+|---|---:|---:|
+| .NET 10, TextBox | 4.149 ± 0.220 | 3.969 ± 0.343 |
+| .NET 10, RichTextBox | 2.952 ± 0.254 | 3.148 ± 0.229 |
+| .NET 11, TextBox | 3.276 ± 0.263 | 3.271 ± 0.205 |
+| .NET 11, RichTextBox | 2.919 ± 0.196 | 2.585 ± 0.134 |
+
+The first three intervals overlap. The last barely separates, but short-iteration and multimodal warnings, as well as large outliers in other cases, prevent a reliable performance conclusion. The baseline leaves native input disabled while the change preserves the new owner, so the restore cases also perform different work. The fake backend does not measure native IME delivery.
+
+Separate 20-second EventPipe sampled-thread-time and `GcVerbose` traces of TextBox/restore used phase events to exclude setup and cleanup. The baseline and changed traces contained 2,768 and 2,832 complete operations on .NET 10, and 2,688 each on .NET 11; each ended partway through another batch, with no reported lost events. Sampled allocation weights were approximately 6.55 GB and 6.68 GB on .NET 10, and 6.34 GB each on .NET 11. They are statistical weights, not exact allocation totals or proof of zero allocations. The pump includes rendering: `LineSegment` from `GeometryAlgorithms.FromPolygons` and dependency-property value publication dominate the sampled allocations in both versions. These existing rendering allocations require separate investigation against the zero-allocation rendering requirement.
+
+For `SkiaVisualRenderer.CreateGeometryPath`, sampled self/inclusive proportions were 7.47%/10.25% baseline and 6.84%/9.44% changed on .NET 10; on .NET 11 they were 6.51%/9.09% and 6.51%/9.61%. These are sampled thread-time proportions, not isolated CPU costs; .NET 10 samples were dominated by GC waits. Focus ownership adds a weak-table generation object per native host, retained only with that host; the trace sampling did not resolve its size or rate, and no per-focus allocation claim is made. The benchmark's baseline and changed results do not establish whether that allocation can be eliminated while retaining host-identity ownership and lifetime behavior.

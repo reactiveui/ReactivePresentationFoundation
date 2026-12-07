@@ -772,6 +772,9 @@ public sealed class PopupTests
         /// <summary>Gets or sets the router that completes a composition when the host is told to reset the input method.</summary>
         internal ImeCompositionRouter? Router { get; set; }
 
+        /// <summary>Gets or sets a callback invoked when input is enabled or disabled.</summary>
+        internal Action<bool>? TextInputEnabledCallback { get; set; }
+
         /// <summary>Gets the calls that text controls made to the input method of the window, in order.</summary>
         internal List<string> TextInputCalls { get; } = [];
 
@@ -844,7 +847,11 @@ public sealed class PopupTests
         /// <summary>Records that the input method was enabled or disabled.</summary>
         /// <param name="enabled">Whether the input method is enabled.</param>
         /// <param name="purpose">The kind of text.</param>
-        public void SetTextInputEnabled(bool enabled, TextInputPurpose purpose) => TextInputCalls.Add($"enabled:{enabled}:{purpose}");
+        public void SetTextInputEnabled(bool enabled, TextInputPurpose purpose)
+        {
+            TextInputCalls.Add($"enabled:{enabled}:{purpose}");
+            TextInputEnabledCallback?.Invoke(enabled);
+        }
 
         /// <summary>Records the caret rectangle.</summary>
         /// <param name="caret">The caret rectangle.</param>

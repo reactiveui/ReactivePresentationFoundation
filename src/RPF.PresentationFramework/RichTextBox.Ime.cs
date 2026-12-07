@@ -49,6 +49,9 @@ public partial class RichTextBox : IImeCompositionEditor, IImeSurroundingTextEdi
     /// <summary>Stores the host that was told to enable the input method, so it can be told to disable it.</summary>
     private ITextInputWindowHost? _imeHost;
 
+    /// <summary>Stores the generation of the last input-state report to the host.</summary>
+    private long _imeGeneration;
+
     /// <summary>Gets whether a composition is shown in the document.</summary>
     internal bool IsImeComposing => _imeStart >= 0;
 
@@ -160,6 +163,11 @@ public partial class RichTextBox : IImeCompositionEditor, IImeSurroundingTextEdi
     protected override void OnGotKeyboardFocus(KeyboardFocusChangedEventArgs e)
     {
         base.OnGotKeyboardFocus(e);
+        if (!IsKeyboardFocused)
+        {
+            return;
+        }
+
         LayoutUpdated += OnImeLayoutUpdated;
         InputMethod.Current.StateChanged += OnInputMethodStateChanged;
         ReportImeState();
@@ -169,12 +177,36 @@ public partial class RichTextBox : IImeCompositionEditor, IImeSurroundingTextEdi
     /// <param name="e">The focus change.</param>
     protected override void OnLostKeyboardFocus(KeyboardFocusChangedEventArgs e)
     {
-        CompleteImeComposition();
+        var host = _imeHost;
+        var generation = _imeGeneration;
+        _imeHost = null;
         LayoutUpdated -= OnImeLayoutUpdated;
         InputMethod.Current.StateChanged -= OnInputMethodStateChanged;
-        _imeHost?.SetTextInputEnabled(false, TextInputPurpose.Normal);
-        _imeHost = null;
-        base.OnLostKeyboardFocus(e);
+        Exception? failure = null;
+        try
+        {
+            CompleteImeComposition();
+        }
+        catch (Exception exception)
+        {
+            failure = exception;
+        }
+
+        failure = ImeFocusOwnership.ReleaseAndCapture(host, generation, failure);
+
+        try
+        {
+            base.OnLostKeyboardFocus(e);
+        }
+        catch (Exception exception)
+        {
+            failure = ImeFocusOwnership.CombineFailure(failure, exception);
+        }
+
+        if (failure is not null)
+        {
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(failure);
+        }
     }
 
     /// <summary>Tells the input method where the caret is after the selection changed.</summary>
@@ -272,6 +304,7 @@ public partial class RichTextBox : IImeCompositionEditor, IImeSurroundingTextEdi
         }
 
         _imeHost = host;
+        _imeGeneration = ImeFocusOwnership.Acquire(host);
         host.SetTextInputEnabled(((IImeCompositionEditor)this).CanCompose, ImePurpose());
         host.SetTextInputMode(ImeContentType.Mode(this, AcceptsReturn, SpellCheck.GetIsEnabled(this)));
         ReportImeSurroundingText(host);
@@ -403,7 +436,10 @@ public partial class RichTextBox : IImeCompositionEditor, IImeSurroundingTextEdi
         ClearImeRange();
         ApplyImeEdit(start, length, result, start + result.Length);
         _imeUndoDepth = -1;
-        ReportImeSurroundingText(_imeHost ?? (Window.GetWindow(this)?.NativeHost as ITextInputWindowHost));
+        if (IsKeyboardFocused && _imeHost is { } host)
+        {
+            ReportImeSurroundingText(host);
+        }
     }
 
     /// <summary>Draws the underline of the composition text under the clusters that it covers, one line for each clause on each line of text.</summary>

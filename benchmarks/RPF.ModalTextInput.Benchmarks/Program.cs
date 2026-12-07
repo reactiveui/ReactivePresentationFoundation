@@ -8,7 +8,7 @@ if (args is ["--preflight-ime"])
 {
     foreach (var rich in new[] { false, true })
     {
-        foreach (var loss in new[] { FocusLoss.None, FocusLoss.Start, FocusLoss.Update })
+        foreach (var loss in new[] { FocusLoss.None, FocusLoss.Start, FocusLoss.Update, FocusLoss.Restore })
         {
             var fixture = new ImeFocusBenchmarks { Rich = rich, Loss = loss };
             fixture.Setup();
@@ -30,7 +30,8 @@ else if (args is ["--trace-ime", var editor, var focus])
         "none" => FocusLoss.None,
         "start" => FocusLoss.Start,
         "update" => FocusLoss.Update,
-        _ => throw new ArgumentException("Focus case must be none, start, or update."),
+        "restore" => FocusLoss.Restore,
+        _ => throw new ArgumentException("Focus case must be none, start, update, or restore."),
     };
     var fixture = new ImeFocusBenchmarks { Rich = rich, Loss = loss };
     fixture.Setup();

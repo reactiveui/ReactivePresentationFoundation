@@ -518,7 +518,7 @@ public partial class TextBoxBase
     protected override void OnGotKeyboardFocus(KeyboardFocusChangedEventArgs e)
     {
         base.OnGotKeyboardFocus(e);
-        SetValue(IsSelectionActivePropertyKey, true);
+        SetValue(IsSelectionActivePropertyKey, IsKeyboardFocused);
     }
 
     /// <summary>Tracks that the selection became inactive.</summary>
@@ -526,7 +526,7 @@ public partial class TextBoxBase
     protected override void OnLostKeyboardFocus(KeyboardFocusChangedEventArgs e)
     {
         base.OnLostKeyboardFocus(e);
-        SetValue(IsSelectionActivePropertyKey, false);
+        SetValue(IsSelectionActivePropertyKey, IsKeyboardFocused);
     }
 
     /// <summary>Gets the name of the common state that the properties of the text box represent.</summary>
