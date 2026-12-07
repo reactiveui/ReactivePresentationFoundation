@@ -91,6 +91,11 @@ public partial class Border : Decorator
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
+        if (e.Property == BorderBrushProperty || e.Property == BorderThicknessProperty)
+        {
+            _uniformPen = null;
+        }
+
         _isGeometryCacheValid = false;
         InvalidateRenderOnly();
     }
@@ -102,16 +107,16 @@ public partial class Border : Decorator
         var radii = CornerRadius;
         var borders = GetLayoutBorderThickness();
         var uniformCorners = AreUniformCorners(radii);
-        var uniformBorders = IsUniformThickness(borders);
-        if (uniformCorners && uniformBorders)
-        {
-            DrawUniformBorder(drawingContext, radii.TopLeft);
-            return;
-        }
-
+        var uniformBorders = IsUniformThickness(BorderThickness);
         if (!uniformCorners || UsesGeometryForUniformCorners(radii, uniformBorders))
         {
             DrawGeometryBorder(drawingContext, borders);
+            return;
+        }
+
+        if (uniformBorders)
+        {
+            DrawUniformBorder(drawingContext, radii.TopLeft);
             return;
         }
 

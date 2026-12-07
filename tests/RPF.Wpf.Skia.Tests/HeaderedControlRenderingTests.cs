@@ -90,6 +90,9 @@ public sealed class HeaderedControlRenderingTests
         radio.EndInit();
         radio.Measure(new(Extent, Extent));
         radio.Arrange(new(0, 0, Extent, Extent));
+        var root = (Grid)VisualTreeHelper.GetChild(radio, 0);
+        var border = (Border)VisualTreeHelper.GetChild(root, 0);
+        await Assert.That(border.SnapsToDevicePixels).IsTrue();
         using var bitmap = new SKBitmap(Extent, Extent);
         using var canvas = new SKCanvas(bitmap);
         canvas.Clear(SKColors.White);
@@ -104,6 +107,10 @@ public sealed class HeaderedControlRenderingTests
         }
 
         await Assert.That(glyphPixels).IsGreaterThan(0);
-        await Assert.That(bitmap.GetPixel(Corner, Corner)).IsEqualTo(SKColors.White);
+
+        // WPF's antialiased ring partially covers this pixel; the selected glyph is darker.
+        var corner = bitmap.GetPixel(Corner, Corner);
+        await Assert.That(corner.Red).IsGreaterThan(ThemeGlyph.Red);
+        await Assert.That(corner.Red).IsLessThan(byte.MaxValue);
     }
 }

@@ -45,6 +45,38 @@ public sealed class LayoutTransformAndBorderRenderingTests
     /// <summary>The offset of the transformed element in its canvas.</summary>
     private const double Offset = 10;
 
+    /// <summary>The single-pixel border thickness.</summary>
+    private const double UnitThickness = 1;
+
+    /// <summary>A square border paints its full stroke inside the arranged bounds, as WPF does.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task UniformBorderPaintsInsideItsBounds()
+    {
+        var border = new Controls.Border
+        {
+            Width = ContentWidth,
+            Height = ContentHeight,
+            BorderThickness = new(UnitThickness),
+            BorderBrush = Brushes.Black,
+            Background = Brushes.Red,
+            SnapsToDevicePixels = true,
+        };
+        var canvas = new Controls.Canvas { Width = SurfaceExtent, Height = SurfaceExtent };
+        Controls.Canvas.SetLeft(border, Offset);
+        Controls.Canvas.SetTop(border, Offset);
+        _ = canvas.Children.Add(border);
+        canvas.Measure(new(SurfaceExtent, SurfaceExtent));
+        canvas.Arrange(new(0, 0, SurfaceExtent, SurfaceExtent));
+        using var bitmap = Render(canvas);
+        const int Edge = (int)Offset;
+        const int Middle = Edge + ((int)ContentHeight / Half);
+
+        await Assert.That(bitmap.GetPixel(Edge - 1, Middle)).IsEqualTo(SKColors.White);
+        await Assert.That(bitmap.GetPixel(Edge, Middle)).IsEqualTo(SKColors.Black);
+        await Assert.That(bitmap.GetPixel(Edge + 1, Middle)).IsEqualTo(SKColors.Red);
+    }
+
     /// <summary>A border with one rounded corner draws a square ring in the other corners and nothing outside the arc.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

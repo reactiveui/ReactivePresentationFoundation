@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Windows.Controls;
 using System.Windows.Media;
 
 namespace RPF.Presentation.Tests;
@@ -22,6 +23,31 @@ public sealed class SnapsToDevicePixelsTests
 
     /// <summary>The number of guidelines along an axis.</summary>
     private const int GuidelineCount = 2;
+
+    /// <summary>Framework elements inherit snapping, while a local value takes precedence.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task FrameworkElementsInheritSnappingAndHonorLocalValues()
+    {
+        var child = new Probe();
+        var parent = new StackPanel { SnapsToDevicePixels = true };
+        _ = parent.Children.Add(child);
+        var metadata = (FrameworkPropertyMetadata)UIElement.SnapsToDevicePixelsProperty.GetMetadata(typeof(FrameworkElement));
+
+        await Assert.That(metadata.Inherits).IsTrue();
+        await Assert.That(metadata.AffectsArrange).IsTrue();
+        await Assert.That(child.SnapsToDevicePixels).IsTrue();
+        child.SnapsToDevicePixels = false;
+        await Assert.That(child.SnapsToDevicePixels).IsFalse();
+        child.ClearValue(UIElement.SnapsToDevicePixelsProperty);
+        await Assert.That(child.SnapsToDevicePixels).IsTrue();
+        parent.SnapsToDevicePixels = false;
+        await Assert.That(child.SnapsToDevicePixels).IsFalse();
+        parent.Children.Remove(child);
+        var other = new StackPanel { SnapsToDevicePixels = true };
+        _ = other.Children.Add(child);
+        await Assert.That(child.SnapsToDevicePixels).IsTrue();
+    }
 
     /// <summary>An element that snaps and draws publishes guidelines at zero and at its extent.</summary>
     /// <returns>The asynchronous assertions.</returns>

@@ -110,6 +110,46 @@ public sealed class LayoutRoundingBorderTests
         await Assert.That(command.Pen!.Thickness).IsEqualTo(expected).Within(Tolerance);
     }
 
+    /// <summary>WPF uses the original thickness for the inner corner radius even when layout rounds the inner bounds.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RoundedBackgroundUsesOriginalThicknessForItsRadius()
+    {
+        const double Radius = 5;
+        const double Half = 0.5;
+        var (border, _) = CreateBorder(true, Scale100);
+        border.CornerRadius = new(Radius);
+        border.BorderBrush = Brushes.Black;
+        border.Background = Brushes.White;
+        Layout(border);
+        using var drawing = new DrawingRecorder();
+        border.RenderDrawing(drawing);
+
+        var background = (RectangleDrawCommand)drawing.Commands[1];
+        await Assert.That(background.RadiusX).IsEqualTo(Radius - (Thickness * Half)).Within(Tolerance);
+        await Assert.That(background.Rect.X).IsEqualTo(Thickness100).Within(Tolerance);
+    }
+
+    /// <summary>Different original side thicknesses use side strokes even if layout rounds them to the same value.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RoundedEqualSidesRetainTheOriginalStrokePath()
+    {
+        const double Horizontal = 1.1;
+        const double Vertical = 1.2;
+        const int StrokeCount = 4;
+        var border = new Border { BorderThickness = new(Horizontal, Vertical, Horizontal, Vertical), BorderBrush = Brushes.Black, UseLayoutRounding = true };
+        VisualTreeHelper.SetRootDpi(border, new(Scale100, Scale100));
+        border.Measure(new(ChildWidth, ChildHeight));
+        border.Arrange(new(0, 0, ChildWidth, ChildHeight));
+        using var drawing = new DrawingRecorder();
+        border.RenderDrawing(drawing);
+
+        await Assert.That(drawing.Commands.Count).IsEqualTo(StrokeCount);
+        var line = (GeometryDrawCommand)drawing.Commands[0];
+        await Assert.That(line.Geometry).IsTypeOf<LineGeometry>();
+    }
+
     /// <summary>Builds a border around a fractional child.</summary>
     /// <param name="rounding">Whether the border turns layout rounding on.</param>
     /// <param name="scale">The DPI scale of the root.</param>

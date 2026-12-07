@@ -15,6 +15,9 @@ public partial class Border
     /// <summary>The factor that places a stroke half its thickness inside the edge.</summary>
     private const double Half = 0.5;
 
+    /// <summary>The reusable uniform pen when its brush can be frozen.</summary>
+    private Pen? _uniformPen;
+
     /// <summary>Validates finite nonnegative corner radii.</summary>
     /// <param name="radius">The requested corner radius.</param>
     /// <returns>Whether every corner matches WPF's Border validation contract.</returns>
@@ -71,6 +74,23 @@ public partial class Border
         }
     }
 
+    /// <summary>Reuses a frozen uniform pen until its brush or thickness changes.</summary>
+    /// <param name="brush">The border brush.</param>
+    /// <param name="thickness">The stroke thickness.</param>
+    /// <returns>The pen.</returns>
+    private Pen GetUniformPen(Brush brush, double thickness)
+    {
+        if (!brush.IsFrozen)
+        {
+            _uniformPen = null;
+            return CreateSidePen(brush, thickness);
+        }
+
+        return _uniformPen is { } pen && ReferenceEquals(pen.Brush, brush) && BitConverter.DoubleToInt64Bits(pen.Thickness) == BitConverter.DoubleToInt64Bits(thickness)
+            ? pen
+            : _uniformPen = CreateSidePen(brush, thickness);
+    }
+
     /// <summary>Gets whether a border with the same corner radius everywhere and different thicknesses needs the geometry path.</summary>
     /// <param name="radii">The corner radius.</param>
     /// <param name="uniformBorders">Whether the thickness is the same on every side.</param>
@@ -91,13 +111,27 @@ public partial class Border
     /// <summary>Draws a border whose corners and sides are all the same as one rounded rectangle.</summary>
     /// <param name="drawingContext">The context to draw into.</param>
     /// <param name="radius">The corner radius.</param>
-    private void DrawUniformBorder(DrawingContext drawingContext, double radius) =>
-        drawingContext.DrawRoundedRectangle(
-            Background,
-            BorderBrush is null ? null : new(BorderBrush, GetLayoutRounder().RoundX(BorderThickness.Left)),
-            new(0, 0, ActualWidth, ActualHeight),
-            radius,
-            radius);
+    private void DrawUniformBorder(DrawingContext drawingContext, double radius)
+    {
+        var borders = GetLayoutBorderThickness();
+        if (BorderBrush is { } brush && !IsZeroThickness(borders))
+        {
+            var thickness = borders.Left;
+            var half = thickness * Half;
+            var rect = new Rect(new Point(half, half), new Point(RenderSize.Width - half, RenderSize.Height - half));
+            var pen = GetUniformPen(brush, thickness);
+            if (LayoutTransformMath.IsZero(radius))
+            {
+                drawingContext.DrawRectangle(null, pen, rect);
+            }
+            else
+            {
+                drawingContext.DrawRoundedRectangle(null, pen, rect, radius, radius);
+            }
+        }
+
+        DrawBackground(drawingContext, borders);
+    }
 
     /// <summary>Draws the border ring and the background as two geometries.</summary>
     /// <param name="drawingContext">The context to draw into.</param>
@@ -129,11 +163,20 @@ public partial class Border
             DrawSides(drawingContext, brush, borders, size);
         }
 
+        DrawBackground(drawingContext, borders);
+    }
+
+    /// <summary>Draws the background inside the border, when the inner rectangle is nonempty.</summary>
+    /// <param name="drawingContext">The context to draw into.</param>
+    /// <param name="borders">The border thickness the arrangement used.</param>
+    private void DrawBackground(DrawingContext drawingContext, Thickness borders)
+    {
         if (Background is not { } background)
         {
             return;
         }
 
+        var size = RenderSize;
         var topLeft = new Point(borders.Left, borders.Top);
         var bottomRight = new Point(size.Width - borders.Right, size.Height - borders.Bottom);
         if (bottomRight.X <= topLeft.X || bottomRight.Y <= topLeft.Y)
@@ -149,7 +192,7 @@ public partial class Border
             return;
         }
 
-        var inner = new Radii(radii, borders, false).TopLeft;
+        var inner = new Radii(radii, BorderThickness, false).TopLeft;
         drawingContext.DrawRoundedRectangle(background, null, rect, inner, inner);
     }
 }

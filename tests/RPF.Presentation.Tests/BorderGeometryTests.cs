@@ -39,6 +39,9 @@ public sealed class BorderGeometryTests
     /// <summary>The number of commands of four sides and a background.</summary>
     private const int SideCommands = 5;
 
+    /// <summary>The number of drawing commands for the stroke and background.</summary>
+    private const int StrokeAndBackgroundCommands = 2;
+
     /// <summary>The width of the border after it is made wider.</summary>
     private const double WideWidth = BorderWidth * 2;
 
@@ -54,18 +57,96 @@ public sealed class BorderGeometryTests
     /// <summary>The number of figures of the border ring: the outer and the inner outline.</summary>
     private const int RingFigures = 2;
 
-    /// <summary>Equal corners and equal sides draw the single rounded rectangle that was drawn before.</summary>
+    /// <summary>Equal corners and equal sides draw the inset stroke and the inner background separately, as WPF does.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task UniformCornersAndSidesDrawOneRoundedRectangle()
+    public async Task UniformCornersAndSidesDrawInsetStrokeAndBackground()
     {
         var commands = Record(CreateBorder(new(Radius), new(Thin)));
         var command = (RectangleDrawCommand)commands[0];
-        await Assert.That(commands.Count).IsEqualTo(1);
+        var background = (RectangleDrawCommand)commands[1];
+        await Assert.That(commands.Count).IsEqualTo(StrokeAndBackgroundCommands);
         await Assert.That(command.RadiusX).IsEqualTo(Radius);
         await Assert.That(command.RadiusY).IsEqualTo(Radius);
         await Assert.That(command.Pen!.Thickness).IsEqualTo(Thin);
-        await Assert.That(command.Rect).IsEqualTo(new(0, 0, BorderWidth, BorderHeight));
+        await Assert.That(command.Rect).IsEqualTo(new(ThinHalf, ThinHalf, BorderWidth - Thin, BorderHeight - Thin));
+        await Assert.That(command.Brush).IsNull();
+        await Assert.That(background.Brush).IsEqualTo(Brushes.White);
+        await Assert.That(background.Pen).IsNull();
+        await Assert.That(background.Rect).IsEqualTo(new(Thin, Thin, BorderWidth - ThinExtent, BorderHeight - ThinExtent));
+        await Assert.That(background.RadiusX).IsEqualTo(Radius - ThinHalf);
+    }
+
+    /// <summary>A square border also keeps the stroke and background inside their respective edges.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task UniformSquareBorderDrawsInsideItsBounds()
+    {
+        var commands = Record(CreateBorder(new(0), new(Thin)));
+        var stroke = (RectangleDrawCommand)commands[0];
+        var background = (RectangleDrawCommand)commands[1];
+        await Assert.That(commands.Count).IsEqualTo(StrokeAndBackgroundCommands);
+        await Assert.That(stroke.Rect).IsEqualTo(new(ThinHalf, ThinHalf, BorderWidth - Thin, BorderHeight - Thin));
+        await Assert.That(stroke.RadiusX).IsEqualTo(0);
+        await Assert.That(background.Rect).IsEqualTo(new(Thin, Thin, BorderWidth - ThinExtent, BorderHeight - ThinExtent));
+        await Assert.That(background.RadiusX).IsEqualTo(0);
+    }
+
+    /// <summary>The border thickness still deflates the background when the border brush is absent.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task MissingBrushDoesNotPaintOverBorderArea()
+    {
+        var border = CreateBorder(new(0), new(Thin));
+        border.BorderBrush = null;
+        var commands = Record(border);
+        await Assert.That(commands.Count).IsEqualTo(1);
+        var background = (RectangleDrawCommand)commands[0];
+        await Assert.That(background.Brush).IsEqualTo(Brushes.White);
+        await Assert.That(background.Pen).IsNull();
+        await Assert.That(background.Rect).IsEqualTo(new(Thin, Thin, BorderWidth - ThinExtent, BorderHeight - ThinExtent));
+    }
+
+    /// <summary>The frozen stroke pen is reused across redraws and replaced when the thickness changes.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task FrozenUniformPenIsReusedOnlyForMatchingThickness()
+    {
+        var border = CreateBorder(new(0), new(Thin));
+        var first = ((RectangleDrawCommand)Record(border)[0]).Pen;
+        border.Background = Brushes.Red;
+        var second = ((RectangleDrawCommand)Record(border)[0]).Pen;
+        border.BorderThickness = new(Thick);
+        var third = ((RectangleDrawCommand)Record(border)[0]).Pen;
+        border.BorderBrush = Brushes.Blue;
+        var fourth = ((RectangleDrawCommand)Record(border)[0]).Pen;
+
+        await Assert.That(first!.IsFrozen).IsTrue();
+        await Assert.That(second).IsSameReferenceAs(first);
+        await Assert.That(third).IsNotSameReferenceAs(first);
+        await Assert.That(third!.Thickness).IsEqualTo(Thick);
+        await Assert.That(fourth).IsNotSameReferenceAs(third);
+        await Assert.That(fourth!.Brush).IsSameReferenceAs(Brushes.Blue);
+    }
+
+    /// <summary>A mutable brush remains attached to an unfrozen pen and can change between redraws.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task MutableUniformBrushIsNotFrozenOrCached()
+    {
+        var brush = new SolidColorBrush(Colors.Black);
+        var border = CreateBorder(new(0), new(Thin));
+        border.BorderBrush = brush;
+        var first = ((RectangleDrawCommand)Record(border)[0]).Pen;
+        brush.Color = Colors.Blue;
+        border.Background = Brushes.Red;
+        var second = ((RectangleDrawCommand)Record(border)[0]).Pen;
+
+        await Assert.That(brush.IsFrozen).IsFalse();
+        await Assert.That(first!.IsFrozen).IsFalse();
+        await Assert.That(second).IsNotSameReferenceAs(first);
+        await Assert.That(second!.Brush).IsSameReferenceAs(brush);
+        await Assert.That(brush.Color).IsEqualTo(Colors.Blue);
     }
 
     /// <summary>Different corners draw the ring and the background as two geometries, with the arcs of the corner radii.</summary>
@@ -128,6 +209,19 @@ public sealed class BorderGeometryTests
     public async Task DifferentThicknessWithGradientBrushUsesGeometry()
     {
         var border = CreateBorder(default, new(Thin, Thick, Thin, Thick));
+        border.BorderBrush = new LinearGradientBrush(Colors.Red, Colors.Blue, 0);
+        var commands = Record(border);
+        await Assert.That(commands.Count).IsEqualTo(RingFigures);
+        await Assert.That(commands[0]).IsTypeOf<GeometryDrawCommand>();
+        await Assert.That(commands[1]).IsTypeOf<GeometryDrawCommand>();
+    }
+
+    /// <summary>A gradient brush uses the geometry ring even when all the sides are equal.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task UniformThicknessWithGradientBrushUsesGeometry()
+    {
+        var border = CreateBorder(new(Radius), new(Thin));
         border.BorderBrush = new LinearGradientBrush(Colors.Red, Colors.Blue, 0);
         var commands = Record(border);
         await Assert.That(commands.Count).IsEqualTo(RingFigures);

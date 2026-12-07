@@ -292,7 +292,8 @@ public sealed class Aero2ButtonThemeTests
         using var drawing = new DrawingRecorder();
         border.RenderDrawing(drawing);
         var command = (RectangleDrawCommand)drawing.Commands[0];
-        return (ColorOf(command.Brush), ColorOf(command.Pen?.Brush), command.Pen?.Thickness ?? 0, command.Rect);
+        var background = drawing.Commands.Count > 1 && drawing.Commands[1] is RectangleDrawCommand fill ? fill.Brush : command.Brush;
+        return (ColorOf(background), ColorOf(command.Pen?.Brush), command.Pen?.Thickness ?? 0, command.Rect);
     }
 
     /// <summary>Creates sized content that needs no text measurement.</summary>

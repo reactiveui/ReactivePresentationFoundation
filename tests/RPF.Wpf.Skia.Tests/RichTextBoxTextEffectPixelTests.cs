@@ -303,7 +303,9 @@ public sealed class RichTextBoxTextEffectPixelTests
         using (var drawing = visual.RenderOpen())
         {
             var borderBrush = new SolidColorBrush(Color.Parse("#ABADB3"));
-            drawing.DrawRectangle(Brushes.White, new(borderBrush, 1), new(0, 0, Width, Height));
+            const double HalfStroke = Inset / 2;
+            drawing.DrawRectangle(null, new(borderBrush, Inset), new(HalfStroke, HalfStroke, Width - Inset, Height - Inset));
+            drawing.DrawRectangle(Brushes.White, null, new(Inset, Inset, Width - Inset - Inset, Height - Inset - Inset));
             drawing.PushClip(new RectangleGeometry(new(Inset, Inset, Width - Inset - Inset, Height - Inset - Inset)));
             record(drawing);
             drawing.Pop();
