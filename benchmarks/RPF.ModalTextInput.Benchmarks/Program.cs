@@ -4,7 +4,35 @@
 using BenchmarkDotNet.Running;
 using RPF.ModalTextInput.Benchmarks;
 
-if (args is ["--trace-folder-selection", var selection])
+if (args is ["--trace-folder-environment", var token])
+{
+    const int TraceOperations = 100_000;
+    var fixture = new FolderEnvironmentBenchmarks
+    {
+        Token = token switch
+        {
+            "plain" => false,
+            "token" => true,
+            _ => throw new ArgumentException("Folder name must be plain or token."),
+        },
+    };
+    fixture.Setup();
+    try
+    {
+        string[]? result = null;
+        for (var index = 0; index < TraceOperations; index++)
+        {
+            result = fixture.Resolve();
+        }
+
+        GC.KeepAlive(result);
+    }
+    finally
+    {
+        fixture.Cleanup();
+    }
+}
+else if (args is ["--trace-folder-selection", var selection])
 {
     const int TraceOperations = 2_000_000;
     const int TraceChildren = 4;

@@ -146,6 +146,25 @@ internal static class FolderDialogNameSyntax
     /// <returns>The name with known percent-delimited variables expanded once.</returns>
     private static string ExpandUnixEnvironmentVariables(string name, Func<bool> isCancelled)
     {
+        if (!name.Contains('%'))
+        {
+            if (name.Length != 0)
+            {
+                ThrowIfCancelled(isCancelled);
+            }
+
+            return name;
+        }
+
+        return ExpandUnixTokens(name, isCancelled);
+    }
+
+    /// <summary>Expands a Unix name containing at least one percent character.</summary>
+    /// <param name="name">The entered name.</param>
+    /// <param name="isCancelled">Whether the owning operation has ended.</param>
+    /// <returns>The name with known percent-delimited variables expanded once.</returns>
+    private static string ExpandUnixTokens(string name, Func<bool> isCancelled)
+    {
         var result = new StringBuilder();
         var position = 0;
         (Dictionary<string, string> Exact, Dictionary<string, KeyValuePair<string, string>> Folded)? variables = null;

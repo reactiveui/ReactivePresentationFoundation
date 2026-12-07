@@ -258,3 +258,18 @@ are not isolated CPU times.
 The baseline rejects mixed reports; the changed implementation validates and formats their new children. These rows therefore do different work. The unchanged controls' intervals overlap except for the 4- and 16-child .NET 11 cases; attribution of those differences is unresolved. The baseline binary used the unchanged platform DLL with the same surrounding assemblies as the changed binary.
 
 Separate GcVerbose traces ran two million mixed operations. For the changed .NET 10/.NET 11 runs, samples attributed to `FolderDialogNameState.SelectionChanged` included respectively 478/486 MB of `System.String`, 348/356 MB of `System.Char[]`, and 250/255 MB of `StringBuilder` sampled weight. Formatting the retained selection accounts for work absent from the baseline; the filtered array is reused instead of cloned. Other samples were attributed outside RPF methods due to inlining, including baseline strings and arrays, so the figures include harness/setup and cannot establish exact per-operation allocation or a complete comparison. Sampled-thread-time reports attributed baseline `Program.Main` self/inclusive 73.93%/92.67% (.NET 10) and 85.49%/91.99% (.NET 11), while changed reports showed `Object.MemberwiseClone` 83.64%/84.14% and 90.88%/90.88%; symbol attribution and inlining prevent a reliable bottleneck conclusion. Raw traces and the inspection tool are under `C:\Temp`.
+
+## Folder environment expansion (7 December 2026)
+
+`FolderEnvironmentBenchmarks` resolves an entered existing temporary folder through `FolderDialogNameState.TryResolve`, including normal path validation and filesystem existence checks. The token case uses a process-local environment variable set during setup; the plain case contains no percent character. On Fedora 45 WSL, Intel Core Ultra 9 185H, BenchmarkDotNet 0.15.8 in-process, Release, 6 warmups and 20 iterations of 250 ms, the paired means and BenchmarkDotNet error bounds in nanoseconds were:
+
+| Input | .NET 10 baseline | .NET 10 changed | .NET 11 baseline | .NET 11 changed |
+|---|---:|---:|---:|---:|
+| Plain | 935.6 ± 21.91 | 861.3 ± 15.70 | 789.1 ± 15.54 | 683.9 ± 17.38 |
+| Environment token | 10,137.8 ± 490.62 | 10,071.2 ± 314.77 | 10,029.6 ± 506.48 | 10,029.4 ± 249.43 |
+
+The plain-case intervals do not overlap and the changed result is lower for this workload; token-case intervals overlap and are inconclusive. Results include filesystem checks and do not measure full native dialog presentation. The same source and dependencies were used for both builds except for the expansion change.
+
+Separate GcVerbose traces ran 100,000 plain-name operations per runtime. At `FolderDialogNameSyntax.ExpandUnixEnvironmentVariables`, baseline .NET 10/.NET 11 sampled weights included 11.29/11.18 MB of `System.Char[]`, 9.48/9.59 MB of `StringBuilder`, and 6.82/7.35 MB of `System.String`. No allocations were sampled at that method in the changed traces. These are statistical weights including setup and are not exact allocation totals or evidence of zero allocations. Other sampled allocations remain, including strings at `TrimTrailingSeparators` and arrays at `FolderDialogNameState.TryResolveCancellable`; changing those is outside this measurement.
+
+In separate sampled-thread-time traces, `Interop.Sys.Stat` self/inclusive proportions were 36.86%/36.86% and 35.70%/35.70% on .NET 10 baseline/changed, and 59.69%/59.69% and 58.00%/58.00% on .NET 11. Class initialization and harness startup were also sampled, so these are not isolated native call timings. Raw traces and the allocation inspection tool are outside the repository under `/home/rpf` and `C:\Temp`.
