@@ -38,13 +38,15 @@ The table above counts entries. An entry stays until it is complete and verified
 | UIAutomationProvider | 1 | 0 | 0 | 0 | 1 |
 | **Total** | **38** | **25** | **48** | **0** | **111** |
 
-Open code items counted inside the open-code entries: 121 (classified from the entry text on 6 December 2026; an entry lists several items, and a missing member count above zero counts as one).
+Open code items counted inside the open-code entries: 120 (classified from the entry text on 6 December 2026 and corrected on 7 December after rechecking the OpenFolderDialog member count; an entry lists several items, and a missing member count above zero counts as one).
 
 IME focus ownership now keeps a newer editor's input state when a composition-completion handler redirects focus, and clears a failed composition while preserving cleanup failures. Deterministic host tests cover focus restoration, transfers between hosts, subscription and selection state, and callback failures. Native IME reentry, native reset ordering, visual parity and macOS behavior remain unverified; the composition entries below remain open.
 
+On 7 December 2026, the member-level inventory compared the current Windows and Fedora `PresentationFramework.dll` builds against the WPF 11.0.0 reference and reported zero differences for the assembly. The former claim that `OpenFolderDialog` had 10 missing members was stale. This comparison does not establish behavioral, native AOT, platform or visual parity.
+
 ### Open code work (38 entries)
 
-- `Microsoft.Win32.OpenFolderDialog` (15): 10 members missing; strict AOT publish fails; GTK setters sync; ValidateNames, recent history, nav tree, Wayland parenting w/o xdg-foreign
+- `Microsoft.Win32.OpenFolderDialog` (15): strict AOT publish fails; GTK setters sync; ValidateNames, recent history, nav tree, Wayland parenting w/o xdg-foreign
 - `System.Windows.ColorConvertedBitmapExtension` (4): Still open: siteoforigin/other image schemes, ftp, compiled XAML, strict Native AOT (TLS configs unverified)
 - `System.Windows.DragDrop` (8): Not implemented: lazy IStream, ISerializable, unsupported types, Color/BinaryFormatter, JSON as object, SetData forwarding, media
 - `System.Windows.SystemParameters` (2): KDE DesktopIcons approximates SM_CXICON; frame/scroll/caption metrics stay constant (ambiguous: no desktop source)
