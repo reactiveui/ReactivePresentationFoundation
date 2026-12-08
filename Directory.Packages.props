@@ -5,7 +5,7 @@
     <CentralPackageVersionOverrideEnabled>false</CentralPackageVersionOverrideEnabled>
     <!-- Single-target projects may set TargetFramework after NuGet imports this file. -->
     <CustomBeforeMicrosoftCommonTargets Condition="'$(CustomBeforeMicrosoftCommonTargets)' == ''">$(MSBuildThisFileDirectory)build/TargetFrameworkPackageVersions.targets</CustomBeforeMicrosoftCommonTargets>
-    <RoslynAnalyserVersion>5.3.0</RoslynAnalyserVersion>
+    <RoslynAnalyserVersion>5.3.1</RoslynAnalyserVersion>
     <!-- Keep the standalone genuine-WPF oracle reproducible when test tooling is upgraded. -->
     <RPFRelativeSourceOracle>$([System.String]::Copy('$(MSBuildProjectFullPath)').Replace('\', '/').Contains('/validation/RelativeSourceReparentingOracle/'))</RPFRelativeSourceOracle>
     <!-- Release builds select one cohort version for all first-party packages. -->
