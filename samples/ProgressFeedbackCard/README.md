@@ -12,7 +12,7 @@ Then build the library with C#/.NET:
 dotnet build samples/ProgressFeedbackCard/ProgressFeedbackCard.csproj -c Release -p:RPFBackend=Portable
 ```
 
-To see the view, reference it from an application and host it in a window. A library sample has no application entry point of its own.
+To see the view, run the showcase [Operations Dashboard](../OperationsDashboard/README.md) and choose **Progress feedback**. This library has no application entry point of its own.
 
 ## Behavior and validation
 

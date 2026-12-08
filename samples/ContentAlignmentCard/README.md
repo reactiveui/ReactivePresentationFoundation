@@ -1,6 +1,6 @@
 # Reusable content alignment view
 
-`AlignmentView` is an ordinary WPF `UserControl` library. Host it in a window to compare a plain content control with a trailing content presenter in an explicit template. The button changes both controls' alignment properties; the explicit presenter follows them, while the plain presenter's behavior depends on its theme template. The view's own content stretches through the `UserControl` metadata defaults.
+`AlignmentView` is an ordinary WPF `UserControl` library. Run the showcase [Operations Dashboard](../OperationsDashboard/README.md) and choose **Content alignment** to compare a plain content control with a trailing content presenter in an explicit template. The button changes both controls' alignment properties; the explicit presenter follows them, while the plain presenter's behavior depends on its theme template. The view's own content stretches through the `UserControl` metadata defaults.
 
 The XAML and code-behind are unchanged between the Windows WPF and portable SDK paths. Resolve an actual `RPF.Sdk` package version through a versioned SDK declaration and configure its feed, then build `ContentAlignmentCard.csproj` using `RPFBackend=Portable`. This library has no application entry point. On Windows, the SDK's Windows WPF path uses Microsoft's installed desktop tooling.
 
