@@ -33,6 +33,14 @@ The bitmap component assembly test now checks the initially unloaded case in a f
 
 ## Recent verification progress — 7 December 2026
 
+- An uncommitted SDK build candidate runs the WPF event API generator as a
+  managed tool even when the parent enables Native AOT. Seven focused tests
+  passed on Windows and Fedora 45 under both .NET 10 and .NET 11. They check
+  the actual generator output, host selection and the generator's restore
+  graph. Repeated Windows net10 benchmarks found a small generator slowdown;
+  its cause and a correction remain under investigation. CPU attribution and
+  allocation comparisons remain limited as documented in
+  `benchmarks/RPF.WpfEventGenerator.Benchmarks/README.md`. These checks do not establish product Native AOT support.
 - On 8 December, a new scripted Wayland regression test on Fedora 45 and
   .NET 11 failed: a surface configure with no new toplevel proposal replayed
   an earlier 80-pixel size after a constraint had raised the current size to
