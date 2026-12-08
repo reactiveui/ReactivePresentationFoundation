@@ -220,6 +220,19 @@ public sealed class InputScopeTests
         await Assert.That(((InputScopePhrase)nested.InputScope.PhraseList[0]!).Name).IsEqualTo("123");
     }
 
+    /// <summary>Converter metadata matches the assembly-qualified WPF 11 declarations.</summary>
+    /// <param name="type">The annotated input-scope type.</param>
+    /// <param name="converter">The declared converter type name.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(typeof(InputScope), "InputScopeConverter")]
+    [Arguments(typeof(InputScopeName), "InputScopeNameConverter")]
+    public async Task ConverterAttributeMatchesWpf(Type type, string converter)
+    {
+        var attribute = (TypeConverterAttribute)Attribute.GetCustomAttribute(type, typeof(TypeConverterAttribute))!;
+        await Assert.That(attribute.ConverterTypeName).IsEqualTo($"System.Windows.Input.{converter}, PresentationCore, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, Custom=null");
+    }
+
     /// <summary>Public owners and converter/content attributes resolve to canonical portable assemblies.</summary>
     /// <returns>The assertion task.</returns>
     [Test]

@@ -9,7 +9,7 @@ namespace System.Windows.Input;
 #nullable disable annotations
 
 /// <summary>Describes suggested input names, phrases, and patterns for an input method.</summary>
-[TypeConverter("System.Windows.Input.InputScopeConverter, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, Custom=null")]
+[TypeConverter("System.Windows.Input.InputScopeConverter, PresentationCore, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, Custom=null")]
 public class InputScope
 {
     /// <summary>Gets the mutable collection of input names.</summary>

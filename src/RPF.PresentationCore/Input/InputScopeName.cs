@@ -9,7 +9,7 @@ namespace System.Windows.Input;
 
 /// <summary>Stores a suggested input category.</summary>
 [ContentProperty(nameof(NameValue))]
-[TypeConverter("System.Windows.Input.InputScopeNameConverter, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, Custom=null")]
+[TypeConverter("System.Windows.Input.InputScopeNameConverter, PresentationCore, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, Custom=null")]
 public class InputScopeName : IAddChild
 {
     /// <summary>Stores the input category.</summary>

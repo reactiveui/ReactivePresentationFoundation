@@ -33,6 +33,14 @@ The bitmap component assembly test now checks the initially unloaded case in a f
 
 ## Recent verification progress — 7 December 2026
 
+- `InputScope` and `InputScopeName` converter attributes now use the version
+  recorded by WPF 11. Nine focused tests passed on Windows and Fedora 45 under
+  each of .NET 10 and .NET 11, including converter resolution with main's
+  version-10 assembly identity. Fedora used Windows-built binaries. The cause
+  of an observed reflection timing gap remains unresolved; see the [benchmark
+  evidence](../benchmarks/RPF.InputScope.Benchmarks/README.md). macOS and full
+  input-method parity remain unverified.
+
 - Shared custom-place preflight now handles observed Desktop-relative path forms
   and skips malformed place paths. A clean snapshot passed the focused selection
   on Windows (106 passed, six Unix-only skips) and Fedora 45 (112 passed) under
