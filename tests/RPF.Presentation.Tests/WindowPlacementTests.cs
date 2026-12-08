@@ -325,7 +325,7 @@ public sealed class WindowPlacementTests
         /// <inheritdoc />
         public void SetNativePosition(double left, double top)
         {
-            Moves.Add(FormattableString.Invariant($"{left},{top}"));
+            Moves.Add(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{left},{top}"));
             Bounds = new(left, top, Bounds.Width, Bounds.Height);
         }
 

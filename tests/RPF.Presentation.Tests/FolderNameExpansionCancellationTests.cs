@@ -52,9 +52,14 @@ public sealed class FolderNameExpansionCancellationTests
             Skip.Test("Unix expansion has an additional cancellation checkpoint.");
             return;
         }
+
         var checks = 0;
         var expand = Expander();
-        await Assert.That(() => expand("ordinary folder", () => ++checks == cancelAt)).Throws<OperationCanceledException>();
+        await Assert.That(() => expand("ordinary folder", () =>
+        {
+            checks++;
+            return checks == cancelAt;
+        })).Throws<OperationCanceledException>();
         await Assert.That(checks).IsEqualTo(cancelAt);
     }
 
@@ -72,8 +77,13 @@ public sealed class FolderNameExpansionCancellationTests
             Skip.Test("Unix expansion has an additional cancellation checkpoint.");
             return;
         }
+
         var checks = 0;
-        var expanded = Expander()(name, () => { checks++; return false; });
+        var expanded = Expander()(name, () =>
+        {
+            checks++;
+            return false;
+        });
         await Assert.That(expanded).IsEqualTo(name);
         await Assert.That(checks).IsEqualTo(expectedChecks);
     }

@@ -32,7 +32,7 @@ public sealed class WindowPanningFeedbackTests
         var moves = await Run(static (_, element, frames) => frames.Drive(element, handle: false, complete: false));
 
         await Assert.That(moves.Count).IsGreaterThan(0);
-        await Assert.That(moves[^1]).IsEqualTo(FormattableString.Invariant($"{InitialBounds.X + Unused},{InitialBounds.Y}"));
+        await Assert.That(moves[^1]).IsEqualTo(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{InitialBounds.X + Unused},{InitialBounds.Y}"));
     }
 
     /// <summary>The window returns to its position when the manipulation completes.</summary>
@@ -42,7 +42,7 @@ public sealed class WindowPanningFeedbackTests
     {
         var moves = await Run(static (_, element, frames) => frames.Drive(element, handle: false, complete: true));
 
-        await Assert.That(moves[^1]).IsEqualTo(FormattableString.Invariant($"{InitialBounds.X},{InitialBounds.Y}"));
+        await Assert.That(moves[^1]).IsEqualTo(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{InitialBounds.X},{InitialBounds.Y}"));
     }
 
     /// <summary>A handler that handles the boundary feedback keeps the window where it is.</summary>
@@ -205,7 +205,7 @@ public sealed class WindowPanningFeedbackTests
         /// <inheritdoc />
         public void SetNativePosition(double left, double top)
         {
-            Moves.Add(FormattableString.Invariant($"{left},{top}"));
+            Moves.Add(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{left},{top}"));
             Bounds = new(left, top, Bounds.Width, Bounds.Height);
         }
 
