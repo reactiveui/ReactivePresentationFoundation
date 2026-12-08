@@ -33,6 +33,15 @@ The bitmap component assembly test now checks the initially unloaded case in a f
 
 ## Recent verification progress — 7 December 2026
 
+- An isolated, locally patched GTK 3.24.52 experiment ordered application
+  shortcut rows by their stored index. With that scratch library, the Fedora 45
+  .NET 11 candidate passed three mixed-place, one seeded-bookmark, one Unicode
+  and one single-dot run on each of X11 and nested Weston Wayland (12 tests,
+  no skips). The stock Fedora build still exhibits the ordering failure; neither
+  installed GTK nor RPF production code was changed. Collisions, dynamic sidebar
+  changes, accessibility, distribution and visual parity remain unverified.
+  Patch and receipts are in `artifacts/gtk-places-20261208/experimental`.
+
 - On 8 December, the uncommitted GTK folder-dialog candidate was freshly built
   on Fedora 45 with .NET 11. Isolated X11 custom-place runs passed once and
   failed once; nested Weston Wayland failed twice on displayed shortcut order.
