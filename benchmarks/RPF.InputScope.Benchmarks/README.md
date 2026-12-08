@@ -51,6 +51,36 @@ lookup reported `CustomAttribute.AddCustomAttributes` at 60.79% inclusive and
 exclusive in the candidate. These are thread-stack samples, not scheduler-aware
 CPU time; the similar stacks do not explain the timing difference.
 
+## Balanced fresh-process follow-up
+
+On the same Windows host, eight fresh processes per runtime loaded the actual
+baseline and candidate assemblies in a collectible `AssemblyLoadContext` in
+balanced ABBA/BAAB order. Each process verified the complete converter string
+and version-10 assembly identity, warmed both lookups and alternated 12 rounds
+of 50,000 lookups. An unchanged `ContentPropertyAttribute` on the same type was
+measured as a control. Neither affinity nor CPU frequency was fixed. This is a
+supplementary experiment, not a replacement for the BenchmarkDotNet comparison:
+the isolated load context and control attribute differ from the original setup.
+
+Using the four adjacent baseline/candidate launch pairs, the mean candidate
+minus baseline was **64.7 ± 74.9 ns** on .NET 10 and **−0.9 ± 122.4 ns** on
+.NET 11 (95% t intervals over four launch pairs). For the converter/control
+ratio, the paired differences were **−0.008 ± 0.070** and **−0.049 ± 0.083**,
+respectively. Each launch's warmed thread-local counter reported 656 bytes per
+converter-attribute lookup for both versions and both runtimes; the counters
+do not include allocations on other threads. The intervals overlap zero and are
+wide, so they do not establish equivalence or explain the earlier timing gap.
+
+The .NET 10 baseline and candidate `PresentationCore.dll` SHA-256 values were
+`E43F84ADDA0790D53072BA3970249DC3E583E8E5E2F002282D6ABAAB8B804070` and
+`D33791A55DD04545F27E694CEABC95A09DF4456E8ED17A6174A7739736D524D6`;
+the .NET 11 values were
+`27388196D361C151EDE2A6E65E5155B9597519850123E77C5E6D595F09EB6E15` and
+`32D73954610403D150E96350FB8AD599F42D67A0597E5C4AF4919CE061A65490`.
+Within each runtime, the compared `WindowsBase.dll` and `System.Xaml.dll`
+hashes matched. The runner, binaries and per-round CSVs are retained under
+`C:/Temp/rpf-inputscope-paired-*-1208`.
+
 Raw traces, analyses and dotTrace snapshots are under
 `C:/Temp/rpf-inputscope-baseline-1208` and
 `C:/Temp/rpf-inputscope-candidate-1208`. Profiler-off reports are under

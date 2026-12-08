@@ -33,6 +33,11 @@ The bitmap component assembly test now checks the initially unloaded case in a f
 
 ## Recent verification progress — 7 December 2026
 
+- A balanced fresh-process follow-up to the `InputScopeName` reflection timing
+  comparison found wide, overlapping intervals on .NET 10 and .NET 11. It did
+  not establish equivalence or explain the earlier gap; methods, limits and
+  allocation counters are in the [benchmark evidence](../benchmarks/RPF.InputScope.Benchmarks/README.md).
+
 - `InputScope` and `InputScopeName` converter attributes now use the version
   recorded by WPF 11. Nine focused tests passed on Windows and Fedora 45 under
   each of .NET 10 and .NET 11, including converter resolution with main's
