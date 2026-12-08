@@ -118,7 +118,7 @@ public sealed partial class FileDialogNativeTests
     /// <param name="root">The tree root.</param>
     /// <param name="index">The directory index.</param>
     /// <returns>The directory path.</returns>
-    private static string BulkPath(string root, int index) => Path.Combine(root, FormattableString.Invariant($"d-{index:D3}"));
+    private static string BulkPath(string root, int index) => Path.Combine(root, string.Create(System.Globalization.CultureInfo.InvariantCulture, $"d-{index:D3}"));
 
     /// <summary>Verifies the ordered rows and retained expanded selection.</summary>
     /// <param name="observed">The native observations.</param>

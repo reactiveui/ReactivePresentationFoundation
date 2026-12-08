@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Globalization;
 using System.IO;
 
 namespace RPF.Presentation.Tests;
@@ -61,7 +62,7 @@ public sealed partial class FileDialogNativeTests
             }
 
             var prefix = FormattableString.Invariant($"{TimeProvider.System.GetUtcNow():O} thread={Environment.CurrentManagedThreadId} drive={_traceId}");
-            var detail = FormattableString.Invariant($" caller={caller} tick={_ticks} {phase}{Environment.NewLine}");
+            var detail = string.Create(CultureInfo.InvariantCulture, $" caller={caller} tick={_ticks} {phase}{Environment.NewLine}");
             File.AppendAllText(_tracePath, prefix + detail);
         }
 
