@@ -33,6 +33,13 @@ The bitmap component assembly test now checks the initially unloaded case in a f
 
 ## Recent verification progress — 7 December 2026
 
+- On 8 December, the uncommitted folder-dialog candidate's focused platform
+  suite passed 359 tests and skipped 28 on Windows under each of .NET 10 and
+  .NET 11. The skips require Unix filesystem or permission behavior. Fedora 45
+  passed 386 and skipped one Windows UNC case under both runtimes. Performance
+  review of relative custom-place parsing remains in progress; the existing
+  source-linked benchmark fixture currently fails to compile against newer
+  working-tree tests. These results do not establish native chooser or visual parity.
 - An uncommitted SDK build candidate runs the WPF event API generator as a
   managed tool even when the parent enables Native AOT. Seven focused tests
   passed on Windows and Fedora 45 under both .NET 10 and .NET 11. They check
