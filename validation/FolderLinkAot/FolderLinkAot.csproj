@@ -10,6 +10,7 @@
     <ILLinkTreatWarningsAsErrors>true</ILLinkTreatWarningsAsErrors>
     <IlcTreatWarningsAsErrors>true</IlcTreatWarningsAsErrors>
     <RPFEnableRuntimeRegistrationGenerator>false</RPFEnableRuntimeRegistrationGenerator>
+    <RPFFolderPlacesSource Condition="'$(RPFFolderPlacesSource)' == ''">../../src/RPF.Platform/FolderDialogPlaces.cs</RPFFolderPlacesSource>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../src/RPF.Platform/DarwinFinderVisibility.cs" Link="DarwinFinderVisibility.cs" />
@@ -86,7 +87,7 @@
     <Compile Include="../../src/RPF.Platform/FolderDialogAcceptanceProbe.cs" Link="Production/FolderDialogAcceptanceProbe.cs" />
     <Compile Include="../../tests/RPF.Platform.Tests/FolderDialogAcceptanceProbeTests.cs" Link="FolderDialogAcceptanceProbeTests.cs" />
     <Compile Include="../../tests/RPF.Platform.Tests/FolderDialogAcceptanceRaceTests.cs" Link="FolderDialogAcceptanceRaceTests.cs" />
-    <Compile Include="../../src/RPF.Platform/FolderDialogPlaces.cs" Link="Production/FolderDialogPlaces.cs" />
+    <Compile Include="$(RPFFolderPlacesSource)" Link="Production/FolderDialogPlaces.cs" />
     <Compile Include="../../src/RPF.Platform/MacDownloadsFolder.cs" Link="Production/MacDownloadsFolder.cs" />
     <Compile Include="../../src/RPF.Platform/FolderDialogPlaceSnapshot.cs" Link="Production/FolderDialogPlaceSnapshot.cs" />
     <Compile Include="../../src/RPF.Platform/FolderDialogPreflightSnapshot.cs" Link="Production/FolderDialogPreflightSnapshot.cs" />

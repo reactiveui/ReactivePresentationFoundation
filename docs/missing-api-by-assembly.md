@@ -33,6 +33,12 @@ The bitmap component assembly test now checks the initially unloaded case in a f
 
 ## Recent verification progress — 7 December 2026
 
+- Shared custom-place preflight now handles observed Desktop-relative path forms
+  and skips malformed place paths. A clean snapshot passed the focused selection
+  on Windows (106 passed, six Unix-only skips) and Fedora 45 (112 passed) under
+  both .NET 10 and .NET 11; Fedora used Windows-built binaries. Native chooser
+  and visual parity remain open. See the [benchmark evidence](../benchmarks/RPF.FolderPlaces.Benchmarks/relative-places-2026-12-08.md).
+
 - On 8 December, the uncommitted folder-dialog candidate's focused platform
   suite passed 359 tests and skipped 28 on Windows under each of .NET 10 and
   .NET 11. The skips require Unix filesystem or permission behavior. Fedora 45

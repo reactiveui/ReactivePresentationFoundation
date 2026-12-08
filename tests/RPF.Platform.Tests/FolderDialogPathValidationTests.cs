@@ -47,7 +47,10 @@ public sealed class FolderDialogPathValidationTests
             var client = Guid.NewGuid();
             history.Remember(client, [path]);
             await Assert.That(() => history.ChooseInitial(client, string.Empty, folders.Root)).Throws<IOException>();
-            await Assert.That(() => FolderDialogPlaces.Resolve([new FileDialogCustomPlace(path)])).Throws<IOException>();
+            await Assert.That(FolderDialogPlaces.Resolve([new FileDialogCustomPlace(path), new FileDialogCustomPlace(folders.Valid)])).IsEquivalentTo(new[] { folders.Valid });
+            var place = new FolderDialogPlaceSnapshot(Guid.Empty, path, null);
+            await Assert.That(FolderDialogPlaces.Resolve(place, folders.Root)).IsNull();
+            await Assert.That(FolderDialogPlaces.ResolveCancellable(place, folders.Root, null, static () => false)).IsNull();
         }
     }
 
@@ -123,7 +126,7 @@ public sealed class FolderDialogPathValidationTests
             await Assert.That(() => quoted.TryResolve(folders.Root, [], out _)).Throws<IOException>();
             await Assert.That(() => new FolderDialogHistory().ChooseInitial(null, path, string.Empty)).Throws<IOException>();
             await Assert.That(() => new FolderDialogHistory().ChooseInitial(null, string.Empty, path)).Throws<IOException>();
-            await Assert.That(() => FolderDialogPlaces.Resolve([new FileDialogCustomPlace(path)])).Throws<IOException>();
+            await Assert.That(FolderDialogPlaces.Resolve([new FileDialogCustomPlace(path), new FileDialogCustomPlace(folders.Valid)])).IsEquivalentTo(new[] { folders.Valid });
         }
     }
 

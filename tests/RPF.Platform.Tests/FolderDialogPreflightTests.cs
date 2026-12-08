@@ -378,7 +378,7 @@ public sealed class FolderDialogPreflightTests
         }
     }
 
-    /// <summary>Relative hints and places follow physical traversal from the captured process directory.</summary>
+    /// <summary>Relative hints and absolute places preserve physical Unix parent traversal.</summary>
     /// <returns>The assertions.</returns>
     [Test]
     public async Task CapturedDirectoryPreservesUnixParentTraversal()
@@ -398,8 +398,8 @@ public sealed class FolderDialogPreflightTests
             _ = Directory.CreateDirectory(Path.Combine(root.FullName, Destination));
             _ = Directory.CreateSymbolicLink(Path.Combine(root.FullName, "alias"), deep);
             var hint = Path.Combine("alias", "..", Destination);
-            var place = new FileDialogCustomPlace(hint);
-            var places = new List<FileDialogCustomPlace> { place, new(root.FullName), new(hint) };
+            var place = new FileDialogCustomPlace(Path.Combine(root.FullName, hint));
+            var places = new List<FileDialogCustomPlace> { place, new(root.FullName), new(place.Path) };
             var snapshot = FolderDialogPreflightSnapshot.Capture(null, hint, string.Empty, places, root.FullName);
             places.Clear();
             using var job = new FolderDialogPreflight(snapshot, new());
@@ -413,7 +413,7 @@ public sealed class FolderDialogPreflightTests
         }
     }
 
-    /// <summary>Enumeration errors keep their position behind earlier malformed paths.</summary>
+    /// <summary>Enumeration failures propagate after earlier unusable shortcuts are skipped.</summary>
     /// <param name="invalidFirst">Whether the earlier shortcut is malformed.</param>
     /// <returns>The assertions.</returns>
     [Test]
@@ -427,15 +427,20 @@ public sealed class FolderDialogPreflightTests
         await Assert.That(snapshot.Places.Count).IsEqualTo(CapturedPlaceCount);
         await Assert.That(snapshot.Places[1].Error?.SourceException).IsSameReferenceAs(expected);
         using var job = new FolderDialogPreflight(snapshot, new());
-        if (invalidFirst)
-        {
-            await Assert.That(() => WaitForResult(job)).Throws<IOException>();
-        }
-        else
-        {
-            var observed = await Assert.That(() => WaitForResult(job)).Throws<InvalidOperationException>();
-            await Assert.That(observed).IsSameReferenceAs(expected);
-        }
+        var observed = await Assert.That(() => WaitForResult(job)).Throws<InvalidOperationException>();
+        await Assert.That(observed).IsSameReferenceAs(expected);
+    }
+
+    /// <summary>Preflight skips an unrepresentable place and keeps a later valid one.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task MalformedPlaceDoesNotPreventLaterPlace()
+    {
+        var root = Path.TrimEndingDirectorySeparator(Path.GetTempPath());
+        var snapshot = FolderDialogPreflightSnapshot.Capture(null, string.Empty, string.Empty, [new("\ud800"), new(root)]);
+        using var job = new FolderDialogPreflight(snapshot, new());
+        var result = WaitForResult(job);
+        await Assert.That(result?.Places.SequenceEqual([root]) == true).IsTrue();
     }
 
     /// <summary>A captured process-directory failure matters only when a relative hint needs it.</summary>

@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.IO;
 using System.Runtime.ExceptionServices;
+using System.Text;
 using Microsoft.Win32;
 
 namespace RPF.Platform;
@@ -156,7 +157,253 @@ internal static class FolderDialogPlaces
             throw new ArgumentException("A single-dot custom place cannot be resolved by the Shell.", nameof(path));
         }
 
-        return path;
+        return ResolveLiteralPlace(path, getKnownFolder);
+    }
+
+    /// <summary>Applies Shell desktop-relative parsing to simple custom-place names.</summary>
+    /// <param name="path">The supplied literal path.</param>
+    /// <param name="getKnownFolder">The platform special-folder lookup.</param>
+    /// <returns>The literal path or a desktop-anchored name.</returns>
+    private static string? ResolveLiteralPlace(string? path, Func<Environment.SpecialFolder, string> getKnownFolder)
+    {
+        path = path is null ? null : FolderDialogNameSyntax.InitialName(path);
+        if (string.IsNullOrEmpty(path) || Path.IsPathFullyQualified(path))
+        {
+            return path;
+        }
+
+        return IsRepresentable(path) ? ResolveRelativeLiteralPlace(path, getKnownFolder) : null;
+    }
+
+    /// <summary>Resolves the observed relative literal forms.</summary>
+    /// <param name="path">The nonempty representable relative path.</param>
+    /// <param name="getKnownFolder">The platform special-folder lookup.</param>
+    /// <returns>The literal path or a desktop-anchored name.</returns>
+    private static string? ResolveRelativeLiteralPlace(string path, Func<Environment.SpecialFolder, string> getKnownFolder)
+    {
+        if (IsExplicitRelativeComponent(path))
+        {
+            throw new ArgumentException("A custom place cannot begin with an explicit current or parent directory component.", nameof(path));
+        }
+
+        if (IsObservedTrailingPlace(path))
+        {
+            return ResolveObservedTrailingPlace(path, getKnownFolder);
+        }
+
+        if (IsObservedNestedPlace(path))
+        {
+            return ResolveSimpleNestedPlace(path, getKnownFolder);
+        }
+
+        if (IsUnobservedRelativePlace(path))
+        {
+            return path;
+        }
+
+        var desktop = getKnownFolder(Environment.SpecialFolder.DesktopDirectory);
+        return Path.IsPathFullyQualified(desktop) ? Path.Combine(desktop, path) : null;
+    }
+
+    /// <summary>Identifies explicit current- and parent-directory custom-place syntax.</summary>
+    /// <param name="path">The relative custom place.</param>
+    /// <returns>Whether Shell rejects the tested leading component.</returns>
+    private static bool IsExplicitRelativeComponent(string path) => path is ".."
+        || path.StartsWith("./", StringComparison.Ordinal) || path.StartsWith(".\\", StringComparison.Ordinal)
+        || path.StartsWith("../", StringComparison.Ordinal) || path.StartsWith("..\\", StringComparison.Ordinal);
+
+    /// <summary>Identifies relative forms outside the observed Shell grammar.</summary>
+    /// <param name="path">The supplied relative place.</param>
+    /// <returns>Whether the previous literal fallback applies.</returns>
+    private static bool IsUnobservedRelativePlace(string path) =>
+        path.Contains('/') || path.Contains('\\') || path.Contains(':') || path is "." or "..";
+
+    /// <summary>Resolves the tested trailing separator forms.</summary>
+    /// <param name="path">The observed relative custom place.</param>
+    /// <param name="getKnownFolder">The platform special-folder lookup.</param>
+    /// <returns>The Desktop path, or null for an unresolved place.</returns>
+    private static string? ResolveObservedTrailingPlace(string path, Func<Environment.SpecialFolder, string> getKnownFolder)
+    {
+        var slash = path.IndexOf('/');
+        var backslash = path.IndexOf('\\');
+        if (slash >= 0 && (backslash < 0 || slash < backslash))
+        {
+            throw new ArgumentException("A nested custom place must use a Shell directory separator.", nameof(path));
+        }
+
+        if (path.EndsWith('/') || !HasOrdinaryTrailingComponents(path))
+        {
+            return null;
+        }
+
+        var desktop = getKnownFolder(Environment.SpecialFolder.DesktopDirectory);
+        return Path.IsPathFullyQualified(desktop)
+            ? ResolveTrailingDesktopPlace(desktop, path)
+            : null;
+    }
+
+    /// <summary>Combines a trailing place using the native separator rules.</summary>
+    /// <param name="desktop">The fully qualified Desktop directory.</param>
+    /// <param name="path">The validated relative path with its final separator.</param>
+    /// <returns>The combined path.</returns>
+    private static string ResolveTrailingDesktopPlace(string desktop, string path) =>
+        Path.DirectorySeparatorChar == '\\'
+            ? Path.Join(desktop.AsSpan(), path.AsSpan(0, path.Length - 1))
+            : JoinDesktopPlace(desktop, path, trimTrailingSeparator: true);
+
+    /// <summary>Combines an observed relative place with Desktop in one output string.</summary>
+    /// <param name="desktop">The fully qualified Desktop directory.</param>
+    /// <param name="path">The validated relative path.</param>
+    /// <param name="trimTrailingSeparator">Whether to omit its final separator.</param>
+    /// <returns>The combined path.</returns>
+    private static string JoinDesktopPlace(string desktop, string path, bool trimTrailingSeparator)
+    {
+        var separatorNeeded = !Path.EndsInDirectorySeparator(desktop);
+        var pathLength = path.Length - (trimTrailingSeparator ? 1 : 0);
+        return string.Create(desktop.Length + pathLength + (separatorNeeded ? 1 : 0), (desktop, path, pathLength, separatorNeeded), static (destination, state) =>
+        {
+            state.desktop.AsSpan().CopyTo(destination);
+            var offset = state.desktop.Length;
+            if (state.separatorNeeded)
+            {
+                destination[offset] = Path.DirectorySeparatorChar;
+                offset++;
+            }
+
+            for (var i = 0; i < state.pathLength; i++)
+            {
+                var character = state.path[i];
+                destination[offset + i] = character == '\\' ? Path.DirectorySeparatorChar : character;
+            }
+        });
+    }
+
+    /// <summary>Identifies trailing forms beginning with an ordinary Shell component.</summary>
+    /// <param name="path">The relative custom-place path.</param>
+    /// <returns>Whether this is one of the observed trailing forms.</returns>
+    private static bool IsObservedTrailingPlace(string path)
+    {
+        if (!path.EndsWith('/') && !path.EndsWith('\\'))
+        {
+            return false;
+        }
+
+        var firstSeparator = path.AsSpan().IndexOfAny('/', '\\');
+        if (firstSeparator <= 0 || path.Contains(':'))
+        {
+            return false;
+        }
+
+        var first = path.AsSpan(0, firstSeparator);
+        return !first.SequenceEqual(".") && !first.SequenceEqual("..");
+    }
+
+    /// <summary>Checks whether all components before the final separator are ordinary names.</summary>
+    /// <param name="path">The trailing custom-place path.</param>
+    /// <returns>Whether all preceding components are ordinary.</returns>
+    private static bool HasOrdinaryTrailingComponents(string path)
+    {
+        var remaining = path.AsSpan(0, path.Length - 1);
+        while (true)
+        {
+            var separator = remaining.IndexOf('\\');
+            var component = separator < 0 ? remaining : remaining[..separator];
+            if (component.IsEmpty || component.SequenceEqual(".") || component.SequenceEqual("..") || component.IndexOfAny('/', ':') >= 0)
+            {
+                return false;
+            }
+
+            if (separator < 0)
+            {
+                return true;
+            }
+
+            remaining = remaining[(separator + 1)..];
+        }
+    }
+
+    /// <summary>Applies the tested Shell separator and parent rules to a nested place.</summary>
+    /// <param name="path">The classified relative nested path.</param>
+    /// <param name="getKnownFolder">The platform special-folder lookup.</param>
+    /// <returns>The desktop-anchored path, or null when the desktop is unavailable.</returns>
+    private static string? ResolveSimpleNestedPlace(string path, Func<Environment.SpecialFolder, string> getKnownFolder)
+    {
+        var slash = path.IndexOf('/');
+        var backslash = path.IndexOf('\\');
+        if (slash >= 0 && (backslash < 0 || slash < backslash))
+        {
+            throw new ArgumentException("A nested custom place must use a Shell directory separator.", nameof(path));
+        }
+
+        if (!IsSimpleNestedPlace(path))
+        {
+            return null;
+        }
+
+        var desktop = getKnownFolder(Environment.SpecialFolder.DesktopDirectory);
+        return Path.IsPathFullyQualified(desktop)
+            ? ResolveNestedDesktopPlace(desktop, path)
+            : null;
+    }
+
+    /// <summary>Combines a nested place using the native separator rules.</summary>
+    /// <param name="desktop">The fully qualified Desktop directory.</param>
+    /// <param name="path">The validated relative path.</param>
+    /// <returns>The combined path.</returns>
+    private static string ResolveNestedDesktopPlace(string desktop, string path) =>
+        Path.DirectorySeparatorChar == '\\'
+            ? Path.Combine(desktop, path)
+            : JoinDesktopPlace(desktop, path, trimTrailingSeparator: false);
+
+    /// <summary>Limits Shell separator rules to the observed relative grammar.</summary>
+    /// <param name="path">The relative custom-place path.</param>
+    /// <returns>Whether the path begins with an ordinary component and has no trailing separator.</returns>
+    private static bool IsObservedNestedPlace(string path)
+    {
+        if (path.Contains(':') || path.EndsWith('/') || path.EndsWith('\\'))
+        {
+            return false;
+        }
+
+        var firstSeparator = path.AsSpan().IndexOfAny('/', '\\');
+        if (firstSeparator <= 0)
+        {
+            return false;
+        }
+
+        var first = path.AsSpan(0, firstSeparator);
+        return !first.SequenceEqual(".") && !first.SequenceEqual("..");
+    }
+
+    /// <summary>Identifies nested Shell paths containing only ordinary components.</summary>
+    /// <param name="path">The relative custom-place path.</param>
+    /// <returns>Whether a nested path contains only ordinary components.</returns>
+    private static bool IsSimpleNestedPlace(string path)
+    {
+        if (path.Contains(':') || (path.Contains('/') && path.Contains('\\')))
+        {
+            return false;
+        }
+
+        var remaining = path.AsSpan();
+        var hasSeparator = false;
+        while (true)
+        {
+            var separator = remaining.IndexOfAny('/', '\\');
+            var component = separator < 0 ? remaining : remaining[..separator];
+            if (component.IsEmpty || component.SequenceEqual(".") || component.SequenceEqual(".."))
+            {
+                return false;
+            }
+
+            if (separator < 0)
+            {
+                return hasSeparator;
+            }
+
+            hasSeparator = true;
+            remaining = remaining[(separator + 1)..];
+        }
     }
 
     /// <summary>Maps Contacts to the conventional profile subdirectory on Unix.</summary>
@@ -206,12 +453,19 @@ internal static class FolderDialogPlaces
         }
 
         path = path is null ? null : FolderDialogNameSyntax.InitialName(path);
-        UnixFileSystemPath.Validate(path);
-        if (string.IsNullOrEmpty(path))
-        {
-            return null;
-        }
+        return IsRepresentable(path) && !string.IsNullOrEmpty(path)
+            ? ResolveRepresentablePath(path, currentDirectory, currentDirectoryError, isCancelled)
+            : null;
+    }
 
+    /// <summary>Resolves a validated shortcut against its captured base.</summary>
+    /// <param name="path">The validated path.</param>
+    /// <param name="currentDirectory">The captured base directory.</param>
+    /// <param name="currentDirectoryError">A captured process-directory failure.</param>
+    /// <param name="isCancelled">An optional cancellation check.</param>
+    /// <returns>The existing directory, or null.</returns>
+    private static string? ResolveRepresentablePath(string path, string? currentDirectory, ExceptionDispatchInfo? currentDirectoryError, Func<bool>? isCancelled)
+    {
         var absolute = Path.IsPathFullyQualified(path);
         if (!absolute && currentDirectoryError is not null)
         {
@@ -222,6 +476,23 @@ internal static class FolderDialogPlaces
         return OperatingSystem.IsWindows()
             ? ResolveWindowsPath(path, anchored, absolute)
             : ResolveUnixPath(path, anchored, absolute, isCancelled);
+    }
+
+    /// <summary>Rejects an optional shortcut that cannot retain its identity as a Unix path.</summary>
+    /// <param name="path">The supplied shortcut path.</param>
+    /// <returns>Whether the shortcut path can be represented.</returns>
+    private static bool IsRepresentable(string? path)
+    {
+        try
+        {
+            UnixFileSystemPath.Validate(path);
+            return true;
+        }
+        catch (IOException exception) when (exception.InnerException is EncoderFallbackException)
+        {
+            // WPF skips an unresolved place and continues to the next descriptor.
+            return false;
+        }
     }
 
     /// <summary>Retains the existing Windows custom-place normalization behavior.</summary>

@@ -41,8 +41,8 @@ public sealed class FolderDialogPlacesTests
         await Assert.That(FolderDialogPlaces.Resolve(empty, root)).IsNull();
     }
 
-    /// <summary>Parent traversal follows symlink targets and retains ordered duplicate shortcuts.</summary>
-    /// <param name="absolute">Whether shortcut paths are absolute.</param>
+    /// <summary>Absolute places and relative hints follow physical parent traversal.</summary>
+    /// <param name="absolute">Whether to check absolute places rather than relative hints.</param>
     /// <returns>The assertion task.</returns>
     [Test]
     [Arguments(false)]
@@ -69,14 +69,15 @@ public sealed class FolderDialogPlacesTests
             var linkedTraversal = Path.Combine(root.FullName, Alias, "..", FinalLink);
             if (!absolute)
             {
-                traversal = Path.Combine(Path.GetRelativePath(Environment.CurrentDirectory, root.FullName), Alias, "..", Destination);
-                linkedTraversal = Path.Combine(Path.GetRelativePath(Environment.CurrentDirectory, root.FullName), Alias, "..", FinalLink);
+                await Assert.That(FolderDialogPlaces.ResolveHint(Path.Combine(Alias, "..", Destination), root.FullName)).IsEqualTo(destination);
+                await Assert.That(FolderDialogPlaces.ResolveHint(Path.Combine(Alias, "..", FinalLink), root.FullName)).IsEqualTo(finalLink);
+                return;
             }
 
             var result = FolderDialogPlaces.Resolve([new(traversal), new(sibling), new(linkedTraversal), new(traversal)]);
             await Assert.That(result).IsEquivalentTo([destination, sibling, finalLink, destination], CollectionOrdering.Matching);
-            var snapshotPath = absolute ? traversal : Path.Combine(Alias, "..", Destination);
-            var snapshotLink = absolute ? linkedTraversal : Path.Combine(Alias, "..", FinalLink);
+            var snapshotPath = Path.Combine(root.FullName, Alias, "..", Destination);
+            var snapshotLink = Path.Combine(root.FullName, Alias, "..", FinalLink);
             await Assert.That(FolderDialogPlaces.Resolve(new(Guid.Empty, snapshotPath, null), root.FullName)).IsEqualTo(destination);
             await Assert.That(FolderDialogPlaces.Resolve(new(Guid.Empty, snapshotLink, null), root.FullName)).IsEqualTo(finalLink);
         }
@@ -87,7 +88,7 @@ public sealed class FolderDialogPlacesTests
     }
 
     /// <summary>A missing intermediate directory cannot be erased by a later parent component.</summary>
-    /// <param name="absolute">Whether the shortcut path is absolute.</param>
+    /// <param name="absolute">Whether to check an absolute place rather than a relative hint.</param>
     /// <returns>The assertion task.</returns>
     [Test]
     [Arguments(false)]
@@ -105,9 +106,16 @@ public sealed class FolderDialogPlacesTests
         {
             var destination = Directory.CreateDirectory(Path.Combine(root.FullName, SimpleDestination)).FullName;
             var anchored = Path.Combine(root.FullName, Missing, "..", SimpleDestination);
-            var path = absolute ? anchored : Path.Combine(Path.GetRelativePath(Environment.CurrentDirectory, root.FullName), Missing, "..", SimpleDestination);
-            await Assert.That(FolderDialogPlaces.Resolve([new(path)])).IsEmpty();
-            await Assert.That(FolderDialogPlaces.Resolve(new(Guid.Empty, path, null), root.FullName)).IsNull();
+            if (absolute)
+            {
+                await Assert.That(FolderDialogPlaces.Resolve([new(anchored)])).IsEmpty();
+                await Assert.That(FolderDialogPlaces.Resolve(new(Guid.Empty, anchored, null), root.FullName)).IsNull();
+            }
+            else
+            {
+                await Assert.That(FolderDialogPlaces.ResolveHint(Path.Combine(Missing, "..", SimpleDestination), root.FullName)).IsNull();
+            }
+
             await Assert.That(Directory.Exists(destination)).IsTrue();
         }
         finally
@@ -156,7 +164,7 @@ public sealed class FolderDialogPlacesTests
         }
     }
 
-    /// <summary>Relative paths become absolute for native URL creation.</summary>
+    /// <summary>Relative initial-directory hints become absolute for native URL creation.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task RelativeDirectoryBecomesAbsolute()
@@ -165,8 +173,8 @@ public sealed class FolderDialogPlacesTests
         try
         {
             var relative = Path.GetRelativePath(Environment.CurrentDirectory, root.FullName);
-            var result = FolderDialogPlaces.Resolve([new FileDialogCustomPlace(relative)]);
-            await Assert.That(result).IsEquivalentTo(new[] { root.FullName });
+            var result = FolderDialogPlaces.ResolveHint(relative, Environment.CurrentDirectory);
+            await Assert.That(result).IsEqualTo(root.FullName);
         }
         finally
         {

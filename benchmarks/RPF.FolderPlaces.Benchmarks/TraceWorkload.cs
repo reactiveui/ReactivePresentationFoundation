@@ -18,10 +18,46 @@ public static class TraceWorkload
     /// <summary>The GTK single-dot trace selector.</summary>
     private const string GtkDot = "gtk-dot";
 
+    /// <summary>Reports a warmed thread-local allocation check for one relative-place path.</summary>
+    /// <param name="mode">The nested or trailing path.</param>
+    /// <returns>The measured bytes and iteration count.</returns>
+    public static string MeasureAllocation(string mode)
+    {
+        var path = mode switch
+        {
+            "nested" => "parent\\child\\grandchild\\leaf",
+            "trailing" => "parent\\child\\",
+            _ => throw new ArgumentException("Unknown allocation mode.", nameof(mode)),
+        };
+        var adapter = new NestedPlaceBenchmarkAdapter(path);
+        for (var i = 0; i < WarmupCount; i++)
+        {
+            _ = adapter.Run();
+        }
+
+        const int iterations = 100_000;
+        string? result = null;
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var i = 0; i < iterations; i++)
+        {
+            result = adapter.Run();
+        }
+
+        var bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+        GC.KeepAlive(result);
+        return string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{mode}: {bytes} bytes / {iterations} operations");
+    }
+
     /// <summary>Runs one probe mode until enough events can be sampled.</summary>
     /// <param name="mode">The selected probe or single-place scenario.</param>
     public static void Run(string mode)
     {
+        if (mode is "nested" or "trailing")
+        {
+            RunNested(mode);
+            return;
+        }
+
         if (mode is GtkDot or "shared-normal" or "shared-nul")
         {
             var single = new SingleDotBenchmarkAdapter(mode switch { GtkDot => ".", "shared-nul" => ".\0ignored", _ => "fixture" });
@@ -30,6 +66,13 @@ public static class TraceWorkload
             return;
         }
 
+        RunProbe(mode);
+    }
+
+    /// <summary>Samples the GTK probe in the selected state.</summary>
+    /// <param name="mode">Whether the chooser is open or closed.</param>
+    private static void RunProbe(string mode)
+    {
         var open = mode switch { "open" => true, "closed" => false, _ => throw new ArgumentException("Unknown trace mode.", nameof(mode)) };
         var adapter = new GtkPlaceBenchmarkAdapter(1);
         for (var i = 0; i < WarmupCount; i++)
@@ -42,6 +85,23 @@ public static class TraceWorkload
         while (Stopwatch.GetElapsedTime(start) < duration)
         {
             adapter.Run(open);
+        }
+    }
+
+    /// <summary>Samples a nested or trailing place after warmup.</summary>
+    /// <param name="mode">The selected relative-place form.</param>
+    private static void RunNested(string mode)
+    {
+        var nested = new NestedPlaceBenchmarkAdapter(mode == "nested" ? "parent\\child\\grandchild\\leaf" : "parent\\child\\");
+        for (var i = 0; i < WarmupCount; i++)
+        {
+            _ = nested.Run();
+        }
+
+        var started = Stopwatch.GetTimestamp();
+        while (Stopwatch.GetElapsedTime(started) < TimeSpan.FromSeconds(DurationSeconds))
+        {
+            _ = nested.Run();
         }
     }
 

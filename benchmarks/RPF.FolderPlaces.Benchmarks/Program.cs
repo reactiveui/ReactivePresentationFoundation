@@ -7,6 +7,10 @@ if (args is ["--trace", var mode])
 {
     RPF.FolderPlaces.Benchmarks.TraceWorkload.Run(mode);
 }
+else if (args is ["--allocation", var allocationMode, var outputPath])
+{
+    File.WriteAllText(outputPath, RPF.FolderPlaces.Benchmarks.TraceWorkload.MeasureAllocation(allocationMode));
+}
 else
 {
     _ = BenchmarkSwitcher.FromAssembly(typeof(RPF.FolderPlaces.Benchmarks.FolderPlacesBenchmarks).Assembly).Run(args);
