@@ -98,6 +98,7 @@ public sealed class OutputLifecycleTests
     [Test]
     public async Task RemovedOutputLeavesTheScreens()
     {
+        RequireLinux();
         using var compositor = new ScriptedOutputCompositor(FirstOutputGlobal, SecondOutputGlobal);
         using var client = new WaylandClient(new WaylandConnection(compositor.Connect()));
         compositor.SendOutput(compositor.BoundId(FirstOutput), 0, 0, FullWidth, FullHeight, DoubleScale);
@@ -128,6 +129,7 @@ public sealed class OutputLifecycleTests
     [Test]
     public async Task NextOutputBecomesPrimaryWhenTheFirstGoesAway()
     {
+        RequireLinux();
         using var compositor = new ScriptedOutputCompositor(FirstOutputGlobal, SecondOutputGlobal);
         using var client = new WaylandClient(new WaylandConnection(compositor.Connect()));
         compositor.SendOutput(compositor.BoundId(FirstOutput), 0, 0, FullWidth, FullHeight, DoubleScale);
@@ -147,6 +149,7 @@ public sealed class OutputLifecycleTests
     [Test]
     public async Task OutputScaleIgnoresARemovedOutput()
     {
+        RequireLinux();
         using var compositor = new ScriptedOutputCompositor(FirstOutputGlobal, SecondOutputGlobal);
         using var client = new WaylandClient(new WaylandConnection(compositor.Connect()));
         compositor.SendOutput(compositor.BoundId(FirstOutput), 0, 0, FullWidth, FullHeight, DoubleScale);
@@ -166,6 +169,7 @@ public sealed class OutputLifecycleTests
     [Test]
     public async Task LogicalGeometryReplacesTheModeOverTheScale()
     {
+        RequireLinux();
         using var compositor = new ScriptedOutputCompositor(FirstOutputGlobal, OutputManagerGlobal);
         using var client = new WaylandClient(new WaylandConnection(compositor.Connect()));
         var output = compositor.BoundId(FirstOutput);
@@ -190,6 +194,7 @@ public sealed class OutputLifecycleTests
     [Test]
     public async Task LateOutputManagerAttachesToTheOutputs()
     {
+        RequireLinux();
         using var compositor = new ScriptedOutputCompositor(FirstOutputGlobal, SecondOutputGlobal);
         using var client = new WaylandClient(new WaylandConnection(compositor.Connect()));
 
@@ -206,6 +211,7 @@ public sealed class OutputLifecycleTests
     [Test]
     public async Task RemovedOutputDestroysItsLogicalGeometry()
     {
+        RequireLinux();
         using var compositor = new ScriptedOutputCompositor(FirstOutputGlobal, OutputManagerGlobal);
         using var client = new WaylandClient(new WaylandConnection(compositor.Connect()));
         var xdgOutput = compositor.FirstWords(compositor.BoundId(OutputManager), GetXdgOutput)[0];
@@ -221,6 +227,7 @@ public sealed class OutputLifecycleTests
     [Test]
     public async Task OldManagerDoneTellsTheSystemMetrics()
     {
+        RequireLinux();
         (uint Name, string Interface, uint Version) oldManager = (OutputManager, ZxdgOutputManagerV1.InterfaceName, OldManagerVersion);
         using var compositor = new ScriptedOutputCompositor(FirstOutputGlobal, oldManager);
         using var client = new WaylandClient(new WaylandConnection(compositor.Connect()));
@@ -239,6 +246,7 @@ public sealed class OutputLifecycleTests
     [Test]
     public async Task CurrentManagerDoesNotNotifyOnItsOwn()
     {
+        RequireLinux();
         using var compositor = new ScriptedOutputCompositor(FirstOutputGlobal, OutputManagerGlobal);
         using var client = new WaylandClient(new WaylandConnection(compositor.Connect()));
         var xdgOutput = compositor.FirstWords(compositor.BoundId(OutputManager), GetXdgOutput)[0];
@@ -280,6 +288,15 @@ public sealed class OutputLifecycleTests
             await Assert.That(before).IsEqualTo(1.0);
             await Assert.That(window.FractionalScale).IsEqualTo(ScaleOneAndAHalf);
             await Assert.That(changes).IsEqualTo(1);
+        }
+    }
+
+    /// <summary>Requires the Linux transport used by the scripted compositor.</summary>
+    private static void RequireLinux()
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            Skip.Test("The Wayland output lifecycle test requires Linux.");
         }
     }
 

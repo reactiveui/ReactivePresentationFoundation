@@ -46,6 +46,7 @@ public sealed class KeyboardLayoutNamesTests
     [Test]
     public async Task KeymapGivesTheLayoutNames()
     {
+        RequireLinux();
         using var keyboard = new XkbKeyboard();
         var before = keyboard.Layouts.Count;
         var loaded = Load(keyboard);
@@ -63,6 +64,7 @@ public sealed class KeyboardLayoutNamesTests
     [Test]
     public async Task GroupFollowsTheCompositorAndIsReportedOnce()
     {
+        RequireLinux();
         using var keyboard = new XkbKeyboard();
         _ = Load(keyboard);
         var changes = 0;
@@ -84,6 +86,7 @@ public sealed class KeyboardLayoutNamesTests
     [Test]
     public async Task LoadingAKeymapIsReported()
     {
+        RequireLinux();
         using var keyboard = new XkbKeyboard();
         var changes = 0;
         keyboard.LayoutChanged += (_, _) => changes++;
@@ -91,6 +94,15 @@ public sealed class KeyboardLayoutNamesTests
         _ = Load(keyboard);
 
         await Assert.That(changes).IsEqualTo(1);
+    }
+
+    /// <summary>Requires the Linux memory-file and xkb interfaces used by these tests.</summary>
+    private static void RequireLinux()
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            Skip.Test("The Wayland keyboard test requires Linux.");
+        }
     }
 
     /// <summary>Loads the keymap through a memory file, as the compositor sends it through a descriptor.</summary>

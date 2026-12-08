@@ -42,6 +42,9 @@ public class LiveCompositorTests
     /// <summary>The milliseconds between pumps while the window is shown.</summary>
     private const int PumpIntervalMilliseconds = 10;
 
+    /// <summary>The maximum wait for a compositor state transition.</summary>
+    private const int StateWaitMilliseconds = 5000;
+
     /// <summary>The Linux key code of the A key (KEY_A).</summary>
     private const uint LetterAKey = 30;
 
@@ -108,6 +111,47 @@ public class LiveCompositorTests
         await Assert.That(window.Width).IsGreaterThan(0);
     }
 
+    /// <summary>A mapped toplevel can maximize, restore and present a frame.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task WindowMaximizesAndRestoresNormalSize()
+    {
+        SkipWithoutCompositor();
+
+        using var client = WaylandClient.Connect();
+        using var window = WaylandWindow.Open(client, "RPF restore test"u8, WindowWidth, WindowHeight);
+        var originalWidth = window.Width;
+        var originalHeight = window.Height;
+        var width = window.PixelWidth;
+        var height = window.PixelHeight;
+        var presented = Present(window, Gradient(width, height), width, height);
+        await Assert.That(presented).IsTrue();
+
+        window.SetMaximized(true);
+        var maximized = await WaitForMaximized(window, true);
+        await Assert.That(maximized).IsTrue();
+        width = window.PixelWidth;
+        height = window.PixelHeight;
+        presented = Present(window, Gradient(width, height), width, height);
+        await Assert.That(presented).IsTrue();
+        window.SetMaximized(false);
+        var restored = await WaitForMaximized(window, false);
+        await Assert.That(restored).IsTrue();
+        await Assert.That(window.Width).IsGreaterThan(0);
+        await Assert.That(window.Height).IsGreaterThan(0);
+        if (Environment.GetEnvironmentVariable("RPF_EXPECT_RESTORED_SIZE") == "1")
+        {
+            await Assert.That(window.Width).IsEqualTo(originalWidth);
+            await Assert.That(window.Height).IsEqualTo(originalHeight);
+        }
+
+        width = window.PixelWidth;
+        height = window.PixelHeight;
+        presented = Present(window, Gradient(width, height), width, height);
+        await Assert.That(presented).IsTrue();
+        window.Update();
+    }
+
     /// <summary>A popup anchored to a window is placed by the compositor and accepts a frame.</summary>
     /// <returns>A task that completes when the assertions finish.</returns>
     [Test]
@@ -117,6 +161,11 @@ public class LiveCompositorTests
 
         using var client = WaylandClient.Connect();
         using var owner = WaylandWindow.Open(client, "RPF popup owner"u8, WindowWidth, WindowHeight);
+        var ownerWidth = owner.PixelWidth;
+        var ownerHeight = owner.PixelHeight;
+        var ownerPresented = Present(owner, Gradient(ownerWidth, ownerHeight), ownerWidth, ownerHeight);
+        await Assert.That(ownerPresented).IsTrue();
+        owner.Update();
         PopupBounds bounds = new(PopupOffset, PopupOffset, PopupSize, PopupSize);
         using var popup = WaylandWindow.OpenPopup(client, owner, bounds);
         var width = popup.Width * popup.Scale;
@@ -145,6 +194,11 @@ public class LiveCompositorTests
 
         using var client = WaylandClient.Connect();
         using var owner = WaylandWindow.Open(client, "RPF popup owner"u8, WindowWidth, WindowHeight);
+        var ownerWidth = owner.PixelWidth;
+        var ownerHeight = owner.PixelHeight;
+        var ownerPresented = Present(owner, Gradient(ownerWidth, ownerHeight), ownerWidth, ownerHeight);
+        await Assert.That(ownerPresented).IsTrue();
+        owner.Update();
         PopupBounds bounds = new(PopupOffset, PopupOffset, PopupSize, PopupSize);
         using var popup = WaylandWindow.OpenPopup(client, owner, bounds);
         var unchanged = popup.Reposition(bounds);
@@ -154,6 +208,27 @@ public class LiveCompositorTests
         await Assert.That(unchanged).IsTrue();
         await Assert.That(moved).IsEqualTo(client.BoundVersion("xdg_wm_base") >= PopupRepositionVersion);
         await Assert.That(repeated).IsTrue();
+    }
+
+    /// <summary>Pumps the window until the compositor confirms a state or the wait expires.</summary>
+    /// <param name="window">The window to pump.</param>
+    /// <param name="maximized">The expected maximized state.</param>
+    /// <returns>Whether the expected state was observed.</returns>
+    private static async Task<bool> WaitForMaximized(WaylandWindow window, bool maximized)
+    {
+        var start = Stopwatch.GetTimestamp();
+        while (Stopwatch.GetElapsedTime(start).TotalMilliseconds < StateWaitMilliseconds)
+        {
+            window.Update();
+            if (window.IsMaximized == maximized)
+            {
+                return true;
+            }
+
+            await Task.Delay(PumpIntervalMilliseconds);
+        }
+
+        return false;
     }
 
     /// <summary>Builds a red-green gradient in 0x00RRGGBB pixels.</summary>

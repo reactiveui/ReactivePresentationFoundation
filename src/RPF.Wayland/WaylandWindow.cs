@@ -97,10 +97,19 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
     /// <summary>Whether the compositor proposes a maximized or fullscreen size.</summary>
     private bool _proposedCompositorSized;
 
+    /// <summary>Whether the compositor proposes the maximized state.</summary>
+    private bool _proposedMaximized;
+
     /// <summary>Whether the current size is controlled by the compositor.</summary>
     private bool _compositorSized;
 
-    /// <summary>Whether a top-level configure is awaiting its surface configure.</summary>
+    /// <summary>The normal width before the compositor took control.</summary>
+    private int _normalWidth;
+
+    /// <summary>The normal height before the compositor took control.</summary>
+    private int _normalHeight;
+
+    /// <summary>Whether a role configure is awaiting its surface configure.</summary>
     private bool _hasProposedConfigure;
 
     /// <summary>The latest application width request generation.</summary>
@@ -402,6 +411,7 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
             }
             else
             {
+                _restoreWidth = null;
                 RememberPreviousSize(ref _widthBeforeRequest, Width, requested);
                 Width = requested;
             }
@@ -417,6 +427,7 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
             }
             else
             {
+                _restoreHeight = null;
                 RememberPreviousSize(ref _heightBeforeRequest, Height, requested);
                 Height = requested;
             }
@@ -877,11 +888,12 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
     /// <summary>Combines a compositor proposal with newer application requests for one axis.</summary>
     /// <param name="current">The current size.</param>
     /// <param name="proposed">The proposed size or zero.</param>
+    /// <param name="normal">The dimension before compositor-controlled sizing.</param>
     /// <param name="stale">Whether a newer application request supersedes the proposal.</param>
     /// <param name="restore">The request retained during compositor control.</param>
     /// <param name="constrain">Applies the current limits.</param>
     /// <returns>The size to use after the configure.</returns>
-    private int ResolveConfiguredSize(int current, int proposed, bool stale, ref int? restore, Func<int, int> constrain)
+    private int ResolveConfiguredSize(int current, int proposed, int normal, bool stale, ref int? restore, Func<int, int> constrain)
     {
         if (_toplevel is null || _proposedCompositorSized)
         {
@@ -894,6 +906,11 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
             return constrain(requested);
         }
 
+        if (_compositorSized && proposed <= 0)
+        {
+            return constrain(normal);
+        }
+
         return !stale && proposed > 0 ? constrain(proposed) : current;
     }
 
@@ -902,12 +919,30 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
     private void OnSurfaceConfigured(uint serial)
     {
         _xdgSurface!.AckConfigure(serial);
+        if (!_hasProposedConfigure)
+        {
+            _configured = true;
+            return;
+        }
 
         // An activation-only configure can echo the last submitted size after an application
         // request but before its new buffer is presented. It is not a new resize proposal.
         var activationEcho = IsActivationEcho();
-        Width = ResolveConfiguredSize(Width, activationEcho ? 0 : _proposedWidth, _proposedWidthGeneration != _widthRequestGeneration, ref _restoreWidth, _sizeConstraints.ConstrainWidth);
-        Height = ResolveConfiguredSize(Height, activationEcho ? 0 : _proposedHeight, _proposedHeightGeneration != _heightRequestGeneration, ref _restoreHeight, _sizeConstraints.ConstrainHeight);
+        CaptureNormalSizeForConfigure();
+        Width = ResolveConfiguredSize(
+            Width,
+            activationEcho ? 0 : _proposedWidth,
+            _normalWidth,
+            _proposedWidthGeneration != _widthRequestGeneration,
+            ref _restoreWidth,
+            _sizeConstraints.ConstrainWidth);
+        Height = ResolveConfiguredSize(
+            Height,
+            activationEcho ? 0 : _proposedHeight,
+            _normalHeight,
+            _proposedHeightGeneration != _heightRequestGeneration,
+            ref _restoreHeight,
+            _sizeConstraints.ConstrainHeight);
 
         if (IsActive && !_proposedActive)
         {
@@ -919,11 +954,31 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
             _xdgSurface!.SetWindowGeometry(0, 0, Width, Height);
         }
 
+        ApplyProposedWindowState();
+        _hasProposedConfigure = false;
+        _configured = true;
+    }
+
+    /// <summary>Retains the normal size when the compositor starts controlling dimensions.</summary>
+    private void CaptureNormalSizeForConfigure()
+    {
+        if (_toplevel is not null && !_compositorSized && _proposedCompositorSized)
+        {
+            _normalWidth = Width;
+            _normalHeight = Height;
+        }
+    }
+
+    /// <summary>Publishes the state committed by a toplevel configure.</summary>
+    private void ApplyProposedWindowState()
+    {
         IsActive = _proposedActive;
         IsMinimized = IsMinimized && !_proposedActive;
         _compositorSized = _proposedCompositorSized;
-        _hasProposedConfigure = false;
-        _configured = true;
+        if (_toplevel is not null)
+        {
+            IsMaximized = _proposedMaximized;
+        }
     }
 
     /// <summary>Clears pending requests only when the corresponding buffer dimension is presented.</summary>
@@ -938,7 +993,7 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
     /// <summary>Identifies a focus transition that only echoes the size before a pending request.</summary>
     /// <returns>Whether the proposal echoes the previous dimensions.</returns>
     private bool IsActivationEcho() =>
-        _hasProposedConfigure && !_proposedCompositorSized && _proposedActive != IsActive &&
+        _hasProposedConfigure && !_compositorSized && !_proposedCompositorSized && _proposedActive != IsActive &&
         (_widthBeforeRequest.HasValue || _heightBeforeRequest.HasValue) &&
         MatchesPreviousSize(_proposedWidth, _widthBeforeRequest, Width) &&
         MatchesPreviousSize(_proposedHeight, _heightBeforeRequest, Height);
@@ -949,7 +1004,7 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
     {
         _toplevel!.Configured = OnToplevelConfigured;
         _toplevel.CloseRequested = OnToplevelCloseRequested;
-        _toplevel.MaximizedChanged = maximized => IsMaximized = maximized;
+        _toplevel.MaximizedChanged = maximized => _proposedMaximized = maximized;
         _xdgSurface!.Configured = OnSurfaceConfigured;
         AttachFractionalScale();
         _surface.PreferredScaleChanged = scale => Scale = Math.Max(1, scale);
@@ -1002,6 +1057,7 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
     {
         _proposedWidth = width;
         _proposedHeight = height;
+        _hasProposedConfigure = true;
     }
 
     /// <summary>Closes the popup and cancels any gesture on it when the compositor dismisses it.</summary>

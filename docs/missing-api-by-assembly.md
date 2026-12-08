@@ -33,6 +33,34 @@ The bitmap component assembly test now checks the initially unloaded case in a f
 
 ## Recent verification progress — 7 December 2026
 
+- On 8 December, a new scripted Wayland regression test on Fedora 45 and
+  .NET 11 failed: a surface configure with no new toplevel proposal replayed
+  an earlier 80-pixel size after a constraint had raised the current size to
+  100 pixels. An earlier uncommitted candidate passed four focused Fedora .NET 11
+  configure tests, including the regression and a popup proposal. The full
+  Fedora Wayland suite passed 258 tests on each of .NET 10 and .NET 11; some
+  existing environment-dependent cases return early. The Windows .NET 11
+  Wayland suite initially reported 239 passed, 11 failed and 8 skipped when
+  Linux-specific tests tried to load `libc.so.6`. After those tests were made
+  explicit platform skips, Windows reported 239 passed and 19 skipped; the
+  new scripted tests were among the skips. A Fedora retest after the skip
+  changes could not start because the host ran critically low on disk space.
+  Source review also found early publication of maximized state before the
+  surface configure commits; a further candidate passed six filtered Fedora
+  .NET 11 configure tests. The handler also retains normal dimensions and
+  request ordering through scripted configure batches;
+  the Wayland suite after the upstream update passed 262 and skipped six on
+  Fedora for each of .NET 10 and .NET 11 without a compositor. Windows .NET 10
+  and .NET 11 each passed 239 and skipped 31, including Linux-specific cases. Some Fedora
+  environment-dependent cases return early. Fedora .NET 10 and .NET 11
+  headless Weston runs passed a mapped-window maximize and restore check and
+  the full suite (269 passed, one keyboard-dependent skip per runtime). Earlier
+  popup tests crashed Weston before their owners were mapped; presenting those
+  owners first made the isolated popup and subsequent full runs pass; production
+  handling of an unmapped popup owner remains unverified.
+  Other compositor, WPF, platform and performance verification remain open; see [initial
+  window-size evidence](window-initial-size.md). This does not remove the
+  `Window` inventory entry or establish platform parity.
 - The 14 `DispatcherTimerParityTests` cases passed with no skips on Windows
   and Fedora 45 using source-built .NET 11 fixtures. They include the handled
   throwing-tick case used to correct the GTK dialog test; genuine WPF runtime

@@ -1075,11 +1075,22 @@ public partial class SeatCapabilityLifecycleTests
             }
         }
 
-        /// <summary>Records the top-level created for an xdg surface.</summary>
+        /// <summary>Records the role created for an xdg surface.</summary>
         /// <param name="opcode">The request opcode.</param>
         /// <param name="body">The request arguments.</param>
         private void RecordXdgSurfaceRequest(int opcode, byte[] body)
         {
+            const int getPopupRequest = 2;
+            if (opcode == getPopupRequest)
+            {
+                lock (_gate)
+                {
+                    _configuredPopup = Word(body, 0);
+                }
+
+                return;
+            }
+
             if (opcode != GetToplevelRequest)
             {
                 return;
