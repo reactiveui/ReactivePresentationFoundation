@@ -33,6 +33,14 @@ The bitmap component assembly test now checks the initially unloaded case in a f
 
 ## Recent verification progress — 7 December 2026
 
+- On 8 December, the uncommitted GTK folder-dialog candidate was freshly built
+  on Fedora 45 with .NET 11. The isolated X11 custom-place, Unicode and
+  single-dot scenarios passed; nested Weston Wayland passed Unicode and
+  single-dot but failed the custom-place display-order assertion after all four
+  shortcuts navigated correctly. Each scenario ran one test with no skips.
+  Receipts are in `artifacts/gtk-places-20261208`. The ordering issue remains
+  open; these results do not establish visual or Windows Shell parity.
+
 - A balanced fresh-process follow-up to the `InputScopeName` reflection timing
   comparison found wide, overlapping intervals on .NET 10 and .NET 11. It did
   not establish equivalence or explain the earlier gap; methods, limits and
