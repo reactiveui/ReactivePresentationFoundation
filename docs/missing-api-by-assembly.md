@@ -31,7 +31,21 @@ Uniform `Border` drawing now uses WPF's inset stroke and inner background; non-s
 
 The bitmap component assembly test now checks the initially unloaded case in a fresh TUnit process, so other tests cannot preload its fixture. The full Fedora 45 Skia suite passed with 16 skips; the Windows suite retained the existing text-decoration failure and 36 skips. This fixes test isolation and does not change the component resolver or establish additional API parity.
 
-## Recent verification progress — 7 December 2026
+## Recent verification progress — 9 December 2026
+
+- A 9 December source review found that designer scratch paths could be redirected
+  by a project-controlled `AssemblyName`, and that the RPF XAML compiler accepted
+  DTDs which a genuine WPF 11 build rejects. This batch fixes both boundaries
+  and the earlier designer XML parser. Fifteen XAML tests, two designer XML
+  tests, and one designer path test passed on Windows .NET 10 and 11 and
+  Fedora 45 .NET 10 and .NET 11 RC3, with zero failures and skips. Fedora ran
+  Windows-built binaries after its source build stalled in MinVer. The designer sentinel
+  regression failed against the isolated parent and passed with the fix.
+  Targeted coverage reached 99/99 `XamlDocument` lines. Release benchmarks
+  and baseline/fix allocation traces were collected; compiler timing intervals
+  overlapped, while designer .NET 11 timing drift remains unresolved. macOS
+  execution was unavailable. No API totals change. See the
+  [security review](daybreak-security-review-2026-12-09.md).
 
 - An isolated, locally patched GTK 3.24.52 experiment ordered application
   shortcut rows by their stored index. With that scratch library, the Fedora 45

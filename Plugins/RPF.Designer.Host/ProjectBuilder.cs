@@ -51,7 +51,7 @@ public sealed partial class DesignerSession
         var usings = new System.Text.StringBuilder();
         try
         {
-            foreach (var item in XDocument.Parse(text).Descendants().Where(static e => e.Name.LocalName == "Using" && e.Attribute("Remove") is null))
+            foreach (var item in DesignerXml.Parse(text).Descendants().Where(static e => e.Name.LocalName == "Using" && e.Attribute("Remove") is null))
             {
                 if (item.Attribute("Include")?.Value is not { Length: > 0 } include)
                 {
@@ -145,7 +145,9 @@ public sealed partial class DesignerSession
 
     private byte[] BuildProject(ProjectInfo project, List<(string Name, byte[] Image)> dependencies, PageOverride? page, List<Assembly> references, bool fullProject)
     {
-        var temp = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "rpf-designer", Environment.ProcessId.ToString(CultureInfo.InvariantCulture), _generation.ToString(CultureInfo.InvariantCulture) + "-" + project.AssemblyName + "-" + dependencies.Count.ToString(CultureInfo.InvariantCulture));
+        // The project controls AssemblyName. Keep it out of filesystem paths so
+        // a malformed project cannot redirect the recursive cleanup below.
+        var temp = Directory.CreateTempSubdirectory("rpf-designer-").FullName;
         var input = System.IO.Path.Combine(temp, "in");
         var output = System.IO.Path.Combine(temp, "out");
         _ = Directory.CreateDirectory(input);
@@ -239,7 +241,7 @@ public sealed partial class DesignerSession
 
             try
             {
-                var document = XDocument.Load(file);
+                var document = DesignerXml.Load(file);
                 var rootElement = document.Root;
                 if (rootElement is null or { Name.LocalName: "Application" })
                 {
@@ -320,7 +322,7 @@ public sealed partial class DesignerSession
         XDocument app;
         try
         {
-            app = XDocument.Load(appFile);
+            app = DesignerXml.Load(appFile);
         }
         catch (XmlException)
         {

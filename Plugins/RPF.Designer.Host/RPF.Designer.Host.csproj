@@ -10,6 +10,7 @@
   <ItemGroup>
     <ProjectReference Include="../../src/RPF.Wpf.Skia/RPF.Wpf.Skia.csproj" SetTargetFramework="TargetFramework=net10.0" />
     <ProjectReference Include="../../src/RPF.Xaml.Compiler/RPF.Xaml.Compiler.csproj" />
+    <InternalsVisibleTo Include="RPF.Sdk.Tests" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
   </ItemGroup>
 </Project>

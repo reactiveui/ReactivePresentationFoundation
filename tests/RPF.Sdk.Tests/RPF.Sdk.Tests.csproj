@@ -4,6 +4,7 @@
     <ProjectReference Include="../../src/RPF.Wpf.Skia/RPF.Wpf.Skia.csproj" />
     <ProjectReference Include="../../tools/RPF.BuildTools/RPF.BuildTools.csproj" />
     <ProjectReference Include="../../src/RPF.Xaml.Compiler/RPF.Xaml.Compiler.csproj" />
+    <ProjectReference Include="../../Plugins/RPF.Designer.Host/RPF.Designer.Host.csproj" />
     <ProjectReference Include="../../src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
     <PackageReference Include="TUnit" />

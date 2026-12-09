@@ -82,3 +82,7 @@ behavior against WPF 11 and document any necessary compatibility tradeoff.
 If Daybreak proposes a fix but cannot run a platform or test, retain the finding
 and state the gap explicitly. Do not infer successful testing from a scan or a
 generated patch.
+
+The [9 December 2026 security review](daybreak-security-review-2026-12-09.md)
+records two source-review findings and their fixes. Daybreak was not
+available for that review; its findings are not described as scan results.

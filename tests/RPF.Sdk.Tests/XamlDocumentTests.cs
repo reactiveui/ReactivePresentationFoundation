@@ -184,6 +184,44 @@ public sealed class XamlDocumentTests
         await Assert.That(failure?.LineNumber).IsEqualTo(FailureLine);
     }
 
+    /// <summary>Rejects internal entity declarations before expansion, matching the WPF markup compiler.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task ParseRejectsInternalDtd()
+    {
+        const string xml = "<!DOCTYPE Page [<!ENTITY value \"expanded\">]><Page Text=\"&value;\" />";
+
+        _ = await Assert.That(static () => XamlDocument.Parse(xml)).ThrowsExactly<XmlException>();
+    }
+
+    /// <summary>Rejects an external subset before attempting to resolve its URI.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task ParseRejectsExternalDtd()
+    {
+        const string xml = "<!DOCTYPE Page SYSTEM \"file:///nonexistent/rpf.dtd\"><Page />";
+
+        _ = await Assert.That(static () => XamlDocument.Parse(xml)).ThrowsExactly<XmlException>();
+    }
+
+    /// <summary>Applies the same DTD policy when a source file is loaded.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task LoadRejectsInternalDtd()
+    {
+        var file = Path.Combine(Path.GetTempPath(), $"RpfXamlDtd-{Guid.NewGuid():N}.xaml");
+        try
+        {
+            await File.WriteAllTextAsync(file, "<!DOCTYPE Page [<!ENTITY value \"expanded\">]><Page Text=\"&value;\" />");
+
+            _ = await Assert.That(() => XamlDocument.Load(file)).ThrowsExactly<XmlException>();
+        }
+        finally
+        {
+            File.Delete(file);
+        }
+    }
+
     /// <summary>Matches the line, column, name, attribute and text results of the LINQ to XML loader on every repository XAML file.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]

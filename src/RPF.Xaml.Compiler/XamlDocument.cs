@@ -66,14 +66,14 @@ internal sealed class XamlDocument
         return new XamlDocument(reader, rewriter).ReadRoot();
     }
 
-    /// <summary>Creates reader settings with no insignificant whitespace and internal DTD subsets only.</summary>
+    /// <summary>Creates reader settings that reject DTDs like the WPF markup compiler.</summary>
     /// <returns>A settings object owned by a single reader, so pages can be read on several threads.</returns>
     private static XmlReaderSettings CreateSettings() => new()
     {
         IgnoreWhitespace = true,
         IgnoreComments = true,
         IgnoreProcessingInstructions = true,
-        DtdProcessing = DtdProcessing.Parse,
+        DtdProcessing = DtdProcessing.Prohibit,
         XmlResolver = null,
     };
 

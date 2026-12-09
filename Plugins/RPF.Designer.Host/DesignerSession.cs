@@ -241,7 +241,7 @@ public sealed partial class DesignerSession
     private static (double X, double Y) AbsoluteOrigin(System.Windows.Media.Visual visual, System.Windows.Media.Visual stop)
     {
         double x = 0, y = 0;
-        for (var current = visual; current is not null && !ReferenceEquals(current, stop); current = current.VisualParent)
+        for (var current = visual; current is not null && !ReferenceEquals(current, stop); current = System.Windows.Media.VisualTreeHelper.GetParent(current) as System.Windows.Media.Visual)
         {
             x += current.Bounds.X;
             y += current.Bounds.Y;
@@ -255,7 +255,7 @@ public sealed partial class DesignerSession
         XDocument original;
         try
         {
-            original = XDocument.Parse(request.Xaml.TrimStart('\uFEFF'), LoadOptions.SetLineInfo);
+            original = DesignerXml.Parse(request.Xaml.TrimStart('\uFEFF'), LoadOptions.SetLineInfo);
         }
         catch (XmlException error)
         {

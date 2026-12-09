@@ -10,6 +10,7 @@
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
     <InternalsVisibleTo Include="RPF.Sdk.Tests" />
     <InternalsVisibleTo Include="RPF.Designer.Host" />
+    <InternalsVisibleTo Include="RPF.Xaml.Compiler.Benchmarks" />
     <Using Include="System.Globalization" />
     <Using Include="System.Text" />
     <Using Include="System.Text.Json" />
