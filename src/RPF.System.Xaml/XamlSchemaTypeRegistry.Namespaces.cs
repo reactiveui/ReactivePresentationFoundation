@@ -38,19 +38,21 @@ public static partial class XamlSchemaTypeRegistry
         var compatibilities = new List<XmlnsCompatibleWithAttribute>();
         foreach (var attribute in attributes)
         {
-            switch (attribute)
+            if (attribute is XmlnsDefinitionAttribute definition)
             {
-                case XmlnsDefinitionAttribute definition:
-                    definitions.Add(definition);
-                    break;
-                case XmlnsPrefixAttribute prefix:
-                    prefixes.Add(prefix);
-                    break;
-                case XmlnsCompatibleWithAttribute compatibility:
-                    compatibilities.Add(compatibility);
-                    break;
-                default:
-                    throw new ArgumentException("Only XmlnsDefinition, XmlnsPrefix and XmlnsCompatibleWith attributes can be registered.", nameof(attributes));
+                definitions.Add(definition);
+            }
+            else if (attribute is XmlnsPrefixAttribute prefix)
+            {
+                prefixes.Add(prefix);
+            }
+            else if (attribute is XmlnsCompatibleWithAttribute compatibility)
+            {
+                compatibilities.Add(compatibility);
+            }
+            else
+            {
+                throw new ArgumentException("Only XmlnsDefinition, XmlnsPrefix and XmlnsCompatibleWith attributes can be registered.", nameof(attributes));
             }
         }
 
@@ -189,34 +191,64 @@ public static partial class XamlSchemaTypeRegistry
             List<XmlnsPrefixAttribute> prefixes,
             List<XmlnsCompatibleWithAttribute> compatibilities)
         {
-            var mergedDefinitions = new List<XmlnsDefinitionAttribute>(existing?.Definitions ?? []);
-            foreach (var definition in definitions)
+            return new(
+                MergeDefinitions(existing?.Definitions ?? [], definitions),
+                MergePrefixes(existing?.Prefixes ?? [], prefixes),
+                MergeCompatibilities(existing?.Compatibilities ?? [], compatibilities));
+        }
+
+        /// <summary>Appends the definitions that the existing array does not hold.</summary>
+        /// <param name="existing">The definitions registered earlier.</param>
+        /// <param name="added">The definitions to add.</param>
+        /// <returns>The union, in registration order.</returns>
+        private static XmlnsDefinitionAttribute[] MergeDefinitions(XmlnsDefinitionAttribute[] existing, List<XmlnsDefinitionAttribute> added)
+        {
+            var merged = new List<XmlnsDefinitionAttribute>(existing);
+            foreach (var definition in added)
             {
-                if (!ContainsDefinition(mergedDefinitions, definition))
+                if (!ContainsDefinition(merged, definition))
                 {
-                    mergedDefinitions.Add(definition);
+                    merged.Add(definition);
                 }
             }
 
-            var mergedPrefixes = new List<XmlnsPrefixAttribute>(existing?.Prefixes ?? []);
-            foreach (var prefix in prefixes)
+            return [.. merged];
+        }
+
+        /// <summary>Appends the prefixes that the existing array does not hold.</summary>
+        /// <param name="existing">The prefixes registered earlier.</param>
+        /// <param name="added">The prefixes to add.</param>
+        /// <returns>The union, in registration order.</returns>
+        private static XmlnsPrefixAttribute[] MergePrefixes(XmlnsPrefixAttribute[] existing, List<XmlnsPrefixAttribute> added)
+        {
+            var merged = new List<XmlnsPrefixAttribute>(existing);
+            foreach (var prefix in added)
             {
-                if (!ContainsPrefix(mergedPrefixes, prefix))
+                if (!ContainsPrefix(merged, prefix))
                 {
-                    mergedPrefixes.Add(prefix);
+                    merged.Add(prefix);
                 }
             }
 
-            var mergedCompatibilities = new List<XmlnsCompatibleWithAttribute>(existing?.Compatibilities ?? []);
-            foreach (var compatibility in compatibilities)
+            return [.. merged];
+        }
+
+        /// <summary>Appends the compatibility declarations that the existing array does not hold.</summary>
+        /// <param name="existing">The declarations registered earlier.</param>
+        /// <param name="added">The declarations to add.</param>
+        /// <returns>The union, in registration order.</returns>
+        private static XmlnsCompatibleWithAttribute[] MergeCompatibilities(XmlnsCompatibleWithAttribute[] existing, List<XmlnsCompatibleWithAttribute> added)
+        {
+            var merged = new List<XmlnsCompatibleWithAttribute>(existing);
+            foreach (var compatibility in added)
             {
-                if (!ContainsCompatibility(mergedCompatibilities, compatibility))
+                if (!ContainsCompatibility(merged, compatibility))
                 {
-                    mergedCompatibilities.Add(compatibility);
+                    merged.Add(compatibility);
                 }
             }
 
-            return new([.. mergedDefinitions], [.. mergedPrefixes], [.. mergedCompatibilities]);
+            return [.. merged];
         }
 
         /// <summary>Checks whether a definition with the same values is present.</summary>

@@ -5,3 +5,5 @@ using System.Windows.Markup;
 
 [assembly: XmlnsDefinition("urn:rpf:schema-aot-priority", "RPF.XamlSchemaTypesAot.Tests.First")]
 [assembly: XmlnsDefinition("urn:rpf:schema-aot-priority", "RPF.XamlSchemaTypesAot.Tests.Second")]
+[assembly: XmlnsDefinition("urn:rpf:schema-aot-mapped", "RPF.XamlSchemaTypesAot.Tests.Mapped")]
+[assembly: XmlnsPrefix("urn:rpf:schema-aot-mapped", "mapped")]

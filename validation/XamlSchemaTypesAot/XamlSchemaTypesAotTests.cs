@@ -4,6 +4,7 @@
 #nullable disable
 using System.Runtime.CompilerServices;
 using System.Xaml;
+using System.Xaml.Schema;
 using RPF;
 using ReflectionAssembly = System.Reflection.Assembly;
 
@@ -21,6 +22,9 @@ public sealed class XamlSchemaTypesAotTests
 
     /// <summary>A namespace whose manifest is registered during a test.</summary>
     private const string EmptyNamespace = "RPF.XamlSchemaTypesAot.Empty";
+
+    /// <summary>An XML namespace that only generated registration maps.</summary>
+    private const string GeneratedXmlNamespace = "urn:rpf:schema-aot-mapped";
 
     /// <summary>The schema dynamic-construction fallback switch.</summary>
     private const string DynamicFallbackSwitch = "RPF.XamlSchemaDynamicCodeFallbackEnabled";
@@ -216,7 +220,7 @@ public sealed class XamlSchemaTypesAotTests
         RegisterNamespaces();
         var context = new ExposedSchemaContext();
         var assembly = typeof(Sample<>).Assembly;
-        await Assert.That(() => context.ResolveEmpty()).Throws<InvalidOperationException>();
+        await Assert.That(() => context.ResolveEmpty()).Throws<XamlSchemaException>().WithMessageContaining(EmptyNamespace);
         XamlSchemaTypeRegistry.RegisterNamespace(assembly, EmptyNamespace);
         XamlSchemaTypeRegistry.RegisterNamespace(assembly, EmptyNamespace);
         await Assert.That(context.ResolveEmpty()).IsNull();
@@ -242,6 +246,21 @@ public sealed class XamlSchemaTypesAotTests
         await Assert.That(() => XamlSchemaTypeRegistry.RegisterNamespace(assembly, EmptyNamespace, typeof(string))).Throws<ArgumentException>();
         await Assert.That(() => XamlSchemaTypeRegistry.RegisterNamespace(assembly, typeof(Sample<>).Namespace!, typeof(Sample<>), typeof(Sample<>))).Throws<ArgumentException>();
         await Assert.That(static () => XamlSchemaTypeRegistry.Register(typeof(Sample<>))).Throws<ArgumentException>();
+    }
+
+    /// <summary>The generated module initializer registers the declarations and manifest of a mapped namespace without manual registration.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task GeneratedRegistrationMapsAnXmlNamespaceWithoutManualRegistration()
+    {
+        await Assert.That(AppContext.TryGetSwitch(ReflectionFallbackSwitch, out var enabled) && !enabled).IsTrue();
+        var context = new ExposedSchemaContext();
+        var type = context.ResolveGenerated();
+
+        await Assert.That(type?.UnderlyingType).IsEqualTo(typeof(Mapped.MappedSample));
+        await Assert.That(context.GetPreferredPrefix(GeneratedXmlNamespace)).IsEqualTo("mapped");
+        await Assert.That(context.GetAllXamlTypes(GeneratedXmlNamespace).Count).IsEqualTo(1);
+        await Assert.That(() => context.GetXamlType(new XamlTypeName("urn:rpf:schema-aot-unmapped", "MappedSample"))).Throws<XamlSchemaException>();
     }
 
     /// <summary>Assembly manifests can include types forwarded to another assembly.</summary>
@@ -320,6 +339,10 @@ public sealed class XamlSchemaTypesAotTests
         /// <param name="argument">The generic argument.</param>
         /// <returns>The resolved descriptor, or null.</returns>
         internal XamlType ResolveMapped(string name, XamlType argument) => GetXamlType("urn:rpf:schema-aot-priority", name, argument);
+
+        /// <summary>Resolves a type of the namespace that only generated registration maps.</summary>
+        /// <returns>The resolved descriptor, or null.</returns>
+        internal XamlType ResolveGenerated() => GetXamlType(GeneratedXmlNamespace, nameof(Mapped.MappedSample));
 
         /// <summary>Resolves a name in a separately registered empty namespace.</summary>
         /// <returns>The descriptor, or null.</returns>

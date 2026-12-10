@@ -158,7 +158,7 @@ public sealed partial class RuntimeRegistrationGenerator
         foreach (var attribute in compilation.Assembly.GetAttributes())
         {
             if (attribute.AttributeClass?.Name == TypeForwardedToName && attribute.ConstructorArguments.Length == 1 &&
-                attribute.ConstructorArguments[0].Value is INamedTypeSymbol forwarded)
+                attribute.ConstructorArguments[0].Value is INamedTypeSymbol forwarded && IsGloballyReachable(compilation, forwarded))
             {
                 AddManifestType(forwarded, manifests);
             }
@@ -170,6 +170,16 @@ public sealed partial class RuntimeRegistrationGenerator
         }
 
         return manifests;
+    }
+
+    /// <summary>Checks whether generated code can name a type of another assembly, which an extern alias hides from the global namespace.</summary>
+    /// <param name="compilation">The consumer compilation.</param>
+    /// <param name="type">The type.</param>
+    /// <returns>Whether the assembly of the type is referenced into the global namespace.</returns>
+    private static bool IsGloballyReachable(Compilation compilation, INamedTypeSymbol type)
+    {
+        var aliases = compilation.GetMetadataReference(type.ContainingAssembly)?.Properties.Aliases ?? default;
+        return aliases.IsDefaultOrEmpty || aliases.Contains("global");
     }
 
     /// <summary>Walks a namespace and adds the types of the mapped CLR namespaces.</summary>
@@ -258,7 +268,7 @@ public sealed partial class RuntimeRegistrationGenerator
     {
         var name = type.OriginalDefinition.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
         var open = name.IndexOf('<');
-        return open < 0 ? name : $"{name[..open]}<{new string(',', type.Arity - 1)}>";
+        return open < 0 ? name : new StringBuilder(name, 0, open, name.Length).Append('<').Append(',', type.Arity - 1).Append('>').ToString();
     }
 
     /// <summary>Builds the module initializer source.</summary>

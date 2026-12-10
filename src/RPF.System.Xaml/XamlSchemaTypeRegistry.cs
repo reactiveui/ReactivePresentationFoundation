@@ -121,7 +121,7 @@ public static partial class XamlSchemaTypeRegistry
     /// <param name="clrNamespace">The declaring CLR namespace.</param>
     /// <param name="name">The full CLR type name.</param>
     /// <returns>The registered type, or null when absent from the manifest.</returns>
-    /// <exception cref="XamlSchemaException">No manifest is registered for the namespace.</exception>
+    /// <exception cref="System.Xaml.XamlSchemaException">No manifest is registered for the namespace.</exception>
     internal static Type? FindType(Assembly assembly, string clrNamespace, string name) => GetManifest(assembly, clrNamespace).GetValueOrDefault(name);
 
     /// <summary>Finds a registered closed type for the selected generic definition.</summary>

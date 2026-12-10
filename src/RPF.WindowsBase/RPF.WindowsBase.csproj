@@ -8,6 +8,7 @@
     <PackageId>RPF.WindowsBase.Canonical</PackageId>
     <_RPFCertificatePickerExtensionsFramework Condition="'$(TargetFramework)' == 'net10.0' or '$(TargetFramework)' == 'net11.0'">net10.0</_RPFCertificatePickerExtensionsFramework>
   </PropertyGroup>
+  <Import Project="../../build/NativeAotAnalysis.props" />
   <ItemGroup>
     <PackageReference Include="System.Configuration.ConfigurationManager" />
     <PackageReference Include="System.IO.Packaging" />

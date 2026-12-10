@@ -2,8 +2,10 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Reflection;
+using System.Windows;
 using System.Windows.Markup;
 using System.Xaml;
+using System.Xaml.Schema;
 using RPF.WindowsBase.Tests.XamlNsConflict;
 using RPF.WindowsBase.Tests.XamlNsRegistered;
 using RPF.WindowsBase.Tests.XamlNsUnregistered;
@@ -59,7 +61,7 @@ public sealed class XamlSchemaRegisteredNamespaceTests
         RegisterFixture();
         await WithReflection(false, static async () =>
         {
-            var type = new XamlSchemaContext().GetXamlType(RegisteredXmlNamespace, AlphaName);
+            var type = Lookup(new(), RegisteredXmlNamespace, AlphaName);
 
             await Assert.That(type).IsNotNull();
             await Assert.That(type!.UnderlyingType).IsEqualTo(typeof(RegisteredAlpha));
@@ -77,8 +79,8 @@ public sealed class XamlSchemaRegisteredNamespaceTests
             var types = new XamlSchemaContext().GetAllXamlTypes(RegisteredXmlNamespace);
 
             await Assert.That(types.Count).IsEqualTo(RegisteredTypeCount);
-            await Assert.That(types.Any(static type => type.UnderlyingType == typeof(RegisteredAlpha))).IsTrue();
-            await Assert.That(types.Any(static type => type.UnderlyingType == typeof(RegisteredBeta<>))).IsTrue();
+            await Assert.That(HasType(types, typeof(RegisteredAlpha))).IsTrue();
+            await Assert.That(HasType(types, typeof(RegisteredBeta<>))).IsTrue();
         });
     }
 
@@ -92,7 +94,7 @@ public sealed class XamlSchemaRegisteredNamespaceTests
         {
             var context = new XamlSchemaContext();
 
-            await Assert.That(context.GetAllXamlNamespaces().Contains(RegisteredXmlNamespace)).IsTrue();
+            await Assert.That(Contains(context.GetAllXamlNamespaces(), RegisteredXmlNamespace)).IsTrue();
             await Assert.That(context.GetPreferredPrefix(RegisteredXmlNamespace)).IsEqualTo(RegisteredPrefix);
             await Assert.That(context.TryGetCompatibleXamlNamespace(RegisteredXmlNamespace, out var compatible)).IsTrue();
             await Assert.That(compatible).IsEqualTo(RegisteredXmlNamespace);
@@ -109,7 +111,8 @@ public sealed class XamlSchemaRegisteredNamespaceTests
         await WithReflection(false, static async () =>
         {
             var context = new XamlSchemaContext();
-            var type = context.GetXamlType(RegisteredXmlNamespace, nameof(RegisteredBeta<>), context.GetXamlType(typeof(int)));
+            var argument = new XamlTypeName(context.GetXamlType(typeof(int)));
+            var type = context.GetXamlType(new XamlTypeName(RegisteredXmlNamespace, "RegisteredBeta", [argument]));
 
             await Assert.That(type).IsNotNull();
             await Assert.That(type!.UnderlyingType).IsEqualTo(typeof(RegisteredBeta<int>));
@@ -119,34 +122,30 @@ public sealed class XamlSchemaRegisteredNamespaceTests
     /// <summary>With reflection off, the framework namespaces resolve through the manifests that the registration generator emitted.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task FrameworkTypesResolveThroughGeneratedRegistrations()
-    {
-        await WithReflection(false, static async () =>
+    public Task FrameworkTypesResolveThroughGeneratedRegistrations() =>
+        WithReflection(false, static async () =>
         {
             var context = new XamlSchemaContext();
-            var type = context.GetXamlType(PresentationNamespace, nameof(DependencyObject));
+            var type = Lookup(context, PresentationNamespace, nameof(DependencyObject));
             var all = context.GetAllXamlTypes(PresentationNamespace);
 
             await Assert.That(type).IsNotNull();
             await Assert.That(type!.UnderlyingType).IsEqualTo(typeof(DependencyObject));
-            await Assert.That(all.Any(static item => item.UnderlyingType == typeof(DependencyObject))).IsTrue();
-            await Assert.That(context.GetAllXamlNamespaces().Contains(PresentationNamespace)).IsTrue();
+            await Assert.That(HasType(all, typeof(DependencyObject))).IsTrue();
+            await Assert.That(Contains(context.GetAllXamlNamespaces(), PresentationNamespace)).IsTrue();
         });
-    }
 
     /// <summary>With reflection off, an XML namespace that nothing registered is reported by name.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task UnmappedXmlNamespaceIsReportedByName()
-    {
-        await WithReflection(false, static async () =>
+    public Task UnmappedXmlNamespaceIsReportedByName() =>
+        WithReflection(false, static async () =>
         {
             var context = new XamlSchemaContext();
-            await Assert.That(() => context.GetXamlType(UnmappedXmlNamespace, AlphaName)).Throws<XamlSchemaException>().WithMessageContaining(UnmappedXmlNamespace);
+            await Assert.That(() => Lookup(context, UnmappedXmlNamespace, AlphaName)).Throws<XamlSchemaException>().WithMessageContaining(UnmappedXmlNamespace);
             await Assert.That(() => context.GetAllXamlTypes(UnmappedXmlNamespace)).Throws<XamlSchemaException>().WithMessageContaining(UnmappedXmlNamespace);
             await Assert.That(context.TryGetCompatibleXamlNamespace(UnmappedXmlNamespace, out _)).IsFalse();
         });
-    }
 
     /// <summary>With reflection off, a CLR namespace without a registered manifest is reported by name.</summary>
     /// <returns>The asynchronous assertions.</returns>
@@ -157,7 +156,7 @@ public sealed class XamlSchemaRegisteredNamespaceTests
         await WithReflection(false, static async () =>
         {
             var uri = $"clr-namespace:{UnregisteredClrNamespace};assembly={typeof(XamlSchemaRegisteredNamespaceTests).Assembly.GetName().Name}";
-            await Assert.That(() => new XamlSchemaContext().GetXamlType(uri, nameof(UnregisteredGamma))).Throws<XamlSchemaException>().WithMessageContaining(UnregisteredClrNamespace);
+            await Assert.That(() => Lookup(new(), uri, nameof(UnregisteredGamma))).Throws<XamlSchemaException>().WithMessageContaining(UnregisteredClrNamespace);
         });
     }
 
@@ -171,12 +170,12 @@ public sealed class XamlSchemaRegisteredNamespaceTests
         {
             var context = new XamlSchemaContext();
             var uri = $"clr-namespace:{UnregisteredClrNamespace};assembly={typeof(XamlSchemaRegisteredNamespaceTests).Assembly.GetName().Name}";
-            var scanned = context.GetXamlType(uri, nameof(UnregisteredGamma));
-            var unmapped = context.GetXamlType(UnmappedXmlNamespace, AlphaName);
+            var scanned = Lookup(context, uri, nameof(UnregisteredGamma));
+            var unmapped = Lookup(context, UnmappedXmlNamespace, AlphaName);
 
             await Assert.That(scanned!.UnderlyingType).IsEqualTo(typeof(UnregisteredGamma));
             await Assert.That(unmapped).IsNull();
-            await Assert.That(context.GetXamlType(PresentationNamespace, nameof(DependencyObject))!.UnderlyingType).IsEqualTo(typeof(DependencyObject));
+            await Assert.That(Lookup(context, PresentationNamespace, nameof(DependencyObject))!.UnderlyingType).IsEqualTo(typeof(DependencyObject));
         });
     }
 
@@ -195,6 +194,47 @@ public sealed class XamlSchemaRegisteredNamespaceTests
             .Throws<InvalidOperationException>();
         await Assert.That(static () => XamlSchemaTypeRegistry.RegisterXmlnsAttributes(typeof(RegisteredAlpha).Assembly, new ObsoleteAttribute()))
             .Throws<ArgumentException>();
+    }
+
+    /// <summary>Looks up a type by its XAML namespace and name.</summary>
+    /// <param name="context">The schema context.</param>
+    /// <param name="xamlNamespace">The XAML namespace.</param>
+    /// <param name="name">The type name.</param>
+    /// <returns>The type, or null.</returns>
+    private static XamlType Lookup(XamlSchemaContext context, string xamlNamespace, string name) => context.GetXamlType(new XamlTypeName(xamlNamespace, name));
+
+    /// <summary>Checks whether a collection of XAML types holds the CLR type.</summary>
+    /// <param name="types">The XAML types.</param>
+    /// <param name="type">The CLR type.</param>
+    /// <returns>Whether a XAML type wraps the CLR type.</returns>
+    private static bool HasType(IEnumerable<XamlType> types, Type type)
+    {
+        foreach (var item in types)
+        {
+            if (item.UnderlyingType == type)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Checks whether a sequence of strings holds the value.</summary>
+    /// <param name="values">The strings.</param>
+    /// <param name="value">The string to find.</param>
+    /// <returns>Whether the value is present.</returns>
+    private static bool Contains(IEnumerable<string> values, string value)
+    {
+        foreach (var item in values)
+        {
+            if (item == value)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Registers the declarations and the manifest of the fixture namespace.</summary>

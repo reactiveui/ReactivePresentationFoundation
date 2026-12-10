@@ -215,21 +215,7 @@ public partial class XamlSchemaContext
             ThrowIfNotRegistered(xamlNamespace);
         }
 
-        if (name.Contains('['))
-        {
-            return null;
-        }
-
-        foreach (var binding in bindings)
-        {
-            Type type = ResolveType(binding.Assembly, binding.ClrNamespace, name, arguments, extensionFallback: true);
-            if (type is not null)
-            {
-                return GetXamlType(type);
-            }
-        }
-
-        return null;
+        return name.Contains('[') ? null : ResolveWithExtensionFallback(bindings, name, arguments);
     }
 
     /// <summary>Gets a shared converter descriptor.</summary>

@@ -14,8 +14,15 @@ constructed generic or array shape missing from the registry throws an `InvalidO
 limitation and can differ from WPF's generic constraint errors. This fixture does not establish Native AOT support for the
 broader schema or a complete application.
 
-The eleven source-project tests pass on Windows and Linux managed runtimes. The strict Linux Native AOT fixture passes eight;
-runtime-loaded forwarding and the two runtime switch-change tests are skipped in that configuration.
+A CLR namespace without a manifest throws `XamlSchemaException` that names the namespace and assembly. The fixture also maps
+`urn:rpf:schema-aot-mapped` with `XmlnsDefinition` and `XmlnsPrefix` and registers nothing by hand: the RPF registration
+generator emits the module initializer that registers the declarations and a lazy manifest, and one test resolves a type,
+the preferred prefix and the type list through them.
+
+The twelve source-project tests were last run on Linux only: the managed `net10.0` run and the strict Native AOT publish
+(`linux-x64`, warnings as errors) each pass nine and skip three. Runtime-loaded forwarding and the two runtime switch-change
+tests are skipped in both runs because the fixture turns the reflection switches off in its runtime configuration. They
+were not rerun on Windows.
 
 For a namespace containing only the `Sample<T>` type relevant to a lookup, an application can register its manifest and
 constructed vector before resolving the name:

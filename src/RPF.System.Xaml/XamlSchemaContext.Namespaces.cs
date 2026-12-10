@@ -575,13 +575,28 @@ public partial class XamlSchemaContext
         }
 
         Assembly assembly = OnAssemblyResolve(assemblyName);
-        if (assembly is null && !RPF.XamlSchemaTypeRegistry.ReflectionFallbackEnabled)
+
+        // An assembly that registers later must still be found by this context, so a missing one is not remembered in registered mode.
+        return assembly is null && !RPF.XamlSchemaTypeRegistry.ReflectionFallbackEnabled ? null : _clrAssemblies.GetOrAdd(xmlns, [assembly])[0];
+    }
+
+    /// <summary>Resolves a name against the bindings of a XAML namespace, allowing the Extension suffix.</summary>
+    /// <param name="bindings">The assembly and CLR namespace bindings of the XAML namespace.</param>
+    /// <param name="name">The type name.</param>
+    /// <param name="arguments">The generic arguments.</param>
+    /// <returns>The resolved descriptor, or null.</returns>
+    private XamlType ResolveWithExtensionFallback(List<(Assembly Assembly, string ClrNamespace)> bindings, string name, Type[] arguments)
+    {
+        foreach (var binding in bindings)
         {
-            // An assembly that registers later must still be found by this context.
-            return null;
+            Type type = ResolveType(binding.Assembly, binding.ClrNamespace, name, arguments, extensionFallback: true);
+            if (type is not null)
+            {
+                return GetXamlType(type);
+            }
         }
 
-        return _clrAssemblies.GetOrAdd(xmlns, [assembly])[0];
+        return null;
     }
 
     /// <summary>Enumerates assemblies and CLR namespaces bound to a XAML namespace.</summary>
