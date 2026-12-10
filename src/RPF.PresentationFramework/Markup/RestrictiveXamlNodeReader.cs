@@ -6,6 +6,7 @@
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Documents.DocumentStructures;
+using System.Windows.Navigation;
 using System.Xaml;
 
 namespace System.Windows.Markup;
@@ -198,7 +199,9 @@ internal sealed class RestrictiveXamlNodeReader : System.Xaml.XamlReader, IXamlL
 
         if (!IsImplicitlyAllowedType(type) ||
             (!NavigationTypeRestrictionSwitch.OptOutOfNavigationTypeRestrictiveXamlBlock &&
-             (typeof(WebBrowser).IsAssignableFrom(type) || typeof(MediaElement).IsAssignableFrom(type))))
+             (typeof(INavigatorHost).IsAssignableFrom(type) ||
+              typeof(WebBrowser).IsAssignableFrom(type) ||
+              typeof(MediaElement).IsAssignableFrom(type))))
         {
             return false;
         }

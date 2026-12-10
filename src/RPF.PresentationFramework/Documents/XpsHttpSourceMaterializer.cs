@@ -28,9 +28,6 @@ internal static class XpsHttpSourceMaterializer
 
         /// <summary>The XAML loader handles the response.</summary>
         Xaml,
-
-        /// <summary>The compiled markup loader handles the response.</summary>
-        Baml,
     }
 
     /// <summary>Determines whether the URI uses the supported HTTP transports.</summary>
@@ -55,7 +52,7 @@ internal static class XpsHttpSourceMaterializer
         }
 
         using Stream stream = response.GetResponseStream();
-        return kind == SourceKind.Baml ? XpsSourceStreamLoader.LoadBaml(stream, source, null) : XpsLooseFileMaterializer.LoadStream(stream, source, isPageContent: isPageContent);
+        return XpsLooseFileMaterializer.LoadStream(stream, source, isPageContent: isPageContent);
     }
 
     /// <summary>Opens an owned response while preserving WPF's concrete HTTP protocol failures.</summary>
@@ -73,13 +70,6 @@ internal static class XpsHttpSourceMaterializer
         bool useExtension = isEmpty ||
             PlainTextMimeType.AreTypeAndSubTypeEqual(contentType, true) ||
             BinaryMimeType.AreTypeAndSubTypeEqual(contentType, true);
-
-        // WPF maps the extension to a type only for a missing type, or for the generic types when the extension is .xaml; .baml needs the missing type.
-        if (XpsSourceStreamLoader.CanLoadBaml &&
-            (XpsSourceStreamLoader.IsBamlMimeType(contentType) || (isEmpty && extension.Equals(".baml", StringComparison.OrdinalIgnoreCase))))
-        {
-            return SourceKind.Baml;
-        }
 
         return XpsSourceStreamLoader.IsXamlMimeType(contentType) || (useExtension && extension.Equals(".xaml", StringComparison.OrdinalIgnoreCase))
             ? SourceKind.Xaml

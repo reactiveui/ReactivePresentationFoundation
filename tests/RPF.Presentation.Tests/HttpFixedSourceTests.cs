@@ -242,21 +242,33 @@ public sealed class HttpFixedSourceTests
         await Assert.That(Application.GetCookie(server.Source("anything.xaml"))).Contains("rpfstored=two");
     }
 
-    /// <summary>Compiled markup that a response declares loads through the installed root loader.</summary>
+    /// <summary>HTTP responses cannot select the compiled root loader by MIME type or final extension.</summary>
+    /// <param name="contentType">The response content type, or an empty value when it is omitted.</param>
+    /// <param name="documentName">The document response path.</param>
+    /// <param name="pageName">The page response path.</param>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task CompiledResponseLoadsThroughTheRootLoader()
+    [Arguments("application/baml+xml", "document.bin", "page.bin")]
+    [Arguments("APPLICATION/BAML+XML", "document.bin", "page.bin")]
+    [Arguments("", "document.baml", "page.BAML")]
+    public async Task CompiledResponsesAreRejectedBeforeRootActivation(string contentType, string documentName, string pageName)
     {
-        await using var server = new Server("application/baml+xml", (int)HttpStatusCode.OK);
+        await using var server = new Server(contentType, (int)HttpStatusCode.OK);
         var previous = PresentationRuntime.ComponentLoader;
         var loader = new RootLoaderStub();
         PresentationRuntime.ComponentLoader = loader;
         try
         {
-            var page = new PageContent { Source = server.Source(PageBinName) }.GetPageRoot(false);
+            var document = new DocumentReference { Source = server.Source(documentName) };
+            var page = new PageContent { Source = server.Source(pageName) };
 
-            await Assert.That(page).IsSameReferenceAs(loader.Root);
-            await Assert.That(loader.BaseUri).IsEqualTo(server.Source(PageBinName));
+            var documentError = await Assert.That(() => document.GetDocument(false)).Throws<ApplicationException>();
+            var pageError = await Assert.That(() => page.GetPageRoot(false)).Throws<ApplicationException>();
+
+            await Assert.That(documentError!.Message).IsEqualTo("DocumentReference.Source references an unrecognized type of document stream.");
+            await Assert.That(pageError!.Message).IsEqualTo("PageContent.Source references an unrecognized type of page stream.");
+            await Assert.That(loader.CallCount).IsEqualTo(0);
+            await Assert.That(server.RequestCount).IsEqualTo(SourceRequestCount);
         }
         finally
         {
@@ -336,14 +348,11 @@ public sealed class HttpFixedSourceTests
         }
     }
 
-    /// <summary>A root loader that returns a prepared page and records the base URI it was given.</summary>
+    /// <summary>A root loader that records whether untrusted compiled markup reached it.</summary>
     private sealed class RootLoaderStub : ICompiledComponentLoader, ICompiledRootLoader
     {
-        /// <summary>Gets the page that the loader returns.</summary>
-        public FixedPage Root { get; } = new();
-
-        /// <summary>Gets the base URI that was passed.</summary>
-        public Uri? BaseUri { get; private set; }
+        /// <summary>Gets the number of root activations.</summary>
+        public int CallCount { get; private set; }
 
         /// <inheritdoc/>
         public void LoadComponent(object component, Uri resourceLocator) => throw new NotSupportedException();
@@ -351,8 +360,8 @@ public sealed class HttpFixedSourceTests
         /// <inheritdoc/>
         public object LoadRoot(Stream stream, Uri baseUri, Assembly? resourceAssembly)
         {
-            BaseUri = baseUri;
-            return Root;
+            CallCount++;
+            return new FixedPage();
         }
     }
 
@@ -505,7 +514,8 @@ public sealed class HttpFixedSourceTests
                 var payload = Encoding.UTF8.GetBytes(body);
                 var location = redirect ? $"Location: {GetRedirectTarget(path)}\r\n" : string.Empty;
                 var cookieHeader = SetCookie is null ? string.Empty : $"Set-Cookie: {SetCookie}\r\n";
-                var headers = Encoding.ASCII.GetBytes($"HTTP/1.1 {status} Test\r\n{location}{cookieHeader}Content-Type: {_contentType}\r\n" +
+                var contentTypeHeader = _contentType.Length == 0 ? string.Empty : $"Content-Type: {_contentType}\r\n";
+                var headers = Encoding.ASCII.GetBytes($"HTTP/1.1 {status} Test\r\n{location}{cookieHeader}{contentTypeHeader}" +
                     $"Content-Length: {payload.Length}\r\nConnection: close\r\n\r\n");
                 await stream.WriteAsync(headers, _stop.Token);
                 await stream.WriteAsync(payload, _stop.Token);

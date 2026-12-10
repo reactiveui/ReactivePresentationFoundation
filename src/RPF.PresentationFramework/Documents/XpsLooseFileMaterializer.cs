@@ -48,15 +48,12 @@ internal static class XpsLooseFileMaterializer
         }
 
         string extension = Path.GetExtension(requestUri.LocalPath);
-        if (extension.Equals(".baml", StringComparison.OrdinalIgnoreCase) && unsupportedBaml is null && XpsSourceStreamLoader.CanLoadBaml)
-        {
-            return XpsSourceStreamLoader.LoadBaml(stream, source, null);
-        }
-
         if (!extension.Equals(".xaml", StringComparison.OrdinalIgnoreCase))
         {
-            // Dictionary sources reject BAML here; a document or page loads it only when a root loader is installed.
-            Func<object?>? unsupported = extension.Equals(".baml", StringComparison.OrdinalIgnoreCase) ? unsupportedBaml : unsupportedMimeType;
+            // Compiled markup is restricted to assembly-backed application resources.
+            Func<object?>? unsupported = extension.Equals(".baml", StringComparison.OrdinalIgnoreCase)
+                ? unsupportedBaml ?? unsupportedMimeType
+                : unsupportedMimeType;
             if (unsupported is not null)
             {
                 return unsupported();
