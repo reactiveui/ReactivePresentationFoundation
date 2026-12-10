@@ -15,8 +15,14 @@ internal sealed unsafe class Win32UiaServices : IUiaServices
     /// <summary>The name of the export that raises the active text position changed event; older versions of Windows do not have it.</summary>
     private const string ActiveTextPositionExport = "UiaRaiseActiveTextPositionChangedEvent";
 
+    /// <summary>The name of the export that raises the text edit text changed event; older versions of Windows do not have it.</summary>
+    private const string TextEditTextChangedExport = "UiaRaiseTextEditTextChangedEvent";
+
     /// <summary>The address of <c>UiaRaiseActiveTextPositionChangedEvent</c>, or zero when the operating system does not export it.</summary>
-    private static readonly nint ActiveTextPositionFunction = FindActiveTextPositionFunction();
+    private static readonly nint ActiveTextPositionFunction = FindExport(ActiveTextPositionExport);
+
+    /// <summary>The address of <c>UiaRaiseTextEditTextChangedEvent</c>, or zero when the operating system does not export it.</summary>
+    private static readonly nint TextEditTextChangedFunction = FindExport(TextEditTextChangedExport);
 
     /// <inheritdoc/>
     public bool ClientsAreListening => UnsafeNativeMethods.UiaClientsAreListening() != 0;
@@ -68,6 +74,12 @@ internal sealed unsafe class Win32UiaServices : IUiaServices
         ActiveTextPositionFunction == 0
             ? OleConstants.NotImplemented
             : ((delegate* unmanaged[Stdcall]<nint, nint, int>)ActiveTextPositionFunction)(provider, range);
+
+    /// <inheritdoc/>
+    public int RaiseTextEditTextChangedEvent(nint provider, int changeType, nint changedData) =>
+        TextEditTextChangedFunction == 0
+            ? OleConstants.NotImplemented
+            : ((delegate* unmanaged[Stdcall]<nint, int, nint, int>)TextEditTextChangedFunction)(provider, changeType, changedData);
 
     /// <inheritdoc/>
     public int GetReservedMixedValue(out nint value)
@@ -158,8 +170,9 @@ internal sealed unsafe class Win32UiaServices : IUiaServices
         return true;
     }
 
-    /// <summary>Looks up <c>UiaRaiseActiveTextPositionChangedEvent</c> by name, because older versions of Windows do not export it.</summary>
+    /// <summary>Looks up an export of the UI Automation core by name, because older versions of Windows do not export every function.</summary>
+    /// <param name="name">The name of the export.</param>
     /// <returns>The address, or zero.</returns>
-    private static nint FindActiveTextPositionFunction() =>
-        NativeLibrary.TryLoad("UIAutomationCore.dll", out var library) && NativeLibrary.TryGetExport(library, ActiveTextPositionExport, out var address) ? address : 0;
+    private static nint FindExport(string name) =>
+        NativeLibrary.TryLoad("UIAutomationCore.dll", out var library) && NativeLibrary.TryGetExport(library, name, out var address) ? address : 0;
 }

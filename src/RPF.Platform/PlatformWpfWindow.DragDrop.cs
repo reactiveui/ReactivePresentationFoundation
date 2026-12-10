@@ -42,39 +42,60 @@ public sealed partial class PlatformWpfWindow : INativeDropSink, INativeDragSour
 
     /// <summary>Converts dragged data to the records the operating system carries: names of data formats and bytes.</summary>
     /// <param name="data">The dragged data.</param>
-    /// <returns>The records of the formats that hold text, bytes, streams, images or the paths of files.</returns>
-    private static List<(string Name, byte[] Data)> ToRecords(IDataObject data)
+    /// <param name="renderers">Receives the functions that produce the bytes of records read on demand: streams, and objects that raise <see cref="NotSupportedException"/> when serialized.</param>
+    /// <returns>The records of the formats that hold text, bytes, streams, images, the paths of files or serialized objects.</returns>
+    private static List<(string Name, byte[] Data)> ToRecords(IDataObject data, Dictionary<string, Func<byte[]>> renderers)
     {
         List<(string Name, byte[] Data)> records = [];
         foreach (var format in data.GetFormats(false))
         {
-            var value = data.GetData(format, false);
-            if (format == RPF.Platform.Windows.OleFormatMap.FileContents && StreamRecords.TryAddFileContents(records, value))
-            {
-                continue;
-            }
-
-            var bytes = value switch
-            {
-                string text => Encoding.UTF8.GetBytes(text),
-                byte[] buffer => buffer,
-                string[] paths when format == DataFormats.FileDrop => Encoding.UTF8.GetBytes(string.Join('\n', paths)),
-                Stream { CanRead: true } stream => StreamRecords.ReadAll(stream),
-                System.Windows.Media.Imaging.BitmapSource image when format == DataFormats.Bitmap => image.GetEncodedBytes(),
-                _ => null,
-            };
-            if (bytes is null && RPF.Presentation.DataObjectSerialization.TryEncode(data, format, out var serialized))
-            {
-                bytes = serialized;
-            }
-
-            if (bytes is not null)
-            {
-                records.Add((format, bytes));
-            }
+            AddRecord(records, renderers, data, format);
         }
 
         return records;
+    }
+
+    /// <summary>Adds the record of one format of dragged data.</summary>
+    /// <param name="records">The records to add to.</param>
+    /// <param name="renderers">Receives the function that renders the record when it is asked for.</param>
+    /// <param name="data">The dragged data.</param>
+    /// <param name="format">The name of the format.</param>
+    private static void AddRecord(List<(string Name, byte[] Data)> records, Dictionary<string, Func<byte[]>> renderers, IDataObject data, string format)
+    {
+        var value = data.GetData(format, false);
+        if (format == RPF.Platform.Windows.OleFormatMap.FileContents && StreamRecords.TryAddFileContents(records, renderers, value))
+        {
+            return;
+        }
+
+        if (value is Stream { CanRead: true } stream)
+        {
+            StreamRecords.AddRendered(records, renderers, format, stream);
+            return;
+        }
+
+        var bytes = value switch
+        {
+            string text => Encoding.UTF8.GetBytes(text),
+            byte[] buffer => buffer,
+            string[] paths when format == DataFormats.FileDrop => Encoding.UTF8.GetBytes(string.Join('\n', paths)),
+            System.Windows.Media.Imaging.BitmapSource image when format == DataFormats.Bitmap => image.GetEncodedBytes(),
+            _ => null,
+        };
+        if (bytes is null && RPF.Presentation.DataObjectSerialization.TryEncode(data, format, out var serialized))
+        {
+            bytes = serialized;
+        }
+
+        if (bytes is not null)
+        {
+            records.Add((format, bytes));
+        }
+        else if (RPF.Presentation.DataObjectSerialization.IsUnsupported(data, format))
+        {
+            records.Add((format, []));
+            renderers[format] = () => RPF.Presentation.DataObjectSerialization.Encode(data, format);
+        }
     }
 
     /// <inheritdoc/>
@@ -243,9 +264,10 @@ public sealed partial class PlatformWpfWindow : INativeDropSink, INativeDragSour
     /// <inheritdoc/>
     bool INativeDragSource.TryBegin(IDataObject data, DragDropEffects allowedEffects, INativeDragProgress progress)
     {
-        var records = ToRecords(data);
+        Dictionary<string, Func<byte[]>> renderers = [];
+        var records = ToRecords(data, renderers);
         return !IsNativeDropSuppressed && CanPump && _backend is INativeDragDropBackend backend && records.Count > 0
-            && backend.BeginDrag(_handle, records, allowedEffects, new DragProgress(progress));
+            && backend.BeginDrag(_handle, records, renderers, allowedEffects, new DragProgress(progress));
     }
 
     /// <inheritdoc/>

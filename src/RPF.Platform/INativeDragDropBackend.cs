@@ -20,6 +20,19 @@ internal interface INativeDragDropBackend
     /// <returns><see langword="true"/> when the operating system started the drag.</returns>
     bool BeginDrag(ulong handle, List<(string Name, byte[] Data)> records, DragDropEffects allowedEffects, INativeDragSourceSink sink);
 
+    /// <summary>Starts a drag from a window whose records may be rendered later. A backend that renders when the operating system asks overrides this; the default renders every record now.</summary>
+    /// <param name="handle">The native window handle.</param>
+    /// <param name="records">The dragged data; a record that has a renderer holds no bytes.</param>
+    /// <param name="renderers">The functions that produce the bytes of records, by record name.</param>
+    /// <param name="allowedEffects">The effects the drag source allows.</param>
+    /// <param name="sink">Receives the progress of the drag.</param>
+    /// <returns><see langword="true"/> when the operating system started the drag.</returns>
+    bool BeginDrag(ulong handle, List<(string Name, byte[] Data)> records, Dictionary<string, Func<byte[]>> renderers, DragDropEffects allowedEffects, INativeDragSourceSink sink)
+    {
+        DragRecordRenderers.Materialize(records, renderers);
+        return records.Count > 0 && BeginDrag(handle, records, allowedEffects, sink);
+    }
+
     /// <summary>Cancels the drag that was started from a window.</summary>
     void CancelDrag();
 }

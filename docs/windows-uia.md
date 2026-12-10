@@ -27,9 +27,9 @@ Providers are exposed through hand-written COM vtables, in the same style as the
 - Ranges that a client passes back (`Compare`, `CompareEndpoints`, `MoveEndpointByRange`) are unwrapped to the managed ranges. A pointer that is not a text range of this bridge gives `E_INVALIDARG`.
 - `GetBoundingRectangles` returns a `SAFEARRAY` of doubles in screen pixels (left, top, width and height of each rectangle). `GetSelection`, `GetVisibleRanges` and `GetChildren` return `SAFEARRAY`s of interface pointers.
 - `GetAttributeValue` writes `TextPatternIdentifiers.MixedAttributeValue` as the object of `UiaGetReservedMixedAttributeValue` and `AutomationElementIdentifiers.NotSupported` as the object of `UiaGetReservedNotSupportedValue`, both as `VT_UNKNOWN`.
-- WPF has no managed counterpart for `ITextProvider2` and `ITextRangeProvider2`, so the following are RPF decisions and not WPF behavior. `GetCaretRange` reports the empty range at the start of the first selected range, and no caret when nothing is selected. `RangeFromAnnotation` and `ShowContextMenu` return `UIA_E_NOTSUPPORTED`.
+- WPF has no managed counterpart for `ITextProvider2` and `ITextRangeProvider2`, so the following are RPF decisions and not WPF behavior. Three optional interfaces in `RPF.UiaCore` (additive, no WPF counterpart) let a managed provider answer them: `ITextCaretProvider.GetCaretRange` on the text provider, `ITextAnnotationProvider.RangeFromAnnotation` on the text provider and `ITextRangeContextMenuProvider.ShowContextMenu` on a text range. A text provider without `ITextCaretProvider` reports the empty range at the start of the first selected range as the caret, and no caret when nothing is selected; without `ITextAnnotationProvider`, `RangeFromAnnotation` returns `UIA_E_NOTSUPPORTED`; a range without `ITextRangeContextMenuProvider` returns `UIA_E_NOTSUPPORTED` from `ShowContextMenu`.
 - `FindAttribute` and `FindItemByProperty` read the value as an integer, boolean, double, string or an array of integers or doubles; other types arrive as null.
-- The managed side has no text edit event, so `UiaRaiseTextEditTextChangedEvent` is not raised.
+- The text edit text changed event has no WPF managed source either. `AutomationInteropCore.RaiseTextEditTextChangedEvent(provider, changeType, changedData)` (additive) calls `IAutomationInteropCore.RaiseTextEditTextChangedEvent` when a client advised event 20032; `UiaBridge` raises `UiaRaiseTextEditTextChangedEvent` with a `SAFEARRAY` of `BSTR` for the changed text. The export is looked up by name, so a Windows version without it gets `E_NOTIMPL` and nothing happens. No peer raises it yet.
 
 ## Other patterns and the window override
 
@@ -53,15 +53,20 @@ Providers report rectangles in device independent units relative to their window
 
 `UiaRaiseAutomationEvent`, `UiaRaiseAutomationPropertyChangedEvent`, `UiaRaiseStructureChangedEvent` and `UiaRaiseNotificationEvent` are called from `AutomationInteropProvider.RaiseAutomationEvent`, `RaiseAutomationPropertyChangedEvent` and `RaiseStructureChangedEvent` when clients are listening (`UiaClientsAreListening`). Async content loaded events use `UiaRaiseAsyncContentLoadedEvent`.
 
+A client's requests are tracked: `IRawElementProviderAdviseEvents` calls are counted per event identifier (`UiaAdvisedEvents`), and `UiaBridge.IsEventAdvised` reports whether any client asked for an event. `AutomationInteropProvider.IsEventAdvised` (internal) combines that with in-process listeners, and `AutomationPeer.ListenerExists` and the property changed, structure changed, notification and plain event paths of the peers use it, so a peer raises only events that a client asked for (WPF filters through `EventMap` and `ListenerExists`). A core that cannot tell answers true for every event (`IAutomationInteropCore.IsEventAdvised` is a default interface method).
+
+## Native providers
+
+The managed view of a native provider (`UiaNativeProvider`, which `HostProviderFromHandle` and `ProviderOf` hand out) answers `GetPatternProvider` for every pattern except text and item container: it asks the native provider for the pattern object and wraps its interface in a managed provider (`UiaNativePatterns`, `UiaNativeInvoke` and one class for each other pattern, calls through the function table, failures turned into `ElementNotAvailableException`, `ElementNotEnabledException`, `NotSupportedException`, `InvalidOperationException`, `ArgumentException` or, for any other failure, an `InvalidOperationException` that carries the failure code in `HResult`). The text and item container patterns are not wrapped and report no pattern: their members pass a variant or a range object by value, which needs a managed view of a native text range that does not exist yet.
+
 ## Tests
 
-The operating system calls go through `IUiaServices`, and the dispatcher through `IUiaThread`. The tests in `tests/RPF.Platform.Windows.Tests` (`UiaElementTests`, `UiaPatternTests`, `UiaTextTests`, `UiaBridgeTests`) replace both with fakes and call the native objects through their function tables on Linux. `tests/RPF.UIAutomationClient.Tests/AutomationInteropCoreTests.cs` covers the hook in `AutomationInteropProvider`.
+The operating system calls go through `IUiaServices`, and the dispatcher through `IUiaThread`. The tests in `tests/RPF.Platform.Windows.Tests` (`UiaElementTests`, `UiaPatternTests`, `UiaTextTests`, `UiaTextExtensionTests`, `UiaNativePatternTests`, `UiaBridgeTests`) replace both with fakes and call the native objects through their function tables on Linux. `tests/RPF.UIAutomationClient.Tests/AutomationInteropCoreTests.cs` covers the hook in `AutomationInteropProvider`. `AutomationEventFilterTests.cs` in the same project covers the filtering of events.
 
 ## Not implemented
 
 - `NativeWindowHandle` is answered with no value by the provider of a peer, as WPF's `AutomationPeer` does (its property table returns null); UI Automation takes the handle from the host provider of the window.
-- Patterns of native providers are not reachable from managed code.
-- Events a client asked for through `IRawElementProviderAdviseEvents` are recorded but not used to filter events.
-- The text edit changed event, text annotations and the text range context menu have no managed source.
+- The text and item container patterns of native providers are not wrapped.
+- No peer raises the text edit text changed event; the event is raised by calling `AutomationInteropCore.RaiseTextEditTextChangedEvent`. The standard text boxes do not implement `ITextCaretProvider`, `ITextAnnotationProvider` or `ITextRangeContextMenuProvider`.
 
 Verified on Linux. Not verified on Windows or macOS.

@@ -127,6 +127,18 @@ internal sealed class SerializedData
     /// <returns><see langword="true"/> for a predefined format.</returns>
     internal static bool IsPredefinedFormat(string format) => PredefinedFormats.Contains(format);
 
+    /// <summary>Creates the exception for an object that only <c>BinaryFormatter</c> can write, which the checks of the switches name as they do when such an object is read.</summary>
+    /// <returns>The exception to throw when the object is rendered for another process.</returns>
+    internal static NotSupportedException UnsupportedForWrite()
+    {
+        if (!BinaryFormatterEnabled())
+        {
+            return new(BinaryFormatterNotSupported);
+        }
+
+        return new(ClipboardBinaryFormatterEnabled() ? BinaryFormatterMissing : BinaryFormatterNotSupportedInClipboard);
+    }
+
     /// <summary>Gets whether the process enables <c>BinaryFormatter</c>.</summary>
     /// <returns><see langword="true"/> when the switch is set, or not set at all.</returns>
     internal static bool BinaryFormatterEnabled() => !AppContext.TryGetSwitch(BinaryFormatterSwitch, out var enabled) || enabled;

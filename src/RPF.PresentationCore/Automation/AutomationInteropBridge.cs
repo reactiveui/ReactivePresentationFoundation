@@ -16,7 +16,7 @@ internal static class AutomationInteropBridge
     /// <param name="args">The data to hand to the client with the event, or null for the plain event.</param>
     internal static void Event(AutomationPeer peer, AutomationEvents eventId, AutomationEventArgs? args = null)
     {
-        if (!AutomationInteropProvider.ClientsAreListening || ToEvent(eventId) is not { } automationEvent)
+        if (!AutomationInteropProvider.ClientsAreListening || ToEvent(eventId) is not { } automationEvent || !AutomationInteropProvider.IsEventAdvised(automationEvent.Id))
         {
             return;
         }
@@ -37,7 +37,7 @@ internal static class AutomationInteropBridge
     /// <param name="newValue">The new value.</param>
     internal static void PropertyChanged(AutomationPeer peer, AutomationProperty property, object? oldValue, object? newValue)
     {
-        if (!AutomationInteropProvider.ClientsAreListening)
+        if (!AutomationInteropProvider.ClientsAreListening || !AutomationInteropProvider.IsEventAdvised(AutomationElementIdentifiers.AutomationPropertyChangedEvent.Id))
         {
             return;
         }
@@ -50,7 +50,8 @@ internal static class AutomationInteropBridge
     /// <param name="invalidation">How much of the tree changed.</param>
     internal static void Structure(AutomationPeer peer, AutomationPeerInvalidation invalidation)
     {
-        if (invalidation == AutomationPeerInvalidation.Data || !AutomationInteropProvider.ClientsAreListening)
+        if (invalidation == AutomationPeerInvalidation.Data || !AutomationInteropProvider.ClientsAreListening
+            || !AutomationInteropProvider.IsEventAdvised(AutomationElementIdentifiers.StructureChangedEvent.Id))
         {
             return;
         }
@@ -67,12 +68,27 @@ internal static class AutomationInteropBridge
     /// <param name="activityId">The activity identifier.</param>
     internal static void Notification(AutomationPeer peer, AutomationNotificationKind kind, AutomationNotificationProcessing processing, string displayString, string activityId)
     {
-        if (!AutomationInteropProvider.ClientsAreListening)
+        if (!AutomationInteropProvider.ClientsAreListening || !AutomationInteropProvider.IsEventAdvised(AutomationElementIdentifiers.NotificationEvent.Id))
         {
             return;
         }
 
         AutomationInteropProvider.RaiseAutomationEvent(AutomationElementIdentifiers.NotificationEvent, peer.GetProvider(), new NotificationEventArgs(kind, processing, displayString, activityId));
+    }
+
+    /// <summary>Gets whether a client listens for an event of a peer: an in-process client listens for all, the platform core says which events its clients asked for.</summary>
+    /// <param name="eventId">The peer event.</param>
+    /// <returns><see langword="true"/> when a client listens for the event.</returns>
+    internal static bool IsListening(AutomationEvents eventId)
+    {
+        var automationEvent = eventId switch
+        {
+            AutomationEvents.PropertyChanged => AutomationElementIdentifiers.AutomationPropertyChangedEvent,
+            AutomationEvents.StructureChanged => AutomationElementIdentifiers.StructureChangedEvent,
+            AutomationEvents.Notification => AutomationElementIdentifiers.NotificationEvent,
+            _ => ToEvent(eventId),
+        };
+        return AutomationInteropProvider.ClientsAreListening && (automationEvent is null || AutomationInteropProvider.IsEventAdvised(automationEvent.Id));
     }
 
     /// <summary>Maps a peer event to the identifier of the automation event.</summary>

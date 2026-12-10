@@ -31,6 +31,20 @@ internal sealed class FakeHwndHost : HwndHost
         return WndProc(ChildHandle, msg, 0, longParameter, ref handled);
     }
 
+    /// <summary>Calls the protected window procedure and reports whether it handled the message.</summary>
+    /// <param name="msg">The message.</param>
+    /// <param name="wordParameter">The first parameter.</param>
+    /// <param name="longParameter">The second parameter.</param>
+    /// <param name="handled">Receives whether the message was handled.</param>
+    /// <returns>The result.</returns>
+    internal IntPtr CallWndProc(int msg, IntPtr wordParameter, IntPtr longParameter, out bool handled)
+    {
+        var wasHandled = false;
+        var result = WndProc(ChildHandle, msg, wordParameter, longParameter, ref wasHandled);
+        handled = wasHandled;
+        return result;
+    }
+
     /// <inheritdoc/>
     protected override HandleRef BuildWindowCore(HandleRef hwndParent)
     {

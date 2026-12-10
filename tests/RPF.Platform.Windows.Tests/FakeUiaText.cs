@@ -9,7 +9,7 @@ using System.Windows.Automation.Text;
 namespace RPF.Platform.Windows.Tests;
 
 /// <summary>A managed text range that records the calls that reach it.</summary>
-internal sealed class FakeUiaText : ITextRangeProvider
+internal class FakeUiaText : ITextRangeProvider
 {
     /// <summary>The attribute whose value differs within the range.</summary>
     public const int MixedAttribute = 1;

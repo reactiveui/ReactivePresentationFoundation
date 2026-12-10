@@ -41,6 +41,9 @@ public abstract class AutomationPeer : Threading.DispatcherObject
         set => _eventsSource = value;
     }
 
+    /// <summary>Gets or sets a value that indicates whether the peer hosts a window whose provider is its only child, as the peer of an HWND host does.</summary>
+    internal bool IsInteropPeer { get; set; }
+
     /// <summary>Gets a value that indicates whether the peer represents an HWND host.</summary>
     protected virtual bool IsHwndHost => false;
 
@@ -338,7 +341,7 @@ public abstract class AutomationPeer : Threading.DispatcherObject
     /// <summary>Gets a value that indicates whether any automation client is listening for an event.</summary>
     /// <param name="eventId">The event.</param>
     /// <returns>True when a listener exists.</returns>
-    public static bool ListenerExists(AutomationEvents eventId) => AutomationPeerObservers.HasObservers;
+    public static bool ListenerExists(AutomationEvents eventId) => AutomationPeerObservers.HasListener(eventId);
 
     /// <summary>Gets the peer for a provider.</summary>
     /// <param name="provider">The provider.</param>
@@ -393,6 +396,14 @@ public abstract class AutomationPeer : Threading.DispatcherObject
     /// <param name="args">The data that goes with the event.</param>
     internal void RaiseAutomationEvent(AutomationEvents eventId, AutomationEventArgs args)
         => AutomationPeerObservers.RaiseEvent(EventsSource ?? this, eventId, args);
+
+    /// <summary>Gets the provider of the window that this peer hosts, which appears as its only child in the automation tree.</summary>
+    /// <returns>The provider, or null when the peer hosts no window.</returns>
+    internal virtual InteropAutomationProvider? GetInteropChild() => null;
+
+    /// <summary>Gets the hosted window wrapper of the peer.</summary>
+    /// <returns>The hosted window wrapper, or null.</returns>
+    internal HostedWindowWrapper? GetHostRawElementProvider() => GetHostRawElementProviderCore();
 
     /// <summary>Gets the provider that presents this peer, creating it on first use.</summary>
     /// <returns>The provider.</returns>

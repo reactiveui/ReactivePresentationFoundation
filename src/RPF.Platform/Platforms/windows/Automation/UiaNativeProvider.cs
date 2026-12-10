@@ -8,11 +8,14 @@ using RPF.Platform.Windows.Interop;
 namespace RPF.Platform.Windows;
 
 /// <summary>A managed view of a native <c>IRawElementProviderSimple</c>, such as the provider that UI Automation keeps for a window.</summary>
-/// <remarks>Patterns of a native provider are not reachable from managed code.</remarks>
+/// <remarks>The invoke, toggle, value, range value, expand collapse and selection item patterns of a native provider are reachable from managed code; other patterns report null.</remarks>
 internal sealed unsafe class UiaNativeProvider : IRawElementProviderSimple, IDisposable
 {
     /// <summary>The slot of <c>IRawElementProviderSimple::get_ProviderOptions</c>.</summary>
     private const int OptionsSlot = 3;
+
+    /// <summary>The slot of <c>IRawElementProviderSimple::GetPatternProvider</c>.</summary>
+    private const int PatternSlot = 4;
 
     /// <summary>The slot of <c>IRawElementProviderSimple::GetPropertyValue</c>.</summary>
     private const int PropertySlot = 5;
@@ -61,7 +64,18 @@ internal sealed unsafe class UiaNativeProvider : IRawElementProviderSimple, IDis
     internal nint Pointer { get; }
 
     /// <inheritdoc/>
-    public object GetPatternProvider(int patternId) => null!;
+    public object GetPatternProvider(int patternId)
+    {
+        var unknown = RequestPattern(patternId, out var result);
+        if (result < 0 || unknown == 0)
+        {
+            return null!;
+        }
+
+        var provider = UiaNativePatterns.Wrap(_services, patternId, unknown);
+        _ = ComClient.Release(unknown);
+        return provider!;
+    }
 
     /// <inheritdoc/>
     public object GetPropertyValue(int propertyId)
@@ -90,6 +104,17 @@ internal sealed unsafe class UiaNativeProvider : IRawElementProviderSimple, IDis
         UiaNativeProvider provider = new(services, pointer);
         _ = ComClient.Release(pointer);
         return provider;
+    }
+
+    /// <summary>Calls <c>GetPatternProvider</c>.</summary>
+    /// <param name="patternId">The pattern identifier.</param>
+    /// <param name="result">Receives the <c>HRESULT</c>.</param>
+    /// <returns>The <c>IUnknown</c> pointer of the pattern object, which the caller releases, or zero.</returns>
+    private nint RequestPattern(int patternId, out int result)
+    {
+        nint unknown = 0;
+        result = ((delegate* unmanaged[Stdcall]<nint, int, nint*, int>)Slot(PatternSlot))(Pointer, patternId, &unknown);
+        return unknown;
     }
 
     /// <summary>Reads the function pointer in a slot of the native provider.</summary>

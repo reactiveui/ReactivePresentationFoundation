@@ -269,6 +269,8 @@ namespace RPF.Presentation
     }
     public static class DataObjectSerialization
     {
+        public static byte[] Encode(System.Windows.IDataObject data, string format) { }
+        public static bool IsUnsupported(System.Windows.IDataObject data, string format) { }
         public static bool TryDecode(string format, byte[] bytes, out object? value) { }
         public static bool TryEncode(System.Windows.IDataObject data, string format, out byte[] bytes) { }
     }

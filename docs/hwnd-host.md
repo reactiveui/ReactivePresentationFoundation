@@ -26,7 +26,9 @@ WPF 11.0.0: `BuildWindowCore`, `DestroyWindowCore`, `Handle`, `MessageHook`, `Dp
 - Focus on the element moves native focus into the child. Sinks registered with the host through
   `IKeyboardInputSink.RegisterKeyboardInputSink` receive keys, characters and mnemonics while they have focus, and
   `OnNoMoreTabStops` is forwarded to the keyboard site of the host.
-- `HwndHostAutomationPeer` reports a pane named `HwndHost`.
+- `HwndHostAutomationPeer` reports a pane named `HwndHost`. It sets `IsInteropPeer`, and `GetInteropChild()` builds an `InteropAutomationProvider` over the hosted window (a fragment root whose host provider is `HostProviderFromHandle` of the window, whose parent is the provider of the peer and whose focus is not supported). The provider of the peer returns it as first and last child. The provider is built again when the handle of the hosted window changes.
+- `HwndHost.WndProc` answers `WM_GETOBJECT` itself: it asks the peer of the host for the interop child and passes it to `AutomationInteropProvider.ReturnRawElementProvider` with the handle of the host and the parameters of the message. A host without a window, or without a peer, answers 0.
+- A `HwndSource` is a parent of the hosted window: the host finds the child window host of the window of the source when the root visual is not a `Window`. The native window of a source implements `INativeChildWindowHost` when its backend supports child windows. RPF marks only the content of a `Window` as `IsVisible`, so inside an `HwndSource` the host checks the `Visibility` of the elements up to the root of the source itself.
 
 ## Native host contract
 
@@ -103,7 +105,6 @@ the Windows backend registers its provider in `ActiveXControls.Provider`.
 
 ## Not covered
 
-- `HwndSource` as a parent of the child, and `WM_GETOBJECT` UI Automation interop for the hosted window.
 - Layered or transparent child windows on Windows.
 - Focus, enabled state and input of individual Wayland child surfaces.
 

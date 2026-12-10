@@ -19,6 +19,9 @@ public partial class HwndSource
     /// <summary>Gets whether the source has hooks that the platform has to offer window messages to.</summary>
     internal bool HasHooks => _hooks.Length != 0;
 
+    /// <summary>Gets the native window that the platform created for this source, or null when it has none.</summary>
+    internal IHwndSourceWindow? NativeWindow => _nativeWindow;
+
     /// <summary>Handles the waiting native events of every source that owns a native window.</summary>
     internal static void PumpNativeWindows()
     {

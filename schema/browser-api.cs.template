@@ -233,7 +233,7 @@ namespace System.Windows.Interop
         /// <param name="lParam">The second parameter of the message.</param>
         /// <param name="handled">Set to <see langword="true"/> when the message was handled and later hooks must not see it.</param>
         /// <returns>The result of the message.</returns>
-        protected virtual IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled) => HandleMessage(msg, lParam);
+        protected virtual IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled) => HandleMessage(msg, wParam, lParam, ref handled);
 
         /// <summary>Called after the rectangle of the hosted window was set from layout.</summary>
         /// <param name="rcBoundingBox">The bounding box of the host in device pixels.</param>

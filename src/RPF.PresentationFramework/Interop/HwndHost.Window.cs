@@ -81,11 +81,15 @@ public abstract partial class HwndHost
     /// <returns><see langword="true"/> if width and height are positive.</returns>
     private static bool HasArea(Rect rect) => rect.Width > 0 && rect.Height > 0;
 
-    /// <summary>Gets the hosting site of the native window that carries the presentation source of an element.</summary>
+    /// <summary>Gets the hosting site of the native window of the presentation source of an element: the host of a shown <see cref="Window"/> or the window of an <see cref="HwndSource"/>.</summary>
     /// <param name="source">The presentation source, or null.</param>
     /// <returns>The site, or null when the source has no native window that carries child windows.</returns>
-    private static INativeChildWindowHost? FindSite(PresentationSource? source) =>
-        source?.RootVisual is Window { NativeHost: INativeChildWindowHost { SupportsNativeChildWindows: true } site } ? site : null;
+    private static INativeChildWindowHost? FindSite(PresentationSource? source) => source switch
+    {
+        { RootVisual: Window { NativeHost: INativeChildWindowHost { SupportsNativeChildWindows: true } site } } => site,
+        HwndSource { NativeWindow: INativeChildWindowHost { SupportsNativeChildWindows: true } site } => site,
+        _ => null,
+    };
 
     /// <summary>Raises the exception for a hosted window that does not fit its parent.</summary>
     /// <param name="result">The result of the attach.</param>
@@ -362,7 +366,38 @@ public abstract partial class HwndHost
     {
         bounds = default;
         clip = default;
-        return IsVisible && PresentationSource.FromVisual(this)?.RootVisual is Visual root && TryGetAssignedBounds(root, out bounds, out clip);
+        return PresentationSource.FromVisual(this)?.RootVisual is Visual root && IsShownIn(root) && TryGetAssignedBounds(root, out bounds, out clip);
+    }
+
+    /// <summary>Tells whether the element shows under a root visual. Only a window marks its content as visible, so the content of an <see cref="HwndSource"/> is checked up to its root.</summary>
+    /// <param name="root">The root visual of the presentation source.</param>
+    /// <returns><see langword="true"/> if the element is visible, or each element up to the root of an <see cref="HwndSource"/> has <see cref="Visibility.Visible"/>.</returns>
+    private bool IsShownIn(Visual root)
+    {
+        if (IsVisible)
+        {
+            return true;
+        }
+
+        if (PresentationSource.FromVisual(this) is not HwndSource)
+        {
+            return false;
+        }
+
+        for (var visual = (Visual?)this; visual is not null; visual = VisualTreeHelper.GetParent(visual) as Visual)
+        {
+            if (visual is UIElement { Visibility: not Visibility.Visible })
+            {
+                return false;
+            }
+
+            if (ReferenceEquals(visual, root))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Works out where layout put the element, in device pixels of the client area, and which part the ancestors leave visible.</summary>

@@ -133,7 +133,7 @@ internal sealed partial class AutomationPeerProvider : IRawElementProviderFragme
     public ProviderOptions ProviderOptions => ProviderOptions.ServerSideProvider;
 
     /// <inheritdoc/>
-    public IRawElementProviderSimple HostRawElementProvider => null!;
+    public IRawElementProviderSimple HostRawElementProvider => OnPeerThread(ReadHost)!;
 
     /// <summary>Gets the presented peer.</summary>
     internal AutomationPeer Peer { get; }
@@ -163,6 +163,10 @@ internal sealed partial class AutomationPeerProvider : IRawElementProviderFragme
     /// <param name="rect">The rectangle.</param>
     /// <returns>The four numbers.</returns>
     private static double[] ToArray(Rect rect) => rect.IsEmpty ? [0, 0, 0, 0] : [rect.X, rect.Y, rect.Width, rect.Height];
+
+    /// <summary>Gets the provider that UI Automation keeps for the window that the peer stands for, as <c>ElementProxy.HostRawElementProvider</c> does.</summary>
+    /// <returns>The provider of the window, or null when the peer stands for no window.</returns>
+    private IRawElementProviderSimple? ReadHost() => Peer.GetHostRawElementProvider() is { } wrapper ? AutomationInteropProvider.HostProviderFromHandle(wrapper.Handle) : null;
 
     /// <summary>Reads the clickable point of the peer as the two numbers UI Automation uses.</summary>
     /// <returns>The point, or null when the peer has none.</returns>
