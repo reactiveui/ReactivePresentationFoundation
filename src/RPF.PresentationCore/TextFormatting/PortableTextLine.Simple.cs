@@ -8,15 +8,6 @@ namespace System.Windows.Media.TextFormatting;
 /// <summary>Recognizes the lines that WPF formats as a simple text line.</summary>
 internal sealed partial class PortableTextLine
 {
-    /// <summary>The first character that may need shaping beyond nominal glyphs (combining marks start here).</summary>
-    private const int FirstShapedCharacter = 0x0300;
-
-    /// <summary>The first character after the combining marks of the Latin script block that is nominal again (Greek).</summary>
-    private const int FirstNominalAfterMarks = 0x0370;
-
-    /// <summary>The first character of the scripts that need shaping or reordering (Hebrew).</summary>
-    private const int FirstComplexScript = 0x0590;
-
     /// <summary>Gets whether the properties of the paragraph allow a simple line.</summary>
     /// <param name="paragraph">The paragraph properties.</param>
     /// <param name="layout">The layout of the line.</param>
@@ -66,7 +57,7 @@ internal sealed partial class PortableTextLine
     {
         LineSegmentKind.EndOfLine => true,
         LineSegmentKind.Tab => paragraph.Tabs is not { Count: > 0 } && paragraph.DefaultIncrementalTab > 0 && AreRunPropertiesSimple(segment),
-        LineSegmentKind.Text => AreCharactersSimple(segment.Text) && AreRunPropertiesSimple(segment) && IsNominal(segment),
+        LineSegmentKind.Text => NominalGlyphs.AreSimple(segment.Text) && AreRunPropertiesSimple(segment) && IsNominal(segment),
         _ => false,
     };
 
@@ -90,27 +81,10 @@ internal sealed partial class PortableTextLine
             && simpleDecorations;
     }
 
-    /// <summary>Gets whether a text segment shows its characters with their nominal glyphs; a segment without glyphs is left to the test of its characters.</summary>
+    /// <summary>Gets whether a text segment shows its characters with nominal glyphs, as <c>Typeface.CheckFastPathNominalGlyphs</c> decides.</summary>
     /// <param name="segment">The segment.</param>
-    /// <returns>False when the shaper changed the glyphs: a ligature, a substitution, or a character the font has no glyph for.</returns>
-    private static bool IsNominal(LineSegment segment) => segment.Shaped?.Glyphs is not { Length: > 0 } || LineGlyphRuns.HasNominalGlyphs(segment);
-
-    /// <summary>Gets whether every character has a nominal glyph.</summary>
-    /// <param name="text">The text.</param>
-    /// <returns>False for combining marks, surrogates and the scripts that need shaping or reordering.</returns>
-    private static bool AreCharactersSimple(string text)
-    {
-        for (var index = 0; index < text.Length; index++)
-        {
-            var character = text[index];
-            if (character is >= (char)FirstShapedCharacter and < (char)FirstNominalAfterMarks || character >= (char)FirstComplexScript)
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
+    /// <returns>False when the face lacks a glyph or has typography for the text.</returns>
+    private static bool IsNominal(LineSegment segment) => segment.Shaped?.Face is not { } face || NominalGlyphs.Check(face, segment.Text, segment.Properties?.CultureInfo);
 
     /// <summary>Gets whether WPF would format this line as a <c>SimpleTextLine</c>, whose glyph runs all have their origin at the top left of the line.</summary>
     /// <returns>True when the paragraph, line, runs and characters qualify; characters are tested by range and the glyphs by what the sources show.</returns>

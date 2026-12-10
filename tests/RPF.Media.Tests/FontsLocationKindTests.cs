@@ -28,6 +28,9 @@ public sealed class FontsLocationKindTests
     /// <summary>The relative location of the folder of the fixture fonts.</summary>
     private const string MultiFolder = "multi/";
 
+    /// <summary>The location of the first fixture font below the base of a remote page.</summary>
+    private const string RemoteFont = "fonts/first.ttf";
+
     /// <summary>The file name of the first fixture font.</summary>
     private const string FirstFile = "first.ttf";
 
@@ -196,14 +199,33 @@ public sealed class FontsLocationKindTests
         await using var server = new FontServer(bytes);
         var baseUri = new Uri($"http://127.0.0.1:{server.Port}/page.xaml");
 
-        var families = Fonts.GetFontFamilies(baseUri, "fonts/first.ttf");
-        var typefaces = Fonts.GetTypefaces(baseUri, "fonts/first.ttf?version=2");
+        var families = Fonts.GetFontFamilies(baseUri, RemoteFont);
+        var typefaces = Fonts.GetTypefaces(baseUri, $"{RemoteFont}?version=2");
 
         await Assert.That(families.Count).IsEqualTo(1);
         await Assert.That(typefaces.Count).IsEqualTo(1);
         using var enumerator = families.GetEnumerator();
         await Assert.That(enumerator.MoveNext()).IsTrue();
-        await Assert.That(enumerator.Current.Source).IsEqualTo($"fonts/first.ttf#{First}");
+        await Assert.That(enumerator.Current.Source).IsEqualTo($"{RemoteFont}#{First}");
+    }
+
+    /// <summary>An ftp location is a source of its own and is downloaded, as the web request of WPF serves it.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task FtpLocationIsDownloaded()
+    {
+        using var server = new FakeFtpServer(new() { [RemoteFont] = CreateFont(First) });
+        var baseUri = new Uri($"ftp://127.0.0.1:{server.Port}/page.xaml");
+
+        var families = Fonts.GetFontFamilies(baseUri, RemoteFont);
+        var typefaces = Fonts.GetTypefaces(baseUri, RemoteFont);
+
+        await Assert.That(families.Count).IsEqualTo(1);
+        await Assert.That(typefaces.Count).IsEqualTo(1);
+        using var enumerator = families.GetEnumerator();
+        await Assert.That(enumerator.MoveNext()).IsTrue();
+        await Assert.That(enumerator.Current.Source).IsEqualTo($"{RemoteFont}#{First}");
+        await Assert.That(server.Commands).Contains($"RETR {RemoteFont}");
     }
 
     /// <summary>The fonts of a registered package part are read from the package (FontSource.GetUnmanagedStream through the pack web request).</summary>

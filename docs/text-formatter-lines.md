@@ -372,9 +372,21 @@ Line services features that are not reproduced, and anything else that differs:
   returns the runs at their position on the line for every other line. The conditions are those of WPF: no marker, indent,
   paragraph indent, line height, justification, right-to-left flow, collapsibility or paragraph decorations, no previous
   line break, no forced length, only text, tabs (with default tab stops only) and line ends, baseline alignment, no text
-  effects, no number substitution and no decorations but one underline. WPF decides on the characters with a native check
-  for nominal glyphs; RPF approximates it: a line with characters from U+0300 to U+036F, or from U+0590 up, or with
-  surrogates is not simple, and so is a line with a character without a glyph or a shaped cluster that is not one glyph for one character. The OpenType layout tables that the native check reads are not consulted.
+  effects, no number substitution and no decorations but one underline. WPF decides with `Typeface.CheckFastPathNominalGlyphs`, and RPF follows it for the part whose source is
+  managed: every character needs a glyph in the face (a symbol face needs none), and the layout tables of the face are read
+  as `FontFaceLayoutInfo.ComputeTypographyAvailabilities` reads them, through a port of the managed
+  `LayoutEngine.GetComplexLanguageList` (GSUB and GPOS script, language system, feature and lookup lists; coverage tables of
+  single, multiple, alternate and ligature substitutions, single and pair positioning, and the coverage sequences of
+  chaining format 3; extension lookups; contextual, reverse chaining and cursive lookups count as covering and mark
+  attachment lookups never do, as in WPF). The glyphs tested are those of the Latin, Latin Extended and kana ranges of
+  `FontFaceLayoutInfo.fastTextRanges`. Text of those characters is not simple when the face has `ccmp`, `rlig`, `liga`,
+  `clig`, `calt`, `kern`, `mark` or `mkmk` lookups over them or a `locl` form for a major language (Latin English or German,
+  ideographic or kana Japanese), and a `locl` form of another language matters for the cultures other than English, German,
+  Japanese and the invariant culture; text of ideographs needs a face without such features for the ideographic script; other
+  text needs a face with none for any script. A malformed layout table leaves no typography, as in WPF. What stays an
+  inference is the native character classification table (`MILGetClassificationTables`, no source): a character is complex
+  (never simple) when it is a combining mark from U+0300 to U+036F, from U+0590 up outside the fast text and ideograph
+  ranges, or a surrogate, and a face that supplies a fallback run is not tested apart from its glyphs.
 - The dictionary breakers of Windows and macOS have not been run.
 - Display metrics for a family that has neither explicit composite metrics nor a resolvable font file, and a
   terminator-only line with default layout in `Display` mode, keep the earlier terminal rules (`NotSupportedException`
