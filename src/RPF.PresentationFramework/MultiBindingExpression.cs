@@ -25,7 +25,7 @@ public sealed partial class MultiBindingExpression : BindingExpressionBase
     private readonly bool _template;
 
     /// <summary>Stores the child-role expressions and their observers.</summary>
-    private MultiBindingChildExpression[] _children = [];
+    private MultiBindingChild[] _children = [];
 
     /// <summary>Exposes the immutable child expression view.</summary>
     private ReadOnlyCollection<BindingExpressionBase> _bindingExpressions = Array.AsReadOnly<BindingExpressionBase>([]);
@@ -165,7 +165,7 @@ public sealed partial class MultiBindingExpression : BindingExpressionBase
         {
             if (Equals(child.CurrentValue, newValue))
             {
-                return child.GetSourceItem(newValue);
+                return child.SourceItem;
             }
         }
 
@@ -266,7 +266,7 @@ public sealed partial class MultiBindingExpression : BindingExpressionBase
     /// <param name="created">The number of initialized children.</param>
     /// <param name="constructionFailure">The original construction failure.</param>
     /// <returns>The failure that describes the complete failed operation.</returns>
-    private static Exception RetireFailedChildren(MultiBindingChildExpression[] children, int created, Exception constructionFailure)
+    private static Exception RetireFailedChildren(MultiBindingChild[] children, int created, Exception constructionFailure)
     {
         var cleanupFailure = RetireChildren(children, created);
         return cleanupFailure is null ? constructionFailure : new AggregateException(constructionFailure, cleanupFailure);
@@ -276,14 +276,14 @@ public sealed partial class MultiBindingExpression : BindingExpressionBase
     /// <param name="children">The candidate child storage.</param>
     /// <param name="created">The number of initialized children.</param>
     /// <returns>The first cleanup failure, if any.</returns>
-    private static Exception? RetireChildren(MultiBindingChildExpression[] children, int created)
+    private static Exception? RetireChildren(MultiBindingChild[] children, int created)
     {
         Exception? failure = null;
         for (var index = created - 1; index >= 0; index--)
         {
             try
             {
-                children[index].Dispose();
+                children[index].Expression.Dispose();
             }
             catch (Exception exception)
             {
@@ -695,16 +695,17 @@ public sealed partial class MultiBindingExpression : BindingExpressionBase
     /// <returns>Whether all children were retained.</returns>
     private bool CreateChildren()
     {
-        var children = new MultiBindingChildExpression[_definitions.Length];
+        var children = new MultiBindingChild[_definitions.Length];
         var expressions = new BindingExpressionBase[_definitions.Length];
         var created = 0;
         try
         {
             while (created < _definitions.Length)
             {
-                var child = new MultiBindingChildExpression(this, Target, TargetProperty!, _definitions[created]);
+                var expression = new BindingExpression(Target, TargetProperty!, _definitions[created], this);
+                var child = expression.CreateMultiChild();
                 children[created] = child;
-                expressions[created] = child;
+                expressions[created] = expression;
                 created++;
                 child.Initialize();
                 if (IsDetached)

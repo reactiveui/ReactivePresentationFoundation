@@ -49,7 +49,7 @@ Reflection-free paths: the writer, the reader and the type table are plain C# ov
 JSON data is serialized and read through `JsonSerializerOptions.Default.GetTypeInfo(typeof(T))`, which needs metadata that the application
 supplies (a source generated context in the default options, or reflection when the application enables it); without it the serializer raises its own
 `NotSupportedException`, as in WPF. Not supported (and not claimed): `Color`, `BinaryFormatter` payloads, and reading JSON data as `object`
-(WPF binds the stored type name with `Type.GetType`, which is not trim safe; RPF returns nothing). Not done: `SetData(object)` does not also store a
+(WPF binds the stored type name with `Type.GetType`, which is not trim safe; RPF returns nothing). In the WPF 11 source that was available for comparison, `WpfNrbfSerializer` only forwards to the serializer of System.Private.Windows.Core, which adds the `Point`, `PointF`, `Size`, `SizeF`, `Rectangle` and `RectangleF` readers at the WPF level and has no `Color` entry; the Core library itself, the `BinaryFormatter` package (an unsupported opt-in that needs two process switches) and the code of `IComDataObject.SetData` for media other than global memory were not available. These three cases are therefore neither implemented nor claimed, and only a comparison with the Core source or a Windows run of WPF 11 can decide whether they exist. Not done: `SetData(object)` does not also store a
 `PersistentObject` entry for `ISerializable` values, and an object that is not of a supported type stays in the process (WPF raises `NotSupportedException`
 when it renders such an object for the system).
 

@@ -291,6 +291,12 @@ These framework paths used reflection that the trim and Native AOT analyzers rep
 - `ShaderEffectTypeRegistry` clones unregistered effect types with reflection only while both
   `RuntimeTypeRegistry.ReflectionFallbackEnabled` and `ShaderEffectTypeRegistry.ReflectionFallbackEnabled` are `true`;
   with the global switch off, register each effect type.
+- The floating header of a column reorder is created with `Activator` only while the fallback is on. With it off, register each
+  `GridViewColumnHeader` subclass with `RPF.GridViewColumnHeaderTypeRegistry.Register(typeof(MyHeader))`; an unregistered
+  type gets a plain `GridViewColumnHeader` with the default style key of the dragged header.
+- The BAML localizer finds the assemblies, the XML namespace definitions and the content properties of the types of a stream
+  through the registered assemblies (`XamlSchemaTypeRegistry.RegisterXmlnsAttributes`), `RegisterTypeName` and the registered
+  XAML schema, and does not call `Assembly.Load` while the fallback is off.
 - `ObjectDataProvider.ObjectType` carries `DynamicallyAccessedMembers` for the public and non-public constructors and the
   public methods of the type assigned to it, so a trimmed application keeps what construction and the method call need.
 

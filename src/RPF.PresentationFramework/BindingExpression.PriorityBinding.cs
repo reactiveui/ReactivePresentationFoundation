@@ -48,7 +48,7 @@ public sealed partial class BindingExpression
     internal bool IsPrioritySourceOnly => _mode == BindingMode.OneWayToSource;
 
     /// <inheritdoc/>
-    internal override BindingExpressionBase RootBindingExpression => _priorityOwner ?? (BindingExpressionBase)this;
+    internal override BindingExpressionBase RootBindingExpression => _priorityOwner ?? _multiChild?.Parent ?? (BindingExpressionBase)this;
 
     /// <inheritdoc/>
     internal override bool PublishesValidationErrors => IsPriorityActive;

@@ -43,7 +43,7 @@ A header that the application supplies as `GridViewColumn.Header` is its own con
 
 ## Differences from WPF
 
-- The floating header is always a `GridViewColumnHeader` that takes the `DefaultStyleKey` of the dragged header, so a derived header keeps its look; WPF creates a header of the type of the dragged header with `Activator`, which Native AOT cannot do without reflection.
+- The floating header is an instance of the type of the dragged header, as in WPF, which creates it with `Activator`. A derived header needs a public parameterless constructor, and a type without one fails with the WPF message. While reflection discovery is on (the default) the header is created with `Activator`. While it is off (`RPF.ReflectionFallbackEnabled=false`, as in a trimmed Native AOT application) the header type must be registered once with `RPF.GridViewColumnHeaderTypeRegistry.Register(typeof(MyHeader))`; this addition is not in WPF. A type that is not registered then gets a plain `GridViewColumnHeader` that takes the `DefaultStyleKey` of the dragged header, so a derived header keeps its look.
 - WPF does not refresh `ActualColumnHeaders` after a move; RPF does, so the automation peers report the new order.
 - A change of `GridViewColumn.HeaderStringFormat` raises the property change notification, which WPF does not; the header is updated at once.
 - The press of the click for the header that was dragged is suppressed until the pointer release has been processed, because the button base of RPF raises the click after the routed mouse events.

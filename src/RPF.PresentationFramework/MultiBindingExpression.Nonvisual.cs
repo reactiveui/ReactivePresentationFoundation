@@ -81,7 +81,7 @@ public sealed partial class MultiBindingExpression
         {
             try
             {
-                child.Dispose();
+                child.Expression.Dispose();
             }
             catch (Exception exception)
             {

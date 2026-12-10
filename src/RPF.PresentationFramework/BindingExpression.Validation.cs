@@ -12,6 +12,12 @@ public sealed partial class BindingExpression
     /// <inheritdoc/>
     internal override void NotifyDataErrorsChanged()
     {
+        if (_multiChild is { } multiChild)
+        {
+            multiChild.NotifyDataErrorsChanged();
+            return;
+        }
+
         if (IsDetached)
         {
             return;

@@ -444,6 +444,19 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
         ReconcileValidationErrors();
     }
 
+    /// <summary>Retires the lifetime that every expression has, for derived expressions and roles that end it in their own order.</summary>
+    internal void DisposeExpression()
+    {
+        CancelDelayedSourceUpdate();
+        ClearValidationErrors();
+        if (ReferenceEquals(RootBindingExpression, this))
+        {
+            SetBindingGroup(null, false);
+        }
+
+        _ = DetachExpression();
+    }
+
     /// <summary>Retires managed subscriptions on the owning thread.</summary>
     /// <param name="disposing">Whether to retire the managed expression lifetime.</param>
     protected virtual void Dispose(bool disposing)
@@ -453,14 +466,7 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
             return;
         }
 
-        CancelDelayedSourceUpdate();
-        ClearValidationErrors();
-        if (ReferenceEquals(RootBindingExpression, this))
-        {
-            SetBindingGroup(null, false);
-        }
-
-        _ = DetachExpression();
+        DisposeExpression();
     }
 
     /// <inheritdoc/>

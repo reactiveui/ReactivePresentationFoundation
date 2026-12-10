@@ -53,6 +53,21 @@ internal sealed class BamlPropertyValueResolver
     /// <summary>The name of the type of the brush serializer of custom properties.</summary>
     private const string BrushSerializerName = "XamlBrushSerializer";
 
+    /// <summary>The name of the type of the integer collection serializer of custom properties.</summary>
+    private const string Int32CollectionSerializerName = "XamlInt32CollectionSerializer";
+
+    /// <summary>The name of the type of the path data serializer of custom properties.</summary>
+    private const string PathDataSerializerName = "XamlPathDataSerializer";
+
+    /// <summary>The name of the type of the serializer of the collections of three-dimensional points.</summary>
+    private const string Point3DCollectionSerializerName = "XamlPoint3DCollectionSerializer";
+
+    /// <summary>The name of the type of the point collection serializer of custom properties.</summary>
+    private const string PointCollectionSerializerName = "XamlPointCollectionSerializer";
+
+    /// <summary>The name of the type of the serializer of the collections of three-dimensional vectors.</summary>
+    private const string Vector3DCollectionSerializerName = "XamlVector3DCollectionSerializer";
+
     /// <summary>The name of the type of the dependency property serializer of custom properties.</summary>
     private const string DependencyPropertySerializerName = "System.Windows.Markup.DependencyPropertyConverter";
 
@@ -158,6 +173,31 @@ internal sealed class BamlPropertyValueResolver
             return Convert.ToString(System.Windows.Media.SolidColorBrush.DeserializeFrom(reader), CultureInfo.InvariantCulture);
         }
         catch (Exception ex) when (ex is EndOfStreamException or FormatException or ArgumentException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Gets the text of a collection or a path that a custom property stores, in the form that the type converter of the value gives in the invariant culture.</summary>
+    /// <param name="serializer">The name of the serializer.</param>
+    /// <param name="data">The bytes of the value.</param>
+    /// <returns>The text, such as "1,2 3,4" for points, or null when the bytes are not a value of the serializer.</returns>
+    private static string GetBinaryValue(string serializer, byte[] data)
+    {
+        try
+        {
+            using BinaryReader reader = new(new MemoryStream(data));
+            IFormattable value = serializer switch
+            {
+                Int32CollectionSerializerName => MS.Internal.Media.BamlBinaryValues.ReadInt32Collection(reader),
+                PathDataSerializerName => MS.Internal.Media.BamlBinaryValues.ReadStreamGeometry(reader),
+                Point3DCollectionSerializerName => MS.Internal.Media.BamlBinaryValues.ReadPoint3DCollection(reader),
+                PointCollectionSerializerName => MS.Internal.Media.BamlBinaryValues.ReadPointCollection(reader),
+                _ => MS.Internal.Media.BamlBinaryValues.ReadVector3DCollection(reader),
+            };
+            return value.ToString(null, CultureInfo.InvariantCulture);
+        }
+        catch (Exception ex) when (ex is EndOfStreamException or FormatException or ArgumentException or OverflowException or InvalidOperationException)
         {
             return null;
         }
@@ -335,6 +375,8 @@ internal sealed class BamlPropertyValueResolver
             BooleanSerializerName => GetBooleanValue(record.Data),
             EnumSerializerName => GetEnumValue(record.Data, enumType ?? GetPropertyType(record.FirstId)),
             BrushSerializerName => GetBrushValue(record.Data),
+            Int32CollectionSerializerName or PathDataSerializerName or Point3DCollectionSerializerName or PointCollectionSerializerName
+                or Vector3DCollectionSerializerName => GetBinaryValue(serializer, record.Data),
             _ => null,
         };
     }

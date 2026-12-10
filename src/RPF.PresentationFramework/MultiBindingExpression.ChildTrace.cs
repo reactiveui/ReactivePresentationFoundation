@@ -11,7 +11,7 @@ namespace System.Windows.Data;
 public sealed partial class MultiBindingExpression
 {
     /// <summary>Owns the failure reports of one child.</summary>
-    private sealed partial class MultiBindingChildExpression
+    internal sealed partial class MultiBindingChild
     {
         /// <summary>Stores whether the path failure of the current state was reported, so that it is reported once.</summary>
         private bool _pathFailureReported;
@@ -53,7 +53,7 @@ public sealed partial class MultiBindingExpression
                 !ReferenceEquals(sourceValue, DependencyProperty.UnsetValue) && _binding.Converter is not null;
             if (converterFailed && !_converterFailureReported)
             {
-                BindingTrace.BadConverterForTransfer(this, _binding.Converter, sourceValue);
+                BindingTrace.BadConverterForTransfer(_host, _binding.Converter, sourceValue);
             }
 
             _converterFailureReported = converterFailed;
@@ -64,15 +64,15 @@ public sealed partial class MultiBindingExpression
         {
             if (!string.IsNullOrEmpty(_binding.ElementName) && _source.Root is null)
             {
-                BindingTrace.NoSource(this, $"ElementName={_binding.ElementName}");
+                BindingTrace.NoSource(_host, $"ElementName={_binding.ElementName}");
             }
             else if (_binding.RelativeSource is { } relative && _source.Root is null)
             {
-                BindingTrace.NoSource(this, $"RelativeSource {relative.Mode}");
+                BindingTrace.NoSource(_host, $"RelativeSource {relative.Mode}");
             }
             else
             {
-                BindingTrace.PathError(this, _binding.Path.Path, _source.Root);
+                BindingTrace.PathError(_host, _binding.Path.Path, _source.Root);
             }
         }
     }

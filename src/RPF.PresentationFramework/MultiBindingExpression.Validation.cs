@@ -65,7 +65,7 @@ public sealed partial class MultiBindingExpression
     {
         foreach (var child in _children)
         {
-            if (child.OwnValidationError is { } error)
+            if (child.Expression.OwnValidationError is { } error)
             {
                 return error;
             }
@@ -80,7 +80,7 @@ public sealed partial class MultiBindingExpression
     {
         foreach (var child in _children)
         {
-            if (child.HasValidationError)
+            if (child.Expression.HasValidationError)
             {
                 return true;
             }

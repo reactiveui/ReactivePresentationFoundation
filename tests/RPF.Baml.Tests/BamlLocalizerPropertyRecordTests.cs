@@ -1,6 +1,9 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Globalization;
+using System.Runtime.CompilerServices;
+using System.Windows;
 using System.Windows.Markup.Localizer;
 using System.Windows.Media;
 
@@ -42,6 +45,9 @@ public sealed class BamlLocalizerPropertyRecordTests
     /// <summary>The full name of the dynamic resource extension.</summary>
     private const string DynamicResourceClass = "System.Windows.DynamicResourceExtension";
 
+    /// <summary>The full name of the type of a mesh.</summary>
+    private const string MeshClass = "System.Windows.Media.Media3D.MeshGeometry3D";
+
     /// <summary>The key of the string table.</summary>
     private const string ResourceKey = "ButtonBrush";
 
@@ -60,8 +66,92 @@ public sealed class BamlLocalizerPropertyRecordTests
     /// <summary>The identifier of the attribute that holds the value of a setter.</summary>
     private const long SetterValueAttribute = 2;
 
+    /// <summary>The identifier of the attribute that holds the points of a polygon.</summary>
+    private const long PointsAttribute = 3;
+
+    /// <summary>The identifier of the attribute that holds the data of a path.</summary>
+    private const long DataAttribute = 4;
+
+    /// <summary>The identifier of the attribute that holds the triangle indices of a mesh.</summary>
+    private const long IndicesAttribute = 5;
+
+    /// <summary>The identifier of the attribute that holds the positions of a mesh.</summary>
+    private const long PositionsAttribute = 6;
+
+    /// <summary>The identifier of the attribute that holds the normals of a mesh.</summary>
+    private const long NormalsAttribute = 7;
+
     /// <summary>The enumeration value of a right alignment.</summary>
     private const byte RightAlignment = 2;
+
+    /// <summary>The kind byte of a number that is zero.</summary>
+    private const byte ZeroNumber = 1;
+
+    /// <summary>The kind byte of a number that is one.</summary>
+    private const byte OneNumber = 2;
+
+    /// <summary>The kind byte of a number that is minus one.</summary>
+    private const byte MinusOneNumber = 3;
+
+    /// <summary>The kind byte of a number that is stored as an integer in millionths.</summary>
+    private const byte ScaledInteger = 4;
+
+    /// <summary>The number of millionths in one.</summary>
+    private const double ScaleFactor = 1_000_000;
+
+    /// <summary>The kind of an integer collection whose members are consecutive.</summary>
+    private const byte ConsecutiveIntegers = 1;
+
+    /// <summary>The kind of an integer collection that is stored in bytes.</summary>
+    private const byte ByteIntegers = 2;
+
+    /// <summary>The kind of an integer collection that is stored in unsigned shorts.</summary>
+    private const byte ShortIntegers = 3;
+
+    /// <summary>The kind of an integer collection that is stored in integers.</summary>
+    private const byte WideIntegers = 4;
+
+    /// <summary>The operation that adds a line.</summary>
+    private const byte LineToOp = 1;
+
+    /// <summary>The operation that ends a geometry.</summary>
+    private const byte ClosedOp = 8;
+
+    /// <summary>The x coordinate of the end of the line of the path.</summary>
+    private const double PathEndX = 1;
+
+    /// <summary>The y coordinate of the end of the line of the path.</summary>
+    private const double PathEndY = 2;
+
+    /// <summary>The serializer of the values of enumerations.</summary>
+    private const string EnumSerializer = "EnumConverter";
+
+    /// <summary>The name of the known property that holds the horizontal alignment.</summary>
+    private const string AlignmentKnownProperty = "FrameworkElement_HorizontalAlignment";
+
+    /// <summary>The full name of the type of the polygon.</summary>
+    private const string PolygonClass = "System.Windows.Shapes.Polygon";
+
+    /// <summary>The name of the points property of a polygon.</summary>
+    private const string PointsName = "Points";
+
+    /// <summary>The name of the triangle indices property of a mesh.</summary>
+    private const string TriangleIndicesName = "TriangleIndices";
+
+    /// <summary>The name of the value property of a setter.</summary>
+    private const string ValueName = "Value";
+
+    /// <summary>The flag that a figure is filled.</summary>
+    private const byte FilledFlag = 0x10;
+
+    /// <summary>The flag that a line is stroked.</summary>
+    private const byte StrokedFlag = 0x10;
+
+    /// <summary>The flag that the first coordinate is a scaled integer.</summary>
+    private const byte ScaledXFlag = 0x40;
+
+    /// <summary>The flag that the second coordinate is a scaled integer.</summary>
+    private const byte ScaledYFlag = 0x80;
 
     /// <summary>The packed color that the brush of the test stores.</summary>
     private const uint BrushColor = 0xFF336699;
@@ -237,7 +327,7 @@ public sealed class BamlLocalizerPropertyRecordTests
         var document = Header().Element(ButtonClass, ButtonUid);
         document.Add(BamlRecordType.PropertyCustom, [BamlTestDocument.KnownProperty("UIElement_IsEnabled"), SerializerId("BooleanConverter")])
             .SetData([0]);
-        document.Add(BamlRecordType.PropertyCustom, [BamlTestDocument.KnownProperty("FrameworkElement_HorizontalAlignment"), SerializerId("EnumConverter")])
+        document.Add(BamlRecordType.PropertyCustom, [BamlTestDocument.KnownProperty(AlignmentKnownProperty), SerializerId(EnumSerializer)])
             .SetData([1, 0, 0, 0]);
         document.Add(BamlRecordType.PropertyCustom, [BamlTestDocument.KnownProperty("Control_Background"), SerializerId("XamlBrushSerializer")])
             .SetData(PackedBrush());
@@ -246,9 +336,77 @@ public sealed class BamlLocalizerPropertyRecordTests
         var resources = Extract(bytes, false);
 
         await Assert.That(resources[new(ButtonUid, "System.Windows.UIElement", "IsEnabled")].Content).IsEqualTo("False");
-        await Assert.That(resources[new(ButtonUid, "System.Windows.FrameworkElement", "HorizontalAlignment")].Content).IsEqualTo("Center");
+        await Assert.That(resources[new(ButtonUid, "System.Windows.FrameworkElement", nameof(HorizontalAlignment))].Content).IsEqualTo("Center");
         await Assert.That(resources[new(ButtonUid, "System.Windows.Controls.Control", "Background")].Content).IsEqualTo(@"\#FF336699");
         await Assert.That(Update(bytes, resources)).IsEquivalentTo(bytes);
+    }
+
+    /// <summary>The collections and the path that the five other serializers store are offered in the text that their type converters give.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task CollectionAndPathSerializersAreOfferedAsText()
+    {
+        var document = Header().Element(ButtonClass, ButtonUid);
+        document.Add(BamlRecordType.PropertyCustom, [PointsAttribute, SerializerId("XamlPointCollectionSerializer")])
+            .SetData(Doubles("2 1 2 3.5 -1"));
+        document.Add(BamlRecordType.PropertyCustom, [IndicesAttribute, SerializerId("XamlInt32CollectionSerializer")])
+            .SetData(Bytes("1 3 0 0 0 5 0 0 0"));
+        document.Add(BamlRecordType.PropertyCustom, [PositionsAttribute, SerializerId("XamlPoint3DCollectionSerializer")])
+            .SetData(Doubles("1 1 2 3"));
+        document.Add(BamlRecordType.PropertyCustom, [NormalsAttribute, SerializerId("XamlVector3DCollectionSerializer")])
+            .SetData(Doubles("2 0 0 1 0 1 0"));
+        document.Add(BamlRecordType.PropertyCustom, [DataAttribute, SerializerId("XamlPathDataSerializer")])
+            .SetData(PathData());
+        var bytes = document.EndElement().End().ToBytes();
+
+        var resources = Extract(bytes, false);
+
+        await Assert.That(resources[new(ButtonUid, PolygonClass, PointsName)].Content).IsEqualTo("1,2 3.5,-1");
+        await Assert.That(resources[new(ButtonUid, MeshClass, TriangleIndicesName)].Content).IsEqualTo("5 6 7");
+        await Assert.That(resources[new(ButtonUid, MeshClass, "Positions")].Content).IsEqualTo("1,2,3");
+        await Assert.That(resources[new(ButtonUid, MeshClass, "Normals")].Content).IsEqualTo("0,0,1 0,1,0");
+        await Assert.That(resources[new(ButtonUid, "System.Windows.Shapes.Path", "Data")].Content).IsEqualTo("M0,0L1,2");
+        await Assert.That(Update(bytes, resources)).IsEquivalentTo(bytes);
+    }
+
+    /// <summary>The integers of a collection may be stored in bytes, in unsigned shorts or in integers.</summary>
+    /// <param name="kind">The kind of storage.</param>
+    /// <param name="data">The stored integers after the count.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(ByteIntegers, new byte[] { 1, 2, 255 })]
+    [Arguments(ShortIntegers, new byte[] { 1, 0, 0, 1, 255, 255 })]
+    [Arguments(WideIntegers, new byte[] { 1, 0, 0, 0, 0, 0, 1, 0, 255, 255, 255, 255 })]
+    public async Task IntegerCollectionStorageKindsAreRead(byte kind, byte[] data)
+    {
+        var document = Header().Element(ButtonClass, ButtonUid);
+        byte[] header = [kind, 3, 0, 0, 0];
+        document.Add(BamlRecordType.PropertyCustom, [IndicesAttribute, SerializerId("XamlInt32CollectionSerializer")])
+            .SetData([.. header, .. data]);
+
+        var resources = Extract(document.EndElement().End().ToBytes(), false);
+
+        var expected = kind switch
+        {
+            ByteIntegers => "1 2 255",
+            ShortIntegers => "1 256 65535",
+            _ => "1 65536 -1",
+        };
+        await Assert.That(resources[new(ButtonUid, MeshClass, TriangleIndicesName)].Content).IsEqualTo(expected);
+    }
+
+    /// <summary>A custom value whose bytes are not a value of its serializer is not offered.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task TruncatedCollectionIsNotOffered()
+    {
+        var document = Header().Element(ButtonClass, ButtonUid);
+        document.Add(BamlRecordType.PropertyCustom, [PointsAttribute, SerializerId("XamlPointCollectionSerializer")])
+            .SetData(Bytes("2 0 0 0 4 1 0 0"));
+
+        var resources = Extract(document.EndElement().End().ToBytes(), false);
+
+        await Assert.That(resources.Contains(new(ButtonUid, PolygonClass, PointsName))).IsFalse();
     }
 
     /// <summary>The property of a setter is offered with its owner, and the enumeration value after it takes the type of that property.</summary>
@@ -256,17 +414,35 @@ public sealed class BamlLocalizerPropertyRecordTests
     [Test]
     public async Task SetterPropertyGivesTheTypeOfTheValueThatFollows()
     {
-        var document = Header().Element(SetterClass, SetterUid);
-        document.Add(BamlRecordType.PropertyCustom, [SetterPropertyAttribute, SerializerId("System.Windows.Markup.DependencyPropertyConverter")])
-            .SetData(BitConverter.GetBytes(BamlTestDocument.KnownProperty("FrameworkElement_HorizontalAlignment")));
-        document.Add(BamlRecordType.PropertyCustom, [SetterValueAttribute, SerializerId("EnumConverter")])
-            .SetData([RightAlignment, 0, 0, 0]);
-        var bytes = document.EndElement().End().ToBytes();
+        var bytes = SetterDocument();
 
         var resources = Extract(bytes, false);
 
         await Assert.That(resources[new(SetterUid, SetterClass, "Property")].Content).IsEqualTo("FrameworkElement.HorizontalAlignment");
-        await Assert.That(resources[new(SetterUid, SetterClass, "Value")].Content).IsEqualTo("Right");
+        await Assert.That(resources[new(SetterUid, SetterClass, ValueName)].Content).IsEqualTo("Right");
+    }
+
+    /// <summary>While reflection discovery is off, the owner of a setter property is found only through the registered assemblies and types.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [NotInParallel]
+    public async Task OwnerTypesAreFoundThroughTheRegistryWhenReflectionIsOff()
+    {
+        const string ReflectionSwitch = "RPF.ReflectionFallbackEnabled";
+        var bytes = SetterDocument();
+        var previous = AppContext.TryGetSwitch(ReflectionSwitch, out var configured) ? configured : RuntimeFeature.IsDynamicCodeSupported;
+        AppContext.SetSwitch(ReflectionSwitch, false);
+        try
+        {
+            RPF.RuntimeTypeRegistry.RegisterTypeName(typeof(FrameworkElement));
+            var registered = Extract(bytes, false);
+
+            await Assert.That(registered[new(SetterUid, SetterClass, ValueName)].Content).IsEqualTo("Right");
+        }
+        finally
+        {
+            AppContext.SetSwitch(ReflectionSwitch, previous);
+        }
     }
 
     /// <summary>A document that no resource changes is written as it was, whatever the records of its properties are.</summary>
@@ -433,6 +609,92 @@ public sealed class BamlLocalizerPropertyRecordTests
     /// <returns>The identifier.</returns>
     private static long SerializerId(string fullName) => ExtensionId(fullName);
 
+    /// <summary>Adds the declaration of an attribute that a collection serializer stores.</summary>
+    /// <param name="document">The document.</param>
+    /// <param name="attributeId">The identifier of the attribute.</param>
+    /// <param name="owner">The full name of the type that declares the property.</param>
+    /// <param name="name">The name of the property.</param>
+    private static void AddCollectionAttribute(BamlTestDocument document, long attributeId, string owner, string name) =>
+        _ = document.Add(BamlRecordType.AttributeInfo, [attributeId, BamlTestDocument.KnownType(owner), 0], name);
+
+    /// <summary>Creates a setter whose property is the horizontal alignment and whose value is an enumeration value.</summary>
+    /// <returns>The bytes of the document.</returns>
+    private static byte[] SetterDocument()
+    {
+        var document = Header().Element(SetterClass, SetterUid);
+        document.Add(BamlRecordType.PropertyCustom, [SetterPropertyAttribute, SerializerId("System.Windows.Markup.DependencyPropertyConverter")])
+            .SetData(BitConverter.GetBytes(BamlTestDocument.KnownProperty(AlignmentKnownProperty)));
+        document.Add(BamlRecordType.PropertyCustom, [SetterValueAttribute, SerializerId(EnumSerializer)])
+            .SetData([RightAlignment, 0, 0, 0]);
+        var bytes = document.EndElement().End().ToBytes();
+        return bytes;
+    }
+
+    /// <summary>Parses the bytes of a record that are written as decimal numbers separated by spaces.</summary>
+    /// <param name="text">The numbers.</param>
+    /// <returns>The bytes.</returns>
+    private static byte[] Bytes(string text)
+    {
+        var parts = text.Split(' ');
+        var bytes = new byte[parts.Length];
+        for (var index = 0; index < parts.Length; index++)
+        {
+            bytes[index] = byte.Parse(parts[index], CultureInfo.InvariantCulture);
+        }
+
+        return bytes;
+    }
+
+    /// <summary>Stores a number as a scaled integer, which is how the compiler stores a number that is not special and has up to six decimals.</summary>
+    /// <param name="writer">The writer.</param>
+    /// <param name="value">The number.</param>
+    private static void WriteNumber(BinaryWriter writer, double value)
+    {
+        if (value is 0 or 1 or -1)
+        {
+            writer.Write(value switch { 0 => ZeroNumber, 1 => OneNumber, _ => MinusOneNumber });
+            return;
+        }
+
+        writer.Write(ScaledInteger);
+        writer.Write((int)Math.Round(value * ScaleFactor));
+    }
+
+    /// <summary>Creates the data of a collection of numbers: the count and then the numbers.</summary>
+    /// <param name="text">The count and the numbers of all elements, separated by spaces.</param>
+    /// <returns>The bytes.</returns>
+    private static byte[] Doubles(string text)
+    {
+        var parts = text.Split(' ');
+        using MemoryStream stream = new();
+        using BinaryWriter writer = new(stream);
+        writer.Write(uint.Parse(parts[0], CultureInfo.InvariantCulture));
+        for (var index = 1; index < parts.Length; index++)
+        {
+            WriteNumber(writer, double.Parse(parts[index], CultureInfo.InvariantCulture));
+        }
+
+        writer.Flush();
+        return stream.ToArray();
+    }
+
+    /// <summary>Creates the data of the path "M0,0 L1,2" with the format that the compiler writes.</summary>
+    /// <returns>The bytes.</returns>
+    private static byte[] PathData()
+    {
+        using MemoryStream stream = new();
+        using BinaryWriter writer = new(stream);
+        writer.Write(FilledFlag);
+        WriteNumber(writer, 0);
+        WriteNumber(writer, 0);
+        writer.Write((byte)(LineToOp | StrokedFlag | ScaledXFlag | ScaledYFlag));
+        writer.Write((int)(PathEndX * ScaleFactor));
+        writer.Write((int)(PathEndY * ScaleFactor));
+        writer.Write(ClosedOp);
+        writer.Flush();
+        return stream.ToArray();
+    }
+
     /// <summary>Creates the packed color of a brush with its tag.</summary>
     /// <returns>The bytes.</returns>
     private static byte[] PackedBrush()
@@ -453,7 +715,12 @@ public sealed class BamlLocalizerPropertyRecordTests
         _ = document.Add(BamlRecordType.TypeInfo, [0, CoreAssembly], "System.Windows.Media.Brushes");
         _ = document.Add(BamlRecordType.AttributeInfo, [MemberAttribute, 0, 0], "Red");
         _ = document.Add(BamlRecordType.AttributeInfo, [SetterPropertyAttribute, BamlTestDocument.KnownType(SetterClass), 0], "Property");
-        _ = document.Add(BamlRecordType.AttributeInfo, [SetterValueAttribute, BamlTestDocument.KnownType(SetterClass), 0], "Value");
+        _ = document.Add(BamlRecordType.AttributeInfo, [SetterValueAttribute, BamlTestDocument.KnownType(SetterClass), 0], ValueName);
+        AddCollectionAttribute(document, PointsAttribute, PolygonClass, PointsName);
+        AddCollectionAttribute(document, DataAttribute, "System.Windows.Shapes.Path", "Data");
+        AddCollectionAttribute(document, IndicesAttribute, MeshClass, TriangleIndicesName);
+        AddCollectionAttribute(document, PositionsAttribute, MeshClass, "Positions");
+        AddCollectionAttribute(document, NormalsAttribute, MeshClass, "Normals");
         _ = document.Add(BamlRecordType.StringInfo, [0], ResourceKey);
         document.Add(BamlRecordType.XmlnsProperty, [], string.Empty, PresentationNamespace).SetIds([(short)FrameworkAssembly, (short)CoreAssembly]);
         document.Add(BamlRecordType.XmlnsProperty, [], "x", DefinitionNamespace).SetIds([]);

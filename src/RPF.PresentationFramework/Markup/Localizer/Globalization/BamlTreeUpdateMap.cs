@@ -110,16 +110,29 @@ internal sealed class BamlTreeUpdateMap
             return null;
         }
 
-        var attributes = type.GetCustomAttributes(typeof(ContentPropertyAttribute), true);
-        if (attributes.Length == 0)
+        var contentProperty = ReadContentProperty(type);
+        if (contentProperty is null)
         {
             return null;
         }
 
-        var contentProperty = ((ContentPropertyAttribute)attributes[0]).Name;
         _contentPropertyTable ??= [with(capacity: InitialCapacity)];
         _contentPropertyTable[fullTypeName] = contentProperty;
         return contentProperty;
+    }
+
+    /// <summary>Reads the name of the content property of a type.</summary>
+    /// <param name="type">The type.</param>
+    /// <returns>The name, or null when the type has no content property. While reflection discovery is off the registered XAML schema answers.</returns>
+    private static string ReadContentProperty(Type type)
+    {
+        if (RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled)
+        {
+            var attributes = type.GetCustomAttributes(typeof(ContentPropertyAttribute), true);
+            return attributes.Length == 0 ? null : ((ContentPropertyAttribute)attributes[0]).Name;
+        }
+
+        return System.Windows.Markup.XamlReader.GetWpfSchemaContext().GetXamlType(type)?.ContentProperty?.Name;
     }
 }
 
