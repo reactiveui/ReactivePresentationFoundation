@@ -6,7 +6,7 @@ Choose **Media and 3D lab** for shared frozen geometry, camera/animation/picking
 
 ## Run
 
-For interactive use, launch the dashboard and open **Interaction lab**. Configure the local package feed and SDK resolution using the repository [setup instructions](../../README.md). The validation project uses `RPF.Sdk`; `.csproj.before` retains `Microsoft.NET.Sdk` with the same application properties and sources. To run that fixture from the repository root:
+For interactive use, launch the dashboard and open **Interaction lab**. Configure the local package feed and SDK resolution using the repository [setup instructions](../../README.md). The validation project uses `ReactiveUI.RPF.Sdk`; `.csproj.before` retains `Microsoft.NET.Sdk` with the same application properties and sources. To run that fixture from the repository root:
 
 ```sh
 dotnet run --project validation/COHORTS.md (cohort DesktopControlLab); license: third-party/dotnet-wpf/LICENSE.TXT -c Release -p:RPFBackend=Portable

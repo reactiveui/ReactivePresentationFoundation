@@ -22,7 +22,7 @@ For genuine Microsoft WPF Page/BAML compilation, use an isolated output tree:
 dotnet build validation/DecoratorContent/SourceSdk/DecoratorContent.SourceSdk.csproj -c Release -p:RPFBackend=WindowsWpf -p:ArtifactsPath="$PWD/artifacts/decorator-wpf-sample" -p:UseArtifactsOutput=true
 ```
 
-The standalone application project uses `RPF.Sdk`; its `.csproj.before` differs only in the original Microsoft SDK attribute. The repository wrapper imports the local SDK and defaults to Portable before SDK props are evaluated. An explicit WindowsWpf selection is preserved.
+The standalone application project uses `ReactiveUI.RPF.Sdk`; its `.csproj.before` differs only in the original Microsoft SDK attribute. The repository wrapper imports the local SDK and defaults to Portable before SDK props are evaluated. An explicit WindowsWpf selection is preserved.
 
 OrderedPanel's content collection and `IAddChild` methods share one initial-append policy. Meaningful text is trimmed for visual presentation; whitespace-only text produces no visual. Runtime editing of the sample's content sink and general XAML whitespace-tokenizer parity are outside this example.
 

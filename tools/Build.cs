@@ -86,7 +86,7 @@ namespace RPF.Tools
         private const string FrameworkVerificationProperties = "artifacts/sdk-framework-verification.props";
 
         /// <summary>The replacement WPF SDK name.</summary>
-        private const string RpfSdk = "RPF.Sdk";
+        private const string RpfSdk = "ReactiveUI.RPF.Sdk";
 
         /// <summary>The SolutionFile command or configuration value ("RPF.slnx").</summary>
         private const string SolutionFile = "RPF.slnx";
@@ -455,10 +455,10 @@ namespace RPF.Tools
         /// <returns>A task that completes when the operation finishes.</returns>
         private async Task ConfigureSamples()
         {
-            var packages = Directory.GetFiles(Full(PackageFeed), "RPF.Sdk.*.nupkg");
+            var packages = Directory.GetFiles(Full(PackageFeed), "ReactiveUI.RPF.Sdk.*.nupkg");
             if (packages.Length != 1)
             {
-                throw new InvalidDataException($"Expected one RPF.Sdk package; found {packages.Length}.");
+                throw new InvalidDataException($"Expected one ReactiveUI.RPF.Sdk package; found {packages.Length}.");
             }
 
             await using var archive = await ZipFile.OpenReadAsync(packages[0]);
@@ -480,7 +480,7 @@ namespace RPF.Tools
             await ConfigureSampleSdkVersions(Path.GetDirectoryName(Full(VerificationProjects.DesktopControlLab))!, version, CancellationToken.None);
             await ConfigureSampleSdkVersions(Path.GetDirectoryName(Full(ReactiveFrameProject))!, version, CancellationToken.None);
 
-            await Log($"Samples resolve RPF.Sdk and first-party packages at {version}.");
+            await Log($"Samples resolve ReactiveUI.RPF.Sdk and first-party packages at {version}.");
         }
 
         /// <summary>Runs portable smoke checks and native WPF checks on Windows.</summary>
@@ -802,7 +802,7 @@ namespace RPF.Tools
             var project = Path.Combine(directory, "GuideLibrary.csproj");
             var version = await ReadCentralPackageVersion();
             await File.WriteAllTextAsync(project, $$"""
-                <Project Sdk="RPF.Sdk/{{version}}">
+                <Project Sdk="ReactiveUI.RPF.Sdk/{{version}}">
                   <PropertyGroup>
                     <UseWPF>true</UseWPF>
                     <TargetFramework />

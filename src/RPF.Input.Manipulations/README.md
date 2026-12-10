@@ -8,7 +8,7 @@ All four runtime targets (`net8.0`, `net9.0`, `net10.0`, `net11.0`) build with z
 
 The earlier [twenty-one-package integration record](../../docs/validation/manipulations-package-integration-2026-10-17/README.md) contains only the older 14 Manipulator2D rows. [Verified version-538 local delivery](../../docs/validation/manipulations-package-delivery-2026-10-17/README.md) covers the expanded fifteen-type owner through the complete 21-package feed, 60 SDK cases and 50 CLI tests, with separate archive/metadata guards. Full SDK, native gesture, signing and release acceptance remain HOLD. RPF is a development preview: use matching verified artifacts and keep package versions aligned.
 
-`RPF.Sdk` selects this package for portable `UseWPF=true` projects, including central package management. Native Windows WPF projects use the Microsoft owner. Other projects can reference `RPF.Input.Manipulations` explicitly at the matching artifact version or select it with `RPFPortablePackageReference`.
+`ReactiveUI.RPF.Sdk` selects this package for portable `UseWPF=true` projects, including central package management. Native Windows WPF projects use the Microsoft owner. Other projects can reference `RPF.Input.Manipulations` explicitly at the matching artifact version or select it with `RPFPortablePackageReference`.
 
 For manual input processing, create a `ManipulationProcessor2D`, subscribe to `Started`, `Delta` and `Completed`, and pass timestamped `Manipulator2D` collections to `ProcessManipulators`. Feed the resulting velocities into the corresponding `InertiaProcessor2D` behaviors and advance it through `Process`. The application supplies input, timestamps and scheduling; the assembly has no presentation, native or other RPF project dependency.
 

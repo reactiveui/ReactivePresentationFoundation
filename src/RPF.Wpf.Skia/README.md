@@ -6,9 +6,9 @@ RPF is a development preview. Packages are not yet published to a public NuGet f
 
 ## Use
 
-Use RPF.Sdk to compose this renderer with the portable presentation packages and Rust window host. Custom hosts can reference it explicitly when rendering RPF visuals.
+Use ReactiveUI.RPF.Sdk to compose this renderer with the portable presentation packages and Rust window host. Custom hosts can reference it explicitly when rendering RPF visuals.
 
-Add `<PackageReference Include="RPF.Wpf.Skia" Version="YOUR_ARTIFACT_VERSION" />` using the exact version from that feed. For ordinary XAML applications, start with RPF.Sdk so it selects a consistent backend and dependency graph.
+Add `<PackageReference Include="RPF.Wpf.Skia" Version="YOUR_ARTIFACT_VERSION" />` using the exact version from that feed. For ordinary XAML applications, start with ReactiveUI.RPF.Sdk so it selects a consistent backend and dependency graph.
 
 `SkiaVisualDocumentWriterFactory` writes visuals as the pages of a PDF document, with vector shapes and embedded fonts. RPF.Platform registers it in `ImageServices.VisualDocumentWriterFactory`, and printing uses it for printers that take no XPS, such as the printers of a CUPS server.
 

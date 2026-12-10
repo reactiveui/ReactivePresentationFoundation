@@ -8,7 +8,7 @@ RPF is a development preview. Packages are not yet published to a public NuGet f
 
 Reference this package to implement `IFrameRenderer` with `FrameColor` and `FrameRectangle`, or to consume a renderer without depending directly on SkiaSharp. Use RPF.Rendering.Skia for the supplied headless CPU implementation.
 
-Add `<PackageReference Include="RPF.Rendering" Version="YOUR_ARTIFACT_VERSION" />` using the exact version from that feed. For ordinary XAML applications, start with RPF.Sdk so it selects a consistent backend and dependency graph.
+Add `<PackageReference Include="RPF.Rendering" Version="YOUR_ARTIFACT_VERSION" />` using the exact version from that feed. For ordinary XAML applications, start with ReactiveUI.RPF.Sdk so it selects a consistent backend and dependency graph.
 
 ## Requirements and limits
 

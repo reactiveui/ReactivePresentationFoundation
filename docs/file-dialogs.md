@@ -213,7 +213,7 @@ The Cocoa panel's dispatcher pump also checks for accessory callback failures be
 
 The Windows folder picker follows WPF's result contract: a failed native `IFileDialog.Show` result yields `false`, while a successful HRESULT yields `true`. Managed failures captured during dialog callbacks are rethrown after native cleanup.
 
-RPF supplies `Microsoft.Win32.OpenFileDialog` and `SaveFileDialog` in the canonical `PresentationFramework` assembly, together with their `FileDialog`, `CommonItemDialog` and `CommonDialog` bases. Existing C# and XAML can retain their WPF namespaces. Use `RPF.Sdk`, `UseWPF=true` and `RPFBackend=Portable`; the [SDK migration fixture](../validation/FileDialogs/README.md) keeps application C# and XAML unchanged.
+RPF supplies `Microsoft.Win32.OpenFileDialog` and `SaveFileDialog` in the canonical `PresentationFramework` assembly, together with their `FileDialog`, `CommonItemDialog` and `CommonDialog` bases. Existing C# and XAML can retain their WPF namespaces. Use `ReactiveUI.RPF.Sdk`, `UseWPF=true` and `RPFBackend=Portable`; the [SDK migration fixture](../validation/FileDialogs/README.md) keeps application C# and XAML unchanged.
 
 Derived `CommonDialog` implementations can run when the dispatcher shuts down during or before presentation, as in WPF 10.0.13. Windows item dialogs also no longer acquire a shutdown-prevention scope. Built-in Unix item dialogs still require a live dispatcher for their managed modal loops, so their shutdown behavior remains different from WPF.
 

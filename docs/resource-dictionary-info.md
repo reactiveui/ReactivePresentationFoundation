@@ -82,7 +82,7 @@ The physical owner remains signed `PresentationFramework, Version=10.0.0.0, Cult
 
 The inspected `RPF.PresentationFramework` package is version `0.1.0-preview.0.820`, 2,198,953 bytes, SHA-256 `f1276885e5ae90029c778bdff5c90b9c9563b798f461e936aee680d94d457782`. Each of its `net8.0`, `net9.0`, `net10.0`, and `net11.0` assets has an empty normalized runtime metadata/IL diff. The embedded README is byte-identical to the live package README, contains 12 consumer-documentation links and one `ResourceDictionaryInfo` link, and the archive has no test or validation entry. The repository license and retained WPF MIT notice are present in the evidence record.
 
-Portable applications normally obtain `RPF.PresentationFramework` through `RPF.Sdk` with `<UseWPF>true</UseWPF>`. Projects selecting packages directly must keep the complete RPF package set aligned.
+Portable applications normally obtain `RPF.PresentationFramework` through `ReactiveUI.RPF.Sdk` with `<UseWPF>true</UseWPF>`. Projects selecting packages directly must keep the complete RPF package set aligned.
 
 ## Portability boundary
 

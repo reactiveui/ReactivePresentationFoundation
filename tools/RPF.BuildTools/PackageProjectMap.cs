@@ -50,7 +50,7 @@ public static class PackageProjectMap
         "RPF.Media",
         "RPF.Viewport",
         "RPF.Browser.Servo",
-        "RPF.Sdk",
+        "ReactiveUI.RPF.Sdk",
     ];
 
     /// <summary>Returns the repository-relative project path for a first-party package.</summary>
@@ -62,6 +62,7 @@ public static class PackageProjectMap
         {
             "RPF.WindowsBase.Canonical" => "RPF.WindowsBase",
             "RPF.WindowsBase" => "RPF.WindowsBase.LegacyShim",
+            "ReactiveUI.RPF.Sdk" => "RPF.Sdk",
             _ => packageId,
         };
         return $"src/{projectName}/{projectName}.csproj";

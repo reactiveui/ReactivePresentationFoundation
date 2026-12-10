@@ -27,7 +27,7 @@ export function detectProject(xamlPath: string, override: 'auto' | 'wpf' | 'rpf'
   return { kind: override !== 'auto' ? override : 'unknown' };
 }
 
-/** Classifies project text: RPF.Sdk or any RPF.* reference is RPF; UseWPF or the WindowsDesktop SDK is WPF. */
+/** Classifies project text: ReactiveUI.RPF.Sdk or any RPF.* reference is RPF; UseWPF or the WindowsDesktop SDK is WPF. */
 export function classifyProjectText(text: string): ProjectKind {
   if (/Sdk\s*=\s*"RPF\.Sdk|<Sdk\s+Name\s*=\s*"RPF\.Sdk|Include\s*=\s*"RPF\.[A-Za-z.]+"/i.test(text)) {
     return 'rpf';

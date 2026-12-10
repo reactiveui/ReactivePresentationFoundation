@@ -6,9 +6,9 @@ RPF is a development preview. Packages are not yet published to a public NuGet f
 
 ## Use
 
-Use with the portable presentation and compatibility packages when an existing WPF assembly contains compiled markup. Prefer the RPF.Sdk XML XAML compiler when rebuilding application or control-library source.
+Use with the portable presentation and compatibility packages when an existing WPF assembly contains compiled markup. Prefer the ReactiveUI.RPF.Sdk XML XAML compiler when rebuilding application or control-library source.
 
-Add `<PackageReference Include="RPF.Baml" Version="YOUR_ARTIFACT_VERSION" />` using the exact version from that feed. For ordinary XAML applications, start with RPF.Sdk so it selects a consistent backend and dependency graph.
+Add `<PackageReference Include="RPF.Baml" Version="YOUR_ARTIFACT_VERSION" />` using the exact version from that feed. For ordinary XAML applications, start with ReactiveUI.RPF.Sdk so it selects a consistent backend and dependency graph.
 
 ## Requirements and limits
 

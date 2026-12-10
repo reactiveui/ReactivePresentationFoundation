@@ -12,12 +12,12 @@ RPF is useful when you want to try an existing WPF application on another deskto
 
 ## Get started
 
-Obtain a matching `RPF.Sdk` and runtime package set from a verified release artifact or a local feed. Public NuGet publication is a separate release step; do not assume a package version is available. Install a suitable .NET SDK for your application and the .NET 10 runtime used by the packaged XAML compiler. The repository targets .NET 10 and 11 and builds with the latest .NET 11 SDK.
+Obtain a matching `ReactiveUI.RPF.Sdk` and runtime package set from a verified release artifact or a local feed. Public NuGet publication is a separate release step; do not assume a package version is available. Install a suitable .NET SDK for your application and the .NET 10 runtime used by the packaged XAML compiler. The repository targets .NET 10 and 11 and builds with the latest .NET 11 SDK.
 
 Configure your package feed. Use the actual SDK package version in your project declaration. An existing WPF application can start by changing its project SDK while keeping its XAML and code-behind:
 
 ```xml
-<Project Sdk="RPF.Sdk/YOUR_PACKAGE_VERSION">
+<Project Sdk="ReactiveUI.RPF.Sdk/YOUR_PACKAGE_VERSION">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>

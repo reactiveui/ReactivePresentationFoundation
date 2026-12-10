@@ -6,9 +6,9 @@ RPF is a development preview. Packages are not yet published to a public NuGet f
 
 ## Use
 
-Use through `RPF.Sdk` to compile visual-tree and input code in familiar `System.Windows` namespaces. Add a renderer and a platform host for an executable desktop application.
+Use through `ReactiveUI.RPF.Sdk` to compile visual-tree and input code in familiar `System.Windows` namespaces. Add a renderer and a platform host for an executable desktop application.
 
-Add `<PackageReference Include="RPF.PresentationCore" Version="YOUR_ARTIFACT_VERSION" />` using the exact version from that feed. For ordinary XAML applications, start with RPF.Sdk so it selects a consistent backend and dependency graph.
+Add `<PackageReference Include="RPF.PresentationCore" Version="YOUR_ARTIFACT_VERSION" />` using the exact version from that feed. For ordinary XAML applications, start with ReactiveUI.RPF.Sdk so it selects a consistent backend and dependency graph.
 
 ## Requirements and limits
 

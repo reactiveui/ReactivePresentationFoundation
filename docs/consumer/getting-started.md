@@ -62,7 +62,7 @@ For an application outside this repository:
 
 1. Obtain a complete RPF package set or build local packages above.
 2. Add its directory to your application's `NuGet.Config`. Keep nuget.org available for dependencies.
-3. Resolve `RPF.Sdk` at the **actual version in your package set** with `Project Sdk="RPF.Sdk/ACTUAL_PACKAGE_VERSION"`.
+3. Resolve `ReactiveUI.RPF.Sdk` at the **actual version in your package set** with `Project Sdk="ReactiveUI.RPF.Sdk/ACTUAL_PACKAGE_VERSION"`.
 4. Restore and build using a suitable SDK for the application's TFM, with the .NET 10 compiler runtime installed. Do not copy the literal version placeholder below.
 
 ```xml
@@ -79,7 +79,7 @@ For an application outside this repository:
 ```json
 {
   "sdk": { "version": "11.0.100-rc.3.26522.148", "rollForward": "latestPatch", "allowPrerelease": true },
-  "msbuild-sdks": { "RPF.Sdk": "ACTUAL_PACKAGE_VERSION" }
+  "msbuild-sdks": { "ReactiveUI.RPF.Sdk": "ACTUAL_PACKAGE_VERSION" }
 }
 ```
 
@@ -87,10 +87,10 @@ MinVer derives the package version from full Git history and `v`-prefixed tags, 
 
 ## Migrate an application or control library
 
-With SDK resolution configured, replace `Microsoft.NET.Sdk` with `RPF.Sdk`. Preserve the existing XAML, code-behind, `UseWPF`, target framework and project references for the first migration check:
+With SDK resolution configured, replace `Microsoft.NET.Sdk` with `ReactiveUI.RPF.Sdk`. Preserve the existing XAML, code-behind, `UseWPF`, target framework and project references for the first migration check:
 
 ```xml
-<Project Sdk="RPF.Sdk">
+<Project Sdk="ReactiveUI.RPF.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>

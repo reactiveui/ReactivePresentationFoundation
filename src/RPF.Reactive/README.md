@@ -6,11 +6,11 @@ RPF is a development preview. Packages are not yet published to a public NuGet f
 
 ## Use
 
-Add this package to an RPF.Sdk application or library and import `RPF.Reactive`. `ObserveValue` emits the current effective dependency-property value followed by changes. Keep subscription disposal and UI access on the owning dispatcher.
+Add this package to a ReactiveUI.RPF.Sdk application or library and import `RPF.Reactive`. `ObserveValue` emits the current effective dependency-property value followed by changes. Keep subscription disposal and UI access on the owning dispatcher.
 
 The package also generates a typed observable for every public dependency property and event of the WPF assemblies, as extension members in the namespace of the observed type: `border.ObserveOpacity()`, `Grid.ObserveRow(button)`, `toggle.ObserveChecked()` and `Mouse.ObserveMouseDown(element)`. They are built at compile time on ReactiveUI.Primitives without reflection, so they are safe for trimming and Native AOT. See [reactive programming](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/consumer/reactive-programming.md).
 
-Add `<PackageReference Include="RPF.Reactive" Version="YOUR_ARTIFACT_VERSION" />` using the exact version from that feed. For ordinary XAML applications, start with RPF.Sdk so it selects a consistent backend and dependency graph.
+Add `<PackageReference Include="RPF.Reactive" Version="YOUR_ARTIFACT_VERSION" />` using the exact version from that feed. For ordinary XAML applications, start with ReactiveUI.RPF.Sdk so it selects a consistent backend and dependency graph.
 
 ## Requirements and limits
 

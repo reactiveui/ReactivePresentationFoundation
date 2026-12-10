@@ -35,7 +35,7 @@ Calling the delegate invokes the registered managed method with the same sender 
 
 ## Ownership, delivery, and limits
 
-The four public types ship in `PresentationCore.dll` through `RPF.PresentationCore` for `net8.0`, `net9.0`, `net10.0`, and `net11.0`. Use the complete matching package graph selected by `RPF.Sdk` for ordinary portable applications, or reference `RPF.PresentationCore` directly for a bounded headless consumer.
+The four public types ship in `PresentationCore.dll` through `RPF.PresentationCore` for `net8.0`, `net9.0`, `net10.0`, and `net11.0`. Use the complete matching package graph selected by `ReactiveUI.RPF.Sdk` for ordinary portable applications, or reference `RPF.PresentationCore` directly for a bounded headless consumer.
 
 RPF has no `InputLanguageManager`, public changing or changed event, event registration, dispatcher hook, keyboard-layout service, or native Windows/Linux/macOS input-language bridge. The existing [`IInputLanguageSource`](input-language-source-contract.md) declaration lets a consumer implement a source contract, but it does not own, construct, or dispatch these payloads. This accepted slice supplies no supported framework path that raises either event and no Windows runtime execution result.
 

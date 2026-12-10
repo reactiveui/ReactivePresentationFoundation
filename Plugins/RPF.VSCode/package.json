@@ -175,7 +175,7 @@
             "rpf"
           ],
           "default": "auto",
-          "description": "Project flavour shown in the preview. auto detects RPF.Sdk / RPF.* packages versus Microsoft WPF projects. Both render through the WPF-compatible RPF runtime."
+          "description": "Project flavour shown in the preview. auto detects ReactiveUI.RPF.Sdk / RPF.* packages versus Microsoft WPF projects. Both render through the WPF-compatible RPF runtime."
         },
         "rpf.designer.autoOpen": {
           "type": "boolean",

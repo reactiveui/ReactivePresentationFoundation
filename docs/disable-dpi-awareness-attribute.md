@@ -14,7 +14,7 @@ For SDK-style projects, the declaration can be in any compiled `.cs` file. Put i
 
 ## Managed contract
 
-The attribute is a public sealed `System.Attribute` in namespace `System.Windows.Media`, physically owned by strong-named `WindowsBase, Version=10.0.0.0`. RPF supplies it through `RPF.WindowsBase.Canonical`; applications using the portable stack should normally select the complete matching package graph through `RPF.Sdk`.
+The attribute is a public sealed `System.Attribute` in namespace `System.Windows.Media`, physically owned by strong-named `WindowsBase, Version=10.0.0.0`. RPF supplies it through `RPF.WindowsBase.Canonical`; applications using the portable stack should normally select the complete matching package graph through `ReactiveUI.RPF.Sdk`.
 
 Its usage is equivalent to:
 

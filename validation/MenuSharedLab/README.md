@@ -6,7 +6,7 @@ The library fixtures compile the same 14 XAML/C# source files used by the portab
 dotnet build validation/MenuSharedLab/MenuSharedLab.Wpf.csproj -c Release -p:EnableWindowsTargeting=true -m:1 -p:UseSharedCompilation=false --disable-build-servers
 ```
 
-The additional `SourceSdk/MenuSharedLab.SourceSdk.csproj` imports the actual source `RPF.Sdk` props and targets. Its `Page` item links the same canonical `InteractionWindow.xaml`; the SDK evaluates the manifest and generates the actual partial. The `Portable` and `WindowsWpf` backends compile the same shared files. Local project references replace package dependencies for source admission; this does not test a packaged SDK swap. Build the current XAML compiler first, then:
+The additional `SourceSdk/MenuSharedLab.SourceSdk.csproj` imports the actual source `ReactiveUI.RPF.Sdk` props and targets. Its `Page` item links the same canonical `InteractionWindow.xaml`; the SDK evaluates the manifest and generates the actual partial. The `Portable` and `WindowsWpf` backends compile the same shared files. Local project references replace package dependencies for source admission; this does not test a packaged SDK swap. Build the current XAML compiler first, then:
 
 ```sh
 dotnet build validation/MenuSharedLab/SourceSdk/MenuSharedLab.SourceSdk.csproj -c Release -p:RPFBackend=WindowsWpf -p:EnableWindowsTargeting=true -m:1 -p:UseSharedCompilation=false --disable-build-servers

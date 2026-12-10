@@ -4,7 +4,7 @@
 
 ## Select the package
 
-With the matching `RPF.Sdk` and package feed configured, add:
+With the matching `ReactiveUI.RPF.Sdk` and package feed configured, add:
 
 ```xml
 <PropertyGroup>

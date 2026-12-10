@@ -6,9 +6,9 @@ RPF is a development preview. Packages are not yet published to a public NuGet f
 
 ## Use
 
-Use the RPF.Sdk generated portable launcher, which selects the compatibility assembly-loading path before application construction. Rebuild available control-library source with RPF.Sdk where possible.
+Use the ReactiveUI.RPF.Sdk generated portable launcher, which selects the compatibility assembly-loading path before application construction. Rebuild available control-library source with ReactiveUI.RPF.Sdk where possible.
 
-Add `<PackageReference Include="RPF.Wpf.Compatibility" Version="YOUR_ARTIFACT_VERSION" />` using the exact version from that feed. For ordinary XAML applications, start with RPF.Sdk so it selects a consistent backend and dependency graph.
+Add `<PackageReference Include="RPF.Wpf.Compatibility" Version="YOUR_ARTIFACT_VERSION" />` using the exact version from that feed. For ordinary XAML applications, start with ReactiveUI.RPF.Sdk so it selects a consistent backend and dependency graph.
 
 ## Requirements and limits
 

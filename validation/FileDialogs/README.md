@@ -175,7 +175,7 @@ For isolated GTK shutdown coverage, run the focused native fixture with `RPF_GTK
 
 Evidence is retained locally under ignored `artifacts/file-dialog-validation`. The accepted net10.0 X11 focused run passed 11 tests with zero skips; the desktop Wayland run also passed all 11. Coverage measures complete new executable production files, including error paths, rather than selected methods: nine files have 100% executable-line and branch coverage. `NativeMethods.cs` contains only interop declarations, so original-source executable coverage is not applicable; actual native calls are exercised by the dialog tests. Coverage does not imply equivalent Windows shell behavior. Initial failed automation attempts remain in the evidence folder alongside the accepted runs.
 
-For package reproduction, create the ignored `validation/FileDialogs/global.json` with the repository's pinned .NET SDK and an `msbuild-sdks` entry for `RPF.Sdk` matching the isolated feed (the accepted run used `0.1.0-preview.0.914`). Populate that feed with a coherent SDK/dependency closure before packing the updated owner:
+For package reproduction, create the ignored `validation/FileDialogs/global.json` with the repository's pinned .NET SDK and an `msbuild-sdks` entry for `ReactiveUI.RPF.Sdk` matching the isolated feed (the accepted run used `0.1.0-preview.0.914`). Populate that feed with a coherent SDK/dependency closure before packing the updated owner:
 
 ```bash
 dotnet pack src/RPF.PresentationFramework/RPF.PresentationFramework.csproj -c Release \

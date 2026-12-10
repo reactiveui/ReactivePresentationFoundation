@@ -8,7 +8,7 @@ RPF is a development preview. Packages are not yet published to a public NuGet f
 
 Reference this package when building integrations around `ReactiveProperty`, `ReactivePropertyChange` and `ReactivePropertyStore` in the `RPF.Core` namespace. Most application projects receive it through the presentation packages.
 
-Add `<PackageReference Include="RPF.Core" Version="YOUR_ARTIFACT_VERSION" />` using the exact version from that feed. For ordinary XAML applications, start with RPF.Sdk so it selects a consistent backend and dependency graph.
+Add `<PackageReference Include="RPF.Core" Version="YOUR_ARTIFACT_VERSION" />` using the exact version from that feed. For ordinary XAML applications, start with ReactiveUI.RPF.Sdk so it selects a consistent backend and dependency graph.
 
 ## Requirements and limits
 

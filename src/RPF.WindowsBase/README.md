@@ -2,7 +2,7 @@
 
 Real portable foundation definitions in `WindowsBase.dll`, version 10.0.0.0, public-key token `31bf3856ad364e35`. The source project remains `RPF.WindowsBase.csproj`; its package ID is `RPF.WindowsBase.Canonical`, the new 22nd package in the planned release set.
 
-Reference `RPF.WindowsBase.Canonical` at the exact matching artifact version for headless dependency properties, Freezable, dispatcher and foundational geometry. Ordinary XAML applications should use `RPF.Sdk` to select the backend and complete graph. Keep all first-party package versions aligned.
+Reference `RPF.WindowsBase.Canonical` at the exact matching artifact version for headless dependency properties, Freezable, dispatcher and foundational geometry. Ordinary XAML applications should use `ReactiveUI.RPF.Sdk` to select the backend and complete graph. Keep all first-party package versions aligned.
 
 Canonical WindowsBase has 106 public top-level type definitions, including the 12 former Facade definitions. It depends on Core/System.Xaml, with no PresentationCore, PresentationFramework or legacy-shim AssemblyRef. `CornerRadius`, `Thickness` and `PropertyPath` are real PresentationFramework definitions. The three old noncanonical strong WindowsBase routes for those types are removed; affected precompiled callers require rebuilding against PresentationFramework. Their unsigned legacy routes remain available through `RPF.WindowsBase`.
 

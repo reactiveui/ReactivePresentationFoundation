@@ -65,7 +65,7 @@ For portable WPF compatibility, `UseWPF=true` remains the opt-in in the source p
 MSBuild `TargetFrameworks` is available, but **do not treat `net10.0;net10.0-windows` as two distinct portable builds**. Both normalize to `net10.0`; the default generated-XAML directory also uses that effective TFM. Avoid normalized duplicates and shared output directories. To select the managed target for each backend, use mutually exclusive conditions:
 
 ```xml
-<Project Sdk="RPF.Sdk">
+<Project Sdk="ReactiveUI.RPF.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <UseWPF>true</UseWPF>

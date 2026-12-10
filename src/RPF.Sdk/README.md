@@ -1,4 +1,4 @@
-# RPF.Sdk
+# ReactiveUI.RPF.Sdk
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../assets/branding/rpf-logo-dark.png">
@@ -12,7 +12,7 @@ RPF is a development preview. Packages are not yet published to a public NuGet f
 
 ## Use
 
-Resolve `RPF.Sdk` at the exact version supplied by your release artifact or local feed using `msbuild-sdks` in `global.json`, then change the project to `<Project Sdk="RPF.Sdk">`. Keep `<UseWPF>true</UseWPF>`, existing XAML and code-behind. A control library uses the same SDK; the application supplies the renderer and window host.
+Resolve `ReactiveUI.RPF.Sdk` at the exact version supplied by your release artifact or local feed using `msbuild-sdks` in `global.json`, then change the project to `<Project Sdk="ReactiveUI.RPF.Sdk">`. Keep `<UseWPF>true</UseWPF>`, existing XAML and code-behind. A control library uses the same SDK; the application supplies the renderer and window host.
 
 Configure SDK resolution as described in the consumer guide; do not add the SDK as an ordinary runtime PackageReference.
 

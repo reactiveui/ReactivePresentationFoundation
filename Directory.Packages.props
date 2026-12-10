@@ -70,7 +70,7 @@
     <PackageVersion Include="RPF.Rendering" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.Rendering.Skia" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.Ribbon" Version="$(RPFPackageVersion)" />
-    <PackageVersion Include="RPF.Sdk" Version="$(RPFPackageVersion)" />
+    <PackageVersion Include="ReactiveUI.RPF.Sdk" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.System.Printing" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.System.Xaml" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.UIAutomationClient" Version="$(RPFPackageVersion)" />

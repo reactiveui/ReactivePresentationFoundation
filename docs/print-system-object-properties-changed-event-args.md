@@ -33,7 +33,7 @@ The official Windows runtime is implemented in C++/CLI and contains a private em
 
 ## Ownership and delivery boundary
 
-The type is physically owned by strong-named `System.Printing, Version=10.0.0.0, PublicKeyToken=31bf3856ad364e35` and is built from the `RPF.System.Printing` project for `net8.0`, `net9.0`, `net10.0`, and `net11.0`. The retained isolated validation package proves all four assembly assets and direct package consumption; release-feed and `RPF.Sdk` selection depend on the selected release.
+The type is physically owned by strong-named `System.Printing, Version=10.0.0.0, PublicKeyToken=31bf3856ad364e35` and is built from the `RPF.System.Printing` project for `net8.0`, `net9.0`, `net10.0`, and `net11.0`. The retained isolated validation package proves all four assembly assets and direct package consumption; release-feed and `ReactiveUI.RPF.Sdk` selection depend on the selected release.
 
 This carrier alone does not connect to a printer, enumerate queues, monitor jobs, identify which `PrintSystemObject` changed, raise an event, marshal a Windows notification, or communicate with a spooler or driver.
 

@@ -2,7 +2,7 @@
 
 A XAML editor with a **live rendered preview**, outline, toolbox and property inspector for **WPF** and **Reactive Presentation Foundation (RPF)** projects. Runs on **Windows, Linux and macOS** (x64 and arm64).
 
-It reuses [RPF.Designer.Host](https://github.com/ChrisPulman/ReactivePresentationFoundation/tree/main/Plugins/RPF.Designer.Host), the same engine as the [Rider plugin](https://github.com/ChrisPulman/ReactivePresentationFoundation/tree/main/Plugins/RPF.Rider): the document is compiled with the real `RPF.Xaml.Compiler`, instantiated and rendered with `RPF.Wpf.Skia`. Supported WPF XAML renders through the same pipeline; the badge in the toolbar shows whether the nearest project is **RPF** (`RPF.Sdk` / `RPF.*` packages) or **WPF** (`UseWPF`). The preview is RPF's portable Skia rendering, so fonts and some control glyphs differ from Visual Studio's designer.
+It reuses [RPF.Designer.Host](https://github.com/ChrisPulman/ReactivePresentationFoundation/tree/main/Plugins/RPF.Designer.Host), the same engine as the [Rider plugin](https://github.com/ChrisPulman/ReactivePresentationFoundation/tree/main/Plugins/RPF.Rider): the document is compiled with the real `RPF.Xaml.Compiler`, instantiated and rendered with `RPF.Wpf.Skia`. Supported WPF XAML renders through the same pipeline; the badge in the toolbar shows whether the nearest project is **RPF** (`ReactiveUI.RPF.Sdk` / `RPF.*` packages) or **WPF** (`UseWPF`). The preview is RPF's portable Skia rendering, so fonts and some control glyphs differ from Visual Studio's designer.
 
 ## Use
 

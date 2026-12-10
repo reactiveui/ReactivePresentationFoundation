@@ -48,7 +48,7 @@ An exact copy compares equal. `Equals(object)` returns `false` for null and foll
 
 ## Ownership, delivery, and platform limit
 
-The public struct and the already-existing hook delegate are physically owned by `PresentationCore.dll` and delivered through `RPF.PresentationCore` for `net8.0`, `net9.0`, `net10.0`, and `net11.0`. Ordinary portable applications should select the complete matching package graph through `RPF.Sdk`; a bounded headless consumer may reference `RPF.PresentationCore` directly.
+The public struct and the already-existing hook delegate are physically owned by `PresentationCore.dll` and delivered through `RPF.PresentationCore` for `net8.0`, `net9.0`, `net10.0`, and `net11.0`. Ordinary portable applications should select the complete matching package graph through `ReactiveUI.RPF.Sdk`; a bounded headless consumer may reference `RPF.PresentationCore` directly.
 
 This contract is cross-platform because its accepted behavior stops at managed value storage, mutation, delegate identity/invocation, and equality. It does not establish `HwndSource`, HWND creation, window-class registration, native parenting, style application, transparency, focus restoration, menu-mode focus, input-root preprocessing, non-client layout, message-loop integration, hook installation, Windows execution, or equivalent Linux/macOS window behavior.
 

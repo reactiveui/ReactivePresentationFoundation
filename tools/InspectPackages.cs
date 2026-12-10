@@ -69,7 +69,7 @@ internal static class InspectPackages
         private const string AllowPartialNativeOption = "--allow-partial-native";
 
         /// <summary>Identifies the SDK package whose payload has special validation rules.</summary>
-        private const string SdkPackageId = "RPF.Sdk";
+        private const string SdkPackageId = "ReactiveUI.RPF.Sdk";
 
         /// <summary>Contains the package IDs required in the package output directory.</summary>
         private static readonly HashSet<string> ExpectedIds =
@@ -598,7 +598,7 @@ internal static class InspectPackages
     internal static class PackagePayloadInspector
     {
         /// <summary>Identifies the SDK package with special payload rules.</summary>
-        private const string SdkPackageId = "RPF.Sdk";
+        private const string SdkPackageId = "ReactiveUI.RPF.Sdk";
 
         /// <summary>Validates all payload types applicable to the package.</summary>
         /// <param name="archive">Package archive to inspect.</param>
@@ -1379,7 +1379,7 @@ internal static class InspectPackages
         /// <param name="id">Package ID.</param>
         internal static void Validate(ZipArchive archive, string id)
         {
-            if (id == "RPF.Sdk" || id == FoundationFacadeId)
+            if (id == "ReactiveUI.RPF.Sdk" || id == FoundationFacadeId)
             {
                 return;
             }

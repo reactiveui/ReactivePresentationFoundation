@@ -2,7 +2,7 @@
 
 `RPF.UIAutomationTypes` supplies twenty-five portable WPF enumeration contracts in the canonical `UIAutomationTypes` assembly. This development-preview package provides names, constants and type attributes for managed code. Its current public scope is the twenty-five types listed below.
 
-Use the portable WPF profile of `RPF.Sdk` to select the owner package automatically. For a headless project, reference the owner directly and replace the version placeholder with the version from your verified artifact or local feed. Keep RPF package versions aligned.
+Use the portable WPF profile of `ReactiveUI.RPF.Sdk` to select the owner package automatically. For a headless project, reference the owner directly and replace the version placeholder with the version from your verified artifact or local feed. Keep RPF package versions aligned.
 
 ```xml
 <ItemGroup>

@@ -54,7 +54,7 @@ The constructor accepts any nonnull `Type`; callers should supply an `Attribute`
 
 ## Delivery and scope
 
-The type is owned by the strong-named `WindowsBase` assembly and ships in `RPF.WindowsBase.Canonical` for `net8.0`, `net9.0`, `net10.0`, and `net11.0`. Applications using the portable stack should normally select the complete graph through `RPF.Sdk` and keep all RPF package versions aligned.
+The type is owned by the strong-named `WindowsBase` assembly and ships in `RPF.WindowsBase.Canonical` for `net8.0`, `net9.0`, `net10.0`, and `net11.0`. Applications using the portable stack should normally select the complete graph through `ReactiveUI.RPF.Sdk` and keep all RPF package versions aligned.
 
 The accepted implementation provides the public attribute contract and its internal direct predicate. The current repository has no production call site that composes this predicate into `DependencyPropertyDescriptor`, an attached-property enumeration service, a designer, or an IDE property grid. The validation invokes the real internal predicate directly and through source/package consumers; it does not establish end-to-end property-browser discovery, editor UI behavior, Windows designer behavior, or whole-WPF parity.
 

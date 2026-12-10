@@ -25,7 +25,7 @@ A Visual Studio style split code/design editor for RPF XAML that runs on **Windo
 - Only supported controls and properties are offered: the host reports which element types the RPF compiler accepts, drops anything marked or known to be unsupported on the current OS (e.g. Win32 interop on Linux/macOS) and controls whose native libraries are not shipped (MediaElement, WebBrowser, Viewport3D).
 - Outline tree, wrap-in-container, zoom, grid overlay, dark surface.
 - Every design action is a normal document edit, so undo/redo and VCS work.
-- Enabled automatically for projects using `RPF.Sdk` or `RPF.*` packages (setting to enable for all XAML).
+- Enabled automatically for projects using `ReactiveUI.RPF.Sdk` or `RPF.*` packages (setting to enable for all XAML).
 
 ### How the preview is built
 

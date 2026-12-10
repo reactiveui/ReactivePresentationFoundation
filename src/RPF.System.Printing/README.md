@@ -6,7 +6,7 @@ The assembly also holds the print system object model: the indexed print propert
 
 The package ships the complete `System.Printing` assembly, which `src/RPF.System.Printing.Full` builds. `src/RPF.System.Printing` builds a first-stage assembly of the same identity for PresentationFramework to compile against; it leaves out the sources in `Framework/`, which need PresentationFramework. The complete assembly loads PresentationFramework for those members at run time.
 
-RPF is a development preview. Package availability through a release artifact, package feed, or `RPF.Sdk` profile depends on the selected release. Package and SDK delivery require verification of the final package selection policy.
+RPF is a development preview. Package availability through a release artifact, package feed, or `ReactiveUI.RPF.Sdk` profile depends on the selected release. Package and SDK delivery require verification of the final package selection policy.
 
 The physical assembly identity is `System.Printing, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35`. Public signing preserves compatibility identity; it does not provide a Microsoft signature or Microsoft provenance. The first-stage declarations require no presentation project or native dependencies.
 

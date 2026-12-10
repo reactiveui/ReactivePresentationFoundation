@@ -8,7 +8,7 @@ RPF is a development preview. Application XAML and C# keep familiar `System.Wind
 
 ## SDK selection
 
-`RPF.Sdk` preserves Microsoft's WPF runtime and markup compiler for Windows builds. Visual Studio 2026 was checked with the SDK-swapped window sample and the reusable UserControl library: both rendered in the XAML designer without reported XAML issues. The SDK detects the Windows host even when Visual Studio leaves MSBuild's `OS` property empty. Installed desktop tooling and a restored SDK remain prerequisites.
+`ReactiveUI.RPF.Sdk` preserves Microsoft's WPF runtime and markup compiler for Windows builds. Visual Studio 2026 was checked with the SDK-swapped window sample and the reusable UserControl library: both rendered in the XAML designer without reported XAML issues. The SDK detects the Windows host even when Visual Studio leaves MSBuild's `OS` property empty. Installed desktop tooling and a restored SDK remain prerequisites.
 
 Linux and macOS select the portable C# runtime, independently authored XML XAML compiler, SkiaSharp 4 renderer and Rust window host. `-p:RPFBackend=Portable` exercises this path on Windows. `RPFBackend=WindowsWpf` explicitly selects native Windows WPF.
 
@@ -58,7 +58,7 @@ The extended samples exercise Unicode insertion, selection, deletion and binding
 
 ## Reusable control libraries and replacements
 
-Change the SDK to `RPF.Sdk` in both the application and available WPF control-library projects. Keep their XAML, code-behind, `UseWPF`, Windows target framework and project references. The SDK compiles portable XAML members and resource factories into the library; the application supplies the Skia renderer and Rust host. Control libraries therefore do not require native assets of their own.
+Change the SDK to `ReactiveUI.RPF.Sdk` in both the application and available WPF control-library projects. Keep their XAML, code-behind, `UseWPF`, Windows target framework and project references. The SDK compiles portable XAML members and resource factories into the library; the application supplies the Skia renderer and Rust host. Control libraries therefore do not require native assets of their own.
 
 Precompiled Microsoft WPF control assemblies reference Microsoft assembly identities and `WindowsBase`. The generated portable launcher enters an isolated assembly load context before constructing the application. In the foundation candidate, canonical WindowsBase contains the actual foundation definitions; the unsigned RPF.WindowsBase shim preserves old RPF-qualified routes. Earlier unchanged Microsoft-SDK-compiled dependency-property controls and genuine Microsoft-SDK BAML tests retain their original actor scope; they do not certify this migration or every Microsoft control. The BAML known-ID tables retain the upstream Microsoft MIT license and attribution.
 

@@ -32,7 +32,7 @@ public sealed class ReleaseTests
         "RPF.Input.Manipulations",
         "RPF.Wpf.Compatibility", "RPF.Rendering", "RPF.Rendering.Skia", "RPF.Native", "RPF.Wpf.Skia", "RPF.Platform.Input", "RPF.Platform", "RPF.Wayland", "RPF.Platform.Linux", "RPF.Linux.DBus",
         "RPF.Gpu", "RPF.Accessibility", "RPF.Linux.AtSpi",
-        "RPF.Media", "RPF.Viewport", "RPF.Browser.Servo", "RPF.Sdk"
+        "RPF.Media", "RPF.Viewport", "RPF.Browser.Servo", "ReactiveUI.RPF.Sdk"
     ];
 
     /// <summary>Uses the minimum baseline and pins the actual temporary repository commit.</summary>

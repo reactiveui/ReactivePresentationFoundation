@@ -64,7 +64,7 @@ test('insertAfter, deleteNode and wrapNode keep the document well formed', () =>
 });
 
 test('project kind is detected for RPF and WPF projects', () => {
-  assert.strictEqual(classifyProjectText('<Project Sdk="RPF.Sdk/0.1.0"><PropertyGroup><UseWPF>true</UseWPF></PropertyGroup></Project>'), 'rpf');
+  assert.strictEqual(classifyProjectText('<Project Sdk="ReactiveUI.RPF.Sdk/0.1.0"><PropertyGroup><UseWPF>true</UseWPF></PropertyGroup></Project>'), 'rpf');
   assert.strictEqual(classifyProjectText('<Project Sdk="Microsoft.NET.Sdk"><ItemGroup><PackageReference Include="RPF.Reactive" Version="1" /></ItemGroup></Project>'), 'rpf');
   assert.strictEqual(classifyProjectText('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><UseWPF>true</UseWPF></PropertyGroup></Project>'), 'wpf');
   assert.strictEqual(classifyProjectText('<Project Sdk="Microsoft.NET.Sdk"></Project>'), 'unknown');

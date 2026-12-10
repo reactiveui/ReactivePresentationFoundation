@@ -6,9 +6,9 @@ RPF is a development preview. Packages are not yet published to a public NuGet f
 
 ## Use
 
-Use `RPF.Sdk` with `<UseWPF>true</UseWPF>` so XAML compilation and runtime references are selected together. Application code continues to use `System.Windows` and `System.Windows.Controls`.
+Use `ReactiveUI.RPF.Sdk` with `<UseWPF>true</UseWPF>` so XAML compilation and runtime references are selected together. Application code continues to use `System.Windows` and `System.Windows.Controls`.
 
-Add `<PackageReference Include="RPF.PresentationFramework" Version="YOUR_ARTIFACT_VERSION" />` using the exact version from that feed. For ordinary XAML applications, start with RPF.Sdk so it selects a consistent backend and dependency graph.
+Add `<PackageReference Include="RPF.PresentationFramework" Version="YOUR_ARTIFACT_VERSION" />` using the exact version from that feed. For ordinary XAML applications, start with ReactiveUI.RPF.Sdk so it selects a consistent backend and dependency graph.
 
 ## Requirements and limits
 

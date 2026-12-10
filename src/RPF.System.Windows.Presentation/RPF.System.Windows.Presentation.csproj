@@ -4,7 +4,7 @@
     <TargetFrameworks>$(RPFRuntimeTargetFrameworks)</TargetFrameworks>
     <AssemblyName>System.Windows.Presentation</AssemblyName>
     <PackageId>RPF.System.Windows.Presentation</PackageId>
-    <!-- Not yet in the release package set (tools/Release.cs, tools/InspectPackages.cs) or referenced by RPF.Sdk. -->
+    <!-- Not yet in the release package set (tools/Release.cs, tools/InspectPackages.cs) or referenced by ReactiveUI.RPF.Sdk. -->
     <IsPackable>false</IsPackable>
     <Description>Portable Dispatcher and Task extension methods with canonical System.Windows.Presentation ownership.</Description>
     <AssemblyOriginatorKeyFile>$(MSBuildThisFileDirectory)../../build/keys/microsoft-ecma-public.snk</AssemblyOriginatorKeyFile>

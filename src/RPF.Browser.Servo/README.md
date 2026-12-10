@@ -1,6 +1,6 @@
 # RPF.Browser.Servo
 
-Portable WebBrowser provider for an externally deployed Servo engine. The repository contains a managed C# bridge; the compatible Servo engine and its dependencies are built and deployed separately. RPF.Sdk selects this provider for portable WPF executable projects by default. Set `RPFEnableWebBrowser` to `false` to omit the reference and automatic registration.
+Portable WebBrowser provider for an externally deployed Servo engine. The repository contains a managed C# bridge; the compatible Servo engine and its dependencies are built and deployed separately. ReactiveUI.RPF.Sdk selects this provider for portable WPF executable projects by default. Set `RPFEnableWebBrowser` to `false` to omit the reference and automatic registration.
 
 The bridge enables Servo's WebGL 2 preference when creating the runtime. It requires the upstream preferences C API and reports a missing export if the supplied engine does not provide it. WebGL and audio also depend on the deployed engine and platform drivers.
 

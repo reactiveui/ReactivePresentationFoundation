@@ -4,6 +4,6 @@
 
 Run the [Operations Dashboard](../OperationsDashboard/README.md) and choose **Style setter card** to try the view in the showcase.
 
-The view and code-behind are unchanged between the portable and WindowsWpf backends. Resolve the application's real `RPF.Sdk` package version, then build this library with `-p:RPFBackend=Portable` or `-p:RPFBackend=WindowsWpf`. The historical StyleSetters validation sources are catalogued in [validation/COHORTS.md](../../validation/COHORTS.md).
+The view and code-behind are unchanged between the portable and WindowsWpf backends. Resolve the application's real `ReactiveUI.RPF.Sdk` package version, then build this library with `-p:RPFBackend=Portable` or `-p:RPFBackend=WindowsWpf`. The historical StyleSetters validation sources are catalogued in [validation/COHORTS.md](../../validation/COHORTS.md).
 
 The applied style is sealed. Replace its definition by assigning another Style rather than editing the applied setters. See the [setter guide](../../docs/style-setters.md) for supported behavior and remaining gaps.

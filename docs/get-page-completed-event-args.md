@@ -44,7 +44,7 @@ Repeated reads preserve the same outcome. Inherited `Error`, `Cancelled`, and `U
 
 ## Ownership, delivery, and limits
 
-Both public types are physically owned by `PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35`. RPF delivers them in `RPF.PresentationCore` for `net8.0`, `net9.0`, `net10.0`, and `net11.0`. Portable applications should normally select the complete matching package graph through `RPF.Sdk`; a bounded headless consumer may reference `RPF.PresentationCore` directly.
+Both public types are physically owned by `PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35`. RPF delivers them in `RPF.PresentationCore` for `net8.0`, `net9.0`, `net10.0`, and `net11.0`. Portable applications should normally select the complete matching package graph through `ReactiveUI.RPF.Sdk`; a bounded headless consumer may reference `RPF.PresentationCore` directly.
 
 This slice supplies the passive carrier and typed managed callback only. It does not add `DocumentPaginator`, `GetPageAsync`, a `GetPageCompleted` event, request cancellation, page generation or caching, pagination invalidation, document layout, UI-thread dispatch, native printing, Windows runtime execution, or equivalent Linux/macOS document rendering behavior.
 

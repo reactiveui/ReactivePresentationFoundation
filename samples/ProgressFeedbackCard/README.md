@@ -4,7 +4,7 @@
 
 ## Build with the portable SDK
 
-This sample is a library, so building it compiles the control but does not open a window. Configure an actual `RPF.Sdk` package version and package feed first. For a local repository package set, use the version recorded in that set; the validated overlay package set used `0.1.0-preview.0.131`. Add the package directory as a source in `NuGet.Config`, keep nuget.org available for dependencies, and resolve that exact SDK version through a versioned `Project Sdk` declaration. Do not use a placeholder version as a real package version.
+This sample is a library, so building it compiles the control but does not open a window. Configure an actual `ReactiveUI.RPF.Sdk` package version and package feed first. For a local repository package set, use the version recorded in that set; the validated overlay package set used `0.1.0-preview.0.131`. Add the package directory as a source in `NuGet.Config`, keep nuget.org available for dependencies, and resolve that exact SDK version through a versioned `Project Sdk` declaration. Do not use a placeholder version as a real package version.
 
 Then build the library with C#/.NET:
 

@@ -1,4 +1,4 @@
-<Project Sdk="RPF.Sdk">
+<Project Sdk="ReactiveUI.RPF.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <RPFRenderingBackend>SkiaSharp</RPFRenderingBackend>

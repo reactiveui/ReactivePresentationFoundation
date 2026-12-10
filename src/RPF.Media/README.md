@@ -6,9 +6,9 @@ RPF is a development preview. Packages are not yet published to a public NuGet f
 
 ## Use
 
-RPF.Sdk enables this provider for portable executable projects by default. Set `<RPFEnableMedia>false</RPFEnableMedia>` to omit it. Consult the media guide before distributing an application that depends on FFmpeg.
+ReactiveUI.RPF.Sdk enables this provider for portable executable projects by default. Set `<RPFEnableMedia>false</RPFEnableMedia>` to omit it. Consult the media guide before distributing an application that depends on FFmpeg.
 
-Add `<PackageReference Include="RPF.Media" Version="YOUR_ARTIFACT_VERSION" />` using the exact version from that feed. For ordinary XAML applications, start with RPF.Sdk so it selects a consistent backend and dependency graph.
+Add `<PackageReference Include="RPF.Media" Version="YOUR_ARTIFACT_VERSION" />` using the exact version from that feed. For ordinary XAML applications, start with ReactiveUI.RPF.Sdk so it selects a consistent backend and dependency graph.
 
 ## Requirements and limits
 

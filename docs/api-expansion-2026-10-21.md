@@ -20,10 +20,10 @@ Nine path-segment data types in `RPF.PresentationCore` provide line, Bézier, qu
 
 ## SDK/settings-only migration example
 
-For an existing WPF-shaped application, the initial migration can be limited to selecting the RPF SDK and backend settings. Keep the application's target framework, `UseWPF`, XAML, code-behind, and project references for the first evaluation. Replace the version placeholder with the actual `RPF.Sdk` package version present in the chosen package set.
+For an existing WPF-shaped application, the initial migration can be limited to selecting the RPF SDK and backend settings. Keep the application's target framework, `UseWPF`, XAML, code-behind, and project references for the first evaluation. Replace the version placeholder with the actual `ReactiveUI.RPF.Sdk` package version present in the chosen package set.
 
 ```xml
-<Project Sdk="RPF.Sdk/ACTUAL_PACKAGE_VERSION">
+<Project Sdk="ReactiveUI.RPF.Sdk/ACTUAL_PACKAGE_VERSION">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>

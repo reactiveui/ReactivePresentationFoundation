@@ -4,7 +4,7 @@ Portable definitions of 28 printing and XPS enumerations with 323 `Int32` litera
 
 The package ships the complete `ReachFramework` assembly, which `src/RPF.ReachFramework.Full` builds. `src/RPF.ReachFramework` builds a first-stage assembly of the same identity for PresentationFramework to compile against; it leaves out the sources in `Framework/`, which need PresentationFramework and System.Printing, and builds the sources in `FirstStage/` in their place. The complete assembly loads PresentationFramework and System.Printing for those members at run time.
 
-RPF is a development preview. This package is proposed; availability through a release artifact, package feed, or `RPF.Sdk` profile is not established. Package and SDK delivery require verification of the final package selection policy.
+RPF is a development preview. This package is proposed; availability through a release artifact, package feed, or `ReactiveUI.RPF.Sdk` profile is not established. Package and SDK delivery require verification of the final package selection policy.
 
 The physical assembly identity is `ReachFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35`. Public signing preserves compatibility identity; it does not provide a Microsoft signature or Microsoft provenance. The first-stage contracts require no presentation project or native dependencies.
 

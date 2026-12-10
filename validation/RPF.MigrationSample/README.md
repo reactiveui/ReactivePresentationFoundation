@@ -8,7 +8,7 @@ The results below are historical observations of the original standalone sample,
 
 ## Verification
 
-Verified at origin/main commit `d1409b5f5312e25f09beb39729377bff2bf3c7b8`, plus the `Themes/Migration.xaml` headline change in the commit that adds this text (`TextWrapping="Wrap"` on the `Headline` style, which fixes the clipped greeting in the 480-pixel window). The packages came from one `dotnet run tools/Build.cs -- pack` run in a private WSL clone of that commit. It exited 0 after about 10 minutes, produced 39 `RPF.*` packages, and wrote `samples/global.json` pinning `RPF.Sdk` to `0.1.0-preview.0.2202`. The Windows runs used that feed, copied into the Windows checkout.
+Verified at origin/main commit `d1409b5f5312e25f09beb39729377bff2bf3c7b8`, plus the `Themes/Migration.xaml` headline change in the commit that adds this text (`TextWrapping="Wrap"` on the `Headline` style, which fixes the clipped greeting in the 480-pixel window). The packages came from one `dotnet run tools/Build.cs -- pack` run in a private WSL clone of that commit. It exited 0 after about 10 minutes, produced 39 `RPF.*` packages, and wrote `samples/global.json` pinning `ReactiveUI.RPF.Sdk` to `0.1.0-preview.0.2202`. The Windows runs used that feed, copied into the Windows checkout.
 
 At the time of the original run, the Windows host lacked the macOS workload needed by `RPF.Platform`. A later Windows attempt reached package generation but Windows Code Integrity blocked a generated build tool. Prepare the feed on a host with the required workload and a policy that permits the generated tools.
 

@@ -10,7 +10,7 @@
 
 ## Visual Studio on Windows
 
-Use a Windows TFM with `UseWPF=true` and resolve the actual `RPF.Sdk` package before opening the project. Windows design-time builds deliberately select Microsoft WPF, including when `RPFBackend=Portable` was requested. This retains the native WPF design-time route; its preview does not establish portable rendering behavior.
+Use a Windows TFM with `UseWPF=true` and resolve the actual `ReactiveUI.RPF.Sdk` package before opening the project. Windows design-time builds deliberately select Microsoft WPF, including when `RPFBackend=Portable` was requested. This retains the native WPF design-time route; its preview does not establish portable rendering behavior.
 
 Visual Studio 2026 was checked with window and reusable UserControl fixtures. Open [RPF.Samples.slnx](../../samples/RPF.Samples.slnx) after [building packages](getting-started.md). Use a real Portable build/run to assess the portable implementation.
 

@@ -6,13 +6,13 @@ RPF is a development preview. Packages are not yet published to a public NuGet f
 
 ## Use
 
-Use through `RPF.Sdk` and the presentation packages. Existing code can retain supported `System.Windows.Markup` contracts, including generated component connection infrastructure.
+Use through `ReactiveUI.RPF.Sdk` and the presentation packages. Existing code can retain supported `System.Windows.Markup` contracts, including generated component connection infrastructure.
 
-Add `<PackageReference Include="RPF.System.Xaml" Version="YOUR_ARTIFACT_VERSION" />` using the exact version from that feed. For ordinary XAML applications, start with RPF.Sdk so it selects a consistent backend and dependency graph.
+Add `<PackageReference Include="RPF.System.Xaml" Version="YOUR_ARTIFACT_VERSION" />` using the exact version from that feed. For ordinary XAML applications, start with ReactiveUI.RPF.Sdk so it selects a consistent backend and dependency graph.
 
 ## Requirements and limits
 
-This package is not Microsoft's full System.Xaml implementation. The first-party XML XAML compiler is delivered inside RPF.Sdk; compiled resource loading is handled separately by RPF.Baml.
+This package is not Microsoft's full System.Xaml implementation. The first-party XML XAML compiler is delivered inside ReactiveUI.RPF.Sdk; compiled resource loading is handled separately by RPF.Baml.
 
 Private-access type lookup uses assembly reflection by default for WPF compatibility. Trimming can remove types or members required by that lookup. For registered-only lookup, set the `RPF.XamlPrivateAccessReflectionFallbackEnabled` runtime host configuration option to `false` at publish time with `Trim="true"`, and register each exact private-access type using `RPF.XamlPrivateAccessTypeRegistry.Register`. Registration preserves type identity only; applications must separately preserve the private constructors, methods and properties they invoke. Registered-only lookup does not support forwarded types or noncanonical generic type names, and collectible types must remain alive while in use. This option alone does not establish full XAML writer Native AOT support.
 

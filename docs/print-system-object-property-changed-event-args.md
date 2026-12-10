@@ -32,7 +32,7 @@ The official Windows runtime is implemented in C++/CLI and contains a private em
 
 ## Ownership and delivery
 
-The type is physically owned by strong-named `System.Printing, Version=10.0.0.0, PublicKeyToken=31bf3856ad364e35` and ships through `RPF.System.Printing` for `net8.0`, `net9.0`, `net10.0`, and `net11.0`. Applications using the portable stack should normally select the complete matching package graph through `RPF.Sdk`; bounded headless consumers can reference `RPF.System.Printing` directly.
+The type is physically owned by strong-named `System.Printing, Version=10.0.0.0, PublicKeyToken=31bf3856ad364e35` and ships through `RPF.System.Printing` for `net8.0`, `net9.0`, `net10.0`, and `net11.0`. Applications using the portable stack should normally select the complete matching package graph through `ReactiveUI.RPF.Sdk`; bounded headless consumers can reference `RPF.System.Printing` directly.
 
 RPF currently supplies no `PrintSystemObject` property-change event producer or subscription service that constructs this payload. The type alone does not connect to a printer, enumerate queues, monitor jobs, dispatch notifications, marshal from Windows, communicate with a spooler or driver, or establish broader `System.Printing` compatibility.
 

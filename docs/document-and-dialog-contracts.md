@@ -22,7 +22,7 @@ The collection deliberately follows `CollectionBase` rather than a generic colle
 
 The path constructor stores null as an empty string and leaves `KnownFolder` empty. The GUID constructor preserves any identifier, including an empty GUID, and leaves `Path` null. Neither constructor performs file-system validation. Known-folder shortcuts retain Windows identifiers on every platform; they do not claim to resolve Windows locations on Linux.
 
-Runtime `System.Xaml.XamlServices` loads a `LinkTargetCollection` with named children in the ordinary presentation XML namespace. The SDK-switch fixture uses unchanged WPF C# and a generated ordinary WPF view with `Project Sdk="RPF.Sdk"`, `UseWPF=true`, a Windows target framework and `RPFBackend=Portable`.
+Runtime `System.Xaml.XamlServices` loads a `LinkTargetCollection` with named children in the ordinary presentation XML namespace. The SDK-switch fixture uses unchanged WPF C# and a generated ordinary WPF view with `Project Sdk="ReactiveUI.RPF.Sdk"`, `UseWPF=true`, a Windows target framework and `RPFBackend=Portable`.
 
 ## Verification
 
