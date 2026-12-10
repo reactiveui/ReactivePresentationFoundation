@@ -53,6 +53,20 @@ internal static class SignaturePackageTestSupport
         return X509CertificateLoader.LoadPkcs12(created.Export(X509ContentType.Pfx), null);
     }
 
+    /// <summary>Constructs the reserved package object for a SignedXml fixture.</summary>
+    /// <param name="manifest">The package manifest.</param>
+    /// <param name="signatureProperties">The signature properties.</param>
+    /// <returns>The package object.</returns>
+    internal static DataObject CreatePackageObject(XmlElement manifest, XmlElement signatureProperties)
+    {
+        var document = new XmlDocument { PreserveWhitespace = true, XmlResolver = null };
+        var root = document.CreateElement(nameof(Object), SignatureManifest.Namespace);
+        _ = document.AppendChild(root);
+        _ = root.AppendChild(document.ImportNode(manifest, true));
+        _ = root.AppendChild(document.ImportNode(signatureProperties, true));
+        return new DataObject { Id = SignatureXmlCodec.PackageObjectId, Data = root.ChildNodes };
+    }
+
     /// <summary>Creates a package whose payload part is signed by the package signature manager.</summary>
     /// <param name="certificate">The signing certificate.</param>
     /// <param name="option">Where the certificate is embedded.</param>
@@ -88,7 +102,7 @@ internal static class SignaturePackageTestSupport
             var signed = new SignedXml { SigningKey = key };
             signed.Signature.Id = FixtureSignatureId;
             signed.SignedInfo!.SignatureMethod = signatureMethod;
-            signed.AddObject(SignatureXmlCodec.CreatePackageObject(manifest, properties));
+            signed.AddObject(CreatePackageObject(manifest, properties));
             signed.AddReference(new($"#{SignatureXmlCodec.PackageObjectId}") { DigestMethod = digestMethod, Type = $"{SignatureManifest.Namespace}Object" });
             var info = new KeyInfo();
             info.AddClause(new KeyInfoX509Data(certificate));

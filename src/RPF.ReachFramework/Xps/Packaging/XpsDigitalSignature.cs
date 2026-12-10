@@ -45,7 +45,7 @@ public class XpsDigitalSignature
 
     /// <summary>Gets the identifier of the signature, which refers to a signature definition, or null when the signature has none.</summary>
     public Guid? Id =>
-        PackageSignature.Signature is { Id: { } id } && Guid.TryParse(XmlConvert.DecodeName(id), out var parsed) ? parsed : null;
+        ReadSignatureId() is { } id && Guid.TryParse(XmlConvert.DecodeName(id), out var parsed) ? parsed : null;
 
     /// <summary>Gets a value indicating whether the signer's certificate is stored in the package.</summary>
     public bool IsCertificateAvailable => PackageSignature.CertificateEmbeddingOption == CertificateEmbeddingOption.InCertificatePart;
@@ -103,6 +103,15 @@ public class XpsDigitalSignature
     /// <summary>Checks the chain of trust of the signer's certificate.</summary>
     /// <returns>The status of the certificate chain.</returns>
     public X509ChainStatusFlags VerifyCertificate() => VerifyCertificate(PackageSignature.Signer);
+
+    /// <summary>Reads the Id attribute of the signature element from the signature part, without creating the native signature object.</summary>
+    /// <returns>The attribute value, or null when the element has none.</returns>
+    private string ReadSignatureId()
+    {
+        using var stream = PackageSignature.SignaturePart.GetStream(FileMode.Open, FileAccess.Read);
+        using var reader = XmlReader.Create(stream, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, CloseInput = false });
+        return reader.MoveToContent() == XmlNodeType.Element ? reader.GetAttribute(nameof(Id)) : null;
+    }
 
     /// <summary>Determines whether the signature covers the relationships of a type from a source.</summary>
     /// <param name="sourceUri">The source of the relationships.</param>

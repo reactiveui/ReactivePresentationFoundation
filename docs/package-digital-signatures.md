@@ -2,8 +2,9 @@
 
 `PackageDigitalSignatureManager` and `PackageDigitalSignature` of `System.IO.Packaging` sign and verify package parts and
 relationships with the XML signature envelope of ECMA-376 Part 2 ("Digital Signatures"). The signature code is managed and
-does not use `SignedXml`, its transforms or its algorithm registry, so signing and verifying work without reflection and
-without dynamic code, as in a Native AOT application.
+does not use `SignedXml`, `SignedInfo`, `Signature.LoadXml`, their transforms or their algorithm registry, so signing,
+countersigning and verifying work without reflection and without dynamic code, as in a Native AOT application
+(`PackageSignatureWithoutReflectionTests` runs the round trip with `RPF.ReflectionFallbackEnabled` off).
 
 ## What the managed code does
 
@@ -11,6 +12,11 @@ without dynamic code, as in a Native AOT application.
   comments) over a document or an element subtree. A subtree carries the namespace declarations and `xml:*` attributes it
   inherits. The walk is iterative, so deep nesting cannot overflow the stack. Documents are read with entity expansion limited
   and external entities not resolved.
+- `SignatureEnvelope` builds and reads the `ds:Signature` element (`SignedInfo`, `Reference`, `SignatureValue`, `KeyInfo`,
+  `Object`) with `System.Xml` only. The XML document is the source of truth, and `SignatureEnvelope.Load` applies the checks of
+  `Signature.LoadXml` (required children, 100 references and 10 transforms at most, base64 values, one `SignatureMethod`);
+  a test compares the two loaders on about 55 mutated signatures. The XML it creates has the same text as `Signature.GetXml()`
+  for the same content, so the wire format is unchanged.
 - `SignatureXmlCodec` digests every `Reference` of `SignedInfo`, canonicalizes `SignedInfo` and signs or verifies it.
   References select an element by `#id` (comments dropped before the transform, as XMLDSIG requires for bare names), by
   `#xpointer(id('id'))` (comments kept) or `#xpointer(/)`. A reference that covers another reference is digested after it;
@@ -22,9 +28,17 @@ without dynamic code, as in a Native AOT application.
   (fixed-field `r||s` signatures; WPF with `SignedXml` cannot sign with ECDSA keys). Signing picks ECDSA when the certificate
   has an ECDSA key and no RSA or DSA key.
 - `SignatureRelationshipTransform` and `SignatureManifest` write and read the OPC relationship transform and manifest.
-- The `Signature`, `SignedInfo`, `Reference` and `DataObject` classes of `System.Security.Cryptography.Xml` still carry the
-  data, because the WPF public API exposes them (`PackageDigitalSignature.Signature`, `Sign(..., DataObject, Reference)`).
-  RPF only reads and writes their properties and XML; it never calls `SignedXml`.
+- `Reference` and `DataObject` of `System.Security.Cryptography.Xml` appear only as the arguments of
+  `Sign(..., DataObject, Reference)`; RPF reads their properties and `GetXml()` output and gives each `Reference` its
+  `DigestValue` after signing, as `SignedXml` does.
+- `PackageDigitalSignature.Signature` is typed `System.Security.Cryptography.Xml.Signature` in WPF, and that type can only be
+  filled by `new SignedInfo()` and `Signature.LoadXml`, which are not trim or Native AOT compatible. The getter therefore
+  carries `RequiresUnreferencedCode` and `RequiresDynamicCode`. It returns a `Signature` that is loaded from the stored XML
+  once; later changes to it are read back by `Verify`, `Signer`, `SignatureValue` and `SigningTime`, and assigning it
+  writes it to the signature part. The setter and the rest of RPF never call the loader. `XpsDigitalSignature.Id` reads the
+  `Id` attribute from the signature part instead of the getter.
+- A reference `#xpointer(/)` is verified, but it cannot be signed: it covers the whole document, including the digest being
+  written, so signing it is rejected as a reference that covers itself.
 
 ## Security checks
 
