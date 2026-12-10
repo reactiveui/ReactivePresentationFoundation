@@ -2,6 +2,8 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using Microsoft.CodeAnalysis.CSharp;
+
 namespace RPF.Xaml.Compiler;
 
 /// <summary>Resolves presentation and CLR namespace type names.</summary>
@@ -236,13 +238,12 @@ internal static class XamlTypes
     {
         if (ns.StartsWith(ClrPrefix, StringComparison.Ordinal))
         {
-            var clr = ns[ClrPrefix.Length..].Split(';')[0];
-            return $"global::{clr}.{name}";
+            return ResolveClrNamespace(ns, name);
         }
 
         if (ns == "http://schemas.microsoft.com/winfx/2006/xaml")
         {
-            return $"global::System.{name}";
+            return CreateTypeName("System", name, ns);
         }
 
         if (ns != PresentationNamespace)
@@ -252,6 +253,115 @@ internal static class XamlTypes
 
         return KnownFrameworkType(name) ?? throw new InvalidDataException($"Unsupported element '{name}'.");
     }
+
+    /// <summary>Parses a CLR namespace URI and constructs its validated C# type name.</summary>
+    /// <param name="ns">The CLR namespace URI.</param>
+    /// <param name="name">The local type name.</param>
+    /// <returns>The qualified C# type.</returns>
+    private static string ResolveClrNamespace(string ns, string name)
+    {
+        var mapping = ns.AsSpan(ClrPrefix.Length);
+        var separator = mapping.IndexOf(';');
+        var clrNamespace = separator < 0 ? mapping : mapping[..separator];
+        if (separator >= 0 && !IsAssemblyClause(mapping[(separator + 1)..]))
+        {
+            throw InvalidTypeMapping(ns);
+        }
+
+        return CreateTypeName(clrNamespace, name, ns);
+    }
+
+    /// <summary>Constructs a generated C# type from validated namespace and local-name identifiers.</summary>
+    /// <param name="clrNamespace">The dot-separated CLR namespace.</param>
+    /// <param name="name">The local type name.</param>
+    /// <param name="source">The source namespace URI used in diagnostics.</param>
+    /// <returns>The qualified C# type.</returns>
+    private static string CreateTypeName(ReadOnlySpan<char> clrNamespace, string name, string source)
+    {
+        var result = new StringBuilder(clrNamespace.Length + name.Length + "global::.".Length);
+        _ = result.Append("global::");
+        AppendQualifiedIdentifier(result, clrNamespace, source);
+        _ = result.Append('.');
+        AppendIdentifier(result, name.AsSpan(), source);
+        return result.ToString();
+    }
+
+    /// <summary>Checks the optional assembly clause without interpreting it as generated source.</summary>
+    /// <param name="clause">The text after the CLR namespace separator.</param>
+    /// <returns>Whether the clause has the supported XAML form.</returns>
+    private static bool IsAssemblyClause(ReadOnlySpan<char> clause)
+    {
+        const string AssemblyPrefix = "assembly=";
+        if (!clause.StartsWith(AssemblyPrefix, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        foreach (var character in clause[AssemblyPrefix.Length..])
+        {
+            if (character == ';' || char.IsControl(character))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Appends a dot-separated CLR namespace after validating each C# identifier.</summary>
+    /// <param name="result">The generated type name.</param>
+    /// <param name="value">The CLR namespace.</param>
+    /// <param name="source">The original namespace URI used in diagnostics.</param>
+    private static void AppendQualifiedIdentifier(StringBuilder result, ReadOnlySpan<char> value, string source)
+    {
+        while (true)
+        {
+            var separator = value.IndexOf('.');
+            AppendIdentifier(result, separator < 0 ? value : value[..separator], source);
+            if (separator < 0)
+            {
+                return;
+            }
+
+            _ = result.Append('.');
+            value = value[(separator + 1)..];
+        }
+    }
+
+    /// <summary>Appends one validated C# identifier, escaping keywords without changing their CLR names.</summary>
+    /// <param name="result">The generated type name.</param>
+    /// <param name="value">The identifier.</param>
+    /// <param name="source">The original namespace URI used in diagnostics.</param>
+    private static void AppendIdentifier(StringBuilder result, ReadOnlySpan<char> value, string source)
+    {
+        if (value.IsEmpty || !SyntaxFacts.IsIdentifierStartCharacter(value[0]))
+        {
+            throw InvalidTypeMapping(source);
+        }
+
+        foreach (var character in value[1..])
+        {
+            if (!SyntaxFacts.IsIdentifierPartCharacter(character))
+            {
+                throw InvalidTypeMapping(source);
+            }
+        }
+
+        var identifier = value.ToString();
+        if (SyntaxFacts.GetKeywordKind(identifier) != SyntaxKind.None ||
+            SyntaxFacts.GetContextualKeywordKind(identifier) != SyntaxKind.None)
+        {
+            _ = result.Append('@');
+        }
+
+        _ = result.Append(identifier);
+    }
+
+    /// <summary>Creates the diagnostic for a namespace mapping that cannot safely become generated source.</summary>
+    /// <param name="source">The invalid namespace URI.</param>
+    /// <returns>The compiler failure.</returns>
+    private static InvalidDataException InvalidTypeMapping(string source) =>
+        new($"Namespace URI '{source}' cannot form a valid generated C# type.");
 
     /// <summary>Checks supported presentation controls.</summary>
     /// <param name="name">The control type name.</param>
