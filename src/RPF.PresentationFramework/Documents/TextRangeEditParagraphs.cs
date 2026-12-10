@@ -47,7 +47,7 @@ internal static class TextRangeEditParagraphs
         FlowDocument.DocumentSegment? following = null;
         foreach (var segment in segments)
         {
-            if (!segment.IsParagraphBreak && segment.Start < offset && offset <= segment.Start + segment.Text.Length)
+            if (!segment.IsParagraphBreak && segment.Element is not BlockUIContainer && segment.Start < offset && offset <= segment.Start + segment.Text.Length)
             {
                 return ContainingTarget(segment, offset);
             }
@@ -59,7 +59,7 @@ internal static class TextRangeEditParagraphs
             }
         }
 
-        return following is null ? null : FollowingTarget(following);
+        return following is null ? TrailingTarget(segments) : FollowingTarget(following);
     }
 
     /// <summary>Removes a part of the text of one segment.</summary>
@@ -68,6 +68,16 @@ internal static class TextRangeEditParagraphs
     /// <param name="to">The index after the last removed character in the segment.</param>
     private static void DeleteSegmentText(FlowDocument.DocumentSegment segment, int from, int to)
     {
+        if (segment.Element is BlockUIContainer container)
+        {
+            if (from == 0 && to == segment.Text.Length)
+            {
+                _ = TextEditorLists.BlocksOf(container.Parent)?.Remove(container);
+            }
+
+            return;
+        }
+
         if (segment.Element is Run run)
         {
             run.ReplaceTextRange(from, to - from, string.Empty);
@@ -187,6 +197,11 @@ internal static class TextRangeEditParagraphs
     /// <returns>The paragraph, the run and the index in the run.</returns>
     private static (Paragraph Paragraph, Run Run, int Index) FollowingTarget(FlowDocument.DocumentSegment segment)
     {
+        if (segment.Element is BlockUIContainer container)
+        {
+            return NewParagraphTarget(container, false);
+        }
+
         if (segment.IsParagraphBreak)
         {
             if (segment.Paragraph.Inlines.LastInline is Run last)
@@ -207,6 +222,34 @@ internal static class TextRangeEditParagraphs
         var created = new Run();
         InsertNear(segment.Element, created, false);
         return (segment.Paragraph, created, 0);
+    }
+
+    /// <summary>Takes the insertion target of an offset after the last segment of the document, which is a new paragraph when that segment is a block container.</summary>
+    /// <param name="segments">The segments of the document.</param>
+    /// <returns>The paragraph, the run and the index in the run, or null when the document has no place for text there.</returns>
+    private static (Paragraph Paragraph, Run Run, int Index)? TrailingTarget(List<FlowDocument.DocumentSegment> segments) =>
+        segments.Count > 0 && segments[^1].Element is BlockUIContainer container ? NewParagraphTarget(container, true) : null;
+
+    /// <summary>Creates a paragraph with an empty run next to a block container, because a container takes no text.</summary>
+    /// <param name="container">The block container.</param>
+    /// <param name="after">Whether the paragraph follows the container, otherwise it precedes it.</param>
+    /// <returns>The paragraph, the run and the index in the run.</returns>
+    private static (Paragraph Paragraph, Run Run, int Index) NewParagraphTarget(BlockUIContainer container, bool after)
+    {
+        var paragraph = new Paragraph();
+        var run = new Run();
+        paragraph.Inlines.Add(run);
+        var blocks = TextEditorLists.BlocksOf(container.Parent);
+        if (after)
+        {
+            blocks?.InsertAfter(container, paragraph);
+        }
+        else
+        {
+            blocks?.InsertBefore(container, paragraph);
+        }
+
+        return (paragraph, run, 0);
     }
 
     /// <summary>Puts a run next to an inline, in the paragraph or span that holds it.</summary>

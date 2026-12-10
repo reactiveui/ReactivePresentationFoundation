@@ -88,6 +88,13 @@ public partial class FlowDocument
     /// <param name="offset">The offset of the next segment.</param>
     private static void AppendContainerBlocks(Block block, List<DocumentSegment> segments, ref int offset)
     {
+        if (block is BlockUIContainer container)
+        {
+            segments.Add(new(container, container.SegmentParagraph, offset, EmbeddedObjectText, false));
+            offset += EmbeddedObjectText.Length;
+            return;
+        }
+
         if (block is not Table table)
         {
             return;

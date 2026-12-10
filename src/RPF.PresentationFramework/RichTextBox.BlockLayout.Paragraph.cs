@@ -33,10 +33,10 @@ public partial class RichTextBox
         }
 
         /// <summary>Checks whether a paragraph is another paragraph or lies in a floater or figure anchored in it.</summary>
-        /// <param name="candidate">The paragraph to check.</param>
+        /// <param name="candidate">The paragraph or block container to check.</param>
         /// <param name="owner">The other paragraph.</param>
         /// <returns>Whether the candidate belongs to the text of the owner.</returns>
-        private static bool IsPartOf(Paragraph candidate, Paragraph owner)
+        private static bool IsPartOf(TextElement candidate, Paragraph owner)
         {
             if (ReferenceEquals(candidate, owner))
             {
@@ -114,7 +114,7 @@ public partial class RichTextBox
         private int FindParagraphEnd(Paragraph paragraph)
         {
             var to = _segmentIndex;
-            while (to < _segments.Count && IsPartOf(_segments[to].Paragraph, paragraph))
+            while (to < _segments.Count && IsPartOf(_segments[to].Element as BlockUIContainer ?? (TextElement)_segments[to].Paragraph, paragraph))
             {
                 to++;
             }

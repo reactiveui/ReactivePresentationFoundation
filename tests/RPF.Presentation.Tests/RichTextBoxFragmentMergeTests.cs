@@ -33,8 +33,8 @@ public sealed class RichTextBoxFragmentMergeTests
     /// <summary>The offset after the first character of the first paragraph of the box with a container.</summary>
     private const int AfterFirstLetter = 1;
 
-    /// <summary>The offset after the first character of the paragraph that follows the container, whose text starts at offset 4.</summary>
-    private const int AfterThirdLetter = 5;
+    /// <summary>The offset after the first character of the paragraph that follows the container, whose text starts at offset 5, after the embedded object position of the container.</summary>
+    private const int AfterThirdLetter = 6;
 
     /// <summary>The number of blocks after a table is pasted between the halves of a paragraph.</summary>
     private const int BlocksAfterTablePaste = 3;
@@ -159,6 +159,86 @@ public sealed class RichTextBoxFragmentMergeTests
         await Assert.That(Data(DataFormats.Html)).Contains("b");
         await Assert.That(Data(DataFormats.Xaml)).Contains("<Paragraph");
         await Assert.That(Data(DataFormats.Rtf)).Contains("rtf1");
+    }
+
+    /// <summary>A floater in the copied text pastes as a floater with its content, and not as plain paragraphs.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task AFloaterPastesAsAFloater()
+    {
+        var source = CreateTextBox("ab");
+        var floater = new Floater();
+        floater.Blocks.Add(new Paragraph(new Run("fl")));
+        ((Paragraph)source.Document.Blocks[0]).Inlines.Add(floater);
+        source.Selection.Select(source.Document.ContentStart, source.Document.ContentEnd);
+        source.Copy();
+        await Assert.That(Data(DataFormats.Xaml)).Contains("<Floater");
+        var target = CreateTextBox(Hello + World);
+
+        PasteAt(target, AfterHello);
+
+        await Assert.That(CountInlines<Floater>(target.Document)).IsEqualTo(1);
+        await Assert.That(new TextRange(target.Document.ContentStart, target.Document.ContentEnd).Text).Contains("fl");
+    }
+
+    /// <summary>A line break in the copied text pastes as a line break in the middle of a paragraph.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ALineBreakPastesAsALineBreak()
+    {
+        var source = CreateTextBox("ab");
+        var paragraph = (Paragraph)source.Document.Blocks[0];
+        paragraph.Inlines.Add(new LineBreak());
+        paragraph.Inlines.Add(new Run("cd"));
+        source.Selection.Select(source.Document.ContentStart, source.Document.ContentEnd);
+        source.Copy();
+        var target = CreateTextBox(Hello + World);
+
+        PasteAt(target, AfterHello);
+
+        await Assert.That(CountInlines<LineBreak>(target.Document)).IsEqualTo(1);
+    }
+
+    /// <summary>Editing text in front of a floater keeps the floater with its content.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EditingInFrontOfAFloaterKeepsTheFloater()
+    {
+        var box = CreateTextBox("ab");
+        var floater = new Floater();
+        floater.Blocks.Add(new Paragraph(new Run("fl")));
+        ((Paragraph)box.Document.Blocks[0]).Inlines.Add(floater);
+        ((Paragraph)box.Document.Blocks[0]).Inlines.Add(new Run("cd"));
+
+        new TextRange(DocumentTextPositions.AtTextOffset(box.Document, 0), DocumentTextPositions.AtTextOffset(box.Document, 1)).Text = "XY";
+
+        await Assert.That(CountInlines<Floater>(box.Document)).IsEqualTo(1);
+        await Assert.That(floater.Blocks.Count).IsEqualTo(1);
+        await Assert.That(new TextRange(box.Document.ContentStart, box.Document.ContentEnd).Text).Contains("XYb");
+    }
+
+    /// <summary>Counts the inlines of a type in the paragraphs of the top level of a document.</summary>
+    /// <typeparam name="T">The type of inline.</typeparam>
+    /// <param name="document">The document.</param>
+    /// <returns>The number of inlines.</returns>
+    private static int CountInlines<T>(FlowDocument document)
+        where T : Inline
+    {
+        var count = 0;
+        foreach (var block in document.Blocks)
+        {
+            if (block is not Paragraph paragraph)
+            {
+                continue;
+            }
+
+            foreach (var inline in paragraph.Inlines)
+            {
+                count += inline is T ? 1 : 0;
+            }
+        }
+
+        return count;
     }
 
     /// <summary>Creates a bitmap that an image of a container shows.</summary>

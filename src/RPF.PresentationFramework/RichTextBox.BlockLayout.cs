@@ -309,7 +309,33 @@ public partial class RichTextBox
             _extentWidth = Math.Max(_extentWidth, left + inset + size.Width);
             box.TextStart = NextOffset();
             box.TextEnd = box.TextStart;
+            AddEmbeddedPosition(container, box, new(left + box.Border.Left + box.Padding.Left, top + box.Border.Top + box.Padding.Top, size.Width, size.Height));
             parent.Children.Add(box);
+        }
+
+        /// <summary>Takes the segment of the embedded object position of a block container and adds the glyph that gives the position its place.</summary>
+        /// <param name="container">The block container.</param>
+        /// <param name="box">The box of the container.</param>
+        /// <param name="area">The area of the element.</param>
+        private void AddEmbeddedPosition(BlockUIContainer container, FlowBlockBox box, Rect area)
+        {
+            if (_segmentIndex >= _segments.Count || !ReferenceEquals(_segments[_segmentIndex].Element, container))
+            {
+                return;
+            }
+
+            var segment = _segments[_segmentIndex];
+            _segmentIndex++;
+            box.TextEnd = segment.Start + segment.Text.Length;
+            _glyphs.Add(new(segment.Start, segment.Text.Length, GlyphTextKind.Text, area.X, area.Y, area.Width, area.Height, container, _lineOrdinal, false));
+            box.FirstLine = _lineOrdinal;
+            box.LineCount = 1;
+            _lineOrdinal++;
+            if (_segmentIndex == _segments.Count)
+            {
+                _end = new(area.Right, area.Y);
+                _endHeight = area.Height;
+            }
         }
     }
 }

@@ -264,9 +264,9 @@ internal static partial class RichRtfCodec
     /// <returns>True when the inline is one of these.</returns>
     private static bool WriteObject(StringBuilder output, Inline inline, WriterContext context)
     {
-        if (inline is Figure figure)
+        if (inline is AnchoredBlock anchored)
         {
-            WriteFigure(output, figure, context);
+            WriteFigure(output, anchored, context);
         }
         else if (inline is InlineUIContainer { Child: Image { Source: BitmapSource bitmap } image })
         {
@@ -281,11 +281,11 @@ internal static partial class RichRtfCodec
         return true;
     }
 
-    /// <summary>Writes the paragraphs of a figure as inline text, with a line break between them, as RTF has no anchored blocks.</summary>
+    /// <summary>Writes the paragraphs of a floater or figure as inline text, with a line break between them, as RTF has no anchored blocks.</summary>
     /// <param name="output">The RTF output buffer.</param>
-    /// <param name="figure">The figure.</param>
+    /// <param name="figure">The floater or figure.</param>
     /// <param name="context">The writer state.</param>
-    private static void WriteFigure(StringBuilder output, Figure figure, WriterContext context)
+    private static void WriteFigure(StringBuilder output, AnchoredBlock figure, WriterContext context)
     {
         var first = true;
         foreach (var block in figure.Blocks)

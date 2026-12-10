@@ -572,6 +572,7 @@ internal static partial class RichXamlCodec
             nameof(Hyperlink) => new Hyperlink(),
             nameof(InlineUIContainer) => ReadImage(node, imageReader),
             nameof(Figure) => new Figure(),
+            nameof(Floater) => new Floater(),
             _ => throw new NotSupportedException($"XAML inline '{node.Name.LocalName}' is not supported."),
         };
 
@@ -601,7 +602,7 @@ internal static partial class RichXamlCodec
         return inline;
     }
 
-    /// <summary>Reads the content of a span, which is inlines, or of a figure, which is blocks.</summary>
+    /// <summary>Reads the content of a span, which is inlines, or of a floater or figure, which is blocks.</summary>
     /// <param name = "node">The XML element.</param>
     /// <param name = "inline">The inline that receives the content.</param>
     /// <param name = "imageReader">The image reader.</param>
@@ -612,11 +613,11 @@ internal static partial class RichXamlCodec
         {
             ReadInlines(node, span.Inlines, imageReader, depth + 1);
         }
-        else if (inline is Figure figure)
+        else if (inline is AnchoredBlock anchored)
         {
             foreach (var child in node.Elements())
             {
-                figure.Blocks.Add(ReadBlock(child, imageReader, depth + 1));
+                anchored.Blocks.Add(ReadBlock(child, imageReader, depth + 1));
             }
         }
     }
@@ -823,6 +824,7 @@ internal static partial class RichXamlCodec
             Span => nameof(Span),
             InlineUIContainer => nameof(InlineUIContainer),
             Figure => nameof(Figure),
+            Floater => nameof(Floater),
             _ => throw new NotSupportedException("This document element cannot be serialized."),
         };
         var node = CreateNode(element, name, preserveTextElements);

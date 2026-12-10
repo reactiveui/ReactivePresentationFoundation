@@ -182,8 +182,7 @@ internal sealed class TextSymbolSnapshot
 
                 _ = result.Append(symbol.Character);
             }
-            else if (symbol.Context == TextPointerContext.EmbeddedElement ||
-                (symbol.Context == TextPointerContext.ElementEnd && symbol.Target is InlineUIContainer { Child: null }))
+            else if (IsObjectPosition(symbol))
             {
                 _ = result.Append('\uFFFC');
             }
@@ -366,7 +365,7 @@ internal sealed class TextSymbolSnapshot
             return IsRunCaretBoundary(_texts[run], local);
         }
 
-        if (_parents[offset] is LineBreak or InlineUIContainer)
+        if (_parents[offset] is LineBreak or InlineUIContainer or BlockUIContainer)
         {
             return false;
         }
@@ -455,6 +454,22 @@ internal sealed class TextSymbolSnapshot
         (previous == '\r' && current == '\n') ||
         (char.GetUnicodeCategory(previous) is not (UnicodeCategory.Control or UnicodeCategory.Format or UnicodeCategory.OtherNotAssigned) &&
          char.GetUnicodeCategory(current) is UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark or UnicodeCategory.EnclosingMark);
+
+    /// <summary>Gets the element that an inline or block container shows.</summary>
+    /// <param name="element">The element.</param>
+    /// <returns>The embedded child, or null when the element is no container or holds no child.</returns>
+    private static UIElement? GetEmbeddedChild(TextElement element) => element switch
+    {
+        InlineUIContainer inline => inline.Child,
+        BlockUIContainer block => block.Child,
+        _ => null,
+    };
+
+    /// <summary>Checks whether a symbol is the embedded object position of a container: the object itself, or the end of a container that holds none.</summary>
+    /// <param name="symbol">The symbol.</param>
+    /// <returns>Whether the symbol projects to the object replacement character.</returns>
+    private static bool IsObjectPosition(in Symbol symbol) => symbol.Context == TextPointerContext.EmbeddedElement ||
+        (symbol.Context == TextPointerContext.ElementEnd && symbol.Target is InlineUIContainer { Child: null } or BlockUIContainer { Child: null });
 
     /// <summary>Tests formatting legality independently of caret unit boundaries.</summary>
     /// <param name="offset">The boundary.</param>
@@ -771,7 +786,7 @@ internal sealed class TextSymbolSnapshot
         var contentStart = SymbolCount;
         AppendContent(element);
         var contentEnd = SymbolCount;
-        var projected = element is InlineUIContainer { Child: null } ? 1 : 0;
+        var projected = element is (InlineUIContainer { Child: null } or BlockUIContainer { Child: null }) ? 1 : 0;
         if (element is Paragraph or LineBreak)
         {
             projected = NewlineLength;
@@ -808,7 +823,7 @@ internal sealed class TextSymbolSnapshot
             return;
         }
 
-        if (element is InlineUIContainer { Child: { } child })
+        if (GetEmbeddedChild(element) is { } child)
         {
             AppendSymbol(new(child, TextPointerContext.EmbeddedElement), element, 1);
             return;
