@@ -184,7 +184,7 @@ internal static partial class RichHtmlCodec
         nameof(Underline) => "u",
         nameof(Hyperlink) => AnchorTag,
         nameof(LineBreak) => "br",
-        nameof(Figure) => "figure",
+        nameof(Figure) or nameof(Floater) => "figure",
         _ => throw new NotSupportedException("Unsupported HTML document element."),
     };
 

@@ -232,6 +232,12 @@ internal static partial class TextEditorLists
         var start = 0;
         foreach (var segment in document.GetSegments())
         {
+            if (segment.Element is BlockUIContainer)
+            {
+                start = segment.Start + segment.Text.Length;
+                continue;
+            }
+
             if (!segment.IsParagraphBreak)
             {
                 continue;

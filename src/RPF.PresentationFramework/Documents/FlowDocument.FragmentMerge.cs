@@ -33,6 +33,12 @@ public partial class FlowDocument
                 return false;
             }
 
+            if (segment.Element is BlockUIContainer)
+            {
+                begin = -1;
+                continue;
+            }
+
             if (begin < 0)
             {
                 begin = segment.Start;

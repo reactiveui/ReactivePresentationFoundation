@@ -196,7 +196,7 @@ public sealed class FlowBlockLayoutTests
         var document = Document(TextParagraph("ab"), new BlockUIContainer(new SizedChild(new(ChildWidth, ChildHeight))), TextParagraph("cd"));
         var editor = Create(document);
 
-        await Assert.That(editor.GetCharacterRect(PairLength).Y).IsEqualTo(Inset + LineHeight + ChildHeight);
+        await Assert.That(editor.GetCharacterRect(PairLength + 1).Y).IsEqualTo(Inset + LineHeight + ChildHeight);
     }
 
     /// <summary>The element of a block container is measured at the width of the block less its margin.</summary>

@@ -20,6 +20,9 @@ public sealed class FlowAnchoredElementTests
     /// <summary>The width of the floaters and figures.</summary>
     private const double BlockWidth = 40;
 
+    /// <summary>The offset of the first character of the paragraph that holds the floater, after the embedded object position of the container.</summary>
+    private const int AfterEmbeddedPosition = 1;
+
     /// <summary>The width of the pages of the tests: room for one column of twenty characters.</summary>
     private const double PageWidth = 200;
 
@@ -52,7 +55,7 @@ public sealed class FlowAnchoredElementTests
         await Assert.That(VisualTreeHelper.GetParent(element)).IsNotNull();
         await Assert.That(element.RenderSize).IsEqualTo(ElementSize);
         var origin = element.TransformToAncestor(editor)!.Transform(default);
-        var text = editor.GetCharacterRect(0);
+        var text = editor.GetCharacterRect(AfterEmbeddedPosition);
         await Assert.That(origin.X + BlockWidth).IsEqualTo(text.X);
         await Assert.That(origin.Y).IsEqualTo(text.Y);
     }
@@ -68,7 +71,7 @@ public sealed class FlowAnchoredElementTests
         await Assert.That(VisualTreeHelper.GetParent(element)).IsNotNull();
         await Assert.That(element.RenderSize).IsEqualTo(ElementSize);
         var origin = element.TransformToAncestor(editor)!.Transform(default);
-        var text = editor.GetCharacterRect(0);
+        var text = editor.GetCharacterRect(AfterEmbeddedPosition);
         await Assert.That(origin.X + BlockWidth).IsEqualTo(text.X);
         await Assert.That(origin.Y).IsEqualTo(text.Y);
     }
@@ -173,7 +176,7 @@ public sealed class FlowAnchoredElementTests
         await Assert.That(ancestor).IsEqualTo(host);
         await Assert.That(element.RenderSize).IsEqualTo(ElementSize);
         var origin = element.TransformToAncestor(host)!.Transform(default);
-        var text = host.GetCharacterRect(0);
+        var text = host.GetCharacterRect(AfterEmbeddedPosition);
         await Assert.That(origin.X + BlockWidth).IsEqualTo(text.X);
         await Assert.That(origin.Y).IsEqualTo(text.Y);
     }

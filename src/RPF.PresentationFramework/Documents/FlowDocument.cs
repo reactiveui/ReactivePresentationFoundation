@@ -15,6 +15,9 @@ public partial class FlowDocument : TextElement
     /// <summary>Defines the paragraph separator.</summary>
     private const string ParagraphSeparator = "\r\n";
 
+    /// <summary>The text of one embedded object position: an inline or block container that holds an element.</summary>
+    private const string EmbeddedObjectText = "\uFFFC";
+
     /// <summary>Defines the preceding segment offset.</summary>
     private const int PreviousSegmentOffset = 2;
 
@@ -860,8 +863,14 @@ public partial class FlowDocument : TextElement
     /// <param name="retainEmbedded">Whether edits retain existing embedded-object identity.</param>
     private static void AddFragments(List<DocumentSegment> segments, int start, int end, List<DocumentFragment> fragments, bool retainEmbedded = false)
     {
-        foreach (var segment in segments)
+        for (var index = 0; index < segments.Count; index++)
         {
+            var segment = segments[index];
+            if (segment.Element is AnchoredBlock anchored && TryAddAnchored(segments, ref index, anchored, start, end, fragments))
+            {
+                continue;
+            }
+
             var from = Math.Max(start, segment.Start);
             var to = Math.Min(end, segment.Start + segment.Text.Length);
             if (from < to)
@@ -883,6 +892,20 @@ public partial class FlowDocument : TextElement
         }
     }
 
+    /// <summary>Turns a block container into the inline container that stands for its embedded object position in a flat copy.</summary>
+    /// <param name="block">The block container.</param>
+    /// <param name="retainEmbedded">Whether the new container keeps the element of the block.</param>
+    /// <returns>The inline container, which holds the element or an independent copy of it.</returns>
+    private static InlineUIContainer FlattenBlockContainer(BlockUIContainer block, bool retainEmbedded)
+    {
+        if (block.Child is not { } child)
+        {
+            return new();
+        }
+
+        return retainEmbedded ? new(child) : new(EmbeddedElementPayload.Capture(child).CreateElement());
+    }
+
     /// <summary>Retains live embedded ownership during edits or copies independent fragment content.</summary>
     /// <param name="element">The selected text element.</param>
     /// <param name="text">The selected text.</param>
@@ -890,6 +913,11 @@ public partial class FlowDocument : TextElement
     /// <returns>The retained or independently copied fragment element.</returns>
     private static TextElement SnapshotFragmentElement(TextElement element, string text, bool retainEmbedded)
     {
+        if (element is BlockUIContainer block)
+        {
+            return FlattenBlockContainer(block, retainEmbedded);
+        }
+
         if (retainEmbedded && element is InlineUIContainer)
         {
             return element;
@@ -968,6 +996,12 @@ public partial class FlowDocument : TextElement
                 fragment.EmbeddedFormatting?.CopyFormattingTo(container);
                 DetachEmbeddedInline(container);
                 paragraph.Inlines.Add(WrapFragmentLink(fragment, container));
+                continue;
+            }
+
+            if (fragment.Element is AnchoredBlock anchoredBlock)
+            {
+                paragraph.Inlines.Add(anchoredBlock);
                 continue;
             }
 
