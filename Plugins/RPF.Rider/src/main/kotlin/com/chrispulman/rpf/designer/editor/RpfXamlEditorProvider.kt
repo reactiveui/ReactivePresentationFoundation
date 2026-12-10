@@ -1,6 +1,7 @@
 package com.chrispulman.rpf.designer.editor
 
 import com.chrispulman.rpf.designer.settings.RpfDesignerSettings
+import com.intellij.ide.impl.TrustedProjects
 import com.intellij.openapi.fileEditor.FileEditor
 import com.intellij.openapi.fileEditor.FileEditorPolicy
 import com.intellij.openapi.fileEditor.FileEditorProvider
@@ -14,7 +15,7 @@ import com.intellij.openapi.vfs.VirtualFile
 /** Replaces the default XAML editor with a code + design split for RPF projects. */
 class RpfXamlEditorProvider : FileEditorProvider, DumbAware {
     override fun accept(project: Project, file: VirtualFile): Boolean =
-        file.isValid && file.extension.equals("xaml", ignoreCase = true) &&
+        TrustedProjects.isTrusted(project) && file.isValid && file.extension.equals("xaml", ignoreCase = true) &&
             (RpfDesignerSettings.getInstance().enableForAllXaml || RpfProjectDetector.isRpfFile(file))
 
     override fun createEditor(project: Project, file: VirtualFile): FileEditor {

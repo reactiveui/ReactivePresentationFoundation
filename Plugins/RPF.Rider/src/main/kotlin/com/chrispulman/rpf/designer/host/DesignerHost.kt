@@ -1,6 +1,7 @@
 package com.chrispulman.rpf.designer.host
 
 import com.chrispulman.rpf.designer.settings.RpfDesignerSettings
+import com.intellij.ide.impl.TrustedProjects
 import com.intellij.ide.plugins.PluginManagerCore
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.components.Service
@@ -28,7 +29,7 @@ import javax.imageio.ImageIO
  * is the same pixels the RPF runtime produces on Windows, Linux and macOS.
  */
 @Service(Service.Level.PROJECT)
-class DesignerHost(@Suppress("unused") private val project: Project) : Disposable {
+class DesignerHost(private val project: Project) : Disposable {
     private val log = Logger.getInstance(DesignerHost::class.java)
     private val ids = AtomicInteger()
     private val pending = ConcurrentHashMap<Int, CompletableFuture<RenderResult>>()
@@ -44,10 +45,15 @@ class DesignerHost(@Suppress("unused") private val project: Project) : Disposabl
 
     fun render(request: RenderRequest): CompletableFuture<RenderResult> {
         val id = ids.incrementAndGet()
+        if (!TrustedProjects.isTrusted(project)) {
+            return CompletableFuture.completedFuture(failure(id, UntrustedProjectMessage))
+        }
+
         val future = CompletableFuture<RenderResult>()
         pending[id] = future
         worker.execute {
             try {
+                check(TrustedProjects.isTrusted(project)) { UntrustedProjectMessage }
                 val json = Json.write(
                     mapOf(
                         "id" to id,
@@ -189,5 +195,9 @@ class DesignerHost(@Suppress("unused") private val project: Project) : Disposabl
             process?.destroy()
         }
         worker.shutdownNow()
+    }
+
+    private companion object {
+        const val UntrustedProjectMessage = "Trust this project before using the RPF XAML Designer."
     }
 }
