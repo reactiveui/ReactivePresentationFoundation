@@ -85,6 +85,11 @@ internal static class XpsSourceStreamLoader
     {
         var loader = PresentationRuntime.ComponentLoader as ICompiledRootLoader
             ?? throw new NotSupportedException("Compiled (BAML) document sources need a root loader: set PresentationRuntime.ComponentLoader to the BamlComponentLoader of RPF.Baml.");
+        if (!RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled)
+        {
+            throw CompiledMarkupSupport.ReflectionRequired("Loading a compiled (BAML) document source");
+        }
+
         try
         {
             return loader.LoadRoot(stream, source, resourceAssembly);

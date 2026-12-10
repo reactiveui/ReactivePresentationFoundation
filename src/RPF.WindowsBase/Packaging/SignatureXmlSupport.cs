@@ -16,4 +16,12 @@ internal static class SignatureXmlSupport
     /// <returns>The exception to throw.</returns>
     internal static NotSupportedException UnsupportedAlgorithm(string algorithm) =>
         new($"The XML signature algorithm '{algorithm}' is not implemented by RPF, and application-registered algorithms need RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled and dynamic code.");
+
+    /// <summary>Creates the exception that reports an XML signature operation that needs reflection and dynamic code.</summary>
+    /// <param name="operation">The operation that is not available, such as creating a signature.</param>
+    /// <returns>The exception to throw.</returns>
+    internal static NotSupportedException ReflectionRequired(string operation) =>
+        new(
+            $"{operation} needs RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled and dynamic code, " +
+            "because the XML signature classes of System.Security.Cryptography.Xml are not trim or Native AOT compatible.");
 }

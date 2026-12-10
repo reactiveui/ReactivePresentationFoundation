@@ -6,6 +6,7 @@
     <AssemblyName>PresentationFramework</AssemblyName>
     <PackageId>RPF.PresentationFramework</PackageId>
   </PropertyGroup>
+  <Import Project="../../build/NativeAotAnalysis.props" />
   <ItemGroup>
     <PackageReference Include="AngleSharp" />
     <ProjectReference Include="../RPF.PresentationCore/RPF.PresentationCore.csproj" />

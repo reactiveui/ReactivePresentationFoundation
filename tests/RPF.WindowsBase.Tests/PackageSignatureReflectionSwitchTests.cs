@@ -9,7 +9,7 @@ using System.Security.Cryptography.Xml;
 
 namespace RPF.WindowsBase.Tests;
 
-/// <summary>Checks that package signatures work without reflection discovery or dynamic code, as in a Native AOT application.</summary>
+/// <summary>Checks that package signatures need reflection discovery and dynamic code, because the XML signature classes of the framework are not trim or Native AOT compatible.</summary>
 [NotInParallel]
 public sealed class PackageSignatureReflectionSwitchTests
 {
@@ -22,7 +22,7 @@ public sealed class PackageSignatureReflectionSwitchTests
     /// <summary>The part the tests sign.</summary>
     private const string PayloadPath = "/payload";
 
-    /// <summary>With reflection discovery off, a part is signed and the signature verifies, also after reopening the package.</summary>
+    /// <summary>With reflection discovery on, a part is signed and the signature verifies, also after reopening the package.</summary>
     /// <param name="digest">The digest algorithm of the manager.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -30,10 +30,10 @@ public sealed class PackageSignatureReflectionSwitchTests
     [Arguments(SignatureAlgorithms.Sha256)]
     [Arguments(SignatureAlgorithms.Sha384)]
     [Arguments(SignatureAlgorithms.Sha512)]
-    public async Task SigningAndVerifyingWorkWhenReflectionIsOff(string digest)
+    public async Task SigningAndVerifyingWorkWhenReflectionIsOn(string digest)
     {
         var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        AppContext.SetSwitch(ReflectionSwitch, true);
         try
         {
             using var rsa = RSA.Create(RsaKeySize);
@@ -58,13 +58,13 @@ public sealed class PackageSignatureReflectionSwitchTests
         }
     }
 
-    /// <summary>With reflection discovery off, relationship selections and custom objects with XPointer references are signed and verified.</summary>
+    /// <summary>With reflection discovery on, relationship selections and custom objects with XPointer references are signed and verified.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task RelationshipsAndCustomObjectsWorkWhenReflectionIsOff()
+    public async Task RelationshipsAndCustomObjectsWorkWhenReflectionIsOn()
     {
         var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        AppContext.SetSwitch(ReflectionSwitch, true);
         try
         {
             using var rsa = RSA.Create(RsaKeySize);
@@ -93,13 +93,13 @@ public sealed class PackageSignatureReflectionSwitchTests
         }
     }
 
-    /// <summary>With reflection discovery off, an elliptic-curve key signs and its signature verifies.</summary>
+    /// <summary>With reflection discovery on, an elliptic-curve key signs and its signature verifies.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task EcdsaSigningWorksWhenReflectionIsOff()
+    public async Task EcdsaSigningWorksWhenReflectionIsOn()
     {
         var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        AppContext.SetSwitch(ReflectionSwitch, true);
         try
         {
             using var ecdsa = ECDsa.Create(ECCurve.NamedCurves.nistP256);
@@ -113,6 +113,62 @@ public sealed class PackageSignatureReflectionSwitchTests
             await Assert.That(signature.Signature.SignedInfo!.SignatureMethod).IsEqualTo(SignatureAlgorithms.EcdsaSha256);
             await Assert.That(signature.Verify(certificate)).IsEqualTo(VerifyResult.Success);
             await Assert.That(signature.Verify()).IsEqualTo(VerifyResult.Success);
+        }
+        finally
+        {
+            AppContext.SetSwitch(ReflectionSwitch, previous);
+        }
+    }
+
+    /// <summary>With reflection discovery off, creating a signature is not supported and leaves the package without a signature.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task SigningIsNotSupportedWhenReflectionIsOff()
+    {
+        var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
+        AppContext.SetSwitch(ReflectionSwitch, false);
+        try
+        {
+            using var rsa = RSA.Create(RsaKeySize);
+            using var certificate = CreateCertificate(rsa);
+            await using var stream = new MemoryStream();
+            using var package = Package.Open(stream, FileMode.Create, FileAccess.ReadWrite);
+            var part = CreatePayload(package);
+            var manager = new PackageDigitalSignatureManager(package);
+            await Assert.That(() => manager.Sign([part.Uri], certificate)).Throws<NotSupportedException>();
+            await Assert.That(manager.Signatures.Count).IsEqualTo(0);
+        }
+        finally
+        {
+            AppContext.SetSwitch(ReflectionSwitch, previous);
+        }
+    }
+
+    /// <summary>With reflection discovery off, the XML of an existing signature is not read, and reading it again with discovery on succeeds.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ReadingASignatureIsNotSupportedWhenReflectionIsOff()
+    {
+        var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
+        AppContext.SetSwitch(ReflectionSwitch, true);
+        try
+        {
+            using var rsa = RSA.Create(RsaKeySize);
+            using var certificate = CreateCertificate(rsa);
+            await using var stream = new MemoryStream();
+            using (var package = Package.Open(stream, FileMode.Create, FileAccess.ReadWrite))
+            {
+                var part = CreatePayload(package);
+                _ = new PackageDigitalSignatureManager(package).Sign([part.Uri], certificate);
+            }
+
+            await using var persisted = new MemoryStream(stream.ToArray());
+            using var reopened = Package.Open(persisted, FileMode.Open, FileAccess.Read);
+            var manager = new PackageDigitalSignatureManager(reopened);
+            AppContext.SetSwitch(ReflectionSwitch, false);
+            await Assert.That(() => manager.Signatures[0].Signature).Throws<NotSupportedException>();
+            AppContext.SetSwitch(ReflectionSwitch, true);
+            await Assert.That(manager.Signatures[0].Signature.SignedInfo!.References.Count).IsEqualTo(1);
         }
         finally
         {

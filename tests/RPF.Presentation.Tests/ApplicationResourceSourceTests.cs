@@ -137,6 +137,29 @@ public sealed class ApplicationResourceSourceTests
         await Assert.That(static () => new DocumentReference { Source = Source($"none/{DocumentName}") }.GetDocument(false)).Throws<IOException>();
     }
 
+    /// <summary>With reflection discovery off, compiled content is not loaded and the root loader is not called.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task CompiledResourceNeedsReflectionDiscovery()
+    {
+        const string ReflectionSwitch = "RPF.ReflectionFallbackEnabled";
+        var previous = RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled;
+        AppContext.SetSwitch(ReflectionSwitch, false);
+        try
+        {
+            var loader = new StubRootLoader(new FixedPage { Width = CompiledPageWidth });
+            using var installed = new LoaderScope(loader);
+            var content = new PageContent { Source = Source($"both/{PageName}") };
+
+            await Assert.That(() => content.GetPageRoot(false)).Throws<NotSupportedException>();
+            await Assert.That(loader.Received).IsNull();
+        }
+        finally
+        {
+            AppContext.SetSwitch(ReflectionSwitch, previous);
+        }
+    }
+
     /// <summary>Compiled content cannot be loaded until a root loader is installed.</summary>
     /// <returns>The assertion task.</returns>
     [Test]

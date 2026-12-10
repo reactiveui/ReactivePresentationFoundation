@@ -51,6 +51,11 @@ internal static class SignatureXmlCodec
     /// <returns>The parsed signature.</returns>
     internal static Signature Parse(Stream stream)
     {
+        if (!RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled || !RuntimeFeature.IsDynamicCodeSupported)
+        {
+            throw SignatureXmlSupport.ReflectionRequired("Reading an XML signature");
+        }
+
         var document = new XmlDocument { PreserveWhitespace = true, XmlResolver = null };
         using var reader = XmlReader.Create(stream, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, CloseInput = false });
         document.Load(reader);

@@ -11,6 +11,9 @@ namespace RPF.Presentation.Tests;
 [NotInParallel]
 public sealed class ObjectDataProviderTests
 {
+    /// <summary>The switch controlling reflection discovery.</summary>
+    private const string ReflectionSwitch = "RPF.ReflectionFallbackEnabled";
+
     /// <summary>The name the default constructor of the test source assigns.</summary>
     private const string DefaultName = "default";
 
@@ -158,6 +161,53 @@ public sealed class ObjectDataProviderTests
         initialization.EndInit();
 
         await Assert.That(provider.Data).IsEqualTo(DefaultName);
+    }
+
+    /// <summary>With reflection discovery off, an object instance is published but its type is unknown, so no method is called on it.</summary>
+    /// <returns>A task representing the asynchronous assertions.</returns>
+    [Test]
+    public async Task ObjectInstanceNeedsReflectionDiscoveryToCallMethods()
+    {
+        var previous = RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled;
+        AppContext.SetSwitch(ReflectionSwitch, false);
+        try
+        {
+            var source = new ObjectDataSource();
+            var plain = new ObjectDataProvider { IsInitialLoadEnabled = false, ObjectInstance = source };
+            plain.Refresh();
+            var withMethod = new ObjectDataProvider { IsInitialLoadEnabled = false, ObjectInstance = source, MethodName = nameof(ObjectDataSource.GetName) };
+
+            await Assert.That(plain.Data).IsSameReferenceAs(source);
+            await Assert.That(plain.Error).IsNull();
+            await Assert.That(plain.ObjectType).IsNull();
+            await Assert.That(() => withMethod.Refresh()).Throws<NotSupportedException>();
+            await Assert.That(source.Calls).IsEqualTo(0);
+        }
+        finally
+        {
+            AppContext.SetSwitch(ReflectionSwitch, previous);
+        }
+    }
+
+    /// <summary>With reflection discovery on, an object instance reports its own type as the object type.</summary>
+    /// <returns>A task representing the asynchronous assertions.</returns>
+    [Test]
+    public async Task ObjectInstanceReportsItsTypeWhenReflectionDiscoveryIsOn()
+    {
+        var previous = RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled;
+        AppContext.SetSwitch(ReflectionSwitch, true);
+        try
+        {
+            var provider = new ObjectDataProvider { IsInitialLoadEnabled = false, ObjectInstance = new ObjectDataSource(), MethodName = nameof(ObjectDataSource.GetName) };
+            provider.Refresh();
+
+            await Assert.That(provider.ObjectType).IsEqualTo(typeof(ObjectDataSource));
+            await Assert.That(provider.Data).IsEqualTo(DefaultName);
+        }
+        finally
+        {
+            AppContext.SetSwitch(ReflectionSwitch, previous);
+        }
     }
 
     /// <summary>Serialization is requested only for the members that have values.</summary>

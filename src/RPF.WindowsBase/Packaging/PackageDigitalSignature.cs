@@ -253,6 +253,11 @@ public class PackageDigitalSignature
         IReadOnlyList<DataObject> objects,
         IReadOnlyList<Reference> references)
     {
+        if (!RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled || !System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported)
+        {
+            throw SignatureXmlSupport.ReflectionRequired("Creating an XML signature");
+        }
+
         var entries = new List<SignatureManifest.Entry>();
         foreach (var uri in parts)
         {

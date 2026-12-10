@@ -82,8 +82,13 @@ public sealed partial class RuntimeRegistrationGenerator : IIncrementalGenerator
             FindStaticMemberOwner)
             .Where(static candidate => candidate is not null)
             .Collect();
-        context.RegisterSourceOutput(context.CompilationProvider.Combine(staticOwners), static (output, input) =>
-            GenerateStaticMemberRegistrations(output, input.Left, input.Right));
+        var commandOwners = context.SyntaxProvider.CreateSyntaxProvider(
+            static (node, _) => IsCommandOwnerSyntax(node),
+            FindCommandOwner)
+            .Where(static candidate => candidate is not null)
+            .Collect();
+        context.RegisterSourceOutput(context.CompilationProvider.Combine(staticOwners).Combine(commandOwners), static (output, input) =>
+            GenerateStaticMemberRegistrations(output, input.Left.Left, JoinStaticMemberOwners(input.Left.Right, input.Right)));
         InitializeArrayRegistrations(context);
         InitializeReflectionTypeInputs(context);
         InitializeFactoryTypeRegistrations(context);

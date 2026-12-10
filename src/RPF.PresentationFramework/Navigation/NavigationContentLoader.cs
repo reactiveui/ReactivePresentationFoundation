@@ -153,6 +153,11 @@ internal static class NavigationContentLoader
 
         var loader = PresentationRuntime.ComponentLoader as ICompiledRootLoader
             ?? throw new NotSupportedException("Compiled XAML needs a root loader: set PresentationRuntime.ComponentLoader to RPF.Baml.BamlComponentLoader.");
+        if (!RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled)
+        {
+            throw CompiledMarkupSupport.ReflectionRequired("Navigating to compiled XAML");
+        }
+
         using (stream)
         {
             return loader.LoadRoot(stream, target.Resolved, FindAssembly(target.AssemblyName));
