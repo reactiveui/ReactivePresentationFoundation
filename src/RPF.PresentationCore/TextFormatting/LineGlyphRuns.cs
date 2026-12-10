@@ -37,27 +37,6 @@ internal static class LineGlyphRuns
             null!);
     }
 
-    /// <summary>Determines whether a segment shows one glyph per character, in order, none of them the missing glyph, as Typeface.CheckFastPathNominalGlyphs does.</summary>
-    /// <param name="segment">The segment.</param>
-    /// <returns>Whether every character shows its own glyph.</returns>
-    internal static bool HasNominalGlyphs(LineSegment segment)
-    {
-        if (segment.Shaped is not { Glyphs: { Length: > 0 } glyphs, GlyphClusters: { } clusters } shaped || glyphs.Length != segment.Text.Length || clusters.Length != glyphs.Length)
-        {
-            return false;
-        }
-
-        for (var index = 0; index < glyphs.Length; index++)
-        {
-            if (glyphs[index] == 0)
-            {
-                return false;
-            }
-        }
-
-        return IsIdentity(shaped, clusters);
-    }
-
     /// <summary>Creates the map from characters to glyphs, or null when each character has its own glyph in order.</summary>
     /// <param name="segment">The segment.</param>
     /// <param name="shaped">The shaped clusters.</param>

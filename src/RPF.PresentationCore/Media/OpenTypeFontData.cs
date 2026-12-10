@@ -110,6 +110,9 @@ internal sealed class OpenTypeFontData
     /// <summary>The lazily read exact values of an instance of a variable font.</summary>
     private readonly Lazy<OpenTypeInstanceData?> _instance;
 
+    /// <summary>The lazily read typography availabilities of the layout tables.</summary>
+    private readonly Lazy<TypographyAvailabilities> _typography;
+
     /// <summary>The lazily interpreted version naming record.</summary>
     private readonly Lazy<double> _version;
 
@@ -139,6 +142,7 @@ internal sealed class OpenTypeFontData
         _verticalOrigins = new(CreateVerticalOrigins);
         _instance = new(CreateInstanceData);
         _version = new(ReadVersion);
+        _typography = new(ReadTypography);
     }
 
     /// <summary>Gets the resolved resource identity.</summary>
@@ -196,6 +200,9 @@ internal sealed class OpenTypeFontData
 
     /// <summary>Gets the exact, unrounded values of an instance of a variable font, or null for any other face.</summary>
     internal OpenTypeInstanceData? Instance => _instance.Value;
+
+    /// <summary>Gets the layout features of the face that keep the simple text line from showing it with nominal glyphs.</summary>
+    internal TypographyAvailabilities Typography => _typography.Value;
 
     /// <summary>Gets the version interpreted from supported font naming records.</summary>
     internal double Version => _version.Value;
@@ -380,7 +387,11 @@ internal sealed class OpenTypeFontData
         }
     }
 
-    /// <summary>Interprets the retained face's symbol-font classification.</summary>
+    /// <summary>Reads the typography availabilities of the retained face.</summary>
+    /// <returns>The availabilities.</returns>
+    private TypographyAvailabilities ReadTypography() => OpenTypeLayoutTypography.Read(_bytes, _directoryOffset, Metrics);
+
+    /// <summary>Interprets the retained face symbol-font classification.</summary>
     /// <returns>Whether the face is a symbol font.</returns>
     private bool ReadSymbol() => OpenTypeFontSymbolClassification.IsSymbol(_bytes, _directoryOffset);
 

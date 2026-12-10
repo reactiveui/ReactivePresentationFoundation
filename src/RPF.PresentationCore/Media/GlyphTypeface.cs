@@ -274,6 +274,9 @@ public class GlyphTypeface : ISupportInitialize
     /// <summary>Gets each glyph's distance from the horizontal baseline to its black box bottom, in em units.</summary>
     public IDictionary<ushort, double> DistancesFromHorizontalBaselineToBlackBoxBottom => new GlyphMetricDictionary((ushort)GlyphCount, GetDistanceFromHorizontalBaselineToBlackBoxBottom);
 
+    /// <summary>Gets the layout features of the face that keep the simple text line from showing it with nominal glyphs.</summary>
+    internal TypographyAvailabilities TypographyAvailabilities => Font.Typography;
+
     /// <summary>Gets the initialized font snapshot.</summary>
     private OpenTypeFontData Font
     {
@@ -399,6 +402,11 @@ public class GlyphTypeface : ISupportInitialize
     /// <summary>Reads the baseline and line spacing that describe a whole family when this is its regular face.</summary>
     /// <returns>The family metrics in em units.</returns>
     internal (double Baseline, double LineSpacing) ReadFamilyMetrics() => Font.ReadFamilyMetrics();
+
+    /// <summary>Maps a code point to the glyph of the character map of the face.</summary>
+    /// <param name="codePoint">The code point.</param>
+    /// <returns>The glyph, or zero when the face has none.</returns>
+    internal ushort MapCodePoint(int codePoint) => Font.Metrics.MapCharacter(codePoint);
 
     /// <summary>Maps a base character followed by a variation selector to the glyph the font lists for that sequence.</summary>
     /// <param name="baseCharacter">The Unicode code point of the base character.</param>

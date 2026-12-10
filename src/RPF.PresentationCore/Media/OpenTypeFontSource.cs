@@ -13,7 +13,7 @@ namespace System.Windows.Media;
 /// <remarks>
 /// The caller resolves relative locations and removes font-face index fragments first.
 /// File URIs follow the operating system's filesystem semantics, including Windows UNC access.
-/// HTTP and HTTPS sources are downloaded through the web request helper; FTP is not supported.
+/// HTTP and HTTPS sources are downloaded through the web request helper and FTP sources through the FTP download that serves other FTP resources.
 /// A captured XPS origin is checked again at load time, including for deferred loading.
 /// </remarks>
 internal sealed class OpenTypeFontSource
@@ -64,7 +64,11 @@ internal sealed class OpenTypeFontSource
 
     /// <summary>Gets a value indicating whether the source is a web address that is downloaded.</summary>
     private bool IsWebSource => string.Equals(SourceUri.Scheme, Uri.UriSchemeHttp, StringComparison.OrdinalIgnoreCase)
-        || string.Equals(SourceUri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase);
+        || string.Equals(SourceUri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase)
+        || IsFtpSource;
+
+    /// <summary>Gets a value indicating whether the source is an FTP address that is downloaded.</summary>
+    private bool IsFtpSource => string.Equals(SourceUri.Scheme, Uri.UriSchemeFtp, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Snapshots the remaining readable stream bytes within a strict budget.</summary>
     /// <param name="stream">The caller-owned stream, which remains open.</param>
@@ -219,6 +223,12 @@ internal sealed class OpenTypeFontSource
     /// <returns>The privately owned font bytes.</returns>
     private byte[] ReadWebBytes()
     {
+        if (IsFtpSource)
+        {
+            using var download = MS.Internal.FtpDownload.Open(SourceUri);
+            return ReadBoundedBytes(download, _maximumBytes);
+        }
+
         using var response = WpfWebRequestHelper.CreateRequest(SourceUri).GetResponse();
         using var stream = response.GetResponseStream();
         return ReadBoundedBytes(stream, _maximumBytes);
