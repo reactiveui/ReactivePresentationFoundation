@@ -79,7 +79,15 @@ internal sealed partial class WaylandNativeWindowBackend : INativeTextInputModeB
             return TextInputStatus(window);
         }
 
-        if (!textInput.TryDequeue(window!.SurfaceId, out var received))
+        // The protocol has no state of the input method to read. An input method that answers the enabled state of the surface with a done event is attached, which is
+        // the open state; the conversion and sentence modes stay with the application.
+        if (textInput.TryTakeStateChange(window!.SurfaceId, out var open))
+        {
+            input = NativeTextInputEvent.ModeChanged(open ? 1 : 0, NativeTextInputMode.Unchanged, NativeTextInputMode.Unchanged);
+            return 1;
+        }
+
+        if (!textInput.TryDequeue(window.SurfaceId, out var received))
         {
             return 0;
         }

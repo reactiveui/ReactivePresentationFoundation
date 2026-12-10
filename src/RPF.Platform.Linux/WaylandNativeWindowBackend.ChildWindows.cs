@@ -27,10 +27,10 @@ internal sealed partial class WaylandNativeWindowBackend : INativeChildWindowBac
             return NativeChildAttachResult.NotAWindow;
         }
 
-        // A source window is a subsurface of the window it was created for from the start, so it can only be attached to that window.
+        // A source window is a subsurface from the start. It moves to another window by destroying its wl_subsurface and creating one for the new parent.
         if (SubsurfaceSource(child) is { } source)
         {
-            return ReferenceEquals(source.Parent, window) ? NativeChildAttachResult.Attached : NativeChildAttachResult.NotAWindow;
+            return source.Attach(window) ? NativeChildAttachResult.Attached : NativeChildAttachResult.NotAWindow;
         }
 
         return ChildSurface(child) is { } surface && surface.Attach(window) ? NativeChildAttachResult.Attached : NativeChildAttachResult.NotAWindow;
@@ -39,6 +39,12 @@ internal sealed partial class WaylandNativeWindowBackend : INativeChildWindowBac
     /// <inheritdoc />
     public void DetachChild(ulong handle, nint child)
     {
+        if (SubsurfaceSource(child) is { } source)
+        {
+            source.Detach();
+            return;
+        }
+
         if (ChildSurface(child) is not { } surface)
         {
             return;
@@ -88,19 +94,45 @@ internal sealed partial class WaylandNativeWindowBackend : INativeChildWindowBac
     public void ClearChildClip(ulong handle, nint child) => ChildSurface(child)?.SetClip(null);
 
     /// <inheritdoc />
-    public void SetChildVisible(ulong handle, nint child, bool visible) => ChildSurface(child)?.SetVisible(visible);
+    public void SetChildVisible(ulong handle, nint child, bool visible)
+    {
+        if (SubsurfaceSource(child) is { } source)
+        {
+            source.SetSubsurfaceVisible(visible);
+            return;
+        }
+
+        ChildSurface(child)?.SetVisible(visible);
+    }
 
     /// <inheritdoc />
     public void SetChildEnabled(ulong handle, nint child, bool enabled)
     {
-        // A subsurface takes no input of its own (its input region is empty), so there is nothing to enable or disable.
+        if (SubsurfaceSource(child) is { } source)
+        {
+            source.SetSubsurfaceEnabled(enabled);
+            return;
+        }
+
+        ChildSurface(child)?.SetEnabled(enabled);
     }
 
     /// <inheritdoc />
-    public bool FocusChild(ulong handle, nint child) => false;
+    public bool FocusChild(ulong handle, nint child)
+    {
+        if (!_windows.TryGetValue(handle, out var window))
+        {
+            return false;
+        }
+
+        // Wayland gives the keyboard focus to the toplevel and never to a subsurface, so the focus of a child is kept by its toplevel: it forwards the keys of a child
+        // that has a window of its own, and the keys for a surface that the application draws reach the element that hosts it.
+        return SubsurfaceSource(child) is { } source ? window.SetKeyboardDelegate(source) : ChildSurface(child) is { } surface && surface.Focus();
+    }
 
     /// <inheritdoc />
-    public bool ChildHasFocus(ulong handle, nint child) => false;
+    public bool ChildHasFocus(ulong handle, nint child) =>
+        _windows.TryGetValue(handle, out var window) && child > 0 && child <= uint.MaxValue && window.HasChildFocus((uint)child);
 
     /// <summary>Creates a wl_surface on the connection for a child that the application draws.</summary>
     /// <returns>The id of the surface, or zero when the compositor cannot place subsurfaces.</returns>

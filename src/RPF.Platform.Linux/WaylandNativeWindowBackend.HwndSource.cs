@@ -77,6 +77,11 @@ internal sealed partial class WaylandNativeWindowBackend
             return 0;
         }
 
+        if (!creation.IsVisible)
+        {
+            window.SetSubsurfaceVisible(false);
+        }
+
         var handle = _nextHandle++;
         _windows[handle] = window;
         return handle;

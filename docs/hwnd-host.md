@@ -70,8 +70,16 @@ applied by the commit of the parent. An ancestor clip becomes a `wp_viewport` so
 buffer in `wl_fixed` units, the unset value -1 when no crop is needed) and the offset of the subsurface moves by the clipped
 edge. If the compositor has no `wp_viewporter` the clip is not applied. The input region of the child is empty, so pointer
 and keyboard input go to the toplevel and reach the element as ordinary WPF input events. Subsurfaces have no focus or
-enabled state of their own: `FocusChild`, `ChildHasFocus` and `SetChildEnabled` do nothing. `WaylandChildSurfaces.IsAvailable`
+enabled state of their own, so the toplevel keeps it for them (see below). `WaylandChildSurfaces.IsAvailable`
 is `false` when the compositor has no `wl_subcompositor`.
+
+Focus and enabled state follow what Wayland offers. The compositor gives keyboard focus to the toplevel and never to a
+subsurface, so the toplevel remembers which child holds its focus (`WaylandWindow.SetFocusedChildSurface`):
+`FocusChild` records the child and returns `false` for a child that is parked or disabled, and `ChildHasFocus` is `true` only
+while that child is the recorded one and the toplevel is active. A new focus child, a disabled child, a detached child and a
+disposed child take the focus away. `SetChildEnabled` records the enabled state of a surface that the application draws; the
+surface has an empty input region, so there is no input to withhold. For the window of a child `HwndSource` the enabled state
+also suppresses its input queue. Keys still arrive at the toplevel and reach the element that hosts the surface.
 
 ## ActiveXHost
 
@@ -106,6 +114,6 @@ the Windows backend registers its provider in `ActiveXControls.Provider`.
 ## Not covered
 
 - Layered or transparent child windows on Windows.
-- Focus, enabled state and input of individual Wayland child surfaces.
+- Input of individual Wayland child surfaces: their input region is empty, so only the focus and enabled state are tracked.
 
 Verified on Linux. Not verified on Windows or macOS.
