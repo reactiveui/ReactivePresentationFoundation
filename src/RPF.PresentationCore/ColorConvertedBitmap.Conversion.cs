@@ -75,8 +75,8 @@ public sealed partial class ColorConvertedBitmap
 
         int width = source.PixelWidth;
         int height = source.PixelHeight;
-        byte[] sourceProfile = sourceContext.GetProfileBytes();
-        byte[] destinationProfile = destinationContext.GetProfileBytes();
+        byte[] sourceProfile = sourceContext.ProfileSnapshot;
+        byte[] destinationProfile = destinationContext.ProfileSnapshot;
 
         PixelFormat sourceFormat = GetValidationFormat(source);
         ValidateGraySourceProfile(sourceFormat, sourceProfile);
@@ -85,7 +85,7 @@ public sealed partial class ColorConvertedBitmap
         ValidateProfileSpaces(sourceFormat, sourceProfile, format, destinationProfile);
         if (IsPackedColor(format))
         {
-            byte[] packed = ConvertPacked(source, sourceProfile, destinationProfile, format);
+            byte[] packed = ConvertPacked(source, sourceContext, destinationContext, format);
             return BitmapSource.Create(width, height, source.DpiX, source.DpiY, format, null, packed, PixelRowCodec.RowBytes(width, format));
         }
 
@@ -94,7 +94,7 @@ public sealed partial class ColorConvertedBitmap
             throw new NotSupportedException(UnsupportedPixelFormatMessage);
         }
 
-        byte[] converted = ConvertPixels(source, sourceProfile, destinationProfile, format, layout);
+        byte[] converted = ConvertPixels(source, sourceContext, destinationContext, format, layout);
         return BitmapSource.Create(width, height, source.DpiX, source.DpiY, format, null, converted, checked(width * layout.BytesPerPixel));
     }
 

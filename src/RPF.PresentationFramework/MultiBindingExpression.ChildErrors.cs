@@ -56,7 +56,8 @@ public sealed partial class MultiBindingExpression
             }
 
             var enabled = ValidatesOnNotifyDataErrors;
-            SyncSubscriptions(enabled && ObservesSource);
+            var observes = enabled && ObservesSource;
+            SyncSubscriptions(observes);
             if (IsDetached)
             {
                 return;
@@ -66,9 +67,17 @@ public sealed partial class MultiBindingExpression
             {
                 UpdateNotifyValidationErrors(NotifyDataErrorValidationRule.Instance, []);
             }
-            else if (TryCollectErrors(out var errors))
+            else if (TryCollectErrors(observes, out var errors))
             {
-                UpdateNotifyValidationErrors(NotifyDataErrorValidationRule.Instance, errors);
+                // Without an INotifyDataErrorInfo source nothing is read and no list exists; an empty list literal here would create one.
+                if (errors is null)
+                {
+                    UpdateNotifyValidationErrors(NotifyDataErrorValidationRule.Instance, []);
+                }
+                else
+                {
+                    UpdateNotifyValidationErrors(NotifyDataErrorValidationRule.Instance, errors);
+                }
             }
         }
 
@@ -125,17 +134,19 @@ public sealed partial class MultiBindingExpression
     }
 
         /// <summary>Collects the errors of the property of the source and of its value.</summary>
-        /// <param name="errors">The error contents.</param>
+        /// <param name="observes">Whether the source is observed, as the caller decided once.</param>
+        /// <param name="errors">The error contents, or null when no source reports errors.</param>
         /// <returns>Whether every query of the source succeeded; otherwise the earlier errors stay.</returns>
-        private bool TryCollectErrors(out List<object?> errors)
+        private bool TryCollectErrors(bool observes, out List<object?>? errors)
         {
-            errors = [];
+            errors = null;
             try
             {
-                if (!ObservesSource)
+                if (!observes)
                 {
                     if (_source.SourceItem is INotifyDataErrorInfo source)
                     {
+                        errors = [];
                         ExpressionErrorsSubscription.ReadErrors(source, _source.SourcePropertyName ?? string.Empty, errors);
                     }
 
@@ -144,6 +155,7 @@ public sealed partial class MultiBindingExpression
 
                 if (_errorOwnerSubscription is { } owner)
                 {
+                    errors = [];
                     ExpressionErrorsSubscription.ReadErrors(owner.Source, owner.PropertyName, errors);
                     if (ReferenceEquals(owner.Source, _source.Value))
                     {
@@ -153,6 +165,7 @@ public sealed partial class MultiBindingExpression
 
                 if (_errorValueSubscription is { } value)
                 {
+                    errors ??= [];
                     ExpressionErrorsSubscription.ReadErrors(value.Source, value.PropertyName, errors);
                 }
 

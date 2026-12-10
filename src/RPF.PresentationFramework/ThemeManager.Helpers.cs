@@ -140,13 +140,7 @@ internal static partial class ThemeManager
             return;
         }
 
-        HashSet<object> changedKeys = [];
-        if (index >= 0)
-        {
-            CollectKeys(changedKeys, resources.MergedDictionaries[index]);
-        }
-
-        CollectKeys(changedKeys, newDictionary);
+        var changedKeys = CollectReplacedKeys(index >= 0 ? resources.MergedDictionaries[index] : null, newDictionary);
         IgnoreWindowResourcesChange = true;
         var published = ResourceDictionary.SuppressPublication();
         try
@@ -167,6 +161,25 @@ internal static partial class ThemeManager
             IgnoreWindowResourcesChange = false;
             ResourceDictionary.NotifyChanged(changedKeys, scope);
         }
+    }
+
+    /// <summary>Collects the keys of a dictionary that a mode replaces and of the dictionary that replaces it.</summary>
+    /// <param name="replaced">The dictionary that leaves, or null when none does.</param>
+    /// <param name="added">The dictionary that arrives.</param>
+    /// <returns>The keys of both.</returns>
+    private static HashSet<object> CollectReplacedKeys(ResourceDictionary? replaced, ResourceDictionary added)
+    {
+        // The old and the new dictionary of a mode hold almost the same keys, so one set with the room for the larger one is filled by both.
+        var addedCount = CountKeys(added);
+        var replacedCount = replaced is null ? 0 : CountKeys(replaced);
+        HashSet<object> keys = [with(Math.Max(addedCount, replacedCount))];
+        if (replaced is not null)
+        {
+            AddKeys(keys, replaced);
+        }
+
+        AddKeys(keys, added);
+        return keys;
     }
 
     /// <summary>Adds the keys of a dictionary and of its merged dictionaries to a set.</summary>

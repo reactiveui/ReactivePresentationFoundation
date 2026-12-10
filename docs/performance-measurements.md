@@ -120,14 +120,92 @@ Elements that read no resource cost 0.12 µs each and allocate nothing, which is
 
 The allocation falls by 20 KB (7 percent) in every case. Time is 4.3 to 5.3 percent shorter where the intervals do not overlap (net10.0 5000 elements, net11.0 all three); net10.0 with 0 and 1000 elements is inconclusive. The gain is small: the change was kept because the byte reduction is exact and the time never got worse.
 
+## perf2: the hot spots that the traces above found
+
+Four of the open items were changed and measured with the same method: baseline (the parent commit plus the benchmark project) and change built in separate copies, one exclusive hold per set, order base, change, change, base on net11.0 and base, change on net10.0, cores 2 and 3, 5 warmup and 15 measured iterations, in-process. "Faster" is given only where the 99.9 percent intervals do not overlap; where the two orders disagree the result is called inconclusive. Allocation is the `MemoryDiagnoser` figure per operation of the same runs, and traces are `net10.0` GC traces attributed to the nearest RPF frame. The traces of the baseline and the change sample a different number of operations, so shares and the ticks per `ValuePublicationPhase` (one per transfer, unchanged by these changes) are compared, not raw ticks.
+
+### MultiBinding transfer: no error list and no closure per child
+
+Two allocations per child and per transfer are gone. `MultiBindingChildExpression.TryCollectErrors` creates its `List<object>` only when a source reports errors through `INotifyDataErrorInfo`, and `RefreshNotifyErrors` publishes the empty list that already exists otherwise. `BindingValueObserver.SetXmlDocument` allocated the closure of its document handler on every call, because the compiler creates the closure at method entry for the captured parameters even when no document is observed; the closure now lives in its own method, `ObserveXmlDocument`, which only runs for an XML source. A first attempt wrote `errors ?? []` for the publication: the empty literal takes the type of `errors`, so it created a list again and the transfer kept 536 B at 8 children (only the closures were gone, 8 times 40 B). The published form tests for null and passes the shared empty list.
+
+Converter and Format, net11.0, two orders (base then change, change then base), `UpdateTarget`:
+
+| Scenario | Children | Baseline | Change | Result |
+| --- | --- | --- | --- | --- |
+| Converter | 2 | 808 ± 11 / 820 ± 15 ns, 376 B | 756 ± 1 / 768 ± 13 ns, 232 B | 6.5 / 6.3 percent faster |
+| Converter | 8 | 1564 ± 2 / 1557 ± 3 ns, 856 B | 1355 ± 2 / 1402 ± 67 ns, 280 B | 13.3 / 10.0 percent faster |
+| Converter | 32 | 4307 ± 157 / 4275 ± 6 ns, 2776 B | 3536 ± 4 / 3547 ± 5 ns, 472 B | 17.9 / 17.0 percent faster |
+| Format | 2 | 890 ± 1 / 879 ± 4 ns, 424 B | 838 ± 1 / 837 ± 1 ns, 280 B | 5.9 / 4.7 percent faster |
+| Format | 8 | 1676 ± 2 / 1605 ± 4 ns, 904 B | 1457 ± 2 / 1478 ± 3 ns, 328 B | 13.1 / 7.9 percent faster |
+| Format | 32 | 4487 ± 11 / 4369 ± 50 ns, 2824 B | 3667 ± 6 / 3796 ± 81 ns, 520 B | 18.3 / 13.1 percent faster |
+
+On net10.0 (one pair): Converter 845 ± 1 / 1590 ± 4 / 4456 ± 6 ns for 2 / 8 / 32 children became 785 ± 1 / 1383 ± 3 / 3512 ± 2 ns (7.1, 13.0 and 21.2 percent faster); Format 918 ± 1 / 1711 ± 3 / 4536 ± 3 ns became 879 ± 28 / 1471 ± 1 / 3694 ± 56 ns (4.2, 14.0 and 18.6 percent faster). The bytes are the same as on net11.0 within 0.1 KB. The first timing set, taken before the list fix, had shown the closure alone worth 4.8 to 12.9 percent at 296 / 536 / 1496 B.
+
+Trace (Converter, 8 children): baseline 33,780 ticks, 3.60 GB sampled, of which the closure 12,624 ticks (1.35 GB), the lists 10,077 (1.07 GB), `ValuePublicationPhase` 7,563 (806 MB); change 22,130 ticks, 2.36 GB, of which `ValuePublicationPhase` 14,195 (1.51 GB) and the `object[]` of the child values 7,850 (837 MB); the closure and the list no longer appear. Ticks per `ValuePublicationPhase`: 4.47 before, 1.56 after. What remains per transfer at 8 children (280 B) is the `ValuePublicationPhase` of the publication and the `object[]` for the child values, which the converter contract needs.
+
+Tests: `MultiBindingTransferAllocationTests` (warmed up, `GC.GetAllocatedBytesForCurrentThread`, 8 children, bound 400 B per transfer; the state with the closure fixed and the list not fixed allocated 536 B and failed an earlier bound of 640 B for a different reason, the closure) and the same class checks that the errors of an `INotifyDataErrorInfo` child still reach the target.
+
+### FindAncestor re-resolution: sized scope array
+
+`ResourceStyleSelectionCache` counted nothing and grew a `List` of five-field tuples element by element while it walked the resource scopes of every element that refreshes its resources. It now walks twice, counts the scopes, and fills an array of exactly that size. The re-resolution is still quadratic in the depth, because each element of the chain walks its own scope chain; the array is half of the former growth garbage. `RelativeContextSubscription` also keeps its handler for `NameScopeParentChanged` and `InheritanceContextChanged` instead of creating a delegate for each subscribe and unsubscribe. The trace showed no re-creation of bindings for each `InheritanceContextChanged` (the open item guessed that); it shows the tuple growth (`ValueTuple`5[]` 878 MB of 1.51 GB at depth 8 in the baseline trace), and that is what changed.
+
+`ReresolveWhenBrushReturns`, net11.0, base then change and change then base:
+
+| Depth | Baseline | Change | Result |
+| --- | --- | --- | --- |
+| 1 | 7.24 ± 0.02 / 7.26 ± 0.01 µs, 3.86 KB | 7.17 ± 0.20 / 7.00 ± 0.01 µs, 3.60 KB | inconclusive in one order, 3.5 percent faster in the other |
+| 8 | 37.3 ± 1.6 / 36.7 ± 1.3 µs, 11.06 KB | 37.1 ± 0.1 / 35.5 ± 0.1 µs, 7.52 KB | inconclusive (the intervals overlap in three of four pairs); 32 percent less allocation |
+| 32 | 531 ± 1 / 555 ± 9 µs, 118.2 KB | 578 ± 1 / 516 ± 1 µs, 53.3 KB | inconclusive: the two change runs differ from each other by 11 percent, more than any error bound; 55 percent less allocation |
+
+net10.0, one pair: depth 8 38.1 ± 0.1 to 38.3 ± 1.3 µs, depth 32 589 ± 1 to 561 ± 27 µs (both inconclusive), allocation 11.2 to 7.66 KB and 118.4 to 53.4 KB. `SetBindingThroughBrush` allocates 3.10 KB instead of 3.17 KB and its time is inconclusive. Trace, depth 8: the tuple arrays were 8,241 ticks per 947 `ResourceStyleSelectionCache` objects (8.7) and are 8,841 per 1,917 (4.6) after the change. The change is kept for its exact byte reduction; no time gain is claimed. `ResolveStyleBindings` still creates unsized lists (9 to 13 percent of the depth 8 bytes) and was not changed.
+
+Tests: the existing `FindAncestorInheritanceContextTests`, `RelativeSourceTests`, `StyleResourceLookupTests` pass; no new test, because the cache contract did not change and a bound on the quadratic total would measure the benchmark.
+
+### ColorConvertedBitmap: the profile is parsed once per colour context
+
+Each conversion cloned both profiles (`ColorContext.GetProfileBytes`) and parsed them again (`IccProfileStages.Read`, `IccMatrixProfile`). `ColorContext` now keeps its immutable profile snapshot and a lazily created parse of it, in a nested `ParsedProfile` object (the type has `operator ==`, so it cannot hold mutable fields itself). The parse is created at most once per context (`Interlocked.CompareExchange`; concurrent first users may both parse, one result wins; a failed parse is not cached), is immutable, and lives as long as the context, so the owner is the context and nothing is shared between contexts. `ColorConvertedBitmap` and `IccBitmapColorTransform` read the stages and the matrix profile through the context.
+
+`Convert` to `Bgr565`, side 64 and 512, base then change and change then base:
+
+| Side | Runtime | Baseline | Change | Result |
+| --- | --- | --- | --- | --- |
+| 64 | net11.0 | 577.2 ± 1.1 / 597.4 ± 19.1 µs, 378.7 KB | 401.0 ± 1.8 / 404.6 ± 1.4 µs, 134.5 KB | 30.5 / 32.3 percent faster, 64 percent less allocation |
+| 64 | net10.0 | 596.7 ± 4.6 µs, 378.7 KB | 403.4 ± 5.4 µs, 134.5 KB | 32.4 percent faster |
+| 512 | net11.0 | 26.48 ± 0.11 / 26.75 ± 0.10 ms, 7967.6 KB | 25.45 ± 0.16 / 26.00 ± 0.72 ms, 7723.5 KB | 3.9 percent faster; inconclusive in the other order |
+| 512 | net10.0 | 27.15 ± 0.07 ms, 7967.7 KB | 25.21 ± 0.08 ms, 7723.5 KB | 7.1 percent faster |
+
+The allocation saving is the same 244 KB at both sizes, so it is 64 percent of the small case and 3 percent of the large one. The time saving is 177 µs at side 64; at side 512 it is 0.5 to 1.9 ms, which includes run-to-run drift of the 26 ms conversion, so only the side 64 figure is attributed to the parse. The 134 KB that remain at side 64 were not attributed.
+
+Tests: `ColorContextParsedProfileTests` (the stages and the matrix are parsed once per context, the snapshot is shared and equal to the copy, 200 warmed-up packed conversions stay under 24 KB each, four threads converting with one context get the same pixels). The existing packed, wide, managed and extension-flow colour classes and the ICC reference class pass (11 run, 9 skipped there as before). The allocation bound could not be run against the baseline, which does not have the API the test calls; it was set from the 250 KB the baseline parse allocated per conversion.
+
+### 0-element theme switch: one set sized for both dictionaries
+
+`ThemeManager.AddOrUpdateThemeResources` collected the changed keys of the old and the new dictionary into one `HashSet<object>` that grew, in two steps. It now counts the keys of both and creates the set at the larger count, which a mode with almost the same keys in both dictionaries fills without a growth.
+
+| Case | Runtime | Baseline | Change | Result |
+| --- | --- | --- | --- | --- |
+| 0 elements | net11.0 | 696.6 ± 3.7 / 688.2 ± 10.9 µs, 270.3 KB | 692.6 ± 11.5 / 668.3 ± 7.4 µs, 217.2 / 218.6 KB | inconclusive (4 of 4 pairings overlap or disagree); 19 percent less allocation |
+| 0 elements | net10.0 | 720 ± 9 µs, 277.5 KB | 741 ± 29 µs, 225.7 KB | inconclusive |
+| 1000, reference | net11.0 | 4.48 ± 0.27 / 4.68 ± 0.10 ms, 1.01 MB | 4.48 ± 0.01 / 4.41 ± 0.10 ms, 875.7 KB | inconclusive in two pairings, 4.3 and 5.8 percent faster in two |
+| 1000, reference | net10.0 | 4.61 ± 0.35 ms, 1.02 MB | 4.62 ± 0.02 ms, 882 KB | inconclusive |
+
+Trace, 0 elements: the key sets were 20 percent of the sampled bytes in the baseline trace (628 of 3,154 ticks, `CollectKeys`) and are 9 percent after the change (1,565 of 18,081, attributed to `OnApplicationThemeChanged`, which includes the set). The change is kept for the 20 percent byte reduction; the time is not claimed. The rest of the 0-element switch is `ApplyNativeStyleSetter` (25 percent), `PriorityBindingExpression.CreateChildExpressions` (9 percent), `ResolveStyleBindings`, `ValuePublicationPhase` and `ResourceDictionary.GetEntriesSnapshot`; none of them was changed. Tests: `FluentThemeModeTests` (13) and `FluentThemeSwitchTests` (14) pass.
+
+### Not changed
+
+- The HTML text tree publishes inherited properties through every text element with a new `ValuePublicationPhase` and certificate each. A `ValuePublicationPhase` is created for each independent publication attempt and compared by identity (`ReferenceEquals(_activePublicationPhase, this)` and the `ValuePublication.Phase` checks), and the certificate is part of the inherited-property machinery in `WindowsBase`; reusing them needs a redesign of that publication model, not a local change in the HTML reader, so no attempt was made and nothing was measured for it.
+
+### Measurement limits of perf2
+
+One machine, a shared virtual machine held exclusively for timing, one launch per case. The two orders agree for the multi-binding transfer and the colour conversion; for the FindAncestor depth 32 case the run-to-run difference of the same build (516 and 578 µs) is larger than the error bounds, so that timing is not claimed. The baseline traces were taken before the first change, the first change trace before the list fix; the multi-binding trace was repeated after it. No CPU profile (dotTrace) was taken, so no sampled self and inclusive time is reported; the costs were located by the allocation traces and the timed comparison. Not measured: Windows and macOS, `net11.0` GC traces (the tool reads the `net10.0` runs), retained heap.
+
 ## Open: allocations and costs that the measurements found and nothing has changed yet
 
-- `MultiBindingExpression.MultiBindingChildExpression.TryCollectErrors` builds a `List<object>` per child per transfer even when nothing observes errors (32 B per child, 29 percent of the transfer bytes); `RefreshNotifyErrors` can publish the shared empty list when the child has no error source.
-- The same transfer allocates a closure of about 40 B per child in the source resolution of `BindingValueObserver`.
-- `FrameworkElement.ResourceStyleSelectionCache` grows a `List` of five-field tuples without a size for every element that refreshes its resources, which is a third of the bytes of the brush re-resolution and 6 percent of the table copy; the elements of a brush chain also each re-create their binding for every `InheritanceContextChanged`, which makes the re-resolution grow faster than the depth.
-- `ColorConvertedBitmap` parses the colour profile again for each conversion (about 250 KB, 600 µs for a 64 by 64 image) and `Freezable.RaiseGraphChanged` allocates a list for each bitmap creation.
+- `MultiBindingExpression` still allocates the child value array and a `ValuePublicationPhase` per transfer (280 B at 8 children); `ValuePublicationPhase` is 14 to 29 percent of the bytes of the multi-binding transfer and the theme switch.
+- `FrameworkElement.ResolveStyleBindings` creates unsized lists (9 to 13 percent of the bytes of the brush re-resolution) and `ResourceStyleSelectionCache` stays quadratic in the depth of the chain.
+- `Freezable.RaiseGraphChanged` allocates a list for each bitmap creation, and 134 KB of the 64 by 64 colour conversion were not attributed.
 - HTML load and copy publish inherited properties through every text element with a new `ValuePublicationPhase` and certificate each, about 1.3 MB per table row.
-- The 0-element theme switch still allocates 270 KB and takes 670 to 730 µs.
+- The 0-element theme switch allocates 217 KB and takes 670 to 740 µs: `ApplyNativeStyleSetter`, `PriorityBindingExpression.CreateChildExpressions`, `ResourceDictionary.GetEntriesSnapshot` and `ValuePublicationPhase` remain.
 - Not measured: the baseline of FindAncestor through a brush (not applicable), CPU sampled self and inclusive time (no CPU profile was taken), dotMemory heap retention, and anything on Windows or macOS.
 
 Verified on Linux. Not verified on Windows or macOS.

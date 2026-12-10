@@ -88,23 +88,23 @@ public sealed partial class ColorConvertedBitmap
 
     /// <summary>Converts the pixels to the destination layout.</summary>
     /// <param name="source">The source bitmap.</param>
-    /// <param name="sourceProfile">The source profile.</param>
-    /// <param name="destinationProfile">The destination profile.</param>
+    /// <param name="sourceContext">The source profile.</param>
+    /// <param name="destinationContext">The destination profile.</param>
     /// <param name="format">The destination pixel format.</param>
     /// <param name="layout">The layout of the destination.</param>
     /// <returns>The tightly packed destination pixels.</returns>
-    private static byte[] ConvertPixels(BitmapSource source, byte[] sourceProfile, byte[] destinationProfile, PixelFormat format, IccPixelLayout layout)
+    private static byte[] ConvertPixels(BitmapSource source, ColorContext sourceContext, ColorContext destinationContext, PixelFormat format, IccPixelLayout layout)
     {
         int width = source.PixelWidth;
         int height = source.PixelHeight;
         bool native = UsesNativeSamples(source);
         if (native || layout.ColorChannels != IccPixelLayout.Bgra32.ColorChannels || layout.ChannelBytes != 1)
         {
-            return ConvertWithPipeline(source, native, sourceProfile, destinationProfile, layout, width, height);
+            return ConvertWithPipeline(source, native, sourceContext, destinationContext, layout, width, height);
         }
 
         byte[] pixels = GetStraightPixels(source, width, height);
-        byte[] bgra = IccBitmapColorTransform.Convert(sourceProfile, destinationProfile, pixels, width, height);
+        byte[] bgra = IccBitmapColorTransform.Convert(sourceContext, destinationContext, pixels, width, height);
         if (format == PixelFormats.Pbgra32)
         {
             Premultiply(bgra);
@@ -116,13 +116,13 @@ public sealed partial class ColorConvertedBitmap
     /// <summary>Converts through the managed ICC pipeline, which covers gray and 16-bit samples.</summary>
     /// <param name="source">The source bitmap.</param>
     /// <param name="native">Whether to read the native samples of the source.</param>
-    /// <param name="sourceProfile">The source profile.</param>
-    /// <param name="destinationProfile">The destination profile.</param>
+    /// <param name="sourceContext">The source profile.</param>
+    /// <param name="destinationContext">The destination profile.</param>
     /// <param name="layout">The layout of the destination.</param>
     /// <param name="width">The width in pixels.</param>
     /// <param name="height">The height in pixels.</param>
     /// <returns>The tightly packed destination pixels.</returns>
-    private static byte[] ConvertWithPipeline(BitmapSource source, bool native, byte[] sourceProfile, byte[] destinationProfile, IccPixelLayout layout, int width, int height)
+    private static byte[] ConvertWithPipeline(BitmapSource source, bool native, ColorContext sourceContext, ColorContext destinationContext, IccPixelLayout layout, int width, int height)
     {
         IccPixelLayout from = IccPixelLayout.Bgra32;
         byte[] pixels;
@@ -138,8 +138,8 @@ public sealed partial class ColorConvertedBitmap
             pixels = GetStraightPixels(source, width, height);
         }
 
-        var sourceStages = IccProfileStages.Read(sourceProfile);
-        var destinationStages = IccProfileStages.Read(destinationProfile);
+        var sourceStages = sourceContext.ReadStages();
+        var destinationStages = destinationContext.ReadStages();
         if (sourceStages.Channels != from.ColorChannels || destinationStages.Channels != layout.ColorChannels)
         {
             throw new FileFormatException(InvalidContextMessage);
