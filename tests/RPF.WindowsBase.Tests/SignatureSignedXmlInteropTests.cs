@@ -156,7 +156,7 @@ public sealed class SignatureSignedXmlInteropTests
         var signed = new SignedXml { SigningKey = key };
         signed.Signature.Id = "inherited";
         signed.SignedInfo!.SignatureMethod = SignatureAlgorithms.RsaSha256;
-        signed.AddObject(SignatureXmlCodec.CreatePackageObject((XmlElement)document.DocumentElement!.FirstChild!, (XmlElement)document.DocumentElement.LastChild!));
+        signed.AddObject(SignaturePackageTestSupport.CreatePackageObject((XmlElement)document.DocumentElement!.FirstChild!, (XmlElement)document.DocumentElement.LastChild!));
         signed.AddReference(new($"#{SignatureXmlCodec.PackageObjectId}") { DigestMethod = SignatureAlgorithms.Sha256, Type = $"{SignatureManifest.Namespace}Object" });
         signed.ComputeSignature();
         await using var original = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(signed.GetXml().OuterXml));

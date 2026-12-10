@@ -246,11 +246,11 @@ public sealed class PackageDigitalSignatureManager
         try
         {
             Package.Flush();
-            var document = PackageDigitalSignature.CreateSignature(this, partList, selectors, certificate, signatureId, objects, references);
+            var envelope = PackageDigitalSignature.CreateSignature(this, partList, selectors, certificate, signatureId, objects, references);
             var part = Package.CreatePart(signatureUri, SignaturePackageIndex.SignatureContentType);
             using (var output = part.GetStream(FileMode.Create, FileAccess.Write))
             {
-                SignatureXmlCodec.Serialize(output, document);
+                SignatureXmlCodec.Serialize(output, envelope);
             }
 
             EmbedCertificate(part, certificate);

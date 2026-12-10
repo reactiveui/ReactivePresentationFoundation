@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Collections.ObjectModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Security.Cryptography.Xml;
@@ -31,8 +32,11 @@ public class PackageDigitalSignature
     /// <summary>The signature XML part.</summary>
     private readonly PackagePart _part;
 
-    /// <summary>The native signature.</summary>
-    private Signature? _signature;
+    /// <summary>The signature envelope read from the part.</summary>
+    private SignatureEnvelope? _envelope;
+
+    /// <summary>The native signature object that <see cref="Signature"/> handed out; its content is read back while it is held.</summary>
+    private Signature? _published;
 
     /// <summary>Whether the signature was removed.</summary>
     private bool _invalidated;
@@ -40,12 +44,10 @@ public class PackageDigitalSignature
     /// <summary>Initializes a new instance of the <see cref="PackageDigitalSignature"/> class.</summary>
     /// <param name="manager">The manager.</param>
     /// <param name="part">The part.</param>
-    /// <param name="signature">The signature.</param>
-    internal PackageDigitalSignature(PackageDigitalSignatureManager manager, PackagePart part, Signature? signature = null)
+    internal PackageDigitalSignature(PackageDigitalSignatureManager manager, PackagePart part)
     {
         _manager = manager;
         _part = part;
-        _signature = signature;
     }
 
     /// <summary>Gets the authenticated package part URIs.</summary>
@@ -98,7 +100,7 @@ public class PackageDigitalSignature
         {
             ThrowIfInvalidated();
             var certificate = SignatureCertificateStore.Read(_manager.Package, _part);
-            return certificate ?? FindEmbeddedCertificate(Signature);
+            return certificate ?? Envelope.ReadEmbeddedCertificate();
         }
     }
 
@@ -118,7 +120,7 @@ public class PackageDigitalSignature
     }
 
     /// <summary>Gets the signature bytes.</summary>
-    public byte[] SignatureValue => Signature.SignatureValue ?? [];
+    public byte[] SignatureValue => Envelope.SignatureValue;
 
     /// <summary>Gets the XML signature content type.</summary>
     public string SignatureType
@@ -131,18 +133,19 @@ public class PackageDigitalSignature
     }
 
     /// <summary>Gets or sets the native XML signature, persisting replacements immediately.</summary>
+    /// <remarks>
+    /// Reading creates a <see cref="Signature"/> with <c>Signature.LoadXml</c>, which System.Security.Cryptography.Xml
+    /// does not support under trimming or Native AOT. Verifying, signing and the other members of this class do not read
+    /// it, so they work in such an application.
+    /// </remarks>
     public Signature Signature
     {
+        [RequiresUnreferencedCode("Signature.LoadXml creates the transforms and key information clauses it finds by algorithm name.")]
+        [RequiresDynamicCode("Signature.LoadXml creates the transforms and key information clauses it finds by algorithm name.")]
         get
         {
             ThrowIfInvalidated();
-            if (_signature is null)
-            {
-                using var stream = _part.GetStream(FileMode.Open, FileAccess.Read);
-                _signature = SignatureXmlCodec.Parse(stream);
-            }
-
-            return _signature;
+            return _published ??= SignatureXmlBridge.ToSignature(Envelope);
         }
 
         set
@@ -150,8 +153,9 @@ public class PackageDigitalSignature
             ThrowIfInvalidated();
             ArgumentNullException.ThrowIfNull(value);
             using var stream = _part.GetStream(FileMode.Create, FileAccess.Write);
-            SignatureXmlCodec.Serialize(stream, value);
-            _signature = null;
+            SignatureXmlCodec.Serialize(stream, SignatureXmlBridge.Export(value, ReferenceEquals(value, _published) ? _envelope?.Root : null));
+            _published = null;
+            _envelope = null;
         }
     }
 
@@ -170,12 +174,33 @@ public class PackageDigitalSignature
         }
     }
 
+    /// <summary>Gets the signature envelope: the persisted XML, or the content of the signature object handed out by <see cref="Signature"/>.</summary>
+    private SignatureEnvelope Envelope
+    {
+        get
+        {
+            ThrowIfInvalidated();
+            if (_published is not null)
+            {
+                return SignatureEnvelope.Load(SignatureXmlBridge.Export(_published, _envelope?.Root));
+            }
+
+            if (_envelope is null)
+            {
+                using var stream = _part.GetStream(FileMode.Open, FileAccess.Read);
+                _envelope = SignatureXmlCodec.Parse(stream);
+            }
+
+            return _envelope;
+        }
+    }
+
     /// <summary>Gets the parsed manifest entries.</summary>
     private IReadOnlyList<SignatureManifest.Entry> Entries
     {
         get
         {
-            var packageObject = SignatureXmlCodec.GetPackageObject(Signature);
+            var packageObject = SignatureXmlCodec.GetPackageObject(Envelope);
             if (packageObject.ChildNodes.Count != 2)
             {
                 throw new XmlException("A package object requires exactly a manifest and signature properties.");
@@ -232,7 +257,7 @@ public class PackageDigitalSignature
 
         using var certificate = X509CertificateLoader.LoadCertificate(signingCertificate.GetRawCertData());
         using AsymmetricAlgorithm? key = (AsymmetricAlgorithm?)certificate.GetRSAPublicKey() ?? (AsymmetricAlgorithm?)certificate.GetDSAPublicKey() ?? certificate.GetECDsaPublicKey();
-        return key is null || !SignatureXmlCodec.Verify(Signature, key) ? VerifyResult.InvalidSignature : VerifyEntries(entries);
+        return key is null || !SignatureXmlCodec.Verify(Envelope, key) ? VerifyResult.InvalidSignature : VerifyEntries(entries);
     }
 
     /// <summary>Authenticates package manifest and custom XML objects.</summary>
@@ -244,7 +269,7 @@ public class PackageDigitalSignature
     /// <param name="objects">The objects.</param>
     /// <param name="references">The references.</param>
     /// <returns>The operation result.</returns>
-    internal static Signature CreateSignature(
+    internal static SignatureEnvelope CreateSignature(
         PackageDigitalSignatureManager manager,
         IReadOnlyList<Uri> parts,
         IReadOnlyList<PackageRelationshipSelector> selectors,
@@ -285,65 +310,41 @@ public class PackageDigitalSignature
 
         var document = new XmlDocument { PreserveWhitespace = true, XmlResolver = null };
         var properties = CreateTimeProperties(document, manager.TimeFormat, signatureId);
-        var signature = new Signature { Id = signatureId };
-        signature.SignedInfo = new SignedInfo { CanonicalizationMethod = SignatureManifest.Canonicalization };
-        _ = signature.ObjectList.Add(SignatureXmlCodec.CreatePackageObject(SignatureManifest.Serialize(document, entries), properties));
-        var packageReference = new Reference("#idPackageObject")
-        { Type = $"{SignedXml.XmlDsigNamespaceUrl}Object", DigestMethod = manager.HashAlgorithm };
-        signature.SignedInfo.AddReference(packageReference);
-        foreach (var item in objects)
+        var envelope = SignatureEnvelope.Create(
+            signatureId,
+            SignatureManifest.Serialize(document, entries),
+            properties,
+            manager.HashAlgorithm,
+            objects,
+            references,
+            manager.CertificateOption == CertificateEmbeddingOption.InSignaturePart ? certificate : null);
+        CompleteSignature(envelope, certificate);
+
+        // As with SignedXml, the references of the application receive their digests.
+        for (var index = 0; index < references.Count; index++)
         {
-            _ = signature.ObjectList.Add(item);
+            references[index].DigestValue = envelope.References[index + 1].DigestValue;
         }
 
-        foreach (var reference in references)
-        {
-            signature.SignedInfo.AddReference(reference);
-        }
-
-        CompleteSignature(signature, certificate, manager.CertificateOption);
-
-        return signature;
+        return envelope;
     }
 
     /// <summary>Marks this signature as removed.</summary>
     internal void Invalidate() => _invalidated = true;
 
-    /// <summary>Finds the first certificate embedded in XML key information.</summary>
-    /// <param name="signature">The signature.</param>
-    /// <returns>The embedded certificate, or null.</returns>
-    private static X509Certificate? FindEmbeddedCertificate(Signature signature)
-    {
-        foreach (var item in signature.KeyInfo)
-        {
-            if (item is KeyInfoX509Data clause && clause.Certificates is { Count: > 0 })
-            {
-                return (X509Certificate)clause.Certificates[0]!;
-            }
-        }
-
-        return null;
-    }
-
-    /// <summary>Embeds a certificate when requested and signs the XML object.</summary>
-    /// <param name="signature">The native signature.</param>
+    /// <summary>Signs the envelope with the private key of the certificate.</summary>
+    /// <param name="envelope">The signature envelope.</param>
     /// <param name="certificate">The signing certificate.</param>
-    /// <param name="option">The embedding option.</param>
-    private static void CompleteSignature(Signature signature, X509Certificate certificate, CertificateEmbeddingOption option)
+    private static void CompleteSignature(SignatureEnvelope envelope, X509Certificate certificate)
     {
-        if (option == CertificateEmbeddingOption.InSignaturePart)
-        {
-            signature.KeyInfo.AddClause(new KeyInfoX509Data(certificate));
-        }
-
         if (certificate is X509Certificate2 certificate2)
         {
-            SignWithPrivateKey(signature, certificate2);
+            SignWithPrivateKey(envelope, certificate2);
         }
         else
         {
             using var converted = X509CertificateLoader.LoadCertificate(certificate.GetRawCertData());
-            SignWithPrivateKey(signature, converted);
+            SignWithPrivateKey(envelope, converted);
         }
     }
 
@@ -387,23 +388,23 @@ public class PackageDigitalSignature
     }
 
     /// <summary>Signs with the certificate private key.</summary>
-    /// <param name="signature">The signature.</param>
+    /// <param name="envelope">The signature envelope.</param>
     /// <param name="certificate">The certificate.</param>
-    private static void SignWithPrivateKey(Signature signature, X509Certificate2 certificate)
+    private static void SignWithPrivateKey(SignatureEnvelope envelope, X509Certificate2 certificate)
     {
         using AsymmetricAlgorithm key = (AsymmetricAlgorithm?)certificate.GetRSAPrivateKey() ?? (AsymmetricAlgorithm?)certificate.GetDSAPrivateKey() ?? certificate.GetECDsaPrivateKey()
             ?? throw new CryptographicException("The signing certificate has no supported private key.");
 
-        signature.SignedInfo!.SignatureMethod = SignatureAlgorithms.GetSignatureMethod(key, SelectDigest(key, ((Reference)signature.SignedInfo.References[0]!).DigestMethod!));
+        envelope.SetSignatureMethod(SignatureAlgorithms.GetSignatureMethod(key, SelectDigest(key, envelope.References[0].DigestMethod)));
         try
         {
-            SignatureXmlCodec.Sign(signature, key);
+            SignatureXmlCodec.Sign(envelope, key);
         }
         catch (CryptographicException) when (key is RSA && System.Windows.BaseCompatibilityPreferences.MatchPackageSignatureMethodToPackagePartDigestMethod)
         {
             System.Windows.BaseCompatibilityPreferences.MatchPackageSignatureMethodToPackagePartDigestMethod = false;
-            signature.SignedInfo.SignatureMethod = SignatureAlgorithms.RsaSha256;
-            SignatureXmlCodec.Sign(signature, key);
+            envelope.SetSignatureMethod(SignatureAlgorithms.RsaSha256);
+            SignatureXmlCodec.Sign(envelope, key);
         }
     }
 
@@ -576,10 +577,11 @@ public class PackageDigitalSignature
     /// <returns>The operation result.</returns>
     private XmlElement GetTimeElement(string name)
     {
-        var packageObject = SignatureXmlCodec.GetPackageObject(Signature);
+        var envelope = Envelope;
+        var packageObject = SignatureXmlCodec.GetPackageObject(envelope);
         var properties = FindElement(packageObject, "SignatureProperties", SignatureManifest.Namespace);
         var property = FindTimeProperty(properties);
-        if (!property.HasAttribute(TargetAttribute) || (property.GetAttribute(TargetAttribute) is { Length: > 0 } target && target != $"#{Signature.Id}"))
+        if (!property.HasAttribute(TargetAttribute) || (property.GetAttribute(TargetAttribute) is { Length: > 0 } target && target != $"#{envelope.Id}"))
         {
             throw new XmlException("Invalid signature time property identifier or target.");
         }
