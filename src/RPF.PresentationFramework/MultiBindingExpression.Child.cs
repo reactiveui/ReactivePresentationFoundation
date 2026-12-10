@@ -12,9 +12,12 @@ namespace System.Windows.Data;
 /// <content>Owns the child observers of the multi-binding.</content>
 public sealed partial class MultiBindingExpression
 {
-    /// <summary>Owns one child observer without publishing it as a target expression.</summary>
-    private sealed partial class MultiBindingChildExpression : BindingExpressionBase, IDataErrorSource
+    /// <summary>Owns the multi-binding role of one child, which the <see cref="BindingExpression"/> listed in <see cref="BindingExpressions"/> delegates to.</summary>
+    internal sealed partial class MultiBindingChild
     {
+        /// <summary>The child expression that publishes this role.</summary>
+        private readonly BindingExpression _host;
+
         /// <summary>The aggregate expression receiving change notifications.</summary>
         private readonly MultiBindingExpression _parent;
 
@@ -51,14 +54,15 @@ public sealed partial class MultiBindingExpression
         /// <summary>Stores whether <see cref="_currentValue"/> is the result of the latest read of the source.</summary>
         private bool _valueCurrent;
 
-        /// <summary>Initializes a new instance of the <see cref="MultiBindingChildExpression"/> class.</summary>
+        /// <summary>Initializes a new instance of the <see cref="MultiBindingChild"/> class.</summary>
         /// <param name="parent">The aggregate owner.</param>
+        /// <param name="host">The child expression that publishes this role.</param>
         /// <param name="target">The binding target.</param>
         /// <param name="property">The target dependency property.</param>
         /// <param name="binding">The retained child definition.</param>
-        internal MultiBindingChildExpression(MultiBindingExpression parent, DependencyObject target, DependencyProperty property, Binding binding)
-            : base(target, property, binding)
+        internal MultiBindingChild(MultiBindingExpression parent, BindingExpression host, DependencyObject target, DependencyProperty property, Binding binding)
         {
+            _host = host;
             _parent = parent;
             _binding = binding;
             _oneTime = binding.Mode == BindingMode.OneTime || (binding.Mode == BindingMode.Default && parent._mode == BindingMode.OneTime);
@@ -68,11 +72,14 @@ public sealed partial class MultiBindingExpression
                 : new(target, binding, SourceChanged, binding.Path.Path, !_oneTime, property, _writesSource);
         }
 
-        /// <inheritdoc/>
-        object? IDataErrorSource.DataErrorSourceItem => _source.SourceItem;
+        /// <summary>Gets the child expression that publishes this role.</summary>
+        internal BindingExpression Expression => _host;
 
-        /// <inheritdoc/>
-        string? IDataErrorSource.DataErrorSourcePropertyName => _source.SourcePropertyName;
+        /// <summary>Gets the aggregate expression that owns the child.</summary>
+        internal MultiBindingExpression Parent => _parent;
+
+        /// <summary>Gets the retained source observer, which the child expression shares.</summary>
+        internal BindingValueObserver Source => _source;
 
         /// <summary>Gets the last converted value without reevaluating application converters.</summary>
         internal object? CurrentValue => _currentValue;
@@ -95,17 +102,11 @@ public sealed partial class MultiBindingExpression
         /// <summary>Gets whether this child reads the data context of the previous sibling.</summary>
         internal bool UsesPreviousData => _binding.RelativeSource?.Mode == RelativeSourceMode.PreviousData;
 
-        /// <inheritdoc/>
-        internal override BindingExpressionBase RootBindingExpression => _parent;
+        /// <summary>Gets the status of the child.</summary>
+        internal BindingStatus Status => _source.HasPathError && _status != BindingStatus.Unattached ? BindingStatus.PathError : _status;
 
-        /// <inheritdoc/>
-        internal override BindingStatus StatusCore => _source.HasPathError && _status != BindingStatus.Unattached ? BindingStatus.PathError : _status;
-
-        /// <inheritdoc/>
-        internal override Binding? TraceDefinition => _binding;
-
-        /// <inheritdoc/>
-        internal override object? TraceDataItem => _source.Root;
+        /// <summary>Gets the object that owns the resolved source property.</summary>
+        internal object? SourceItem => _source.SourceItem;
 
         /// <summary>Gets whether source-update exceptions of this child become validation errors, either through its own definition or through the multi-binding.</summary>
         private bool ValidatesOnExceptions =>
@@ -119,10 +120,9 @@ public sealed partial class MultiBindingExpression
         /// <summary>Gets whether the implicit data-error check applies to this child.</summary>
         private bool ValidatesOnDataErrors => _binding.ValidatesOnDataErrors;
 
-        /// <inheritdoc/>
-        public override void UpdateTarget()
+        /// <summary>Completes the update of the target of the child expression by refreshing the aggregate.</summary>
+        internal void UpdateTarget()
         {
-            base.UpdateTarget();
             _valueCurrent = false;
             _parent.UpdateTarget();
         }
@@ -130,14 +130,14 @@ public sealed partial class MultiBindingExpression
         /// <summary>Initializes the replacement before activating the source observer.</summary>
         internal void Initialize()
         {
-            if (!InitializeTargetNullValue(_binding.TargetNullValue) || _parent.IsDetached)
+            if (!_host.InitializeTargetNullValue(_binding.TargetNullValue) || _parent.IsDetached)
             {
                 return;
             }
 
             _valueCurrent = false;
             _status = BindingStatus.Active;
-            if (Target is FrameworkElement)
+            if (_host.Target is FrameworkElement)
             {
                 _source.Initialize();
             }
@@ -146,9 +146,6 @@ public sealed partial class MultiBindingExpression
                 _source.Refresh();
             }
         }
-
-        /// <inheritdoc/>
-        internal override object? GetSourceItem(object? newValue) => _source.SourceItem;
 
         /// <summary>Resolves the sibling whose data context this previous-data child reads, which decides the implicit binding group as in WPF.</summary>
         /// <param name="element">The sibling, or null when there is no predecessor.</param>
@@ -218,7 +215,7 @@ public sealed partial class MultiBindingExpression
                 return value;
             }
 
-            value = NormalizeRawTargetNull(value);
+            value = _host.NormalizeRawTargetNull(value);
             if (_parent.IsDetached)
             {
                 return DependencyProperty.UnsetValue;
@@ -231,8 +228,8 @@ public sealed partial class MultiBindingExpression
             }
             catch (Exception exception) when (!BindingExpression.IsCriticalException(exception))
             {
-                BindingTrace.BadConverterForUpdate(this, value, exception);
-                ProcessSourceException(exception, ValidatesOnExceptions, ExceptionFilter);
+                BindingTrace.BadConverterForUpdate(_host, value, exception);
+                _host.ProcessSourceException(exception, ValidatesOnExceptions, ExceptionFilter);
                 return DependencyProperty.UnsetValue;
             }
         }
@@ -253,7 +250,7 @@ public sealed partial class MultiBindingExpression
                 return false;
             }
 
-            var recoveredError = GetStageError(step);
+            var recoveredError = _host.GetStageError(step);
             if (!RunStageRules(value, step))
             {
                 return false;
@@ -264,9 +261,9 @@ public sealed partial class MultiBindingExpression
                 return false;
             }
 
-            if (ReferenceEquals(OwnValidationError, recoveredError))
+            if (ReferenceEquals(_host.OwnValidationError, recoveredError))
             {
-                UpdateValidationError(null);
+                _host.UpdateValidationError(null);
             }
 
             return !_parent.IsDetached;
@@ -282,7 +279,7 @@ public sealed partial class MultiBindingExpression
                 return true;
             }
 
-            if (!ValidateStep(NormalizeRawTargetNull(value), ValidationStep.RawProposedValue))
+            if (!ValidateStep(_host.NormalizeRawTargetNull(value), ValidationStep.RawProposedValue))
             {
                 return false;
             }
@@ -296,7 +293,7 @@ public sealed partial class MultiBindingExpression
         /// <returns>The separately converted parent-commit value.</returns>
         internal object? PrepareSourceValue(object? value)
         {
-            if (!ValidateStep(NormalizeRawTargetNull(value), ValidationStep.RawProposedValue))
+            if (!ValidateStep(_host.NormalizeRawTargetNull(value), ValidationStep.RawProposedValue))
             {
                 return DependencyProperty.UnsetValue;
             }
@@ -321,15 +318,17 @@ public sealed partial class MultiBindingExpression
             }
             catch (Exception exception) when (!BindingExpression.IsCriticalException(exception))
             {
-                BindingTrace.WorkerUpdateFailed(this, Unwrap(exception));
-                ProcessSourceException(exception, ValidatesOnExceptions || BindingGroup is not null, ExceptionFilter);
+                BindingTrace.WorkerUpdateFailed(_host, Unwrap(exception));
+                _host.ProcessSourceException(exception, ValidatesOnExceptions || _host.BindingGroup is not null, ExceptionFilter);
                 _status = BindingStatus.UpdateSourceError;
                 return false;
             }
         }
 
-        /// <inheritdoc/>
-        internal override bool ReceiveSourceChange(BindingValueObserver observer)
+        /// <summary>Handles a change of the source of the child.</summary>
+        /// <param name="observer">The observer that changed.</param>
+        /// <returns>Whether the change belongs to this child.</returns>
+        internal bool ReceiveSourceChange(BindingValueObserver observer)
         {
             if (!ReferenceEquals(observer, _source))
             {
@@ -356,20 +355,21 @@ public sealed partial class MultiBindingExpression
             return true;
         }
 
-        /// <inheritdoc/>
-        internal override void RefreshExpression() => _parent.RefreshExpression();
+        /// <summary>Refreshes the aggregate expression.</summary>
+        internal void RefreshExpression() => _parent.RefreshExpression();
 
-        /// <inheritdoc/>
-        protected override void Dispose(bool disposing)
+        /// <summary>Retires the child.</summary>
+        /// <param name="disposing">Whether the managed lifetime ends.</param>
+        internal void Dispose(bool disposing)
         {
-            if (!disposing || IsDetached)
+            if (!disposing || _host.IsDetached)
             {
                 return;
             }
 
             try
             {
-                base.Dispose(true);
+                _host.DisposeExpression();
                 _source.Dispose();
             }
             finally
@@ -528,8 +528,8 @@ public sealed partial class MultiBindingExpression
         /// <param name="value">The converted child value.</param>
         /// <returns>The original or replacement value.</returns>
         private object? ResolveTargetNull(object? value) =>
-            BindingNullValue.IsNull(value) && !ReferenceEquals(EffectiveTargetNullValue, DependencyProperty.UnsetValue)
-                ? EffectiveTargetNullValue
+            BindingNullValue.IsNull(value) && !ReferenceEquals(_host.EffectiveTargetNullValue, DependencyProperty.UnsetValue)
+                ? _host.EffectiveTargetNullValue
                 : value;
 
         /// <summary>Reads the retained one-time value when its source root is unchanged.</summary>
@@ -571,7 +571,7 @@ public sealed partial class MultiBindingExpression
                     continue;
                 }
 
-                var result = rule.Validate(value!, culture, this) ?? throw new InvalidOperationException("A validation rule returned null.");
+                var result = rule.Validate(value!, culture, _host) ?? throw new InvalidOperationException("A validation rule returned null.");
                 if (_parent.IsDetached)
                 {
                     return false;
@@ -579,7 +579,7 @@ public sealed partial class MultiBindingExpression
 
                 if (!result.IsValid)
                 {
-                    UpdateValidationError(new(rule, this, result.ErrorContent, null));
+                    _host.UpdateValidationError(new(rule, _host, result.ErrorContent, null));
                     return false;
                 }
             }
@@ -604,15 +604,15 @@ public sealed partial class MultiBindingExpression
 
             if (content is null)
             {
-                if (ReferenceEquals(OwnValidationError?.RuleInError, DataErrorValidationRule.Instance))
+                if (ReferenceEquals(_host.OwnValidationError?.RuleInError, DataErrorValidationRule.Instance))
                 {
-                    UpdateValidationError(null);
+                    _host.UpdateValidationError(null);
                 }
 
                 return true;
             }
 
-            UpdateValidationError(new(DataErrorValidationRule.Instance, this, content, null));
+            _host.UpdateValidationError(new(DataErrorValidationRule.Instance, _host, content, null));
             return false;
         }
 
@@ -638,6 +638,6 @@ public sealed partial class MultiBindingExpression
         }
 
         /// <summary>Routes actual source notifications through the expression listener contract.</summary>
-        private void SourceChanged() => _ = ((IWeakEventListener)this).ReceiveWeakEvent(typeof(BindingValueObserver), _source, EventArgs.Empty);
+        private void SourceChanged() => _ = ((IWeakEventListener)_host).ReceiveWeakEvent(typeof(BindingValueObserver), _source, EventArgs.Empty);
     }
 }

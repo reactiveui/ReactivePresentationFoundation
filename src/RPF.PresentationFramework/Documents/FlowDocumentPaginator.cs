@@ -76,6 +76,9 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
     /// <summary>Stores whether the columns show the layout of the editor of the last pagination, which is not so when embedded user interface elements need an editor for each column.</summary>
     private bool _sharesLayout;
 
+    /// <summary>Stores whether the document holds figures, whose columns are not clipped at the sides because a figure can reach past its column.</summary>
+    private bool _hasFigures;
+
     /// <summary>Initializes a new instance of the <see cref="FlowDocumentPaginator"/> class.</summary>
     /// <param name="document">The document to paginate.</param>
     internal FlowDocumentPaginator(FlowDocument document)
@@ -354,6 +357,7 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
         _hints = run.Hints;
         _layoutHost = run.LayoutHost;
         _sharesLayout = run.SharesLayout;
+        _hasFigures = run.HasFigures;
         GroupPages();
         OnPaginationCompleted(EventArgs.Empty);
     }

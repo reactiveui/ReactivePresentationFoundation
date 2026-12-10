@@ -70,7 +70,7 @@ public partial class RichTextBox
             var result = y;
             foreach (var exclusion in _exclusions)
             {
-                if (exclusion.IsCleared(clear) && exclusion.Bottom > result)
+                if (exclusion.IsCleared(clear) && exclusion.Bottom > result && !(exclusion.IsGhost && exclusion.Top > y))
                 {
                     result = exclusion.Bottom;
                 }
@@ -119,7 +119,8 @@ public partial class RichTextBox
             var padding = box.Padding;
             var marginWidth = margin.Left + margin.Right;
             var insetWidth = border.Left + border.Right + padding.Left + padding.Right;
-            var placement = FlowAnchorPlacement.Resolve(block, _page, context.ContentX, context.ContentWidth, marginWidth, insetWidth, margin.Top + margin.Bottom);
+            var column = block is Figure && _page.Hints is { } hints ? hints.GetColumn(_segments[markerIndex].Start) : 0;
+            var placement = FlowAnchorPlacement.Resolve(block, _page, context.ContentX, context.ContentWidth, margin, insetWidth, column);
             var anchorTop = context.ContentY + localTop;
             var top = GetAnchoredTop(block, markerIndex, anchorTop) + placement.OffsetY;
             var width = double.IsNaN(placement.ContentWidth) ? MeasureAnchoredWidth(block, placement.MaxContentWidth, markerIndex) : placement.ContentWidth;
@@ -139,6 +140,8 @@ public partial class RichTextBox
             _anchoredBottom = Math.Max(_anchoredBottom, bottom);
             var area = new FlowExclusion(top, bottom, left, left + total, placement.Wrap, placement.Alignment);
             _exclusions.Add(area);
+            box.AnchorArea = area;
+            box.AnchorColumn = column;
             exclusion = area.Offset(-context.ContentX, -context.ContentY);
             return next;
         }

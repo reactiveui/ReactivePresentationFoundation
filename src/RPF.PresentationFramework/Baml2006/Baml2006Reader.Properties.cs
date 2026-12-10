@@ -30,6 +30,21 @@ public partial class Baml2006Reader
     /// <summary>The identifier of the brush serializer.</summary>
     private const short BrushSerializerId = 744;
 
+    /// <summary>The identifier of the integer collection serializer.</summary>
+    private const short Int32CollectionSerializerId = 745;
+
+    /// <summary>The identifier of the path data serializer.</summary>
+    private const short PathDataSerializerId = 746;
+
+    /// <summary>The identifier of the serializer of the collection of three-dimensional points.</summary>
+    private const short Point3DCollectionSerializerId = 747;
+
+    /// <summary>The identifier of the point collection serializer.</summary>
+    private const short PointCollectionSerializerId = 748;
+
+    /// <summary>The identifier of the serializer of the collection of three-dimensional vectors.</summary>
+    private const short Vector3DCollectionSerializerId = 752;
+
     /// <summary>The number of fixed bytes of a PropertyCustom record.</summary>
     private const int CustomHeaderSize = 5;
 
@@ -54,6 +69,16 @@ public partial class Baml2006Reader
         var padded = new byte[sizeof(ulong)];
         Array.Copy(bytes, padded, Math.Min(bytes.Length, padded.Length));
         return Enum.ToObject(type, BitConverter.ToUInt64(padded)).ToString() ?? string.Empty;
+    }
+
+    /// <summary>Reads a collection or path from its binary form and gives its text in the invariant culture, which the type converter of the property parses.</summary>
+    /// <param name="bytes">The data.</param>
+    /// <param name="read">The reader of the value.</param>
+    /// <returns>The text form.</returns>
+    private static string GetCollectionText(byte[] bytes, Func<BinaryReader, IFormattable> read)
+    {
+        using var reader = new BinaryReader(new MemoryStream(bytes));
+        return read(reader).ToString(null, System.Globalization.CultureInfo.InvariantCulture);
     }
 
     /// <summary>Resolves a property in the context of the open object.</summary>
@@ -135,12 +160,16 @@ public partial class Baml2006Reader
             return Media.SolidColorBrush.DeserializeFrom(reader)?.ToString() ?? string.Empty;
         }
 
-        if (serializerId is 0 or DependencyPropertySerializerId)
+        return serializerId switch
         {
-            return DependencyPropertyText(bytes);
-        }
-
-        throw new NotSupportedException($"BAML custom serializer {serializerId} is not supported.");
+            0 or DependencyPropertySerializerId => DependencyPropertyText(bytes),
+            Int32CollectionSerializerId => GetCollectionText(bytes, MS.Internal.Media.BamlBinaryValues.ReadInt32Collection),
+            PathDataSerializerId => GetCollectionText(bytes, MS.Internal.Media.BamlBinaryValues.ReadStreamGeometry),
+            Point3DCollectionSerializerId => GetCollectionText(bytes, MS.Internal.Media.BamlBinaryValues.ReadPoint3DCollection),
+            PointCollectionSerializerId => GetCollectionText(bytes, MS.Internal.Media.BamlBinaryValues.ReadPointCollection),
+            Vector3DCollectionSerializerId => GetCollectionText(bytes, MS.Internal.Media.BamlBinaryValues.ReadVector3DCollection),
+            _ => throw new NotSupportedException($"BAML custom serializer {serializerId} is not supported."),
+        };
     }
 
     /// <summary>Converts the binary form of a dependency property reference to text.</summary>

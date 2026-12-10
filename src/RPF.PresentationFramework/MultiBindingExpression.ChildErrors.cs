@@ -11,7 +11,7 @@ namespace System.Windows.Data;
 public sealed partial class MultiBindingExpression
 {
     /// <summary>Owns the error observation of one child.</summary>
-    private sealed partial class MultiBindingChildExpression
+    internal sealed partial class MultiBindingChild
     {
         /// <summary>Stores the weak subscription to errors on the owner of the bound property.</summary>
         private ExpressionErrorsSubscription? _errorOwnerSubscription;
@@ -29,28 +29,28 @@ public sealed partial class MultiBindingExpression
         private bool ObservesSource =>
             !_oneTime && ResolveChildMode() is BindingMode.OneWay or BindingMode.TwoWay && _parent._mode is BindingMode.OneWay or BindingMode.TwoWay;
 
-        /// <inheritdoc/>
-        internal override void NotifyDataErrorsChanged()
+        /// <summary>Refreshes the errors of the child after its source raised a change event.</summary>
+        internal void NotifyDataErrorsChanged()
         {
-            if (IsDetached || _parent.IsDetached)
+            if (_host.IsDetached || _parent.IsDetached)
             {
                 return;
             }
 
-            if (Target.CheckAccess())
+            if (_host.Target.CheckAccess())
             {
                 RefreshNotifyErrors();
             }
             else if (System.Threading.Interlocked.CompareExchange(ref _errorsChangePending, 1, 0) == 0)
             {
-                _ = Target.Dispatcher.BeginInvoke(RefreshQueuedErrors);
+                _ = _host.Target.Dispatcher.BeginInvoke(RefreshQueuedErrors);
             }
         }
 
         /// <summary>Follows the current source item and value and publishes their errors on the target.</summary>
         private void RefreshNotifyErrors()
         {
-            if (IsDetached || _parent.IsDetached)
+            if (_host.IsDetached || _parent.IsDetached)
             {
                 return;
             }
@@ -58,25 +58,25 @@ public sealed partial class MultiBindingExpression
             var enabled = ValidatesOnNotifyDataErrors;
             var observes = enabled && ObservesSource;
             SyncSubscriptions(observes);
-            if (IsDetached)
+            if (_host.IsDetached)
             {
                 return;
             }
 
             if (!enabled)
             {
-                UpdateNotifyValidationErrors(NotifyDataErrorValidationRule.Instance, []);
+                _host.UpdateNotifyValidationErrors(NotifyDataErrorValidationRule.Instance, []);
             }
             else if (TryCollectErrors(observes, out var errors))
             {
                 // Without an INotifyDataErrorInfo source nothing is read and no list exists; an empty list literal here would create one.
                 if (errors is null)
                 {
-                    UpdateNotifyValidationErrors(NotifyDataErrorValidationRule.Instance, []);
+                    _host.UpdateNotifyValidationErrors(NotifyDataErrorValidationRule.Instance, []);
                 }
                 else
                 {
-                    UpdateNotifyValidationErrors(NotifyDataErrorValidationRule.Instance, errors);
+                    _host.UpdateNotifyValidationErrors(NotifyDataErrorValidationRule.Instance, errors);
                 }
             }
         }
@@ -92,8 +92,8 @@ public sealed partial class MultiBindingExpression
                 value = null;
             }
 
-            ExpressionErrorsSubscription.Replace(this, ref _errorOwnerSubscription, owner, _source.SourcePropertyName ?? string.Empty);
-            ExpressionErrorsSubscription.Replace(this, ref _errorValueSubscription, value, string.Empty);
+            ExpressionErrorsSubscription.Replace(_host, ref _errorOwnerSubscription, owner, _source.SourcePropertyName ?? string.Empty);
+            ExpressionErrorsSubscription.Replace(_host, ref _errorValueSubscription, value, string.Empty);
         }
 
         /// <summary>Retires the error subscriptions.</summary>
@@ -129,7 +129,7 @@ public sealed partial class MultiBindingExpression
             return _binding.Mode;
         }
 
-        var metadata = TargetProperty?.GetMetadata(Target.GetType()) as FrameworkPropertyMetadata;
+        var metadata = _host.TargetProperty?.GetMetadata(_host.Target.GetType()) as FrameworkPropertyMetadata;
         return metadata?.BindsTwoWayByDefault == true ? BindingMode.TwoWay : BindingMode.OneWay;
     }
 

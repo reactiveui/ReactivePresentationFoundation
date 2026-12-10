@@ -6,13 +6,13 @@ namespace System.Windows.Documents;
 /// <content>Pastes a fragment that holds lists, tables or block containers into a document, splitting the paragraph at the insertion point and keeping the blocks around it.</content>
 public partial class FlowDocument
 {
-    /// <summary>Checks whether a segment keeps a document from being merged: text of an anchored block or a run that holds a line break character.</summary>
+    /// <summary>Checks whether a segment keeps a document from being merged: a run that holds a line break character.</summary>
     /// <param name="segment">The segment.</param>
     /// <returns>Whether the document cannot be merged.</returns>
     private static bool IsUnmergeable(DocumentSegment segment) =>
-        segment.Element is AnchoredBlock || (segment.Element is Run && segment.Text.AsSpan().IndexOfAny('\r', '\n') >= 0);
+        segment.Element is Run && segment.Text.AsSpan().IndexOfAny('\r', '\n') >= 0;
 
-    /// <summary>Finds the paragraphs that hold the two ends of a range.</summary>
+    /// <summary>Finds the paragraphs that hold the two ends of a range, among them the paragraphs inside floaters and figures.</summary>
     /// <param name="segments">The text segments of the document.</param>
     /// <param name="start">The first offset of the range.</param>
     /// <param name="end">The offset after the range.</param>
@@ -21,49 +21,25 @@ public partial class FlowDocument
     /// <returns>Whether both paragraphs were found and the document can be merged.</returns>
     private static bool TryFindSpans(List<DocumentSegment> segments, int start, int end, out ParagraphSpan first, out ParagraphSpan last)
     {
-        first = default;
-        last = default;
-        var hasFirst = false;
-        var begin = -1;
+        var scan = new SpanScan(start, end);
         for (var index = 0; index < segments.Count; index++)
         {
             var segment = segments[index];
             if (IsUnmergeable(segment))
             {
-                return false;
+                break;
             }
 
-            if (segment.Element is BlockUIContainer)
+            if (scan.Add(segment))
             {
-                begin = -1;
-                continue;
-            }
-
-            if (begin < 0)
-            {
-                begin = segment.Start;
-            }
-
-            if (!segment.IsParagraphBreak)
-            {
-                continue;
-            }
-
-            var span = new ParagraphSpan(segment.Paragraph, begin, segment.Start);
-            begin = -1;
-            if (!hasFirst && span.Holds(start))
-            {
-                first = span;
-                hasFirst = true;
-            }
-
-            if (hasFirst && span.Holds(end))
-            {
-                last = span;
+                first = scan.First;
+                last = scan.Last;
                 return true;
             }
         }
 
+        first = default;
+        last = default;
         return false;
     }
 
@@ -76,6 +52,7 @@ public partial class FlowDocument
         Section section => section.Blocks,
         ListItem item => item.Blocks,
         TableCell cell => cell.Blocks,
+        AnchoredBlock anchored => anchored.Blocks,
         _ => null,
     };
 
@@ -267,12 +244,13 @@ public partial class FlowDocument
     /// <param name="Paragraph">The paragraph.</param>
     /// <param name="Start">The first UTF-16 offset of its text.</param>
     /// <param name="BreakStart">The offset of the paragraph break that ends it.</param>
-    private readonly record struct ParagraphSpan(Paragraph Paragraph, int Start, int BreakStart)
+    /// <param name="ExcludesStart">Whether the paragraph starts a floater or figure, whose first offset belongs to the paragraph that holds the block.</param>
+    private readonly record struct ParagraphSpan(Paragraph Paragraph, int Start, int BreakStart, bool ExcludesStart = false)
     {
         /// <summary>Checks whether an offset is in the text of the paragraph or at its end.</summary>
         /// <param name="offset">The offset.</param>
         /// <returns>Whether the paragraph holds the offset.</returns>
-        internal bool Holds(int offset) => offset >= Start && offset <= BreakStart;
+        internal bool Holds(int offset) => (offset > Start || (offset == Start && !ExcludesStart)) && offset <= BreakStart;
     }
 
     /// <summary>The two halves of the paragraphs of a range, which a merge puts around the blocks of the fragment.</summary>

@@ -42,6 +42,12 @@ public sealed class RichTextBoxFragmentMergeTests
     /// <summary>The number of blocks after a container is pasted between the halves of a paragraph.</summary>
     private const int BlocksAfterContainerPaste = 3;
 
+    /// <summary>The length in the text of a floater that holds the paragraph flat: its characters and the break that ends the paragraph.</summary>
+    private const int FloaterLength = 6;
+
+    /// <summary>The kinds of the blocks after a table was pasted between the halves of a paragraph.</summary>
+    private const string ParagraphTableParagraph = "Paragraph,Table,Paragraph";
+
     /// <summary>The text that receives a paste after its first word.</summary>
     private const string Hello = "hello";
 
@@ -80,7 +86,7 @@ public sealed class RichTextBoxFragmentMergeTests
 
         PasteAt(target, AfterHello);
 
-        await Assert.That(Kinds(target)).IsEqualTo("Paragraph,Table,Paragraph");
+        await Assert.That(Kinds(target)).IsEqualTo(ParagraphTableParagraph);
         await Assert.That(TextOf(target.Document.Blocks[0])).IsEqualTo(Hello);
         await Assert.That(TextOf(target.Document.Blocks[BlocksAfterTablePaste - 1])).IsEqualTo(World);
     }
@@ -215,6 +221,91 @@ public sealed class RichTextBoxFragmentMergeTests
         await Assert.That(CountInlines<Floater>(box.Document)).IsEqualTo(1);
         await Assert.That(floater.Blocks.Count).IsEqualTo(1);
         await Assert.That(new TextRange(box.Document.ContentStart, box.Document.ContentEnd).Text).Contains("XYb");
+    }
+
+    /// <summary>A table pasted into a paragraph that has a floater after the paste point keeps the table and the floater, which goes with the second half.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ATablePastesIntoAParagraphWithAFloaterAfterThePastePoint()
+    {
+        Copy(CreateTableBox(), TableStart, TableEnd);
+        var target = CreateFloaterBox(Hello + World, string.Empty);
+
+        PasteAt(target, AfterHello);
+
+        await Assert.That(Kinds(target)).IsEqualTo(ParagraphTableParagraph);
+        await Assert.That(TextOf(target.Document.Blocks[0])).IsEqualTo(Hello);
+        await Assert.That(FloaterCount((Paragraph)target.Document.Blocks[0])).IsEqualTo(0);
+        await Assert.That(FloaterCount((Paragraph)target.Document.Blocks[BlocksAfterTablePaste - 1])).IsEqualTo(1);
+    }
+
+    /// <summary>A table pasted into a paragraph that has a floater before the paste point keeps the floater with the first half.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ATablePastesIntoAParagraphWithAFloaterBeforeThePastePoint()
+    {
+        Copy(CreateTableBox(), TableStart, TableEnd);
+        var target = CreateFloaterBox("he", "llo world");
+
+        PasteAt(target, AfterHello + FloaterLength);
+
+        await Assert.That(Kinds(target)).IsEqualTo(ParagraphTableParagraph);
+        await Assert.That(FloaterCount((Paragraph)target.Document.Blocks[0])).IsEqualTo(1);
+        await Assert.That(FloaterCount((Paragraph)target.Document.Blocks[BlocksAfterTablePaste - 1])).IsEqualTo(0);
+        await Assert.That(TextOf(target.Document.Blocks[BlocksAfterTablePaste - 1])).IsEqualTo(World);
+    }
+
+    /// <summary>A table pasted into the text of a floater goes between the halves of the paragraph of the floater and the floater keeps its place in the paragraph that holds it.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ATablePastesIntoTheTextOfAFloater()
+    {
+        Copy(CreateTableBox(), TableStart, TableEnd);
+        var target = CreateFloaterBox("ab", string.Empty);
+        var floater = (Floater)((Paragraph)target.Document.Blocks[0]).Inlines.LastInline;
+
+        PasteAt(target, "ab".Length + "fl".Length);
+
+        await Assert.That(target.Document.Blocks.Count).IsEqualTo(1);
+        await Assert.That(floater.Blocks.Count).IsEqualTo(BlocksAfterTablePaste);
+        await Assert.That(floater.Blocks[1]).IsTypeOf<Table>();
+        await Assert.That(TextOf(floater.Blocks[0])).IsEqualTo("fl");
+        await Assert.That(TextOf(floater.Blocks[BlocksAfterTablePaste - 1])).IsEqualTo("at");
+    }
+
+    /// <summary>Counts the floaters in a paragraph.</summary>
+    /// <param name="paragraph">The paragraph.</param>
+    /// <returns>The number of floaters among its inlines.</returns>
+    private static int FloaterCount(Paragraph paragraph)
+    {
+        var count = 0;
+        foreach (var inline in paragraph.Inlines)
+        {
+            count += inline is Floater ? 1 : 0;
+        }
+
+        return count;
+    }
+
+    /// <summary>Creates a box with a paragraph that holds a text, a floater with the text flat and a second text.</summary>
+    /// <param name="before">The text in front of the floater.</param>
+    /// <param name="after">The text after the floater.</param>
+    /// <returns>The box.</returns>
+    private static RichTextBox CreateFloaterBox(string before, string after)
+    {
+        var box = new RichTextBox();
+        box.Document.Blocks.Clear();
+        var floater = new Floater();
+        floater.Blocks.Add(new Paragraph(new Run("flat")));
+        var paragraph = new Paragraph(new Run(before));
+        paragraph.Inlines.Add(floater);
+        if (after.Length > 0)
+        {
+            paragraph.Inlines.Add(new Run(after));
+        }
+
+        box.Document.Blocks.Add(paragraph);
+        return box;
     }
 
     /// <summary>Counts the inlines of a type in the paragraphs of the top level of a document.</summary>

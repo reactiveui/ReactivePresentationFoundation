@@ -70,7 +70,7 @@ A multi-binding without a converter applies its `StringFormat` to a string targe
 
 A child converter runs when the source of that child changes or the child refreshes, not when another child changes, because the child keeps its converted value, as `BindingExpression` does. An explicit `DataErrorValidationRule` in the rules of a child runs as a rule of that child, so `ValidationError.RuleInError` is that instance and `BindingInError` the child expression.
 
-Still open: the children are not `BindingExpression` instances: they are the internal `MultiBindingChildExpression`, which derives from `BindingExpressionBase` and not from `BindingExpression`, so code that casts an element of `MultiBindingExpression.BindingExpressions` to `BindingExpression` fails where WPF succeeds. Making it one needs the owner mode that `PriorityBindingExpression` has, which is not written.
+The children are `BindingExpression` instances, as in WPF, so an element of `MultiBindingExpression.BindingExpressions` can be cast to `BindingExpression`. Each child is created in a multi-binding child mode that RPF adds to `BindingExpression`: the expression keeps its own `ParentBindingBase`, `DataItem`, `ResolvedSource` and `ResolvedSourcePropertyName`, and hands the transfer, the update, the validation, the data-error notifications and the disposal to the internal `MultiBindingExpression.MultiBindingChild` role of its multi-binding. `BindingExpressionBase.RootBindingExpression` of a child is the `MultiBindingExpression`, and `UpdateTarget` on a child refreshes the multi-binding.
 
 Verified on Linux. Not verified on Windows or macOS.
 

@@ -5,45 +5,50 @@
 namespace System.Windows.Documents;
 
 /// <summary>Finds where the figures of a paginated document sit vertically, and which column they move to when they do not fit.</summary>
-internal static class FlowFigurePlacement
+internal static partial class FlowFigurePlacement
 {
     /// <summary>The tolerance for coordinates that were computed from shares.</summary>
     private const double Tolerance = 0.01;
 
+    /// <summary>The narrowest room beside the part of a figure in a later column that text flows into; with less the text would move below the figure.</summary>
+    private const double MinimumRoom = 20;
+
     /// <summary>The divisor that centers a figure in its reference.</summary>
     private const double Halves = 2;
 
-    /// <summary>Computes the positions of the figures that sit below their anchor line after one pass of the layout.</summary>
+    /// <summary>Computes what the next layout has to know about the figures: their tops, their columns, and the parts that reach into other columns.</summary>
     /// <param name="figures">The figures with the place the layout gave them.</param>
     /// <param name="slabs">The columns the document was cut into.</param>
     /// <param name="page">The page the columns sit on.</param>
-    /// <returns>The positions, or null when every figure stays at its anchor line.</returns>
-    internal static FlowFigureHints? ComputeHints(List<FlowFigureInfo> figures, List<FlowSlab> slabs, in FlowPageContext page)
+    /// <returns>The hints; they hold nothing when every figure stays at its anchor line in the first column.</returns>
+    internal static FlowFigureHints ComputeHints(List<FlowFigureInfo> figures, List<FlowSlab> slabs, in FlowPageContext page)
     {
-        FlowFigureHints? hints = null;
+        var hints = new FlowFigureHints();
+        var columns = GetColumns(slabs, page.Columns);
         for (var index = 0; index < figures.Count; index++)
         {
             var figure = figures[index];
-            var band = FindBand(slabs, figure.AnchorTop);
-            if (band < 0)
+            var anchorBand = FindBand(slabs, figure.AnchorTop);
+            if (anchorBand < 0)
             {
                 continue;
             }
 
-            var top = GetTop(figure, slabs, band, page);
-            if (top <= figure.AnchorTop + Tolerance)
+            var top = GetTop(figure, slabs, columns, anchorBand, page, out var band);
+            var column = GetColumn(slabs, columns, band, page.Columns);
+            var moved = top > figure.AnchorTop + Tolerance;
+            if (moved || column != 0)
             {
-                continue;
+                hints.Set(figure.AnchorOffset, moved ? top : double.NaN, column);
             }
 
-            hints ??= new();
-            hints.Set(figure.AnchorOffset, top);
+            AddGhosts(hints, figure, slabs, columns, band, top, page);
         }
 
         return hints;
     }
 
-    /// <summary>Gets the top of a figure that is aligned in the reference of its vertical anchor: the page or the content area of the column.</summary>
+    /// <summary>Gets the top of the margin box of a figure that is aligned in the reference of its vertical anchor: the page or the content area of the column.</summary>
     /// <param name="figure">The figure.</param>
     /// <param name="bandTop">The top of the column that holds the figure.</param>
     /// <param name="page">The page the column sits on.</param>
@@ -90,21 +95,27 @@ internal static class FlowFigurePlacement
     /// <summary>Gets the top of a figure: aligned in its column, or in the next column when it does not fit and may be delayed.</summary>
     /// <param name="figure">The figure.</param>
     /// <param name="slabs">The columns.</param>
-    /// <param name="band">The column that holds the anchor of the figure.</param>
+    /// <param name="columns">The index in its page of each column.</param>
+    /// <param name="anchorBand">The column that holds the anchor of the figure.</param>
     /// <param name="page">The page.</param>
+    /// <param name="band">Receives the index of the column that holds the figure, which is one past the last column when the figure starts a column of its own.</param>
     /// <returns>The top of the margin box of the figure, never above its anchor line.</returns>
-    private static double GetTop(in FlowFigureInfo figure, List<FlowSlab> slabs, int band, in FlowPageContext page)
+    private static double GetTop(in FlowFigureInfo figure, List<FlowSlab> slabs, int[] columns, int anchorBand, in FlowPageContext page, out int band)
     {
-        var bandTop = slabs[band].Top;
+        band = anchorBand;
+        var bandTop = slabs[anchorBand].Top;
         var top = Math.Max(figure.AnchorTop, GetAlignedTop(figure, bandTop, page));
+        top = Math.Max(top, GetReachOfEarlierColumns(figure, slabs, columns, anchorBand, bandTop, page));
         var fits = top + figure.Height <= GetLimit(figure.VerticalAnchor, bandTop, page) + Tolerance;
         if (fits || !figure.CanDelay || figure.Height > page.ContentHeight + Tolerance)
         {
             return top;
         }
 
-        var next = band + 1 < slabs.Count ? slabs[band + 1].Top : Math.Min(slabs[band].Bottom, bandTop + page.ContentHeight);
-        return Math.Max(figure.AnchorTop, GetAlignedTop(figure, next, page));
+        band = anchorBand + 1;
+        var next = band < slabs.Count ? slabs[band].Top : Math.Min(slabs[anchorBand].Bottom, bandTop + page.ContentHeight);
+        top = Math.Max(figure.AnchorTop, GetAlignedTop(figure, next, page));
+        return Math.Max(top, GetReachOfEarlierColumns(figure, slabs, columns, band, next, page));
     }
 
     /// <summary>Finds the column that holds a coordinate.</summary>

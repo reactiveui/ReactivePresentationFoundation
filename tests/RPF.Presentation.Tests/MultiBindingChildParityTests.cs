@@ -58,7 +58,7 @@ public sealed class MultiBindingChildParityTests
         await Assert.That(expression.BindingGroup).IsSameReferenceAs(group);
     }
 
-    /// <summary>Covers MultiBindingChildExpression.RunStageRules: an explicit DataErrorValidationRule of a child is the rule in error.</summary>
+    /// <summary>Covers MultiBindingExpression.MultiBindingChild.RunStageRules: an explicit DataErrorValidationRule of a child is the rule in error.</summary>
     /// <returns>The assertions.</returns>
     [Test]
     public async Task ExplicitDataErrorRuleOfAChildIsTheRuleInError()
@@ -83,7 +83,7 @@ public sealed class MultiBindingChildParityTests
         await Assert.That(expression.BindingExpressions[0].HasError).IsFalse();
     }
 
-    /// <summary>Covers MultiBindingChildExpression.GetValue: the converter of a child runs when its source changes, not when another child changes.</summary>
+    /// <summary>Covers MultiBindingExpression.MultiBindingChild.GetValue: the converter of a child runs when its source changes, not when another child changes.</summary>
     /// <returns>The assertions.</returns>
     [Test]
     public async Task ChildConverterDoesNotRunAgainForTheChangeOfAnotherChild()

@@ -51,9 +51,20 @@ internal sealed partial class FlowDocumentPaginator
         host.SelectionEnabled = false;
         host.Focusable = false;
         Canvas.SetTop(host, -slab.Top);
-        var column = new Canvas { Width = _columns.ColumnWidth, Height = Math.Max(1, slab.Height), ClipToBounds = true };
+        var column = new Canvas { Width = _columns.ColumnWidth, Height = Math.Max(1, slab.Height) };
+        var left = _margin.Left + _columns.GetLeft(index);
+        if (_hasFigures)
+        {
+            // A figure can be wider than its column and reach into the neighbouring columns and the margin; the text never does.
+            column.Clip = new RectangleGeometry(new(-left, 0, _actualSize.Width, column.Height));
+        }
+        else
+        {
+            column.ClipToBounds = true;
+        }
+
         _ = column.Children.Add(host);
-        Canvas.SetLeft(column, _margin.Left + _columns.GetLeft(index));
+        Canvas.SetLeft(column, left);
         Canvas.SetTop(column, _margin.Top);
         return column;
     }

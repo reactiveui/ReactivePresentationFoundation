@@ -45,6 +45,11 @@ public sealed partial class BindingExpression
     /// <inheritdoc/>
     internal override void RefreshBindingGroupMembership()
     {
+        if (_multiChild is not null)
+        {
+            return;
+        }
+
         if (IsDetached || HasExplicitBindingGroup || Target is not FrameworkElement element)
         {
             return;

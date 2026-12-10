@@ -187,6 +187,10 @@ namespace RPF
     {
         public static void Register(System.Type type) { }
     }
+    public static class GridViewColumnHeaderTypeRegistry
+    {
+        public static void Register(System.Type type) { }
+    }
     public static class TextElementSplitTypeRegistry
     {
         public static void Register(System.Type type) { }

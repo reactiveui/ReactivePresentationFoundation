@@ -73,7 +73,8 @@ internal sealed class BamlNamespaceContext
 
         try
         {
-            return RPF.RegisteredTypeLookup.Find(Assembly.Load(assemblyName), fullTypeName);
+            var assembly = LoadAssembly(assemblyName);
+            return assembly is null ? null : RPF.RegisteredTypeLookup.Find(assembly, fullTypeName);
         }
         catch (Exception ex) when (ex is IOException or BadImageFormatException or ArgumentException)
         {
@@ -210,6 +211,37 @@ internal sealed class BamlNamespaceContext
         return FindType(assemblyName, typeFullName) is not null;
     }
 
+    /// <summary>Gets an assembly by the full name that a stream gives it.</summary>
+    /// <param name="assemblyName">The full name of the assembly.</param>
+    /// <returns>The assembly. While reflection discovery is off it is the registered assembly with the same simple name, or null when none is registered.</returns>
+    private static Assembly LoadAssembly(string assemblyName)
+    {
+        if (RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled)
+        {
+            return Assembly.Load(assemblyName);
+        }
+
+        var simpleName = SimpleName(assemblyName);
+        var registered = RPF.XamlSchemaTypeRegistry.GetRegisteredAssemblies();
+        for (var i = 0; i < registered.Length; i++)
+        {
+            if (string.Equals(registered[i].GetName().Name, simpleName, StringComparison.Ordinal))
+            {
+                return registered[i];
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Gets the namespace definitions of an assembly.</summary>
+    /// <param name="assembly">The assembly.</param>
+    /// <returns>The attributes of the assembly, or the registered ones while reflection discovery is off.</returns>
+    private static XmlnsDefinitionAttribute[] GetDefinitions(Assembly assembly) =>
+        RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled
+            ? [.. assembly.GetCustomAttributes<XmlnsDefinitionAttribute>()]
+            : RPF.XamlSchemaTypeRegistry.GetRegisteredDefinitions(assembly);
+
     /// <summary>Gets the prefix of the first declared namespace that defines a CLR namespace of an assembly of the stream.</summary>
     /// <param name="clrNamespace">The CLR namespace.</param>
     /// <param name="simpleName">The simple name of the assembly.</param>
@@ -256,15 +288,20 @@ internal sealed class BamlNamespaceContext
         Assembly assembly;
         try
         {
-            assembly = Assembly.Load(assemblyName);
+            assembly = LoadAssembly(assemblyName);
         }
         catch (Exception ex) when (ex is IOException or BadImageFormatException or ArgumentException)
         {
             return;
         }
 
+        if (assembly is null)
+        {
+            return;
+        }
+
         var simpleName = SimpleName(assemblyName);
-        foreach (var definition in assembly.GetCustomAttributes<XmlnsDefinitionAttribute>())
+        foreach (var definition in GetDefinitions(assembly))
         {
             ref var namespaces = ref CollectionsMarshal.GetValueRefOrAddDefault(_reverse, definition.ClrNamespace + KeySeparator + simpleName, out _);
             (namespaces ??= []).Add(definition.XmlNamespace);

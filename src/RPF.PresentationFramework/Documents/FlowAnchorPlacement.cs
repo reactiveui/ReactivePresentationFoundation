@@ -33,14 +33,22 @@ internal readonly record struct FlowAnchorPlacement(
     /// <param name="page">The page the block sits on.</param>
     /// <param name="contentX">The left edge of the content of the paragraph the block is anchored in.</param>
     /// <param name="contentWidth">The width of the content of that paragraph.</param>
-    /// <param name="marginWidth">The width of the left and right margin together.</param>
+    /// <param name="margin">The margin of the block.</param>
     /// <param name="insetWidth">The width of border and padding on the left and right together.</param>
-    /// <param name="marginHeight">The height of the top and bottom margin together.</param>
+    /// <param name="column">The zero based index of the column of the page that the block sits in; it only matters to figures.</param>
     /// <returns>The placement.</returns>
-    internal static FlowAnchorPlacement Resolve(AnchoredBlock block, in FlowPageContext page, double contentX, double contentWidth, double marginWidth, double insetWidth, double marginHeight)
+    internal static FlowAnchorPlacement Resolve(
+        AnchoredBlock block,
+        in FlowPageContext page,
+        double contentX,
+        double contentWidth,
+        Thickness margin,
+        double insetWidth,
+        int column)
     {
+        var marginWidth = margin.Left + margin.Right;
         var placement = block is Figure figure
-            ? ResolveFigure(figure, page, marginWidth, insetWidth, marginHeight)
+            ? ResolveFigure(figure, page, column, marginWidth, insetWidth, margin.Top + margin.Bottom)
             : ResolveFloater((Floater)block, contentX, contentWidth, marginWidth, insetWidth);
         return double.IsFinite(placement.ReferenceWidth) ? placement : placement with { Alignment = HorizontalAlignment.Left };
     }
@@ -98,11 +106,12 @@ internal readonly record struct FlowAnchorPlacement(
     /// <summary>Resolves a figure: its width and height come from its lengths, and its position from its anchors and offsets.</summary>
     /// <param name="figure">The figure.</param>
     /// <param name="page">The page.</param>
+    /// <param name="column">The zero based index of the column of the page that the figure sits in.</param>
     /// <param name="marginWidth">The width of the margins.</param>
     /// <param name="insetWidth">The width of border and padding.</param>
     /// <param name="marginHeight">The height of the margins.</param>
     /// <returns>The placement.</returns>
-    private static FlowAnchorPlacement ResolveFigure(Figure figure, in FlowPageContext page, double marginWidth, double insetWidth, double marginHeight)
+    private static FlowAnchorPlacement ResolveFigure(Figure figure, in FlowPageContext page, int column, double marginWidth, double insetWidth, double marginHeight)
     {
         var specified = FlowFigureMetrics.GetWidth(figure, page, out var isAuto);
         var limited = FlowFigureMetrics.LimitWidth(figure, specified, marginWidth, page);
@@ -113,7 +122,7 @@ internal readonly record struct FlowAnchorPlacement(
             height = FlowFigureMetrics.LimitHeight(figure, height, marginHeight, page);
         }
 
-        FlowFigureMetrics.GetReference(figure.HorizontalAnchor, page, out var left, out var width);
+        FlowFigureMetrics.GetReference(figure.HorizontalAnchor, page, column, out var left, out var width);
         var alignment = FlowFigureMetrics.GetAlignment(figure.HorizontalAnchor);
         return new(isAuto ? double.NaN : maximum, maximum, height, alignment, figure.WrapDirection, left, width, figure.HorizontalOffset, figure.VerticalOffset);
     }

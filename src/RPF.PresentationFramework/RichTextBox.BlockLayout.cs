@@ -108,6 +108,11 @@ public partial class RichTextBox
             _measurer = measurer;
             _isCurrent = isCurrent;
             _page = page ?? FlowPageContext.ForColumn(document, width);
+            if (_page.Hints?.Ghosts is { } ghosts)
+            {
+                _exclusions.AddRange(ghosts);
+            }
+
             _generation = document.LayoutGeneration;
             _segments = document.GetSegments();
             _symbols = document.GetSymbolSnapshot();

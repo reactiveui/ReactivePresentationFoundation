@@ -91,6 +91,69 @@ public sealed class GridViewHeaderParityTests
         await Assert.That(key).IsEqualTo(typeof(DerivedHeader));
     }
 
+    /// <summary>The floating header is an instance of the type of the dragged header, as in WPF.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task FloatingHeaderHasTheTypeOfTheDraggedHeader()
+    {
+        var floating = DragFirstHeader(new DerivedHeader());
+
+        await Assert.That(floating).IsTypeOf<DerivedHeader>();
+    }
+
+    /// <summary>A plain header gets a plain floating header.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task FloatingHeaderOfAPlainHeaderIsAPlainHeader()
+    {
+        var floating = DragFirstHeader(null);
+
+        await Assert.That(floating.GetType()).IsEqualTo(typeof(GridViewColumnHeader));
+    }
+
+    /// <summary>A header type without a parameterless constructor fails with the exception and message of WPF when the drag starts.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task HeaderWithoutParameterlessConstructorFailsLikeWpf()
+    {
+        var exception = Capture(static () => DragFirstHeader(new ParameterizedHeader(1)));
+
+        await Assert.That(exception).IsTypeOf<ArgumentException>();
+        await Assert.That(exception!.Message).Contains("does not have a parameterless constructor");
+        await Assert.That(exception.Message).Contains(nameof(ParameterizedHeader));
+    }
+
+    /// <summary>With reflection off, a registered header type is created from the registry without reflection discovery.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task RegisteredHeaderTypeIsCreatedWhenReflectionIsOff()
+    {
+        RPF.GridViewColumnHeaderTypeRegistry.Register(typeof(RegisteredHeader));
+        var floating = WithReflectionOff(static () => DragFirstHeader(new RegisteredHeader()));
+
+        await Assert.That(floating).IsTypeOf<RegisteredHeader>();
+    }
+
+    /// <summary>With reflection off, an unregistered header type gets a plain floating header that takes the default style key of the dragged header.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task UnregisteredHeaderTypeFallsBackToAPlainHeaderWhenReflectionIsOff()
+    {
+        var floating = WithReflectionOff(static () => DragFirstHeader(new DerivedHeader()));
+
+        await Assert.That(floating.GetType()).IsEqualTo(typeof(GridViewColumnHeader));
+        await Assert.That(DefaultStyleKeyOf(floating)).IsEqualTo(typeof(DerivedHeader));
+    }
+
+    /// <summary>Registering a type that is not a column header is refused.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task RegistryRefusesATypeThatIsNotAColumnHeader()
+    {
+        await Assert.That(static () => RPF.GridViewColumnHeaderTypeRegistry.Register(typeof(string))).Throws<ArgumentException>();
+        await Assert.That(static () => RPF.GridViewColumnHeaderTypeRegistry.Register(null!)).Throws<ArgumentNullException>();
+    }
+
     /// <summary>A click is not raised when the pointer is outside the header, but is raised for an access key or an automation client.</summary>
     /// <returns>The assertions.</returns>
     [Test]
@@ -171,6 +234,80 @@ public sealed class GridViewHeaderParityTests
     /// <returns>The key.</returns>
     private static object? DefaultStyleKeyOf(FrameworkElement element) =>
         typeof(FrameworkElement).GetProperty("DefaultStyleKey", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)!.GetValue(element);
+
+    /// <summary>Drags the first header far enough to start a reorder and reports the floating header.</summary>
+    /// <param name="header">The header of the first column, or null for the default header.</param>
+    /// <returns>The floating header.</returns>
+    private static GridViewColumnHeader DragFirstHeader(GridViewColumnHeader? header)
+    {
+        var listView = GridViewTestHost.Create();
+        var view = (GridView)listView.View!;
+        if (header is not null)
+        {
+            view.Columns[0].Header = header;
+        }
+
+        GridViewTestHost.Layout(listView);
+        var presenter = GridViewTestHost.Presenter(listView);
+        var first = GridViewTestHost.HeaderOf(listView, view.Columns[0]);
+        var start = GridViewTestHost.CenterIn(first, presenter);
+        first.DispatchPointerMoved(GridViewTestHost.Local(first, presenter, start));
+        first.DispatchPointerPressed(GridViewTestHost.Local(first, presenter, start));
+        first.DispatchPointerMoved(GridViewTestHost.Local(first, presenter, new(start.X + Threshold, start.Y)));
+        first.DispatchPointerMoved(GridViewTestHost.Local(first, presenter, new(start.X + Threshold + 1, start.Y)));
+        var floating = GridViewTestHost.RoleHeader(listView, GridViewColumnHeaderRole.Floating);
+        first.DispatchPointerReleased(GridViewTestHost.Local(first, presenter, new(start.X + Threshold, start.Y)));
+        return floating;
+    }
+
+    /// <summary>Runs an action with the reflection fallback switched off.</summary>
+    /// <typeparam name="T">The result type.</typeparam>
+    /// <param name="action">The action.</param>
+    /// <returns>The result of the action.</returns>
+    private static T WithReflectionOff<T>(Func<T> action)
+    {
+        const string ReflectionSwitch = "RPF.ReflectionFallbackEnabled";
+        RPF.RuntimeTypeRegistry.RegisterPropertyLookup(typeof(string));
+        var previous = RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled;
+        AppContext.SetSwitch(ReflectionSwitch, false);
+        try
+        {
+            return action();
+        }
+        finally
+        {
+            AppContext.SetSwitch(ReflectionSwitch, previous);
+        }
+    }
+
+    /// <summary>Runs an action that is expected to fail.</summary>
+    /// <param name="action">The action.</param>
+    /// <returns>The exception, or null when the action succeeded.</returns>
+    private static Exception? Capture(Func<GridViewColumnHeader> action)
+    {
+        try
+        {
+            _ = action();
+            return null;
+        }
+        catch (Exception exception)
+        {
+            return exception;
+        }
+    }
+
+    /// <summary>A header whose type has no parameterless constructor.</summary>
+    /// <param name="value">An unused value that removes the parameterless constructor.</param>
+    private sealed class ParameterizedHeader(int value) : GridViewColumnHeader
+    {
+        /// <summary>Gets the unused value.</summary>
+        public int Value { get; } = value;
+    }
+
+    /// <summary>A header type that a registered-only application registers.</summary>
+    private sealed class RegisteredHeader : GridViewColumnHeader
+    {
+    }
 
     /// <summary>A header of a derived type that has its own default style key.</summary>
     private sealed class DerivedHeader : GridViewColumnHeader

@@ -270,7 +270,7 @@ public partial class RichTextBox
                 return;
             }
 
-            figures.Add(new(box.AnchorOffset, box.AnchorTop, box.MarginBounds.Height, figure.CanDelayPlacement, figure.VerticalAnchor));
+            figures.Add(new(box.AnchorOffset, box.AnchorTop, box.AnchorArea, figure.CanDelayPlacement, figure.VerticalAnchor, figure.HorizontalAnchor, figure.VerticalOffset, box.AnchorColumn));
         }
 
         /// <summary>Collects the lines of the content of a floater.</summary>

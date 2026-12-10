@@ -41,7 +41,7 @@ public sealed partial class MultiBindingExpression
         List<object> items = [];
         foreach (var child in _children)
         {
-            if (child.WritesSource && child.GetSourceItem(null) is { } item && !items.Contains(item))
+            if (child.WritesSource && child.SourceItem is { } item && !items.Contains(item))
             {
                 items.Add(item);
             }
@@ -293,7 +293,7 @@ public sealed partial class MultiBindingExpression
         {
             var value = values[index];
             var child = _children[index];
-            if (child.WritesSource && !ReferenceEquals(value, Binding.DoNothing) && child.GetSourceItem(null) is { } item &&
+            if (child.WritesSource && !ReferenceEquals(value, Binding.DoNothing) && child.SourceItem is { } item &&
                 child.SourcePropertyName is { Length: > 0 } name)
             {
                 proposals.Add(new(index, item, name, value));

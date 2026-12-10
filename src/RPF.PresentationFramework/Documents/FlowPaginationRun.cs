@@ -41,6 +41,9 @@ internal sealed class FlowPaginationRun
     /// <summary>Stores the number of times the layout was repeated for figures.</summary>
     private int _figurePass;
 
+    /// <summary>Stores the hints of the layout before the current one, which tells a layout that alternates between two sets of hints.</summary>
+    private FlowFigureHints? _earlierHints;
+
     /// <summary>Stores the editor that holds the document being laid out.</summary>
     private RichTextBox? _host;
 
@@ -83,6 +86,9 @@ internal sealed class FlowPaginationRun
 
     /// <summary>Gets the vertical places found for figures, or null when no figure needs one.</summary>
     internal FlowFigureHints? Hints { get; private set; }
+
+    /// <summary>Gets a value indicating whether the document holds figures, which may reach past their column.</summary>
+    internal bool HasFigures { get; private set; }
 
     /// <summary>Gets the editor that laid the document out, whose layout the columns of the pages show.</summary>
     internal RichTextBox? LayoutHost { get; private set; }
@@ -219,15 +225,12 @@ internal sealed class FlowPaginationRun
         }
 
         DocumentHeight = Math.Max(1, Math.Max(model.Height, measuredHeight));
+        HasFigures = model.Figures.Count > 0;
         LayoutHost = host;
         SharesLayout = !embedded;
         var slabs = FlowPaginationPlanner.Plan(model, ContentHeight);
-        if (_figurePass < MaxFigurePasses && model.Figures.Count > 0
-            && FlowFigurePlacement.ComputeHints(model.Figures, slabs, GetPageContext()) is { } next && !next.IsSameAs(Hints))
+        if (_figurePass < MaxFigurePasses && model.Figures.Count > 0 && RepeatForFigures(model.Figures, slabs))
         {
-            Hints = next;
-            _figurePass++;
-            _phase = PhaseBeginLayout;
             return;
         }
 
@@ -235,5 +238,44 @@ internal sealed class FlowPaginationRun
         _host = null;
         _layout = null;
         _phase = PhaseDone;
+    }
+
+    /// <summary>Starts another layout when the figures want other places than the layout gave them.</summary>
+    /// <param name="figures">The figures of the layout.</param>
+    /// <param name="slabs">The columns the layout was cut into.</param>
+    /// <returns>Whether the layout is laid out again; false when the layout stays.</returns>
+    private bool RepeatForFigures(List<FlowFigureInfo> figures, List<FlowSlab> slabs)
+    {
+        var next = FlowFigurePlacement.ComputeHints(figures, slabs, GetPageContext());
+        if (next.IsSameAs(Hints))
+        {
+            return false;
+        }
+
+        // Moving a figure can move its own anchor line to the other place and back. The layout then alternates
+        // between two sets of hints, so it settles on the set with fewer places that the figures are moved to.
+        var alternates = _figurePass > 0 && next.IsSameAs(_earlierHints);
+        if (alternates && KeepsFewerPlaces())
+        {
+            return false;
+        }
+
+        Restart(alternates ? _earlierHints : next, alternates);
+        return true;
+    }
+
+    /// <summary>Checks whether the hints of the current layout hold no more places than the hints of the layout before it.</summary>
+    /// <returns>Whether the current hints are the simpler ones.</returns>
+    private bool KeepsFewerPlaces() => (Hints?.Size ?? 0) <= (_earlierHints?.Size ?? 0);
+
+    /// <summary>Lays the document out again with other hints.</summary>
+    /// <param name="target">The hints for the next layout.</param>
+    /// <param name="settled">Whether the hints are the final ones, so that the layout is not checked again.</param>
+    private void Restart(FlowFigureHints? target, bool settled)
+    {
+        _earlierHints = Hints;
+        Hints = target;
+        _figurePass = settled ? MaxFigurePasses : _figurePass + 1;
+        _phase = PhaseBeginLayout;
     }
 }

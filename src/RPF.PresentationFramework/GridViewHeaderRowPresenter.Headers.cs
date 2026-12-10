@@ -83,17 +83,21 @@ public partial class GridViewHeaderRowPresenter
     /// <summary>Makes the floating header that follows the pointer while a header is dragged.</summary>
     /// <param name="srcHeader">The header that is dragged, or null before a drag.</param>
     /// <remarks>
-    /// WPF creates a header of the type of the dragged header with <c>Activator</c>. RPF creates a <see cref="GridViewColumnHeader"/> without reflection,
-    /// and the default style key of the dragged header gives it the template of a derived type.
+    /// The floating header has the type of the dragged header, as in WPF. A derived type is created with its public parameterless constructor, through
+    /// reflection or, when reflection is off, through <see cref="RPF.GridViewColumnHeaderTypeRegistry"/>. A derived type that is not registered
+    /// then gets a <see cref="GridViewColumnHeader"/> that takes the default style key of the dragged header, which is additive.
     /// </remarks>
     private void AddFloatingHeader(GridViewColumnHeader? srcHeader)
     {
-        var header = new GridViewColumnHeader { IsInternalGenerated = true, Visibility = Visibility.Hidden };
-        if (srcHeader is not null)
+        var header = RPF.GridViewColumnHeaderTypeRegistry.Create(srcHeader?.GetType() ?? typeof(GridViewColumnHeader));
+        if (header is null)
         {
-            header.DefaultStyleKey = srcHeader.DefaultStyleKey;
+            header = new();
+            header.DefaultStyleKey = srcHeader!.DefaultStyleKey;
         }
 
+        header.IsInternalGenerated = true;
+        header.Visibility = Visibility.Hidden;
         header.SetValue(GridViewColumnHeader.RolePropertyKey, GridViewColumnHeaderRole.Floating);
         _ = InternalChildren.AddInternal(header);
         _floatingHeader = header;

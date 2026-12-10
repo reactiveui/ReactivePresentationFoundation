@@ -84,10 +84,10 @@ public sealed class BamlRootCreationTests
         await Assert.That(() => new BamlComponentLoader().LoadRoot(stream, PageUri(), null)).Throws<InvalidDataException>();
     }
 
-    /// <summary>A PageContent whose source is a compiled file loads it with the BAML reader.</summary>
+    /// <summary>A PageContent refuses a loose compiled file as WPF does; only application resources carry BAML.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task PageContentLoadsACompiledFile()
+    public async Task PageContentRefusesALooseCompiledFile()
     {
         var path = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.baml");
         await File.WriteAllBytesAsync(path, FixedPageBaml());
@@ -95,11 +95,9 @@ public sealed class BamlRootCreationTests
         RPF.Presentation.PresentationRuntime.ComponentLoader = new BamlComponentLoader();
         try
         {
-            var source = new Uri(path);
-            var page = new PageContent { Source = source }.GetPageRoot(false);
+            PageContent content = new() { Source = new(path) };
 
-            await Assert.That(page.Width).IsEqualTo(PageWidth);
-            await Assert.That(((IUriContext)page).BaseUri).IsEqualTo(source);
+            await Assert.That(() => content.GetPageRoot(false)).Throws<ApplicationException>();
         }
         finally
         {

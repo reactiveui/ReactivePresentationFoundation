@@ -66,6 +66,12 @@ internal sealed class FlowBlockBox
     /// <summary>Gets or sets the top of the line that holds the anchor of a floater or figure.</summary>
     internal double AnchorTop { get; set; }
 
+    /// <summary>Gets or sets the margin box of a figure and the sides that text flows around, in the coordinates of the column the figure was laid out in.</summary>
+    internal FlowExclusion AnchorArea { get; set; }
+
+    /// <summary>Gets or sets the zero based index of the column of its page that a figure was laid out in.</summary>
+    internal int AnchorColumn { get; set; }
+
     /// <summary>Gets the child boxes in document order.</summary>
     internal List<FlowBlockBox> Children { get; } = [];
 

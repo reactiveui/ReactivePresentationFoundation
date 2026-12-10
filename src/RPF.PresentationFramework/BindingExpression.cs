@@ -279,7 +279,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
     internal string? SourcePropertyName => ResolvedSourcePropertyName;
 
     /// <inheritdoc/>
-    internal override bool UsesRawLocalStorage => Target is not FrameworkElement && _priorityOwner is null;
+    internal override bool UsesRawLocalStorage => Target is not FrameworkElement && _priorityOwner is null && _multiChild is null;
 
     /// <inheritdoc/>
     internal override bool UsesInitialPendingDefault => UsesRawLocalStorage;
@@ -292,10 +292,10 @@ public sealed partial class BindingExpression : BindingExpressionBase
         UsesRawLocalStorage && WritesSource && (_source.HasReadOnlySourceFailure || _invalidNonvisualFocusTrigger);
 
     /// <inheritdoc/>
-    internal override bool IsDirtyCore => _isDirty;
+    internal override bool IsDirtyCore => _multiChild is null && _isDirty;
 
     /// <inheritdoc/>
-    internal override BindingStatus StatusCore => GetBindingStatus();
+    internal override BindingStatus StatusCore => _multiChild is { } child ? child.Status : GetBindingStatus();
 
     /// <inheritdoc/>
     internal override object? LocalBaseValue => _localBaseValue;
@@ -316,7 +316,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
     internal override bool IsTemplateBinding { get; set; }
 
     /// <summary>Gets whether a target assignment keeps this source-writing expression.</summary>
-    internal override bool PreservesTargetAssignment => !IsDetached && WritesSource;
+    internal override bool PreservesTargetAssignment => !IsDetached && WritesSource && _multiChild is null;
 
     /// <summary>Gets whether this expression writes the source, so that edits of the target have to be observed.</summary>
     internal bool WritesSourceValue => WritesSource;
@@ -350,6 +350,12 @@ public sealed partial class BindingExpression : BindingExpressionBase
     public void Refresh()
     {
         Target.VerifyAccess();
+        if (_multiChild is { } multiChild)
+        {
+            multiChild.RefreshExpression();
+            return;
+        }
+
         if (!CanInitializeForRefresh())
         {
             return;
@@ -392,6 +398,12 @@ public sealed partial class BindingExpression : BindingExpressionBase
     public override void UpdateTarget()
     {
         base.UpdateTarget();
+        if (_multiChild is { } multiChild)
+        {
+            multiChild.UpdateTarget();
+            return;
+        }
+
         if (IsInitializingTargetNullValue)
         {
             return;
@@ -409,6 +421,11 @@ public sealed partial class BindingExpression : BindingExpressionBase
     public override void UpdateSource()
     {
         base.UpdateSource();
+        if (_multiChild is not null)
+        {
+            return;
+        }
+
         _needsValidation = true;
         _isDirty = true;
         if (_failedConverterSetup && WritesSource)
@@ -462,6 +479,11 @@ public sealed partial class BindingExpression : BindingExpressionBase
     /// <inheritdoc/>
     internal override bool ValidateWithoutUpdateCore()
     {
+        if (_multiChild is not null)
+        {
+            return true;
+        }
+
         if (!NeedsValidation)
         {
             return true;
@@ -578,6 +600,11 @@ public sealed partial class BindingExpression : BindingExpressionBase
     /// <inheritdoc/>
     internal override bool ReceiveSourceChange(BindingValueObserver observer)
     {
+        if (_multiChild is { } multiChild)
+        {
+            return multiChild.ReceiveSourceChange(observer);
+        }
+
         if (!ReferenceEquals(observer, _source))
         {
             return false;
@@ -689,6 +716,12 @@ public sealed partial class BindingExpression : BindingExpressionBase
     /// <inheritdoc/>
     protected override void Dispose(bool disposing)
     {
+        if (_multiChild is { } multiChild)
+        {
+            multiChild.Dispose(disposing);
+            return;
+        }
+
         if (!disposing || IsDetached)
         {
             return;

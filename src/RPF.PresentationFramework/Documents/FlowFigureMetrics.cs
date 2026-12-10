@@ -40,11 +40,14 @@ internal static class FlowFigureMetrics
     /// <summary>Gets the left edge and the width of the area that a horizontal anchor refers to.</summary>
     /// <param name="anchor">The anchor.</param>
     /// <param name="page">The page.</param>
-    /// <param name="left">Receives the left edge relative to the left edge of the column.</param>
+    /// <param name="column">The zero based index of the column of the page that the figure sits in.</param>
+    /// <param name="left">Receives the left edge relative to the left edge of the column the figure sits in; the page and the content area start at the first column of the page.</param>
     /// <param name="width">Receives the width.</param>
-    internal static void GetReference(FigureHorizontalAnchor anchor, in FlowPageContext page, out double left, out double width)
+    internal static void GetReference(FigureHorizontalAnchor anchor, in FlowPageContext page, int column, out double left, out double width)
     {
-        left = IsHorizontalPageAnchor(anchor) ? -page.Margin.Left : 0;
+        var contentLeft = -column * (page.ColumnWidth + page.Gap);
+        var columnLeft = IsHorizontalContentAnchor(anchor) ? contentLeft : 0;
+        left = IsHorizontalPageAnchor(anchor) ? contentLeft - page.Margin.Left : columnLeft;
         width = GetReferenceWidth(anchor, page);
     }
 
@@ -110,7 +113,7 @@ internal static class FlowFigureMetrics
     /// <returns>The limited width.</returns>
     internal static double LimitWidth(Figure figure, double width, double marginWidth, in FlowPageContext page)
     {
-        GetReference(figure.HorizontalAnchor, page, out _, out var maximum);
+        var maximum = GetReferenceWidth(figure.HorizontalAnchor, page);
         return width + marginWidth > maximum ? Math.Max(1, maximum - marginWidth) : width;
     }
 
