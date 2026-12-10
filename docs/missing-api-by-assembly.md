@@ -31,6 +31,18 @@ Uniform `Border` drawing now uses WPF's inset stroke and inner background; non-s
 
 The bitmap component assembly test now checks the initially unloaded case in a fresh TUnit process, so other tests cannot preload its fixture. The full Fedora 45 Skia suite passed with 16 skips; the Windows suite retained the existing text-decoration failure and 36 skips. This fixes test isolation and does not change the component resolver or establish additional API parity.
 
+## Recent verification progress — 10 December 2026
+
+- The native dashboard baseline copy now confines linked sources and output
+  paths to its allowed directories and rejects source and destination symbolic
+  links. Six focused TUnit cases passed with zero failures or skips on Windows
+  .NET 10 and 11 and Fedora 45 .NET 10 and .NET 11 RC3; the existing native
+  baseline copy case passed on Windows and Fedora .NET 10. Fedora executed a
+  Windows-built test binary. macOS remains unverified. Release timing shows a
+  resolved increase in this build helper, with allocation traces and profiler
+  limits recorded in the [10 December security review](daybreak-security-review-2026-12-10.md).
+  No public API totals change.
+
 ## Recent verification progress — 9 December 2026
 
 - A 9 December source review found that designer scratch paths could be redirected
