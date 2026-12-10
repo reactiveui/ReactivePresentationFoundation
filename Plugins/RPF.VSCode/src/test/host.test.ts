@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import * as path from 'node:path';
 import { after, test } from 'node:test';
 import { DesignerHost, findDotnet, findHostDll } from '../host';
@@ -6,7 +7,7 @@ import { DesignerHost, findDotnet, findHostDll } from '../host';
 const extensionPath = path.resolve(__dirname, '..', '..');
 const settings = { dotnetPath: '', hostPath: process.env.RPF_HOST_PATH ?? '', extensionPath };
 const available = !!findDotnet('') && !!findHostDll(settings);
-const host = new DesignerHost(() => settings, () => undefined);
+const host = new DesignerHost(() => settings, () => undefined, () => true);
 after(() => host.dispose());
 
 const xaml = `<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -17,6 +18,29 @@ const xaml = `<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/p
         <Button Content="Press" Width="100" />
     </StackPanel>
 </UserControl>`;
+
+test('extension requires trust and keeps executable paths outside workspace settings', () => {
+  const manifest = JSON.parse(readFileSync(path.join(extensionPath, 'package.json'), 'utf8'));
+  assert.strictEqual(manifest.capabilities.untrustedWorkspaces.supported, false);
+  assert.strictEqual(manifest.contributes.configuration.properties['rpf.designer.dotnetPath'].scope, 'application');
+  assert.strictEqual(manifest.contributes.configuration.properties['rpf.designer.hostPath'].scope, 'application');
+});
+
+test('untrusted workspaces are rejected before host settings are read', async () => {
+  let settingsRead = false;
+  const untrustedHost = new DesignerHost(
+    () => {
+      settingsRead = true;
+      return settings;
+    },
+    () => undefined,
+    () => false,
+  );
+  const response = await untrustedHost.render({ xaml, width: 640, height: 400, scale: 1, dark: false });
+  assert.strictEqual(response.ok, false);
+  assert.match(response.diagnostics[0].message, /Trust this workspace/);
+  assert.strictEqual(settingsRead, false);
+});
 
 test('designer host renders XAML to a PNG with element rectangles', { skip: !available && 'dotnet or the host build is not available' }, async () => {
   const response = await host.render({ xaml, width: 640, height: 400, scale: 1, dark: false });

@@ -13,6 +13,11 @@
   "engines": {
     "vscode": "^1.90.0"
   },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    }
+  },
   "categories": [
     "Programming Languages",
     "Visualization",
@@ -123,11 +128,13 @@
         "rpf.designer.dotnetPath": {
           "type": "string",
           "default": "",
+          "scope": "application",
           "description": "Path to the dotnet executable. Empty searches DOTNET_ROOT, PATH and the standard install locations. The .NET 10 runtime is required."
         },
         "rpf.designer.hostPath": {
           "type": "string",
           "default": "",
+          "scope": "application",
           "description": "Path to RPF.Designer.Host.dll (or its folder). Empty uses the host bundled with the extension."
         },
         "rpf.designer.refreshDelay": {
