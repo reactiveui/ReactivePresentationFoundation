@@ -292,25 +292,24 @@ internal sealed partial class FixedTextContainer
     private (int Page, int Line)? GetAdjacentLine(FixedTextPosition from, bool down)
     {
         var runs = GetRuns(from.Page);
-        if (from.Run >= runs.Count)
+        if (from.Run >= runs.Count || GetStructure(from.Page) is not { } structure)
         {
             return null;
         }
 
         var line = runs[from.Run].Line;
-        var target = down ? line + 1 : line - 1;
-        if (target >= 0 && target <= runs[^1].Line)
+        var count = 1;
+        if (structure.GetNextLine(line, down, ref count) is not null)
         {
-            return (from.Page, target);
+            return (from.Page, down ? line + 1 : line - 1);
         }
 
         var step = down ? 1 : -1;
         for (var page = from.Page + step; page >= 0 && page < PageCount; page += step)
         {
-            var other = GetRuns(page);
-            if (other.Count > 0)
+            if (GetStructure(page) is { LineCount: > 0 } other)
             {
-                return (page, down ? other[0].Line : other[^1].Line);
+                return (page, down ? 0 : other.LineCount - 1);
             }
         }
 
