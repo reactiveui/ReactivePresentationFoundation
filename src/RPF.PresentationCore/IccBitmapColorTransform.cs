@@ -13,7 +13,7 @@ namespace System.Windows.Media;
 /// </remarks>
 internal static class IccBitmapColorTransform
 {
-    /// <summary>Converts one tightly packed bitmap, preserving alpha.</summary>
+    /// <summary>Converts one tightly packed bitmap from profile bytes, which are parsed for this call only.</summary>
     /// <param name="sourceProfile">The source ICC profile.</param>
     /// <param name="destinationProfile">The destination ICC profile.</param>
     /// <param name="pixels">The source BGRA bytes.</param>
@@ -22,9 +22,25 @@ internal static class IccBitmapColorTransform
     /// <returns>An independently owned converted buffer.</returns>
     internal static byte[] Convert(byte[] sourceProfile, byte[] destinationProfile, byte[] pixels, int width, int height)
     {
-        const int Channels = 4;
         ArgumentNullException.ThrowIfNull(sourceProfile);
         ArgumentNullException.ThrowIfNull(destinationProfile);
+        ColorContext source = new(sourceProfile);
+        ColorContext destination = new(destinationProfile);
+        return Convert(source, destination, pixels, width, height);
+    }
+
+    /// <summary>Converts one tightly packed bitmap, preserving alpha.</summary>
+    /// <param name="sourceContext">The source ICC profile.</param>
+    /// <param name="destinationContext">The destination ICC profile.</param>
+    /// <param name="pixels">The source BGRA bytes.</param>
+    /// <param name="width">The pixel width.</param>
+    /// <param name="height">The pixel height.</param>
+    /// <returns>An independently owned converted buffer.</returns>
+    internal static byte[] Convert(ColorContext sourceContext, ColorContext destinationContext, byte[] pixels, int width, int height)
+    {
+        const int Channels = 4;
+        ArgumentNullException.ThrowIfNull(sourceContext);
+        ArgumentNullException.ThrowIfNull(destinationContext);
         ArgumentNullException.ThrowIfNull(pixels);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
@@ -37,7 +53,7 @@ internal static class IccBitmapColorTransform
         {
             try
             {
-                return WindowsIccColorTransform.ConvertBgra(sourceProfile, destinationProfile, pixels, width, height);
+                return WindowsIccColorTransform.ConvertBgra(sourceContext.ProfileSnapshot, destinationContext.ProfileSnapshot, pixels, width, height);
             }
             catch (Win32Exception)
             {
@@ -47,26 +63,26 @@ internal static class IccBitmapColorTransform
 
         try
         {
-            return ConvertMatrix(sourceProfile, destinationProfile, pixels);
+            return ConvertMatrix(sourceContext, destinationContext, pixels);
         }
         catch (NotSupportedException)
         {
-            return ConvertPipeline(sourceProfile, destinationProfile, pixels, width, height);
+            return ConvertPipeline(sourceContext, destinationContext, pixels, width, height);
         }
     }
 
     /// <summary>Converts with the managed RGB matrix/TRC converter.</summary>
-    /// <param name="sourceProfile">The source ICC profile.</param>
-    /// <param name="destinationProfile">The destination ICC profile.</param>
+    /// <param name="sourceContext">The source ICC profile.</param>
+    /// <param name="destinationContext">The destination ICC profile.</param>
     /// <param name="pixels">The source BGRA bytes.</param>
     /// <returns>The converted bytes.</returns>
-    private static byte[] ConvertMatrix(byte[] sourceProfile, byte[] destinationProfile, byte[] pixels)
+    private static byte[] ConvertMatrix(ColorContext sourceContext, ColorContext destinationContext, byte[] pixels)
     {
         const int Channels = 4;
         const int RedOffset = 2;
         const int AlphaOffset = 3;
-        var source = IccMatrixProfile.Parse(sourceProfile);
-        var destination = IccMatrixProfile.Parse(destinationProfile);
+        var source = sourceContext.ReadMatrixProfile();
+        var destination = destinationContext.ReadMatrixProfile();
         var transform = source.CreateTransformTo(destination);
         byte[] result = new byte[pixels.Length];
         for (int offset = 0; offset < pixels.Length; offset += Channels)
@@ -82,16 +98,16 @@ internal static class IccBitmapColorTransform
     }
 
     /// <summary>Converts with the managed ICC pipeline, which reads lookup table profiles.</summary>
-    /// <param name="sourceProfile">The source ICC profile.</param>
-    /// <param name="destinationProfile">The destination ICC profile.</param>
+    /// <param name="sourceContext">The source ICC profile.</param>
+    /// <param name="destinationContext">The destination ICC profile.</param>
     /// <param name="pixels">The source BGRA bytes.</param>
     /// <param name="width">The pixel width.</param>
     /// <param name="height">The pixel height.</param>
     /// <returns>The converted bytes.</returns>
-    private static byte[] ConvertPipeline(byte[] sourceProfile, byte[] destinationProfile, byte[] pixels, int width, int height)
+    private static byte[] ConvertPipeline(ColorContext sourceContext, ColorContext destinationContext, byte[] pixels, int width, int height)
     {
-        var source = IccProfileStages.Read(sourceProfile);
-        var destination = IccProfileStages.Read(destinationProfile);
+        var source = sourceContext.ReadStages();
+        var destination = destinationContext.ReadStages();
         if (source.Space != IccColorSpace.Rgb || destination.Space != IccColorSpace.Rgb)
         {
             throw new FileFormatException("Bitmap color context is not valid.");

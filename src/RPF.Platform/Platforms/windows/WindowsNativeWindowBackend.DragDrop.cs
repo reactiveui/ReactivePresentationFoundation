@@ -44,7 +44,11 @@ internal sealed unsafe partial class WindowsNativeWindowBackend
     }
 
     /// <inheritdoc/>
-    public bool BeginDrag(ulong handle, List<(string Name, byte[] Data)> records, DragDropEffects allowedEffects, INativeDragSourceSink sink)
+    public bool BeginDrag(ulong handle, List<(string Name, byte[] Data)> records, DragDropEffects allowedEffects, INativeDragSourceSink sink) =>
+        BeginDrag(handle, records, [], allowedEffects, sink);
+
+    /// <inheritdoc/>
+    public bool BeginDrag(ulong handle, List<(string Name, byte[] Data)> records, Dictionary<string, Func<byte[]>> renderers, DragDropEffects allowedEffects, INativeDragSourceSink sink)
     {
         if (_activeDrag is not null || !_windows.TryGetValue(handle, out var window) || !window.IsOpen || !EnsureOle())
         {
@@ -52,7 +56,7 @@ internal sealed unsafe partial class WindowsNativeWindowBackend
         }
 
         var image = DragImageRecord.Extract(records);
-        ManagedDataObject data = new(records, Win32OleServices.Instance);
+        ManagedDataObject data = new(records, Win32OleServices.Instance, renderers);
         WindowsDropSource source = new(sink);
         _activeDrag = source;
         using var helper = CreateSourceHelper(image, data);

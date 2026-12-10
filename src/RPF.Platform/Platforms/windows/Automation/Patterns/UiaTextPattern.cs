@@ -6,13 +6,15 @@
 using System.Windows.Automation.Provider;
 using System.Windows.Automation.Text;
 using RPF.Platform.Windows.Interop;
+using RPF.UiaCore;
 
 namespace RPF.Platform.Windows;
 
 /// <summary>The native <c>ITextProvider</c> and <c>ITextProvider2</c> over a managed provider, with the calls marshalled to the thread of the provider.</summary>
 /// <remarks>
-/// WPF has no managed counterpart of <c>ITextProvider2</c>. <c>GetCaretRange</c> reports the start of the first selected range as the caret, and
-/// <c>RangeFromAnnotation</c> reports that annotations are not supported.
+/// WPF has no managed counterpart of <c>ITextProvider2</c>. A provider that implements <see cref="ITextCaretProvider"/> and <see cref="ITextAnnotationProvider"/>
+/// answers <c>GetCaretRange</c> and <c>RangeFromAnnotation</c>. Without them, <c>GetCaretRange</c> reports the start of the first selected range as the caret
+/// and <c>RangeFromAnnotation</c> reports that annotations are not supported.
 /// </remarks>
 internal static unsafe class UiaTextPattern
 {
@@ -109,18 +111,18 @@ internal static unsafe class UiaTextPattern
     private static int GetSupportedTextSelection(nint self, int* result) =>
         UiaThunk.Get<UiaPattern<ITextProvider>, int>(self, result, static t => (int)t.Provider.SupportedTextSelection);
 
-    /// <summary>The <c>ITextProvider2::RangeFromAnnotation</c> call, which a managed provider cannot answer.</summary>
+    /// <summary>The <c>ITextProvider2::RangeFromAnnotation</c> call.</summary>
     /// <param name="self">The interface pointer.</param>
     /// <param name="annotation">The <c>IRawElementProviderSimple</c> pointer of the annotation.</param>
-    /// <param name="result">Receives zero.</param>
-    /// <returns>The <c>HRESULT</c>, which is <c>UIA_E_NOTSUPPORTED</c>.</returns>
+    /// <param name="result">Receives the text range.</param>
+    /// <returns>The <c>HRESULT</c>, which is <c>UIA_E_NOTSUPPORTED</c> when the provider does not implement <c>ITextAnnotationProvider</c>.</returns>
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
     private static int RangeFromAnnotation(nint self, nint annotation, nint* result) =>
         UiaThunk.GetWith<UiaPattern<ITextProvider>, nint, nint>(
             self,
             annotation,
             result,
-            static (_, _) => throw new NotSupportedException("A managed text provider has no annotations."));
+            ReadAnnotationRange);
 
     /// <summary>The <c>ITextProvider2::GetCaretRange</c> call.</summary>
     /// <param name="self">The interface pointer.</param>
@@ -135,16 +137,41 @@ internal static unsafe class UiaTextPattern
             return OleConstants.InvalidPointer;
         }
 
-        var hresult = UiaThunk.Get<UiaPattern<ITextProvider>, nint>(self, result, ReadCaret);
-        *isActive = hresult >= 0 && *result != 0 ? 1 : 0;
-        return hresult;
+        *isActive = 0;
+        return UiaThunk.GetWith<UiaPattern<ITextProvider>, nint, nint>(self, (nint)isActive, result, ReadCaret);
     }
 
-    /// <summary>Reads the caret as the empty range at the start of the first selected range.</summary>
+    /// <summary>Reads the range that an annotation covers.</summary>
     /// <param name="target">The text pattern.</param>
-    /// <returns>The <c>ITextRangeProvider</c> pointer, which the receiver releases, or zero when nothing is selected.</returns>
-    private static nint ReadCaret(UiaPattern<ITextProvider> target)
+    /// <param name="annotation">The <c>IRawElementProviderSimple</c> pointer of the annotation.</param>
+    /// <returns>The <c>ITextRangeProvider</c> pointer, which the receiver releases.</returns>
+    /// <exception cref="NotSupportedException">The provider does not implement <see cref="ITextAnnotationProvider"/>.</exception>
+    /// <exception cref="ArgumentException">The annotation is missing.</exception>
+    private static nint ReadAnnotationRange(UiaPattern<ITextProvider> target, nint annotation)
     {
+        if (target.Provider is not ITextAnnotationProvider provider)
+        {
+            throw new NotSupportedException("The managed text provider has no annotations.");
+        }
+
+        var element = target.Bridge.ProviderOf(annotation) ?? throw new ArgumentException("The annotation is missing.", nameof(annotation));
+        return target.Bridge.RangePointer(provider.RangeFromAnnotation(element));
+    }
+
+    /// <summary>Reads the caret from the provider, or as the empty range at the start of the first selected range.</summary>
+    /// <param name="target">The text pattern.</param>
+    /// <param name="active">The address of the <c>BOOL</c> that receives whether there is a caret.</param>
+    /// <returns>The <c>ITextRangeProvider</c> pointer, which the receiver releases, or zero when there is no caret.</returns>
+    private static nint ReadCaret(UiaPattern<ITextProvider> target, nint active)
+    {
+        if (target.Provider is ITextCaretProvider caretProvider)
+        {
+            var reported = caretProvider.GetCaretRange(out var isActive);
+            var pointer = target.Bridge.RangePointer(reported);
+            *(int*)active = isActive && pointer != 0 ? 1 : 0;
+            return pointer;
+        }
+
         var selection = target.Provider.GetSelection();
         if (selection is not { Length: > 0 } || selection[0] is not { } first)
         {
@@ -153,6 +180,8 @@ internal static unsafe class UiaTextPattern
 
         var caret = first.Clone();
         caret.MoveEndpointByRange(TextPatternRangeEndpoint.End, caret, TextPatternRangeEndpoint.Start);
-        return target.Bridge.RangePointer(caret);
+        var caretPointer = target.Bridge.RangePointer(caret);
+        *(int*)active = caretPointer != 0 ? 1 : 0;
+        return caretPointer;
     }
 }

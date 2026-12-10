@@ -339,11 +339,11 @@ internal sealed partial class BindingValueObserver
             }
 
             _relativeScopes.Add(framework);
-            framework.NameScopeParentChanged += _relativeContext.ParentChanged;
+            framework.NameScopeParentChanged += _relativeContext.ParentChangedHandler;
             if (_binding.RelativeSource?.Mode == RelativeSourceMode.FindAncestor)
             {
                 // The ancestor search continues through the inheritance context of an element without a parent, such as the content of a brush.
-                framework.InheritanceContextChanged += _relativeContext.ParentChanged;
+                framework.InheritanceContextChanged += _relativeContext.ParentChangedHandler;
             }
         }
     }
@@ -376,8 +376,8 @@ internal sealed partial class BindingValueObserver
 
         foreach (var element in _relativeScopes)
         {
-            element.NameScopeParentChanged -= _relativeContext!.ParentChanged;
-            element.InheritanceContextChanged -= _relativeContext.ParentChanged;
+            element.NameScopeParentChanged -= _relativeContext!.ParentChangedHandler;
+            element.InheritanceContextChanged -= _relativeContext.ParentChangedHandler;
         }
 
         _relativeScopes.Clear();
@@ -411,6 +411,9 @@ internal sealed partial class BindingValueObserver
 
         /// <summary>Gets whether the deferred attempt may attach to an application-supplied data scope.</summary>
         internal bool CanAttachPreviousData { get; private set; }
+
+        /// <summary>Gets the one delegate of <see cref="ParentChanged"/>, so that adding and removing the handler on each element of a route allocates nothing.</summary>
+        internal EventHandler ParentChangedHandler => field ??= ParentChanged;
 
         /// <summary>Queues one owner-thread retry for an application-supplied data scope.</summary>
         /// <param name="dispatcher">The binding target's dispatcher.</param>
@@ -453,14 +456,14 @@ internal sealed partial class BindingValueObserver
         /// <summary>Refreshes a pending source after a parent change.</summary>
         /// <param name="sender">The event producer.</param>
         /// <param name="args">The context notification.</param>
-        internal void ParentChanged(object? sender, EventArgs args)
+        private void ParentChanged(object? sender, EventArgs args)
         {
             if (!_observer.TryGetTarget(out var target) || target._disposed)
             {
                 if (sender is FrameworkElement element)
                 {
-                    element.NameScopeParentChanged -= ParentChanged;
-                    element.InheritanceContextChanged -= ParentChanged;
+                    element.NameScopeParentChanged -= ParentChangedHandler;
+                    element.InheritanceContextChanged -= ParentChangedHandler;
                 }
 
                 return;

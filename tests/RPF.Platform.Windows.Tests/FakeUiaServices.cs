@@ -40,6 +40,9 @@ internal sealed unsafe class FakeUiaServices : IUiaServices
     /// <summary>Gets the calls that raised events, as readable text.</summary>
     internal List<string> Calls { get; } = [];
 
+    /// <summary>Gets the changed text of the text edit text changed events; null when the event carried none.</summary>
+    internal List<string[]?> TextEditData { get; } = [];
+
     /// <summary>Gets the interface pointers that the bridge passed to the core, in order.</summary>
     internal List<nint> Providers { get; } = [];
 
@@ -163,6 +166,21 @@ internal sealed unsafe class FakeUiaServices : IUiaServices
     }
 
     /// <inheritdoc/>
+    public int RaiseTextEditTextChangedEvent(nint provider, int changeType, nint changedData)
+    {
+        Providers.Add(provider);
+        List<string> data = [];
+        for (var index = 0; index < VectorLength(changedData); index++)
+        {
+            data.Add(ReadString(((nint*)(changedData + ArrayHeader))[index]) ?? string.Empty);
+        }
+
+        TextEditData.Add(changedData == 0 ? null : [.. data]);
+        Calls.Add($"text edit {changeType}");
+        return OleConstants.Ok;
+    }
+
+    /// <inheritdoc/>
     public int GetReservedMixedValue(out nint value)
     {
         value = _mixed.Acquire(OleConstants.IUnknown);
@@ -281,6 +299,14 @@ internal sealed unsafe class FakeUiaServices : IUiaServices
             for (var index = 0; index < length; index++)
             {
                 _ = ComClient.Release(((nint*)(array + ArrayHeader))[index]);
+            }
+        }
+        else if (*(ushort*)array == UiaConstants.VtString)
+        {
+            var length = *(int*)(array + LengthOffset);
+            for (var index = 0; index < length; index++)
+            {
+                FreeString(((nint*)(array + ArrayHeader))[index]);
             }
         }
 

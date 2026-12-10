@@ -115,6 +115,9 @@ internal sealed partial class UiaBridge : IAutomationInteropCore
     public IRawElementProviderSimple? HostProviderFromHandle(IntPtr hwnd) =>
         Services.HostProviderFromWindow(hwnd, out var pointer) < 0 || pointer == 0 ? null : UiaNativeProvider.Wrap(Services, pointer);
 
+    /// <inheritdoc/>
+    public bool IsEventAdvised(int eventId) => Events.IsAdvised(eventId);
+
     /// <summary>Gets the view of this bridge for the thread of the caller, which is the thread of the window that the caller works for.</summary>
     /// <returns>The view; the bridge itself when no thread source is set or the thread is the thread of the bridge.</returns>
     internal UiaBridge ForCurrentThread() => _root._threadSource is { } source ? ViewOf(source()) : this;

@@ -6,6 +6,7 @@
 using System.Windows.Automation;
 using System.Windows.Automation.Provider;
 using RPF.Platform.Windows.Interop;
+using RPF.UiaCore;
 
 namespace RPF.Platform.Windows;
 
@@ -106,6 +107,76 @@ internal sealed unsafe partial class UiaBridge
         {
             _ = ComClient.Release(pointer);
         }
+    }
+
+    /// <inheritdoc/>
+    public void RaiseTextEditTextChangedEvent(IRawElementProviderSimple provider, TextEditChangeType changeType, string[]? changedData)
+    {
+        if (BelongsToOtherThread(out var view))
+        {
+            view.RaiseTextEditTextChangedEvent(provider, changeType, changedData);
+            return;
+        }
+
+        var pointer = Pointer(provider, UiaElementVtables.SimpleIid);
+        if (pointer == 0)
+        {
+            return;
+        }
+
+        var array = StringArray(changedData);
+        try
+        {
+            _ = Services.RaiseTextEditTextChangedEvent(pointer, (int)changeType, array);
+        }
+        finally
+        {
+            _ = ComClient.Release(pointer);
+            DestroyStringArray(array);
+        }
+    }
+
+    /// <summary>Creates a <c>SAFEARRAY</c> of <c>BSTR</c>.</summary>
+    /// <param name="values">The strings, or null.</param>
+    /// <returns>The array, which the caller destroys with <see cref="DestroyStringArray"/>, or zero for null.</returns>
+    internal nint StringArray(string[]? values)
+    {
+        if (values is null)
+        {
+            return 0;
+        }
+
+        var array = Services.CreateVector(UiaConstants.VtString, values.Length);
+        if (array == 0)
+        {
+            return 0;
+        }
+
+        var data = (nint*)Services.AccessVector(array);
+        if (data is not null)
+        {
+            for (var index = 0; index < values.Length; index++)
+            {
+                data[index] = Services.AllocateString(values[index] ?? string.Empty);
+            }
+
+            Services.UnaccessVector(array);
+        }
+
+        return array;
+    }
+
+    /// <summary>Destroys an array that <see cref="StringArray"/> created, with its strings.</summary>
+    /// <param name="array">The array, or zero.</param>
+    internal void DestroyStringArray(nint array)
+    {
+        if (array == 0)
+        {
+            return;
+        }
+
+        UiaVariant variant = new() { Type = UiaConstants.VtString | UiaConstants.VtArray, Value = array };
+        Services.ClearVariant(&variant);
     }
 
     /// <summary>Creates a <c>SAFEARRAY</c> of integers.</summary>

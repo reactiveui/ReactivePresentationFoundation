@@ -229,6 +229,26 @@ public sealed class DataObjectSerializedObjectsTests
         await Assert.That(Encoding.UTF8.GetString(wire).Contains("\"X\":10", StringComparison.Ordinal)).IsTrue();
     }
 
+    /// <summary>JSON data is read as <see cref="object"/> when the resolver names the stored type, and a request for <see cref="object"/> without a resolver is refused.</summary>
+    /// <returns>A task that completes when the assertions finish.</returns>
+    [Test]
+    public async Task JsonDataIsReadAsObjectThroughAResolver()
+    {
+        DataObject source = new();
+        JsonPoint expected = new(First, Second);
+        source.SetDataAsJson(Format, expected);
+        _ = DataObjectSerialization.TryEncode(source, Format, out var wire);
+        var received = ReceiveWire(wire);
+        var read = received.TryGetData<object>(Format, static name => name.Name == nameof(JsonPoint) ? typeof(JsonPoint) : null, false, out var value);
+        var inProcess = source.TryGetData<object>(Format, static name => name.Name == nameof(JsonPoint) ? typeof(JsonPoint) : null, false, out var same);
+        var withoutResolver = Capture(() => received.TryGetData<object>(Format, out _));
+        await Assert.That(read).IsTrue();
+        await Assert.That(value).IsEqualTo(expected);
+        await Assert.That(inProcess).IsTrue();
+        await Assert.That(same).IsEqualTo(expected);
+        await Assert.That(withoutResolver).IsTypeOf<NotSupportedException>();
+    }
+
     /// <summary>SetDataAsJson refuses what WPF refuses.</summary>
     /// <returns>A task that completes when the assertions finish.</returns>
     [Test]

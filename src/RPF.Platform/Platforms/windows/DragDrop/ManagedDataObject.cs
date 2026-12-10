@@ -27,6 +27,9 @@ internal sealed unsafe partial class ManagedDataObject : IComTarget
     /// <summary>The dragged data.</summary>
     private readonly List<(string Name, byte[] Data)> _records;
 
+    /// <summary>The functions that produce the bytes of the records that are read when a target asks for the format, by record name; null when every record holds its bytes.</summary>
+    private readonly Dictionary<string, Func<byte[]>>? _renderers;
+
     /// <summary>The formats that the data is offered in.</summary>
     private readonly List<OfferedFormat> _offered;
 
@@ -39,9 +42,11 @@ internal sealed unsafe partial class ManagedDataObject : IComTarget
     /// <summary>Initializes a new instance of the <see cref="ManagedDataObject"/> class.</summary>
     /// <param name="records">The dragged data.</param>
     /// <param name="services">The operating system services.</param>
-    internal ManagedDataObject(List<(string Name, byte[] Data)> records, IOleServices services)
+    /// <param name="renderers">The functions that read the bytes of records, by record name, when a target asks for them; null when every record holds its bytes.</param>
+    internal ManagedDataObject(List<(string Name, byte[] Data)> records, IOleServices services, Dictionary<string, Func<byte[]>>? renderers = null)
     {
         _records = records;
+        _renderers = renderers;
         _services = services;
         _offered = OleFormatMap.Offer(records, services);
     }
@@ -254,13 +259,15 @@ internal sealed unsafe partial class ManagedDataObject : IComTarget
     /// <summary>Renders an offered format.</summary>
     /// <param name="offered">The offered format.</param>
     /// <returns>The contents, or null.</returns>
+    /// <exception cref="NotSupportedException">The record holds an object that cannot be serialized without <c>BinaryFormatter</c>.</exception>
     private byte[]? Render(OfferedFormat offered)
     {
         foreach (var (name, data) in _records)
         {
             if (name == offered.Record)
             {
-                return OleDataConverter.ToPayload(offered.Format, name, data, _services);
+                var bytes = _renderers is not null && _renderers.TryGetValue(name, out var render) ? render() : data;
+                return OleDataConverter.ToPayload(offered.Format, name, bytes, _services);
             }
         }
 

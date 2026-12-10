@@ -10,15 +10,38 @@ namespace RPF.UiaCore
     {
         public static RPF.UiaCore.IAutomationInteropCore? Current { get; }
         public static void Install(RPF.UiaCore.IAutomationInteropCore? core) { }
+        public static void RaiseTextEditTextChangedEvent(System.Windows.Automation.Provider.IRawElementProviderSimple provider, RPF.UiaCore.TextEditChangeType changeType, string[]? changedData) { }
     }
     public interface IAutomationInteropCore
     {
         bool ClientsAreListening { get; }
         System.Windows.Automation.Provider.IRawElementProviderSimple? HostProviderFromHandle(nint hwnd) { }
+        bool IsEventAdvised(int eventId) { }
         void RaiseAutomationEvent(System.Windows.Automation.AutomationEvent eventId, System.Windows.Automation.Provider.IRawElementProviderSimple provider, System.Windows.Automation.AutomationEventArgs e) { }
         void RaiseAutomationPropertyChangedEvent(System.Windows.Automation.Provider.IRawElementProviderSimple element, System.Windows.Automation.AutomationPropertyChangedEventArgs e) { }
         void RaiseStructureChangedEvent(System.Windows.Automation.Provider.IRawElementProviderSimple provider, System.Windows.Automation.StructureChangedEventArgs e) { }
+        void RaiseTextEditTextChangedEvent(System.Windows.Automation.Provider.IRawElementProviderSimple provider, RPF.UiaCore.TextEditChangeType changeType, string[]? changedData) { }
         nint ReturnRawElementProvider(nint hwnd, nint wordParameter, nint longParameter, System.Windows.Automation.Provider.IRawElementProviderSimple el) { }
+    }
+    public interface ITextAnnotationProvider
+    {
+        System.Windows.Automation.Provider.ITextRangeProvider? RangeFromAnnotation(System.Windows.Automation.Provider.IRawElementProviderSimple annotation) { }
+    }
+    public interface ITextCaretProvider
+    {
+        System.Windows.Automation.Provider.ITextRangeProvider? GetCaretRange(out bool isActive) { }
+    }
+    public interface ITextRangeContextMenuProvider
+    {
+        void ShowContextMenu() { }
+    }
+    public enum TextEditChangeType
+    {
+        None = 0,
+        AutoCorrect = 1,
+        Composition = 2,
+        CompositionFinalized = 3,
+        AutoComplete = 4,
     }
 }
 namespace System.Windows.Automation.Provider

@@ -23,16 +23,16 @@ public sealed partial class ColorConvertedBitmap
 
     /// <summary>Converts through the 16-bit RGB intermediate and packs each pixel to the destination.</summary>
     /// <param name="source">The source bitmap.</param>
-    /// <param name="sourceProfile">The source profile.</param>
-    /// <param name="destinationProfile">The destination profile.</param>
+    /// <param name="sourceContext">The source profile.</param>
+    /// <param name="destinationContext">The destination profile.</param>
     /// <param name="format">The packed destination format.</param>
     /// <returns>The packed rows with no padding.</returns>
-    private static byte[] ConvertPacked(BitmapSource source, byte[] sourceProfile, byte[] destinationProfile, PixelFormat format)
+    private static byte[] ConvertPacked(BitmapSource source, ColorContext sourceContext, ColorContext destinationContext, PixelFormat format)
     {
         int width = source.PixelWidth;
         int height = source.PixelHeight;
         _ = IccPixelLayout.TryGet(PixelFormats.Rgb48, out IccPixelLayout wide);
-        byte[] words = ConvertPixels(source, sourceProfile, destinationProfile, PixelFormats.Rgb48, wide);
+        byte[] words = ConvertPixels(source, sourceContext, destinationContext, PixelFormats.Rgb48, wide);
         int rowBytes = PixelRowCodec.RowBytes(width, format);
         byte[] result = new byte[checked(rowBytes * height)];
         float[] lanes = new float[checked(width * PixelRowCodec.Lanes)];

@@ -39,6 +39,11 @@ internal sealed unsafe partial class ManagedDataObject
             var target = ComCallable.Resolve<ManagedDataObject>(self);
             return target is null || medium is null ? OleConstants.InvalidPointer : target.GetData(format, medium);
         }
+        catch (NotSupportedException error)
+        {
+            // An object that only BinaryFormatter can write fails for the target as it fails in WPF, with the failure code of the exception.
+            return error.HResult;
+        }
         catch (Exception error) when (ComCallable.Swallow(error))
         {
             return OleConstants.Unexpected;

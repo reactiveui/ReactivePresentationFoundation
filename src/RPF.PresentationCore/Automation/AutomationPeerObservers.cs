@@ -37,6 +37,11 @@ public static class AutomationPeerObservers
         return new Registration(observer);
     }
 
+    /// <summary>Gets whether anything listens for an event: an observer, an in-process client, or a client of the platform that asked for the event.</summary>
+    /// <param name="eventId">The event.</param>
+    /// <returns><see langword="true"/> when the event has a listener.</returns>
+    internal static bool HasListener(AutomationEvents eventId) => Volatile.Read(ref _observers).Length != 0 || AutomationInteropBridge.IsListening(eventId);
+
     /// <summary>Reports that a peer may have changed.</summary>
     /// <param name="peer">The peer.</param>
     /// <param name="invalidation">How much of the tree below it may have changed.</param>

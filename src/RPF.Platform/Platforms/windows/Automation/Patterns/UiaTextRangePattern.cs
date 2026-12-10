@@ -258,9 +258,9 @@ internal static unsafe class UiaTextRangePattern
 
     /// <summary>The <c>ITextRangeProvider2::ShowContextMenu</c> call.</summary>
     /// <param name="self">The interface pointer.</param>
-    /// <returns>The <c>HRESULT</c>, which is <c>UIA_E_NOTSUPPORTED</c> because a managed text range provider cannot show a context menu.</returns>
+    /// <returns>The <c>HRESULT</c>, which is <c>UIA_E_NOTSUPPORTED</c> when the managed range does not implement <c>ITextRangeContextMenuProvider</c>.</returns>
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
-    private static int ShowContextMenu(nint self) => UiaThunk.Call<UiaTextRange>(self, static _ => UiaTextRange.ShowContextMenu());
+    private static int ShowContextMenu(nint self) => UiaThunk.Call<UiaTextRange>(self, static t => t.ShowContextMenu());
 
     /// <summary>Finds a range with an attribute value on the thread of the provider.</summary>
     /// <param name="self">The interface pointer.</param>

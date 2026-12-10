@@ -44,6 +44,7 @@ Core cannot reference the platform assembly, so the window of a source is reache
 
 ## Known gaps
 
+- A `HwndSource` can be the parent of an `HwndHost`: the `HwndSource.NativeWindow` of the source (internal) is a child window host when its backend supports child windows, and the host builds its window under it.
 - A Wayland child source takes pointer input on its own surface and presents without waiting for its parent (`wl_subsurface.set_desync`), at the scale of the parent (the fractional scale when the compositor offers it). Wayland gives the keyboard focus to the top-level window, never to a subsurface, so the keys of a child source arrive at the parent window and are not forwarded; a child cannot be shown or hidden alone, and cannot be attached to another parent than the one it was created for. A subsurface cannot be the owner of a popup.
 - macOS child windows are `NSWindow`s, so they can leave the bounds of the parent.
 
