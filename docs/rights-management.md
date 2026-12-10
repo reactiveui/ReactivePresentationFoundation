@@ -74,4 +74,20 @@ section would take the stream beyond 16 MiB, the stream is rewritten with the se
 replaced section and the unreferenced bytes dropped, as the system does when it rewrites a property set. A stream whose sections alone exceed
 16 MiB still throws `NotSupportedException` before the storage is changed.
 
+## Files and streams of an envelope
+
+`EncryptedPackageEnvelope.Create` and `CreateFromPackage` check their arguments in the order of WPF: the file name (`ArgumentNullException`), the licenses,
+then the empty path (`ArgumentException`); the stream overloads check the licenses, then that the stream is readable, that it is writable (the
+read-only error message of the container) and that it is seekable. `Open` and `IsEncryptedPackageEnvelope` translate a missing directory,
+a missing file, a refused access, a file held without sharing and a file that is not a compound file into the `IOException` that the system structured
+storage raises (HRESULTs `0x80030003`, `0x80030005`, `0x80030020` and `0x80030050`). `Create` opens the file with `FileMode.Create` and `FileShare.None`,
+so a file that another handle holds reports the share violation.
+
+Using an envelope read-only, or changing nothing before the flush, close or dispose, does not rewrite the file: the container writes only when
+there are pending changes. A commit writes the new image beside the file (in the directory the file or its symbolic link points to), gives it the Unix permissions
+of the replaced file and renames it over the file. On Linux and macOS the image is opened with the share of the container and that handle becomes the container handle, so the exclusive share
+is held across the rename and no other opener can take the file in between; on Windows the old handle is closed, the file is replaced and the container
+reopens it (a sharing violation of the reopen raises the `ContainerReopenFailed` error and leaves the new file in place), because a file that is open
+without delete sharing cannot be replaced. The Windows sequence is written and compiled but has not run on Windows.
+
 Verified on Linux. Not verified on Windows or macOS.

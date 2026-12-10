@@ -5,7 +5,7 @@ using System.Buffers.Binary;
 
 namespace System.Windows.Media.Imaging;
 
-/// <summary>Reads the header of icon images that hold one entry.</summary>
+/// <summary>Reads the header of icon images.</summary>
 internal static partial class ImageHeaderProbe
 {
     /// <summary>The size of the icon directory header.</summary>
@@ -56,11 +56,11 @@ internal static partial class ImageHeaderProbe
     /// <summary>The signature of a PNG image.</summary>
     private static readonly byte[] PngSignatureBytes = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
 
-    /// <summary>Reads the header of an icon that holds one entry; icons with several entries are ordered by the image host after decoding and are not read here.</summary>
+    /// <summary>Reads the header of an icon; the first frame of an icon with several entries is the first frame the image host decodes, so only a host that can report it is asked.</summary>
     /// <param name="ico">The encoded image, or its first bytes.</param>
     /// <param name="complete">Whether <paramref name="ico"/> is the whole image.</param>
     /// <param name="header">The header.</param>
-    /// <returns>The outcome; Unsupported for several entries.</returns>
+    /// <returns>The outcome; Unsupported for several entries when the host cannot report the first frame.</returns>
     private static ImageHeaderStatus ReadIco(ReadOnlySpan<byte> ico, bool complete, out ImageHeader? header)
     {
         header = null;
@@ -70,8 +70,29 @@ internal static partial class ImageHeaderProbe
         }
 
         return BinaryPrimitives.ReadUInt16LittleEndian(ico[IcoCountOffset..]) != 1
-            ? ImageHeaderStatus.Unsupported
+            ? ReadIcoFromHost(ico, complete, out header)
             : ReadIcoEntry(ico, complete, out header);
+    }
+
+    /// <summary>Asks the image host for the size of the first frame of an icon with several entries.</summary>
+    /// <param name="ico">The encoded image, or its first bytes.</param>
+    /// <param name="complete">Whether <paramref name="ico"/> is the whole image.</param>
+    /// <param name="header">The header.</param>
+    /// <returns>NeedMore until the whole image is available, Ready when the host reported the size, otherwise Unsupported.</returns>
+    private static ImageHeaderStatus ReadIcoFromHost(ReadOnlySpan<byte> ico, bool complete, out ImageHeader? header)
+    {
+        header = null;
+        if (ImageServices.RegisteredDecoder is not IImageFrameHeaderDecoder reader)
+        {
+            return ImageHeaderStatus.Unsupported;
+        }
+
+        if (!complete)
+        {
+            return ImageHeaderStatus.NeedMore;
+        }
+
+        return reader.TryReadFirstFrameSize(ico, out var width, out var height) ? CreateIcoHeader(width, height, out header) : ImageHeaderStatus.Unsupported;
     }
 
     /// <summary>Reads the only entry of an icon.</summary>

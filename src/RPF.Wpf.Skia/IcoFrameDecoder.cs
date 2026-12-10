@@ -93,6 +93,30 @@ internal static class IcoFrameDecoder
         return frames;
     }
 
+    /// <summary>Reads the size of the first frame in WPF frame order from the directory and the image headers, without decoding any pixels.</summary>
+    /// <param name="data">The complete ICO container.</param>
+    /// <param name="pixelWidth">The width of the first frame.</param>
+    /// <param name="pixelHeight">The height of the first frame.</param>
+    /// <returns>False when the container is malformed or its layout is one whose frame order is not implemented, which <see cref="DecodeFrames"/> reports.</returns>
+    internal static bool TryReadFirstFrameSize(ReadOnlySpan<byte> data, out int pixelWidth, out int pixelHeight)
+    {
+        pixelWidth = 0;
+        pixelHeight = 0;
+        try
+        {
+            Entry[] entries = ReadEntries(data);
+            ValidateFrameOrdering(data, entries);
+            SortEntries(data, entries);
+            pixelWidth = entries[0].Width;
+            pixelHeight = entries[0].Height;
+            return true;
+        }
+        catch (Exception exception) when (exception is FormatException or NotSupportedException or ArgumentException or OverflowException)
+        {
+            return false;
+        }
+    }
+
     /// <summary>Decodes the thumbnail for an entry in WPF frame order.</summary>
     /// <param name="data">The encoded icon container.</param>
     /// <param name="frameIndex">The frame index in decoded order.</param>

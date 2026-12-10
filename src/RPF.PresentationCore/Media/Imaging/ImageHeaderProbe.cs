@@ -3,7 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows.Media.Imaging;
 
-/// <summary>Reads the size, resolution and native pixel format of PNG, JPEG, BMP, GIF, TIFF and single-entry icon images from their headers.</summary>
+/// <summary>Reads the size, resolution and native pixel format of PNG, JPEG, BMP, GIF, TIFF and icon images from their headers.</summary>
 internal static partial class ImageHeaderProbe
 {
     /// <summary>The number of leading bytes that identify a container.</summary>

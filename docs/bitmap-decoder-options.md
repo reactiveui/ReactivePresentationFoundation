@@ -67,4 +67,20 @@ The PNG `iCCP` chunk is also exposed as the metadata items `/iCCP/ProfileName` a
 
 An opaque colour JPEG or true colour PNG without a `tRNS` chunk gives `Bgr32` instead of `Bgra32`, as the WIC decoders do, unless `PreservePixelFormat` is set. Other formats keep the format of the host snapshot.
 
+## Global properties of the decoders
+
+The page "Creating a Bitmap Decoder" (Windows Imaging Component) lists which global properties each native decoder has: no built-in decoder has a global thumbnail or global color contexts, only the HD Photo decoder has a preview, and only GIF has container metadata. The pages "IWICBitmapDecoder::GetThumbnail", "GetPreview", "GetMetadataQueryReader" and "CopyPalette" give the same answers (the thumbnail is a frame property of JPEG, TIFF and HD Photo; the palette is global only when the image has one, which GIF does). `BitmapDecoder` therefore returns:
+
+| Container | `Metadata` | `Palette` | `Preview` | `Thumbnail` | `ColorContexts` |
+| --- | --- | --- | --- | --- | --- |
+| BMP, ICO, PNG | `null` | `null` | `null` | `null` | `null` |
+| JPEG, TIFF | `null` | `null` | `null` | `null` | `null` |
+| GIF | container metadata | global color table, or `null` | `null` | `null` | `null` |
+| WMP (JPEG XR) | `null` | `NotSupportedException` | `NotSupportedException` | `null` | `null` |
+| Unknown to RPF | `NotSupportedException` | `NotSupportedException` | `NotSupportedException` | `NotSupportedException` | `NotSupportedException` |
+
+The profile of a JPEG, PNG or TIFF belongs to its frames (`BitmapFrame.ColorContexts`). Earlier RPF versions reported the profile of the first frame as the `ColorContexts` of a JPEG or TIFF decoder; the table in the Microsoft page says WIC has none, and WPF reads `GetColorContexts` of the decoder as is, so the decoder now reports `null`. Where the pages disagree on wording (the `GetThumbnail` remark lists JPEG and TIFF as formats that support thumbnails, which is true of their frames), the decoder table is followed for the decoder and the frame page for `BitmapFrame.Thumbnail`. The JPEG XR preview needs a JPEG XR codec, which RPF does not have.
+
+`BitmapCodecInfo` of the built-in decoders lists the MIME types of the codec pages (JPEG `image/jpeg,image/jpe,image/jpg`, TIFF `image/tiff,image/tif`, ICO `image/ico`) and the container GUIDs of those pages. The author, versions, friendly names, file extension strings and the animation, lossless and multiframe flags of the native codecs are not on the pages; RPF reports the values it had before. A container that RPF does not recognize (for example one that only a custom host decoder reads) has no codec information and reports `NotSupportedException`.
+
 Verified on Linux. Not verified on Windows or macOS.

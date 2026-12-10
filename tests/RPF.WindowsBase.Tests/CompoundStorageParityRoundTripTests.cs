@@ -418,6 +418,7 @@ public sealed class CompoundStorageParityRoundTripTests
 
             var opens = 0;
             container.ContainerFileReplacer = static (source, destination) => throw new UnauthorizedAccessException(RefusedRenameMessage);
+            container.KeepsImageHandle = false;
             container.ContainerFileOpener = (containerPath, share) =>
             {
                 // Only the reopen after the failed rename is refused, so the deferred stream can open the file on the next access.
@@ -475,6 +476,7 @@ public sealed class CompoundStorageParityRoundTripTests
         {
             CompoundStorageParityHelpers.WriteStream(container.Root.CreateStream(KeptName), CompoundStorageParityHelpers.Pattern(KeptLength, KeptSeed));
             _ = container.Root.CreateStream(AddedName);
+            container.KeepsImageHandle = false;
             container.ContainerFileOpener = static (containerPath, share) => throw new IOException(RefusedReopenMessage);
 
             var exception = await Assert.That(() => container.Close()).ThrowsExactly<IOException>();
@@ -557,6 +559,7 @@ public sealed class CompoundStorageParityRoundTripTests
         try
         {
             var opens = 0;
+            container.KeepsImageHandle = false;
             container.ContainerFileOpener = (containerPath, share) =>
             {
                 // Only the first open is refused, so the deferred stream can open the committed file later.
@@ -614,6 +617,7 @@ public sealed class CompoundStorageParityRoundTripTests
         try
         {
             var opens = 0;
+            container.KeepsImageHandle = false;
             container.ContainerFileOpener = (containerPath, share) =>
             {
                 opens++;

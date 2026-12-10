@@ -6,7 +6,7 @@
 
 - GIF: the size of the first image descriptor (not the logical screen), the resolution from the pixel aspect ratio byte, and the format `Indexed8`. A graphics control extension with another layout than four payload bytes is decoded at `EndInit`.
 - TIFF: the width and height of the first directory, the resolution from the rational values in inches or centimeters, and the format `Pbgra32` for four samples with associated alpha, otherwise `Bgra32`. The host decoder now decodes associated-alpha RGBA as `Pbgra32`, keeping the stored premultiplied samples.
-- ICO: the size of the image of an icon with one entry (an embedded PNG, or a bitmap whose stored height is twice its height). Icons with several entries are decoded at `EndInit`, because the host orders their frames by area.
+- ICO: the size of the image of an icon with one entry (an embedded PNG, or a bitmap whose stored height is twice its height). For an icon with several entries the registered host is asked through the additive `IImageFrameHeaderDecoder` (the Skia host answers with the size of the frame it decodes first, using its frame order), so `EndInit` does not decode it; a host without that interface, or one that declines a layout, leaves the decode at `EndInit`.
 - JPEG: the resolution from the JFIF segment, or from the first EXIF application segment, in the way the host decoder reads it (single precision, unit centimeters scaled by 2.54). A truncated JFIF segment or a damaged EXIF header is decoded at `EndInit`.
 
 ## DelayCreation
@@ -27,7 +27,6 @@ A `CachedBitmap` created with `BitmapCacheOption.None` from an unfrozen source s
 
 ## Not implemented
 
-- `BitmapMetadata.Thumbnail` from the TIFF thumbnail directory, and decoder-level `Metadata`, `Preview` and `Thumbnail` of JPEG, TIFF and WMP decoders: WIC behavior for these is not documented well enough to reproduce.
 - `WmpBitmapEncoder`: there is no JPEG XR encoder and no sourced specification for it.
 
 Verified on Linux. Not verified on Windows or macOS.

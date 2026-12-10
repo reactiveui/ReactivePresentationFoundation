@@ -49,4 +49,7 @@ public static class ImageServices
             Volatile.Write(ref _decoder, value);
         }
     }
+
+    /// <summary>Gets the host decoder, or null while none is registered.</summary>
+    internal static IImageDecoder? RegisteredDecoder => Volatile.Read(ref _decoder);
 }
