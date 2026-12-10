@@ -25,6 +25,9 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
     /// <summary>The text views of the pages, by page index.</summary>
     private readonly Dictionary<int, FixedTextView> _views = [];
 
+    /// <summary>The flow order of the pages and the structure of each page.</summary>
+    private FixedTextBuilder _builder = new();
+
     /// <summary>Gets raised after the selection changed.</summary>
     internal event EventHandler? SelectionChanged;
 
@@ -64,6 +67,11 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
     /// <param name="page">The page index.</param>
     /// <returns>The page with the runs in reading order and the flow elements, or null when the page cannot be read.</returns>
     internal FixedFlowPage? GetFlow(int page) => GetPageText(page)?.Flow;
+
+    /// <summary>Gets what is known of a page: where its text lies in the flow order and its lines.</summary>
+    /// <param name="page">The page index.</param>
+    /// <returns>The structure of the page; null when the page cannot be read.</returns>
+    internal FixedPageStructure? GetStructure(int page) => GetPageText(page)?.Structure;
 
     /// <summary>Gets the text view of a page, which answers the positions, rectangles and lines of the page.</summary>
     /// <param name="page">The page index.</param>
@@ -154,7 +162,11 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
     }
 
     /// <summary>Forgets the text that was read, so it is read again when needed.</summary>
-    internal void Invalidate() => _pages.Clear();
+    internal void Invalidate()
+    {
+        _pages.Clear();
+        _builder = new();
+    }
 
     /// <summary>Loads the root element of a page and lays it out when it was not laid out.</summary>
     /// <param name="document">The document.</param>
@@ -315,7 +327,13 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
             CollectRuns(root, page, root.Children[index], runs);
         }
 
-        var text = new PageText(root, document, FixedTextFlow.Order(runs, root, FixedStructureParts.GetStoryFragments(root)));
+        var flow = FixedTextFlow.Order(runs, root, FixedStructureParts.GetStoryFragments(root));
+        while (_builder.PageCount <= page)
+        {
+            _builder.AddVirtualPage();
+        }
+
+        var text = new PageText(root, document, flow, _builder.LoadPage(page, flow));
         _pages[page] = text;
         return text;
     }
@@ -359,7 +377,8 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
     /// <param name="Page">The page element.</param>
     /// <param name="Document">The document that holds the page.</param>
     /// <param name="Flow">The text runs of the page and the flow elements that divide them.</param>
-    private sealed record PageText(FixedPage Page, FixedDocument Document, FixedFlowPage Flow)
+    /// <param name="Structure">The flow nodes and the lines of the page.</param>
+    private sealed record PageText(FixedPage Page, FixedDocument Document, FixedFlowPage Flow, FixedPageStructure Structure)
     {
         /// <summary>Gets the text runs of the page in reading order.</summary>
         public List<FixedTextRun> Runs => Flow.Runs;
