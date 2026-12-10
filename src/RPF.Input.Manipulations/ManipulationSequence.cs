@@ -19,7 +19,7 @@ namespace System.Windows.Input.Manipulations;
 /// Event args emitted from the processor may also hold references
 /// to it as needed.
 /// </remarks>
-internal class ManipulationSequence
+internal sealed class ManipulationSequence
 {
     /// <summary>A coefficient that defines the curve of the dampening factor.</summary>
     private const double SingleManipulatorTorqueFactor = 4.0;
