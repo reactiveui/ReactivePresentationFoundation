@@ -48,11 +48,6 @@ internal static class XpsSourceStreamLoader
         return false;
     }
 
-    /// <summary>Checks whether a content type is the one of compiled markup.</summary>
-    /// <param name="contentType">The content type of the stream.</param>
-    /// <returns>Whether the stream holds BAML.</returns>
-    private static bool IsBamlMimeType(ContentType contentType) => BamlMimeType.AreTypeAndSubTypeEqual(contentType);
-
     /// <summary>Loads the root object of a stream with the loader its content type selects.</summary>
     /// <param name="stream">The opened stream, which the caller closes.</param>
     /// <param name="contentType">The content type of the stream.</param>
@@ -68,13 +63,15 @@ internal static class XpsSourceStreamLoader
             return XpsLooseFileMaterializer.LoadStream(stream, source, isPageContent: isPageContent);
         }
 
-        if (!IsBamlMimeType(contentType) || resourceAssembly is null)
-        {
-            return unsupportedMimeType();
-        }
-
-        return LoadApplicationBaml(stream, source, resourceAssembly);
+        return IsBamlMimeType(contentType) && resourceAssembly is not null
+            ? LoadApplicationBaml(stream, source, resourceAssembly)
+            : unsupportedMimeType();
     }
+
+    /// <summary>Checks whether a content type is the one of compiled markup.</summary>
+    /// <param name="contentType">The content type of the stream.</param>
+    /// <returns>Whether the stream holds BAML.</returns>
+    private static bool IsBamlMimeType(ContentType contentType) => BamlMimeType.AreTypeAndSubTypeEqual(contentType);
 
     /// <summary>Loads compiled markup through the installed root loader, as <c>XamlReader.LoadBaml</c> does in WPF.</summary>
     /// <param name="stream">The compiled markup.</param>

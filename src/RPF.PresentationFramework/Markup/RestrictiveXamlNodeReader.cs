@@ -165,6 +165,15 @@ internal sealed class RestrictiveXamlNodeReader : System.Xaml.XamlReader, IXamlL
         return type.IsPrimitive || (validNamespace && type.IsSubclassOf(typeof(DependencyObject)));
     }
 
+    /// <summary>Checks whether a type is blocked by the navigation type restriction.</summary>
+    /// <param name="type">The resolved type.</param>
+    /// <returns>True when the type is a navigator host, web browser or media element and the restriction is not opted out of.</returns>
+    private static bool IsBlockedNavigationType(Type type) =>
+        !NavigationTypeRestrictionSwitch.OptOutOfNavigationTypeRestrictiveXamlBlock &&
+        (typeof(INavigatorHost).IsAssignableFrom(type) ||
+         typeof(WebBrowser).IsAssignableFrom(type) ||
+         typeof(MediaElement).IsAssignableFrom(type));
+
     /// <summary>Checks whether the current node opens a forbidden scope.</summary>
     /// <returns>True when the complete scope must be skipped.</returns>
     private bool IsForbiddenNode() =>
@@ -197,11 +206,7 @@ internal sealed class RestrictiveXamlNodeReader : System.Xaml.XamlReader, IXamlL
             return true;
         }
 
-        if (!IsImplicitlyAllowedType(type) ||
-            (!NavigationTypeRestrictionSwitch.OptOutOfNavigationTypeRestrictiveXamlBlock &&
-             (typeof(INavigatorHost).IsAssignableFrom(type) ||
-              typeof(WebBrowser).IsAssignableFrom(type) ||
-              typeof(MediaElement).IsAssignableFrom(type))))
+        if (!IsImplicitlyAllowedType(type) || IsBlockedNavigationType(type))
         {
             return false;
         }
