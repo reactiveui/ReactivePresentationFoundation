@@ -69,6 +69,7 @@ export class DesignerHost {
   constructor(
     private readonly getSettings: () => HostSettings,
     private readonly log: (message: string) => void,
+    private readonly isTrusted: () => boolean,
   ) {}
 
   get capabilities(): HostReady | undefined {
@@ -78,6 +79,9 @@ export class DesignerHost {
   /** Renders a document; failures are returned as a response with an error diagnostic. */
   async render(request: Omit<RenderRequest, 'id' | 'command'>): Promise<HostResponse> {
     const id = ++this.nextId;
+    if (!this.isTrusted()) {
+      return failure(id, 'Trust this workspace before using the RPF XAML Designer.');
+    }
     try {
       await this.ensureStarted();
     } catch (error) {
