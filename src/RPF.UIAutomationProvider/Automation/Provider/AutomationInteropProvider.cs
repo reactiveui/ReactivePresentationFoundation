@@ -103,6 +103,12 @@ public static class AutomationInteropProvider
         AutomationInteropCore.Current?.RaiseStructureChangedEvent(provider, e);
     }
 
+    /// <summary>Gets whether a client asked for an event: an in-process client listens for every event, the platform core answers for what its clients requested.</summary>
+    /// <param name="eventId">The event identifier.</param>
+    /// <returns><see langword="true"/> when a client listens for the event.</returns>
+    internal static bool IsEventAdvised(int eventId) =>
+        Volatile.Read(ref _sink)?.ClientsAreListening == true || (AutomationInteropCore.Current is { ClientsAreListening: true } core && core.IsEventAdvised(eventId));
+
     /// <summary>Installs or removes the platform bridge that receives provider notifications.</summary>
     /// <param name="sink">The bridge, or <see langword="null"/> to remove it.</param>
     internal static void SetSink(IAutomationInteropSink sink) => Volatile.Write(ref _sink, sink);

@@ -6,6 +6,7 @@
 using System.Windows.Automation.Provider;
 using System.Windows.Automation.Text;
 using RPF.Platform.Windows.Interop;
+using RPF.UiaCore;
 
 namespace RPF.Platform.Windows;
 
@@ -24,10 +25,6 @@ internal sealed unsafe class UiaTextRange(UiaBridge bridge, ITextRangeProvider r
     /// <summary>Gets the managed range.</summary>
     internal ITextRangeProvider Range { get; } = range;
 
-    /// <summary>Opens the context menu of the range, which a managed text range provider cannot do.</summary>
-    /// <exception cref="NotSupportedException">Always: <c>ITextRangeProvider</c> of WPF has no such method.</exception>
-    internal static void ShowContextMenu() => throw new NotSupportedException("A managed text range provider cannot show a context menu.");
-
     /// <summary>Finds the managed range behind a native text range that was handed out by a bridge.</summary>
     /// <param name="pointer">The <c>ITextRangeProvider</c> pointer.</param>
     /// <returns>The managed range.</returns>
@@ -36,6 +33,18 @@ internal sealed unsafe class UiaTextRange(UiaBridge bridge, ITextRangeProvider r
         UiaComObject.IsOwned(pointer) && UiaComObject.Resolve<UiaTextRange>(pointer) is { } wrapper
             ? wrapper.Range
             : throw new ArgumentException("The range is not a text range of this bridge.", nameof(pointer));
+
+    /// <summary>Opens the context menu of the range.</summary>
+    /// <exception cref="NotSupportedException">The range does not implement <see cref="ITextRangeContextMenuProvider"/>: <c>ITextRangeProvider</c> of WPF has no such method.</exception>
+    internal void ShowContextMenu()
+    {
+        if (Range is not ITextRangeContextMenuProvider menu)
+        {
+            throw new NotSupportedException("The managed text range provider cannot show a context menu.");
+        }
+
+        menu.ShowContextMenu();
+    }
 
     /// <summary>Copies the range.</summary>
     /// <returns>The <c>ITextRangeProvider</c> pointer of the copy, which the receiver releases.</returns>

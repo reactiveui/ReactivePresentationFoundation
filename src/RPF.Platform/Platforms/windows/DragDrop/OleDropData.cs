@@ -87,6 +87,35 @@ internal sealed unsafe class OleDropData : INativeDropData, IDisposable
         return null;
     }
 
+    /// <inheritdoc/>
+    public bool SetData(string format, byte[] data)
+    {
+        ArgumentNullException.ThrowIfNull(format);
+        ArgumentNullException.ThrowIfNull(data);
+        var id = OleFormatMap.IdOf(format, _services);
+        var payload = _disposed || id == 0 ? null : OleDataConverter.ToPayload(id, format, data, _services);
+        if (payload is null)
+        {
+            return false;
+        }
+
+        var handle = StoreGlobal(payload);
+        if (handle == 0)
+        {
+            return false;
+        }
+
+        var request = FormatEtc.ForContent(id, OleConstants.MediumGlobal);
+        StgMedium medium = new() { Medium = OleConstants.MediumGlobal, Handle = handle, Owner = 0 };
+        if (OleConstants.Failed(ComClient.SetData(_dataObject, &request, &medium, release: true)))
+        {
+            _services.FreeGlobal(handle);
+            return false;
+        }
+
+        return true;
+    }
+
     /// <summary>Releases the reference to the system's data object.</summary>
     public void Dispose()
     {
@@ -125,6 +154,29 @@ internal sealed unsafe class OleDropData : INativeDropData, IDisposable
 
             result.Write(new(buffer, read));
         }
+    }
+
+    /// <summary>Copies bytes into new global memory.</summary>
+    /// <param name="payload">The bytes.</param>
+    /// <returns>The handle, or zero when the memory cannot be allocated or locked.</returns>
+    private nint StoreGlobal(byte[] payload)
+    {
+        var handle = _services.AllocateGlobal((nuint)Math.Max(payload.Length, 1));
+        if (handle == 0)
+        {
+            return 0;
+        }
+
+        var address = _services.LockGlobal(handle);
+        if (address == 0)
+        {
+            _services.FreeGlobal(handle);
+            return 0;
+        }
+
+        payload.CopyTo(new Span<byte>((void*)address, payload.Length));
+        _services.UnlockGlobal(handle);
+        return handle;
     }
 
     /// <summary>Copies global memory.</summary>

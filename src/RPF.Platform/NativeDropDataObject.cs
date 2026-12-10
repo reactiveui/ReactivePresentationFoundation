@@ -78,25 +78,38 @@ internal sealed class NativeDropDataObject : ITypedDataObject
     }
 
     /// <inheritdoc/>
-    /// <remarks>As in WPF, the managed <c>SetData</c> members of a wrapped system data object do nothing: the data of a drag is not changed.</remarks>
+    /// <remarks>Text, bytes, streams, integers and drop effects reach the source of the drag when it takes them; other values are not forwarded.</remarks>
     public void SetData(Type format, object data)
     {
+        ArgumentNullException.ThrowIfNull(format);
+        Forward(format.FullName ?? string.Empty, data);
     }
 
     /// <inheritdoc cref="SetData(Type, object)"/>
     public void SetData(object data)
     {
+        ArgumentNullException.ThrowIfNull(data);
+        Forward(data.GetType().FullName ?? string.Empty, data);
     }
 
     /// <inheritdoc cref="SetData(Type, object)"/>
-    public void SetData(string format, object data)
-    {
-    }
+    public void SetData(string format, object data) => Forward(format, data);
 
     /// <inheritdoc cref="SetData(Type, object)"/>
-    public void SetData(string format, object data, bool autoConvert)
+    public void SetData(string format, object data, bool autoConvert) => Forward(format, data);
+
+    /// <summary>Encodes a value for the source of the drag, in the encoding that the drag data uses.</summary>
+    /// <param name="data">The value.</param>
+    /// <returns>The bytes, or null when the value is not one that is forwarded.</returns>
+    private static byte[]? Encode(object data) => data switch
     {
-    }
+        string text => Encoding.UTF8.GetBytes(text),
+        byte[] bytes => bytes,
+        Stream stream when stream.CanRead => StreamRecords.ReadAll(stream),
+        DragDropEffects effects => BitConverter.GetBytes((int)effects),
+        int number => BitConverter.GetBytes(number),
+        _ => null,
+    };
 
     /// <summary>Converts the bytes of a format to the value that an application reads.</summary>
     /// <param name="format">The name of the data format.</param>
@@ -239,5 +252,19 @@ internal sealed class NativeDropDataObject : ITypedDataObject
         }
 
         return autoConvert && format == DataFormats.Text && Has(DataFormats.UnicodeText) ? DataFormats.UnicodeText : null;
+    }
+
+    /// <summary>Hands a value to the source of the drag.</summary>
+    /// <param name="format">The name of the data format.</param>
+    /// <param name="data">The value.</param>
+    private void Forward(string format, object data)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(format);
+        ArgumentNullException.ThrowIfNull(data);
+        var name = DataFormats.GetDataFormat(format).Name;
+        if (Encode(data) is { } bytes && _data.SetData(name, bytes))
+        {
+            _ = _values.Remove(name);
+        }
     }
 }

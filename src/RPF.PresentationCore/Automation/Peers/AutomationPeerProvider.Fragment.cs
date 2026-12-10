@@ -109,7 +109,7 @@ internal sealed partial class AutomationPeerProvider
     /// <summary>Moves from the peer in a direction.</summary>
     /// <param name="direction">The direction.</param>
     /// <returns>The provider of the peer reached, or null.</returns>
-    private AutomationPeerProvider? NavigateCore(NavigateDirection direction)
+    private IRawElementProviderFragment? NavigateCore(NavigateDirection direction)
     {
         if (direction == NavigateDirection.Parent)
         {
@@ -118,6 +118,11 @@ internal sealed partial class AutomationPeerProvider
 
         if (direction is NavigateDirection.FirstChild or NavigateDirection.LastChild)
         {
+            if (Peer.IsInteropPeer)
+            {
+                return Peer.GetInteropChild();
+            }
+
             var children = Peer.GetChildren();
             if (children.Count == 0)
             {

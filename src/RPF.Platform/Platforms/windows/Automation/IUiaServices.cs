@@ -69,6 +69,13 @@ internal unsafe interface IUiaServices
     /// <returns>The <c>HRESULT</c>; <c>E_NOTIMPL</c> when the operating system has no such event.</returns>
     int RaiseActiveTextPositionChangedEvent(nint provider, nint range);
 
+    /// <summary>Raises the event that the text of a text edit control changed.</summary>
+    /// <param name="provider">The interface pointer of the provider of the text edit control.</param>
+    /// <param name="changeType">The <c>TextEditChangeType</c>.</param>
+    /// <param name="changedData">A <c>SAFEARRAY</c> of <c>BSTR</c> with the text that changed, or zero; the caller keeps ownership.</param>
+    /// <returns>The <c>HRESULT</c>; <c>E_NOTIMPL</c> when the operating system has no such event.</returns>
+    int RaiseTextEditTextChangedEvent(nint provider, int changeType, nint changedData);
+
     /// <summary>Gets the value that a text range reports for an attribute whose value differs within the range.</summary>
     /// <param name="value">Receives the <c>IUnknown</c> pointer of the value, which the caller releases.</param>
     /// <returns>The <c>HRESULT</c>.</returns>

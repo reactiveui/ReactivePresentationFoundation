@@ -3,12 +3,16 @@
 // See the LICENSE file in the project root for full license information.
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Interop/HwndHost.cs.
 using System.Windows.Automation.Peers;
+using System.Windows.Automation.Provider;
 
 namespace System.Windows.Interop;
 
 /// <summary>Passes the messages of the hosted window to <see cref="HwndHost.WndProc"/> and to the <see cref="HwndHost.MessageHook"/> handlers.</summary>
 public abstract partial class HwndHost
 {
+    /// <summary>The message sent when an automation client asks the window for its provider (WM_GETOBJECT).</summary>
+    private const int WindowMessageGetObject = 0x003D;
+
     /// <summary>The message sent when the non-client area of the window is destroyed (WM_NCDESTROY).</summary>
     private const int WindowMessageNcDestroy = 0x0082;
 
@@ -32,10 +36,18 @@ public abstract partial class HwndHost
 
     /// <summary>Applies the default handling of the base class to a message of the hosted window.</summary>
     /// <param name="msg">The message.</param>
+    /// <param name="wordParameter">The first parameter of the message.</param>
     /// <param name="longParameter">The second parameter of the message.</param>
+    /// <param name="handled">Set to <see langword="true"/> when the message was handled.</param>
     /// <returns>The result of the message.</returns>
-    internal IntPtr HandleMessage(int msg, nint longParameter)
+    internal IntPtr HandleMessage(int msg, nint wordParameter, nint longParameter, ref bool handled)
     {
+        if (msg == WindowMessageGetObject)
+        {
+            handled = true;
+            return AnswerGetObject(wordParameter, longParameter);
+        }
+
         if (msg == WindowMessageNcDestroy)
         {
             _hwnd = 0;
@@ -78,6 +90,15 @@ public abstract partial class HwndHost
 
         return result;
     }
+
+    /// <summary>Answers the request of an automation client for the hosted window with the provider that puts it under the peer of this host, as <c>HwndHost.OnWmGetObject</c> does.</summary>
+    /// <param name="wordParameter">The first parameter of the message.</param>
+    /// <param name="longParameter">The second parameter of the message.</param>
+    /// <returns>The result of the message, or zero when the host has no window or no peer.</returns>
+    private nint AnswerGetObject(nint wordParameter, nint longParameter) =>
+        UIElementAutomationPeer.CreatePeerForElement(this)?.GetInteropChild() is { } provider
+            ? AutomationInteropProvider.ReturnRawElementProvider(Handle, wordParameter, longParameter, provider)
+            : 0;
 
     /// <summary>Makes a move or resize of the hosted window the one layout assigned: only layout may change the rectangle of the window.</summary>
     /// <param name="longParameter">The pointer to the <see cref="HwndHostWindowPos"/> of the message.</param>
