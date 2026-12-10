@@ -27,9 +27,6 @@ internal static class XpsSourceStreamLoader
         new("application/vnd.ms-package.xps-fixeddocumentsequence+xml"),
     ];
 
-    /// <summary>Gets a value indicating whether a loader for compiled markup is installed.</summary>
-    internal static bool CanLoadBaml => PresentationRuntime.ComponentLoader is ICompiledRootLoader;
-
     /// <summary>Checks whether a content type selects the XAML loader: loose XAML and the three fixed payload types, compared without parameters.</summary>
     /// <param name="contentType">The content type of the stream.</param>
     /// <returns>Whether the XAML loader is selected.</returns>
@@ -54,13 +51,13 @@ internal static class XpsSourceStreamLoader
     /// <summary>Checks whether a content type is the one of compiled markup.</summary>
     /// <param name="contentType">The content type of the stream.</param>
     /// <returns>Whether the stream holds BAML.</returns>
-    internal static bool IsBamlMimeType(ContentType contentType) => BamlMimeType.AreTypeAndSubTypeEqual(contentType);
+    private static bool IsBamlMimeType(ContentType contentType) => BamlMimeType.AreTypeAndSubTypeEqual(contentType);
 
     /// <summary>Loads the root object of a stream with the loader its content type selects.</summary>
     /// <param name="stream">The opened stream, which the caller closes.</param>
     /// <param name="contentType">The content type of the stream.</param>
     /// <param name="source">The absolute source URI, which is the base URI of the loaded root.</param>
-    /// <param name="resourceAssembly">The assembly that holds a compiled application resource, or null.</param>
+    /// <param name="resourceAssembly">The assembly that holds a trusted application resource, or null to reject compiled markup.</param>
     /// <param name="unsupportedMimeType">The caller's failure for a content type that no loader handles.</param>
     /// <param name="isPageContent">Whether the PageContent XAML failure policy applies.</param>
     /// <returns>The root object.</returns>
@@ -71,15 +68,20 @@ internal static class XpsSourceStreamLoader
             return XpsLooseFileMaterializer.LoadStream(stream, source, isPageContent: isPageContent);
         }
 
-        return IsBamlMimeType(contentType) ? LoadBaml(stream, source, resourceAssembly) : unsupportedMimeType();
+        if (!IsBamlMimeType(contentType) || resourceAssembly is null)
+        {
+            return unsupportedMimeType();
+        }
+
+        return LoadApplicationBaml(stream, source, resourceAssembly);
     }
 
     /// <summary>Loads compiled markup through the installed root loader, as <c>XamlReader.LoadBaml</c> does in WPF.</summary>
     /// <param name="stream">The compiled markup.</param>
     /// <param name="source">The absolute source URI, which becomes the base URI of the root.</param>
-    /// <param name="resourceAssembly">The assembly that holds the resource, or null for a stream that is not an application resource.</param>
+    /// <param name="resourceAssembly">The assembly that holds the trusted application resource.</param>
     /// <returns>The root object.</returns>
-    internal static object LoadBaml(Stream stream, Uri source, Assembly? resourceAssembly)
+    private static object LoadApplicationBaml(Stream stream, Uri source, Assembly resourceAssembly)
     {
         var loader = PresentationRuntime.ComponentLoader as ICompiledRootLoader
             ?? throw new NotSupportedException("Compiled (BAML) document sources need a root loader: set PresentationRuntime.ComponentLoader to the BamlComponentLoader of RPF.Baml.");
