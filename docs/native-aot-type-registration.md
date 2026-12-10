@@ -40,6 +40,8 @@ registration. The repository source-project fixture covers standalone System.Xam
 standalone System.Xaml NuGet package does not currently distribute that analyzer and its `RPF0011` ownership guard
 rejects trimmed and Native AOT publishing. The fixture does not establish packaged standalone AOT support.
 
+The generator also registers command owners without any assignment in code. A non-generic class of the consumer that is public or internal, with every class around it, and that declares a public static field, or a public static property with a public getter, of type `ICommand` or of a type that implements it, receives the same registration. `CommandConverter` resolves a custom owner of a command literal such as `local:MyCommands.Save` through that registration while reflection discovery is off. Partial declarations register once. Generic classes, hidden or private classes, classes without such a member and the classes of the framework assembly that declares `CommandConverter` are not registered, and a compilation that does not reference `RPF.XamlStaticMemberRegistry` generates nothing. Owners that live in a referenced assembly without the generator, or that markup names by a type the compiler cannot see, still need an explicit `RPF.XamlStaticMemberRegistry.Register(typeof(T))`.
+
 Converter registration delegates to .NET's `TypeDescriptor.RegisterType<T>()` and preserves public Parse methods.
 Native AOT converter retrieval uses `GetConverterFromRegisteredType`, rather than an independent converter cache.
 Custom TypeDescriptionProvider implementations used under Native AOT must support .NET's registered-type descriptor
