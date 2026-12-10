@@ -57,6 +57,9 @@ internal sealed class WaylandChildSurface : IDisposable
     /// <summary>Whether the surface was destroyed.</summary>
     private bool _disposed;
 
+    /// <summary>Whether the child takes input.</summary>
+    private bool _enabled = true;
+
     /// <summary>Initializes a new instance of the <see cref="WaylandChildSurface"/> class.</summary>
     /// <param name="client">The client that owns the connection.</param>
     /// <param name="surface">The surface that carries the content of the child.</param>
@@ -71,6 +74,12 @@ internal sealed class WaylandChildSurface : IDisposable
 
     /// <summary>Gets whether the surface is placed over a window.</summary>
     internal bool IsAttached => _subsurface is not null;
+
+    /// <summary>Gets whether the child takes input. A disabled child cannot hold the keyboard focus of its window.</summary>
+    internal bool IsEnabled => _enabled;
+
+    /// <summary>Gets whether the child holds the keyboard focus of the window it is placed over and that window is active.</summary>
+    internal bool HasFocus => _parent is { } parent && parent.HasChildFocus(Id);
 
     /// <summary>Gets the width of the content in device pixels.</summary>
     internal int ContentWidth { get; private set; }
@@ -130,6 +139,7 @@ internal sealed class WaylandChildSurface : IDisposable
             return;
         }
 
+        _parent?.ClearFocusedChildSurface(Id);
         _viewport?.Destroy();
         _viewport = null;
         _subsurface.Destroy();
@@ -187,6 +197,21 @@ internal sealed class WaylandChildSurface : IDisposable
         _clip = clip;
         Apply();
     }
+
+    /// <summary>Enables or disables the child. The surface of a child has an empty input region, so this is only the state that keyboard focus follows.</summary>
+    /// <param name="enabled">Whether the child takes input.</param>
+    internal void SetEnabled(bool enabled)
+    {
+        _enabled = enabled;
+        if (!enabled)
+        {
+            _parent?.ClearFocusedChildSurface(Id);
+        }
+    }
+
+    /// <summary>Gives the keyboard focus of the window the child is placed over to the child. The keys still arrive at the window and reach the element that hosts the child.</summary>
+    /// <returns>Whether the child holds the focus: false while it is parked or disabled.</returns>
+    internal bool Focus() => _enabled && _parent is { } parent && parent.SetFocusedChildSurface(Id);
 
     /// <summary>Shows or hides the child.</summary>
     /// <param name="visible">Whether the child is shown.</param>

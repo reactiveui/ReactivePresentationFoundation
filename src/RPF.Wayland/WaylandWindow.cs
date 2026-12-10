@@ -58,12 +58,6 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
     /// <summary>The window that anchors this popup, or null for a top-level window.</summary>
     private readonly WaylandWindow? _owner;
 
-    /// <summary>The subsurface role of this window, when it is a child of another window.</summary>
-    private readonly WlSubsurface? _subsurface;
-
-    /// <summary>The window this subsurface is a child of.</summary>
-    private readonly WaylandWindow? _parent;
-
     /// <summary>Exported references which must retire before the surface.</summary>
     private readonly HashSet<XdgExported> _exports = [];
 
@@ -81,6 +75,12 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
 
     /// <summary>The timestamp key repeat timing is measured from.</summary>
     private readonly long _clockStart = Stopwatch.GetTimestamp();
+
+    /// <summary>The subsurface role of this window, when it is a child of another window.</summary>
+    private WlSubsurface? _subsurface;
+
+    /// <summary>The window this subsurface is a child of.</summary>
+    private WaylandWindow? _parent;
 
     /// <summary>The frame memory for the current size.</summary>
     private ShmFramebuffer? _framebuffer;
@@ -202,16 +202,19 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
     /// <param name="bounds">The popup rectangle in the owner's logical client coordinates.</param>
     private WaylandWindow(WaylandClient client, WaylandWindow owner, PopupBounds bounds)
     {
+        var root = owner.PopupRoot ?? throw new InvalidOperationException("A popup needs an owner that is placed in a window.");
+        var placed = owner.ToRootBounds(bounds);
         _client = client;
-        _owner = owner;
-        _requestedPopupBounds = bounds;
+        _owner = root;
+        _popupBase = owner;
+        _requestedPopupBounds = placed;
         Width = bounds.Width;
         Height = bounds.Height;
-        Scale = owner.Scale;
+        Scale = root.Scale;
         _surface = client.Compositor.CreateSurface();
         _xdgSurface = client.WmBase.GetXdgSurface(_surface);
-        var positioner = CreatePositioner(client, owner, bounds);
-        _popup = _xdgSurface.GetPopup(owner._xdgSurface!, positioner);
+        var positioner = CreatePositioner(client, root, placed);
+        _popup = _xdgSurface.GetPopup(root._xdgSurface!, positioner);
         positioner.Destroy();
     }
 
@@ -223,6 +226,7 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
     private WaylandWindow(WaylandClient client, WaylandWindow parent, WlSubcompositor subcompositor, PopupBounds bounds)
     {
         _client = client;
+        _isSubsurface = true;
         _parent = parent;
         Width = bounds.Width;
         Height = bounds.Height;
@@ -254,8 +258,12 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
     /// <summary>Gets whether the window blends its framebuffer with the desktop.</summary>
     internal bool UsesAlpha => _chrome.Transparent || _blur is not null;
 
-    /// <summary>Gets whether the window has keyboard activation.</summary>
-    internal bool IsActive { get; private set; }
+    /// <summary>Gets whether the window has keyboard activation: a toplevel when the compositor activated it, a subsurface when its toplevel is active and gave it the keyboard focus.</summary>
+    internal bool IsActive
+    {
+        get => _active || HoldsParentKeyboardFocus;
+        private set => _active = value;
+    }
 
     /// <summary>Gets the pointer x position in buffer pixels.</summary>
     internal float PointerX { get; private set; }
@@ -280,6 +288,7 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
     /// <inheritdoc />
     public void Dispose()
     {
+        ReleaseParentFocus();
         foreach (var exported in _exports)
         {
             exported.Retired = null;
@@ -300,6 +309,7 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
         _surface.Destroy();
         _client.Connection.Flush();
         IsOpen = false;
+        _hiddenFrame = null;
         if (_parent is { IsOpen: true } parent)
         {
             // Removing a subsurface takes effect with the next commit of its parent.
@@ -389,7 +399,7 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
     /// <param name="height">Requested height, or NaN to retain it.</param>
     internal void SetRequestedSize(double width, double height)
     {
-        if (_subsurface is not null)
+        if (_isSubsurface)
         {
             ResizeSubsurface(width, height);
             return;
@@ -464,7 +474,8 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
             return false;
         }
 
-        if (_requestedPopupBounds == bounds)
+        var placed = (_popupBase ?? _owner).ToRootBounds(bounds);
+        if (_requestedPopupBounds == placed)
         {
             return true;
         }
@@ -474,12 +485,12 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
             return false;
         }
 
-        var positioner = CreatePositioner(_client, _owner, bounds);
+        var positioner = CreatePositioner(_client, _owner, placed);
         _repositionToken++;
         _popup.Reposition(positioner, _repositionToken);
         positioner.Destroy();
         _client.Connection.Flush();
-        _requestedPopupBounds = bounds;
+        _requestedPopupBounds = placed;
         Width = bounds.Width;
         Height = bounds.Height;
         return true;
@@ -497,10 +508,17 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
             return false;
         }
 
+        if (!_subsurfaceShown)
+        {
+            KeepHiddenFrame(pixels, width, height);
+            return true;
+        }
+
         if (_framebuffer is null || _framebuffer.Width != width || _framebuffer.Height != height)
         {
             _framebuffer?.Dispose();
             _framebuffer = new(_client.Connection, _client.Shm, width, height, BufferCount, UsesAlpha ? WlShm.Argb8888 : WlShm.Xrgb8888);
+            _presentedSlot = -1;
         }
 
         var slot = WaitForFreeBuffer();
@@ -511,6 +529,7 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
 
         ReadOnlySpan<byte> frame = new((void*)pixels, _framebuffer.FrameSize);
         frame.CopyTo(_framebuffer.Pixels(slot));
+        _presentedSlot = slot;
         CommitFrame(_framebuffer.Submit(slot), width, height);
         return true;
     }
@@ -522,8 +541,16 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
     internal void CommitFrame(WlBuffer buffer, int width, int height)
     {
         ApplyScale();
-        _surface.Attach(buffer);
-        _surface.DamageBuffer(0, 0, width, height);
+        if (_subsurfaceShown)
+        {
+            _surface.Attach(buffer);
+            _surface.DamageBuffer(0, 0, width, height);
+        }
+        else
+        {
+            _surface.Attach(null);
+        }
+
         _surface.Commit();
         RetirePresentedRequests(width, height);
         _client.Connection.Flush();
@@ -641,6 +668,12 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
     /// <param name="deadAccent">The spacing accent when the key is a dead key, or zero.</param>
     internal void OnKey(uint evdevCode, bool pressed, uint modifiers, uint scalar, char deadAccent)
     {
+        if (_keyboardDelegate is { IsOpen: true } target)
+        {
+            target.OnKey(evdevCode, pressed, modifiers, scalar, deadAccent);
+            return;
+        }
+
         var key = KeyMap.HostKeyCode(evdevCode);
         if (key != 0)
         {
@@ -673,6 +706,7 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
     /// <summary>Stops auto-repeat and records the loss of keyboard focus.</summary>
     internal void OnKeyboardLeft()
     {
+        _keyboardDelegate?.OnKeyboardLeft();
         _repeatCode = 0;
         _pendingAccent = '\0';
     }

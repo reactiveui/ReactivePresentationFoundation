@@ -141,8 +141,15 @@ has the Windows input method APIs.
   `DefWindowProc`. With the TSF text store (below) the three compartments of the keyboard give the same notification.
 - macOS: `NSTextInputContext.KeyboardSelectionDidChangeNotification` is observed by `MacInputSourceObserver` and maps to the open status
   (an input source that is not ASCII capable is open); the conversion and sentence modes have no equivalent.
-- Wayland: not possible. `zwp_text_input_v3` has no input method state, so `ImeState`, `ImeConversionMode` and `ImeSentenceMode` keep
-  the values the application set.
+- Wayland: only the open state, and only as an approximation. `zwp_text_input_v3` has no input method state, no conversion mode and no
+  sentence mode, so `ImeConversionMode` and `ImeSentenceMode` keep the values the application set. What the protocol does show is whether
+  an input method is attached: it answers the `enable` of a surface with a `done` event. `WaylandTextInput` marks a surface open on the
+  first `done` while the state it sent is enabled, and closed when the state is disabled (`SetEnabled(false)`, `PreferredImeState` `Off`),
+  reset or when the surface loses text input focus; `TryTakeStateChange` hands each change out once. The backend reports it as a
+  `ModeChanged` notification that carries only the open status, so `InputMethod.ImeState` becomes `On` or `Off` and `StateChanged` is
+  raised for `ImeState` alone. A compositor that answers every enabled surface with `done`, input method or not, reports `On` for all of
+  them; a compositor that sends `done` only when an input method is bound reports the real attachment. This was only run against a
+  scripted compositor.
 - `PreferredImeState` `Off` and `IsInputMethodEnabled` `false` disable the input method for the focused control: Windows
   `ImmAssociateContextEx` with no context, macOS no marked text, Wayland `zwp_text_input_v3.disable`. `On` opens it on Windows with
   `ImmSetOpenStatus`; macOS and Wayland cannot open an input method from the application.
@@ -191,8 +198,8 @@ has the Windows input method APIs.
 - `zwp_text_input_v3` has no clause styles, so on Wayland the whole preedit text is drawn as "being input" (dotted).
 - The TSF colours and the dash and squiggle line styles of a clause, speech and handwriting are not implemented; reconversion through TSF has no
   keyboard shortcut or menu entry. IMM32 reconversion is answered (see below); no other host reconverts.
-- Wayland has no input method state: `InputMethod.ImeState` and the other state properties are not read back there, and `ShowConfigureUI` and
-  `ShowRegisterWordUI` show nothing on Wayland and macOS.
+- Wayland reads back only the open state (`InputMethod.ImeState`, see above); `ImeConversionMode` and `ImeSentenceMode` are not read back,
+  and `ShowConfigureUI` and `ShowRegisterWordUI` show nothing on Wayland and macOS.
 
 ## Composition classes and what a TSF host adds
 

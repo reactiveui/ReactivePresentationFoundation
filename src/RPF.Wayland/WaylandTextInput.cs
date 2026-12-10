@@ -77,6 +77,9 @@ internal sealed class WaylandTextInput
     /// <summary>The notifications that wait for each surface.</summary>
     private readonly Dictionary<uint, Queue<WaylandTextInputEvent>> _events = [];
 
+    /// <summary>The surface whose state stands in for a surface that has text input focus, by the surface that has it: a hosted child that holds the keyboard focus of its window.</summary>
+    private readonly Dictionary<uint, uint> _redirects = [];
+
     /// <summary>The surface that has text input focus, or zero.</summary>
     private uint _entered;
 
@@ -114,6 +117,9 @@ internal sealed class WaylandTextInput
 
     /// <summary>Gets the surface that has text input focus, or zero.</summary>
     internal uint EnteredSurface => _entered;
+
+    /// <summary>Gets the surface whose state is sent and whose notifications are queued: the surface that has text input focus, or the surface it is redirected to.</summary>
+    internal uint ActiveSurface => Active(_entered);
 
     /// <summary>Converts a UTF-8 byte offset in a text to a UTF-16 index.</summary>
     /// <param name="text">The text.</param>
@@ -178,6 +184,62 @@ internal sealed class WaylandTextInput
         return units;
     }
 
+    /// <summary>
+    /// Makes the state and the notifications of another surface stand in for a surface while it has text input focus. Wayland gives keyboard focus to the toplevel only, so a
+    /// subsurface that holds the focus of its toplevel is the target of the toplevel.
+    /// </summary>
+    /// <param name="surface">The surface that has text input focus from the compositor.</param>
+    /// <param name="target">The surface that stands in for it, or zero to end the redirect.</param>
+    internal void Redirect(uint surface, uint target)
+    {
+        var before = Active(_entered);
+        if (target == 0 || target == surface)
+        {
+            _ = _redirects.Remove(surface);
+        }
+        else
+        {
+            _redirects[surface] = target;
+        }
+
+        var after = Active(_entered);
+        if (after == before)
+        {
+            return;
+        }
+
+        if (_surfaces.TryGetValue(before, out var previous))
+        {
+            DisableIfEnabled(previous);
+            previous.Open = false;
+        }
+
+        ClearPending();
+        _hasPreedit = false;
+        if (_surfaces.TryGetValue(after, out var state))
+        {
+            state.SentEnabled = false;
+            Apply(state, true);
+        }
+    }
+
+    /// <summary>Takes the change of the input method state of a surface that happened since the last call.</summary>
+    /// <param name="surface">The surface id.</param>
+    /// <param name="open">Whether an input method is attached to the surface: true once the compositor answered the enabled state, false once it was withdrawn or focus was lost.</param>
+    /// <returns>Whether the state changed.</returns>
+    internal bool TryTakeStateChange(uint surface, out bool open)
+    {
+        if (!_surfaces.TryGetValue(surface, out var state) || state.Open == state.ReportedOpen)
+        {
+            open = false;
+            return false;
+        }
+
+        state.ReportedOpen = state.Open;
+        open = state.Open;
+        return true;
+    }
+
     /// <summary>Enables or disables text input for a surface and sends its content type when the surface has text input focus.</summary>
     /// <param name="surface">The surface id.</param>
     /// <param name="enabled">Whether the focused control accepts composition.</param>
@@ -187,7 +249,12 @@ internal sealed class WaylandTextInput
         var state = State(surface);
         state.Enabled = enabled;
         state.Purpose = purpose;
-        if (surface != _entered)
+        if (!enabled)
+        {
+            state.Open = false;
+        }
+
+        if (surface != Active(_entered))
         {
             return;
         }
@@ -243,7 +310,7 @@ internal sealed class WaylandTextInput
         _pendingPreedit = null;
         _pendingCommit = null;
         _hasPreedit = false;
-        if (surface != _entered || !_surfaces.TryGetValue(surface, out var state) || !state.Enabled)
+        if (surface != Active(_entered) || !_surfaces.TryGetValue(surface, out var state) || !state.Enabled)
         {
             return;
         }
@@ -251,6 +318,7 @@ internal sealed class WaylandTextInput
         _device.Disable();
         _device.Commit();
         state.SentEnabled = false;
+        state.Open = false;
         Apply(state, true);
     }
 
@@ -270,6 +338,16 @@ internal sealed class WaylandTextInput
     {
         _ = _surfaces.Remove(surface);
         _ = _events.Remove(surface);
+        _ = _redirects.Remove(surface);
+        foreach (var pair in _redirects)
+        {
+            if (pair.Value == surface)
+            {
+                _ = _redirects.Remove(pair.Key);
+                break;
+            }
+        }
+
         _entered = _entered == surface ? 0 : _entered;
     }
 
@@ -321,6 +399,11 @@ internal sealed class WaylandTextInput
         return (text.Substring(start, high - start + after), cursor - start, anchor - start);
     }
 
+    /// <summary>Resolves the surface whose state stands in for a surface that has text input focus.</summary>
+    /// <param name="entered">The surface that has text input focus, or zero.</param>
+    /// <returns>The redirect target of the surface, or the surface itself.</returns>
+    private uint Active(uint entered) => entered != 0 && _redirects.TryGetValue(entered, out var target) ? target : entered;
+
     /// <summary>Gets or creates the state of a surface.</summary>
     /// <param name="surface">The surface id.</param>
     /// <returns>The state.</returns>
@@ -336,7 +419,7 @@ internal sealed class WaylandTextInput
     /// <param name="contentType">Whether to send the content type too.</param>
     private void ApplyIfFocused(uint surface, SurfaceState state, bool contentType)
     {
-        if (surface != _entered || !state.Enabled)
+        if (surface != Active(_entered) || !state.Enabled)
         {
             return;
         }
@@ -390,6 +473,7 @@ internal sealed class WaylandTextInput
         _device.Disable();
         _device.Commit();
         state.SentEnabled = false;
+        state.Open = false;
     }
 
     /// <summary>Starts text input on a surface that got text input focus, which sends its remembered state.</summary>
@@ -399,12 +483,13 @@ internal sealed class WaylandTextInput
         _entered = surface;
         ClearPending();
         _hasPreedit = false;
-        if (!_surfaces.TryGetValue(surface, out var state))
+        if (!_surfaces.TryGetValue(Active(surface), out var state))
         {
             return;
         }
 
         state.SentEnabled = false;
+        state.Open = false;
         Apply(state, true);
     }
 
@@ -412,9 +497,10 @@ internal sealed class WaylandTextInput
     /// <param name="surface">The surface id.</param>
     private void OnLeft(uint surface)
     {
-        if (_surfaces.TryGetValue(surface, out var state))
+        if (_surfaces.TryGetValue(Active(surface), out var state))
         {
             state.SentEnabled = false;
+            state.Open = false;
         }
 
         if (_entered == surface)
@@ -448,8 +534,10 @@ internal sealed class WaylandTextInput
             return;
         }
 
-        var queue = Queue(_entered);
-        var state = State(_entered);
+        var active = Active(_entered);
+        var queue = Queue(active);
+        var state = State(active);
+        state.Open |= state.SentEnabled;
         if (_pendingDeleteBefore != 0 || _pendingDeleteAfter != 0)
         {
             var before = CodeUnitsFor(state.Text, state.Cursor, _pendingDeleteBefore, true);
@@ -515,6 +603,12 @@ internal sealed class WaylandTextInput
 
         /// <summary>Gets or sets whether the compositor was told to enable text input.</summary>
         internal bool SentEnabled { get; set; }
+
+        /// <summary>Gets or sets whether an input method answered the enabled state with a done event and has not been left or disabled since.</summary>
+        internal bool Open { get; set; }
+
+        /// <summary>Gets or sets the open state that the owner of the surface last took.</summary>
+        internal bool ReportedOpen { get; set; }
 
         /// <summary>Gets or sets the content purpose.</summary>
         internal uint Purpose { get; set; }

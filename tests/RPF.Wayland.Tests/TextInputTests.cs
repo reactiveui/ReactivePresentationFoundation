@@ -468,6 +468,121 @@ public sealed class TextInputTests
         await Assert.That(WaylandTextInput.CodeUnitsFor(Text, Two, Four, false)).IsEqualTo(Two);
     }
 
+    /// <summary>An input method that answers the enabled state with done is open, once; disabling the state or leaving the surface closes it.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task AnInputMethodThatAnswersTheEnabledStateIsOpen()
+    {
+        using var connection = NewConnection();
+        var device = new ZwpTextInputV3(connection);
+        var input = new WaylandTextInput(device);
+        input.SetEnabled(Surface, true, 0);
+        Dispatch(device, EnterEvent, static writer => writer.WriteUInt(Surface));
+        var beforeDone = input.TryTakeStateChange(Surface, out var unanswered);
+
+        Dispatch(device, DoneEvent, static writer => writer.WriteUInt(0));
+        var opened = input.TryTakeStateChange(Surface, out var open);
+        Dispatch(device, DoneEvent, static writer => writer.WriteUInt(0));
+        var repeated = input.TryTakeStateChange(Surface, out _);
+        input.SetEnabled(Surface, false, 0);
+        var disabled = input.TryTakeStateChange(Surface, out var afterDisable);
+        input.SetEnabled(Surface, true, 0);
+        Dispatch(device, DoneEvent, static writer => writer.WriteUInt(0));
+        _ = input.TryTakeStateChange(Surface, out _);
+        Dispatch(device, LeaveEvent, static writer => writer.WriteUInt(Surface));
+        var left = input.TryTakeStateChange(Surface, out var afterLeave);
+
+        using (Assert.Multiple())
+        {
+            await Assert.That(beforeDone).IsFalse();
+            await Assert.That(unanswered).IsFalse();
+            await Assert.That(opened).IsTrue();
+            await Assert.That(open).IsTrue();
+            await Assert.That(repeated).IsFalse();
+            await Assert.That(disabled).IsTrue();
+            await Assert.That(afterDisable).IsFalse();
+            await Assert.That(left).IsTrue();
+            await Assert.That(afterLeave).IsFalse();
+        }
+    }
+
+    /// <summary>A done event for a surface that did not enable text input does not open the input method, and a reset does not report a change that never was taken.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ADoneEventWithoutEnabledTextInputOpensNothing()
+    {
+        using var connection = NewConnection();
+        var device = new ZwpTextInputV3(connection);
+        var input = new WaylandTextInput(device);
+        input.SetEnabled(Surface, false, 0);
+        Dispatch(device, EnterEvent, static writer => writer.WriteUInt(Surface));
+        Dispatch(device, DoneEvent, static writer => writer.WriteUInt(0));
+
+        await Assert.That(input.TryTakeStateChange(Surface, out _)).IsFalse();
+        await Assert.That(input.TryTakeStateChange(OtherSurface, out _)).IsFalse();
+    }
+
+    /// <summary>A surface that is redirected receives the state, the notifications and the open state of the focused surface, and the focused surface gets its own back afterwards.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ARedirectedSurfaceStandsInForTheFocusedSurface()
+    {
+        using var connection = NewConnection();
+        var device = new ZwpTextInputV3(connection);
+        var input = new WaylandTextInput(device);
+        input.SetEnabled(Surface, false, 0);
+        input.SetEnabled(OtherSurface, true, NumberPurpose);
+        Dispatch(device, EnterEvent, static writer => writer.WriteUInt(Surface));
+        connection.Writer.Consume(connection.Writer.Length);
+
+        input.Redirect(Surface, OtherSurface);
+        var requests = Parse(connection.Writer.Written);
+        Dispatch(device, CommitEvent, static writer => writer.WriteString("x"));
+        Dispatch(device, DoneEvent, static writer => writer.WriteUInt(0));
+        var redirected = Drain(input, OtherSurface);
+        var own = Drain(input, Surface);
+        var opened = input.TryTakeStateChange(OtherSurface, out var open);
+        var activeWhileRedirected = input.ActiveSurface;
+
+        connection.Writer.Consume(connection.Writer.Length);
+        input.Redirect(Surface, 0);
+        var afterEnd = Parse(connection.Writer.Written);
+        var closed = input.TryTakeStateChange(OtherSurface, out var afterClose);
+
+        using (Assert.Multiple())
+        {
+            await Assert.That(requests.Exists(static m => m.Opcode == Enable)).IsTrue();
+            await Assert.That(requests.Exists(static m => m.Opcode == SetContentType)).IsTrue();
+            await Assert.That(redirected.Count).IsEqualTo(1);
+            await Assert.That(redirected[0].Text).IsEqualTo("x");
+            await Assert.That(own.Count).IsEqualTo(0);
+            await Assert.That(opened).IsTrue();
+            await Assert.That(open).IsTrue();
+            await Assert.That(activeWhileRedirected).IsEqualTo(OtherSurface);
+            await Assert.That(afterEnd.Exists(static m => m.Opcode == Disable)).IsTrue();
+            await Assert.That(closed).IsTrue();
+            await Assert.That(afterClose).IsFalse();
+            await Assert.That(input.ActiveSurface).IsEqualTo(Surface);
+            await Assert.That(input.EnteredSurface).IsEqualTo(Surface);
+        }
+    }
+
+    /// <summary>Forgetting the target of a redirect ends the redirect.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ForgettingTheTargetEndsTheRedirect()
+    {
+        using var connection = NewConnection();
+        var device = new ZwpTextInputV3(connection);
+        var input = new WaylandTextInput(device);
+        Dispatch(device, EnterEvent, static writer => writer.WriteUInt(Surface));
+        input.Redirect(Surface, OtherSurface);
+
+        input.Forget(OtherSurface);
+
+        await Assert.That(input.ActiveSurface).IsEqualTo(Surface);
+    }
+
     /// <summary>Creates a connection without requiring a compositor.</summary>
     /// <returns>The unconnected test connection.</returns>
     private static WaylandConnection NewConnection() => new(new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp));
