@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.Reflection;
 using System.Windows.Controls;
+using System.Windows.Navigation;
 using System.Xaml;
 using NodeReader = System.Xaml.XamlReader;
 
@@ -16,7 +17,17 @@ public sealed class RestrictiveXamlNodeReaderNavigationTests
     [Test]
     public async Task DefaultPolicyBlocksNavigationTypesAndSubclasses()
     {
-        using NodeReader reader = CreateReader([typeof(WebBrowser), typeof(MediaElement), typeof(DerivedMediaElement), typeof(Grid)]);
+        using NodeReader reader = CreateReader(
+        [
+            typeof(WebBrowser),
+            typeof(MediaElement),
+            typeof(DerivedMediaElement),
+            typeof(Frame),
+            typeof(DerivedFrame),
+            typeof(NavigationWindow),
+            typeof(DerivedNavigationWindow),
+            typeof(Grid)
+        ]);
 
         await Assert.That(ReadTypes(reader)).IsEquivalentTo(new[] { typeof(Grid) });
     }
@@ -26,13 +37,16 @@ public sealed class RestrictiveXamlNodeReaderNavigationTests
     [Test]
     public async Task TrustedPoliciesAllowNavigationTypes()
     {
-        using NodeReader explicitType = CreateReader([typeof(MediaElement)], safeTypes: [typeof(MediaElement)]);
-        using NodeReader configuredName = CreateReader([typeof(MediaElement)], names: [typeof(MediaElement).FullName!]);
-        using NodeReader wildcard = CreateReader([typeof(MediaElement)], names: ["*"]);
+        Type[] types = [typeof(MediaElement), typeof(Frame), typeof(NavigationWindow)];
+        using NodeReader explicitType = CreateReader(types, safeTypes: types);
+        using NodeReader configuredName = CreateReader(
+            types,
+            names: [typeof(MediaElement).FullName!, typeof(Frame).FullName!, typeof(NavigationWindow).FullName!]);
+        using NodeReader wildcard = CreateReader(types, names: ["*"]);
 
-        await Assert.That(ReadTypes(explicitType)).IsEquivalentTo(new[] { typeof(MediaElement) });
-        await Assert.That(ReadTypes(configuredName)).IsEquivalentTo(new[] { typeof(MediaElement) });
-        await Assert.That(ReadTypes(wildcard)).IsEquivalentTo(new[] { typeof(MediaElement) });
+        await Assert.That(ReadTypes(explicitType)).IsEquivalentTo(types);
+        await Assert.That(ReadTypes(configuredName)).IsEquivalentTo(types);
+        await Assert.That(ReadTypes(wildcard)).IsEquivalentTo(types);
     }
 
     /// <summary>Constructs a filter over the supplied object types.</summary>
@@ -75,4 +89,10 @@ public sealed class RestrictiveXamlNodeReaderNavigationTests
 
     /// <summary>Provides a navigation-derived type in the implicit WPF namespace family.</summary>
     public sealed class DerivedMediaElement : MediaElement;
+
+    /// <summary>Provides a frame-derived type in the implicit WPF namespace family.</summary>
+    public sealed class DerivedFrame : Frame;
+
+    /// <summary>Provides a navigation-window-derived type in the implicit WPF namespace family.</summary>
+    public sealed class DerivedNavigationWindow : NavigationWindow;
 }
