@@ -331,8 +331,15 @@ Native AOT publishes. Nothing changes while it is on.
   application registered through `CryptoConfig` needs the switch; any other algorithm RPF does not implement throws
   `NotSupportedException` (see [package digital signatures](package-digital-signatures.md)).
 
-Still reflection based and not tied to the general switch (awaiting an owner decision, because tying them would make
-name-based XAML loading in published applications need complete namespace manifests): `XamlSchemaContext` namespace
-enumeration and type lookup, and `XamlWriterAttributeRegistry`.
+`XamlSchemaContext` namespace enumeration and type lookup, and `XamlWriterAttributeRegistry`, follow the general switch too.
+With it off, the schema reads the XML namespace declarations and CLR namespace manifests that assemblies register (the
+generator emits them for every assembly that declares `XmlnsDefinition`, `XmlnsPrefix` or `XmlnsCompatibleWith`) and reports a
+namespace that nothing registered with a `XamlSchemaException` that names it; the XAML writer reads the registered type
+description. `RPF.XamlSchemaReflectionFallbackEnabled` is no longer read. See
+[registered XAML namespaces](xaml-namespace-manifests.md).
+
+The general switch has one feature guard, `XamlValueSerializerRegistry.ConverterReflectionFallbackEnabled`; the guards in
+`RuntimeTypeRegistry`, `XamlSchemaTypeRegistry`, `XamlStaticMemberRegistry`, `XamlObjectWriter` and `XamlRegisteredConverter`
+delegate to it, so a single feature switch guards each trimmed path.
 
 Verified on Linux. Not verified on Windows or macOS.

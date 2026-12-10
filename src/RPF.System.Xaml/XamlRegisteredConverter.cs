@@ -29,12 +29,7 @@ internal static class XamlRegisteredConverter
     /// <summary>Gets whether ordinary reflection discovery is available.</summary>
     [FeatureSwitchDefinition("RPF.ReflectionFallbackEnabled")]
     [FeatureGuard(typeof(RequiresUnreferencedCodeAttribute))]
-#if RPF_REGISTERED_TYPES_ONLY
-    private static bool ReflectionFallbackEnabled => false;
-#else
-    private static bool ReflectionFallbackEnabled =>
-        AppContext.TryGetSwitch("RPF.ReflectionFallbackEnabled", out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
-#endif
+    private static bool ReflectionFallbackEnabled => RPF.XamlValueSerializerRegistry.ConverterReflectionFallbackEnabled;
 
     /// <summary>Gets a property descriptor's converter using the supported discovery path.</summary>
     /// <param name="descriptor">The descriptor providing property-level metadata.</param>

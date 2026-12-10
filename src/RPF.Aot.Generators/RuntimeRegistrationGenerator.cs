@@ -91,6 +91,7 @@ public sealed partial class RuntimeRegistrationGenerator : IIncrementalGenerator
         InitializeCollectionViewRegistrations(context);
         InitializeXamlConverterRegistrations(context);
         InitializeSchemaTypeRegistrations(context);
+        InitializeXamlNamespaceRegistrations(context);
         InitializeDictionaryEntryRegistrations(context);
         InitializeReaderSerializationRegistrations(context);
         var serializers = context.SyntaxProvider.CreateSyntaxProvider(

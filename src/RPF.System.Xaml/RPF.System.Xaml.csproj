@@ -5,6 +5,7 @@
     <AssemblyOriginatorKeyFile>$(MSBuildThisFileDirectory)../../build/keys/microsoft-ecma-public.snk</AssemblyOriginatorKeyFile>
   </PropertyGroup>
   <Import Project="../../build/WpfAssemblyIdentity.props" />
+  <Import Project="../../build/NativeAotAnalysis.props" />
   <Import Project="../../build/SystemWindowsExtensions.Official.props" />
   <Import Project="../../build/SystemWindowsExtensions.Official.targets" />
   <ItemGroup>

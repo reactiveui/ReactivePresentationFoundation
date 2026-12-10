@@ -210,21 +210,12 @@ public partial class XamlSchemaContext
             }
         }
 
-        if (name.Contains('['))
+        if (bindings.Count == 0)
         {
-            return null;
+            ThrowIfNotRegistered(xamlNamespace);
         }
 
-        foreach (var binding in bindings)
-        {
-            Type type = ResolveType(binding.Assembly, binding.ClrNamespace, name, arguments, extensionFallback: true);
-            if (type is not null)
-            {
-                return GetXamlType(type);
-            }
-        }
-
-        return null;
+        return name.Contains('[') ? null : ResolveWithExtensionFallback(bindings, name, arguments);
     }
 
     /// <summary>Gets a shared converter descriptor.</summary>
@@ -262,7 +253,7 @@ public partial class XamlSchemaContext
             }
         }
 
-        if (_referenceAssemblies is not null)
+        if (_referenceAssemblies is not null || !RPF.XamlSchemaTypeRegistry.ReflectionFallbackEnabled)
         {
             return null;
         }
@@ -325,7 +316,15 @@ public partial class XamlSchemaContext
 
     /// <summary>Gets the current assembly scope.</summary>
     /// <returns>The explicit snapshot or currently loaded assemblies.</returns>
-    private IEnumerable<Assembly> GetAssemblies() => _referenceAssemblies is null ? AppDomain.CurrentDomain.GetAssemblies() : _referenceAssemblies;
+    private IEnumerable<Assembly> GetAssemblies()
+    {
+        if (_referenceAssemblies is not null)
+        {
+            return _referenceAssemblies;
+        }
+
+        return RPF.XamlSchemaTypeRegistry.ReflectionFallbackEnabled ? AppDomain.CurrentDomain.GetAssemblies() : RPF.XamlSchemaTypeRegistry.GetRegisteredAssemblies();
+    }
 
     /// <summary>Gets a reference-identity token for a member or converter input.</summary>
     /// <param name="value">The input object, or null.</param>

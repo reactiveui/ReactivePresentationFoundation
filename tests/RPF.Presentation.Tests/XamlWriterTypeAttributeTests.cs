@@ -88,7 +88,7 @@ public sealed class XamlWriterTypeAttributeTests
         try
         {
             RPF.RuntimeTypeRegistration<EarlyAttributeProbe>.RegisterConverter();
-            AppContext.SetSwitch(GeneralSwitch, false);
+            AppContext.SetSwitch(GeneralSwitch, true);
             AppContext.SetSwitch(SwitchName, true);
             var attributes = MarkupWriter.GetMarkupObjectFor(new EarlyAttributeProbe()).Attributes;
             await Assert.That((attributes[typeof(DescriptionAttribute)] as DescriptionAttribute)?.Description).IsEqualTo(Early);
@@ -98,6 +98,31 @@ public sealed class XamlWriterTypeAttributeTests
             AppContext.SetSwitch(GeneralSwitch, previousGeneral);
             AppContext.SetSwitch(SwitchName, previous);
             TypeDescriptor.RemoveProvider(provider, typeof(EarlyAttributeProbe));
+        }
+    }
+
+    /// <summary>With the general reflection switch off, the writer does not discover the attributes of a type that was never registered, even when its own switch is on.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task GeneralReflectionSwitchOffReadsOnlyRegisteredTypes()
+    {
+        const string SwitchName = "RPF.XamlWriterAttributeReflectionFallbackEnabled";
+        const string GeneralSwitch = "RPF.ReflectionFallbackEnabled";
+        var previous = !AppContext.TryGetSwitch(SwitchName, out var enabled) || enabled;
+        var previousGeneral = AppContext.TryGetSwitch(GeneralSwitch, out var generalEnabled) ? generalEnabled : System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported;
+        try
+        {
+            AppContext.SetSwitch(SwitchName, true);
+            AppContext.SetSwitch(GeneralSwitch, true);
+            var discovered = MarkupWriter.GetMarkupObjectFor(new UnregisteredAttributeProbe()).Attributes;
+            await Assert.That((discovered[typeof(DescriptionAttribute)] as DescriptionAttribute)?.Description).IsEqualTo("declared");
+            AppContext.SetSwitch(GeneralSwitch, false);
+            await Assert.That(static () => MarkupWriter.GetMarkupObjectFor(new UnregisteredAttributeProbe()).Attributes).Throws<InvalidOperationException>();
+        }
+        finally
+        {
+            AppContext.SetSwitch(GeneralSwitch, previousGeneral);
+            AppContext.SetSwitch(SwitchName, previous);
         }
     }
 
@@ -118,6 +143,14 @@ public sealed class XamlWriterTypeAttributeTests
 
     /// <summary>Supplies a framework-element type for factory markup.</summary>
     public sealed class FactoryProbe : FrameworkElement
+    {
+        /// <summary>Gets or sets a sample value.</summary>
+        public string Value { get; set; } = string.Empty;
+    }
+
+    /// <summary>Supplies a type that is never registered with RPF.</summary>
+    [Description("declared")]
+    public sealed class UnregisteredAttributeProbe
     {
         /// <summary>Gets or sets a sample value.</summary>
         public string Value { get; set; } = string.Empty;

@@ -11,7 +11,7 @@
   </PropertyGroup>
   <ItemGroup>
     <RuntimeHostConfigurationOption Include="RPF.XamlSchemaDynamicCodeFallbackEnabled" Value="false" Trim="true" />
-    <RuntimeHostConfigurationOption Include="RPF.XamlSchemaReflectionFallbackEnabled" Value="false" Trim="true" />
+    <RuntimeHostConfigurationOption Include="RPF.ReflectionFallbackEnabled" Value="false" Trim="true" />
     <ProjectReference Include="../../src/RPF.System.Xaml/RPF.System.Xaml.csproj" />
     <PackageReference Include="TUnit" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />

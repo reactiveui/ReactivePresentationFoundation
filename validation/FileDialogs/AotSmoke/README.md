@@ -93,7 +93,7 @@ Adding stable local-source and alias discovery to that snapshot also left 356 an
 executable was produced.
 
 On the Fedora integrated source snapshot based on `98e62a882`, with the later schema generator changes overlaid and both
-`RPF.XamlSchemaDynamicCodeFallbackEnabled` and `RPF.XamlSchemaReflectionFallbackEnabled` set to false at publish time,
+`RPF.XamlSchemaDynamicCodeFallbackEnabled` and `RPF.ReflectionFallbackEnabled` set to false at publish time,
 three strict publishes failed: the baseline emitted 352 analysis-error lines; additionally disabling
 `RPF.XamlValueConverterReflectionFallbackEnabled` emitted 351 and removed the converter constructor `IL2072` line;
 instead disabling `RPF.ValueSerializerReflectionFallbackEnabled` emitted 447 and removed the two serializer discovery

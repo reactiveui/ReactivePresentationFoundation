@@ -79,12 +79,7 @@ public static partial class RuntimeTypeRegistry
     /// <remarks>The RPF build assets disable this feature for trimming and Native AOT publication.</remarks>
     [FeatureSwitchDefinition("RPF.ReflectionFallbackEnabled")]
     [FeatureGuard(typeof(RequiresUnreferencedCodeAttribute))]
-#if RPF_REGISTERED_TYPES_ONLY
-    public static bool ReflectionFallbackEnabled => false;
-#else
-    public static bool ReflectionFallbackEnabled =>
-        AppContext.TryGetSwitch("RPF.ReflectionFallbackEnabled", out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
-#endif
+    public static bool ReflectionFallbackEnabled => RPF.XamlValueSerializerRegistry.ConverterReflectionFallbackEnabled;
 
     /// <summary>Registers lazy CLR initialization for a closed owner type.</summary>
     /// <param name="type">The owner whose static constructor must remain available.</param>

@@ -5,7 +5,6 @@
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using System.Windows.Markup;
 
 namespace System.Xaml;
@@ -113,12 +112,7 @@ public partial class XamlObjectWriter
         /// <summary>Gets whether reflection discovery is available for foreign implementations.</summary>
         [FeatureSwitchDefinition("RPF.ReflectionFallbackEnabled")]
         [FeatureGuard(typeof(RequiresUnreferencedCodeAttribute))]
-#if RPF_REGISTERED_TYPES_ONLY
-        private static bool ReflectionFallbackEnabled => false;
-#else
-        private static bool ReflectionFallbackEnabled =>
-            AppContext.TryGetSwitch("RPF.ReflectionFallbackEnabled", out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
-#endif
+        private static bool ReflectionFallbackEnabled => RPF.XamlValueSerializerRegistry.ConverterReflectionFallbackEnabled;
 
         /// <inheritdoc/>
         public object GetService(Type serviceType)

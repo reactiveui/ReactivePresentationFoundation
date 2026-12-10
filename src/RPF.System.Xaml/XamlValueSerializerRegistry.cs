@@ -39,6 +39,11 @@ public static class XamlValueSerializerRegistry
     /// <summary>Gets whether unrestricted converter reflection discovery is enabled.</summary>
     [FeatureSwitchDefinition("RPF.ReflectionFallbackEnabled")]
     [FeatureGuard(typeof(RequiresUnreferencedCodeAttribute))]
+    [UnconditionalSuppressMessage(
+        "Trimming",
+        "IL4000",
+        Justification = "The analyzer accepts no expression that reads a runtime switch as the body of a feature guard. The trimmer replaces the property " +
+            "with a constant when RPF.ReflectionFallbackEnabled is set at publish time, which the build assets do for trimmed and Native AOT publishes.")]
 #if RPF_REGISTERED_TYPES_ONLY
     public static bool ConverterReflectionFallbackEnabled => false;
 #else

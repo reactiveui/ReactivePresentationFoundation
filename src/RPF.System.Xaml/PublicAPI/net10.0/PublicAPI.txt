@@ -74,10 +74,13 @@ namespace RPF
     {
         [System.Diagnostics.CodeAnalysis.FeatureSwitchDefinition("RPF.XamlSchemaDynamicCodeFallbackEnabled")]
         public static bool DynamicCodeFallbackEnabled { get; }
-        [System.Diagnostics.CodeAnalysis.FeatureSwitchDefinition("RPF.XamlSchemaReflectionFallbackEnabled")]
+        [System.Diagnostics.CodeAnalysis.FeatureGuard(typeof(System.Diagnostics.CodeAnalysis.RequiresUnreferencedCodeAttribute))]
+        [System.Diagnostics.CodeAnalysis.FeatureSwitchDefinition("RPF.ReflectionFallbackEnabled")]
         public static bool ReflectionFallbackEnabled { get; }
         public static void Register(System.Type type) { }
         public static void RegisterNamespace(System.Reflection.Assembly assembly, string clrNamespace, params System.Type[] types) { }
+        public static void RegisterNamespace(System.Reflection.Assembly assembly, string clrNamespace, System.Func<System.Type[]> types) { }
+        public static void RegisterXmlnsAttributes(System.Reflection.Assembly assembly, params System.Attribute[] attributes) { }
     }
     public static class XamlShouldSerializeRegistry
     {

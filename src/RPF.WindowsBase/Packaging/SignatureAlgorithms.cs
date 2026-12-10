@@ -125,6 +125,11 @@ internal static class SignatureAlgorithms
         var digestUri = GetSignatureDigest(signatureMethod);
         if (digestUri is null)
         {
+            if (!RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled)
+            {
+                throw SignatureXmlSupport.UnsupportedAlgorithm(signatureMethod);
+            }
+
             return SignRegistered(signatureMethod, key, canonicalSignedInfo);
         }
 
@@ -158,6 +163,11 @@ internal static class SignatureAlgorithms
         var digestUri = GetSignatureDigest(signatureMethod);
         if (digestUri is null)
         {
+            if (!RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled)
+            {
+                throw SignatureXmlSupport.UnsupportedAlgorithm(signatureMethod);
+            }
+
             return VerifyRegistered(signatureMethod, key, canonicalSignedInfo, signature);
         }
 
@@ -229,6 +239,7 @@ internal static class SignatureAlgorithms
     /// <summary>Creates an application-registered signature description.</summary>
     /// <param name="signatureMethod">The registered algorithm name.</param>
     /// <returns>The signature description.</returns>
+    [RequiresUnreferencedCode("Application-registered signature descriptions are created by name.")]
     private static SignatureDescription CreateRegisteredSignature(string signatureMethod)
     {
         var registered = CreateRegistered(signatureMethod);
@@ -246,6 +257,7 @@ internal static class SignatureAlgorithms
     /// <param name="key">The signing key.</param>
     /// <param name="data">The canonical SignedInfo bytes.</param>
     /// <returns>The signature bytes.</returns>
+    [RequiresUnreferencedCode("Application-registered signature descriptions are created by name.")]
     private static byte[] SignRegistered(string signatureMethod, AsymmetricAlgorithm key, ReadOnlySpan<byte> data)
     {
         var description = CreateRegisteredSignature(signatureMethod);
@@ -260,6 +272,7 @@ internal static class SignatureAlgorithms
     /// <param name="data">The canonical SignedInfo bytes.</param>
     /// <param name="signature">The signature bytes.</param>
     /// <returns>Whether the signature is valid.</returns>
+    [RequiresUnreferencedCode("Application-registered signature descriptions are created by name.")]
     private static bool VerifyRegistered(string signatureMethod, AsymmetricAlgorithm key, ReadOnlySpan<byte> data, ReadOnlySpan<byte> signature)
     {
         var description = CreateRegisteredSignature(signatureMethod);

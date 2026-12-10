@@ -8,6 +8,7 @@
     <PackageId>RPF.WindowsBase.Canonical</PackageId>
     <_RPFCertificatePickerExtensionsFramework Condition="'$(TargetFramework)' == 'net10.0' or '$(TargetFramework)' == 'net11.0'">net10.0</_RPFCertificatePickerExtensionsFramework>
   </PropertyGroup>
+  <!-- NativeAotAnalysis.props is not imported yet: Packaging keeps four IL2026/IL3050 findings (new SignedInfo(), Signature.LoadXml) behind the public Signature property. -->
   <ItemGroup>
     <PackageReference Include="System.Configuration.ConfigurationManager" />
     <PackageReference Include="System.IO.Packaging" />
