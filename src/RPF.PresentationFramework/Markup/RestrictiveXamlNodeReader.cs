@@ -155,24 +155,24 @@ internal sealed class RestrictiveXamlNodeReader : System.Xaml.XamlReader, IXamlL
         return false;
     }
 
-    /// <summary>Checks primitive types and DependencyObject subclasses in the WPF namespace family.</summary>
+    /// <summary>Checks primitive types and DependencyObject subclasses from trusted WPF assemblies.</summary>
     /// <param name="type">The resolved type.</param>
     /// <returns>True for an implicit safe type.</returns>
     private static bool IsImplicitlyAllowedType(Type type)
     {
         bool validNamespace = type.Namespace is string ns &&
             (ns.Equals("System.Windows", StringComparison.Ordinal) || ns.StartsWith("System.Windows.", StringComparison.Ordinal));
-        return type.IsPrimitive || (validNamespace && type.IsSubclassOf(typeof(DependencyObject)));
+        return type.IsPrimitive ||
+            (validNamespace && IsTrustedWpfAssembly(type) && type.IsSubclassOf(typeof(DependencyObject)));
     }
 
-    /// <summary>Checks whether a type is blocked by the navigation type restriction.</summary>
+    /// <summary>Authenticates the assemblies that define the core WPF DependencyObject type families.</summary>
     /// <param name="type">The resolved type.</param>
-    /// <returns>True when the type is a navigator host, web browser or media element and the restriction is not opted out of.</returns>
-    private static bool IsBlockedNavigationType(Type type) =>
-        !NavigationTypeRestrictionSwitch.OptOutOfNavigationTypeRestrictiveXamlBlock &&
-        (typeof(INavigatorHost).IsAssignableFrom(type) ||
-         typeof(WebBrowser).IsAssignableFrom(type) ||
-         typeof(MediaElement).IsAssignableFrom(type));
+    /// <returns>True when the type is defined by WindowsBase, PresentationCore or PresentationFramework.</returns>
+    private static bool IsTrustedWpfAssembly(Type type) =>
+        ReferenceEquals(type.Assembly, typeof(DependencyObject).Assembly) ||
+        ReferenceEquals(type.Assembly, typeof(UIElement).Assembly) ||
+        ReferenceEquals(type.Assembly, typeof(FrameworkElement).Assembly);
 
     /// <summary>Checks whether the current node opens a forbidden scope.</summary>
     /// <returns>True when the complete scope must be skipped.</returns>

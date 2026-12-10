@@ -49,6 +49,19 @@ public sealed class RestrictiveXamlNodeReaderNavigationTests
         await Assert.That(ReadTypes(wildcard)).IsEquivalentTo(types);
     }
 
+    /// <summary>Rejects a WPF-looking type from another assembly unless trusted policy explicitly allows it.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task NamespaceSpoofRequiresExplicitTypePolicy()
+    {
+        Type[] types = [typeof(DerivedGrid)];
+        using NodeReader implicitPolicy = CreateReader(types);
+        using NodeReader explicitPolicy = CreateReader(types, safeTypes: types);
+
+        await Assert.That(ReadTypes(implicitPolicy)).IsEmpty();
+        await Assert.That(ReadTypes(explicitPolicy)).IsEquivalentTo(types);
+    }
+
     /// <summary>Constructs a filter over the supplied object types.</summary>
     /// <param name="types">Types to write into the input stream.</param>
     /// <param name="names">Trusted configured type names.</param>
@@ -95,4 +108,7 @@ public sealed class RestrictiveXamlNodeReaderNavigationTests
 
     /// <summary>Provides a navigation-window-derived type in the implicit WPF namespace family.</summary>
     public sealed class DerivedNavigationWindow : NavigationWindow;
+
+    /// <summary>Provides a non-navigation DependencyObject in a WPF-looking namespace from the test assembly.</summary>
+    public sealed class DerivedGrid : Grid;
 }
