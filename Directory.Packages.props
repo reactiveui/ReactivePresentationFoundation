@@ -5,7 +5,7 @@
     <CentralPackageVersionOverrideEnabled>false</CentralPackageVersionOverrideEnabled>
     <!-- Single-target projects may set TargetFramework after NuGet imports this file. -->
     <CustomBeforeMicrosoftCommonTargets Condition="'$(CustomBeforeMicrosoftCommonTargets)' == ''">$(MSBuildThisFileDirectory)build/TargetFrameworkPackageVersions.targets</CustomBeforeMicrosoftCommonTargets>
-    <RoslynAnalyserVersion>5.3.1</RoslynAnalyserVersion>
+    <RoslynAnalyserVersion>5.6.0</RoslynAnalyserVersion>
     <!-- Keep the standalone genuine-WPF oracle reproducible when test tooling is upgraded. -->
     <RPFRelativeSourceOracle>$([System.String]::Copy('$(MSBuildProjectFullPath)').Replace('\', '/').Contains('/validation/RelativeSourceReparentingOracle/'))</RPFRelativeSourceOracle>
     <!-- Release builds select one cohort version for all first-party packages. -->
@@ -19,7 +19,7 @@
     <PackageVersion Include="PerformanceSharp.Analyzers" Version="$(RoslynAnalyserVersion)" />
     <PackageVersion Include="SecuritySharp.Analyzers" Version="$(RoslynAnalyserVersion)" />
     <PackageVersion Include="PublicApiSharp.Analyzers" Version="2.2.0" />
-    <PackageVersion Include="ReactiveUI.Primitives" Version="10.4.0" />
+    <PackageVersion Include="ReactiveUI.Primitives" Version="10.4.1" />
     <PackageVersion Include="AngleSharp" Version="1.11.0" />
     <PackageVersion Include="TUnit" Version="1.90.6" Condition="'$(RPFRelativeSourceOracle)' != 'True'" />
     <PackageVersion Include="TUnit" Version="1.90.6" Condition="'$(RPFRelativeSourceOracle)' == 'True'" />
