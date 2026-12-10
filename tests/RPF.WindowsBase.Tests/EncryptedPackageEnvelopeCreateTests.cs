@@ -9,7 +9,7 @@ namespace RPF.WindowsBase.Tests;
 /// <summary>Checks the envelope creation entry points that need Rights Management.</summary>
 public sealed class EncryptedPackageEnvelopeCreateTests
 {
-    /// <summary>Creation validates its arguments before reporting the missing service.</summary>
+    /// <summary>Creation validates the license arguments before the path, as WPF does.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task CreateValidatesArguments()
@@ -18,7 +18,7 @@ public sealed class EncryptedPackageEnvelopeCreateTests
         await using var package = new MemoryStream();
 
         await Assert.That(static () => EncryptedPackageEnvelope.Create((string)null!, null!, null!)).ThrowsExactly<ArgumentNullException>();
-        await Assert.That(static () => EncryptedPackageEnvelope.Create(string.Empty, null!, null!)).ThrowsExactly<ArgumentException>();
+        await Assert.That(static () => EncryptedPackageEnvelope.Create(string.Empty, null!, null!)).ThrowsExactly<ArgumentNullException>();
         await Assert.That(static () => EncryptedPackageEnvelope.Create((Stream)null!, null!, null!)).ThrowsExactly<ArgumentNullException>();
         await Assert.That(() => EncryptedPackageEnvelope.Create(envelope, null!, null!)).ThrowsExactly<ArgumentNullException>();
         await Assert.That(() => EncryptedPackageEnvelope.CreateFromPackage(envelope, null!, null!, null!)).ThrowsExactly<ArgumentNullException>();

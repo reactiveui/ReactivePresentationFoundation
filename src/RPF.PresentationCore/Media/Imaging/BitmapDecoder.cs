@@ -15,8 +15,8 @@ namespace System.Windows.Media.Imaging;
 /// HTTP and HTTPS URIs produce an asynchronous late-bound decoder. WPF source-stream lifetime rules
 /// (a closed stream is tolerated) and URI decoder caching are not implemented.
 /// GIF container metadata and the metadata of JPEG, TIFF, PNG and GIF frames are read from the encoded bytes (see docs/bitmap-metadata-queries.md).
-/// Decoder-level color contexts are the embedded profile of the first frame for JPEG and TIFF and absent for BMP, GIF, ICO and PNG; global previews and thumbnails
-/// of the other containers require host capabilities that are not yet available and report <see cref="NotSupportedException"/>.
+/// The global palette, color contexts, preview, thumbnail and metadata follow the native decoders (docs/bitmap-decoder-options.md): they are null for every built-in
+/// format except the GIF palette and metadata; only a container whose format is not known reports <see cref="NotSupportedException"/>, and so does the preview of JPEG XR.
 /// </remarks>
 public abstract partial class BitmapDecoder : DispatcherObject
 {
@@ -116,7 +116,7 @@ public abstract partial class BitmapDecoder : DispatcherObject
     public virtual BitmapCodecInfo CodecInfo => GetContainer().CodecInfo ?? GetUnavailableValue<BitmapCodecInfo>(nameof(CodecInfo));
 
     /// <summary>Gets the color contexts embedded in the container.</summary>
-    public virtual ReadOnlyCollection<ColorContext>? ColorContexts => GetContainer().GetDecoderColorContexts(this);
+    public virtual ReadOnlyCollection<ColorContext>? ColorContexts => GetContainer().GetDecoderColorContexts();
 
     /// <summary>Gets the frozen frames in container order.</summary>
     public virtual ReadOnlyCollection<BitmapFrame> Frames => GetContainer().GetFrames(this);
@@ -157,7 +157,7 @@ public abstract partial class BitmapDecoder : DispatcherObject
     public virtual BitmapPalette? Palette => GetContainer().GetPalette();
 
     /// <summary>Gets the global preview image.</summary>
-    public virtual BitmapSource? Preview => GetContainer().HasKnownOptionalValues ? null : GetUnavailableValue<BitmapSource>(nameof(Preview));
+    public virtual BitmapSource? Preview => GetContainer().HasNoDecoderPreview ? null : GetUnavailableValue<BitmapSource>(nameof(Preview));
 
     /// <summary>Gets the global thumbnail image.</summary>
     public virtual BitmapSource? Thumbnail => GetContainer().HasNoDecoderThumbnail ? null : GetUnavailableValue<BitmapSource>(nameof(Thumbnail));
@@ -181,7 +181,7 @@ public abstract partial class BitmapDecoder : DispatcherObject
         return created;
     }
 
-    /// <summary>Creates a decoder from an absolute file, package, HTTP or HTTPS URI.</summary>
+    /// <summary>Creates a decoder from an absolute file, package, FTP, HTTP or HTTPS URI.</summary>
     /// <param name="bitmapUri">The encoded image URI.</param>
     /// <param name="createOptions">The bitmap creation options.</param>
     /// <param name="cacheOption">The bitmap caching option.</param>
@@ -189,7 +189,7 @@ public abstract partial class BitmapDecoder : DispatcherObject
     public static BitmapDecoder Create(Uri bitmapUri, BitmapCreateOptions createOptions, BitmapCacheOption cacheOption) =>
         Create(bitmapUri, createOptions, cacheOption, null);
 
-    /// <summary>Creates a decoder from an absolute file, package, HTTP or HTTPS URI.</summary>
+    /// <summary>Creates a decoder from an absolute file, package, FTP, HTTP or HTTPS URI.</summary>
     /// <param name="bitmapUri">The encoded image URI.</param>
     /// <param name="createOptions">The bitmap creation options.</param>
     /// <param name="cacheOption">The bitmap caching option.</param>
@@ -198,10 +198,10 @@ public abstract partial class BitmapDecoder : DispatcherObject
     public static BitmapDecoder Create(Uri bitmapUri, BitmapCreateOptions createOptions, BitmapCacheOption cacheOption, RequestCachePolicy? uriCachePolicy)
     {
         ArgumentNullException.ThrowIfNull(bitmapUri);
-        if (!bitmapUri.IsAbsoluteUri || (!bitmapUri.IsFile && !IsHttpUri(bitmapUri) &&
+        if (!bitmapUri.IsAbsoluteUri || (!bitmapUri.IsFile && !IsHttpUri(bitmapUri) && !IsFtpUri(bitmapUri) &&
             !string.Equals(bitmapUri.Scheme, System.IO.Packaging.PackUriHelper.UriSchemePack, StringComparison.OrdinalIgnoreCase)))
         {
-            throw new NotSupportedException("BitmapDecoder supports only absolute file, pack, HTTP and HTTPS URIs.");
+            throw new NotSupportedException("BitmapDecoder supports only absolute file, pack, FTP, HTTP and HTTPS URIs.");
         }
 
         if (!MS.Internal.XpsLoadingContext.IsUriAllowedInCurrentContext(bitmapUri))
@@ -282,6 +282,11 @@ public abstract partial class BitmapDecoder : DispatcherObject
     /// <summary>Notifies decoder subscribers after frame progress has been published.</summary>
     /// <param name="args">The progress notification.</param>
     internal void RaiseDownloadProgress(DownloadProgressEventArgs args) => _downloadProgress?.Invoke(this, args);
+
+    /// <summary>Identifies the FTP scheme, which is read synchronously.</summary>
+    /// <param name="uri">The absolute image URI.</param>
+    /// <returns>Whether the URI uses FTP.</returns>
+    private static bool IsFtpUri(Uri uri) => string.Equals(uri.Scheme, Uri.UriSchemeFtp, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Identifies supported network schemes.</summary>
     /// <param name="uri">The absolute image URI.</param>

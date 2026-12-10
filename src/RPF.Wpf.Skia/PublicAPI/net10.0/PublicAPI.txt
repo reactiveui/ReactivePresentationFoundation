@@ -1,7 +1,7 @@
 [assembly: System.Runtime.CompilerServices.InternalsVisibleTo("RPF.Wpf.Skia.Tests")]
 namespace RPF.Wpf.Skia;
 
-public sealed class SkiaImageDecoder : System.Windows.Media.IImageFrameThumbnailDecoder, System.Windows.Media.IPngImageEncoder, System.Windows.Media.IUnmanagedColorImageDecoder, System.Windows.Media.Imaging.IImageContainerOnLoadValidator
+public sealed class SkiaImageDecoder : System.Windows.Media.IImageFrameHeaderDecoder, System.Windows.Media.IImageFrameThumbnailDecoder, System.Windows.Media.IPngImageEncoder, System.Windows.Media.IUnmanagedColorImageDecoder, System.Windows.Media.Imaging.IImageContainerOnLoadValidator
 {
     public SkiaImageDecoder() { }
     public System.Windows.Media.Imaging.BitmapSource Decode(System.ReadOnlySpan<byte> encodedBytes) { }
@@ -10,6 +10,7 @@ public sealed class SkiaImageDecoder : System.Windows.Media.IImageFrameThumbnail
     public System.Windows.Media.Imaging.BitmapSource? DecodeFrameThumbnail(System.ReadOnlySpan<byte> encodedBytes, int frameIndex, System.Windows.Media.Imaging.BitmapSource frame, System.Windows.Media.Imaging.BitmapCreateOptions options) { }
     public System.Collections.Generic.IReadOnlyList<System.Windows.Media.Imaging.BitmapSource> DecodeFrames(System.ReadOnlySpan<byte> encodedBytes, System.Windows.Media.Imaging.BitmapCreateOptions options) { }
     public byte[] EncodePng(System.ReadOnlySpan<byte> encodedBytes) { }
+    public bool TryReadFirstFrameSize(System.ReadOnlySpan<byte> encodedBytes, out int pixelWidth, out int pixelHeight) { }
     public void ValidateOnLoad(System.ReadOnlySpan<byte> encodedBytes) { }
 }
 public sealed class SkiaTextMeasurer : RPF.Media.ITextBaselineProvider, RPF.Media.ITextDecorationMetricsProvider, RPF.Media.ITextGlyphProvider, RPF.Media.ITextRunShaper, System.Windows.Media.ITextInkMeasurer, System.Windows.Media.ITextShaper

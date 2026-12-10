@@ -115,11 +115,7 @@ public class EncryptedPackageEnvelope : IDisposable
     public static EncryptedPackageEnvelope Open(string envelopeFileName, FileAccess access, FileShare sharing)
     {
         ArgumentNullException.ThrowIfNull(envelopeFileName);
-        if (envelopeFileName.Length == 0)
-        {
-            throw new ArgumentException(SR.StringEmpty, nameof(Path));
-        }
-
+        ThrowIfEmptyPath(envelopeFileName);
         var readOnly = CompoundFileContainerFactory.ResolveReadOnly(access);
         CompoundFileContainerFactory.ValidateShare(sharing);
         if (sharing != FileShare.None && (!readOnly || sharing != FileShare.Read))
@@ -128,7 +124,7 @@ public class EncryptedPackageEnvelope : IDisposable
         }
 
         var path = Path.GetFullPath(envelopeFileName);
-        var file = OpenEnvelopeFile(path, readOnly ? FileAccess.Read : FileAccess.ReadWrite, sharing);
+        var file = OpenEnvelopeFile(path, FileMode.Open, readOnly ? FileAccess.Read : FileAccess.ReadWrite, sharing);
         try
         {
             return OpenEnvelope(file, readOnly, path, sharing);
@@ -161,7 +157,6 @@ public class EncryptedPackageEnvelope : IDisposable
     public static EncryptedPackageEnvelope Create(string envelopeFileName, PublishLicense publishLicense, CryptoProvider cryptoProvider)
     {
         ArgumentNullException.ThrowIfNull(envelopeFileName);
-        ArgumentException.ThrowIfNullOrEmpty(envelopeFileName, nameof(Path));
         ValidateLicenses(publishLicense, cryptoProvider);
         return CreateInFile(envelopeFileName, packageStream: null, publishLicense, cryptoProvider);
     }
@@ -174,7 +169,6 @@ public class EncryptedPackageEnvelope : IDisposable
     public static EncryptedPackageEnvelope Create(Stream envelopeStream, PublishLicense publishLicense, CryptoProvider cryptoProvider)
     {
         ArgumentNullException.ThrowIfNull(envelopeStream);
-        ValidateSeekable(envelopeStream);
         ValidateLicenses(publishLicense, cryptoProvider);
         return CreateOnStream(envelopeStream, packageStream: null, publishLicense, cryptoProvider);
     }
@@ -188,7 +182,6 @@ public class EncryptedPackageEnvelope : IDisposable
     public static EncryptedPackageEnvelope CreateFromPackage(string envelopeFileName, Stream packageStream, PublishLicense publishLicense, CryptoProvider cryptoProvider)
     {
         ArgumentNullException.ThrowIfNull(envelopeFileName);
-        ArgumentException.ThrowIfNullOrEmpty(envelopeFileName, nameof(Path));
         ArgumentNullException.ThrowIfNull(packageStream);
         ValidateLicenses(publishLicense, cryptoProvider);
         return CreateInFile(envelopeFileName, packageStream, publishLicense, cryptoProvider);
@@ -204,7 +197,6 @@ public class EncryptedPackageEnvelope : IDisposable
     {
         ArgumentNullException.ThrowIfNull(envelopeStream);
         ArgumentNullException.ThrowIfNull(packageStream);
-        ValidateSeekable(envelopeStream);
         ValidateLicenses(publishLicense, cryptoProvider);
         return CreateOnStream(envelopeStream, packageStream, publishLicense, cryptoProvider);
     }
@@ -215,8 +207,8 @@ public class EncryptedPackageEnvelope : IDisposable
     public static bool IsEncryptedPackageEnvelope(string fileName)
     {
         ArgumentNullException.ThrowIfNull(fileName);
-        ArgumentException.ThrowIfNullOrEmpty(fileName, nameof(Path));
-        using var stream = new FileStream(fileName, FileMode.Open, FileAccess.Read, FileShare.Read);
+        ThrowIfEmptyPath(fileName);
+        using var stream = OpenEnvelopeFile(Path.GetFullPath(fileName), FileMode.Open, FileAccess.Read, FileShare.Read);
         return Probe(stream, CompoundFileMessages.ContainerCanNotOpen);
     }
 
@@ -344,6 +336,16 @@ public class EncryptedPackageEnvelope : IDisposable
         throw new ArgumentException(CompoundFileMessages.CanNotCreateStorageRootOnNonReadableStream);
     }
 
+    /// <summary>Rejects an empty envelope path with the WPF message and parameter name.</summary>
+    /// <param name="path">The envelope path.</param>
+    private static void ThrowIfEmptyPath(string path)
+    {
+        if (path.Length == 0)
+        {
+            throw new ArgumentException(SR.StringEmpty, nameof(Path));
+        }
+    }
+
     /// <summary>Checks that the licenses of a new envelope are present.</summary>
     /// <param name="publishLicense">The publish license.</param>
     /// <param name="cryptoProvider">The crypto provider.</param>
@@ -361,12 +363,20 @@ public class EncryptedPackageEnvelope : IDisposable
     /// <returns>The created envelope.</returns>
     private static EncryptedPackageEnvelope CreateInFile(string envelopeFileName, Stream? packageStream, PublishLicense publishLicense, CryptoProvider cryptoProvider)
     {
-        var container = CompoundFileContainerFactory.Open(
-            Path.GetFullPath(envelopeFileName),
-            FileMode.Create,
-            FileAccess.ReadWrite,
-            FileShare.None,
-            CompoundFileConstants.SectorSize512);
+        ThrowIfEmptyPath(envelopeFileName);
+        var path = Path.GetFullPath(envelopeFileName);
+        var file = OpenEnvelopeFile(path, FileMode.Create, FileAccess.ReadWrite, FileShare.None);
+        CompoundFileContainer container;
+        try
+        {
+            container = CompoundFileContainerFactory.CreateOnNewFile(file, path, FileShare.None, CompoundFileConstants.Shift512);
+        }
+        catch
+        {
+            file.Dispose();
+            throw;
+        }
+
         return CreateEnvelope(container, packageStream, publishLicense, cryptoProvider);
     }
 
@@ -378,6 +388,14 @@ public class EncryptedPackageEnvelope : IDisposable
     /// <returns>The created envelope.</returns>
     private static EncryptedPackageEnvelope CreateOnStream(Stream envelopeStream, Stream? packageStream, PublishLicense publishLicense, CryptoProvider cryptoProvider)
     {
+        // WPF checks readability and writability while attaching the stream and its seekability when it wraps the stream.
+        ValidateReadable(envelopeStream);
+        if (!envelopeStream.CanWrite)
+        {
+            throw new ArgumentException(CompoundFileMessages.CanNotCreateContainerOnReadOnlyStream);
+        }
+
+        ValidateSeekable(envelopeStream);
         var container = CompoundFileContainerFactory.CreateOnStream(envelopeStream, FileMode.Create);
         if (container.OpenAccess != FileAccess.ReadWrite)
         {
@@ -424,14 +442,15 @@ public class EncryptedPackageEnvelope : IDisposable
 
     /// <summary>Opens the file handle and translates file-system errors to structured-storage errors.</summary>
     /// <param name="path">The full path to the file.</param>
+    /// <param name="mode">The file mode.</param>
     /// <param name="access">The requested file access.</param>
     /// <param name="sharing">The requested file sharing.</param>
     /// <returns>The file handle.</returns>
-    private static FileStream OpenEnvelopeFile(string path, FileAccess access, FileShare sharing)
+    private static FileStream OpenEnvelopeFile(string path, FileMode mode, FileAccess access, FileShare sharing)
     {
         try
         {
-            return new(path, FileMode.Open, access, sharing);
+            return new(path, mode, access, sharing);
         }
         catch (FileNotFoundException)
         {

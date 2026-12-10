@@ -162,12 +162,26 @@ public partial class ColorContext
             return LoadHttpProfile(uri);
         }
 
+        if (string.Equals(uri.Scheme, Uri.UriSchemeFtp, StringComparison.OrdinalIgnoreCase))
+        {
+            return LoadFtpProfile(uri);
+        }
+
         if (!string.Equals(uri.Scheme, PackUriHelper.UriSchemePack, StringComparison.OrdinalIgnoreCase))
         {
-            throw new NotSupportedException("Color profiles support filesystem, HTTP and PackageStore-backed pack part URIs.");
+            throw new NotSupportedException("Color profiles support filesystem, FTP, HTTP and PackageStore-backed pack part URIs.");
         }
 
         return LoadPackProfile(uri);
+    }
+
+    /// <summary>Downloads and snapshots a profile from an FTP server.</summary>
+    /// <param name="uri">The absolute FTP URI.</param>
+    /// <returns>The source bytes.</returns>
+    private static byte[] LoadFtpProfile(Uri uri)
+    {
+        using var download = MS.Internal.FtpDownload.Open(uri);
+        return ReadStreamProfile(download);
     }
 
     /// <summary>Loads a profile from a pack URI: an application resource, the site of origin or a registered package part.</summary>

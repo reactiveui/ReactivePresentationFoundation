@@ -299,21 +299,14 @@ public sealed class BitmapMetadataJpegTiffReadTests
             var bytes = Tiff(bigEndian, ExifDirectory(), second);
             BitmapMetadata? one = null;
             BitmapMetadata? two = null;
-            var containerMetadataUnsupported = false;
+            var containerMetadataIsNull = false;
             WithDecoder(bytes, TwoFrames, decoder =>
             {
                 one = decoder.Frames[0].Metadata as BitmapMetadata;
                 two = decoder.Frames[1].Metadata as BitmapMetadata;
-                try
-                {
-                    _ = decoder.Metadata;
-                }
-                catch (NotSupportedException)
-                {
-                    containerMetadataUnsupported = true;
-                }
+                containerMetadataIsNull = decoder.Metadata is null;
             });
-            await Assert.That(containerMetadataUnsupported).IsTrue();
+            await Assert.That(containerMetadataIsNull).IsTrue();
             await Assert.That(one!.Format).IsEqualTo("tiff");
             var mismatches = Check(one, $"/ifd/{{ushort=271}} => string:{MakeValue}", $"/ifd/exif/{{ushort=36867}} => string:{CaptureDate}", "/ifd/gps/{ushort=1} => string:N");
             await Assert.That(mismatches).IsEqualTo(string.Empty);

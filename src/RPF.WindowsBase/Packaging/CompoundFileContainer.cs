@@ -73,7 +73,8 @@ internal sealed class CompoundFileContainer
 
     /// <summary>
     /// Gets or sets the function that opens the container file for reading and writing, with the sharing mode of the container.
-    /// A commit reopens the file through it. Production code never assigns it; tests replace it to make a reopen fail.
+    /// A commit that reopens the file (see <see cref="KeepsImageHandle"/>) does so through it. Production code never assigns it; tests replace it
+    /// to make a reopen fail.
     /// </summary>
     internal Func<string, FileShare, FileStream> ContainerFileOpener { get; set; } =
         static (path, share) => new FileStream(path, FileMode.Open, FileAccess.ReadWrite, share);
@@ -84,6 +85,13 @@ internal sealed class CompoundFileContainer
     /// </summary>
     internal Action<string, string> ContainerFileReplacer { get; set; } =
         static (source, destination) => File.Move(source, destination, overwrite: true);
+
+    /// <summary>
+    /// Gets or sets whether a commit keeps the handle of the new image as the container handle after the rename, which holds the sharing mode of
+    /// the file without a gap. Windows cannot rename an open file that does not allow deletion, so there the old handle is closed, the image is
+    /// renamed over the file and the file is reopened. Tests set it to run that sequence on other systems.
+    /// </summary>
+    internal bool KeepsImageHandle { get; set; } = !OperatingSystem.IsWindows();
 
     /// <summary>Gets the access mode of the container.</summary>
     internal FileAccess OpenAccess
@@ -153,6 +161,28 @@ internal sealed class CompoundFileContainer
         throw new ObjectDisposedException(null, CompoundFileMessages.StorageRootDisposed);
     }
 
+    /// <summary>Gives the image the permissions of the file it replaces, where the file system has them.</summary>
+    /// <param name="target">The file that is replaced.</param>
+    /// <param name="temporaryPath">The image.</param>
+    private static void CopyFileMode(string target, string temporaryPath)
+    {
+        if (OperatingSystem.IsWindows() || !File.Exists(target))
+        {
+            return;
+        }
+
+        File.SetUnixFileMode(temporaryPath, File.GetUnixFileMode(target));
+    }
+
+    /// <summary>Resolves a symbolic link to the file it finally points to.</summary>
+    /// <param name="path">The container path.</param>
+    /// <returns>The path of the file to replace, which is <paramref name="path"/> unless it is a link.</returns>
+    private static string ResolveLinkTarget(string path)
+    {
+        var info = new FileInfo(path);
+        return info.LinkTarget is null ? path : info.ResolveLinkTarget(returnFinalTarget: true)?.FullName ?? path;
+    }
+
     /// <summary>
     /// Writes the pending changes. The complete new image is always built in a temporary file first, so a failure while building it
     /// leaves the committed container unchanged.
@@ -184,51 +214,89 @@ internal sealed class CompoundFileContainer
     private bool HasPendingChanges() => _structureChanged || _rootNode.HasModifiedContent();
 
     /// <summary>
-    /// Builds the new image beside the container file, then renames it over the file. A rename that fails leaves the committed file in place,
-    /// and the tables are bound to it again. A reopen that fails after a successful rename binds the tables to a stream that opens the file on
-    /// first use, and reports the failure. A flush keeps the pending state, so the next flush rewrites and reopens the file. After a close the
+    /// Builds the new image beside the container file, then renames it over the file. The image takes the permissions of the file it replaces,
+    /// and a container path that is a symbolic link replaces the file the link points to, so that the link survives.
+    /// A rename that fails leaves the committed file in place and the container bound to it. With <see cref="KeepsImageHandle"/>, the handle of
+    /// the image becomes the container handle, so the sharing mode of the file is held without a gap and no reopen is needed. Otherwise the
+    /// handle of the old file is closed for the rename and the file is reopened: a reopen that fails binds the tables to a stream that opens
+    /// the file on first use, and reports the failure. A flush keeps the pending state, so the next flush rewrites the file. After a close the
     /// saved file stays, and the container is released.
     /// </summary>
     /// <param name="path">The full path of the container file.</param>
     /// <exception cref="IOException">The image could not be written, or the replaced file could not be reopened.</exception>
     private void CommitToFile(string path)
     {
-        var temporaryPath = Path.Combine(Path.GetDirectoryName(path)!, $".{Path.GetFileName(path)}.{Path.GetRandomFileName()}");
-        var replace = ContainerFileReplacer;
+        var target = ResolveLinkTarget(path);
+        var temporaryPath = Path.Combine(Path.GetDirectoryName(target)!, $".{Path.GetFileName(target)}.{Path.GetRandomFileName()}");
+        var keepHandle = KeepsImageHandle;
+        FileStream? image = new(temporaryPath, FileMode.CreateNew, FileAccess.ReadWrite, keepHandle ? _share : FileShare.None, CompoundFileConstants.FileBufferSize);
         try
         {
-            CompoundFileLayout layout;
-            using (var image = new FileStream(temporaryPath, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None, CompoundFileConstants.FileBufferSize))
+            var layout = CompoundFileWriter.Write(_rootNode, _tables.SectorShift, image);
+            image.Flush(flushToDisk: true);
+            CopyFileMode(target, temporaryPath);
+            if (keepHandle)
             {
-                layout = CompoundFileWriter.Write(_rootNode, _tables.SectorShift, image);
-                image.Flush(flushToDisk: true);
+                ReplaceKeepingHandle(target, temporaryPath, layout, image);
+                image = null;
+                return;
             }
 
-            // The rename needs the path free of this handle. The committed tables read the original file, so if the rename fails
-            // they are pointed at a reopened handle on that unchanged file.
-            _tables.File.Dispose();
-            try
-            {
-                replace(temporaryPath, path);
-            }
-            catch
-            {
-                _tables.File = OpenOrDefer(path, out _);
-                throw;
-            }
-
-            var committed = OpenOrDefer(path, out var reopenFailure);
-            Rebind(layout, new(committed, _tables.SectorShift, layout.Fat, layout.MiniFat, layout.MiniStreamStart, layout.MiniStreamLength));
-            if (reopenFailure is not null)
-            {
-                // The tables are bound to the new file, but its pending state is kept so that the next flush rewrites and reopens it.
-                _structureChanged = true;
-                throw new IOException(CompoundFileMessages.ContainerReopenFailed, reopenFailure);
-            }
+            image.Dispose();
+            image = null;
+            ReplaceAndReopen(target, temporaryPath, layout);
         }
         finally
         {
+            image?.Dispose();
             CompoundFileHelpers.TryDelete(temporaryPath);
+        }
+    }
+
+    /// <summary>
+    /// Renames the image over the container file while the old handle stays open, then binds the container to the handle of the image. The
+    /// image handle holds the sharing mode of the file from before the rename, so no other opener can slip in between the old and the new file.
+    /// </summary>
+    /// <param name="target">The full path of the file that is replaced.</param>
+    /// <param name="temporaryPath">The path of the image.</param>
+    /// <param name="layout">The layout that was written to the image.</param>
+    /// <param name="image">The open image, which the container owns once this method has returned.</param>
+    private void ReplaceKeepingHandle(string target, string temporaryPath, CompoundFileLayout layout, FileStream image)
+    {
+        var previous = _tables.File;
+        ContainerFileReplacer(temporaryPath, target);
+        Rebind(layout, new(image, _tables.SectorShift, layout.Fat, layout.MiniFat, layout.MiniStreamStart, layout.MiniStreamLength));
+        previous.Dispose();
+    }
+
+    /// <summary>
+    /// Closes the old handle, which the rename needs free, renames the image over the container file and opens the file again. If the rename
+    /// fails, the tables are pointed at a reopened handle on the unchanged file.
+    /// </summary>
+    /// <param name="target">The full path of the file that is replaced.</param>
+    /// <param name="temporaryPath">The path of the image.</param>
+    /// <param name="layout">The layout that was written to the image.</param>
+    private void ReplaceAndReopen(string target, string temporaryPath, CompoundFileLayout layout)
+    {
+        var replace = ContainerFileReplacer;
+        _tables.File.Dispose();
+        try
+        {
+            replace(temporaryPath, target);
+        }
+        catch
+        {
+            _tables.File = OpenOrDefer(target, out _);
+            throw;
+        }
+
+        var committed = OpenOrDefer(target, out var reopenFailure);
+        Rebind(layout, new(committed, _tables.SectorShift, layout.Fat, layout.MiniFat, layout.MiniStreamStart, layout.MiniStreamLength));
+        if (reopenFailure is not null)
+        {
+            // The tables are bound to the new file, but its pending state is kept so that the next flush rewrites and reopens it.
+            _structureChanged = true;
+            throw new IOException(CompoundFileMessages.ContainerReopenFailed, reopenFailure);
         }
     }
 

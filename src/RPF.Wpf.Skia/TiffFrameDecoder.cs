@@ -8,7 +8,7 @@ using System.Windows.Media.Imaging;
 namespace RPF.Wpf.Skia;
 
 /// <summary>Decodes bounded TIFF grayscale and RGB strips with optional straight alpha.</summary>
-internal static class TiffFrameDecoder
+internal static partial class TiffFrameDecoder
 {
     /// <summary>The size of a classic TIFF header.</summary>
     private const int HeaderSize = 8;

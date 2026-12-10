@@ -88,14 +88,20 @@ public sealed class ImageLoadColorProfileTests
         await Assert.That(without is null).IsTrue();
     }
 
-    /// <summary>The decoder exposes the profile of a JPEG as its color contexts.</summary>
+    /// <summary>The profile of a JPEG belongs to its frame; the decoder has no color contexts of its own.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task JpegDecoderExposesColorContexts()
+    public async Task JpegProfileBelongsToTheFrameNotTheDecoder()
     {
-        var count = -1;
-        BitmapMetadataTestImages.WithDecoder(JpegWithProfile(), 1, decoder => count = decoder.ColorContexts?.Count ?? 0);
-        await Assert.That(count).IsEqualTo(1);
+        var frameCount = -1;
+        var decoderHasContexts = true;
+        BitmapMetadataTestImages.WithDecoder(JpegWithProfile(), 1, decoder =>
+        {
+            frameCount = decoder.Frames[0].ColorContexts?.Count ?? 0;
+            decoderHasContexts = decoder.ColorContexts is not null;
+        });
+        await Assert.That(frameCount).IsEqualTo(1);
+        await Assert.That(decoderHasContexts).IsFalse();
     }
 
     /// <summary>A decoded frame is converted through its profile by default.</summary>
