@@ -107,6 +107,15 @@ internal sealed partial class BindingValueObserver
             return;
         }
 
+        _xmlDocumentHandler = ObserveXmlDocument(document);
+    }
+
+    /// <summary>Starts observing a document through a handler that holds this observer weakly.</summary>
+    /// <param name="document">The XML source document.</param>
+    /// <returns>The handler that observes the document.</returns>
+    private XmlNodeChangedEventHandler ObserveXmlDocument(XmlDocument document)
+    {
+        // The closure that the handler captures is created here and not in SetXmlDocument, which most transfers call without a document.
         var weakObserver = new WeakReference<BindingValueObserver>(this);
         XmlNodeChangedEventHandler? handler = null;
         handler = (sender, args) =>
@@ -122,9 +131,9 @@ internal sealed partial class BindingValueObserver
                 document.NodeRemoved -= handler;
             }
         };
-        _xmlDocumentHandler = handler;
         document.NodeChanged += handler;
         document.NodeInserted += handler;
         document.NodeRemoved += handler;
+        return handler;
     }
 }

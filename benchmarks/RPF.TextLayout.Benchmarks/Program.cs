@@ -40,7 +40,9 @@ internal static class Program
             string[] measurement =
             [
                 "width,first-present-ms,working-set-before,working-set-after,private-bytes,gpu-surface,direct-gpu-frame",
-                FormattableString.Invariant($"{width},{elapsed.TotalMilliseconds:F3},{before},{process.WorkingSet64},{process.PrivateMemorySize64},{desktop.HasGpuSurface},{direct}"),
+                string.Create(
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    $"{width},{elapsed.TotalMilliseconds:F3},{before},{process.WorkingSet64},{process.PrivateMemorySize64},{desktop.HasGpuSurface},{direct}"),
             ];
             File.WriteAllLines(output, measurement);
             if (OperatingSystem.IsLinux())

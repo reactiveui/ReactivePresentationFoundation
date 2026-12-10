@@ -255,8 +255,7 @@ public partial class FrameworkElement
         private readonly long _resourceVersion = ResourceDictionary.GetVersion();
 
         /// <summary>Weak scopes avoid retaining detached owners through a resource miss.</summary>
-        private readonly List<(WeakReference<DependencyObject> Owner, ulong Version, WeakReference<object>? LocalStyle, WeakReference<FrameworkTemplate>? Template, ulong StyleExpression)> _scopes =
-            [];
+        private readonly (WeakReference<DependencyObject> Owner, ulong Version, WeakReference<object>? LocalStyle, WeakReference<FrameworkTemplate>? Template, ulong StyleExpression)[] _scopes;
 
         /// <summary>The behavior governing fallback after the last captured scope.</summary>
         private readonly InheritanceBehavior _boundary;
@@ -266,11 +265,20 @@ public partial class FrameworkElement
         internal ResourceStyleSelectionCache(DependencyObject owner)
         {
             var boundary = InheritanceBehavior.Default;
+            var count = 0;
+            for (DependencyObject? current = owner; current is not null; current = InheritanceBoundary.GetNextResourceScope(current, out boundary))
+            {
+                count++;
+            }
+
+            _scopes = new (WeakReference<DependencyObject>, ulong, WeakReference<object>?, WeakReference<FrameworkTemplate>?, ulong)[count];
+            var index = 0;
             for (DependencyObject? current = owner; current is not null; current = InheritanceBoundary.GetNextResourceScope(current, out boundary))
             {
                 var local = current.ReadLocalStorageValue(StyleProperty);
                 var template = GetResourceLookupTemplate(owner, current, StyleProperty);
-                _scopes.Add((ScopeIdentity(current), GetParentVersion(current), StyleIdentity(local), template is null ? null : new(template), ReadStyleExpressionRevision(current)));
+                _scopes[index] = (ScopeIdentity(current), GetParentVersion(current), StyleIdentity(local), template is null ? null : new(template), ReadStyleExpressionRevision(current));
+                index++;
             }
 
             _boundary = boundary;
@@ -292,7 +300,7 @@ public partial class FrameworkElement
                 return false;
             }
 
-            for (var index = 0; index < _scopes.Count; index++)
+            for (var index = 0; index < _scopes.Length; index++)
             {
                 if (!IsScopeCurrent(index, allowExpressions))
                 {
@@ -401,7 +409,7 @@ public partial class FrameworkElement
             }
 
             var parent = InheritanceBoundary.GetNextResourceScope(owner, out var boundary);
-            return IsParentCurrent(index, parent) && (index + 1 < _scopes.Count || boundary == _boundary);
+            return IsParentCurrent(index, parent) && (index + 1 < _scopes.Length || boundary == _boundary);
         }
 
         /// <summary>Checks an ownership edge against the next weak captured scope.</summary>
@@ -409,7 +417,7 @@ public partial class FrameworkElement
         /// <param name="parent">The current actual resource parent.</param>
         /// <returns>Whether the same edge or root remains current.</returns>
         private bool IsParentCurrent(int index, DependencyObject? parent) =>
-            index + 1 < _scopes.Count
+            index + 1 < _scopes.Length
                 ? _scopes[index + 1].Owner.TryGetTarget(out var expected) && ReferenceEquals(parent, expected)
                 : parent is null;
     }
