@@ -230,7 +230,7 @@ internal static partial class RichRtfCodec
         if (inline is Hyperlink link)
         {
             _ = output.Append(@"{\field{\*\fldinst HYPERLINK """);
-            Escape(output, RichXamlCodec.ReadNavigationUri(link.NavigateUri?.OriginalString ?? string.Empty).OriginalString.Replace("\"", "%22", StringComparison.Ordinal));
+            Escape(output, (link.NavigateUri?.OriginalString ?? string.Empty).Replace("\"", "%22", StringComparison.Ordinal));
             _ = output.Append(@"""}{\fldrslt ");
             foreach (var child in link.Inlines)
             {
