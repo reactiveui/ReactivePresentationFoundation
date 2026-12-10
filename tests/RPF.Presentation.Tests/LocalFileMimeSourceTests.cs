@@ -102,21 +102,37 @@ public sealed class LocalFileMimeSourceTests
         await Assert.That(page.GetPageRoot(false)).IsTypeOf<FixedPage>();
     }
 
-    /// <summary>Loose BAML remains an explicit reader boundary rather than an unsupported MIME diagnosis.</summary>
+    /// <summary>Loose BAML is rejected before the installed compiled root loader can activate it.</summary>
     /// <param name="extension">The recognized BAML extension.</param>
     /// <returns>The assertion task.</returns>
     [Test]
     [Arguments(".baml")]
     [Arguments(".BAML")]
-    public async Task BamlRemainsAnExplicitReaderBoundary(string extension)
+    public async Task BamlSourcesAreRejectedBeforeRootActivation(string extension)
     {
         using var fixture = new Fixture();
         Uri source = fixture.Write($"source{extension}", "not binary markup");
         var document = new DocumentReference { Source = source };
         var page = new PageContent { Source = source };
+        var previous = PresentationRuntime.ComponentLoader;
+        var loader = new RootLoaderStub();
+        PresentationRuntime.ComponentLoader = loader;
+        try
+        {
+            var documentError = await Assert.That(() => document.GetDocument(false)).Throws<ApplicationException>();
+            var pageError = await Assert.That(() => page.GetPageRoot(false)).Throws<ApplicationException>();
 
-        await Assert.That(() => document.GetDocument(false)).Throws<NotSupportedException>();
-        await Assert.That(() => page.GetPageRoot(false)).Throws<NotSupportedException>();
+            await Assert.That(documentError!.Message).IsEqualTo(DocumentMessage);
+            await Assert.That(pageError!.Message).IsEqualTo(PageMessage);
+            await Assert.That(loader.CallCount).IsEqualTo(0);
+        }
+        finally
+        {
+            PresentationRuntime.ComponentLoader = previous;
+        }
+
+        await using var exclusive = fixture.OpenExclusive($"source{extension}");
+        await Assert.That(exclusive.Length).IsGreaterThan(0);
     }
 
     /// <summary>Document identities survive failed forced MIME loads.</summary>
@@ -203,6 +219,23 @@ public sealed class LocalFileMimeSourceTests
         var inner = await Assert.That(error.InnerException).IsTypeOf<WebException>();
         await Assert.That(inner!.Status).IsEqualTo(WebExceptionStatus.ConnectFailure);
         await Assert.That(inner.InnerException).IsTypeOf<FileNotFoundException>();
+    }
+
+    /// <summary>A root loader that records whether loose compiled markup reached it.</summary>
+    private sealed class RootLoaderStub : ICompiledComponentLoader, ICompiledRootLoader
+    {
+        /// <summary>Gets the number of root activations.</summary>
+        public int CallCount { get; private set; }
+
+        /// <inheritdoc/>
+        public void LoadComponent(object component, Uri resourceLocator) => throw new NotSupportedException();
+
+        /// <inheritdoc/>
+        public object LoadRoot(Stream stream, Uri baseUri, System.Reflection.Assembly? resourceAssembly)
+        {
+            CallCount++;
+            return new FixedPage();
+        }
     }
 
     /// <summary>Owns the temporary files for a single source-loading test.</summary>
