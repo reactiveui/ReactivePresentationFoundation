@@ -21,6 +21,12 @@ internal readonly record struct FixedTextRange
     /// <summary>Gets the end of the range.</summary>
     internal FixedTextPosition End { get; }
 
+    /// <summary>
+    /// Gets a value indicating whether the range reaches the end of the flow of the document, as WPF's Select All and selection to the end of the document do,
+    /// which then holds the leftover hyperlinks that follow the text of each page; a selection that ends at the last character does not.
+    /// </summary>
+    internal bool IncludesFlowEnd { get; init; }
+
     /// <summary>Gets a value indicating whether the range holds no characters.</summary>
     internal bool IsEmpty => Start == End;
 }
