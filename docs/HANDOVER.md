@@ -99,3 +99,18 @@ Presentation `StreamsAndSaveProbesDoNotTruncateUntilOpenFile`; Wpf.Skia
 
 Last whole-suite counts (net11.0, Linux): Presentation 19,989 (131 skipped); Media 4,575; Wpf.Skia
 1,346; Themes 232; Ribbon 808; Wayland 255; Platform.Linux 133.
+
+## Next wave (not started)
+
+The weekly limit was reached right after six agents were launched, so none of them produced work. Their
+task descriptions are kept in `docs/handover-notes/briefs/`: `flowdocs7` (BlockUIContainer, Figure,
+Floater, RichTextBox paste, List editing, FlowDocument), `fixeddoc1` (fixed document text model),
+`aot2` (Native AOT analyzer pass, including the four Packaging IL2026/IL3050 findings that keep
+`RPF.WindowsBase` from importing `build/NativeAotAnalysis.props`), `perf2` (measured fixes of the
+perf1 hot spots), `interop1` (DragDrop, AutomationInteropProvider, HwndHost/HwndSource) and `imaging6`
+(finish `handover/imaging5`, then decoder metadata). Local worktrees `.claude/worktrees/agent-*`
+from that wave hold at most a few lines of work and can be deleted.
+
+The owner approved the IL4000 suppression on `XamlValueSerializerRegistry.ConverterReflectionFallbackEnabled`
+(merged with xamlns1). The Packaging findings are a different rule (IL2026/IL3050): fix them in code,
+and ask the owner before suppressing them.
