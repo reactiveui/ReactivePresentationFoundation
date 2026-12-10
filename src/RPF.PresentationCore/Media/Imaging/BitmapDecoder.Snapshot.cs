@@ -195,19 +195,23 @@ public abstract partial class BitmapDecoder
         /// <summary>Gets whether the original caller-owned stream was writable.</summary>
         internal bool OriginalWritable { get; } = originalWritable;
 
-        /// <summary>Gets whether known container-level image and color context values are absent.</summary>
-        internal bool HasKnownOptionalValues => HasNoContainerMetadata || bytes.AsSpan().StartsWith("GIF8"u8);
+        /// <summary>Gets whether the native decoder of the format has no global color contexts, which is the case for every built-in format ("Creating a Bitmap Decoder").</summary>
+        internal bool HasNoDecoderColorContexts => Format != BitmapContainerFormat.Unknown;
 
-        /// <summary>Gets whether the container has no decoder-level thumbnail.</summary>
-        internal bool HasNoDecoderThumbnail => HasKnownOptionalValues || (bytes.Length >= 2 && bytes[0] == 0xff && bytes[1] == 0xd8);
+        /// <summary>Gets whether the native decoder of the format has no global preview; only the HD Photo decoder has one ("Creating a Bitmap Decoder").</summary>
+        internal bool HasNoDecoderPreview => Format is not (BitmapContainerFormat.Unknown or BitmapContainerFormat.Wmp);
+
+        /// <summary>Gets whether the native decoder of the format has no global thumbnail, which is the case for every built-in format ("Creating a Bitmap Decoder").</summary>
+        internal bool HasNoDecoderThumbnail => Format != BitmapContainerFormat.Unknown;
+
+        /// <summary>Gets whether the native decoder of the format has no global palette; only GIF has a global color table.</summary>
+        internal bool HasNoGlobalPalette => Format is BitmapContainerFormat.Bmp or BitmapContainerFormat.Icon or BitmapContainerFormat.Png or BitmapContainerFormat.Jpeg or BitmapContainerFormat.Tiff;
 
         /// <summary>Gets whether the container format has an in-place metadata writer.</summary>
         internal bool IsWritableFormat => Format is BitmapContainerFormat.Jpeg or BitmapContainerFormat.Png or BitmapContainerFormat.Tiff or BitmapContainerFormat.Gif;
 
-        /// <summary>Gets whether this container has no decoder-level metadata reader.</summary>
-        internal bool HasNoContainerMetadata { get; } = bytes.AsSpan().StartsWith("BM"u8) ||
-            bytes.AsSpan().StartsWith("\0\0\u0001\0"u8) ||
-            (bytes.Length >= 8 && bytes[0] == 0x89 && bytes.AsSpan(1).StartsWith("PNG\r\n\x1a\n"u8));
+        /// <summary>Gets whether this container has no decoder-level metadata reader; GIF is the only built-in format with container metadata ("GetMetadataQueryReader").</summary>
+        internal bool HasNoContainerMetadata => Format is not (BitmapContainerFormat.Unknown or BitmapContainerFormat.Gif);
 
         /// <summary>Publishes the completed collection containing the original downloading frame.</summary>
         /// <param name="frames">The completed frame collection.</param>
@@ -297,14 +301,14 @@ public abstract partial class BitmapDecoder
         /// <returns>The global palette or null when the supported container has none.</returns>
         internal BitmapPalette? GetPalette()
         {
-            if (HasNoContainerMetadata)
+            if (HasNoGlobalPalette)
             {
                 return null;
             }
 
-            if (!bytes.AsSpan().StartsWith("GIF8"u8))
+            if (Format != BitmapContainerFormat.Gif)
             {
-                throw new NotSupportedException("Global palette decoding is currently implemented only for BMP, PNG and GIF containers.");
+                throw new NotSupportedException("The global palette of this container format is not available from the registered image snapshot host.");
             }
 
             const int HeaderLength = 13;
@@ -385,23 +389,11 @@ public abstract partial class BitmapDecoder
             return _frames;
         }
 
-        /// <summary>Gets the color contexts of the container: WIC answers for JPEG and TIFF, where the profile of the first frame is the profile of the container.</summary>
-        /// <param name="owner">The decoder that owns the frames.</param>
-        /// <returns>The contexts, null when the container has none, and <see cref="NotSupportedException"/> is thrown for a container whose codec does not report them.</returns>
-        internal ReadOnlyCollection<ColorContext>? GetDecoderColorContexts(BitmapDecoder owner)
-        {
-            if (HasKnownOptionalValues)
-            {
-                return null;
-            }
-
-            if (Format is not (BitmapContainerFormat.Jpeg or BitmapContainerFormat.Tiff))
-            {
-                throw new NotSupportedException($"BitmapDecoder {nameof(BitmapDecoder.ColorContexts)} is not available from the registered image snapshot host.");
-            }
-
-            return GetFrames(owner)[0].ColorContexts;
-        }
+        /// <summary>Gets the color contexts of the container, which no built-in native decoder reports; the profile of an image is a property of its frames.</summary>
+        /// <returns>Null for a built-in format; <see cref="NotSupportedException"/> is thrown for a container whose codec is not known.</returns>
+        internal ReadOnlyCollection<ColorContext>? GetDecoderColorContexts() => HasNoDecoderColorContexts
+            ? null
+            : throw new NotSupportedException($"BitmapDecoder {nameof(BitmapDecoder.ColorContexts)} is not available from the registered image snapshot host.");
 
         /// <summary>Decodes the frames with the host, and gives a failure the exception that WPF throws for the same data.</summary>
         /// <returns>The frames.</returns>

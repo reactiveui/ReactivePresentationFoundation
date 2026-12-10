@@ -6,7 +6,7 @@ using System.Windows.Media.Imaging;
 namespace RPF.Wpf.Skia;
 
 /// <summary>Decodes PNG, JPEG, BMP, GIF, ICO and supported uncompressed TIFF snapshots.</summary>
-public sealed class SkiaImageDecoder : IImageFrameThumbnailDecoder, IImageContainerOnLoadValidator, IPngImageEncoder, IUnmanagedColorImageDecoder
+public sealed class SkiaImageDecoder : IImageFrameHeaderDecoder, IImageFrameThumbnailDecoder, IImageContainerOnLoadValidator, IPngImageEncoder, IUnmanagedColorImageDecoder
 {
     /// <summary>The maximum encoded image payload size.</summary>
     private const int MaximumBytes = 32 * 1024 * 1024;
@@ -31,6 +31,14 @@ public sealed class SkiaImageDecoder : IImageFrameThumbnailDecoder, IImageContai
 
     /// <inheritdoc/>
     public void ValidateOnLoad(ReadOnlySpan<byte> encodedBytes) => JpegThumbnailDecoder.ValidateOnLoad(encodedBytes);
+
+    /// <inheritdoc/>
+    public bool TryReadFirstFrameSize(ReadOnlySpan<byte> encodedBytes, out int pixelWidth, out int pixelHeight)
+    {
+        pixelWidth = 0;
+        pixelHeight = 0;
+        return encodedBytes.Length <= MaximumBytes && IcoFrameDecoder.IsIco(encodedBytes) && IcoFrameDecoder.TryReadFirstFrameSize(encodedBytes, out pixelWidth, out pixelHeight);
+    }
 
     /// <inheritdoc/>
     public byte[] DecodeBgra32(ReadOnlySpan<byte> encodedBytes, out int width, out int height)
@@ -131,8 +139,13 @@ public sealed class SkiaImageDecoder : IImageFrameThumbnailDecoder, IImageContai
     {
         ArgumentNullException.ThrowIfNull(frame);
         ValidatePayload(encodedBytes);
-        return IcoFrameDecoder.IsIco(encodedBytes)
-            ? IcoFrameDecoder.DecodeThumbnail(encodedBytes, frameIndex, frame)
+        if (IcoFrameDecoder.IsIco(encodedBytes))
+        {
+            return IcoFrameDecoder.DecodeThumbnail(encodedBytes, frameIndex, frame);
+        }
+
+        return TiffFrameDecoder.IsTiff(encodedBytes)
+            ? TiffFrameDecoder.DecodeThumbnail(encodedBytes, frameIndex)
             : JpegThumbnailDecoder.Decode(encodedBytes, frameIndex);
     }
 

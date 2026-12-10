@@ -9,7 +9,7 @@ namespace System.Windows.Media.Imaging;
 /// <summary>Loads bitmap URI sources.</summary>
 public sealed partial class BitmapImage
 {
-    /// <summary>Reads a local file, application resource or registered package part.</summary>
+    /// <summary>Reads a local file, FTP file, application resource, site-of-origin file or registered package part.</summary>
     /// <param name="uri">The source URI.</param>
     /// <param name="origin">The captured XPS package origin.</param>
     /// <param name="readStream">An optional reader for enforcing the caller's encoded-input limit.</param>
@@ -22,16 +22,36 @@ public sealed partial class BitmapImage
             return ReadLocalBytes(uri.IsAbsoluteUri ? uri.LocalPath : uri.OriginalString, readStream);
         }
 
-        if (!string.Equals(uri.Scheme, PackUriHelper.UriSchemePack, StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(uri.Scheme, Uri.UriSchemeFtp, StringComparison.OrdinalIgnoreCase))
         {
-            throw new NotSupportedException("Only local file, relative and pack bitmap URIs are supported.");
+            using var download = FtpDownload.Open(uri);
+            return ReadStreamBytes(download, readStream);
         }
 
+        if (!string.Equals(uri.Scheme, PackUriHelper.UriSchemePack, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new NotSupportedException("Only local file, relative, FTP and pack bitmap URIs are supported.");
+        }
+
+        return ReadPackBytes(uri, readStream);
+    }
+
+    /// <summary>Reads an application resource, site-of-origin file or registered package part named by a pack URI.</summary>
+    /// <param name="uri">The pack URI.</param>
+    /// <param name="readStream">The optional stream reader.</param>
+    /// <returns>The encoded bytes.</returns>
+    private static byte[] ReadPackBytes(Uri uri, Func<Stream, byte[]>? readStream)
+    {
         var package = PackageStore.GetPackage(PackUriHelper.GetPackageUri(uri));
         if (package is null && OpenTypeApplicationFontResource.IsApplicationUri(uri))
         {
             using var resource = OpenTypeApplicationFontResource.OpenImageOrProfile(uri);
             return ReadStreamBytes(resource, readStream);
+        }
+
+        if (package is null && PackApplicationParts.Find(PackUriHelper.GetPackageUri(uri)) == PackApplicationParts.Location.SiteOfOrigin)
+        {
+            return ReadSiteOfOriginBytes(uri, readStream);
         }
 
         if (package is null)
@@ -44,6 +64,26 @@ public sealed partial class BitmapImage
         lock (package)
         {
             using var stream = package.GetPart(partUri).GetStream(FileMode.Open, FileAccess.Read);
+            return ReadStreamBytes(stream, readStream);
+        }
+    }
+
+    /// <summary>Reads a file beside the application named by a <c>pack://siteoforigin:,,,/</c> URI.</summary>
+    /// <param name="uri">The pack URI.</param>
+    /// <param name="readStream">The optional stream reader.</param>
+    /// <returns>The encoded bytes.</returns>
+    /// <exception cref="FileNotFoundException">No such file exists beside the application.</exception>
+    private static byte[] ReadSiteOfOriginBytes(Uri uri, Func<Stream, byte[]>? readStream)
+    {
+        var partUri = PackUriHelper.GetPartUri(uri)
+            ?? throw new FileNotFoundException("The bitmap URI does not name a package part.", uri.AbsoluteUri);
+        if (!PackApplicationParts.TryOpen(PackApplicationParts.Location.SiteOfOrigin, partUri, out var stream, out _))
+        {
+            throw new FileNotFoundException("The bitmap was not found beside the application.", uri.AbsolutePath);
+        }
+
+        using (stream)
+        {
             return ReadStreamBytes(stream, readStream);
         }
     }

@@ -65,7 +65,7 @@ public partial class DocumentViewer
     }
 
     /// <summary>Selects all text of the document.</summary>
-    internal void SelectAllFixedText() => FixedText?.Select(FixedText.GetAllRange());
+    internal void SelectAllFixedText() => FixedText?.Select(FixedText.GetAllRange() is { } all ? all with { IncludesFlowEnd = true } : null);
 
     /// <summary>Copies the selected text of the document to the clipboard.</summary>
     internal void CopyFixedSelection()

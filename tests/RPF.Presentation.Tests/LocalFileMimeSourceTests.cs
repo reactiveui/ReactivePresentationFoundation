@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.IO;
 using System.Net;
+using System.Reflection;
 using System.Windows.Documents;
 using System.Windows.Markup;
 
@@ -231,7 +232,7 @@ public sealed class LocalFileMimeSourceTests
         public void LoadComponent(object component, Uri resourceLocator) => throw new NotSupportedException();
 
         /// <inheritdoc/>
-        public object LoadRoot(Stream stream, Uri baseUri, System.Reflection.Assembly? resourceAssembly)
+        public object LoadRoot(Stream stream, Uri baseUri, Assembly? resourceAssembly)
         {
             CallCount++;
             return new FixedPage();

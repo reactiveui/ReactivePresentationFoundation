@@ -128,7 +128,7 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
     {
         if (range is { } value)
         {
-            Select(value.Start, value.End);
+            Select(value.Start, value.End, value.IncludesFlowEnd);
             return;
         }
 
@@ -140,11 +140,17 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
     /// <summary>Selects the text between an anchor and the end that moves.</summary>
     /// <param name="anchor">The end that stays where it is when the selection is extended.</param>
     /// <param name="active">The end that moves; it may lie before the anchor.</param>
-    internal void Select(FixedTextPosition anchor, FixedTextPosition active)
+    internal void Select(FixedTextPosition anchor, FixedTextPosition active) => Select(anchor, active, false);
+
+    /// <summary>Selects the text between an anchor and the end that moves.</summary>
+    /// <param name="anchor">The end that stays where it is when the selection is extended.</param>
+    /// <param name="active">The end that moves; it may lie before the anchor.</param>
+    /// <param name="includesFlowEnd">Whether the selection reaches the end of the flow of the document, which then holds the leftover hyperlinks of the pages.</param>
+    internal void Select(FixedTextPosition anchor, FixedTextPosition active, bool includesFlowEnd)
     {
         SelectionAnchor = anchor;
         SelectionActive = active;
-        SetSelection(new FixedTextRange(anchor, active));
+        SetSelection(new FixedTextRange(anchor, active) { IncludesFlowEnd = includesFlowEnd });
     }
 
     /// <summary>Forgets the text that was read, so it is read again when needed.</summary>

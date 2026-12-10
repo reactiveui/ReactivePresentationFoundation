@@ -140,7 +140,7 @@ public partial class DocumentViewer
             return;
         }
 
-        container.Select(anchor, next);
+        container.Select(anchor, next, movement == FixedTextMovement.DocumentEnd);
         if (GetVisiblePages().Contains(next.Page))
         {
             return;

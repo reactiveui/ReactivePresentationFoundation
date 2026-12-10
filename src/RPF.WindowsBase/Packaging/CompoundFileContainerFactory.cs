@@ -81,6 +81,18 @@ internal static class CompoundFileContainerFactory
         }
     }
 
+    /// <summary>Creates a container on a file that the caller has already created or truncated, which the container owns from then on.</summary>
+    /// <param name="file">The new empty file, opened for reading and writing with the given sharing mode.</param>
+    /// <param name="fullPath">The full path of the file.</param>
+    /// <param name="share">The sharing mode the file was opened with.</param>
+    /// <param name="shift">The base two logarithm of the sector size.</param>
+    /// <returns>The container.</returns>
+    internal static CompoundFileContainer CreateOnNewFile(FileStream file, string fullPath, FileShare share, int shift)
+    {
+        ArgumentNullException.ThrowIfNull(file);
+        return CreateEmpty(file, ownsStream: true, shift, fullPath, share);
+    }
+
     /// <summary>Maps an access value to read-only or read-write, rejecting the values that are not supported.</summary>
     /// <param name="access">The access value.</param>
     /// <returns><see langword="true"/> for read-only access.</returns>

@@ -241,7 +241,15 @@ public class ObjectDataProvider : DataSourceProvider
         }
 
         _objectInstance = value;
-        _ = SetObjectType(value?.GetType());
+        if (value is not null && RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled)
+        {
+            _ = SetObjectType(value.GetType());
+        }
+        else
+        {
+            _ = SetObjectType(null);
+        }
+
         OnPropertyChanged(new(nameof(ObjectInstance)));
         return true;
     }
@@ -266,7 +274,7 @@ public class ObjectDataProvider : DataSourceProvider
     {
         object data = null;
         Exception error = null;
-        if (_mode == SourceMode.NoSource || _objectType is null)
+        if (_mode == SourceMode.NoSource || (_objectType is null && _objectInstance is null))
         {
             TraceError(NoSourceEventId, HasNoSourceMessage);
             error = new InvalidOperationException(HasNoSourceMessage);
@@ -343,6 +351,23 @@ public class ObjectDataProvider : DataSourceProvider
         return instance;
     }
 
+    /// <summary>Reports that a method cannot be called on an object instance, because its type is unknown while reflection discovery is disabled.</summary>
+    /// <param name="error">Receives the failure.</param>
+    /// <returns>Null, as no method was called.</returns>
+    private object ReportInstanceReflectionRequired(out Exception error)
+    {
+        error = new NotSupportedException(
+            $"Cannot call method '{MethodName}' on an object instance: it needs RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled, " +
+            "because the type of an instance cannot be preserved for trimming.");
+        TraceError(InvokeFailedEventId, error.Message);
+        if (!IsAsynchronous)
+        {
+            ExceptionDispatchInfo.Throw(error);
+        }
+
+        return null;
+    }
+
     /// <summary>Calls the method with the method arguments, using the same binding rules as WPF.</summary>
     /// <param name="error">Receives the failure, or null.</param>
     /// <returns>The result of the method, or null when the call failed.</returns>
@@ -350,6 +375,11 @@ public class ObjectDataProvider : DataSourceProvider
     {
         object data = null;
         error = null;
+        if (_objectType is null)
+        {
+            return ReportInstanceReflectionRequired(out error);
+        }
+
         var known = false;
         var parameters = new object[_methodParameters.Count];
         _methodParameters.CopyTo(parameters, 0);

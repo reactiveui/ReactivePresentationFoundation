@@ -753,7 +753,7 @@ internal static partial class RichXamlCodec
         {
             if (link.NavigateUri is { } uri)
             {
-                node.SetAttributeValue("NavigateUri", ReadNavigationUri(uri.OriginalString).OriginalString);
+                node.SetAttributeValue("NavigateUri", uri.OriginalString);
             }
 
             if (link.TargetName is { } target && (target.Length != 0 || link.ReadLocalValue(Hyperlink.TargetNameProperty) != DependencyProperty.UnsetValue))

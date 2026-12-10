@@ -7238,6 +7238,10 @@ namespace System.Windows.Media
     {
         System.Collections.Generic.IReadOnlyList<System.Windows.Media.Imaging.BitmapSource> DecodeFrames(System.ReadOnlySpan<byte> encodedBytes, System.Windows.Media.Imaging.BitmapCreateOptions options) { }
     }
+    public interface IImageFrameHeaderDecoder : System.Windows.Media.IImageFrameDecoder
+    {
+        bool TryReadFirstFrameSize(System.ReadOnlySpan<byte> encodedBytes, out int pixelWidth, out int pixelHeight) { }
+    }
     public interface IImageFrameThumbnailDecoder : System.Windows.Media.IImageFrameDecoder
     {
         System.Windows.Media.Imaging.BitmapSource? DecodeFrameThumbnail(System.ReadOnlySpan<byte> encodedBytes, int frameIndex, System.Windows.Media.Imaging.BitmapSource frame, System.Windows.Media.Imaging.BitmapCreateOptions options) { }

@@ -54,9 +54,9 @@ internal sealed class BuiltInBitmapCodecInfo : BitmapCodecInfo
         BitmapContainerFormat.Png => "image/png",
         BitmapContainerFormat.Bmp => "image/bmp",
         BitmapContainerFormat.Gif => "image/gif",
-        BitmapContainerFormat.Jpeg => "image/jpeg",
-        BitmapContainerFormat.Tiff => "image/tiff",
-        BitmapContainerFormat.Icon => "image/x-icon",
+        BitmapContainerFormat.Jpeg => "image/jpeg,image/jpe,image/jpg",
+        BitmapContainerFormat.Tiff => "image/tiff,image/tif",
+        BitmapContainerFormat.Icon => "image/ico",
         _ => "image/vndms-photo",
     };
 

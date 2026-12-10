@@ -206,11 +206,7 @@ internal sealed class RestrictiveXamlNodeReader : System.Xaml.XamlReader, IXamlL
             return true;
         }
 
-        if (!IsImplicitlyAllowedType(type) ||
-            (!NavigationTypeRestrictionSwitch.OptOutOfNavigationTypeRestrictiveXamlBlock &&
-             (typeof(INavigatorHost).IsAssignableFrom(type) ||
-              typeof(WebBrowser).IsAssignableFrom(type) ||
-              typeof(MediaElement).IsAssignableFrom(type))))
+        if (!IsImplicitlyAllowedType(type) || IsBlockedNavigationType(type))
         {
             return false;
         }

@@ -25,7 +25,8 @@ internal static class FixedFlowDocumentBuilder
     {
         ArgumentNullException.ThrowIfNull(container);
         var document = new FlowDocument();
-        for (var page = range.Start.Page; page <= range.End.Page; page++)
+        var last = range.IncludesFlowEnd ? container.PageCount - 1 : range.End.Page;
+        for (var page = range.Start.Page; page <= last; page++)
         {
             if (container.GetFlow(page) is { } flow)
             {
@@ -165,17 +166,12 @@ internal static class FixedFlowDocumentBuilder
         }
     }
 
-    /// <summary>Gets whether the clipboard formats can hold a destination: a relative one, or an HTTP, HTTPS or mailto address.</summary>
-    /// <param name="uri">The destination.</param>
-    /// <returns>True when the destination can be written.</returns>
-    private static bool IsCopyable(Uri uri) => !uri.IsAbsoluteUri || uri.Scheme is "http" or "https" or "mailto";
-
     /// <summary>Creates the hyperlink of a run, with the name and help text that its element has for automation.</summary>
     /// <param name="run">The run.</param>
     /// <returns>The hyperlink; null when the run is not a link.</returns>
     private static Hyperlink? CreateHyperlink(FixedTextRun run)
     {
-        if (run.NavigateUri is not { } uri || !IsCopyable(uri))
+        if (run.NavigateUri is not { } uri)
         {
             return null;
         }
@@ -259,20 +255,15 @@ internal static class FixedFlowDocumentBuilder
     /// <summary>Creates the paragraph of a hyperlink that no run of the page matched, which holds an empty hyperlink.</summary>
     /// <param name="node">The link.</param>
     /// <param name="context">The page and the range.</param>
-    /// <returns>The paragraph; null when the range does not reach the end of the page, where WPF puts these links.</returns>
+    /// <returns>The paragraph; null when the range ends on this page, where WPF puts these links after the last character, unless the range reaches the end of the flow.</returns>
     private static Paragraph? CreateLink(FixedFlowNode node, in Context context)
     {
-        var runs = context.Flow.Runs;
-        if (runs.Count > 0)
+        if (context.Flow.Runs.Count > 0 && !context.Range.IncludesFlowEnd && context.Page >= context.Range.End.Page)
         {
-            var end = new FixedTextPosition(context.Page, runs.Count - 1, runs[^1].Text.Length);
-            if (context.Range.End < end || context.Range.Start >= end)
-            {
-                return null;
-            }
+            return null;
         }
 
-        if (node.NavigateUri is not { } uri || !IsCopyable(uri))
+        if (node.NavigateUri is not { } uri)
         {
             return null;
         }

@@ -319,20 +319,102 @@ public sealed class FixedFlowViewTests
         await Assert.That(xaml).Contains(SecondLinkMarkup);
     }
 
-    /// <summary>A destination that the clipboard formats cannot hold is left out and the text is still copied.</summary>
+    /// <summary>A destination of any scheme is written to the XAML, RTF and HTML of a copy as it is, as WPF writes whatever the destination is.</summary>
+    /// <param name="destination">The destination of the element.</param>
     /// <returns>The assertions.</returns>
     [Test]
-    public async Task ADestinationThatCannotBeWrittenLeavesPlainText()
+    [Arguments("ftp://example.com/file")]
+    [Arguments("pack://application:,,,/Document.xaml")]
+    [Arguments("file:///tmp/document.txt")]
+    public async Task ADestinationOfAnySchemeIsWrittenToTheCopy(string destination)
     {
         var own = Text(null, "AAA", FirstLine);
-        FixedPage.SetNavigateUri(own, new("ftp://example.com/file"));
+        FixedPage.SetNavigateUri(own, new(destination));
         var viewer = Host(null, own);
 
         var plain = CopyAll(viewer);
 
         await Assert.That(plain).IsEqualTo("AAA");
-        await Assert.That(ClipboardText(DataFormats.Xaml)).DoesNotContain(HyperlinkMarkup);
-        await Assert.That(ClipboardText(DataFormats.Xaml)).Contains("AAA");
+        await Assert.That(ClipboardText(DataFormats.Xaml)).Contains($"NavigateUri=\"{destination}\"");
+        await Assert.That(ClipboardText(DataFormats.Rtf)).Contains($"HYPERLINK \"{destination}\"");
+        await Assert.That(ClipboardText(DataFormats.Html)).Contains($"href=\"{destination}\"");
+    }
+
+    /// <summary>A leftover link of a path that no text lies below is written with a destination of any scheme.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task ALeftoverWithAFileDestinationIsWrittenToTheCopy()
+    {
+        const string destination = "file:///tmp/leftover.txt";
+        var path = LinkPath(destination, new RectangleGeometry(new(FarLeft, FarTop, FarSize, FarSize)));
+        var viewer = Host(null, Text(null, "AAA", FirstLine), path);
+
+        _ = CopyAll(viewer);
+
+        await Assert.That(ClipboardText(DataFormats.Xaml)).Contains($"NavigateUri=\"{destination}\"");
+    }
+
+    /// <summary>A selection that ends at the last character of a page does not hold its leftover link; Select All and a selection to the end of the document do.</summary>
+    /// <param name="command">The name of the selection command.</param>
+    /// <param name="holdsLeftover">Whether the copy holds the leftover link.</param>
+    /// <returns>The assertions.</returns>
+    [Test]
+    [Arguments(nameof(ApplicationCommands.SelectAll), true)]
+    [Arguments(nameof(EditingCommands.SelectToDocumentEnd), true)]
+    [Arguments(nameof(EditingCommands.SelectToLineEnd), false)]
+    public async Task OnlyASelectionToTheEndOfTheFlowHoldsTheLeftoverLink(string command, bool holdsLeftover)
+    {
+        var path = LinkPath(SecondLink, new RectangleGeometry(new(FarLeft, FarTop, FarSize, FarSize)));
+        var viewer = Host(null, Text(null, "AAA", FirstLine), path);
+
+        Select(viewer, command);
+        ApplicationCommands.Copy.Execute(null, viewer);
+
+        await Assert.That(Clipboard.GetText()).IsEqualTo("AAA");
+        await Assert.That(ClipboardText(DataFormats.Xaml).Contains(SecondLinkMarkup, StringComparison.Ordinal)).IsEqualTo(holdsLeftover);
+    }
+
+    /// <summary>A selection that ends on a later page holds the leftover link of the pages it passes, and the leftover of the last page only when it reaches the end of the document.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task ASelectionThatEndsOnALaterPageHoldsTheLeftoversBeforeIt()
+    {
+        var first = LinkPath(FirstLink, new RectangleGeometry(new(FarLeft, FarTop, FarSize, FarSize)));
+        var second = LinkPath(SecondLink, new RectangleGeometry(new(FarLeft, FarTop, FarSize, FarSize)));
+        var viewer = HostPages([Text(null, "AAA", FirstLine), first], [Text(null, "BBB", FirstLine), second]);
+
+        Select(viewer, nameof(EditingCommands.SelectDownByLine));
+        ApplicationCommands.Copy.Execute(null, viewer);
+        var xaml = ClipboardText(DataFormats.Xaml);
+
+        await Assert.That(xaml).Contains(FirstLinkMarkup);
+        await Assert.That(xaml).DoesNotContain(SecondLinkMarkup);
+
+        Select(viewer, nameof(ApplicationCommands.SelectAll));
+        ApplicationCommands.Copy.Execute(null, viewer);
+        xaml = ClipboardText(DataFormats.Xaml);
+
+        await Assert.That(xaml).Contains(FirstLinkMarkup);
+        await Assert.That(xaml).Contains(SecondLinkMarkup);
+    }
+
+    /// <summary>Select All reaches the leftover link of a last page that has no text, and a selection to the end of the text does not.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task SelectAllHoldsTheLeftoverOfALastPageWithoutText()
+    {
+        var far = LinkPath(SecondLink, new RectangleGeometry(new(FarLeft, FarTop, FarSize, FarSize)));
+        var viewer = HostPages([Text(null, "AAA", FirstLine)], [far]);
+
+        Select(viewer, nameof(EditingCommands.SelectToLineEnd));
+        ApplicationCommands.Copy.Execute(null, viewer);
+
+        await Assert.That(ClipboardText(DataFormats.Xaml)).DoesNotContain(SecondLinkMarkup);
+
+        Select(viewer, nameof(ApplicationCommands.SelectAll));
+        ApplicationCommands.Copy.Execute(null, viewer);
+
+        await Assert.That(ClipboardText(DataFormats.Xaml)).Contains(SecondLinkMarkup);
     }
 
     /// <summary>Gets the root element of the flow view of a page.</summary>
@@ -500,8 +582,49 @@ public sealed class FixedFlowViewTests
             _ = Invoke(PartsTypeName, "SetStoryFragments", page, Invoke(PartsTypeName, "ParseStoryFragments", fragments));
         }
 
+        return HostDocument([page]);
+    }
+
+    /// <summary>Hosts a viewer of a document of pages without structure and lays it out.</summary>
+    /// <param name="pages">The elements of each page in markup order.</param>
+    /// <returns>The viewer.</returns>
+    private static DocumentViewer HostPages(params UIElement[][] pages)
+    {
+        var list = new List<FixedPage>(pages.Length);
+        foreach (var elements in pages)
+        {
+            var page = new FixedPage { Width = PageWidth, Height = PageHeight };
+            foreach (var element in elements)
+            {
+                _ = page.Children.Add(element);
+            }
+
+            list.Add(page);
+        }
+
+        return HostDocument(list);
+    }
+
+    /// <summary>Runs a selection command on a viewer.</summary>
+    /// <param name="viewer">The viewer.</param>
+    /// <param name="command">The name of the command, in <see cref="ApplicationCommands"/> or <see cref="EditingCommands"/>.</param>
+    private static void Select(DocumentViewer viewer, string command)
+    {
+        var routed = (RoutedCommand)(typeof(ApplicationCommands).GetProperty(command)?.GetValue(null) ?? typeof(EditingCommands).GetProperty(command)!.GetValue(null)!);
+        routed.Execute(null, viewer);
+    }
+
+    /// <summary>Hosts a viewer of a document of pages and lays it out.</summary>
+    /// <param name="pages">The pages.</param>
+    /// <returns>The viewer.</returns>
+    private static DocumentViewer HostDocument(List<FixedPage> pages)
+    {
         var document = new FixedDocument();
-        _ = document.Pages.Add(new PageContent { Child = page });
+        foreach (var page in pages)
+        {
+            _ = document.Pages.Add(new PageContent { Child = page });
+        }
+
         var viewer = new DocumentViewer { Document = document };
         var grid = new Grid { Width = ViewerWidth, Height = ViewerHeight };
         _ = grid.Children.Add(new AdornerDecorator { Child = viewer });

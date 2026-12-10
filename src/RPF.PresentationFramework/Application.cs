@@ -230,6 +230,11 @@ public partial class Application : Threading.DispatcherObject
 
         var loader = RPF.Presentation.PresentationRuntime.ComponentLoader
             ?? throw new InvalidOperationException("No compiled component loader has been registered.");
+        if (!RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled)
+        {
+            throw RPF.Presentation.CompiledMarkupSupport.ReflectionRequired("Loading a component from compiled markup");
+        }
+
         loader.LoadComponent(component, resourceLocator);
     }
 

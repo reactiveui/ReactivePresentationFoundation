@@ -52,6 +52,12 @@ public sealed class BitmapImageContainerHeaderTests
     /// <summary>The side of the icon bitmap.</summary>
     private const int IconSide = 2;
 
+    /// <summary>The width of the first frame that the header reading host reports.</summary>
+    private const int HostIconWidth = 5;
+
+    /// <summary>The height of the first frame that the header reading host reports.</summary>
+    private const int HostIconHeight = 3;
+
     /// <summary>The JFIF density of the test JPEG.</summary>
     private const int JfifDensity = 300;
 
@@ -245,6 +251,41 @@ public sealed class BitmapImageContainerHeaderTests
         await Assert.That(host.Decodes).IsEqualTo(1);
     }
 
+    /// <summary>An icon with several entries is read from the header that the host reports, without decoding, when the host can report the first frame.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task MultiEntryIconIsReadFromTheHostHeader()
+    {
+        var host = new HeaderReadingHost(true);
+        int afterEndInit = -1;
+        var (width, height, dpiX) = (0, 0, 0D);
+        var icon = DoubleIcon();
+        BitmapMetadataTestImages.WithHost(host, () =>
+        {
+            var image = Load(icon, BitmapCreateOptions.None, BitmapCacheOption.OnDemand);
+            afterEndInit = host.Decodes;
+            (width, height, dpiX) = (image.PixelWidth, image.PixelHeight, image.DpiX);
+        });
+
+        await Assert.That(afterEndInit).IsEqualTo(0);
+        await Assert.That(width).IsEqualTo(HostIconWidth);
+        await Assert.That(height).IsEqualTo(HostIconHeight);
+        await Assert.That(dpiX).IsEqualTo(DefaultDpi);
+        await Assert.That(host.Decodes).IsEqualTo(0);
+    }
+
+    /// <summary>An icon with several entries is decoded at initialization when the host that can report headers declines.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task MultiEntryIconIsDecodedWhenTheHostDeclines()
+    {
+        var host = new HeaderReadingHost(false);
+        var icon = DoubleIcon();
+        BitmapMetadataTestImages.WithHost(host, () => Load(icon, BitmapCreateOptions.None, BitmapCacheOption.OnDemand));
+
+        await Assert.That(host.Decodes).IsEqualTo(1);
+    }
+
     /// <summary>The resolution of a JPEG is read from its JFIF segment without decoding.</summary>
     /// <param name="unit">The JFIF density unit.</param>
     /// <param name="density">The stored density.</param>
@@ -398,5 +439,33 @@ public sealed class BitmapImageContainerHeaderTests
         var frame = Jpeg(ImageWidth, ImageHeight, ColorComponents, EightBits);
         var frameSegment = frame.AsSpan(MarkerLength, frame.Length - MarkerLength - ScanTrailerLength).ToArray();
         return BitmapMetadataTestImages.Jpeg(BitmapMetadataTestImages.Segment(0xE0, Convert.FromHexString(text)), frameSegment);
+    }
+
+    /// <summary>A host that counts decodes and either reports the size of the first frame of a container or declines to.</summary>
+    /// <param name="reports">Whether the host reports the size.</param>
+    private sealed class HeaderReadingHost(bool reports) : IImageFrameHeaderDecoder
+    {
+        /// <summary>The host that decodes.</summary>
+        private readonly CountingHost _inner = new();
+
+        /// <summary>Gets the number of decodes so far.</summary>
+        internal int Decodes => _inner.Decodes;
+
+        /// <inheritdoc/>
+        public BitmapSource Decode(ReadOnlySpan<byte> encodedBytes) => _inner.Decode(encodedBytes);
+
+        /// <inheritdoc/>
+        public BitmapSource Decode(ReadOnlySpan<byte> encodedBytes, BitmapCreateOptions options) => _inner.Decode(encodedBytes, options);
+
+        /// <inheritdoc/>
+        public IReadOnlyList<BitmapSource> DecodeFrames(ReadOnlySpan<byte> encodedBytes, BitmapCreateOptions options) => _inner.DecodeFrames(encodedBytes, options);
+
+        /// <inheritdoc/>
+        public bool TryReadFirstFrameSize(ReadOnlySpan<byte> encodedBytes, out int pixelWidth, out int pixelHeight)
+        {
+            pixelWidth = reports ? HostIconWidth : 0;
+            pixelHeight = reports ? HostIconHeight : 0;
+            return reports;
+        }
     }
 }
