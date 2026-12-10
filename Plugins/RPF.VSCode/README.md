@@ -18,14 +18,15 @@ Open a `.xaml` file, then run **RPF: Open XAML Preview to the Side** (editor tit
 ## Requirements
 
 - VS Code 1.90 or newer.
+- A trusted workspace. The designer is disabled in Restricted Mode because previewing compiles and runs workspace project code.
 - The **.NET 10 runtime** on the machine (`dotnet` on `PATH`, `DOTNET_ROOT`, or `rpf.designer.dotnetPath`). A later runtime alone does not satisfy the bundled host's .NET 10 requirement.
 
 ## Settings
 
 | Setting | Purpose |
 | --- | --- |
-| `rpf.designer.dotnetPath` | Path to `dotnet`. |
-| `rpf.designer.hostPath` | `RPF.Designer.Host.dll` (or folder) instead of the bundled host. |
+| `rpf.designer.dotnetPath` | User-level path to `dotnet`; workspace settings cannot override it. |
+| `rpf.designer.hostPath` | User-level `RPF.Designer.Host.dll` (or folder); workspace settings cannot override it. |
 | `rpf.designer.refreshOn` / `refreshDelay` | Render on change (debounced) or on save. |
 | `rpf.designer.darkSurface` | Dark artboard. |
 | `rpf.designer.defaultWidth` / `defaultHeight` | Artboard size when the root has none (`d:DesignWidth/Height` and explicit sizes win). |
