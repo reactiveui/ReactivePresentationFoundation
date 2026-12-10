@@ -354,7 +354,7 @@ public sealed class FixedFlowViewTests
         await Assert.That(ClipboardText(DataFormats.Xaml)).Contains($"NavigateUri=\"{destination}\"");
     }
 
-    /// <summary>A selection that ends at the last character of the text of a page does not hold the leftover link at the end of the page; Select All and a selection to the end of the document do.</summary>
+    /// <summary>A selection that ends at the last character of a page does not hold its leftover link; Select All and a selection to the end of the document do.</summary>
     /// <param name="command">The name of the selection command.</param>
     /// <param name="holdsLeftover">Whether the copy holds the leftover link.</param>
     /// <returns>The assertions.</returns>

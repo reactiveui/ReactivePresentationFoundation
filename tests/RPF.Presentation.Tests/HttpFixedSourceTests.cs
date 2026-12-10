@@ -487,6 +487,30 @@ public sealed class HttpFixedSourceTests
             return captured.ToString();
         }
 
+        /// <summary>Builds the response headers and body for a request path.</summary>
+        /// <param name="path">The request path.</param>
+        /// <returns>The encoded headers and the body bytes.</returns>
+        private (byte[] Headers, byte[] Payload) BuildResponse(string path)
+        {
+            var redirect = path.StartsWith("/redirect", StringComparison.Ordinal);
+            var status = redirect ? (int)HttpStatusCode.Redirect : _status;
+            var body = path.Contains(DocumentName, StringComparison.Ordinal)
+                ? $"<FixedDocument xmlns='{Presentation}'/>"
+                : $"<FixedPage xmlns='{Presentation}' Width='123' Height='222'/>";
+            if (redirect || status == (int)HttpStatusCode.NoContent)
+            {
+                body = string.Empty;
+            }
+
+            var payload = Encoding.UTF8.GetBytes(body);
+            var location = redirect ? $"Location: {GetRedirectTarget(path)}\r\n" : string.Empty;
+            var cookieHeader = SetCookie is null ? string.Empty : $"Set-Cookie: {SetCookie}\r\n";
+            var contentTypeHeader = _contentType.Length == 0 ? string.Empty : $"Content-Type: {_contentType}\r\n";
+            var headers = Encoding.ASCII.GetBytes($"HTTP/1.1 {status} Test\r\n{location}{cookieHeader}{contentTypeHeader}" +
+                $"Content-Length: {payload.Length}\r\nConnection: close\r\n\r\n");
+            return (headers, payload);
+        }
+
         /// <summary>Reads each request and writes its complete response before accepting another.</summary>
         /// <returns>The server lifetime task.</returns>
         private async Task Serve()
@@ -501,22 +525,7 @@ public sealed class HttpFixedSourceTests
 
                 _ = Interlocked.Increment(ref _requestCount);
                 var path = request.Split(' ')[1];
-                var redirect = path.StartsWith("/redirect", StringComparison.Ordinal);
-                var status = redirect ? (int)HttpStatusCode.Redirect : _status;
-                var body = path.Contains(DocumentName, StringComparison.Ordinal)
-                    ? $"<FixedDocument xmlns='{Presentation}'/>"
-                    : $"<FixedPage xmlns='{Presentation}' Width='123' Height='222'/>";
-                if (redirect || status == (int)HttpStatusCode.NoContent)
-                {
-                    body = string.Empty;
-                }
-
-                var payload = Encoding.UTF8.GetBytes(body);
-                var location = redirect ? $"Location: {GetRedirectTarget(path)}\r\n" : string.Empty;
-                var cookieHeader = SetCookie is null ? string.Empty : $"Set-Cookie: {SetCookie}\r\n";
-                var contentTypeHeader = _contentType.Length == 0 ? string.Empty : $"Content-Type: {_contentType}\r\n";
-                var headers = Encoding.ASCII.GetBytes($"HTTP/1.1 {status} Test\r\n{location}{cookieHeader}{contentTypeHeader}" +
-                    $"Content-Length: {payload.Length}\r\nConnection: close\r\n\r\n");
+                var (headers, payload) = BuildResponse(path);
                 await stream.WriteAsync(headers, _stop.Token);
                 await stream.WriteAsync(payload, _stop.Token);
                 if (_responsePause is not null)
