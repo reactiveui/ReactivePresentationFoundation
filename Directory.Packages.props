@@ -6,6 +6,7 @@
     <!-- Single-target projects may set TargetFramework after NuGet imports this file. -->
     <CustomBeforeMicrosoftCommonTargets Condition="'$(CustomBeforeMicrosoftCommonTargets)' == ''">$(MSBuildThisFileDirectory)build/TargetFrameworkPackageVersions.targets</CustomBeforeMicrosoftCommonTargets>
     <RoslynAnalyserVersion>5.6.1</RoslynAnalyserVersion>
+    <RPFPermissionsVersion>10.0.15</RPFPermissionsVersion>
     <!-- Keep the standalone genuine-WPF oracle reproducible when test tooling is upgraded. -->
     <RPFRelativeSourceOracle>$([System.String]::Copy('$(MSBuildProjectFullPath)').Replace('\', '/').Contains('/validation/RelativeSourceReparentingOracle/'))</RPFRelativeSourceOracle>
     <!-- Release builds select one cohort version for all first-party packages. -->
@@ -31,10 +32,8 @@
          private build input. The WPF 11 ownership migration is tracked separately. -->
     <PackageVersion Include="System.Windows.Extensions" Version="[10.0.13]" Condition="'$(MSBuildProjectName)' == 'RPF.System.Xaml' or '$(MSBuildProjectName)' == 'RPF.WindowsBase'" />
     <PackageVersion Include="System.Windows.Extensions" Version="[11.0.0]" Condition="'$(MSBuildProjectName)' != 'RPF.System.Xaml' and '$(MSBuildProjectName)' != 'RPF.WindowsBase'" />
-    <!-- The CAS permission types WPF forwards (MediaPermission, WebBrowserPermission, XamlLoadPermission). Compile and
-         copy-local input of RPF.System.Xaml and RPF.WindowsBase only. 10.0.13 depends on the same System.Windows.Extensions
-         version as the pin above, so the owned Extensions closure is unchanged. -->
-    <PackageVersion Include="System.Security.Permissions" Version="[10.0.15]" />
+    <!-- The CAS permission types WPF forwards are private compile and copy-local inputs. -->
+    <PackageVersion Include="System.Security.Permissions" Version="[$(RPFPermissionsVersion)]" />
     <PackageVersion Include="Clipper2" Version="2.0.0" />
     <PackageVersion Include="SkiaSharp" Version="4.159.0" />
     <PackageVersion Include="SkiaSharp.HarfBuzz" Version="4.159.0" />

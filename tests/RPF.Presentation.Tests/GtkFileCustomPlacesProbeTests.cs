@@ -13,10 +13,19 @@ public sealed class GtkFileCustomPlacesProbeTests
     /// <summary>The relative child-directory fixture name.</summary>
     private const string ChildName = "child";
 
+    /// <summary>The nested parent-directory fixture name.</summary>
+    private const string ParentName = "parent";
+
+    /// <summary>The desktop fixture directory name.</summary>
+    private const string DesktopName = "desktop";
+
+    /// <summary>The current-directory fixture name.</summary>
+    private const string CurrentName = "current";
+
     /// <summary>The bounded worker wait.</summary>
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 
-    /// <summary>File mode retains complete literal and known-folder paths; folder mode keeps its prefix behavior.</summary>
+    /// <summary>File and folder shortcuts use the prefix visible to a native string.</summary>
     /// <param name="fileDialog">Whether to select file-dialog semantics.</param>
     /// <param name="knownFolder">Whether the resolver supplies the path.</param>
     /// <returns>The assertion task.</returns>
@@ -25,7 +34,7 @@ public sealed class GtkFileCustomPlacesProbeTests
     [Arguments(false, true)]
     [Arguments(true, false)]
     [Arguments(true, true)]
-    public async Task ModeControlsEmbeddedNullPrefix(bool fileDialog, bool knownFolder)
+    public async Task BothModesUseEmbeddedNullPrefix(bool fileDialog, bool knownFolder)
     {
         const string PathText = "place\0suffix";
         string? observed = null;
@@ -38,15 +47,15 @@ public sealed class GtkFileCustomPlacesProbeTests
                 return true;
             },
             fileDialog: fileDialog ? new() : null);
-        var expected = fileDialog ? PathText : "place";
+        const string expected = "place";
         await Assert.That((await TakeAsync(probe)).SequenceEqual([expected])).IsTrue();
         await Assert.That(observed).IsEqualTo(expected);
     }
 
-    /// <summary>A file shortcut containing NUL cannot silently become an existing prefix directory.</summary>
+    /// <summary>A file shortcut uses the existing directory before its NUL terminator.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task FileModeRejectsNullTerminatedExistingDirectory()
+    public async Task FileModeUsesNullTerminatedExistingDirectory()
     {
         var root = Directory.CreateTempSubdirectory("rpf-file-places-nul-");
         try
@@ -54,7 +63,7 @@ public sealed class GtkFileCustomPlacesProbeTests
             using var probe = new GtkFolderCustomPlacesProbe(
                 [new FileDialogCustomPlace($"{root.FullName}\0suffix"), new FileDialogCustomPlace(root.FullName)],
                 fileDialog: new());
-            await Assert.That((await TakeAsync(probe)).SequenceEqual([root.FullName])).IsTrue();
+            await Assert.That((await TakeAsync(probe)).SequenceEqual([root.FullName, root.FullName])).IsTrue();
         }
         finally
         {
@@ -62,10 +71,10 @@ public sealed class GtkFileCustomPlacesProbeTests
         }
     }
 
-    /// <summary>File mode validates malformed text after NUL before consulting the filesystem.</summary>
+    /// <summary>Malformed text after NUL does not change the native shortcut prefix.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task FileModeValidatesCompletePath()
+    public async Task FileModeIgnoresMalformedNullSuffix()
     {
         var reads = 0;
         using var probe = new GtkFolderCustomPlacesProbe(
@@ -76,15 +85,15 @@ public sealed class GtkFileCustomPlacesProbeTests
                 return true;
             },
             fileDialog: new());
-        await Assert.That(await TakeFailureAsync(probe)).IsTypeOf<IOException>();
-        await Assert.That(reads).IsEqualTo(0);
+        await Assert.That((await TakeAsync(probe)).SequenceEqual(["place"])).IsTrue();
+        await Assert.That(reads).IsEqualTo(1);
         await Assert.That(probe.TryTake(out _)).IsFalse();
     }
 
-    /// <summary>File-mode relative paths use the earlier supplied directory.</summary>
+    /// <summary>File-mode bare names resolve against the desktop directory.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task FileModeUsesCapturedDirectory()
+    public async Task FileModeUsesDesktopForBareNames()
     {
         var root = Directory.CreateTempSubdirectory("rpf-file-places-cwd-");
         try
@@ -92,6 +101,7 @@ public sealed class GtkFileCustomPlacesProbeTests
             var child = Directory.CreateDirectory(Path.Combine(root.FullName, ChildName)).FullName;
             using var probe = new GtkFolderCustomPlacesProbe(
                 [new FileDialogCustomPlace(ChildName), new FileDialogCustomPlace("missing"), new FileDialogCustomPlace(ChildName)],
+                (knownFolder, path) => knownFolder == FileDialogCustomPlaces.Desktop.KnownFolder ? root.FullName : path,
                 useCapturedDirectory: true,
                 capturedDirectory: root.FullName,
                 fileDialog: new());
@@ -103,20 +113,275 @@ public sealed class GtkFileCustomPlacesProbeTests
         }
     }
 
-    /// <summary>A startup directory failure affects only a visited nonempty relative file shortcut.</summary>
-    /// <param name="relative">Whether a relative path needs the failed capture.</param>
+    /// <summary>A dot-prefixed place fails before the later place is resolved.</summary>
+    /// <param name="place">The tested Shell-style relative syntax.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments("./child")]
+    [Arguments(".\\child")]
+    public async Task DotPrefixedPlaceStopsResolution(string place)
+    {
+        var resolved = 0;
+        using var probe = new GtkFolderCustomPlacesProbe(
+            [new FileDialogCustomPlace(place), new FileDialogCustomPlace("later")],
+            (knownFolder, path) =>
+            {
+                _ = knownFolder;
+                _ = Interlocked.Increment(ref resolved);
+                return path;
+            },
+            directoryExists: static _ => true);
+        await Assert.That(await TakeFailureAsync(probe)).IsTypeOf<ArgumentException>();
+        await Assert.That(resolved).IsEqualTo(1);
+    }
+
+    /// <summary>An unavailable desktop does not fall back to the process directory.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task BareNameSkipsUnavailableDesktop()
+    {
+        using var probe = new GtkFolderCustomPlacesProbe(
+            [new FileDialogCustomPlace(ChildName)],
+            static (knownFolder, path) => knownFolder == FileDialogCustomPlaces.Desktop.KnownFolder ? string.Empty : path,
+            useCapturedDirectory: true,
+            capturedDirectory: Path.GetTempPath());
+        await Assert.That((await TakeAsync(probe)).Length).IsEqualTo(0);
+    }
+
+    /// <summary>A nested backslash path selects the desktop child rather than the current-directory child.</summary>
+    /// <param name="fileDialog">Whether to use file-dialog semantics.</param>
     /// <returns>The assertion task.</returns>
     [Test]
     [Arguments(false)]
     [Arguments(true)]
-    public async Task FileModeDefersCapturedDirectoryFailure(bool relative)
+    public async Task NestedBackslashUsesDesktop(bool fileDialog)
+    {
+        var root = Directory.CreateTempSubdirectory("rpf-gtk-nested-desktop-");
+        try
+        {
+            var desktop = Directory.CreateDirectory(Path.Combine(root.FullName, DesktopName)).FullName;
+            var current = Directory.CreateDirectory(Path.Combine(root.FullName, CurrentName)).FullName;
+            var expected = Directory.CreateDirectory(Path.Combine(desktop, ParentName, ChildName)).FullName;
+            _ = Directory.CreateDirectory(Path.Combine(current, ParentName, ChildName));
+            using var probe = new GtkFolderCustomPlacesProbe(
+                [new FileDialogCustomPlace($"{ParentName}\\{ChildName}")],
+                (knownFolder, path) => knownFolder == FileDialogCustomPlaces.Desktop.KnownFolder ? desktop : path,
+                useCapturedDirectory: true,
+                capturedDirectory: current,
+                fileDialog: fileDialog ? new() : null);
+            await Assert.That((await TakeAsync(probe)).SequenceEqual([expected])).IsTrue();
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>A nested forward-slash path reports the observed Shell parsing error.</summary>
+    /// <param name="fileDialog">Whether to use file-dialog semantics.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task NestedForwardSlashFails(bool fileDialog)
+    {
+        using var probe = new GtkFolderCustomPlacesProbe(
+            [new FileDialogCustomPlace($"{ParentName}/{ChildName}")],
+            directoryExists: static _ => true,
+            fileDialog: fileDialog ? new() : null);
+        await Assert.That(await TakeFailureAsync(probe)).IsTypeOf<ArgumentException>();
+    }
+
+    /// <summary>A deeper backslash path resolves from the desktop despite a current-directory collision.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DeepBackslashUsesDesktop()
+    {
+        var root = Directory.CreateTempSubdirectory("rpf-gtk-deep-desktop-");
+        try
+        {
+            var desktop = Directory.CreateDirectory(Path.Combine(root.FullName, DesktopName)).FullName;
+            var current = Directory.CreateDirectory(Path.Combine(root.FullName, CurrentName)).FullName;
+            var expected = Directory.CreateDirectory(Path.Combine(desktop, ParentName, ChildName, "leaf")).FullName;
+            _ = Directory.CreateDirectory(Path.Combine(current, ParentName, ChildName, "leaf"));
+            using var probe = new GtkFolderCustomPlacesProbe(
+                [new FileDialogCustomPlace($"{ParentName}\\{ChildName}\\leaf")],
+                (knownFolder, path) => knownFolder == FileDialogCustomPlaces.Desktop.KnownFolder ? desktop : path,
+                useCapturedDirectory: true,
+                capturedDirectory: current);
+            await Assert.That((await TakeAsync(probe)).SequenceEqual([expected])).IsTrue();
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>Backslash parent components are skipped; slash paths fail before later places.</summary>
+    /// <param name="slash">Whether the path uses forward slashes.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task EmbeddedParentFollowsShellBehavior(bool slash)
+    {
+        var root = Directory.CreateTempSubdirectory("rpf-gtk-parent-place-");
+        try
+        {
+            var path = slash ? $"{ParentName}/{ChildName}/../leaf" : $"{ParentName}\\{ChildName}\\..\\leaf";
+            using var probe = new GtkFolderCustomPlacesProbe([new FileDialogCustomPlace(path), new FileDialogCustomPlace(root.FullName)]);
+            if (slash)
+            {
+                await Assert.That(await TakeFailureAsync(probe)).IsTypeOf<ArgumentException>();
+            }
+            else
+            {
+                await Assert.That((await TakeAsync(probe)).SequenceEqual([root.FullName])).IsTrue();
+            }
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>Mixed, repeated and dot components follow the observed first-separator behavior.</summary>
+    /// <param name="path">The relative custom-place path.</param>
+    /// <param name="throws">Whether Shell reports an argument failure.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments("parent\\child/grandchild\\leaf", false)]
+    [Arguments("parent\\child\\grandchild/leaf", false)]
+    [Arguments("parent\\child\\\\grandchild\\leaf", false)]
+    [Arguments("parent\\child//grandchild/leaf", false)]
+    [Arguments("parent\\child\\.\\grandchild\\leaf", false)]
+    [Arguments("parent/child\\grandchild/leaf", true)]
+    [Arguments("parent/child\\\\grandchild\\leaf", true)]
+    [Arguments("parent/child\\.\\grandchild\\leaf", true)]
+    public async Task MixedRelativePathFollowsShellBehavior(string path, bool throws)
+    {
+        var root = Directory.CreateTempSubdirectory("rpf-gtk-mixed-place-");
+        try
+        {
+            using var probe = new GtkFolderCustomPlacesProbe([new FileDialogCustomPlace(path), new FileDialogCustomPlace(root.FullName)]);
+            if (throws)
+            {
+                await Assert.That(await TakeFailureAsync(probe)).IsTypeOf<ArgumentException>();
+            }
+            else
+            {
+                await Assert.That((await TakeAsync(probe)).SequenceEqual([root.FullName])).IsTrue();
+            }
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>Leading parent custom places fail before later places or captured-directory errors.</summary>
+    /// <param name="path">The relative parent-prefixed place.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments("..")]
+    [Arguments("../")]
+    [Arguments("..\\")]
+    [Arguments("../parent")]
+    [Arguments("..\\parent")]
+    [Arguments("../parent/child")]
+    [Arguments("..\\parent\\child")]
+    [Arguments("..\\parent/child/")]
+    public async Task LeadingParentPlaceFailsBeforeResolution(string path)
+    {
+        var root = Directory.CreateTempSubdirectory("rpf-gtk-parent-prefix-");
+        try
+        {
+            var error = ExceptionDispatchInfo.Capture(new IOException("Captured directory unavailable"));
+            using var probe = new GtkFolderCustomPlacesProbe([new(path), new(root.FullName)], useCapturedDirectory: true, fileDialog: new(error));
+            await Assert.That(await TakeFailureAsync(probe)).IsTypeOf<ArgumentException>();
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>Checks the tested trailing separators against desktop and working-directory collisions.</summary>
+    /// <param name="path">The relative custom place.</param>
+    /// <param name="kind">Zero resolves on Desktop, one throws, two skips.</param>
+    /// <param name="exists">Whether the Desktop target exists.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments("parent\\", 0, true)]
+    [Arguments("parent\\", 0, false)]
+    [Arguments("parent\\child\\", 0, true)]
+    [Arguments("parent\\child\\", 0, false)]
+    [Arguments("parent/", 1, true)]
+    [Arguments("parent/", 1, false)]
+    [Arguments("parent\\child/", 2, true)]
+    [Arguments("parent\\child/", 2, false)]
+    [Arguments("parent\\child\\grandchild\\leaf\\", 0, true)]
+    [Arguments("parent\\child\\grandchild\\leaf\\", 0, false)]
+    [Arguments("parent/child\\grandchild\\leaf\\", 1, true)]
+    [Arguments("parent\\child\\grandchild\\leaf/", 2, true)]
+    [Arguments("parent\\child\\grandchild\\leaf\\\\", 2, true)]
+    [Arguments("parent\\child\\grandchild\\leaf/\\", 2, true)]
+    public async Task TrailingPlaceFollowsShellBehavior(string path, int kind, bool exists)
+    {
+        var root = Directory.CreateTempSubdirectory("rpf-gtk-trailing-");
+        try
+        {
+            var desktop = Directory.CreateDirectory(Path.Combine(root.FullName, DesktopName)).FullName;
+            var current = Directory.CreateDirectory(Path.Combine(root.FullName, CurrentName)).FullName;
+            var relative = path.Replace('\\', Path.DirectorySeparatorChar).Replace('/', Path.DirectorySeparatorChar).TrimEnd(Path.DirectorySeparatorChar);
+            var target = Path.Combine(desktop, relative);
+            if (exists)
+            {
+                _ = Directory.CreateDirectory(target);
+            }
+            else
+            {
+                _ = Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            }
+
+            _ = Directory.CreateDirectory(Path.Combine(current, relative));
+            Func<Guid, string?, string?> resolve = (knownFolder, value) => knownFolder == FileDialogCustomPlaces.Desktop.KnownFolder ? desktop : value;
+            using var probe = new GtkFolderCustomPlacesProbe([new(path), new(root.FullName)], resolve, useCapturedDirectory: true, capturedDirectory: current);
+            var expectedFirst = kind == 0 && exists ? target : null;
+            if (kind == 1)
+            {
+                await Assert.That(await TakeFailureAsync(probe)).IsTypeOf<ArgumentException>();
+            }
+            else
+            {
+                string[] expected = expectedFirst is null ? [root.FullName] : [expectedFirst, root.FullName];
+                await Assert.That((await TakeAsync(probe)).SequenceEqual(expected)).IsTrue();
+            }
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>A startup directory failure affects only a visited nonempty relative file shortcut.</summary>
+    /// <param name="relative">Whether a relative path needs the failed capture.</param>
+    /// <param name="argumentFailure">Whether capture failed with an argument error.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false, false)]
+    [Arguments(true, false)]
+    [Arguments(false, true)]
+    [Arguments(true, true)]
+    public async Task FileModeDefersCapturedDirectoryFailure(bool relative, bool argumentFailure)
     {
         var root = Directory.CreateTempSubdirectory("rpf-file-places-error-");
-        var expected = new IOException("The process directory is unavailable.");
+        const string message = "The process directory is unavailable.";
+        Exception expected = argumentFailure ? new ArgumentException(message) : new IOException(message);
         try
         {
             using var probe = new GtkFolderCustomPlacesProbe(
-                [new FileDialogCustomPlace(string.Empty), new FileDialogCustomPlace(relative ? ChildName : root.FullName)],
+                [new FileDialogCustomPlace(string.Empty), new FileDialogCustomPlace(relative ? $"relative:{ChildName}" : root.FullName)],
                 useCapturedDirectory: true,
                 fileDialog: new(ExceptionDispatchInfo.Capture(expected)));
             if (relative)
@@ -133,6 +398,43 @@ public sealed class GtkFileCustomPlacesProbeTests
         {
             root.Delete(recursive: true);
         }
+    }
+
+    /// <summary>Desktop lookup failures are not treated as malformed filesystem paths.</summary>
+    /// <param name="fileDialog">Whether to use file-dialog mode.</param>
+    /// <param name="nested">Whether to use a nested desktop-relative path.</param>
+    /// <param name="errorKind">The injected lookup failure type.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false, false, 0)]
+    [Arguments(false, true, 1)]
+    [Arguments(true, false, 1)]
+    [Arguments(true, true, 2)]
+    public async Task DesktopLookupFailureIsNotSwallowed(bool fileDialog, bool nested, int errorKind)
+    {
+        const string message = "Desktop lookup failed";
+        Exception expected = errorKind switch
+        {
+            0 => new ArgumentException(message),
+            1 => new NotSupportedException(message),
+            _ => new PathTooLongException(message),
+        };
+        var reads = 0;
+        var path = nested ? $"{ParentName}\\{ChildName}\\" : ChildName;
+        Func<Guid, string?, string?> resolve = (knownFolder, value) =>
+        {
+            if (knownFolder == FileDialogCustomPlaces.Desktop.KnownFolder)
+            {
+                throw expected;
+            }
+
+            _ = Interlocked.Increment(ref reads);
+            return value;
+        };
+        IList<FileDialogCustomPlace> places = [new(path), new(Path.GetTempPath())];
+        using var probe = new GtkFolderCustomPlacesProbe(places, resolve, fileDialog: fileDialog ? new() : null);
+        await Assert.That(await TakeFailureAsync(probe)).IsSameReferenceAs(expected);
+        await Assert.That(reads).IsEqualTo(1);
     }
 
     /// <summary>Closing during file-path resolution abandons later filesystem and descriptor work.</summary>

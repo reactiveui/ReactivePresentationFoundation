@@ -531,6 +531,8 @@ public sealed partial class FileDialogNativeTests
         var dialog = new OpenFolderDialog { InitialDirectory = directory, FolderName = initialName, AddToRecent = false, DereferenceLinks = dereference, ValidateNames = validate };
         string? observed = null;
         dialog.FolderOk += (_, _) => observed = dialog.FolderName;
+        var activated = false;
+        var destination = Path.GetFullPath(Path.Combine(directory, relativeName));
         var result = Drive(() => dialog.ShowDialog(), (window, message, tick) =>
         {
             if (message || tick < SelectionTick || !FolderChooserReady(window))
@@ -544,10 +546,21 @@ public sealed partial class FileDialogNativeTests
                 return;
             }
 
+            if (activated)
+            {
+                if (CurrentFolder(window) == destination)
+                {
+                    ClickFolderSelect(window);
+                }
+
+                return;
+            }
+
             _ = Call("SetEntryText", entry, relativeName);
             if (enter)
             {
                 _ = NativeMethods.ActivateWidget(entry);
+                activated = true;
             }
             else
             {

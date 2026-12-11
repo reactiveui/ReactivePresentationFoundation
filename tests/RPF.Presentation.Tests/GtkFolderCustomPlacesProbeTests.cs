@@ -121,26 +121,48 @@ public sealed partial class GtkFolderCustomPlacesProbeTests
         await Assert.That(observed).IsEqualTo(PathText);
     }
 
-    /// <summary>Malformed literal and resolved paths fail before a filesystem check.</summary>
+    /// <summary>Unrepresentable optional places are skipped without losing later valid places.</summary>
     /// <param name="resolved">Whether malformed UTF-16 comes from descriptor resolution.</param>
+    /// <param name="fileDialog">Whether file-dialog semantics are selected.</param>
     /// <returns>The assertion task.</returns>
     [Test]
-    [Arguments(false)]
-    [Arguments(true)]
-    public async Task MalformedPathsDeliverIoFailureBeforeFilesystemRead(bool resolved)
+    [Arguments(false, false)]
+    [Arguments(false, true)]
+    [Arguments(true, false)]
+    [Arguments(true, true)]
+    public async Task MalformedPlacesAreSkippedBeforeFilesystemRead(bool resolved, bool fileDialog)
     {
         var reads = 0;
         using var probe = new GtkFolderCustomPlacesProbe(
-            [resolved ? FileDialogCustomPlaces.Documents : new FileDialogCustomPlace("\ud800")],
-            resolved ? static (_, _) => "\udfff" : null,
+            [resolved ? FileDialogCustomPlaces.Documents : new FileDialogCustomPlace("\ud800"), new FileDialogCustomPlace(SecondPath)],
+            resolved ? static (_, path) => path ?? "\udfff" : null,
             candidate =>
             {
                 _ = Interlocked.Increment(ref reads);
                 return true;
-            });
+            },
+            fileDialog: fileDialog ? new() : null);
 
-        await Assert.That(await TakeFailureAsync(probe)).IsTypeOf<IOException>();
-        await Assert.That(reads).IsEqualTo(0);
+        await Assert.That(await TakeAsync(probe)).IsEquivalentTo([SecondPath], CollectionOrdering.Matching);
+        await Assert.That(reads).IsEqualTo(1);
+        await Assert.That(probe.TryTake(out _)).IsFalse();
+    }
+
+    /// <summary>Only path encoding is treated as an unusable optional place.</summary>
+    /// <param name="fileDialog">Whether file-dialog semantics are selected.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task MalformedPlaceDoesNotHideLaterFilesystemFailure(bool fileDialog)
+    {
+        var expected = new IOException("filesystem failed", new System.Text.EncoderFallbackException());
+        using var probe = new GtkFolderCustomPlacesProbe(
+            [new FileDialogCustomPlace("\ud800"), new FileDialogCustomPlace(SecondPath)],
+            directoryExists: _ => throw expected,
+            fileDialog: fileDialog ? new() : null);
+
+        await Assert.That(await TakeFailureAsync(probe)).IsSameReferenceAs(expected);
         await Assert.That(probe.TryTake(out _)).IsFalse();
     }
 

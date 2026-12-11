@@ -5,10 +5,10 @@ public partial class App : System.Windows.Application
     /// <param name="e">The ordinary application startup arguments.</param>
     protected override void OnStartup(System.Windows.StartupEventArgs e)
     {
-        if (FolderDialogShutdownProtocol.TryRead(Environment.GetCommandLineArgs(), out var owned, out var receipt))
+        if (FolderDialogShutdownProtocol.TryReadScenario(Environment.GetCommandLineArgs(), out var scenario, out var receipt))
         {
             ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown;
-            _ = Dispatcher.BeginInvoke(new Action(() => new FolderDialogShutdownChild(this, receipt).Run(owned)));
+            _ = Dispatcher.BeginInvoke(new Action(() => FolderDialogShutdownChild.Start(this, scenario, receipt)));
         }
         else
         {

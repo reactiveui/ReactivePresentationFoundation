@@ -17,14 +17,17 @@ public sealed partial class FileDialogNativeTests
     /// <returns>The assertion task.</returns>
     private static async Task VerifyFileDialogPlaceTraversal(string root, string input, string expected)
     {
+        var nullPrefix = Directory.CreateDirectory(Path.Combine(root, "null-prefix")).FullName;
         foreach (CommonItemDialog model in new CommonItemDialog[] { new OpenFileDialog(), new SaveFileDialog() })
         {
             model.AddToRecent = false;
             model.InitialDirectory = root;
+            model.CustomPlaces.Add(new("\ud800"));
             model.CustomPlaces.Add(new(input));
             model.CustomPlaces.Add(new(Path.Combine(root, "absent", "..", FirstPlaceName)));
             var finalLink = Path.Combine(root, "alias");
             model.CustomPlaces.Add(new(finalLink));
+            model.CustomPlaces.Add(new($"{nullPrefix}\0\ud800"));
             var actualPlaces = RunOnGtkWorker(() =>
             {
                 using var backend = (IDisposable)Activator.CreateInstance(Backend, BindingFlags.Instance | BindingFlags.NonPublic, null, [model, null], null)!;
@@ -54,7 +57,7 @@ public sealed partial class FileDialogNativeTests
                 return matching;
             });
 
-            await Assert.That(actualPlaces.SequenceEqual([expected, finalLink])).IsTrue();
+            await Assert.That(actualPlaces.SequenceEqual([expected, finalLink, nullPrefix])).IsTrue();
         }
     }
 }

@@ -1,0 +1,41 @@
+<Project>
+  <!-- The SDK owns NuGet.Versioning. Load it at execution time so the task follows
+       the SDK in use and can compare NuGet versions without approximating SemVer. -->
+  <UsingTask TaskName="RPFValidatePermissionsVersions" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <RestoredPackages ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+      <RequestedVersion ParameterType="System.String" Required="true" />
+      <SdkDirectory ParameterType="System.String" Required="true" />
+      <NormalizedVersion ParameterType="System.String" Output="true" />
+    </ParameterGroup>
+    <Task>
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        try
+        {
+            var assembly = System.Reflection.Assembly.LoadFrom(System.IO.Path.Combine(SdkDirectory, "NuGet.Versioning.dll"));
+            var versionType = assembly.GetType("NuGet.Versioning.NuGetVersion", true);
+            var parse = versionType.GetMethod("Parse", new[] { typeof(string) });
+            var requested = parse.Invoke(null, new object[] { RequestedVersion });
+            NormalizedVersion = (string)versionType.GetMethod("ToNormalizedString", Type.EmptyTypes).Invoke(requested, null);
+            foreach (var item in RestoredPackages)
+            {
+                var directory = item.ItemSpec.TrimEnd(System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar);
+                var restoredText = System.IO.Path.GetFileName(directory);
+                var restored = parse.Invoke(null, new object[] { restoredText });
+                if (!requested.Equals(restored))
+                {
+                    Log.LogError(null, "RPF0010", null, null, 0, 0, 0, 0,
+                        "System.Security.Permissions {0} was requested but {1} was restored for {2}. Restore before packing.",
+                        RequestedVersion, restoredText, item.GetMetadata("Framework"));
+                }
+            }
+        }
+        catch (Exception exception)
+        {
+            Log.LogError(null, "RPF0010", null, null, 0, 0, 0, 0,
+                "Cannot validate the restored System.Security.Permissions version: {0}", exception.GetBaseException().Message);
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
+</Project>

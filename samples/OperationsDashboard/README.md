@@ -171,6 +171,34 @@ NUGET_PACKAGES="$rpf_cache" dotnet build samples/OperationsDashboard/OperationsD
 
 Run this from the repository root after preparing the local verification packages; the sample project declarations must select the same packed SDK version. Use the same isolated cache for restore and build, and do not use `--no-restore` after changing the package version or cache.
 
+An unversioned `ReactiveUI.RPF.Sdk` project declaration requires an SDK version mapping
+or a versioned declaration and a matching available SDK package. The repository
+`pack` command prepares these, but it also removes existing RPF package and
+compiler outputs and rewrites sample project declarations. Do not run it in a
+shared checkout containing work that must be retained; prepare a separate
+checkout and package feed for a fresh full-dashboard verification. A previous
+same-version package cache or a source-linked unit fixture does not establish
+that the full application used the current framework sources.
+
+On 6 December 2026, building the current checkout on Windows with the
+`Portable` backend and .NET 11 failed before compilation: the project declared
+`RPF.Sdk` without a version, no version mapping was present in `global.json`,
+and the local `artifacts/packages` feed was absent. No current-source showcase
+binary or visual comparison was produced by that attempt. Preparing a fresh
+package cohort in an isolated checkout remains necessary for that verification.
+
+An isolated checkout based on `8730b1189`, with the then-current local tracked
+changes and required untracked showcase and GTK sources copied in, was later
+used to prepare a fresh `0.1.0-preview.0.2202` package cohort. The shared build
+tool first failed because validation paths had been replaced by catalog prose;
+the isolated run temporarily restored the historical paths and the removed
+ReactiveFrame fixture. Packaging then required excluding macOS target frameworks
+on Windows because the macOS workload was not installed. Using that cohort and
+fresh package caches, the portable showcase built with zero warnings and errors
+on Windows and Fedora 45. This is build evidence for that snapshot, not native
+window execution, a visual comparison, macOS coverage, or verification of later
+changes in the shared checkout.
+
 Both UI projects include `.csproj.before` files whose only difference is `Microsoft.NET.Sdk` instead of `ReactiveUI.RPF.Sdk`. Build those baseline projects with `RPFBackend=WindowsWpf` to select the Windows framework matrix. No backend-specific application or control implementation is used. The optional benchmark probe is injected through `RPFAdvancedProbeSource`; it is separate instrumentation for software rendering.
 
 ## Workloads and controls
@@ -188,6 +216,23 @@ The file lab's language selector temporarily sets the UI culture for the chooser
 For the Linux file-lab smoke test, build the portable dashboard with `-p:RPFApplicationProbeSource=<absolute-path-to-scripts/FileDialogApplicationProbe.cs> -p:AllowUnsafeBlocks=true`, set `RPF_FILE_LAB_APP` to the resulting application DLL, and run `FileLabValidatesAndExercisesOpenAndSave` from `tests/RPF.App.Smoke.Tests`. With a private temporary fixture and synthetic GTK responses it checks option configuration, invalid-filter feedback and clearing stale read/write targets, cancellation and acceptance in both choosers, a veto followed by cancellation, safe-name display and extension completion. It checks that selection does not create the save target, then exercises both read methods and explicitly writes and replaces the temporary target. It inspects and rejects creation and overwrite confirmations, then removes a selected file after the GTK accept response and checks the warning and `FileOk` suppression. English and French message checks passed on Fedora 45 under headless Weston; Windows execution, physical input and visual comparison remain unverified.
 
 **Folder chooser** opens an opt-in laboratory for `OpenFolderDialog`. Set the title, directory hints, initial name, custom place, optional client GUID and tag, then choose single or multiple selection and the recent, link, hidden-item and validation options. Select a `FileDialogCustomPlaces` preset or enter a known-folder GUID to add another custom place; for example, Desktop uses `B4BFCC3A-DB2C-424C-B029-7FE99A87C641`. The ordered custom-place editor appends entries after the existing path and GUID fields. Use Add path or Add known folder to transfer a field into the list, select another preset and repeat, then move, edit or delete lines to interleave multiple paths and known folders. Each line starts with `path:` or `known:`; text after `path:` is literal, including spaces. Invalid entries identify their line and keep the chooser closed; null places ignore the list and Reset clears it. The custom-place field preserves whitespace-only paths, which can name directories on Unix. The selection does not grant permission to access a folder; native macOS behavior remains unverified. Reset dialog options calls `Reset` and displays the restored values, including clearing the folder name and invalid GUIDs; the tag and `FolderOk` veto choices remain because reset retains application data and event subscribers. The reject-every-selection switch keeps vetoing until the chooser is canceled; the first-selection-only switch allows a retry in the same chooser. If both are selected, every selection is rejected. The lab displays the paths and veto state observed in the latest `FolderOk` callback, so a rejected selection remains visible while the chooser stays open. Accepted paths, the first path and safe folder names appear after acceptance. After cancellation, the lab labels the retained folder name, stored-name count and safe name separately from an accepted result. Each attempt resets the callback count and previous callback details, including when an invalid GUID prevents the chooser from opening. Native chooser behavior varies by platform; consult [file dialog limitations](../../docs/file-dialogs.md). The chooser is opened only when requested and is not part of the benchmark scene.
+
+The first-selection veto is used once per dialog instance. Reopening or resetting
+that same instance retains its handler and whether it has already vetoed a
+selection; **Choose folder** creates a fresh instance with a fresh veto.
+
+The opt-in `RPFIncludeFolderWindowFixture=true` build of
+`tests/RPF.Presentation.Tests` links the current folder workspace and its
+shutdown support against the source-built framework. Its focused tests inspect
+the veto explanation, client GUID validation and ordered custom-place wiring
+without showing a chooser.
+On Fedora 45, the Release `net11.0` build passed with analyzers enabled and
+version calculation disabled; all 16 folder-demo and workspace tests passed on
+Fedora and Windows. The window is source-linked into the test assembly, which
+was excluded from the coverage report. This is not a full showcase build or a
+native rendering comparison.
+The same three workspace assertions also passed against genuine WPF 11 on
+Windows using the [shared-source oracle](../../validation/FolderWorkspaceWpf11Oracle/README.md).
 
 The retained cancellation state passed a Fedora 45 headless Wayland showcase smoke using source-built framework assemblies and a test-only dependency adjustment. The Windows WPF showcase cross-built; Windows execution and visual comparison remain unverified.
 
@@ -396,13 +441,17 @@ The 17 October 2026 local parity replay produced the same 55 probe results on na
 
 ### Folder chooser dispatcher experiment
 
-Open **Folder chooser** and use the owned or ownerless shutdown experiment action. The showcase starts an isolated mode of this same executable, opens a real native folder chooser, and requests that instance's dispatcher shutdown after two seconds. Its receipt records actual dispatcher flags, callback count and caller affinity. The showcase's own dispatcher stays running.
+Open **Folder chooser** and select an isolated shutdown experiment. The owned and ownerless actions call the chooser on the isolated application's dispatcher and request shutdown after two seconds. The showcase's own dispatcher stays running.
 
-This demonstrates a chooser called inside Application.Run; it does not demonstrate the distinct direct-call or already-finished-dispatcher cases. Choose a folder or cancel to finish. Native startup may exceed the request delay, so inspect the receipt rather than assuming an ordering. The parent bounds each experiment to 30 seconds and terminates only the process it started if needed; that outcome is explicitly reported as a time limit, not chooser cancellation. Closing the workspace also stops its owned experiment. Receipts are retained in the reported temporary path and contain counts and flags rather than selected folder paths.
+The direct-caller and already-finished-caller actions use a separate caller thread without its own `Dispatcher.Run`; the latter requests shutdown before calling the chooser. `Application.Run` remains active on the isolated application's thread. Receipts record observed dispatcher flags, callback count, caller identity and any exception. Choose a folder or cancel to finish when a chooser is shown. Native startup may exceed the request delay, so inspect the receipt rather than assuming an ordering. The parent bounds each experiment to 30 seconds and terminates only the process it started if needed; that outcome is explicitly reported as a time limit, not chooser cancellation. Closing the workspace also stops its owned experiment. If the two stop signals overlap, the first observed signal determines the reported reason. If waiting for the child fails, the parent also attempts termination and a bounded join, and reports cleanup errors along with the original failure. Receipts are retained in the reported temporary path; error messages may contain paths. Source-linked Fedora tests cover caller dispatcher ordering and worker failures without opening a chooser. The new modes have not yet been verified with native Windows or Fedora choosers.
 
 The actions are enabled on Windows and Linux. macOS native behavior has not been verified. Launch arguments support both apphost and dotnet-hosted execution.
 
-Windows verification for this experiment: the current showcase builds with zero warnings/errors on Microsoft WPF 11 and portable RPF. All 37 Dashboard TUnit cases pass (11 new process/protocol cases), including literal argument boundaries, both host forms, ownership modes, normal completion, missing receipt, deadline, workspace cancellation and cancellation before launch. Native Windows WPF checks exercised both ownership modes and the actual ownerless workspace action; the parent reported exit 0 and remained running.
+On 29 November 2026, five source-linked caller lifecycle cases passed without skips on Fedora 45 and Windows using the same .NET 11 test assembly and existing RPF framework binaries. They exercise real dispatcher threads, including the Windows STA assertion, but do not open a chooser. The Windows report is transient under `\\wsl.localhost\RPF-Fedora45-Dev\dev\shm\rpf-windows-caller-35aa7176a4504979bf87bcd7171acb33\results`.
+
+On 29 November 2026, the source-linked runner and protocol suite passed 25 TUnit cases without skips on Fedora 45 and Windows using the same .NET 11 test assembly. The focused source build used the repository analyzer packages and produced no warnings or errors. Tests use fake children and do not open a chooser; the Windows report is transient under `\\wsl.localhost\RPF-Fedora45-Dev\dev\shm\rpf-windows-runner-070fd7a3c9544ad7a5fdf91b1d081297\results`. These checks do not establish full-showcase, native dialog or visual behavior.
+
+Prior Windows verification for the owned and ownerless modes: the showcase built with zero warnings/errors on Microsoft WPF 11 and portable RPF. All 37 Dashboard TUnit cases passed (11 new process/protocol cases), including literal argument boundaries, both host forms, ownership modes, normal completion, missing receipt, deadline, workspace cancellation and cancellation before launch. Native Windows WPF checks exercised both ownership modes and the actual ownerless workspace action; the parent reported exit 0 and remained running. These earlier results do not cover the new caller modes.
 
 A separate isolated portable output used the current source-built presentation dependency closure from the official Presentation test cohort, with matching hashes for 12 framework assemblies. Both owned and ownerless native choosers stayed open after shutdown started, returned false after cancellation, emitted ShutdownFinished and exited naturally. Platform, rendering and native-host dependencies in that output still came from package cohort 0.1.0-preview.0.2202; this is not a complete source-built SDK/package verification. The unmodified older package-only output opened the chooser but needed its watchdog after cancellation, so it does not validate the dispatcher repair. Windows semantic UI queries failed in ComputerRun; the workspace action was exercised using observed screenshots and coordinate input instead.
 

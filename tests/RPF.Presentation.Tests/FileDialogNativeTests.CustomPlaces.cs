@@ -64,6 +64,7 @@ public sealed partial class FileDialogNativeTests
             await Assert.That(cancelled.Places).IsEmpty();
             await VerifyFileDialogPlaceTraversal(root.FullName, firstInput, first);
             await VerifyKnownFolderPlace(root.FullName, second, knownFolder);
+            await VerifyMixedPlaceSidebar(root.FullName, knownFolder);
         }
         finally
         {
@@ -130,7 +131,7 @@ public sealed partial class FileDialogNativeTests
         model.CustomPlaces.Add(new(first));
         model.CustomPlaces.Add(new(Path.Combine(root, "missing")));
         model.CustomPlaces.Add(new(second));
-        model.CustomPlaces.Add(new(" "));
+        model.CustomPlaces.Add(new(Path.Combine(root, " ")));
         Func<Guid, string?, string?> resolver = gate.Resolve;
         using var backend = (IDisposable)Activator.CreateInstance(Backend, BindingFlags.Instance | BindingFlags.NonPublic, null, [model, null, null, null, resolver, null], null)!;
         var state = new CustomPlaceObservation(root, gate, cancelWhileBlocked);

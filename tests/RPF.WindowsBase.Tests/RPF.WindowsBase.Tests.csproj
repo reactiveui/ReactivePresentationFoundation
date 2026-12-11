@@ -2,6 +2,7 @@
   <Import Project="../../build/WpfAssemblyIdentity.props" />
   <PropertyGroup><OutputType>Exe</OutputType><IsPackable>false</IsPackable><GenerateWpfApi>true</GenerateWpfApi></PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/FolderDialogCaller.cs" Link="FolderDialogCaller.cs" />
     <ProjectReference Include="../../src/RPF.WindowsBase/RPF.WindowsBase.csproj" />
     <ProjectReference Include="../../src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
     <!-- Button takes its theme style from the theme assembly, as in WPF. -->

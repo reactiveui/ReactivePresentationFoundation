@@ -11,13 +11,15 @@
     <IlcTreatWarningsAsErrors>true</IlcTreatWarningsAsErrors>
     <RPFEnableRuntimeRegistrationGenerator>false</RPFEnableRuntimeRegistrationGenerator>
     <RPFFolderPlacesSource Condition="'$(RPFFolderPlacesSource)' == ''">../../src/RPF.Platform/FolderDialogPlaces.cs</RPFFolderPlacesSource>
+    <RPFFolderDialogNameSyntaxSource Condition="'$(RPFFolderDialogNameSyntaxSource)' == ''">../../src/RPF.PresentationFramework/Microsoft/Win32/FolderDialogNameSyntax.cs</RPFFolderDialogNameSyntaxSource>
+    <RPFGtkFolderCustomPlacesProbeSource Condition="'$(RPFGtkFolderCustomPlacesProbeSource)' == ''">../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderCustomPlacesProbe.cs</RPFGtkFolderCustomPlacesProbeSource>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../src/RPF.Platform/DarwinFinderVisibility.cs" Link="DarwinFinderVisibility.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/UnixFileSystemPath.cs" Link="Production/UnixFileSystemPath.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFileSystemPath.cs" Link="Production/GtkFileSystemPath.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderEntryResolver.cs" Link="Production/GtkFolderEntryResolver.cs" />
-    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/FolderDialogNameSyntax.cs" Link="Production/FolderDialogNameSyntax.cs" />
+    <Compile Include="$(RPFFolderDialogNameSyntaxSource)" Link="Production/FolderDialogNameSyntax.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderRootEntries.cs" Link="Production/GtkFolderRootEntries.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/NativeMethods.GtkFolderRootEntries.cs" Link="Production/NativeMethods.GtkFolderRootEntries.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/NativeMethods.GtkRecentFolders.cs" Link="Production/NativeMethods.GtkRecentFolders.cs" />
@@ -55,7 +57,7 @@
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/FileDialogCustomPlaces.cs" Link="Production/FileDialogCustomPlaces.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkKnownFolders.cs" Link="Production/GtkKnownFolders.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderCustomPlacesExecutor.cs" Link="Production/GtkFolderCustomPlacesExecutor.cs" />
-    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderCustomPlacesProbe.cs" Link="Production/GtkFolderCustomPlacesProbe.cs" />
+    <Compile Include="$(RPFGtkFolderCustomPlacesProbeSource)" Link="Production/GtkFolderCustomPlacesProbe.cs" />
     <Compile Include="../../tests/RPF.Presentation.Tests/GtkFileCustomPlacesProbeTests.cs" Link="GtkFileCustomPlacesProbeTests.cs" />
     <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/DialogClientStateStore.cs" Link="Production/DialogClientStateStore.cs" />
     <Compile Include="../../tests/RPF.Platform.Tests/DialogClientStateStoreReadCancellationTests.cs" Link="DialogClientStateStoreReadCancellationTests.cs" />

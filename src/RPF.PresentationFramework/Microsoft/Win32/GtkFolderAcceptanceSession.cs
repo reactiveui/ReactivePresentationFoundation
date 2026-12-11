@@ -27,6 +27,9 @@ internal sealed class GtkFolderAcceptanceSession(
     /// <summary>The custom affirmative folder response.</summary>
     private const int FolderAccept = 1;
 
+    /// <summary>The custom folder entry activation response.</summary>
+    private const int FolderEntryActivate = 2;
+
     /// <summary>Bounds retries when callbacks change the selection during its initial read.</summary>
     private const int SelectionReadAttempts = 3;
 
@@ -53,6 +56,9 @@ internal sealed class GtkFolderAcceptanceSession(
 
     /// <summary>Whether this session no longer accepts responses.</summary>
     private bool _disposed;
+
+    /// <summary>Whether the current response came from activating the folder entry.</summary>
+    private bool _entryActivation;
 
     /// <summary>The entry generation captured before validation.</summary>
     private long _revision;
@@ -87,7 +93,7 @@ internal sealed class GtkFolderAcceptanceSession(
     internal bool FilterResponse(int value)
     {
         var generation = ++_responseGeneration;
-        if (value is not (FolderAccept or Accept))
+        if (value is not (FolderAccept or FolderEntryActivate or Accept))
         {
             CancelPending();
             return true;
@@ -98,6 +104,7 @@ internal sealed class GtkFolderAcceptanceSession(
             return false;
         }
 
+        _entryActivation = value == FolderEntryActivate;
         return StartAffirmativeResponse(generation);
     }
 
@@ -226,16 +233,65 @@ internal sealed class GtkFolderAcceptanceSession(
             return null;
         }
 
-        if (!pending.TryTake(out var acceptedNames))
-        {
-            return null;
-        }
+        return pending.TryTake(out var acceptedNames)
+            ? FinishValidatedResponse(pending, acceptedNames, state.Folder)
+            : null;
+    }
 
+    /// <summary>Completes a validated activation or affirmative response.</summary>
+    /// <param name="pending">The worker whose result is being consumed.</param>
+    /// <param name="acceptedNames">The validated selection.</param>
+    /// <param name="currentFolder">The folder used to resolve the selection.</param>
+    /// <returns>The completed affirmative response, or null after navigation.</returns>
+    private int? FinishValidatedResponse(GtkFolderAcceptanceProbe pending, string[] acceptedNames, string? currentFolder)
+    {
+        var navigate = _entryActivation && _capturedEntryIntent is not null && acceptedNames.Length == 1 &&
+            !FolderDialogNameSyntax.SameUnixFolder(acceptedNames[0], currentFolder);
+        var generation = _responseGeneration;
         pending.Dispose();
         _pending = null;
         _treeReplay = null;
         _capturedEntryIntent = null;
+        if (navigate)
+        {
+            return NavigateToValidatedFolder(acceptedNames[0], generation);
+        }
+
         AcceptedSelection = acceptedNames.Length == 0 ? null : acceptedNames;
+        return FolderAccept;
+    }
+
+    /// <summary>Starts GTK navigation only while the activating response still owns the session.</summary>
+    /// <param name="folder">The validated destination.</param>
+    /// <param name="generation">The activating response generation.</param>
+    /// <returns>Null after navigation, or an invalid response when GTK rejects the request.</returns>
+    private int? NavigateToValidatedFolder(string folder, long generation)
+    {
+        if (!IsCurrent(generation))
+        {
+            return null;
+        }
+
+        entry.BeginTreeNavigation(folder);
+        var navigation = entry.TreeNavigationGeneration;
+        if (!IsCurrent(generation))
+        {
+            entry.CancelTreeNavigation(navigation);
+            return null;
+        }
+
+        if (entry.RequestFolderNavigation(folder))
+        {
+            return null;
+        }
+
+        entry.CancelTreeNavigation(navigation);
+        if (!IsCurrent(generation))
+        {
+            return null;
+        }
+
+        AcceptedSelection = null;
         return FolderAccept;
     }
 
@@ -374,8 +430,9 @@ internal sealed class GtkFolderAcceptanceSession(
         }
 
         var replay = (wait.Generation, wait.Edit, wait.Selection);
+        var response = _entryActivation ? FolderEntryActivate : FolderAccept;
         CancelPending();
-        if (FilterResponse(FolderAccept))
+        if (FilterResponse(response))
         {
             return FolderAccept;
         }

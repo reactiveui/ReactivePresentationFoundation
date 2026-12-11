@@ -9,6 +9,28 @@ namespace RPF.Presentation.Tests;
 /// <summary>Exercises real GTK chooser windows on an isolated Linux display.</summary>
 public sealed partial class FileDialogNativeTests
 {
+    /// <summary>Chooses the focused managed-path check or the existing native scenarios.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    private static Task ExecuteFolderPathProbeOrRoot() =>
+        Environment.GetEnvironmentVariable("RPF_FOLDER_MANAGED_PATH_FOCUSED_TESTS") == "1"
+            ? VerifyFocusedManagedFolderPaths()
+            : ExecuteRootProbeOrFolderSelection();
+
+    /// <summary>Runs managed-path chooser cases independently of the full native scenario.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    private static async Task VerifyFocusedManagedFolderPaths()
+    {
+        var root = Directory.CreateTempSubdirectory("rpf-folder-managed-paths-");
+        try
+        {
+            await VerifyPathScenarios(root.FullName);
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
     /// <summary>Matches WPF's displayed prefix for an initial name containing a null.</summary>
     /// <returns>The assertion task.</returns>
     private static async Task VerifyNullFolderName()
@@ -223,16 +245,19 @@ public sealed partial class FileDialogNativeTests
 
         const int PathPropertyCount = 5;
         const int RootDirectoryIndex = 3;
+        const int CustomPlacesIndex = 4;
         for (var index = 0U; index < observations.InvalidFailures.Length; index++)
         {
-            if (index % PathPropertyCount == RootDirectoryIndex)
+            var property = index % PathPropertyCount;
+            if (property is RootDirectoryIndex or CustomPlacesIndex)
             {
                 await Assert.That(observations.InvalidFailures[index]).IsNull();
                 await Assert.That(observations.InvalidResults[index]).IsFalse();
             }
             else
             {
-                await Assert.That(observations.InvalidFailures[index]).IsTypeOf<IOException>();
+                await Assert.That(observations.InvalidFailures[index]).IsTypeOf<IOException>()
+                    .Because(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"Invalid path case {index} must reject a lossy path."));
             }
         }
 

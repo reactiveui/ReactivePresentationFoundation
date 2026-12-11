@@ -221,7 +221,13 @@ internal static partial class NativeMethods
     /// <returns>The native result.</returns>
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
     [LibraryImport(Gtk, EntryPoint = "gtk_file_chooser_add_shortcut_folder", StringMarshalling = StringMarshalling.Utf8)]
-    internal static partial int AddShortcut(nint dialog, string folder, nint error);
+    internal static partial int AddShortcut(nint dialog, string folder, out nint error);
+
+    /// <summary>Releases a GLib error and its message.</summary>
+    /// <param name="error">The owned native error.</param>
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [LibraryImport(GLib, EntryPoint = "g_error_free")]
+    internal static partial void FreeError(nint error);
 
     /// <summary>Calls gtk_file_chooser_get_filenames.</summary>
     /// <param name="dialog">The native dialog argument.</param>

@@ -1,10 +1,19 @@
 <Project Sdk="Microsoft.NET.Sdk">
 <PropertyGroup><OutputType>Exe</OutputType><IsPackable>false</IsPackable><AllowUnsafeBlocks>true</AllowUnsafeBlocks></PropertyGroup>
+<ItemGroup Condition="'$(RPFIncludeFolderWindowFixture)' != 'true'"><Compile Remove="FolderDialogWindowFixtureTests.cs" /></ItemGroup>
 <ItemGroup><ProjectReference Include="../../src/RPF.PresentationFramework/RPF.PresentationFramework.csproj"/><PackageReference Include="TUnit"/><PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage"/><Using Include="TUnit.Core"/><Using Include="TUnit.Assertions"/><Using Include="TUnit.Assertions.Extensions"/><Using Include="System.Windows"/><Using Include="System.Windows.Controls"/><Using Include="System.Windows.Data"/><Using Include="System.ComponentModel"/><Using Include="RPF.Core"/></ItemGroup>
 <ItemGroup>
     <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.Controls/HeartbeatPreview.cs" Link="HeartbeatPreview.cs" />
     <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/FolderDialogDemo.cs" Link="FolderDialogDemo.cs" />
     <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/FolderDialogOptions.cs" Link="FolderDialogOptions.cs" />
+    <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/FolderDialogWindow.cs" Link="FolderDialogWindow.cs" Condition="'$(RPFIncludeFolderWindowFixture)' == 'true'" />
+    <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/FolderDialogWindow.Shutdown.cs" Link="FolderDialogWindow.Shutdown.cs" Condition="'$(RPFIncludeFolderWindowFixture)' == 'true'" />
+    <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/FolderDialogShutdownProtocol.cs" Link="FolderDialogShutdownProtocol.cs" Condition="'$(RPFIncludeFolderWindowFixture)' == 'true'" />
+    <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/FolderDialogShutdownRunner.cs" Link="FolderDialogShutdownRunner.cs" Condition="'$(RPFIncludeFolderWindowFixture)' == 'true'" />
+    <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/FolderDispatcherScenario.cs" Link="FolderDispatcherScenario.cs" Condition="'$(RPFIncludeFolderWindowFixture)' == 'true'" />
+    <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/FolderShutdownOutcome.cs" Link="FolderShutdownOutcome.cs" Condition="'$(RPFIncludeFolderWindowFixture)' == 'true'" />
+    <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/FolderShutdownResult.cs" Link="FolderShutdownResult.cs" Condition="'$(RPFIncludeFolderWindowFixture)' == 'true'" />
+    <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/IFolderShutdownChild.cs" Link="IFolderShutdownChild.cs" Condition="'$(RPFIncludeFolderWindowFixture)' == 'true'" />
     <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/ApplicationLifecycleWindow.cs" Link="ApplicationLifecycleWindow.cs" />
     <Compile Include="../../src/RPF.Platform/Platforms/macos/FolderTreeVisibility.cs" Link="FolderTreeVisibility.cs" />
     <Compile Include="../../src/RPF.Platform/Platforms/macos/MacMessageBoxPlan.cs" Link="MacMessageBoxPlan.cs" />

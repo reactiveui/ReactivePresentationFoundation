@@ -26,6 +26,22 @@ internal static class FolderDialogShutdownProtocol
     /// <summary>The receipt argument offset after the private switch.</summary>
     private const int ReceiptOffset = 2;
 
+    /// <summary>Records setup or cleanup failure without replacing a normal receipt.</summary>
+    /// <param name="receipt">The isolated child's receipt path.</param>
+    /// <param name="failure">The worker failure.</param>
+    internal static void ReportWorkerFailure(string receipt, Exception failure)
+    {
+        try
+        {
+            using var writer = new StreamWriter(new FileStream($"{receipt}.error", FileMode.CreateNew, FileAccess.Write, FileShare.Read));
+            writer.WriteLine($"Isolated caller failed: {failure}");
+        }
+        catch (Exception reportingFailure)
+        {
+            Trace.TraceError("Could not record isolated caller failure: {0}", new AggregateException(failure, reportingFailure));
+        }
+    }
+
     /// <summary>Builds an argument-safe invocation for apphost and dotnet-hosted showcases.</summary>
     /// <param name="executable">The current process executable.</param>
     /// <param name="entryArgument">The current managed entry argument.</param>
@@ -33,6 +49,15 @@ internal static class FolderDialogShutdownProtocol
     /// <param name="receipt">The new receipt file in the parent's isolated temporary directory.</param>
     /// <returns>The exact child-process start description.</returns>
     internal static ProcessStartInfo CreateStartInfo(string executable, string entryArgument, bool owned, string receipt)
+        => CreateStartInfo(executable, entryArgument, owned ? FolderDispatcherScenario.Owned : FolderDispatcherScenario.Ownerless, receipt);
+
+    /// <summary>Builds an argument-safe invocation for the selected caller lifetime.</summary>
+    /// <param name="executable">The current process executable.</param>
+    /// <param name="entryArgument">The managed entry argument.</param>
+    /// <param name="scenario">The caller lifetime.</param>
+    /// <param name="receipt">The new observation journal.</param>
+    /// <returns>The exact child invocation.</returns>
+    internal static ProcessStartInfo CreateStartInfo(string executable, string entryArgument, FolderDispatcherScenario scenario, string receipt)
     {
         ArgumentException.ThrowIfNullOrEmpty(executable);
         var start = new ProcessStartInfo(executable) { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = AppContext.BaseDirectory };
@@ -43,7 +68,14 @@ internal static class FolderDialogShutdownProtocol
         }
 
         start.ArgumentList.Add(Switch);
-        start.ArgumentList.Add(owned ? OwnedMode : OwnerlessMode);
+        start.ArgumentList.Add(scenario switch
+        {
+            FolderDispatcherScenario.Owned => OwnedMode,
+            FolderDispatcherScenario.Ownerless => OwnerlessMode,
+            FolderDispatcherScenario.DirectCaller => "direct-caller",
+            FolderDispatcherScenario.FinishedCaller => "finished-caller",
+            _ => throw new ArgumentOutOfRangeException(nameof(scenario)),
+        });
         start.ArgumentList.Add(receipt);
         return start;
     }
@@ -55,7 +87,19 @@ internal static class FolderDialogShutdownProtocol
     /// <returns>Whether this is an isolated scenario invocation.</returns>
     internal static bool TryRead(IReadOnlyList<string> arguments, out bool owned, out string receipt)
     {
-        owned = false;
+        var found = TryReadScenario(arguments, out var scenario, out receipt);
+        owned = scenario == FolderDispatcherScenario.Owned;
+        return found;
+    }
+
+    /// <summary>Reads the explicit isolated caller lifetime.</summary>
+    /// <param name="arguments">The process command line.</param>
+    /// <param name="scenario">The requested scenario.</param>
+    /// <param name="receipt">The new receipt path.</param>
+    /// <returns>Whether the command line selects an experiment.</returns>
+    internal static bool TryReadScenario(IReadOnlyList<string> arguments, out FolderDispatcherScenario scenario, out string receipt)
+    {
+        scenario = FolderDispatcherScenario.Ownerless;
         receipt = string.Empty;
         for (var index = 0; index < arguments.Count; index++)
         {
@@ -64,12 +108,20 @@ internal static class FolderDialogShutdownProtocol
                 continue;
             }
 
-            if (index + ReceiptOffset != arguments.Count - 1 || arguments[index + 1] is not (OwnedMode or OwnerlessMode) || string.IsNullOrWhiteSpace(arguments[index + ReceiptOffset]))
+            if (index + ReceiptOffset != arguments.Count - 1 ||
+                arguments[index + 1] is not (OwnedMode or OwnerlessMode or "direct-caller" or "finished-caller") ||
+                string.IsNullOrWhiteSpace(arguments[index + ReceiptOffset]))
             {
                 throw new ArgumentException("The isolated folder experiment requires an ownership mode and a new receipt path.");
             }
 
-            owned = arguments[index + 1] == OwnedMode;
+            scenario = arguments[index + 1] switch
+            {
+                OwnedMode => FolderDispatcherScenario.Owned,
+                "direct-caller" => FolderDispatcherScenario.DirectCaller,
+                "finished-caller" => FolderDispatcherScenario.FinishedCaller,
+                _ => FolderDispatcherScenario.Ownerless,
+            };
             receipt = arguments[index + ReceiptOffset];
             return true;
         }

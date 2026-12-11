@@ -116,7 +116,9 @@ internal static partial class FolderDialogApplicationProbe
             var reset = controls.OfType<ButtonBase>().Single(b => Equals(b.Content, "Reset dialog options"));
             var recent = controls.OfType<CheckBox>().Single(c => Equals(c.Content, "Add to recent"));
             var reject = controls.OfType<CheckBox>().Single(c => Equals(c.Content, "Reject selection in FolderOk"));
-            var rejectFirst = controls.OfType<CheckBox>().Single(c => Equals(c.Content, "Reject first selection only"));
+            var rejectFirst = controls.OfType<CheckBox>().Single(c => Equals(c.Content, "Reject first selection once per dialog"));
+            if (!controls.OfType<TextBlock>().Any(t => t.Text == "The first-selection rejection is used once for each dialog. Reopening or resetting that dialog keeps the handler and its used state; Choose folder creates a new dialog."))
+                throw new InvalidOperationException("The first-selection veto lifetime was not explained.");
             var multiple = controls.OfType<CheckBox>().Single(c => Equals(c.Content, "Allow multiple folders"));
             var links = controls.OfType<CheckBox>().Single(c => Equals(c.Content, "Follow links"));
             var hidden = controls.OfType<CheckBox>().Single(c => Equals(c.Content, "Show hidden items"));

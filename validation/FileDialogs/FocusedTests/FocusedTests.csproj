@@ -21,6 +21,7 @@
     <Using Include="RPF.Presentation" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/FileDialogTests.cs" Link="FileDialogTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/GtkDialogSelectionCompletionTests.cs" Link="GtkDialogSelectionCompletionTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/GtkFileCustomPlacesProbeProductionTests.cs" Link="GtkFileCustomPlacesProbeProductionTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/GtkHiddenPreferenceTests.cs" Link="GtkHiddenPreferenceTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/GtkX11ParentTests.cs" Link="GtkX11ParentTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/GtkStartupSeatKeysTests.cs" Link="GtkStartupSeatKeysTests.cs" />
@@ -32,7 +33,9 @@
     <Compile Include="../../../tests/RPF.Presentation.Tests/FolderDialogNameSyntaxTests.cs" Link="FolderDialogNameSyntaxTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/GtkFolderEntryResolverTests.cs" Link="GtkFolderEntryResolverTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/FileDialogNativeTests*.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/GtkCallerWindowPumpContext.cs" Link="GtkCallerWindowPumpContext.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/OpenFolderDialogTests.cs" Link="OpenFolderDialogTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/OpenFolderDialogWindowsNativeTests*.cs" Link="%(Filename)%(Extension)" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/GtkDialogLifetimeCancellationTests.cs" Link="GtkDialogLifetimeCancellationTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/GtkDialogOwnerLifetimeTests.cs" Link="GtkDialogOwnerLifetimeTests.cs" />
     <Compile Include="../../../tests/RPF.Presentation.Tests/FolderDialogDemoTests.cs" Link="FolderDialogDemoTests.cs" />

@@ -152,6 +152,369 @@ The bitmap component assembly test now checks the initially unloaded case in a f
   execution was unavailable. No API totals change. See the
   [security review](daybreak-security-review-2026-12-09.md).
 
+- A genuine Windows WPF 11.0.0 public `OpenFolderDialog` was cancelled after
+  its custom-place enumerator started caller-dispatcher shutdown on the first
+  `MoveNext`. The test passed with caller-thread callbacks in the order
+  `enumerate|move|current|end|dispose` and a false result. The uncommitted RPF
+  public-dialog test passed with the same order and result on Fedora 45 .NET 11
+  X11 and nested Weston Wayland, and additionally checked that its shortcut was
+  installed. An instrumented X11 rerun passed and covered 12/19 lines and
+  62.5% of branches in `PrepareFolderPlaces`. The WPF fixture did not inspect
+  the shortcut row; owned dialogs,
+  other shutdown points, physical input, visual parity and native macOS remain
+  unverified. Receipts are under `artifacts/public-place-wpf-comparison-20261210`.
+  This comparison does not change API totals.
+
+- Genuine Windows WPF 11 and the uncommitted RPF Windows Shell integration
+  each passed four supervised .NET 11 edited-name cases: with `ValidateNames`
+  false and true, an existing file showed an invalid-folder warning before
+  `FolderOk`, while an existing directory was accepted with one callback and
+  the expected path. On Fedora 45 .NET 10 and .NET 11, the uncommitted GTK
+  regression passed its two cases on each of X11 and nested Weston Wayland per
+  runtime; the .NET 10 test assembly was built on Windows. Instrumented runs
+  covered 61/86 lines and 23/38 branches of the GTK acceptance probe and
+  144/237 lines and 42/114 branches of `WindowsFolderDialog` for one accepted
+  directory case. The Windows warning was inspected separately from the TUnit
+  assertions; GTK's driver recognizes a message without checking its text.
+  Input was injected or programmatic. Physical input, broader validation,
+  visual parity and native macOS remain unverified. Receipts are under
+  `artifacts/wpf-edited-existing-20261210`,
+  `artifacts/rpf-windows-edited-existing-20261210` and
+  `artifacts/folder-edited-existing-20261210`; API totals are unchanged.
+  In an additional WPF run with `ValidateNames` false, Enter on a typed
+  relative child folder navigated into it while leaving the chooser open; a
+  subsequent Select Folder click accepted it. The previous GTK X11 behavior
+  accepted the child immediately. An uncommitted candidate instead validates
+  entry activation and requests navigation without raising `FolderOk`, then
+  accepts on Select. The opt-in native regression passes on Fedora X11 and
+  nested Weston Wayland under .NET 10 and .NET 11; the focused recent-response
+  and folder-name suites also pass on both backends and runtimes. These keyboard
+  inputs are synthetic, and the folder-name suite also uses programmatic entry
+  activation. Seventy-five focused acceptance and tree-navigation
+  TUnit cases pass on Fedora and Windows .NET 11, including rejected navigation
+  and reentrant cancellation. One instrumented Fedora .NET 11 native case
+  covers 6/14 lines and 3/8 branches of `NavigateToValidatedFolder`; it does
+  not cover the failure branches. The candidate is not committed, so the open
+  code count is unchanged. Other entry forms, physical input, visual parity
+  and native macOS remain unverified. Receipts are under
+  `artifacts/folder-enter-observation-20261210`,
+  `artifacts/wpf-edited-existing-20261210` and
+  `artifacts/folder-entry-candidate-20261210`.
+
+- Fedora 45 X11 Release BenchmarkDotNet runs used the public dialog with a
+  real injected Return, 5 warmups and 15 measurements for child names of 5,
+  64 and 200 characters. The .NET 10 baseline was 413.9 ± 6.32, 415.5 ± 8.69
+  and 413.7 ± 7.90 ms; the post-profile candidate repeat was 476.8 ± 4.43,
+  475.5 ± 5.54 and 476.1 ± 4.68 ms. The .NET 11 baseline was 417.4 ± 7.67,
+  414.2 ± 6.38 and 411.3 ± 13.21 ms; the candidate repeat was 478.6 ± 0.62,
+  474.9 ± 5.52 and 472.9 ± 5.89 ms. Errors are 99.9% confidence-interval
+  half-widths. The baseline incorrectly closed the chooser, whereas the
+  candidate navigated and required a later Select driven by a timer; these are
+  different operations, so the timings do not establish a speed change.
+  Separate EventPipe sampling and GC-verbose captures ran 30 dialogs per
+  variant. Managed sampled allocation totals were 3.84 MB baseline and
+  4.15 MB candidate on .NET 10, and 3.74 MB and 4.05 MB on .NET 11; these
+  include startup, dispatcher and test-driver allocations and are not exact
+  object sizes or per-operation rates. Candidate samples include strings in
+  `GtkFileSystemPath.Decode` and dispatcher timers in `GtkDialogLoop.WaitUntil`.
+  Sampled thread stacks are dominated by waits; in the .NET 11 candidate,
+  `Dispatcher.WaitForFrameWork` accounted for 1.03% self and 1.71% inclusive
+  sampled time. Native GTK allocations are outside managed EventPipe coverage.
+  Raw traces and benchmark output are under
+  `C:\Temp\rpf-folder-entry-traces-20261210` and
+  `C:\Temp\rpf-folder-entry-{baseline,candidate-repeat}-<runtime>-20261210`.
+  An additional post-profile baseline repeat used the current benchmark and
+  an earlier pre-change framework assembly: .NET 10 measured 414.5 ± 7.11,
+  414.8 ± 4.86 and 413.0 ± 5.43 ms; .NET 11 measured 415.4 ± 5.20, 415.0 ±
+  4.34 and 413.2 ± 6.70 ms. Portable-PDB checksums matched the current 2,230
+  unchanged framework source files and reconstructed originals for the three
+  changed files. The reused .NET 10 framework was built on Windows, and these
+  repeats mix it with the current benchmark's other assemblies; exact binary
+  equivalence to the original baseline has not been established. The different
+  dialog interactions also preclude a like-for-like speed conclusion.
+
+- On 10 December, the delayed GTK folder-startup signal scenario passed once
+  on Fedora 45 X11 and once on nested Weston Wayland using a fresh .NET 11
+  build of the uncommitted checkout, with no skipped tests. The scenario covers
+  natural and replayed startup notifications, edits, later navigation and
+  acceptance before notification. Input was programmatic; physical input,
+  visual parity and native macOS remain unverified. The separate FUSE-held
+  startup case also passed once on nested Wayland without skips. The managed
+  startup-probe suite passed 40 tests on Fedora and 39 on Windows with one
+  Unix-only skip, using the Windows-built .NET 11 test assembly on both.
+  Receipts are under `artifacts/startup-signal-20261210`; API totals are
+  unchanged.
+
+- On 10 December, an uncommitted GTK custom-place candidate reuses one lazy
+  cancellation callback per worker read. Fedora passed 123 production-probe
+  tests on each of .NET 10 and .NET 11, and 35 worker tests on each runtime,
+  including a cross-probe disposal check. Fedora ran a Windows-built test
+  binary for the .NET 10 worker tests. Windows passed 105 production-probe
+  tests with 18 Unix-only skips on each runtime, and 30 worker-class tests
+  with five Unix-only skips on each runtime. The Windows .NET 11 coverage
+  collector excluded the test assembly's linked probe, so that run provides no
+  probe coverage figure. Fedora's real GTK chooser
+  passed the existing-parent invalid-child case on X11 and headless Wayland.
+  The callback helper has 100% line and branch coverage in the Fedora .NET 11
+  production-probe run; its surrounding filesystem helpers remain partially
+  covered. macOS remains unverified. The
+  [performance evidence](../benchmarks/RPF.FolderPlaces.Benchmarks/GtkPreflightDelegateEvidence-2026-12-10.md)
+  records worker allocation checks, traces and timing with measurement limits.
+  Four focused real-filesystem cases passed in the linked Linux Native AOT
+  fixture. Receipts are under `artifacts/gtk-delegate-20261210`; totals are
+  unchanged.
+
+- On 9 December, three additional WPF 11 fake-COM cases confirmed a long
+  suffix is skipped when its first parent is missing, with and without a
+  trailing separator, while an invalid first component is rejected. The
+  corresponding Fedora GTK and shared .NET 11 regressions passed. A newer
+  uncommitted allocation candidate joins Unix parent prefixes directly to
+  the captured directory. Fedora passed 172 shared and 123 GTK production-probe
+  tests on each of .NET 10 and .NET 11; Windows passed 137 shared tests with
+  35 Unix-only skips on each runtime. Two GTK disposal-during-lookup cases
+  passed on Fedora .NET 11, and four focused real-filesystem cases passed in
+  a Fedora .NET 10 Native AOT fixture. A real GTK chooser also rejected the
+  invalid child beneath an existing literal parent on X11 and headless Wayland.
+  The shared parent-existence helper has 100% line and 91.67% branch coverage;
+  the GTK long-remainder scanner has 100% line and branch coverage, while its
+  parent-existence helper has 61.54% line and 50% branch coverage in the
+  production-probe run. macOS and the remaining branches remain unverified. The
+  [filesystem performance evidence](../benchmarks/RPF.FolderPlaces.Benchmarks/RootedFilesystemEvidence-2026-12-09.md)
+  records separate traces and profiler-free timing comparisons. Receipts are
+  under `artifacts/parent-allocation-20261209` and
+  `artifacts/parent-order-20261209/wpf-long-suffix`; totals are unchanged.
+
+- On 9 December, four further WPF 11 fake-COM observations confirmed that
+  invalid colon or forward-slash syntax in a later component is reached only
+  after both earlier Windows parents exist. An uncommitted Unix candidate
+  checks corresponding literal prefixes in order and stops on cancellation.
+  After extending that candidate to the WPF-observed 256-unit later-component
+  boundary, 165 shared resolver tests passed on Fedora 45 on each of .NET 10
+  and .NET 11; Windows passed 137 with 28 Unix-specific skips on each runtime.
+  Fedora's GTK production-probe suite passed 117 tests on each runtime for
+  that candidate. A subsequent long-path fast path passed the same suites on
+  both Fedora runtimes and passed 137 shared tests with 28 skips on each Windows
+  runtime. The Fedora GTK coverage report shows 100% line and branch coverage
+  for the rooted-drive method, 80% line and 78.57% branch coverage for the
+  long-remainder method, and 88.89% line and 83.33% branch coverage for GTK
+  parent lookup. A separate real-chooser single-dot control passed on X11 and
+  headless Wayland after the fast path;
+  it does not independently exercise the new parent-order cases. The
+  [performance evidence](../benchmarks/RPF.FolderPlaces.Benchmarks/RootedParentEvidence-2026-12-09.md)
+  records the comparisons and unresolved prefix allocations.
+  These literal Unix prefix checks do not map Windows drives to Unix mounts.
+  Receipts are under `artifacts/parent-order-20261209`; totals are unchanged.
+
+- A 9 December WPF 11 fake-COM comparison passed seven rooted-component length
+  observations: a missing first component of 255 characters is skipped, while
+  256 and 512 throw `ArgumentException` (0x80070057). A 256-character child
+  throws beneath the existing Windows directory but is skipped when an earlier
+  parent is missing. The previous Fedora GTK candidate skipped both 255 and
+  256 rather than throwing for 256. After
+  an uncommitted first-component check, four ASCII and four Unicode GTK cases
+  pass, as do 155 shared cases on Fedora and 137 with 18 Unix-only skips on
+  Windows, each on .NET 10 and .NET 11. Fedora's real GTK chooser check passed
+  on X11 and headless Wayland. WPF also passed four Unicode and two NUL-boundary
+  observations, and the corresponding Fedora GTK tests pass. The full GTK probe
+  run passed 106 of 108 with the two known parent-order failures; its coverage
+  report covered all ten lines and all reported branches of the optimized
+  drive helper. The [performance evidence](../benchmarks/RPF.FolderPlaces.Benchmarks/RootedComponentEvidence-2026-12-09.md)
+  records the measured fast-path tradeoffs. The real chooser passed again on
+  both backends after an initial integrity-guard failure caused by concurrent
+  coverage instrumentation. A WPF long-total-path control also passed.
+  Parent-dependent later components remain open. Receipts are under
+  `artifacts/rooted-scan-20261209` and `artifacts/component-limit-20261209`;
+  inventory totals are unchanged.
+
+- Four earlier WPF 11 fake-COM cases established that a later colon or slash
+  is rejected beneath an existing Windows parent but skipped when an earlier
+  parent is missing. The preceding uncommitted classifier scanned ahead of
+  lookup and failed both Fedora GTK .NET 11 missing-parent regressions. The
+  subsequent candidate and its limits are recorded above. Evidence is under
+  `artifacts/rooted-scan-20261209`; inventory totals are unchanged.
+
+- Additional WPF 11 fake-COM checks on 9 December passed 33 separator-boundary
+  cases and six rooted-drive cases. The tested `C:/` spellings, a forward slash
+  later in a `C:\` spelling, and a second colon throw before a later custom
+  place; a missing backslash-only rooted path is skipped. All six newly added
+  rejected cases failed on the earlier uncommitted Fedora shared resolver and
+  independently built GTK probe (.NET 11), which reached the resolver or later
+  place instead. After the uncommitted classifier change, the focused shared
+  suite passed all 147 cases on Fedora and 137 with 10 Unix-only skips on Windows,
+  each on .NET 10 and .NET 11 using Windows-built test hosts. Fedora's separately
+  built GTK probe passed all 94 cases on .NET 11. Windows coverage of the new
+  drive helper was 2/3 lines and 50% branches; the Fedora native GTK test host
+  covered all helper lines and branches. The real folder chooser passed on X11
+  and headless Wayland. The [performance evidence](../benchmarks/RPF.FolderPlaces.Benchmarks/RootedDriveEvidence-2026-12-09.md)
+  records the exception samples and an unresolved accepted-path cost: the
+  .NET 11 shared control repeat did not overlap, while the other repeated
+  control intervals did. Absolute Unix colon names remain a
+  separate compatibility control. Results are under
+  `artifacts/drive-root-colon-20261209`; inventory totals are unchanged.
+
+- On 9 December, an expanded 25-case WPF 11 fake-COM run confirmed five
+  relative forward-slash-before-colon inputs throw `ArgumentException`
+  (0x80070057) before the next place; the tested missing backslash variants
+  instead reached the next place. The current uncommitted RPF candidate failed
+  all five new shared-resolver regressions on Windows and Fedora 45 (.NET 11,
+  Windows-built test hosts), and Fedora's independently built GTK production
+  probe failed all five. After an uncommitted classifier change, the shared
+  resolver passed 137 cases with one Unix-only skip on Windows and all 138 on
+  Fedora 45, each on .NET 10 and .NET 11 using Windows-built test hosts.
+  Fedora's independently rebuilt GTK probe passed all 88 cases on .NET 11,
+  and the real folder chooser rejected the slash-colon case on X11 and headless
+  Wayland. The [performance evidence](../benchmarks/RPF.FolderPlaces.Benchmarks/SeparatorColonEvidence-2026-12-09.md)
+  records sampled exception allocations and an unstable GTK timing control;
+  the repeated shared-control intervals overlap. Backslash results can depend on filesystem state;
+  absolute Unix colon names remain a separate control. Evidence is under
+  `artifacts/separator-colon-20261209`. No inventory totals changed.
+
+- The current uncommitted custom-place candidate rejects the tested longer
+  invalid initial colon prefixes, including non-ASCII, emoji and underscore
+  cases, before resolving later places. A 17-case WPF 11 fake-COM comparison
+  covers additional invalid prefixes, accepted ASCII prefixes and separator
+  ordering. Windows passed 126 shared-resolver cases with one Unix-only skip,
+  and Fedora passed all 127, on each of .NET 10 and .NET 11 using Windows-built
+  test hosts. Fedora's independently built GTK probe passed 77 cases, and its
+  real folder chooser rejected `a_:first` on X11 and headless Wayland. The
+  WPF `parent/a_:first` failure and related spellings are addressed by the
+  newer regressions above; virtual Shell namespace items, host-dependent drive errors and
+  macOS remain open. WPF also passed six valid and invalid prefix cases at 32,
+  128 and 512 characters. After moving the longer-prefix scan behind the shared
+  resolver's existing classification, Windows passed 132 shared cases with one
+  Unix-only skip and Fedora passed all 133 on each runtime; Fedora passed 83
+  GTK probe cases and real chooser checks on X11 and Wayland. The
+  [performance evidence](../benchmarks/RPF.FolderPlaces.Benchmarks/LongColonPrefixEvidence-2026-12-09.md)
+  records the 128-character accepted-prefix cost, allocation samples and the
+  uninspected CPU snapshots; performance sign-off remains open. Receipts are under
+  `artifacts/long-prefix-20261209`; API totals have not changed.
+
+- On 9 December, an additional genuine WPF 11 fake-COM observation found that
+  `1:first`, `é:first`, `+:first`, `@:first`, `_:first` and `:first` throw
+  `ArgumentException` (0x80070057) before the later place on this Windows host.
+  The previous uncommitted candidate failed all six new shared-resolver
+  regressions on Windows and Fedora 45 and all six Fedora GTK probe cases.
+  The updated candidate passed 98 shared tests on Windows with one Unix-only
+  skip and 99 on Fedora, each on .NET 10 and .NET 11; Fedora used Windows-built
+  test hosts. Fedora passed 60 GTK probe tests on .NET 11 and the real GTK
+  chooser check on X11 and headless Wayland. The WPF fake-COM run passed all
+  31 asserted boundary cases. WPF also rejected tested colon-only,
+  rooted invalid-prefix, two-non-ASCII-character and emoji-prefix cases, but
+  passed `11:first` to the fake dialog. These are observations, not native
+  chooser or cross-host verification. The candidate at that point did not yet
+  implement the observed longer non-ASCII, emoji and underscore-containing
+  prefix failures; see the newer entry above. The
+  [benchmark record](../benchmarks/RPF.FolderPlaces.Benchmarks/ColonPrefixEvidence-2026-12-09.md)
+  includes separate allocation and CPU captures and inconclusive repeated
+  control timings; CPU snapshots still need inspection. Results are retained under
+  `artifacts/colon-boundary-20261209`; the inventory counts remain unchanged.
+
+- WPF 11 configured two `::{GUID}` Shell namespace items through the fake
+  dialog without throwing. The earlier colon-prefix candidate incorrectly
+  rejected them as empty prefixes; the current candidate passes the spelling to
+  the shared resolver. On .NET 10 and .NET 11, 99 shared tests passed on Windows
+  with one Unix-only skip and all 100 passed on Fedora using Windows-built test
+  hosts. The Fedora .NET 11 GTK probe passed 60 tests, including a literal Unix
+  directory whose name resembles a namespace item. Native namespace mapping on
+  GTK and macOS is not implemented or verified; passing the spelling to a
+  filesystem resolver is not equivalent to supporting the WPF virtual item.
+  The [namespace benchmark record](../benchmarks/RPF.FolderPlaces.Benchmarks/ShellNamespaceEvidence-2026-12-09.md)
+  records inconclusive unchanged-input timing intervals and the limits of the
+  sampled allocation and CPU evidence.
+
+- An uncommitted candidate rejects nonempty drive-relative custom places before
+  resolving later places in GTK and the shared folder resolver; absolute Unix
+  colon names remain available. Fedora 45 passed 46 GTK production-probe tests,
+  two targeted colon-path checks and 84 shared-resolver tests on each of .NET 10
+  and .NET 11. Windows passed 83 shared-resolver tests on each runtime, with one
+  Unix-only test skipped per run. The WPF 11 fake-COM
+  comparison passed 14 cases. Real GTK folder choosers passed the drive-relative
+  check on Fedora X11 and headless Wayland. macOS panels, a real Windows Shell
+  dialog and unavailable-drive exception differences remain under investigation;
+  this test evidence does not reduce API totals. Release .NET 10/11 timing and
+  allocation samples are recorded in the [benchmark evidence](../benchmarks/RPF.FolderPlaces.Benchmarks/DrivePlaceEvidence-2026-12-09.md).
+  Repeated GTK control timings were inconclusive and CPU snapshots still need
+  inspection before a performance decision.
+  On this Windows host `a:b` produced a `Win32Exception`, so the candidate's
+  general `ArgumentException` for drive-relative letters does not yet establish
+  WPF parity for unavailable or device-backed drives. A direct Shell diagnostic
+  on the same host returned 0x8007000F (ERROR_INVALID_DRIVE) for the tested
+  `A:` spellings and 0x80070057 for `C:b` and `Z:b`; this does not establish a
+  portable rule for other drive mappings.
+
+- On 9 December, genuine WPF 11 and the current RPF Windows configuration
+  backend each passed 14 fake-COM colon-spelling checks on this Windows host.
+  They rejected the tested nonempty `C:` drive-relative spellings with
+  `ArgumentException` before the later place, including `C:first` while `first`
+  existed in the isolated current directory. They accepted `C:` as the drive
+  root and passed the tested `rpf:`-prefixed spellings to the fake dialog. On
+  Fedora 45, two managed tests of the current production GTK probe showed that
+  `C:first` resolves a Unix directory of that name when present and skips it
+  when absent, continuing to the later place in both file and folder modes.
+  The Windows fixture does not show a real Shell dialog, and the Fedora check
+  does not open GTK; native display, arbitrary drive mappings and URI-like Shell
+  items remain unverified. Instrumented runs passed on both hosts;
+  Mtpunittestmcp reported 12/15 lines and 50% of branches in Windows
+  `ConfigureItemDialog`, and 8/10 lines and 71.43% of branches in GTK
+  `ResolveDirectoryAtCapture`. Receipts are in `artifacts/colon-place-20261209`.
+
+- On 9 December, the previously unrun initial-hint native scenario failed on
+  Fedora 45 X11 before reaching the custom-place disposal assertions. A retained
+  .NET 11 test assembly dispatched automation to the shared GTK thread after a
+  direct backend had initialized GTK on the test thread, raising an affinity
+  exception. With an uncommitted test-driver correction, a Fedora Release
+  .NET 11 build passed with zero warnings and errors. The direct-backend
+  initial-hint scenario, including the resolver-plus-disposal failure, and a
+  shared-dispatcher callback-failure scenario each passed once on X11 and
+  nested Weston Wayland (four tests, no skips). The same Fedora-built assembly
+  passed 13 managed folder-demo tests on Windows. An instrumented X11 rerun
+  passed once without skips; Mtpunittestmcp reports 95/160 lines and 68/170
+  branches in the production `GtkFolderCustomPlacesProbe`, but the report does
+  not include coverage of the test driver itself. These checks use synthetic
+  input and do not establish Windows Shell or visual parity. Failure and passing
+  native receipts are under `artifacts/native-driver-20261209`.
+
+- On 9 December, the uncommitted GTK candidate's native custom-place shutdown
+  test initially failed on Fedora 45 X11 because its expected `MoveNext`
+  sequence omitted the now-observed `Current` callback. After updating the
+  test, a Release .NET 11 build passed with zero warnings or errors; shutdown
+  during `Count`, enumerator creation, `MoveNext` and `Current` each passed on
+  isolated X11 and nested Weston Wayland (eight tests, no skips). The directly
+  constructed GTK backend reads `Current` after successful `MoveNext` and stops
+  before resolving or adding the place. The existing WPF 11 fake-COM shutdown
+  oracle continues to `AddPlace` and advances the enumerator; the fixtures exercise different
+  hosts, and the shutdown behavior remains open. An instrumented X11 `MoveNext`
+  rerun passed; Mtpunittestmcp reported 14/19 lines and 56.25% of branches in
+  production `PrepareFolderPlaces`. Receipts, including a separate incidental
+  GTK sidebar-order failure, are under
+  `artifacts/gtk-place-shutdown-20261209`.
+
+- A public ownerless `OpenFolderDialog.ShowDialog` test now starts caller
+  dispatcher shutdown inside the first custom-place `MoveNext`. On Fedora 45
+  X11 and nested Weston Wayland, the uncommitted candidate kept the observed
+  enumerator callbacks on the caller thread, read `Current`, installed the shortcut,
+  advanced and disposed the enumerator, displayed the chooser and returned
+  false after synthetic cancellation (one test per backend, no skips). An
+  instrumented X11 rerun passed; Mtpunittestmcp reported 12/19 lines and 62.5%
+  of branches in production `PrepareFolderPlaces`. The Fedora-built test
+  assembly passed 13 managed folder-demo tests on Windows. The public test does
+  not establish real WPF Shell shutdown behavior, an owned-session result,
+  physical input or visual parity. Receipts are under
+  `artifacts/public-place-shutdown-20261209`.
+
+- The public GTK test driver now waits for the requested shortcut before
+  cancelling, avoiding cancellation while preparation is still pending. The
+  custom-place shutdown case and the existing post-shutdown chooser case each
+  passed once on Fedora 45 X11 and nested Weston Wayland (four tests, no skips);
+  an instrumented X11 public-place rerun also passed. Mtpunittestmcp reported
+  12/19 lines and 62.5% of branches in production `PrepareFolderPlaces`. The
+  same Fedora-built assembly passed 13 managed folder-demo tests on Windows. An
+  opt-in genuine WPF public-dialog fixture built on Windows with zero warnings
+  or errors, and its default run correctly skipped the interactive test. The
+  desktop-control launch dry run returned a tool error, so no real WPF dialog
+  was opened or compared. Receipts are in
+  `artifacts/public-place-readiness-20261209`.
+
 - An isolated, locally patched GTK 3.24.52 experiment ordered application
   shortcut rows by their stored index. With that scratch library, the Fedora 45
   .NET 11 candidate passed three mixed-place, one seeded-bookmark, one Unicode
@@ -188,13 +551,29 @@ The bitmap component assembly test now checks the initially unloaded case in a f
   both .NET 10 and .NET 11; Fedora used Windows-built binaries. Native chooser
   and visual parity remain open. See the [benchmark evidence](../benchmarks/RPF.FolderPlaces.Benchmarks/relative-places-2026-12-08.md).
 
+- An uncommitted span-based relative-place classifier passed all 71 focused
+  tests on Windows and Fedora 45 under .NET 10 and .NET 11. Windows managed
+  benchmarks for four relative paths were faster with non-overlapping intervals
+  on both runtimes; allocation samples no longer show the classifier `Split`
+  calls. An earlier scanner candidate's focused Windows coverage report showed
+  all lines and branches in `IsSimpleNestedPlace` and
+  `HasOrdinaryTrailingComponents`; class coverage was 129/160 lines and
+  142/204 branches. CPU attribution and native chooser
+  parity remain unverified. A further path-joining allocation reduction passed
+  77 focused cases on Windows and Fedora 45 under both runtimes. A clean
+  snapshot also passed a broader selection under both runtimes: 106 passed with
+  six Unix-only skips on Windows, and all 112 passed on Fedora. The final
+  timing comparison is recorded. See
+  `benchmarks/RPF.FolderPlaces.Benchmarks/relative-places-2026-12-08.md`.
 - On 8 December, the uncommitted folder-dialog candidate's focused platform
   suite passed 359 tests and skipped 28 on Windows under each of .NET 10 and
   .NET 11. The skips require Unix filesystem or permission behavior. Fedora 45
   passed 386 and skipped one Windows UNC case under both runtimes. Performance
-  review of relative custom-place parsing remains in progress; the existing
-  source-linked benchmark fixture currently fails to compile against newer
-  working-tree tests. These results do not establish native chooser or visual parity.
+  review of relative custom-place parsing remains in progress. A test split in
+  the working tree repairs the source-linked benchmark fixture: 56 linked tests
+  and 40 production-assembly tests passed on Windows and Fedora with .NET 10.
+  Fedora used Windows-built binaries for these reruns. These results do not
+  establish native chooser or visual parity.
 - An uncommitted SDK build candidate runs the WPF event API generator as a
   managed tool even when the parent enables Native AOT. Seven focused tests
   passed on Windows and Fedora 45 under both .NET 10 and .NET 11. They check
@@ -231,11 +610,520 @@ The bitmap component assembly test now checks the initially unloaded case in a f
   Other compositor, WPF, platform and performance verification remain open; see [initial
   window-size evidence](window-initial-size.md). This does not remove the
   `Window` inventory entry or establish platform parity.
+- On 8 December, 45 package-signature and related cases passed on Windows and
+  Fedora using the uncommitted .NET 10 package-update candidate. One external
+  interoperability case returned without testing an external input. These
+  checks do not establish packed-consumer behavior or complete WPF parity.
+- A WPF 11 bitmap pixel comparison exposed a difference in Skia's standard
+  linear sampling. An uncommitted device-space coverage and explicit bilinear
+  sampling candidate matches one guided opaque bitmap row within three channel
+  values; four focused .NET 11 tests pass on Windows and Fedora 45. The shader
+  creation currently allocates per call and is not connected to rendering;
+  EventPipe sampled uniform dictionaries, shader wrappers and arrays in the
+  candidate on .NET 10 and .NET 11. Transparency, transforms, other sampling
+  modes and performance remain open.
+- WPF 11 pixels confirm that malformed dynamic guidelines on one axis disable
+  snapping on both axes. An uncommitted two-axis frame capture models this
+  atomic publication; five focused .NET 11 tests pass on Windows and Fedora 45.
+  Performance checks remain in progress, and the renderer does not yet use it.
+- An uncommitted dynamic-guideline capture helper now sorts source pairs by
+  driven position before native-style validation, preserving the order of
+  equal positions. Seventeen focused .NET 11 tests pass on Windows and Fedora 45,
+  including a warmed managed-allocation check. WPF 11 pixel checks distinguish
+  sorted out-of-order input from a malformed sorted sequence, for which WPF
+  renders without snapping.
+  Large non-NaN inputs now use a stable index-aware sort; NaN keys retain the
+  native insertion comparisons. The helper is not yet connected to rendering;
+  dynamic animation, scoped frames and full performance validation remain open.
+- On 8 December, a Windows WPF 11.0.0 pixel comparison established the
+  reflected-transform result for two orderings of coincident dynamic guideline
+  pairs. Both corresponding TUnit cases pass on Windows and Fedora 45 in the
+  uncommitted package and rendering candidate. An initial Fedora build reported
+  two MinVer warnings because its Windows worktree metadata was not a valid
+  Linux Git path. Rebuilding with Linux `GIT_DIR` and `GIT_WORK_TREE` paths to
+  the same checkout completed without warnings, and both tests passed again.
+  These cases do not resolve the other guideline failures below.
+- An uncommitted VS Code designer dependency candidate updates the main Node
+  type definitions and adds a separately pinned minimum-host compile check.
+  On Windows both compile checks passed; nine existing extension tests passed
+  with an explicitly selected candidate host. The default bundled host failed
+  its render case because its older runtime configuration uses invariant
+  globalization. Rebuilding the bundle, a fresh Fedora host build and a real VS
+  Code 1.90 host run remain open. No WPF inventory count changed.
+  A clean Fedora npm install with lifecycle scripts enabled and both compile
+  checks passed; nine extension tests passed against the candidate host and
+  VSCE generated a manifest for an existing VSIX. Actual release signing and
+  the VS Code 1.90 host remain unverified.
+  A clean Windows npm install on the checkout's NTFS filesystem also succeeded
+  with lifecycle scripts enabled; nine extension tests passed with the
+  candidate host, and VSCE generated a manifest for an existing VSIX.
+  A direct Fedora protocol smoke check of that existing portable host publish
+  returned a PNG and the expected four element types for simple XAML; malformed
+  XAML produced a diagnostic. This is not a fresh Fedora build or extension test.
+  The uncommitted relative host-path fix passes a TUnit integration test on
+  Windows and Fedora 45 under .NET 10 and .NET 11. It covers ordinary relative
+  paths, child startup, and direct-file, directory and PATH cases involving a
+  symlink followed by `..`. Fedora also rebuilt the test project with zero
+  warnings and ran both targets using a temporary Linux Node runtime. A
+  Fedora pre-fix run failed the directory case. Windows same-drive relative
+  and root-relative paths passed; discovery of an existing other-drive and
+  WSL UNC file also passed on .NET 10 and .NET 11. Child launch from those
+  paths and performance remain unverified. No WPF inventory entry was removed.
+  Two TUnit integration tests now pass on each OS and runtime, including a
+  real designer-host render through a symlink and `..`; the host was an
+  existing portable publish, not a fresh host build.
+  A source audit found Operations Dashboard is the only executable project
+  under `samples`; the other six projects are supporting libraries. The
+  dashboard links the lab and card sources, but runtime behavior and platform
+  coverage were not verified by this audit.
+- A fresh .NET 11 full graphics test run against the uncommitted package and
+  rendering candidate failed on both systems: Windows passed 1,382 cases,
+  failed six and skipped 36; Fedora passed 1,403, failed five and skipped 16.
+  Five guideline-rendering cases failed on both, and a text-decoration case
+  failed only on Windows. The candidate also includes unrelated rendering work,
+  so these results do not establish that package versions caused the failures.
+  A Windows WPF comparison also found a real underline pixel difference and
+  guided decoration shapes in the WPF drawing tree; adjusting the test's dark
+  pixel threshold alone would leave that difference unresolved.
+  An uncommitted follow-up records the observed decoration scopes and
+  guidelines; 31 focused decoration and 76 AccessText tests pass on each of
+  Windows and Fedora 45 under .NET 10. The tested Windows underline fringe
+  still differs from WPF, two other Skia area checks fail, and broader
+  regression and performance checks remain open.
+  A subsequent .NET 11 graphics run of the uncommitted candidate reported
+  Windows: 1,409 passed, eight failed, 36 skipped; Fedora: 1,429 passed,
+  seven failed, 17 skipped. Five guideline cases fail on both platforms, two
+  decoration coverage assertions need comparison with the WPF oracle, and
+  the Windows WPF pixel oracle detects an additional real fringe mismatch.
+  Warm rendering measurements also found increased allocations in this
+  candidate; optimization and verification are ongoing. No inventory entry
+  has been removed on the basis of this incomplete work. After correcting the
+  text-effect command expectations against the observed decoration scopes,
+  the .NET 11 TextBlock regression group passed all 2,544 cases on each of
+  Windows and Fedora 45 using separately built binaries; this does not
+  establish graphics-pixel parity.
+  A Windows allocation trace of the rejected frozen-guideline cache experiment
+  identified local-value snapshot allocations through the renderer's dynamic
+  guideline check. The cache remains removed; rendering allocation and WPF
+  guideline behavior still require a tested fix.
+- Current uncommitted shared custom-place and preflight tests built with zero
+  warnings on Windows and Fedora 45 under .NET 11. Four selected test classes
+  passed 92 cases on Windows with six Unix-specific skips, and all 98 cases on
+  Fedora without skips. GTK uses a separate resolver; the earlier X11 and
+  Weston chooser scenarios exercise that native path but do not establish
+  native macOS or complete Windows Shell behavior. The candidate also contains
+  separate relative-path work and remains uncommitted.
 - The 14 `DispatcherTimerParityTests` cases passed with no skips on Windows
   and Fedora 45 using source-built .NET 11 fixtures. They include the handled
   throwing-tick case used to correct the GTK dialog test; genuine WPF runtime
   comparison remains unverified. The Windows coverage run reached 93 of 111
   executable timer lines and 29 of 44 branches.
+- The source-linked .NET 10 and .NET 11 folder-dialog fixtures built without warnings on
+  Windows and Fedora 45. On Windows, 47 configuration cases and 10 result and
+  unsubscription cases passed with no skips; these use fake COM interfaces,
+  with real Shell item resolution where applicable, and do not display a
+  chooser. Fedora passed 32 configuration cases and skipped 15 Windows-only
+  cases; all 10 result cases skipped. These counts were observed on each
+  runtime. An interactive Windows chooser run was
+  not started because the required Computer Run application-launch tool
+  returned an error during its dry run. Native Windows UI and visual parity
+  remain unverified.
+- A Fedora 45 X11 native folder-dialog run exposed two stale test assumptions.
+  The callback-failure fixture relied on its throwing dispatcher timer rearming;
+  it now uses a separate one-shot failing timer and passed its focused native
+  case. The managed-path fixture expected an exception for a malformed custom
+  place, while the current candidate skips it as observed by the WPF 11
+  configuration oracle; its focused X11 case now passes for both unpaired
+  surrogate forms. After both test corrections, the full
+  `NativeOpenAndSaveOperateCorrectly` scenario passed on isolated Fedora X11
+  and nested Weston Wayland under .NET 10 and .NET 11 with source-built fixtures
+  and no skips. The .NET 10 scenario additionally exercised a caller compiled
+  against the official WPF 10.0.13 reference assemblies. The Wayland session
+  used synthetic input through an Xvfb host; Weston
+  reported unavailable drag-and-drop cursors and XKB keymap warnings. These are
+  test corrections around uncommitted code, not a claim of native Windows,
+  physical-input or full dialog parity.
+- The source-linked folder-dialog focused test project now builds on Windows
+  and Fedora 45 under .NET 10 and .NET 11 with zero warnings and errors after correcting
+  invariant formatting in test diagnostics. Seventeen managed
+  `OpenFolderDialog`, service and service-completion cases passed on each
+  system and runtime with locally built assemblies. A separate five-case Windows coverage run
+  exercised 22 of 64 executable `OpenFolderDialog` lines; it did not exercise
+  native show paths. These results do not establish native chooser or visual
+  parity, and the changes are uncommitted.
+- A fresh strict Fedora 45 `net11.0` folder-dialog Native AOT publish from the
+  uncommitted working checkout failed in native compilation: the log contains
+  440 IL3050 and 32 IL2026 analysis-error lines, and no published executable
+  was found. Generated enum registrations and XAML reflection fallbacks remain
+  among the reported paths. This default-mode result does not measure the
+  registered-only configuration or establish Windows Native AOT behavior; see
+  the [smoke record](../validation/FileDialogs/AotSmoke/README.md). A separate
+  generated-source inspection found that enum types discovered by general type
+  collection enter the main converter list without the serializer enum list's
+  dynamic-code guard. An AOT-safe registration that preserves provider
+  lifecycle and conversion behavior remains to be implemented.
+- The current uncommitted System.Xaml packaging candidate validates the restored
+  Permissions version separately for each target framework and checks that the
+  files from different restore paths agree. Its 17 focused TUnit cases passed on
+  Windows and Fedora 45 under both .NET 10 and .NET 11; Fedora used the
+  Windows-built test assemblies. Multi-target packages built on both systems
+  contained Permissions 10.0.15 DLL bytes matching the restored package for
+  both targets. Fedora's scratch checkout emitted MINVER1001 because it has no
+  Git metadata.
+  The Extensions dependency closure, full performance verification, and final
+  merge are still open; this does not establish WPF parity.
+- An uncommitted System.Xaml packaging correction uses the centrally configured
+  permissions version instead of a stale 10.0.13 path. Eight focused tests
+  passed on Windows and Fedora 45 under each of .NET 10 and .NET 11; Fedora ran the Windows-built test
+  assembly against the same source. The restored Permissions 10.0.15 package
+  declares an Extensions 10.0.15 minimum, but the owned Extensions input is
+  pinned to 10.0.13. Packed-consumer compatibility and the ownership migration
+  remain open. A fresh external package consumer resolves the XAML permission
+  forwarder and exercises the Extensions access-level factory on Windows and
+  Fedora under both runtimes, using Windows-built packages and binaries; it
+  does not establish the full dependency closure or exercise all permission APIs.
+- A later uncommitted package correction rejects a version override when it
+  disagrees with the restored Permissions path. Before the correction, a
+  Windows `--no-restore` pack restored at 10.0.15 silently packaged 10.0.13.
+  Afterward, matching native packs succeeded and the stale override failed with
+  `RPF0010` on Windows and Fedora. Ten focused tests passed under .NET 10 and
+  .NET 11 on each system, including a restored fallback-cache path; Fedora used the
+  Windows-built test assembly. Fresh native packs on both systems contain the
+  10.0.15 permissions bytes, reject the stale override and pass a narrow
+  external consumer test. A normal multi-target pack also succeeded on each
+  system with both net10.0 and net11.0 outputs; Fedora reported a MINVER1001
+  warning from the mounted worktree. Full package closure remains unverified.
+- A subsequent review found that the uncommitted version guard rejected NuGet's
+  equivalent version spellings such as `10.0.15.0`. The candidate now uses
+  NuGet normalization; thirteen focused cases passed under .NET 10 and .NET 11
+  on Windows and Fedora 45, with Fedora running Windows-built test assemblies.
+  The direct target probe also passed on Fedora, and native multi-target packs
+  succeeded on both systems after the normalization change. Four additional
+  tests exercise outer-build selection and stale-version rejection in both
+  framework orders using isolated simulated NuGet-generated properties. All
+  seventeen focused tests passed on Windows and Fedora under both runtimes;
+  Fedora used Windows-built test assemblies. These fixtures do not run a real
+  restore. Isolated Windows SDK 10.0.204 and 10.0.404 probes also exercised the
+  normalization task, but did not build a complete package.
+- A previous candidate skipped its inline normalization task when the restored
+  and configured versions already matched. The seventeen focused tests passed
+  on Windows and Fedora under both runtimes (Fedora used Windows-built test
+  assemblies), and native multi-target packs succeeded on both systems again.
+  Isolated target timings, sampled GC traces and their limitations are recorded in
+  the validation checkout's `benchmarks/RPF.BuildCache.Benchmarks/README.md`;
+  full-pack timing, CPU profiling and allocation attribution remain open. The
+  current candidate described above always invokes the normalization task, so
+  those timing results do not measure its present implementation.
+  The separate version-11 public-dependency candidate's real-pack test now
+  bounds its child process and cleans up on cancellation. Its successful-pack
+  path and two interruption cases passed on Windows and Fedora 45 under
+  .NET 10 and .NET 11; Fedora ran the Windows-built test assemblies. The
+  interruption cases assert that the launched process exited, but do not
+  independently inspect every descendant process.
+  A fresh isolated Windows net11 build of the version-11 candidate with
+  `RPFPermissionsVersion=10.0.15` succeeded, but its `XamlLoadPermission`
+  forwarder names Permissions 10.0.0.0 instead of WPF 11's 11.0.0.0. In a
+  separate `--no-restore --no-build` pack with that override, the previously
+  restored 11.0.0 dependency remained in the nuspec. Both the requested version
+  and actual restored/build inputs therefore need validation before the
+  candidate can be merged. An uncommitted compile-time guard now checks the
+  configured package version and the resolved signed Permissions assembly
+  identity for System.Xaml and WindowsBase. Focused net11 Windows builds of
+  both projects passed; System.Xaml also built on Fedora. A stale Permissions
+  10 restore was rejected on both systems when building with `--no-restore`.
+  Two TUnit cases each restore Permissions 10 and check rejection of both the
+  old version setting and a stale restore with the 11.0.0 setting. They passed
+  for net10 and net11 target builds on Windows and Fedora using a Windows-built
+  net10 and net11 test assemblies. A Windows single-framework `--no-build --no-restore`
+  pack using the previously built version-10 forwarder and stale restore still
+  succeeded and declared Permissions 10.0.15, even when the configured version
+  was 11.0.0: the compile-time guard did not run on that path. A later
+  uncommitted package-time check invokes the reference check for each target;
+  the same stale-input pack then failed with RPF0010 on Windows; the ordinary
+  real-pack test passed on Windows and Fedora. After restoring 11.0.0 correctly
+  without rebuilding, however, that pack succeeded with the previously built
+  version-10 forwarder. Hash comparison confirmed the stale System.Xaml DLL
+  was in the resulting package. A subsequent uncommitted package-time task
+  inspects the actual per-framework DLL selected by NuGet and rejects incorrect
+  permission forwarders in System.Xaml and WindowsBase. Seven focused TUnit
+  cases passed on Windows and Fedora using a Windows-built net11 test host,
+  including no-build packs of isolated stale System.Xaml outputs for both net10
+  and net11; no package was produced in those negative cases. Normal
+  WindowsBase packages also built on both systems. The first simultaneous
+  cross-OS run failed on the shared build-task lock and a Windows temporary-file
+  lock; the successful reruns used sequential operating-system runs and disabled
+  MSBuild node reuse for the fixture. Four stale-output pack regressions for
+  both owners and both target frameworks passed on Windows and Fedora using
+  Windows-built net10 and net11 test hosts. Alternate pack inputs, macOS and
+  performance evidence remain open. Three direct task tests passed on Windows for the current two
+  assemblies and missing or malformed metadata. Mtpunittestmcp reports 35/37
+  lines and 25/34 branches for the task in that run; it does not cover the
+  subprocess pack execution. A Fedora run using Windows-built task-test
+  dependencies failed with BadImageFormatException; all three cases passed
+  after rebuilding the test host natively on Fedora.
+- A subsequent review reproduced a package bypass: a custom `None` item added
+  an older System.Xaml DLL under a Windows runtime asset path despite the valid
+  generic output. A further uncommitted candidate checks explicit `lib`, `ref`
+  and `runtimes` assets as well as build outputs. Two focused TUnit cases using
+  renamed stale inputs passed on Windows and Fedora with a Windows-built net11
+  test host, covering System.Xaml and WindowsBase. A separate valid custom
+  runtime asset packed on Windows, and the ordinary System.Xaml package test
+  passed on Fedora. Six direct task tests passed on Windows and Fedora with a
+  native Fedora test build;
+  Mtpunittestmcp reported 18/22 lines and 19/26 branches for the explicit-asset
+  checker. Custom nuspec inputs, wider package paths, uncovered branches,
+  performance remain under investigation.
+  A fresh net11 consumer referencing both this candidate and official
+  Permissions 10.0.15 failed with `RPF0011` on Windows and Fedora because the
+  transitive official Extensions assets compete with RPF's owner. A Windows
+  net10 probe with explicit Extensions asset exclusion built and published, but
+  the restored graph still contained two Permissions providers. With official
+  Permissions 11.0.0 that probe selected the newer Permissions assembly while
+  retaining RPF's Extensions 10.0.15 owner; its compatibility is unverified.
+  This is not a general fix for the duplicate dependency graph.
+  System.Windows.Extensions references System.Drawing.Common, but an affected
+  consumer path has not yet been established. The Permissions pack check
+  verifies the restored path and version, not the input file hash.
+- A metadata comparison of the WPF 11 reference and an earlier uncommitted net11
+  candidate's `System.Xaml.dll` found different forwarding assembly versions:
+  WPF forwards `XamlAccessLevel` to Extensions 11.0.0.0 and
+  `XamlLoadPermission` to Permissions 11.0.0.0; the candidate forwards both to
+  10.0.0.0. The member inventory's zero differences does not capture this
+  identity mismatch. Updating the owner and Permissions to version 11 requires
+  a coordinated package and platform validation; it has not been completed.
+  Bounded comparisons of the original Extensions 10.0.15 net10 Windows asset
+  against the corresponding 11.0.0 net10 and net11 Windows assets passed
+  three TUnit checks each on Windows and Fedora under their respective runtime:
+  input hashes, the seven Drawing forwarder names and destination versions,
+  and access-level factory/property/argument replay. Fedora used the
+  Windows-built test assemblies. This does not cover all Extensions behavior,
+  the package graph, Permissions 11 behavior or macOS.
+- A further uncommitted version 11 candidate selects distinct net10 and net11
+  Extensions and Permissions assets. A Windows dual-target System.Xaml pack
+  succeeded; its four dependency DLL hashes match their selected upstream
+  assets. Metadata for its net11 System.Xaml forwarders now names the same
+  11.0.0.0 destination versions as WPF 11 for `XamlAccessLevel` and
+  `XamlLoadPermission`. Eight WindowsBase media and web-permission forwards
+  also name the same version 11 Permissions destination as WPF in a Windows
+  metadata comparison. The 17 Permissions and six Extensions package-item
+  tests passed on Windows and Fedora under each runtime, with Fedora using
+  Windows-built test assemblies. Three runtime owner tests and five forwarder
+  tests, including a new direct metadata identity check, passed under each
+  runtime on both systems. Four net11 owner-guard cases passed on Windows and
+  on Fedora after a native test build; the initial Windows-built guard test
+  could not load a platform-specific dependency on Fedora. Native Fedora
+  dual-target packaging succeeded with matching hashes and the licence. A
+  fresh native packed consumer passed one forwarder/hash/access-factory test
+  per framework on each system. A separate consumer adding official
+  Permissions 11.0.0 still fails with `RPF0011` on both systems. Full package
+  closure, other behavior, performance profiling and release readiness remain
+  open.
+- A new uncommitted `MissingApiInventory --forwarders` check compares declared
+  destination identities directly from assembly metadata. The old version-10
+  System.Xaml candidate reports two differences against WPF 11; the version-11
+  candidate reports none. The earlier WindowsBase candidate reports 31
+  mismatches: each names System.Xaml 10.0.0.0 where WPF 11 names 11.0.0.0.
+  These are identity differences, not additional missing members. A later
+  uncommitted shared-identity candidate sets version 11.0.0.0. Fresh Windows
+  net11 builds report zero forwarding identity differences for WindowsBase
+  (64 reference forwards), System.Xaml (3), PresentationCore (3), and
+  PresentationFramework (6). These checks cover declared forward destinations,
+  not the assemblies' full APIs or behavior.
+  Nineteen compatibility-host tests, including the existing precompiled WPF
+  fixture, passed under .NET 10 and .NET 11 on Windows and Fedora; Fedora ran
+  Windows-built test binaries. This cross-cutting migration still needs broader
+  package, platform and application testing. A native Fedora net11 WindowsBase
+  build also reports zero differences for its 64 forwards, with three
+  MINVER1001 warnings because its mounted worktree is not recognized by Git.
+  Three focused checker tests, including nested forwarding, passed
+  on Windows and Fedora under each runtime; Fedora used Windows-built test
+  binaries. The member counts above have not been changed by these checks.
+- WPF 11 declares version 4.0.0.0 in the `InputScope` and `InputScopeName`
+  converter attributes. The declarations and snapshots now match that metadata.
+  With main's version-10 assembly identity, nine focused
+  tests, including converter resolution, passed on Windows and Fedora 45 under
+  both .NET 10 and .NET 11; Fedora used Windows-built binaries. Performance and
+  macOS verification remain open.
+- The official Extensions 11 package's generic net11 asset was tested alone on
+  Fedora: a TUnit call to `XamlAccessLevel.AssemblyAccessTo` threw
+  `PlatformNotSupportedException` (and the build reported CA1416). The reviewed
+  Windows implementation used by the candidate passed the bounded access-level
+  replay there. Diagnostic-only package experiments showed that adding a
+  public Permissions dependency removes the duplicate Permissions payload but
+  introduces the same Extensions conflict, while SDK package preference alone
+  still leaves an official Windows runtime asset in RID-less publish manifests.
+  These experiments did not produce an accepted coexistence fix. Repeated
+  Windows target-only benchmarks and sampled GC traces are recorded in the
+  validation checkout's `benchmarks/RPF.BuildCache.Benchmarks/README.md`;
+  they do not measure a complete pack or establish CPU attribution.
+- A scratch-only coexistence prototype uses a public Permissions dependency,
+  validates the reviewed Extensions inputs and publish paths, and selects the
+  RPF runtime asset. With the prototype guard enabled, a narrow direct
+  Permissions consumer published and passed one forwarder/hash/factory test
+  on Windows and Fedora for net10 and net11; win-x64 and linux-x64 publishes
+  also passed for both frameworks on their matching systems. Eight publish-guard negative
+  and positive cases passed on each system. A separate compatibility-owner
+  prototype passed eight focused tests per system, including altered, missing
+  and unreviewed runtime-target cases. These are isolated prototypes, not
+  integrated production changes; additional version, RID, compatibility-host,
+  Native AOT, package-graph and performance validation remains necessary.
+- A later scratch-only package carries version-11 System.Xaml binaries and
+  scopes the SDK conflict preference to System.Windows.Extensions. Its direct
+  Permissions 11 consumer passed one forwarder/hash/factory test for net10
+  and net11 on Windows and native Fedora, both RID-less and with win-x64 or linux-x64 on the matching system. A Windows net11 collision probe
+  confirmed an explicit consumer preference selected a separate System.Xaml
+  provider while the Extensions test passed. This is not an integrated fix:
+  compatibility-host replay of older callers, additional runtime identifiers,
+  negative graph cases, Native AOT and performance validation remain open.
+- A genuine caller compiled against Extensions 10.0.15 was replayed against
+  the candidate version-11 owner. On Windows and Fedora, a normal load context
+  ran its XamlAccessLevel factory but the current compatibility policy rejected
+  the older requested identity. An isolated policy prototype accepted the
+  caller and rejected version 12 and a different public key; three focused
+  TUnit cases passed on each system (Fedora used Windows-built test binaries).
+  The correction is not integrated; older target-framework owner identities,
+  other caller shapes and the full host/package closure still need validation.
+- The uncommitted version-11 validation candidate now permits an older requested
+  Extensions version when the reviewed owner identity, key, dependencies and
+  bytes pass the existing checks. A precompiled version-10 caller failed before
+  this change and passed through the public compatibility host afterward.
+  Three focused TUnit cases per runtime passed on Windows and Fedora, including
+  rejection of a newer version and a different key; Fedora used Windows-built
+  binaries. Full package-closure, host compatibility and required performance
+  profiling remain open; no API inventory counts have been reduced.
+- After adding a fixture metadata assertion, the full compatibility-host test
+  assembly passed 23/23 cases without skips on Windows and Fedora under net10
+  and net11. The tests include the older caller and identity rejection cases;
+  Fedora executed Windows-built binaries. Performance profiles and broader
+  package and application validation are still outstanding.
+- Fedora-native isolated builds and runs also passed all 23 compatibility-host
+  tests without skips under net10 and net11. Each native build emitted six
+  MINVER1001 warnings: the Windows worktree metadata uses a path that MinVer
+  cannot resolve in WSL, so its version fell back to 0.0.0-preview.0. Fedora
+  Git can resolve the checkout with translated GIT_DIR and GIT_WORK_TREE;
+  the build warning itself remains unresolved.
+- Fedora MinVer was checked with `GIT_DIR` set to the translated worktree Git
+  directory and `GIT_WORK_TREE` to the mounted checkout. The actual MSBuild
+  MinVer target then completed without MINVER1001 and calculated
+  `0.1.0-preview.0.4816`, matching Windows for this checkout. Its Git status
+  scan took substantially longer on the mounted checkout. This is a scoped
+  invocation workaround; the checkout metadata and normal builds are unchanged.
+- In the isolated coexistence prototype, the public compatibility-host entry
+  point ran a packaged Permissions 11 consumer that invokes the precompiled
+  Extensions 10 caller. Four focused cases passed on Windows and Fedora with
+  net10 and net11, for RID-less and matching win-x64/linux-x64 publishes.
+  Fedora published natively but ran Windows-built host-test binaries. The
+  runtime-owner and scoped SDK conflict changes are still prototypes; full
+  package graph, AOT and required performance evidence remain open.
+- The uncommitted compatibility-host candidate now validates and accepts the
+  reviewed Windows Extensions runtime target while rejecting changed bytes,
+  missing assets, incorrect RID, asset kind, package path or version, and a
+  competing generic runtime owner. The approved case failed before the change.
+  The full 31-case host suite passed without skips on Windows and native Fedora
+  for net10 and net11; Fedora builds each emitted two MINVER1001 warnings from
+  the mounted worktree. Targeted net11 coverage measured 63/69 policy lines
+  and 61/74 branches; it does not establish full package or behavior coverage.
+  The scoped package conflict fix, Native AOT and performance evidence remain
+  unintegrated or incomplete.
+- A Windows BenchmarkDotNet comparison of the public host using a source
+  reference closure measured net10 baseline 13.21 ± 0.989 ms and candidate
+  14.60 ± 1.253 ms, and net11 13.59 ± 0.592 ms and 13.57 ± 1.153 ms.
+  Intervals overlap; fresh noncollectible contexts and distribution variation
+  limit interpretation. Separate allocation traces and CPU snapshots were
+  captured, but alternate-asset cost and CPU self/inclusive analysis remain
+  open. Evidence is in the validation checkout's
+  `benchmarks/RPF.BuildCache.Benchmarks/compatibility-host-2026-12-07.md`.
+- The uncommitted build-owner guard now contains the tested coexistence checks
+  for the reviewed official Extensions 11 inputs, while retaining the RPF
+  runtime owner requirement and rejecting unreviewed publish and dependency
+  assets. A source-linked TUnit harness passed 21 cases on Windows and a
+  Fedora-native build, including forged versions, paths, bytes and dependency
+  graphs. The test harness is currently outside the repository. Scoped SDK
+  conflict resolution and the public Permissions dependency are not integrated;
+  persistent regression tests, pack validation and performance remain open.
+- Fourteen permanent TUnit cases now cover coexistence in restored asset,
+  dependency and publish graphs, including altered bytes, unknown versions,
+  incorrect RIDs, missing owners and a forged publish origin. All passed on
+  Windows and Fedora-native net11. The Fedora build emitted two MINVER1001
+  mounted-worktree warnings. Targeted Windows coverage was 108/125 guard
+  lines and 99/146 branches; remaining branches and other framework cases are
+  not established by this result. Package conflict resolution and performance
+  validation remain open.
+- The uncommitted WPF 11 package candidate now declares
+  System.Security.Permissions 11 as a public dependency instead of embedding
+  its DLL, and applies Extensions conflict resolution only to the two reviewed
+  package IDs. A real packed candidate passed one forwarder/hash/factory
+  consumer test on Windows and Fedora for net10 and net11, with and without
+  matching OS runtime identifiers. A transitive-only net11 consumer passed on
+  both systems; a Windows collision probe preserved an unrelated System.Xaml
+  package preference. The permanent package-manifest test passed on Windows
+  and Fedora under both runtimes, with Fedora running Windows-built test IL
+  and building the package natively. The package inspector compiles with the
+  changed ownership rule but a full release-feed inspection, Native AOT,
+  broader package graphs and performance evidence remain open.
+- After integrating the public Permissions dependency, a fresh source-reference
+  build exposed a regression: net11 compatibility-host tests fail on Windows
+  and native Fedora because the output selects the official generic
+  Extensions assembly and lists it as a competing runtime provider. On
+  Windows the full suite had 29 passes and 3 failures; Fedora's focused legacy
+  cases had 3 passes and 2 failures. An isolated Windows source-project probe
+  with an explicit reviewed runtime reference produced the expected hash and
+  passed its factory check, but no general source-project fix is integrated.
+  Earlier passing source-host results predate the dependency integration.
+- The uncommitted candidate addresses the source-reference regression by
+  limiting the exact Permissions central pin to its two direct project owners.
+  With transitive pinning still enabled for other packages, Windows and
+  Fedora-native builds select the reviewed Extensions hashes and pass all 32
+  compatibility-host tests on net10 and net11. The two central-version tests
+  passed on both systems; Fedora native builds had MINVER1001 worktree warnings.
+  A freshly repacked candidate also passed focused direct and transitive net11
+  consumers on each system. Broader central-package graphs, release-feed
+  inspection, Native AOT and required performance evidence remain open.
+- Build-target benchmarks on Windows found overlapping baseline and candidate
+  timing intervals for direct and transitive net10/net11 consumer graphs. The
+  guard now avoids a duplicate hash of accepted assets; separate before/after
+  timings also overlap and sampled allocations do not establish a reduction.
+  Fourteen guard tests passed on Windows and Fedora-native net11, and a freshly
+  packed candidate passed one focused consumer test per runtime and system.
+  CPU snapshots were captured but not analyzed; full builds, larger graphs and
+  Fedora performance remain open. Details are in the validation checkout's
+  `benchmarks/RPF.BuildCache.Benchmarks/extensions-conflict-2026-12-07.md`.
+- The proposed Extensions 10.0.15 servicing input passed a bounded comparison
+  against 10.0.13: seven Drawing forwarders and XamlAccessLevel factory replay
+  passed on Windows and Fedora under .NET 10 and .NET 11. Fedora ran the
+  Windows-built audit. Broader owner, package and behavior checks remain open;
+  the production owner is still 10.0.13.
+- An uncommitted 10.0.15 owner candidate updates the package input, provenance
+  and integrity checks together. Its Windows .NET 11 ownership tests pass, and
+  four build-guard cases accept the approved bytes and reject modified bytes for
+  both target-framework labels on Windows and Fedora .NET 11. Fedora used a
+  native build, with five MINVER1001 warnings from the mounted worktree. A stale,
+  locked MSBuild task DLL required an isolated task build for the guard checks;
+  full candidate package and platform verification remain open.
+- An uncommitted MSBuild candidate uses source-keyed task outputs, verifies
+  source hashes, serializes cache preparation, and packs the selected task.
+  Twenty-two focused layout, changed-source, forced-collision, concurrent-build,
+  damaged-cache, disappearing-file, preserved-timestamp, `--no-build` and interrupted-publication checks passed on Windows and
+  Fedora 45 with .NET 11. Fedora used a native test build. Windows and Fedora
+  packages from the earlier cache candidate held their selected tasks' exact
+  SHA-256 and each passed a narrow native consumer test. The newer cache
+  candidate's Windows package also matches its selected task. Broader
+  concurrency, package scenarios and
+  promotion remain open. Warm task-preparation timing intervals overlapped on
+  .NET 10; a repeated .NET 11 run overlapped for artifacts but not legacy.
+  Sampled allocation traces include startup and do not isolate the difference;
+  CPU-time snapshots were captured but their call trees have not been analyzed.
+  Timings predate the key-isolated intermediate build correction.
+  These checks do not establish
+  full package or WPF feature parity.
+- The designer host's invariant-globalization setting prevents ordinary text
+  previews from initializing their `en-US` culture. An uncommitted candidate
+  uses normal globalization and passes nine extension tests on Windows and a
+  Fedora-native host. Repeated Windows .NET 10/11 protocol timing intervals
+  overlap against a baseline that requires an environment workaround; the
+  unchanged default fails, and parent-traversal changes were not independently
+  measured. Allocation traces show substantial existing compiler and metadata
+  allocations. CPU-only profiling, AOT and macOS verification remain open.
 - The VS Code extension's `minimatch` development dependency is locked to
   11.0.10 and its override requires at least that version. Clean npm installs
   and audits on Windows and Fedora 45 report zero vulnerabilities. GitHub's
@@ -256,6 +1144,61 @@ The bitmap component assembly test now checks the initially unloaded case in a f
   12 focused X/Y, transformed and retained-drawing tests on Windows and Fedora.
   A separate nearest-guideline selection and rounding helper passed 17 focused cases on
   each system, but full geometry integration is not complete.
+- WPF 11 sorts public static guideline arrays before native validation; a NaN
+  disables the collection in a sampled native render. An uncommitted static-axis
+  capture helper now sorts into caller-owned buffers, reverses negative-scale
+  device order and detects NaN. Its two-axis operation reports no captured guides
+  when either axis is malformed or the push transform is rotated. The expanded
+  coordinate suite passed 30 cases on Windows and Fedora 45, including a warmed
+  allocation check. A Windows .NET 10/11 microbenchmark compares axis preparation
+  with reusable buffers, excluding their setup; it does not measure rendering.
+  This helper is not wired into rendering; dynamic animation, frame ownership
+  and integration remain open.
+- A separate uncommitted line/cubic device-path helper maps individual start,
+  endpoint and control points and preserves contour closure. WPF 11 rendered a
+  sampled quadratic identically to its cubic elevation; the candidate now
+  converts original quadratic doubles before snapping. Focused tests include
+  rotated and singular child transforms. Raw
+  quadratic and conic verbs are still rejected by the iterator path; arc
+  conversion, rendering, stroke widening and brush sampling remain unconnected.
+  WPF's source also applies geometry and device transforms in separate stages.
+  The candidate line, cubic and quadratic helpers now have two-stage overloads;
+  all nine focused path tests pass on Windows and Fedora 45. An unconnected
+  retained filled-figure traversal supports those segment families and their
+  poly variants and arcs using RPF's existing float-based converter; eleven
+  further focused tests and three existing converter regression cases pass on
+  both systems. WPF 11 rendering comparisons for arcs, stroke gaps, brush
+  mapping, performance checks and renderer integration remain open. A native WPF 11
+  quadratic probe with a geometry
+  translation of 16,777,216 and an opposite drawing translation differed from
+  the untransformed rendering at 37 pixels (maximum channel difference 171);
+  smaller sampled translations produced no pixel differences. Manually
+  elevating the quadratic and applying those two float transform stages before
+  handing the resulting cubic to WPF produced identical pixels to WPF's own
+  staged quadratic for all four translations. This compares geometry within
+  WPF and is not a complete transform characterization. A separate direct
+  Skia rendering of the candidate helper on Windows and Fedora produced the
+  same measurements on both systems. For the largest translation its image
+  differed from WPF at 35 pixels (single-channel absolute difference sum 534,
+  maximum 47), compared with 39 pixels (sum 940, maximum 144) when the
+  transforms were precomposed. This is not an integrated RPF rendering test,
+  and the remaining pixel differences have not been explained.
+- A native WPF 11 comparison found that `PushGuidelineSet(null)` accepts the
+  null value and preserves an outer guideline scope. The uncommitted RPF
+  candidate now accepts it; one .NET 11 rendering test passes on both Windows
+  and Fedora 45 after rebuilding the candidate's cached Skia dependency.
+  Native WPF 11 also confirms that empty and X-only nested sets replace outer
+  Y guidelines, and popping restores them. In the uncommitted RPF candidate,
+  two replacement tests fail and the restoration test passes on both systems.
+  A separate WPF 11 probe accepts null X and Y collections; the candidate now
+  renders all three null-property combinations and preserves a populated opposite
+  axis; six focused tests pass on Windows and Fedora 45. A native WPF 11 probe
+  also rejects a mutable guideline set owned by another thread and accepts a
+  frozen one. The candidate now matches both outcomes, with two focused tests
+  passing on each system. Windows .NET 10/11 recording timings vary with run
+  order, and GC traces show existing drawing allocations. Timings of the earlier
+  non-null rendering check have overlapping intervals, while GC traces show
+  existing guideline rendering allocations. The full scope implementation remains open.
 - WPF maps individual geometry points to their nearest guideline, preserves the
   order of coincident guidelines, and snaps widened stroke outlines. Three
   Windows pixel tests for intermediate and coincident guidelines still fail with
@@ -263,6 +1206,40 @@ The bitmap component assembly test now checks the initially unloaded case in a f
   failing. Rotation, nested scopes, brush and bitmap sampling, other DPI values,
   visual parity and macOS remain unverified; no inventory totals have been reduced.
   See [guideline prerequisites](drawing-guideline-prerequisites.md).
+- With the isolated candidate and updated NuGet package cohort, the Windows
+  .NET 11 Skia suite passed 1,346, failed the same three guideline cases and one
+  text-decoration case, and skipped 36. Fedora 45 passed 1,367, failed the
+  same three guideline cases, and skipped 16. These package updates are uncommitted;
+  this run does not establish cross-platform or visual parity.
+- In the isolated package candidate, analyzer fixes in presentation tests allow
+  the Windows .NET 11 presentation test project to build without warnings.
+  Focused arc conversion, window placement and panning tests pass; the folder
+  expansion tests pass with five Unix-specific cases skipped on Windows. Fedora
+  45 builds with mounted-worktree MinVer warnings and passes all 24 selected
+  arc, folder-expansion, panning and placement cases. The Fedora full
+  presentation suite completed with 20,009 passed, 18 failed and 127 skipped;
+  Windows completed with 19,983 passed, 19 failed and 152 skipped. Both runs
+  reported unobserved task exceptions that still need review. These full runs
+  used an older validation checkout whose border test helper did not include a
+  later main-branch correction, so the failure counts are historical and must
+  not be treated as the current failure count. These focused results do not
+  establish full-suite parity.
+- Find-toolbar tests now capture and assert search-completion messages via the
+  existing test hook rather than leaving native modal dialogs open. The ten
+  focused cases pass on Windows and Fedora; the full-suite runs used the
+  earlier test binaries and do not include this fix.
+- The uncommitted package candidate also aligns the System.Xaml permissions
+  assembly packaged for each framework with the centrally configured input.
+  Seven SDK packaging-input checks pass on Windows and Fedora 45. A Windows
+  two-framework package contains the configured 10.0.15 DLL in both library
+  folders, verified by SHA-256. The separate WPF assembly-ownership migration
+  and macOS verification remain open.
+- A Windows .NET 10/11 comparison of the old and updated graphics package
+  candidates exercised rendering, bitmap loading and text shaping. Its timings
+  were noisy and do not establish a performance change; a reverse-order repeat
+  reversed the .NET 11 guideline result. Separate traces show existing rendering
+  and text allocations. Further controlled measurements and allocation work
+  remain before the package update can be accepted.
 
 ## Work status of the remaining entries
 
@@ -291,9 +1268,19 @@ The Cocoa dialog's process-wide folder-history cache retains idle states for suc
 
 Persistent TUnit regression cases now exercise 512 clients against the actual managed history and store classes, including successful writes followed by an outage, failed writes and externally observed folders followed by an outage. The cache remains unbounded; these cases protect recovery behavior while a safe reclamation design is developed.
 
+The current recovery contract requires retaining each client's last accepted or
+observed value even if storage becomes completely unavailable. A fixed-size
+in-memory cache cannot preserve that behavior for an unlimited number of
+distinct clients without another available store; evicting entries would break
+the existing outage tests. Separating idle values from active synchronization
+state may reduce per-client overhead, but does not bound retained values. Any
+such change still needs deterministic overlapping-operation tests and measured
+allocation and timing evidence. This is an RPF recovery constraint, not a
+verified WPF requirement.
+
 On 7 December 2026, a strict Fedora 45 `net11.0` Native AOT publish of the working checkout based on `4fcf1f5d0`, using SDK 11.0.100 and ILCompiler 11.0.0, failed during native analysis. Its retained log contains 440 `IL3050` and 32 `IL2026` error lines, including generated enum registration and XAML reflection paths. No chooser executable was produced. The build reused managed artifacts and included unrelated working-tree changes; the counts are not a controlled comparison with earlier snapshots.
 
-The Cocoa folder-name state rejects an existing regular file supplied as an initial or edited entry, including quoted names, while accepting an existing directory control. Four deterministic state tests passed on Windows and Fedora 45. Windows WPF 11 Shell checks separately rejected an initial existing regular file with an invalid-folder warning and no FolderOk callback for both ValidateNames settings; existing-directory controls were accepted with one callback. On Fedora 45 X11 and headless Weston Wayland, the real GTK chooser also showed a validation message without a callback for initial existing files and accepted directory controls with one callback for both settings. GTK input was driven programmatically; native Cocoa, edited WPF names, physical input and visual parity remain unverified for this case, and broader ValidateNames behavior remains open.
+The Cocoa folder-name state rejects an existing regular file supplied as an initial or edited entry, including quoted names, while accepting an existing directory control. Four deterministic state tests passed on Windows and Fedora 45. Windows WPF 11 rejected initial and edited existing files with an invalid-folder warning and no FolderOk callback for both ValidateNames settings; the RPF Shell check covered edited files. Existing-directory controls were accepted with one callback. On Fedora 45 X11 and nested Weston Wayland, the real GTK chooser also showed a validation message without a callback for initial and edited existing files and accepted directory controls with one callback for both settings. Input was injected or programmatic; native Cocoa, physical input and visual parity remain unverified for this case, and broader ValidateNames behavior remains open.
 
 Managed .NET 11 tests now cover an enum converter provider installed before RPF registration and an instance provider installed afterward. Both providers receive typed registration and their converters remain visible on Windows and Fedora 45. This does not establish strict Native AOT enum support; the folder-dialog publish still fails analysis.
 
@@ -301,7 +1288,7 @@ GTK custom-place display order remains open: the public shortcut list preserves 
 
 ### Open code work (34 entries)
 
-- `Microsoft.Win32.OpenFolderDialog` (15): strict AOT publish fails; GTK setters sync; ValidateNames, recent history, nav tree, Wayland parenting w/o xdg-foreign
+- `Microsoft.Win32.OpenFolderDialog` (15): strict AOT publish fails; GTK setters sync; GTK Return on a typed child folder has an uncommitted X11 and nested Wayland navigation candidate, with other input forms and physical input unverified; public custom-place processing during dispatcher shutdown has one WPF comparison but other shutdown and owner cases remain; ValidateNames, recent history, nav tree, Wayland parenting w/o xdg-foreign
 - `System.Windows.Window`: Windows initial outer sizing has bounded native coverage; Wayland compositor sizing, non-normal states, DPI changes, other constraints, native macOS behavior, DWM backdrop and system menu remain open. See [initial window-size evidence](window-initial-size.md).
 - `System.Windows.ColorConvertedBitmapExtension` (1): Still open: strict Native AOT (TLS configs unverified)
 - `System.Windows.DragDrop` (3): Not implemented and not verifiable: Color/BinaryFormatter payloads, JSON data read as `object` without a resolver, media other than global memory in `SetData`. The WPF 11 source available for comparison only forwards its NRBF serialization to System.Private.Windows.Core (no Color entry at the WPF level; BinaryFormatter only through an unsupported opt-in package and two switches) and the Core code of IComDataObject.SetData was not available, so whether WPF 11 supports these three cases cannot be decided from source; see docs/clipboard-formats.md
@@ -477,9 +1464,58 @@ not start enumeration. Focused source-linked cancellation tests passed on Window
 and Fedora 45; the Fedora Native AOT fixture also passed. Native chooser timing,
 visual parity, and macOS remain unverified.
 
+A bounded review of the installed WPF 11.0.0 GA reference metadata found the
+declared public and protected `OpenFolderDialog` signatures and exposed base-class
+signatures represented in the current RPF source. This is not a complete binary
+metadata comparison or behavioral parity result; the entry remains open.
+
+For an unpaired-surrogate custom-place path followed by a valid directory, a
+Windows WPF 11 configuration oracle skips the unresolved place and configures
+the valid one. The GTK folder-place probe and the shared platform folder preflight
+now skip names that cannot be encoded as Unix UTF-8 while retaining unrelated
+resolver and filesystem failures. Focused managed tests pass on Fedora and
+Windows; native chooser and macOS behavior remain unverified. See [the
+custom-place evidence](../validation/FileDialogs/MixedCustomPlaces.md).
+
+The tested Windows Shell resolves a bare custom-place name from the desktop,
+even when the working directory contains an identically named folder. GTK and
+the shared platform resolver now handle this bounded case and the tested dot
+prefixes; managed GTK probes passed on Fedora and Windows, and shared resolver
+tests passed on Fedora and Windows, with Unix-only skips on Windows. Native GTK,
+macOS panel and broader Shell path syntax remain unverified. See the same
+evidence for the test and coverage limits, including a test-output sharing issue.
+The separately tested two-component `parent\child` and `parent/child` Shell
+forms now have bounded GTK and shared-resolver handling, with focused managed
+tests passing on Windows and Fedora. Other relative forms and the native panels
+remain open; the [custom-place evidence](../validation/FileDialogs/MixedCustomPlaces.md)
+records the limits.
+The bounded handling also covers the tested deeper ordinary paths and embedded
+parent components. Focused managed tests passed on Windows and Fedora, but the
+native panels and remaining Shell grammar are still unverified.
+The tested mixed and repeated separators and embedded dot components now have
+bounded handling as well. The WPF and RPF Windows configuration oracles passed
+19 isolated cases each; shared resolver tests passed on Fedora and Windows with
+Unix-only skips. Native panels and other path spellings remain unverified.
+The tested one- and two-component trailing-separator forms also have bounded
+GTK and shared-resolver handling. WPF 11 and RPF Windows fake-COM configuration
+oracles each passed eight cases, and focused managed tests passed on Fedora and
+Windows with Unix-only skips. Native panels and other trailing syntax remain open.
+The trailing classifier now also handles deeper paths and the tested mixed and
+repeated endings. WPF 11 and RPF Windows fake-COM oracles each passed 20 tests
+covering 40 configurations; focused managed tests passed on Fedora and Windows
+with Unix-only skips. Native panel and broader path-grammar parity remain open.
+Leading-parent custom places now fail before filesystem resolution for the
+tested forms, as observed in 25 paired WPF 11 and RPF Windows fake-COM cases.
+Focused shared and GTK managed tests passed on Fedora and Windows with Unix-only
+skips; native panels and visual parity remain unverified.
+
 A [WPF 11 Windows oracle](../validation/COHORTS.md) records repeated activation messages and canceled and accepted session-ending queries sent to the application parking HWND. RPF passes direct-message tests for deferred shutdown, retaining the first exit code, updating the process exit code, late window presentation and shutdown requested reentrantly by a canceling handler, plus a posted-activation test with no presentation windows on Windows. A nested dispatcher-frame comparison verifies that later queued work remains pending as the frame unwinds and is aborted when the outer application run exits. Focused tests cover callback exception routing and clearing an externally destroyed owner. Native broadcasts, real OS session termination, callback failures in native modal loops, cross-thread shutdown admission, and broader application lifecycle parity remain unverified.
 
 For `OpenFolderDialog`, Windows WPF 11 expands percent-delimited environment variables in submitted single folder names, including quoted and untouched initial names. RPF's Unix entry resolution follows that behavior while keeping native selections literal; Fedora 45 GTK tests cover defined and unknown variables and a literal-name collision on X11 and headless Wayland. Managed name-state tests do not establish native Cocoa behavior, and macOS remains unverified. This is partial behavior, not completion of the inventory entry.
+
+The macOS panel has a work-in-progress setting to allow native folder creation.
+The `net11.0-macos` platform target compiles, but the native panel and the WPF
+New Folder interaction still require runtime comparison and a behavioral test.
 
 Full Wayland seat removal needs further lifecycle work. [GTK 3.24](https://github.com/GNOME/gtk/blob/gtk-3-24/gdk/gdkdisplay.c)
 emits `GdkDisplay::seat-removed` before dropping the display's seat reference; keyboard `device-removed` can instead
@@ -489,7 +1525,40 @@ GTK event copies can contain a borrowed seat pointer, so retaining the seat unti
 an idle callback are not yet verified safe solutions. A [Fedora Weston RDP test](../validation/FileDialogs/WaylandSeatRemoval/README.md)
 now reproduces real seat-global removal and replacement: GTK 3.24.52 reports removal but does not bind the replacement
 seat and logs invalid-seat criticals; focused file and folder chooser tests fail. Queued keys, repeat cancellation,
-same-display replacement-seat input and callback reentrancy remain unverified.
+production same-display replacement-seat input and callback reentrancy remain unverified.
+An isolated upstream GTK 3.24.52 build that processes pending global closures after late registry announcements passed
+one run each of the unchanged same-display file and folder tests; stock Fedora GTK still failed both controls. The private
+build differs from Fedora's package and is diagnostic only; closure reentrancy, removed globals and repeat behavior remain
+unverified, and no production recovery is included.
+An unmodified same-source, same-options GTK control also failed the folder test. A fatal-critical run with the modified
+build aborted on GTK's no-seat pointer lookup during removal, so a successful reconnection alone is insufficient.
+With additional diagnostic-only guards for GTK tooltip seat/pointer lookups and its existing fallback keymap, one run of
+each test passed with fatal criticals enabled. Tooltip queries may be dropped, and keyboard behavior, reentrancy and
+stale globals remain unverified; this is not a production recovery.
+An opt-in same-display input probe reported the replacement default seat but timed out without a Wayland keyboard enter
+or F8 event despite 40 submissions to the isolated RDP client; GTK also logged invalid-object criticals during cleanup.
+The cleanup stack reached GTK's key-hash keymap signal disconnection; a private ownership experiment avoided that critical
+in two strict timeout runs. The chooser still received no F8, and input focus and delivery remain unresolved.
+In a keyboard-only control, FreeRDP and Weston logged all 39 submitted key press/release pairs while connected, but the
+Wayland client received no replacement-keyboard enter or key event. Later folder and file runs with the private GTK build
+and fatal criticals enabled clicked a verified empty list and received replacement keyboard enter and F8; stock GTK still
+failed before `seat-added`. Those runs verified a diagnostic path but did not exercise held-key and repeat behavior.
+Subsequent opt-in held-F8 file and folder runs with diagnostic GTK observed original-seat repeats, quiet intervals
+before and after replacement focus, and fresh replacement-seat input. The stock GTK folder run still failed before
+replacement `seat-added`. Finite observation windows do not prove all repeat timers stop, and Return acceptance,
+physical hotplug and production recovery remain unverified.
+An opt-in folder held-Return run with diagnostic GTK also passed after verifying
+no child held focus during blocked startup and submitting one fresh Return after
+reconnection and startup completion. It returned the expected backend folder;
+the stock GTK control still failed before `seat-added`. This synthetic-input
+experiment does not establish public WPF behavior or physical-device parity.
+An isolated Weston multi-seat probe retained one registered GTK seat while a
+second was removed and a third added with the diagnostic GTK build. Stock GTK
+announced the second global on the wire but did not emit `seat-added`. This
+observer retains seat references and does not verify finalization, repeat
+cancellation or callback reentrancy. A further diagnostic run observed an F8
+press and release on the surviving seat at each lifecycle stage; stock GTK still
+failed before the second callback. See the [multi-seat notes](../validation/FileDialogs/WaylandSeatRemoval/README-multiseat.md).
 An isolated Fedora experiment delivered one F8 key through FreeRDP to remapped
 file and folder choosers on a fresh display, including selected-file cases;
 folder and restored two-file selections also matched after F8. GTK criticals, owner behavior and production recovery
@@ -537,9 +1606,11 @@ owner lifetime managed across dispatcher threads. The managed dispatcher validat
 including publication, cancellation and shutdown failure paths. On Fedora 45, sequential public folder-dialog cancellation
 from separate caller threads, startup cancellation during custom-place enumeration, and the broader native open/save
 scenario passed on X11 and headless Wayland. The latter produced popup and missing-cursor warnings in the headless
-Wayland environment. Windows dialog-focused managed tests also passed, except for a symbolic-link case skipped because the
-host lacks the required privilege. These checks do not establish accepted selections across separate callers, full WPF
-behavior, native Cocoa behavior, or visual parity; `OpenFolderDialog` remains incomplete.
+Wayland environment. A separate existing native test passed on isolated X11 and nested Wayland for accepted selections
+from two sequential caller threads, including callback affinity and final names. Its test source checksum matches the
+test assembly's portable PDB; the run used existing framework outputs. Windows dialog-focused managed tests also passed,
+except for a symbolic-link case skipped because the host lacks the required privilege. These checks do not establish
+concurrent callers, full WPF behavior, native Cocoa behavior, or visual parity; `OpenFolderDialog` remains incomplete.
 
 The focused GTK folder-name driver now waits for the chooser and Select control to be enabled and for GTK to report a
 current folder before observing or editing it. Its existing initial-directory assertion remains in place. The focused
@@ -986,6 +2057,13 @@ The WPF 11 file callback oracle and the RPF focused fixture now share an interac
 The Windows file-selection transaction reads names and the filter index through supplied Shell readers, applies WPF's managed extension and confirmation checks, and restores state after vetoes or failures. Nine Fedora 45 cases cover fake COM filter-index reads, reentrant state, missing files, confirmations and handler exceptions; these cases do not execute Windows Shell. Seventeen existing managed file-dialog cases, native GTK callback checks on X11 and headless Wayland, and the Wayland file-lab smoke also pass. The smoke uses source-built framework assemblies and a test-only PresentationUI dependency entry. Real Windows execution, callback-result and visual comparisons remain outstanding.
 
 The Windows file-dialog setup passes the default extension, filter pairs and selected filter index to the Shell in WPF 11 order, releasing the temporary native strings on success or failure. On Fedora 45, 32 fake COM configuration cases pass and 15 cases requiring real Windows Shell items are skipped; 17 managed file-dialog cases and the Wayland file-lab smoke also pass. The smoke uses source-built framework assemblies and a test-only PresentationUI dependency entry. The fake tests cover empty filter fields, embedded NULs, native setter failures and a reentrant index change. Both the framework and focused fixture build with no warnings or errors. Native Shell execution, file-result handling, callback behavior and visual comparison remain to be checked on Windows.
+
+WPF 11 open and save configuration also skips an unresolved unpaired-surrogate
+custom place and uses the existing prefix of a NUL-terminated place. The RPF
+Windows backend matches the fake-COM oracle, and the GTK file-place probe now
+uses the same rules; focused managed cases pass on Windows and Fedora. The native
+GTK file chooser has not yet been re-tested for this change. See [custom-place
+evidence](../validation/FileDialogs/MixedCustomPlaces.md).
 
 The Windows Shell folder implementation's common setup also accepts open/save models and maps their distinct Shell option flags. On Fedora 45, 25 fake COM configuration cases pass and 15 real-Shell cases are skipped; 17 file-dialog and five folder-dialog managed cases and the Wayland file-lab smoke also pass. The smoke uses source-built framework assemblies and a test-only PresentationUI dependency entry. The framework and focused fixture build with no warnings or errors. Windows Shell execution, file filters, result handling, callback behavior and visual comparison for the native file backend remain outstanding.
 
@@ -1757,6 +2835,15 @@ A non-root Linux X11 chooser test also accepts a typed mode-000 folder for both 
 native oracle accepted a prefilled folder whose ACL denied enumeration and traversal, for both settings, and observed
 the selected folder in `FolderOk`. These are specific observations; Unix permissions and Windows ACLs are not identical,
 and other access failures and native Wayland and macOS panel behavior for this case remain unverified.
+
+For Cocoa `OpenFolderDialog.AddToRecent`, the native registration mechanism and its
+observable behavior remain open. Apple's [`NSDocumentController` recent-document
+API](https://developer.apple.com/documentation/appkit/nsdocumentcontroller/notenewrecentdocumenturl%28_%3A%29)
+describes an application's Open Recent menu and requires non-document applications
+to handle open requests; this alone does not establish equivalence to WPF's Shell
+recent-folder behavior. Folder entries, cancellation, vetoes, multiple selections,
+and interaction with existing application recent items still need native macOS
+verification before choosing or claiming an implementation.
 
 ### Microsoft.Win32
 - `Microsoft.Win32.OpenFolderDialog` (class) - 10 members (partial: derived CommonDialog implementations permit dispatcher shutdown during or before presentation as in WPF, while built-in Unix item dialogs still require a live dispatcher; CommonDialog centers legacy hook windows on the owner monitor on Windows and permits same-instance nested presentation as observed in WPF 10.0.13, preserves nested managed-owner scopes, leaves the managed owner enabled state unchanged in the CommonDialog base as observed in WPF while Unix hosts with an input-modal lease suppress owner input without changing that state even without a native close lease; hosts without an input lease still temporarily change it, and native close protection remains a separate capability; built-in Wayland and Cocoa hosts discard native input packets while disabled and cancel active managed pointer gestures, and the built-in Wayland host ignores compositor close requests dispatched during a native item-dialog lease while allowing programmatic close; ownerless Cocoa panels use an application-modal loop with bounded dispatcher pumping, while native modality, Cocoa titlebar, popup, and final event-pump behavior remain unverified or incomplete, and checks the WPF noninteractive-process guard after the permission hook and before owner resolution, with real noninteractive Windows verification pending; Windows Shell path parsing ignores only missing-file and missing-path HRESULTs and propagates other failures using WPF mappings, requests IShellItem2, resolves known-folder custom places via the same fixed-length filesystem-path lookup as WPF, reuses the resolved initial Shell item for default and initial folder setters when no default was specified, and applies name and title before options as in WPF, native show results follow HRESULT success semantics, failed event unsubscription propagates its HRESULT while releasing the local COM sink, folder-changing callbacks return the WPF E_NOTIMPL result, ownerless dialogs use the active HWND, the application parking HWND during Application.Run, or a temporary hidden owner, with Windows tests covering parking reuse across threads and its exit lifetime; the parking window handles tested application activation and session-ending messages, while broader native delivery and callback failure behavior remain unverified, and explicit owners require a nonzero HWND from an open host whether visible or hidden; WindowInteropHelper can prepare a hidden Windows HWND and apply or update its native owner, while full source and ownership parity remain incomplete; GTK supports Wayland transient parenting when xdg-foreign-v2 is available, with a compositor trace confirming the unique active owner on Sway; GTK owner closure cancels chooser frames with tested folder-callback outcomes on Wayland and a foreign X11 host; GTK close requests defer chooser destruction until managed cleanup, verified through GTK on X11 and headless Weston Wayland but not with compositor-originated requests; GTK modal loops and Wayland parent-export waits ignore dispatcher exit-frame requests while remaining shutdown-aware, with isolated X11 and headless Weston Wayland chooser tests, a Wayland nested confirmation test, and simulated export tests; Cocoa sheet frames also ignore exit-frame requests while stopping on dispatcher shutdown, with portable completion, cancellation and shutdown tests; native Wayland parent-export and native Cocoa sheet behavior for these requests remain unverified; GTK modal loops propagate captured callback failures after frame cleanup even when dispatcher errors are handled, with isolated X11 and Wayland recovery tests; GTK modal loops retain the first response and stop starting new native iterations after the frame ends; GTK can parent to a custom X11 host exposing a live XID and matching display, while the built-in Linux window backend remains Wayland-only and native Wayland parenting without xdg-foreign remains incomplete; GTK and Cocoa leave a root-only folder dialog's initial location to the native chooser, consistent with a fresh-client WPF probe; GTK adds a separate expandable tree for an existing representable RootDirectory, synchronizes its selection with representable chooser navigation, refreshes expanded folders using filesystem watches, and does not restrict navigation; checks watched directory identities for parent and link-target replacement with a periodic fallback, skips cyclic links without blocking sibling rows, monitors symbolic-link entry changes, and periodically rescans loaded directories containing visible links for external target changes, inserts new rows with a forward sibling scan, and uses separate process-wide foreground and periodic lanes of two workers each for directory snapshots across dialog lifetimes, cancels queued work on disposal or subtree removal and cooperatively stops running Linux directory and .hidden policy scans between setup operations, reads and link classification calls, discarding incomplete snapshots; a filesystem call already blocked must still return before cancellation can take effect; tracks in-flight invalidation without retaining forgotten path history, accepts snapshots invalidated only before their read starts, checks Linux directory stream identity before and after enumeration with descriptor-relative classification where supported, falls back to path-based classification when identity is unsupported, and schedules queued work even when delivery fails; two indefinitely blocked workers in a lane can still delay that lane, and a foreground request for an already-running path waits for that read, while watcher setup publishes only current reservations without holding the monitor lock across filesystem setup, watcher retirement detaches immediately and runs cleanup on a separate bounded worker lane with X11 and Wayland blocked-cleanup tests, and watcher errors queue recovery before cleanup, watch setup and identity brackets now use a separate bounded worker lane with per-path retirement tokens and snapshot ordering, but indefinitely blocked watch workers or parent identity checks can delay preparation and snapshots, folder-tree roots resolve symbolic-link parent traversal before checking existence on separate bounded workers, with delayed attachment and blocked cancellation tested on X11 and Wayland, while folder initial, remembered and default hints resolve on a separate bounded worker lane with dispatcher pumping; when initial-folder or custom-place resolution is pending, GTK presents the chooser with navigation and acceptance disabled and Cancel available, restoring the prior sensitivity after preparation; an isolated X11 XTest Escape key press and release also cancels while the initial-folder worker remains blocked; the same synthetic key input passes through a private nested Weston Wayland seat, while physical keyboard input remains unverified; GTK setters and custom-place shortcut installation remain synchronous, custom-place resolution and existence checks use a separate bounded worker lane with focused Linux Native AOT verification; GTK and Cocoa custom places resolve Unix parent components through the filesystem, preserve final links and reject missing intermediates, with Linux managed, GTK and focused Native AOT tests but native Cocoa behavior and replacement races unverified, and blocked workers can delay presentation or discovery, indefinitely blocked cleanup can retain resources, GTK model-update latency, replacement races, initial missing-root Shell behavior, root hint replacement races, WPF refresh timing, selection behavior, Shell placement and ordering remain unverified or incomplete; the portable GTK directory reader detects visible symbolic links including dangling links for periodic target refresh, with non-Linux GTK runtime behavior unverified; GTK respects its existing hidden-file preference when ShowHiddenItems is false and refreshes loaded root-tree folders when chooser visibility changes; before a forced-hidden folder chooser is hidden or destroyed, it restores the latest readable GTK preference so the forced setting does not normally persist, while GTK still writes on unmap and a concurrent external preference change can race that write; GTK and Cocoa resolve typed Unix parent components and initial, remembered and default folder hints through the filesystem before lexical normalization, preserving final links for DereferenceLinks, with Linux managed, focused Native AOT and native GTK tests but native Cocoa and replacement races unverified; GTK and Cocoa capture DereferenceLinks for each presentation and resolve selected directory links with trailing separators and relative targets beneath linked ancestors without changing non-link spelling; focused Linux Native AOT and GTK X11/Wayland tests pass, while native Cocoa and filesystem replacement races remain unverified, with GTK veto and retry coverage but native Cocoa and interactive Windows shortcut timing unverified; GTK displays the prefix before NUL in an initial folder name, and Cocoa uses that prefix for its name state and entry; a Windows WPF 10.0.13 Shell probe also selected an existing prefix folder, and both Unix backends ignore invalid UTF-16 after the terminator in the initial name and explicit initial/default directory hints while still validating the used prefix; WPF probes opened existing prefix directories for both directory options; Cocoa native behavior remains unverified; GTK accepts existing relative directory hints as a documented Unix convenience, normalizes them before combining filenames, and supports selected directory links and rejects selected or used input paths that cannot round-trip as .NET UTF-8 paths; non-Windows ownerless dialogs can select a managed host reporting active state; Wayland seat changes retire stale input and clipboard devices and bind an available replacement; detaching a focused surface clears keyboard state, keyboard focus can disambiguate active owners for one advertised seat, with isolated Weston verification of managed modal ownership; concurrent multi-seat input and independent native transient-parent verification for ambiguous owners remain incomplete; Cocoa captures dialog options, then prepares folder hints and history, resolves the root with cancellation between filesystem operations, validates the folder name and finally enumerates and resolves custom places one at a time before panel presentation, pumps managed and AppKit events while waiting, and abandons delivery on owner closure or shutdown; empty requests without a history client bypass saturated workers, while blocked workers, synchronous process-directory capture and AppKit operations can still delay progress; accepted client-history writes run on a separate two-worker queue while the dispatcher and AppKit events are pumped, preserving enqueue order per client and permitting another client to progress during one stalled write; queued writes are removable on closure, but two blocked clients delay later commits, pending work is not capacity-bounded, and an already-running write can persist after closure; native Cocoa behavior remains unverified; history disk I/O no longer holds the store reconciliation lock, writes are serialized per client, and per-client in-flight versions prevent stale reads changing newer recovery state, and native macOS timing and interaction remain unverified; Cocoa composes a separate rooted outline tree with its folder-name and places accessory, uses bounded background snapshots and periodic refresh, and follows lexical chooser navigation without restricting it; the Unix snapshot reader decodes raw directory names strictly, skips malformed UTF-8, and rejects a stream whose device/inode no longer matches its path; supported identity lookups also classify entries relative to the open descriptor and check parent and link-entry identity around link resolution; unsupported identity lookups retain path-based fallback, while per-entry and post-check races and Darwin runtime remain unverified; relative roots use the process directory captured before startup event pumping, root parent components are resolved through the filesystem on bounded workers, and existing roots are attached on the panel dispatcher, while probe timing and native AppKit interaction, resizing, lifetime, filesystem and AOT behavior remain unverified; Cocoa composes a folder-name entry with its custom-places accessory, retains selected children when a transient current-folder report is observed, reconciles an unreported folder change and direct-child selection at acceptance, remembers newer valid selections for retry, preserves edits made after navigation, recognizes existing external initial native selections as possible resolved alias targets before their notification, preserving initial current-folder and child multi-selections in either alias mode, and recognizes a known preceding-folder selection as stale when AppKit alias resolution is disabled; a deliberate reselection of the same old path is indistinguishable, mixed selections retain unambiguous new direct children while ambiguous external paths keep the prior behavior, resolved aliases retain the prior behavior, and native macOS ordering remains unverified; Cocoa orders out completed panels before validation or FolderOk callbacks, rejects malformed UTF-16 in used folder paths, and has managed link normalization; Cocoa captures custom-places callback failures and its panel pump stops the managed frame and rethrows accessory failures after cleanup, with native failure timing unverified; Cocoa observes committed managed owner closure to stop panel frames, retries and history updates, and uses a native modal timer to pump bounded dispatcher work and abort validation alerts after owner closure, with portable tests but native sheet dismissal, alert cancellation, nested picker modality and notification timing unverified; GTK and Cocoa persist accepted folder locations for the client captured when the dialog opens, with conservative recovery after storage failures; full Shell state and persistence timing remain incomplete; GTK X11 verifies that a throwing FolderOk callback restores previous names and permits another chooser; GTK folder-name entry preserves edits and direct-child selections across simulated delayed folder callbacks, and reconciles known navigation at acceptance with veto-and-retry tests on X11 and Wayland, and follows selected-child, quoted multi-name, and sibling-navigation behavior observed in WPF, and accepted-only recent registration is implemented, with isolated X11 and headless Wayland persistence tests after a delayed dispatcher and remaining name-entry and persistence limitations; Linux X11 has a focused Native AOT chooser smoke test that passed on an earlier revision, but a clean strict publish at 48e06104f fails with registration and additional reflection diagnostics and produces no executable; KeyTime and RepeatBehavior number and duration converter paths and Duration instance formatting now use registered types, FigureLength uses the WPF Type-based converter attribute, property-path indexer conversion uses registered converters, key, modifier and mouse-action value serializers and ParserContext XML whitespace conversion use current registered converters, but registered converter lookup restores type registration when provider removal exposes an unregistered provider, handles same-thread provider reentry and permits retry after registration failure, with Windows managed and Linux Native AOT fixture coverage; enum-registration and other AOT diagnostics remain; GTK open and save file initial hints use a cancellable bounded worker with Windows and Linux portable tests, Linux Native AOT fixture tests, and X11 and headless Wayland chooser tests; GTK setters remain synchronous, running shortcut lookups cannot be interrupted, shared worker exhaustion and mutation during enumeration remain risks, an intermittent GTK image assertion and Windows Shell comparison remain unresolved; file-dialog per-dialog recent-history control, Windows-style navigation tree, and other GTK option and ownership parity remain; Cocoa does not implement AddToRecent, GTK and Cocoa do not apply ValidateNames to folder acceptance; a Windows WPF probe rejected nonexistent folders and invalid Windows names for both settings, while other Shell validation behavior remains unverified, and Cocoa option parity and native macOS verification remain)

@@ -28,6 +28,12 @@ internal sealed class GtkFolderNameEntry
     /// <summary>Gets or sets a callback invoked when a tree request is retired.</summary>
     internal Action? OnTreeCancel { get; set; }
 
+    /// <summary>Gets or sets a callback invoked by a simulated navigation request.</summary>
+    internal Action<string>? OnNavigation { get; set; }
+
+    /// <summary>Gets or sets whether the simulated navigation request succeeds.</summary>
+    internal bool NavigationSucceeds { get; set; } = true;
+
     /// <summary>Gets or sets an optional simulated entry value.</summary>
     internal string? Text { get; set; }
 
@@ -52,6 +58,19 @@ internal sealed class GtkFolderNameEntry
     /// <summary>Captures the intent identity of a typed entry, when one owns the selection.</summary>
     /// <returns>The simulated identity, or null for native selection.</returns>
     internal (long Edit, long Selection, long Tree)? CaptureEntryIntent() => EntryIntent;
+
+    /// <summary>Starts a simulated navigation request.</summary>
+    /// <param name="folder">The validated destination.</param>
+    internal void BeginTreeNavigation(string folder) => TreeNavigation = (folder, TreeNavigationGeneration + 1, 0, 0);
+
+    /// <summary>Requests a simulated destination.</summary>
+    /// <param name="folder">The validated destination.</param>
+    /// <returns>Whether the request was accepted.</returns>
+    internal bool RequestFolderNavigation(string folder)
+    {
+        OnNavigation?.Invoke(folder);
+        return NavigationSucceeds;
+    }
 
     /// <summary>Gets a pending simulated tree request.</summary>
     /// <returns>The request before simulated commit.</returns>

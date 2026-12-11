@@ -66,6 +66,30 @@ public sealed class SingleDotBenchmarkAdapter
         }
     }
 
+    /// <summary>Gets the shared result for benchmark setup verification.</summary>
+    /// <returns>The resolved path.</returns>
+    public string? InspectShared() => FolderDialogPlaces.ResolveCancellable(
+        _snapshot,
+        _desktop,
+        null,
+        static () => false,
+        _knownFolder,
+        static (path, _, _, _) => path);
+
+    /// <summary>Gets the GTK results for benchmark setup verification.</summary>
+    /// <returns>The ordered resolved paths.</returns>
+    public string[] InspectGtk()
+    {
+        using var probe = new GtkFolderCustomPlacesProbe(_places, directoryExists: static _ => true);
+        string[] paths;
+        while (!probe.TryTake(out paths))
+        {
+            _ = Thread.Yield();
+        }
+
+        return paths;
+    }
+
     /// <summary>Returns the prepared Desktop path.</summary>
     /// <param name="folder">The requested known folder.</param>
     /// <returns>The fixture root.</returns>

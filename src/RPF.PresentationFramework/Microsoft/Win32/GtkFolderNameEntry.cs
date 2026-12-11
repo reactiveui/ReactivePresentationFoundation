@@ -195,6 +195,27 @@ internal sealed class GtkFolderNameEntry
         ReleaseInitialFolderFile();
     }
 
+    /// <summary>Requests GTK navigation to a validated folder.</summary>
+    /// <param name="folder">The validated destination.</param>
+    /// <returns>Whether GTK started the request.</returns>
+    internal bool RequestFolderNavigation(string folder)
+    {
+        var file = NativeMethods.CreateFolderFile(folder);
+        if (file == 0)
+        {
+            return false;
+        }
+
+        try
+        {
+            return NativeMethods.SetCurrentFolderFile(_chooser, file, 0) != 0;
+        }
+        finally
+        {
+            UnsafeNativeMethods.Unref(file);
+        }
+    }
+
     /// <summary>Applies a changed startup hint without overwriting a reentrant edit.</summary>
     /// <param name="name">The validated startup hint.</param>
     internal void ApplyInitialName(string name)
@@ -1047,15 +1068,15 @@ internal sealed class GtkFolderNameEntry
         }
     }
 
-    /// <summary>Submits the folder entry regardless of the currently focused widget.</summary>
+    /// <summary>Requests navigation from an activated folder entry.</summary>
     /// <param name="entry">The native entry.</param>
     /// <param name="data">The unused callback data.</param>
     private void OnEntryActivated(nint entry, nint data)
     {
         try
         {
-            const int folderAccept = 1;
-            NativeMethods.Respond(_dialog, folderAccept);
+            const int folderEntryActivate = 2;
+            NativeMethods.Respond(_dialog, folderEntryActivate);
         }
         catch (Exception exception)
         {

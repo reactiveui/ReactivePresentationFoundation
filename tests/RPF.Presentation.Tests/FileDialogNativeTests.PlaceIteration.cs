@@ -26,6 +26,9 @@ public sealed partial class FileDialogNativeTests
     /// <summary>The first Current callback marker.</summary>
     private const string PlaceFirstCurrentEvent = "current1";
 
+    /// <summary>The first resolution callback marker.</summary>
+    private const string PlaceFirstResolveEvent = "resolve1";
+
     /// <summary>The number of instrumented places.</summary>
     private const int ObservedPlaceCount = 2;
 
@@ -36,16 +39,22 @@ public sealed partial class FileDialogNativeTests
     {
         var normal = ExercisePlaceIteration(root, failFirst: false);
         var failed = ExercisePlaceIteration(root, failFirst: true);
+        var failedDisposal = ExercisePlaceIteration(root, failFirst: true, failDispose: true);
         var nullFirst = ExercisePlaceIteration(root, failFirst: false, nullFirst: true);
-        string[] expected = [PlaceCountEvent, PlaceEnumeratorEvent, PlaceFirstMoveEvent, PlaceFirstCurrentEvent, "resolve1", "move2", "current2", "resolve2", "end", PlaceDisposeEvent];
+        string[] expected = [PlaceCountEvent, PlaceEnumeratorEvent, PlaceFirstMoveEvent, PlaceFirstCurrentEvent, PlaceFirstResolveEvent, "move2", "current2", "resolve2", "end", PlaceDisposeEvent];
         await Assert.That(normal.Events.SequenceEqual(expected)).IsTrue();
         await Assert.That(normal.Observed).IsNull();
         await Assert.That(normal.OwnerCallbacks).IsTrue();
         await Assert.That(normal.WorkerCallbacks).IsTrue();
-        await Assert.That(failed.Events.SequenceEqual([PlaceCountEvent, PlaceEnumeratorEvent, PlaceFirstMoveEvent, PlaceFirstCurrentEvent, "resolve1", PlaceDisposeEvent])).IsTrue();
+        await Assert.That(failed.Events.SequenceEqual([PlaceCountEvent, PlaceEnumeratorEvent, PlaceFirstMoveEvent, PlaceFirstCurrentEvent, PlaceFirstResolveEvent, PlaceDisposeEvent])).IsTrue();
         await Assert.That(failed.Observed).IsSameReferenceAs(failed.Expected);
         await Assert.That(failed.OwnerCallbacks).IsTrue();
         await Assert.That(failed.WorkerCallbacks).IsTrue();
+        string[] failedEvents = [PlaceCountEvent, PlaceEnumeratorEvent, PlaceFirstMoveEvent, PlaceFirstCurrentEvent, PlaceFirstResolveEvent, PlaceDisposeEvent];
+        await Assert.That(failedDisposal.Events.SequenceEqual(failedEvents)).IsTrue();
+        await Assert.That(failedDisposal.Observed).IsSameReferenceAs(failedDisposal.Expected);
+        await Assert.That(failedDisposal.OwnerCallbacks).IsTrue();
+        await Assert.That(failedDisposal.WorkerCallbacks).IsTrue();
         await Assert.That(nullFirst.Events.SequenceEqual([PlaceCountEvent, PlaceEnumeratorEvent, PlaceFirstMoveEvent, PlaceFirstCurrentEvent, PlaceDisposeEvent])).IsTrue();
         await Assert.That(nullFirst.Observed is NullReferenceException).IsTrue();
     }
@@ -54,13 +63,19 @@ public sealed partial class FileDialogNativeTests
     /// <param name="root">The existing shortcut folder.</param>
     /// <param name="failFirst">Whether the first resolver fails.</param>
     /// <param name="nullFirst">Whether the first descriptor is null.</param>
+    /// <param name="failDispose">Whether application-owned enumerator cleanup fails.</param>
     /// <returns>The observed call order and original failure.</returns>
-    private static (string[] Events, Exception? Observed, Exception Expected, bool OwnerCallbacks, bool WorkerCallbacks) ExercisePlaceIteration(string root, bool failFirst, bool nullFirst = false)
+    private static (string[] Events, Exception? Observed, Exception Expected, bool OwnerCallbacks, bool WorkerCallbacks) ExercisePlaceIteration(
+        string root,
+        bool failFirst,
+        bool nullFirst = false,
+        bool failDispose = false)
     {
         var events = new ConcurrentQueue<string>();
         var expected = new InvalidOperationException("first place failed");
+        var cleanupFailure = new InvalidOperationException("place enumerator cleanup failed");
         var owner = Environment.CurrentManagedThreadId;
-        var places = new ObservedPlaces(events, owner, nullFirst);
+        var places = new ObservedPlaces(events, owner, nullFirst, failDispose ? FailCleanup : null);
         var model = new OpenFolderDialog { InitialDirectory = root, CustomPlaces = places, AddToRecent = false };
         var workerCallbacks = true;
         string? Resolve(Guid knownFolder, string? path)
@@ -108,14 +123,17 @@ public sealed partial class FileDialogNativeTests
             observed = exception;
         }
 
-        return ([.. events], observed, expected, places.OwnerCallbacks, workerCallbacks);
+        return ([.. events], observed, failDispose ? cleanupFailure : expected, places.OwnerCallbacks, workerCallbacks);
+
+        void FailCleanup() => throw cleanupFailure;
     }
 
     /// <summary>A collection whose callbacks record their order and owner-thread affinity.</summary>
     /// <param name="events">The shared event log.</param>
     /// <param name="owner">The owner thread identifier.</param>
     /// <param name="nullFirst">Whether the first descriptor is null.</param>
-    private sealed class ObservedPlaces(ConcurrentQueue<string> events, int owner, bool nullFirst) : IList<FileDialogCustomPlace>, IEnumerator<FileDialogCustomPlace>
+    /// <param name="onDispose">Optional application-owned cleanup callback.</param>
+    private sealed class ObservedPlaces(ConcurrentQueue<string> events, int owner, bool nullFirst, Action? onDispose) : IList<FileDialogCustomPlace>, IEnumerator<FileDialogCustomPlace>
     {
         /// <summary>The current item number.</summary>
         private int _index;
@@ -171,6 +189,7 @@ public sealed partial class FileDialogNativeTests
         {
             Record(PlaceDisposeEvent);
             Disposed = true;
+            onDispose?.Invoke();
         }
 
         void ICollection<FileDialogCustomPlace>.Add(FileDialogCustomPlace item) => throw new NotSupportedException();

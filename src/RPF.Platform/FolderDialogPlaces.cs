@@ -11,6 +11,9 @@ namespace RPF.Platform;
 /// <summary>Resolves filesystem-backed shortcuts for native folder dialogs.</summary>
 internal static class FolderDialogPlaces
 {
+    /// <summary>The Shell's invalid-place error message.</summary>
+    private const string InvalidPlaceMessage = "Value does not fall within the expected range.";
+
     /// <summary>The Windows Downloads known-folder identifier.</summary>
     private static readonly Guid Downloads = new("374DE290-123F-4565-9164-39C4925E467B");
 
@@ -53,8 +56,10 @@ internal static class FolderDialogPlaces
     internal static string? Resolve(FolderDialogPlaceSnapshot place, string currentDirectory, ExceptionDispatchInfo? currentDirectoryError)
     {
         place.Error?.Throw();
-        var path = ResolvePlace(place.KnownFolder, place.Path, GetKnownFolder, MacDownloadsFolder.GetPath);
-        return ResolvePath(path, currentDirectory, currentDirectoryError);
+        var path = ResolvePlace(place.KnownFolder, place.Path, GetKnownFolder, MacDownloadsFolder.GetPath, out var deferredComponentStart);
+        return deferredComponentStart >= 0
+            ? ResolveRootedDriveParents(path!, deferredComponentStart, currentDirectory, currentDirectoryError)
+            : ResolvePath(path, currentDirectory, currentDirectoryError);
     }
 
     /// <summary>Returns existing directories in the order supplied by the caller.</summary>
@@ -70,8 +75,10 @@ internal static class FolderDialogPlaces
         var paths = new List<string>();
         foreach (var place in places)
         {
-            var path = ResolvePlace(place.KnownFolder, place.Path, GetKnownFolder, MacDownloadsFolder.GetPath);
-            var resolved = ResolvePath(path, null, null);
+            var path = ResolvePlace(place.KnownFolder, place.Path, GetKnownFolder, MacDownloadsFolder.GetPath, out var deferredComponentStart);
+            var resolved = deferredComponentStart >= 0
+                ? ResolveRootedDriveParents(path!, deferredComponentStart, null, null)
+                : ResolvePath(path, null, null);
             if (resolved is not null)
             {
                 paths.Add(resolved);
@@ -105,8 +112,16 @@ internal static class FolderDialogPlaces
         }
 
         place.Error?.Throw();
-        var path = ResolvePlace(place.KnownFolder, place.Path, getKnownFolder ?? GetKnownFolder, getDownloads ?? MacDownloadsFolder.GetPath);
-        return isCancelled() ? null : (resolvePath ?? ResolvePathCancellable)(path, currentDirectory, currentDirectoryError, isCancelled);
+        var path = ResolvePlace(place.KnownFolder, place.Path, getKnownFolder ?? GetKnownFolder, getDownloads ?? MacDownloadsFolder.GetPath, out var deferredComponentStart);
+        if (isCancelled())
+        {
+            return null;
+        }
+
+        var resolver = resolvePath ?? ResolvePathCancellable;
+        return deferredComponentStart >= 0
+            ? ResolveRootedDriveParentsCancellable(path!, deferredComponentStart, currentDirectory, currentDirectoryError, isCancelled, resolvePath)
+            : resolver(path, currentDirectory, currentDirectoryError, isCancelled);
     }
 
     /// <summary>Anchors a relative hint without erasing Unix parent traversal.</summary>
@@ -133,14 +148,103 @@ internal static class FolderDialogPlaces
     internal static string? Select(string[] paths, nint menuIndex) =>
         menuIndex > 0 && menuIndex <= paths.Length ? paths[(int)(menuIndex - 1)] : null;
 
+    /// <summary>Checks each literal parent before rejecting a later invalid drive component.</summary>
+    /// <param name="path">The rooted-drive spelling.</param>
+    /// <param name="componentStart">The beginning of the invalid component.</param>
+    /// <param name="currentDirectory">The captured process directory.</param>
+    /// <param name="currentDirectoryError">A deferred process-directory failure.</param>
+    /// <returns>Null if a parent is unavailable.</returns>
+    private static string? ResolveRootedDriveParents(string path, int componentStart, string? currentDirectory, ExceptionDispatchInfo? currentDirectoryError)
+    {
+        const int driveRootLength = 3;
+        for (var index = driveRootLength; index < componentStart; index++)
+        {
+            if (path[index] == '\\' && !RootedDriveParentExists(path, index, currentDirectory, currentDirectoryError, null))
+            {
+                return null;
+            }
+        }
+
+        throw new ArgumentException(InvalidPlaceMessage);
+    }
+
+    /// <summary>Checks each literal parent while observing cancellation.</summary>
+    /// <param name="path">The rooted-drive spelling.</param>
+    /// <param name="componentStart">The beginning of the invalid component.</param>
+    /// <param name="currentDirectory">The captured process directory.</param>
+    /// <param name="currentDirectoryError">A deferred process-directory failure.</param>
+    /// <param name="isCancelled">Whether the operation was discarded.</param>
+    /// <param name="resolver">The filesystem resolver.</param>
+    /// <returns>Null if a parent is unavailable or the operation was discarded.</returns>
+    private static string? ResolveRootedDriveParentsCancellable(
+        string path,
+        int componentStart,
+        string? currentDirectory,
+        ExceptionDispatchInfo? currentDirectoryError,
+        Func<bool> isCancelled,
+        Func<string?, string?, ExceptionDispatchInfo?, Func<bool>, string?>? resolver)
+    {
+        const int driveRootLength = 3;
+        for (var index = driveRootLength; index < componentStart; index++)
+        {
+            if (path[index] != '\\')
+            {
+                continue;
+            }
+
+            if (isCancelled()
+                || (resolver is null
+                    ? !RootedDriveParentExists(path, index, currentDirectory, currentDirectoryError, isCancelled)
+                    : resolver(path[..index], currentDirectory, currentDirectoryError, isCancelled) is null)
+                || isCancelled())
+            {
+                return null;
+            }
+        }
+
+        if (isCancelled())
+        {
+            return null;
+        }
+
+        throw new ArgumentException(InvalidPlaceMessage);
+    }
+
+    /// <summary>Checks one literal Unix parent without first copying its relative prefix.</summary>
+    /// <param name="path">The validated rooted-drive spelling.</param>
+    /// <param name="length">The length of the prefix to check.</param>
+    /// <param name="currentDirectory">The captured process directory.</param>
+    /// <param name="currentDirectoryError">A deferred process-directory failure.</param>
+    /// <param name="isCancelled">An optional cancellation check.</param>
+    /// <returns>Whether the prefix resolves to an existing directory.</returns>
+    private static bool RootedDriveParentExists(string path, int length, string? currentDirectory, ExceptionDispatchInfo? currentDirectoryError, Func<bool>? isCancelled)
+    {
+        if (OperatingSystem.IsWindows() || currentDirectory is null)
+        {
+            return ResolvePathCore(path[..length], currentDirectory, currentDirectoryError, isCancelled) is not null;
+        }
+
+        if (isCancelled?.Invoke() == true || currentDirectoryError is not null)
+        {
+            return false;
+        }
+
+        var anchored = Path.Join(currentDirectory.AsSpan(), path.AsSpan(0, length));
+        return (isCancelled is null
+            ? UnixFileSystemPath.ResolveDirectoryHint(anchored)
+            : UnixFileSystemPath.ResolveDirectoryHintCancellable(anchored, isCancelled)) is not null;
+    }
+
     /// <summary>Resolves a known-folder identifier or retains a literal path.</summary>
     /// <param name="knownFolder">The known-folder identifier.</param>
     /// <param name="path">The literal path.</param>
     /// <param name="getKnownFolder">The platform special-folder lookup.</param>
     /// <param name="getDownloads">The platform Downloads lookup.</param>
+    /// <param name="deferredComponentStart">The later invalid component, or -1.</param>
     /// <returns>The configured path or null.</returns>
-    private static string? ResolvePlace(Guid knownFolder, string? path, Func<Environment.SpecialFolder, string> getKnownFolder, Func<string?> getDownloads)
+    private static string? ResolvePlace(Guid knownFolder, string? path, Func<Environment.SpecialFolder, string> getKnownFolder, Func<string?> getDownloads, out int deferredComponentStart)
     {
+        deferredComponentStart = -1;
         if (knownFolder == Downloads)
         {
             var downloads = getDownloads();
@@ -157,33 +261,47 @@ internal static class FolderDialogPlaces
             throw new ArgumentException("A single-dot custom place cannot be resolved by the Shell.", nameof(path));
         }
 
-        return ResolveLiteralPlace(path, getKnownFolder);
+        return ResolveLiteralPlace(path, getKnownFolder, out deferredComponentStart);
     }
 
     /// <summary>Applies Shell desktop-relative parsing to simple custom-place names.</summary>
     /// <param name="path">The supplied literal path.</param>
     /// <param name="getKnownFolder">The platform special-folder lookup.</param>
+    /// <param name="deferredComponentStart">The later invalid component, or -1.</param>
     /// <returns>The literal path or a desktop-anchored name.</returns>
-    private static string? ResolveLiteralPlace(string? path, Func<Environment.SpecialFolder, string> getKnownFolder)
+    private static string? ResolveLiteralPlace(string? path, Func<Environment.SpecialFolder, string> getKnownFolder, out int deferredComponentStart)
     {
+        deferredComponentStart = -1;
         path = path is null ? null : FolderDialogNameSyntax.InitialName(path);
         if (string.IsNullOrEmpty(path) || Path.IsPathFullyQualified(path))
         {
             return path;
         }
 
-        return IsRepresentable(path) ? ResolveRelativeLiteralPlace(path, getKnownFolder) : null;
+        return IsRepresentable(path) ? ResolveRelativeLiteralPlace(path, getKnownFolder, out deferredComponentStart) : null;
     }
 
     /// <summary>Resolves the observed relative literal forms.</summary>
     /// <param name="path">The nonempty representable relative path.</param>
     /// <param name="getKnownFolder">The platform special-folder lookup.</param>
+    /// <param name="deferredComponentStart">The later invalid component, or -1.</param>
     /// <returns>The literal path or a desktop-anchored name.</returns>
-    private static string? ResolveRelativeLiteralPlace(string path, Func<Environment.SpecialFolder, string> getKnownFolder)
+    private static string? ResolveRelativeLiteralPlace(string path, Func<Environment.SpecialFolder, string> getKnownFolder, out int deferredComponentStart)
     {
+        deferredComponentStart = -1;
         if (IsExplicitRelativeComponent(path))
         {
             throw new ArgumentException("A custom place cannot begin with an explicit current or parent directory component.", nameof(path));
+        }
+
+        if (path.Contains(':'))
+        {
+            if (FolderDialogNameSyntax.IsRejectedShellColonPlace(path, out deferredComponentStart))
+            {
+                throw new ArgumentException(InvalidPlaceMessage);
+            }
+
+            return path;
         }
 
         if (IsObservedTrailingPlace(path))
@@ -213,10 +331,10 @@ internal static class FolderDialogPlaces
         || path.StartsWith("../", StringComparison.Ordinal) || path.StartsWith("..\\", StringComparison.Ordinal);
 
     /// <summary>Identifies relative forms outside the observed Shell grammar.</summary>
-    /// <param name="path">The supplied relative place.</param>
+    /// <param name="path">The supplied relative place, already checked for a colon.</param>
     /// <returns>Whether the previous literal fallback applies.</returns>
     private static bool IsUnobservedRelativePlace(string path) =>
-        path.Contains('/') || path.Contains('\\') || path.Contains(':') || path is "." or "..";
+        path.Contains('/') || path.Contains('\\') || path is "." or "..";
 
     /// <summary>Resolves the tested trailing separator forms.</summary>
     /// <param name="path">The observed relative custom place.</param>
@@ -279,7 +397,7 @@ internal static class FolderDialogPlaces
     }
 
     /// <summary>Identifies trailing forms beginning with an ordinary Shell component.</summary>
-    /// <param name="path">The relative custom-place path.</param>
+    /// <param name="path">The relative custom-place path, already checked for a colon.</param>
     /// <returns>Whether this is one of the observed trailing forms.</returns>
     private static bool IsObservedTrailingPlace(string path)
     {
@@ -289,7 +407,7 @@ internal static class FolderDialogPlaces
         }
 
         var firstSeparator = path.AsSpan().IndexOfAny('/', '\\');
-        if (firstSeparator <= 0 || path.Contains(':'))
+        if (firstSeparator <= 0)
         {
             return false;
         }
@@ -356,11 +474,11 @@ internal static class FolderDialogPlaces
             : JoinDesktopPlace(desktop, path, trimTrailingSeparator: false);
 
     /// <summary>Limits Shell separator rules to the observed relative grammar.</summary>
-    /// <param name="path">The relative custom-place path.</param>
+    /// <param name="path">The relative custom-place path, already checked for a colon.</param>
     /// <returns>Whether the path begins with an ordinary component and has no trailing separator.</returns>
     private static bool IsObservedNestedPlace(string path)
     {
-        if (path.Contains(':') || path.EndsWith('/') || path.EndsWith('\\'))
+        if (path.EndsWith('/') || path.EndsWith('\\'))
         {
             return false;
         }

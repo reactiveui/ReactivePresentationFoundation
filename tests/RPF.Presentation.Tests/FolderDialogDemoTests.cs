@@ -258,7 +258,7 @@ public sealed class FolderDialogDemoTests
         await Assert.That(reports[0]).Contains("Tag: callback tag");
     }
 
-    /// <summary>A one-time veto leaves the first name intact and accepts a later attempt.</summary>
+    /// <summary>A one-time veto stays consumed after reset and a new dialog starts armed.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task RejectFirstSelectionAllowsRetry()
@@ -270,7 +270,11 @@ public sealed class FolderDialogDemoTests
 
         await Assert.That((bool)accept.Invoke(dialog, [new[] { FirstName }])!).IsFalse();
         await Assert.That(dialog.FolderName).IsEqualTo(PreviousName);
+        dialog.Reset();
         await Assert.That((bool)accept.Invoke(dialog, [new[] { SecondName }])!).IsTrue();
         await Assert.That(dialog.FolderName).IsEqualTo(SecondName);
+
+        var fresh = FolderDialogDemo.Create(options);
+        await Assert.That((bool)accept.Invoke(fresh, [new[] { FirstName }])!).IsFalse();
     }
 }

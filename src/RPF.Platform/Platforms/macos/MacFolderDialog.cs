@@ -96,6 +96,7 @@ internal static class MacFolderDialog
         using var panel = NSOpenPanel.OpenPanel;
         panel.CanChooseDirectories = true;
         panel.CanChooseFiles = false;
+        panel.CanCreateDirectories = true;
         panel.AllowsMultipleSelection = options.Multiselect;
         panel.ResolvesAliases = options.DereferenceLinks;
         panel.ShowsHiddenFiles = options.ShowHiddenItems;

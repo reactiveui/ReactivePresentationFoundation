@@ -10,8 +10,49 @@ namespace RPF.Presentation.Tests;
 /// <summary>Exercises real GTK chooser windows on an isolated Linux display.</summary>
 public sealed partial class FileDialogNativeTests
 {
+    /// <summary>Waits without input while the runner has not published a verified RDP process.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task WaylandRdpInputWaitsForVerifiedPidMarker()
+    {
+        var sync = Directory.CreateTempSubdirectory("rpf-seat-readiness-");
+        try
+        {
+            await Assert.That(SeatRdpInput.IsRdpProcessReady(sync.FullName)).IsFalse();
+        }
+        finally
+        {
+            sync.Delete();
+        }
+    }
+
+    /// <summary>Declares the private-X held-key control.</summary>
+    private static partial class NativeMethods
+    {
+        /// <summary>Sets the focused child of a GTK chooser during explicit test setup.</summary>
+        /// <param name="window">The chooser.</param>
+        /// <param name="focus">The child, or zero to clear the current child.</param>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_window_set_focus")]
+        internal static partial void SeatSetFocus(nint window, nint focus);
+
+        /// <summary>Gets the kind of a borrowed GDK event before key-specific handlers consume it.</summary>
+        /// <param name="inputEvent">The borrowed event.</param>
+        /// <returns>The native GdkEventType value.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgdk-3.so.0", EntryPoint = "gdk_event_get_event_type")]
+        internal static partial int SeatEventType(nint inputEvent);
+
+        /// <summary>Disables X auto-repeat for the disposable private server.</summary>
+        /// <param name="display">The authenticated private X connection.</param>
+        /// <returns>The Xlib request status.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libX11.so.6", EntryPoint = "XAutoRepeatOff")]
+        internal static partial int SeatHoldAutoRepeatOff(nint display);
+    }
+
     /// <summary>Sends a harmless key through the private RDP client and witnesses GTK delivery.</summary>
-    private sealed class SeatRdpInput
+    private sealed partial class SeatRdpInput
     {
         /// <summary>The rooted native observer.</summary>
         private readonly RdpKeyHandler _handler;
@@ -70,30 +111,53 @@ public sealed partial class FileDialogNativeTests
         /// <summary>Gets an observer error for propagation outside the native callback.</summary>
         internal Exception? CallbackFailure { get; private set; }
 
-        /// <summary>Focuses the validated private RDP client and submits F8 press and release.</summary>
-        /// <returns>Whether both key transitions were submitted.</returns>
-        internal bool TrySend()
+        /// <summary>Checks the published RDP process, or waits while verification is pending.</summary>
+        /// <param name="sync">The private synchronization directory.</param>
+        /// <returns>False only while the verified process marker is absent.</returns>
+        internal static bool IsRdpProcessReady(string sync)
         {
-            ObjectDisposedException.ThrowIf(_signal == 0, this);
-            ValidateEnvironment();
-            var display = NativeMethods.NestedOpenDisplay(0);
-            if (display == 0)
+            var path = Path.Combine(sync, "rdp-pid");
+            string marker;
+            try
+            {
+                marker = File.ReadAllText(path);
+            }
+            catch (FileNotFoundException)
             {
                 return false;
             }
 
+            if (!int.TryParse(marker.Trim(), out var id) || id <= 0)
+            {
+                throw new InvalidOperationException("The private RDP client PID is invalid.");
+            }
+
             try
             {
-                var host = FindHost(display);
-                _ = NativeMethods.EscapeSetFocus(display, host, 1, 0);
-                _ = NativeMethods.EscapeSync(display, 0);
-                return SendNestedKey(display, 0xffc5, null);
+                using var process = Process.GetProcessById(id);
+                if (!process.HasExited && string.Equals(process.ProcessName, "xfreerdp", StringComparison.Ordinal))
+                {
+                    return true;
+                }
             }
-            finally
+            catch (ArgumentException) when (!File.Exists(path))
             {
-                _ = NativeMethods.NestedCloseDisplay(display);
+                // The runner withdrew the old marker after our read and before
+                // process lookup. Wait for the verified replacement publication.
+                return false;
             }
+
+            throw new InvalidOperationException("The private RDP client is not a live xfreerdp process.");
         }
+
+        /// <summary>Focuses the validated private RDP client and submits F8 press and release.</summary>
+        /// <returns>Whether both key transitions were submitted.</returns>
+        internal bool TrySend()
+            => TrySendTransition(null);
+
+        /// <summary>Submits a single F8 press, leaving release to the isolated runner.</summary>
+        /// <returns>Whether the press was submitted.</returns>
+        internal bool TryHold() => TrySendTransition(true);
 
         /// <summary>Disconnects the observer while its borrowed chooser remains alive.</summary>
         internal void StopObserving()
@@ -115,8 +179,9 @@ public sealed partial class FileDialogNativeTests
             }
         }
 
-        /// <summary>Checks the private runner's directories and live RDP client.</summary>
-        private static void ValidateEnvironment()
+        /// <summary>Checks isolation and waits for the runner's verified live RDP process.</summary>
+        /// <returns>Whether the verified process marker is present and valid.</returns>
+        private static bool IsEnvironmentReady()
         {
             var sync = Environment.GetEnvironmentVariable("RPF_SEAT_TEST_SYNC_DIR");
             var runtime = Environment.GetEnvironmentVariable("XDG_RUNTIME_DIR");
@@ -132,7 +197,7 @@ public sealed partial class FileDialogNativeTests
                 throw new InvalidOperationException("RDP input requires the private Xvfb authorization file.");
             }
 
-            ValidateRdpProcess(sync!);
+            return IsRdpProcessReady(sync!);
         }
 
         /// <summary>Checks an expected private runner directory.</summary>
@@ -150,24 +215,6 @@ public sealed partial class FileDialogNativeTests
             var directory = Path.TrimEndingDirectorySeparator(path);
             return Path.GetFileName(directory).StartsWith(prefix, StringComparison.Ordinal) &&
                 (!requireTempParent || string.Equals(Path.GetDirectoryName(directory), Path.TrimEndingDirectorySeparator(Path.GetTempPath()), StringComparison.Ordinal));
-        }
-
-        /// <summary>Checks the runner's second RDP process.</summary>
-        /// <param name="sync">The private synchronization directory.</param>
-        private static void ValidateRdpProcess(string sync)
-        {
-            if (!int.TryParse(File.ReadAllText(Path.Combine(sync, "rdp-pid")).Trim(), out var id) || id <= 0)
-            {
-                throw new InvalidOperationException("The private RDP client PID is invalid.");
-            }
-
-            using var process = Process.GetProcessById(id);
-            if (!process.HasExited && string.Equals(process.ProcessName, "xfreerdp", StringComparison.Ordinal))
-            {
-                return;
-            }
-
-            throw new InvalidOperationException("The private RDP client is not a live xfreerdp process.");
         }
 
         /// <summary>Finds the sole private loopback RDP client window.</summary>
@@ -201,6 +248,43 @@ public sealed partial class FileDialogNativeTests
                 {
                     _ = NativeMethods.NestedXFree(children);
                 }
+            }
+        }
+
+        /// <summary>Submits the requested F8 transition to the validated private client.</summary>
+        /// <param name="pressed">The edge, or null for a press and release.</param>
+        /// <returns>Whether the transitions were submitted.</returns>
+        private bool TrySendTransition(bool? pressed)
+        {
+            ObjectDisposedException.ThrowIf(_signal == 0, this);
+            if (!IsEnvironmentReady())
+            {
+                return false;
+            }
+
+            var display = NativeMethods.NestedOpenDisplay(0);
+            if (display == 0)
+            {
+                return false;
+            }
+
+            try
+            {
+                var host = FindHost(display);
+                _ = NativeMethods.EscapeSetFocus(display, host, 1, 0);
+                if (pressed == true)
+                {
+                    // This X server is private and disposed by the runner. Disable its
+                    // auto-repeat so repeated GTK presses follow one RDP down edge.
+                    _ = NativeMethods.SeatHoldAutoRepeatOff(display);
+                }
+
+                _ = NativeMethods.EscapeSync(display, 0);
+                return SendNestedKey(display, HeldReturn ? SeatRemovalKey : 0xffc5, pressed);
+            }
+            finally
+            {
+                _ = NativeMethods.NestedCloseDisplay(display);
             }
         }
 

@@ -102,10 +102,11 @@
       <RPFWpfGeneratorDirectory>$(RPFWpfGeneratorRoot)/$(MSBuildProjectName)/$(Configuration)/$(TargetFramework)</RPFWpfGeneratorDirectory>
       <!-- Exec starts a separate build; parent MSBuild globals do not cross this boundary. -->
       <_RPFWpfGeneratorCompilerArgument Condition="'$(UseSharedCompilation)' != ''">-p:UseSharedCompilation=$(UseSharedCompilation)</_RPFWpfGeneratorCompilerArgument>
-      <RPFWpfGeneratorHostCommand>&quot;${RPF_WPF_EVENT_API_DOTNET_HOST:-dotnet}&quot; run --file &quot;$RPF_WPF_EVENT_API_SOURCE&quot; --artifacts-path &quot;$RPF_WPF_EVENT_API_ARTIFACTS&quot;</RPFWpfGeneratorHostCommand>
+      <!-- The generator runs as a managed build tool; its file-app AOT default is unnecessary. -->
+      <RPFWpfGeneratorHostCommand>&quot;${RPF_WPF_EVENT_API_DOTNET_HOST:-dotnet}&quot; run --file &quot;$RPF_WPF_EVENT_API_SOURCE&quot; --artifacts-path &quot;$RPF_WPF_EVENT_API_ARTIFACTS&quot; &quot;-p:PublishAot=false&quot;</RPFWpfGeneratorHostCommand>
       <RPFWpfGeneratorHostCommand Condition="'$(UseSharedCompilation)' != ''">$(RPFWpfGeneratorHostCommand) &quot;$RPF_WPF_EVENT_API_COMPILER_ARGUMENT&quot;</RPFWpfGeneratorHostCommand>
       <RPFWpfGeneratorHostCommand>$(RPFWpfGeneratorHostCommand) -- &quot;$RPF_WPF_EVENT_API_SCHEMA&quot; &quot;$RPF_WPF_EVENT_API_PROJECT&quot; &quot;$RPF_WPF_EVENT_API_OUTPUT&quot;</RPFWpfGeneratorHostCommand>
-      <RPFWpfGeneratorHostCommand Condition="'$(OS)' == 'Windows_NT'">if not defined RPF_WPF_EVENT_API_DOTNET_HOST set &quot;RPF_WPF_EVENT_API_DOTNET_HOST=dotnet&quot;&#xA;&quot;%RPF_WPF_EVENT_API_DOTNET_HOST%&quot; run --file &quot;%RPF_WPF_EVENT_API_SOURCE%&quot; --artifacts-path &quot;%RPF_WPF_EVENT_API_ARTIFACTS%&quot;</RPFWpfGeneratorHostCommand>
+      <RPFWpfGeneratorHostCommand Condition="'$(OS)' == 'Windows_NT'">if not defined RPF_WPF_EVENT_API_DOTNET_HOST set &quot;RPF_WPF_EVENT_API_DOTNET_HOST=dotnet&quot;&#xA;&quot;%RPF_WPF_EVENT_API_DOTNET_HOST%&quot; run --file &quot;%RPF_WPF_EVENT_API_SOURCE%&quot; --artifacts-path &quot;%RPF_WPF_EVENT_API_ARTIFACTS%&quot; &quot;-p:PublishAot=false&quot;</RPFWpfGeneratorHostCommand>
       <RPFWpfGeneratorHostCommand Condition="'$(OS)' == 'Windows_NT' and '$(UseSharedCompilation)' != ''">$(RPFWpfGeneratorHostCommand) &quot;%RPF_WPF_EVENT_API_COMPILER_ARGUMENT%&quot;</RPFWpfGeneratorHostCommand>
       <RPFWpfGeneratorHostCommand Condition="'$(OS)' == 'Windows_NT'">$(RPFWpfGeneratorHostCommand) -- &quot;%RPF_WPF_EVENT_API_SCHEMA%&quot; &quot;%RPF_WPF_EVENT_API_PROJECT%&quot; &quot;%RPF_WPF_EVENT_API_OUTPUT%&quot;</RPFWpfGeneratorHostCommand>
     </PropertyGroup>
