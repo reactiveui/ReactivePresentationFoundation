@@ -50,7 +50,7 @@ public sealed class FlowBlockContainerTextTests
     [After(Test)]
     public void AfterTest() => TextServices.Measurer = _previousMeasurer;
 
-    /// <summary>A container adds one character, the embedded object position, to the text of the document.</summary>
+    /// <summary>A container adds the space of its element and the paragraph break after it to the text of the document, and one embedded object position to the text of the editor.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task AContainerAddsOneEmbeddedObjectPositionToTheText()
@@ -61,8 +61,8 @@ public sealed class FlowBlockContainerTextTests
         var withText = new TextRange(with.ContentStart, with.ContentEnd).Text;
         var withoutText = new TextRange(without.ContentStart, without.ContentEnd).Text;
 
-        await Assert.That(withText.Length).IsEqualTo(withoutText.Length + 1);
-        await Assert.That(withText).Contains("\r\n cd");
+        await Assert.That(withText.Length).IsEqualTo(withoutText.Length + 1 + "\r\n".Length);
+        await Assert.That(withText).Contains("\r\n \r\ncd");
     }
 
     /// <summary>The character rectangle of the embedded object position is the area of the element, and the text after it follows below.</summary>

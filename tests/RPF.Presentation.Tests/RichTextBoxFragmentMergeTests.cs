@@ -33,8 +33,8 @@ public sealed class RichTextBoxFragmentMergeTests
     /// <summary>The offset after the first character of the first paragraph of the box with a container.</summary>
     private const int AfterFirstLetter = 1;
 
-    /// <summary>The offset after the first character of the paragraph that follows the container, whose text starts at offset 5, after the embedded object position of the container.</summary>
-    private const int AfterThirdLetter = 6;
+    /// <summary>The offset after the first character of the paragraph that follows the container, whose text starts at offset 7 after the space and break of the container.</summary>
+    private const int AfterThirdLetter = 8;
 
     /// <summary>The number of blocks after a table is pasted between the halves of a paragraph.</summary>
     private const int BlocksAfterTablePaste = 3;

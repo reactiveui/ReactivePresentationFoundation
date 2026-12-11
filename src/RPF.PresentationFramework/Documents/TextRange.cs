@@ -491,32 +491,53 @@ public partial class TextRange
                 continue;
             }
 
-            var embeddedObject = context == TextPointerContext.EmbeddedElement;
-            var emptyContainerEnd = context == TextPointerContext.ElementEnd
-                && snapshot.GetAdjacentElement(offset, LogicalDirection.Forward) is InlineUIContainer
-                && snapshot.ToUtf16Offset(offset + 1) > snapshot.ToUtf16Offset(offset);
-            if (!embeddedObject && !emptyContainerEnd)
+            var projected = GetProjectedObjectText(snapshot, offset, context);
+            if (projected is null)
             {
                 continue;
             }
 
             // Editor text retains an object placeholder even for an empty
             // container. Native range text emits a space only for an actual
-            // embedded object; keep that projection local to this getter.
+            // embedded object, and a paragraph break at the end of a block
+            // container (TextRangeBase.GetTextInternal); keep that projection
+            // local to this getter.
             result ??= new System.Text.StringBuilder(textEnd - textStart);
             var objectStart = snapshot.ToUtf16Offset(offset);
-            _ = result.Append(plainText, pendingStart, objectStart - pendingStart);
-            if (embeddedObject)
-            {
-                _ = result.Append(' ');
-            }
-
+            _ = result.Append(plainText, pendingStart, objectStart - pendingStart).Append(projected);
             pendingStart = snapshot.ToUtf16Offset(offset + 1);
         }
 
         return result is null
             ? plainText.Substring(textStart, textEnd - textStart)
             : result.Append(plainText, pendingStart, textEnd - pendingStart).ToString();
+    }
+
+    /// <summary>Gets the native range text that replaces the object placeholder or the closing edge at a symbol.</summary>
+    /// <param name="snapshot">The document topology.</param>
+    /// <param name="offset">The symbol boundary.</param>
+    /// <param name="context">The context of the symbol after the boundary.</param>
+    /// <returns>A space for an embedded object, a paragraph break for the end of a block container,
+    /// an empty string for the placeholder of an empty inline container, or null when the symbol adds nothing.</returns>
+    private static string? GetProjectedObjectText(TextSymbolSnapshot snapshot, int offset, TextPointerContext context)
+    {
+        if (context == TextPointerContext.EmbeddedElement)
+        {
+            return " ";
+        }
+
+        if (context != TextPointerContext.ElementEnd)
+        {
+            return null;
+        }
+
+        var ended = snapshot.GetAdjacentElement(offset, LogicalDirection.Forward);
+        if (ended is BlockUIContainer)
+        {
+            return "\r\n";
+        }
+
+        return ended is InlineUIContainer && snapshot.ToUtf16Offset(offset + 1) > snapshot.ToUtf16Offset(offset) ? string.Empty : null;
     }
 
     /// <summary>Replaces owned endpoints after document edits while keeping previously returned pointers independent.</summary>

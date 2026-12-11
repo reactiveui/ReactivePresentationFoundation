@@ -127,7 +127,7 @@ internal static class FlowPageTestSupport
     internal static string ColumnText(Canvas column)
     {
         var host = HostOf(column);
-        var text = new TextRange(host.Document.ContentStart, host.Document.ContentEnd).Text;
+        var text = EditorAligned(new TextRange(host.Document.ContentStart, host.Document.ContentEnd).Text);
         var top = -Canvas.GetTop(host);
         var bottom = top + column.Height;
         var builder = new System.Text.StringBuilder();
@@ -157,5 +157,14 @@ internal static class FlowPageTestSupport
         }
 
         return builder.ToString();
+    }
+
+    /// <summary>Aligns the text of a range with the positions of the editor, which counts one position for a block container.</summary>
+    /// <param name="text">The text of the document, where a block container is a space and a paragraph break.</param>
+    /// <returns>The text with one character for each container.</returns>
+    private static string EditorAligned(string text)
+    {
+        var start = text.StartsWith(" \r\n", StringComparison.Ordinal) ? $" {text[" \r\n".Length..]}" : text;
+        return start.Replace("\r\n \r\n", "\r\n ", StringComparison.Ordinal);
     }
 }
