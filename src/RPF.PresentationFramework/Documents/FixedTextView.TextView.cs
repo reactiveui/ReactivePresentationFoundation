@@ -309,7 +309,7 @@ internal sealed partial class FixedTextView
         }
 
         var moved = new FixedTextPointer(true, pointer.LogicalDirection, pointer.FlowPosition.Clone());
-        _ = moved.MoveToNextInsertionPosition(direction);
+        _ = ((ITextPointer)moved).MoveToNextInsertionPosition(direction);
         return moved;
     }
 
@@ -572,7 +572,7 @@ internal sealed partial class FixedTextView
         var pointer = point.Y < scope.Height * Half
             ? new FixedTextPointer(true, LogicalDirection.Forward, Start.FlowPosition.Clone())
             : new FixedTextPointer(true, LogicalDirection.Backward, End.FlowPosition.Clone());
-        _ = pointer.MoveToInsertionPosition(pointer.LogicalDirection);
+        _ = ((ITextPointer)pointer).MoveToInsertionPosition(pointer.LogicalDirection);
         return pointer;
     }
 
@@ -681,7 +681,7 @@ internal sealed partial class FixedTextView
             if (symbolType is not (TextPointerContext.Text or TextPointerContext.EmbeddedElement))
             {
                 place = null;
-                if (nav.MoveToNextInsertionPosition(textdir) && container.GetPageNumber(nav) == page)
+                if (((ITextPointer)nav).MoveToNextInsertionPosition(textdir) && container.GetPageNumber(nav) == page)
                 {
                     return FixedTextBuilder.GetFixedPosition(nav.FlowPosition, textdir, out fixedp, out place);
                 }
@@ -708,7 +708,7 @@ internal sealed partial class FixedTextView
         var nav = new FixedTextPointer(true, dir, flow);
         if (flow.IsStart || flow.IsEnd)
         {
-            _ = nav.MoveToNextInsertionPosition(dir);
+            _ = ((ITextPointer)nav).MoveToNextInsertionPosition(dir);
         }
 
         if (container.GetPageNumber(nav) == page)
@@ -833,8 +833,8 @@ internal sealed partial class FixedTextView
         }
 
         var nav = new FixedTextPointer(true, scanDir, pointer.FlowPosition.Clone());
-        _ = nav.MoveToInsertionPosition(scanDir);
-        _ = nav.MoveToNextInsertionPosition(scanDir);
+        _ = ((ITextPointer)nav).MoveToInsertionPosition(scanDir);
+        _ = ((ITextPointer)nav).MoveToNextInsertionPosition(scanDir);
         if (!((ITextView)this).Contains(nav))
         {
             return position;

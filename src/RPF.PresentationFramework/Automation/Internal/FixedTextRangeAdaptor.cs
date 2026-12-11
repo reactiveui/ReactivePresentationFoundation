@@ -17,10 +17,10 @@ internal sealed partial class FixedTextRangeAdaptor : ITextRangeProvider
     private readonly FixedTextAdaptor _adaptor;
 
     /// <summary>The start of the range.</summary>
-    private FixedTextPosition _start;
+    private ITextPointer _start;
 
     /// <summary>The end of the range.</summary>
-    private FixedTextPosition _end;
+    private ITextPointer _end;
 
     /// <summary>Initializes a new instance of the <see cref="FixedTextRangeAdaptor"/> class.</summary>
     /// <param name="adaptor">The adaptor of the text pattern.</param>
@@ -39,8 +39,14 @@ internal sealed partial class FixedTextRangeAdaptor : ITextRangeProvider
     public bool Compare(ITextRangeProvider range)
     {
         var flat = new FixedTextFlat(_adaptor.Container);
-        return Check(range) is { } other && flat.Count > 0
-            && flat.GetStop(other._start) == flat.GetStop(_start) && flat.GetStop(other._end) == flat.GetStop(_end);
+        if (Check(range) is not { } other || flat.Count == 0)
+        {
+            return false;
+        }
+
+        var (start, end) = GetStops(flat);
+        var (otherStart, otherEnd) = other.GetStops(flat);
+        return otherStart == start && otherEnd == end;
     }
 
     /// <inheritdoc/>
@@ -48,7 +54,7 @@ internal sealed partial class FixedTextRangeAdaptor : ITextRangeProvider
     {
         var target = Check(targetRange) ?? throw new ArgumentException("The range belongs to another provider.", nameof(targetRange));
         var flat = new FixedTextFlat(_adaptor.Container);
-        return flat.Count == 0 ? 0 : flat.GetStop(Get(endpoint)).CompareTo(flat.GetStop(target.Get(targetEndpoint)));
+        return flat.Count == 0 ? 0 : GetStop(flat, endpoint).CompareTo(target.GetStop(flat, targetEndpoint));
     }
 
     /// <inheritdoc/>
@@ -64,7 +70,7 @@ internal sealed partial class FixedTextRangeAdaptor : ITextRangeProvider
     public double[] GetBoundingRectangles()
     {
         List<double> numbers = [];
-        if (_adaptor.GetViewer() is { } viewer && _start != _end)
+        if (_adaptor.GetViewer() is { } viewer && _start.CompareTo(_end) != 0)
         {
             foreach (var page in viewer.GetVisiblePages())
             {
@@ -83,7 +89,7 @@ internal sealed partial class FixedTextRangeAdaptor : ITextRangeProvider
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(maxLength, -1);
 
-        var text = _adaptor.Container.GetText(new(_start, _end));
+        var text = _adaptor.Container.GetText(new FixedTextRange(_start, _end));
         return maxLength >= 0 && text.Length > maxLength ? text[..maxLength] : text;
     }
 
@@ -104,7 +110,7 @@ internal sealed partial class FixedTextRangeAdaptor : ITextRangeProvider
             return;
         }
 
-        var page = alignToTop ? _start.Page : _end.Page;
+        var page = alignToTop ? _adaptor.Container.GetPageOf(_start, false) : _adaptor.Container.GetPageOf(_end, true);
         if (viewer.GetVisiblePages().Contains(page))
         {
             return;
@@ -158,10 +164,24 @@ internal sealed partial class FixedTextRangeAdaptor : ITextRangeProvider
         numbers.Add(rectangle.Height);
     }
 
-    /// <summary>Gets an end of the range.</summary>
+    /// <summary>Gets the stop of the flat text that an end of the range is at.</summary>
+    /// <param name="flat">The flat text of the document.</param>
     /// <param name="endpoint">The end.</param>
-    /// <returns>The position.</returns>
-    private FixedTextPosition Get(TextPatternRangeEndpoint endpoint) => endpoint == TextPatternRangeEndpoint.Start ? _start : _end;
+    /// <returns>The index of the stop.</returns>
+    private int GetStop(FixedTextFlat flat, TextPatternRangeEndpoint endpoint)
+    {
+        var (start, end) = GetStops(flat);
+        return endpoint == TextPatternRangeEndpoint.Start ? start : end;
+    }
+
+    /// <summary>Gets the stops of the flat text that the ends of the range are at; the ends of an empty range are at one stop.</summary>
+    /// <param name="flat">The flat text of the document.</param>
+    /// <returns>The stop of the start and the stop of the end.</returns>
+    private (int Start, int End) GetStops(FixedTextFlat flat)
+    {
+        var start = flat.GetStop(_start, false);
+        return (start, _start.CompareTo(_end) == 0 ? start : flat.GetStop(_end, true));
+    }
 
     /// <summary>Adds the rectangles of the part of the range on a page, in screen coordinates.</summary>
     /// <param name="viewer">The viewer.</param>
@@ -177,7 +197,7 @@ internal sealed partial class FixedTextRangeAdaptor : ITextRangeProvider
         var visible = GetVisibleArea(viewer, page);
         var line = -1;
         var current = Rect.Empty;
-        foreach (var highlight in _adaptor.Container.GetHighlights(new(_start, _end), page))
+        foreach (var highlight in _adaptor.Container.GetHighlights(new FixedTextRange(_start, _end), page))
         {
             var topLeft = highlight.Element.PointToScreen(highlight.Bounds.TopLeft);
             var bottomRight = highlight.Element.PointToScreen(highlight.Bounds.BottomRight);

@@ -91,43 +91,6 @@ internal sealed class FixedTextPointer : ContentPosition, ITextPointer
         }
     }
 
-    /// <summary>Gets a value indicating whether the position is next to text or to an embedded object, as the positions of a read-only fixed document are.</summary>
-    internal bool IsAtInsertionPosition => IsNextToText(_flowPosition);
-
-    /// <summary>Moves the position to the nearest position that is next to text or an embedded object, looking first in a direction and then the other way.</summary>
-    /// <param name="direction">The direction to look in first.</param>
-    /// <returns>True when the position is at such a position afterwards.</returns>
-    /// <remarks>WPF normalizes positions by the text schema of the container (paragraph and inline boundaries, caret units); this moves by symbols to a position next to text.</remarks>
-    internal bool MoveToInsertionPosition(LogicalDirection direction)
-    {
-        if (IsAtInsertionPosition)
-        {
-            return true;
-        }
-
-        return MoveToNextInsertionPosition(direction) || MoveToNextInsertionPosition(direction == LogicalDirection.Forward ? LogicalDirection.Backward : LogicalDirection.Forward);
-    }
-
-    /// <summary>Moves the position by symbols to the next position that is next to text or an embedded object.</summary>
-    /// <param name="direction">The direction.</param>
-    /// <returns>True when the position moved; otherwise it stays where it was.</returns>
-    internal bool MoveToNextInsertionPosition(LogicalDirection direction)
-    {
-        VerifyMovable();
-        var scan = _flowPosition.Clone();
-        var step = direction == LogicalDirection.Forward ? 1 : -1;
-        while (scan.Move(step))
-        {
-            if (IsNextToText(scan))
-            {
-                _flowPosition = scan;
-                return true;
-            }
-        }
-
-        return false;
-    }
-
     /// <summary>Compares the position with another one of the same container.</summary>
     /// <param name="position">The other position.</param>
     /// <returns>A negative number, zero or a positive number as this position is before, at or after the other.</returns>
@@ -348,13 +311,6 @@ internal sealed class FixedTextPointer : ContentPosition, ITextPointer
 
     /// <inheritdoc/>
     bool ITextPointer.ValidateLayout() => FixedTextContainer.TextView is { } view && view.Validate(this);
-
-    /// <summary>Tells whether text or an embedded object is next to a flow position on either side.</summary>
-    /// <param name="flow">The flow position.</param>
-    /// <returns>True when it is.</returns>
-    private static bool IsNextToText(FlowPosition flow) =>
-        flow.GetPointerContext(LogicalDirection.Forward) is TextPointerContext.Text or TextPointerContext.EmbeddedElement
-        || flow.GetPointerContext(LogicalDirection.Backward) is TextPointerContext.Text or TextPointerContext.EmbeddedElement;
 
     /// <summary>Tells whether an edge is exactly one of the four edges of an element.</summary>
     /// <param name="edge">The edge.</param>

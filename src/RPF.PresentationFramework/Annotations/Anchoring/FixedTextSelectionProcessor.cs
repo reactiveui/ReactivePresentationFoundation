@@ -56,12 +56,13 @@ internal sealed class FixedTextSelectionProcessor : SelectionProcessor
         List<FixedPageProxy> pages = [];
         foreach (var segment in anchor.Segments)
         {
-            var start = GetPoint(anchor.Container, segment.Start);
-            var end = GetPoint(anchor.Container, segment.End);
+            var span = anchor.Container.GetSpan(segment);
+            var start = GetPoint(anchor.Container, span.Start);
+            var end = GetPoint(anchor.Container, span.End);
             var firstPage = pages.Count;
-            var numberOfPages = segment.End.Page - segment.Start.Page;
+            var numberOfPages = span.End.Page - span.Start.Page;
             var i = 0;
-            if (pages.Count > 0 && pages[^1].Page == segment.Start.Page)
+            if (pages.Count > 0 && pages[^1].Page == span.Start.Page)
             {
                 firstPage--;
                 i++;
@@ -69,7 +70,7 @@ internal sealed class FixedTextSelectionProcessor : SelectionProcessor
 
             for (; i <= numberOfPages; i++)
             {
-                pages.Add(new(parent, segment.Start.Page + i));
+                pages.Add(new(parent, span.Start.Page + i));
             }
 
             if (numberOfPages == 0)
@@ -97,7 +98,7 @@ internal sealed class FixedTextSelectionProcessor : SelectionProcessor
         }
 
         return anchor.Start is { } start && FixedAnnotationSupport.GetViewer((DependencyObject)anchor.Container.Source) is { } viewer
-            ? FixedAnnotationSupport.FindView(viewer, start.Page)
+            ? FixedAnnotationSupport.FindView(viewer, anchor.Container.GetPageOf(start, false))
             : null;
     }
 
@@ -112,7 +113,7 @@ internal sealed class FixedTextSelectionProcessor : SelectionProcessor
             return new(0, 0);
         }
 
-        var rectangle = anchor.Container.GetCaretRectangle(start, view);
+        var rectangle = anchor.Container.GetCaretRectangle(start, view, false);
         return rectangle.IsEmpty ? new(0, 0) : new(rectangle.Left, rectangle.Top + rectangle.Height);
     }
 
@@ -206,7 +207,7 @@ internal sealed class FixedTextSelectionProcessor : SelectionProcessor
 
         var first = double.IsNaN(start.X) || double.IsNaN(start.Y) ? new FixedTextPosition(page, 0, 0) : container.GetPosition(page, start);
         var last = double.IsNaN(end.X) || double.IsNaN(end.Y) ? new FixedTextPosition(page, runs.Count - 1, runs[^1].Text.Length) : container.GetPosition(page, end);
-        return first is { } begin && last is { } finish ? new FixedTextRange(begin, finish) : null;
+        return first is { } begin && last is { } finish ? container.CreateRange(new(begin, finish)) : null;
     }
 
     /// <summary>Gets the point that stands for a position: the caret at the position, in the middle of its line.</summary>

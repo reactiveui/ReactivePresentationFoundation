@@ -72,7 +72,7 @@ internal sealed partial class FixedTextContainer
     /// <param name="range">The range.</param>
     /// <param name="page">The page index.</param>
     /// <returns>The highlights, in the coordinates of their glyph elements.</returns>
-    internal List<FixedHighlight> GetHighlights(FixedTextRange range, int page)
+    internal List<FixedHighlight> GetHighlights(FixedTextSpan range, int page)
     {
         List<FixedHighlight> highlights = [];
         if (page < range.Start.Page || page > range.End.Page)

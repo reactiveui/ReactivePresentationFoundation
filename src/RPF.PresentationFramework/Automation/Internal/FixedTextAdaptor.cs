@@ -16,7 +16,7 @@ namespace MS.Internal.Automation;
 internal sealed class FixedTextAdaptor(DocumentAutomationPeer peer, FixedTextContainer container) : ITextProvider
 {
     /// <inheritdoc/>
-    public ITextRangeProvider DocumentRange => new FixedTextRangeAdaptor(this, container.GetAllRange() ?? default);
+    public ITextRangeProvider DocumentRange => new FixedTextRangeAdaptor(this, container.GetAllRange() ?? container.GetEmptyRange());
 
     /// <inheritdoc/>
     public SupportedTextSelection SupportedTextSelection => SupportedTextSelection.Single;
@@ -30,7 +30,7 @@ internal sealed class FixedTextAdaptor(DocumentAutomationPeer peer, FixedTextCon
     /// <inheritdoc/>
     public ITextRangeProvider[] GetSelection()
     {
-        var anchor = container.SelectionAnchor ?? container.GetStart() ?? default;
+        var anchor = container.SelectionAnchor ?? container.GetStart() ?? container.GetEmptyRange().Start;
         var active = container.SelectionActive ?? anchor;
         return [new FixedTextRangeAdaptor(this, new(anchor, active))];
     }
@@ -52,7 +52,7 @@ internal sealed class FixedTextAdaptor(DocumentAutomationPeer peer, FixedTextCon
 
         if (ranges.Count == 0)
         {
-            var start = container.GetStart() ?? default;
+            var start = container.GetStart() ?? container.GetEmptyRange().Start;
             ranges.Add(new FixedTextRangeAdaptor(this, new(start, start)));
         }
 
@@ -87,9 +87,9 @@ internal sealed class FixedTextAdaptor(DocumentAutomationPeer peer, FixedTextCon
     /// <param name="viewer">The viewer.</param>
     /// <param name="screenLocation">The point.</param>
     /// <returns>The position, or null when no page in view has text.</returns>
-    private FixedTextPosition? FindPosition(DocumentViewer viewer, Point screenLocation)
+    private ITextPointer? FindPosition(DocumentViewer viewer, Point screenLocation)
     {
-        FixedTextPosition? nearest = null;
+        ITextPointer? nearest = null;
         foreach (var page in viewer.GetVisiblePages())
         {
             if (viewer.GetFixedPage(page) is not { } element)
@@ -98,7 +98,7 @@ internal sealed class FixedTextAdaptor(DocumentAutomationPeer peer, FixedTextCon
             }
 
             var local = element.PointFromScreen(screenLocation);
-            var position = container.GetTextView(page).GetTextPositionFromPoint(local, true);
+            var position = container.GetTextView(page).GetPointerFromPoint(local, true);
             if (position is not null && new Rect(element.RenderSize).Contains(local))
             {
                 return position;

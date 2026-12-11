@@ -64,7 +64,7 @@ internal sealed partial class FixedTextContainer
     /// <summary>Gets the word around a position, with the white space that follows it, limited to its paragraph.</summary>
     /// <param name="position">The position.</param>
     /// <returns>The range, or null when the position is at the end of its paragraph or the document has no text.</returns>
-    internal FixedTextRange? GetWordRange(FixedTextPosition position)
+    internal FixedTextSpan? GetWordSpan(FixedTextPosition position)
     {
         var flat = new FixedTextFlat(this);
         if (flat.Count == 0)
@@ -94,13 +94,13 @@ internal sealed partial class FixedTextContainer
             end++;
         }
 
-        return start >= high ? null : new FixedTextRange(flat.GetPosition(flat.GetStop(start)), flat.GetPosition(flat.GetStop(end)));
+        return start >= high ? null : new FixedTextSpan(flat.GetPosition(flat.GetStop(start)), flat.GetPosition(flat.GetStop(end)));
     }
 
     /// <summary>Gets the paragraph around a position.</summary>
     /// <param name="position">The position.</param>
     /// <returns>The range, or null when the document has no text.</returns>
-    internal FixedTextRange? GetParagraphRange(FixedTextPosition position)
+    internal FixedTextSpan? GetParagraphSpan(FixedTextPosition position)
     {
         var flat = new FixedTextFlat(this);
         if (flat.Count == 0)
@@ -109,22 +109,22 @@ internal sealed partial class FixedTextContainer
         }
 
         var stop = flat.GetStop(position);
-        return new FixedTextRange(flat.GetPosition(flat.GetParagraphStart(stop)), flat.GetPosition(flat.GetParagraphEnd(stop)));
+        return new FixedTextSpan(flat.GetPosition(flat.GetParagraphStart(stop)), flat.GetPosition(flat.GetParagraphEnd(stop)));
     }
 
     /// <summary>Gets the line around a position.</summary>
     /// <param name="position">The position.</param>
     /// <returns>The range, or null when the position is on no run.</returns>
-    internal FixedTextRange? GetLineRange(FixedTextPosition position) =>
-        GetRuns(position.Page).Count > position.Run ? new FixedTextRange(GetLineStart(position), GetLineEnd(position)) : null;
+    internal FixedTextSpan? GetLineSpan(FixedTextPosition position) =>
+        GetRuns(position.Page).Count > position.Run ? new FixedTextSpan(GetLineStart(position), GetLineEnd(position)) : null;
 
     /// <summary>Gets the range of a page.</summary>
     /// <param name="page">The page index.</param>
     /// <returns>The range from the start of the first run to the end of the last run, or null when the page has no text.</returns>
-    internal FixedTextRange? GetPageRange(int page)
+    internal FixedTextSpan? GetPageSpan(int page)
     {
         var runs = GetRuns(page);
-        return runs.Count == 0 ? null : new FixedTextRange(new(page, 0, 0), new(page, runs.Count - 1, runs[^1].Text.Length));
+        return runs.Count == 0 ? null : new FixedTextSpan(new(page, 0, 0), new(page, runs.Count - 1, runs[^1].Text.Length));
     }
 
     /// <summary>Gets the index in the text of the next word start.</summary>

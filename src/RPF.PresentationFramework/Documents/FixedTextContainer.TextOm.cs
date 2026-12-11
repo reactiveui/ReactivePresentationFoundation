@@ -126,17 +126,7 @@ internal sealed partial class FixedTextContainer
     /// <param name="pointer">The position.</param>
     /// <param name="direction">The direction of the symbol to look at.</param>
     /// <returns>The page, the run and the offset in the run; null when the symbol is no text and no image.</returns>
-    internal static FixedTextPosition? GetTextPosition(FixedTextPointer pointer, LogicalDirection direction)
-    {
-        pointer.FlowPosition.GetFlowNode(direction, out var node, out var offset);
-        if (node.Type is not (FlowNodeType.Run or FlowNodeType.Object) || node.FixedSomElements is not { Length: > 0 } places)
-        {
-            return null;
-        }
-
-        var place = places[FindPlace(places, offset, direction)];
-        return new(place.FixedNode.Page, place.RunIndex, offset - place.OffsetInFlowNode);
-    }
+    internal static FixedTextPosition? GetTextPosition(FixedTextPointer pointer, LogicalDirection direction) => GetPlaceOfFlow(pointer.FlowPosition, direction);
 
     /// <summary>Checks that a position belongs to this container.</summary>
     /// <param name="position">The position.</param>

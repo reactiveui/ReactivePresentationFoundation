@@ -16,11 +16,12 @@ internal static class FixedRichCopy
     internal static DataObject Create(FixedTextContainer container, FixedTextRange selection)
     {
         ArgumentNullException.ThrowIfNull(container);
-        var text = container.GetText(selection);
+        var span = container.GetSpan(selection);
+        var text = container.GetText(span);
         var data = new DataObject();
         data.SetData(DataFormats.UnicodeText, text, true);
         data.SetData(DataFormats.Text, text, true);
-        if (FixedFlowDocumentBuilder.Build(container, selection) is { } document)
+        if (FixedFlowDocumentBuilder.Build(container, span) is { } document)
         {
             AddRich(data, document);
         }

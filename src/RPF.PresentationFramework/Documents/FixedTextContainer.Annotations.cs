@@ -99,14 +99,15 @@ internal sealed partial class FixedTextContainer
     /// <param name="rectangles">The list that receives the rectangles.</param>
     internal void AddRectangles(FixedTextRange range, UIElement element, List<AnchorRectangle> rectangles)
     {
-        foreach (var index in GetShownPages(element, range.Start.Page, range.End.Page))
+        var span = GetSpan(range);
+        foreach (var index in GetShownPages(element, span.Start.Page, span.End.Page))
         {
             if (GetPage(index) is not { } page)
             {
                 continue;
             }
 
-            foreach (var highlight in GetHighlights(range, index))
+            foreach (var highlight in GetHighlights(span, index))
             {
                 var bounds = highlight.Element.TransformToAncestor(page).TransformBounds(highlight.Bounds);
                 var converted = ToElement(page, element, bounds);
@@ -143,7 +144,7 @@ internal sealed partial class FixedTextContainer
             var brush = RPF.Presentation.FrozenBrushes.Create(order[i].Color);
             foreach (var segment in anchor.Segments)
             {
-                foreach (var highlight in GetHighlights(segment, index))
+                foreach (var highlight in GetHighlights(GetSpan(segment), index))
                 {
                     result.Add(new(highlight, brush));
                 }

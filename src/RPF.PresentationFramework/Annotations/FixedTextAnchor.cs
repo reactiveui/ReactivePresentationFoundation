@@ -82,10 +82,10 @@ internal sealed class FixedTextAnchor : IAnchorRange, IEquatable<FixedTextAnchor
     internal IReadOnlyList<FixedTextRange> Segments => _segments;
 
     /// <summary>Gets the start of the first segment, or null when there are no segments.</summary>
-    internal FixedTextPosition? Start => _segments.Count > 0 ? _segments[0].Start : null;
+    internal ITextPointer? Start => _segments.Count > 0 ? _segments[0].Start : null;
 
     /// <summary>Gets the end of the last segment, or null when there are no segments.</summary>
-    internal FixedTextPosition? End => _segments.Count > 0 ? _segments[^1].End : null;
+    internal ITextPointer? End => _segments.Count > 0 ? _segments[^1].End : null;
 
     /// <summary>Determines whether another anchor has the same segments in the same container.</summary>
     /// <param name="other">The other anchor.</param>
@@ -112,7 +112,7 @@ internal sealed class FixedTextAnchor : IAnchorRange, IEquatable<FixedTextAnchor
     public override bool Equals(object? obj) => Equals(obj as FixedTextAnchor);
 
     /// <inheritdoc/>
-    public override int GetHashCode() => HashCode.Combine(_segments.Count, Start, End);
+    public override int GetHashCode() => _segments.Count;
 
     /// <summary>Adds the segments of another anchor to an anchor.</summary>
     /// <param name="anchor">The anchor that receives the segments.</param>
@@ -150,12 +150,12 @@ internal sealed class FixedTextAnchor : IAnchorRange, IEquatable<FixedTextAnchor
     internal void AddSegment(FixedTextRange segment)
     {
         var i = 0;
-        while (i < _segments.Count && segment.Start >= _segments[i].Start)
+        while (i < _segments.Count && segment.Start.CompareTo(_segments[i].Start) >= 0)
         {
             i++;
         }
 
-        if ((i > 0 && segment.Start < _segments[i - 1].End) || (i < _segments.Count && segment.End > _segments[i].Start))
+        if ((i > 0 && segment.Start.CompareTo(_segments[i - 1].End) < 0) || (i < _segments.Count && segment.End.CompareTo(_segments[i].Start) > 0))
         {
             throw new InvalidOperationException("Text segments of an anchor must not overlap.");
         }
@@ -172,7 +172,7 @@ internal sealed class FixedTextAnchor : IAnchorRange, IEquatable<FixedTextAnchor
         {
             foreach (var other in ranges)
             {
-                if (segment.Start < other.End && other.Start < segment.End)
+                if (segment.Start.CompareTo(other.End) < 0 && other.Start.CompareTo(segment.End) < 0)
                 {
                     return true;
                 }
@@ -186,10 +186,10 @@ internal sealed class FixedTextAnchor : IAnchorRange, IEquatable<FixedTextAnchor
     AnnotationHighlightLayer IAnchorRange.GetOrCreateHighlightLayer() => Container.GetOrCreateHighlightLayer();
 
     /// <inheritdoc/>
-    Rect IAnchorRange.GetStartRectangle(UIElement element) => Start is { } start ? Container.GetCaretRectangle(start, element) : Rect.Empty;
+    Rect IAnchorRange.GetStartRectangle(UIElement element) => Start is { } start ? Container.GetCaretRectangle(start, element, false) : Rect.Empty;
 
     /// <inheritdoc/>
-    Rect IAnchorRange.GetEndRectangle(UIElement element) => End is { } end ? Container.GetCaretRectangle(end, element) : Rect.Empty;
+    Rect IAnchorRange.GetEndRectangle(UIElement element) => End is { } end ? Container.GetCaretRectangle(end, element, true) : Rect.Empty;
 
     /// <inheritdoc/>
     bool IAnchorRange.ContainsPoint(UIElement element, Point point)
@@ -224,18 +224,18 @@ internal sealed class FixedTextAnchor : IAnchorRange, IEquatable<FixedTextAnchor
         for (var i = _segments.Count - 1; i >= 0; i--)
         {
             var current = _segments[i];
-            if (current.End <= removed.Start || current.Start >= removed.End)
+            if (current.End.CompareTo(removed.Start) <= 0 || current.Start.CompareTo(removed.End) >= 0)
             {
                 continue;
             }
 
             _segments.RemoveAt(i);
-            if (current.End > removed.End)
+            if (current.End.CompareTo(removed.End) > 0)
             {
                 _segments.Insert(i, new(removed.End, current.End));
             }
 
-            if (current.Start < removed.Start)
+            if (current.Start.CompareTo(removed.Start) < 0)
             {
                 _segments.Insert(i, new(current.Start, removed.Start));
             }

@@ -12,6 +12,9 @@ namespace System.Windows.Documents;
 /// </summary>
 internal sealed class FixedTextFlat
 {
+    /// <summary>The text of the document.</summary>
+    private readonly FixedTextContainer _container;
+
     /// <summary>The place of each stop.</summary>
     private readonly List<FixedTextPosition> _stops = [];
 
@@ -37,6 +40,7 @@ internal sealed class FixedTextFlat
     /// <param name="container">The text of the document.</param>
     internal FixedTextFlat(FixedTextContainer container)
     {
+        _container = container;
         for (var page = 0; page < container.PageCount; page++)
         {
             var runs = container.GetRuns(page);
@@ -87,6 +91,18 @@ internal sealed class FixedTextFlat
         return index >= 0 ? index : Math.Min(~index, _stops.Count - 1);
     }
 
+    /// <summary>Gets the stop of a position of the container.</summary>
+    /// <param name="pointer">The position.</param>
+    /// <param name="atEnd">Whether the position ends a range, so the character before it decides.</param>
+    /// <returns>The index of the stop.</returns>
+    internal int GetStop(ITextPointer pointer, bool atEnd) => GetStop(atEnd ? _container.GetEndPlace(pointer) : _container.GetStartPlace(pointer));
+
+    /// <summary>Gets the position of a stop.</summary>
+    /// <param name="stop">The index of the stop.</param>
+    /// <param name="gravity">The direction in which the position clings.</param>
+    /// <returns>The frozen position of the container.</returns>
+    internal ITextPointer GetPointer(int stop, LogicalDirection gravity) => _container.CreateFrozenPointer(_stops[stop], gravity);
+
     /// <summary>Gets the stop where the paragraph of a stop starts.</summary>
     /// <param name="stop">The index of the stop.</param>
     /// <returns>The index of the stop of the first character of the paragraph.</returns>
@@ -121,7 +137,7 @@ internal sealed class FixedTextFlat
     /// <param name="container">The text of the document.</param>
     private void AddEnd(FixedTextContainer container)
     {
-        if (_stops.Count == 0 || container.GetAllRange() is not { } whole)
+        if (_stops.Count == 0 || container.GetAllSpan() is not { } whole)
         {
             return;
         }

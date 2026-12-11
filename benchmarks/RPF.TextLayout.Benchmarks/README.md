@@ -31,3 +31,26 @@ On 10 December 2026, on a 4-core Linux container, in-process BenchmarkDotNet run
 | net11.0 | 64 | 4.562 ± 0.254 µs | 5.685 ± 0.541 µs |
 
 Documents without containers are unchanged (overlapping intervals). Documents with containers read about 0.7 to 1.1 µs slower, which is the longer text; the intervals do not overlap. No EventPipe allocation trace or profile was collected, so this records no allocation finding. Windows and macOS were not run, and a single machine with a short in-process run is the measurement limit.
+
+## Fixed document text range and insertion positions
+
+`FixedTextSelectionBenchmarks` reaches the internal text container of a fixed document through its service provider, with deterministic character measurement, on pages of 10 or 40 lines. `ReadAllText` reads the text of the range of all text, `SelectAllAndClear` selects all text and clears the selection, and `WalkInsertionPositions` steps through every insertion position of the document with `ITextPointer.GetNextInsertionPosition`. The last one returns zero on a build without the interface member, so only the changed build has a result for it.
+
+On 11 December 2026, on a 4-core Linux container, two in-process BenchmarkDotNet runs per runtime (5 warmup, 15 iterations) of the unchanged and changed builds in separate processes gave these means (the range of the two runs, each with a 99.9% error half-interval of 2 to 10%):
+
+| Runtime | Lines | Benchmark | Before | After | Allocated before / after |
+|---|---:|---|---:|---:|---|
+| net10.0 | 10 | ReadAllText | 359 to 361 ns | 451 to 493 ns | 1432 B / 1.57 KB |
+| net10.0 | 40 | ReadAllText | 1.01 to 1.07 µs | 1.08 to 1.19 µs | 4552 B / 4.62 KB |
+| net10.0 | 10 | SelectAllAndClear | 2.35 to 2.40 µs | 2.60 to 2.70 µs | 2592 B / 2.68 KB |
+| net10.0 | 40 | SelectAllAndClear | 7.90 to 8.14 µs | 7.93 to 8.55 µs | 8448 B / 8.4 KB |
+| net11.0 | 10 | ReadAllText | 340 to 342 ns | 418 to 455 ns | 1432 B / 1.57 KB |
+| net11.0 | 40 | ReadAllText | 951 to 967 ns | 1.03 to 1.09 µs | 4552 B / 4.62 KB |
+| net11.0 | 10 | SelectAllAndClear | 2.30 to 2.41 µs | 2.56 to 2.61 µs | 2592 B / 2.68 KB |
+| net11.0 | 40 | SelectAllAndClear | 7.83 to 8.23 µs | 7.98 to 7.99 µs | 8448 B / 8.4 KB |
+| net10.0 | 10 | WalkInsertionPositions | none | 146 to 148 µs | 162 KB |
+| net10.0 | 40 | WalkInsertionPositions | none | 599 to 619 µs | 663 KB |
+| net11.0 | 10 | WalkInsertionPositions | none | 139 to 147 µs | 162 KB |
+| net11.0 | 40 | WalkInsertionPositions | none | 595 to 617 µs | 663 KB |
+
+At 10 lines the range of all text is about 80 to 130 ns slower and the selection about 200 to 300 ns slower, because the range now holds two frozen pointers instead of two place records (about 130 to 170 B more per operation); the intervals of the two builds do not overlap. At 40 lines the intervals overlap and the result is inconclusive. The walk over all insertion positions is new, so there is no earlier build to compare, and it allocates about 16 KB per line: each step clones pointers in `TextPointerBase` and `IsInsideCompoundSequence` allocates a two-element array. No EventPipe allocation trace or CPU profile was collected, so these allocation sources are from reading the code, not from sampled bytes. Windows and macOS were not run, and a single machine with a short in-process run is the measurement limit.

@@ -118,7 +118,7 @@ public partial class DocumentViewer
     /// <param name="container">The text of the document.</param>
     /// <param name="position">The position.</param>
     /// <returns>The range, or null when the selection is by characters.</returns>
-    private FixedTextRange? GetUnitRange(FixedTextContainer container, FixedTextPosition position) => _selectionUnit switch
+    private FixedTextRange? GetUnitRange(FixedTextContainer container, ITextPointer position) => _selectionUnit switch
     {
         FixedSelectionUnit.Word => container.GetWordRange(position),
         FixedSelectionUnit.Paragraph => container.GetParagraphRange(position),
@@ -141,11 +141,12 @@ public partial class DocumentViewer
         }
 
         container.Select(anchor, next, movement == FixedTextMovement.DocumentEnd);
-        if (GetVisiblePages().Contains(next.Page))
+        var page = container.GetPageOf(next, false);
+        if (GetVisiblePages().Contains(page))
         {
             return;
         }
 
-        GoToPage(next.Page + 1);
+        GoToPage(page + 1);
     }
 }

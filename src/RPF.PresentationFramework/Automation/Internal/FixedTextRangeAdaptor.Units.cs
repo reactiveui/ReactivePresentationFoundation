@@ -21,9 +21,10 @@ internal sealed partial class FixedTextRangeAdaptor
         }
 
         var boundaries = FixedTextBoundaries.Create(_adaptor.Container, flat, unit);
-        var (start, end) = TextStopMovement.Expand(boundaries, flat.GetStop(_start), flat.GetStop(_end));
-        _start = flat.GetPosition(start);
-        _end = flat.GetPosition(end);
+        var (currentStart, currentEnd) = GetStops(flat);
+        var (start, end) = TextStopMovement.Expand(boundaries, currentStart, currentEnd);
+        _start = flat.GetPointer(start, LogicalDirection.Backward);
+        _end = flat.GetPointer(end, LogicalDirection.Forward);
     }
 
     /// <inheritdoc/>
@@ -36,9 +37,10 @@ internal sealed partial class FixedTextRangeAdaptor
         }
 
         var boundaries = FixedTextBoundaries.Create(_adaptor.Container, flat, unit);
-        var (start, end, moved) = TextStopMovement.Move(boundaries, flat.GetStop(_start), flat.GetStop(_end), count);
-        _start = flat.GetPosition(start);
-        _end = flat.GetPosition(end);
+        var (currentStart, currentEnd) = GetStops(flat);
+        var (start, end, moved) = TextStopMovement.Move(boundaries, currentStart, currentEnd, count);
+        _start = flat.GetPointer(start, LogicalDirection.Backward);
+        _end = flat.GetPointer(end, LogicalDirection.Forward);
         return moved;
     }
 
@@ -52,8 +54,7 @@ internal sealed partial class FixedTextRangeAdaptor
         }
 
         var boundaries = FixedTextBoundaries.Create(_adaptor.Container, flat, unit);
-        var start = flat.GetStop(_start);
-        var end = flat.GetStop(_end);
+        var (start, end) = GetStops(flat);
         var (stop, moved) = TextStopMovement.MoveStop(boundaries, endpoint == TextPatternRangeEndpoint.Start ? start : end, count);
         Assign(flat, endpoint, stop);
         return moved;
@@ -69,7 +70,7 @@ internal sealed partial class FixedTextRangeAdaptor
             return;
         }
 
-        Assign(flat, endpoint, flat.GetStop(target.Get(targetEndpoint)));
+        Assign(flat, endpoint, target.GetStop(flat, targetEndpoint));
     }
 
     /// <summary>Puts an end of the range at a stop; the other end follows when the range would turn around.</summary>
@@ -78,16 +79,16 @@ internal sealed partial class FixedTextRangeAdaptor
     /// <param name="stop">The new stop.</param>
     private void Assign(FixedTextFlat flat, TextPatternRangeEndpoint endpoint, int stop)
     {
-        var position = flat.GetPosition(stop);
+        var (currentStart, currentEnd) = GetStops(flat);
         if (endpoint == TextPatternRangeEndpoint.Start)
         {
-            _start = position;
-            _end = _end < position ? position : _end;
+            _start = flat.GetPointer(stop, LogicalDirection.Backward);
+            _end = currentEnd < stop ? flat.GetPointer(stop, LogicalDirection.Forward) : _end;
         }
         else
         {
-            _end = position;
-            _start = _start > position ? position : _start;
+            _end = flat.GetPointer(stop, LogicalDirection.Forward);
+            _start = currentStart > stop ? flat.GetPointer(stop, LogicalDirection.Backward) : _start;
         }
     }
 }

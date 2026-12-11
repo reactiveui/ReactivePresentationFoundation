@@ -16,7 +16,7 @@ internal sealed partial class FixedTextContainer
     /// <param name="start">The start of the part to search.</param>
     /// <param name="end">The end of the part to search.</param>
     /// <returns>The range of the match, or null when the part holds no match.</returns>
-    internal FixedTextRange? Find(string pattern, FindFlags flags, CultureInfo culture, FixedTextPosition start, FixedTextPosition end)
+    internal FixedTextSpan? FindSpan(string pattern, FindFlags flags, CultureInfo culture, FixedTextPosition start, FixedTextPosition end)
     {
         ArgumentNullException.ThrowIfNull(pattern);
         ArgumentNullException.ThrowIfNull(culture);
@@ -31,7 +31,7 @@ internal sealed partial class FixedTextContainer
         var from = IndexOf(positions, start);
         var to = IndexOf(positions, end);
         var found = TextFindEngine.FindInText(text.ToString(), from, to, pattern, flags, culture);
-        return found is { } match ? new FixedTextRange(positions[match.Start], Next(positions[match.End - 1])) : null;
+        return found is { } match ? new FixedTextSpan(positions[match.Start], Next(positions[match.End - 1])) : null;
     }
 
     /// <summary>Gets the position behind the character at a position.</summary>

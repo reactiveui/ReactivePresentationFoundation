@@ -15,7 +15,7 @@ public partial class DocumentViewer
     private const string FindToolBarHostName = "PART_FindToolBarHost";
 
     /// <summary>The position where the selection by the mouse started, or null while the mouse is not selecting.</summary>
-    private FixedTextPosition? _selectionAnchor;
+    private ITextPointer? _selectionAnchor;
 
     /// <summary>What a drag extends the selection by.</summary>
     private FixedSelectionUnit _selectionUnit;
@@ -159,7 +159,7 @@ public partial class DocumentViewer
             return;
         }
 
-        if (position < origin.Start)
+        if (position.CompareTo(origin.Start) < 0)
         {
             container.Select(origin.End, unit.Start);
         }
@@ -174,7 +174,7 @@ public partial class DocumentViewer
     /// <param name="point">The point in the coordinates of the viewer.</param>
     /// <param name="nearest">Whether a point outside every page is given the position nearest to it; otherwise there is no position.</param>
     /// <returns>The position, or null when there is no text at the point.</returns>
-    private FixedTextPosition? GetFixedPosition(FixedTextContainer container, Point point, bool nearest)
+    private ITextPointer? GetFixedPosition(FixedTextContainer container, Point point, bool nearest)
     {
         foreach (var view in PageViews)
         {
@@ -186,7 +186,7 @@ public partial class DocumentViewer
             var local = transform.Transform(point);
             if (nearest || new Rect(page.RenderSize).Contains(local))
             {
-                return container.GetTextView(view.PageNumber).GetTextPositionFromPoint(local, true);
+                return container.GetTextView(view.PageNumber).GetPointerFromPoint(local, true);
             }
         }
 
@@ -228,7 +228,7 @@ public partial class DocumentViewer
             }
 
             container.Select(result);
-            Show(result);
+            Show(container, result);
             return true;
         }
 
@@ -239,7 +239,7 @@ public partial class DocumentViewer
         /// <param name="culture">The culture of the document.</param>
         /// <param name="whole">The range of all text.</param>
         /// <returns>The position to search from.</returns>
-        private FixedTextPosition GetStart(FixedTextContainer container, FindToolBar findToolBar, FindFlags flags, CultureInfo culture, FixedTextRange whole)
+        private ITextPointer GetStart(FixedTextContainer container, FindToolBar findToolBar, FindFlags flags, CultureInfo culture, FixedTextRange whole)
         {
             var up = findToolBar.SearchUp;
             if (container.Selection is not { } selection)
@@ -257,7 +257,7 @@ public partial class DocumentViewer
         /// <param name="up">Whether the search goes up.</param>
         /// <param name="whole">The range of all text.</param>
         /// <returns>The start of the first page in view, or the end of the last page in view when the search goes up.</returns>
-        private FixedTextPosition GetViewAnchor(FixedTextContainer container, bool up, FixedTextRange whole)
+        private ITextPointer GetViewAnchor(FixedTextContainer container, bool up, FixedTextRange whole)
         {
             var pages = viewer.GetVisiblePages();
             if (pages.Count == 0)
@@ -272,19 +272,21 @@ public partial class DocumentViewer
                 return up ? whole.End : whole.Start;
             }
 
-            return up ? new(page, runs.Count - 1, runs[^1].Text.Length) : new(page, 0, 0);
+            return container.CreateFrozenPointer(up ? new(page, runs.Count - 1, runs[^1].Text.Length) : new(page, 0, 0), LogicalDirection.Forward);
         }
 
         /// <summary>Brings the page of a match into view.</summary>
+        /// <param name="container">The text of the document.</param>
         /// <param name="result">The match.</param>
-        private void Show(FixedTextRange result)
+        private void Show(FixedTextContainer container, FixedTextRange result)
         {
-            if (viewer.GetVisiblePages().Contains(result.Start.Page))
+            var page = container.GetPageOf(result.Start, false);
+            if (viewer.GetVisiblePages().Contains(page))
             {
                 return;
             }
 
-            viewer.GoToPage(result.Start.Page + 1);
+            viewer.GoToPage(page + 1);
         }
     }
 }

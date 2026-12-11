@@ -38,10 +38,10 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
     internal FixedTextRange? Selection { get; private set; }
 
     /// <summary>Gets the end of the selection that stays where it is when the selection is extended, or null when nothing was selected.</summary>
-    internal FixedTextPosition? SelectionAnchor { get; private set; }
+    internal ITextPointer? SelectionAnchor { get; private set; }
 
     /// <summary>Gets the end of the selection that moves when the selection is extended, or null when nothing was selected.</summary>
-    internal FixedTextPosition? SelectionActive { get; private set; }
+    internal ITextPointer? SelectionActive { get; private set; }
 
     /// <summary>Gets the number of pages of the document or of all documents of the sequence.</summary>
     internal int PageCount => source is FixedDocument single ? single.Pages.Count : CountSequencePages();
@@ -77,11 +77,38 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
 
     /// <summary>Gets the position at the start of the text of the whole document.</summary>
     /// <returns>The position, or null when the document has no text.</returns>
-    internal FixedTextPosition? GetStart() => GetAllRange() is { } range ? range.Start : null;
+    internal ITextPointer? GetStart() => GetAllRange() is { } range ? range.Start : null;
 
     /// <summary>Gets the range of all text of the document.</summary>
     /// <returns>The range, or null when the document has no text.</returns>
-    internal FixedTextRange? GetAllRange()
+    internal FixedTextRange? GetAllRange() => GetAllSpan() is { } span ? CreateRange(span) : null;
+
+    /// <summary>Gets the text of a range.</summary>
+    /// <param name="range">The range.</param>
+    /// <returns>The text in reading order; runs that are not adjacent are joined by a space, paragraphs and pages by a line break.</returns>
+    internal string GetText(FixedTextRange range) => GetText(GetSpan(range));
+
+    /// <summary>Gets the text of a range.</summary>
+    /// <param name="range">The range.</param>
+    /// <returns>The text in reading order; runs that are not adjacent are joined by a space, paragraphs and pages by a line break.</returns>
+    internal string GetText(FixedTextSpan range)
+    {
+        var builder = new StringBuilder();
+        for (var page = range.Start.Page; page <= range.End.Page; page++)
+        {
+            var runs = GetRuns(page);
+            for (var index = 0; index < runs.Count; index++)
+            {
+                AppendRun(builder, range, runs[index], page, index);
+            }
+        }
+
+        return builder.ToString();
+    }
+
+    /// <summary>Gets the places of the first and the last character of the text of the whole document.</summary>
+    /// <returns>The span, or null when the document has no text.</returns>
+    internal FixedTextSpan? GetAllSpan()
     {
         FixedTextPosition? first = null;
         FixedTextPosition? last = null;
@@ -98,24 +125,6 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
         }
 
         return first is { } start && last is { } end ? new(start, end) : null;
-    }
-
-    /// <summary>Gets the text of a range.</summary>
-    /// <param name="range">The range.</param>
-    /// <returns>The text in reading order; runs that are not adjacent are joined by a space, paragraphs and pages by a line break.</returns>
-    internal string GetText(FixedTextRange range)
-    {
-        var builder = new StringBuilder();
-        for (var page = range.Start.Page; page <= range.End.Page; page++)
-        {
-            var runs = GetRuns(page);
-            for (var index = 0; index < runs.Count; index++)
-            {
-                AppendRun(builder, range, runs[index], page, index);
-            }
-        }
-
-        return builder.ToString();
     }
 
     /// <summary>Selects a range, or clears the selection.</summary>
@@ -136,16 +145,18 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
     /// <summary>Selects the text between an anchor and the end that moves.</summary>
     /// <param name="anchor">The end that stays where it is when the selection is extended.</param>
     /// <param name="active">The end that moves; it may lie before the anchor.</param>
-    internal void Select(FixedTextPosition anchor, FixedTextPosition active) => Select(anchor, active, false);
+    internal void Select(ITextPointer anchor, ITextPointer active) => Select(anchor, active, false);
 
     /// <summary>Selects the text between an anchor and the end that moves.</summary>
     /// <param name="anchor">The end that stays where it is when the selection is extended.</param>
     /// <param name="active">The end that moves; it may lie before the anchor.</param>
     /// <param name="includesFlowEnd">Whether the selection reaches the end of the flow of the document, which then holds the leftover hyperlinks of the pages.</param>
-    internal void Select(FixedTextPosition anchor, FixedTextPosition active, bool includesFlowEnd)
+    internal void Select(ITextPointer anchor, ITextPointer active, bool includesFlowEnd)
     {
-        SelectionAnchor = anchor;
-        SelectionActive = active;
+        _ = VerifyPosition(anchor);
+        _ = VerifyPosition(active);
+        SelectionAnchor = anchor.GetFrozenPointer(anchor.LogicalDirection);
+        SelectionActive = active.GetFrozenPointer(active.LogicalDirection);
         SetSelection(new FixedTextRange(anchor, active) { IncludesFlowEnd = includesFlowEnd });
     }
 
@@ -188,7 +199,7 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
     /// <param name="run">The run.</param>
     /// <param name="page">The page index of the run.</param>
     /// <param name="index">The index of the run on the page.</param>
-    private static void AppendRun(StringBuilder builder, FixedTextRange range, FixedTextRun run, int page, int index)
+    private static void AppendRun(StringBuilder builder, FixedTextSpan range, FixedTextRun run, int page, int index)
     {
         var runStart = new FixedTextPosition(page, index, 0);
         var runEnd = new FixedTextPosition(page, index, run.Text.Length);
@@ -392,11 +403,13 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
             return;
         }
 
-        for (var page = value.Start.Page; page <= value.End.Page; page++)
+        var span = GetSpan(value);
+        FixedTextSpan? current = Selection is { } selection ? GetSpan(selection) : null;
+        for (var page = span.Start.Page; page <= span.End.Page; page++)
         {
             if (GetPageText(page) is { } text)
             {
-                text.Document.SetHighlights(text.Page, Selection is { } selection ? GetHighlights(selection, page) : []);
+                text.Document.SetHighlights(text.Page, current is { } now ? GetHighlights(now, page) : []);
             }
         }
     }

@@ -16,7 +16,8 @@ internal sealed partial class FixedTextRangeAdaptor
     {
         var identifier = AutomationTextAttribute.LookupById(attribute) ?? throw new ArgumentNullException(nameof(attribute));
         ArgumentNullException.ThrowIfNull(value);
-        var covered = GetCoveredRuns();
+        var span = _adaptor.Container.GetSpan(new(_start, _end));
+        var covered = GetCoveredRuns(span);
         var flags = new bool[covered.Count];
         for (var index = 0; index < flags.Length; index++)
         {
@@ -29,9 +30,9 @@ internal sealed partial class FixedTextRangeAdaptor
             return null!;
         }
 
-        var first = GetSpan(covered[from].Page, covered[from].Index, covered[from].Run);
-        var last = GetSpan(covered[to].Page, covered[to].Index, covered[to].Run);
-        return new FixedTextRangeAdaptor(_adaptor, new(first.Start, last.End));
+        var first = GetSpan(span, covered[from].Page, covered[from].Index, covered[from].Run);
+        var last = GetSpan(span, covered[to].Page, covered[to].Index, covered[to].Run);
+        return new FixedTextRangeAdaptor(_adaptor, _adaptor.Container.CreateRange(new(first.Start, last.End)));
     }
 
     /// <inheritdoc/>
@@ -42,7 +43,7 @@ internal sealed partial class FixedTextRangeAdaptor
             return AutomationElementIdentifiers.NotSupported;
         }
 
-        var covered = GetCoveredRuns();
+        var covered = GetCoveredRuns(_adaptor.Container.GetSpan(new(_start, _end)));
         object? result = null;
         foreach (var (page, _, text) in covered)
         {
@@ -63,15 +64,16 @@ internal sealed partial class FixedTextRangeAdaptor
     }
 
     /// <summary>Gets the whole range of a run, cut to the range.</summary>
+    /// <param name="range">The places that the range covers.</param>
     /// <param name="page">The page index.</param>
     /// <param name="run">The index of the run on its page.</param>
     /// <param name="text">The run.</param>
     /// <returns>The part of the run that the range covers.</returns>
-    private FixedTextRange GetSpan(int page, int run, FixedTextRun text)
+    private static FixedTextSpan GetSpan(FixedTextSpan range, int page, int run, FixedTextRun text)
     {
         var first = new FixedTextPosition(page, run, 0);
         var last = new FixedTextPosition(page, run, text.Text.Length);
-        return new(first < _start ? _start : first, last > _end ? _end : last);
+        return new(first < range.Start ? range.Start : first, last > range.End ? range.End : last);
     }
 
     /// <summary>Gets whether the run of a page has an attribute value.</summary>
@@ -84,28 +86,29 @@ internal sealed partial class FixedTextRangeAdaptor
         _adaptor.Container.GetPage(page) is { } element && FixedTextAttributes.TryGetValue(attribute, run, element, out var actual) && actual.Equals(value);
 
     /// <summary>Lists the runs that have text in the range; for an empty range the run that holds its position.</summary>
+    /// <param name="range">The places that the range covers.</param>
     /// <returns>The page index, the index on the page and the run of each.</returns>
-    private List<(int Page, int Index, FixedTextRun Run)> GetCoveredRuns()
+    private List<(int Page, int Index, FixedTextRun Run)> GetCoveredRuns(FixedTextSpan range)
     {
         List<(int, int, FixedTextRun)> covered = [];
-        for (var page = _start.Page; page <= _end.Page; page++)
+        for (var page = range.Start.Page; page <= range.End.Page; page++)
         {
             var runs = _adaptor.Container.GetRuns(page);
             for (var index = 0; index < runs.Count; index++)
             {
                 var runStart = new FixedTextPosition(page, index, 0);
                 var runEnd = new FixedTextPosition(page, index, runs[index].Text.Length);
-                if (_end > runStart && _start < runEnd)
+                if (range.End > runStart && range.Start < runEnd)
                 {
                     covered.Add((page, index, runs[index]));
                 }
             }
         }
 
-        if (covered.Count == 0 && _adaptor.Container.GetRuns(_start.Page) is { Count: > 0 } all)
+        if (covered.Count == 0 && _adaptor.Container.GetRuns(range.Start.Page) is { Count: > 0 } all)
         {
-            var index = Math.Min(_start.Run, all.Count - 1);
-            covered.Add((_start.Page, index, all[index]));
+            var index = Math.Min(range.Start.Run, all.Count - 1);
+            covered.Add((range.Start.Page, index, all[index]));
         }
 
         return covered;

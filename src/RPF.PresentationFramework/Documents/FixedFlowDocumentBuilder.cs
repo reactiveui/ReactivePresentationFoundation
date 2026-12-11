@@ -21,7 +21,7 @@ internal static class FixedFlowDocumentBuilder
     /// <param name="container">The text container of the document.</param>
     /// <param name="range">The range.</param>
     /// <returns>The flow document; null when the range holds no text or image.</returns>
-    internal static FlowDocument? Build(FixedTextContainer container, FixedTextRange range)
+    internal static FlowDocument? Build(FixedTextContainer container, FixedTextSpan range)
     {
         ArgumentNullException.ThrowIfNull(container);
         var document = new FlowDocument();
@@ -43,7 +43,7 @@ internal static class FixedFlowDocumentBuilder
     /// <param name="index">The index of the run on its page.</param>
     /// <param name="length">The number of characters of the run.</param>
     /// <returns>The first character and the end of the covered part; null when the range covers no character of the run.</returns>
-    internal static (int From, int To)? GetCovered(FixedTextRange range, int page, int index, int length)
+    internal static (int From, int To)? GetCovered(FixedTextSpan range, int page, int index, int length)
     {
         var runStart = new FixedTextPosition(page, index, 0);
         var runEnd = new FixedTextPosition(page, index, length);
@@ -369,5 +369,5 @@ internal static class FixedFlowDocumentBuilder
     /// <param name="Flow">The flow elements and text runs of the page.</param>
     /// <param name="Range">The range.</param>
     /// <param name="Page">The index of the page.</param>
-    private readonly record struct Context(FixedFlowPage Flow, FixedTextRange Range, int Page);
+    private readonly record struct Context(FixedFlowPage Flow, FixedTextSpan Range, int Page);
 }

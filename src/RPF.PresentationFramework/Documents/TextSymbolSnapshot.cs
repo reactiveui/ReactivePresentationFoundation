@@ -15,9 +15,6 @@ internal sealed class TextSymbolSnapshot
     /// <summary>The editor width of a mnemonic character and its retained marker.</summary>
     private const int MarkedCharacterLength = 2;
 
-    /// <summary>Caches editing metadata without retaining collectible runtime types.</summary>
-    private static readonly Runtime.CompilerServices.ConditionalWeakTable<Type, TextElementEditingBehaviorAttribute> EditingBehaviors = new();
-
     /// <summary>The immutable symbol sequence.</summary>
     private readonly List<Symbol> _symbols = [];
 
@@ -140,9 +137,7 @@ internal sealed class TextSymbolSnapshot
     /// <summary>Resolves inherited editing metadata, including a derived class's explicit override.</summary>
     /// <param name="element">The text element.</param>
     /// <returns>Whether its declared editing behavior prohibits splitting.</returns>
-    internal static bool IsNonmergeableTextElement(TextElement element) => !EditingBehaviors.GetValue(
-        element.GetType(),
-        static type => Attribute.GetCustomAttribute(type, typeof(TextElementEditingBehaviorAttribute), true) as TextElementEditingBehaviorAttribute ?? new() { IsMergeable = true }).IsMergeable;
+    internal static bool IsNonmergeableTextElement(TextElement element) => TextSchema.IsNonMergeableInline(element.GetType());
 
     /// <summary>Gets all boundaries of a captured element.</summary>
     /// <param name="element">The element.</param>

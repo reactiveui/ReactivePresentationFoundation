@@ -6,7 +6,7 @@ namespace System.Windows.Documents;
 
 /// <summary>
 /// A position in a text container, as <c>ITextPointer</c> of WPF. This is the part of that interface that a read-only fixed text container
-/// needs: the members for insertion positions, for local value enumeration and for character offsets are not ported.
+/// needs: the members for local value enumeration and for character offsets are not ported.
 /// </summary>
 internal interface ITextPointer
 {
@@ -30,6 +30,9 @@ internal interface ITextPointer
 
     /// <summary>Gets the offset in symbols from the start of the container.</summary>
     int Offset { get; }
+
+    /// <summary>Gets a value indicating whether the position is an insertion position, where a caret may stop.</summary>
+    bool IsAtInsertionPosition => TextPointerBase.IsAtInsertionPosition(this);
 
     /// <summary>Creates a movable position at the same place.</summary>
     /// <returns>The position.</returns>
@@ -144,6 +147,56 @@ internal interface ITextPointer
     /// <param name="direction">The direction.</param>
     /// <returns>A frozen position; null when there is none.</returns>
     ITextPointer? GetNextContextPosition(LogicalDirection direction);
+
+    /// <summary>
+    /// Moves the position to the closest insertion position. The direction decides where two insertion positions are separated by formatting tags only
+    /// and where the position is between the end of a block and the start of the next one.
+    /// </summary>
+    /// <param name="direction">The direction that is preferred.</param>
+    /// <returns>True when the position moved.</returns>
+    bool MoveToInsertionPosition(LogicalDirection direction) => TextPointerBase.MoveToInsertionPosition(this, direction);
+
+    /// <summary>Gets the closest insertion position, as <see cref="MoveToInsertionPosition"/> finds it.</summary>
+    /// <param name="direction">The direction that is preferred.</param>
+    /// <returns>A frozen position.</returns>
+    ITextPointer GetInsertionPosition(LogicalDirection direction)
+    {
+        var pointer = CreatePointer();
+        _ = pointer.MoveToInsertionPosition(direction);
+        pointer.Freeze();
+        return pointer;
+    }
+
+    /// <summary>Gets the closest position that is next to any code point, which is cheaper than <see cref="GetInsertionPosition"/> when only formatting scopes matter.</summary>
+    /// <param name="direction">The direction that is preferred.</param>
+    /// <returns>A frozen position.</returns>
+    ITextPointer GetFormatNormalizedPosition(LogicalDirection direction)
+    {
+        var pointer = CreatePointer();
+        _ = TextPointerBase.MoveToFormatNormalizedPosition(pointer, direction);
+        pointer.Freeze();
+        return pointer;
+    }
+
+    /// <summary>Moves the position over the next caret unit: one or more code points, an embedded object, or the tags between two blocks.</summary>
+    /// <param name="direction">The direction.</param>
+    /// <returns>True when the position moved; false when the content has no insertion position in the direction, in which case the position is unchanged.</returns>
+    bool MoveToNextInsertionPosition(LogicalDirection direction) => TextPointerBase.MoveToNextInsertionPosition(this, direction);
+
+    /// <summary>Gets the position behind the next caret unit, as <see cref="MoveToNextInsertionPosition"/> finds it.</summary>
+    /// <param name="direction">The direction.</param>
+    /// <returns>A frozen position; null when the content has no insertion position in the direction.</returns>
+    ITextPointer? GetNextInsertionPosition(LogicalDirection direction)
+    {
+        var pointer = CreatePointer();
+        if (!pointer.MoveToNextInsertionPosition(direction))
+        {
+            return null;
+        }
+
+        pointer.Freeze();
+        return pointer;
+    }
 
     /// <summary>Moves the position to an edge of the element that holds it.</summary>
     /// <param name="edge">The edge.</param>

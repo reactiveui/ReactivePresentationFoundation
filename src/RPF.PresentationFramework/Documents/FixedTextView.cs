@@ -64,6 +64,13 @@ internal sealed partial class FixedTextView(FixedTextContainer container, int pa
         return snapToText || IsOnRun(position, point) ? position : null;
     }
 
+    /// <summary>Gets the frozen position of the container at a point of the page.</summary>
+    /// <param name="point">The point in the coordinates of the page.</param>
+    /// <param name="snapToText">Whether a point that lies on no text gives the position of the text nearest to it; otherwise there is no position.</param>
+    /// <returns>The position, or null when the page has no text, or the point lies on none and <paramref name="snapToText"/> is false.</returns>
+    internal ITextPointer? GetPointerFromPoint(Point point, bool snapToText) =>
+        GetTextPositionFromPoint(point, snapToText) is { } place ? container.CreateFrozenPointer(place) : null;
+
     /// <summary>Checks whether a position is at the edge of a caret unit: a group of characters that map to one rendered glyph.</summary>
     /// <param name="position">The position.</param>
     /// <returns>True when the position is on the page and a caret may stand there.</returns>
@@ -100,7 +107,7 @@ internal sealed partial class FixedTextView(FixedTextContainer container, int pa
             return geometry;
         }
 
-        foreach (var highlight in container.GetHighlights(new(start, end), page))
+        foreach (var highlight in container.GetHighlights(new FixedTextSpan(start, end), page))
         {
             var bounds = highlight.Bounds;
             if (bounds.IsEmpty)
@@ -127,7 +134,7 @@ internal sealed partial class FixedTextView(FixedTextContainer container, int pa
     /// <summary>Gets the line that a position is on.</summary>
     /// <param name="position">The position.</param>
     /// <returns>The range of the line; null when the position is not on the page.</returns>
-    internal FixedTextRange? GetLineRange(FixedTextPosition position) => Contains(position) ? container.GetLineRange(position) : null;
+    internal FixedTextSpan? GetLineRange(FixedTextPosition position) => Contains(position) ? container.GetLineSpan(position) : null;
 
     /// <summary>Checks whether a point lies on the run of a position.</summary>
     /// <param name="position">The position nearest to the point.</param>

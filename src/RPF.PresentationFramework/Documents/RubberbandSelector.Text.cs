@@ -190,7 +190,7 @@ internal sealed partial class RubberbandSelector
         var text = new StringBuilder();
         foreach (var (first, second) in ranges)
         {
-            _ = text.Append(container.GetText(new(first, second))).Append(LineBreak);
+            _ = text.Append(container.GetText(new FixedTextSpan(first, second))).Append(LineBreak);
         }
 
         return text.ToString();
