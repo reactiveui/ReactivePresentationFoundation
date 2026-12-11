@@ -1,16 +1,30 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Diagnostics.CodeAnalysis;
+
 namespace RPF.Wpf.Compatibility;
 
 /// <summary>Launches portable applications with unchanged Microsoft WPF assembly references.</summary>
 public static class WpfCompatibilityHost
 {
+    /// <summary>Explains why trimming and Native AOT cannot run an application through the host.</summary>
+    private const string LoadReason =
+        "The host loads the application assembly by path and finds its entry method by name, so the application and its dependencies " +
+        "must keep every type and member the entry method uses. Native AOT cannot load an assembly at run time.";
+
+    /// <summary>Explains why a single-file or Native AOT application cannot run through the host.</summary>
+    private const string FileReason =
+        "The host loads the application assembly from a file on disk, which an application that is published as a single file " +
+        "or with Native AOT does not have.";
+
     /// <summary>Launches an entry method in an isolated WPF compatibility context.</summary>
     /// <param name="application">The application assembly.</param>
     /// <param name="entryType">The entry type name.</param>
     /// <param name="method">The entry method name.</param>
     /// <returns>The application exit code.</returns>
+    [RequiresUnreferencedCode(LoadReason)]
+    [RequiresAssemblyFiles(FileReason)]
     public static int Launch(Assembly application, string entryType, string method)
     {
         ArgumentNullException.ThrowIfNull(application);
@@ -22,6 +36,8 @@ public static class WpfCompatibilityHost
     /// <param name="entryType">The entry type name.</param>
     /// <param name="method">The entry method name.</param>
     /// <returns>The application exit code.</returns>
+    [RequiresUnreferencedCode(LoadReason)]
+    [RequiresAssemblyFiles(FileReason)]
     public static Task<int> LaunchAsync(Assembly application, string entryType, string method)
     {
         ArgumentNullException.ThrowIfNull(application);
@@ -33,6 +49,8 @@ public static class WpfCompatibilityHost
     /// <param name="entryType">The entry type name.</param>
     /// <param name="method">The entry method name.</param>
     /// <returns>The application exit code.</returns>
+    [RequiresUnreferencedCode(LoadReason)]
+    [RequiresAssemblyFiles(FileReason)]
     public static int Run(string applicationPath, string entryType, string method)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(applicationPath);
@@ -65,6 +83,8 @@ public static class WpfCompatibilityHost
     /// <param name="entryType">The entry type name.</param>
     /// <param name="method">The entry method name.</param>
     /// <returns>The application exit code.</returns>
+    [RequiresUnreferencedCode(LoadReason)]
+    [RequiresAssemblyFiles(FileReason)]
     public static async Task<int> RunAsync(string applicationPath, string entryType, string method)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(applicationPath);

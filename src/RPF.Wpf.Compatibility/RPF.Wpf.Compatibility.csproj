@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><PackageId>RPF.Wpf.Compatibility</PackageId></PropertyGroup>
+  <Import Project="../../build/NativeAotAnalysis.props" />
   <ItemGroup>
     <!-- Facade suppresses its assembly output; a normal project reference retains its NuGet dependency. -->
     <ProjectReference Include="../RPF.WindowsBase.Facade/RPF.WindowsBase.Facade.csproj" />

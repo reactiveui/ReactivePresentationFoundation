@@ -205,7 +205,7 @@ public sealed partial class CalendarItem
         for (var index = 0; index < DayCount; index++)
         {
             var button = new CalendarDayButton { Owner = Owner };
-            _ = BindingOperations.SetBinding(button, StyleProperty, new Binding(nameof(Calendar.CalendarDayButtonStyle)) { Source = Owner });
+            _ = BindingOperations.SetBinding(button, StyleProperty, new Binding { Path = new(Calendar.CalendarDayButtonStyleProperty), Source = Owner });
             Grid.SetColumn(button, index % DaysPerWeek);
             Grid.SetRow(button, (index / DaysPerWeek) + 1);
             button.Click += OnDayClick;
@@ -228,7 +228,7 @@ public sealed partial class CalendarItem
         for (var index = 0; index < MonthsPerYear; index++)
         {
             var button = new CalendarButton { Owner = Owner };
-            _ = BindingOperations.SetBinding(button, StyleProperty, new Binding(nameof(Calendar.CalendarButtonStyle)) { Source = Owner });
+            _ = BindingOperations.SetBinding(button, StyleProperty, new Binding { Path = new(Calendar.CalendarButtonStyleProperty), Source = Owner });
             Grid.SetColumn(button, index % YearColumns);
             Grid.SetRow(button, index / YearColumns);
             button.Click += OnPeriodClick;

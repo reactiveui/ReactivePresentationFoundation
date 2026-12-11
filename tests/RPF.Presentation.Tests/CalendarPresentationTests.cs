@@ -5,6 +5,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using TUnit.Assertions;
@@ -37,6 +38,9 @@ public sealed class CalendarPresentationTests
 
     /// <summary>The canonical next-page name.</summary>
     private const string NextPart = "PART_NextButton";
+
+    /// <summary>The name of the grid of the year view.</summary>
+    private const string YearViewPart = "PART_YearView";
 
     /// <summary>The test's replacement root name.</summary>
     private const string CustomPart = "CustomRoot";
@@ -180,7 +184,7 @@ public sealed class CalendarPresentationTests
         var calendar = new Calendar { DisplayDate = new(2026, 11, 14, 0, 0, 0, DateTimeKind.Unspecified) };
         var item = Prepare(calendar);
         Click(Part<Button>(item, HeaderPart));
-        var year = Part<Grid>(item, "PART_YearView");
+        var year = Part<Grid>(item, YearViewPart);
         await Assert.That(calendar.DisplayMode).IsEqualTo(CalendarMode.Year);
         await Assert.That(Children<CalendarButton>(year).Count).IsEqualTo(MonthsPerYear);
         Click(Part<Button>(item, HeaderPart));
@@ -214,7 +218,7 @@ public sealed class CalendarPresentationTests
         var periodStyle = new Style(typeof(CalendarButton));
         calendar.CalendarButtonStyle = periodStyle;
         calendar.DisplayMode = CalendarMode.Year;
-        await Assert.That(Children<CalendarButton>(Part<Grid>(item, "PART_YearView")).TrueForAll(button => ReferenceEquals(button.Style, periodStyle))).IsTrue();
+        await Assert.That(Children<CalendarButton>(Part<Grid>(item, YearViewPart)).TrueForAll(button => ReferenceEquals(button.Style, periodStyle))).IsTrue();
     }
 
     /// <summary>Local day values retain precedence over both default state colors and custom styles.</summary>
@@ -267,6 +271,26 @@ public sealed class CalendarPresentationTests
     }
 
 #if !NATIVE_WPF
+    /// <summary>The style bindings of the day and period buttons name the dependency property of the calendar, not its CLR name.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ButtonStyleBindingsNameTheDependencyPropertyOfTheCalendar()
+    {
+        var calendar = new Calendar { DisplayDate = new(2026, 11, 14, 0, 0, 0, DateTimeKind.Unspecified) };
+        var item = Prepare(calendar);
+        var day = Day(item, new(2026, 11, 17, 0, 0, 0, DateTimeKind.Unspecified));
+        var dayBinding = BindingOperations.GetBinding(day, FrameworkElement.StyleProperty)!;
+        await Assert.That(dayBinding.Path.PathParameters.Count).IsEqualTo(1);
+        await Assert.That(dayBinding.Path.PathParameters[0]).IsSameReferenceAs(Calendar.CalendarDayButtonStyleProperty);
+        await Assert.That(dayBinding.Source).IsSameReferenceAs(calendar);
+        calendar.DisplayMode = CalendarMode.Year;
+        var period = Children<CalendarButton>(Part<Grid>(item, YearViewPart))[0];
+        var periodBinding = BindingOperations.GetBinding(period, FrameworkElement.StyleProperty)!;
+        await Assert.That(periodBinding.Path.PathParameters.Count).IsEqualTo(1);
+        await Assert.That(periodBinding.Path.PathParameters[0]).IsSameReferenceAs(Calendar.CalendarButtonStyleProperty);
+        await Assert.That(periodBinding.Source).IsSameReferenceAs(calendar);
+    }
+
     /// <summary>The first layout already distinguishes selected, ordinary and blacked-out dates through the visual states of the day template.</summary>
     /// <returns>The assertion task.</returns>
     [Test]

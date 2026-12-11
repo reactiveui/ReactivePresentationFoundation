@@ -1,10 +1,14 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Diagnostics.CodeAnalysis;
+
 namespace RPF.Wpf.Compatibility;
 
 /// <summary>Resolves the application closure while keeping platform facades isolated.</summary>
+/// <remarks>The type is marked as a whole, because it overrides <see cref="AssemblyLoadContext.Load(AssemblyName)"/>, which cannot carry the attribute itself.</remarks>
 /// <param name="applicationPath">The application assembly path.</param>
+[RequiresUnreferencedCode("The context loads the application and its dependencies by path, so trimming and Native AOT cannot keep what they use.")]
 internal sealed class CompatibilityLoadContext(string applicationPath) : AssemblyLoadContext
 {
     /// <summary>Resolves application dependencies.</summary>
