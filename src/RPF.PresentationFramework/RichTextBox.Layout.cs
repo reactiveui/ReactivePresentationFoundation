@@ -958,6 +958,9 @@ public partial class RichTextBox
         /// <summary>Gets the block tree of the document.</summary>
         internal Documents.FlowBlockBox? Root { get; init; }
 
+        /// <summary>Gets the states before each top level block, from which a layout of a later copy of the document can continue, or null when none were kept.</summary>
+        internal List<Documents.FlowLayoutCheckpoint>? Checkpoints { get; init; }
+
         /// <summary>Gets the height of the document including its last margin, or zero to use the end of the text.</summary>
         internal double ContentHeight { get; init; }
 

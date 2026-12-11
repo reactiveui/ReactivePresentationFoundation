@@ -79,6 +79,18 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
     /// <summary>Stores whether the document holds figures, whose columns are not clipped at the sides because a figure can reach past its column.</summary>
     private bool _hasFigures;
 
+    /// <summary>Stores what the pagination of the next revision continues from, or null when the last pagination cannot be continued from.</summary>
+    private FlowPaginationBaseline? _baseline;
+
+    /// <summary>Stores the number of top level blocks that the last pagination did not lay out again.</summary>
+    private int _reusedBlocks;
+
+    /// <summary>Stores the number of columns that the last pagination did not plan again.</summary>
+    private int _reusedBands;
+
+    /// <summary>Stores the zero based number of the first page that the last pagination computed again.</summary>
+    private int _firstChangedPage;
+
     /// <summary>Initializes a new instance of the <see cref="FlowDocumentPaginator"/> class.</summary>
     /// <param name="document">The document to paginate.</param>
     internal FlowDocumentPaginator(FlowDocument document)
@@ -113,6 +125,15 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
 
     /// <inheritdoc/>
     public override IDocumentPaginatorSource Source => _document;
+
+    /// <summary>Gets the number of top level blocks that the last pagination did not lay out again because the blocks before the first change keep their layout.</summary>
+    internal int ReusedBlocks => _reusedBlocks;
+
+    /// <summary>Gets the number of columns that the last pagination did not plan again.</summary>
+    internal int ReusedBands => _reusedBands;
+
+    /// <summary>Gets the zero based number of the first page that the last pagination computed again; the pages before it are those of the pagination before.</summary>
+    internal int FirstChangedPage => _firstChangedPage;
 
     /// <inheritdoc/>
     public override DocumentPage GetPage(int pageNumber)
@@ -332,7 +353,7 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
 
         if (_run is not { } run || !run.Matches(_document.Revision, actual, key))
         {
-            run = new(_document, actual, key);
+            run = new(_document, actual, key, _paginatedKey == key && _actualSize == actual ? _baseline : null);
             _run = run;
         }
 
@@ -358,7 +379,11 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
         _layoutHost = run.LayoutHost;
         _sharesLayout = run.SharesLayout;
         _hasFigures = run.HasFigures;
+        _baseline = run.Result;
+        _reusedBlocks = run.ReusedBlocks;
+        _reusedBands = run.ReusedBands;
         GroupPages();
+        _firstChangedPage = GetPageOfSlab(Math.Min(_reusedBands, _slabs.Count - 1));
         OnPaginationCompleted(EventArgs.Empty);
     }
 

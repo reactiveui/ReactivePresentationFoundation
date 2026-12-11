@@ -28,12 +28,13 @@ public partial class RichTextBox
         var units = new List<FlowPaginationUnit>();
         var obstacles = new List<FlowObstacle>();
         var figures = new List<FlowFigureInfo>();
+        int[]? blockStarts = null;
         if (layout.Root is { } root)
         {
-            new PaginationCollector(lines, units, obstacles, figures).Collect(root);
+            blockStarts = new PaginationCollector(lines, units, obstacles, figures).CollectDocument(root);
         }
 
-        return new(units, obstacles, layout.Height, figures) { HasEmbeddedElements = embedded };
+        return new(units, obstacles, layout.Height, figures) { HasEmbeddedElements = embedded, BlockUnitStarts = blockStarts };
     }
 
     /// <summary>Widens the extent of the line of a glyph so that it covers the glyph.</summary>
@@ -64,9 +65,43 @@ public partial class RichTextBox
         /// <summary>The break that the next unit starts with.</summary>
         private FlowBreakKind _pending;
 
+        /// <summary>Records the units of the boxes of the top level blocks of the document, and where the units of each block start.</summary>
+        /// <param name="root">The box of the document.</param>
+        /// <returns>The index of the first unit of each top level block followed by the number of units.</returns>
+        internal int[] CollectDocument(FlowBlockBox root)
+        {
+            var starts = new int[root.Children.Count + 1];
+            for (var index = 0; index < root.Children.Count; index++)
+            {
+                starts[index] = units.Count;
+                Collect(root.Children[index]);
+            }
+
+            starts[root.Children.Count] = units.Count;
+            return starts;
+        }
+
+        /// <summary>Gets what the element of a box forces before it.</summary>
+        /// <param name="box">The box.</param>
+        /// <returns>The break.</returns>
+        private static FlowBreakKind GetBreak(FlowBlockBox box)
+        {
+            if (box.Source is not Block block)
+            {
+                return FlowBreakKind.None;
+            }
+
+            if (block.BreakPageBefore)
+            {
+                return FlowBreakKind.Page;
+            }
+
+            return block.BreakColumnBefore ? FlowBreakKind.Column : FlowBreakKind.None;
+        }
+
         /// <summary>Records the units of a box and of the boxes inside it.</summary>
         /// <param name="box">The box.</param>
-        internal void Collect(FlowBlockBox box)
+        private void Collect(FlowBlockBox box)
         {
             var forced = GetBreak(box);
             if (forced > _pending)
@@ -104,24 +139,6 @@ public partial class RichTextBox
             }
 
             CollectChildren(box);
-        }
-
-        /// <summary>Gets what the element of a box forces before it.</summary>
-        /// <param name="box">The box.</param>
-        /// <returns>The break.</returns>
-        private static FlowBreakKind GetBreak(FlowBlockBox box)
-        {
-            if (box.Source is not Block block)
-            {
-                return FlowBreakKind.None;
-            }
-
-            if (block.BreakPageBefore)
-            {
-                return FlowBreakKind.Page;
-            }
-
-            return block.BreakColumnBefore ? FlowBreakKind.Column : FlowBreakKind.None;
         }
 
         /// <summary>Records the units of the boxes inside a box.</summary>

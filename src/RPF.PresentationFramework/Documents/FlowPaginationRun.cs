@@ -50,13 +50,21 @@ internal sealed class FlowPaginationRun
     /// <summary>Stores the layout that is being built in slices.</summary>
     private RichTextBox.IncrementalLayout? _layout;
 
+    /// <summary>Stores the pagination of an earlier revision of the document that the blocks at the start of the document that did not change are taken from, or null.</summary>
+    private FlowPaginationBaseline? _baseline;
+
+    /// <summary>Stores the number of top level blocks that the layout took from the baseline.</summary>
+    private int _reusedBlocks;
+
     /// <summary>Initializes a new instance of the <see cref="FlowPaginationRun"/> class.</summary>
     /// <param name="document">The document to paginate.</param>
     /// <param name="actualSize">The size of the pages after the page properties of the document were applied.</param>
     /// <param name="key">The page properties of the document.</param>
-    internal FlowPaginationRun(FlowDocument document, Size actualSize, in FlowPageKey key)
+    /// <param name="baseline">The pagination of an earlier revision of the document for the same page geometry, or null to paginate everything.</param>
+    internal FlowPaginationRun(FlowDocument document, Size actualSize, in FlowPageKey key, FlowPaginationBaseline? baseline = null)
     {
         _document = document;
+        _baseline = baseline;
         Revision = document.Revision;
         ActualSize = actualSize;
         Key = key;
@@ -98,6 +106,15 @@ internal sealed class FlowPaginationRun
 
     /// <summary>Gets the columns that the document was cut into, once the run is complete.</summary>
     internal List<FlowSlab> Slabs { get; private set; } = [];
+
+    /// <summary>Gets the number of top level blocks at the start of the document that were not laid out again because the baseline holds their layout.</summary>
+    internal int ReusedBlocks => _reusedBlocks;
+
+    /// <summary>Gets the number of columns at the start of the document that were not planned again because the baseline holds them.</summary>
+    internal int ReusedBands { get; private set; }
+
+    /// <summary>Gets what a later pagination of this document can continue from, or null when the document cannot be continued from: it holds figures or embedded user interface elements.</summary>
+    internal FlowPaginationBaseline? Result { get; private set; }
 
     /// <summary>Checks whether a document holds a user interface element inside its text.</summary>
     /// <param name="document">The document.</param>
@@ -203,7 +220,8 @@ internal sealed class FlowPaginationRun
     {
         _host = FlowDocumentPaginator.CreateDocumentHost(_document);
         _host.PageContext = GetPageContext();
-        _layout = _host.BeginIncrementalLayout(Columns.ColumnWidth);
+        _layout = _host.BeginIncrementalLayout(Columns.ColumnWidth, _baseline?.Host);
+        _reusedBlocks = _layout.ReusedBlocks;
         _phase = PhaseLayout;
     }
 
@@ -228,16 +246,35 @@ internal sealed class FlowPaginationRun
         HasFigures = model.Figures.Count > 0;
         LayoutHost = host;
         SharesLayout = !embedded;
-        var slabs = FlowPaginationPlanner.Plan(model, ContentHeight);
+        var slabs = Plan(model, out var trace);
         if (_figurePass < MaxFigurePasses && model.Figures.Count > 0 && RepeatForFigures(model.Figures, slabs))
         {
             return;
         }
 
         Slabs = slabs;
+        Result = !embedded && model.Figures.Count == 0 && Hints is null && model.BlockUnitStarts is { } starts ? new(host, trace, starts) : null;
         _host = null;
         _layout = null;
         _phase = PhaseDone;
+    }
+
+    /// <summary>Cuts the layout into columns, continuing from the columns of the baseline that cannot have changed.</summary>
+    /// <param name="model">The laid out document.</param>
+    /// <param name="trace">Receives what a later pagination needs to continue from this one.</param>
+    /// <returns>The columns.</returns>
+    private List<FlowSlab> Plan(FlowPaginationModel model, out FlowPaginationPlanner.Trace trace)
+    {
+        var earlier = _baseline;
+        if (earlier is null || _reusedBlocks <= 0 || _figurePass != 0 || model.BlockUnitStarts is not { } starts || _reusedBlocks >= starts.Length || _reusedBlocks >= earlier.BlockUnitStarts.Length
+            || starts[_reusedBlocks] != earlier.BlockUnitStarts[_reusedBlocks])
+        {
+            return FlowPaginationPlanner.Plan(model, ContentHeight, null, 0, out trace);
+        }
+
+        var slabs = FlowPaginationPlanner.Plan(model, ContentHeight, earlier.Trace, starts[_reusedBlocks], out trace);
+        ReusedBands = trace.ReusedBands;
+        return slabs;
     }
 
     /// <summary>Starts another layout when the figures want other places than the layout gave them.</summary>
@@ -274,6 +311,9 @@ internal sealed class FlowPaginationRun
     private void Restart(FlowFigureHints? target, bool settled)
     {
         _earlierHints = Hints;
+        _baseline = null;
+        _reusedBlocks = 0;
+        ReusedBands = 0;
         Hints = target;
         _figurePass = settled ? MaxFigurePasses : _figurePass + 1;
         _phase = PhaseBeginLayout;

@@ -97,6 +97,50 @@ internal sealed class FlowBlockBox
         Bounds.Width + Margin.Left + Margin.Right,
         Bounds.Height + Margin.Top + Margin.Bottom);
 
+    /// <summary>Copies the box and the boxes inside it for the elements of another copy of the same content.</summary>
+    /// <param name="elements">The element of the other copy for each element that boxes were made for.</param>
+    /// <returns>The copy, or null when an element has no counterpart or a box holds a user interface element, which only one layout can show.</returns>
+    internal FlowBlockBox? CloneFor(Dictionary<DependencyObject, DependencyObject> elements)
+    {
+        DependencyObject? source = null;
+        if (Child is not null || (Source is not null && !elements.TryGetValue(Source, out source)))
+        {
+            return null;
+        }
+
+        var copy = new FlowBlockBox(Kind, source)
+        {
+            Bounds = Bounds,
+            Margin = Margin,
+            Border = Border,
+            Padding = Padding,
+            Background = Background,
+            BorderBrush = BorderBrush,
+            TextStart = TextStart,
+            TextEnd = TextEnd,
+            FirstLine = FirstLine,
+            LineCount = LineCount,
+            Marker = Marker,
+            Span = Span,
+            AnchorOffset = AnchorOffset,
+            AnchorTop = AnchorTop,
+            AnchorArea = AnchorArea,
+            AnchorColumn = AnchorColumn,
+        };
+        copy.Children.Capacity = Children.Count;
+        for (var index = 0; index < Children.Count; index++)
+        {
+            if (Children[index].CloneFor(elements) is not { } child)
+            {
+                return null;
+            }
+
+            copy.Children.Add(child);
+        }
+
+        return copy;
+    }
+
     /// <summary>Finds the box that was made for an element.</summary>
     /// <param name="source">The element.</param>
     /// <returns>The box, or null when the element has none.</returns>

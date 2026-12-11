@@ -34,6 +34,9 @@ public class FlowPaginationBenchmarks
     /// <summary>The number of leading characters that an edit replaces.</summary>
     private const int EditedPrefixLength = 10;
 
+    /// <summary>The divisor that gives the tenth of the document at its end.</summary>
+    private const int Tenths = 10;
+
     /// <summary>The document.</summary>
     private FlowDocument _document = new();
 
@@ -42,6 +45,12 @@ public class FlowPaginationBenchmarks
 
     /// <summary>The paragraph that the edit benchmark changes.</summary>
     private Run _edited = new();
+
+    /// <summary>The paragraph at the start, whose edit leaves nothing to reuse and so measures a full pagination.</summary>
+    private Run _first = new();
+
+    /// <summary>The paragraph near the end, whose edit leaves nearly all of the earlier pagination to reuse.</summary>
+    private Run _late = new();
 
     /// <summary>The counter that makes every edit a change.</summary>
     private int _edits;
@@ -71,6 +80,16 @@ public class FlowPaginationBenchmarks
             {
                 _edited = run;
             }
+
+            if (index == 0)
+            {
+                _first = run;
+            }
+
+            if (index == Paragraphs - (Paragraphs / Tenths))
+            {
+                _late = run;
+            }
         }
 
         _paginator = ((IDocumentPaginatorSource)_document).DocumentPaginator;
@@ -85,6 +104,26 @@ public class FlowPaginationBenchmarks
     {
         _edits++;
         _edited.Text = string.Create(CultureInfo.InvariantCulture, $"Changed {_edits} ") + _edited.Text[EditedPrefixLength..];
+        return _paginator.PageCount;
+    }
+
+    /// <summary>Changes the first paragraph and paginates again, which is a full pagination because no block is left to reuse.</summary>
+    /// <returns>The number of pages.</returns>
+    [Benchmark]
+    public int EditFirstAndPaginate()
+    {
+        _edits++;
+        _first.Text = string.Create(CultureInfo.InvariantCulture, $"Changed {_edits} ") + _first.Text[EditedPrefixLength..];
+        return _paginator.PageCount;
+    }
+
+    /// <summary>Changes a paragraph at nine tenths of the document and paginates again.</summary>
+    /// <returns>The number of pages.</returns>
+    [Benchmark]
+    public int EditNearTheEndAndPaginate()
+    {
+        _edits++;
+        _late.Text = string.Create(CultureInfo.InvariantCulture, $"Changed {_edits} ") + _late.Text[EditedPrefixLength..];
         return _paginator.PageCount;
     }
 
