@@ -81,7 +81,7 @@ internal sealed class FixedSomImage
     /// <summary>Gets the address of the image of an element.</summary>
     /// <param name="element">An image element or a path with an image brush.</param>
     /// <returns>The address of a bitmap image or a bitmap frame; null for another source.</returns>
-    private static Uri? GetUri(UIElement element)
+    internal static Uri? GetUri(UIElement element)
     {
         var source = element switch
         {

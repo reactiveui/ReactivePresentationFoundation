@@ -11,7 +11,7 @@ namespace System.Windows.Documents;
 /// the selection, and the highlights that show it. The reading order is inferred from the layout of the page as WPF does.
 /// </summary>
 /// <param name="source">The fixed document or fixed document sequence.</param>
-internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source)
+internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source) : ITextContainer
 {
     /// <summary>The character that separates the text runs in the searched text, so a match never spans two of them.</summary>
     internal const char RunSeparator = '';
@@ -26,7 +26,7 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
     private readonly Dictionary<int, FixedTextView> _views = [];
 
     /// <summary>The flow order of the pages and the structure of each page.</summary>
-    private FixedTextBuilder _builder = new();
+    private FixedTextBuilder? _builder;
 
     /// <summary>Gets raised after the selection changed.</summary>
     internal event EventHandler? SelectionChanged;
@@ -165,7 +165,10 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
     internal void Invalidate()
     {
         _pages.Clear();
-        _builder = new();
+        _builder = null;
+        _start = null;
+        _end = null;
+        _containerElement = null;
     }
 
     /// <summary>Loads the root element of a page and lays it out when it was not laid out.</summary>
@@ -328,12 +331,15 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
         }
 
         var flow = FixedTextFlow.Order(runs, root, FixedStructureParts.GetStoryFragments(root));
-        while (_builder.PageCount <= page)
+        var builder = FixedTextBuilder;
+        while (builder.PageCount <= page)
         {
-            _builder.AddVirtualPage();
+            builder.AddVirtualPage();
         }
 
-        var text = new PageText(root, document, flow, _builder.LoadPage(page, flow));
+        var structure = builder.LoadPage(page, flow);
+        structure.SetRunBounds(index => GetBounds(flow.Runs[index], root));
+        var text = new PageText(root, document, flow, structure);
         _pages[page] = text;
         return text;
     }

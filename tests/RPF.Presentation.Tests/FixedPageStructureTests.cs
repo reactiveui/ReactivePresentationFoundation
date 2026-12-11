@@ -135,7 +135,7 @@ public sealed class FixedPageStructureTests
         var structure = Structure(container, 0);
         var nodes = Nodes(container);
 
-        await Assert.That(Describe(nodes)).IsEqualTo("Boundary,Start,Start,Run:3,End,End,Boundary");
+        await Assert.That(Describe(nodes)).IsEqualTo("Boundary,Start,Start,Start,Run:3,End,End,End,Boundary");
         await Assert.That((bool)Get(structure, "Loaded")!).IsTrue();
         await Assert.That(Get(structure, FlowStartProperty)).IsSameReferenceAs(nodes[1]);
         await Assert.That(Get(structure, "FlowEnd")).IsSameReferenceAs(nodes[nodes.Count - NextToLast]);
@@ -187,7 +187,7 @@ public sealed class FixedPageStructureTests
         var text = Describe(Nodes(container));
 
         await Assert.That(text).Contains("Object:1");
-        await Assert.That(text).EndsWith("Start,End,End,Boundary");
+        await Assert.That(text).EndsWith("Start,Start,End,End,End,Boundary");
     }
 
     /// <summary>Pages that were not read are virtual nodes in the flow order, and reading a page puts its nodes in the place of its node whatever the order of reading.</summary>
@@ -205,9 +205,9 @@ public sealed class FixedPageStructureTests
         _ = Structure(container, 1);
         var all = Describe(Nodes(container));
 
-        await Assert.That(onlyLast).IsEqualTo("Boundary,Virtual:0,Virtual:1,Start,Start,Run:3,End,End,Boundary");
-        await Assert.That(firstAndLast).IsEqualTo("Boundary,Start,Start,Run:3,End,End,Virtual:1,Start,Start,Run:3,End,End,Boundary");
-        await Assert.That(all).IsEqualTo("Boundary,Start,Start,Run:3,End,End,Start,Start,Run:3,End,End,Start,Start,Run:3,End,End,Boundary");
+        await Assert.That(onlyLast).IsEqualTo("Boundary,Virtual:0,Virtual:1,Start,Start,Start,Run:3,End,End,End,Boundary");
+        await Assert.That(firstAndLast).IsEqualTo("Boundary,Start,Start,Start,Run:3,End,End,End,Virtual:1,Start,Start,Start,Run:3,End,End,End,Boundary");
+        await Assert.That(all).IsEqualTo("Boundary,Start,Start,Start,Run:3,End,End,End,Start,Start,Start,Run:3,End,End,End,Start,Start,Start,Run:3,End,End,End,Boundary");
         var nodes = Nodes(container);
         for (var index = 0; index < nodes.Count; index++)
         {
@@ -222,7 +222,7 @@ public sealed class FixedPageStructureTests
     {
         var viewer = HostPages([Label("AAA", FirstTop)], [Label("BBB", FirstTop), Label("CCC", FirstTop + ParagraphPitch)]);
         var container = Container(viewer);
-        var builder = Activator.CreateInstance(FrameworkType(BuilderTypeName), true)!;
+        var builder = Activator.CreateInstance(FrameworkType(BuilderTypeName), BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public, null, [container], null)!;
         _ = Call(builder, "AddVirtualPage");
         _ = Call(builder, "AddVirtualPage");
         var first = Call(container, GetFlowMethod, 0)!;
@@ -287,7 +287,7 @@ public sealed class FixedPageStructureTests
 
         await Assert.That(Describe(Nodes(container))).IsEqualTo("Boundary,Boundary");
         _ = Structure(container, 1);
-        await Assert.That(Describe(Nodes(container))).IsEqualTo("Boundary,Virtual:0,Start,Start,Run:3,End,End,Boundary");
+        await Assert.That(Describe(Nodes(container))).IsEqualTo("Boundary,Virtual:0,Start,Start,Start,Run:3,End,End,End,Boundary");
     }
 
     /// <summary>Gets the count of nodes in a description.</summary>
@@ -323,13 +323,39 @@ public sealed class FixedPageStructureTests
     private static void AppendExpected(StringBuilder text, object element, IList runs)
     {
         _ = text.Append("Start");
+        if (Get(element, "Kind")!.ToString() == "Link")
+        {
+            _ = text.Append(",Start,End");
+        }
+
         var first = (int)Get(element, "FirstRun")!;
         var count = (int)Get(element, "RunCount")!;
+        Uri? linkUri = null;
+        var inLink = false;
         for (var index = first; index < first + count; index++)
         {
             var run = runs[index]!;
+            var uri = (Uri?)Get(run, "NavigateUri");
+            if (inLink && !Equals(linkUri, uri))
+            {
+                _ = text.Append(",End");
+                inLink = false;
+            }
+
+            if (!inLink && uri is not null)
+            {
+                _ = text.Append(",Start");
+                linkUri = uri;
+                inLink = true;
+            }
+
             var length = ((string)Get(run, "Text")!).Length;
-            _ = text.Append(Get(run, nameof(Glyphs)) is null ? $",Object:{length}" : $",Run:{length}");
+            _ = text.Append(Get(run, nameof(Glyphs)) is null ? $",Start,Object:{length},End" : $",Start,Run:{length},End");
+        }
+
+        if (inLink)
+        {
+            _ = text.Append(",End");
         }
 
         foreach (var child in (IEnumerable)Get(element, "Children")!)
@@ -396,7 +422,7 @@ public sealed class FixedPageStructureTests
     /// <returns>The nodes.</returns>
     private static List<object> Nodes(object container)
     {
-        var builder = container.GetType().GetField("_builder", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(container)!;
+        var builder = Get(container, "FixedTextBuilder")!;
         var map = Get(builder, "FixedFlowMap")!;
         return AllNodes(map);
     }

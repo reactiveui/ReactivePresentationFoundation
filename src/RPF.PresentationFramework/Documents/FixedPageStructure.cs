@@ -16,6 +16,12 @@ internal sealed class FixedPageStructure
     /// <summary>The lines of the page, in reading order.</summary>
     private FixedLineResult[] _lineResults = NoLines;
 
+    /// <summary>The flow node of each text run, by run index.</summary>
+    private FlowNode[] _runNodes = [];
+
+    /// <summary>Measures a text run in the coordinates of the page.</summary>
+    private Func<int, Rect>? _runBounds;
+
     /// <summary>Initializes a new instance of the <see cref="FixedPageStructure"/> class for a page that was not read yet.</summary>
     /// <param name="pageIndex">The page index.</param>
     internal FixedPageStructure(int pageIndex)
@@ -37,12 +43,19 @@ internal sealed class FixedPageStructure
     /// <summary>Gets the last flow node of the page, or the virtual node of a page that was not read.</summary>
     internal FlowNode FlowEnd { get; private set; }
 
+    /// <summary>Gets the flow node of each text run of the page, by run index.</summary>
+    internal FlowNode[] RunNodes => _runNodes;
+
     /// <summary>Gets the number of lines of text of the page.</summary>
     internal int LineCount => _lineResults.Length;
 
     /// <summary>Gets the nodes of the first line of the page.</summary>
     /// <value>The nodes; null when the page has no text.</value>
     internal FixedNode[]? FirstLine => _lineResults.Length > 0 ? _lineResults[0].Nodes : null;
+
+    /// <summary>Gets the nodes of the last line of the page.</summary>
+    /// <value>The nodes; null when the page has no text.</value>
+    internal FixedNode[]? LastLine => _lineResults.Length > 0 ? _lineResults[^1].Nodes : null;
 
     /// <summary>Sets the flow nodes of the page after they were put in the flow order.</summary>
     /// <param name="flowStart">The first node.</param>
@@ -53,9 +66,40 @@ internal sealed class FixedPageStructure
         FlowEnd = flowEnd;
     }
 
-    /// <summary>Sets the lines of the page.</summary>
+    /// <summary>Sets the lines of the page and the flow nodes of its text runs.</summary>
     /// <param name="lineResults">The lines in reading order.</param>
-    internal void SetupLineResults(FixedLineResult[] lineResults) => _lineResults = lineResults;
+    /// <param name="runNodes">The flow node of each text run.</param>
+    internal void SetupLineResults(FixedLineResult[] lineResults, FlowNode[] runNodes)
+    {
+        _lineResults = lineResults;
+        _runNodes = runNodes;
+    }
+
+    /// <summary>Sets how the text runs of the page are measured, so that the lines know their layout boxes.</summary>
+    /// <param name="runBounds">Gives the bounds of a run by its index, in the coordinates of the page.</param>
+    internal void SetRunBounds(Func<int, Rect> runBounds) => _runBounds = runBounds;
+
+    /// <summary>Gets the bounds of a text run.</summary>
+    /// <param name="index">The run index.</param>
+    /// <returns>The bounds in the coordinates of the page; empty when the page cannot be measured.</returns>
+    internal Rect GetRunBounds(int index) => _runBounds is { } measure ? measure(index) : Rect.Empty;
+
+    /// <summary>Finds the line of the page that is nearest to a point.</summary>
+    /// <param name="point">The point in the coordinates of the page.</param>
+    /// <returns>The nodes of the line; null when the page has no text.</returns>
+    internal FixedNode[]? FindSnapToLine(Point point)
+    {
+        var search = new SnapSearch();
+        for (var index = 0; index < _lineResults.Length; index++)
+        {
+            if (search.Consider(_lineResults[index], point))
+            {
+                return _lineResults[index].Nodes;
+            }
+        }
+
+        return search.Choose()?.Nodes;
+    }
 
     /// <summary>Makes the page one virtual node again, so that it is read again.</summary>
     /// <param name="virtualNode">The virtual node that is in the flow order in place of the nodes of the page.</param>
@@ -64,6 +108,7 @@ internal sealed class FixedPageStructure
         FlowStart = virtualNode;
         FlowEnd = virtualNode;
         _lineResults = NoLines;
+        _runNodes = [];
     }
 
     /// <summary>Gets the nodes of the line that lies some lines away from a line of the page.</summary>
@@ -97,5 +142,80 @@ internal sealed class FixedPageStructure
         }
 
         return null;
+    }
+
+    /// <summary>The search for the line that is nearest to a point, which looks at the lines one by one.</summary>
+    private struct SnapSearch
+    {
+        /// <summary>The weight of the vertical distance against the horizontal distance when snapping a point to a line.</summary>
+        private const double ManhattanVerticalWeight = 5;
+
+        /// <summary>The line with the least vertical distance, then horizontal distance.</summary>
+        private FixedLineResult? _closestLine;
+
+        /// <summary>The line with the least weighted distance among the lines that the point is vertically within.</summary>
+        private FixedLineResult? _closestManhattan;
+
+        /// <summary>The least vertical distance so far.</summary>
+        private double _minVertical;
+
+        /// <summary>The horizontal distance of the nearest line.</summary>
+        private double _minHorizontal;
+
+        /// <summary>The least weighted distance so far.</summary>
+        private double _minManhattan;
+
+        /// <summary>Initializes a new instance of the <see cref="SnapSearch"/> struct that has seen no line.</summary>
+        public SnapSearch()
+        {
+            _minVertical = double.MaxValue;
+            _minHorizontal = double.MaxValue;
+            _minManhattan = double.MaxValue;
+        }
+
+        /// <summary>Looks at a line.</summary>
+        /// <param name="line">The line.</param>
+        /// <param name="point">The point in the coordinates of the page.</param>
+        /// <returns>True when the point is in the box of the line, which then is the answer.</returns>
+        internal bool Consider(FixedLineResult line, Point point)
+        {
+            var box = line.LayoutBox;
+            var vertical = Math.Max(0, point.Y > box.Y ? point.Y - box.Bottom : box.Y - point.Y);
+            var horizontal = Math.Max(0, point.X > box.X ? point.X - box.Right : box.X - point.X);
+            if (vertical <= 0 && horizontal <= 0)
+            {
+                return true;
+            }
+
+            if (vertical < _minVertical || (vertical <= _minVertical && horizontal < _minHorizontal))
+            {
+                _minVertical = vertical;
+                _minHorizontal = horizontal;
+                _closestLine = line;
+            }
+
+            var manhattan = (ManhattanVerticalWeight * vertical) + horizontal;
+            if (manhattan < _minManhattan && vertical < box.Height)
+            {
+                _minManhattan = manhattan;
+                _closestManhattan = line;
+            }
+
+            return false;
+        }
+
+        /// <summary>Chooses between the line nearest by distance and the line nearest by weighted distance.</summary>
+        /// <returns>The weighted-distance line when it lies fully to one side of the nearest line, otherwise the nearest line; null when there were no lines.</returns>
+        internal readonly FixedLineResult? Choose()
+        {
+            if (_closestLine is null || _closestManhattan is null)
+            {
+                return _closestLine;
+            }
+
+            var near = _closestLine.LayoutBox;
+            var weighted = _closestManhattan.LayoutBox;
+            return weighted.Left > near.Right || near.Left > weighted.Right ? _closestManhattan : _closestLine;
+        }
     }
 }

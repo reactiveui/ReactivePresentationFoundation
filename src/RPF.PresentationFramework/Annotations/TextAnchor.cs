@@ -6,6 +6,7 @@ using System.Collections.ObjectModel;
 using System.Text;
 using System.Windows.Documents;
 using MS.Internal.Annotations;
+using TextSegment = MS.Internal.Annotations.TextSegment;
 
 namespace System.Windows.Annotations;
 

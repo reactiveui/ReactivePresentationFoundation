@@ -13,7 +13,7 @@ namespace System.Windows.Documents;
 /// </summary>
 /// <param name="container">The text container of the document.</param>
 /// <param name="page">The index of the page.</param>
-internal sealed class FixedTextView(FixedTextContainer container, int page)
+internal sealed partial class FixedTextView(FixedTextContainer container, int page) : ITextView
 {
     /// <summary>Gets the index of the page, in the pages of the document or of all documents of the sequence.</summary>
     internal int Page => page;
