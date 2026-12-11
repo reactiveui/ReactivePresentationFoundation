@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><IsPackable>false</IsPackable><TargetFramework>net11.0</TargetFramework><AllowUnsafeBlocks>true</AllowUnsafeBlocks></PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="TUnit" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <Using Include="TUnit.Core" />
+    <Using Include="TUnit.Assertions" />
+    <Using Include="TUnit.Assertions.Extensions" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkShortcutInstaller.cs" Link="GtkShortcutInstaller.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/NativeMethods.cs" Link="NativeMethods.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(RPFProductionFrameworkPath)' != ''">
+    <Reference Include="PresentationFramework" HintPath="$(RPFProductionFrameworkPath)" Private="true" />
+    <PackageReference Include="System.IO.Packaging" />
+  </ItemGroup>
+</Project>

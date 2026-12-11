@@ -45,6 +45,22 @@ translation cannot reproduce these distinct coverage and sampling rules.
 Useful distinguishing tests include multiple guidelines with different offsets,
 nearest-guide midpoint ties, negative/non-unit device scale, DPI changes, nested
 scopes, rotation/skew no-op behavior, fractional strokes, bitmap sampling, clip
-order, mutable collections and query replay. Existing nonempty-guideline backend
-rejection remains explicit until this foundation exists; no placeholder method
-is added by this investigation.
+order, mutable collections and query replay.
+
+The current Skia backend replays guideline scopes once per affine cell. This
+does not implement nearest-guideline offsets at individual geometry points and
+cannot replace an outer snapping frame inside a nested scope: the outer canvas
+transform and clip have already been applied. Empty inner sets also bypass the
+guideline branch. The in-progress point-mapping helpers are not connected to
+the renderer. A complete change needs scoped device-space frames across command,
+visual and drawing-group traversal, while preserving transforms, clipping,
+opacity, brush sampling and widened strokes. The focused pixel failures and
+full-suite results are recorded in [the API inventory](missing-api-by-assembly.md).
+
+WPF 11's [guideline resource update](https://github.com/dotnet/wpf/blob/v11.0.0/src/Microsoft.DotNet.Wpf/src/WpfGfx/core/resources/guidelinecollectionresource.cpp)
+stably sorts dynamic pairs by the sum of their leading coordinate and shift
+before the native collection validates them. A Windows WPF 11 pixel check
+confirmed snapping for out-of-order pairs `(8.25, 0), (5.25, -2)` and no
+snapping for the malformed sorted sequence `(5.25, 0), (1.25, 10)`. The
+uncommitted capture helper models this stable, nonanimated preparation, but
+does not yet handle animation or publish frames to the renderer.

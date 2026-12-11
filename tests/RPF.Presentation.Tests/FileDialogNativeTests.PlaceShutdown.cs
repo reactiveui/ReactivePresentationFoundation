@@ -105,12 +105,12 @@ public sealed partial class FileDialogNativeTests
         var expected = stage switch
         {
             ShutdownStage.Enumerator => new[] { ShutdownCount, ShutdownEnumerator, ShutdownDispose },
-            ShutdownStage.Move => [ShutdownCount, ShutdownEnumerator, ShutdownMove, ShutdownDispose],
-            ShutdownStage.Current => [ShutdownCount, ShutdownEnumerator, ShutdownMove, ShutdownCurrent, ShutdownDispose],
+            ShutdownStage.Move or ShutdownStage.Current => [ShutdownCount, ShutdownEnumerator, ShutdownMove, ShutdownCurrent, ShutdownDispose],
             ShutdownStage.Starting => [],
             _ => [ShutdownCount],
         };
-        await Assert.That(places.Events.SequenceEqual(expected)).IsTrue();
+        await Assert.That(places.Events.SequenceEqual(expected)).IsTrue()
+            .Because($"Observed callbacks: {string.Join(", ", places.Events)}");
     }
 
     /// <summary>A collection that initiates dispatcher shutdown from a selected callback.</summary>

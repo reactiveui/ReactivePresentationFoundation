@@ -197,7 +197,9 @@ public sealed partial class OpenFolderDialogWindowsNativeTests
 
     /// <summary>Checks the explicit interactive-test opt-in.</summary>
     /// <returns>Whether native desktop interaction is enabled.</returns>
-    private static bool Enabled() => OperatingSystem.IsWindows() && Environment.GetEnvironmentVariable(NativeTestVariable) == "1";
+    private static bool Enabled() => OperatingSystem.IsWindows() &&
+        (Environment.GetEnvironmentVariable(NativeTestVariable) == "1" ||
+         Environment.GetCommandLineArgs().Contains($"{NativeTestVariable}=1", StringComparer.Ordinal));
 
     /// <summary>Creates two empty folders owned exclusively by this test.</summary>
     /// <returns>The owned parent directory.</returns>

@@ -42,6 +42,18 @@ The root-tree missing-name control previously failed when an AT-SPI object disap
 
 Set `RPF_FOLDER_ESCAPED_NAMES_FOCUSED_TESTS=1` with `RPF_FILE_DIALOG_NATIVE_TESTS=1` to run the escaped multi-name scenario separately. It selects two real directories whose names include a quotation mark, a backslash, surrounding spaces and Unicode, checks the formatted entry, and submits the equivalent typed list. Both routes check the accepted paths and the `FolderOk` callback. The scenario and the broader folder-name flow containing it passed on Fedora 45 with isolated X11 and a headless Weston Wayland compositor. Selection and entry edits are programmatic GTK operations, not physical input; Windows Shell behavior and visual parity were not tested. Quotation marks and backslashes in Unix filenames use RPF's documented entry escaping extension.
 
+The guarded [isolated launcher](../OpenFolderManagedContract/run-folder-multi-order-isolated.sh)
+also accepts `escaped-names`, `custom-places` and `custom-places-bookmarks` as its third argument. Set
+`RPF_QUERY_TEST_BINARY` to the absolute focused-test assembly path, then invoke
+the launcher with `x11 '' escaped-names`, `x11 '' custom-places` or
+`x11 '' custom-places-bookmarks`. The last scenario seeds two private GTK
+bookmarks and checks their ordering and navigation through a sidebar rebuild. For Wayland,
+use `wayland` instead of `x11` and set `RPF_WESTON_RUNNER` to an absolute built
+`RunUnderWeston.dll` path. The launcher checks host disk space, isolates PID,
+mount, network and XDG state, authenticates its private X display, retains input
+hashes and results, and fails on skipped tests. The custom-place ordering check
+is currently a known failure rather than a parity claim.
+
 `RPF_FOLDER_ESCAPED_MOUSE_FOCUSED_TESTS=1` instead selects the same kinds of names by clicking the first row and Ctrl-clicking the second with XTest. It verifies the displayed escaped names, both selected paths and the `FolderOk` callback. This passed on Fedora 45 under isolated X11 and through a private nested Weston Wayland seat; the Wayland input is injected into Weston's X11 host. Acceptance remains programmatic, and physical hardware input, Windows Shell behavior and visual parity remain unverified.
 
 The shared-history child process writes test reports to a temporary directory instead of beside the test assembly.
@@ -51,6 +63,21 @@ unwritable by the test user. Windows runtime and visual comparison remain unveri
 This fixture covers the canonical WPF `CommonDialog`, `CommonItemDialog`, `FileDialog`, `OpenFileDialog` and `SaveFileDialog` contracts and native GTK 3 operation. Implementation and validation code use C# only. See [behavior and limitations](../../docs/file-dialogs.md).
 
 `FocusedTests` links the file-dialog tests from `RPF.Presentation.Tests` and references the source framework. Native tests require `RPF_FILE_DIALOG_NATIVE_TESTS=1`; otherwise the native test is explicitly skipped. Build for net10.0 or net11.0 with the repository SDK, matching the framework's current targets. Run each executable with its corresponding runtime. The net10.0 fixture additionally runs the genuine reference caller.
+
+The local `NuGet.Config` also names the ignored `artifacts/file-dialog-validation/feed`
+directory. If cleanup has removed it, recreate the empty directory before restore:
+`New-Item -ItemType Directory -Force artifacts/file-dialog-validation/feed` in
+PowerShell, or `mkdir -p artifacts/file-dialog-validation/feed` in a Unix shell.
+An empty directory is enough for source-based focused tests that use packages from
+nuget.org; package-consumer tests still require the coherent local feed described
+below. NuGet reports NU1301 when the configured local source does not exist.
+
+The focused fixture also includes the interactive Windows folder-picker tests.
+They remain skipped unless the Windows native-test opt-in is set. For a test
+runner that supplies arguments rather than environment variables, pass
+`--test-parameter RPF_WINDOWS_FOLDER_DIALOG_NATIVE_TESTS=1`; select the desired
+case and arrange to operate its titled native chooser windows. The opt-in does
+not make the tests applicable on non-Windows hosts.
 
 With `RPF_ROOT_TREE_FOCUSED_TESTS=1` and `RPF_ROOT_ACCESSIBILITY_FOCUSED_TESTS=1`, the native scenario checks the supplemental root tree's GTK accessibility name and cancels the chooser. Set `RPF_ROOT_ACCESSIBLE_CULTURE` and `RPF_ROOT_ACCESSIBLE_NAME` to check a translated name; they default to English. English, French, French-Canadian fallback and Japanese passed on Fedora 45 under isolated X11 and headless Wayland. To also query through a separate AT-SPI process, build `AtSpiTreeProbe`, set `RPF_ROOT_ACCESSIBLE_CLIENT` to its absolute DLL path, and run the scenario in a private D-Bus session with the GTK AT-SPI bridge enabled. The client finds the root row, invokes its expand action and selects the resulting child; the test verifies chooser navigation, then sends a GTK accept response and checks the callback and returned folder. Set `RPF_ROOT_ACCESSIBLE_CLIENT_MISSING=1` to verify that a unique absent name is rejected after the real tree is found. Selection and acceptance passed on X11 in English and headless Wayland in French. Real screen-reader use remains unverified.
 
@@ -147,6 +174,8 @@ On a real Wayland desktop, use `GDK_BACKEND=wayland` and preserve `WAYLAND_DISPL
 
 Set `RPF_FILE_HINT_TRAVERSAL_TESTS=1` to run the isolated open/save startup-hint cases for symbolic links, parent components, fallback directories and a new save filename.
 
+Set `RPF_FOLDER_EDITED_EXISTING_TESTS=1` with `RPF_FILE_DIALOG_NATIVE_TESTS=1` and select `NativeFolderEditedExistingFileIsRejected` to submit edited existing-file and existing-directory paths with both `ValidateNames` settings. The uncommitted Fedora 45 .NET 10 and .NET 11 candidate passed both cases on isolated X11 and nested Weston Wayland on 10 December; the .NET 10 assembly was built on Windows. Genuine WPF 11 and the RPF Windows Shell integration each passed the corresponding four supervised .NET 11 cases on Windows. Windows used injected input and GTK used programmatic input; native macOS behavior and visual parity remain unverified. Receipts are under `artifacts/folder-edited-existing-20261210`, `artifacts/wpf-edited-existing-20261210` and `artifacts/rpf-windows-edited-existing-20261210`.
+
 Set `RPF_FILE_ROOT_PARITY_TESTS=1` to run the isolated GTK open/save root-tree, outside-navigation and outside-selection cases. The Windows WPF comparison is described in `validation/FileDialogRootOracle`.
 
 Set `RPF_TREE_REENTRANT_FOCUSED_TESTS=1` to exercise nested GTK root-tree synchronization and verify that programmatic selection signals do not request navigation. The complete native suite also includes this scenario.
@@ -157,7 +186,7 @@ Set `RPF_FOLDER_ACCEPTANCE_PENDING_FOCUSED_TESTS=1` to exercise folder acceptanc
 
 Set `RPF_FOLDER_STARTUP_NAME_TESTS=1` to hold initial-directory resolution while two native folder changes arrive. The focused scenario checks the displayed and accepted name for an unchanged preview, edits before and after the second notification, and a later child selection. X11 and headless Weston Wayland pass. The headless Wayland run has no physical input seat.
 
-Set `RPF_FOLDER_DELAYED_STARTUP_SIGNAL_TESTS=1` to exercise natural and replayed startup notifications, edits, later navigation and acceptance before notification. Set `RPF_FOLDER_STARTUP_FUSE_TESTS=1` with the FUSE prerequisites below to edit while GTK's startup folder request is held. These cases pass on Fedora X11. Distinguishing the startup request uses GTK 3's preservation of the requested `GFile` object identity, an implementation behavior rather than a documented GTK guarantee. Wayland and macOS have not been verified for these new cases.
+Set `RPF_FOLDER_DELAYED_STARTUP_SIGNAL_TESTS=1` to exercise natural and replayed startup notifications, edits, later navigation and acceptance before notification. On 10 December, this case passed against the uncommitted Fedora 45 .NET 11 build on X11 and nested Weston Wayland, with one test and no skips on each backend. Set `RPF_FOLDER_STARTUP_FUSE_TESTS=1` with the FUSE prerequisites below to edit while GTK's startup folder request is held. That case previously passed on Fedora X11 and passed once on nested Weston Wayland with the same 10 December build, without skips. Input is programmatic; physical input and visual parity were not checked. Receipts are under `artifacts/startup-signal-20261210`. Distinguishing the startup request uses GTK 3's preservation of the requested `GFile` object identity, an implementation behavior rather than a documented GTK guarantee. macOS remains unverified.
 
 Set `RPF_FOLDER_STARTUP_FUSE_FAILURE_TESTS=1` on Linux with `fuse-overlayfs`, `fusermount3`, and access to `/dev/fuse` to exercise an invalid startup file followed by a later visit to the same path as a directory. The fixture owns an isolated temporary mount and resumes its server on cleanup. It uses GTK 3's busy-cursor transition and the mount-wide FUSE waiting count as implementation-specific witnesses; neither identifies an individual request. The scenario passes on X11 and headless Weston Wayland; the latter has no physical input seat and emits GDK seat warnings. macOS is unverified.
 
@@ -165,7 +194,7 @@ The focused folder-name suite also checks that a native folder request after an 
 
 Set `RPF_FILE_ROOT_HELD_KEY_TESTS=1` on X11 to exercise Return held across root-probe completion, including auto-repeat and focus changes. The isolated display must provide the XTest and XKB extensions.
 
-`GenuineCaller` compiles only against official Microsoft.WindowsDesktop.App.Ref 10.0.13 assemblies in `artifacts/verification-packages`. Its resolved-reference receipt is written under `obj/Release/net10.0`. It calls the canonical APIs and executes unchanged against RPF; it has no source-framework project reference.
+`GenuineCaller` compiles only against official Microsoft.WindowsDesktop.App.Ref 10.0.13 assemblies, by default in `artifacts/verification-packages`. If that ignored directory is absent but the exact package is already in the NuGet cache, pass `-p:OfficialReferenceRoot=<package-cache>/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0` when building the .NET 10 focused project. Its resolved-reference receipt is written under the intermediate output directory. It calls the canonical APIs and executes unchanged against RPF; it has no source-framework project reference.
 
 `SdkSwitch.csproj.before` records the Microsoft.NET.Sdk project. `SdkSwitch.csproj` changes the SDK and adds the RPF backend setting; application C# and XAML remain identical. `PackageTests` references this SDK consumer and the genuine caller, without a source-framework reference. Its native cases exercise both consumer open and save operations, including cancellation.
 

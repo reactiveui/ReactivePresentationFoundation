@@ -10,6 +10,62 @@ namespace Microsoft.Win32;
 /// <summary>Formats and parses the folder dialog's multiple-selection name syntax.</summary>
 internal static class FolderDialogNameSyntax
 {
+    /// <summary>Identifies tested colon custom-place spellings rejected by the Windows Shell.</summary>
+    /// <param name="path">The native-visible custom-place path.</param>
+    /// <param name="deferredComponentStart">The later invalid component, or -1 when none needs parent checks.</param>
+    /// <returns>Whether the spelling has a rejected empty, invalid or drive-relative prefix.</returns>
+    internal static bool IsRejectedShellColonPlace(string path, out int deferredComponentStart)
+    {
+        deferredComponentStart = -1;
+        if (path.Length == 0)
+        {
+            return false;
+        }
+
+        if (path[0] == ':')
+        {
+            return IsInvalidEmptyPrefix(path);
+        }
+
+        if (path.Length < 2 || path[0] is '/' or '\\')
+        {
+            return false;
+        }
+
+        return path[1] != ':'
+            ? IsInvalidLongColonPrefix(path)
+            : (uint)((path[0] | 0x20) - 'a') > 'z' - 'a'
+                || IsInvalidDrivePath(path, out deferredComponentStart);
+    }
+
+    /// <summary>Checks the observed Shell prefix grammar and forward-slash boundary.</summary>
+    /// <param name="path">The nonempty path to inspect.</param>
+    /// <returns>Whether the Shell rejects the tested colon spelling.</returns>
+    internal static bool IsInvalidLongColonPrefix(string path)
+    {
+        var delimiter = path.AsSpan().IndexOfAny(':', '/', '\\');
+        if (delimiter > 0 && path[delimiter] == '/')
+        {
+            return path.AsSpan(delimiter + 1).Contains(':');
+        }
+
+        if (delimiter <= 1 || path[delimiter] != ':')
+        {
+            return false;
+        }
+
+        for (var index = 0; index < delimiter; index++)
+        {
+            var character = path[index];
+            if (!IsShellPrefixCharacter(character))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>Expands percent-delimited environment variables in one entered name.</summary>
     /// <param name="name">The parsed user-entered folder name.</param>
     /// <returns>The expanded name, preserving unknown variables.</returns>
@@ -298,6 +354,106 @@ internal static class FolderDialogNameSyntax
 
         return false;
     }
+
+    /// <summary>Distinguishes an empty prefix from a Shell namespace spelling.</summary>
+    /// <param name="path">The nonempty place beginning with a colon.</param>
+    /// <returns>Whether the place has an invalid empty prefix.</returns>
+    private static bool IsInvalidEmptyPrefix(string path) => path.Length == 1 || path[1] != ':';
+
+    /// <summary>Checks the tested rooted and drive-relative Shell spellings.</summary>
+    /// <param name="path">A place beginning with an ASCII drive letter and colon.</param>
+    /// <param name="deferredComponentStart">The later invalid component, or -1.</param>
+    /// <returns>Whether the spelling is rejected by the Shell.</returns>
+    private static bool IsInvalidDrivePath(string path, out int deferredComponentStart)
+    {
+        deferredComponentStart = -1;
+        const int driveRootLength = 3;
+        const int maxFirstComponentLength = 255;
+        if (path.Length < driveRootLength)
+        {
+            return false;
+        }
+
+        if (path[2] != '\\')
+        {
+            return true;
+        }
+
+        var remainder = path.AsSpan(driveRootLength);
+        if (remainder.Length > maxFirstComponentLength)
+        {
+            var firstSeparator = remainder.IndexOf('\\');
+            if (firstSeparator is < 0 or > maxFirstComponentLength)
+            {
+                return true;
+            }
+
+            if (remainder.Length - firstSeparator - 1 > maxFirstComponentLength)
+            {
+                return IsInvalidLongDriveRemainder(remainder, out deferredComponentStart);
+            }
+        }
+
+        var invalid = remainder.IndexOfAny('/', ':');
+        if (invalid < 0)
+        {
+            return false;
+        }
+
+        var previousSeparator = remainder[..invalid].LastIndexOf('\\');
+        if (previousSeparator < 0)
+        {
+            return true;
+        }
+
+        deferredComponentStart = driveRootLength + previousSeparator + 1;
+        return false;
+    }
+
+    /// <summary>Finds the first invalid component in a long rooted-drive spelling.</summary>
+    /// <param name="remainder">The path following the drive root.</param>
+    /// <param name="deferredComponentStart">The later invalid component, or -1.</param>
+    /// <returns>Whether the first component is invalid.</returns>
+    private static bool IsInvalidLongDriveRemainder(ReadOnlySpan<char> remainder, out int deferredComponentStart)
+    {
+        const int driveRootLength = 3;
+        const int maxComponentLength = 255;
+        var componentStart = driveRootLength;
+        deferredComponentStart = -1;
+        while (!remainder.IsEmpty)
+        {
+            var delimiter = remainder.IndexOfAny('\\', '/', ':');
+            var length = delimiter < 0 ? remainder.Length : delimiter;
+            if (length > maxComponentLength || (delimiter >= 0 && remainder[delimiter] != '\\'))
+            {
+                if (componentStart == driveRootLength)
+                {
+                    return true;
+                }
+
+                deferredComponentStart = componentStart;
+                return false;
+            }
+
+            if (delimiter < 0)
+            {
+                return false;
+            }
+
+            componentStart += delimiter + 1;
+            remainder = remainder[(delimiter + 1)..];
+        }
+
+        return false;
+    }
+
+    /// <summary>Checks a character in the observed Shell prefix grammar.</summary>
+    /// <param name="character">The character to inspect.</param>
+    /// <returns>Whether the prefix character is accepted.</returns>
+    private static bool IsShellPrefixCharacter(char character) =>
+        (uint)((character | 0x20) - 'a') <= 'z' - 'a'
+        || (uint)(character - '0') <= '9' - '0'
+        || character is '+' or '-' or '.';
 
     /// <summary>Advances past whitespace.</summary>
     /// <param name="text">The entry text.</param>

@@ -22,6 +22,9 @@ internal sealed partial class GtkFileDialog : IDisposable
     /// <summary>The affirmative response owned by the composed folder dialog.</summary>
     private const int FolderAccept = 1;
 
+    /// <summary>The response owned by the composed folder entry.</summary>
+    private const int FolderEntryActivate = 2;
+
     /// <summary>The chooser cancellation response.</summary>
     private const int Cancel = -6;
 
@@ -867,7 +870,7 @@ internal sealed partial class GtkFileDialog : IDisposable
             acceptance is null ? null : acceptance.CompleteResponse,
             callbacks);
         _acceptedFolders = acceptance?.AcceptedSelection;
-        return response == FolderAccept && _folderNameEntry is not null ? Accept : response;
+        return response is FolderAccept or FolderEntryActivate && _folderNameEntry is not null ? Accept : response;
     }
 
     /// <summary>Connects application acceptance to the lifetime of a deferred native response.</summary>
@@ -886,7 +889,7 @@ internal sealed partial class GtkFileDialog : IDisposable
     /// <returns>Whether the native modal invocation may complete.</returns>
     private bool AcceptResponse(int value, GtkFolderAcceptanceSession? acceptance, Func<string[], int, bool> acceptSelection)
     {
-        if (value is not (Accept or FolderAccept))
+        if (value is not (Accept or FolderAccept or FolderEntryActivate))
         {
             return true;
         }
@@ -1351,7 +1354,7 @@ internal sealed partial class GtkFileDialog : IDisposable
                 return false;
             }
 
-            _ = NativeMethods.AddShortcut(_chooser, path, 0);
+            GtkShortcutInstaller.Install(_chooser, path, NativeMethods.AddShortcut, NativeMethods.FreeError);
         }
 
         return !FolderPlacesClosed();

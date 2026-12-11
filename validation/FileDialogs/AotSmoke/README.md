@@ -9,6 +9,23 @@ These counts describe this checkout and invocation; they do not establish that
 those diagnostics can be removed without preserving provider behavior.
 The log is at `/home/rpf/rpf-folder-aot-7081.log` on the Fedora host.
 
+On 6 December 2026, a strict `net11.0` Linux x64 publish of the working
+checkout based on `a07cc8a6e88fbe5fa2f1cc4680dfb5e0ad01162c` failed with
+SDK 11.0.100 and ILCompiler 11.0.0. Reported errors include `IL3050` in generated
+runtime registration through `Enum.GetValues(Type)` and `IL2026` in XAML
+reflection fallback paths. No smoke-test executable was produced. The checkout
+included local changes and used a fresh artifacts directory, so this result is
+not a controlled comparison with the older snapshots below. The emitted output
+was truncated and does not support an exact diagnostic count.
+
+A subsequent strict publish of the same working checkout reused the managed
+build artifacts and forced native analysis through `StrictAotAnalysis.targets`.
+It again failed without an executable. Its retained output at
+`C:/Temp/rpf-folder-aot-net11-20261206.log` contains 472 distinct emitted
+analysis-error lines: 440 `IL3050` and 32 `IL2026`. These counts describe this
+command and checkout only; they do not indicate that replacing enum conversion
+or disabling reflection would preserve WPF provider behavior.
+
 A registered-only strict publish on Fedora 45 based on `786b2ac4` with the nullable Boolean converter preservation change overlaid failed with 626 emitted analysis-error lines and produced no executable. It no longer reported the converter's `NullableConverter` constructor diagnostic; other generated registration and reflection diagnostics remain. The [source-linked converter fixture](../../NullableBoolConverterAot/README.md) checks that bounded path independently and does not establish full folder-dialog Native AOT support.
 
 On the subsequent `c9185ba9` baseline, a registered-only publish with the binding-list filter registration change overlaid failed with 625 emitted analysis-error lines. Comparing the logs removed only the `BindingListCollectionView.ApplyFilter` setter diagnostic. The [registry fixture](../../CollectionViewTypeRegistryAot/README.md) and [collection-view integration fixture](../../COHORTS.md) cover the bounded registered path; the full folder dialog still has no verified Native AOT executable.
@@ -170,3 +187,53 @@ RPF_FILE_DIALOG_NATIVE_TESTS=1 GSETTINGS_BACKEND=memory GDK_BACKEND=x11 G_FILENA
 Run inside an isolated display session, and remove the four temporary directories after the process exits. The test refuses to start GTK unless the data and state directories are distinct, fresh direct children of the temporary directory and GLib uses the specified data directory. Repeat for each runtime target. This covers only the exercised GTK folder-dialog path on that host.
 
 The veto-and-accept test passed from a source snapshot of commit `d50ce8948` on Fedora 45 under WSL and isolated Xvfb, using the pinned SDK and a .NET 10.0.14 Native AOT runtime. The fixture also built on Windows with AOT publishing disabled. Windows Native AOT, Wayland, macOS and other dialog paths were not verified by that run.
+
+On 6 December 2026, a strict Fedora 45 `net11.0` publish of the working
+checkout based on `8730b1189` with `RPFRegisteredOnlySmoke=true` failed with
+456 distinct analysis-error lines: 453 IL3050 and three IL2026. The three
+trimming diagnostics concern the compiled component and root loaders used by
+application, XPS and navigation paths. The earlier default-mode `FindClrType`
+diagnostic was not present in this registered-only run. Its disabled reflection
+fallbacks change the supported configuration, and differences in source and
+options mean its counts are not a controlled comparison with the default run.
+No published executable was produced or executed. The full log is outside the
+repository at `/home/rpf/rpf-folder-aot-registered-20261206.log`.
+
+On 7 December 2026, a fresh strict default-mode `net11.0` publish of the
+uncommitted working checkout on Fedora 45 WSL used SDK 11.0.100 and the 11.0.0
+Linux AOT toolchain. Its separate artifacts directory was
+`/home/rpf/rpf-folder-aot-audit-20261207`. Native compilation failed with 472
+analysis-error lines: 440 IL3050 and 32 IL2026. The log includes generated
+registration paths rooting `Enum.GetValues(Type)` and XAML reflection fallback
+paths. No published executable was found. The full log is outside the repository
+at `/home/rpf/rpf-folder-aot-audit-20261207.log`. The shell wrapper did not
+preserve the publish exit status, but the log records the native compiler's
+exit code 1 and MSB3073. This run differs in source and configuration from the
+registered-only run above and is not a controlled comparison. No dialog smoke
+test was run, and Windows and macOS Native AOT remain unverified.
+
+The 440 IL3050 lines in that log all name `Enum.GetValues(Type)`: 174 are
+attributed to PresentationFramework generated registrations, 169 to
+PresentationCore, 39 to WindowsBase, 31 to ReachFramework, 19 to
+System.Printing and 8 to UIAutomationProvider. A separate managed WindowsBase
+rebuild with generated files emitted showed enum converter registrations in the
+main `converters` list, inside the reflection-fallback switch but outside the
+dynamic-code guard. The generator currently classifies serializer-derived enum
+candidates separately; its general `CollectType` candidates enter the main list.
+The separate rebuild succeeded with zero warnings and errors; it was not an AOT
+publish and does not prove that its source was identical throughout the earlier
+publish. The emitted file is outside the repository at
+`/home/rpf/rpf-generated-audit-20261207/RPF.Aot.Generators/RPF.Aot.Generators.RuntimeRegistrationGenerator/RpfRuntimeRegistrations.g.cs`.
+
+`RuntimeTypeRegistration<T>.RegisterConverter` preserves public methods and
+registers the type through `TypeDescriptor`, including forwarding typed
+registration to later providers. The existing
+`validation/InputSerializerAot/EnumProviderRegistrationTests.cs` exercises that
+provider lifecycle in managed registered-only mode. Moving general enum
+candidates behind the dynamic-code guard would omit those registrations under
+Native AOT; it is not a complete fix. The .NET runtime discussion on
+[inherited enum methods and Native AOT analysis](https://github.com/dotnet/runtime/discussions/112562)
+explains why preserving enum methods can surface `Enum.GetValues(Type)` even
+without an explicit call in generated code. An AOT-compatible solution still
+needs to preserve converter selection, provider registration and parsing
+behavior, and pass strict native analysis and the provider-lifecycle tests.

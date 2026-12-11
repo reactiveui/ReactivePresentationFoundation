@@ -1,15 +1,29 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Buffers;
 using System.IO;
 using System.Runtime.ExceptionServices;
 using System.Security;
+using System.Text;
 
 namespace Microsoft.Win32;
 
 /// <summary>Prepares custom shortcuts without blocking the GTK owner thread.</summary>
 internal sealed class GtkFolderCustomPlacesProbe : IDisposable
 {
+    /// <summary>A path outside the tested nested forms.</summary>
+    private const int NoNestedPlace = 0;
+
+    /// <summary>A nested path containing ordinary components.</summary>
+    private const int OrdinaryNestedPlace = 1;
+
+    /// <summary>A nested path whose observed Shell resolution skips the place.</summary>
+    private const int SkippedNestedPlace = 2;
+
+    /// <summary>Characters that make a relative path more than a bare name.</summary>
+    private static readonly SearchValues<char> RelativeSeparators = SearchValues.Create("/\\:");
+
     /// <summary>Protects result publication and cancellation.</summary>
     private readonly Lock _gate = new();
 
@@ -25,7 +39,7 @@ internal sealed class GtkFolderCustomPlacesProbe : IDisposable
     /// <summary>The owner-thread current directory used by relative custom places.</summary>
     private readonly string? _currentDirectory;
 
-    /// <summary>Whether complete file-dialog paths bypass the folder chooser's native-string prefix.</summary>
+    /// <summary>Whether file-dialog shortcuts preserve a deferred process-directory failure.</summary>
     private readonly bool _fileDialog;
 
     /// <summary>The captured directory failure, deferred until a file-dialog relative path needs it.</summary>
@@ -53,7 +67,7 @@ internal sealed class GtkFolderCustomPlacesProbe : IDisposable
     /// <param name="useCapturedDirectory">Whether to use the supplied startup directory instead of capturing it now.</param>
     /// <param name="capturedDirectory">The earlier startup directory, or null if it was unavailable.</param>
     /// <param name="canContinue">An optional owner-thread check after collection callbacks.</param>
-    /// <param name="fileDialog">Selects complete file-dialog paths and carries an earlier process-directory capture failure.</param>
+    /// <param name="fileDialog">Selects file-dialog directory handling and carries an earlier process-directory capture failure.</param>
     internal GtkFolderCustomPlacesProbe(
         IList<FileDialogCustomPlace>? places,
         Func<Guid, string?, string?>? resolvePlace = null,
@@ -182,10 +196,130 @@ internal sealed class GtkFolderCustomPlacesProbe : IDisposable
         }
     }
 
+    /// <summary>Checks whether an optional folder shortcut has a usable Unix path.</summary>
+    /// <param name="path">The path obtained from the descriptor.</param>
+    /// <returns>Whether the path can be encoded without changing its identity.</returns>
+    private static bool IsRepresentable(string? path)
+    {
+        try
+        {
+            GtkFileSystemPath.Validate(path);
+            return true;
+        }
+        catch (IOException exception) when (exception.InnerException is EncoderFallbackException)
+        {
+            // WPF ignores a place that cannot be resolved and continues with later places.
+            return false;
+        }
+    }
+
+    /// <summary>Applies the native-string prefix rules for shortcuts.</summary>
+    /// <param name="path">The resolved path.</param>
+    /// <returns>The path to validate.</returns>
+    private static string? NormalizePlacePath(string? path) => path is null ? null : FolderDialogNameSyntax.InitialName(path);
+
+    /// <summary>Identifies the bounded bare-name case observed in the Shell oracle.</summary>
+    /// <param name="path">The nonempty relative path.</param>
+    /// <returns>Whether the path is a bare name.</returns>
+    private static bool IsBareName(string path) => path.Length != 0 && path.AsSpan().IndexOfAny(RelativeSeparators) < 0 && path is not "." and not "..";
+
+    /// <summary>Identifies explicit current- and parent-directory custom-place syntax.</summary>
+    /// <param name="path">The relative custom place.</param>
+    /// <returns>Whether Shell rejects the tested leading component.</returns>
+    private static bool IsExplicitRelativeComponent(string path) => path is ".."
+        || path.StartsWith("./", StringComparison.Ordinal) || path.StartsWith(".\\", StringComparison.Ordinal)
+        || path.StartsWith("../", StringComparison.Ordinal) || path.StartsWith("..\\", StringComparison.Ordinal);
+
+    /// <summary>Classifies the observed nested Shell path forms.</summary>
+    /// <param name="path">The supplied path.</param>
+    /// <param name="separator">The separator between components.</param>
+    /// <returns>The observed nested form, or none for untested syntax.</returns>
+    private static int ClassifyNestedPath(string path, char separator)
+    {
+        if (IsObservedTrailingPlace(path))
+        {
+            return ClassifyTrailingPath(path, separator);
+        }
+
+        if (IsUnobservedNestedSyntax(path))
+        {
+            return NoNestedPlace;
+        }
+
+        var components = path.Split(separator);
+        if (components.Length < 2 || !IsBareName(components[0]))
+        {
+            return NoNestedPlace;
+        }
+
+        var kind = OrdinaryNestedPlace;
+        foreach (var component in components.AsSpan(1))
+        {
+            if (!IsBareName(component))
+            {
+                kind = SkippedNestedPlace;
+            }
+        }
+
+        return kind;
+    }
+
+    /// <summary>Classifies a trailing path for the requested separator.</summary>
+    /// <param name="path">The observed trailing path.</param>
+    /// <param name="separator">The separator being classified.</param>
+    /// <returns>The observed classification.</returns>
+    private static int ClassifyTrailingPath(string path, char separator)
+    {
+        var slash = path.IndexOf('/');
+        var backslash = path.IndexOf('\\');
+        if (separator == '/')
+        {
+            return slash >= 0 && (backslash < 0 || slash < backslash) ? OrdinaryNestedPlace : NoNestedPlace;
+        }
+
+        return path.EndsWith('/') || !HasOrdinaryTrailingComponents(path) ? SkippedNestedPlace : OrdinaryNestedPlace;
+    }
+
+    /// <summary>Identifies path forms outside the observed nested Shell cases.</summary>
+    /// <param name="path">The supplied path.</param>
+    /// <returns>Whether its syntax remains unverified.</returns>
+    private static bool IsUnobservedNestedSyntax(string path) => path.Contains(':') || path.EndsWith('/') || path.EndsWith('\\');
+
+    /// <summary>Identifies trailing forms beginning with an ordinary Shell component.</summary>
+    /// <param name="path">The relative custom-place path.</param>
+    /// <returns>Whether this is one of the observed trailing forms.</returns>
+    private static bool IsObservedTrailingPlace(string path)
+    {
+        if (!path.EndsWith('/') && !path.EndsWith('\\'))
+        {
+            return false;
+        }
+
+        var firstSeparator = path.AsSpan().IndexOfAny('/', '\\');
+        return firstSeparator > 0 && !path.Contains(':') && IsBareName(path[..firstSeparator]);
+    }
+
+    /// <summary>Checks whether all components before the final separator are ordinary names.</summary>
+    /// <param name="path">The trailing custom-place path.</param>
+    /// <returns>Whether all preceding components are ordinary.</returns>
+    private static bool HasOrdinaryTrailingComponents(string path)
+    {
+        foreach (var component in path[..^1].Split('\\'))
+        {
+            if (!IsBareName(component))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     /// <summary>Resolves, validates and checks each shortcut in order on the dedicated worker.</summary>
     private void Read()
     {
         var paths = new List<string>();
+        Func<bool>? cancellationCheck = null;
         ExceptionDispatchInfo? error = null;
         try
         {
@@ -203,14 +337,18 @@ internal sealed class GtkFolderCustomPlacesProbe : IDisposable
                     return;
                 }
 
-                path = path is null || _fileDialog ? path : FolderDialogNameSyntax.InitialName(path);
-                GtkFileSystemPath.Validate(path);
+                path = NormalizePlacePath(path);
+                if (!IsRepresentable(path))
+                {
+                    continue;
+                }
+
                 if (IsClosed())
                 {
                     return;
                 }
 
-                var usable = ResolveUsablePath(path);
+                var usable = ResolveUsablePath(path, ref cancellationCheck);
                 if (usable is not null)
                 {
                     paths.Add(usable);
@@ -235,10 +373,16 @@ internal sealed class GtkFolderCustomPlacesProbe : IDisposable
 
     /// <summary>Resolves a valid shortcut or invokes an injected filesystem check.</summary>
     /// <param name="path">The known-folder or literal path.</param>
+    /// <param name="cancellationCheck">The worker-owned cancellation callback, created on demand.</param>
     /// <returns>The usable path, or null.</returns>
-    private string? ResolveUsablePath(string? path)
+    private string? ResolveUsablePath(string? path, ref Func<bool>? cancellationCheck)
     {
         if (path is null)
+        {
+            return null;
+        }
+
+        if (IsUnavailableRootedPlace(path, ref cancellationCheck))
         {
             return null;
         }
@@ -248,12 +392,113 @@ internal sealed class GtkFolderCustomPlacesProbe : IDisposable
             throw new ArgumentException("A single-dot custom place cannot be resolved by the Shell.", nameof(path));
         }
 
+        if (IsExplicitRelativeComponent(path))
+        {
+            throw new ArgumentException("A custom place cannot begin with an explicit current or parent directory component.", nameof(path));
+        }
+
+        if (!Path.IsPathFullyQualified(path) && ClassifyNestedPath(path, '/') != NoNestedPlace)
+        {
+            throw new ArgumentException("A forward-slash relative custom place cannot be resolved by the Shell.", nameof(path));
+        }
+
         if (_directoryExists is { } exists)
         {
             return exists(path) ? path : null;
         }
 
-        return ResolveDirectoryAtCapture(path);
+        return ResolveDirectoryAtCapture(path, ref cancellationCheck);
+    }
+
+    /// <summary>Checks rejected syntax and parent-dependent unavailable paths.</summary>
+    /// <param name="path">The native-visible path.</param>
+    /// <param name="cancellationCheck">The worker-owned cancellation callback, created on demand.</param>
+    /// <returns>Whether a missing parent makes the place unavailable.</returns>
+    private bool IsUnavailableRootedPlace(string path, ref Func<bool>? cancellationCheck)
+    {
+        if (FolderDialogNameSyntax.IsRejectedShellColonPlace(path, out var componentStart))
+        {
+            throw new ArgumentException("Value does not fall within the expected range.");
+        }
+
+        if (componentStart < 0)
+        {
+            return false;
+        }
+
+        if (!RootedDriveParentsExist(path, componentStart, ref cancellationCheck) || IsClosed())
+        {
+            return true;
+        }
+
+        throw new ArgumentException("Value does not fall within the expected range.");
+    }
+
+    /// <summary>Checks literal Unix parent prefixes before reporting a later Shell syntax error.</summary>
+    /// <param name="path">The rooted-drive spelling.</param>
+    /// <param name="componentStart">The beginning of the invalid component.</param>
+    /// <param name="cancellationCheck">The worker-owned cancellation callback, created on demand.</param>
+    /// <returns>Whether all preceding prefixes exist and the probe remains open.</returns>
+    private bool RootedDriveParentsExist(string path, int componentStart, ref Func<bool>? cancellationCheck)
+    {
+        const int driveRootLength = 3;
+        for (var index = driveRootLength; index < componentStart; index++)
+        {
+            if (path[index] != '\\')
+            {
+                continue;
+            }
+
+            if (IsClosed())
+            {
+                return false;
+            }
+
+            if (!RootedDriveParentExists(path, index, ref cancellationCheck) || IsClosed())
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Checks one literal parent while avoiding a temporary Unix prefix string.</summary>
+    /// <param name="path">The validated rooted-drive spelling.</param>
+    /// <param name="length">The length of the prefix to check.</param>
+    /// <param name="cancellationCheck">The worker-owned cancellation callback, created on demand.</param>
+    /// <returns>Whether the parent exists.</returns>
+    private bool RootedDriveParentExists(string path, int length, ref Func<bool>? cancellationCheck)
+    {
+        if (_directoryExists is { } lookup)
+        {
+            return lookup(path[..length]);
+        }
+
+        if (OperatingSystem.IsWindows())
+        {
+            return ResolveDirectoryAtCapture(path[..length], ref cancellationCheck) is not null;
+        }
+
+        if (_fileDialog)
+        {
+            _currentDirectoryError?.Throw();
+        }
+
+        if (_currentDirectory is null)
+        {
+            return false;
+        }
+
+        try
+        {
+            var anchored = Path.Join(_currentDirectory.AsSpan(), path.AsSpan(0, length));
+            return UnixFileSystemPath.ResolveDirectoryHintCancellable(anchored, GetCancellationCheck(ref cancellationCheck)) is not null;
+        }
+        catch (Exception exception) when (exception is ArgumentException or NotSupportedException or PathTooLongException)
+        {
+            return false;
+        }
     }
 
     /// <summary>Checks cancellation between potentially blocking operations.</summary>
@@ -266,30 +511,78 @@ internal sealed class GtkFolderCustomPlacesProbe : IDisposable
         }
     }
 
-    /// <summary>Resolves relative paths against the process directory captured before dispatcher reentry.</summary>
+    /// <summary>Reuses the worker-owned cancellation callback after the first filesystem lookup.</summary>
+    /// <param name="cancellationCheck">The callback stored in the active read.</param>
+    /// <returns>The callback that observes this probe's cancellation state.</returns>
+    private Func<bool> GetCancellationCheck(ref Func<bool>? cancellationCheck) => cancellationCheck ??= IsClosed;
+
+    /// <summary>Resolves observed Shell paths or falls back to the captured process directory.</summary>
     /// <param name="path">The resolved custom-place path.</param>
+    /// <param name="cancellationCheck">The worker-owned cancellation callback, created on demand.</param>
     /// <returns>An absolute existing directory, or null when unavailable.</returns>
-    private string? ResolveDirectoryAtCapture(string path)
+    private string? ResolveDirectoryAtCapture(string path, ref Func<bool>? cancellationCheck)
+    {
+        if (path.Length == 0 || Path.IsPathFullyQualified(path))
+        {
+            return ResolveDirectorySafely(path, null, ref cancellationCheck);
+        }
+
+        if (IsBareName(path))
+        {
+            return ResolveDesktopName(path, ref cancellationCheck);
+        }
+
+        var nested = ClassifyNestedPath(path, '\\');
+        if (nested != NoNestedPlace)
+        {
+            return ResolveNestedPath(path, nested, ref cancellationCheck);
+        }
+
+        if (_fileDialog)
+        {
+            _currentDirectoryError?.Throw();
+        }
+
+        return _currentDirectory is null ? null : ResolveDirectorySafely(path, _currentDirectory, ref cancellationCheck);
+    }
+
+    /// <summary>Skips malformed filesystem paths without swallowing lookup or captured-directory failures.</summary>
+    /// <param name="path">The supplied directory.</param>
+    /// <param name="parent">An optional directory to anchor the path.</param>
+    /// <param name="cancellationCheck">The worker-owned cancellation callback, created on demand.</param>
+    /// <returns>The resolved directory, or null when the path is unusable.</returns>
+    private string? ResolveDirectorySafely(string path, string? parent, ref Func<bool>? cancellationCheck)
     {
         try
         {
-            if (path.Length == 0 || Path.IsPathFullyQualified(path))
-            {
-                return UnixFileSystemPath.ResolveDirectoryHintCancellable(path, IsClosed);
-            }
-
-            if (_fileDialog)
-            {
-                _currentDirectoryError?.Throw();
-            }
-
-            return _currentDirectory is null ? null : UnixFileSystemPath.ResolveDirectoryHintCancellable(Path.Combine(_currentDirectory, path), IsClosed);
+            return UnixFileSystemPath.ResolveDirectoryHintCancellable(parent is null ? path : Path.Combine(parent, path), GetCancellationCheck(ref cancellationCheck));
         }
         catch (Exception exception) when (exception is ArgumentException or NotSupportedException or PathTooLongException)
         {
             return null;
         }
     }
+
+    /// <summary>Resolves a bare name beneath the configured desktop.</summary>
+    /// <param name="path">The supplied bare name.</param>
+    /// <param name="cancellationCheck">The worker-owned cancellation callback, created on demand.</param>
+    /// <returns>The existing desktop directory, or null.</returns>
+    private string? ResolveDesktopName(string path, ref Func<bool>? cancellationCheck)
+    {
+        var desktop = _resolvePlace(FileDialogCustomPlaces.Desktop.KnownFolder, null);
+        return !string.IsNullOrEmpty(desktop) && Path.IsPathFullyQualified(desktop)
+            ? ResolveDirectorySafely(path, desktop, ref cancellationCheck)
+            : null;
+    }
+
+    /// <summary>Resolves a classified backslash path, or omits an unresolved form.</summary>
+    /// <param name="path">The relative Shell path.</param>
+    /// <param name="kind">The observed nested form.</param>
+    /// <param name="cancellationCheck">The worker-owned cancellation callback, created on demand.</param>
+    /// <returns>The usable desktop path, or null.</returns>
+    private string? ResolveNestedPath(string path, int kind, ref Func<bool>? cancellationCheck) => kind == SkippedNestedPlace
+        ? null
+        : ResolveDesktopName((IsObservedTrailingPlace(path) ? path[..^1] : path).Replace('\\', Path.DirectorySeparatorChar), ref cancellationCheck);
 
     /// <summary>Selects file-dialog path semantics while retaining a deferred process-directory failure.</summary>
     /// <param name="CurrentDirectoryError">The earlier process-directory capture failure, if any.</param>

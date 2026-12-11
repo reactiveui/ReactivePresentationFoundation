@@ -1,3 +1,6 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
 using System.ComponentModel;
 using System.Globalization;
 using System.Windows.Automation;
@@ -8,61 +11,255 @@ namespace OperationsDashboard.App;
 /// <summary>Lets an operator exercise common folder chooser options.</summary>
 public sealed partial class FolderDialogWindow : Window
 {
+    /// <summary>The ChooserHeight layout value.</summary>
+    private const int ChooserHeight = 780;
+
+    /// <summary>The ActionSpacing layout value.</summary>
+    private const int ActionSpacing = 8;
+
+    /// <summary>The OptionBottomSpacing layout value.</summary>
+    private const int OptionBottomSpacing = 6;
+
+    /// <summary>The ChooserWidth layout value.</summary>
+    private const int ChooserWidth = 720;
+
+    /// <summary>The OptionRightSpacing layout value.</summary>
+    private const int OptionRightSpacing = 12;
+
+    /// <summary>The PanelSpacing layout value.</summary>
+    private const int PanelSpacing = 16;
+
+    /// <summary>The HeadingSize layout value.</summary>
+    private const int HeadingSize = 22;
+
+    /// <summary>The EnglishCultureIndex choice value.</summary>
+    private const int EnglishCultureIndex = 1;
+
+    /// <summary>The CanadianFrenchCultureIndex choice value.</summary>
+    private const int CanadianFrenchCultureIndex = 3;
+
+    /// <summary>The LabelBottomSpacing choice value.</summary>
+    private const int LabelBottomSpacing = 2;
+
+    /// <summary>The JapaneseCultureIndex choice value.</summary>
+    private const int JapaneseCultureIndex = 4;
+
+    /// <summary>The FrenchCultureIndex choice value.</summary>
+    private const int FrenchCultureIndex = 2;
+
+    /// <summary>The initial attempt count.</summary>
+    private const string NoAttempts = "FolderOk attempts: 0";
+
+    /// <summary>The initial attempt description.</summary>
+    private const string NoSelection = "No FolderOk selection yet.";
+
+    /// <summary>The title state for the folder chooser.</summary>
     private readonly TextBox _title = new() { Text = "Choose a folder" };
+
+    /// <summary>The initial state for the folder chooser.</summary>
     private readonly TextBox _initial = new();
+
+    /// <summary>The fallback state for the folder chooser.</summary>
     private readonly TextBox _fallback = new();
+
+    /// <summary>The root state for the folder chooser.</summary>
     private readonly TextBox _root = new();
+
+    /// <summary>The name state for the folder chooser.</summary>
     private readonly TextBox _name = new();
+
+    /// <summary>The place state for the folder chooser.</summary>
     private readonly TextBox _place = new();
+
+    /// <summary>The client state for the folder chooser.</summary>
     private readonly TextBox _client = new();
+
+    /// <summary>The tag state for the folder chooser.</summary>
     private readonly TextBox _tag = new();
+
+    /// <summary>The known folder state for the folder chooser.</summary>
     private readonly TextBox _knownFolder = new();
+
+    /// <summary>The additional places state for the folder chooser.</summary>
     private readonly TextBox _additionalPlaces = new() { AcceptsReturn = true, Height = 72, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+
+    /// <summary>The ordered places state for the folder chooser.</summary>
     private readonly TextBox _orderedPlaces = new() { AcceptsReturn = true, Height = 100, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+
+    /// <summary>The known folder presets state for the folder chooser.</summary>
     private readonly ComboBox _knownFolderPresets = new();
+
+    /// <summary>The dialog culture state for the folder chooser.</summary>
     private readonly ComboBox _dialogCulture = new();
+
+    /// <summary>The multiple state for the folder chooser.</summary>
     private readonly CheckBox _multiple = new() { Content = "Allow multiple folders" };
+
+    /// <summary>The recent state for the folder chooser.</summary>
     private readonly CheckBox _recent = new() { Content = "Add to recent", IsChecked = true };
+
+    /// <summary>The links state for the folder chooser.</summary>
     private readonly CheckBox _links = new() { Content = "Follow links", IsChecked = true };
+
+    /// <summary>The hidden state for the folder chooser.</summary>
     private readonly CheckBox _hidden = new() { Content = "Show hidden items" };
+
+    /// <summary>The validate state for the folder chooser.</summary>
     private readonly CheckBox _validate = new() { Content = "Validate names", IsChecked = true };
+
+    /// <summary>The reject state for the folder chooser.</summary>
     private readonly CheckBox _reject = new() { Content = "Reject selection in FolderOk" };
-    private readonly CheckBox _rejectFirst = new() { Content = "Reject first selection only" };
+
+    /// <summary>The reject first state for the folder chooser.</summary>
+    private readonly CheckBox _rejectFirst = new() { Content = "Reject first selection once per dialog" };
+
+    /// <summary>The implicit owner state for the folder chooser.</summary>
     private readonly CheckBox _implicitOwner = new() { Content = "Use the active window as owner" };
+
+    /// <summary>The null places state for the folder chooser.</summary>
     private readonly CheckBox _nullPlaces = new() { Content = "Ignore places (null collection)" };
-    private readonly Button _reopen = new() { Content = "Reopen last dialog", Padding = new Thickness(8), Margin = new Thickness(8, 0, 0, 0), IsEnabled = false };
+
+    /// <summary>The reopen state for the folder chooser.</summary>
+    private readonly Button _reopen = new() { Content = "Reopen last dialog", Padding = new(ActionSpacing), Margin = new(ActionSpacing, 0, 0, 0), IsEnabled = false };
+
+    /// <summary>The result state for the folder chooser.</summary>
     private readonly TextBlock _result = new() { Text = "No folder selected.", TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black };
+
+    /// <summary>The names state for the folder chooser.</summary>
     private readonly TextBlock _names = new() { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black };
+
+    /// <summary>The description state for the folder chooser.</summary>
     private readonly TextBlock _description = new() { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black };
-    private readonly TextBlock _attempts = new() { Text = "FolderOk attempts: 0", Foreground = Brushes.Black };
-    private readonly TextBlock _lastAttempt = new() { Text = "No FolderOk selection yet.", TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black };
+
+    /// <summary>The attempts state for the folder chooser.</summary>
+    private readonly TextBlock _attempts = new() { Text = NoAttempts, Foreground = Brushes.Black };
+
+    /// <summary>The last attempt state for the folder chooser.</summary>
+    private readonly TextBlock _lastAttempt = new() { Text = NoSelection, TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black };
+
+    /// <summary>The last dialog state for the folder chooser.</summary>
     private OpenFolderDialog? _lastDialog;
+
+    /// <summary>The last reject state for the folder chooser.</summary>
     private bool _lastReject;
+
+    /// <summary>The last reject first state for the folder chooser.</summary>
     private bool _lastRejectFirst;
+
+    /// <summary>Initializes a new instance of the <see cref="FolderDialogWindow"/> class.</summary>
+    public FolderDialogWindow()
+    {
+        Title = "Nexus Operations · folder chooser";
+        Width = ChooserWidth;
+        Height = ChooserHeight;
+        Background = Brushes.WhiteSmoke;
+        var panel = new StackPanel { Margin = new(PanelSpacing) };
+        _ = panel.Children.Add(new TextBlock { Text = "Folder chooser", FontSize = HeadingSize, Foreground = Brushes.Black });
+        AddChooserFields(panel);
+        AddPlaceActions(panel);
+        AddChooserOptions(panel);
+        AddChooserActions(panel);
+        AddShutdownExperiment(panel);
+        Content = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+    }
 
     /// <summary>Gets the instance available for another presentation.</summary>
     internal OpenFolderDialog? LastDialog => _lastDialog;
 
-    /// <summary>Initializes the folder chooser laboratory.</summary>
-    public FolderDialogWindow()
+    /// <summary>Updates the selected paths and safe names after a chooser result.</summary>
+    /// <param name="result">The dialog result.</param>
+    /// <param name="dialog">The dialog containing the selected folders.</param>
+    internal void DisplayResult(bool? result, OpenFolderDialog dialog)
     {
-        Title = "Nexus Operations · folder chooser";
-        Width = 720;
-        Height = 780;
-        Background = Brushes.WhiteSmoke;
-        var panel = new StackPanel { Margin = new Thickness(16) };
-        panel.Children.Add(new TextBlock { Text = "Folder chooser", FontSize = 22, Foreground = Brushes.Black });
+        _result.Text = FolderDialogDemo.Describe(result, dialog);
+        _names.Text = FolderDialogDemo.DescribeNames(result, dialog);
+        _description.Text = $"Dialog description: {dialog}";
+    }
+
+    /// <summary>Creates a chooser from the current option fields.</summary>
+    /// <param name="allowInvalidValues">Whether invalid optional values may be ignored for reset.</param>
+    /// <returns>The configured chooser, or null when validation fails.</returns>
+    internal OpenFolderDialog? CreateDialog(bool allowInvalidValues = false)
+    {
+        if (!TryGetClient(allowInvalidValues, out var client))
+        {
+            return null;
+        }
+
+        Guid? knownFolder = null;
+        if (_nullPlaces.IsChecked != true && !string.IsNullOrWhiteSpace(_knownFolder.Text))
+        {
+            if (Guid.TryParse(_knownFolder.Text, out var parsed))
+            {
+                knownFolder = parsed;
+            }
+            else if (!allowInvalidValues)
+            {
+                _result.Text = "Enter a valid known-folder GUID or leave it empty.";
+                _names.Text = string.Empty;
+                return null;
+            }
+        }
+
+        IReadOnlyList<FileDialogCustomPlace>? orderedPlaces = null;
+        if (_nullPlaces.IsChecked != true && !allowInvalidValues &&
+            !FolderDialogDemo.TryParseOrderedPlaces(_orderedPlaces.Text, out orderedPlaces, out var placeError))
+        {
+            _result.Text = placeError;
+            _names.Text = string.Empty;
+            return null;
+        }
+
+        var options = new FolderDialogOptions(
+            _title.Text,
+            _initial.Text,
+            _fallback.Text,
+            _root.Text,
+            _name.Text,
+            _place.Text,
+            client,
+            _multiple.IsChecked == true,
+            _recent.IsChecked == true,
+            _links.IsChecked == true,
+            _hidden.IsChecked == true,
+            _validate.IsChecked == true,
+            _reject.IsChecked == true,
+            knownFolder,
+            _rejectFirst.IsChecked == true,
+            _additionalPlaces.Text,
+            _nullPlaces.IsChecked == true,
+            orderedPlaces);
+        var dialog = FolderDialogDemo.Create(options);
+        dialog.Tag = _tag.Text;
+        return dialog;
+    }
+
+    /// <summary>Adds a labeled and accessible text field.</summary>
+    /// <param name="panel">The containing panel.</param>
+    /// <param name="label">The field label.</param>
+    /// <param name="field">The input field.</param>
+    private static void AddField(Panel panel, string label, TextBox field)
+    {
+        _ = panel.Children.Add(new TextBlock { Text = label, Foreground = Brushes.Black, Margin = new(0, ActionSpacing, 0, LabelBottomSpacing) });
+        AutomationProperties.SetName(field, label);
+        _ = panel.Children.Add(field);
+    }
+
+    /// <summary>Adds the chooser option fields.</summary>
+    /// <param name="panel">The containing panel.</param>
+    private void AddChooserFields(Panel panel)
+    {
         AddField(panel, "Dialog title", _title);
-        panel.Children.Add(new TextBlock { Text = "Dialog UI language", Foreground = Brushes.Black, Margin = new Thickness(0, 8, 0, 2) });
+        _ = panel.Children.Add(new TextBlock { Text = "Dialog UI language", Foreground = Brushes.Black, Margin = new(0, ActionSpacing, 0, LabelBottomSpacing) });
         foreach (var language in new[] { "Current language", "English", "French", "French (Canada)", "Japanese" })
         {
-            _dialogCulture.Items.Add(language);
+            _ = _dialogCulture.Items.Add(language);
         }
 
         _dialogCulture.SelectedIndex = 0;
         AutomationProperties.SetName(_dialogCulture, "Dialog UI language");
-        panel.Children.Add(_dialogCulture);
-        panel.Children.Add(new TextBlock { Text = "Some native dialog text follows the operating system language.", TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black });
+        _ = panel.Children.Add(_dialogCulture);
+        _ = panel.Children.Add(new TextBlock { Text = "Some native dialog text follows the operating system language.", TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black });
         AddField(panel, "Initial directory", _initial);
         AddField(panel, "Default directory", _fallback);
         AddField(panel, "Root directory hint", _root);
@@ -70,7 +267,7 @@ public sealed partial class FolderDialogWindow : Window
         var homeVariable = OperatingSystem.IsWindows() ? "USERPROFILE" : "HOME";
         if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable(homeVariable)))
         {
-            panel.Children.Add(new TextBlock
+            _ = panel.Children.Add(new TextBlock
             {
                 Text = $"Try %{homeVariable}% as the folder name to choose your home folder.",
                 TextWrapping = TextWrapping.Wrap,
@@ -85,19 +282,34 @@ public sealed partial class FolderDialogWindow : Window
         AddField(panel, "Known-folder GUID (optional)", _knownFolder);
         AddField(panel, "Additional custom places (one per line)", _additionalPlaces);
         AddField(panel, "Ordered custom places (path: or known: per line)", _orderedPlaces);
-        panel.Children.Add(new TextBlock { Text = "These entries append after Custom place, Additional custom places and Known-folder GUID. Move, edit or delete lines to change their order; path: preserves all following spaces. Add buttons transfer the current path or known-folder GUID into this list, so you can interleave several of each.", TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black });
+        _ = panel.Children.Add(new TextBlock
+        {
+            Text = "These entries append after Custom place, Additional custom places and Known-folder GUID. Move, edit or delete " +
+                "lines to change their order; path: preserves all following spaces. Add buttons transfer the current path or " +
+                "known-folder GUID into this list, so you can interleave several of each.",
+            TextWrapping = TextWrapping.Wrap,
+            Foreground = Brushes.Black,
+        });
+    }
+
+    /// <summary>Adds the ordered-place actions.</summary>
+    /// <param name="panel">The containing panel.</param>
+    private void AddPlaceActions(Panel panel)
+    {
         var placeActions = new WrapPanel();
-        var addPath = new Button { Content = "Add path to ordered list", Padding = new Thickness(8) };
+        var addPath = new Button { Content = "Add path to ordered list", Padding = new(ActionSpacing) };
         addPath.Click += (_, _) =>
         {
-            if (_place.Text.Length != 0)
+            if (_place.Text.Length == 0)
             {
-                AppendOrderedPlace($"path:{_place.Text}");
-                _place.Text = string.Empty;
+                return;
             }
+
+            AppendOrderedPlace($"path:{_place.Text}");
+            _place.Text = string.Empty;
         };
-        placeActions.Children.Add(addPath);
-        var addKnown = new Button { Content = "Add known folder to ordered list", Padding = new Thickness(8), Margin = new Thickness(8, 0, 0, 0) };
+        _ = placeActions.Children.Add(addPath);
+        var addKnown = new Button { Content = "Add known folder to ordered list", Padding = new(ActionSpacing), Margin = new(ActionSpacing, 0, 0, 0) };
         addKnown.Click += (_, _) =>
         {
             if (Guid.TryParse(_knownFolder.Text, out var identifier))
@@ -111,49 +323,102 @@ public sealed partial class FolderDialogWindow : Window
                 _result.Text = "Select a predefined known folder or enter a valid known-folder GUID before adding it.";
             }
         };
-        placeActions.Children.Add(addKnown);
-        panel.Children.Add(placeActions);
-        var options = new WrapPanel { Margin = new Thickness(0, 8, 0, 8) };
+        _ = placeActions.Children.Add(addKnown);
+        _ = panel.Children.Add(placeActions);
+    }
+
+    /// <summary>Adds the chooser flags and their explanations.</summary>
+    /// <param name="panel">The containing panel.</param>
+    private void AddChooserOptions(Panel panel)
+    {
+        var options = new WrapPanel { Margin = new(0, ActionSpacing, 0, ActionSpacing) };
         foreach (var option in new[] { _multiple, _recent, _links, _hidden, _validate, _reject, _rejectFirst, _implicitOwner, _nullPlaces })
         {
             option.Foreground = Brushes.Black;
-            option.Margin = new Thickness(0, 0, 12, 6);
-            options.Children.Add(option);
+            option.Margin = new(0, 0, OptionRightSpacing, OptionBottomSpacing);
+            _ = options.Children.Add(option);
         }
 
-        panel.Children.Add(options);
-        panel.Children.Add(new TextBlock { Text = "To try folder validation, allow multiple folders and enter quoted folder names in the chooser, including a name that does not exist.", TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black });
-        panel.Children.Add(new TextBlock { Text = "Selecting a folder does not grant permission to access its contents.", TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black });
-        var actions = new WrapPanel();
-        var choose = new Button { Content = "Choose folder", Padding = new Thickness(8), HorizontalAlignment = HorizontalAlignment.Left };
-        choose.Click += Choose;
-        actions.Children.Add(choose);
-        _reopen.Click += Reopen;
-        actions.Children.Add(_reopen);
-        var reset = new Button { Content = "Reset dialog options", Padding = new Thickness(8), Margin = new Thickness(8, 0, 0, 0) };
-        reset.Click += ResetOptions;
-        actions.Children.Add(reset);
-        panel.Children.Add(actions);
-        panel.Children.Add(new TextBlock { Text = "Reopen uses the last dialog's retained options and selection. Reset also resets that dialog.", TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black });
-        panel.Children.Add(_result);
-        panel.Children.Add(_names);
-        panel.Children.Add(_description);
-        panel.Children.Add(_attempts);
-        panel.Children.Add(_lastAttempt);
-        AddShutdownExperiment(panel);
-        Content = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+        _ = panel.Children.Add(options);
+        _ = panel.Children.Add(new TextBlock
+        {
+            Text = "The first-selection rejection is used once for each dialog. Reopening or resetting that dialog keeps the " +
+                "handler and its used state; Choose folder creates a new dialog.",
+            TextWrapping = TextWrapping.Wrap,
+            Foreground = Brushes.Black,
+        });
+        _ = panel.Children.Add(new TextBlock
+        {
+            Text = "To try folder validation, allow multiple folders and enter quoted folder names in the chooser, including a " +
+                "name that does not exist.",
+            TextWrapping = TextWrapping.Wrap,
+            Foreground = Brushes.Black,
+        });
+        _ = panel.Children.Add(new TextBlock { Text = "Selecting a folder does not grant permission to access its contents.", TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black });
     }
 
-    private static void AddField(Panel panel, string label, TextBox field)
+    /// <summary>Adds chooser actions and result fields.</summary>
+    /// <param name="panel">The containing panel.</param>
+    private void AddChooserActions(Panel panel)
     {
-        panel.Children.Add(new TextBlock { Text = label, Foreground = Brushes.Black, Margin = new Thickness(0, 8, 0, 2) });
-        AutomationProperties.SetName(field, label);
-        panel.Children.Add(field);
+        var actions = new WrapPanel();
+        var choose = new Button { Content = "Choose folder", Padding = new(ActionSpacing), HorizontalAlignment = HorizontalAlignment.Left };
+        choose.Click += Choose;
+        _ = actions.Children.Add(choose);
+        _reopen.Click += Reopen;
+        _ = actions.Children.Add(_reopen);
+        var reset = new Button { Content = "Reset dialog options", Padding = new(ActionSpacing), Margin = new(ActionSpacing, 0, 0, 0) };
+        reset.Click += ResetOptions;
+        _ = actions.Children.Add(reset);
+        _ = panel.Children.Add(actions);
+        _ = panel.Children.Add(new TextBlock
+        {
+            Text = "Reopen uses the last dialog's retained options and selection. Reset also resets that dialog.",
+            TextWrapping = TextWrapping.Wrap,
+            Foreground = Brushes.Black,
+        });
+        _ = panel.Children.Add(_result);
+        _ = panel.Children.Add(_names);
+        _ = panel.Children.Add(_description);
+        _ = panel.Children.Add(_attempts);
+        _ = panel.Children.Add(_lastAttempt);
     }
 
+    /// <summary>Validates the optional client identifier.</summary>
+    /// <param name="allowInvalidValues">Whether invalid values may be ignored.</param>
+    /// <param name="client">The parsed identifier.</param>
+    /// <returns>Whether dialog creation can continue.</returns>
+    private bool TryGetClient(bool allowInvalidValues, out Guid? client)
+    {
+        client = null;
+        if (string.IsNullOrWhiteSpace(_client.Text))
+        {
+            return true;
+        }
+
+        if (Guid.TryParse(_client.Text, out var parsed))
+        {
+            client = parsed;
+            return true;
+        }
+
+        if (allowInvalidValues)
+        {
+            return true;
+        }
+
+        _result.Text = "Enter a valid client GUID or leave it empty.";
+        _names.Text = string.Empty;
+        return false;
+    }
+
+    /// <summary>Appends a place while retaining its exact path text.</summary>
+    /// <param name="entry">The place entry.</param>
     private void AppendOrderedPlace(string entry) => _orderedPlaces.Text +=
         (_orderedPlaces.Text.Length == 0 || _orderedPlaces.Text.EndsWith('\n') ? string.Empty : Environment.NewLine) + entry;
 
+    /// <summary>Adds the predefined known-folder choices.</summary>
+    /// <param name="panel">The containing panel.</param>
     private void AddKnownFolderPresets(Panel panel)
     {
         var choices = new (string Name, FileDialogCustomPlace? Place)[]
@@ -182,7 +447,7 @@ public sealed partial class FolderDialogWindow : Window
         };
         foreach (var (name, _) in choices)
         {
-            _knownFolderPresets.Items.Add(name);
+            _ = _knownFolderPresets.Items.Add(name);
         }
 
         _knownFolderPresets.SelectionChanged += (_, _) =>
@@ -191,15 +456,18 @@ public sealed partial class FolderDialogWindow : Window
             _knownFolder.Text = index >= 0 ? choices[index].Place?.KnownFolder.ToString() ?? string.Empty : string.Empty;
         };
         _knownFolderPresets.SelectedIndex = 0;
-        panel.Children.Add(new TextBlock { Text = "Predefined known folder", Foreground = Brushes.Black, Margin = new Thickness(0, 8, 0, 2) });
+        _ = panel.Children.Add(new TextBlock { Text = "Predefined known folder", Foreground = Brushes.Black, Margin = new(0, ActionSpacing, 0, LabelBottomSpacing) });
         AutomationProperties.SetName(_knownFolderPresets, "Predefined known folder");
-        panel.Children.Add(_knownFolderPresets);
+        _ = panel.Children.Add(_knownFolderPresets);
     }
 
+    /// <summary>Creates and presents a new chooser.</summary>
+    /// <param name="sender">The action button.</param>
+    /// <param name="e">The routed action.</param>
     private void Choose(object sender, RoutedEventArgs e)
     {
-        _attempts.Text = "FolderOk attempts: 0";
-        _lastAttempt.Text = "No FolderOk selection yet.";
+        _attempts.Text = NoAttempts;
+        _lastAttempt.Text = NoSelection;
         if (CreateDialog() is not { } dialog)
         {
             return;
@@ -212,29 +480,44 @@ public sealed partial class FolderDialogWindow : Window
         PresentFolderDialog(dialog);
     }
 
+    /// <summary>Presents the retained chooser.</summary>
+    /// <param name="sender">The action button.</param>
+    /// <param name="e">The routed action.</param>
     private void Reopen(object sender, RoutedEventArgs e)
     {
-        if (_lastDialog is { } dialog)
+        if (_lastDialog is not { } dialog)
         {
-            PresentFolderDialog(dialog);
+            return;
         }
+
+        PresentFolderDialog(dialog);
     }
 
+    /// <summary>Observes a presentation using the selected interface language.</summary>
+    /// <param name="dialog">The chooser to present.</param>
     private void PresentFolderDialog(OpenFolderDialog dialog)
     {
-        _attempts.Text = "FolderOk attempts: 0";
-        _lastAttempt.Text = "No FolderOk selection yet.";
+        _attempts.Text = NoAttempts;
+        _lastAttempt.Text = NoSelection;
         var attempts = 0;
         CancelEventHandler observe = (_, args) =>
         {
-            _attempts.Text = $"FolderOk attempts: {++attempts}";
+            attempts++;
+            _attempts.Text = $"FolderOk attempts: {attempts}";
             _lastAttempt.Text = FolderDialogDemo.DescribeAttempt(dialog, args.Cancel);
         };
         dialog.FolderOk += observe;
         var previousCulture = CultureInfo.CurrentUICulture;
         try
         {
-            var culture = _dialogCulture.SelectedIndex switch { 1 => "en-US", 2 => "fr-FR", 3 => "fr-CA", 4 => "ja-JP", _ => null };
+            var culture = _dialogCulture.SelectedIndex switch
+            {
+                EnglishCultureIndex => "en-US",
+                FrenchCultureIndex => "fr-FR",
+                CanadianFrenchCultureIndex => "fr-CA",
+                JapaneseCultureIndex => "ja-JP",
+                _ => null,
+            };
             if (culture is not null)
             {
                 CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
@@ -249,16 +532,9 @@ public sealed partial class FolderDialogWindow : Window
         }
     }
 
-    /// <summary>Updates the selected paths and safe names after a chooser result.</summary>
-    /// <param name="result">The dialog result.</param>
-    /// <param name="dialog">The dialog containing the selected folders.</param>
-    internal void DisplayResult(bool? result, OpenFolderDialog dialog)
-    {
-        _result.Text = FolderDialogDemo.Describe(result, dialog);
-        _names.Text = FolderDialogDemo.DescribeNames(result, dialog);
-        _description.Text = $"Dialog description: {dialog}";
-    }
-
+    /// <summary>Resets chooser options while preserving retained handler state.</summary>
+    /// <param name="sender">The action button.</param>
+    /// <param name="e">The routed action.</param>
     private void ResetOptions(object sender, RoutedEventArgs e)
     {
         if ((_lastDialog ?? CreateDialog(allowInvalidValues: true)) is not { } dialog)
@@ -294,57 +570,7 @@ public sealed partial class FolderDialogWindow : Window
         _result.Text = "Dialog options reset. Tag and the FolderOk rejection setting are retained.";
         _names.Text = string.Empty;
         _description.Text = $"Dialog description: {dialog}";
-        _attempts.Text = "FolderOk attempts: 0";
-        _lastAttempt.Text = "No FolderOk selection yet.";
-    }
-
-    internal OpenFolderDialog? CreateDialog(bool allowInvalidValues = false)
-    {
-        Guid? client = null;
-        if (!string.IsNullOrWhiteSpace(_client.Text))
-        {
-            if (Guid.TryParse(_client.Text, out var parsed))
-            {
-                client = parsed;
-            }
-            else if (!allowInvalidValues)
-            {
-                _result.Text = "Enter a valid client GUID or leave it empty.";
-                _names.Text = string.Empty;
-                return null;
-            }
-        }
-
-        Guid? knownFolder = null;
-        if (_nullPlaces.IsChecked != true && !string.IsNullOrWhiteSpace(_knownFolder.Text))
-        {
-            if (Guid.TryParse(_knownFolder.Text, out var parsed))
-            {
-                knownFolder = parsed;
-            }
-            else if (!allowInvalidValues)
-            {
-                _result.Text = "Enter a valid known-folder GUID or leave it empty.";
-                _names.Text = string.Empty;
-                return null;
-            }
-        }
-
-        IReadOnlyList<FileDialogCustomPlace>? orderedPlaces = null;
-        if (_nullPlaces.IsChecked != true && !allowInvalidValues &&
-            !FolderDialogDemo.TryParseOrderedPlaces(_orderedPlaces.Text, out orderedPlaces, out var placeError))
-        {
-            _result.Text = placeError;
-            _names.Text = string.Empty;
-            return null;
-        }
-
-        var options = new FolderDialogOptions(_title.Text, _initial.Text, _fallback.Text, _root.Text, _name.Text, _place.Text,
-            client, _multiple.IsChecked == true, _recent.IsChecked == true, _links.IsChecked == true,
-            _hidden.IsChecked == true, _validate.IsChecked == true, _reject.IsChecked == true, knownFolder, _rejectFirst.IsChecked == true,
-            _additionalPlaces.Text, _nullPlaces.IsChecked == true, orderedPlaces);
-        var dialog = FolderDialogDemo.Create(options);
-        dialog.Tag = _tag.Text;
-        return dialog;
+        _attempts.Text = NoAttempts;
+        _lastAttempt.Text = NoSelection;
     }
 }

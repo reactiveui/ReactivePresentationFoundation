@@ -126,6 +126,20 @@ public sealed partial class FileDialogNativeTests
     /// <returns>The asynchronous assertions.</returns>
     private static Task ExecuteSelectedNativeScenarios()
     {
+        if (Environment.GetEnvironmentVariable("RPF_FOLDER_SINGLE_DOT_TESTS") == "1")
+        {
+            return VerifySingleDotCustomPlace();
+        }
+
+        return Environment.GetEnvironmentVariable("RPF_FOLDER_ENCODING_FOCUSED_TESTS") == "1"
+            ? VerifyCustomPlaceEncoding()
+            : ExecuteSelectedNativeScenariosCore();
+    }
+
+    /// <summary>Runs the existing native scenario selection.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    private static Task ExecuteSelectedNativeScenariosCore()
+    {
         if (Environment.GetEnvironmentVariable("RPF_FOLDER_STALE_SELECTION_FOCUSED_TESTS") == "1")
         {
             return Task.WhenAll(VerifyStaleFolderSelection(), VerifyStaleFolderSelectionControls(), VerifyStaleMultiselection());
@@ -327,7 +341,7 @@ public sealed partial class FileDialogNativeTests
 
         return Environment.GetEnvironmentVariable("RPF_FOLDER_NULL_NAME_FOCUSED_TESTS") == "1"
             ? VerifyNullFolderName()
-            : ExecuteRootProbeOrFolderSelection();
+            : ExecuteFolderPathProbeOrRoot();
     }
 
     /// <summary>Runs root discovery or the folder selection scenarios.</summary>

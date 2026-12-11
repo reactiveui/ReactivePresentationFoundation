@@ -98,8 +98,9 @@ public sealed partial class FileDialogNativeTests
     /// <summary>Cancels on GTK's worker without relying on the completed caller dispatcher.</summary>
     /// <param name="dialog">The real public chooser.</param>
     /// <param name="seen">Records an actual visible chooser.</param>
+    /// <param name="ready">Optionally waits for the chooser to complete native preparation.</param>
     /// <returns>The public dialog result after the automation thread joins.</returns>
-    private static bool? CancelPostfinishedChooser(OpenFolderDialog dialog, Action seen)
+    private static bool? CancelPostfinishedChooser(OpenFolderDialog dialog, Action seen, Func<nint, bool>? ready = null)
     {
         using var stopped = new ManualResetEventSlim();
         Exception? failure = null;
@@ -109,6 +110,11 @@ public sealed partial class FileDialogNativeTests
                 if (message)
                 {
                     throw new InvalidOperationException("Unexpected message from post-shutdown folder chooser.");
+                }
+
+                if (ready is not null && !ready(window))
+                {
+                    return;
                 }
 
                 seen();

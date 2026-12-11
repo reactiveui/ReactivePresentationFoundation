@@ -11,10 +11,10 @@ public sealed class CustomPlaceCapturedDirectoryTests
     /// <summary>The maximum time allowed for the worker.</summary>
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 
-    /// <summary>Relative paths use the supplied earlier directory even when preparation starts later.</summary>
+    /// <summary>Bare names use the supplied desktop even when preparation starts later.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task DeferredPreparationUsesCapturedDirectory()
+    public async Task DeferredPreparationUsesDesktopDirectory()
     {
         var root = Directory.CreateTempSubdirectory("rpf-deferred-place-");
         try
@@ -22,6 +22,7 @@ public sealed class CustomPlaceCapturedDirectoryTests
             var child = Directory.CreateDirectory(Path.Combine(root.FullName, "child")).FullName;
             using var probe = new GtkFolderCustomPlacesProbe(
                 [new FileDialogCustomPlace("child")],
+                (knownFolder, path) => knownFolder == FileDialogCustomPlaces.Desktop.KnownFolder ? root.FullName : path,
                 useCapturedDirectory: true,
                 capturedDirectory: root.FullName);
             string[] paths = [];
@@ -33,5 +34,27 @@ public sealed class CustomPlaceCapturedDirectoryTests
         {
             root.Delete(recursive: true);
         }
+    }
+
+    /// <summary>Checks real rooted-parent lookup ordering through the AOT-linked implementations.</summary>
+    /// <param name="mode">The fixture's parent availability.</param>
+    /// <param name="expected">The expected result category.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments("missing-first", 0)]
+    [Arguments("missing-second", 0)]
+    [Arguments("existing", -1)]
+    [Arguments("control", 1)]
+    public async Task RootedParentLookupUsesRealFilesystem(string mode, int expected)
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Skip.Test("This fixture uses Unix literal backslash and colon names.");
+            return;
+        }
+
+        using var adapter = new RootedFilesystemBenchmarkAdapter(mode);
+        await Assert.That(adapter.RunShared()).IsEqualTo(expected);
+        await Assert.That(adapter.RunGtk()).IsEqualTo(expected);
     }
 }

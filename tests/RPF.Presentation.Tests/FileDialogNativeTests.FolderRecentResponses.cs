@@ -96,9 +96,8 @@ public sealed partial class FileDialogNativeTests
                 return;
             }
 
-            if (events != 0 && veto)
+            if (CompleteRecentResponse(window, path, mode, sent, veto, events))
             {
-                NativeMethods.Respond(window, Cancel);
                 return;
             }
 
@@ -140,6 +139,31 @@ public sealed partial class FileDialogNativeTests
             sent = SendRecentResponse(window, mode);
         });
         return (result, dialog.FolderName, events, sent);
+    }
+
+    /// <summary>Completes a veto or a navigation started by Return.</summary>
+    /// <param name="window">The composed chooser.</param>
+    /// <param name="path">The folder to accept.</param>
+    /// <param name="mode">The submission mechanism.</param>
+    /// <param name="sent">Whether submission was sent.</param>
+    /// <param name="veto">Whether acceptance is vetoed.</param>
+    /// <param name="events">The acceptance event count.</param>
+    /// <returns>Whether the current tick was handled.</returns>
+    private static bool CompleteRecentResponse(nint window, string path, string mode, bool sent, bool veto, int events)
+    {
+        if (events != 0 && veto)
+        {
+            NativeMethods.Respond(window, Cancel);
+            return true;
+        }
+
+        if (!sent || mode != ReturnResponseMode || CurrentFolder(window) != path)
+        {
+            return false;
+        }
+
+        ClickFolderSelect(window);
+        return true;
     }
 
     /// <summary>Delivers the requested native submission route.</summary>

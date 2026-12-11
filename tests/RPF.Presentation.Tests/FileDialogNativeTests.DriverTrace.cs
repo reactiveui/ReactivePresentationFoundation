@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.Globalization;
 using System.IO;
+using System.Reflection;
 
 namespace RPF.Presentation.Tests;
 
@@ -43,7 +44,16 @@ public sealed partial class FileDialogNativeTests
             {
                 var traceTick = _ticks == 0 || (_ticks + 1) % TraceTickInterval == 0;
                 TraceTick("dispatch-before", traceTick);
-                _ = RunOnGtkWorker(() => RunStep(traceTick));
+                var owner = Backend.GetField("_gtkThread", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null);
+                if (ReferenceEquals(owner, Thread.CurrentThread))
+                {
+                    _ = RunStep(traceTick);
+                }
+                else
+                {
+                    _ = RunOnGtkWorker(() => RunStep(traceTick));
+                }
+
                 TraceTick("dispatch-after", traceTick);
             }
             finally

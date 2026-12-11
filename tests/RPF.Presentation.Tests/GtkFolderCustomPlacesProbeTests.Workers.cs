@@ -9,6 +9,9 @@ namespace RPF.Presentation.Tests;
 /// <summary>Checks bounded custom-place workers and cancellation without GTK objects.</summary>
 public sealed partial class GtkFolderCustomPlacesProbeTests
 {
+    /// <summary>The queued sentinel used to observe worker completion.</summary>
+    private const string SentinelPath = "sentinel";
+
     /// <summary>Descriptor and filesystem work run on one dedicated background thread.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -156,7 +159,7 @@ public sealed partial class GtkFolderCustomPlacesProbeTests
             await Assert.That(probe.TryTake(out _)).IsFalse();
             release.Set();
             await Assert.That(finished.Wait(Timeout)).IsTrue();
-            using var sentinel = new GtkFolderCustomPlacesProbe([new FileDialogCustomPlace("sentinel")], directoryExists: static _ => true);
+            using var sentinel = new GtkFolderCustomPlacesProbe([new FileDialogCustomPlace(SentinelPath)], directoryExists: static _ => true);
             _ = await TakeAsync(sentinel);
             await Assert.That(resolutions).IsEqualTo(1);
             await Assert.That(reads).IsEqualTo(blockResolver ? 0 : 1);
@@ -166,6 +169,107 @@ public sealed partial class GtkFolderCustomPlacesProbeTests
         {
             release.Set();
             _ = finished.Wait(Timeout);
+        }
+    }
+
+    /// <summary>Disposal during a rooted parent lookup prevents later lookups and publication.</summary>
+    /// <param name="fileDialog">Whether to use file-dialog semantics.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task DisposeDuringRootedParentLookupStopsLaterWork(bool fileDialog)
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Skip.Test("The fixture uses Unix literal backslash and colon characters.");
+            return;
+        }
+
+        using var otherStarted = new ManualResetEventSlim();
+        using var otherRelease = new ManualResetEventSlim();
+        using var otherFinished = new ManualResetEventSlim();
+        using var started = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        using var finished = new ManualResetEventSlim();
+        var resolutions = 0;
+        var reads = 0;
+        using var other = HoldOtherWorker(otherStarted, otherRelease, otherFinished);
+        try
+        {
+            await Assert.That(otherStarted.Wait(Timeout)).IsTrue();
+            using var probe = new GtkFolderCustomPlacesProbe(
+                [new FileDialogCustomPlace("C:\\first\\second\\child:first"), new FileDialogCustomPlace("later")],
+                (knownFolder, path) =>
+                {
+                    _ = knownFolder;
+                    _ = Interlocked.Increment(ref resolutions);
+                    return path;
+                },
+                candidate =>
+                {
+                    _ = candidate;
+                    _ = Interlocked.Increment(ref reads);
+                    WaitForRelease(started, release, finished, throwOnRelease: false);
+                    return true;
+                },
+                fileDialog: fileDialog ? new GtkFolderCustomPlacesProbe.FileDialogOptions() : null);
+            await Assert.That(started.Wait(Timeout)).IsTrue();
+            probe.Dispose();
+            release.Set();
+            await Assert.That(finished.Wait(Timeout)).IsTrue();
+
+            // The other worker remains occupied, so this completes only after the disposed read returns.
+            using var sentinel = new GtkFolderCustomPlacesProbe([new FileDialogCustomPlace(SentinelPath)], directoryExists: static _ => true);
+            _ = await TakeAsync(sentinel);
+            await Assert.That(resolutions).IsEqualTo(1);
+            await Assert.That(reads).IsEqualTo(1);
+            await Assert.That(probe.TryTake(out _)).IsFalse();
+        }
+        finally
+        {
+            release.Set();
+            _ = finished.Wait(Timeout);
+            otherRelease.Set();
+            _ = otherFinished.Wait(Timeout);
+        }
+    }
+
+    /// <summary>Disposing one blocked probe does not cancel another probe's filesystem work.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DisposingBlockedProbeDoesNotCancelAnotherProbe()
+    {
+        var root = Directory.CreateTempSubdirectory("rpf-gtk-probe-lifetime-");
+        using var started = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        using var finished = new ManualResetEventSlim();
+        using var first = new GtkFolderCustomPlacesProbe(
+            [new FileDialogCustomPlace("blocked")],
+            (_, path) =>
+            {
+                WaitForRelease(started, release, finished, throwOnRelease: false);
+                return path;
+            },
+            directoryExists: static _ => true);
+        try
+        {
+            await Assert.That(started.Wait(Timeout)).IsTrue();
+            first.Dispose();
+            using var second = new GtkFolderCustomPlacesProbe(
+                [new FileDialogCustomPlace(root.FullName)],
+                useCapturedDirectory: true,
+                capturedDirectory: root.FullName);
+            await Assert.That(await TakeAsync(second)).IsEquivalentTo([root.FullName], CollectionOrdering.Matching);
+            release.Set();
+            await Assert.That(finished.Wait(Timeout)).IsTrue();
+            await Assert.That(first.TryTake(out _)).IsFalse();
+        }
+        finally
+        {
+            release.Set();
+            _ = finished.Wait(Timeout);
+            root.Delete(recursive: true);
         }
     }
 
@@ -218,7 +322,7 @@ public sealed partial class GtkFolderCustomPlacesProbeTests
             }).WaitAsync(Timeout);
             release.Set();
             await Assert.That(finished.Wait(Timeout)).IsTrue();
-            using var sentinel = new GtkFolderCustomPlacesProbe([new FileDialogCustomPlace("sentinel")], directoryExists: static _ => true);
+            using var sentinel = new GtkFolderCustomPlacesProbe([new FileDialogCustomPlace(SentinelPath)], directoryExists: static _ => true);
             _ = await TakeAsync(sentinel);
             await Assert.That(queuedResolutions).IsEqualTo(0);
             await Assert.That(queuedReads).IsEqualTo(0);
@@ -233,23 +337,32 @@ public sealed partial class GtkFolderCustomPlacesProbeTests
         }
     }
 
-    /// <summary>Relative paths use the directory captured before asynchronous resolution.</summary>
+    /// <summary>Multi-component relative paths use the directory captured before asynchronous resolution.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task RelativePlaceUsesCapturedCurrentDirectory()
     {
+        if (OperatingSystem.IsWindows())
+        {
+            Skip.Test("The fallback fixture requires a Unix filename containing a colon.");
+            return;
+        }
+
         var original = Environment.CurrentDirectory;
         var root = System.IO.Directory.CreateTempSubdirectory("rpf-places-cwd-");
-        var first = System.IO.Directory.CreateDirectory(System.IO.Path.Combine(root.FullName, "a"));
-        var second = System.IO.Directory.CreateDirectory(System.IO.Path.Combine(root.FullName, "b"));
-        _ = System.IO.Directory.CreateDirectory(System.IO.Path.Combine(first.FullName, FirstPath));
+        var firstParent = System.IO.Directory.CreateDirectory(System.IO.Path.Combine(root.FullName, "a"));
+        var secondParent = System.IO.Directory.CreateDirectory(System.IO.Path.Combine(root.FullName, "b"));
+        var first = System.IO.Directory.CreateDirectory(System.IO.Path.Combine(firstParent.FullName, "current"));
+        var second = System.IO.Directory.CreateDirectory(System.IO.Path.Combine(secondParent.FullName, "current"));
+        const string relative = $"{FirstPath}:fallback";
+        _ = System.IO.Directory.CreateDirectory(System.IO.Path.Combine(first.FullName, relative));
         using var started = new ManualResetEventSlim();
         using var release = new ManualResetEventSlim();
         try
         {
             Environment.CurrentDirectory = first.FullName;
             using var probe = new GtkFolderCustomPlacesProbe(
-                [new FileDialogCustomPlace(FirstPath)],
+                [new FileDialogCustomPlace(relative)],
                 (knownFolder, path) =>
                 {
                     _ = knownFolder;
@@ -260,7 +373,7 @@ public sealed partial class GtkFolderCustomPlacesProbeTests
             await Assert.That(started.Wait(Timeout)).IsTrue();
             Environment.CurrentDirectory = second.FullName;
             release.Set();
-            await Assert.That(await TakeAsync(probe)).IsEquivalentTo([System.IO.Path.Combine(first.FullName, FirstPath)], CollectionOrdering.Matching);
+            await Assert.That(await TakeAsync(probe)).IsEquivalentTo([System.IO.Path.Combine(first.FullName, relative)], CollectionOrdering.Matching);
         }
         finally
         {
@@ -269,6 +382,28 @@ public sealed partial class GtkFolderCustomPlacesProbeTests
             root.Delete(recursive: true);
         }
     }
+
+    /// <summary>Occupies the second worker until the owner releases it.</summary>
+    /// <param name="started">Signals that the worker is occupied.</param>
+    /// <param name="release">Releases the worker.</param>
+    /// <param name="finished">Signals that the callback returned.</param>
+    /// <returns>The probe holding the worker.</returns>
+    private static GtkFolderCustomPlacesProbe HoldOtherWorker(ManualResetEventSlim started, ManualResetEventSlim release, ManualResetEventSlim finished) => new(
+        [new FileDialogCustomPlace("held-worker")],
+        directoryExists: candidate =>
+        {
+            _ = candidate;
+            started.Set();
+            try
+            {
+                _ = release.Wait(Timeout + Timeout + Timeout + Timeout);
+                return true;
+            }
+            finally
+            {
+                finished.Set();
+            }
+        });
 
     /// <summary>Blocks a single worker until its owner releases it.</summary>
     /// <param name="started">The worker entry signal.</param>

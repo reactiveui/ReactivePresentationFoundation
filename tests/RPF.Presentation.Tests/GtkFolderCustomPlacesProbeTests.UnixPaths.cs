@@ -14,12 +14,9 @@ public sealed partial class GtkFolderCustomPlacesProbeTests
     private const string UnixChildName = "child";
 
     /// <summary>Production resolution follows parent components through links and rejects missing ancestors.</summary>
-    /// <param name="relative">Whether the descriptors are relative to the captured directory.</param>
     /// <returns>The assertion task.</returns>
     [Test]
-    [Arguments(false)]
-    [Arguments(true)]
-    public async Task UnixPathsFollowPhysicalParentsAndPreserveFinalLinks(bool relative)
+    public async Task UnixPathsFollowPhysicalParentsAndPreserveFinalLinks()
     {
         if (OperatingSystem.IsWindows())
         {
@@ -41,7 +38,7 @@ public sealed partial class GtkFolderCustomPlacesProbeTests
             var finalLink = Path.Combine(physical, "final-link");
             _ = Directory.CreateSymbolicLink(finalLink, child);
             Environment.CurrentDirectory = baseDirectory;
-            string Place(string value) => relative ? value : Path.Combine(baseDirectory, value);
+            string Place(string value) => Path.Combine(baseDirectory, value);
             using var probe = new GtkFolderCustomPlacesProbe([
                 new FileDialogCustomPlace(Place("link/../child")),
                 new FileDialogCustomPlace(Place("missing/../existing")),
@@ -58,10 +55,10 @@ public sealed partial class GtkFolderCustomPlacesProbeTests
         }
     }
 
-    /// <summary>Relative production paths use the directory captured before worker execution.</summary>
+    /// <summary>Bare names use the configured desktop even when the current directory changes.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task UnixRelativePathUsesCapturedCurrentDirectory()
+    public async Task UnixBareNameUsesDesktopInsteadOfCurrentDirectory()
     {
         if (OperatingSystem.IsWindows())
         {
@@ -84,7 +81,11 @@ public sealed partial class GtkFolderCustomPlacesProbeTests
                 [new FileDialogCustomPlace(UnixChildName)],
                 (knownFolder, path) =>
                 {
-                    _ = knownFolder;
+                    if (knownFolder == FileDialogCustomPlaces.Desktop.KnownFolder)
+                    {
+                        return first;
+                    }
+
                     entered.Set();
                     _ = release.Wait(Timeout);
                     return path;

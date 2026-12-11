@@ -15,6 +15,12 @@ public sealed partial class FileDialogNativeTests
     /// <summary>The quoted two-folder entry.</summary>
     private const string MultiNameText = "\"child\" \"other folder\"";
 
+    /// <summary>A Unix folder component containing a quote and a literal backslash.</summary>
+    private const string EscapedFolderName = "quote\"and\\slash";
+
+    /// <summary>A Unicode folder component with surrounding spaces.</summary>
+    private const string SpacedFolderName = " spaced é ";
+
     /// <summary>Verifies selected and typed multiple folder names against the public dialog state.</summary>
     /// <param name="root">The temporary test root.</param>
     /// <returns>The asynchronous assertion task.</returns>
@@ -32,7 +38,7 @@ public sealed partial class FileDialogNativeTests
         var quotedSingle = ExerciseTypedFolderName(string.Empty, directory, "\"child\"", enter: false);
         var singleModeList = ExerciseTypedFolderName(string.Empty, directory, MultiNameText, enter: false);
         var singleModeMissing = ExerciseTypedFolderName(string.Empty, directory, "\"child\" \"missing folder\"", enter: false);
-        var quotedPath = Directory.CreateDirectory(Path.Combine(directory, "quote\"and\\slash")).FullName;
+        var quotedPath = Directory.CreateDirectory(Path.Combine(directory, EscapedFolderName)).FullName;
         var escapedName = ExerciseTypedFolderName(string.Empty, directory, "\"quote\\\"and\\\\slash\"", enter: false);
         _ = Directory.CreateDirectory(Path.Combine(directory, MultiNameText));
         var collision = ExerciseFolderMultiName(directory, selectAll: false, invalid: false, cancel: false);
@@ -81,8 +87,8 @@ public sealed partial class FileDialogNativeTests
     private static async Task VerifyEscapedFolderMultiNames(string root)
     {
         var escapedDirectory = Directory.CreateDirectory(Path.Combine(root, "multi-name-escaped")).FullName;
-        var escapedFirst = Directory.CreateDirectory(Path.Combine(escapedDirectory, "quote\"and\\slash")).FullName;
-        var escapedSecond = Directory.CreateDirectory(Path.Combine(escapedDirectory, " spaced é ")).FullName;
+        var escapedFirst = Directory.CreateDirectory(Path.Combine(escapedDirectory, EscapedFolderName)).FullName;
+        var escapedSecond = Directory.CreateDirectory(Path.Combine(escapedDirectory, SpacedFolderName)).FullName;
         const string EscapedText = "\"quote\\\"and\\\\slash\" \" spaced é \"";
         const string EscapedTextReversed = "\" spaced é \" \"quote\\\"and\\\\slash\"";
         var escapedSelection = ExerciseFolderMultiName(escapedDirectory, selectAll: true, invalid: false, cancel: false);
@@ -91,10 +97,14 @@ public sealed partial class FileDialogNativeTests
         await Assert.That(escapedSelection.Result).IsTrue();
         await Assert.That(escapedSelection.Names.Order(StringComparer.Ordinal).SequenceEqual(new[] { escapedFirst, escapedSecond }.Order(StringComparer.Ordinal))).IsTrue();
         await Assert.That(escapedSelection.EventNames.Order(StringComparer.Ordinal).SequenceEqual(new[] { escapedFirst, escapedSecond }.Order(StringComparer.Ordinal))).IsTrue();
+        await Assert.That(escapedSelection.SafeNames.Order(StringComparer.Ordinal).SequenceEqual(new[] { EscapedFolderName, SpacedFolderName }.Order(StringComparer.Ordinal))).IsTrue();
+        await Assert.That(escapedSelection.EventSafeNames.Order(StringComparer.Ordinal).SequenceEqual(escapedSelection.SafeNames.Order(StringComparer.Ordinal))).IsTrue();
         await Assert.That(escapedSelection.EventCount).IsEqualTo(1);
         await Assert.That(escapedList.Result).IsTrue();
         await Assert.That(escapedList.Names.SequenceEqual([escapedFirst, escapedSecond])).IsTrue();
         await Assert.That(escapedList.EventNames.SequenceEqual([escapedFirst, escapedSecond])).IsTrue();
+        await Assert.That(escapedList.SafeNames.SequenceEqual([EscapedFolderName, SpacedFolderName])).IsTrue();
+        await Assert.That(escapedList.EventSafeNames.SequenceEqual(escapedList.SafeNames)).IsTrue();
         await Assert.That(escapedList.EventCount).IsEqualTo(1);
     }
 
@@ -121,7 +131,7 @@ public sealed partial class FileDialogNativeTests
     /// <param name="reverseSelection">Whether to select the displayed rows in reverse order.</param>
     /// <param name="enteredText">An optional typed list replacing the standard test names.</param>
     /// <returns>The observed entry, result, and callback state.</returns>
-    private static (bool? Result, string? Text, string[] Names, string[] EventNames, int EventCount, bool MessageShown) ExerciseFolderMultiName(
+    private static (bool? Result, string? Text, string[] Names, string[] EventNames, int EventCount, bool MessageShown, string[] SafeNames, string[] EventSafeNames) ExerciseFolderMultiName(
         string directory,
         bool selectAll,
         bool invalid,
@@ -131,11 +141,13 @@ public sealed partial class FileDialogNativeTests
     {
         var dialog = new OpenFolderDialog { InitialDirectory = directory, Multiselect = true, AddToRecent = false };
         var eventNames = Array.Empty<string>();
+        var eventSafeNames = Array.Empty<string>();
         var eventCount = 0;
         dialog.FolderOk += (_, _) =>
         {
             eventCount++;
             eventNames = dialog.FolderNames;
+            eventSafeNames = dialog.SafeFolderNames;
         };
         string? text = null;
         var selected = false;
@@ -179,7 +191,7 @@ public sealed partial class FileDialogNativeTests
             submitted = true;
             SubmitMultiName(window, cancel);
         });
-        return (result, text, dialog.FolderNames, eventNames, eventCount, messageShown);
+        return (result, text, dialog.FolderNames, eventNames, eventCount, messageShown, dialog.SafeFolderNames, eventSafeNames);
     }
 
     /// <summary>Submits or cancels the test chooser.</summary>
