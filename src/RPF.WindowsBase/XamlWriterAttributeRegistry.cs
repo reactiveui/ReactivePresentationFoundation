@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 
 namespace RPF;
 
@@ -13,7 +14,7 @@ internal static class XamlWriterAttributeRegistry
     /// <remarks>Discovery also needs <see cref="RuntimeTypeRegistry.ReflectionFallbackEnabled"/>, which the build assets turn off for trimmed and Native AOT publishes.</remarks>
     [FeatureSwitchDefinition("RPF.XamlWriterAttributeReflectionFallbackEnabled")]
     internal static bool ReflectionFallbackEnabled =>
-        !AppContext.TryGetSwitch("RPF.XamlWriterAttributeReflectionFallbackEnabled", out var enabled) || enabled;
+        AppContext.TryGetSwitch("RPF.XamlWriterAttributeReflectionFallbackEnabled", out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
 
     /// <summary>Gets current type-level attributes using the configured discovery path.</summary>
     /// <param name="type">The type whose attributes are requested, or null.</param>

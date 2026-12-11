@@ -21,10 +21,10 @@ public static class XamlDictionaryEntryRegistry
     [UnconditionalSuppressMessage(
         "Trimming",
         "IL4000",
-        Justification = "WPF-compatible reflection remains enabled by default. Trimmed and Native AOT applications must set " +
+        Justification = "WPF-compatible reflection remains enabled by default except under Native AOT, where it is disabled by default. Trimmed applications must set " +
             "RPF.XamlDictionaryEntryReflectionFallbackEnabled to false at publish time to remove the unrestricted fallback.")]
     public static bool ReflectionFallbackEnabled =>
-        !AppContext.TryGetSwitch("RPF.XamlDictionaryEntryReflectionFallbackEnabled", out var enabled) || enabled;
+        AppContext.TryGetSwitch("RPF.XamlDictionaryEntryReflectionFallbackEnabled", out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
 
     /// <summary>Preserves an entry type's public properties for registered-only lookup.</summary>
     /// <param name="type">The exact underlying type supplied by the XAML schema.</param>

@@ -93,9 +93,14 @@ public partial class DataGrid
             return new DataGridHyperlinkColumn { Binding = binding };
         }
 
-        return underlying.IsEnum
-            ? new DataGridComboBoxColumn { SelectedItemBinding = binding, ItemsSource = RPF.DataGridEnumValuesRegistry.GetValues(underlying) }
-            : new DataGridTextColumn { Binding = binding };
+        if (!underlying.IsEnum)
+        {
+            return new DataGridTextColumn { Binding = binding };
+        }
+
+        // An enum that the generator registered carries a typed table of its values; any other enum goes through the values registry.
+        var values = RPF.RuntimeTypeRegistry.TryGetEnumValues(underlying, out var table) ? table : RPF.DataGridEnumValuesRegistry.GetValues(underlying);
+        return new DataGridComboBoxColumn { SelectedItemBinding = binding, ItemsSource = values };
     }
 
     /// <summary>Generates or removes the auto-generated columns when <see cref="AutoGenerateColumns"/> changes.</summary>

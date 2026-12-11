@@ -20,10 +20,10 @@ public static class XamlShouldSerializeRegistry
     [UnconditionalSuppressMessage(
         "Trimming",
         "IL4000",
-        Justification = "WPF-compatible reflection remains enabled by default. Trimmed and Native AOT applications must set " +
+        Justification = "WPF-compatible reflection remains enabled by default except under Native AOT, where it is disabled by default. Trimmed applications must set " +
             "RPF.XamlShouldSerializeReflectionFallbackEnabled to false at publish time to remove the unrestricted fallback.")]
     public static bool ReflectionFallbackEnabled =>
-        !AppContext.TryGetSwitch("RPF.XamlShouldSerializeReflectionFallbackEnabled", out var enabled) || enabled;
+        AppContext.TryGetSwitch("RPF.XamlShouldSerializeReflectionFallbackEnabled", out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
 
     /// <summary>Preserves the public and nonpublic methods used by XAML serialization.</summary>
     /// <param name="type">The exact declaring type of the XAML member.</param>

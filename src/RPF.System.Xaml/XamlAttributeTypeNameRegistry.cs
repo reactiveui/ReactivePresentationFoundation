@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 
 namespace RPF;
 
@@ -24,10 +25,10 @@ public static class XamlAttributeTypeNameRegistry
     [UnconditionalSuppressMessage(
         "Trimming",
         "IL4000",
-        Justification = "WPF-compatible type-name reflection remains enabled by default. Trimmed applications must disable " +
+        Justification = "WPF-compatible type-name reflection remains enabled by default except under Native AOT, where it is disabled by default. Trimmed applications must disable " +
             "RPF.XamlAttributeTypeNameReflectionFallbackEnabled at publish time and register the required lookups.")]
     public static bool ReflectionFallbackEnabled =>
-        !AppContext.TryGetSwitch("RPF.XamlAttributeTypeNameReflectionFallbackEnabled", out var enabled) || enabled;
+        AppContext.TryGetSwitch("RPF.XamlAttributeTypeNameReflectionFallbackEnabled", out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
 
     /// <summary>Registers the result of one exact attribute-name lookup.</summary>
     /// <param name="name">The exact name supplied by the metadata attribute.</param>

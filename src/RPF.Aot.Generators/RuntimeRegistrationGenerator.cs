@@ -1133,10 +1133,16 @@ public sealed partial class RuntimeRegistrationGenerator : IIncrementalGenerator
             right.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)));
         var resolvedTypes = ResolveRegistrationTypes(compilation, ordered);
         var emitted = new HashSet<ITypeSymbol>(SymbolEqualityComparer.Default);
+        var mode = RegistrationMode.Initializer;
+        if (!initializer)
+        {
+            mode = HasEnumRegistration(compilation) ? RegistrationMode.EnumTables : RegistrationMode.Converter;
+        }
+
         for (var index = 0; index < ordered.Count; index++)
         {
             var type = ordered[index];
-            AppendRegistration(context, compilation, source, type, (types[type], resolvedTypes[index]), initializer, emitted);
+            AppendRegistration(context, compilation, source, type, (types[type], resolvedTypes[index]), mode, emitted);
         }
     }
 
@@ -1220,7 +1226,7 @@ public sealed partial class RuntimeRegistrationGenerator : IIncrementalGenerator
     /// <param name="source">The generated source builder.</param>
     /// <param name="type">The candidate registration type.</param>
     /// <param name="resolution">The consumer declaration and the type bound in generated scope.</param>
-    /// <param name="initializer">Whether the registration runs an owner initializer.</param>
+    /// <param name="mode">How the registration is written: an owner initializer, a conversion, or a conversion that registers a typed value table for an enum.</param>
     /// <param name="emitted">Runtime identities already emitted.</param>
     private static void AppendRegistration(
         in SourceProductionContext context,
@@ -1228,9 +1234,10 @@ public sealed partial class RuntimeRegistrationGenerator : IIncrementalGenerator
         StringBuilder source,
         INamedTypeSymbol type,
         (Location Location, ITypeSymbol? ResolvedType) resolution,
-        bool initializer,
+        RegistrationMode mode,
         HashSet<ITypeSymbol> emitted)
     {
+        var initializer = mode == RegistrationMode.Initializer;
         if (!initializer && type.IsRefLikeType)
         {
             context.ReportDiagnostic(Diagnostic.Create(RefLikeConversionUnsupported, type.Locations.FirstOrDefault(), type.ToDisplayString()));
@@ -1251,15 +1258,30 @@ public sealed partial class RuntimeRegistrationGenerator : IIncrementalGenerator
             return;
         }
 
-        _ = source.Append(initializer ? "        " : "            ");
-        if (initializer)
+        AppendRegistrationCall(source, type, name, mode);
+    }
+
+    /// <summary>Writes the registration statement for one resolved type.</summary>
+    /// <param name="source">The generated source builder.</param>
+    /// <param name="type">The registration type.</param>
+    /// <param name="name">The type spelled for generated code.</param>
+    /// <param name="mode">How the registration is written.</param>
+    private static void AppendRegistrationCall(StringBuilder source, INamedTypeSymbol type, string name, RegistrationMode mode)
+    {
+        if (mode == RegistrationMode.Initializer)
         {
-            _ = source.Append("global::RPF.RuntimeTypeRegistry.RegisterInitializer(typeof(").Append(name).Append("));\n");
+            _ = source.Append("        global::RPF.RuntimeTypeRegistry.RegisterInitializer(typeof(").Append(name).Append("));\n");
+            return;
         }
-        else
+
+        _ = source.Append("            ");
+        if (mode == RegistrationMode.EnumTables && type.TypeKind == TypeKind.Enum)
         {
-            _ = source.Append("global::RPF.RuntimeTypeRegistration<").Append(name).Append(">.RegisterConverter();\n");
+            AppendEnumRegistration(source, type, name);
+            return;
         }
+
+        _ = source.Append("global::RPF.RuntimeTypeRegistration<").Append(name).Append(">.RegisterConverter();\n");
     }
 
     /// <summary>Validates that a candidate can be safely named from generated code.</summary>

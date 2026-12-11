@@ -20,10 +20,10 @@ public static class XamlDependencyPropertyFieldRegistry
     [UnconditionalSuppressMessage(
         "Trimming",
         "IL4000",
-        Justification = "WPF-compatible reflection remains enabled by default. Trimmed and Native AOT applications must set " +
+        Justification = "WPF-compatible reflection remains enabled by default except under Native AOT, where it is disabled by default. Trimmed applications must set " +
             "RPF.XamlDependencyPropertyFieldReflectionFallbackEnabled to false at publish time to remove the unrestricted fallback.")]
     public static bool ReflectionFallbackEnabled =>
-        !AppContext.TryGetSwitch("RPF.XamlDependencyPropertyFieldReflectionFallbackEnabled", out var enabled) || enabled;
+        AppContext.TryGetSwitch("RPF.XamlDependencyPropertyFieldReflectionFallbackEnabled", out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
 
     /// <summary>Preserves public fields on an exact dependency-property owner type.</summary>
     /// <param name="type">The runtime owner or attachable declaring type.</param>

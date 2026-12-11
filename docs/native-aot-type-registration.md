@@ -10,6 +10,7 @@ These public `RPF` APIs are additive extensions to the WPF surface:
 ```csharp
 RPF.RuntimeTypeRegistry.RegisterInitializer(typeof(MyAttachedOwner));
 RPF.RuntimeTypeRegistration<MyValue>.RegisterConverter();
+RPF.RuntimeEnumRegistration<MyEnum>.Register();
 RPF.XamlStaticMemberRegistry.Register(typeof(MyStaticOwner));
 RPF.XamlArrayRegistration<MyElement>.Register();
 ```
@@ -129,8 +130,8 @@ Native AOT; no suppression is used. The generated initializer runs only
 when the serializer-specific switch is already false; earlier initializers and later switch changes need explicit
 registration. These registrations can retain additional metadata in a trimmed application.
 
-The `RPF.ValueSerializerReflectionFallbackEnabled` switch defaults to `true` independently of `RPF.ReflectionFallbackEnabled`, preserving the existing serializer
-discovery behavior unless applications explicitly opt in. RPF's source and canonical WindowsBase package build targets
+The `RPF.ValueSerializerReflectionFallbackEnabled` switch defaults to `true` independently of `RPF.ReflectionFallbackEnabled` for a trimmed publish that is not Native AOT, preserving the existing serializer
+discovery behavior unless applications explicitly opt in; a Native AOT publish turns it off (see "Native AOT defaults of the fallback switches"). RPF's source and canonical WindowsBase package build targets
 provide that default as a trim-time switch for trimmed and Native AOT publishing when no value was supplied. Set the
 switch at publish time to opt in; a trim-time switch may be compiled as a constant. Consumers installing the analyzer
 without those targets should explicitly configure the switch with `Trim="true"` to avoid retaining both paths. A
@@ -250,6 +251,25 @@ They also do not execute the complete BindingExpression conversion pipeline unde
 tests verify converter discovery and preserved Parse metadata directly; separate ordinary JIT tests verify dynamic
 TypeDescriptor compatibility. Full document/XAML AOT validation remains separate and must not be inferred from these tests.
 
+## Enums
+
+An enum needs no converter registration of its own: for an enum, the .NET type descriptor already supplies the
+`EnumConverter`, its standard values and its attributes (including `[Flags]`) without `TypeDescriptor.RegisterType<T>()`,
+and the generated registration of an enum used to reach `Enum.GetValues(Type)` through that call, which a Native AOT
+publish reports as `IL3050` (450 findings in the themed controls publish). `RPF.RuntimeEnumRegistration<TEnum>` (an
+additive RPF API) registers an enum without that call. `Register(Func<TEnum[]> createValues)` stores a typed table of the
+values, read lazily and returning a new array on each read, and `Register()` takes the table from `Enum.GetValues<TEnum>()`.
+The generator writes the first form for every enum it registers, with the members in the order of `Enum.GetValues`
+(sorted by the underlying value, signed for a signed underlying type), so no startup code walks the values of an enum. An
+enum with members of equal value, whose order the runtime decides, is registered with `Register()`. A WindowsBase that
+predates `RuntimeEnumRegistration<TEnum>` keeps the old registration.
+
+A registered enum keeps the behavior it had under `RuntimeTypeRegistration<TEnum>.RegisterConverter()`: the converter is the
+`EnumConverter`, there is no `Parse` method to find, the declared public static methods are empty, and a property lookup
+finds the public properties and fields of the enum type. `DataGridComboBoxColumn.ItemsSource` of an enum column reads the
+registered table first, so a registered enum no longer needs a `DataGridEnumValuesRegistry` factory; an enum without a table
+still goes through that registry.
+
 ## Reflection types and annotated types
 
 The generator never registers `System.Type`, the other reflection types of the base class library (types derived from
@@ -349,5 +369,27 @@ description. `RPF.XamlSchemaReflectionFallbackEnabled` is no longer read. See
 The general switch has one feature guard, `XamlValueSerializerRegistry.ConverterReflectionFallbackEnabled`; the guards in
 `RuntimeTypeRegistry`, `XamlSchemaTypeRegistry`, `XamlStaticMemberRegistry`, `XamlObjectWriter` and `XamlRegisteredConverter`
 delegate to it, so a single feature switch guards each trimmed path.
+
+## Native AOT defaults of the fallback switches
+
+Each registry has its own opt-in reflection fallback switch (`RPF.<Registry>ReflectionFallbackEnabled`, for example
+`RPF.XamlSchemaMemberReflectionFallbackEnabled`). When the switch is not set, the fallback is on for an ordinary .NET
+application and off where dynamic code is not supported (`RuntimeFeature.IsDynamicCodeSupported` is false, as under
+Native AOT); an explicit value always wins. The registries are `XamlSchemaMember`, `XamlCollectionSchema`,
+`XamlCollectionMethod`, `XamlDependencyPropertyField`, `XamlPrivateAccess`, `XamlDictionaryEntry`, `XamlAttributeTypeName`,
+`XamlShouldSerialize`, `XamlWriterAttribute`, `ValueSerializer`, `CollectionView` and `ShaderEffect`
+(`XamlValueConverter` already follows the general switch and is set to `false` by the same item group).
+
+The runtime default alone does not remove the guarded reflection from a Native AOT executable; the compiler removes it only
+when the switch is substituted at publish time. The build assets (`build/RPF.RuntimeRegistration.targets`, shipped as the
+WindowsBase canonical `buildTransitive` targets, and `Directory.Build.targets` of this repository) therefore add a
+`RuntimeHostConfigurationOption` with `Value="false"` and `Trim="true"` for each of these switches when `PublishAot` is
+true and the application did not set it. A trimmed publish that is not Native AOT keeps the previous defaults. Each guard
+is a feature guard for `RequiresUnreferencedCode`, so the analyzer and the ILCompiler see the guarded call as removed; the
+single `IL4000` suppression of `XamlValueSerializerRegistry.ConverterReflectionFallbackEnabled` is the one that already
+existed, and no other was added.
+
+With a fallback off, the registry serves what the application and the generator registered and reports an unregistered
+request as the registry documents (a `NotSupportedException` naming the registry, or a null result).
 
 Verified on Linux. Not verified on Windows or macOS.

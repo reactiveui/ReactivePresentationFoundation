@@ -17,7 +17,7 @@ public static class ShaderEffectTypeRegistry
     /// <summary>Gets whether cloning can use unregistered constructor metadata; it also needs <see cref="RuntimeTypeRegistry.ReflectionFallbackEnabled"/>.</summary>
     [FeatureSwitchDefinition("RPF.ShaderEffectReflectionFallbackEnabled")]
     public static bool ReflectionFallbackEnabled =>
-        !AppContext.TryGetSwitch("RPF.ShaderEffectReflectionFallbackEnabled", out var enabled) || enabled;
+        AppContext.TryGetSwitch("RPF.ShaderEffectReflectionFallbackEnabled", out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
 
     /// <summary>Preserves public and nonpublic parameterless constructors of an exact shader effect type.</summary>
     /// <param name="type">The concrete effect type to preserve.</param>

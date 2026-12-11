@@ -34,10 +34,10 @@ public static class XamlSchemaMemberRegistry
     [UnconditionalSuppressMessage(
         "Trimming",
         "IL4000",
-        Justification = "WPF-compatible reflection remains enabled by default. Trimmed and Native AOT applications must set " +
+        Justification = "WPF-compatible reflection remains enabled by default except under Native AOT, where it is disabled by default. Trimmed applications must set " +
             "RPF.XamlSchemaMemberReflectionFallbackEnabled to false at publish time to remove the unrestricted fallback.")]
     public static bool ReflectionFallbackEnabled =>
-        !AppContext.TryGetSwitch("RPF.XamlSchemaMemberReflectionFallbackEnabled", out var enabled) || enabled;
+        AppContext.TryGetSwitch("RPF.XamlSchemaMemberReflectionFallbackEnabled", out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
 
     /// <summary>Preserves constructors, properties, events and methods on an exact schema type.</summary>
     /// <param name="type">The CLR type inspected by the XAML schema.</param>

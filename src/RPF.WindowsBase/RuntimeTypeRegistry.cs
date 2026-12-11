@@ -26,6 +26,9 @@ public static partial class RuntimeTypeRegistry
     /// <summary>Retains the public methods used by the default binding parser.</summary>
     private static readonly ConcurrentDictionary<Type, ConversionType> ConversionTypes = new();
 
+    /// <summary>Retains the typed value tables of registered enums, which take no part in the parsing or public method registrations.</summary>
+    private static readonly ConcurrentDictionary<Type, Func<Array>> EnumTypes = new();
+
     /// <summary>Retains public CLR property and field metadata for registered binding types.</summary>
     private static readonly ConcurrentDictionary<Type, PropertyLookupType> PropertyLookupTypes = new();
 
@@ -325,7 +328,13 @@ public static partial class RuntimeTypeRegistry
     public static Type GetParsingType(Type type)
     {
         ArgumentNullException.ThrowIfNull(type);
-        return ConversionTypes.TryGetValue(type, out var registration) ? registration.Type : throw MissingConverter(type);
+        if (ConversionTypes.TryGetValue(type, out var registration))
+        {
+            return registration.Type;
+        }
+
+        // An enum has no public Parse method to find, so object stands in as its parsing type.
+        return EnumTypes.ContainsKey(type) ? typeof(object) : throw MissingConverter(type);
     }
 
     /// <summary>Looks up the preserved public methods for a registered conversion type.</summary>
@@ -335,7 +344,14 @@ public static partial class RuntimeTypeRegistry
     public static bool TryGetRegisteredParsingType(Type type, [NotNullWhen(true)][DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] out Type? parsingType)
     {
         ArgumentNullException.ThrowIfNull(type);
-        parsingType = ConversionTypes.TryGetValue(type, out var registration) ? registration.Type : null;
+        if (ConversionTypes.TryGetValue(type, out var registration))
+        {
+            parsingType = registration.Type;
+            return true;
+        }
+
+        // An enum has no public Parse method to find, so object stands in as its parsing type.
+        parsingType = EnumTypes.ContainsKey(type) ? typeof(object) : null;
         return parsingType is not null;
     }
 
@@ -403,10 +419,17 @@ public static partial class RuntimeTypeRegistry
     /// <summary>Gets declared public static methods in the order supplied by the exact reflection type.</summary>
     /// <param name="type">The exact reflection type.</param>
     /// <returns>The methods supplied by the type.</returns>
-    internal static MethodInfo[] GetDeclaredPublicStaticMethods(Type type) =>
-        ReflectionFallbackEnabled
-            ? GetDeclaredPublicStaticMethodsWithReflection(type)
+    internal static MethodInfo[] GetDeclaredPublicStaticMethods(Type type)
+    {
+        if (ReflectionFallbackEnabled)
+        {
+            return GetDeclaredPublicStaticMethodsWithReflection(type);
+        }
+
+        return EnumTypes.ContainsKey(type)
+            ? []
             : GetPublicMethodLookupType(type).Type.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly);
+    }
 
     /// <summary>Looks up a public static field, including fields inherited from base types.</summary>
     /// <param name="type">The exact runtime type.</param>
@@ -441,6 +464,31 @@ public static partial class RuntimeTypeRegistry
     internal static void RegisterParsingType([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] Type type, Action<TypeDescriptionProvider> registerProvider)
     {
         _ = ConversionTypes.TryAdd(type, new(type, registerProvider));
+    }
+
+    /// <summary>Registers an enum with a typed table of its values.</summary>
+    /// <param name="type">The exact enum type.</param>
+    /// <param name="createValues">Creates a fresh array of the values in the order of <c>Enum.GetValues</c>.</param>
+    /// <remarks>
+    /// The registration replaces the conversion registration for an enum: TypeDescriptor supplies the converter of an enum without
+    /// registration, an enum has no <c>Parse</c> method and declares no public static method.
+    /// </remarks>
+    internal static void RegisterEnumType(Type type, Func<Array> createValues) => _ = EnumTypes.TryAdd(type, createValues);
+
+    /// <summary>Creates the values of a registered enum.</summary>
+    /// <param name="type">The enum type.</param>
+    /// <param name="values">A fresh array of the values, when the enum was registered.</param>
+    /// <returns>Whether the enum was registered with a value table.</returns>
+    internal static bool TryGetEnumValues(Type type, [NotNullWhen(true)] out Array? values)
+    {
+        if (EnumTypes.TryGetValue(type, out var create))
+        {
+            values = create();
+            return true;
+        }
+
+        values = null;
+        return false;
     }
 
     /// <summary>Restores an RPF-registered type's current provider without requiring RPF registration for other types.</summary>

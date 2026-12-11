@@ -75,6 +75,11 @@
 [assembly: System.Windows.Markup.XmlnsPrefix("http://schemas.microsoft.com/xps/2005/06", "metro")]
 namespace RPF
 {
+    public static class RuntimeEnumRegistration<TEnum> where TEnum : struct, System.Enum
+    {
+        public static void Register() { }
+        public static void Register(System.Func<TEnum[]> createValues) { }
+    }
     public static class RuntimeTypeRegistration<T>
     {
         public static void RegisterConverter() { }

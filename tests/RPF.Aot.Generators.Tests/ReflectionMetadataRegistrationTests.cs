@@ -78,6 +78,36 @@ public sealed class ReflectionMetadataRegistrationTests
         }
         """;
 
+    /// <summary>The source that asks for the serializers of types that nest an enum directly, through a base class and inside a nested class.</summary>
+    private const string NestedEnumSource = """
+        using System.ComponentModel;
+        using System.Windows.Markup;
+        public class Plain { }
+        [TypeConverter(typeof(TypeConverter))]
+        public class Holder
+        {
+            private enum Kind { A, B }
+        }
+        public class Derived : Holder { }
+        public class Deep
+        {
+            private class Inner
+            {
+                public enum Mode { On, Off }
+            }
+        }
+        public class Consumer
+        {
+            public void Build()
+            {
+                _ = ValueSerializer.GetSerializerFor(typeof(Plain));
+                _ = ValueSerializer.GetSerializerFor(typeof(Holder));
+                _ = ValueSerializer.GetSerializerFor(typeof(Derived));
+                _ = ValueSerializer.GetSerializerFor(typeof(Deep));
+            }
+        }
+        """;
+
     /// <summary>The serializer contracts of a registry that can record an attribute reader.</summary>
     private const string ReaderContracts = """
         namespace System.Windows.Markup
@@ -232,6 +262,34 @@ public sealed class ReflectionMetadataRegistrationTests
         await Assert.That(result.Source.Contains(ConvertedReaderCall, StringComparison.Ordinal)).IsTrue();
         await Assert.That(result.Source.Contains(ConvertedAttribute, StringComparison.Ordinal)).IsTrue();
         await Assert.That(result.Source.Contains("AttributeCollection.Empty", StringComparison.Ordinal)).IsTrue();
+    }
+
+    /// <summary>A type with a nested enum, or whose base class has one, gets an attribute reader.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ValueTypesWithNestedEnumsGetAttributeReaders()
+    {
+        var result = GeneratorRun.Generate(NestedEnumSource, ReaderContracts);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains("RegisterValueTypeAttributeReader(typeof(global::Holder)", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("RegisterValueTypeAttributeReader(typeof(global::Derived)", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("RegisterValueTypeAttributeReader(typeof(global::Deep)", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains(ConvertedAttribute, StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("RegisterValueType(typeof(global::Holder))", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(result.Source.Contains("RegisterValueType(typeof(global::Derived))", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(result.Source.Contains("RegisterValueType(typeof(global::Deep))", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(result.Source.Contains("RegisterValueType(typeof(global::Plain))", StringComparison.Ordinal)).IsTrue();
+    }
+
+    /// <summary>A registry without attribute readers keeps the registration of a type with a nested enum.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task NestedEnumTypesKeepValueRegistrationWithoutReaders()
+    {
+        var result = GeneratorRun.Generate(NestedEnumSource, LegacyContracts);
+        await Assert.That(result.Errors).IsEqualTo(string.Empty);
+        await Assert.That(result.Source.Contains("RegisterValueType(typeof(global::Holder))", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(result.Source.Contains("RegisterValueTypeAttributeReader", StringComparison.Ordinal)).IsFalse();
     }
 
     /// <summary>A registry without attribute readers keeps the earlier registration for every type.</summary>

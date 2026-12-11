@@ -31,10 +31,10 @@ public static class XamlValueSerializerRegistry
     [UnconditionalSuppressMessage(
         "Trimming",
         "IL4000",
-        Justification = "WPF-compatible descriptor discovery remains enabled by default. Trimmed applications must disable " +
+        Justification = "WPF-compatible descriptor discovery remains enabled by default except under Native AOT, where it is disabled by default. Trimmed applications must disable " +
             "RPF.ValueSerializerReflectionFallbackEnabled at publish time to remove the unrestricted path.")]
     public static bool ReflectionFallbackEnabled =>
-        !AppContext.TryGetSwitch("RPF.ValueSerializerReflectionFallbackEnabled", out var enabled) || enabled;
+        AppContext.TryGetSwitch("RPF.ValueSerializerReflectionFallbackEnabled", out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
 
     /// <summary>Gets whether unrestricted converter reflection discovery is enabled.</summary>
     [FeatureSwitchDefinition("RPF.ReflectionFallbackEnabled")]

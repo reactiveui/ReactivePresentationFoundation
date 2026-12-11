@@ -21,10 +21,10 @@ public static class XamlPrivateAccessTypeRegistry
     [UnconditionalSuppressMessage(
         "Trimming",
         "IL4000",
-        Justification = "WPF-compatible private-access reflection remains enabled by default. Trimmed applications must disable " +
+        Justification = "WPF-compatible private-access reflection remains enabled by default except under Native AOT, where it is disabled by default. Trimmed applications must disable " +
             "RPF.XamlPrivateAccessReflectionFallbackEnabled at publish time and register the required types.")]
     public static bool ReflectionFallbackEnabled =>
-        !AppContext.TryGetSwitch("RPF.XamlPrivateAccessReflectionFallbackEnabled", out var enabled) || enabled;
+        AppContext.TryGetSwitch("RPF.XamlPrivateAccessReflectionFallbackEnabled", out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
 
     /// <summary>Registers a type in its declaring assembly.</summary>
     /// <param name="type">The exact type named in a private-access grant.</param>

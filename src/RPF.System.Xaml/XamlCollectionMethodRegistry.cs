@@ -20,10 +20,10 @@ public static class XamlCollectionMethodRegistry
     [UnconditionalSuppressMessage(
         "Trimming",
         "IL4000",
-        Justification = "WPF-compatible reflection remains enabled by default. Trimmed and Native AOT applications must set " +
+        Justification = "WPF-compatible reflection remains enabled by default except under Native AOT, where it is disabled by default. Trimmed applications must set " +
             "RPF.XamlCollectionMethodReflectionFallbackEnabled to false at publish time to remove the unrestricted fallback.")]
     public static bool ReflectionFallbackEnabled =>
-        !AppContext.TryGetSwitch("RPF.XamlCollectionMethodReflectionFallbackEnabled", out var enabled) || enabled;
+        AppContext.TryGetSwitch("RPF.XamlCollectionMethodReflectionFallbackEnabled", out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
 
     /// <summary>Preserves public method metadata on the exact declared collection type.</summary>
     /// <param name="type">The CLR type exposed by the XAML schema.</param>

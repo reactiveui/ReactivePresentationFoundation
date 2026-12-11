@@ -89,7 +89,7 @@ public sealed partial class RuntimeRegistrationGenerator
 
         for (var index = candidates.Count - 1; index >= 0; index--)
         {
-            if (candidates[index] is { } candidate && NeedsMetadataFreeRegistration(candidate.Type))
+            if (candidates[index] is { } candidate && (NeedsMetadataFreeRegistration(candidate.Type) || ReachesEnumMetadata(candidate.Type)))
             {
                 taken.Add(candidate);
                 candidates.RemoveAt(index);
@@ -97,6 +97,38 @@ public sealed partial class RuntimeRegistrationGenerator
         }
 
         return taken;
+    }
+
+    /// <summary>Checks whether keeping all members of a type keeps an enum, whose inherited <c>Enum.GetValues(Type)</c> needs dynamic code.</summary>
+    /// <param name="type">The registered type.</param>
+    /// <returns>Whether the type or a base class declares an enum, directly or inside a nested type.</returns>
+    private static bool ReachesEnumMetadata(ITypeSymbol type)
+    {
+        for (var current = type as INamedTypeSymbol; current is not null; current = current.BaseType)
+        {
+            if (DeclaresEnum(current))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Checks whether a type declares an enum, directly or inside a nested type.</summary>
+    /// <param name="type">The declaring type.</param>
+    /// <returns>Whether an enum is declared.</returns>
+    private static bool DeclaresEnum(INamedTypeSymbol type)
+    {
+        foreach (var nested in type.GetTypeMembers())
+        {
+            if (nested.TypeKind == TypeKind.Enum || DeclaresEnum(nested))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Checks whether registering the type with its public members would keep annotated members of the type.</summary>
