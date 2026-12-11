@@ -180,6 +180,12 @@ public partial class RichTextBox
     private void InvalidateRichLayout()
     {
         _richLayoutInvocation++;
+        DiscardCachedLayout();
+    }
+
+    /// <summary>Forgets the retained geometry without cancelling a layout that is being built.</summary>
+    private void DiscardCachedLayout()
+    {
         _cachedLayout = null;
         _cachedLayoutDocument = null;
         _cachedLayoutMeasurer = null;

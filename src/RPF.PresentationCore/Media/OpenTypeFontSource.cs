@@ -30,6 +30,12 @@ internal sealed class OpenTypeFontSource
     /// <summary>The exact XPS MIME type that requests font deobfuscation.</summary>
     private const string ObfuscatedContentType = "application/vnd.ms-package.obfuscated-opentype";
 
+    /// <summary>The seconds that a file must be unchanged before its font data is shared.</summary>
+    private const long SettleSeconds = 2;
+
+    /// <summary>The ticks of <see cref="SettleSeconds"/>; a file written within one timestamp granule could be replaced by one of the same size and time.</summary>
+    private const long SettleTicks = SettleSeconds * TimeSpan.TicksPerSecond;
+
     /// <summary>The error reported when font bytes exceed the caller's budget.</summary>
     private const string ByteLimitMessage = "The font source exceeds the configured byte limit.";
 
@@ -79,6 +85,11 @@ internal sealed class OpenTypeFontSource
     {
         ArgumentNullException.ThrowIfNull(stream);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumBytes);
+        if (stream.CanSeek && TryReadSizedBytes(stream, maximumBytes) is { } sized)
+        {
+            return sized;
+        }
+
         using var result = new MemoryStream();
         CopyBoundedBytes(stream, result, maximumBytes);
         return result.ToArray();
@@ -98,8 +109,7 @@ internal sealed class OpenTypeFontSource
 
         if (SourceUri.IsFile)
         {
-            using var file = File.OpenRead(SourceUri.LocalPath);
-            return CreateSnapshot(ReadBoundedBytes(file, _maximumBytes), faceIndex);
+            return LoadFile(faceIndex);
         }
 
         if (IsWebSource)
@@ -203,6 +213,40 @@ internal sealed class OpenTypeFontSource
         }
     }
 
+    /// <summary>Reads the remaining bytes of a seekable stream into an array of the exact size.</summary>
+    /// <param name="stream">The seekable stream.</param>
+    /// <param name="maximumBytes">The positive maximum number of bytes.</param>
+    /// <returns>The bytes, or <see langword="null"/> when the length cannot be trusted or exceeds the maximum, so that the caller reads without it.</returns>
+    private static byte[]? TryReadSizedBytes(Stream stream, int maximumBytes)
+    {
+        var remaining = stream.Length - stream.Position;
+        if (remaining is <= 0 or > int.MaxValue || remaining > maximumBytes)
+        {
+            return null;
+        }
+
+        var bytes = new byte[remaining];
+        var filled = stream.ReadAtLeast(bytes, bytes.Length, throwOnEndOfStream: false);
+        if (filled < bytes.Length)
+        {
+            Array.Resize(ref bytes, filled);
+            return bytes;
+        }
+
+        // A stream that holds more than it reported is read to its end within the budget, as a stream without a length is.
+        Span<byte> extra = stackalloc byte[1];
+        if (stream.Read(extra) == 0)
+        {
+            return bytes;
+        }
+
+        using var result = new MemoryStream(bytes.Length + ReadBufferSize);
+        result.Write(bytes);
+        result.Write(extra);
+        CopyBoundedBytes(stream, result, maximumBytes);
+        return result.ToArray();
+    }
+
     /// <summary>Finds the table directory of a face; an index beyond the faces of the file is reported with the whole requested index.</summary>
     /// <param name="bytes">The font bytes.</param>
     /// <param name="faceIndex">The index of the face in the low 16 bits and the instance in the high 16 bits.</param>
@@ -217,6 +261,61 @@ internal sealed class OpenTypeFontSource
         {
             return OpenTypeFontMetrics.GetFaceDirectoryOffset(bytes, faceIndex);
         }
+    }
+
+    /// <summary>Loads a font file, sharing the parsed data with every typeface that names the file in the same state.</summary>
+    /// <param name="faceIndex">The face index, with the named instance in the high 16 bits.</param>
+    /// <returns>The shared or newly parsed data.</returns>
+    private OpenTypeFontData LoadFile(uint faceIndex)
+    {
+        var path = SourceUri.LocalPath;
+
+        // The write time is taken before the file is opened, so that a change after it makes the next load read the file again.
+        var lastWrite = File.GetLastWriteTimeUtc(path).Ticks;
+        using var handle = File.OpenHandle(path);
+        var length = RandomAccess.GetLength(handle);
+        if (length <= 0)
+        {
+            // A file without a reported size (a device or a pipe) is read as a stream and not shared.
+            using var stream = new FileStream(handle, FileAccess.Read, 1);
+            return CreateSnapshot(ReadBoundedBytes(stream, _maximumBytes), faceIndex);
+        }
+
+        if (length > _maximumBytes)
+        {
+            throw new InvalidDataException(ByteLimitMessage);
+        }
+
+        var stamp = new FontFileStamp(lastWrite, length);
+        var cache = OpenTypeFontDataCache.Shared;
+        var settled = TimeProvider.System.GetUtcNow().UtcTicks - lastWrite >= SettleTicks;
+        if (settled && cache.TryGet(path, faceIndex, stamp, out var cached))
+        {
+            return cached;
+        }
+
+        var bytes = new byte[length];
+        var filled = 0;
+        while (filled < bytes.Length)
+        {
+            var read = RandomAccess.Read(handle, bytes.AsSpan(filled), filled);
+            if (read == 0)
+            {
+                break;
+            }
+
+            filled += read;
+        }
+
+        if (filled < bytes.Length || RandomAccess.Read(handle, stackalloc byte[1], filled) != 0)
+        {
+            // The file changed size while it was read: the bytes belong to no stamp, so they are used once and not shared.
+            using var stream = new FileStream(handle, FileAccess.Read, 1);
+            return CreateSnapshot(ReadBoundedBytes(stream, _maximumBytes), faceIndex);
+        }
+
+        var data = CreateSnapshot(bytes, faceIndex);
+        return settled ? cache.Add(path, faceIndex, stamp, data) : data;
     }
 
     /// <summary>Downloads the bytes of a web source within the byte budget.</summary>

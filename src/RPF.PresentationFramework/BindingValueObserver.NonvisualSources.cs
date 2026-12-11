@@ -50,7 +50,7 @@ internal sealed partial class BindingValueObserver
         }
 
         var dependency = new NonvisualSourceSubscription(this, source, name, index, true);
-        _dependencySubscriptions[index] = dependency;
+        _slots[index].Dependency = dependency;
         dependency.RegisterDependency(dependencyObject, property);
     }
 
@@ -64,13 +64,13 @@ internal sealed partial class BindingValueObserver
         if (source is INotifyPropertyChanged notifications)
         {
             var listener = new NonvisualSourceSubscription(this, source, name, index, false, accessor is BindingIndexerAccessor);
-            _notificationSubscriptions[index] = listener;
+            _slots[index].Notification = listener;
             listener.RegisterNotification(notifications);
         }
         else if (accessor is PropertyDescriptor descriptor)
         {
             var listener = new NonvisualSourceSubscription(this, source, name, index, false);
-            _notificationSubscriptions[index] = listener;
+            _slots[index].Notification = listener;
             listener.RegisterDescriptor(descriptor);
         }
     }
@@ -241,8 +241,8 @@ internal sealed partial class BindingValueObserver
                 return;
             }
 
-            var slot = _dependency ? observer._dependencySubscriptions[_index] : observer._notificationSubscriptions[_index];
-            if (observer._disposed || !ReferenceEquals(observer._owners[_index], _producer) || !ReferenceEquals(slot, this))
+            var slot = _dependency ? observer._slots[_index].Dependency : observer._slots[_index].Notification;
+            if (observer._disposed || !ReferenceEquals(observer._slots[_index].Owner, _producer) || !ReferenceEquals(slot, this))
             {
                 Dispose();
                 return;

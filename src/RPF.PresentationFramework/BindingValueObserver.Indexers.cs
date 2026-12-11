@@ -392,7 +392,7 @@ internal sealed partial class BindingValueObserver
     private object? FindIndexer(object owner, IndexerRequest request, int index, SourceRevision? revision)
     {
         var type = owner.GetType();
-        if (_pathOwnerTypes[index] == type && _pathProperties[index] is BindingIndexerAccessor existing)
+        if (_slots[index].OwnerType == type && _slots[index].Property is BindingIndexerAccessor existing)
         {
             return existing;
         }
@@ -439,15 +439,15 @@ internal sealed partial class BindingValueObserver
     /// <returns>Whether direct cached lookup is permitted.</returns>
     private bool TryGetCachedIndexer(object source, BindingPathStep step, int index, out BindingIndexerAccessor? accessor)
     {
-        accessor = _pathProperties[index] as BindingIndexerAccessor;
-        return step.DrillIn != PathDrillIn.Always && ReferenceEquals(_owners[index], source) && accessor is not null;
+        accessor = _slots[index].Property as BindingIndexerAccessor;
+        return step.DrillIn != PathDrillIn.Always && ReferenceEquals(_slots[index].Owner, source) && accessor is not null;
     }
 
     /// <summary>Gets the previous named indexed-property token, if any.</summary>
     /// <param name="index">The current path slot.</param>
     /// <returns>The previous property token, or null.</returns>
     private string? GetPrecedingIndexerName(int index) =>
-        index > 0 && ReferenceEquals(_pathProperties[index - 1], MS.Internal.Data.IndexerPropertyInfo.Instance)
+        index > 0 && ReferenceEquals(_slots[index - 1].Property, MS.Internal.Data.IndexerPropertyInfo.Instance)
             ? _segments[index - 1].Name
             : null;
 
@@ -459,7 +459,7 @@ internal sealed partial class BindingValueObserver
     /// <returns>The selected owner while the request remains current.</returns>
     private object? SelectIndexerOwner(object? owner, ICollectionView? view, int index, SourceRevision? revision)
     {
-        var previous = _currencySubscriptions[index];
+        var previous = _slots[index].Currency;
         if (!ReferenceEquals(previous?.View, view) && !ReplaceCurrencySubscription(view, index, revision))
         {
             return null;

@@ -21,6 +21,9 @@ public class MultiBindingAttachBenchmarks
     /// <summary>The definition that is attached.</summary>
     private MultiBinding? _definition;
 
+    /// <summary>The definition whose children read a property of their source.</summary>
+    private MultiBinding? _pathDefinition;
+
     /// <summary>Gets or sets the number of child bindings.</summary>
     [Params(2, 8, 32)]
     public int Children { get; set; }
@@ -35,6 +38,12 @@ public class MultiBindingAttachBenchmarks
         {
             _definition.Bindings.Add(new Binding { Source = SourceText });
         }
+
+        _pathDefinition = new() { Converter = new FirstValueConverter() };
+        for (var index = 0; index < Children; index++)
+        {
+            _pathDefinition.Bindings.Add(new Binding(nameof(string.Length)) { Source = SourceText });
+        }
     }
 
     /// <summary>Attaches the definition and clears it again.</summary>
@@ -42,6 +51,14 @@ public class MultiBindingAttachBenchmarks
     public void AttachAndClear()
     {
         _ = BindingOperations.SetBinding(_target!, TextBlock.TextProperty, _definition!);
+        BindingOperations.ClearBinding(_target!, TextBlock.TextProperty);
+    }
+
+    /// <summary>Attaches the definition whose children read a property of their source and clears it again.</summary>
+    [Benchmark]
+    public void AttachAndClearWithPath()
+    {
+        _ = BindingOperations.SetBinding(_target!, TextBlock.TextProperty, _pathDefinition!);
         BindingOperations.ClearBinding(_target!, TextBlock.TextProperty);
     }
 

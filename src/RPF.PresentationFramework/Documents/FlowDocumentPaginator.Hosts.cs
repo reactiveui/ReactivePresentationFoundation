@@ -6,11 +6,19 @@ namespace System.Windows.Documents;
 /// <content>Creates the editors that lay out a copy of the document.</content>
 internal sealed partial class FlowDocumentPaginator
 {
+    /// <summary>Stores the number of editors with a copy of a document that were created on the current thread, which the tests of the figure passes read.</summary>
+    [ThreadStatic]
+    private static long _documentHostCount;
+
+    /// <summary>Gets the number of editors with a copy of a document that were created on the current thread.</summary>
+    internal static long DocumentHostCount => _documentHostCount;
+
     /// <summary>Creates a read-only editor with an independent copy of the document, whose user interface elements are replaced by stand-ins that only take their room.</summary>
     /// <param name="document">The document to copy.</param>
     /// <returns>The editor.</returns>
     internal static RichTextBox CreateDocumentHost(FlowDocument document)
     {
+        _documentHostCount++;
         var copy = document.Clone();
         CopyInheritedTextOptions(document, copy);
         ReplaceElements(copy.Blocks);

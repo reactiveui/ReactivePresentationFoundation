@@ -79,6 +79,8 @@ public partial class RichTextBox
             return false;
         }
 
+        // A layout that an earlier request kept was made for another page context, so the one that is handed over replaces it.
+        DiscardCachedLayout();
         _adoptedLayout = new(layout, key);
         _continuableLayout = new(layout, key, pixelsPerDip, PageContext);
         CountLayoutBuild();

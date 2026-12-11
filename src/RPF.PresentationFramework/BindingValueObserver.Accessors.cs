@@ -211,7 +211,7 @@ internal sealed partial class BindingValueObserver
     private Reflection.PropertyInfo? ResolveNamedProperty(Type ownerType, string name)
     {
         var key = (ownerType, name);
-        ref var resolved = ref Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(_properties, key, out _);
+        ref var resolved = ref Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(_properties ??= [], key, out _);
         resolved ??= PropertyPathIndexedAccessor.Resolve(ownerType, name);
         return resolved;
     }

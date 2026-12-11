@@ -18,6 +18,10 @@ internal static class FlowInternals
     /// <summary>Gets the number of top level blocks that block layouts laid out on the current thread.</summary>
     internal static long LaidOutBlockCount => (long)typeof(RichTextBox).GetProperty(nameof(LaidOutBlockCount), AnyMember)!.GetValue(null)!;
 
+    /// <summary>Gets the number of editors with a copy of a document that the paginators created on the current thread.</summary>
+    internal static long DocumentHostCount =>
+        (long)typeof(FlowDocument).Assembly.GetType("System.Windows.Documents.FlowDocumentPaginator")!.GetProperty(nameof(DocumentHostCount), AnyMember)!.GetValue(null)!;
+
     /// <summary>Sets the length of the slices that asynchronous requests of a flow document paginator run.</summary>
     /// <param name="paginator">The paginator of a flow document.</param>
     /// <param name="budget">The length of a slice.</param>

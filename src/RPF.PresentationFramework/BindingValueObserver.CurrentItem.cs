@@ -6,9 +6,6 @@ namespace System.Windows.Data;
 /// <summary>Composes collection-view currency with ordinary property ownership.</summary>
 internal sealed partial class BindingValueObserver
 {
-    /// <summary>Owns one current-item subscription for each parsed step.</summary>
-    private readonly CurrencySubscription?[] _currencySubscriptions;
-
     /// <summary>Retains the CollectionViewSource whose view supplies the source object.</summary>
     private CollectionViewSource? _viewSource;
 
@@ -58,8 +55,8 @@ internal sealed partial class BindingValueObserver
             return false;
         }
 
-        var accessor = _pathOwnerTypes[index] == source.GetType() && _pathProperties[index] is not PropertyDescriptor
-            ? _pathProperties[index]
+        var accessor = _slots[index].OwnerType == source.GetType() && _slots[index].Property is not PropertyDescriptor
+            ? _slots[index].Property
             : ResolveParameterAccessor(index);
         return step.DrillIn == PathDrillIn.Always || (accessor is null && PropertyPathIndexedAccessor.Resolve(source.GetType(), step.Name) is null);
     }
@@ -162,7 +159,7 @@ internal sealed partial class BindingValueObserver
         emptyCurrency = false;
         var view = GetCurrentItemView(source, step, index);
 
-        var previous = _currencySubscriptions[index];
+        var previous = _slots[index].Currency;
         if (!ReferenceEquals(previous?.View, view) && !ReplaceCurrencySubscription(view, index, revision))
         {
             return null;
@@ -197,7 +194,7 @@ internal sealed partial class BindingValueObserver
         }
 
         var subscription = new CurrencySubscription(this, view, index);
-        _currencySubscriptions[index] = subscription;
+        _slots[index].Currency = subscription;
         subscription.Register();
         return true;
     }
@@ -377,7 +374,7 @@ internal sealed partial class BindingValueObserver
                 return;
             }
 
-            if (observer._disposed || !ReferenceEquals(observer._currencySubscriptions[_index], this))
+            if (observer._disposed || !ReferenceEquals(observer._slots[_index].Currency, this))
             {
                 Dispose();
                 return;
@@ -433,7 +430,7 @@ internal sealed partial class BindingValueObserver
         private void CurrentChanging(object? sender, CurrentChangingEventArgs args)
         {
             if (_disposed || !_observer.TryGetTarget(out var observer) || observer._disposed ||
-                !ReferenceEquals(observer._currencySubscriptions[_index], this))
+                !ReferenceEquals(observer._slots[_index].Currency, this))
             {
                 return;
             }

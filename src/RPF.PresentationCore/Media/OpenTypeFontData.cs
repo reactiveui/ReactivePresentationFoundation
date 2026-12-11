@@ -148,6 +148,9 @@ internal sealed class OpenTypeFontData
     /// <summary>Gets the resolved resource identity.</summary>
     internal Uri SourceUri { get; }
 
+    /// <summary>Gets the number of bytes that the data retains.</summary>
+    internal long ByteCount => _bytes.Length;
+
     /// <summary>Gets the validated default-instance font metrics.</summary>
     internal OpenTypeFontMetrics Metrics { get; }
 

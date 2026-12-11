@@ -30,6 +30,12 @@ public sealed class MultiBindingTransferAllocationTests
     /// </summary>
     private const double TransferBound = 400;
 
+    /// <summary>
+    /// The largest allocation of one attach and one clear of eight children without a path, in bytes. The children allocated 15,200 bytes while each
+    /// observer held seven arrays and a dictionary for its path segments, and 13,050 bytes with one array of slots and no dictionary.
+    /// </summary>
+    private const double AttachBound = 14_000;
+
     /// <summary>A transfer of a multi-binding does not create an error list for a child whose source reports no errors.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -60,6 +66,35 @@ public sealed class MultiBindingTransferAllocationTests
         await Assert.That(target.Text).IsEqualTo(FirstText);
         await Assert.That(perTransfer).IsLessThan(TransferBound);
         GC.KeepAlive(sources);
+    }
+
+    /// <summary>Attaching a multi-binding and clearing it again does not allocate the arrays and the dictionary that a child without a path never uses.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task AttachAndClearStaysBelowTheBound()
+    {
+        var target = new TextBlock();
+        var definition = new MultiBinding { Converter = new FirstValueConverter() };
+        for (var index = 0; index < Children; index++)
+        {
+            definition.Bindings.Add(new Binding { Source = FirstText });
+        }
+
+        for (var index = 0; index < WarmUp; index++)
+        {
+            _ = BindingOperations.SetBinding(target, TextBlock.TextProperty, definition);
+            BindingOperations.ClearBinding(target, TextBlock.TextProperty);
+        }
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var index = 0; index < Transfers; index++)
+        {
+            _ = BindingOperations.SetBinding(target, TextBlock.TextProperty, definition);
+            BindingOperations.ClearBinding(target, TextBlock.TextProperty);
+        }
+
+        var perAttach = (GC.GetAllocatedBytesForCurrentThread() - before) / (double)Transfers;
+        await Assert.That(perAttach).IsLessThan(AttachBound);
     }
 
     /// <summary>A child whose source reports errors still publishes them on the target.</summary>

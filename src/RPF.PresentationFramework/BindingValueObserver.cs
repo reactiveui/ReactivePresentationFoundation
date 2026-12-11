@@ -18,26 +18,8 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <summary>Scopes source notification reads for an owning single-source expression.</summary>
     private readonly Func<bool, bool, bool>? _sourceChangeTransfer;
 
-    /// <summary>Stores the subscriptions value.</summary>
-    private readonly IDisposable?[] _notificationSubscriptions;
-
-    /// <summary>Stores dependency property subscriptions by path segment.</summary>
-    private readonly IDisposable?[] _dependencySubscriptions;
-
-    /// <summary>Stores the observed owner of each path segment.</summary>
-    private readonly object?[] _owners;
-
-    /// <summary>Retains member identities while their path owners remain unchanged.</summary>
-    private readonly object?[] _pathProperties;
-
-    /// <summary>Caches accessor value types while their owners remain resolved.</summary>
-    private readonly Type?[] _pathTypes;
-
-    /// <summary>Retains accessor-cache owner types without retaining retired source items.</summary>
-    private readonly Type?[] _pathOwnerTypes;
-
-    /// <summary>Stores the properties value.</summary>
-    private readonly Dictionary<(Type Type, string Name), Reflection.PropertyInfo> _properties = [];
+    /// <summary>Stores the observed owner, the member identity, the cached types and the subscriptions of each path segment.</summary>
+    private readonly PathSlot[] _slots;
 
     /// <summary>Whether automatic source resolution avoids reading the final accessor.</summary>
     private readonly bool _sourceOnly;
@@ -65,6 +47,9 @@ internal sealed partial class BindingValueObserver : IDisposable
 
     /// <summary>Owns the captured weak parent source only for content DataContext bindings.</summary>
     private ContentParentContext? _contentParentContext;
+
+    /// <summary>Stores the properties that were resolved by owner type and name, which is created when the first one is resolved.</summary>
+    private Dictionary<(Type Type, string Name), Reflection.PropertyInfo>? _properties;
 
     /// <summary>Retains the framework mentor whose DataContext is currently observed.</summary>
     private DependencyObject? _nonvisualMentor;
@@ -188,13 +173,7 @@ internal sealed partial class BindingValueObserver : IDisposable
         _segments = string.Equals(_pathDefinition.Path, path, StringComparison.Ordinal)
             ? _pathDefinition.GetBindingSteps()
             : BindingPathStep.Parse(path);
-        _owners = new object?[_segments.Length];
-        _pathProperties = new object?[_segments.Length];
-        _pathTypes = new Type?[_segments.Length];
-        _pathOwnerTypes = new Type?[_segments.Length];
-        _notificationSubscriptions = new IDisposable?[_segments.Length];
-        _dependencySubscriptions = new IDisposable?[_segments.Length];
-        _currencySubscriptions = new CurrencySubscription?[_segments.Length];
+        _slots = _segments.Length == 0 ? [] : new PathSlot[_segments.Length];
     }
 
     /// <summary>Gets the resolved source value.</summary>
@@ -598,7 +577,7 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <returns>Whether the read remains current.</returns>
     private bool TryReadPathStep(ref object? current, string name, int index, SourceRevision? relativeRevision, object? indexer)
     {
-        var previousNextOwner = index + 1 < _owners.Length ? _owners[index + 1] : null;
+        var previousNextOwner = index + 1 < _slots.Length ? _slots[index + 1].Owner : null;
         if (!TryResolveSegment(current!, name, index, relativeRevision, indexer, out var property))
         {
             return false;
@@ -607,7 +586,7 @@ internal sealed partial class BindingValueObserver : IDisposable
         ArgumentNullException.ThrowIfNull(property);
         _owner = current;
         _leaf = property;
-        _valueType = _pathTypes[index] ?? typeof(object);
+        _valueType = _slots[index].PropertyType ?? typeof(object);
         if (!PrepareLeafValueType(index, relativeRevision))
         {
             return false;
@@ -714,14 +693,14 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <returns>Whether the property is available and the source request remains current.</returns>
     private bool TryResolveSegment(object current, string name, int index, SourceRevision? relativeRevision, object? indexer, out object? property)
     {
-        property = _pathProperties[index];
-        if (ReferenceEquals(_owners[index], current))
+        property = _slots[index].Property;
+        if (ReferenceEquals(_slots[index].Owner, current))
         {
             return AcceptCachedAccessor(property, current, index, relativeRevision);
         }
 
-        var previousType = _pathOwnerTypes[index];
-        var previousPropertyType = _pathTypes[index];
+        var previousType = _slots[index].OwnerType;
+        var previousPropertyType = _slots[index].PropertyType;
         ClearSubscriptions(index, relativeRevision, preserveCurrency: true, preserveMetadata: true);
         if (!IsCurrentRelativeSource(relativeRevision))
         {
@@ -743,10 +722,10 @@ internal sealed partial class BindingValueObserver : IDisposable
         }
 
         property = resolved;
-        _pathProperties[index] = property;
-        _pathTypes[index] = propertyType;
-        _pathOwnerTypes[index] = current.GetType();
-        _owners[index] = current;
+        _slots[index].Property = property;
+        _slots[index].PropertyType = propertyType;
+        _slots[index].OwnerType = current.GetType();
+        _slots[index].Owner = current;
         Observe(current, property, index, relativeRevision);
         ThrowIfRetiredDuringInitialRegistration();
         return IsCurrentRelativeSource(relativeRevision) && CheckWritableLeaf(property, current, index, relativeRevision);
@@ -816,22 +795,22 @@ internal sealed partial class BindingValueObserver : IDisposable
                 return;
             }
 
-            var notification = _notificationSubscriptions[index];
-            var dependency = _dependencySubscriptions[index];
-            var currency = preserveCurrency && index == start ? null : _currencySubscriptions[index];
+            var notification = _slots[index].Notification;
+            var dependency = _slots[index].Dependency;
+            var currency = preserveCurrency && index == start ? null : _slots[index].Currency;
             if (currency is not null)
             {
-                _currencySubscriptions[index] = null;
+                _slots[index].Currency = null;
             }
 
-            _notificationSubscriptions[index] = null;
-            _dependencySubscriptions[index] = null;
-            _owners[index] = null;
+            _slots[index].Notification = null;
+            _slots[index].Dependency = null;
+            _slots[index].Owner = null;
             if (!preserveMetadata)
             {
-                _pathProperties[index] = null;
-                _pathTypes[index] = null;
-                _pathOwnerTypes[index] = null;
+                _slots[index].Property = null;
+                _slots[index].PropertyType = null;
+                _slots[index].OwnerType = null;
             }
 
             ReleaseSubscription(notification, ref failure);

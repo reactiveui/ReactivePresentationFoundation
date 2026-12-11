@@ -215,10 +215,11 @@ internal sealed class FlowPaginationRun
         Columns = FlowColumnLayout.Resolve(_document, width);
     }
 
-    /// <summary>Creates the editor with the copy of the document and starts to lay it out in the width of one column with the figure places found so far.</summary>
+    /// <summary>Creates the editor with the copy of the document unless an earlier pass made it, and lays it out in the width of one column with the figure places found so far.</summary>
     private void BeginLayout()
     {
-        _host = FlowDocumentPaginator.CreateDocumentHost(_document);
+        // A layout that repeats for figures lays out the copy again with other hints; the copy is not made again.
+        _host ??= FlowDocumentPaginator.CreateDocumentHost(_document);
         _host.PageContext = GetPageContext();
         _layout = _host.BeginIncrementalLayout(Columns.ColumnWidth, _baseline?.Host);
         _reusedBlocks = _layout.ReusedBlocks;
@@ -310,6 +311,12 @@ internal sealed class FlowPaginationRun
     /// <param name="settled">Whether the hints are the final ones, so that the layout is not checked again.</param>
     private void Restart(FlowFigureHints? target, bool settled)
     {
+        // A copy whose user interface stand-ins were measured keeps that measurement, so the next pass starts with a fresh copy.
+        if (!SharesLayout)
+        {
+            _host = null;
+        }
+
         _earlierHints = Hints;
         _baseline = null;
         _reusedBlocks = 0;

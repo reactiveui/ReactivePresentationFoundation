@@ -1,6 +1,6 @@
 # Performance measurements of the recent batches
 
-Timing and allocation of the workloads that the batches `bind3` (MultiBinding status and sentinels, FindAncestor through the inheritance context), `text5` (collapse of lines that keep state), `colorfmt` (packed colour-converted formats), `richtext2` (HTML tables and lists) and `winframe2` (theme mode key filter) added under `benchmarks/`, the audit `perfaudit` of five later workloads (glyph runs of text lines, MultiBinding children, flow figure columns, fixed page structure, package signatures), and the changes that the measurements led to.
+Timing and allocation of the workloads that the batches `bind3` (MultiBinding status and sentinels, FindAncestor through the inheritance context), `text5` (collapse of lines that keep state), `colorfmt` (packed colour-converted formats), `richtext2` (HTML tables and lists) and `winframe2` (theme mode key filter) added under `benchmarks/`, the audit `perfaudit` of five later workloads (glyph runs of text lines, MultiBinding children, flow figure columns, fixed page structure, package signatures), and the changes that the measurements led to; `perf3` measures the three hot spots that `perfaudit` left open.
 
 ## Method and limits
 
@@ -305,6 +305,82 @@ Release, `net11.0`, analyzers on, no suppressions; `RPF.PresentationCore` and `R
 
 One machine, a shared virtual machine held exclusively for timing, one launch per case and pass. Not run: Windows and macOS, a comparison with real WPF, dotMemory (so no retained heap: the per-`Glyphs` font copy of the fixed documents is shown only by allocation and by the out-of-memory of a large early version), `net11.0` GC and CPU traces (the tools read `net10.0`), a Native AOT build. The traces include setup and warmup; the fixed-document traces are dominated by the first font load, so ticks between builds are not compared. The 6 to 19 percent slower fixed page read, the first-call cost at 10 characters and the 3.5 to 4.8 times slower figure re-pagination are measured and not fixed. The cold parse of the typography tables (`OpenTypeLayoutTypography.Read`, once for each font data) was not measured separately.
 
+## perf3: the three hot spots that perfaudit left open
+
+The baseline is the unchanged parent commit, a copy of the tree with only the benchmark files added (`GlyphTypefaceFileBenchmarks`, `MultiBindingAttachBenchmarks.AttachAndClearWithPath`). Method as above: exclusive hold, cores 2 and 3, `nice -n -20`, workstation non-concurrent GC, 5 warmup and 15 measured iterations, in-process, one launch; net11.0 base then change, net11.0 change then base, net10.0 base then change. Mean ± the 99.9 percent error; "faster" only where the intervals do not overlap in a pass, otherwise "inconclusive". Allocation per operation is the `MemoryDiagnoser` column; the attribution is from EventPipe `GcVerbose` traces (net10.0, 3 warmup and 10 measured iterations, baseline and change in the same session). No CPU profile was taken for these changes.
+
+### 1. Font data shared by file (`GlyphTypefaceFileBenchmarks`, new)
+
+Change: `OpenTypeFontDataCache` (internal; 16 files and 64 MiB of font bytes, least recently used first) keeps the parsed `OpenTypeFontData` for a font file, keyed by path and face index and valid only for the write time and length that the file had when it was read. `GlyphTypeface.Initialize` of a file URI takes the shared data, so the file is read and parsed once and not for every `Glyphs` element. A file that is replaced, deleted or changed in size is read again; a file written less than two seconds ago is neither served nor kept (a first version without this rule failed six `GlyphTypeface*SnapshotTests`, which replace a font file of the same size within one timestamp granule); data larger than the byte bound is not kept; a typeface keeps its data after eviction. Reads of a seekable stream now allocate one array of the exact size instead of growing a `MemoryStream`. Fonts from packages, resources and web addresses are unchanged (see the open list).
+
+`CreateTypeface` is a `new GlyphTypeface(uri).GlyphCount` after one warm load; `GlyphsToGlyphRun` is a new `Glyphs` element with `FontUri`, a 16-character text and `ToGlyphRun()`. Mean ± error, allocation:
+
+| Pass | `CreateTypeface` baseline | `CreateTypeface` change | `GlyphsToGlyphRun` baseline | `GlyphsToGlyphRun` change |
+| --- | --- | --- | --- | --- |
+| net11.0 base, change | 951.2 ± 15.4 µs, 2.75 MB | 2.642 ± 0.083 µs, 352 B | 1,782.7 ± 147.3 µs, 2.77 MB | 12.638 ± 0.402 µs, 9,864 B |
+| net11.0 change, base | 962.3 ± 8.5 µs, 2.75 MB | 2.644 ± 0.099 µs, 352 B | 1,805.8 ± 166.9 µs, 2.76 MB | 12.670 ± 0.433 µs, 9,864 B |
+| net10.0 base, change | 875.5 ± 33.7 µs, 2.75 MB | 2.690 ± 0.047 µs, 368 B | 1,798.5 ± 147.9 µs, 2.77 MB | 12.689 ± 0.241 µs, 10,024 B |
+
+The typeface of a file that was loaded before is 360 times faster and allocates about 8,000 times less; the glyph run of a `Glyphs` element is about 140 times faster with about 290 times less allocation. The baseline holds a copy of the file for every typeface that stays alive (748 Gen2 collections per 1,000 operations in the table above).
+
+`FixedPageStructureBenchmarks.ReadAllPagesThroughCommand` (the timed operation reads text of pages whose glyph runs exist already) does not load fonts, so its allocation is identical in both builds (4,957,152, 24,593,968 and 98,152,432 B for 10, 50 and 200 pages on net11.0). Its time at 200 pages is 61.4 ± 1.2 against 74.4 ± 1.2 ms and 64.2 ± 1.8 against 77.3 ± 6.1 ms (net11.0, both orders; faster, non-overlapping) and 71.0 ± 6.8 against 74.1 ± 1.4 ms (net10.0, inconclusive); at 50 pages net10.0 is 16.7 ± 0.6 against 18.0 ± 0.5 ms (faster) and net11.0 is inconclusive in both orders; at 10 pages every pass is inconclusive (errors of 5 to 7 ms). The cause of the 200-page difference was not established; it is not a font read in the timed operation, so it is reported as measured and not attributed.
+
+Allocation trace (`ReadAllPagesThroughCommand`, 50 pages, whole process including the setup that builds and lays out the pages): baseline 10,110 allocation ticks, 3.29 GB sampled; `OpenTypeFontSource.CopyBoundedBytes` 5,000 ticks and 2.09 GB (63.5 percent), `ReadBoundedBytes` 1,000 ticks and 0.76 GB (23.1 percent), `Byte[]` 2.85 GB (86.7 percent of the bytes). Change: 3,743 ticks, 0.40 GB; neither frame and no `Byte[]` among the frames and types that carry more than 10 MB, the largest are the dependency property stores (`AcceptEffectiveEntry` 37.5 MB, `SetAdmittedValueCore` 27.9 MB, `Freezable..ctor` 27.8 MB). The sampled total fell by 88 percent for the same workload; the tick counts differ because the faster setup lets the harness run more iterations, so the shares and the per-operation tables are what to compare.
+
+Tests (Media): `GlyphTypefaceSharedFontDataTests` (10: a repeated file allocates under 64 KiB for a 1 MB font; a replaced file of the same or another length and a file written just now are read again; a deleted file is not served; an evicted face stays usable; the byte budget and the entry bound apply; eight threads share one copy; an entry follows its stamp) and `OpenTypeFontSourceReadTests` (7: exact-size allocation, remaining bytes only, refusal of a stream over the budget, an understated and an overstated length, a stream that cannot seek). With the cache hit switched off `ARepeatedFontFileIsNotCopiedAgain` failed at 1,134,583 B per typeface against the bound of 65,536 B; the other tests guard behavior and pass without the cache by design. The new tests are not shown failing against the baseline source.
+
+### 2. Flow figure columns: one clone for all figure passes (`FlowFigureColumnBenchmarks`)
+
+Change: `FlowPaginationRun.BeginLayout` creates the clone of the `FlowDocument` and its host once (`_host ??=`) and `Restart` lays out the same clone again; it creates a new one only when the clone holds embedded UI stand-ins. The earlier attempt with `_host ??=` broke nine `FlowSplitTests` because `RichTextBox.BuildLayout` returns `_cachedLayout` first (its key leaves out the page context and the figure hints), so a second pass read the layout of the first. `CompleteIncrementalLayout` and `InvalidateRichLayout` now drop that cache (`DiscardCachedLayout`). Not done: laying out again only from the first block that a moved figure touches (see the open list).
+
+`EditAndPaginate`, mean ± error and allocation:
+
+| Paragraphs | Pass | Baseline | Change |
+| --- | --- | --- | --- |
+| 100 | net11.0 base, change | 225.3 ± 15.9 ms, 84.66 MB | 149.6 ± 3.5 ms, 50.37 MB |
+| 100 | net11.0 change, base | 240.2 ± 13.0 ms, 84.66 MB | 158.1 ± 4.3 ms, 50.37 MB |
+| 100 | net10.0 base, change | 236.0 ± 4.6 ms, 84.75 MB | 153.6 ± 3.8 ms, 50.39 MB |
+| 500 | net11.0 base, change | 1,206.8 ± 26.2 ms, 418.73 MB | 662.9 ± 11.2 ms, 252.96 MB |
+| 500 | net11.0 change, base | 1,248.2 ± 36.3 ms, 418.73 MB | 711.4 ± 15.9 ms, 252.96 MB |
+| 500 | net10.0 base, change | 1,259.8 ± 24.7 ms, 419.19 MB | 709.2 ± 33.1 ms, 253.07 MB |
+
+Faster in every pass (non-overlapping): 34 to 35 percent less time and 40 percent less allocation at 100 paragraphs, 43 to 45 percent less time and 40 percent less allocation at 500. This is still 2.4 times (100 paragraphs, against 62 ms before the figure columns) and 2.6 times (500, against 257 ms) the time of the build before the figure columns: each of up to three passes still shapes and lays out the whole document. `BuildEveryPage` is the same within the errors (100 paragraphs 2.666 ± 0.080 against 2.693 ± 0.102 ms, 500 paragraphs 72.1 ± 3.5 against 69.6 ± 1.8 ms on net11.0, base then change).
+
+Allocation trace (`EditAndPaginate`, 100 paragraphs, net10.0): the frames of cloning the document (`TextSymbolSnapshot.AppendContent`, `TextElement.RefreshInheritedProperty`, `FrameworkContentElement.BeginInheritedValueUpdate`, `TrackContentProperty`, `TextElement.RefreshDocumentPresentation`) are 650 MB of the 2.94 GB sampled in the baseline (22.1 percent) and 368 MB of 2.65 GB in the change (13.9 percent); `AppendContent` alone is 342 MB (11.6 percent) against 237 MB (9.0 percent), because the clone is still taken once. What remains is the layout itself: `TextServices.ShapeFormatted` 494 MB (18.7 percent), `RichLayoutBuilder.AppendTextGlyphs` 400 MB (15.1 percent), `AppendSegmentRange` 290 MB (10.9 percent) and `FlowBlockLayoutBuilder.AppendLines` 257 MB (9.7 percent), all shaped again by each pass.
+
+Tests (Presentation): `FlowFigurePassTests.FigurePassesShareOneCopyOfTheDocument` (a two-column document of 24 paragraphs whose figures are wider than a column: more than one page, more than one layout pass, and exactly one document host created; the host count is an internal `[ThreadStatic]` counter in `FlowDocumentPaginator`). All 13 `FlowSplitTests` (nine failed with the first attempt), and the figure, incremental pagination, page geometry, slice, delay and span classes, pass. The new test was not run against the baseline source, where each pass creates a host.
+
+### 3. MultiBinding children: one slot array (`MultiBindingAttachBenchmarks`)
+
+Change: `BindingValueObserver` held seven arrays for the path segments (owner, property, property type, owner type, notification, dependency and currency subscriptions) and a dictionary of property infos for every child. It now holds one array of a `PathSlot` struct (a shared empty array for a binding without a path) and creates the dictionary on first use. Behavior is unchanged. `AttachAndClearWithPath` (children that read `Length` of their source) was added to the benchmark, because the children without a path no longer pay for the path arrays.
+
+| Case | Baseline | Change |
+| --- | --- | --- |
+| 2 children, net11.0 base, change | 3.874 ± 0.155 µs, 4.48 KB | 3.851 ± 0.095 µs, 3.95 KB |
+| 8 children, net11.0 base, change | 8.205 ± 0.137 µs, 14.87 KB | 7.891 ± 0.084 µs, 12.74 KB |
+| 8 children, net11.0 change, base | 8.411 ± 0.148 µs | 8.265 ± 0.360 µs |
+| 8 children, net10.0 base, change | 8.709 ± 0.161 µs, 15.31 KB | 8.539 ± 0.399 µs, 13.19 KB |
+| 32 children, net11.0 base, change | 26.545 ± 0.697 µs, 60.04 KB | 24.210 ± 0.543 µs, 51.54 KB |
+| 32 children, net11.0 change, base | 27.147 ± 1.113 µs | 24.505 ± 0.808 µs |
+| 32 children, net10.0 base, change | 28.123 ± 0.725 µs, 61.61 KB | 27.028 ± 1.092 µs, 53.11 KB |
+| 8 children with a path, net11.0 base, change | 10.633 ± 0.497 µs, 16.49 KB | 10.242 ± 0.450 µs, 14.99 KB |
+| 8 children with a path, net11.0 change, base | 10.708 ± 0.342 µs | 10.070 ± 0.143 µs |
+| 32 children with a path, net11.0 base, change | 33.949 ± 0.296 µs, 66.54 KB | 33.438 ± 1.132 µs, 60.54 KB |
+
+Allocation falls by 12 to 14 percent without a path (272 B for each child) and by 9 percent with one (about 190 B for each child) in every pass. Time: 32 children without a path is 9 to 10 percent faster on net11.0 in both orders (net10.0 inconclusive); 8 children is faster in the first net11.0 order only (3.8 percent) and inconclusive otherwise; 2 children and every case with a path except 8 children in the second net11.0 order (6 percent faster) are inconclusive. The attach is still 8 to 10 percent slower than before the children became `BindingExpression` instances (perfaudit), so the time of that change is not recovered, only part of its allocation.
+
+Allocation trace (8 children, both methods, net10.0): `BindingValueObserver` 62,630 ticks in the baseline and 55,321 in the change; `Object[]` 24,326 and 14,075 ticks; `Type[]` (9,797 ticks) and `IDisposable[]` (10,434 ticks) no longer appear; the `Dictionary<(Type, string), PropertyInfo>` 12,302 and 6,336 ticks (only the path method creates it); the new `PathSlot[]` 12,556 ticks. `BindingExpression` (75,825 and 75,312 ticks), `DependencyPropertyChangedEventHandler`, `MultiBindingChild`, `Action` and `EventHandler` are unchanged: the child graph is still a `BindingExpression`, a `BindingValueObserver`, a `MultiBindingChild` and its handlers.
+
+Test (Presentation): `MultiBindingTransferAllocationTests.AttachAndClearStaysBelowTheBound` (8 children without a path, warmed up, `GC.GetAllocatedBytesForCurrentThread`, bound 14,000 B for one attach and clear; the baseline allocates about 15,200 B and the change 13,050 B in the benchmark). The test passes with the change; it was not run against the baseline source (the bound is derived from the benchmark numbers above). The existing `MultiBindingChildExpressionType`, `MultiBindingChildParity`, `MultiBindingStatus`, `MultiBinding` and `BindingPathParameter` classes pass.
+
+### Test runs of perf3
+
+Release, `net11.0`, analyzers on, no suppressions; `RPF.PresentationCore` and `RPF.PresentationFramework` also build for `net10.0` with 0 errors. `RPF.Media.Tests`: 4,625 tests, 4,610 passed, 15 skipped, 0 failed. `RPF.Presentation.Tests`: 20,194 tests, 20,058 passed, 135 skipped, 1 failed (`StreamsAndSaveProbesDoNotTruncateUntilOpenFile`, a known failure that does not involve these changes).
+
+### Measurement limits of perf3
+
+One machine, a shared virtual machine held exclusively for timing, one launch per case and pass. The `net10.0` traces and the `FlowFigureColumn`, `FixedPageStructure` and `MultiBinding` timing passes of the first session used a `net10.0` text layout benchmark build from before the two-second rule of the font cache (no benchmark file is that young, so the code path is the same); the glyph group was measured again on rebuilt binaries (the table above). Not measured: CPU profiles of these changes, dotMemory (retained heap: the baseline's per-typeface copies are shown only by allocation and Gen2 counts), `net11.0` allocation traces (the tool reads `net10.0`), a font from an XPS or pack package, a font file that other processes replace while documents are open, and anything on Windows or macOS. A same-size replacement of a font file that keeps its write time and is older than two seconds (for example a copy that preserves times) is not detected; the cache stamp is the write time and the length.
+
 ## Open: allocations and costs that the measurements found and nothing has changed yet
 
 - `MultiBindingExpression` still allocates the child value array and a `ValuePublicationPhase` per transfer (280 B at 8 children); `ValuePublicationPhase` is 14 to 29 percent of the bytes of the multi-binding transfer and the theme switch.
@@ -312,10 +388,10 @@ One machine, a shared virtual machine held exclusively for timing, one launch pe
 - `Freezable.RaiseGraphChanged` allocates a list for each bitmap creation, and 134 KB of the 64 by 64 colour conversion were not attributed.
 - HTML load and copy publish inherited properties through every text element with a new `ValuePublicationPhase` and certificate each, about 1.3 MB per table row.
 - The 0-element theme switch allocates 217 KB and takes 670 to 740 µs: `ApplyNativeStyleSetter`, `PriorityBindingExpression.CreateChildExpressions`, `ResourceDictionary.GetEntriesSnapshot` and `ValuePublicationPhase` remain.
-- Flow figure columns: `EditAndPaginate` is 3.5 to 4.8 times slower than before the figure columns because each of up to three figure passes clones the `FlowDocument` and lays it out from the start (`FlowPaginationRun.BeginLayout`, `CreateDocumentHost`). Reusing the host broke nine figure position tests; a later change has to find the state of the clone that the second pass needs, or lay out again only from the first block that a moved figure touches. `FlowDocumentPaginator.CreateColumn` also allocates strings and the `StringInfo.ParseCombiningCharacters` array for each column.
-- Fixed documents: every `Glyphs` element copies the full font file (about 750 KB) and each `GlyphTypeface` keeps its copy, about 93 percent of the sampled bytes of a page read and the cause of the out-of-memory of a 500 page document; font data cached for each `Uri` (bounded, thread-safe, with a defined owner) is the first change to try. The 6 to 19 percent slower page read since the baseline is not explained.
+- Flow figure columns: `EditAndPaginate` is still about 2.4 to 2.6 times slower than before the figure columns (perf3 reuses the clone and its host for the figure passes and is 34 to 45 percent faster). Each of up to three passes still shapes and lays out the whole document; the next step is to lay out again only from the first block that a moved figure touches (`FlowPaginationRun.ContinueFrom` and the checkpoints, whose `IsSameKind` check refuses layouts that have hints; the hints affect only blocks from the first changed figure on). `FlowDocumentPaginator.CreateColumn` also allocates strings and the `StringInfo.ParseCombiningCharacters` array for each column.
+- Fixed documents: font files are now read once and shared (perf3). Fonts from an XPS or pack package are still copied for each typeface (`OpenTypeFontPackageCache` clones its bytes, and the cached streams are writable, so sharing parsed data by the identity of the cached array is not safe yet), as are `ReadPackageEmbeddingFlags`, resources and web fonts. The cause of the faster 200-page read in perf3 and the 6 to 19 percent slower read of perfaudit was not established.
 - Glyph runs: `GetIndexedGlyphRuns` still copies the text with `ToCharArray` and creates a `GlyphRun` for each run (about 78 percent of its bytes); the cmap lookup of the nominal check (`OpenTypeFontMetrics.MapDirectCharacter`, a binary search) still costs 12 to 15 ns for each non-ASCII character and for the first look-up of each ASCII character, and the first call on a 10-character line is 4 to 7 percent above the baseline.
-- MultiBinding children: a child is a `BindingExpression` of about 460 B with a `BindingValueObserver` (arrays, property dictionary), a `MultiBindingChild`, an `IDisposable[]` and handler delegates; attaching 8 or 32 children is 8 to 10 percent slower than with the former child type.
+- MultiBinding children: a child is still a `BindingExpression` of about 460 B with a `BindingValueObserver`, a `MultiBindingChild`, handler delegates and one `Action` (perf3 removed the per-path arrays and the eager dictionary: 12 to 14 percent less allocation per attach, 272 B for each child); packing the flags of `BindingExpression` and the per-child `Action` are the next candidates, and attaching 8 or 32 children is still 8 to 10 percent slower than with the former child type.
 - Package signatures: `Verify` enumerates the signature parts, the origin and the certificate part again in `GetSignatureParts`, `FindOrigin` and `FindPart` (about 25 percent of the 22,047 ticks sampled for 16 parts); a package index shared by the calls is the entry point.
 - Not measured: the baseline of FindAncestor through a brush (not applicable), dotMemory heap retention, `net11.0` traces, the cold parse of the typography tables, and anything on Windows or macOS.
 
