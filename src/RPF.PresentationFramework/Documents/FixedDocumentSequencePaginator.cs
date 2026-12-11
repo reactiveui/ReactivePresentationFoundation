@@ -48,7 +48,7 @@ internal sealed class FixedDocumentSequencePaginator(FixedDocumentSequence owner
             if (pageNumber < paginator.PageCount)
             {
                 var page = paginator.GetPage(pageNumber);
-                return new SequencePage(owner, paginator, page);
+                return new FixedDocumentSequenceDocumentPage(owner, paginator, page);
             }
 
             if (!paginator.IsPageCountValid)
@@ -99,7 +99,7 @@ internal sealed class FixedDocumentSequencePaginator(FixedDocumentSequence owner
     }
 
     /// <inheritdoc/>
-    public override ContentPosition GetPagePosition(DocumentPage page) => page is SequencePage sequencePage
+    public override ContentPosition GetPagePosition(DocumentPage page) => page is FixedDocumentSequenceDocumentPage sequencePage
         ? sequencePage.ContentPosition!
         : ContentPosition.Missing;
 
@@ -377,7 +377,7 @@ internal sealed class FixedDocumentSequencePaginator(FixedDocumentSequence owner
         var pageNumber = completed.PageNumber;
         if (!e.Cancelled && e.Error is null && !ReferenceEquals(e.DocumentPage, DocumentPage.Missing))
         {
-            page = new SequencePage(owner, completed.Paginator!, e.DocumentPage);
+            page = new FixedDocumentSequenceDocumentPage(owner, completed.Paginator!, e.DocumentPage);
             pageNumber = GetGlobalPageNumber(sender, e.PageNumber, out var total) ?? total;
         }
 
@@ -434,64 +434,5 @@ internal sealed class FixedDocumentSequencePaginator(FixedDocumentSequence owner
 
         /// <summary>Gets or sets whether cancellation was requested.</summary>
         internal bool Cancelled { get; set; }
-    }
-
-    /// <summary>Snapshots child page geometry without transferring ownership of the child page.</summary>
-    /// <param name="sequence">The sequence that created the page.</param>
-    /// <param name="paginator">The paginator that created the child page.</param>
-    /// <param name="page">The child page.</param>
-    private sealed class SequencePage(FixedDocumentSequence sequence, DynamicDocumentPaginator paginator, DocumentPage page)
-        : DocumentPage(FixedDocumentPaginator.GetRawVisual(page), page.Size, page.BleedBox, page.ContentBox), IServiceProvider
-    {
-        /// <inheritdoc/>
-        public override Visual Visual
-        {
-            get
-            {
-                if (!IsLaidOut)
-                {
-                    IsLaidOut = true;
-                    if (base.Visual is UIElement element)
-                    {
-                        element.Measure(Size);
-                        element.Arrange(new(Size));
-                    }
-                }
-
-                return base.Visual;
-            }
-        }
-
-        /// <summary>Gets a new sequence position for the child page's text position.</summary>
-        internal ContentPosition? ContentPosition => paginator.GetPagePosition(page) is FixedDocumentPaginationPosition position
-            ? new FixedDocumentSequencePaginationPosition(FindReference(), position)
-            : null;
-
-        /// <summary>Gets or sets whether the wrapper's first visual-access layout has occurred.</summary>
-        private bool IsLaidOut { get; set; }
-
-        /// <inheritdoc/>
-        object? IServiceProvider.GetService(Type serviceType)
-        {
-            ArgumentNullException.ThrowIfNull(serviceType);
-
-            // WPF's recognized internal ITextView service is not available yet.
-            return null;
-        }
-
-        /// <summary>Finds the currently loaded reference for the child paginator's document.</summary>
-        /// <returns>The reference, or null if the document is no longer source-loaded.</returns>
-        private DocumentReference? FindReference()
-        {
-            foreach (var candidate in sequence.References)
-            {
-                if (ReferenceEquals(candidate.CurrentlyLoadedDoc, paginator.Source))
-                {
-                    return candidate;
-                }
-            }
-
-            return null;
-        }
     }
 }

@@ -261,7 +261,7 @@ internal sealed class FixedDocumentPaginator(FixedDocument owner) : DynamicDocum
     /// <param name="pageNumber">The originating page index.</param>
     /// <param name="page">The fixed page.</param>
     /// <param name="size">The resolved physical size.</param>
-    private sealed class FixedDocumentPage(FixedDocument document, int pageNumber, FixedPage page, Size size) : DocumentPage(page, size, new Rect(size), new Rect(size))
+    private sealed class FixedDocumentPage(FixedDocument document, int pageNumber, FixedPage page, Size size) : DocumentPage(page, size, new Rect(size), new Rect(size)), IServiceProvider
     {
         /// <summary>Tracks whether the visual getter has forced layout.</summary>
         private bool _laidOut;
@@ -281,6 +281,13 @@ internal sealed class FixedDocumentPaginator(FixedDocument owner) : DynamicDocum
 
         /// <summary>Gets a fresh opaque page boundary in the originating document.</summary>
         internal ContentPosition Position => new FixedDocumentPaginationPosition(document, pageNumber);
+
+        /// <inheritdoc/>
+        object? IServiceProvider.GetService(Type serviceType)
+        {
+            ArgumentNullException.ThrowIfNull(serviceType);
+            return serviceType == typeof(ITextView) ? document.FixedContainer.GetTextView(pageNumber) : null;
+        }
 
         /// <summary>Forces layout on the first visual access.</summary>
         private void EnsureLayout()

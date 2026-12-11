@@ -22,6 +22,9 @@ public sealed class FixedTextOmTests
     /// <summary>The namespace of the internal text object model types.</summary>
     private const string DocumentsNamespace = "System.Windows.Documents.";
 
+    /// <summary>A PNG file of one pixel, in base 64.</summary>
+    private const string OnePixelPng = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
+
     /// <summary>The name of the interface of the positions.</summary>
     private const string PointerInterface = "ITextPointer";
 
@@ -85,6 +88,15 @@ public sealed class FixedTextOmTests
     /// <summary>The name of the property that gives the first position of a container.</summary>
     private const string StartProperty = "Start";
 
+    /// <summary>The name of the property that gives the last position of a container or a range.</summary>
+    private const string EndProperty = "End";
+
+    /// <summary>The name of the property that gives the offset of a fixed position.</summary>
+    private const string OffsetProperty = "Offset";
+
+    /// <summary>The name of the method that copies the text of the run next to a position.</summary>
+    private const string GetTextInRunMethod = "GetTextInRun";
+
     /// <summary>The name of the method that gives the text view of a page.</summary>
     private const string GetTextViewMethod = "GetTextView";
 
@@ -142,11 +154,17 @@ public sealed class FixedTextOmTests
     /// <summary>The number of layout passes that settle the viewer.</summary>
     private const int LayoutPasses = 4;
 
-    /// <summary>The offset of the first character of the second line of the two line test page.</summary>
-    private const int SecondLineText = 9;
+    /// <summary>The offset of the first character of the second line of the two line test page: the three starts, and the first line with the space that ends it.</summary>
+    private const int SecondLineText = 7;
 
     /// <summary>The offset behind the last character of the second line of the two line test page.</summary>
-    private const int SecondLineEnd = 12;
+    private const int SecondLineEnd = 10;
+
+    /// <summary>The number of characters of the first line of the two line test page, with the space that ends it.</summary>
+    private const int FirstLineLength = 4;
+
+    /// <summary>The number of characters of the two lines of the test page when they are one run.</summary>
+    private const int JoinedTextLength = 7;
 
     /// <summary>The number of characters of a test label.</summary>
     private const int LabelLength = 3;
@@ -206,7 +224,7 @@ public sealed class FixedTextOmTests
     {
         var container = Container(Host([Label("AAA", FirstTop)]));
         var start = Prop(container, ContainerInterface, StartProperty)!;
-        var end = Prop(container, ContainerInterface, "End")!;
+        var end = Prop(container, ContainerInterface, EndProperty)!;
         var inside = Invoke(start, PointerInterface, CreatePointerMethod, SymbolsBeforeText + 1, LogicalDirection.Forward)!;
 
         await Assert.That((int)Invoke(start, PointerInterface, OffsetMethod, end)!).IsEqualTo(OneParagraphSymbols);
@@ -266,8 +284,8 @@ public sealed class FixedTextOmTests
         object?[] arguments = [LogicalDirection.Forward, buffer, 0, buffer.Length];
 
         await Assert.That((int)Invoke(inside, PointerInterface, TextRunLengthMethod, LogicalDirection.Forward)!).IsEqualTo(LabelLength - 1);
-        await Assert.That((string)Invoke(inside, PointerInterface, "GetTextInRun", LogicalDirection.Forward)!).IsEqualTo("BC");
-        await Assert.That((int)InvokeRaw(inside, PointerInterface, "GetTextInRun", arguments)!).IsEqualTo(TwoCharacters);
+        await Assert.That((string)Invoke(inside, PointerInterface, GetTextInRunMethod, LogicalDirection.Forward)!).IsEqualTo("BC");
+        await Assert.That((int)InvokeRaw(inside, PointerInterface, GetTextInRunMethod, arguments)!).IsEqualTo(TwoCharacters);
         await Assert.That(new string(buffer)).IsEqualTo("BC");
         await Assert.That((int)Invoke(inside, PointerInterface, TextRunLengthMethod, LogicalDirection.Backward)!).IsEqualTo(1);
     }
@@ -283,7 +301,7 @@ public sealed class FixedTextOmTests
         var second = Invoke(start, PointerInterface, CreatePointerMethod, SymbolsBeforeText + TwoCharacters, LogicalDirection.Forward)!;
         var frozen = Invoke(first, PointerInterface, "GetFrozenPointer", LogicalDirection.Forward)!;
 
-        await Assert.That(ThrownBy(start, "CreatePointer", OneParagraphSymbols + 1, LogicalDirection.Forward)).IsEqualTo(typeof(ArgumentException));
+        await Assert.That(ThrownBy(start, CreatePointerMethod, OneParagraphSymbols + 1, LogicalDirection.Forward)).IsEqualTo(typeof(ArgumentException));
         await Assert.That(ThrownBy(Invoke(start, PointerInterface, CreatePointerMethod)!, "MoveByOffset", -1)).IsEqualTo(typeof(ArgumentException));
         await Assert.That(ThrownBy(frozen, MoveNextMethod, LogicalDirection.Forward)).IsEqualTo(typeof(InvalidOperationException));
         await Assert.That((bool)Prop(frozen, PointerInterface, "IsFrozen")!).IsTrue();
@@ -350,6 +368,37 @@ public sealed class FixedTextOmTests
         await Assert.That((int)Prop(container, ContainerInterface, SymbolCountProperty)!).IsEqualTo(SymbolsBeforeText + 1 + SymbolsBeforeText);
     }
 
+    /// <summary>The picture next to an embedded image has the size of the rectangle of the image on the page and not the size of the bitmap.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task TheObjectNextToAnImageHasTheSizeOfItsRectangle()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"fixed-text-om-{Guid.NewGuid():N}.png");
+        await File.WriteAllBytesAsync(path, Convert.FromBase64String(OnePixelPng));
+        var decoderField = typeof(ImageServices).GetField("_decoder", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var previousDecoder = decoderField.GetValue(null);
+        decoderField.SetValue(null, new OnePixelDecoder());
+        try
+        {
+            var image = new Image { Width = ImageSize, Height = ImageSize, Source = new BitmapImage(new Uri(path)) };
+            FixedPage.SetLeft(image, Left);
+            FixedPage.SetTop(image, ImageTop);
+            var container = Container(Host([image]));
+            var pointer = Invoke(Prop(container, ContainerInterface, StartProperty)!, PointerInterface, CreatePointerMethod, SymbolsBeforeText, LogicalDirection.Forward)!;
+
+            await Assert.That(Invoke(pointer, PointerInterface, ContextMethod, LogicalDirection.Forward)!.ToString()).IsEqualTo("EmbeddedElement");
+            var picture = (Image)Invoke(pointer, PointerInterface, AdjacentMethod, LogicalDirection.Forward)!;
+
+            await Assert.That(picture.Width).IsEqualTo(ImageSize);
+            await Assert.That(picture.Height).IsEqualTo(ImageSize);
+        }
+        finally
+        {
+            decoderField.SetValue(null, previousDecoder);
+            File.Delete(path);
+        }
+    }
+
     /// <summary>A walk across pages reads the pages that were not read, in their place, and counts the symbols of all of them.</summary>
     /// <returns>The assertions.</returns>
     [Test]
@@ -400,7 +449,7 @@ public sealed class FixedTextOmTests
         var next = Invoke(view, ViewInterface, "GetNextCaretUnitPosition", inside, LogicalDirection.Forward)!;
         var range = Invoke(view, ViewInterface, "GetLineRange", inside)!;
         var rangeStart = range.GetType().GetProperty("Start", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)!.GetValue(range)!;
-        var rangeEnd = range.GetType().GetProperty("End", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)!.GetValue(range)!;
+        var rangeEnd = range.GetType().GetProperty(EndProperty, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)!.GetValue(range)!;
 
         await Assert.That((bool)Invoke(view, ViewInterface, "IsAtCaretUnitBoundary", inside)!).IsTrue();
         await Assert.That((int)Invoke(inside, PointerInterface, OffsetMethod, next)!).IsEqualTo(1);
@@ -459,11 +508,11 @@ public sealed class FixedTextOmTests
 
         var flow = Call(builder, "CreateFlowPosition", fixedPosition)!;
         object?[] arguments = [flow, LogicalDirection.Forward, null];
-        var found = (bool)FindMethod(FrameworkType("FixedTextBuilder"), "GetFixedPosition", arguments.Length, BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public)
+        var found = (bool)FindMethod(FrameworkType("FixedTextBuilder"), "GetFixedPosition", arguments, BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public)
             .Invoke(null, arguments)!;
 
         await Assert.That(found).IsTrue();
-        await Assert.That(Get(arguments[FixedPositionIndex]!, "Offset")).IsEqualTo(TwoCharacters);
+        await Assert.That(Get(arguments[FixedPositionIndex]!, OffsetProperty)).IsEqualTo(TwoCharacters);
         await Assert.That(Get(arguments[FixedPositionIndex]!, "Node")).IsEqualTo(node);
     }
 
@@ -475,12 +524,86 @@ public sealed class FixedTextOmTests
         var container = Container(HostPages([Label("AAA", FirstTop)], [Label("BBB", FirstTop)]));
         var view = Prop(container, ContainerInterface, "TextView")!;
         var start = Prop(container, ContainerInterface, StartProperty)!;
-        var end = Prop(container, ContainerInterface, "End")!;
+        var end = Prop(container, ContainerInterface, EndProperty)!;
 
         await Assert.That(((IList)Prop(view, ViewInterface, "TextSegments")!).Count).IsEqualTo(PageCount);
         await Assert.That((bool)Invoke(view, ViewInterface, ContainsMethod, start)!).IsTrue();
         await Assert.That((bool)Invoke(view, ViewInterface, ContainsMethod, end)!).IsTrue();
         await Assert.That(ThrownBy(view, PointToPositionMethod, new Point(1, 1), true, ViewInterface)).IsEqualTo(typeof(NotSupportedException));
+    }
+
+    /// <summary>Consecutive text runs that have the same rich text properties are one run of the flow order, which holds the text of both lines.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task RunsWithTheSamePropertiesAreOneRun()
+    {
+        var container = Container(Host([Label("AAA", FirstTop), Label("BBB", FirstTop + LinePitch)]));
+
+        await Assert.That(Walk(container)).IsEqualTo("ElementStart,ElementStart,ElementStart,Text:7,ElementEnd,ElementEnd,ElementEnd,None");
+        await Assert.That((int)Prop(container, ContainerInterface, SymbolCountProperty)!).IsEqualTo(SymbolsBeforeText + JoinedTextLength + SymbolsBeforeText);
+    }
+
+    /// <summary>Runs whose foreground differs are runs of their own.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task RunsWithDifferentPropertiesStayApart()
+    {
+        var second = Label("BBB", FirstTop + LinePitch);
+        second.Fill = Brushes.Red;
+        var container = Container(Host([Label("AAA", FirstTop), second]));
+
+        await Assert.That(Walk(container)).IsEqualTo("ElementStart,ElementStart,ElementStart,Text:4,ElementEnd,ElementStart,Text:3,ElementEnd,ElementEnd,ElementEnd,None");
+    }
+
+    /// <summary>A position in a joined run maps to the text run that holds the character, with the offset in that run, and back.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task PositionsInAJoinedRunMapToTheirOwnTextRun()
+    {
+        var container = Container(Host([Label("AAA", FirstTop), Label("BBB", FirstTop + LinePitch)]));
+        var start = Prop(container, ContainerInterface, StartProperty)!;
+        var inFirst = Invoke(start, PointerInterface, CreatePointerMethod, SymbolsBeforeText + TwoCharacters, LogicalDirection.Forward)!;
+        var inSecond = Invoke(start, PointerInterface, CreatePointerMethod, SymbolsBeforeText + FirstLineLength + 1, LogicalDirection.Forward)!;
+        var mapFirst = TextPositionOf(inFirst);
+        var mapSecond = TextPositionOf(inSecond);
+        var positionType = FrameworkType("FixedTextPosition");
+        var secondRun = Activator.CreateInstance(positionType, 0, 1, 1)!;
+        var back = Call(container, CreatePointerMethod, secondRun, LogicalDirection.Forward)!;
+
+        await Assert.That(Get(mapFirst!, nameof(Run))).IsEqualTo(0);
+        await Assert.That(Get(mapFirst!, OffsetProperty)).IsEqualTo(TwoCharacters);
+        await Assert.That(Get(mapSecond!, nameof(Run))).IsEqualTo(1);
+        await Assert.That(Get(mapSecond!, OffsetProperty)).IsEqualTo(1);
+        await Assert.That((int)Invoke(start, PointerInterface, OffsetMethod, back)!).IsEqualTo(SymbolsBeforeText + FirstLineLength + 1);
+    }
+
+    /// <summary>A static position of a fixed container reads the frozen position that it holds and makes further static positions from it.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task AStaticPositionAnswersWhatItsPositionAnswers()
+    {
+        var container = Container(Host([Label("AAA", FirstTop)]));
+        var staticStart = Invoke(container, ContainerInterface, "CreateStaticPointerAtOffset", SymbolsBeforeText)!;
+        var next = StaticCall(staticStart, "GetNextContextPosition", LogicalDirection.Forward)!;
+        var buffer = new char[LabelLength];
+        object?[] arguments = [LogicalDirection.Forward, buffer, 0, buffer.Length];
+        var inside = StaticCall(staticStart, CreatePointerMethod, 1)!;
+        var moving = StaticCall(staticStart, "CreateDynamicTextPointer", LogicalDirection.Forward)!;
+        var fromPointer = Invoke(moving, PointerInterface, "CreateStaticPointer")!;
+
+        await Assert.That((bool)Get(staticStart, "IsNull")!).IsFalse();
+        await Assert.That((bool)Get(Activator.CreateInstance(staticStart.GetType())!, "IsNull")!).IsTrue();
+        await Assert.That(StaticCall(staticStart, ContextMethod, LogicalDirection.Forward)!.ToString()).IsEqualTo("Text");
+        await Assert.That(StaticCall(next, ContextMethod, LogicalDirection.Forward)!.ToString()).IsEqualTo("ElementEnd");
+        await Assert.That((int)StaticCall(staticStart, GetTextInRunMethod, arguments)!).IsEqualTo(LabelLength);
+        await Assert.That(new string(buffer)).IsEqualTo("AAA");
+        await Assert.That((int)StaticCall(staticStart, "GetOffsetToPosition", inside)!).IsEqualTo(1);
+        await Assert.That((int)StaticCall(staticStart, CompareToMethod, inside)!).IsLessThan(0);
+        await Assert.That((int)StaticCall(inside, CompareToMethod, staticStart)!).IsGreaterThan(0);
+        await Assert.That((int)StaticCall(staticStart, CompareToMethod, moving)!).IsEqualTo(0);
+        await Assert.That((bool)Prop(moving, PointerInterface, "IsFrozen")!).IsFalse();
+        await Assert.That((int)StaticCall(staticStart, CompareToMethod, fromPointer)!).IsEqualTo(0);
+        await Assert.That((int)Invoke(moving, PointerInterface, CompareToMethod, fromPointer)!).IsEqualTo(0);
     }
 
     /// <summary>Describes the flow nodes of a container as their kinds.</summary>
@@ -544,25 +667,49 @@ public sealed class FixedTextOmTests
     /// <param name="arguments">The arguments; they receive the values of the output arguments.</param>
     /// <returns>The result.</returns>
     private static object? InvokeRaw(object target, string type, string method, object?[] arguments) =>
-        FindMethod(FrameworkType(type), method, arguments.Length, BindingFlags.Instance | BindingFlags.Public).Invoke(target, arguments);
+        FindMethod(FrameworkType(type), method, arguments, BindingFlags.Instance | BindingFlags.Public).Invoke(target, arguments);
 
-    /// <summary>Finds the method of a type that has a name and a number of parameters.</summary>
+    /// <summary>Finds the method of a type that has a name and takes the given arguments; overloads that differ in the type of one parameter are told apart.</summary>
     /// <param name="type">The type.</param>
     /// <param name="name">The name of the method.</param>
-    /// <param name="parameterCount">The number of parameters.</param>
+    /// <param name="arguments">The arguments; a null argument fits any parameter.</param>
     /// <param name="flags">Which methods to look at.</param>
     /// <returns>The method.</returns>
-    private static MethodInfo FindMethod(Type type, string name, int parameterCount, BindingFlags flags)
+    private static MethodInfo FindMethod(Type type, string name, object?[] arguments, BindingFlags flags)
     {
         foreach (var method in type.GetMethods(flags))
         {
-            if (method.Name == name && method.GetParameters().Length == parameterCount)
+            if (method.Name == name && AcceptsArguments(method, arguments))
             {
                 return method;
             }
         }
 
         throw new MissingMethodException(type.FullName, name);
+    }
+
+    /// <summary>Tells whether a method takes arguments of the types of the given ones.</summary>
+    /// <param name="candidate">The method.</param>
+    /// <param name="arguments">The arguments.</param>
+    /// <returns>True when it does.</returns>
+    private static bool AcceptsArguments(MethodInfo candidate, object?[] arguments)
+    {
+        var parameters = candidate.GetParameters();
+        if (parameters.Length != arguments.Length)
+        {
+            return false;
+        }
+
+        for (var index = 0; index < parameters.Length; index++)
+        {
+            var type = parameters[index].ParameterType;
+            if (arguments[index] is { } value && !(type.IsByRef ? type.GetElementType()! : type).IsInstanceOfType(value))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>Gets a property of an internal interface of the text object model.</summary>
@@ -596,6 +743,20 @@ public sealed class FixedTextOmTests
             return exception.InnerException?.GetType();
         }
     }
+
+    /// <summary>Gets the page, run and offset that a position has in the text of a fixed document.</summary>
+    /// <param name="pointer">The position.</param>
+    /// <returns>The text position; null when the position is not in text.</returns>
+    private static object? TextPositionOf(object pointer) =>
+        FrameworkType("FixedTextContainer").GetMethod("GetTextPosition", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public)!.Invoke(null, [pointer, LogicalDirection.Forward]);
+
+    /// <summary>Calls a method of a static position, which is a value type with internal members.</summary>
+    /// <param name="target">The static position.</param>
+    /// <param name="method">The name of the method.</param>
+    /// <param name="arguments">The arguments.</param>
+    /// <returns>The result.</returns>
+    private static object? StaticCall(object target, string method, params object?[] arguments) =>
+        FindMethod(target.GetType(), method, arguments, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).Invoke(target, arguments);
 
     /// <summary>Gets the text container of a viewer.</summary>
     /// <param name="viewer">The viewer.</param>
@@ -678,6 +839,16 @@ public sealed class FixedTextOmTests
         }
 
         return viewer;
+    }
+
+    /// <summary>A decoder that gives a bitmap of one pixel for every image, so that an image of a page can be loaded without a rendering host.</summary>
+    private sealed class OnePixelDecoder : IImageDecoder
+    {
+        /// <summary>The bytes of the one row of the bitmap.</summary>
+        private const int Stride = 4;
+
+        /// <inheritdoc/>
+        public BitmapSource Decode(ReadOnlySpan<byte> encodedBytes) => BitmapSource.Create(1, 1, Dpi, Dpi, PixelFormats.Pbgra32, null, new byte[Stride], Stride);
     }
 }
 #endif

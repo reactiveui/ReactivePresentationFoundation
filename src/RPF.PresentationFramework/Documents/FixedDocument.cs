@@ -72,6 +72,11 @@ public partial class FixedDocument : FrameworkContentElement, IDocumentPaginator
             return Rubberband;
         }
 
+        if (serviceType == typeof(ITextContainer))
+        {
+            return FixedContainer;
+        }
+
         return serviceType == typeof(FixedTextContainer) ? FixedContainer : null;
     }
 

@@ -6,7 +6,7 @@ namespace System.Windows.Documents;
 
 /// <summary>
 /// A position in a text container, as <c>ITextPointer</c> of WPF. This is the part of that interface that a read-only fixed text container
-/// needs: the members for static pointers, for insertion positions, for local value enumeration and for character offsets are not ported.
+/// needs: the members for insertion positions, for local value enumeration and for character offsets are not ported.
 /// </summary>
 internal interface ITextPointer
 {
@@ -59,6 +59,19 @@ internal interface ITextPointer
     /// <param name="position">The other position.</param>
     /// <returns>A negative number, zero or a positive number as this position is before, at or after the other.</returns>
     int CompareTo(ITextPointer position);
+
+    /// <summary>Compares the position with a static position of the same container.</summary>
+    /// <param name="position">The static position.</param>
+    /// <returns>A negative number, zero or a positive number as this position is before, at or after the static position.</returns>
+    int CompareTo(StaticTextPointer position)
+    {
+        position.AssertGeneration();
+        return CompareTo((ITextPointer)position.Handle0!);
+    }
+
+    /// <summary>Creates a static position at the same place; it holds a frozen copy of this position.</summary>
+    /// <returns>The static position.</returns>
+    StaticTextPointer CreateStaticPointer() => new(TextContainer, GetFrozenPointer(LogicalDirection));
 
     /// <summary>Tells whether two positions are in the same element.</summary>
     /// <param name="position">The other position.</param>

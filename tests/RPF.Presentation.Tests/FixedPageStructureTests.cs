@@ -29,6 +29,9 @@ public sealed class FixedPageStructureTests
     /// <summary>The name of the method that gives the flow view of a page.</summary>
     private const string GetFlowMethod = "GetFlow";
 
+    /// <summary>The name of the property that gives the address of the hyperlink of a text run.</summary>
+    private const string NavigateUriProperty = "NavigateUri";
+
     /// <summary>The name of the method of the builder that loads a page.</summary>
     private const string LoadPageMethod = "LoadPage";
 
@@ -352,8 +355,52 @@ public sealed class FixedPageStructureTests
         return Call(structure, "GetNextLine", arguments);
     }
 
-    /// <summary>Appends the kinds of the nodes that the scope of a flow element has: its start, runs, children and end.</summary>
-    /// <param name="text">The description so far.</param>
+    /// <summary>Finds the end of the group of consecutive runs that join into one run node.</summary>
+    /// <param name="runs">The text runs of the page.</param>
+    /// <param name="index">The index of the first run of the group.</param>
+    /// <param name="limit">The index after the last run of the flow element.</param>
+    /// <returns>The index after the last run of the group.</returns>
+    private static int JoinedRunEnd(IList runs, int index, int limit)
+    {
+        var end = index + 1;
+        while (end < limit && JoinsRuns(runs[end - 1]!, runs[end]!))
+        {
+            end++;
+        }
+
+        return end;
+    }
+
+    /// <summary>Adds up the lengths of the texts of runs.</summary>
+    /// <param name="runs">The text runs of the page.</param>
+    /// <param name="start">The index of the first run.</param>
+    /// <param name="end">The index after the last run.</param>
+    /// <returns>The number of characters.</returns>
+    private static int TextLength(IList runs, int start, int end)
+    {
+        var length = 0;
+        for (var index = start; index < end; index++)
+        {
+            length += ((string)Get(runs[index]!, "Text")!).Length;
+        }
+
+        return length;
+    }
+
+    /// <summary>Tells whether two consecutive text runs have the same rich properties, so that they are one run node.</summary>
+    /// <param name="first">The first run.</param>
+    /// <param name="second">The run after it.</param>
+    /// <returns>True when they join.</returns>
+    private static bool JoinsRuns(object first, object second) =>
+        Get(first, nameof(Glyphs)) is Glyphs firstGlyphs
+        && Get(second, nameof(Glyphs)) is Glyphs secondGlyphs
+        && Equals(Get(first, NavigateUriProperty), Get(second, NavigateUriProperty))
+        && BitConverter.DoubleToInt64Bits(firstGlyphs.FontRenderingEmSize) == BitConverter.DoubleToInt64Bits(secondGlyphs.FontRenderingEmSize)
+        && Equals(firstGlyphs.FontUri, secondGlyphs.FontUri)
+        && (firstGlyphs.Fill as SolidColorBrush)?.Color == (secondGlyphs.Fill as SolidColorBrush)?.Color;
+
+    /// <summary>Appends the expected nodes of a flow element: its scope, the scopes and text of its runs, and the elements below it.</summary>
+    /// <param name="text">The text that collects the expected nodes.</param>
     /// <param name="element">The flow element.</param>
     /// <param name="runs">The text runs of the page.</param>
     private static void AppendExpected(StringBuilder text, object element, IList runs)
@@ -368,10 +415,14 @@ public sealed class FixedPageStructureTests
         var count = (int)Get(element, "RunCount")!;
         Uri? linkUri = null;
         var inLink = false;
-        for (var index = first; index < first + count; index++)
+        var index = first;
+        while (index < first + count)
         {
             var run = runs[index]!;
-            var uri = (Uri?)Get(run, "NavigateUri");
+            var groupEnd = JoinedRunEnd(runs, index, first + count);
+            var groupLength = TextLength(runs, index, groupEnd);
+
+            var uri = (Uri?)Get(run, NavigateUriProperty);
             if (inLink && !Equals(linkUri, uri))
             {
                 _ = text.Append(",End");
@@ -385,8 +436,8 @@ public sealed class FixedPageStructureTests
                 inLink = true;
             }
 
-            var length = ((string)Get(run, "Text")!).Length;
-            _ = text.Append(Get(run, nameof(Glyphs)) is null ? $",Start,Object:{length},End" : $",Start,Run:{length},End");
+            _ = text.Append(Get(run, nameof(Glyphs)) is null ? $",Start,Object:{groupLength},End" : $",Start,Run:{groupLength},End");
+            index = groupEnd;
         }
 
         if (inLink)
@@ -422,16 +473,21 @@ public sealed class FixedPageStructureTests
                 continue;
             }
 
-            await Assert.That(places.Count).IsEqualTo(1);
-            var place = places[0]!;
-            var run = runs[next]!;
-            await Assert.That((int)Get(place, "RunIndex")!).IsEqualTo(next);
-            await Assert.That(Get(place, "FixedNode")).IsEqualTo(Get(run, "Node"));
-            await Assert.That((int)Get(place, "StartIndex")!).IsEqualTo((int)Get(run, "StartIndex")!);
-            await Assert.That(Get(place, "FlowNode")).IsSameReferenceAs(node);
-            await Assert.That((int)Get(place, "OffsetInFlowNode")!).IsEqualTo(0);
-            await Assert.That((int)Get(node, ValueProperty)!).IsEqualTo(((string)Get(run, "Text")!).Length);
-            next++;
+            var offset = 0;
+            for (var placeIndex = 0; placeIndex < places.Count; placeIndex++)
+            {
+                var place = places[placeIndex]!;
+                var run = runs[next]!;
+                await Assert.That((int)Get(place, "RunIndex")!).IsEqualTo(next);
+                await Assert.That(Get(place, "FixedNode")).IsEqualTo(Get(run, "Node"));
+                await Assert.That((int)Get(place, "StartIndex")!).IsEqualTo((int)Get(run, "StartIndex")!);
+                await Assert.That(Get(place, "FlowNode")).IsSameReferenceAs(node);
+                await Assert.That((int)Get(place, "OffsetInFlowNode")!).IsEqualTo(offset);
+                offset += ((string)Get(run, "Text")!).Length;
+                next++;
+            }
+
+            await Assert.That((int)Get(node, ValueProperty)!).IsEqualTo(offset);
         }
 
         await Assert.That(next).IsEqualTo(runs.Count);

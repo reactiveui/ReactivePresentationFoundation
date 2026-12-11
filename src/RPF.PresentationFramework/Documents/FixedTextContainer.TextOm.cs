@@ -129,9 +129,13 @@ internal sealed partial class FixedTextContainer
     internal static FixedTextPosition? GetTextPosition(FixedTextPointer pointer, LogicalDirection direction)
     {
         pointer.FlowPosition.GetFlowNode(direction, out var node, out var offset);
-        return node.Type is FlowNodeType.Run or FlowNodeType.Object && node.FixedSomElements is { Length: > 0 } places
-            ? new(places[0].FixedNode.Page, places[0].RunIndex, offset)
-            : null;
+        if (node.Type is not (FlowNodeType.Run or FlowNodeType.Object) || node.FixedSomElements is not { Length: > 0 } places)
+        {
+            return null;
+        }
+
+        var place = places[FindPlace(places, offset, direction)];
+        return new(place.FixedNode.Page, place.RunIndex, offset - place.OffsetInFlowNode);
     }
 
     /// <summary>Checks that a position belongs to this container.</summary>
@@ -213,7 +217,58 @@ internal sealed partial class FixedTextContainer
         }
 
         var node = structure.RunNodes[position.Run];
-        return new(true, gravity, new(this, node, Math.Clamp(position.Offset, 0, node.Type == FlowNodeType.Run ? node.Value : 1)));
+        GetRunSpan(node, position.Run, out var first, out var limit);
+        return new(true, gravity, new(this, node, first + Math.Clamp(position.Offset, 0, limit - first)));
+    }
+
+    /// <summary>Finds the place of a run node that holds an offset of the node.</summary>
+    /// <param name="places">The places of the node, by offset.</param>
+    /// <param name="offset">The offset in the node.</param>
+    /// <param name="direction">The direction in which the position clings; at the edge of two places it clings to the place that it looks at.</param>
+    /// <returns>The index of the place.</returns>
+    private static int FindPlace(FixedSomElement[] places, int offset, LogicalDirection direction)
+    {
+        var low = 0;
+        var high = places.Length - 1;
+        while (high > low)
+        {
+            var index = (high + low + 1) >> 1;
+            if (places[index].OffsetInFlowNode > offset)
+            {
+                high = index - 1;
+            }
+            else
+            {
+                low = index;
+            }
+        }
+
+        return direction == LogicalDirection.Backward && low > 0 && places[low].OffsetInFlowNode == offset ? low - 1 : low;
+    }
+
+    /// <summary>Gets the range of offsets of a flow node that one text run of a page covers.</summary>
+    /// <param name="node">The flow node of the run.</param>
+    /// <param name="run">The index of the text run on its page.</param>
+    /// <param name="first">Receives the offset of the first character of the text run.</param>
+    /// <param name="limit">Receives the offset behind the last character of the text run.</param>
+    private static void GetRunSpan(FlowNode node, int run, out int first, out int limit)
+    {
+        first = 0;
+        limit = node.Type == FlowNodeType.Run ? node.Value : 1;
+        if (node.FixedSomElements is not { Length: > 1 } places)
+        {
+            return;
+        }
+
+        for (var index = 0; index < places.Length; index++)
+        {
+            if (places[index].RunIndex == run)
+            {
+                first = places[index].OffsetInFlowNode;
+                limit = index + 1 < places.Length ? places[index + 1].OffsetInFlowNode : limit;
+                return;
+            }
+        }
     }
 
     /// <summary>Adds a virtual page to the flow order for each page that the document has and the flow order does not.</summary>

@@ -2,6 +2,8 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Documents/FlowPosition.cs.
+using System.Windows.Controls;
+
 namespace System.Windows.Documents;
 
 /// <summary>
@@ -171,13 +173,24 @@ internal sealed class FlowPosition : IComparable<FlowPosition>
         return dir == LogicalDirection.Forward ? new(text[flow._offset..]) : new(text[..flow._offset]);
     }
 
-    /// <summary>Gets the object of the element or embedded object next to the position.</summary>
+    /// <summary>Gets the object of the element or embedded object next to the position; the picture of an image has the size of the rectangle of the image on the page.</summary>
     /// <param name="dir">The direction.</param>
     /// <returns>The object; an empty string for a node that holds nothing.</returns>
     internal object? GetAdjacentElement(LogicalDirection dir)
     {
-        var flow = GetClingPosition(dir);
-        return flow._flowNode.Type == FlowNodeType.Noop ? string.Empty : flow._flowNode.FixedElement?.GetObject();
+        var node = GetClingPosition(dir)._flowNode;
+        if (node.Type == FlowNodeType.Noop)
+        {
+            return string.Empty;
+        }
+
+        var obj = node.FixedElement?.GetObject();
+        if (node.Type == FlowNodeType.Object && obj is Image image)
+        {
+            SetImageSize(image, node);
+        }
+
+        return obj;
     }
 
     /// <summary>Gets the element whose start or end is next to the position.</summary>
@@ -329,6 +342,31 @@ internal sealed class FlowPosition : IComparable<FlowPosition>
         FlowNodeType.Object or FlowNodeType.Noop => TextPointerContext.EmbeddedElement,
         _ => TextPointerContext.None,
     };
+
+    /// <summary>Gives the picture of an image the size of the rectangle of the image on its page.</summary>
+    /// <param name="image">The picture.</param>
+    /// <param name="node">The object node of the image.</param>
+    private void SetImageSize(Image image, FlowNode node)
+    {
+        if (node.FixedSomElements is not { Length: > 0 } places)
+        {
+            return;
+        }
+
+        var pageIndex = places[0].FixedNode.Page;
+        var runs = _container.GetRuns(pageIndex);
+        if (places[0].RunIndex >= runs.Count || _container.GetPage(pageIndex) is not { } page)
+        {
+            return;
+        }
+
+        var bounds = FixedSomImage.GetBounds(runs[places[0].RunIndex].Element, page);
+        if (!bounds.IsEmpty)
+        {
+            image.Width = bounds.Width;
+            image.Height = bounds.Height;
+        }
+    }
 
     /// <summary>Moves the position over a node or part of a node.</summary>
     /// <param name="dir">The direction.</param>

@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Documents/FixedTextBuilder.cs.
 using System.Windows.Automation;
+using System.Windows.Markup;
 using System.Windows.Media;
 
 namespace System.Windows.Documents;
@@ -13,9 +14,10 @@ namespace System.Windows.Documents;
 /// the text come from <see cref="FixedTextFlow"/>, which RPF keeps apart; this class turns its result into flow nodes and the <see cref="FixedElement"/> tree.
 /// </summary>
 /// <remarks>
-/// A flow node of a text run is one node for each text run of the flow view; WPF joins the runs that have the same rich text properties into one node.
-/// Each text run is in a <c>Run</c> scope, an image in an <c>InlineUIContainer</c> scope whose paragraph is its flow element, and consecutive runs that
-/// have the same destination are in one <c>Hyperlink</c> scope, as <c>FlowModelBuilder</c> of WPF makes them.
+/// Consecutive text runs of a flow element that have the same rich text properties (size, language, font, direction and solid foreground) and the same
+/// destination are one flow node in one <c>Run</c> scope, with one place in the fixed order for each text run, as <c>FlowModelBuilder</c> of WPF joins them.
+/// An image is in an <c>InlineUIContainer</c> scope whose paragraph is its flow element, and consecutive runs that have the same destination are in one
+/// <c>Hyperlink</c> scope.
 /// </remarks>
 /// <param name="container">The container that owns the flow order.</param>
 internal sealed class FixedTextBuilder(FixedTextContainer container)
@@ -386,29 +388,18 @@ internal sealed class FixedTextBuilder(FixedTextContainer container)
     /// <returns>True when they are.</returns>
     private static bool IsSameUri(Uri? first, Uri? second) => ReferenceEquals(first, second) || (first is not null && second is not null && first.Equals(second));
 
-    /// <summary>Gives a run element the text properties of a glyph run: language, font, size, flow direction and foreground.</summary>
-    /// <param name="element">The element.</param>
-    /// <param name="run">The text run.</param>
-    private static void SetRunProperties(FixedElement element, FixedTextRun run)
+    /// <summary>Copies the text of consecutive runs one after the other.</summary>
+    /// <param name="destination">The buffer, which is as long as the text of the runs.</param>
+    /// <param name="runs">The text runs of the page.</param>
+    /// <param name="first">The index of the first run.</param>
+    /// <param name="end">The index of the run behind the last run.</param>
+    private static void CopyTexts(Span<char> destination, List<FixedTextRun> runs, int first, int end)
     {
-        if (run.Glyphs is not { } glyphs)
+        for (var index = first; index < end; index++)
         {
-            return;
-        }
-
-        element.SetValue(FixedElement.LanguageProperty, glyphs.Language);
-        element.SetValue(FixedElement.FontSizeProperty, glyphs.FontRenderingEmSize);
-        element.SetValue(FixedElement.FlowDirectionProperty, (glyphs.BidiLevel & 1) == 0 ? FlowDirection.LeftToRight : FlowDirection.RightToLeft);
-        element.SetValue(FixedElement.ForegroundProperty, glyphs.Fill);
-        if (glyphs.ToGlyphRun()?.GlyphTypeface is { } typeface)
-        {
-            element.SetValue(FixedElement.FontWeightProperty, typeface.Weight);
-            element.SetValue(FixedElement.FontStyleProperty, typeface.Style);
-            element.SetValue(FixedElement.FontStretchProperty, typeface.Stretch);
-            if (typeface.FamilyNames is { } names && names.TryGetValue(glyphs.Language.GetEquivalentCulture(), out var family))
-            {
-                element.SetValue(FixedElement.FontFamilyProperty, new FontFamily(family));
-            }
+            var text = runs[index].Text;
+            text.CopyTo(destination);
+            destination = destination[text.Length..];
         }
     }
 
@@ -463,7 +454,10 @@ internal sealed class FixedTextBuilder(FixedTextContainer container)
         EndScope(page);
     }
 
-    /// <summary>Adds the nodes of the text runs of a flow element, each in a scope of its own, and in a hyperlink scope where the runs have a destination.</summary>
+    /// <summary>
+    /// Adds the nodes of the text runs of a flow element: consecutive runs that have the same rich text properties are one run scope with one run node,
+    /// an image is in a scope of its own, and runs that have a destination are in a hyperlink scope.
+    /// </summary>
     /// <param name="flow">The text runs of the page and the flow elements that divide them.</param>
     /// <param name="element">The flow element.</param>
     /// <param name="pageIndex">The page index.</param>
@@ -472,17 +466,21 @@ internal sealed class FixedTextBuilder(FixedTextContainer container)
     {
         Uri? linkUri = null;
         var inLink = false;
-        for (var index = element.FirstRun; index < element.FirstRun + element.RunCount; index++)
+        var group = RunGroup.None;
+        var end = element.FirstRun + element.RunCount;
+        for (var index = element.FirstRun; index < end; index++)
         {
             var run = flow.Runs[index];
             if (inLink && !IsSameUri(linkUri, run.NavigateUri))
             {
+                AddRunGroup(flow, ref group, index, pageIndex, page);
                 EndScope(page);
                 inLink = false;
             }
 
             if (!inLink && run.NavigateUri is { } uri)
             {
+                AddRunGroup(flow, ref group, index, pageIndex, page);
                 StartHyperlink(
                     page,
                     pageIndex,
@@ -493,23 +491,63 @@ internal sealed class FixedTextBuilder(FixedTextContainer container)
                 inLink = true;
             }
 
-            if (run.Glyphs is null)
+            if (run.Glyphs is { } glyphs)
             {
-                AddImage(run, index, element, pageIndex, page);
+                ContinueRunGroup(flow, ref group, glyphs, index, pageIndex, page);
             }
             else
             {
-                var current = StartScope(page, FixedElement.ElementType.Run, pageIndex, null);
-                SetRunProperties(current, run);
-                _ = AddRunNode(run, index, null, FlowNodeType.Run, page);
-                EndScope(page);
+                AddRunGroup(flow, ref group, index, pageIndex, page);
+                AddImage(run, index, element, pageIndex, page);
             }
         }
 
+        AddRunGroup(flow, ref group, end, pageIndex, page);
         if (inLink)
         {
             EndScope(page);
         }
+    }
+
+    /// <summary>Adds a text run to the open group of runs, or closes the group first when the run has other rich text properties.</summary>
+    /// <param name="flow">The text runs of the page and the flow elements that divide them.</param>
+    /// <param name="group">The open group; it is the group that holds the run afterwards.</param>
+    /// <param name="glyphs">The glyph run of the text run.</param>
+    /// <param name="index">The index of the text run on its page.</param>
+    /// <param name="pageIndex">The page index.</param>
+    /// <param name="page">The nodes of the page so far.</param>
+    private void ContinueRunGroup(FixedFlowPage flow, ref RunGroup group, Glyphs glyphs, int index, int pageIndex, PageNodes page)
+    {
+        var properties = RunProperties.Read(glyphs);
+        if (group.IsOpen && !group.Properties.IsSameAs(properties))
+        {
+            AddRunGroup(flow, ref group, index, pageIndex, page);
+        }
+
+        if (!group.IsOpen)
+        {
+            group = new(index, properties);
+        }
+    }
+
+    /// <summary>Adds the scope and the run node of the open group of runs, and closes the group.</summary>
+    /// <param name="flow">The text runs of the page and the flow elements that divide them.</param>
+    /// <param name="group">The group; nothing is added when it is not open.</param>
+    /// <param name="end">The index of the run behind the last run of the group.</param>
+    /// <param name="pageIndex">The page index.</param>
+    /// <param name="page">The nodes of the page so far.</param>
+    private void AddRunGroup(FixedFlowPage flow, ref RunGroup group, int end, int pageIndex, PageNodes page)
+    {
+        if (!group.IsOpen)
+        {
+            return;
+        }
+
+        var current = StartScope(page, FixedElement.ElementType.Run, pageIndex, null);
+        group.Properties.ApplyTo(current);
+        AddTextNode(flow.Runs, group.Start, end, page);
+        EndScope(page);
+        group = RunGroup.None;
     }
 
     /// <summary>Adds the scopes and the object node of an image: an inline container that holds the object.</summary>
@@ -521,7 +559,7 @@ internal sealed class FixedTextBuilder(FixedTextContainer container)
     private void AddImage(FixedTextRun run, int runIndex, FixedFlowNode element, int pageIndex, PageNodes page)
     {
         _ = StartScope(page, FixedElement.ElementType.InlineUIContainer, pageIndex, null);
-        var node = AddRunNode(run, runIndex, element, FlowNodeType.Object, page);
+        var node = AddObjectNode(run, runIndex, element, page);
         var objectElement = FixedTextContainer.OnNewFlowElement(
             page.Current,
             FixedElement.ElementType.Object,
@@ -566,22 +604,49 @@ internal sealed class FixedTextBuilder(FixedTextContainer container)
         return element;
     }
 
-    /// <summary>Adds the node of a text run: a run node for text, an object node for an image.</summary>
-    /// <param name="run">The text run.</param>
+    /// <summary>Adds the object node of an image.</summary>
+    /// <param name="run">The text run that stands for the image.</param>
     /// <param name="runIndex">The index of the run on its page.</param>
-    /// <param name="element">The flow element that holds the run; kept by an object node.</param>
-    /// <param name="type">The kind of node.</param>
+    /// <param name="element">The flow element that holds the image.</param>
     /// <param name="page">The nodes of the page so far.</param>
-    /// <returns>The node, which lists the place of the run in the fixed order.</returns>
-    private FlowNode AddRunNode(FixedTextRun run, int runIndex, FixedFlowNode? element, FlowNodeType type, PageNodes page)
+    /// <returns>The node, which lists the place of the image in the fixed order.</returns>
+    private FlowNode AddObjectNode(FixedTextRun run, int runIndex, FixedFlowNode element, PageNodes page)
     {
         var place = new FixedSomElement(run.Node, run.StartIndex, run.StartIndex + run.GlyphLength, runIndex);
-        var node = new FlowNode(NewScopeId(), type, run.Text.Length, element, [place]) { Text = run.Text };
+        var node = new FlowNode(NewScopeId(), FlowNodeType.Object, run.Text.Length, element, [place]) { Text = run.Text };
         place.FlowNode = node;
         FixedFlowMap.AddFixedElement(place);
         page.Nodes.Add(node);
         page.RunNodes[runIndex] = node;
         return node;
+    }
+
+    /// <summary>Adds the run node of a group of text runs: one node that holds the text of all runs, with one place in the fixed order for each run.</summary>
+    /// <param name="runs">The text runs of the page.</param>
+    /// <param name="first">The index of the first run of the group.</param>
+    /// <param name="end">The index of the run behind the last run of the group.</param>
+    /// <param name="page">The nodes of the page so far.</param>
+    private void AddTextNode(List<FixedTextRun> runs, int first, int end, PageNodes page)
+    {
+        var places = new FixedSomElement[end - first];
+        var length = 0;
+        for (var index = first; index < end; index++)
+        {
+            var run = runs[index];
+            places[index - first] = new(run.Node, run.StartIndex, run.StartIndex + run.GlyphLength, index) { OffsetInFlowNode = length };
+            length += run.Text.Length;
+        }
+
+        var text = places.Length == 1 ? runs[first].Text : string.Create(length, (runs, first, end), static (span, state) => CopyTexts(span, state.runs, state.first, state.end));
+        var node = new FlowNode(NewScopeId(), FlowNodeType.Run, length, null, places) { Text = text };
+        for (var index = 0; index < places.Length; index++)
+        {
+            places[index].FlowNode = node;
+            FixedFlowMap.AddFixedElement(places[index]);
+            page.RunNodes[first + index] = node;
+        }
+
+        page.Nodes.Add(node);
     }
 
     /// <summary>Where a range starts and stops inside one run node.</summary>
@@ -590,6 +655,124 @@ internal sealed class FixedTextBuilder(FixedTextContainer container)
     /// <param name="IsFirst">Whether the range starts in the node.</param>
     /// <param name="IsLast">Whether the range stops in the node.</param>
     private readonly record struct RunRange(int SkipBefore, int StopAt, bool IsFirst, bool IsLast);
+
+    /// <summary>A group of consecutive text runs of a flow element that have the same rich text properties and make one run node.</summary>
+    /// <param name="Start">The index of the first run of the group on its page; negative when no group is open.</param>
+    /// <param name="Properties">The rich text properties of the runs.</param>
+    private readonly record struct RunGroup(int Start, RunProperties Properties)
+    {
+        /// <summary>Gets the state when no group is open.</summary>
+        internal static RunGroup None => new(-1, default);
+
+        /// <summary>Gets a value indicating whether a group is open.</summary>
+        internal bool IsOpen => Start >= 0;
+    }
+
+    /// <summary>The rich text properties of a glyph run that decide whether two text runs may be one run: size, language, font, direction and foreground.</summary>
+    private readonly struct RunProperties
+    {
+        /// <summary>The em size of the font.</summary>
+        private readonly double _size;
+
+        /// <summary>The language.</summary>
+        private readonly XmlLanguage? _language;
+
+        /// <summary>Whether the text flows from right to left.</summary>
+        private readonly bool _isRightToLeft;
+
+        /// <summary>The foreground brush.</summary>
+        private readonly Brush? _foreground;
+
+        /// <summary>The weight of the typeface; null when the glyph run has no typeface.</summary>
+        private readonly FontWeight? _weight;
+
+        /// <summary>The style of the typeface; null when the glyph run has no typeface.</summary>
+        private readonly FontStyle? _style;
+
+        /// <summary>The stretch of the typeface; null when the glyph run has no typeface.</summary>
+        private readonly FontStretch? _stretch;
+
+        /// <summary>The name of the font family in the language; null when the typeface has none.</summary>
+        private readonly string? _family;
+
+        /// <summary>Initializes a new instance of the <see cref="RunProperties"/> struct.</summary>
+        /// <param name="glyphs">The glyph run.</param>
+        private RunProperties(Glyphs glyphs)
+        {
+            _size = glyphs.FontRenderingEmSize;
+            _language = glyphs.Language;
+            _isRightToLeft = (glyphs.BidiLevel & 1) != 0;
+            _foreground = glyphs.Fill;
+            if (glyphs.ToGlyphRun()?.GlyphTypeface is { } typeface)
+            {
+                _weight = typeface.Weight;
+                _style = typeface.Style;
+                _stretch = typeface.Stretch;
+                _family = typeface.FamilyNames is { } names && names.TryGetValue(glyphs.Language.GetEquivalentCulture(), out var family) ? family : null;
+            }
+        }
+
+        /// <summary>Reads the properties of a glyph run.</summary>
+        /// <param name="glyphs">The glyph run.</param>
+        /// <returns>The properties.</returns>
+        internal static RunProperties Read(Glyphs glyphs) => new(glyphs);
+
+        /// <summary>Tells whether two runs have the same rich text properties; a foreground that is not a solid color is never the same as another one.</summary>
+        /// <param name="other">The properties of the other run.</param>
+        /// <returns>True when the runs have the same properties.</returns>
+        internal bool IsSameAs(in RunProperties other) =>
+            BitConverter.DoubleToInt64Bits(_size) == BitConverter.DoubleToInt64Bits(other._size)
+            && Equals(_language, other._language)
+            && _isRightToLeft == other._isRightToLeft
+            && Nullable.Equals(_weight, other._weight)
+            && Nullable.Equals(_style, other._style)
+            && Nullable.Equals(_stretch, other._stretch)
+            && string.Equals(_family, other._family, StringComparison.Ordinal)
+            && HasSameForeground(_foreground, other._foreground);
+
+        /// <summary>Gives a run element the properties.</summary>
+        /// <param name="element">The element.</param>
+        internal void ApplyTo(FixedElement element)
+        {
+            element.SetValue(FixedElement.LanguageProperty, _language);
+            element.SetValue(FixedElement.FontSizeProperty, _size);
+            element.SetValue(FixedElement.FlowDirectionProperty, _isRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight);
+            element.SetValue(FixedElement.ForegroundProperty, _foreground);
+            if (_weight is { } weight)
+            {
+                element.SetValue(FixedElement.FontWeightProperty, weight);
+            }
+
+            if (_style is { } style)
+            {
+                element.SetValue(FixedElement.FontStyleProperty, style);
+            }
+
+            if (_stretch is { } stretch)
+            {
+                element.SetValue(FixedElement.FontStretchProperty, stretch);
+            }
+
+            if (_family is not null)
+            {
+                element.SetValue(FixedElement.FontFamilyProperty, new FontFamily(_family));
+            }
+        }
+
+        /// <summary>Tells whether two foregrounds are both missing or both solid colors with the same color and opacity.</summary>
+        /// <param name="first">The first foreground.</param>
+        /// <param name="second">The second foreground.</param>
+        /// <returns>True when they are.</returns>
+        private static bool HasSameForeground(Brush? first, Brush? second)
+        {
+            return first is null
+                ? second is null
+                : first is SolidColorBrush firstBrush
+                    && second is SolidColorBrush secondBrush
+                    && firstBrush.Color == secondBrush.Color
+                    && BitConverter.DoubleToInt64Bits(firstBrush.Opacity) == BitConverter.DoubleToInt64Bits(secondBrush.Opacity);
+        }
+    }
 
     /// <summary>The nodes of a page while they are made.</summary>
     private sealed class PageNodes

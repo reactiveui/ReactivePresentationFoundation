@@ -82,6 +82,11 @@ public partial class FixedDocumentSequence : FrameworkContentElement, IDocumentP
             return Rubberband;
         }
 
+        if (serviceType == typeof(ITextContainer))
+        {
+            return TextContainer;
+        }
+
         return serviceType == typeof(FixedTextContainer) ? FixedContainer : null;
     }
 
