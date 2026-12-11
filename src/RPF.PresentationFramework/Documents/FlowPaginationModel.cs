@@ -12,4 +12,7 @@ internal sealed record FlowPaginationModel(List<FlowPaginationUnit> Units, List<
 {
     /// <summary>Gets a value indicating whether the text holds embedded user interface elements, which only the editor that laid the document out can hold.</summary>
     internal bool HasEmbeddedElements { get; init; }
+
+    /// <summary>Gets the index of the first unit of each top level block, followed by the number of units, or null when the boxes of the document are not one for each top level block.</summary>
+    internal int[]? BlockUnitStarts { get; init; }
 }

@@ -15,6 +15,9 @@ internal static class FlowInternals
     /// <summary>Gets the number of document layouts that text boxes built on the current thread.</summary>
     internal static long LayoutBuildCount => (long)typeof(RichTextBox).GetProperty(nameof(LayoutBuildCount), AnyMember)!.GetValue(null)!;
 
+    /// <summary>Gets the number of top level blocks that block layouts laid out on the current thread.</summary>
+    internal static long LaidOutBlockCount => (long)typeof(RichTextBox).GetProperty(nameof(LaidOutBlockCount), AnyMember)!.GetValue(null)!;
+
     /// <summary>Sets the length of the slices that asynchronous requests of a flow document paginator run.</summary>
     /// <param name="paginator">The paginator of a flow document.</param>
     /// <param name="budget">The length of a slice.</param>
@@ -25,4 +28,51 @@ internal static class FlowInternals
     /// <param name="paginator">The paginator of a flow document.</param>
     /// <returns>The number of slices.</returns>
     internal static int GetSliceCount(DocumentPaginator paginator) => (int)paginator.GetType().GetProperty("SliceCount", AnyMember)!.GetValue(paginator)!;
+
+    /// <summary>Gets the number of top level blocks that the last pagination of a flow document paginator took from the pagination before.</summary>
+    /// <param name="paginator">The paginator of a flow document.</param>
+    /// <returns>The number of blocks.</returns>
+    internal static int GetReusedBlocks(DocumentPaginator paginator) => (int)paginator.GetType().GetProperty("ReusedBlocks", AnyMember)!.GetValue(paginator)!;
+
+    /// <summary>Gets the number of columns that the last pagination of a flow document paginator took from the pagination before.</summary>
+    /// <param name="paginator">The paginator of a flow document.</param>
+    /// <returns>The number of columns.</returns>
+    internal static int GetReusedBands(DocumentPaginator paginator) => (int)paginator.GetType().GetProperty("ReusedBands", AnyMember)!.GetValue(paginator)!;
+
+    /// <summary>Gets the number of the first page that the last pagination of a flow document paginator computed again.</summary>
+    /// <param name="paginator">The paginator of a flow document.</param>
+    /// <returns>The zero based page number.</returns>
+    internal static int GetFirstChangedPage(DocumentPaginator paginator) => (int)paginator.GetType().GetProperty("FirstChangedPage", AnyMember)!.GetValue(paginator)!;
+
+    /// <summary>Creates a second paginator for a document, which paginates the whole document the first time it is asked.</summary>
+    /// <param name="document">The document.</param>
+    /// <returns>The paginator.</returns>
+    internal static DocumentPaginator CreateFreshPaginator(FlowDocument document) =>
+        (DocumentPaginator)Activator.CreateInstance(typeof(FlowDocument).Assembly.GetType("System.Windows.Documents.FlowDocumentPaginator")!, AnyMember, null, [document], null)!;
+
+    /// <summary>Describes the columns that a flow document paginator cut the document into: the bands, their text ranges, what ended them and their holes.</summary>
+    /// <param name="paginator">The paginator of a flow document.</param>
+    /// <returns>One line for each column.</returns>
+    internal static string DescribeColumns(DocumentPaginator paginator)
+    {
+        var slabs = (System.Collections.IEnumerable)paginator.GetType().GetField("_slabs", AnyMember)!.GetValue(paginator)!;
+        var builder = new System.Text.StringBuilder();
+        foreach (var slab in slabs)
+        {
+            var type = slab.GetType();
+            _ = builder.Append(((double)type.GetProperty("Top", AnyMember)!.GetValue(slab)!).ToString("R", System.Globalization.CultureInfo.InvariantCulture)).Append(' ')
+                .Append(((double)type.GetProperty("Bottom", AnyMember)!.GetValue(slab)!).ToString("R", System.Globalization.CultureInfo.InvariantCulture)).Append(' ')
+                .Append(type.GetProperty("TextStart", AnyMember)!.GetValue(slab)).Append(' ')
+                .Append(type.GetProperty("TextEnd", AnyMember)!.GetValue(slab)).Append(' ')
+                .Append(type.GetProperty("EndedBy", AnyMember)!.GetValue(slab)).Append(' ');
+            if (type.GetProperty("Holes", AnyMember)!.GetValue(slab) is int[] holes)
+            {
+                _ = builder.AppendJoin(',', holes);
+            }
+
+            _ = builder.AppendLine();
+        }
+
+        return builder.ToString();
+    }
 }

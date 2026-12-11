@@ -142,8 +142,10 @@ public partial class RichTextBox
                         break;
                     }
 
+                    CaptureCheckpoint();
                     var block = blocks[_nextBlock];
                     _nextBlock++;
+                    _laidOutBlockCount++;
                     StartTopLevelBlock(block);
                     if (_frames.Count == 0 && Stopwatch.GetTimestamp() >= deadline)
                     {
@@ -174,6 +176,7 @@ public partial class RichTextBox
             return new(_glyphs, _chunks, _end, _endHeight, _extentWidth, _document, _generation, _measurer)
             {
                 Root = _root,
+                Checkpoints = _checkpoints,
                 ContentHeight = Math.Max(y, _end.Y + _endHeight),
             };
         }

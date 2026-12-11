@@ -1,0 +1,283 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Globalization;
+using System.Text;
+using System.Windows.Documents;
+using static RPF.Presentation.Tests.FlowLayoutTestSupport;
+using static RPF.Presentation.Tests.FlowPageTestSupport;
+using static RPF.Presentation.Tests.FlowRandomDocuments;
+
+namespace RPF.Presentation.Tests;
+
+/// <summary>Verifies that the paginator of a flow document repaginates from the first changed block and yields exactly the pages of a full pagination.</summary>
+[NotInParallel]
+public sealed class FlowIncrementalPaginationTests
+{
+    /// <summary>The number of paragraphs of the long document.</summary>
+    private const int Paragraphs = 30;
+
+    /// <summary>The number of letters that the first lines of the long document use.</summary>
+    private const int LettersInUse = 20;
+
+    /// <summary>The number of lines of a paragraph of the long document.</summary>
+    private const int ParagraphLines = 2;
+
+    /// <summary>The number of columns of the two column documents.</summary>
+    private const int TwoColumns = 2;
+
+    /// <summary>The index of a paragraph near the end of the long document.</summary>
+    private const int NearTheEnd = 27;
+
+    /// <summary>The number of blocks that a paragraph near the end leaves to lay out again: itself and the two after it.</summary>
+    private const int BlocksFromTheEdit = 3;
+
+    /// <summary>The index of a paragraph in the middle of the long document.</summary>
+    private const int Middle = 10;
+
+    /// <summary>The number of random edits of one differential run.</summary>
+    private const int Edits = 40;
+
+    /// <summary>The width of a page that holds two columns of one hundred pixels with a gap of ten.</summary>
+    private const double TwoColumnPageWidth = 210;
+
+    /// <summary>The width of a column of the two column documents.</summary>
+    private const double ColumnWidth = 100;
+
+    /// <summary>The space between two columns.</summary>
+    private const double ColumnGap = 10;
+
+    /// <summary>The width of the figure of the figure test.</summary>
+    private const double FigureWidth = 40;
+
+    /// <summary>The height of the pages of the tall page test.</summary>
+    private const double TallPage = 70;
+
+    /// <summary>The text that an edit puts in the first run of a paragraph.</summary>
+    private const string Replacement = "zzzzzzzzzzzzzzzzzzzz";
+
+    /// <summary>The previous text measurement service.</summary>
+    private ITextMeasurer? _previousMeasurer;
+
+    /// <summary>Installs deterministic character measurement.</summary>
+    [Before(Test)]
+    public void BeforeTest()
+    {
+        _previousMeasurer = TextServices.Measurer;
+        TextServices.Measurer = new CharacterMeasurer();
+    }
+
+    /// <summary>Restores the previous text measurement service.</summary>
+    [After(Test)]
+    public void AfterTest() => TextServices.Measurer = _previousMeasurer;
+
+    /// <summary>An edit near the end lays out only the blocks from the edit, takes the columns before it from the pagination before and yields the pages of a full pagination.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task AnEditNearTheEndLaysOutOnlyTheBlocksFromTheEdit()
+    {
+        var document = Long();
+        var paginator = Paginate(document, HundredWide, FourLinePage);
+        _ = paginator.PageCount;
+
+        SetText(document, NearTheEnd, Replacement);
+        var before = FlowInternals.LaidOutBlockCount;
+        _ = paginator.PageCount;
+        var laidOut = FlowInternals.LaidOutBlockCount - before;
+
+        await Assert.That(FlowInternals.GetReusedBlocks(paginator)).IsEqualTo(NearTheEnd);
+        await Assert.That(laidOut).IsEqualTo(BlocksFromTheEdit);
+        await Assert.That(FlowInternals.GetReusedBands(paginator)).IsGreaterThan(0);
+        await Assert.That(FlowInternals.GetFirstChangedPage(paginator)).IsGreaterThan(0);
+        await Assert.That(Snapshot(paginator)).IsEqualTo(Snapshot(Fresh(document, HundredWide, FourLinePage)));
+    }
+
+    /// <summary>An edit in the first block reuses nothing and still yields the pages of a full pagination.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task AnEditAtTheStartReusesNothing()
+    {
+        var document = Long();
+        var paginator = Paginate(document, HundredWide, FourLinePage);
+        _ = paginator.PageCount;
+
+        SetText(document, 0, Replacement);
+        _ = paginator.PageCount;
+
+        await Assert.That(FlowInternals.GetReusedBlocks(paginator)).IsEqualTo(0);
+        await Assert.That(FlowInternals.GetReusedBands(paginator)).IsEqualTo(0);
+        await Assert.That(FlowInternals.GetFirstChangedPage(paginator)).IsEqualTo(0);
+        await Assert.That(Snapshot(paginator)).IsEqualTo(Snapshot(Fresh(document, HundredWide, FourLinePage)));
+    }
+
+    /// <summary>The last block is always laid out again, so an edit in it reuses all the blocks before it.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task AnEditInTheLastBlockReusesTheOthers()
+    {
+        var document = Long();
+        var paginator = Paginate(document, HundredWide, FourLinePage);
+        _ = paginator.PageCount;
+
+        SetText(document, Paragraphs - 1, Replacement);
+        _ = paginator.PageCount;
+
+        await Assert.That(FlowInternals.GetReusedBlocks(paginator)).IsEqualTo(Paragraphs - 1);
+        await Assert.That(Snapshot(paginator)).IsEqualTo(Snapshot(Fresh(document, HundredWide, FourLinePage)));
+    }
+
+    /// <summary>A property change in a block in the middle bounds the reuse at that block.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task APropertyChangeBoundsTheReuseAtItsBlock()
+    {
+        var document = Long();
+        var paginator = Paginate(document, HundredWide, FourLinePage);
+        _ = paginator.PageCount;
+
+        BlockAt(document, Middle).Margin = new(0, FontSize, 0, FontSize);
+        _ = paginator.PageCount;
+
+        await Assert.That(FlowInternals.GetReusedBlocks(paginator)).IsEqualTo(Middle);
+        await Assert.That(Snapshot(paginator)).IsEqualTo(Snapshot(Fresh(document, HundredWide, FourLinePage)));
+    }
+
+    /// <summary>A change of the page size repaginates everything, because the earlier layout was made for another width.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ANewPageSizeRepaginatesEverything()
+    {
+        var document = Long();
+        var paginator = Paginate(document, HundredWide, FourLinePage);
+        _ = paginator.PageCount;
+
+        paginator.PageSize = new(HundredWide, TallPage);
+        _ = paginator.PageCount;
+
+        await Assert.That(FlowInternals.GetReusedBlocks(paginator)).IsEqualTo(0);
+        await Assert.That(Snapshot(paginator)).IsEqualTo(Snapshot(Fresh(document, HundredWide, TallPage)));
+    }
+
+    /// <summary>A document with a figure is paginated in full, and the pages are the same as those of a fresh paginator.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ADocumentWithAFigureIsRepaginatedInFull()
+    {
+        var document = Long();
+        var figure = new Figure { Width = new(FigureWidth), HorizontalAnchor = FigureHorizontalAnchor.ColumnLeft };
+        figure.Blocks.Add(TextParagraph("fig"));
+        var anchor = new Paragraph { Margin = default };
+        anchor.Inlines.Add(figure);
+        anchor.Inlines.Add(new Run(Lines(ParagraphLines, 'q')));
+        document.Blocks.InsertBefore(BlockAt(document, 1), anchor);
+        var paginator = Paginate(document, HundredWide, FourLinePage);
+        _ = paginator.PageCount;
+
+        SetText(document, NearTheEnd, Replacement);
+        _ = paginator.PageCount;
+
+        await Assert.That(FlowInternals.GetReusedBlocks(paginator)).IsEqualTo(0);
+        await Assert.That(Snapshot(paginator)).IsEqualTo(Snapshot(Fresh(document, HundredWide, FourLinePage)));
+    }
+
+    /// <summary>After many random edits the incremental paginator yields the pages that a full pagination of the edited document yields.</summary>
+    /// <param name="seed">The seed of the random numbers.</param>
+    /// <param name="columns">The number of columns of the pages.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(1, 1)]
+    [Arguments(2, 1)]
+    [Arguments(3, 1)]
+    [Arguments(4, 1)]
+    [Arguments(5, 1)]
+    [Arguments(6, 1)]
+    [Arguments(7, TwoColumns)]
+    [Arguments(8, TwoColumns)]
+    [Arguments(9, TwoColumns)]
+    [Arguments(10, TwoColumns)]
+    public async Task RandomEditsYieldTheSamePagesAsAFullPagination(int seed, int columns)
+    {
+        var random = new EditRandom(seed);
+        var document = Create(random);
+        var width = columns == 1 ? HundredWide : TwoColumnPageWidth;
+        if (columns > 1)
+        {
+            document.ColumnWidth = ColumnWidth;
+            document.ColumnGap = ColumnGap;
+        }
+
+        var paginator = Paginate(document, width, FourLinePage);
+        await Assert.That(Snapshot(paginator)).IsEqualTo(Snapshot(Fresh(document, width, FourLinePage)));
+
+        var reusedEdits = 0;
+        for (var step = 0; step < Edits; step++)
+        {
+            var kind = Edit(document, random, StartBlocks + step);
+            var incremental = Snapshot(paginator);
+            if (FlowInternals.GetReusedBlocks(paginator) > 0)
+            {
+                reusedEdits++;
+            }
+
+            await Assert.That(incremental).IsEqualTo(Snapshot(Fresh(document, width, FourLinePage))).Because($"seed {seed}, step {step}, edit {kind}");
+        }
+
+        await Assert.That(reusedEdits).IsGreaterThan(0);
+    }
+
+    /// <summary>Gets the paginator of a document that is paginated from scratch.</summary>
+    /// <param name="document">The document.</param>
+    /// <param name="width">The page width.</param>
+    /// <param name="height">The page height.</param>
+    /// <returns>The paginator.</returns>
+    private static DocumentPaginator Fresh(FlowDocument document, double width, double height)
+    {
+        var paginator = FlowInternals.CreateFreshPaginator(document);
+        paginator.PageSize = new(width, height);
+        return paginator;
+    }
+
+    /// <summary>Describes the pages of a paginator: the count, the columns of the layout and, for each page, the geometry and text of its columns.</summary>
+    /// <param name="paginator">The paginator.</param>
+    /// <returns>The description.</returns>
+    private static string Snapshot(DocumentPaginator paginator)
+    {
+        var count = paginator.PageCount;
+        var builder = new StringBuilder();
+        _ = builder.Append(count).Append('\n').Append(FlowInternals.DescribeColumns(paginator));
+        for (var number = 0; number < count; number++)
+        {
+            using var page = paginator.GetPage(number);
+            _ = builder.Append("page ").Append(number).Append(' ').Append(Number(page.Size.Width)).Append('x').Append(Number(page.Size.Height)).Append('\n');
+            foreach (var column in ColumnsOf(page))
+            {
+                _ = builder.Append(Number(Canvas.GetLeft(column))).Append(' ')
+                    .Append(Number(Canvas.GetTop(column))).Append(' ')
+                    .Append(Number(column.Width)).Append(' ')
+                    .Append(Number(column.Height)).Append(' ')
+                    .Append(Number(Canvas.GetTop(HostOf(column)))).Append(' ')
+                    .Append(ColumnText(column)).Append('\n');
+            }
+        }
+
+        return builder.ToString();
+    }
+
+    /// <summary>Formats a coordinate so that two equal coordinates have the same text.</summary>
+    /// <param name="value">The coordinate.</param>
+    /// <returns>The text.</returns>
+    private static string Number(double value) => value.ToString("R", CultureInfo.InvariantCulture);
+
+    /// <summary>Creates a document of paragraphs of two lines each.</summary>
+    /// <returns>The document.</returns>
+    private static FlowDocument Long()
+    {
+        var document = Document();
+        for (var index = 0; index < Paragraphs; index++)
+        {
+            document.Blocks.Add(LinesParagraph(ParagraphLines, (char)('a' + (index % LettersInUse))));
+        }
+
+        return document;
+    }
+}

@@ -22,16 +22,42 @@ internal static partial class FlowPaginationPlanner
     /// <param name="model">The laid out document.</param>
     /// <param name="height">The height of a column.</param>
     /// <returns>The bands in order.</returns>
-    internal static List<FlowSlab> Plan(FlowPaginationModel model, double height)
+    internal static List<FlowSlab> Plan(FlowPaginationModel model, double height) => Plan(model, height, null, 0, out _);
+
+    /// <summary>
+    /// Cuts the document into bands of at most a height, continuing from the bands of an earlier plan that cannot have changed: a band
+    /// depends only on the units up to the first unit that did not fit it, so the bands that read no unit of the changed part of the document are those of the earlier plan.
+    /// </summary>
+    /// <param name="model">The laid out document.</param>
+    /// <param name="height">The height of a column.</param>
+    /// <param name="earlier">The plan of an earlier layout of the same document, or null to plan every band.</param>
+    /// <param name="sharedUnits">The number of units at the start of the model that are the same as the first units of the earlier plan.</param>
+    /// <param name="trace">Receives what a later plan needs to continue from this one.</param>
+    /// <returns>The bands in order.</returns>
+    internal static List<FlowSlab> Plan(FlowPaginationModel model, double height, Trace? earlier, int sharedUnits, out Trace trace)
     {
         var units = model.Units;
         var slabs = new List<FlowSlab>();
         var unitRanges = new List<BandText>();
+        var starts = new List<BandStart>();
+        var limits = new List<int>();
         var first = 0;
+        var kept = earlier?.CountReading(sharedUnits) ?? 0;
+        if (earlier is not null && kept > 0)
+        {
+            earlier.CopyTo(kept, slabs, unitRanges, starts, limits);
+            var resume = earlier.GetStart(kept);
+            first = resume.First;
+            units[first].Top = resume.Top;
+            units[first].TextStart = resume.TextStart;
+        }
+
         while (first < units.Count)
         {
             var top = units[first].Top;
-            var end = FindEnd(model, first, top, height, out var forced);
+            starts.Add(new(first, top, units[first].TextStart));
+            var end = FindEnd(model, first, top, height, out var forced, out var readLimit);
+            limits.Add(readLimit);
             if (end == first + 1 && TrySplitUnit(units[first], top, height, out var split))
             {
                 slabs.Add(new(top, split.At, units[first].TextStart, split.FirstEnd, FlowBreakKind.None));
@@ -46,6 +72,7 @@ internal static partial class FlowPaginationPlanner
             first = end;
         }
 
+        trace = new(slabs.ToArray(), unitRanges.ToArray(), starts.ToArray(), limits.ToArray()) { ReusedBands = kept };
         AddTrailingBands(model, slabs, unitRanges, height);
         AssignHoles(model, slabs, unitRanges);
         return slabs;
@@ -57,10 +84,12 @@ internal static partial class FlowPaginationPlanner
     /// <param name="top">The top of the band.</param>
     /// <param name="height">The height of the band.</param>
     /// <param name="forced">Receives what forced the band to end.</param>
+    /// <param name="readLimit">Receives the first unit that the decision did not look beyond: the unit that did not fit, or the unit count.</param>
     /// <returns>The index of the first unit after the band, which holds at least one unit.</returns>
-    private static int FindEnd(FlowPaginationModel model, int first, double top, double height, out FlowBreakKind forced)
+    private static int FindEnd(FlowPaginationModel model, int first, double top, double height, out FlowBreakKind forced, out int readLimit)
     {
         forced = FlowBreakKind.None;
+        readLimit = model.Units.Count;
         var units = model.Units;
         var limit = top + height + Tolerance;
         for (var index = first + 1; index < units.Count; index++)
@@ -69,11 +98,13 @@ internal static partial class FlowPaginationPlanner
             if (unit.BreakBefore != FlowBreakKind.None)
             {
                 forced = unit.BreakBefore;
+                readLimit = index;
                 return index;
             }
 
             if (unit.Bottom > limit)
             {
+                readLimit = index;
                 return AdjustBoundary(model, first, index, top + height);
             }
         }
@@ -308,15 +339,89 @@ internal static partial class FlowPaginationPlanner
         return false;
     }
 
+    /// <summary>The state a band started from: its first unit, and the top and first text offset that the unit had then, which an earlier band can lower.</summary>
+    /// <param name="First">The index of the first unit of the band.</param>
+    /// <param name="Top">The top of the band.</param>
+    /// <param name="TextStart">The first UTF-16 offset of the first unit.</param>
+    internal readonly record struct BandStart(int First, double Top, int TextStart);
+
     /// <summary>The text that a band shows of its units.</summary>
     /// <param name="Start">The first UTF-16 offset.</param>
     /// <param name="End">The UTF-16 offset after the text.</param>
     /// <param name="Outside">Pairs of the first offset and the offset after text inside the range that another band shows (the lines of a table row that the page break cuts away), or null.</param>
-    private readonly record struct BandText(int Start, int End, int[]? Outside);
+    internal readonly record struct BandText(int Start, int End, int[]? Outside);
 
     /// <summary>Where a unit that is taller than a column is cut.</summary>
     /// <param name="At">The coordinate of the cut.</param>
     /// <param name="FirstEnd">The UTF-16 offset after the text of the part above the cut.</param>
     /// <param name="RestStart">The first UTF-16 offset of the text of the part below the cut.</param>
     private readonly record struct UnitSplit(double At, int FirstEnd, int RestStart);
+
+    /// <summary>What a plan needs of its bands to continue from them: the bands, the text of their units, the state each band started from and how far each one read.</summary>
+    internal sealed class Trace
+    {
+        /// <summary>Stores the bands before the trailing bands and the holes were added.</summary>
+        private readonly FlowSlab[] _bands;
+
+        /// <summary>Stores the text of the units of each band.</summary>
+        private readonly BandText[] _ranges;
+
+        /// <summary>Stores the state each band started from.</summary>
+        private readonly BandStart[] _starts;
+
+        /// <summary>Stores for each band the index of the first unit that its decision did not look at beyond.</summary>
+        private readonly int[] _limits;
+
+        /// <summary>Initializes a new instance of the <see cref="Trace"/> class.</summary>
+        /// <param name="bands">The bands.</param>
+        /// <param name="ranges">The text of the units of each band.</param>
+        /// <param name="starts">The state each band started from.</param>
+        /// <param name="limits">For each band the index of the first unit that its decision did not look at beyond.</param>
+        internal Trace(FlowSlab[] bands, BandText[] ranges, BandStart[] starts, int[] limits)
+        {
+            _bands = bands;
+            _ranges = ranges;
+            _starts = starts;
+            _limits = limits;
+        }
+
+        /// <summary>Gets the number of bands at the start of the plan that were taken from the earlier plan the plan continued from.</summary>
+        internal int ReusedBands { get; init; }
+
+        /// <summary>Counts the bands at the start of the plan that read no unit from an index on.</summary>
+        /// <param name="unit">The index of the first unit that may have changed.</param>
+        /// <returns>The number of bands, which is less than the number of bands of the plan when the plan holds a band that reads the last units.</returns>
+        internal int CountReading(int unit)
+        {
+            var count = 0;
+            while (count < _limits.Length - 1 && _limits[count] < unit)
+            {
+                count++;
+            }
+
+            return count;
+        }
+
+        /// <summary>Gets the state a band started from.</summary>
+        /// <param name="band">The index of the band.</param>
+        /// <returns>The state.</returns>
+        internal BandStart GetStart(int band) => _starts[band];
+
+        /// <summary>Copies the first bands of the plan.</summary>
+        /// <param name="count">The number of bands.</param>
+        /// <param name="slabs">Receives the bands.</param>
+        /// <param name="ranges">Receives the text of the units of each band.</param>
+        /// <param name="starts">Receives the state each band started from.</param>
+        /// <param name="limits">Receives how far each band read.</param>
+        internal void CopyTo(int count, List<FlowSlab> slabs, List<BandText> ranges, List<BandStart> starts, List<int> limits)
+        {
+            for (var index = 0; index < count; index++)
+            {
+                slabs.Add(_bands[index]);
+                ranges.Add(_ranges[index]);
+                starts.Add(_starts[index]);
+                limits.Add(_limits[index]);
+            }
+        }
+    }
 }
