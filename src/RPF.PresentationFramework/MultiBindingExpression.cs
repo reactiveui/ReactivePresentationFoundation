@@ -246,14 +246,14 @@ public sealed partial class MultiBindingExpression : BindingExpressionBase
     private static bool IsValidTargetValue(DependencyProperty property, object? value) =>
         value is null ? !property.PropertyType.IsValueType || Nullable.GetUnderlyingType(property.PropertyType) is not null : property.IsValidValue(value);
 
-    /// <summary>Runs one cleanup action while retaining the first failure.</summary>
-    /// <param name="release">The cleanup action, when a resource was acquired.</param>
-    /// <param name="failure">The first captured cleanup failure.</param>
-    private static void CaptureRelease(Action? release, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    /// <summary>Releases the observation of the target while retaining the first failure.</summary>
+    /// <param name="subscription">The observation, when one was acquired.</param>
+    /// <param name="failure">The first failure, which is kept when later releases fail too.</param>
+    private static void ReleaseTargetSubscription(IDisposable? subscription, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
     {
         try
         {
-            release?.Invoke();
+            subscription?.Dispose();
         }
         catch (Exception exception)
         {

@@ -11,6 +11,7 @@ using BenchmarkDotNet.Attributes;
 namespace RPF.TextLayout.Benchmarks;
 
 /// <summary>Measures the pagination of a document with columns whose figures are wider than a column, with deterministic character measurement.</summary>
+[MemoryDiagnoser]
 public class FlowFigureColumnBenchmarks
 {
     /// <summary>The number of characters of a paragraph.</summary>

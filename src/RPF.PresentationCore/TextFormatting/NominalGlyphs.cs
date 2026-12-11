@@ -19,6 +19,12 @@ internal static class NominalGlyphs
     /// <summary>The first character of the scripts that need shaping or reordering (Hebrew).</summary>
     private const int FirstComplexScript = 0x0590;
 
+    /// <summary>The first character that is not ASCII, from which every character is looked up in the face.</summary>
+    private const int AsciiLimit = 0x80;
+
+    /// <summary>The number of ASCII characters that one word of the record of the characters found in the face holds.</summary>
+    private const int KnownWordBits = 64;
+
     /// <summary>Determines whether a character is shown with a nominal glyph, whatever the face.</summary>
     /// <param name="character">The character.</param>
     /// <returns>False for combining marks, surrogates and the scripts that need shaping or reordering; the fast text and ideographic characters are not complex.</returns>
@@ -62,10 +68,12 @@ internal static class NominalGlyphs
 
         var allFastText = true;
         var allIdeographs = true;
+        ulong knownLow = 0;
+        ulong knownHigh = 0;
         for (var index = 0; index < text.Length; index++)
         {
             var character = text[index];
-            if (face.MapCodePoint(character) == 0)
+            if (!HasGlyph(face, character, ref knownLow, ref knownHigh))
             {
                 return false;
             }
@@ -89,6 +97,35 @@ internal static class NominalGlyphs
         return allIdeographs
             ? (typography & TypographyAvailabilities.IdeoTypographyAvailable) == 0
             : (typography & TypographyAvailabilities.Available) == 0;
+    }
+
+    /// <summary>Determines whether the face has a glyph for a character, asking the face once for each ASCII character of a text.</summary>
+    /// <param name="face">The face.</param>
+    /// <param name="character">The character.</param>
+    /// <param name="knownLow">The ASCII characters below 64 that were found in the face.</param>
+    /// <param name="knownHigh">The ASCII characters from 64 that were found in the face.</param>
+    /// <returns>Whether the face has a glyph.</returns>
+    private static bool HasGlyph(GlyphTypeface face, char character, ref ulong knownLow, ref ulong knownHigh)
+    {
+        if (character >= AsciiLimit)
+        {
+            return face.MapCodePoint(character) != 0;
+        }
+
+        ref var known = ref (character < KnownWordBits ? ref knownLow : ref knownHigh);
+        var bit = 1UL << (character % KnownWordBits);
+        if ((known & bit) != 0)
+        {
+            return true;
+        }
+
+        if (face.MapCodePoint(character) == 0)
+        {
+            return false;
+        }
+
+        known |= bit;
+        return true;
     }
 
     /// <summary>Determines whether a character is one of the fast text ranges: Latin, Vietnamese precomposed letters, hiragana and kana.</summary>

@@ -44,19 +44,7 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
     internal FixedTextPosition? SelectionActive { get; private set; }
 
     /// <summary>Gets the number of pages of the document or of all documents of the sequence.</summary>
-    internal int PageCount
-    {
-        get
-        {
-            var count = 0;
-            foreach (var document in GetDocuments())
-            {
-                count += document.Pages.Count;
-            }
-
-            return count;
-        }
-    }
+    internal int PageCount => source is FixedDocument single ? single.Pages.Count : CountSequencePages();
 
     /// <summary>Gets the text runs of a page.</summary>
     /// <param name="page">The page index.</param>
@@ -256,6 +244,22 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
         }
     }
 
+    /// <summary>Counts the pages of the documents of the sequence, which are the pages of the text when the source is a sequence.</summary>
+    /// <returns>The number of pages; zero when the source is not a sequence.</returns>
+    private int CountSequencePages()
+    {
+        var count = 0;
+        if (source is FixedDocumentSequence sequence)
+        {
+            foreach (var reference in sequence.References)
+            {
+                count += reference.GetDocument(false)?.Pages.Count ?? 0;
+            }
+        }
+
+        return count;
+    }
+
     /// <summary>Gets the documents whose pages make up the text.</summary>
     /// <returns>The documents in order.</returns>
     private List<FixedDocument> GetDocuments()
@@ -289,15 +293,28 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
             return null;
         }
 
-        var remaining = page;
-        foreach (var document in GetDocuments())
+        if (source is FixedDocument single)
         {
-            if (remaining < document.Pages.Count)
-            {
-                return (document, remaining);
-            }
+            return page < single.Pages.Count ? (single, page) : null;
+        }
 
-            remaining -= document.Pages.Count;
+        var remaining = page;
+        if (source is FixedDocumentSequence sequence)
+        {
+            foreach (var reference in sequence.References)
+            {
+                if (reference.GetDocument(false) is not { } document)
+                {
+                    continue;
+                }
+
+                if (remaining < document.Pages.Count)
+                {
+                    return (document, remaining);
+                }
+
+                remaining -= document.Pages.Count;
+            }
         }
 
         return null;
@@ -319,11 +336,16 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
             return cached;
         }
 
-        if (root is null)
-        {
-            return null;
-        }
+        return root is null ? null : ReadPageText(page, document, root);
+    }
 
+    /// <summary>Reads the text of a page that was not read before; the closure of the run bounds lives here, so a page that was read costs nothing.</summary>
+    /// <param name="page">The page index.</param>
+    /// <param name="document">The document that holds the page.</param>
+    /// <param name="root">The page element.</param>
+    /// <returns>The text of the page.</returns>
+    private PageText ReadPageText(int page, FixedDocument document, FixedPage root)
+    {
         List<FixedTextRun> runs = [];
         for (var index = 0; index < root.Children.Count; index++)
         {

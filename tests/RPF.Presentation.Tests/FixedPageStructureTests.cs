@@ -54,7 +54,7 @@ public sealed class FixedPageStructureTests
     private const int LastPage = 2;
 
     /// <summary>The number of pages of the two page test document.</summary>
-    private const int PageCount = 2;
+    private const int PagesInDocument = 2;
 
     /// <summary>The distance of the last flow node before the boundary from the end of the nodes.</summary>
     private const int NextToLast = 2;
@@ -110,6 +110,12 @@ public sealed class FixedPageStructureTests
     /// <summary>The number of lines of the test page.</summary>
     private const int ThreeLines = 3;
 
+    /// <summary>The number of queries that warm the container up before the allocation is measured.</summary>
+    private const int WarmUpQueries = 50;
+
+    /// <summary>The number of queries whose allocation is measured.</summary>
+    private const int MeasuredQueries = 1_000;
+
     /// <summary>The measurer that was registered before the test.</summary>
     private ITextMeasurer? _previous;
 
@@ -157,7 +163,7 @@ public sealed class FixedPageStructureTests
             [Label("DDD", FirstTop), path]);
         var container = Container(viewer);
         var expected = new StringBuilder("Boundary");
-        for (var page = 0; page < PageCount; page++)
+        for (var page = 0; page < PagesInDocument; page++)
         {
             var flow = Call(container, GetFlowMethod, page)!;
             _ = expected.Append(',');
@@ -167,7 +173,7 @@ public sealed class FixedPageStructureTests
         _ = expected.Append(",Boundary");
 
         await Assert.That(Describe(Nodes(container))).IsEqualTo(expected.ToString());
-        for (var page = 0; page < PageCount; page++)
+        for (var page = 0; page < PagesInDocument; page++)
         {
             var flow = Call(container, GetFlowMethod, page)!;
             await AssertPlaces(container, Structure(container, page), (IList)Get(flow, RunsProperty)!);
@@ -288,6 +294,36 @@ public sealed class FixedPageStructureTests
         await Assert.That(Describe(Nodes(container))).IsEqualTo("Boundary,Boundary");
         _ = Structure(container, 1);
         await Assert.That(Describe(Nodes(container))).IsEqualTo("Boundary,Virtual:0,Start,Start,Start,Run:3,End,End,End,Boundary");
+    }
+
+    /// <summary>Asking for a page that was read before, and for the number of pages, allocates nothing: the container reads the pages again only when they changed.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task QueriesOfPagesThatWereReadAllocateNothing()
+    {
+        var container = Container(HostPages([Label("AAA", FirstTop)], [Label("BBB", FirstTop)]));
+        const BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var type = container.GetType();
+        var structure = (Func<int, object?>)Delegate.CreateDelegate(typeof(Func<int, object?>), container, type.GetMethod("GetStructure", Flags)!);
+        var pageCount = (Func<int>)Delegate.CreateDelegate(typeof(Func<int>), container, type.GetProperty("PageCount", Flags)!.GetMethod!);
+        for (var warm = 0; warm < WarmUpQueries; warm++)
+        {
+            _ = structure(0);
+            _ = structure(1);
+            _ = pageCount();
+        }
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var query = 0; query < MeasuredQueries; query++)
+        {
+            _ = structure(query % PagesInDocument);
+            _ = pageCount();
+        }
+
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+        await Assert.That(pageCount()).IsEqualTo(PagesInDocument);
+        await Assert.That(allocated).IsEqualTo(0L);
     }
 
     /// <summary>Gets the count of nodes in a description.</summary>

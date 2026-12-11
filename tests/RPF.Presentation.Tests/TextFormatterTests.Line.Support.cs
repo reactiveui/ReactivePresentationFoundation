@@ -329,8 +329,18 @@ public sealed partial class TextFormatterTests
         /// <inheritdoc/>
         public override double Indent => FirstIndent;
 
+        /// <summary>Gets the number of times the paragraph indent was read.</summary>
+        public int ParagraphIndentReads { get; private set; }
+
         /// <inheritdoc/>
-        public override double ParagraphIndent => ParagraphIndentation;
+        public override double ParagraphIndent
+        {
+            get
+            {
+                ParagraphIndentReads++;
+                return ParagraphIndentation;
+            }
+        }
 
         /// <inheritdoc/>
         public override double DefaultIncrementalTab => Tab;

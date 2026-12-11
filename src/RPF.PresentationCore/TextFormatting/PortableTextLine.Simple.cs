@@ -8,6 +8,18 @@ namespace System.Windows.Media.TextFormatting;
 /// <summary>Recognizes the lines that WPF formats as a simple text line.</summary>
 internal sealed partial class PortableTextLine
 {
+    /// <summary>The state of <see cref="_simpleState"/> before the line was asked whether WPF would format it as a simple text line.</summary>
+    private const byte SimpleStateUnknown = 0;
+
+    /// <summary>The state of <see cref="_simpleState"/> of a line that WPF would format as a simple text line.</summary>
+    private const byte SimpleStateYes = 1;
+
+    /// <summary>The state of <see cref="_simpleState"/> of a line that WPF would not format as a simple text line.</summary>
+    private const byte SimpleStateNo = 2;
+
+    /// <summary>Whether the line is a simple text line, decided on first use as WPF decides it when it formats the line; the characters are checked against the face only once.</summary>
+    private byte _simpleState;
+
     /// <summary>Gets whether the properties of the paragraph allow a simple line.</summary>
     /// <param name="paragraph">The paragraph properties.</param>
     /// <param name="layout">The layout of the line.</param>
@@ -88,8 +100,15 @@ internal sealed partial class PortableTextLine
 
     /// <summary>Gets whether WPF would format this line as a <c>SimpleTextLine</c>, whose glyph runs all have their origin at the top left of the line.</summary>
     /// <returns>True when the paragraph, line, runs and characters qualify; characters are tested by range and the glyphs by what the sources show.</returns>
-    private bool IsSimpleTextLine() =>
-        IsSimpleParagraph(_layout.Paragraph, _layout)
-        && IsSimpleLine(_layout)
-        && AreSegmentsSimple(_layout.Segments, _layout.Paragraph);
+    private bool IsSimpleTextLine()
+    {
+        if (_simpleState == SimpleStateUnknown)
+        {
+            _simpleState = IsSimpleParagraph(_layout.Paragraph, _layout) && IsSimpleLine(_layout) && AreSegmentsSimple(_layout.Segments, _layout.Paragraph)
+                ? SimpleStateYes
+                : SimpleStateNo;
+        }
+
+        return _simpleState == SimpleStateYes;
+    }
 }

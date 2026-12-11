@@ -51,7 +51,7 @@ internal sealed partial class PortableTextLine
     public override IEnumerable<IndexedGlyphRun> GetIndexedGlyphRuns()
     {
         ThrowIfDisposed();
-        List<IndexedGlyphRun> runs = [];
+        List<IndexedGlyphRun> runs = [with(_layout.FlowOrder.Length)];
         var simple = IsSimpleTextLine();
         foreach (var index in _layout.FlowOrder)
         {

@@ -27,6 +27,12 @@ public class IndexedGlyphRunBenchmarks
     /// <summary>The line whose glyph runs the benchmark lists.</summary>
     private TextLine? _line;
 
+    /// <summary>The source of the text of the line, which the fresh lines of the benchmark format again.</summary>
+    private TextSource? _source;
+
+    /// <summary>The properties of the paragraph of the line.</summary>
+    private TextParagraphProperties? _paragraph;
+
     /// <summary>Gets or sets the number of characters of the line.</summary>
     [Params(10, 100, 1000)]
     public int Characters { get; set; }
@@ -45,7 +51,9 @@ public class IndexedGlyphRunBenchmarks
 
         builder.Length = Characters;
         _formatter = TextFormatter.Create();
-        _line = _formatter.FormatLine(new TextOnlySource(builder.ToString(), run), 0, ParagraphWidth, new ParagraphProperties(run), null);
+        _source = new TextOnlySource(builder.ToString(), run);
+        _paragraph = new ParagraphProperties(run);
+        _line = _formatter.FormatLine(_source, 0, ParagraphWidth, _paragraph, null);
     }
 
     /// <summary>Releases the line and the formatter.</summary>
@@ -60,6 +68,24 @@ public class IndexedGlyphRunBenchmarks
     /// <returns>The number of runs.</returns>
     [Benchmark]
     public int GetIndexedGlyphRuns() => ((IList<IndexedGlyphRun>)_line!.GetIndexedGlyphRuns()!).Count;
+
+    /// <summary>Formats a line, which is the work that the next benchmark does besides listing the glyph runs of a line whose decision was not made yet.</summary>
+    /// <returns>The number of characters of the line.</returns>
+    [Benchmark]
+    public int FormatLine()
+    {
+        using var line = _formatter!.FormatLine(_source!, 0, ParagraphWidth, _paragraph!, null);
+        return line.Length;
+    }
+
+    /// <summary>Formats a line and lists its glyph runs once, so that the decision whether the line is a simple text line is made for every line.</summary>
+    /// <returns>The number of runs.</returns>
+    [Benchmark]
+    public int FormatLineAndGetIndexedGlyphRuns()
+    {
+        using var line = _formatter!.FormatLine(_source!, 0, ParagraphWidth, _paragraph!, null);
+        return ((IList<IndexedGlyphRun>)line.GetIndexedGlyphRuns()!).Count;
+    }
 
     /// <summary>Supplies the text of the line followed by the end of the paragraph.</summary>
     /// <param name="text">The text.</param>

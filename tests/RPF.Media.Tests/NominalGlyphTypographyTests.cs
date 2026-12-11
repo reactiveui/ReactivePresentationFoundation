@@ -46,6 +46,9 @@ public sealed class NominalGlyphTypographyTests
     /// <summary>The text the checks use.</summary>
     private const string Text = "AB";
 
+    /// <summary>The number of times the text is repeated to make a long text.</summary>
+    private const int RepeatedPairs = 100;
+
     /// <summary>A face without layout tables has no typography, and its text is shown with nominal glyphs.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -122,6 +125,27 @@ public sealed class NominalGlyphTypographyTests
         await Assert.That(NominalGlyphs.Check(face, Text, new("de"))).IsTrue();
         await Assert.That(NominalGlyphs.Check(face, Text, CultureInfo.InvariantCulture)).IsTrue();
         await Assert.That(NominalGlyphs.Check(face, Text, new("fr-FR"))).IsFalse();
+    }
+
+    /// <summary>A glyph that the face lacks is found in a long text of repeated characters, wherever it is, also after many characters that the face has.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RepeatedCharactersAreCheckedAgainstTheFace()
+    {
+        var face = Open(ControlledTrueTypeFont.CreateLineMetrics());
+        var map = face.CharacterToGlyphMap;
+        var missing = '\0';
+        for (var letter = 'C'; letter <= 'Z' && missing == '\0'; letter++)
+        {
+            missing = map.ContainsKey(letter) ? '\0' : letter;
+        }
+
+        var repeated = string.Concat(Enumerable.Repeat(Text, RepeatedPairs));
+
+        await Assert.That(missing).IsNotEqualTo('\0');
+        await Assert.That(NominalGlyphs.Check(face, repeated, CultureInfo.InvariantCulture)).IsTrue();
+        await Assert.That(NominalGlyphs.Check(face, repeated + missing, CultureInfo.InvariantCulture)).IsFalse();
+        await Assert.That(NominalGlyphs.Check(face, missing + repeated, CultureInfo.InvariantCulture)).IsFalse();
     }
 
     /// <summary>A malformed layout table leaves no typography, as WPF keeps no partial result.</summary>

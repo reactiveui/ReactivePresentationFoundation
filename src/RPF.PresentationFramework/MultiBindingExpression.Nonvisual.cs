@@ -89,8 +89,15 @@ public sealed partial class MultiBindingExpression
             }
         }
 
-        CaptureRelease(targetSubscription is null ? null : () => targetSubscription.Dispose(), ref failure);
-        CaptureRelease(ReleaseLostFocus, ref failure);
+        ReleaseTargetSubscription(targetSubscription, ref failure);
+        try
+        {
+            ReleaseLostFocus();
+        }
+        catch (Exception exception)
+        {
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
     }
 
     /// <summary>Stops observing the focus of an element target.</summary>

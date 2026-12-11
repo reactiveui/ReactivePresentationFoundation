@@ -14,10 +14,10 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
     internal static readonly DependencyProperty NoTargetProperty = DependencyProperty.RegisterAttached("NoTarget", typeof(object), typeof(BindingExpressionBase), new FrameworkPropertyMetadata(null));
 
     /// <summary>Tracks the validation errors currently published on the target.</summary>
-    private readonly List<ValidationError> _attachedValidationErrors = [];
+    private List<ValidationError>? _attachedValidationErrors;
 
     /// <summary>Stores independently reported asynchronous validation errors.</summary>
-    private List<ValidationError> _notifyValidationErrors = [];
+    private List<ValidationError>? _notifyValidationErrors;
 
     /// <summary>Stores the expression's current validation error.</summary>
     private ValidationError? _validationError;
@@ -79,7 +79,7 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
     public virtual bool HasError => HasValidationError;
 
     /// <summary>Gets whether this expression currently has a validation error.</summary>
-    public virtual bool HasValidationError => _validationError is not null || _notifyValidationErrors.Count != 0;
+    public virtual bool HasValidationError => _validationError is not null || NotifyErrorCount != 0;
 
     /// <summary>Gets whether the target contains a proposed value not yet accepted by its source.</summary>
     public bool IsDirty => IsDirtyCore;
@@ -142,6 +142,9 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
         MultiBinding multiBinding => multiBinding.NotifyOnValidationError,
         _ => false,
     };
+
+    /// <summary>Gets the number of independently reported errors, which are stored only when some were reported.</summary>
+    private int NotifyErrorCount => _notifyValidationErrors?.Count ?? 0;
 
     /// <summary>Copies the current target value to a supported source-writing binding.</summary>
     public virtual void UpdateSource()
@@ -337,7 +340,7 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
         Target.VerifyAccess();
         ArgumentNullException.ThrowIfNull(rule);
         ArgumentNullException.ThrowIfNull(errorContents);
-        if (_notifyValidationErrors.Count == 0)
+        if (NotifyErrorCount == 0)
         {
             if (errorContents.Count == 0)
             {
@@ -350,7 +353,7 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
             return;
         }
 
-        var toRemove = new List<ValidationError>(_notifyValidationErrors);
+        var toRemove = new List<ValidationError>(_notifyValidationErrors!);
         var toAdd = new List<object?>();
         for (var index = errorContents.Count - 1; index >= 0; index--)
         {
@@ -373,12 +376,12 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
 
         foreach (var error in toRemove)
         {
-            RemoveReference(_notifyValidationErrors, error);
+            RemoveReference(_notifyValidationErrors!, error);
         }
 
         foreach (var content in toAdd)
         {
-            _notifyValidationErrors.Add(new(rule, this, content, null));
+            _notifyValidationErrors!.Add(new(rule, this, content, null));
         }
 
         _validationRevision++;
@@ -433,13 +436,13 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
     internal void ClearValidationErrors()
     {
         Target.VerifyAccess();
-        if (_validationError is null && _notifyValidationErrors.Count == 0 && _attachedValidationErrors.Count == 0)
+        if (_validationError is null && NotifyErrorCount == 0 && (_attachedValidationErrors?.Count ?? 0) == 0)
         {
             return;
         }
 
         _validationError = null;
-        _notifyValidationErrors.Clear();
+        _notifyValidationErrors?.Clear();
         _validationRevision++;
         ReconcileValidationErrors();
     }
@@ -541,8 +544,13 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
     {
         var revision = _validationRevision;
         var desired = _validationError is null
-            ? new List<ValidationError>(_notifyValidationErrors)
-            : [_validationError, .. _notifyValidationErrors];
+            ? new List<ValidationError>(NotifyErrorCount)
+            : new List<ValidationError>(NotifyErrorCount + 1) { _validationError };
+        if (_notifyValidationErrors is not null)
+        {
+            desired.AddRange(_notifyValidationErrors);
+        }
+
         if (!PublishesValidationErrors)
         {
             desired.Clear();
@@ -555,7 +563,7 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
         }
 
         _validationError = null;
-        _notifyValidationErrors.Clear();
+        _notifyValidationErrors?.Clear();
     }
 
     /// <summary>Attaches each newly desired error while the caller retains publication authority.</summary>
@@ -572,12 +580,12 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
 
         foreach (var error in desired)
         {
-            if (ContainsReference(_attachedValidationErrors, error))
+            if (_attachedValidationErrors is not null && ContainsReference(_attachedValidationErrors, error))
             {
                 continue;
             }
 
-            _attachedValidationErrors.Add(error);
+            (_attachedValidationErrors ??= []).Add(error);
             Validation.AddValidationError(error, Target, notify);
             if (_validationRevision != revision)
             {
@@ -595,7 +603,7 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
     /// <returns>Whether no application callback changed the validation revision.</returns>
     private bool RemoveObsoleteErrors(List<ValidationError> desired, bool notify, ulong revision)
     {
-        for (var index = 0; index < _attachedValidationErrors.Count;)
+        for (var index = 0; _attachedValidationErrors is not null && index < _attachedValidationErrors.Count;)
         {
             var attached = _attachedValidationErrors[index];
             if (ContainsReference(desired, attached))
@@ -619,7 +627,7 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
     /// <returns>Null or a current combined snapshot.</returns>
     private ReadOnlyCollection<ValidationError>? CreateValidationErrors()
     {
-        var count = _notifyValidationErrors.Count + (_validationError is null ? 0 : 1);
+        var count = NotifyErrorCount + (_validationError is null ? 0 : 1);
         if (count == 0)
         {
             return null;
@@ -627,7 +635,7 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
 
         if (_validationError is null)
         {
-            return new(_notifyValidationErrors);
+            return new(_notifyValidationErrors!);
         }
 
         var errors = new List<ValidationError>(count);
@@ -636,7 +644,11 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
             errors.Add(primary);
         }
 
-        errors.AddRange(_notifyValidationErrors);
+        if (_notifyValidationErrors is not null)
+        {
+            errors.AddRange(_notifyValidationErrors);
+        }
+
         return new(errors);
     }
 

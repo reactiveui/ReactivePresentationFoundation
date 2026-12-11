@@ -42,6 +42,25 @@ public sealed partial class TextFormatterTests
         await Assert.That(fullLine.Baseline).IsGreaterThan(0.0);
     }
 
+    /// <summary>The decision whether a line is a simple text line is made once for each line, as WPF makes it when it formats the line, and not again for each listing of the glyph runs.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task TheSimpleTextLineDecisionIsMadeOncePerLine()
+    {
+        var paragraph = new LineParagraph();
+        using var line = FormatTextLine(new ScriptSource().Add(Latin, new LineRun()).End(), 0, WideParagraph, paragraph);
+        var first = new List<IndexedGlyphRun>(line.GetIndexedGlyphRuns());
+        var readsAfterFirst = paragraph.ParagraphIndentReads;
+
+        var second = new List<IndexedGlyphRun>(line.GetIndexedGlyphRuns());
+        var third = new List<IndexedGlyphRun>(line.GetIndexedGlyphRuns());
+
+        await Assert.That(paragraph.ParagraphIndentReads).IsEqualTo(readsAfterFirst);
+        await Assert.That(first.Count).IsGreaterThan(0);
+        await Assert.That(second.Count).IsEqualTo(first.Count);
+        await Assert.That(third[0].GlyphRun.BaselineOrigin).IsEqualTo(first[0].GlyphRun.BaselineOrigin);
+    }
+
     /// <summary>Creates a typeface of a font with one feature over the letter A in the Latin script of its substitution table.</summary>
     /// <param name="feature">The feature tag.</param>
     /// <returns>The typeface.</returns>
