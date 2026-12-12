@@ -33,8 +33,9 @@ internal static partial class FlowPaginationPlanner
     /// <param name="earlier">The plan of an earlier layout of the same document, or null to plan every band.</param>
     /// <param name="sharedUnits">The number of units at the start of the model that are the same as the first units of the earlier plan.</param>
     /// <param name="trace">Receives what a later plan needs to continue from this one.</param>
+    /// <param name="cuts">Receives where the plan cuts a floater that does not fit its column, or null when floaters are cut as one box.</param>
     /// <returns>The bands in order.</returns>
-    internal static List<FlowSlab> Plan(FlowPaginationModel model, double height, Trace? earlier, int sharedUnits, out Trace trace)
+    internal static List<FlowSlab> Plan(FlowPaginationModel model, double height, Trace? earlier, int sharedUnits, out Trace trace, List<FlowFloaterBreak>? cuts = null)
     {
         var units = model.Units;
         var slabs = new List<FlowSlab>();
@@ -67,13 +68,13 @@ internal static partial class FlowPaginationPlanner
                 continue;
             }
 
-            slabs.Add(CreateBand(model, first, end, top, height, forced));
+            slabs.Add(CreateBand(model, first, end, top, height, forced, cuts));
             unitRanges.Add(new(units[first].TextStart, units[end - 1].TextEnd, GetLinesOutside(units[first], top, double.PositiveInfinity)));
             first = end;
         }
 
         trace = new(slabs.ToArray(), unitRanges.ToArray(), starts.ToArray(), limits.ToArray()) { ReusedBands = kept };
-        AddTrailingBands(model, slabs, unitRanges, height);
+        AddTrailingBands(model, slabs, unitRanges, height, cuts);
         AssignHoles(model, slabs, unitRanges);
         return slabs;
     }
@@ -326,11 +327,19 @@ internal static partial class FlowPaginationPlanner
     /// <param name="lines">The top, bottom and text range of every line, as groups of four.</param>
     /// <param name="y">The coordinate.</param>
     /// <returns>Whether a line starts above and ends below the coordinate.</returns>
-    private static bool IsCrossed(double[] lines, double y)
+    private static bool IsCrossed(double[] lines, double y) => IsCrossed(lines, 0, 0, y);
+
+    /// <summary>Checks whether a coordinate falls inside one of the lines from an index on, which lie a distance below where they are stored.</summary>
+    /// <param name="lines">The top, bottom and text range of every line, as groups of four.</param>
+    /// <param name="start">The index of the first value of the first line to check.</param>
+    /// <param name="shift">The distance that the stored lines lie below their place.</param>
+    /// <param name="y">The coordinate.</param>
+    /// <returns>Whether a line starts above and ends below the coordinate.</returns>
+    private static bool IsCrossed(double[] lines, int start, double shift, double y)
     {
-        for (var index = 0; index < lines.Length; index += LineStride)
+        for (var index = start; index < lines.Length; index += LineStride)
         {
-            if (lines[index] < y - Tolerance && lines[index + 1] > y + Tolerance)
+            if (lines[index] + shift < y - Tolerance && lines[index + 1] + shift > y + Tolerance)
             {
                 return true;
             }

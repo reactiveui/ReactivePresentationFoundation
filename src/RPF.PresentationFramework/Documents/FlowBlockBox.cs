@@ -72,6 +72,18 @@ internal sealed class FlowBlockBox
     /// <summary>Gets or sets the zero based index of the column of its page that a figure was laid out in.</summary>
     internal int AnchorColumn { get; set; }
 
+    /// <summary>Gets or sets the ordinal of a floater among the floaters of the document when the paginator may cut it between two lines, or a negative number.</summary>
+    internal int FloaterOrdinal { get; set; } = -1;
+
+    /// <summary>Gets or sets the first UTF-16 offset of the content of the whole floater that a piece of it belongs to.</summary>
+    internal int FloaterContent { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether the box is a piece of a floater that continues the piece before it in another column.</summary>
+    internal bool IsContinuation { get; set; }
+
+    /// <summary>Gets or sets how far the lines of a piece of a floater lie below the same lines of the floater laid out in one piece.</summary>
+    internal double PieceDy { get; set; }
+
     /// <summary>Gets the child boxes in document order.</summary>
     internal List<FlowBlockBox> Children { get; } = [];
 
@@ -126,6 +138,10 @@ internal sealed class FlowBlockBox
             AnchorTop = AnchorTop,
             AnchorArea = AnchorArea,
             AnchorColumn = AnchorColumn,
+            FloaterOrdinal = FloaterOrdinal,
+            FloaterContent = FloaterContent,
+            IsContinuation = IsContinuation,
+            PieceDy = PieceDy,
         };
         copy.Children.Capacity = Children.Count;
         for (var index = 0; index < Children.Count; index++)

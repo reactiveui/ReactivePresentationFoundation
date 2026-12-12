@@ -53,4 +53,7 @@ internal sealed class FlowLayoutCheckpoint
 
     /// <summary>Gets the number of drawn text chunks laid out before the block.</summary>
     internal required int ChunkCount { get; init; }
+
+    /// <summary>Gets the ordinal of the next floater in document order.</summary>
+    internal required int FloaterOrdinal { get; init; }
 }

@@ -17,8 +17,9 @@ internal static partial class FlowPaginationPlanner
     /// <param name="top">The top of the band.</param>
     /// <param name="height">The height of a column.</param>
     /// <param name="forced">What forced the band to end.</param>
+    /// <param name="cuts">Receives the cuts of floaters, or null.</param>
     /// <returns>The band.</returns>
-    private static FlowSlab CreateBand(FlowPaginationModel model, int first, int end, double top, double height, FlowBreakKind forced)
+    private static FlowSlab CreateBand(FlowPaginationModel model, int first, int end, double top, double height, FlowBreakKind forced, List<FlowFloaterBreak>? cuts)
     {
         var units = model.Units;
         var last = units[end - 1];
@@ -28,7 +29,16 @@ internal static partial class FlowPaginationPlanner
         var bottom = ExtendOverObstacles(model, top, last.Bottom, window, limit, out var crossing);
         if (crossing > bottom)
         {
-            bottom = TryFindCut(model, bottom, window, out var cut) ? Math.Max(cut, bottom) : crossing;
+            var cutting = cuts is not null;
+            var found = TryFindCut(model, bottom, window, cutting ? limit : double.PositiveInfinity, out var cut);
+            bottom = found ? Math.Max(cut, bottom) : crossing;
+            var boundary = end < units.Count ? units[end].Top : bottom;
+            if (found && cuts is not null)
+            {
+                RecordCuts(model, cuts, bottom, boundary);
+                bottom = ExtendOverEdges(model, bottom);
+            }
+
             if (end < units.Count)
             {
                 units[end].Top = Math.Min(units[end].Top, bottom);
@@ -62,13 +72,13 @@ internal static partial class FlowPaginationPlanner
                 continue;
             }
 
-            if (obstacle.IsSplittable && obstacle.Bottom > limit + Tolerance)
+            if (obstacle.IsSplittable && obstacle.ReachBottom > limit + Tolerance)
             {
-                crossing = Math.Max(crossing, obstacle.Bottom);
+                crossing = Math.Max(crossing, obstacle.ReachBottom);
                 continue;
             }
 
-            result = Math.Max(result, obstacle.Bottom);
+            result = Math.Max(result, obstacle.ReachBottom);
         }
 
         return result;
@@ -78,20 +88,21 @@ internal static partial class FlowPaginationPlanner
     /// <param name="model">The laid out document.</param>
     /// <param name="low">The lowest coordinate.</param>
     /// <param name="high">The highest coordinate.</param>
+    /// <param name="limit">The bottom of the column: the piece of a floater above the cut has to end above it with its bottom edge, or positive infinity when floaters are cut as one box.</param>
     /// <param name="cut">Receives the coordinate.</param>
     /// <returns>Whether a coordinate was found.</returns>
-    private static bool TryFindCut(FlowPaginationModel model, double low, double high, out double cut)
+    private static bool TryFindCut(FlowPaginationModel model, double low, double high, double limit, out double cut)
     {
         cut = double.NegativeInfinity;
-        TryCandidate(model, low, high, high, ref cut);
+        TryCandidate(model, low, high, high, limit, ref cut);
         var obstacles = model.Obstacles;
         for (var index = 0; index < obstacles.Count; index++)
         {
             var lines = obstacles[index].Lines;
             for (var line = 0; lines is not null && line < lines.Length; line += FlowObstacle.LineStride)
             {
-                TryCandidate(model, low, high, lines[line], ref cut);
-                TryCandidate(model, low, high, lines[line + 1], ref cut);
+                TryCandidate(model, low, high, lines[line], limit, ref cut);
+                TryCandidate(model, low, high, lines[line + 1], limit, ref cut);
             }
         }
 
@@ -103,10 +114,11 @@ internal static partial class FlowPaginationPlanner
     /// <param name="low">The lowest coordinate.</param>
     /// <param name="high">The highest coordinate.</param>
     /// <param name="candidate">The coordinate.</param>
+    /// <param name="limit">The bottom of the column, or positive infinity.</param>
     /// <param name="best">The best coordinate so far.</param>
-    private static void TryCandidate(FlowPaginationModel model, double low, double high, double candidate, ref double best)
+    private static void TryCandidate(FlowPaginationModel model, double low, double high, double candidate, double limit, ref double best)
     {
-        if (candidate < low - Tolerance || candidate > high + Tolerance || candidate <= best || !IsValidCut(model, candidate))
+        if (candidate < low - Tolerance || candidate > high + Tolerance || candidate <= best || !IsValidCut(model, candidate, limit))
         {
             return;
         }
@@ -117,8 +129,9 @@ internal static partial class FlowPaginationPlanner
     /// <summary>Checks that no line of a floater and no figure is cut by a coordinate.</summary>
     /// <param name="model">The laid out document.</param>
     /// <param name="y">The coordinate.</param>
+    /// <param name="limit">The bottom of the column, or positive infinity.</param>
     /// <returns>Whether the document can be cut there.</returns>
-    private static bool IsValidCut(FlowPaginationModel model, double y)
+    private static bool IsValidCut(FlowPaginationModel model, double y, double limit)
     {
         var obstacles = model.Obstacles;
         for (var index = 0; index < obstacles.Count; index++)
@@ -126,7 +139,7 @@ internal static partial class FlowPaginationPlanner
             var obstacle = obstacles[index];
             if (obstacle.Lines is { } lines)
             {
-                if (IsCrossed(lines, y))
+                if (!IsValidThrough(in obstacle, lines, y, limit))
                 {
                     return false;
                 }
@@ -140,6 +153,95 @@ internal static partial class FlowPaginationPlanner
         return true;
     }
 
+    /// <summary>
+    /// Checks that a coordinate does not cut a line of a floater, and that the piece of the floater above it keeps a line and a bottom edge that fits.
+    /// A floater that is cut into pieces is checked as if it continued below its piece in the column that holds the coordinate.
+    /// </summary>
+    /// <param name="obstacle">The floater, or a piece of it.</param>
+    /// <param name="lines">The lines of the obstacle, as groups of top, bottom, first offset and end offset.</param>
+    /// <param name="y">The coordinate.</param>
+    /// <param name="limit">The bottom of the column, or positive infinity.</param>
+    /// <returns>Whether the floater can be cut at the coordinate.</returns>
+    private static bool IsValidThrough(in FlowObstacle obstacle, double[] lines, double y, double limit)
+    {
+        var tall = obstacle.Tall ?? lines;
+        var start = obstacle.Tall is null ? 0 : obstacle.TallStart;
+        return (obstacle.Tall is not null && !IsOwnedBy(in obstacle, y)) || (!IsCrossed(tall, start, obstacle.Dy, y) && CanEndPieceAt(in obstacle, lines, y, limit));
+    }
+
+    /// <summary>Checks whether a coordinate lies in the part of the document where a piece of a floater is the one that the rest of the floater would continue from.</summary>
+    /// <param name="obstacle">A piece of a floater.</param>
+    /// <param name="y">The coordinate.</param>
+    /// <returns>Whether the piece has started above the coordinate and the piece that follows it has not started.</returns>
+    private static bool IsOwnedBy(in FlowObstacle obstacle, double y) => obstacle.Top + Tolerance < y && y <= obstacle.NextTop + Tolerance;
+
+    /// <summary>Checks that the piece of a floater above a cut keeps a line and that its bottom edge fits the column.</summary>
+    /// <param name="obstacle">The floater or figure.</param>
+    /// <param name="lines">The lines of the obstacle, as groups of top, bottom, first offset and end offset.</param>
+    /// <param name="y">The coordinate of the cut.</param>
+    /// <param name="limit">The bottom of the column, or positive infinity.</param>
+    /// <returns>Whether the cut leaves a line above it and room below it for the bottom edge of the piece.</returns>
+    private static bool CanEndPieceAt(in FlowObstacle obstacle, double[] lines, double y, double limit) =>
+        obstacle.Floater < 0
+        || obstacle.Top + Tolerance >= y
+        || y >= obstacle.ReachBottom - Tolerance
+        || (lines.Length >= LineStride && y >= lines[1] - Tolerance && y + obstacle.EdgeBottom <= limit + Tolerance);
+
+    /// <summary>Records for every floater that a cut crosses where the floater is cut: the first line below the cut starts the piece that follows.</summary>
+    /// <param name="model">The laid out document.</param>
+    /// <param name="cuts">Receives the cuts.</param>
+    /// <param name="y">The coordinate of the cut.</param>
+    /// <param name="boundary">The top of the column that follows the cut.</param>
+    private static void RecordCuts(FlowPaginationModel model, List<FlowFloaterBreak> cuts, double y, double boundary)
+    {
+        var obstacles = model.Obstacles;
+        for (var index = 0; index < obstacles.Count; index++)
+        {
+            var obstacle = obstacles[index];
+            if (obstacle.Floater < 0 || !IsCutThrough(in obstacle, y))
+            {
+                continue;
+            }
+
+            var lines = obstacle.Tall ?? obstacle.Lines!;
+            for (var line = obstacle.Tall is null ? 0 : obstacle.TallStart; line < lines.Length; line += LineStride)
+            {
+                if (lines[line] + obstacle.Dy >= y - Tolerance)
+                {
+                    cuts.Add(new(obstacle.Floater, (int)lines[line + LineStartOffset] - obstacle.Content, boundary, obstacle.Block, y));
+                    break;
+                }
+            }
+        }
+    }
+
+    /// <summary>Gets the bottom of the pieces that end at a cut: the bottom edges of the floaters that the cut crosses lie below it.</summary>
+    /// <param name="model">The laid out document.</param>
+    /// <param name="y">The coordinate of the cut.</param>
+    /// <returns>The coordinate, or the lowest bottom of a piece that ends at it.</returns>
+    private static double ExtendOverEdges(FlowPaginationModel model, double y)
+    {
+        var reach = y;
+        var obstacles = model.Obstacles;
+        for (var index = 0; index < obstacles.Count; index++)
+        {
+            var obstacle = obstacles[index];
+            if (obstacle.Floater >= 0 && IsCutThrough(in obstacle, y))
+            {
+                reach = Math.Max(reach, y + obstacle.EdgeBottom);
+            }
+        }
+
+        return reach;
+    }
+
+    /// <summary>Checks whether a coordinate falls inside a floater, so that the floater continues below it.</summary>
+    /// <param name="obstacle">The floater, or a piece of it.</param>
+    /// <param name="y">The coordinate.</param>
+    /// <returns>Whether the floater has started above the coordinate and reaches below it.</returns>
+    private static bool IsCutThrough(in FlowObstacle obstacle, double y) =>
+        obstacle.Lines is not null && obstacle.Top + Tolerance < y && y < obstacle.ReachBottom - Tolerance && (obstacle.Tall is null || y <= obstacle.NextTop + Tolerance);
+
     /// <summary>Decides where a boundary inside a floater goes: it stays when the band can end inside the floater, otherwise it moves above the unit before it.</summary>
     /// <param name="model">The laid out document.</param>
     /// <param name="boundary">The index of the first unit of the next band.</param>
@@ -149,7 +251,7 @@ internal static partial class FlowPaginationPlanner
     {
         var units = model.Units;
         var high = Math.Min(units[boundary].Top, limit);
-        return TryFindCut(model, units[boundary - 1].Bottom, Math.Max(high, units[boundary - 1].Bottom), out _) ? boundary : boundary - 1;
+        return TryFindCut(model, units[boundary - 1].Bottom, Math.Max(high, units[boundary - 1].Bottom), double.PositiveInfinity, out _) ? boundary : boundary - 1;
     }
 
     /// <summary>Widens the text range of a band to the lines of the floaters that lie in it.</summary>
@@ -182,7 +284,8 @@ internal static partial class FlowPaginationPlanner
     /// <param name="slabs">The bands, to which the bands are added.</param>
     /// <param name="unitRanges">The text of the units of each band, to which an empty range is added for every new band.</param>
     /// <param name="height">The height of a column.</param>
-    private static void AddTrailingBands(FlowPaginationModel model, List<FlowSlab> slabs, List<BandText> unitRanges, double height)
+    /// <param name="cuts">Receives the cuts of floaters, or null.</param>
+    private static void AddTrailingBands(FlowPaginationModel model, List<FlowSlab> slabs, List<BandText> unitRanges, double height, List<FlowFloaterBreak>? cuts)
     {
         while (slabs.Count != 0)
         {
@@ -194,7 +297,7 @@ internal static partial class FlowPaginationPlanner
             }
 
             var bottom = reach;
-            if (reach > last.Bottom + height + Tolerance && TryFindCut(model, last.Bottom, last.Bottom + height, out var cut) && cut > last.Bottom + Tolerance)
+            if (reach > last.Bottom + height + Tolerance && TryFindTrailingCut(model, last.Bottom, height, cuts, out var cut))
             {
                 bottom = cut;
             }
@@ -211,6 +314,30 @@ internal static partial class FlowPaginationPlanner
             slabs.Add(new(last.Bottom, bottom, start, stop, FlowBreakKind.None));
             unitRanges.Add(default);
         }
+    }
+
+    /// <summary>Finds where to cut the floaters that reach more than a column below the last band, and records the cuts.</summary>
+    /// <param name="model">The laid out document.</param>
+    /// <param name="from">The bottom of the last band.</param>
+    /// <param name="height">The height of a column.</param>
+    /// <param name="cuts">Receives the cuts of floaters, or null when floaters are cut as one box.</param>
+    /// <param name="cut">Receives the coordinate of the cut.</param>
+    /// <returns>Whether a cut below the last band was found.</returns>
+    private static bool TryFindTrailingCut(FlowPaginationModel model, double from, double height, List<FlowFloaterBreak>? cuts, out double cut)
+    {
+        var limit = cuts is null ? double.PositiveInfinity : from + height;
+        if (!TryFindCut(model, from, from + height, limit, out cut) || cut <= from + Tolerance)
+        {
+            return false;
+        }
+
+        if (cuts is not null)
+        {
+            RecordCuts(model, cuts, cut, cut);
+            cut = ExtendOverEdges(model, cut);
+        }
+
+        return true;
     }
 
     /// <summary>Gets the lowest bottom of the floaters and figures that start below a coordinate or, for a floater, continue below it.</summary>

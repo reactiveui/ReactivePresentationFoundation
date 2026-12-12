@@ -65,6 +65,9 @@ public partial class RichTextBox
         /// <summary>The break that the next unit starts with.</summary>
         private FlowBreakKind _pending;
 
+        /// <summary>The index of the top level block that is being recorded.</summary>
+        private int _block;
+
         /// <summary>Records the units of the boxes of the top level blocks of the document, and where the units of each block start.</summary>
         /// <param name="root">The box of the document.</param>
         /// <returns>The index of the first unit of each top level block followed by the number of units.</returns>
@@ -74,6 +77,7 @@ public partial class RichTextBox
             for (var index = 0; index < root.Children.Count; index++)
             {
                 starts[index] = units.Count;
+                _block = index;
                 Collect(root.Children[index]);
             }
 
@@ -300,18 +304,87 @@ public partial class RichTextBox
             return inner.ToArray();
         }
 
+        /// <summary>Creates the obstacle of a floater or figure.</summary>
+        /// <param name="box">The box of the floater, of a piece of a floater, or of a figure.</param>
+        /// <param name="bounds">The margin box.</param>
+        /// <returns>The obstacle.</returns>
+        private FlowObstacle CreateObstacle(FlowBlockBox box, Rect bounds) => box.Kind != FlowBlockKind.Floater
+            ? new(bounds.Y, bounds.Bottom, null, box.TextStart, box.TextEnd)
+            : new(bounds.Y, bounds.Bottom, GetFloaterLines(box), box.TextStart, box.TextEnd)
+            {
+                Floater = box.FloaterOrdinal,
+                Block = _block,
+                Content = box.FloaterContent,
+                EdgeBottom = box.Margin.Bottom + box.Border.Bottom + box.Padding.Bottom,
+                Dy = box.PieceDy,
+            };
+
         /// <summary>Records the vertical ranges of the floaters and figures anchored in a paragraph.</summary>
         /// <param name="box">The paragraph box.</param>
         private void AddObstacles(FlowBlockBox box)
         {
+            var piece = -1;
             foreach (var child in box.Children)
             {
                 if (child.Kind is FlowBlockKind.Floater or FlowBlockKind.Figure)
                 {
+                    if (piece >= 0 && !child.IsContinuation)
+                    {
+                        LinkPieces(piece);
+                        piece = -1;
+                    }
+
                     var bounds = child.MarginBounds;
-                    obstacles.Add(new(bounds.Y, bounds.Bottom, child.Kind == FlowBlockKind.Floater ? GetFloaterLines(child) : null, child.TextStart, child.TextEnd));
+                    piece = piece < 0 && child.FloaterOrdinal >= 0 ? obstacles.Count : piece;
+                    obstacles.Add(CreateObstacle(child, bounds));
                     AddFigure(child);
                 }
+            }
+
+            if (piece >= 0)
+            {
+                LinkPieces(piece);
+            }
+        }
+
+        /// <summary>Gives the pieces of one floater, which are the last obstacles from an index on, the lines of the floater as if it were laid out in one piece.</summary>
+        /// <param name="first">The index of the obstacle of the first piece.</param>
+        private void LinkPieces(int first)
+        {
+            if (first + 1 >= obstacles.Count)
+            {
+                return;
+            }
+
+            var last = obstacles[^1];
+            var total = 0;
+            for (var index = first; index < obstacles.Count; index++)
+            {
+                total += obstacles[index].Lines!.Length;
+            }
+
+            var tall = new double[total];
+            var offset = 0;
+            for (var index = first; index < obstacles.Count; index++)
+            {
+                var piece = obstacles[index];
+                var lines = piece.Lines!;
+                for (var line = 0; line < lines.Length; line += FlowObstacle.LineStride)
+                {
+                    tall[offset + line] = lines[line] - piece.Dy;
+                    tall[offset + line + 1] = lines[line + 1] - piece.Dy;
+                    tall[offset + line + FlowObstacle.LineStartOffset] = lines[line + FlowObstacle.LineStartOffset];
+                    tall[offset + line + FlowObstacle.LineEndOffset] = lines[line + FlowObstacle.LineEndOffset];
+                }
+
+                obstacles[index] = piece with
+                {
+                    Tall = tall,
+                    TallStart = offset,
+                    NextTop = index + 1 < obstacles.Count ? obstacles[index + 1].Top : double.PositiveInfinity,
+                    RunBottom = last.Bottom - last.Dy + piece.Dy,
+                };
+                offset += lines.Length;
             }
         }
     }

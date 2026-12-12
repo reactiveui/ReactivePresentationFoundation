@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.InteropServices;
 using System.Windows.Documents;
 
 namespace System.Windows.Controls;
@@ -49,6 +50,52 @@ public partial class RichTextBox
                 return false;
             }
 
+            RestoreState(checkpoints, blocks);
+            return true;
+        }
+
+        /// <summary>Continues the layout of the same document that was built before: takes its blocks, glyphs, chunks and state before a block as they are.</summary>
+        /// <param name="earlier">The earlier layout of the same document, which keeps its states.</param>
+        /// <param name="blocks">The number of top level blocks to take; the state before the block with that index is the state to continue from.</param>
+        /// <returns>Whether the blocks were taken; false when the earlier layout cannot be continued from, and then this builder must not be used.</returns>
+        internal bool ContinueFromOwn(RichLayout earlier, int blocks)
+        {
+            if (earlier.Checkpoints is not { } checkpoints || earlier.Root is not { } root || !CanTake(checkpoints, root, blocks))
+            {
+                return false;
+            }
+
+            var state = checkpoints[blocks];
+            if (earlier.Glyphs.Count < state.GlyphCount || earlier.Chunks.Count < state.ChunkCount)
+            {
+                return false;
+            }
+
+            _glyphs.AddRange(CollectionsMarshal.AsSpan(earlier.Glyphs)[..state.GlyphCount]);
+            _chunks.AddRange(CollectionsMarshal.AsSpan(earlier.Chunks)[..state.ChunkCount]);
+            for (var index = 0; index < blocks; index++)
+            {
+                _root.Children.Add(root.Children[index]);
+            }
+
+            RestoreState(checkpoints, blocks);
+            return true;
+        }
+
+        /// <summary>Checks that the state before a block of an earlier layout can be continued from.</summary>
+        /// <param name="checkpoints">The states of the earlier layout.</param>
+        /// <param name="root">The root box of the earlier layout.</param>
+        /// <param name="blocks">The number of blocks to take.</param>
+        /// <returns>Whether the earlier layout has the blocks and a usable state after them that belongs to the next block.</returns>
+        private static bool CanTake(List<FlowLayoutCheckpoint> checkpoints, FlowBlockBox root, int blocks) =>
+            blocks > 0 && blocks < checkpoints.Count && root.Children.Count >= blocks && checkpoints[blocks] is { IsUsable: true } state && state.Block == blocks;
+
+        /// <summary>Takes the state before a top level block as the state of this builder.</summary>
+        /// <param name="checkpoints">The states of the earlier layout.</param>
+        /// <param name="blocks">The number of blocks taken, which is the index of the state.</param>
+        private void RestoreState(List<FlowLayoutCheckpoint> checkpoints, int blocks)
+        {
+            var state = checkpoints[blocks];
             _checkpoints = checkpoints.GetRange(0, blocks);
             _nextBlock = blocks;
             _blockBottom = state.BlockBottom;
@@ -63,17 +110,9 @@ public partial class RichTextBox
             _exclusions.AddRange(state.Exclusions);
             _anchoredLine = state.AnchoredLine;
             _anchoredBottom = state.AnchoredBottom;
+            _floaterOrdinal = state.FloaterOrdinal;
             _reusedBlockCount += blocks;
-            return true;
         }
-
-        /// <summary>Checks that the state before a block of an earlier layout can be continued from.</summary>
-        /// <param name="checkpoints">The states of the earlier layout.</param>
-        /// <param name="root">The root box of the earlier layout.</param>
-        /// <param name="blocks">The number of blocks to take.</param>
-        /// <returns>Whether the earlier layout has the blocks and a usable state after them that belongs to the next block.</returns>
-        private static bool CanTake(List<FlowLayoutCheckpoint> checkpoints, FlowBlockBox root, int blocks) =>
-            blocks > 0 && blocks < checkpoints.Count && root.Children.Count >= blocks && checkpoints[blocks] is { IsUsable: true } state && state.Block == blocks;
 
         /// <summary>Takes the state before the next top level block when states are kept.</summary>
         private void CaptureCheckpoint()
@@ -100,6 +139,7 @@ public partial class RichTextBox
                 AnchoredBottom = _anchoredBottom,
                 GlyphCount = _glyphs.Count,
                 ChunkCount = _chunks.Count,
+                FloaterOrdinal = _floaterOrdinal,
             });
         }
 

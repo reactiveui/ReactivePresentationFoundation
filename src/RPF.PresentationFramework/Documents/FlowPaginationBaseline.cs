@@ -10,4 +10,5 @@ namespace System.Windows.Documents;
 /// <param name="Host">The editor that laid out the copy of the document, which holds the layout with the state before each top level block.</param>
 /// <param name="Trace">What the planner needs to continue from the columns.</param>
 /// <param name="BlockUnitStarts">The index of the first unit of each top level block, followed by the number of units.</param>
-internal sealed record FlowPaginationBaseline(RichTextBox Host, FlowPaginationPlanner.Trace Trace, int[] BlockUnitStarts);
+/// <param name="Hints">The cuts of floaters that the layout was made with, or null when no floater is cut; a later layout starts with them.</param>
+internal sealed record FlowPaginationBaseline(RichTextBox Host, FlowPaginationPlanner.Trace Trace, int[] BlockUnitStarts, FlowFigureHints? Hints = null);

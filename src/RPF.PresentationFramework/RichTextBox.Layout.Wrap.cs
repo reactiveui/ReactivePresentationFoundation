@@ -15,9 +15,9 @@ public partial class RichTextBox
         /// <param name="block">The floater or figure.</param>
         /// <param name="segmentIndex">The index of the segment of the anchor.</param>
         /// <param name="top">The top of the block relative to the content of the paragraph.</param>
-        /// <param name="exclusion">Receives the area of the block relative to the content of the paragraph.</param>
+        /// <param name="exclusions">Receives the areas of the block, or of each piece of a floater, relative to the content of the paragraph.</param>
         /// <returns>The index of the first segment after the content of the block.</returns>
-        int Place(AnchoredBlock block, int segmentIndex, double top, out FlowExclusion exclusion);
+        int Place(AnchoredBlock block, int segmentIndex, double top, List<FlowExclusion> exclusions);
     }
 
     /// <summary>Lays out the lines of a paragraph.</summary>
@@ -121,8 +121,7 @@ public partial class RichTextBox
 
             var empty = _glyphs.Count <= _glyphLineStart;
             var top = empty ? _y : _y + _lineHeight;
-            var next = _anchors.Place(anchored, index, top, out var exclusion);
-            _exclusions.Add(exclusion);
+            var next = _anchors.Place(anchored, index, top, _exclusions);
             if (empty)
             {
                 BeginLine(_lineStart - _lineLeft);

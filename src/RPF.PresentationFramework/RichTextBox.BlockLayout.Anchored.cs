@@ -109,17 +109,18 @@ public partial class RichTextBox
         /// <param name="block">The floater or figure.</param>
         /// <param name="markerIndex">The index of the segment of the anchor.</param>
         /// <param name="localTop">The top of the block relative to the content of the paragraph.</param>
-        /// <param name="exclusion">Receives the area of the block relative to the content of the paragraph.</param>
+        /// <param name="exclusions">Receives the areas of the block relative to the content of the paragraph.</param>
         /// <returns>The index of the first segment after the content of the block.</returns>
-        private int PlaceAnchored(ParagraphAnchors context, AnchoredBlock block, int markerIndex, double localTop, out FlowExclusion exclusion)
+        private int PlaceAnchored(ParagraphAnchors context, AnchoredBlock block, int markerIndex, double localTop, List<FlowExclusion> exclusions)
         {
+            var ordinal = TakeFloaterOrdinal(block);
             var box = CreateBox(block, block is Figure ? FlowBlockKind.Figure : FlowBlockKind.Floater);
             var margin = box.Margin;
             var border = box.Border;
             var padding = box.Padding;
             var marginWidth = margin.Left + margin.Right;
             var insetWidth = border.Left + border.Right + padding.Left + padding.Right;
-            var column = block is Figure && _page.Hints is { } hints ? hints.GetColumn(_segments[markerIndex].Start) : 0;
+            var column = GetAnchoredColumn(block, markerIndex);
             var placement = FlowAnchorPlacement.Resolve(block, _page, context.ContentX, context.ContentWidth, margin, insetWidth, column);
             var anchorTop = context.ContentY + localTop;
             var top = GetAnchoredTop(block, markerIndex, anchorTop) + placement.OffsetY;
@@ -129,12 +130,19 @@ public partial class RichTextBox
             var boxLeft = left + margin.Left;
             var boxTop = top + margin.Top;
             var glyphStart = _glyphs.Count;
+            var chunkStart = _chunks.Count;
             var next = LayoutAnchoredContent(block, box, boxLeft + border.Left + padding.Left, boxTop + border.Top + padding.Top, width, markerIndex, out var contentBottom);
-            MoveGlyphs(context, glyphStart, markerIndex);
             var height = double.IsNaN(placement.Height) ? contentBottom + padding.Bottom + border.Bottom - boxTop : placement.Height;
             box.Bounds = new(boxLeft, boxTop, width + insetWidth, height);
             box.AnchorOffset = _segments[markerIndex].Start;
             box.AnchorTop = anchorTop;
+            var split = TrySplitFloater(context, box, in placement, ordinal, new(glyphStart, chunkStart, contentBottom), exclusions);
+            MoveGlyphs(context, glyphStart, markerIndex);
+            if (split)
+            {
+                return next;
+            }
+
             context.ParagraphBox.Children.Add(box);
             var bottom = boxTop + height + margin.Bottom;
             _anchoredBottom = Math.Max(_anchoredBottom, bottom);
@@ -142,8 +150,56 @@ public partial class RichTextBox
             _exclusions.Add(area);
             box.AnchorArea = area;
             box.AnchorColumn = column;
-            exclusion = area.Offset(-context.ContentX, -context.ContentY);
+            exclusions.Add(area.Offset(-context.ContentX, -context.ContentY));
             return next;
+        }
+
+        /// <summary>Gets the column of its page that the paginator found for a figure.</summary>
+        /// <param name="block">The floater or figure.</param>
+        /// <param name="markerIndex">The index of the segment of the anchor.</param>
+        /// <returns>The zero based index of the column; the first column for a floater.</returns>
+        private int GetAnchoredColumn(AnchoredBlock block, int markerIndex) =>
+            block is Figure && _page.Hints is { } hints ? hints.GetColumn(_segments[markerIndex].Start) : 0;
+
+        /// <summary>Takes the ordinal of the next floater in document order.</summary>
+        /// <param name="block">The floater or figure.</param>
+        /// <returns>The ordinal of a floater, or -1 for a figure.</returns>
+        private int TakeFloaterOrdinal(AnchoredBlock block)
+        {
+            if (block is not Floater)
+            {
+                return -1;
+            }
+
+            var ordinal = _floaterOrdinal;
+            _floaterOrdinal++;
+            return ordinal;
+        }
+
+        /// <summary>Gives a floater its ordinal and, when the paginator cut it, splits it into one box for each column.</summary>
+        /// <param name="context">The paragraph the floater is anchored in.</param>
+        /// <param name="box">The box of the floater with all its content in one piece.</param>
+        /// <param name="placement">How the floater is sized and where it sits.</param>
+        /// <param name="ordinal">The ordinal of the floater, or -1 for a figure.</param>
+        /// <param name="content">Where the content of the floater is in the glyphs and chunks and how far it reaches.</param>
+        /// <param name="exclusions">Receives the areas of the pieces relative to the content of the paragraph.</param>
+        /// <returns>Whether the floater was split and its pieces were added to the paragraph.</returns>
+        private bool TrySplitFloater(ParagraphAnchors context, FlowBlockBox box, in FlowAnchorPlacement placement, int ordinal, in LaidOutContent content, List<FlowExclusion> exclusions)
+        {
+            if (ordinal < 0 || !double.IsNaN(placement.Height) || !CanBeCut(box))
+            {
+                return false;
+            }
+
+            box.FloaterOrdinal = ordinal;
+            box.FloaterContent = box.TextStart;
+            if (_page.Hints is not { } hints)
+            {
+                return false;
+            }
+
+            var firstBreak = hints.FindBreaks(ordinal);
+            return firstBreak >= 0 && TryPlacePieces(context, box, in placement, in content, hints, firstBreak, exclusions);
         }
 
         /// <summary>Takes the glyphs of the content of a floater out of the document order of the glyphs, so that they can be added where the anchor is.</summary>
@@ -170,6 +226,7 @@ public partial class RichTextBox
             var end = _end;
             var endHeight = _endHeight;
             var bottom = _anchoredBottom;
+            var ordinal = _floaterOrdinal;
             _extentWidth = 0;
             _ = LayoutAnchoredContent(block, new(FlowBlockKind.Floater, block), 0, 0, maximum, markerIndex, out _);
             var natural = _extentWidth;
@@ -179,6 +236,7 @@ public partial class RichTextBox
             _end = end;
             _endHeight = endHeight;
             _anchoredBottom = bottom;
+            _floaterOrdinal = ordinal;
             return Math.Max(1, Math.Min(maximum, natural));
         }
 
@@ -219,6 +277,12 @@ public partial class RichTextBox
             return next;
         }
 
+        /// <summary>Where the content of a floater was laid out.</summary>
+        /// <param name="GlyphStart">The index of the first glyph of the content.</param>
+        /// <param name="ChunkStart">The index of the first drawn text chunk of the content.</param>
+        /// <param name="Bottom">The bottom of the content in one piece.</param>
+        private readonly record struct LaidOutContent(int GlyphStart, int ChunkStart, double Bottom);
+
         /// <summary>The floaters and figures anchored in one paragraph.</summary>
         /// <param name="owner">The layout the paragraph is part of.</param>
         /// <param name="paragraphBox">The box of the paragraph.</param>
@@ -243,8 +307,8 @@ public partial class RichTextBox
             internal double ContentWidth { get; } = contentWidth;
 
             /// <inheritdoc/>
-            int IAnchorHost.Place(AnchoredBlock block, int segmentIndex, double top, out FlowExclusion exclusion) =>
-                owner.PlaceAnchored(this, block, segmentIndex, top, out exclusion);
+            int IAnchorHost.Place(AnchoredBlock block, int segmentIndex, double top, List<FlowExclusion> exclusions) =>
+                owner.PlaceAnchored(this, block, segmentIndex, top, exclusions);
         }
 
         /// <summary>The glyphs of one floater or figure and where in the text of its paragraph they belong.</summary>

@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 
 namespace System.Windows.Documents;
 
@@ -32,6 +33,12 @@ internal sealed class FlowPaginationRun
     /// <summary>The number of times the layout is repeated at most to find the vertical place of figures.</summary>
     private const int MaxFigurePasses = 3;
 
+    /// <summary>The number of times the layout is repeated at most to find where floaters are cut; when the cuts have not settled by then, floaters are not formatted again per column.</summary>
+    private const int MaxFloaterPasses = 3;
+
+    /// <summary>The tolerance for the coordinates of cuts.</summary>
+    private const double CutTolerance = 0.01;
+
     /// <summary>Stores the document that is paginated.</summary>
     private readonly FlowDocument _document;
 
@@ -40,6 +47,15 @@ internal sealed class FlowPaginationRun
 
     /// <summary>Stores the number of times the layout was repeated for figures.</summary>
     private int _figurePass;
+
+    /// <summary>Stores the number of times the layout was repeated for the cuts of floaters.</summary>
+    private int _floaterPass;
+
+    /// <summary>Stores whether floaters are laid out in one piece because the cuts did not settle.</summary>
+    private bool _forbidBreaks;
+
+    /// <summary>Stores the number of top level blocks that the next layout takes from the layout before it, or a negative number when it starts from the baseline.</summary>
+    private int _restartBlock = -1;
 
     /// <summary>Stores the hints of the layout before the current one, which tells a layout that alternates between two sets of hints.</summary>
     private FlowFigureHints? _earlierHints;
@@ -65,6 +81,7 @@ internal sealed class FlowPaginationRun
     {
         _document = document;
         _baseline = baseline;
+        Hints = baseline?.Hints;
         Revision = document.Revision;
         ActualSize = actualSize;
         Key = key;
@@ -92,7 +109,7 @@ internal sealed class FlowPaginationRun
     /// <summary>Gets the height of the document laid out in one column.</summary>
     internal double DocumentHeight { get; private set; }
 
-    /// <summary>Gets the vertical places found for figures, or null when no figure needs one.</summary>
+    /// <summary>Gets the vertical places found for figures and the cuts found for floaters, or null when neither needs one.</summary>
     internal FlowFigureHints? Hints { get; private set; }
 
     /// <summary>Gets a value indicating whether the document holds figures, which may reach past their column.</summary>
@@ -166,6 +183,29 @@ internal sealed class FlowPaginationRun
         return false;
     }
 
+    /// <summary>Adds the cuts of floaters that the baseline made in the columns that the plan took from it, which the plan did not make again.</summary>
+    /// <param name="earlier">The baseline.</param>
+    /// <param name="slabs">The columns.</param>
+    /// <param name="reused">The number of columns at the start that were taken from the baseline.</param>
+    /// <param name="cuts">Receives the cuts, or is null when floaters are cut as one box.</param>
+    private static void KeepEarlierCuts(FlowPaginationBaseline earlier, List<FlowSlab> slabs, int reused, List<FlowFloaterBreak>? cuts)
+    {
+        if (cuts is null || earlier.Hints is not { } hints)
+        {
+            return;
+        }
+
+        var top = reused < slabs.Count ? slabs[reused].Top : double.PositiveInfinity;
+        for (var index = 0; index < hints.BreakCount; index++)
+        {
+            var cut = hints.GetBreak(index);
+            if (cut.At <= top + CutTolerance)
+            {
+                cuts.Add(cut);
+            }
+        }
+    }
+
     /// <summary>Does the work of the current phase.</summary>
     /// <param name="deadline">The timestamp after which no further block is laid out.</param>
     /// <returns>Whether the phase is complete; false when it has to be called again.</returns>
@@ -215,26 +255,59 @@ internal sealed class FlowPaginationRun
         Columns = FlowColumnLayout.Resolve(_document, width);
     }
 
-    /// <summary>Creates the editor with the copy of the document unless an earlier pass made it, and lays it out in the width of one column with the figure places found so far.</summary>
+    /// <summary>Creates the editor with the copy of the document unless an earlier pass made it, and lays it out in the width of one column with the hints found so far.</summary>
     private void BeginLayout()
     {
-        // A layout that repeats for figures lays out the copy again with other hints; the copy is not made again.
+        // A layout that repeats for figures or floaters lays out the copy again with other hints; the copy is not made again.
         _host ??= FlowDocumentPaginator.CreateDocumentHost(_document);
         _host.PageContext = GetPageContext();
-        _layout = _host.BeginIncrementalLayout(Columns.ColumnWidth, _baseline?.Host);
-        _reusedBlocks = _layout.ReusedBlocks;
+        if (_restartBlock >= 0)
+        {
+            // Only floaters were cut differently: the blocks before the first block that holds one of them stay as they are.
+            _layout = _host.BeginIncrementalLayout(Columns.ColumnWidth, null, _restartBlock);
+            _reusedBlocks = Math.Min(_reusedBlocks, _restartBlock);
+        }
+        else
+        {
+            _layout = _host.BeginIncrementalLayout(Columns.ColumnWidth, _baseline?.Host);
+            _reusedBlocks = _layout.ReusedBlocks;
+        }
+
         _phase = PhaseLayout;
     }
 
-    /// <summary>Takes the finished layout, cuts it into columns and decides whether the figures need another layout.</summary>
+    /// <summary>Takes the finished layout, cuts it into columns and decides whether the figures and floaters need another layout.</summary>
     private void EndLayout()
     {
-        var width = Columns.ColumnWidth;
         var host = _host!;
         _ = _layout!.Complete();
+        var model = BuildModel(host, out var embedded);
+        LayoutHost = host;
+        SharesLayout = !embedded;
+        var cuts = _forbidBreaks || embedded ? null : new List<FlowFloaterBreak>();
+        var slabs = Plan(model, cuts, out var trace);
+        if (RepeatForHints(model, slabs, cuts))
+        {
+            return;
+        }
+
+        Slabs = slabs;
+        Result = !embedded && model.Figures.Count == 0 && (Hints is null || Hints.IsFloaterOnly) && model.BlockUnitStarts is { } starts ? new(host, trace, starts, Hints) : null;
+        _host = null;
+        _layout = null;
+        _phase = PhaseDone;
+    }
+
+    /// <summary>Describes the finished layout to the planner and measures the embedded user interface elements of the document.</summary>
+    /// <param name="host">The editor that laid the document out.</param>
+    /// <param name="embedded">Receives whether the document holds user interface elements inside its text.</param>
+    /// <returns>The model of the layout.</returns>
+    private FlowPaginationModel BuildModel(RichTextBox host, out bool embedded)
+    {
+        var width = Columns.ColumnWidth;
         var model = host.BuildPaginationModel(width);
         var measuredHeight = 0.0;
-        var embedded = model.HasEmbeddedElements || HasEmbeddedElements(_document);
+        embedded = model.HasEmbeddedElements || HasEmbeddedElements(_document);
         if (embedded)
         {
             host.Measure(new(width, double.PositiveInfinity));
@@ -245,51 +318,102 @@ internal sealed class FlowPaginationRun
 
         DocumentHeight = Math.Max(1, Math.Max(model.Height, measuredHeight));
         HasFigures = model.Figures.Count > 0;
-        LayoutHost = host;
-        SharesLayout = !embedded;
-        var slabs = Plan(model, out var trace);
-        if (_figurePass < MaxFigurePasses && model.Figures.Count > 0 && RepeatForFigures(model.Figures, slabs))
-        {
-            return;
-        }
-
-        Slabs = slabs;
-        Result = !embedded && model.Figures.Count == 0 && Hints is null && model.BlockUnitStarts is { } starts ? new(host, trace, starts) : null;
-        _host = null;
-        _layout = null;
-        _phase = PhaseDone;
+        return model;
     }
 
     /// <summary>Cuts the layout into columns, continuing from the columns of the baseline that cannot have changed.</summary>
     /// <param name="model">The laid out document.</param>
+    /// <param name="cuts">Receives where floaters that do not fit their column are cut, or null when floaters are cut as one box.</param>
     /// <param name="trace">Receives what a later pagination needs to continue from this one.</param>
     /// <returns>The columns.</returns>
-    private List<FlowSlab> Plan(FlowPaginationModel model, out FlowPaginationPlanner.Trace trace)
+    private List<FlowSlab> Plan(FlowPaginationModel model, List<FlowFloaterBreak>? cuts, out FlowPaginationPlanner.Trace trace)
     {
-        var earlier = _baseline;
-        if (earlier is null || _reusedBlocks <= 0 || _figurePass != 0 || model.BlockUnitStarts is not { } starts || _reusedBlocks >= starts.Length || _reusedBlocks >= earlier.BlockUnitStarts.Length
-            || starts[_reusedBlocks] != earlier.BlockUnitStarts[_reusedBlocks])
+        if (!CanResumePlan(model, out var earlier, out var sharedUnits))
         {
-            return FlowPaginationPlanner.Plan(model, ContentHeight, null, 0, out trace);
+            return FlowPaginationPlanner.Plan(model, ContentHeight, null, 0, out trace, cuts);
         }
 
-        var slabs = FlowPaginationPlanner.Plan(model, ContentHeight, earlier.Trace, starts[_reusedBlocks], out trace);
+        var slabs = FlowPaginationPlanner.Plan(model, ContentHeight, earlier.Trace, sharedUnits, out trace, cuts);
         ReusedBands = trace.ReusedBands;
+        KeepEarlierCuts(earlier, slabs, trace.ReusedBands, cuts);
         return slabs;
     }
 
-    /// <summary>Starts another layout when the figures want other places than the layout gave them.</summary>
-    /// <param name="figures">The figures of the layout.</param>
-    /// <param name="slabs">The columns the layout was cut into.</param>
-    /// <returns>Whether the layout is laid out again; false when the layout stays.</returns>
-    private bool RepeatForFigures(List<FlowFigureInfo> figures, List<FlowSlab> slabs)
+    /// <summary>Checks whether the plan can continue from the columns of the baseline.</summary>
+    /// <param name="model">The laid out document.</param>
+    /// <param name="earlier">Receives the baseline.</param>
+    /// <param name="sharedUnits">Receives the number of units at the start that are those of the baseline.</param>
+    /// <returns>Whether the layout took blocks from the baseline, and the first block that was laid out again starts at the same unit as in the baseline.</returns>
+    private bool CanResumePlan(FlowPaginationModel model, [NotNullWhen(true)] out FlowPaginationBaseline? earlier, out int sharedUnits)
     {
-        var next = FlowFigurePlacement.ComputeHints(figures, slabs, GetPageContext());
+        earlier = _baseline;
+        sharedUnits = 0;
+        if (earlier is null || _reusedBlocks <= 0 || _figurePass != 0 || _floaterPass != 0 || model.BlockUnitStarts is not { } starts)
+        {
+            return false;
+        }
+
+        if (_reusedBlocks >= starts.Length || _reusedBlocks >= earlier.BlockUnitStarts.Length || starts[_reusedBlocks] != earlier.BlockUnitStarts[_reusedBlocks])
+        {
+            return false;
+        }
+
+        sharedUnits = starts[_reusedBlocks];
+        return true;
+    }
+
+    /// <summary>Starts another layout when the figures want other places or the floaters other cuts than the layout gave them.</summary>
+    /// <param name="model">The laid out document.</param>
+    /// <param name="slabs">The columns the layout was cut into.</param>
+    /// <param name="cuts">The cuts the plan made, or null when floaters are cut as one box.</param>
+    /// <returns>Whether the layout is laid out again; false when the layout stays.</returns>
+    private bool RepeatForHints(FlowPaginationModel model, List<FlowSlab> slabs, List<FlowFloaterBreak>? cuts)
+    {
+        var placesFigures = _figurePass < MaxFigurePasses && model.Figures.Count > 0;
+        var cutsFloaters = HasCuts(cuts);
+        if (!placesFigures && !cutsFloaters)
+        {
+            return false;
+        }
+
+        var next = ComputeHints(model, slabs, placesFigures);
+        FlowFloaterCuts.AddBreaks(next, cutsFloaters ? cuts : null);
+
         if (next.IsSameAs(Hints))
         {
             return false;
         }
 
+        return next.AreFiguresSameAs(Hints) ? RepeatForFloaters(next, model) : RepeatForFigures(next);
+    }
+
+    /// <summary>Checks whether the floaters are cut in the layout or were cut in the layout before.</summary>
+    /// <param name="cuts">The cuts the plan made, or null when floaters are cut as one box.</param>
+    /// <returns>Whether the plan made a cut or the hints of the layout hold one.</returns>
+    private bool HasCuts(List<FlowFloaterBreak>? cuts) => cuts is not null && (Hints?.BreakCount > 0 || cuts.Count > 0);
+
+    /// <summary>Computes the places of the figures for the next layout.</summary>
+    /// <param name="model">The laid out document.</param>
+    /// <param name="slabs">The columns the layout was cut into.</param>
+    /// <param name="placesFigures">Whether the figures are placed again; otherwise the places of the current hints stay.</param>
+    /// <returns>The new hints, which hold no cut of a floater yet.</returns>
+    private FlowFigureHints ComputeHints(FlowPaginationModel model, List<FlowSlab> slabs, bool placesFigures)
+    {
+        if (placesFigures)
+        {
+            return FlowFigurePlacement.ComputeHints(model.Figures, slabs, GetPageContext());
+        }
+
+        FlowFigureHints next = new();
+        Hints?.CopyFiguresTo(next);
+        return next;
+    }
+
+    /// <summary>Starts another layout because the figures want other places.</summary>
+    /// <param name="next">The hints for the next layout.</param>
+    /// <returns>Whether the layout is laid out again; false when the layout stays.</returns>
+    private bool RepeatForFigures(FlowFigureHints next)
+    {
         // Moving a figure can move its own anchor line to the other place and back. The layout then alternates
         // between two sets of hints, so it settles on the set with fewer places that the figures are moved to.
         var alternates = _figurePass > 0 && next.IsSameAs(_earlierHints);
@@ -302,7 +426,46 @@ internal sealed class FlowPaginationRun
         return true;
     }
 
-    /// <summary>Checks whether the hints of the current layout hold no more places than the hints of the layout before it.</summary>
+    /// <summary>Starts another layout because floaters are to be cut elsewhere; the blocks before the first block that holds a floater with other cuts are kept.</summary>
+    /// <param name="next">The hints for the next layout, whose figures are those of the current hints.</param>
+    /// <param name="model">The laid out document.</param>
+    /// <returns>Whether the layout is laid out again.</returns>
+    private bool RepeatForFloaters(FlowFigureHints next, FlowPaginationModel model)
+    {
+        if (!SharesLayout)
+        {
+            return false;
+        }
+
+        var target = next;
+        if (_floaterPass >= MaxFloaterPasses)
+        {
+            // The cuts do not settle: the floaters are laid out in one piece and the planner cuts them as it did before floaters were formatted again.
+            _forbidBreaks = true;
+            target = new();
+            Hints?.CopyFiguresTo(target);
+        }
+
+        var restart = FlowFloaterCuts.FindRestartBlock(target, Hints, model);
+        if (restart == int.MaxValue && !_forbidBreaks)
+        {
+            // Only cuts of floaters that this layout does not hold differ, so the layout stays as it is.
+            Hints = target;
+            return false;
+        }
+
+        restart = restart == int.MaxValue ? 0 : restart;
+        _floaterPass++;
+        _earlierHints = Hints;
+        _baseline = null;
+        ReusedBands = 0;
+        Hints = target;
+        _restartBlock = restart;
+        _phase = PhaseBeginLayout;
+        return true;
+    }
+
+    /// <summary>Checks whether the current hints hold no more places than the hints of the layout before it.</summary>
     /// <returns>Whether the current hints are the simpler ones.</returns>
     private bool KeepsFewerPlaces() => (Hints?.Size ?? 0) <= (_earlierHints?.Size ?? 0);
 
@@ -321,6 +484,7 @@ internal sealed class FlowPaginationRun
         _baseline = null;
         _reusedBlocks = 0;
         ReusedBands = 0;
+        _restartBlock = -1;
         Hints = target;
         _figurePass = settled ? MaxFigurePasses : _figurePass + 1;
         _phase = PhaseBeginLayout;

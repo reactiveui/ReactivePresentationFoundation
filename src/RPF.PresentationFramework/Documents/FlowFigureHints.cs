@@ -4,7 +4,7 @@
 namespace System.Windows.Documents;
 
 /// <summary>Holds what the paginator found for the figures after one layout: where figures that move go, the column of each figure, and the parts of figures that reach into other columns.</summary>
-internal sealed class FlowFigureHints
+internal sealed partial class FlowFigureHints
 {
     /// <summary>The tolerance below which two positions are the same.</summary>
     private const double Tolerance = 0.01;
@@ -18,8 +18,8 @@ internal sealed class FlowFigureHints
     /// <summary>Gets the number of figures that have a hint.</summary>
     internal int Count => _figures.Count;
 
-    /// <summary>Gets the number of places the hints hold: figures that have a hint and parts of figures in other columns.</summary>
-    internal int Size => _figures.Count + _ghosts.Count;
+    /// <summary>Gets the number of places the hints hold: figures that have a hint, parts of figures in other columns and cuts of floaters.</summary>
+    internal int Size => _figures.Count + _ghosts.Count + BreakCount;
 
     /// <summary>Gets the parts of figures that reach into a column from another one, or null when there are none.</summary>
     internal List<FlowExclusion>? Ghosts => _ghosts.Count == 0 ? null : _ghosts;
@@ -57,10 +57,8 @@ internal sealed class FlowFigureHints
 
     /// <summary>Checks whether another set of hints holds the same positions.</summary>
     /// <param name="other">The other hints, or null for no hints.</param>
-    /// <returns>Whether every figure has the same position in both.</returns>
-    internal bool IsSameAs(FlowFigureHints? other) => other is null
-        ? _figures.Count == 0 && _ghosts.Count == 0
-        : other._figures.Count == _figures.Count && other._ghosts.Count == _ghosts.Count && AreFiguresSame(other) && AreGhostsSame(other);
+    /// <returns>Whether every figure has the same position and every floater the same cuts in both.</returns>
+    internal bool IsSameAs(FlowFigureHints? other) => AreFiguresSameAs(other) && AreBreaksSame(other);
 
     /// <summary>Checks whether two tops are the same: both are missing, or both are present and differ by less than the tolerance.</summary>
     /// <param name="first">The first top.</param>
