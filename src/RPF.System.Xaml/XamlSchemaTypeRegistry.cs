@@ -181,7 +181,7 @@ public static partial class XamlSchemaTypeRegistry
         foreach (var type in types)
         {
             ArgumentNullException.ThrowIfNull(type);
-            if ((type.Namespace ?? string.Empty) != clrNamespace || type.FullName is not { } name)
+            if (!IsInClrNamespace(type, clrNamespace) || type.FullName is not { } name)
             {
                 throw new ArgumentException("Each type must have a CLR name in the supplied namespace.", nameof(types));
             }
@@ -193,6 +193,27 @@ public static partial class XamlSchemaTypeRegistry
         }
 
         return manifest;
+    }
+
+    /// <summary>Checks that a type belongs to a CLR namespace.</summary>
+    /// <param name="type">The type, possibly nested.</param>
+    /// <param name="clrNamespace">The exact CLR namespace.</param>
+    /// <returns>Whether the type or, for a nested type, its outermost declaring type is in the namespace.</returns>
+    /// <remarks>Native AOT reports an empty <see cref="Type.Namespace"/> for a type that is nested in a nested type, so a nested type is checked through the top-level type that declares it.</remarks>
+    private static bool IsInClrNamespace(Type type, string clrNamespace)
+    {
+        if ((type.Namespace ?? string.Empty) == clrNamespace)
+        {
+            return true;
+        }
+
+        var outermost = type;
+        while (outermost.DeclaringType is { } declaring)
+        {
+            outermost = declaring;
+        }
+
+        return outermost != type && (outermost.Namespace ?? string.Empty) == clrNamespace;
     }
 
     /// <summary>Checks that a repeated namespace registration contains the same identities.</summary>

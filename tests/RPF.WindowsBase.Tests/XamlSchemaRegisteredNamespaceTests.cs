@@ -7,6 +7,7 @@ using System.Windows.Markup;
 using System.Xaml;
 using System.Xaml.Schema;
 using RPF.WindowsBase.Tests.XamlNsConflict;
+using RPF.WindowsBase.Tests.XamlNsNested;
 using RPF.WindowsBase.Tests.XamlNsRegistered;
 using RPF.WindowsBase.Tests.XamlNsUnregistered;
 
@@ -194,6 +195,24 @@ public sealed class XamlSchemaRegisteredNamespaceTests
             .Throws<InvalidOperationException>();
         await Assert.That(static () => XamlSchemaTypeRegistry.RegisterXmlnsAttributes(typeof(RegisteredAlpha).Assembly, new ObsoleteAttribute()))
             .Throws<ArgumentException>();
+    }
+
+    /// <summary>A manifest lists types nested in nested types, and the schema finds them by their nested names.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ManifestListsTypesNestedInNestedTypes()
+    {
+        var assembly = typeof(NestedManifestOuter).Assembly;
+        var clrNamespace = typeof(NestedManifestOuter).Namespace!;
+        XamlSchemaTypeRegistry.RegisterNamespace(assembly, clrNamespace, typeof(NestedManifestOuter), typeof(NestedManifestOuter.Middle), typeof(NestedManifestOuter.Middle.Inner));
+        await WithReflection(false, static async () =>
+        {
+            var uri = $"clr-namespace:{typeof(NestedManifestOuter).Namespace};assembly={typeof(NestedManifestOuter).Assembly.GetName().Name}";
+            var inner = Lookup(new(), uri, "NestedManifestOuter+Middle+Inner");
+
+            await Assert.That(inner).IsNotNull();
+            await Assert.That(inner!.UnderlyingType).IsEqualTo(typeof(NestedManifestOuter.Middle.Inner));
+        });
     }
 
     /// <summary>Looks up a type by its XAML namespace and name.</summary>
