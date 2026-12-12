@@ -43,17 +43,26 @@ public sealed class FindToolBarTests
     /// <summary>The measurer that was registered before the test.</summary>
     private ITextMeasurer? _previous;
 
+    /// <summary>The message box service that was installed before the test.</summary>
+    private IMessageBoxService? _previousMessageBoxService;
+
     /// <summary>Installs deterministic text metrics.</summary>
     [Before(Test)]
     public void BeforeTest()
     {
         _previous = TextServices.Measurer;
         TextServices.Measurer = new ContentPointerTextMeasurer();
+        _previousMessageBoxService = PresentationRuntime.MessageBoxService;
+        PresentationRuntime.MessageBoxService = new AnsweringMessageBoxService();
     }
 
     /// <summary>Restores the text metrics of the process.</summary>
     [After(Test)]
-    public void AfterTest() => TextServices.Measurer = _previous;
+    public void AfterTest()
+    {
+        TextServices.Measurer = _previous;
+        PresentationRuntime.MessageBoxService = _previousMessageBoxService;
+    }
 
     /// <summary>The Find command is disabled without a document and enabled once a document is set, on the three viewers.</summary>
     /// <returns>The assertions.</returns>

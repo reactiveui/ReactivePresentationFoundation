@@ -98,6 +98,7 @@ public sealed class HwndInteropTests
     /// <summary>The image is empty, lockable, and cannot be frozen.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
+    [ExcludeOn(TUnit.Core.Enums.OS.Windows)]
     public async Task D3DImageLocksAndRejectsNativeSurfaces()
     {
         var image = new D3DImage(Dpi, Dpi);

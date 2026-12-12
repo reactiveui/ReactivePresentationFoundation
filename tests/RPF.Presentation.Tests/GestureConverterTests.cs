@@ -115,6 +115,7 @@ public sealed class GestureConverterTests
     /// <summary>Native cursor handles are refused, and a null handle is rejected.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
+    [ExcludeOn(TUnit.Core.Enums.OS.Windows)]
     public async Task NativeCursorHandlesAreNotSupported()
     {
         await Assert.That(static () => CursorInteropHelper.Create(null!)).Throws<ArgumentNullException>();

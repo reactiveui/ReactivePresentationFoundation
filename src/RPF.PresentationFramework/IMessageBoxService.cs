@@ -6,7 +6,9 @@ namespace RPF.Presentation;
 /// <summary>Shows a message box with the native facility of a platform whose message box the framework does not show itself.</summary>
 /// <remarks>
 /// This RPF extension lets a platform host supply the message box of <see cref="MessageBox"/> where neither the Win32 nor the GTK message box applies:
-/// the macOS host installs one that uses NSAlert. The arguments have been validated.
+/// the macOS host installs one that uses NSAlert.
+/// A service that is installed takes precedence on every platform, which also lets headless hosts and tests answer message boxes.
+/// The arguments have been validated.
 /// </remarks>
 public interface IMessageBoxService
 {

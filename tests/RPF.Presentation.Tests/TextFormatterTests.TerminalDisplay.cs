@@ -23,6 +23,9 @@ public sealed partial class TextFormatterTests
     /// <summary>The rejected family setup that resets an explicitly assigned baseline.</summary>
     private const string ResetMetricSetup = "reset";
 
+    /// <summary>The case whose font family is installed on the host.</summary>
+    private const string PhysicalFamilyCase = "physical";
+
     /// <summary>Checks em quantization, intermediate metric quantization and pixel ties.</summary>
     /// <param name="size">The rendering size.</param>
     /// <param name="scale">The display scale.</param>
@@ -72,7 +75,7 @@ public sealed partial class TextFormatterTests
     /// <param name="kind">The unsupported family setup.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments("physical")]
+    [Arguments(PhysicalFamilyCase)]
     [Arguments("empty")]
     [Arguments("baseline")]
     [Arguments("spacing")]
@@ -80,7 +83,7 @@ public sealed partial class TextFormatterTests
     public async Task DisplayTerminalRequiresBothExplicitCompositeMetrics(string kind)
     {
         using var formatter = TextFormatter.Create(TextFormattingMode.Display);
-        var family = kind == "physical" ? new FontFamily("Arial") : new FontFamily();
+        var family = kind == PhysicalFamilyCase ? new FontFamily("Arial") : new FontFamily();
         if (kind is "baseline" or ResetMetricSetup)
         {
             family.Baseline = CompositeBaseline;
@@ -102,7 +105,10 @@ public sealed partial class TextFormatterTests
         };
         var source = new TerminalSource();
         await Assert.That(() => formatter.FormatLine(source, TerminalIndex, ParagraphWidth, paragraph, null)).Throws<NotSupportedException>();
-        await Assert.That(source.RequestCount).IsEqualTo(0);
+
+        // A physical family that the host has installed (Arial on Windows) is read once before the composite check refuses it.
+        var expectedRequests = kind == PhysicalFamilyCase && OperatingSystem.IsWindows() ? 1 : 0;
+        await Assert.That(source.RequestCount).IsEqualTo(expectedRequests);
     }
 
     /// <summary>Checks that source and index boundaries still throw and that an indented empty line is formatted.</summary>

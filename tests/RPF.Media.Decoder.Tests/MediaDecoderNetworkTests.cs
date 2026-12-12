@@ -11,6 +11,9 @@ public sealed class MediaDecoderNetworkTests
     /// <summary>The threads the decoder may use.</summary>
     private const int DecoderThreads = 1;
 
+    /// <summary>The prefix of a file URI that names a remote host.</summary>
+    private const string RemoteFileScheme = "file://remote";
+
     /// <summary>The byte budget for retained pictures.</summary>
     private const ulong VideoBudget = 64 * 1024 * 1024;
 
@@ -152,6 +155,11 @@ public sealed class MediaDecoderNetworkTests
     [Arguments("mms://example.test/clip.mp4")]
     public async Task ProviderRejectsUnsupportedSources(string text)
     {
+        if (OperatingSystem.IsWindows() && text.StartsWith(RemoteFileScheme, StringComparison.Ordinal))
+        {
+            Skip.Test("Windows opens a file URI with a host as a UNC share.");
+        }
+
         await using FFmpegMediaProvider provider = new();
         MediaOpenRequest request = new(new(text), 1, MediaTransport.Pause, MediaMix.Default, 1, false, MediaResourceBudget.Default);
         Exception? failure = null;

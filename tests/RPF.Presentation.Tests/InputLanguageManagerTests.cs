@@ -50,6 +50,7 @@ public sealed class InputLanguageManagerTests
     public async Task SettingTheLanguageRaisesChangingThenChanged()
     {
         var manager = NewManager();
+        var target = Equals(CultureInfo.CurrentCulture, English) ? French : English;
         var changing = new List<CultureInfo>();
         var changed = new List<CultureInfo>();
         InputLanguageEventHandler onChanging = (_, e) => changing.Add(e.NewLanguage);
@@ -58,7 +59,7 @@ public sealed class InputLanguageManagerTests
         manager.InputLanguageChanged += onChanged;
         try
         {
-            manager.CurrentInputLanguage = English;
+            manager.CurrentInputLanguage = target;
         }
         finally
         {
@@ -66,11 +67,11 @@ public sealed class InputLanguageManagerTests
             manager.InputLanguageChanged -= onChanged;
         }
 
-        await Assert.That(manager.CurrentInputLanguage).IsEqualTo(English);
+        await Assert.That(manager.CurrentInputLanguage).IsEqualTo(target);
         await Assert.That(changing.Count).IsEqualTo(1);
-        await Assert.That(changing[0]).IsEqualTo(English);
+        await Assert.That(changing[0]).IsEqualTo(target);
         await Assert.That(changed.Count).IsEqualTo(1);
-        await Assert.That(changed[0]).IsEqualTo(English);
+        await Assert.That(changed[0]).IsEqualTo(target);
     }
 
     /// <summary>A handler that rejects the changing event keeps the current language and suppresses the changed event.</summary>

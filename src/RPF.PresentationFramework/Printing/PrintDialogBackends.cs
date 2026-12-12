@@ -11,6 +11,9 @@ namespace MS.Internal.Printing;
 /// <summary>Chooses the print dialog to show: that of a platform host, that of Windows, else that of RPF.</summary>
 internal static class PrintDialogBackends
 {
+    /// <summary>Gets or sets a value that indicates whether Windows shows its native dialog; tests clear it to drive the managed dialog window.</summary>
+    internal static bool NativeDialogEnabled { get; set; } = true;
+
     /// <summary>Shows a print dialog with the first backend that can.</summary>
     /// <param name="settings">The values the dialog starts with, which receive the choices of the user when the dialog ends with print or apply.</param>
     /// <param name="preferred">The backend to try first; null for the ones of this platform.</param>
@@ -27,7 +30,7 @@ internal static class PrintDialogBackends
             return hosted;
         }
 
-        var native = OperatingSystem.IsWindows() ? new Win32PrintDialog(new WindowsPrintDlgEx(), GetOwner).Show(settings) : null;
+        var native = NativeDialogEnabled && OperatingSystem.IsWindows() ? new Win32PrintDialog(new WindowsPrintDlgEx(), GetOwner).Show(settings) : null;
         return native ?? new WindowPrintDialogBackend().Show(settings) ?? PrintDialogResult.Cancel;
     }
 
