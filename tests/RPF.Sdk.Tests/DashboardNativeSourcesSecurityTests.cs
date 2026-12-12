@@ -67,7 +67,7 @@ public sealed class DashboardNativeSourcesSecurityTests
         {
             await PutAsync(secret, "SECRET");
             _ = Directory.CreateDirectory(Path.GetDirectoryName(link)!);
-            _ = File.CreateSymbolicLink(link, secret);
+            CreateLinkOrSkip(File.CreateSymbolicLink, link, secret);
 
             _ = await Assert.That(() => RPF.BuildTools.DashboardNativeSources.Copy(fixture.Repository, fixture.Baseline)).ThrowsExactly<InvalidDataException>();
             await Assert.That(File.Exists(Path.Combine(fixture.Baseline, Linked, LinkedSource))).IsFalse();
@@ -90,14 +90,18 @@ public sealed class DashboardNativeSourcesSecurityTests
         try
         {
             await PutAsync(Path.Combine(outside, LinkedSource), "SECRET");
-            _ = Directory.CreateSymbolicLink(link, outside);
+            CreateLinkOrSkip(Directory.CreateSymbolicLink, link, outside);
 
             _ = await Assert.That(() => RPF.BuildTools.DashboardNativeSources.Copy(fixture.Repository, fixture.Baseline)).ThrowsExactly<InvalidDataException>();
             await Assert.That(File.Exists(Path.Combine(fixture.Baseline, Linked, LinkedSource))).IsFalse();
         }
         finally
         {
-            Directory.Delete(link);
+            if (Directory.Exists(link))
+            {
+                Directory.Delete(link);
+            }
+
             Directory.Delete(fixture.Scratch, recursive: true);
         }
     }
@@ -116,7 +120,7 @@ public sealed class DashboardNativeSourcesSecurityTests
             await PutAsync(source, Attack);
             await PutAsync(outside, Keep);
             _ = Directory.CreateDirectory(Path.GetDirectoryName(link)!);
-            _ = File.CreateSymbolicLink(link, outside);
+            CreateLinkOrSkip(File.CreateSymbolicLink, link, outside);
 
             _ = await Assert.That(() => RPF.BuildTools.DashboardNativeSources.Copy(fixture.Repository, fixture.Baseline)).ThrowsExactly<InvalidDataException>();
             await Assert.That(await File.ReadAllTextAsync(outside)).IsEqualTo(Keep);
@@ -142,14 +146,18 @@ public sealed class DashboardNativeSourcesSecurityTests
             await PutAsync(source, Attack);
             await PutAsync(Path.Combine(outside, GoodSource), Keep);
             _ = Directory.CreateDirectory(fixture.Baseline);
-            _ = Directory.CreateSymbolicLink(link, outside);
+            CreateLinkOrSkip(Directory.CreateSymbolicLink, link, outside);
 
             _ = await Assert.That(() => RPF.BuildTools.DashboardNativeSources.Copy(fixture.Repository, fixture.Baseline)).ThrowsExactly<InvalidDataException>();
             await Assert.That(await File.ReadAllTextAsync(Path.Combine(outside, GoodSource))).IsEqualTo(Keep);
         }
         finally
         {
-            Directory.Delete(link);
+            if (Directory.Exists(link))
+            {
+                Directory.Delete(link);
+            }
+
             Directory.Delete(fixture.Scratch, recursive: true);
         }
     }
@@ -203,5 +211,21 @@ public sealed class DashboardNativeSourcesSecurityTests
     {
         _ = Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         await File.WriteAllTextAsync(path, content);
+    }
+
+    /// <summary>Creates a symbolic link, skipping the test where Windows withholds the privilege.</summary>
+    /// <param name="create">Creates the link.</param>
+    /// <param name="link">The link path.</param>
+    /// <param name="target">The link target.</param>
+    private static void CreateLinkOrSkip(Func<string, string, FileSystemInfo> create, string link, string target)
+    {
+        try
+        {
+            _ = create(link, target);
+        }
+        catch (IOException) when (OperatingSystem.IsWindows())
+        {
+            Skip.Test("Creating symbolic links needs the Windows symlink privilege.");
+        }
     }
 }
