@@ -149,10 +149,10 @@ public sealed class RecentlyUsedXbelTests
     [Test]
     public async Task DefaultPathFollowsTheDataHome()
     {
-        const string Fallback = $"{Home}/.local/share/{ListName}";
+        var fallback = Path.Combine(Home, ".local", "share", ListName);
         await Assert.That(RecentlyUsedXbel.DefaultPath(static _ => "/data", Home)).IsEqualTo(Path.Combine("/data", ListName));
-        await Assert.That(RecentlyUsedXbel.DefaultPath(static _ => null, Home)).IsEqualTo(Fallback);
-        await Assert.That(RecentlyUsedXbel.DefaultPath(static _ => "relative", Home)).IsEqualTo(Fallback);
+        await Assert.That(RecentlyUsedXbel.DefaultPath(static _ => null, Home)).IsEqualTo(fallback);
+        await Assert.That(RecentlyUsedXbel.DefaultPath(static _ => "relative", Home)).IsEqualTo(fallback);
     }
 
     /// <summary>Lists the bookmarks of a list.</summary>
