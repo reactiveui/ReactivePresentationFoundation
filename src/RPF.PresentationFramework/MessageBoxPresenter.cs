@@ -80,6 +80,11 @@ internal static class MessageBoxPresenter
     {
         text ??= string.Empty;
         caption ??= string.Empty;
+        if (PresentationRuntime.MessageBoxService is { } hosted)
+        {
+            return hosted.Show(owner, text, caption, button, icon, defaultResult, options);
+        }
+
         if (OperatingSystem.IsWindows())
         {
             return PresentWindows(owner, text, caption, button, icon, defaultResult, options);
@@ -90,9 +95,7 @@ internal static class MessageBoxPresenter
             return PresentGtk(text, caption, button, icon, defaultResult, options);
         }
 
-        return PresentationRuntime.MessageBoxService is { } service
-            ? service.Show(owner, text, caption, button, icon, defaultResult, options)
-            : throw new PlatformNotSupportedException("Message boxes are supported on Windows and Linux, and on platforms whose host installs a message box service.");
+        throw new PlatformNotSupportedException("Message boxes are supported on Windows and Linux, and on platforms whose host installs a message box service.");
     }
 
     /// <summary>Maps a Win32 button identifier to a result, as WPF does.</summary>

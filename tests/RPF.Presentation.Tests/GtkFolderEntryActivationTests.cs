@@ -9,8 +9,12 @@ namespace RPF.Presentation.Tests;
 
 /// <summary>Checks validated entry navigation and response ownership.</summary>
 [NotInParallel]
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1471", Justification = "GTK response codes and the wait deadline are pinned contract values.")]
 public sealed class GtkFolderEntryActivationTests
 {
+    /// <summary>The child folder name used by the entry.</summary>
+    private const string ChildName = "child";
+
     /// <summary>Entry activation navigates on success and reports failure when GTK rejects it.</summary>
     /// <param name="succeeds">Whether the simulated native request succeeds.</param>
     /// <returns>The asynchronous assertions.</returns>
@@ -22,12 +26,12 @@ public sealed class GtkFolderEntryActivationTests
         var root = Directory.CreateTempSubdirectory("rpf-entry-activation-");
         try
         {
-            var child = Directory.CreateDirectory(Path.Combine(root.FullName, "child")).FullName;
+            var child = Directory.CreateDirectory(Path.Combine(root.FullName, ChildName)).FullName;
             string? requested = null;
             var entry = new GtkFolderNameEntry
             {
                 Folder = root.FullName,
-                Text = "child",
+                Text = ChildName,
                 EntryIntent = (1, 0, 0),
                 ResolvedName = child,
                 NavigationSucceeds = succeeds,
@@ -56,17 +60,20 @@ public sealed class GtkFolderEntryActivationTests
         var root = Directory.CreateTempSubdirectory("rpf-entry-cancel-");
         try
         {
-            var child = Directory.CreateDirectory(Path.Combine(root.FullName, "child")).FullName;
+            var child = Directory.CreateDirectory(Path.Combine(root.FullName, ChildName)).FullName;
             var entry = new GtkFolderNameEntry
             {
                 Folder = root.FullName,
-                Text = "child",
+                Text = ChildName,
                 EntryIntent = (1, 0, 0),
                 ResolvedName = child,
                 NavigationSucceeds = false,
             };
             using var session = new GtkFolderAcceptanceSession(0, entry, () => [root.FullName], false);
-            entry.OnNavigation = folder => { _ = session.FilterResponse(-6); };
+            entry.OnNavigation = folder =>
+            {
+                _ = session.FilterResponse(-6);
+            };
             await Assert.That(session.FilterResponse(2)).IsFalse();
             await Assert.That(WaitUntilReady(session)).IsTrue();
             await Assert.That(session.CompleteResponse()).IsNull();
@@ -88,18 +95,20 @@ public sealed class GtkFolderEntryActivationTests
         var pending = typeof(GtkFolderAcceptanceSession).GetField("_pending", BindingFlags.Instance | BindingFlags.NonPublic)!;
         var gate = typeof(GtkFolderAcceptanceProbe).GetField("_gate", BindingFlags.Instance | BindingFlags.NonPublic)!;
         var ready = typeof(GtkFolderAcceptanceProbe).GetField("_ready", BindingFlags.Instance | BindingFlags.NonPublic)!;
-        return SpinWait.SpinUntil(() =>
-        {
-            var probe = pending.GetValue(session);
-            if (probe is null)
+        return SpinWait.SpinUntil(
+            () =>
             {
-                return false;
-            }
+                var probe = pending.GetValue(session);
+                if (probe is null)
+                {
+                    return false;
+                }
 
-            lock ((Lock)gate.GetValue(probe)!)
-            {
-                return (bool)ready.GetValue(probe)!;
-            }
-        }, TimeSpan.FromSeconds(10));
+                lock ((Lock)gate.GetValue(probe)!)
+                {
+                    return (bool)ready.GetValue(probe)!;
+                }
+            },
+            TimeSpan.FromSeconds(10));
     }
 }

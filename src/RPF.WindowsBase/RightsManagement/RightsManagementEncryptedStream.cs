@@ -222,6 +222,16 @@ internal sealed class RightsManagementEncryptedStream : Stream
             LoadWindowFor(_position);
             var inWindow = (int)(_position - _windowStart);
             var chunk = Math.Min(_windowSize - inWindow, buffer.Length - written);
+            if (_position + chunk <= _length
+                && inWindow + chunk <= _windowValid
+                && buffer.Slice(written, chunk).SequenceEqual(_window.AsSpan(inWindow, chunk)))
+            {
+                // Rewriting identical clear text must not dirty the envelope.
+                written += chunk;
+                _position += chunk;
+                continue;
+            }
+
             ExtendWindow(inWindow + chunk);
             buffer.Slice(written, chunk).CopyTo(_window.AsSpan(inWindow));
             _windowDirty = true;

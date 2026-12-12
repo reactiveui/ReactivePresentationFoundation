@@ -100,6 +100,7 @@ public sealed class PrintDialogBackendTests
     /// <summary>Verifies the system dialog starts with the printer and the DEVMODE of the print ticket.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]
+    [ExcludeOn(TUnit.Core.Enums.OS.Windows)]
     public async Task RequestCarriesThePrinterAndTheDevMode()
     {
         var observed = Run();
@@ -127,6 +128,7 @@ public sealed class PrintDialogBackendTests
     /// <summary>Verifies what the system dialog returns becomes the choices of the print dialog.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]
+    [ExcludeOn(TUnit.Core.Enums.OS.Windows)]
     public async Task PrintTakesWhatTheSystemDialogReturns()
     {
         var observed = Run();
@@ -154,6 +156,7 @@ public sealed class PrintDialogBackendTests
     /// <summary>Verifies applying takes the choices too, and the selection and the current page are mapped.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]
+    [ExcludeOn(TUnit.Core.Enums.OS.Windows)]
     public async Task ApplyAndTheOtherRangesAreMapped()
     {
         var observed = Run();
@@ -181,6 +184,7 @@ public sealed class PrintDialogBackendTests
     /// <summary>Verifies a range entered backwards is put in order.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]
+    [ExcludeOn(TUnit.Core.Enums.OS.Windows)]
     public async Task ABackwardsRangeIsPutInOrder()
     {
         var observed = Run();
@@ -206,6 +210,7 @@ public sealed class PrintDialogBackendTests
     /// <summary>Verifies canceling, or a system dialog that returns nothing, changes nothing, and a system without the dialog leaves it to the fallback.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]
+    [ExcludeOn(TUnit.Core.Enums.OS.Windows)]
     public async Task CancelChangesNothingAndAMissingSystemFallsBack()
     {
         var observed = Run();

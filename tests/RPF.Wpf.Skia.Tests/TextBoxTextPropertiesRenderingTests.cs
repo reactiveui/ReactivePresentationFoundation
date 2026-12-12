@@ -180,9 +180,10 @@ public sealed class TextBoxTextPropertiesRenderingTests
         await Assert.That(selectedInk.Right).IsEqualTo(expectedInk.Right);
     }
 
-    /// <summary>An underline on the text box is drawn below the text, where a text block draws it.</summary>
+    /// <summary>An underline on the text box is drawn below the text, where a text block draws it. Excluded on Windows, which lacks the fixed font.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
+    [ExcludeOn(TUnit.Core.Enums.OS.Windows)]
     public async Task TextDecorationsAreDrawn()
     {
         var decorated = CreateBox(Proportional, false, false, FontSize);

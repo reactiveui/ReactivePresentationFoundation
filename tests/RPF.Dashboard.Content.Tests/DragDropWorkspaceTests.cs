@@ -1,18 +1,19 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Reflection;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Automation.Peers;
-using System.Reflection;
-using System.Windows.Media;
 using System.Windows.Input;
+using System.Windows.Media;
 using OperationsDashboard.App;
 
 namespace RPF.Dashboard.Content.Tests;
 
 /// <summary>Checks the effect negotiation used by the visible transfer workspace.</summary>
 [NotInParallel]
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1471", Justification = "Pointer coordinates and timestamps are pinned gesture values.")]
 public sealed class DragDropWorkspaceTests
 {
     /// <summary>Ctrl chooses copy and an ordinary transfer chooses move.</summary>
@@ -20,7 +21,7 @@ public sealed class DragDropWorkspaceTests
     [Test]
     public async Task ModifierChoosesRequestedEffect()
     {
-        var allowed = DragDropEffects.Copy | DragDropEffects.Move;
+        const DragDropEffects allowed = DragDropEffects.Copy | DragDropEffects.Move;
         await Assert.That(DragDropWorkspace.ChooseEffect(true, allowed, true)).IsEqualTo(DragDropEffects.Copy);
         await Assert.That(DragDropWorkspace.ChooseEffect(true, allowed, false)).IsEqualTo(DragDropEffects.Move);
     }
@@ -56,17 +57,17 @@ public sealed class DragDropWorkspaceTests
         var actions = (WrapPanel)panel.Children[6];
         var status = (TextBlock)panel.Children[7];
 
-        ((Button)actions.Children[0]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        ((Button)actions.Children[0]).RaiseEvent(new(Button.ClickEvent));
         await Assert.That(source.Text).IsEqualTo(DragDropWorkspace.InitialText);
         await Assert.That(target.Text).IsEqualTo(source.Text);
-        ((Button)actions.Children[1]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        ((Button)actions.Children[1]).RaiseEvent(new(Button.ClickEvent));
         await Assert.That(source.Text).IsEqualTo(string.Empty);
         await Assert.That(target.Text).IsEqualTo(DragDropWorkspace.InitialText);
-        ((Button)actions.Children[1]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        ((Button)actions.Children[1]).RaiseEvent(new(Button.ClickEvent));
         await Assert.That(status.Text).Contains("Source is empty");
-        ((Button)actions.Children[2]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        ((Button)actions.Children[2]).RaiseEvent(new(Button.ClickEvent));
         await Assert.That(target.Text).IsEqualTo("Drop plain text here");
-        ((Button)actions.Children[3]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        ((Button)actions.Children[3]).RaiseEvent(new(Button.ClickEvent));
         await Assert.That(source.Text).IsEqualTo(DragDropWorkspace.InitialText);
         await Assert.That(AutomationProperties.GetName(actions.Children[0])).IsEqualTo("Copy to tray");
         await Assert.That(AutomationProperties.GetLiveSetting(status)).IsEqualTo(AutomationLiveSetting.Polite);
@@ -86,13 +87,17 @@ public sealed class DragDropWorkspaceTests
         var nestedStarted = false;
         window.ExecuteDrag(_ =>
         {
-            window.ExecuteDrag(_ => { nestedStarted = true; return DragDropEffects.Move; });
-            ((Button)actions.Children[3]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            window.ExecuteDrag(_ =>
+            {
+                nestedStarted = true;
+                return DragDropEffects.Move;
+            });
+            ((Button)actions.Children[3]).RaiseEvent(new(Button.ClickEvent));
             return DragDropEffects.Move;
         });
         await Assert.That(nestedStarted).IsFalse();
         await Assert.That(source.Text).IsEqualTo(DragDropWorkspace.InitialText);
-        window.ExecuteDrag(_ => DragDropEffects.Move);
+        window.ExecuteDrag(static _ => DragDropEffects.Move);
         await Assert.That(source.Text).IsEqualTo(string.Empty);
         window.Close();
     }
@@ -106,10 +111,10 @@ public sealed class DragDropWorkspaceTests
         var panel = (StackPanel)((ScrollViewer)window.Content).Content;
         var source = (TextBlock)((Border)panel.Children[3]).Child;
         var status = (TextBlock)panel.Children[7];
-        window.ExecuteDrag(_ => DragDropEffects.None);
+        window.ExecuteDrag(static _ => DragDropEffects.None);
         await Assert.That(source.Text).IsEqualTo(DragDropWorkspace.InitialText);
         await Assert.That(status.Text).Contains("cancelled");
-        window.ExecuteDrag(_ => DragDropEffects.Move);
+        window.ExecuteDrag(static _ => DragDropEffects.Move);
         await Assert.That(source.Text).IsEqualTo(string.Empty);
         window.Close();
     }
@@ -129,19 +134,19 @@ public sealed class DragDropWorkspaceTests
         });
         var panel = (StackPanel)((ScrollViewer)window.Content).Content;
         var source = (Border)panel.Children[3];
-        source.DispatchPointerPressed(new Point(2, 2));
+        source.DispatchPointerPressed(new(2, 2));
         await Assert.That(Mouse.Captured).IsSameReferenceAs(source);
-        panel.DispatchPointerReleased(new Point(1000, 1000));
+        panel.DispatchPointerReleased(new(1000, 1000));
         await Assert.That(Mouse.Captured).IsNull();
-        panel.DispatchPointerPressed(new Point(1000, 1000));
-        source.DispatchPointerMoved(new Point(100, 100));
+        panel.DispatchPointerPressed(new(1000, 1000));
+        source.DispatchPointerMoved(new(100, 100));
         await Assert.That(transfers).IsEqualTo(0);
-        panel.DispatchPointerReleased(new Point(1000, 1000));
-        source.DispatchPointerPressed(new Point(2, 2));
-        panel.DispatchPointerMoved(new Point(1000, 1000));
+        panel.DispatchPointerReleased(new(1000, 1000));
+        source.DispatchPointerPressed(new(2, 2));
+        panel.DispatchPointerMoved(new(1000, 1000));
         await Assert.That(transfers).IsEqualTo(1);
         await Assert.That(capturedDuringTransfer).IsFalse();
-        panel.DispatchPointerReleased(new Point(1000, 1000));
+        panel.DispatchPointerReleased(new(1000, 1000));
         window.Close();
     }
 
@@ -151,17 +156,21 @@ public sealed class DragDropWorkspaceTests
     public async Task LostCaptureCancelsPendingGesture()
     {
         var transfers = 0;
-        var window = new DragDropWindow((_, _) => { transfers++; return DragDropEffects.None; });
+        var window = new DragDropWindow((_, _) =>
+        {
+            transfers++;
+            return DragDropEffects.None;
+        });
         var panel = (StackPanel)((ScrollViewer)window.Content).Content;
         var source = (Border)panel.Children[3];
         var other = (Border)panel.Children[5];
-        source.DispatchPointerPressed(new Point(2, 2));
+        source.DispatchPointerPressed(new(2, 2));
         _ = Mouse.Capture(other);
-        source.DispatchPointerMoved(new Point(100, 100));
+        source.DispatchPointerMoved(new(100, 100));
         await Assert.That(transfers).IsEqualTo(0);
-        other.DispatchPointerReleased(new Point(1000, 1000));
+        other.DispatchPointerReleased(new(1000, 1000));
         _ = Mouse.Capture(null!);
-        source.DispatchPointerPressed(new Point(2, 2));
+        source.DispatchPointerPressed(new(2, 2));
         window.Close();
         await Assert.That(Mouse.Captured).IsNull();
     }
@@ -172,15 +181,19 @@ public sealed class DragDropWorkspaceTests
     public async Task WindowDeactivationDisarmsGesture()
     {
         var transfers = 0;
-        var window = new DragDropWindow((_, _) => { transfers++; return DragDropEffects.None; });
+        var window = new DragDropWindow((_, _) =>
+        {
+            transfers++;
+            return DragDropEffects.None;
+        });
         var panel = (StackPanel)((ScrollViewer)window.Content).Content;
         var source = (Border)panel.Children[3];
-        source.DispatchPointerPressed(new Point(2, 2));
-        typeof(Window).GetMethod("OnDeactivated", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(window, [EventArgs.Empty]);
+        source.DispatchPointerPressed(new(2, 2));
+        _ = typeof(Window).GetMethod("OnDeactivated", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(window, [EventArgs.Empty]);
         await Assert.That(Mouse.Captured).IsNull();
-        source.DispatchPointerMoved(new Point(100, 100));
+        source.DispatchPointerMoved(new(100, 100));
         await Assert.That(transfers).IsEqualTo(0);
-        source.DispatchPointerReleased(new Point(100, 100));
+        source.DispatchPointerReleased(new(100, 100));
         window.Close();
     }
 
@@ -205,8 +218,8 @@ public sealed class DragDropWorkspaceTests
         try
         {
             TextServices.Measurer = new LayoutMeasurer();
-            scroll.Measure(new Size(500, 250));
-            scroll.Arrange(new Rect(0, 0, 500, 250));
+            scroll.Measure(new(500, 250));
+            scroll.Arrange(new(0, 0, 500, 250));
             scroll.UpdateLayout();
             scroll.ScrollToEnd();
             scroll.UpdateLayout();
@@ -217,6 +230,7 @@ public sealed class DragDropWorkspaceTests
         {
             TextServices.Measurer = previousMeasurer;
         }
+
         var unsupported = CreateDrop(new DataObject("application/x-work-order", new object()));
         target.RaiseEvent(unsupported);
         await Assert.That(unsupported.Effects).IsEqualTo(DragDropEffects.None);
@@ -227,11 +241,17 @@ public sealed class DragDropWorkspaceTests
         window.Close();
     }
 
+    /// <summary>Creates a drop event over the given data.</summary>
+    /// <param name="data">The dropped data.</param>
+    /// <returns>The drop event arguments.</returns>
     private static DragEventArgs CreateDrop(IDataObject data)
     {
         // DragEventArgs has no public constructor. Construct real RPF event args only in this test fixture.
-        var constructor = typeof(DragEventArgs).GetConstructor(BindingFlags.Instance | BindingFlags.NonPublic, null,
-            [typeof(IDataObject), typeof(DragDropKeyStates), typeof(DragDropEffects)], null)!;
+        var constructor = typeof(DragEventArgs).GetConstructor(
+            BindingFlags.Instance | BindingFlags.NonPublic,
+            null,
+            [typeof(IDataObject), typeof(DragDropKeyStates), typeof(DragDropEffects)],
+            null)!;
         var args = (DragEventArgs)constructor.Invoke([data, DragDropKeyStates.None, DragDropEffects.Copy | DragDropEffects.Move]);
         args.RoutedEvent = DragDrop.DropEvent;
         return args;

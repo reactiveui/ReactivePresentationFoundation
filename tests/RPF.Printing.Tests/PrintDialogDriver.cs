@@ -6,6 +6,7 @@ using System.Printing.Spooling;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using MS.Internal.Printing;
 using RPF.Presentation;
 
 namespace RPF.Printing.Tests;
@@ -45,6 +46,8 @@ internal static class PrintDialogDriver
         var factory = new DrivingHostFactory(drive);
         PrintSpooler.Current = spooler;
         PresentationRuntime.HostFactory = factory;
+        var previousNative = PrintDialogBackends.NativeDialogEnabled;
+        PrintDialogBackends.NativeDialogEnabled = false;
         try
         {
             using var server = PrintSystemProbe.OpenServer(spooler, PrintSystemDesiredAccess.AdministrateServer);
@@ -58,6 +61,7 @@ internal static class PrintDialogDriver
         }
         finally
         {
+            PrintDialogBackends.NativeDialogEnabled = previousNative;
             PresentationRuntime.HostFactory = previousFactory;
             PrintSpooler.Current = previousSpooler;
         }

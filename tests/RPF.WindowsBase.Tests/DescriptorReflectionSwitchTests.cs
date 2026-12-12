@@ -26,7 +26,7 @@ public sealed class DescriptorReflectionSwitchTests
         AppContext.SetSwitch(ReflectionSwitch, false);
         try
         {
-            var descriptor = DependencyPropertyDescriptor.FromProperty(AotTrimDescriptorOwner.CountProperty, typeof(AotTrimDescriptorOwner))!;
+            var descriptor = DependencyPropertyDescriptor.FromProperty(ReflectionSwitchOwner.CountProperty, typeof(ReflectionSwitchOwner))!;
 
             await Assert.That(descriptor.Converter).IsTypeOf<Int32Converter>();
         }
@@ -46,7 +46,7 @@ public sealed class DescriptorReflectionSwitchTests
         AppContext.SetSwitch(ReflectionSwitch, false);
         try
         {
-            var descriptor = DependencyPropertyDescriptor.FromProperty(AotTrimDescriptorOwner.CountProperty, typeof(AotTrimDescriptorOwner))!;
+            var descriptor = DependencyPropertyDescriptor.FromProperty(ReflectionSwitchOwner.CountProperty, typeof(ReflectionSwitchOwner))!;
             var child = new PlainCountedChild { Count = ChildCount };
             var browsable = new Attribute[] { new BrowsableAttribute(true) };
             var unmatched = new Attribute[] { new System.ComponentModel.CategoryAttribute("no such category") };
@@ -71,11 +71,11 @@ public sealed class DescriptorReflectionSwitchTests
         AppContext.SetSwitch(ReflectionSwitch, true);
         try
         {
-            var descriptor = DependencyPropertyDescriptor.FromProperty(AotTrimDescriptorOwner.CountProperty, typeof(AotTrimDescriptorOwner))!;
-            var child = new AotTrimDescriptorOwner { Count = ChildCount };
+            var descriptor = DependencyPropertyDescriptor.FromProperty(ReflectionSwitchOwner.CountProperty, typeof(ReflectionSwitchOwner))!;
+            var child = new ReflectionSwitchOwner { Count = ChildCount };
 
             await Assert.That(descriptor.Converter).IsTypeOf<Int32Converter>();
-            await Assert.That(descriptor.GetChildProperties(child, null!)[nameof(AotTrimDescriptorOwner.Count)]).IsNotNull();
+            await Assert.That(descriptor.GetChildProperties(child, null!)[nameof(ReflectionSwitchOwner.Count)]).IsNotNull();
         }
         finally
         {
@@ -86,8 +86,8 @@ public sealed class DescriptorReflectionSwitchTests
     /// <summary>Registers the described owner for converter, component-model and CLR property lookup without reflection.</summary>
     private static void RegisterOwner()
     {
-        RuntimeTypeRegistration<AotTrimDescriptorOwner>.RegisterConverter();
-        RuntimeTypeRegistry.RegisterPropertyLookup(typeof(AotTrimDescriptorOwner));
+        RuntimeTypeRegistration<ReflectionSwitchOwner>.RegisterConverter();
+        RuntimeTypeRegistry.RegisterPropertyLookup(typeof(ReflectionSwitchOwner));
         TypeDescriptor.RegisterType<PlainCountedChild>();
     }
 }
