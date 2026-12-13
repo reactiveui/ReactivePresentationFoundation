@@ -423,3 +423,16 @@ Measurement limits of floater2: one machine, a shared virtual machine that other
 - Not measured: the baseline of FindAncestor through a brush (not applicable), dotMemory heap retention, `net11.0` traces, the cold parse of the typography tables, and anything on Windows or macOS.
 
 Verified on Linux. Not verified on Windows or macOS.
+
+## Rights management encrypted stream, identical writes (12 December 2026)
+
+Workload: `benchmarks/RPF.RightsManagement.Benchmarks` (`EncryptedStreamBenchmarks`) writes clear text through `RightsManagementEncryptedStream` and flushes, over an in-memory base stream and a byte-add cipher. Windows 11, Release, `net10.0` and `net11.0`, in-process toolchain, 30 iterations, baseline (`7c84a8651~1`) and change measured in the same session.
+
+| Case | Size | net10.0 baseline | net10.0 change | net11.0 baseline | net11.0 change |
+|---|---|---|---|---|---|
+| Write identical content | 4 KB | 15.3 ± 2.2 us | 1.8 ± 0.1 us | 13.4 ± 1.9 us | 1.6 ± 0.1 us |
+| Write identical content | 1 MB | 2275 ± 15 us | 1153 ± 10 us | 2247 ± 15 us | 1025 ± 5 us |
+| Write changed content | 4 KB | 17.0 ± 0.4 us | 18.3 ± 0.4 us | 14.4 ± 0.5 us | 16.1 ± 1.2 us |
+| Write changed content | 1 MB | inconclusive | inconclusive | 1951 ± 21 us | 1785 ± 30 us |
+
+Writing text that the window already holds no longer marks the window dirty, so the flush neither encrypts nor writes. The 1 MB changed case on `net10.0` is inconclusive: three baseline runs in one session ranged from 1.9 to 4.7 ms with error bounds near 1 ms, as did the change. Limits: no EventPipe `CpuSampling` or `GcVerbose` trace was collected, so no allocation claim is made; Linux and macOS were not measured. The benchmark reaches the internal stream through a signed `InternalsVisibleTo` entry for `RPF.RightsManagement.Benchmarks`.

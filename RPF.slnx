@@ -8,6 +8,7 @@
     <Project Path="benchmarks/RPF.Control.Benchmarks/RPF.Control.Benchmarks.csproj" />
     <Project Path="benchmarks/RPF.Interaction.Benchmarks/RPF.Interaction.Benchmarks.csproj" />
     <Project Path="benchmarks/RPF.PackageSignature.Benchmarks/RPF.PackageSignature.Benchmarks.csproj" />
+    <Project Path="benchmarks/RPF.RightsManagement.Benchmarks/RPF.RightsManagement.Benchmarks.csproj" />
     <Project Path="benchmarks/RPF.TextLayout.Benchmarks/RPF.TextLayout.Benchmarks.csproj" />
   </Folder>
   <Folder Name="/src/">
