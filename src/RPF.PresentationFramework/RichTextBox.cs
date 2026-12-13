@@ -724,6 +724,11 @@ public partial class RichTextBox : Primitives.TextBoxBase
         {
             var caret = CaretOffset;
             var other = Boundary(Math.Clamp(caret + (backwards ? -1 : 1), 0, Text.Length), !backwards);
+            if (other != caret && TryCrossTableStructure(caret, other, backwards))
+            {
+                return;
+            }
+
             SelectOffsets(Math.Min(caret, other), Math.Abs(caret - other));
         }
 
@@ -820,7 +825,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
     /// <summary>Creates a document pointer for an offset.</summary>
     /// <param name="offset">The UTF-16 offset.</param>
     /// <returns>The document pointer.</returns>
-    private Documents.TextPointer Pointer(int offset) => Documents.TextPointer.FromTextOffset(_document, offset).GetInsertionPosition(Documents.LogicalDirection.Forward);
+    private Documents.TextPointer Pointer(int offset) => Documents.TextPointer.FromCaretOffset(_document, offset);
 
     /// <summary>Captures the document and active selection.</summary>
     /// <returns>The formatted editor snapshot.</returns>

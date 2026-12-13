@@ -273,6 +273,32 @@ public partial class TextPointer : ContentPosition
         return pointer;
     }
 
+    /// <summary>Creates the insertion position that an editor offset stands for, keeping the caret at the end of a paragraph or line instead of moving it into the content that follows.</summary>
+    /// <param name="document">The document.</param>
+    /// <param name="offset">The editor offset.</param>
+    /// <returns>The insertion position, with forward gravity.</returns>
+    internal static TextPointer FromCaretOffset(FlowDocument document, int offset)
+    {
+        var pointer = FromTextOffset(document, offset);
+        var snapshot = pointer.CurrentSnapshot;
+        var raw = pointer._symbolOffset;
+        var projected = snapshot.ToUtf16Offset(raw);
+        var target = snapshot.GetInsertionOffset(raw, LogicalDirection.Forward);
+
+        // The paragraph break and the line break take two characters of the editor text, so a forward search
+        // from the end of a paragraph or in front of a line break crosses into the next one. The caret stays where the offset is.
+        if (snapshot.ToUtf16Offset(target) != projected)
+        {
+            var backward = snapshot.GetInsertionOffset(raw, LogicalDirection.Backward);
+            if (snapshot.ToUtf16Offset(backward) == projected)
+            {
+                target = backward;
+            }
+        }
+
+        return target == raw ? pointer : CreateSymbol(pointer.Container, target);
+    }
+
     /// <summary>Validates a direction.</summary>
     /// <param name="direction">The value.</param>
     internal static void ValidateDirection(LogicalDirection direction)

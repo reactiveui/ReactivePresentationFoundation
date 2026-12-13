@@ -99,4 +99,33 @@ On 13 December 2026, on a 4-core Linux container, in-process BenchmarkDotNet run
 
 Only `SwitchMarkerStyle` with 1000 items on net11.0 is a difference (the changed build is about 7% faster, which fits a style change that no longer looks at the neighbouring lists, though no profile confirms it); every other pair overlaps and is inconclusive. A first pair of runs of the changed build before the flow direction of a merge was limited to the moved items showed 11% more time for `IndentAndOutdent` with 1000 items; the final build was measured again with the unchanged build in the same session. The commands take seconds for 1000 items in both builds, and ToggleBulletsOnAndOff and IndentAndOutdent take about 90 to 120 times as long for ten times the items, so their cost grows faster than linearly in both builds; this is the existing cost, not a change. Where the time goes was not profiled: no EventPipe CPU sampling or allocation trace was collected, so this records no bottleneck and no allocation finding. Windows and macOS were not run; the container is shared and noisy (the unchanged build varied by 15% between two sessions), and the runs are short in-process runs.
 
+## Caret across paragraph boundaries
+
+`RichTextBoxParagraphBoundaryBenchmarks` runs the keys of a rich text box over a document of 100 or 400 paragraphs of 23 characters, without layout: `MoveAcrossBoundaries` puts the caret at the end of a paragraph in the middle and presses Right and Left 16 times each (every press crosses the paragraph boundary), `MoveByLinesAcrossBoundaries` presses Down, Up, End and Home 16 times each from the same place, `DeleteAtParagraphEnds` puts the caret at the end of 16 paragraphs spread over the document and presses Delete at each, and `BackspaceAtParagraphStarts` presses Backspace at the start of 16 other paragraphs. A fresh editor is built before each iteration (`IterationSetup`, one invocation per iteration), because the deleting methods change the document. A document of 1000 paragraphs was refused by the in-process toolchain as too slow for a single invocation, so 400 is the largest size.
+
+The unchanged build cannot rest the caret at the end of a paragraph, so Delete and Backspace do nothing there and the two deleting methods measure 16 no-op key presses; the changed build joins 16 pairs of paragraphs (the method returns 84 or 384 paragraphs instead of 100 or 400). Their times are therefore not like-for-like and show what the new behaviour costs, not a regression of existing work. The movement methods run the same work in both builds (the caret positions differ at the boundary, the keys do not).
+
+On 13 December 2026, on a 4-core Linux container, in-process BenchmarkDotNet runs (3 warmup, 12 iterations, one invocation per iteration) of the unchanged and changed builds in separate processes, one after the other, gave these means with the 99.9% error half-interval:
+
+| Runtime | Paragraphs | Method | Before | After |
+|---|---:|---|---:|---:|
+| net10.0 | 100 | MoveAcrossBoundaries | 2.464 ± 0.119 ms | 2.284 ± 0.313 ms |
+| net10.0 | 100 | MoveByLinesAcrossBoundaries | 4.308 ± 0.321 ms | 3.991 ± 0.090 ms |
+| net10.0 | 100 | DeleteAtParagraphEnds | 2.321 ± 0.069 ms (no-op) | 89.62 ± 4.59 ms |
+| net10.0 | 100 | BackspaceAtParagraphStarts | 2.729 ± 0.061 ms (no-op) | 99.21 ± 6.32 ms |
+| net10.0 | 400 | MoveAcrossBoundaries | 8.321 ± 0.423 ms | 8.525 ± 0.473 ms |
+| net10.0 | 400 | MoveByLinesAcrossBoundaries | 14.41 ± 0.93 ms | 14.90 ± 1.55 ms |
+| net10.0 | 400 | DeleteAtParagraphEnds | 9.007 ± 1.316 ms (no-op) | 548.2 ± 21.5 ms |
+| net10.0 | 400 | BackspaceAtParagraphStarts | 9.358 ± 0.571 ms (no-op) | 551.7 ± 66.4 ms |
+| net11.0 | 100 | MoveAcrossBoundaries | 2.439 ± 0.126 ms | 3.256 ± 1.617 ms |
+| net11.0 | 100 | MoveByLinesAcrossBoundaries | 4.156 ± 0.168 ms | 4.322 ± 0.363 ms |
+| net11.0 | 100 | DeleteAtParagraphEnds | 2.234 ± 0.034 ms (no-op) | 89.00 ± 5.47 ms |
+| net11.0 | 100 | BackspaceAtParagraphStarts | 2.699 ± 0.099 ms (no-op) | 89.11 ± 2.78 ms |
+| net11.0 | 400 | MoveAcrossBoundaries | 8.278 ± 0.365 ms | 8.649 ± 0.932 ms |
+| net11.0 | 400 | MoveByLinesAcrossBoundaries | 14.60 ± 1.33 ms | 14.50 ± 0.49 ms |
+| net11.0 | 400 | DeleteAtParagraphEnds | 8.357 ± 0.455 ms (no-op) | 486.3 ± 48.8 ms |
+| net11.0 | 400 | BackspaceAtParagraphStarts | 9.669 ± 0.634 ms (no-op) | 503.6 ± 31.4 ms |
+
+Every pair of movement results overlaps, so the movement is inconclusive (no measurable cost for resolving the caret offset at a paragraph end, which runs one more offset comparison per pointer); the net11.0 `MoveAcrossBoundaries` run at 100 paragraphs has a median of 2.467 ms and one slow iteration. A join takes about 5.6 ms at 100 paragraphs and about 30 to 34 ms at 400 (six times for four times the paragraphs), the cost of the existing edit path (`RichTextBox.ReplaceSelection` captures a clone of the document before and after each edit, and the symbol snapshot and plain text are rebuilt), which selecting the paragraph break and pressing Delete paid before as well. Where the time goes was not profiled and no allocation trace was collected (no EventPipe or dotTrace collector is installed in this environment), so this records no bottleneck and no allocation finding. Windows and macOS were not run; the container is shared and the runs are short in-process runs.
+
 Verified on Linux. Not verified on Windows or macOS.

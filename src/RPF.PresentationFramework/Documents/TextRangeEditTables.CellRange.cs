@@ -102,6 +102,13 @@ internal static partial class TextRangeEditTables
         return element as TableCell;
     }
 
+    /// <summary>Tells whether a table boundary lies between two positions (TextRangeEditTables.IsTableStructureCrossed).</summary>
+    /// <param name="anchorPosition">The first position.</param>
+    /// <param name="movingPosition">The second position.</param>
+    /// <returns>Whether a table element is crossed.</returns>
+    internal static bool IsTableStructureCrossed(TextPointer anchorPosition, TextPointer movingPosition) =>
+        IdentifyTableElements(anchorPosition, movingPosition, true, out _, out _);
+
     /// <summary>Checks whether a position is at the end of a table row, which is a caret stop at which typing is restricted: just before the closing tag of a row that is not empty.</summary>
     /// <param name="position">The position.</param>
     /// <returns>Whether the position is at the end of a row.</returns>

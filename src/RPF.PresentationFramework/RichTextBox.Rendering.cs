@@ -54,7 +54,7 @@ public partial class RichTextBox
     {
         _ = ResolveScrollLayout(LayoutSize);
         var outside = !ContainsScrollPoint(_richViewport, ToTextSpace(point));
-        return !snapToText && outside ? null : Documents.TextPointer.FromTextOffset(Document, HitTestOffset(point)).GetInsertionPosition(Documents.LogicalDirection.Forward);
+        return !snapToText && outside ? null : Documents.TextPointer.FromCaretOffset(Document, HitTestOffset(point));
     }
 
     /// <summary>Finds the closest insertion offset to a control-relative point.</summary>
