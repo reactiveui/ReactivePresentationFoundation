@@ -94,6 +94,10 @@ internal sealed class BamlMapTable
         return string.Empty;
     }
 
+    /// <summary>Gets the assemblies that hold the known types, which declare the namespaces of the framework.</summary>
+    /// <returns>The assemblies.</returns>
+    internal static Assembly[] GetKnownAssemblies() => s_knownAssemblies;
+
     /// <summary>Finds the identifier of a known property of a known type.</summary>
     /// <param name="ownerTypeId">The identifier of the type that declares the property.</param>
     /// <param name="name">The name of the property.</param>

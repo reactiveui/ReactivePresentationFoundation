@@ -22,11 +22,38 @@ internal sealed class BamlTreeWriter
     /// <summary>The flag of an element start that was injected by the compiler.</summary>
     private const int InjectedFlag = 2;
 
+    /// <summary>The records that are attributes of the element that precedes them, which WPF writes before the buffered extensions.</summary>
+    private static readonly HashSet<BamlRecordType> s_attributeRecords =
+    [
+        BamlRecordType.Property,
+        BamlRecordType.PropertyCustom,
+        BamlRecordType.PropertyWithConverter,
+        BamlRecordType.PropertyWithExtension,
+        BamlRecordType.PropertyTypeReference,
+        BamlRecordType.PropertyStringReference,
+        BamlRecordType.PropertyWithStaticResourceId,
+        BamlRecordType.DefAttribute,
+        BamlRecordType.DefAttributeKeyString,
+        BamlRecordType.DefAttributeKeyType,
+        BamlRecordType.XmlnsProperty,
+        BamlRecordType.PresentationOptionsAttribute,
+        BamlRecordType.ConnectionId,
+        BamlRecordType.ContentProperty,
+        BamlRecordType.LineNumberAndPosition,
+        BamlRecordType.LinePosition,
+    ];
+
     /// <summary>The tree that is written.</summary>
     private readonly BamlTree _tree;
 
     /// <summary>Writes the properties whose values have a binary form.</summary>
     private readonly BamlCustomPropertyWriter _customProperties;
+
+    /// <summary>Compiles the values that are markup extensions, which is created when the first one is written.</summary>
+    private BamlMarkupExtensionCompiler _extensions;
+
+    /// <summary>The nodes of the extensions that are not written yet, which WPF buffers until the next structural record, or null when there are none.</summary>
+    private List<BamlExtensionNode> _pending;
 
     /// <summary>Initializes a new instance of the <see cref="BamlTreeWriter"/> class.</summary>
     /// <param name="tree">The tree that is written; its map table receives the definitions of the new records.</param>
@@ -45,7 +72,16 @@ internal sealed class BamlTreeWriter
 
     /// <summary>Writes a record.</summary>
     /// <param name="record">The record.</param>
-    internal void Emit(BamlRecord record) => Records.Add(record);
+    internal void Emit(BamlRecord record)
+    {
+        // The properties of an element are written before the extensions that were buffered with them, as WPF writes them.
+        if (_pending is not null && IsStructural(record.Type))
+        {
+            FlushPending();
+        }
+
+        Records.Add(record);
+    }
 
     /// <summary>Writes the start of the document, followed by the map table records, which every other record may use.</summary>
     /// <param name="record">The DocumentStart record, or null for a default one.</param>
@@ -70,6 +106,7 @@ internal sealed class BamlTreeWriter
     /// <param name="useTypeConverter">Whether the element is created with a type converter.</param>
     internal void WriteStartElement(BamlRecord record, string assemblyName, string typeFullName, bool isInjected, bool useTypeConverter)
     {
+        FlushPending();
         if (record is not null)
         {
             Emit(record);
@@ -92,6 +129,7 @@ internal sealed class BamlTreeWriter
     /// <param name="propertyName">The name of the property.</param>
     internal void WriteStartComplexProperty(BamlRecord record, string assemblyName, string ownerTypeFullName, string propertyName)
     {
+        FlushPending();
         if (record is not null)
         {
             Emit(record);
@@ -118,15 +156,15 @@ internal sealed class BamlTreeWriter
             return;
         }
 
-        var attributeId = record is not null
-            ? record.FirstId
-            : _tree.MapTable.EnsureAttribute(assemblyName, ownerTypeFullName, propertyName, Records);
         var escaped = value.StartsWith(EscapedBracePrefix, StringComparison.Ordinal);
-        if (!escaped && value.StartsWith('{') && BamlMarkupExtensionWriter.TryWrite(_tree, Records, attributeId, value))
+        if (!escaped && value.StartsWith('{') && TryWriteExtension(assemblyName, ownerTypeFullName, propertyName, value))
         {
             return;
         }
 
+        var attributeId = record is not null
+            ? record.FirstId
+            : _tree.MapTable.EnsureAttribute(assemblyName, ownerTypeFullName, propertyName, Records);
         var text = escaped ? value[EscapedBracePrefix.Length..] : value;
         WritePropertyText(record, attributeId, assemblyName, ownerTypeFullName, propertyName, text);
     }
@@ -154,6 +192,7 @@ internal sealed class BamlTreeWriter
     /// <param name="changed">Whether the content differs from the content of the record.</param>
     internal void WriteLiteralContent(BamlRecord record, string content, bool changed)
     {
+        FlushPending();
         if (record is not null && !changed)
         {
             Emit(record);
@@ -172,6 +211,7 @@ internal sealed class BamlTreeWriter
     /// <param name="converterName">The full name of the type converter, or null.</param>
     internal void WriteText(BamlRecord record, string content, string converterAssemblyName, string converterName)
     {
+        FlushPending();
         if (record is not null)
         {
             Emit(record);
@@ -201,6 +241,52 @@ internal sealed class BamlTreeWriter
 
         var nameId = _tree.MapTable.EnsureString(name, Records);
         Emit(BamlRecord.Create(BamlRecordType.DefAttribute, [nameId], value));
+    }
+
+    /// <summary>Determines whether a record is one that WPF writes the buffered extensions before: anything but the attributes of an element.</summary>
+    /// <param name="type">The type of the record.</param>
+    /// <returns>Whether the record ends the attributes of the element that it follows.</returns>
+    private static bool IsStructural(BamlRecordType type) => !s_attributeRecords.Contains(type);
+
+    /// <summary>Writes a property whose value is a markup extension.</summary>
+    /// <param name="assemblyName">The full name of the assembly that defines the owner type.</param>
+    /// <param name="ownerTypeFullName">The full name of the type that owns the property.</param>
+    /// <param name="propertyName">The name of the property.</param>
+    /// <param name="value">The value, which starts with a single brace.</param>
+    /// <returns>Whether the value was a markup extension; false for the escape of a literal.</returns>
+    /// <exception cref="System.Windows.Markup.XamlParseException">The value is not a valid markup extension.</exception>
+    private bool TryWriteExtension(string assemblyName, string ownerTypeFullName, string propertyName, string value)
+    {
+        List<BamlExtensionNode> nodes = [];
+        if (!(_extensions ??= new(_tree)).TryCompile(value, assemblyName, ownerTypeFullName, propertyName, nodes, out var isSimple))
+        {
+            return false;
+        }
+
+        // A value with a single argument is written at once; any other is buffered, as WPF buffers it, until the attributes of the element end.
+        if (isSimple)
+        {
+            BamlExtensionEmitter.Write(_tree, _customProperties, nodes, Records);
+        }
+        else
+        {
+            (_pending ??= []).AddRange(nodes);
+        }
+
+        return true;
+    }
+
+    /// <summary>Writes the extensions that were buffered.</summary>
+    private void FlushPending()
+    {
+        if (_pending is null)
+        {
+            return;
+        }
+
+        var nodes = _pending;
+        _pending = null;
+        BamlExtensionEmitter.Write(_tree, _customProperties, nodes, Records);
     }
 
     /// <summary>Writes a property whose value is text, in the binary form of its type when it has one.</summary>

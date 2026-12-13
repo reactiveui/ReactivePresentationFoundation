@@ -36,6 +36,9 @@ internal sealed class BamlNamespaceContext
     /// <summary>The separator of the parts of a lookup key.</summary>
     private const char KeySeparator = '#';
 
+    /// <summary>The mappings of the namespaces that the assemblies of the framework define, which name the types of a stream that does not define those assemblies.</summary>
+    private static readonly Lazy<Dictionary<string, List<Mapping>>> s_knownDefinitions = new(CreateKnownDefinitions);
+
     /// <summary>The prefix of each XML namespace, by the namespace.</summary>
     private readonly Dictionary<string, string> _prefixes = [];
 
@@ -44,6 +47,9 @@ internal sealed class BamlNamespaceContext
 
     /// <summary>The full names of the assemblies of the stream.</summary>
     private readonly List<string> _assemblies = [];
+
+    /// <summary>The types that were looked up, by XML namespace and name, which are looked up once; a type that was not found is kept as a null type.</summary>
+    private readonly Dictionary<(string XmlNamespace, string TypeName), ResolvedType> _resolved = [];
 
     /// <summary>The XML namespaces of each CLR namespace and assembly of the stream, which is created when it is first needed.</summary>
     private Dictionary<string, List<string>> _reverse;
@@ -94,6 +100,7 @@ internal sealed class BamlNamespaceContext
         var assembly = map.GetAssemblyName((short)record.Numbers[0]);
         _mappings.Add(new(record.Strings[0], record.Strings[1], assembly));
         _forward = null;
+        _resolved.Clear();
     }
 
     /// <summary>Records an assembly of the stream, whose namespace definitions are read when they are first needed.</summary>
@@ -103,6 +110,7 @@ internal sealed class BamlNamespaceContext
         _assemblies.Add(assemblyFullName);
         _reverse = null;
         _forward = null;
+        _resolved.Clear();
     }
 
     /// <summary>Gets the prefix that declares a namespace.</summary>
@@ -149,34 +157,37 @@ internal sealed class BamlNamespaceContext
     {
         assemblyName = null;
         typeFullName = null;
-        if (!TryGetNamespace(prefix, out var xmlNamespace))
+        return TryGetNamespace(prefix, out var xmlNamespace)
+            && TryResolveTypeInNamespace(xmlNamespace, typeName, out assemblyName, out typeFullName, out _);
+    }
+
+    /// <summary>Finds the type that a name stands for in a namespace.</summary>
+    /// <param name="xmlNamespace">The XML namespace.</param>
+    /// <param name="typeName">The name of the type without prefix.</param>
+    /// <param name="assemblyName">Receives the full name of the assembly that defines the type, as the stream names it, or as the framework names it.</param>
+    /// <param name="typeFullName">Receives the full name of the type.</param>
+    /// <param name="type">Receives the type.</param>
+    /// <returns>Whether the type was found. The namespaces that the assemblies of the framework define resolve even when the stream has no record of the assembly.</returns>
+    internal bool TryResolveTypeInNamespace(string xmlNamespace, string typeName, out string assemblyName, out string typeFullName, out Type type)
+    {
+        assemblyName = null;
+        typeFullName = null;
+        type = null;
+        if (xmlNamespace is null)
         {
             return false;
         }
 
-        foreach (var mapping in _mappings)
+        ref var resolved = ref CollectionsMarshal.GetValueRefOrAddDefault(_resolved, (xmlNamespace, typeName), out var exists);
+        if (!exists)
         {
-            if (mapping.XmlNamespace == xmlNamespace && TryFind(mapping, typeName, out assemblyName, out typeFullName))
-            {
-                return true;
-            }
+            resolved = Resolve(xmlNamespace, typeName);
         }
 
-        EnsureDefinitions();
-        if (!_forward.TryGetValue(xmlNamespace, out var definitions))
-        {
-            return false;
-        }
-
-        foreach (var mapping in definitions)
-        {
-            if (TryFind(mapping, typeName, out assemblyName, out typeFullName))
-            {
-                return true;
-            }
-        }
-
-        return false;
+        assemblyName = resolved.AssemblyName;
+        typeFullName = resolved.TypeFullName;
+        type = resolved.Type;
+        return type is not null;
     }
 
     /// <summary>Gets the namespace that a prefix declares.</summary>
@@ -202,13 +213,55 @@ internal sealed class BamlNamespaceContext
     /// <param name="mapping">The mapping.</param>
     /// <param name="typeName">The name of the type without namespace.</param>
     /// <param name="assemblyName">Receives the full name of the assembly.</param>
+    /// <param name="type">Receives the type.</param>
     /// <param name="typeFullName">Receives the full name of the type.</param>
     /// <returns>Whether the type exists.</returns>
-    private static bool TryFind(Mapping mapping, string typeName, out string assemblyName, out string typeFullName)
+    private static bool TryFind(Mapping mapping, string typeName, out string assemblyName, out string typeFullName, out Type type)
     {
         assemblyName = mapping.AssemblyName;
         typeFullName = mapping.ClrNamespace.Length == 0 ? typeName : $"{mapping.ClrNamespace}.{typeName}";
-        return FindType(assemblyName, typeFullName) is not null;
+        type = FindType(assemblyName, typeFullName);
+        return type is not null;
+    }
+
+    /// <summary>Finds a type in the first of the mappings that holds it.</summary>
+    /// <param name="mappings">The mappings of one XML namespace.</param>
+    /// <param name="typeName">The name of the type without namespace.</param>
+    /// <param name="assemblyName">Receives the full name of the assembly.</param>
+    /// <param name="typeFullName">Receives the full name of the type.</param>
+    /// <param name="type">Receives the type.</param>
+    /// <returns>Whether the type exists.</returns>
+    private static bool TryFindIn(List<Mapping> mappings, string typeName, out string assemblyName, out string typeFullName, out Type type)
+    {
+        for (var i = 0; i < mappings.Count; i++)
+        {
+            if (TryFind(mappings[i], typeName, out assemblyName, out typeFullName, out type))
+            {
+                return true;
+            }
+        }
+
+        assemblyName = null;
+        typeFullName = null;
+        type = null;
+        return false;
+    }
+
+    /// <summary>Reads the namespace definitions of the assemblies that hold the known types.</summary>
+    /// <returns>The mappings by XML namespace.</returns>
+    private static Dictionary<string, List<Mapping>> CreateKnownDefinitions()
+    {
+        Dictionary<string, List<Mapping>> known = [];
+        foreach (var assembly in BamlMapTable.GetKnownAssemblies())
+        {
+            foreach (var definition in GetDefinitions(assembly))
+            {
+                ref var mappings = ref CollectionsMarshal.GetValueRefOrAddDefault(known, definition.XmlNamespace, out _);
+                (mappings ??= []).Add(new(definition.XmlNamespace, definition.ClrNamespace, assembly.FullName ?? string.Empty));
+            }
+        }
+
+        return known;
     }
 
     /// <summary>Gets an assembly by the full name that a stream gives it.</summary>
@@ -241,6 +294,34 @@ internal sealed class BamlNamespaceContext
         RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled
             ? [.. assembly.GetCustomAttributes<XmlnsDefinitionAttribute>()]
             : RPF.XamlSchemaTypeRegistry.GetRegisteredDefinitions(assembly);
+
+    /// <summary>Finds the type that a name stands for in a namespace, without the cache.</summary>
+    /// <param name="xmlNamespace">The XML namespace.</param>
+    /// <param name="typeName">The name of the type without prefix.</param>
+    /// <returns>The type, with a null type when it was not found.</returns>
+    private ResolvedType Resolve(string xmlNamespace, string typeName)
+    {
+        string assemblyName;
+        string typeFullName;
+        Type type;
+        foreach (var mapping in _mappings)
+        {
+            if (mapping.XmlNamespace == xmlNamespace && TryFind(mapping, typeName, out assemblyName, out typeFullName, out type))
+            {
+                return new(assemblyName, typeFullName, type);
+            }
+        }
+
+        EnsureDefinitions();
+        if (_forward.TryGetValue(xmlNamespace, out var definitions) && TryFindIn(definitions, typeName, out assemblyName, out typeFullName, out type))
+        {
+            return new(assemblyName, typeFullName, type);
+        }
+
+        return s_knownDefinitions.Value.TryGetValue(xmlNamespace, out var known) && TryFindIn(known, typeName, out assemblyName, out typeFullName, out type)
+            ? new(assemblyName, typeFullName, type)
+            : default;
+    }
 
     /// <summary>Gets the prefix of the first declared namespace that defines a CLR namespace of an assembly of the stream.</summary>
     /// <param name="clrNamespace">The CLR namespace.</param>
@@ -315,6 +396,12 @@ internal sealed class BamlNamespaceContext
     /// <param name="ClrNamespace">The CLR namespace.</param>
     /// <param name="AssemblyName">The full name of the assembly.</param>
     private readonly record struct Mapping(string XmlNamespace, string ClrNamespace, string AssemblyName);
+
+    /// <summary>A type that was looked up.</summary>
+    /// <param name="AssemblyName">The full name of the assembly, as the stream or the framework names it.</param>
+    /// <param name="TypeFullName">The full name of the type.</param>
+    /// <param name="Type">The type, or null when it was not found.</param>
+    private readonly record struct ResolvedType(string AssemblyName, string TypeFullName, Type Type);
 }
 
 #nullable restore annotations

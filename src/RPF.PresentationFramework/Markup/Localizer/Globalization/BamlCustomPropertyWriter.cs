@@ -102,6 +102,13 @@ internal sealed class BamlCustomPropertyWriter
         DependencyProperty,
     }
 
+    /// <summary>Finds the type that owns a property.</summary>
+    /// <param name="assemblyName">The full name of the assembly of the type, which is empty for a property that is created and whose owner the document does not use.</param>
+    /// <param name="ownerTypeFullName">The full name of the type.</param>
+    /// <returns>The type, or null when it cannot be loaded.</returns>
+    internal static Type FindOwnerType(string assemblyName, string ownerTypeFullName) =>
+        BamlNamespaceContext.FindType(string.IsNullOrEmpty(assemblyName) ? BamlMapTable.GetKnownAssemblyName(ownerTypeFullName) : assemblyName, ownerTypeFullName);
+
     /// <summary>
     /// Follows a property that is written as it was read: when it names a dependency property, as the property of a setter does, the next
     /// property is typed by it, and any other property that is not an extension ends that.
@@ -150,30 +157,24 @@ internal sealed class BamlCustomPropertyWriter
             return false;
         }
 
-        var stream = _stream ??= new();
-        stream.SetLength(0);
-        var writer = _writer ??= new(stream);
-        if (kind == Kind.DependencyProperty)
-        {
-            return TryWriteDependencyProperty(output, attributeId, text);
-        }
-
-        if (!WriteValue(writer, kind, valueType, text))
-        {
-            throw CreateConversionException(text, valueType, kind);
-        }
-
-        writer.Flush();
-        output.Add(CreateRecord(output, attributeId, GetSerializerName(kind), 0, stream.ToArray()));
-        return true;
+        return WriteKind(output, attributeId, kind, valueType, text);
     }
 
-    /// <summary>Finds the type that owns a property.</summary>
-    /// <param name="assemblyName">The full name of the assembly of the type, which is empty for a property that is created and whose owner the document does not use.</param>
-    /// <param name="ownerTypeFullName">The full name of the type.</param>
-    /// <returns>The type, or null when it cannot be loaded.</returns>
-    private static Type FindOwnerType(string assemblyName, string ownerTypeFullName) =>
-        BamlNamespaceContext.FindType(string.IsNullOrEmpty(assemblyName) ? BamlMapTable.GetKnownAssemblyName(ownerTypeFullName) : assemblyName, ownerTypeFullName);
+    /// <summary>
+    /// Writes the property of a markup extension whose value has a binary form, which depends on the type of the property alone: the
+    /// property is not read from a record and does not follow a dependency property that types its value.
+    /// </summary>
+    /// <param name="output">The records that receive the property record and the map table records that it needs.</param>
+    /// <param name="attributeId">The identifier of the attribute of the property.</param>
+    /// <param name="propertyType">The type of the property, or null when it is not known.</param>
+    /// <param name="text">The value, which is not a markup extension.</param>
+    /// <returns>Whether the property was written.</returns>
+    /// <exception cref="XamlParseException">The text is not a valid value of the property.</exception>
+    internal bool TryWriteExtensionProperty(List<BamlRecord> output, short attributeId, Type propertyType, string text)
+    {
+        var kind = propertyType is null ? Kind.None : GetKind(propertyType);
+        return kind != Kind.None && WriteKind(output, attributeId, kind, propertyType, text);
+    }
 
     /// <summary>Gets the kind of a record that the compiler wrote.</summary>
     /// <param name="record">The PropertyCustom record.</param>
@@ -294,6 +295,33 @@ internal sealed class BamlCustomPropertyWriter
     private static bool WritePathData(BinaryWriter writer, string text)
     {
         BamlPathMiniLanguageParser.Write(writer, text);
+        return true;
+    }
+
+    /// <summary>Writes the record of a property whose value has a binary form.</summary>
+    /// <param name="output">The records that receive the property record and the map table records that it needs.</param>
+    /// <param name="attributeId">The identifier of the attribute of the property.</param>
+    /// <param name="kind">The kind of binary form.</param>
+    /// <param name="valueType">The type that decides the form of the value.</param>
+    /// <param name="text">The value.</param>
+    /// <returns>Whether the property was written.</returns>
+    private bool WriteKind(List<BamlRecord> output, short attributeId, Kind kind, Type valueType, string text)
+    {
+        var stream = _stream ??= new();
+        stream.SetLength(0);
+        var writer = _writer ??= new(stream);
+        if (kind == Kind.DependencyProperty)
+        {
+            return TryWriteDependencyProperty(output, attributeId, text);
+        }
+
+        if (!WriteValue(writer, kind, valueType, text))
+        {
+            throw CreateConversionException(text, valueType, kind);
+        }
+
+        writer.Flush();
+        output.Add(CreateRecord(output, attributeId, GetSerializerName(kind), 0, stream.ToArray()));
         return true;
     }
 

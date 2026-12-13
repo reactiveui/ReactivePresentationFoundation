@@ -48,6 +48,15 @@ public class BamlUpdateBenchmarks : IDisposable
     /// <summary>The full name of the type that declares the background.</summary>
     private const string BackgroundOwner = "System.Windows.Controls.Control";
 
+    /// <summary>The full name of the type that declares the content.</summary>
+    private const string ContentOwner = "System.Windows.Controls.ContentControl";
+
+    /// <summary>The name of the content property in a resource key.</summary>
+    private const string ContentProperty = "Content";
+
+    /// <summary>The markup extension that replaces the content, which has a named parameter and an enumeration value.</summary>
+    private const string ChangedExtension = "{Binding Path=Name, Mode=TwoWay}";
+
     /// <summary>The localizer of the document.</summary>
     private BamlLocalizer _localizer = null!;
 
@@ -56,6 +65,9 @@ public class BamlUpdateBenchmarks : IDisposable
 
     /// <summary>The resources with a new boolean, enumeration value and brush on every button.</summary>
     private BamlLocalizationDictionary _changed = null!;
+
+    /// <summary>The resources with a markup extension that compiles to several records as the content of every button.</summary>
+    private BamlLocalizationDictionary _extensions = null!;
 
     /// <summary>The stream that holds the BAML that is localized.</summary>
     private MemoryStream _input = null!;
@@ -82,6 +94,12 @@ public class BamlUpdateBenchmarks : IDisposable
             _changed[new(uid, EnabledOwner, "IsEnabled")].Content = "False";
             _changed[new(uid, AlignmentOwner, nameof(HorizontalAlignment))].Content = "Center";
             _changed[new(uid, BackgroundOwner, "Background")].Content = "Blue";
+        }
+
+        _extensions = _localizer.ExtractResources();
+        for (var index = 0; index < ButtonCount; index++)
+        {
+            _extensions[new(Uid(index), ContentOwner, ContentProperty)].Content = ChangedExtension;
         }
 
         _output = new();
@@ -123,6 +141,16 @@ public class BamlUpdateBenchmarks : IDisposable
         return _output.Length;
     }
 
+    /// <summary>Updates the document with a markup extension that compiles to several records as the content of every button.</summary>
+    /// <returns>The length of the BAML.</returns>
+    [Benchmark]
+    public long UpdateChangedExtensions()
+    {
+        _output.SetLength(0);
+        _localizer.UpdateBaml(_output, _extensions);
+        return _output.Length;
+    }
+
     /// <summary>Releases the streams.</summary>
     /// <param name="disposing">Whether the managed resources are released.</param>
     protected virtual void Dispose(bool disposing)
@@ -156,6 +184,7 @@ public class BamlUpdateBenchmarks : IDisposable
         for (var index = 0; index < count; index++)
         {
             _ = document.Element(ButtonClass, Uid(index));
+            _ = document.Property("ContentControl_Content", "Hello");
             document.Add(BamlRecordType.PropertyCustom, [BamlTestDocument.KnownProperty("UIElement_IsEnabled"), Serializer(nameof(BooleanConverter))]).SetData([1]);
             document.Add(BamlRecordType.PropertyCustom, [BamlTestDocument.KnownProperty("FrameworkElement_HorizontalAlignment"), Serializer(nameof(EnumConverter))])
                 .SetData([RightAlignment, 0, 0, 0]);

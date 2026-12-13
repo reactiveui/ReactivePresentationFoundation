@@ -518,17 +518,15 @@ public sealed partial class BamlLocalizerPropertyRecordTests
         await Assert.That(record.Numbers[2]).IsEqualTo(MemberAttribute);
     }
 
-    /// <summary>A value that replaces an extension and is not one is written as a string, and the escape of a brace is removed.</summary>
+    /// <summary>A value that is not a markup extension is written as a string, and the escape of a brace is removed.</summary>
     /// <param name="text">The changed value.</param>
     /// <param name="expected">The string of the record.</param>
     /// <returns>The assertion task.</returns>
     [Test]
     [Arguments("Plain", "Plain")]
     [Arguments("{}{literal", "{literal")]
-    [Arguments("{Binding Path=Name}", "{Binding Path=Name}")]
-    [Arguments("{StaticResource A, B}", "{StaticResource A, B}")]
-    [Arguments("{Missing}", "{Missing}")]
-    public async Task ValueThatIsNotASimpleExtensionIsWrittenAsString(string text, string expected)
+    [Arguments("{}{Binding Path=Name}", "{Binding Path=Name}")]
+    public async Task ValueThatIsNotAMarkupExtensionIsWrittenAsString(string text, string expected)
     {
         var bytes = Single(BamlRecordType.PropertyTypeReference, [Content(), TypeId(ButtonClass)]);
 
