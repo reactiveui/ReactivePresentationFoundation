@@ -25,9 +25,16 @@ internal sealed class BamlTreeWriter
     /// <summary>The tree that is written.</summary>
     private readonly BamlTree _tree;
 
+    /// <summary>Writes the properties whose values have a binary form.</summary>
+    private readonly BamlCustomPropertyWriter _customProperties;
+
     /// <summary>Initializes a new instance of the <see cref="BamlTreeWriter"/> class.</summary>
     /// <param name="tree">The tree that is written; its map table receives the definitions of the new records.</param>
-    internal BamlTreeWriter(BamlTree tree) => _tree = tree;
+    internal BamlTreeWriter(BamlTree tree)
+    {
+        _tree = tree;
+        _customProperties = new(tree);
+    }
 
     /// <summary>Gets the records written so far.</summary>
     internal List<BamlRecord> Records { get; } = [];
@@ -106,6 +113,7 @@ internal sealed class BamlTreeWriter
     {
         if (record is not null && !changed)
         {
+            _customProperties.Observe(record, value);
             Emit(record);
             return;
         }
@@ -120,15 +128,7 @@ internal sealed class BamlTreeWriter
         }
 
         var text = escaped ? value[EscapedBracePrefix.Length..] : value;
-        if (record is { Type: BamlRecordType.Property or BamlRecordType.PropertyWithConverter })
-        {
-            var copy = record.Copy();
-            copy.Strings[0] = text;
-            Emit(copy);
-            return;
-        }
-
-        Emit(BamlRecord.Create(BamlRecordType.Property, [attributeId], text));
+        WritePropertyText(record, attributeId, assemblyName, ownerTypeFullName, propertyName, text);
     }
 
     /// <summary>Writes the name of the content property of an element.</summary>
@@ -201,6 +201,32 @@ internal sealed class BamlTreeWriter
 
         var nameId = _tree.MapTable.EnsureString(name, Records);
         Emit(BamlRecord.Create(BamlRecordType.DefAttribute, [nameId], value));
+    }
+
+    /// <summary>Writes a property whose value is text, in the binary form of its type when it has one.</summary>
+    /// <param name="record">The record that the property was read from, or null for a property that was created.</param>
+    /// <param name="attributeId">The identifier of the attribute of the property.</param>
+    /// <param name="assemblyName">The full name of the assembly that defines the owner type.</param>
+    /// <param name="ownerTypeFullName">The full name of the type that owns the property.</param>
+    /// <param name="propertyName">The name of the property.</param>
+    /// <param name="text">The value, which is not a markup extension.</param>
+    private void WritePropertyText(BamlRecord record, short attributeId, string assemblyName, string ownerTypeFullName, string propertyName, string text)
+    {
+        if (record is null or { Type: BamlRecordType.Property or BamlRecordType.PropertyCustom }
+            && _customProperties.TryWrite(Records, record, attributeId, assemblyName, ownerTypeFullName, propertyName, text))
+        {
+            return;
+        }
+
+        if (record is { Type: BamlRecordType.Property or BamlRecordType.PropertyWithConverter })
+        {
+            var copy = record.Copy();
+            copy.Strings[0] = text;
+            Emit(copy);
+            return;
+        }
+
+        Emit(BamlRecord.Create(BamlRecordType.Property, [attributeId], text));
     }
 }
 

@@ -101,22 +101,11 @@ internal sealed class BamlPropertyValueResolver
         type is BamlRecordType.PropertyCustom or BamlRecordType.PropertyWithExtension or BamlRecordType.PropertyTypeReference
             or BamlRecordType.PropertyWithStaticResourceId;
 
-    /// <summary>Gets the text of the value of a property record.</summary>
-    /// <param name="record">The record, which is of a type that <see cref="IsValueRecord"/> accepts.</param>
-    /// <returns>The text, or null when the value cannot be written as text, which is the case for a reference to a system resource key.</returns>
-    internal string GetValue(BamlRecord record) => record.Type switch
-    {
-        BamlRecordType.PropertyTypeReference => GetTypeValue((short)record.Numbers[1]),
-        BamlRecordType.PropertyWithExtension => GetExtensionValue(record),
-        BamlRecordType.PropertyWithStaticResourceId => GetStaticResourceValue(record),
-        _ => GetCustomValue(record),
-    };
-
     /// <summary>Finds the type of a dependency property or of a CLR property of a type.</summary>
     /// <param name="owner">The type that declares the property.</param>
     /// <param name="name">The name of the property.</param>
     /// <returns>The type of the property, or null when there is no such property.</returns>
-    private static Type GetPropertyType(Type owner, string name)
+    internal static Type GetPropertyType(Type owner, string name)
     {
         var dependencyProperty = DependencyProperty.FromName(name, owner);
         if (dependencyProperty is not null)
@@ -134,6 +123,17 @@ internal sealed class BamlPropertyValueResolver
             return null;
         }
     }
+
+    /// <summary>Gets the text of the value of a property record.</summary>
+    /// <param name="record">The record, which is of a type that <see cref="IsValueRecord"/> accepts.</param>
+    /// <returns>The text, or null when the value cannot be written as text, which is the case for a reference to a system resource key.</returns>
+    internal string GetValue(BamlRecord record) => record.Type switch
+    {
+        BamlRecordType.PropertyTypeReference => GetTypeValue((short)record.Numbers[1]),
+        BamlRecordType.PropertyWithExtension => GetExtensionValue(record),
+        BamlRecordType.PropertyWithStaticResourceId => GetStaticResourceValue(record),
+        _ => GetCustomValue(record),
+    };
 
     /// <summary>Gets the text of a boolean that a custom property stores.</summary>
     /// <param name="data">The bytes of the value.</param>

@@ -13,7 +13,7 @@ namespace RPF.Baml.Tests;
 /// Checks that the localizer offers the properties of the records PropertyTypeReference, PropertyWithExtension,
 /// PropertyWithStaticResourceId and PropertyCustom with the text that WPF gives them, and writes changed values back.
 /// </summary>
-public sealed class BamlLocalizerPropertyRecordTests
+public sealed partial class BamlLocalizerPropertyRecordTests
 {
     /// <summary>The Uid of the button.</summary>
     private const string ButtonUid = "Button_1";
@@ -536,24 +536,6 @@ public sealed class BamlLocalizerPropertyRecordTests
 
         await Assert.That(record.Type).IsEqualTo(BamlRecordType.Property);
         await Assert.That(record.Value).IsEqualTo(expected);
-    }
-
-    /// <summary>A changed custom property is written as a string record that the loader converts.</summary>
-    /// <returns>The assertion task.</returns>
-    [Test]
-    public async Task ChangedCustomPropertyIsWrittenAsString()
-    {
-        var document = Header().Element(ButtonClass, ButtonUid);
-        document.Add(BamlRecordType.PropertyCustom, [BamlTestDocument.KnownProperty("UIElement_IsEnabled"), SerializerId("BooleanConverter")])
-            .SetData([0]);
-        var bytes = document.EndElement().End().ToBytes();
-        var resources = Extract(bytes, false);
-        resources[new(ButtonUid, "System.Windows.UIElement", "IsEnabled")].Content = bool.TrueString;
-
-        var record = FindProperty(Update(bytes, resources));
-
-        await Assert.That(record.Type).IsEqualTo(BamlRecordType.Property);
-        await Assert.That(record.Value).IsEqualTo(bool.TrueString);
     }
 
     /// <summary>A translation of a string property that is a markup extension is written as the record that the extension compiles to.</summary>

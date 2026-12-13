@@ -703,5 +703,17 @@ private static readonly global::System.Collections.Generic.Dictionary<string, Co
 ["YellowGreen"] = Colors.YellowGreen
 };
 internal static bool TryParse(string name, out Color color) => Known.TryGetValue(name, out color);
+internal static bool IsKnown(Color color)
+{
+foreach (var pair in Known)
+{
+if (pair.Value == color)
+{
+return true;
+}
+}
+
+return false;
+}
 }
 }

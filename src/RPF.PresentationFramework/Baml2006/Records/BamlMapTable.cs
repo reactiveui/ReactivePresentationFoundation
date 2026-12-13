@@ -94,6 +94,14 @@ internal sealed class BamlMapTable
         return string.Empty;
     }
 
+    /// <summary>Finds the identifier of a known property of a known type.</summary>
+    /// <param name="ownerTypeId">The identifier of the type that declares the property.</param>
+    /// <param name="name">The name of the property.</param>
+    /// <param name="attributeId">Receives the negative identifier of the known property.</param>
+    /// <returns>Whether the property is a known property of that exact type.</returns>
+    internal static bool TryGetKnownAttributeId(short ownerTypeId, string name, out short attributeId) =>
+        s_knownAttributeIds.Value.TryGetValue(AttributeKey(ownerTypeId, name), out attributeId);
+
     /// <summary>Records the definition that a map table record makes.</summary>
     /// <param name="record">The record.</param>
     internal void Load(BamlRecord record)
