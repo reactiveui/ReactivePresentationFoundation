@@ -20,21 +20,15 @@ internal static partial class TextEditorLists
         _ => null,
     };
 
-    /// <summary>Finds the closest list item that contains a block.</summary>
-    /// <param name="block">The block.</param>
-    /// <returns>The list item, or null when the block is in no list.</returns>
-    private static ListItem? NearestListItem(Block block)
-    {
-        for (var parent = block.Parent; parent is TextElement element; parent = element.Parent)
-        {
-            if (element is ListItem item)
-            {
-                return item;
-            }
-        }
+    /// <summary>Merges two lists that stand next to each other whatever their marker styles, and gives the content the flow direction of the first (TextRangeEditLists.MergeLists).</summary>
+    /// <param name="target">The first list.</param>
+    /// <param name="source">The list that follows it.</param>
+    internal static void MergeLists(List target, List source) => AppendItems(target, source);
 
-        return null;
-    }
+    /// <summary>Gets the list item that holds a block directly, as TextPointerBase.GetListItem does for the paragraph of a position.</summary>
+    /// <param name="block">The block.</param>
+    /// <returns>The list item, or null when the parent of the block is no list item.</returns>
+    private static ListItem? ParentListItem(Block block) => block.Parent as ListItem;
 
     /// <summary>Finds the list item that a paragraph starts, which the marker of the item stands before.</summary>
     /// <param name="block">The block.</param>
@@ -42,21 +36,31 @@ internal static partial class TextEditorLists
     private static ListItem? ImmediateListItem(Block block) =>
         block.Parent is ListItem item && ReferenceEquals(item.Blocks.FirstBlock, block) ? item : null;
 
-    /// <summary>Gets whether the first and last block lie in one list, possibly one of them in a nested list.</summary>
+    /// <summary>Gets whether the first and last block lie in one list (TextRangeEditLists.IsRangeWithinSingleList).</summary>
     /// <param name="range">The paragraphs.</param>
     /// <returns>Whether the range is within a single list.</returns>
     private static bool IsRangeWithinSingleList(ParagraphRange range)
     {
-        var start = NearestListItem(range.First);
-        var end = NearestListItem(range.Last);
+        var start = ParentListItem(range.First);
+        var end = ParentListItem(range.Last);
         if (start is null || end is null)
         {
             return false;
         }
 
-        for (var item = end; item is not null; item = item.List?.Parent as ListItem)
+        if (ReferenceEquals(start.Parent, end.Parent))
         {
-            if (ReferenceEquals(item.Parent, start.Parent))
+            return true;
+        }
+
+        if (!range.EndsAtParagraphEnd)
+        {
+            return false;
+        }
+
+        for (TextElement current = range.Last; current.Parent is TextElement parent && IsLastChild(current, parent); current = parent)
+        {
+            if (ReferenceEquals(parent, start.Parent))
             {
                 return true;
             }
@@ -64,6 +68,20 @@ internal static partial class TextEditorLists
 
         return false;
     }
+
+    /// <summary>Gets whether nothing follows an element in its parent.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="parent">The parent of the element.</param>
+    /// <returns>Whether the element is the last block, list item or inline of the parent.</returns>
+    private static bool IsLastChild(TextElement element, TextElement parent) => parent switch
+    {
+        List list => ReferenceEquals(list.ListItems.LastListItem, element),
+        ListItem item => ReferenceEquals(item.Blocks.LastBlock, element),
+        Section section => ReferenceEquals(section.Blocks.LastBlock, element),
+        TableCell cell => ReferenceEquals(cell.Blocks.LastBlock, element),
+        AnchoredBlock anchored => ReferenceEquals(anchored.Blocks.LastBlock, element),
+        _ => false,
+    };
 
     /// <summary>Makes the blocks of a range list items of a new list, or splits the list item that holds them.</summary>
     /// <param name="range">The paragraphs.</param>
@@ -180,12 +198,7 @@ internal static partial class TextEditorLists
             AddAsListItem(list, block);
         }
 
-        if (list.FlowDirection != flowDirection)
-        {
-            list.FlowDirection = flowDirection;
-        }
-
-        MergeWithNeighbours(list);
+        SetBlockFlowDirection(list, flowDirection);
     }
 
     /// <summary>Adds a block to a list as a new list item, or as a sublist of the item before it when the block is a list.</summary>
@@ -216,8 +229,8 @@ internal static partial class TextEditorLists
     /// <param name="range">The paragraphs.</param>
     private static void ConvertListItemsToParagraphs(ParagraphRange range)
     {
-        var first = NearestListItem(range.First);
-        var last = NearestListItem(range.Last);
+        var first = ParentListItem(range.First);
+        var last = ParentListItem(range.Last);
         if (first is null || last is null || !ReferenceEquals(first.Parent, last.Parent) || first.Parent is not List list)
         {
             return;
@@ -354,52 +367,22 @@ internal static partial class TextEditorLists
         return tail;
     }
 
-    /// <summary>Creates an empty list with the properties of another list.</summary>
+    /// <summary>Creates an empty list with every local value of another list, as TextRangeEdit.InsertElementClone does.</summary>
     /// <param name="list">The list to copy.</param>
     /// <returns>The new list.</returns>
     private static List CloneListShell(List list)
     {
-        var copy = new List { MarkerStyle = list.MarkerStyle, MarkerOffset = list.MarkerOffset, StartIndex = list.StartIndex };
-        if (list.FlowDirection != copy.FlowDirection)
-        {
-            copy.FlowDirection = list.FlowDirection;
-        }
-
+        var copy = new List();
+        list.CopyLocalEditingValuesTo(copy);
         return copy;
     }
 
-    /// <summary>Copies the local formatting of a list item to the item that continues it.</summary>
+    /// <summary>Copies every local value of a list item to the item that continues it, as TextRangeEdit.InsertElementClone does.</summary>
     /// <param name="source">The item.</param>
     /// <param name="target">The continuation.</param>
     private static void CopyItemShell(ListItem source, ListItem target)
     {
-        target.Margin = source.Margin;
-        target.Padding = source.Padding;
-        target.TextAlignment = source.TextAlignment;
-    }
-
-    /// <summary>Merges a list with the lists that stand right before and after it when they have the same marker style.</summary>
-    /// <param name="list">The list.</param>
-    private static void MergeWithNeighbours(List list)
-    {
-        var blocks = BlocksOf(list.Parent);
-        if (blocks is null)
-        {
-            return;
-        }
-
-        var index = blocks.IndexOf(list);
-        if (index + 1 < blocks.Count && blocks[index + 1] is List following && following.MarkerStyle == list.MarkerStyle)
-        {
-            AppendItems(list, following);
-        }
-
-        if (PrecedingList(blocks, list) is not { } preceding || preceding.MarkerStyle != list.MarkerStyle)
-        {
-            return;
-        }
-
-        AppendItems(preceding, list);
+        source.CopyLocalEditingValuesTo(target);
     }
 
     /// <summary>Moves the items of a list to the end of another list and removes the emptied list.</summary>
@@ -411,6 +394,7 @@ internal static partial class TextEditorLists
         {
             _ = source.ListItems.Remove(item);
             target.ListItems.Add(item);
+            SetBlocksFlowDirection(item.Blocks, target.FlowDirection);
         }
 
         _ = BlocksOf(source.Parent)?.Remove(source);
@@ -491,8 +475,8 @@ internal static partial class TextEditorLists
             return false;
         }
 
-        var first = NearestListItem(range.First);
-        var last = NearestListItem(range.Last);
+        var first = ParentListItem(range.First);
+        var last = ParentListItem(range.Last);
         if (first is null || last is null)
         {
             return false;

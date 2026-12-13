@@ -36,7 +36,7 @@ internal static partial class TextEditorLists
             }
         }
 
-        return new(spans[first].Paragraph, spans[last].Paragraph);
+        return new(spans[first].Paragraph, spans[last].Paragraph, end >= spans[last].End);
     }
 
     /// <summary>Finds every paragraph from the first to the last of a range in reading order.</summary>
@@ -86,7 +86,7 @@ internal static partial class TextEditorLists
     /// <param name="style">The marker style that the command stands for.</param>
     internal static void ToggleMarker(ParagraphRange range, TextMarkerStyle style)
     {
-        var parent = NearestListItem(range.First);
+        var parent = ParentListItem(range.First);
         var immediate = ImmediateListItem(range.First);
         var list = parent?.List;
         if (immediate is not null && list is not null && IsSameKind(list.MarkerStyle, style))
@@ -104,7 +104,6 @@ internal static partial class TextEditorLists
         else if (immediate is not null && list is not null)
         {
             list.MarkerStyle = style;
-            MergeWithNeighbours(list);
         }
         else if (parent is not null)
         {
@@ -127,7 +126,7 @@ internal static partial class TextEditorLists
         {
             IndentListItems(range);
         }
-        else if (NearestListItem(range.First) is not null)
+        else if (ParentListItem(range.First) is not null)
         {
             _ = ConvertParagraphsToListItems(range, TextMarkerStyle.Decimal);
             IndentListItems(range);
@@ -152,7 +151,7 @@ internal static partial class TextEditorLists
         {
             _ = UnindentListItems(range);
         }
-        else if (NearestListItem(range.First) is not null)
+        else if (ParentListItem(range.First) is not null)
         {
             _ = ConvertParagraphsToListItems(range, TextMarkerStyle.Disc);
             _ = UnindentListItems(range);
@@ -206,10 +205,15 @@ internal static partial class TextEditorLists
     /// <returns>Whether the paragraph continues a list item.</returns>
     internal static bool IsListItemChild(Paragraph paragraph) => paragraph.Parent is ListItem && ImmediateListItem(paragraph) is null;
 
-    /// <summary>Gets whether a paragraph is empty and belongs to a list item directly.</summary>
+    /// <summary>Gets whether a paragraph is empty and belongs to a list item directly, as TextEditorTyping.IsAtListItemChildStart with an empty child decides.</summary>
     /// <param name="paragraph">The paragraph.</param>
     /// <returns>Whether the paragraph is an empty list item child.</returns>
-    internal static bool IsEmptyListItemChild(Paragraph paragraph) => paragraph.Parent is ListItem && paragraph.Inlines.FirstInline is null;
+    internal static bool IsEmptyListItemChild(Paragraph paragraph) => paragraph.Parent is ListItem && HasNoTextContent(paragraph);
+
+    /// <summary>Gets whether a paragraph holds no text, line break or embedded element, though it may hold inlines without content (Paragraph.HasNoTextContent).</summary>
+    /// <param name="paragraph">The paragraph.</param>
+    /// <returns>Whether the paragraph has no content.</returns>
+    internal static bool HasNoTextContent(Paragraph paragraph) => HasNoTextContent(paragraph.Inlines);
 
     /// <summary>Gets whether a paragraph has an indentation that Backspace at its start reduces.</summary>
     /// <param name="paragraph">The paragraph.</param>
@@ -222,6 +226,29 @@ internal static partial class TextEditorLists
     /// <summary>Removes the marker of the list item at the start of a range, which leaves its paragraphs without a bullet or number.</summary>
     /// <param name="range">The paragraphs.</param>
     internal static void RemoveListMarkers(ParagraphRange range) => ConvertListItemsToParagraphs(range);
+
+    /// <summary>Gets whether inlines hold no text, line break or embedded element.</summary>
+    /// <param name="inlines">The inlines.</param>
+    /// <returns>Whether they have no content.</returns>
+    private static bool HasNoTextContent(InlineCollection inlines)
+    {
+        foreach (var inline in inlines)
+        {
+            if (inline is Run run)
+            {
+                if (run.Text.Length > 0)
+                {
+                    return false;
+                }
+            }
+            else if (inline is not Span span || !HasNoTextContent(span.Inlines))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
 
     /// <summary>Lists the paragraphs of a document with their offsets.</summary>
     /// <param name="document">The document.</param>

@@ -198,12 +198,7 @@ public partial class RichTextBox
     /// <returns>Whether the break was taken by the list.</returns>
     private bool TryLeaveEmptyListItem()
     {
-        if (SelectedLength != 0 || CurrentParagraphs() is not { } range || range.First.Inlines.FirstInline is not null)
-        {
-            return false;
-        }
-
-        if (range.First.Parent is not ListItem)
+        if (SelectedLength != 0 || CurrentParagraphs() is not { } range || !TextEditorLists.IsEmptyListItemChild(range.First))
         {
             return false;
         }

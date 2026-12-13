@@ -84,10 +84,10 @@ public sealed class RichTextBoxListCommandTests
         await Assert.That(((List)box.Document.Blocks[0]).MarkerStyle).IsEqualTo(TextMarkerStyle.Decimal);
     }
 
-    /// <summary>A new list merges with the lists next to it that have the same marker style.</summary>
+    /// <summary>A new list stays apart from the lists next to it, as ToggleBullets of WPF merges no lists.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task BulletsMergeWithTheListsAroundThem()
+    public async Task BulletsStayApartFromTheListsAroundThem()
     {
         var box = Create("a", "b", "c");
         Place(box, 0);
@@ -99,7 +99,7 @@ public sealed class RichTextBoxListCommandTests
         EditingCommands.ToggleBullets.Execute(null, box);
 
         await Assert.That(apart).IsEqualTo("ul[li(p(a))],p(b),ul[li(p(c))]");
-        await Assert.That(Describe(box)).IsEqualTo(ThreeItems);
+        await Assert.That(Describe(box)).IsEqualTo("ul[li(p(a))],ul[li(p(b))],ul[li(p(c))]");
     }
 
     /// <summary>Numbering next to a bulleted list stays a list of its own.</summary>

@@ -9,7 +9,8 @@ internal static partial class TextEditorLists
     /// <summary>Describes the paragraphs between two offsets, from the first to the last.</summary>
     /// <param name="First">The first paragraph.</param>
     /// <param name="Last">The last paragraph.</param>
-    internal readonly record struct ParagraphRange(Paragraph First, Paragraph Last);
+    /// <param name="EndsAtParagraphEnd">Whether the range reaches the end of the last paragraph.</param>
+    internal readonly record struct ParagraphRange(Paragraph First, Paragraph Last, bool EndsAtParagraphEnd = true);
 
     /// <summary>Describes where a paragraph lies in the plain text of its document.</summary>
     /// <param name="Paragraph">The paragraph.</param>

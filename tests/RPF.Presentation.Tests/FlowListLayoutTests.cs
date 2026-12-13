@@ -55,6 +55,12 @@ public sealed class FlowListLayoutTests
     /// <summary>The padding above the first item.</summary>
     private const double ItemTop = 6;
 
+    /// <summary>The padding of the item whose marker stays where it is.</summary>
+    private const double ItemPadding = 10;
+
+    /// <summary>The indent of the first line of the paragraph whose marker stays where it is.</summary>
+    private const double FirstLineIndent = 6;
+
     /// <summary>The number of items in the list that counts to ten.</summary>
     private const int TenItems = 10;
 
@@ -263,6 +269,36 @@ public sealed class FlowListLayoutTests
         var editor = Create(Document(list));
 
         await Assert.That(Find(DrawnTexts(editor), "1.").Y).IsEqualTo(ItemTop);
+    }
+
+    /// <summary>The marker stands at the edge of the item, whatever the padding of the item and the indent of the first line of its paragraph.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task MarkerStaysAtTheEdgeOfTheItemWhateverItsPaddingAndTextIndent()
+    {
+        var list = Items(TextMarkerStyle.Decimal, "ab");
+        var item = list.ListItems.FirstListItem!;
+        item.Padding = new(ItemPadding, 0, 0, 0);
+        ((Paragraph)item.Blocks.FirstBlock!).TextIndent = FirstLineIndent;
+        var editor = Create(Document(list));
+
+        await Assert.That(Find(DrawnTexts(editor), "1.").X).IsEqualTo(Indent - HalfLine - PairWidth);
+    }
+
+    /// <summary>The marker of a right to left list stands at the right edge of the item, whatever the padding of the item and the indent of its paragraph.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task MarkerOfARightToLeftItemStaysAtTheRightEdgeOfTheItem()
+    {
+        var list = Items(TextMarkerStyle.Decimal, "ab");
+        list.FlowDirection = FlowDirection.RightToLeft;
+        var item = list.ListItems.FirstListItem!;
+        item.Padding = new(0, 0, ItemPadding, 0);
+        ((Paragraph)item.Blocks.FirstBlock!).TextIndent = FirstLineIndent;
+        var editor = Create(Document(list));
+
+        const double LineRight = ContentWidth - Indent;
+        await Assert.That(Find(DrawnTexts(editor), "1.").X).IsEqualTo(LineRight + HalfLine);
     }
 
     /// <summary>Creates a list of items that hold one paragraph each.</summary>

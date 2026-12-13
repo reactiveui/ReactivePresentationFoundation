@@ -76,4 +76,27 @@ On 13 December 2026, on a 4-core Linux container, in-process BenchmarkDotNet run
 
 All intervals are far apart. Creating a range over cells in an unchanged table is about 4.6 times the unchanged build, formatting it takes about 0.55 times. When a span changed since the last range, the cells are placed on the grid again (the change itself costs about 0.9 ms in both builds, so the added cost is about 0.8 ms, which is almost all of `FlowTableGrid.Build`: enumerating the 1,000 cells and reading their spans). A first version of this change, without the cached grid, lazily created segments and the one pass formatting, measured 995 µs and 1,074 µs for `CreateRange` and 3.08 ms and 3.13 ms for `ApplyFormatting` on net11.0 and net10.0. No EventPipe CPU sample or GcVerbose allocation trace was collected for this change (no profiler is installed in this environment), so there is no allocation finding and the split of the remaining 70 µs of `CreateRange` is not measured. Windows and macOS were not run, and a single machine with a short in-process run is the measurement limit.
 
+## List editing commands
+
+`RichTextBoxListEditingBenchmarks` runs the list commands of a rich text box over 100 or 1000 paragraphs or list items: `ToggleBulletsOnAndOff` turns every paragraph into a list item and back with ToggleBullets, `SwitchMarkerStyle` changes the one list of the items from bullets to numbers and back with ToggleNumbering and ToggleBullets, and `IndentAndOutdent` indents all items of the list by one level and takes the level away again.
+
+On 13 December 2026, on a 4-core Linux container, in-process BenchmarkDotNet runs (3 warmup, 12 iterations) of the unchanged build and the changed build in separate processes, one after the other, gave these means with the 99.9% error half-interval:
+
+| Runtime | Items | Method | Before | After |
+|---|---:|---|---:|---:|
+| net10.0 | 100 | ToggleBulletsOnAndOff | 56.25 ± 2.51 ms | 55.73 ± 0.61 ms |
+| net10.0 | 100 | SwitchMarkerStyle | 15.24 ± 0.45 ms | 14.68 ± 0.46 ms |
+| net10.0 | 100 | IndentAndOutdent | 29.05 ± 0.69 ms | 29.79 ± 1.37 ms |
+| net10.0 | 1000 | ToggleBulletsOnAndOff | 5,025.89 ± 172.02 ms | 4,799.13 ± 143.03 ms |
+| net10.0 | 1000 | SwitchMarkerStyle | 194.60 ± 15.16 ms | 184.26 ± 3.14 ms |
+| net10.0 | 1000 | IndentAndOutdent | 2,923.52 ± 58.37 ms | 2,856.17 ± 122.52 ms |
+| net11.0 | 100 | ToggleBulletsOnAndOff | 50.35 ± 3.30 ms | 49.14 ± 1.59 ms |
+| net11.0 | 100 | SwitchMarkerStyle | 13.30 ± 0.32 ms | 13.76 ± 0.57 ms |
+| net11.0 | 100 | IndentAndOutdent | 24.45 ± 0.83 ms | 25.66 ± 1.10 ms |
+| net11.0 | 1000 | ToggleBulletsOnAndOff | 4,342.06 ± 168.91 ms | 4,253.20 ± 376.51 ms |
+| net11.0 | 1000 | SwitchMarkerStyle | 176.86 ± 4.37 ms | 164.94 ± 5.50 ms |
+| net11.0 | 1000 | IndentAndOutdent | 2,902.52 ± 158.38 ms | 2,713.46 ± 105.48 ms |
+
+Only `SwitchMarkerStyle` with 1000 items on net11.0 is a difference (the changed build is about 7% faster, which fits a style change that no longer looks at the neighbouring lists, though no profile confirms it); every other pair overlaps and is inconclusive. A first pair of runs of the changed build before the flow direction of a merge was limited to the moved items showed 11% more time for `IndentAndOutdent` with 1000 items; the final build was measured again with the unchanged build in the same session. The commands take seconds for 1000 items in both builds, and ToggleBulletsOnAndOff and IndentAndOutdent take about 90 to 120 times as long for ten times the items, so their cost grows faster than linearly in both builds; this is the existing cost, not a change. Where the time goes was not profiled: no EventPipe CPU sampling or allocation trace was collected, so this records no bottleneck and no allocation finding. Windows and macOS were not run; the container is shared and noisy (the unchanged build varied by 15% between two sessions), and the runs are short in-process runs.
+
 Verified on Linux. Not verified on Windows or macOS.

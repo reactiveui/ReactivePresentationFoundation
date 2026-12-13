@@ -128,6 +128,12 @@ public partial class RichTextBox
             var insetLeft = border.Left + padding.Left;
             var contentWidth = Math.Max(0, boxWidth - insetLeft - border.Right - padding.Right);
             var topOpen = border.Top == 0 && padding.Top == 0;
+            if (owner?.Waiting is { } waiting)
+            {
+                waiting.ItemLeft = left;
+                waiting.ItemRight = left + boxWidth;
+            }
+
             pending = Math.Max(pending, margin.Top);
             var top = y + pending;
             if (!topOpen)

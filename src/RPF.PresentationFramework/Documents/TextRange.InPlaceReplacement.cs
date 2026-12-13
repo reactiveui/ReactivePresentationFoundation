@@ -23,13 +23,19 @@ public partial class TextRange
         return false;
     }
 
+    /// <summary>Gets whether a deletion removes the separator of two paragraphs, which merges them with the rules of TextRangeEditLists.MergeParagraphs instead of a rebuild of the text.</summary>
+    /// <param name="text">The normalized replacement text.</param>
+    /// <returns>Whether the text is empty and the range ends in another paragraph than it starts in.</returns>
+    private bool IsParagraphJoin(string text) =>
+        text.Length == 0 && Start.Paragraph is { } first && End.Paragraph is { } last && !ReferenceEquals(first, last);
+
     /// <summary>Replaces the text of the range in the runs that hold it and joins and splits paragraphs.</summary>
     /// <param name="text">The normalized replacement text.</param>
     /// <returns>Whether the text was replaced, which it is for documents that hold blocks other than paragraphs.</returns>
     private bool TryReplaceInPlace(string text)
     {
         var document = Start.Document;
-        if (!HasStructure(document))
+        if (!HasStructure(document) && !IsParagraphJoin(text))
         {
             return false;
         }

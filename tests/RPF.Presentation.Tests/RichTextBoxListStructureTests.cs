@@ -114,10 +114,10 @@ public sealed class RichTextBoxListStructureTests
         await Assert.That(lists[1].FlowDirection).IsEqualTo(FlowDirection.RightToLeft);
     }
 
-    /// <summary>The direction of a nested item changes with the item of the outer list that holds it.</summary>
+    /// <summary>The direction of a nested item takes the item out of the outer item and splits the outer list around it.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task FlowDirectionOfANestedItemChangesTheOuterItem()
+    public async Task FlowDirectionOfANestedItemSplitsTheOuterList()
     {
         var inner = new Paragraph(new Run("inner"));
         var outerFirst = new Paragraph(new Run("one"));
@@ -134,11 +134,13 @@ public sealed class RichTextBoxListStructureTests
         box.Selection.ApplyPropertyValue(Block.FlowDirectionProperty, FlowDirection.RightToLeft);
 
         var lists = Lists(box);
-        await Assert.That(lists.Count).IsEqualTo(Pair);
-        await Assert.That(lists[0].FlowDirection).IsEqualTo(FlowDirection.RightToLeft);
+        await Assert.That(lists.Count).IsEqualTo(Three);
+        await Assert.That(lists[0].FlowDirection).IsEqualTo(FlowDirection.LeftToRight);
+        await Assert.That(lists[1].FlowDirection).IsEqualTo(FlowDirection.RightToLeft);
         await Assert.That(inner.FlowDirection).IsEqualTo(FlowDirection.RightToLeft);
-        await Assert.That(outerFirst.FlowDirection).IsEqualTo(FlowDirection.RightToLeft);
-        await Assert.That(lists[1].FlowDirection).IsEqualTo(FlowDirection.LeftToRight);
+        await Assert.That(outerFirst.FlowDirection).IsEqualTo(FlowDirection.LeftToRight);
+        await Assert.That(lists[2].FlowDirection).IsEqualTo(FlowDirection.LeftToRight);
+        await Assert.That(outerSecond.FlowDirection).IsEqualTo(FlowDirection.LeftToRight);
     }
 
     /// <summary>A flow direction applied to a plain paragraph mirrors its margins.</summary>

@@ -93,10 +93,35 @@ public partial class FlowDocument
             at++;
         }
 
+        var inserted = at;
         at = InsertCopies(blocks, at, source, mergeFirst ? 1 : 0, mergeLast ? source.Count - 1 : source.Count);
         if (keepTail && !placement.ReuseTail)
         {
             blocks.Insert(at, placement.Tail);
+        }
+
+        MergeListsAround(blocks, inserted, at);
+    }
+
+    /// <summary>Merges the lists that were inserted with the lists that touch them, as TextRangeEditLists.MergeListsAroundNormalizedPosition does after a paste.</summary>
+    /// <param name="blocks">The blocks that hold the inserted blocks.</param>
+    /// <param name="first">The index of the first inserted block.</param>
+    /// <param name="end">The index after the last inserted block.</param>
+    private static void MergeListsAround(BlockCollection blocks, int first, int end)
+    {
+        if (end <= first)
+        {
+            return;
+        }
+
+        if (end < blocks.Count && blocks[end - 1] is List last && blocks[end] is List after)
+        {
+            TextEditorLists.MergeLists(last, after);
+        }
+
+        if (first > 0 && blocks[first - 1] is List before && blocks[first] is List inserted)
+        {
+            TextEditorLists.MergeLists(before, inserted);
         }
     }
 

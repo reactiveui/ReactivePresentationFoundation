@@ -36,6 +36,24 @@ public sealed class RichTextBoxFragmentMergeTests
     /// <summary>The offset after the first character of the paragraph that follows the container, whose text starts at offset 7 after the space and break of the container.</summary>
     private const int AfterThirdLetter = 8;
 
+    /// <summary>The offset after the first character of the paragraph that follows the list of a list box with a two character item.</summary>
+    private const int ListCopyEnd = 5;
+
+    /// <summary>The offset of the paragraph that follows the list of a list box with a two character item.</summary>
+    private const int AfterListItem = 4;
+
+    /// <summary>The offset after the first character of a paragraph of three characters.</summary>
+    private const int AfterFirstOfPre = 1;
+
+    /// <summary>The offset after the first character of the item that follows a paragraph of three characters.</summary>
+    private const int InsideItemAfterPre = 6;
+
+    /// <summary>The offset after the text of the first paragraph of a target of a list paste.</summary>
+    private const int AfterAb = 2;
+
+    /// <summary>The number of items of a list after another list was pasted into it.</summary>
+    private const int MergedItems = 2;
+
     /// <summary>The number of blocks after a table is pasted between the halves of a paragraph.</summary>
     private const int BlocksAfterTablePaste = 3;
 
@@ -273,6 +291,35 @@ public sealed class RichTextBoxFragmentMergeTests
         await Assert.That(TextOf(floater.Blocks[BlocksAfterTablePaste - 1])).IsEqualTo("at");
     }
 
+    /// <summary>A list pasted at the start of the paragraph after a list joins that list, as ToggleBullets and paste of WPF merge the lists around the new one.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task AListPastesIntoTheListBeforeIt()
+    {
+        Copy(CreateListBox("xy", "tail"), 0, ListCopyEnd);
+        var target = CreateListBox("ab", "cd");
+
+        PasteAt(target, AfterListItem);
+
+        await Assert.That(Kinds(target)).IsEqualTo("List,Paragraph");
+        await Assert.That(((List)target.Document.Blocks.FirstBlock!).ListItems.Count).IsEqualTo(MergedItems);
+    }
+
+    /// <summary>A list pasted at the end of the paragraph before a list joins that list.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task AListPastesIntoTheListAfterIt()
+    {
+        Copy(CreateListAfterParagraphBox(), AfterFirstOfPre, InsideItemAfterPre);
+        var target = CreateTextBox("ab");
+        target.Document.Blocks.Add(new List(new ListItem(new Paragraph(new Run("cd")))));
+
+        PasteAt(target, AfterAb);
+
+        await Assert.That(Kinds(target)).IsEqualTo("Paragraph,List");
+        await Assert.That(((List)target.Document.Blocks.LastBlock!).ListItems.Count).IsEqualTo(MergedItems);
+    }
+
     /// <summary>Counts the floaters in a paragraph.</summary>
     /// <param name="paragraph">The paragraph.</param>
     /// <returns>The number of floaters among its inlines.</returns>
@@ -406,6 +453,29 @@ public sealed class RichTextBoxFragmentMergeTests
         var position = DocumentTextPositions.AtTextOffset(box.Document, offset);
         box.Selection.Select(position, position);
         box.Paste();
+    }
+
+    /// <summary>Creates a box with the paragraph pre, a list of the item xy and the paragraph post.</summary>
+    /// <returns>The box.</returns>
+    private static RichTextBox CreateListAfterParagraphBox()
+    {
+        var box = CreateTextBox("pre");
+        box.Document.Blocks.Add(new List(new ListItem(new Paragraph(new Run("xy")))));
+        box.Document.Blocks.Add(new Paragraph(new Run("post")));
+        return box;
+    }
+
+    /// <summary>Creates a box with a list of one item and a paragraph after it.</summary>
+    /// <param name="item">The text of the item.</param>
+    /// <param name="after">The text of the paragraph.</param>
+    /// <returns>The box.</returns>
+    private static RichTextBox CreateListBox(string item, string after)
+    {
+        var box = new RichTextBox();
+        box.Document.Blocks.Clear();
+        box.Document.Blocks.Add(new List(new ListItem(new Paragraph(new Run(item)))));
+        box.Document.Blocks.Add(new Paragraph(new Run(after)));
+        return box;
     }
 
     /// <summary>Lists the type names of the top level blocks of a box.</summary>

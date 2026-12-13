@@ -17,6 +17,18 @@ public partial class RichTextBox
         /// <summary>The marker that the next paragraph places on its first line, or null.</summary>
         private PendingMarker? _pendingMarker;
 
+        /// <summary>Gets the left edge that a marker hangs from: the border box of its list item, as ListParaClient anchors it.</summary>
+        /// <param name="marker">The marker.</param>
+        /// <param name="lineLeft">The left end of the first line, which stands in when the item gave no edge.</param>
+        /// <returns>The left edge.</returns>
+        private static double AnchorLeft(PendingMarker marker, double lineLeft) => double.IsFinite(marker.ItemLeft) ? marker.ItemLeft : lineLeft;
+
+        /// <summary>Gets the right edge that a marker of a right to left list hangs from: the border box of its list item.</summary>
+        /// <param name="marker">The marker.</param>
+        /// <param name="lineRight">The right end of the first line, which stands in when the item gave no edge.</param>
+        /// <returns>The right edge.</returns>
+        private static double AnchorRight(PendingMarker marker, double lineRight) => double.IsFinite(marker.ItemRight) ? marker.ItemRight : lineRight;
+
         /// <summary>Places the marker of a list item on the first line of the paragraph that was laid out first in the item.</summary>
         /// <param name="builder">The line layout of the paragraph.</param>
         /// <param name="paragraph">The paragraph.</param>
@@ -73,7 +85,7 @@ public partial class RichTextBox
             var text = FlowListMarkers.GetText(style, marker.Number);
             var face = new Typeface(list.FontFamily, list.FontStyle, list.FontWeight, list.FontStretch);
             var width = text.Length == 0 ? list.FontSize * FlowListMarkers.SymbolWidthShare : TextServices.MeasureFormatted(text, list.FontSize, face).Width;
-            var markerX = rightToLeft ? lineRight + offset : lineLeft - offset - width;
+            var markerX = rightToLeft ? AnchorRight(marker, lineRight) + offset : AnchorLeft(marker, lineLeft) - offset - width;
             var bounds = new Rect(markerX, lineY, width, lineHeight);
             marker.Placed = new FlowListMarker(style, text, bounds);
             if (text.Length == 0)
@@ -94,6 +106,12 @@ public partial class RichTextBox
 
             /// <summary>Gets the number of the item.</summary>
             internal int Number { get; } = number;
+
+            /// <summary>Gets or sets the left edge of the border box of the item, or not a number before the item is open.</summary>
+            internal double ItemLeft { get; set; } = double.NaN;
+
+            /// <summary>Gets or sets the right edge of the border box of the item, or not a number before the item is open.</summary>
+            internal double ItemRight { get; set; } = double.NaN;
 
             /// <summary>Gets or sets the marker once it was placed.</summary>
             internal FlowListMarker? Placed { get; set; }

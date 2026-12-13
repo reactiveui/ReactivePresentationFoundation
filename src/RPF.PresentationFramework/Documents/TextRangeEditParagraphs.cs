@@ -14,6 +14,7 @@ internal static class TextRangeEditParagraphs
     internal static void DeleteRange(FlowDocument document, int start, int end)
     {
         var segments = document.GetSegments();
+        var join = new PendingJoin();
         for (var index = segments.Count - 1; index >= 0; index--)
         {
             var segment = segments[index];
@@ -30,7 +31,7 @@ internal static class TextRangeEditParagraphs
 
             if (segment.IsParagraphBreak)
             {
-                JoinWithNext(segments, index);
+                JoinWithNext(segments, index, join);
                 continue;
             }
 
@@ -97,10 +98,11 @@ internal static class TextRangeEditParagraphs
         };
     }
 
-    /// <summary>Joins the paragraph that ends at a separator with the paragraph that follows it, where both lie in the same block collection or in neighbouring items of one list.</summary>
+    /// <summary>Joins the paragraph that ends at a separator with the paragraph that follows it, across the sections, lists and list items between them (TextRangeEditLists.MergeParagraphs).</summary>
     /// <param name="segments">The segments of the document.</param>
     /// <param name="index">The index of the separator segment.</param>
-    private static void JoinWithNext(List<FlowDocument.DocumentSegment> segments, int index)
+    /// <param name="join">The paragraph that the previous join removed and the one that took its place.</param>
+    private static void JoinWithNext(List<FlowDocument.DocumentSegment> segments, int index, PendingJoin join)
     {
         if (index + 1 >= segments.Count)
         {
@@ -109,71 +111,23 @@ internal static class TextRangeEditParagraphs
 
         var first = segments[index].Paragraph;
         var second = segments[index + 1].Paragraph;
+        if (ReferenceEquals(second, join.Removed) && join.Survivor is not null)
+        {
+            second = join.Survivor;
+        }
+
         if (ReferenceEquals(first, second))
         {
             return;
         }
 
-        if (ReferenceEquals(first.Parent, second.Parent))
-        {
-            JoinSiblings(first, second);
-        }
-        else
-        {
-            JoinListItems(first, second);
-        }
-    }
-
-    /// <summary>Moves the inlines of the second of two neighbouring paragraphs to the end of the first and removes the second.</summary>
-    /// <param name="first">The first paragraph.</param>
-    /// <param name="second">The second paragraph.</param>
-    private static void JoinSiblings(Paragraph first, Paragraph second)
-    {
-        var blocks = TextEditorLists.BlocksOf(first.Parent);
-        if (blocks is null || blocks.IndexOf(second) != blocks.IndexOf(first) + 1)
+        if (!TextRangeEditLists.MergeParagraphs(first, second, out var removed))
         {
             return;
         }
 
-        MoveInlines(second, first);
-        _ = blocks.Remove(second);
-    }
-
-    /// <summary>Joins the last paragraph of a list item with the first paragraph of the next item, which takes the blocks of that item with it.</summary>
-    /// <param name="first">The last paragraph of an item.</param>
-    /// <param name="second">The first paragraph of the next item of the same list.</param>
-    private static void JoinListItems(Paragraph first, Paragraph second)
-    {
-        if (first.Parent is not ListItem previous || second.Parent is not ListItem next || previous.List is not { } list ||
-            !ReferenceEquals(list, next.List) || list.ListItems.IndexOf(next) != list.ListItems.IndexOf(previous) + 1 ||
-            !ReferenceEquals(previous.Blocks.LastBlock, first) || !ReferenceEquals(next.Blocks.FirstBlock, second))
-        {
-            return;
-        }
-
-        MoveInlines(second, first);
-        _ = next.Blocks.Remove(second);
-        var rest = new List<Block>(next.Blocks);
-        foreach (var block in rest)
-        {
-            _ = next.Blocks.Remove(block);
-            previous.Blocks.Add(block);
-        }
-
-        _ = list.ListItems.Remove(next);
-    }
-
-    /// <summary>Moves every inline of a paragraph to the end of another paragraph.</summary>
-    /// <param name="source">The paragraph that gives up its inlines.</param>
-    /// <param name="target">The paragraph that takes them.</param>
-    private static void MoveInlines(Paragraph source, Paragraph target)
-    {
-        var moved = new List<Inline>(source.Inlines);
-        foreach (var inline in moved)
-        {
-            _ = source.Inlines.Remove(inline);
-            target.Inlines.Add(inline);
-        }
+        join.Removed = removed;
+        join.Survivor = ReferenceEquals(removed, first) ? second : first;
     }
 
     /// <summary>Takes the insertion target of an offset that lies after the first character and not after the last of a segment.</summary>
@@ -282,5 +236,15 @@ internal static class TextRangeEditParagraphs
         {
             inlines.InsertBefore(inline, run);
         }
+    }
+
+    /// <summary>Remembers which paragraph a join removed, so the join before it finds the paragraph that remains.</summary>
+    private sealed class PendingJoin
+    {
+        /// <summary>Gets or sets the paragraph that was removed.</summary>
+        internal Paragraph? Removed { get; set; }
+
+        /// <summary>Gets or sets the paragraph that holds its place.</summary>
+        internal Paragraph? Survivor { get; set; }
     }
 }
