@@ -88,6 +88,21 @@ internal sealed class BamlNamespaceContext
         }
     }
 
+    /// <summary>Determines whether an assembly can be loaded by the full name that a stream gives it.</summary>
+    /// <param name="assemblyName">The full name of the assembly.</param>
+    /// <returns>Whether the assembly is loaded, or registered while reflection discovery is off.</returns>
+    internal static bool CanLoadAssembly(string assemblyName)
+    {
+        try
+        {
+            return LoadAssembly(assemblyName) is not null;
+        }
+        catch (Exception ex) when (ex is IOException or BadImageFormatException or ArgumentException)
+        {
+            return false;
+        }
+    }
+
     /// <summary>Records the prefix that an XmlnsProperty record declares.</summary>
     /// <param name="record">The record, with the prefix and the namespace.</param>
     internal void AddXmlns(BamlRecord record) => _prefixes[record.Strings[1]] = record.Strings[0];

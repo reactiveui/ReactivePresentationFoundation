@@ -669,7 +669,7 @@ public sealed class BamlLocalizerUpdateTests
         return record.Type switch
         {
             BamlRecordType.ElementEnd => "/",
-            BamlRecordType.Property => $"{map.GetAttributeName(record.FirstId)}='{record.Value}'",
+            BamlRecordType.Property or BamlRecordType.PropertyWithConverter => $"{map.GetAttributeName(record.FirstId)}='{record.Value}'",
             BamlRecordType.Text => $"'{record.Value}'",
             _ => string.Empty,
         };

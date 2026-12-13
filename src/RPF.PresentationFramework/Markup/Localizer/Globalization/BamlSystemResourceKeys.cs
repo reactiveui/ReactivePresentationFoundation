@@ -2,6 +2,9 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/SystemResourceKey.cs and SystemKeyConverter.cs.
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+
 namespace MS.Internal.Globalization;
 
 /// <summary>
@@ -65,6 +68,18 @@ internal static class BamlSystemResourceKeys
 
     /// <summary>The BAML identifier after the values of the extended system resources.</summary>
     private const int ExtendedResourcesEnd = ExtendedKeysEnd + (ExtendedColorsEnd - ExtendedColorsStart);
+
+    /// <summary>The suffix of the name of the static member that holds the key of a system resource.</summary>
+    private const string KeySuffix = "Key";
+
+    /// <summary>The number of characters of the suffix of the name of a key.</summary>
+    private const int KeySuffixLength = 3;
+
+    /// <summary>The BAML identifier of the first key of the extended system resources.</summary>
+    private const int ExtendedKeysStart = ResourcesEnd;
+
+    /// <summary>The BAML identifier of the first value of the extended system resources.</summary>
+    private const int ExtendedResourcesStart = ExtendedKeysEnd;
 
     /// <summary>The number of characters of the "ToolBar" prefix that the key of a tool bar style does not repeat.</summary>
     private const int ToolBarPrefixLength = 7;
@@ -338,6 +353,31 @@ internal static class BamlSystemResourceKeys
         (ToolBarFirstStyle, ToolBarLastStyle, "ToolBar"),
     ];
 
+    /// <summary>
+    /// Finds the identifier that WPF's BAML writer stores for a static property that names a system resource key or its value, as
+    /// <c>SystemResourceKey.GetBamlIdBasedOnSystemResourceKeyId</c> does: the name without the suffix "Key" is looked up in the
+    /// enumeration, and the key has the negated identifier where the value has it displaced by the number of keys.
+    /// </summary>
+    /// <param name="targetType">The type that declares the property.</param>
+    /// <param name="memberName">The name of the property, such as "ControlBrushKey" or "ControlBrush".</param>
+    /// <returns>The negative identifier, or 0 when the name is not that of a system resource.</returns>
+    internal static short GetBamlId(Type targetType, string memberName)
+    {
+        var isKey = memberName.EndsWith(KeySuffix, StringComparison.Ordinal);
+        var id = Array.IndexOf(Names, GetEnumerationName(targetType, memberName, isKey));
+        if (id < 0)
+        {
+            return 0;
+        }
+
+        if (id is > ExtendedColorsStart and < ExtendedColorsEnd)
+        {
+            return (short)-(id - ExtendedColorsStart + (isKey ? ExtendedKeysStart : ExtendedResourcesStart));
+        }
+
+        return (short)-(isKey ? id : id + KeysEnd);
+    }
+
     /// <summary>Resolves a BAML identifier of a system resource to the static member that it names.</summary>
     /// <param name="bamlId">The identifier of the value, which is the negation of the negative identifier of the record.</param>
     /// <param name="typeName">The name of the type that declares the member, such as "SystemColors".</param>
@@ -361,6 +401,22 @@ internal static class BamlSystemResourceKeys
 
         memberName = isKey ? GetKeyName(id, typeName) : Names[id];
         return true;
+    }
+
+    /// <summary>Gets the name that the enumeration of the system resource keys gives a static property.</summary>
+    /// <param name="targetType">The type that declares the property.</param>
+    /// <param name="memberName">The name of the property.</param>
+    /// <param name="isKey">Whether the name ends with the suffix of a key.</param>
+    /// <returns>The name without the suffix, which has the name of the control in front for the keys of the styles of a menu item, a tool bar and a status bar.</returns>
+    private static string GetEnumerationName(Type targetType, string memberName, bool isKey)
+    {
+        if (!isKey)
+        {
+            return memberName;
+        }
+
+        var field = memberName[..^KeySuffixLength];
+        return targetType == typeof(MenuItem) || targetType == typeof(ToolBar) || targetType == typeof(StatusBar) ? targetType.Name + field : field;
     }
 
     /// <summary>Takes a BAML identifier to the identifier of the enumeration, as <c>GetSystemResourceKeyIdFromBamlId</c> does.</summary>

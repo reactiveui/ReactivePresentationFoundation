@@ -39,6 +39,9 @@ internal sealed class BamlExtensionNode
     /// <summary>Gets the type of the value of a property, which decides whether the value has a binary form.</summary>
     internal Type ValueType { get; private init; }
 
+    /// <summary>Gets the type converter that WPF finds for the value of a property, which is empty when it has none.</summary>
+    internal BamlConverterName Converter { get; private init; }
+
     /// <summary>Gets the extension of a property whose value is an optimized extension.</summary>
     internal BamlExtensionKind Extension { get; private init; }
 
@@ -53,6 +56,9 @@ internal sealed class BamlExtensionNode
 
     /// <summary>Gets the name of the member that a value names.</summary>
     internal string ValueMemberName { get; private init; }
+
+    /// <summary>Gets the negative identifier of the system resource that a value is.</summary>
+    internal short ValueSystemResourceId { get; private init; }
 
     /// <summary>Creates the start of a complex property.</summary>
     /// <param name="recordType">The type of the record that starts the property.</param>
@@ -98,8 +104,9 @@ internal sealed class BamlExtensionNode
     /// <param name="propertyName">The name of the property.</param>
     /// <param name="text">The value.</param>
     /// <param name="valueType">The type of the property, or null.</param>
+    /// <param name="converter">The type converter of the property, which is empty when it has none.</param>
     /// <returns>The node.</returns>
-    internal static BamlExtensionNode CreateProperty(string assemblyName, string ownerTypeFullName, string propertyName, string text, Type valueType) =>
+    internal static BamlExtensionNode CreateProperty(string assemblyName, string ownerTypeFullName, string propertyName, string text, Type valueType, in BamlConverterName converter) =>
         new(BamlExtensionNodeKind.Property)
         {
             AssemblyName = assemblyName,
@@ -107,6 +114,7 @@ internal sealed class BamlExtensionNode
             PropertyName = propertyName,
             Text = text,
             ValueType = valueType,
+            Converter = converter,
         };
 
     /// <summary>Creates a property whose value is a type.</summary>
@@ -155,6 +163,7 @@ internal sealed class BamlExtensionNode
             ValueAssemblyName = value.AssemblyName,
             ValueTypeFullName = value.TypeFullName,
             ValueMemberName = value.MemberName,
+            ValueSystemResourceId = value.SystemResourceId,
         };
 }
 

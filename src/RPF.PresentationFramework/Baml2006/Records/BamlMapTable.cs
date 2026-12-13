@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Reflection;
+using System.Windows;
 using System.Xaml;
 
 namespace RPF.Baml;
@@ -20,6 +21,15 @@ internal sealed class BamlMapTable
 
     /// <summary>The mask of the assembly identifier in the second field of a type record.</summary>
     internal const int AssemblyIdMask = 0x0FFF;
+
+    /// <summary>The flag in the second field of a type record that marks a type that is not public, as WPF stores it in the upper four bits of the assembly identifier.</summary>
+    internal const int InternalTypeFlag = 0x1000;
+
+    /// <summary>The name of the known serializer of styles.</summary>
+    private const string StyleSerializerName = "XamlStyleSerializer";
+
+    /// <summary>The name of the known serializer of templates.</summary>
+    private const string TemplateSerializerName = "XamlTemplateSerializer";
 
     /// <summary>The name of the known string "Name".</summary>
     private const string NameString = "Name";
@@ -93,6 +103,12 @@ internal sealed class BamlMapTable
 
         return string.Empty;
     }
+
+    /// <summary>Finds the identifier of a known type.</summary>
+    /// <param name="typeName">The name of the type in the table of known types.</param>
+    /// <param name="typeId">Receives the negative identifier.</param>
+    /// <returns>Whether the table has the type.</returns>
+    internal static bool TryGetKnownTypeId(string typeName, out short typeId) => s_knownTypeIds.Value.TryGetValue(typeName, out typeId);
 
     /// <summary>Gets the assemblies that hold the known types, which declare the namespaces of the framework.</summary>
     /// <returns>The assemblies.</returns>
@@ -213,15 +229,22 @@ internal sealed class BamlMapTable
     /// <param name="typeFullName">The full name of the type.</param>
     /// <param name="output">The records that receive the definitions, which must be written before the record that uses the type.</param>
     /// <returns>The type identifier.</returns>
-    internal short EnsureType(string assemblyName, string typeFullName, List<BamlRecord> output)
-    {
-        if (s_knownTypeIds.Value.TryGetValue(typeFullName, out var known))
-        {
-            return known;
-        }
+    internal short EnsureType(string assemblyName, string typeFullName, List<BamlRecord> output) =>
+        EnsureType(assemblyName, typeFullName, null, output);
 
-        var key = assemblyName + KeySeparator + typeFullName;
-        if (_typeIds.TryGetValue(key, out var existing))
+    /// <summary>
+    /// Finds a type, defining it with new map table records when the stream does not know it. A type that WPF writes a serializer for
+    /// (a template, which <c>XamlTypeMapper.GetXamlSerializerForType</c> gives <c>XamlTemplateSerializer</c>) is defined with a
+    /// <c>TypeSerializerInfo</c> record, and a type that is not public is flagged, as <c>BamlMapTable.AddTypeInfoMap</c> writes them.
+    /// </summary>
+    /// <param name="assemblyName">The full name of the assembly that defines the type.</param>
+    /// <param name="typeFullName">The full name of the type.</param>
+    /// <param name="elementType">The type, or null when it is not loaded or is a converter or serializer type, which has neither a serializer nor a flag.</param>
+    /// <param name="output">The records that receive the definitions, which must be written before the record that uses the type.</param>
+    /// <returns>The type identifier.</returns>
+    internal short EnsureType(string assemblyName, string typeFullName, Type? elementType, List<BamlRecord> output)
+    {
+        if (TryGetTypeId(assemblyName, typeFullName, out var existing))
         {
             return existing;
         }
@@ -231,12 +254,26 @@ internal sealed class BamlMapTable
             throw new InvalidOperationException($"The assembly of the type '{typeFullName}' is not known, so the type cannot be written.");
         }
 
+        // The serializer is written before the type, which refers to it.
+        var serializerName = GetSerializerName(elementType);
+        var serializerId = serializerName.Length == 0 ? (short)0 : EnsureType(string.Empty, serializerName, null, output);
         var assemblyId = EnsureAssembly(assemblyName, output);
         var id = _nextType;
         AddType(id, assemblyId, typeFullName);
-        output.Add(BamlRecord.Create(BamlRecordType.TypeInfo, [id, assemblyId], typeFullName));
+        var assemblyAndFlags = IsInternalType(elementType) ? assemblyId | InternalTypeFlag : assemblyId;
+        output.Add(serializerName.Length == 0
+            ? BamlRecord.Create(BamlRecordType.TypeInfo, [id, assemblyAndFlags], typeFullName)
+            : BamlRecord.Create(BamlRecordType.TypeSerializerInfo, [id, assemblyAndFlags, serializerId], typeFullName));
         return id;
     }
+
+    /// <summary>Finds the identifier of a type that is known or that the stream defines.</summary>
+    /// <param name="assemblyName">The full name of the assembly that defines the type.</param>
+    /// <param name="typeFullName">The full name of the type.</param>
+    /// <param name="typeId">Receives the identifier; a known type has a negative one.</param>
+    /// <returns>Whether the type has an identifier.</returns>
+    internal bool TryGetTypeId(string assemblyName, string typeFullName, out short typeId) =>
+        s_knownTypeIds.Value.TryGetValue(typeFullName, out typeId) || _typeIds.TryGetValue(assemblyName + KeySeparator + typeFullName, out typeId);
 
     /// <summary>Finds an attribute, defining it with new map table records when the stream does not know it.</summary>
     /// <param name="assemblyName">The full name of the assembly that defines the owner type.</param>
@@ -409,6 +446,45 @@ internal sealed class BamlMapTable
         }
 
         return string.Empty;
+    }
+
+    /// <summary>Gets the name of the serializer that WPF writes for a type: the style serializer for a style and the template serializer for a template.</summary>
+    /// <param name="type">The type, or null.</param>
+    /// <returns>The name in the table of known types, or an empty string when the type has no serializer.</returns>
+    private static string GetSerializerName(Type? type)
+    {
+        if (type is null)
+        {
+            return string.Empty;
+        }
+
+        if (type == typeof(Style))
+        {
+            return StyleSerializerName;
+        }
+
+        return typeof(FrameworkTemplate).IsAssignableFrom(type) ? TemplateSerializerName : string.Empty;
+    }
+
+    /// <summary>Determines whether a type is not visible outside its assembly, as <c>ReflectionHelper.IsInternalType</c> does.</summary>
+    /// <param name="type">The type, or null.</param>
+    /// <returns>Whether the type is internal, which is false for a type that is not loaded.</returns>
+    private static bool IsInternalType(Type? type)
+    {
+        if (type is null)
+        {
+            return false;
+        }
+
+        var current = type;
+
+        // An internal nested type, or a public type nested in one, takes the visibility of its declaring types.
+        while ((current.IsNestedAssembly || current.IsNestedFamORAssem || (type != current && current.IsNestedPublic)) && current.DeclaringType is { } declaring)
+        {
+            current = declaring;
+        }
+
+        return current.IsNotPublic || (type != current && current.IsPublic);
     }
 
     /// <summary>Gets the name of a known property.</summary>

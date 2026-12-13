@@ -52,8 +52,8 @@ internal sealed class BamlCustomPropertyWriter
     /// <summary>The tree whose map table and namespace declarations resolve the names of the values.</summary>
     private readonly BamlTree _tree;
 
-    /// <summary>The types of the properties that were looked up, which a document repeats for each element, by the assembly, the owner and the name.</summary>
-    private readonly Dictionary<(string Assembly, string Owner, string Name), Type> _propertyTypes = [];
+    /// <summary>The properties that were looked up, which a document repeats for each element, by the assembly, the owner and the name.</summary>
+    private readonly Dictionary<(string Assembly, string Owner, string Name), BamlPropertyInfo> _properties = [];
 
     /// <summary>The stream that the binary forms are written to, reused for each value.</summary>
     private MemoryStream _stream;
@@ -61,8 +61,8 @@ internal sealed class BamlCustomPropertyWriter
     /// <summary>The writer over <see cref="_stream"/>.</summary>
     private BinaryWriter _writer;
 
-    /// <summary>The type of the dependency property that the last property named, which types the value of the next property, or null.</summary>
-    private Type _pendingValueType;
+    /// <summary>The dependency property that the last property named, which types the value of the next property, or null.</summary>
+    private DependencyProperty _pendingProperty;
 
     /// <summary>Initializes a new instance of the <see cref="BamlCustomPropertyWriter"/> class.</summary>
     /// <param name="tree">The tree.</param>
@@ -102,6 +102,9 @@ internal sealed class BamlCustomPropertyWriter
         DependencyProperty,
     }
 
+    /// <summary>Gets the resolver of the type converters of the values that have no binary form.</summary>
+    internal BamlConverterResolver Converters { get; } = new();
+
     /// <summary>Finds the type that owns a property.</summary>
     /// <param name="assemblyName">The full name of the assembly of the type, which is empty for a property that is created and whose owner the document does not use.</param>
     /// <param name="ownerTypeFullName">The full name of the type.</param>
@@ -122,12 +125,19 @@ internal sealed class BamlCustomPropertyWriter
             return;
         }
 
-        _pendingValueType = record.Type == BamlRecordType.PropertyCustom && GetKind(record) == Kind.DependencyProperty
-            ? GetDependencyPropertyType(text)
+        _pendingProperty = record.Type == BamlRecordType.PropertyCustom && GetKind(record) == Kind.DependencyProperty
+            ? GetDependencyProperty(text)
             : null;
     }
 
-    /// <summary>Writes a property whose value has a binary form.</summary>
+    /// <summary>Finds the identifier of the type of a converter, defining the type when the stream does not know it.</summary>
+    /// <param name="converter">The converter, which is not empty.</param>
+    /// <param name="output">The records that receive the definitions.</param>
+    /// <returns>The type identifier; a converter that is a known type has a negative one.</returns>
+    internal short EnsureConverterType(in BamlConverterName converter, List<BamlRecord> output) =>
+        _tree.MapTable.EnsureType(converter.AssemblyName, converter.TypeFullName, null, output);
+
+    /// <summary>Writes a property whose value has a binary form, or else a type converter that WPF records for it.</summary>
     /// <param name="output">The records that receive the property record and the map table records that it needs.</param>
     /// <param name="record">The record that the property was read from, or null for a property that is created.</param>
     /// <param name="attributeId">The identifier of the attribute of the property.</param>
@@ -135,7 +145,7 @@ internal sealed class BamlCustomPropertyWriter
     /// <param name="ownerTypeFullName">The full name of the type that owns the property.</param>
     /// <param name="propertyName">The name of the property.</param>
     /// <param name="text">The value, which is not a markup extension.</param>
-    /// <returns>Whether the property was written, which it is when the value has a binary form and the type of the property is known.</returns>
+    /// <returns>Whether the property was written, which it is when the value has a binary form or a type converter and the type of the property is known.</returns>
     /// <exception cref="XamlParseException">The text is not a valid value of the property.</exception>
     internal bool TryWrite(
         List<BamlRecord> output,
@@ -146,18 +156,18 @@ internal sealed class BamlCustomPropertyWriter
         string propertyName,
         string text)
     {
-        var propertyType = ResolvePropertyType(assemblyName, ownerTypeFullName, propertyName);
-        var valueType = ResolveValueType(propertyType, text);
+        var property = ResolveProperty(assemblyName, ownerTypeFullName, propertyName, text, out var name);
+        var valueType = property.PropertyType;
 
         // The record that the compiler wrote tells which serializer the property has; a property that has none or is created is
         // given the serializer that its type has.
         var kind = record is { Type: BamlRecordType.PropertyCustom } ? GetKind(record) : GetKind(valueType);
-        if (kind == Kind.None || (kind == Kind.Enum && valueType is not { IsEnum: true }))
-        {
-            return false;
-        }
 
-        return WriteKind(output, attributeId, kind, valueType, text);
+        // A serializer that is not one of these keeps its record; any other value is converted by the converter that WPF finds.
+        return kind == Kind.None
+            ? record is not { Type: BamlRecordType.PropertyCustom }
+                && TryWriteConverter(output, attributeId, Converters.Resolve(property.DeclaringType, valueType, property.Member, name), text)
+            : (kind != Kind.Enum || valueType is { IsEnum: true }) && WriteKind(output, attributeId, kind, valueType, text);
     }
 
     /// <summary>
@@ -167,13 +177,16 @@ internal sealed class BamlCustomPropertyWriter
     /// <param name="output">The records that receive the property record and the map table records that it needs.</param>
     /// <param name="attributeId">The identifier of the attribute of the property.</param>
     /// <param name="propertyType">The type of the property, or null when it is not known.</param>
+    /// <param name="converter">The type converter that WPF finds for the property, which is empty when it has none.</param>
     /// <param name="text">The value, which is not a markup extension.</param>
     /// <returns>Whether the property was written.</returns>
     /// <exception cref="XamlParseException">The text is not a valid value of the property.</exception>
-    internal bool TryWriteExtensionProperty(List<BamlRecord> output, short attributeId, Type propertyType, string text)
+    internal bool TryWriteExtensionProperty(List<BamlRecord> output, short attributeId, Type propertyType, in BamlConverterName converter, string text)
     {
         var kind = propertyType is null ? Kind.None : GetKind(propertyType);
-        return kind != Kind.None && WriteKind(output, attributeId, kind, propertyType, text);
+        return kind == Kind.None
+            ? TryWriteConverter(output, attributeId, converter, text)
+            : WriteKind(output, attributeId, kind, propertyType, text);
     }
 
     /// <summary>Gets the kind of a record that the compiler wrote.</summary>
@@ -325,38 +338,66 @@ internal sealed class BamlCustomPropertyWriter
         return true;
     }
 
-    /// <summary>Finds the type of a property, which the lookup of the owner type and of the property makes costly, once for each property.</summary>
+    /// <summary>Finds a property, which the lookup of the owner type and of the property makes costly, once for each property.</summary>
     /// <param name="assemblyName">The full name of the assembly of the owner type.</param>
     /// <param name="ownerTypeFullName">The full name of the owner type.</param>
     /// <param name="propertyName">The name of the property.</param>
-    /// <returns>The type of the property, or null when the owner or the property cannot be found.</returns>
-    private Type ResolvePropertyType(string assemblyName, string ownerTypeFullName, string propertyName)
+    /// <returns>The property, which has no types when the owner or the property cannot be found.</returns>
+    private BamlPropertyInfo FindProperty(string assemblyName, string ownerTypeFullName, string propertyName)
     {
         var key = (assemblyName, ownerTypeFullName, propertyName);
-        if (_propertyTypes.TryGetValue(key, out var propertyType))
+        if (_properties.TryGetValue(key, out var property))
         {
-            return propertyType;
+            return property;
         }
 
         var ownerType = FindOwnerType(assemblyName, ownerTypeFullName);
-        propertyType = ownerType is null ? null : BamlPropertyValueResolver.GetPropertyType(ownerType, propertyName);
-        _propertyTypes[key] = propertyType;
-        return propertyType;
+        property = ownerType is null ? default : BamlPropertyValueResolver.FindProperty(ownerType, propertyName);
+        _properties[key] = property;
+        return property;
     }
 
     /// <summary>
-    /// Gets the type that decides the form of a value. A property that is a dependency property types the value that follows it, and a
-    /// property that is not uses the type that the dependency property before it gave.
+    /// Finds the property whose type decides the form of a value. A property that is a dependency property types the value that follows
+    /// it, and a property that is not is typed by the dependency property before it, as WPF's BAML writer types the value of a setter.
     /// </summary>
-    /// <param name="propertyType">The type of the property that is written.</param>
+    /// <param name="assemblyName">The full name of the assembly of the owner type.</param>
+    /// <param name="ownerTypeFullName">The full name of the owner type.</param>
+    /// <param name="propertyName">The name of the property that is written.</param>
     /// <param name="text">The text of the value of the property.</param>
-    /// <returns>The type of the value.</returns>
-    private Type ResolveValueType(Type propertyType, string text)
+    /// <param name="name">Receives the name that the converter of the value is found by.</param>
+    /// <returns>The property of the value.</returns>
+    private BamlPropertyInfo ResolveProperty(string assemblyName, string ownerTypeFullName, string propertyName, string text, out string name)
     {
-        var previous = _pendingValueType;
-        var isDependencyProperty = propertyType == typeof(DependencyProperty);
-        _pendingValueType = isDependencyProperty ? GetDependencyPropertyType(text) : null;
-        return !isDependencyProperty && previous is not null ? previous : propertyType;
+        var previous = _pendingProperty;
+        var property = FindProperty(assemblyName, ownerTypeFullName, propertyName);
+        var isDependencyProperty = property.PropertyType == typeof(DependencyProperty);
+        _pendingProperty = isDependencyProperty ? GetDependencyProperty(text) : null;
+        if (!isDependencyProperty && previous is not null)
+        {
+            name = previous.Name;
+            return new(previous.OwnerType, previous.PropertyType, previous);
+        }
+
+        name = propertyName;
+        return property;
+    }
+
+    /// <summary>Writes the record of a property whose value is converted by a type converter when the stream is loaded.</summary>
+    /// <param name="output">The records that receive the definition of the converter type and the record.</param>
+    /// <param name="attributeId">The identifier of the attribute of the property.</param>
+    /// <param name="converter">The converter.</param>
+    /// <param name="text">The value.</param>
+    /// <returns>Whether the property was written, which it is when it has a converter.</returns>
+    private bool TryWriteConverter(List<BamlRecord> output, short attributeId, in BamlConverterName converter, string text)
+    {
+        if (converter.IsEmpty)
+        {
+            return false;
+        }
+
+        output.Add(BamlRecord.Create(BamlRecordType.PropertyWithConverter, [attributeId, EnsureConverterType(converter, output)], text));
+        return true;
     }
 
     /// <summary>Creates a PropertyCustom record.</summary>
@@ -388,7 +429,7 @@ internal sealed class BamlCustomPropertyWriter
         }
 
         // A known property of a known owner is written as its identifier; any other as the identifier of the owner and the name.
-        var typeId = _tree.MapTable.EnsureType(assemblyName, typeFullName, output);
+        var typeId = _tree.EnsureType(assemblyName, typeFullName, output);
         var writer = _writer;
         string memberName = null;
         if (typeId < 0 && BamlMapTable.TryGetKnownAttributeId(typeId, property.Name, out var known))
@@ -408,11 +449,11 @@ internal sealed class BamlCustomPropertyWriter
         return true;
     }
 
-    /// <summary>Gets the type of the value of the dependency property that a text names.</summary>
+    /// <summary>Gets the dependency property that a text names.</summary>
     /// <param name="text">The text, such as "Button.Width".</param>
-    /// <returns>The type of the property, or null when the text names no dependency property.</returns>
-    private Type GetDependencyPropertyType(string text) =>
-        text is not null && TryFindDependencyProperty(text, out _, out _, out var property) ? property.PropertyType : null;
+    /// <returns>The property, or null when the text names no dependency property.</returns>
+    private DependencyProperty GetDependencyProperty(string text) =>
+        text is not null && TryFindDependencyProperty(text, out _, out _, out var property) ? property : null;
 
     /// <summary>Finds the dependency property that a text names.</summary>
     /// <param name="text">The text: the type with its optional prefix, a dot and the name of the property.</param>

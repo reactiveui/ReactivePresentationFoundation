@@ -15,10 +15,10 @@ namespace MS.Internal.Globalization;
 internal sealed class BamlDeferredKeyTracker
 {
     /// <summary>The bit of the flags of an optimized static resource that marks a type extension as the key.</summary>
-    private const int TypeExtensionFlag = 1;
+    internal const int TypeExtensionFlag = 1;
 
     /// <summary>The bit of the flags of an optimized static resource that marks a static extension as the key.</summary>
-    private const int StaticExtensionFlag = 2;
+    internal const int StaticExtensionFlag = 2;
 
     /// <summary>The deferred contents that are open, the innermost last.</summary>
     private readonly List<Scope> _scopes = [];

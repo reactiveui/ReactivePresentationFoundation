@@ -43,6 +43,9 @@ internal sealed class BamlMarkupExtensionCompiler
     /// <summary>The tree whose namespace declarations resolve the names of the value.</summary>
     private readonly BamlTree _tree;
 
+    /// <summary>Finds the type converters of the values of properties that have no binary form.</summary>
+    private readonly BamlConverterResolver _converters;
+
     /// <summary>Splits the arguments of an extension into tokens.</summary>
     private readonly BamlMarkupExtensionScanner _scanner = new();
 
@@ -54,7 +57,12 @@ internal sealed class BamlMarkupExtensionCompiler
 
     /// <summary>Initializes a new instance of the <see cref="BamlMarkupExtensionCompiler"/> class.</summary>
     /// <param name="tree">The tree.</param>
-    internal BamlMarkupExtensionCompiler(BamlTree tree) => _tree = tree;
+    /// <param name="converters">Finds the type converters of the values of properties that have no binary form.</param>
+    internal BamlMarkupExtensionCompiler(BamlTree tree, BamlConverterResolver converters)
+    {
+        _tree = tree;
+        _converters = converters;
+    }
 
     /// <summary>Gets the type of the record that starts a property that holds an element.</summary>
     /// <param name="propertyType">The type of the property.</param>
@@ -97,6 +105,12 @@ internal sealed class BamlMarkupExtensionCompiler
     {
         isSimple = false;
         var ownerType = BamlCustomPropertyWriter.FindOwnerType(assemblyName, ownerTypeFullName);
+        if (ownerType is null && assemblyName.Length != 0 && !BamlNamespaceContext.CanLoadAssembly(assemblyName))
+        {
+            // WPF's writer loads the assembly of the owner type of every property it writes before it looks at the value.
+            throw new ArgumentException($"'{assemblyName}' assembly cannot be loaded from current working directory or from the GAC.");
+        }
+
         var (propertyType, canWrite) = GetPropertyType(ownerType, propertyName);
         Owner owner = new(ownerType, assemblyName, ownerTypeFullName);
         var data = IsMarkupExtensionAttribute(owner, propertyName, ref value, new(null, propertyType, canWrite));
@@ -415,8 +429,11 @@ internal sealed class BamlMarkupExtensionCompiler
     /// <param name="data">The data of the extension.</param>
     private void CompileAttribute(List<BamlExtensionNode> nodes, ExtensionData data)
     {
+        // WPF reads the assembly and the name of the owner type first, which fails when the type was not found in its assembly.
+        var declaringAssemblyName = data.Declaring.Type.Assembly.FullName;
+        var declaringTypeFullName = data.Declaring.Type.FullName;
         var startType = GetPropertyStartRecordType(data.Member.PropertyType, data.Member.CanWrite);
-        nodes.Add(BamlExtensionNode.CreatePropertyStart(startType, data.Declaring.AssemblyName, data.Declaring.TypeFullName, data.PropertyName));
+        nodes.Add(BamlExtensionNode.CreatePropertyStart(startType, declaringAssemblyName, declaringTypeFullName, data.PropertyName));
         CompileAttributeCore(nodes, data);
         nodes.Add(BamlExtensionNode.CreatePropertyEnd(startType));
     }
@@ -586,7 +603,8 @@ internal sealed class BamlMarkupExtensionCompiler
         }
         else
         {
-            nodes.Add(BamlExtensionNode.CreateProperty(assemblyName, typeFullName, memberName, value, CreateMember(member).PropertyType));
+            var propertyType = CreateMember(member).PropertyType;
+            nodes.Add(BamlExtensionNode.CreateProperty(assemblyName, typeFullName, memberName, value, propertyType, _converters.Resolve(declaringType, propertyType, member, memberName)));
         }
     }
 
@@ -751,7 +769,12 @@ internal sealed class BamlMarkupExtensionCompiler
         }
         else
         {
-            GetStaticMember(value, out ownerAssembly, out ownerName, out member);
+            // A static property that is the key of a system resource, or its value, is stored as the identifier of the resource.
+            var systemResourceId = GetStaticMember(value, out ownerAssembly, out ownerName, out member);
+            if (systemResourceId != 0)
+            {
+                return BamlExtensionValue.FromSystemResource(systemResourceId);
+            }
         }
 
         return BamlExtensionValue.FromMember(ownerAssembly, ownerName, member);
@@ -762,8 +785,9 @@ internal sealed class BamlMarkupExtensionCompiler
     /// <param name="assemblyName">Receives the full name of the assembly of the owner.</param>
     /// <param name="typeFullName">Receives the full name of the owner.</param>
     /// <param name="memberName">Receives the name of the member.</param>
+    /// <returns>The negative identifier of the system resource that the member is the key or the value of, or 0 when it is not one or is not a property.</returns>
     /// <exception cref="XamlParseException">The owner or the member cannot be found.</exception>
-    private void GetStaticMember(string value, out string assemblyName, out string typeFullName, out string memberName)
+    private short GetStaticMember(string value, out string assemblyName, out string typeFullName, out string memberName)
     {
         var targetType = GetTargetTypeAndMember(value, true, out assemblyName, out typeFullName, out memberName);
         var member = BamlExtensionReflection.FindStaticMember(targetType, memberName, false, out var verifiable);
@@ -771,6 +795,8 @@ internal sealed class BamlMarkupExtensionCompiler
         {
             throw CreateMapperException($"Cannot find the static member '{memberName}' on the type '{targetType.Name}'.");
         }
+
+        return member is PropertyInfo ? BamlSystemResourceKeys.GetBamlId(targetType, memberName) : (short)0;
     }
 
     /// <summary>Finds the dependency property that a template binding names.</summary>

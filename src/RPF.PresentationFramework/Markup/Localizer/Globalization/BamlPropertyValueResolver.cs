@@ -105,22 +105,33 @@ internal sealed class BamlPropertyValueResolver
     /// <param name="owner">The type that declares the property.</param>
     /// <param name="name">The name of the property.</param>
     /// <returns>The type of the property, or null when there is no such property.</returns>
-    internal static Type GetPropertyType(Type owner, string name)
+    internal static Type GetPropertyType(Type owner, string name) => FindProperty(owner, name).PropertyType;
+
+    /// <summary>
+    /// Finds a dependency property or a CLR property of a type as WPF's BAML writer does: the dependency property of that name, whose
+    /// owner declares it, or else the CLR property.
+    /// </summary>
+    /// <param name="owner">The type that is named as the owner of the property.</param>
+    /// <param name="name">The name of the property.</param>
+    /// <returns>The declaring type, the type and the member of the property; all null when there is no such property.</returns>
+    internal static BamlPropertyInfo FindProperty(Type owner, string name)
     {
         var dependencyProperty = DependencyProperty.FromName(name, owner);
         if (dependencyProperty is not null)
         {
-            return dependencyProperty.PropertyType;
+            return new(dependencyProperty.OwnerType, dependencyProperty.PropertyType, dependencyProperty);
         }
 
         try
         {
             var property = RPF.RuntimeTypeRegistry.GetPublicProperty(owner, name);
-            return property is not null && (property.GetMethod ?? property.SetMethod)?.IsStatic != true ? property.PropertyType : null;
+            return property is not null && (property.GetMethod ?? property.SetMethod)?.IsStatic != true
+                ? new(property.DeclaringType ?? owner, property.PropertyType, property)
+                : default;
         }
         catch (AmbiguousMatchException)
         {
-            return null;
+            return default;
         }
     }
 

@@ -46,6 +46,9 @@ internal sealed class BamlTreeWriter
     /// <summary>The tree that is written.</summary>
     private readonly BamlTree _tree;
 
+    /// <summary>Lays out the deferred content that the records make up.</summary>
+    private readonly BamlDeferredContent _deferred;
+
     /// <summary>Writes the properties whose values have a binary form.</summary>
     private readonly BamlCustomPropertyWriter _customProperties;
 
@@ -61,6 +64,7 @@ internal sealed class BamlTreeWriter
     {
         _tree = tree;
         _customProperties = new(tree);
+        _deferred = new(Records);
     }
 
     /// <summary>Gets the records written so far.</summary>
@@ -81,6 +85,7 @@ internal sealed class BamlTreeWriter
         }
 
         Records.Add(record);
+        _deferred.Advance();
     }
 
     /// <summary>Writes the start of the document, followed by the map table records, which every other record may use.</summary>
@@ -113,7 +118,7 @@ internal sealed class BamlTreeWriter
             return;
         }
 
-        var typeId = _tree.MapTable.EnsureType(assemblyName, typeFullName, Records);
+        var typeId = _tree.EnsureType(assemblyName, typeFullName, Records);
         var flags = (useTypeConverter ? UseTypeConverterFlag : 0) | (isInjected ? InjectedFlag : 0);
         Emit(BamlRecord.Create(BamlRecordType.ElementStart, [typeId, flags]));
     }
@@ -136,7 +141,7 @@ internal sealed class BamlTreeWriter
             return;
         }
 
-        var attributeId = _tree.MapTable.EnsureAttribute(assemblyName, ownerTypeFullName, propertyName, Records);
+        var attributeId = _tree.EnsureAttribute(assemblyName, ownerTypeFullName, propertyName, Records);
         Emit(BamlRecord.Create(BamlRecordType.PropertyComplexStart, [attributeId]));
     }
 
@@ -156,6 +161,13 @@ internal sealed class BamlTreeWriter
             return;
         }
 
+        // A value that used a static resource of its key does not use it any more.
+        if (record is { Type: BamlRecordType.PropertyWithStaticResourceId })
+        {
+            _deferred.Advance();
+            _deferred.MarkChanged();
+        }
+
         var escaped = value.StartsWith(EscapedBracePrefix, StringComparison.Ordinal);
         if (!escaped && value.StartsWith('{') && TryWriteExtension(assemblyName, ownerTypeFullName, propertyName, value))
         {
@@ -164,7 +176,7 @@ internal sealed class BamlTreeWriter
 
         var attributeId = record is not null
             ? record.FirstId
-            : _tree.MapTable.EnsureAttribute(assemblyName, ownerTypeFullName, propertyName, Records);
+            : _tree.EnsureAttribute(assemblyName, ownerTypeFullName, propertyName, Records);
         var text = escaped ? value[EscapedBracePrefix.Length..] : value;
         WritePropertyText(record, attributeId, assemblyName, ownerTypeFullName, propertyName, text);
     }
@@ -182,7 +194,7 @@ internal sealed class BamlTreeWriter
             return;
         }
 
-        var attributeId = _tree.MapTable.EnsureAttribute(assemblyName, typeFullName, propertyName, Records);
+        var attributeId = _tree.EnsureAttribute(assemblyName, typeFullName, propertyName, Records);
         Emit(BamlRecord.Create(BamlRecordType.ContentProperty, [attributeId]));
     }
 
@@ -258,7 +270,7 @@ internal sealed class BamlTreeWriter
     private bool TryWriteExtension(string assemblyName, string ownerTypeFullName, string propertyName, string value)
     {
         List<BamlExtensionNode> nodes = [];
-        if (!(_extensions ??= new(_tree)).TryCompile(value, assemblyName, ownerTypeFullName, propertyName, nodes, out var isSimple))
+        if (!(_extensions ??= new(_tree, _customProperties.Converters)).TryCompile(value, assemblyName, ownerTypeFullName, propertyName, nodes, out var isSimple))
         {
             return false;
         }
@@ -266,13 +278,36 @@ internal sealed class BamlTreeWriter
         // A value with a single argument is written at once; any other is buffered, as WPF buffers it, until the attributes of the element end.
         if (isSimple)
         {
-            BamlExtensionEmitter.Write(_tree, _customProperties, nodes, Records);
+            if (!TryWriteStaticResource(nodes))
+            {
+                BamlExtensionEmitter.Write(_tree, _customProperties, nodes, Records);
+            }
         }
         else
         {
             (_pending ??= []).AddRange(nodes);
         }
 
+        return true;
+    }
+
+    /// <summary>
+    /// Writes a static resource of a value of deferred content, which WPF writes as the resource in the header of the key of the value and
+    /// a reference to it in the value.
+    /// </summary>
+    /// <param name="nodes">The nodes of the extension.</param>
+    /// <returns>Whether the extension was written, which it is when it is a static resource that a deferred value holds.</returns>
+    private bool TryWriteStaticResource(List<BamlExtensionNode> nodes)
+    {
+        _deferred.Advance();
+        if (!_deferred.InValue || nodes is not [{ Kind: BamlExtensionNodeKind.PropertyWithExtension, Extension: BamlExtensionKind.StaticResource } node])
+        {
+            return false;
+        }
+
+        BamlExtensionEmitter.CreateStaticResource(_tree, node, Records, out var resource, out var inline, out var fallback);
+        Records.Add(inline);
+        _deferred.AddResource(inline, resource, fallback);
         return true;
     }
 
@@ -298,8 +333,7 @@ internal sealed class BamlTreeWriter
     /// <param name="text">The value, which is not a markup extension.</param>
     private void WritePropertyText(BamlRecord record, short attributeId, string assemblyName, string ownerTypeFullName, string propertyName, string text)
     {
-        if (record is null or { Type: BamlRecordType.Property or BamlRecordType.PropertyCustom }
-            && _customProperties.TryWrite(Records, record, attributeId, assemblyName, ownerTypeFullName, propertyName, text))
+        if (_customProperties.TryWrite(Records, record, attributeId, assemblyName, ownerTypeFullName, propertyName, text))
         {
             return;
         }

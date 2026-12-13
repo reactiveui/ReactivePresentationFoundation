@@ -79,6 +79,31 @@ internal sealed class BamlTree
         return copy;
     }
 
+    /// <summary>
+    /// Finds a type, defining it with new map table records when the stream does not know it. The type is loaded only when it is defined,
+    /// so that a template type is defined with its serializer and a type that is not public with its flag, as WPF defines them.
+    /// </summary>
+    /// <param name="assemblyName">The full name of the assembly that defines the type.</param>
+    /// <param name="typeFullName">The full name of the type.</param>
+    /// <param name="output">The records that receive the definitions.</param>
+    /// <returns>The type identifier.</returns>
+    internal short EnsureType(string assemblyName, string typeFullName, List<BamlRecord> output) =>
+        MapTable.TryGetTypeId(assemblyName, typeFullName, out var id)
+            ? id
+            : MapTable.EnsureType(assemblyName, typeFullName, BamlNamespaceContext.FindType(assemblyName, typeFullName), output);
+
+    /// <summary>Finds an attribute, defining its owner type and the attribute with new map table records when the stream does not know them.</summary>
+    /// <param name="assemblyName">The full name of the assembly that defines the owner type.</param>
+    /// <param name="ownerTypeFullName">The full name of the type that owns the attribute.</param>
+    /// <param name="name">The name of the attribute.</param>
+    /// <param name="output">The records that receive the definitions.</param>
+    /// <returns>The attribute identifier.</returns>
+    internal short EnsureAttribute(string assemblyName, string ownerTypeFullName, string name, List<BamlRecord> output)
+    {
+        _ = EnsureType(assemblyName, ownerTypeFullName, output);
+        return MapTable.EnsureAttribute(assemblyName, ownerTypeFullName, name, output);
+    }
+
     /// <summary>Adds a node to the flat list.</summary>
     /// <param name="node">The node.</param>
     internal void AddTreeNode(BamlTreeNode node) => _nodeList.Add(node);

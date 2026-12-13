@@ -532,7 +532,7 @@ public sealed partial class BamlLocalizerPropertyRecordTests
 
         var record = FindProperty(Update(bytes, Extract(bytes, true, text)));
 
-        await Assert.That(record.Type).IsEqualTo(BamlRecordType.Property);
+        await Assert.That(record.Type).IsEqualTo(BamlRecordType.PropertyWithConverter);
         await Assert.That(record.Value).IsEqualTo(expected);
     }
 
@@ -761,7 +761,7 @@ public sealed partial class BamlLocalizerPropertyRecordTests
         for (var index = records.Count - 1; index >= 0; index--)
         {
             if (records[index].Type is BamlRecordType.Property or BamlRecordType.PropertyTypeReference or BamlRecordType.PropertyWithExtension
-                or BamlRecordType.PropertyCustom)
+                or BamlRecordType.PropertyCustom or BamlRecordType.PropertyWithConverter)
             {
                 return records[index];
             }

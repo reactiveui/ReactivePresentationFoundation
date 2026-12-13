@@ -57,6 +57,18 @@ public class BamlUpdateBenchmarks : IDisposable
     /// <summary>The markup extension that replaces the content, which has a named parameter and an enumeration value.</summary>
     private const string ChangedExtension = "{Binding Path=Name, Mode=TwoWay}";
 
+    /// <summary>The text that replaces the content, which WPF's writer records with the converter of the property.</summary>
+    private const string ChangedText = "World";
+
+    /// <summary>The system resource key that replaces the content, which WPF's writer records with a negative identifier.</summary>
+    private const string ChangedSystemKey = "{x:Static SystemColors.ControlBrushKey}";
+
+    /// <summary>The static resource that replaces the content of every value of the dictionary.</summary>
+    private const string ChangedStaticResource = "{StaticResource Brush}";
+
+    /// <summary>The full name of the type of the dictionary.</summary>
+    private const string DictionaryClass = "System.Windows.ResourceDictionary";
+
     /// <summary>The localizer of the document.</summary>
     private BamlLocalizer _localizer = null!;
 
@@ -68,6 +80,21 @@ public class BamlUpdateBenchmarks : IDisposable
 
     /// <summary>The resources with a markup extension that compiles to several records as the content of every button.</summary>
     private BamlLocalizationDictionary _extensions = null!;
+
+    /// <summary>The resources with a plain text as the content of every button.</summary>
+    private BamlLocalizationDictionary _text = null!;
+
+    /// <summary>The resources with a system resource key as the content of every button.</summary>
+    private BamlLocalizationDictionary _systemKeys = null!;
+
+    /// <summary>The localizer of the dictionary.</summary>
+    private BamlLocalizer _dictionaryLocalizer = null!;
+
+    /// <summary>The resources of the dictionary with a static resource as the content of every value.</summary>
+    private BamlLocalizationDictionary _staticResources = null!;
+
+    /// <summary>The stream that holds the BAML of the dictionary.</summary>
+    private MemoryStream _dictionaryInput = null!;
 
     /// <summary>The stream that holds the BAML that is localized.</summary>
     private MemoryStream _input = null!;
@@ -100,6 +127,22 @@ public class BamlUpdateBenchmarks : IDisposable
         for (var index = 0; index < ButtonCount; index++)
         {
             _extensions[new(Uid(index), ContentOwner, ContentProperty)].Content = ChangedExtension;
+        }
+
+        _text = _localizer.ExtractResources();
+        _systemKeys = _localizer.ExtractResources();
+        for (var index = 0; index < ButtonCount; index++)
+        {
+            _text[new(Uid(index), ContentOwner, ContentProperty)].Content = ChangedText;
+            _systemKeys[new(Uid(index), ContentOwner, ContentProperty)].Content = ChangedSystemKey;
+        }
+
+        _dictionaryInput = new(BuildDictionary(ButtonCount));
+        _dictionaryLocalizer = new(_dictionaryInput);
+        _staticResources = _dictionaryLocalizer.ExtractResources();
+        for (var index = 0; index < ButtonCount; index++)
+        {
+            _staticResources[new(Uid(index), ContentOwner, ContentProperty)].Content = ChangedStaticResource;
         }
 
         _output = new();
@@ -151,6 +194,36 @@ public class BamlUpdateBenchmarks : IDisposable
         return _output.Length;
     }
 
+    /// <summary>Updates the document with a plain text as the content of every button, which has the converter of the content property.</summary>
+    /// <returns>The length of the BAML.</returns>
+    [Benchmark]
+    public long UpdateChangedText()
+    {
+        _output.SetLength(0);
+        _localizer.UpdateBaml(_output, _text);
+        return _output.Length;
+    }
+
+    /// <summary>Updates the document with a system resource key as the content of every button.</summary>
+    /// <returns>The length of the BAML.</returns>
+    [Benchmark]
+    public long UpdateChangedSystemResourceKeys()
+    {
+        _output.SetLength(0);
+        _localizer.UpdateBaml(_output, _systemKeys);
+        return _output.Length;
+    }
+
+    /// <summary>Updates a dictionary of deferred content with a static resource as the content of every value.</summary>
+    /// <returns>The length of the BAML.</returns>
+    [Benchmark]
+    public long UpdateChangedDeferredStaticResources()
+    {
+        _output.SetLength(0);
+        _dictionaryLocalizer.UpdateBaml(_output, _staticResources);
+        return _output.Length;
+    }
+
     /// <summary>Releases the streams.</summary>
     /// <param name="disposing">Whether the managed resources are released.</param>
     protected virtual void Dispose(bool disposing)
@@ -158,6 +231,7 @@ public class BamlUpdateBenchmarks : IDisposable
         if (disposing)
         {
             _input?.Dispose();
+            _dictionaryInput?.Dispose();
             _output?.Dispose();
         }
     }
@@ -193,6 +267,48 @@ public class BamlUpdateBenchmarks : IDisposable
         }
 
         return document.EndElement().End().ToBytes();
+    }
+
+    /// <summary>Builds a dictionary of deferred content: a key for each button, then the buttons, whose offsets the writer sets.</summary>
+    /// <param name="count">The number of buttons.</param>
+    /// <returns>The BAML.</returns>
+    private static byte[] BuildDictionary(int count)
+    {
+        var document = new BamlTestDocument().Start();
+        _ = document.Add(BamlRecordType.AssemblyInfo, [FrameworkAssembly], typeof(Button).Assembly.FullName!);
+        _ = document.Add(BamlRecordType.AssemblyInfo, [CoreAssembly], typeof(System.Windows.Media.Brush).Assembly.FullName!);
+        _ = document.Add(BamlRecordType.StringInfo, [0], "Key");
+        document.Add(BamlRecordType.XmlnsProperty, [], string.Empty, PresentationNamespace).SetIds([(short)FrameworkAssembly, (short)CoreAssembly]);
+        document.Add(BamlRecordType.XmlnsProperty, [], "x", DefinitionNamespace).SetIds([]);
+        _ = document.Element(DictionaryClass);
+        var content = document.Add(BamlRecordType.DeferableContentStart, [0]);
+        var keys = new BamlRecord[count];
+        for (var index = 0; index < count; index++)
+        {
+            keys[index] = document.Add(BamlRecordType.DefAttributeKeyString, [0, 0, 1, 1]);
+        }
+
+        var values = new BamlRecord[count];
+        for (var index = 0; index < count; index++)
+        {
+            var first = document.Records.Count;
+            _ = document.Element(ButtonClass, Uid(index));
+            values[index] = document.Records[first];
+            _ = document.Property("ContentControl_Content", "Hello");
+            _ = document.EndElement();
+        }
+
+        var end = document.Add(BamlRecordType.ElementEnd, []);
+        _ = document.End();
+        content.AnchorBase = content;
+        content.Anchor = end;
+        for (var index = 0; index < count; index++)
+        {
+            keys[index].AnchorBase = values[0];
+            keys[index].Anchor = values[index];
+        }
+
+        return document.ToBytes();
     }
 
     /// <summary>Gets the identifier of the type of a serializer, without the sign that marks a known type.</summary>

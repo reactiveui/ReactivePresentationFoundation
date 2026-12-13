@@ -51,6 +51,47 @@ internal static class BamlAnchorResolver
         }
     }
 
+    /// <summary>Skips a record together with the records nested inside it.</summary>
+    /// <param name="records">The records.</param>
+    /// <param name="index">The index of the record.</param>
+    /// <returns>The index of the record after the skipped records.</returns>
+    internal static int SkipNested(List<BamlRecord> records, int index)
+    {
+        var depth = 0;
+        var position = index;
+        while (position < records.Count)
+        {
+            var type = records[position].Type;
+            position++;
+            depth += NestingChange(type);
+            if (depth <= 0)
+            {
+                break;
+            }
+        }
+
+        return position;
+    }
+
+    /// <summary>Gets how a record changes the depth of nesting.</summary>
+    /// <param name="type">The record type.</param>
+    /// <returns>One for a record that opens a scope, minus one for a record that closes one, otherwise zero.</returns>
+    internal static int NestingChange(BamlRecordType type)
+    {
+        if (IsOpening(type))
+        {
+            return 1;
+        }
+
+        return IsClosing(type) ? -1 : 0;
+    }
+
+    /// <summary>Determines whether a record type is a dictionary key.</summary>
+    /// <param name="type">The record type.</param>
+    /// <returns>Whether the record is a key.</returns>
+    internal static bool IsKey(BamlRecordType type) =>
+        type is BamlRecordType.DefAttributeKeyString or BamlRecordType.DefAttributeKeyType or BamlRecordType.KeyElementStart;
+
     /// <summary>Finds the first record at or after a record that is not a map table record.</summary>
     /// <param name="records">The records.</param>
     /// <param name="indexes">The index of every record.</param>
@@ -175,47 +216,6 @@ internal static class BamlAnchorResolver
         var index = offsets.BinarySearch(offset);
         return index >= 0 && index < count ? index : -1;
     }
-
-    /// <summary>Skips a record together with the records nested inside it.</summary>
-    /// <param name="records">The records.</param>
-    /// <param name="index">The index of the record.</param>
-    /// <returns>The index of the record after the skipped records.</returns>
-    private static int SkipNested(List<BamlRecord> records, int index)
-    {
-        var depth = 0;
-        var position = index;
-        while (position < records.Count)
-        {
-            var type = records[position].Type;
-            position++;
-            depth += NestingChange(type);
-            if (depth <= 0)
-            {
-                break;
-            }
-        }
-
-        return position;
-    }
-
-    /// <summary>Gets how a record changes the depth of nesting.</summary>
-    /// <param name="type">The record type.</param>
-    /// <returns>One for a record that opens a scope, minus one for a record that closes one, otherwise zero.</returns>
-    private static int NestingChange(BamlRecordType type)
-    {
-        if (IsOpening(type))
-        {
-            return 1;
-        }
-
-        return IsClosing(type) ? -1 : 0;
-    }
-
-    /// <summary>Determines whether a record type is a dictionary key.</summary>
-    /// <param name="type">The record type.</param>
-    /// <returns>Whether the record is a key.</returns>
-    private static bool IsKey(BamlRecordType type) =>
-        type is BamlRecordType.DefAttributeKeyString or BamlRecordType.DefAttributeKeyType or BamlRecordType.KeyElementStart;
 
     /// <summary>Determines whether a record type opens a nested scope.</summary>
     /// <param name="type">The record type.</param>

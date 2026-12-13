@@ -12,7 +12,14 @@ namespace MS.Internal.Globalization;
 /// <param name="AssemblyName">The full name of the assembly of the type or the owner that the value names.</param>
 /// <param name="TypeFullName">The full name of the type or the owner that the value names.</param>
 /// <param name="MemberName">The name of the member that the value names.</param>
-internal readonly record struct BamlExtensionValue(BamlExtensionValueKind Kind, string Text, string AssemblyName, string TypeFullName, string MemberName)
+/// <param name="SystemResourceId">The negative identifier of a system resource, when the value is one.</param>
+internal readonly record struct BamlExtensionValue(
+    BamlExtensionValueKind Kind,
+    string Text,
+    string AssemblyName,
+    string TypeFullName,
+    string MemberName,
+    short SystemResourceId = 0)
 {
     /// <summary>Creates a value that is text, which is a resource key or the name of a property.</summary>
     /// <param name="text">The text.</param>
@@ -32,6 +39,12 @@ internal readonly record struct BamlExtensionValue(BamlExtensionValueKind Kind, 
     /// <returns>The value.</returns>
     internal static BamlExtensionValue FromMember(string assemblyName, string typeFullName, string memberName) =>
         new(BamlExtensionValueKind.Member, null, assemblyName, typeFullName, memberName);
+
+    /// <summary>Creates a value that is a system resource key or the value of one.</summary>
+    /// <param name="systemResourceId">The negative identifier that BAML stores for it.</param>
+    /// <returns>The value.</returns>
+    internal static BamlExtensionValue FromSystemResource(short systemResourceId) =>
+        new(BamlExtensionValueKind.SystemResource, null, null, null, null, systemResourceId);
 }
 
 #nullable restore annotations

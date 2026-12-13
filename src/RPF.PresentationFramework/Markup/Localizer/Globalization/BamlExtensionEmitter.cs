@@ -29,6 +29,35 @@ internal static class BamlExtensionEmitter
         }
     }
 
+    /// <summary>
+    /// Creates the records of a static resource of the content of a deferred dictionary, as <c>BamlRecordWriter.WritePropertyWithExtension</c>
+    /// does: the record of the resource, which belongs in the header of the key of the value, and the property record that the value holds in
+    /// place of it, which refers to the resource by its number.
+    /// </summary>
+    /// <param name="tree">The tree whose map table gives the identifiers.</param>
+    /// <param name="node">The node of the property with the static resource.</param>
+    /// <param name="output">The records that receive the map table records that the property needs.</param>
+    /// <param name="resource">Receives the <c>OptimizedStaticResource</c> record.</param>
+    /// <param name="inline">Receives the <c>PropertyWithStaticResourceId</c> record, whose number is zero.</param>
+    /// <param name="fallback">Receives the <c>PropertyWithExtension</c> record that the property is when it is not part of a deferred dictionary.</param>
+    internal static void CreateStaticResource(
+        BamlTree tree,
+        BamlExtensionNode node,
+        List<BamlRecord> output,
+        out BamlRecord resource,
+        out BamlRecord inline,
+        out BamlRecord fallback)
+    {
+        var valueId = GetValueId(tree, node, output, out var flags);
+        var attributeId = tree.EnsureAttribute(node.AssemblyName, node.TypeFullName, node.PropertyName, output);
+        var resourceFlags = ((flags & BamlPropertyValueResolver.TypeValueFlag) != 0 ? BamlDeferredKeyTracker.TypeExtensionFlag : 0)
+            | ((flags & BamlPropertyValueResolver.StaticValueFlag) != 0 ? BamlDeferredKeyTracker.StaticExtensionFlag : 0);
+        resource = BamlRecord.Create(BamlRecordType.OptimizedStaticResource, [resourceFlags, valueId]);
+        inline = BamlRecord.Create(BamlRecordType.PropertyWithStaticResourceId, [attributeId, 0]);
+        var extensionId = -tree.MapTable.EnsureType(string.Empty, GetExtensionTypeName(node.Extension), output);
+        fallback = BamlRecord.Create(BamlRecordType.PropertyWithExtension, [attributeId, extensionId | flags, valueId]);
+    }
+
     /// <summary>Creates the exception for a section of a markup extension that cannot be written.</summary>
     /// <returns>The exception.</returns>
     private static InvalidOperationException CreateUnknownException() => new("Unrecognized section in markup extension.");
@@ -73,7 +102,7 @@ internal static class BamlExtensionEmitter
         }
         else if (kind == BamlExtensionNodeKind.ElementStart)
         {
-            output.Add(BamlRecord.Create(BamlRecordType.ElementStart, [tree.MapTable.EnsureType(node.AssemblyName, node.TypeFullName, output), 0]));
+            output.Add(BamlRecord.Create(BamlRecordType.ElementStart, [tree.EnsureType(node.AssemblyName, node.TypeFullName, output), 0]));
         }
         else
         {
@@ -123,7 +152,7 @@ internal static class BamlExtensionEmitter
             throw CreateUnknownException();
         }
 
-        var attributeId = tree.MapTable.EnsureAttribute(node.AssemblyName, node.TypeFullName, node.PropertyName, output);
+        var attributeId = tree.EnsureAttribute(node.AssemblyName, node.TypeFullName, node.PropertyName, output);
         output.Add(BamlRecord.Create(BamlRecordType.PropertyComplexStart, [attributeId]));
     }
 
@@ -134,8 +163,8 @@ internal static class BamlExtensionEmitter
     /// <param name="output">The records.</param>
     private static void WriteProperty(BamlTree tree, BamlCustomPropertyWriter properties, BamlExtensionNode node, List<BamlRecord> output)
     {
-        var attributeId = tree.MapTable.EnsureAttribute(node.AssemblyName, node.TypeFullName, node.PropertyName, output);
-        if (!properties.TryWriteExtensionProperty(output, attributeId, node.ValueType, node.Text))
+        var attributeId = tree.EnsureAttribute(node.AssemblyName, node.TypeFullName, node.PropertyName, output);
+        if (!properties.TryWriteExtensionProperty(output, attributeId, node.ValueType, node.Converter, node.Text))
         {
             output.Add(BamlRecord.Create(BamlRecordType.Property, [attributeId], node.Text));
         }
@@ -147,10 +176,16 @@ internal static class BamlExtensionEmitter
     /// <param name="output">The records.</param>
     private static void WritePropertyWithType(BamlTree tree, BamlExtensionNode node, List<BamlRecord> output)
     {
-        var attributeId = tree.MapTable.EnsureAttribute(node.AssemblyName, node.TypeFullName, node.PropertyName, output);
-        var typeId = tree.MapTable.EnsureType(node.ValueAssemblyName, node.ValueTypeFullName, output);
+        var attributeId = tree.EnsureAttribute(node.AssemblyName, node.TypeFullName, node.PropertyName, output);
+        var typeId = tree.EnsureType(node.ValueAssemblyName, node.ValueTypeFullName, output);
         output.Add(BamlRecord.Create(BamlRecordType.PropertyTypeReference, [attributeId, typeId]));
     }
+
+    /// <summary>Gets the flag of a member that is the key of a resource; the member of a static extension is its own value and has none.</summary>
+    /// <param name="node">The node.</param>
+    /// <returns>The flag.</returns>
+    private static int GetStaticFlag(BamlExtensionNode node) =>
+        node.Extension is BamlExtensionKind.DynamicResource or BamlExtensionKind.StaticResource ? BamlPropertyValueResolver.StaticValueFlag : 0;
 
     /// <summary>Gets the identifier of the value of a property whose value is an optimized extension, and the flags that tell what it is.</summary>
     /// <param name="tree">The tree.</param>
@@ -166,19 +201,21 @@ internal static class BamlExtensionEmitter
             return tree.MapTable.EnsureString(node.Text, output);
         }
 
+        if (node.ValueKind == BamlExtensionValueKind.SystemResource)
+        {
+            flags = GetStaticFlag(node);
+            return node.ValueSystemResourceId;
+        }
+
         if (node.ValueKind == BamlExtensionValueKind.Type)
         {
             flags = BamlPropertyValueResolver.TypeValueFlag;
-            return tree.MapTable.EnsureType(node.ValueAssemblyName, node.ValueTypeFullName, output);
+            return tree.EnsureType(node.ValueAssemblyName, node.ValueTypeFullName, output);
         }
 
-        // Only a static member that is the key of a resource has the flag; the member of a static extension is its own value.
-        if (node.Extension is BamlExtensionKind.DynamicResource or BamlExtensionKind.StaticResource)
-        {
-            flags = BamlPropertyValueResolver.StaticValueFlag;
-        }
+        flags = GetStaticFlag(node);
 
-        return tree.MapTable.EnsureAttribute(node.ValueAssemblyName, node.ValueTypeFullName, node.ValueMemberName, output);
+        return tree.EnsureAttribute(node.ValueAssemblyName, node.ValueTypeFullName, node.ValueMemberName, output);
     }
 
     /// <summary>Writes a property whose value is an optimized extension.</summary>
@@ -188,7 +225,7 @@ internal static class BamlExtensionEmitter
     private static void WritePropertyWithExtension(BamlTree tree, BamlExtensionNode node, List<BamlRecord> output)
     {
         var valueId = GetValueId(tree, node, output, out var flags);
-        var attributeId = tree.MapTable.EnsureAttribute(node.AssemblyName, node.TypeFullName, node.PropertyName, output);
+        var attributeId = tree.EnsureAttribute(node.AssemblyName, node.TypeFullName, node.PropertyName, output);
 
         // The extensions are known types, so their identifiers are negative in the map table and positive in the record.
         var extensionId = -tree.MapTable.EnsureType(string.Empty, GetExtensionTypeName(node.Extension), output);

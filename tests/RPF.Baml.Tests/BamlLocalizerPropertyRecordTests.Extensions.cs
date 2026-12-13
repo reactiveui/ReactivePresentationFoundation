@@ -130,8 +130,8 @@ public sealed partial class BamlLocalizerPropertyRecordTests
             [
                 ContentStart,
                 ElementLine(BindingName),
-                PropertyLine(BindingName, nameof(System.Windows.Data.Binding.Path), "Name"),
-                PropertyLine(BindingName, "Mode", "TwoWay"),
+                ConverterLine(BindingName, nameof(System.Windows.Data.Binding.Path), "Name", PathConverter),
+                ConverterLine(BindingName, "Mode", "TwoWay", EnumSerializer),
                 ElementEnd,
                 ComplexEnd,
             ]);
@@ -162,7 +162,7 @@ public sealed partial class BamlLocalizerPropertyRecordTests
                 ConstructorStart,
                 TextLine("Name"),
                 ConstructorEnd,
-                PropertyLine(BindingName, "Mode", "TwoWay"),
+                ConverterLine(BindingName, "Mode", "TwoWay", EnumSerializer),
                 ElementEnd,
                 ComplexEnd,
             ]);
@@ -199,8 +199,8 @@ public sealed partial class BamlLocalizerPropertyRecordTests
     {
         var shape = Compile("{t:BamlTestPair Second='A, B', Indexed=\"{}{0}\"}");
 
-        await Assert.That(shape).Contains(PropertyLine(PairName, "Second", "A, B"));
-        await Assert.That(shape).Contains(PropertyLine(PairName, "Indexed", "{0}"));
+        await Assert.That(shape).Contains(ConverterLine(PairName, "Second", "A, B", StringConverterName));
+        await Assert.That(shape).Contains(ConverterLine(PairName, "Indexed", "{0}", StringConverterName));
     }
 
     /// <summary>The bracket characters of a property keep its commas.</summary>
@@ -218,7 +218,7 @@ public sealed partial class BamlLocalizerPropertyRecordTests
                 TextLine("a"),
                 TextLine("b"),
                 ConstructorEnd,
-                PropertyLine(PairName, "Indexed", "[1, 2]"),
+                ConverterLine(PairName, "Indexed", "[1, 2]", StringConverterName),
                 ElementEnd,
                 ComplexEnd,
             ]);
@@ -264,7 +264,7 @@ public sealed partial class BamlLocalizerPropertyRecordTests
                 ElementLine(BindingName),
                 $"PropertyComplexStart {BindingName}.RelativeSource",
                 ElementLine("System.Windows.Data.RelativeSource"),
-                PropertyLine("System.Windows.Data.RelativeSource", "Mode", "FindAncestor"),
+                ConverterLine("System.Windows.Data.RelativeSource", "Mode", "FindAncestor", EnumSerializer),
                 "PropertyTypeReference System.Windows.Data.RelativeSource.AncestorType = System.Windows.Controls.Grid",
                 ElementEnd,
                 ComplexEnd,
@@ -397,7 +397,7 @@ public sealed partial class BamlLocalizerPropertyRecordTests
 
         var record = FindProperty(Update(bytes, Extract(bytes, false, text)));
 
-        await Assert.That(record.Type).IsEqualTo(BamlRecordType.Property);
+        await Assert.That(record.Type).IsEqualTo(BamlRecordType.PropertyWithConverter);
         await Assert.That(record.Value).IsEqualTo(expected);
     }
 
@@ -584,8 +584,16 @@ public sealed partial class BamlLocalizerPropertyRecordTests
         BamlRecordType.PropertyTypeReference => $"PropertyTypeReference {Attribute(map, record)} = {map.GetTypeName((short)record.Numbers[1])}",
         BamlRecordType.PropertyWithExtension => DescribeExtension(record, map),
         BamlRecordType.PropertyCustom => $"PropertyCustom {Attribute(map, record)} [{DescribeBytes(record.Data)}]",
+        BamlRecordType.PropertyWithConverter => DescribeConverter(map, record),
         _ => record.Type.ToString(),
     };
+
+    /// <summary>Describes a record of a property with a converter.</summary>
+    /// <param name="map">The map table of the document.</param>
+    /// <param name="record">The record.</param>
+    /// <returns>The description: the attribute, the text and the name of the converter type.</returns>
+    private static string DescribeConverter(BamlMapTable map, BamlRecord record) =>
+        $"PropertyWithConverter {Attribute(map, record)} = {record.Value} [{map.GetTypeName((short)record.Numbers[1])}]";
 
     /// <summary>Describes bytes as decimal numbers separated by spaces.</summary>
     /// <param name="data">The bytes.</param>

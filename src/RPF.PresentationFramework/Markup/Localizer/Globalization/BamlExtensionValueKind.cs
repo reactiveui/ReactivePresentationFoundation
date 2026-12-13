@@ -15,4 +15,7 @@ internal enum BamlExtensionValueKind
 
     /// <summary>The value is a static member or a dependency property.</summary>
     Member,
+
+    /// <summary>The value is a system resource key or the value of one, which is stored as its negative identifier and not as an attribute.</summary>
+    SystemResource,
 }
