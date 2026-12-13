@@ -115,14 +115,14 @@ internal static class ServoTextInputExtension
     {
         text = ReplaceOnce(
             text,
-            "    pending_input_events: DomRefCell<Vec<ConstellationInputEvent>>,",
-            "    pending_input_events: DomRefCell<Vec<ConstellationInputEvent>>,\n" +
+            "    pending_input_state: DomRefCell<PendingInputEvents>,",
+            "    pending_input_state: DomRefCell<PendingInputEvents>,\n" +
             "    rpf_text_stroke: Cell<u64>,\n    rpf_text_canceled: Cell<bool>,\n" +
             "    rpf_external_text_mode: Cell<bool>,\n    rpf_text_target: MutNullableDom<EventTarget>,");
         return ReplaceOnce(
             text,
-            "            pending_input_events: Default::default(),",
-            "            pending_input_events: Default::default(),\n" +
+            "            pending_input_state: Default::default(),",
+            "            pending_input_state: Default::default(),\n" +
             "            rpf_text_stroke: Default::default(),\n            rpf_text_canceled: Default::default(),\n" +
             "            rpf_external_text_mode: Default::default(),\n            rpf_text_target: Default::default(),");
     }

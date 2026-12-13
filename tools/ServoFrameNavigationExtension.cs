@@ -205,14 +205,12 @@ internal static class ServoFrameNavigationExtension
             text,
             """
                         } else {
-                            if let Some((sender, id)) = &self.webdriver_load_status_sender &&
-                                pipeline_id == *id
+                            let pipeline_is_top_level_pipeline = self
         """,
             """
                         } else {
                             self.rpf_frame_navigation_denied(&pending.load_data);
-                            if let Some((sender, id)) = &self.webdriver_load_status_sender &&
-                                pipeline_id == *id
+                            let pipeline_is_top_level_pipeline = self
         """);
         return ReplaceOnce(
             text,
@@ -243,35 +241,16 @@ internal static class ServoFrameNavigationExtension
     {
         text = ReplaceOnce(
             text,
-            """
-                pub(crate) fn navigate_or_reload_child_browsing_context(
-                    &self,
-                    cx: &mut JSContext,
-                    load_data: LoadData,
-            """,
-            """
-                pub(crate) fn navigate_or_reload_child_browsing_context(
-                    &self,
-                    cx: &mut JSContext,
-                    mut load_data: LoadData,
-            """);
+            "        load_data: LoadData,\n        history_handling: NavigationHistoryBehavior,\n        mode: ProcessingMode,\n" +
+            "        target_snapshot_params: TargetSnapshotParams,\n    ) {\n        // <https://html.spec.whatwg.org/multipage/#navigate>",
+            "        mut load_data: LoadData,\n        history_handling: NavigationHistoryBehavior,\n        mode: ProcessingMode,\n" +
+            "        target_snapshot_params: TargetSnapshotParams,\n    ) {\n        // <https://html.spec.whatwg.org/multipage/#navigate>");
         text = ReplaceOnce(
             text,
-            """
-                ) {
-                    self.start_new_pipeline(
-                        cx,
-                        load_data,
-            """,
-            """
-                ) {
-                    let target_snapshot_params = if load_data.rpf_host_navigation.is_some() {
-                        self.rpf_prepare_host_navigation(&mut load_data)
-                    } else { target_snapshot_params };
-                    self.start_new_pipeline(
-                        cx,
-                        load_data,
-            """);
+            "        self.start_new_pipeline(\n            cx,\n            load_data,\n            PipelineType::Navigation,",
+            "        let target_snapshot_params = if load_data.rpf_host_navigation.is_some() {\n" +
+            "            self.rpf_prepare_host_navigation(&mut load_data)\n        } else { target_snapshot_params };\n" +
+            "        self.start_new_pipeline(\n            cx,\n            load_data,\n            PipelineType::Navigation,");
         return $"{text}\n#[path = \"rpf_frame_iframe.rs\"]\nmod rpf_frame_iframe;\n";
     }
 
@@ -282,8 +261,8 @@ internal static class ServoFrameNavigationExtension
     {
         text = ReplaceOnce(
             text,
-            "        *self.name.borrow_mut() = name.traced();",
-            "        self.rpf_publish_frame_name(&name);\n        *self.name.borrow_mut() = name.traced();");
+            "        *self.name.borrow_mut() = name.clone();",
+            "        self.rpf_publish_frame_name(name);\n        *self.name.borrow_mut() = name.clone();");
         return $"{text}\n#[path = \"rpf_frame_windowproxy.rs\"]\nmod rpf_frame_windowproxy;\n";
     }
 

@@ -472,6 +472,8 @@ unsafe fn wheel_input(view: *mut WebView, x: f64, y: f64, dx: f64, dy: f64, mode
                 mode,
             },
             point,
+            // The host supplies final deltas; do not let Servo rotate a vertical wheel into a horizontal one.
+            Modifiers::empty(),
         )), modifiers);
         0
     })

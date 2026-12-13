@@ -66,12 +66,7 @@ internal sealed class ServoEngineExtension
             .. CreateModulePatches(root, source, ServoWaveShaperExtension.Modules),
             .. CreateModulePatches(root, source, ServoWaveShaperDspExtension.Modules),
             .. CreateAudioSourcePatches(source),
-            CreateTextPatch(source, ServoFramebufferExtension.SourcePath, []),
-            CreateTextPatch(source, ServoFramebufferExtension.WebGl2SourcePath, []),
-            CreateTextPatch(source, ServoFramebufferExtension.WebGlSourcePath, []),
-            CreateTextPatch(source, ServoFramebufferExtension.FramebufferSourcePath, []),
-            CreateTextPatch(source, ServoFramebufferExtension.TextureSourcePath, []),
-            CreateTextPatch(source, ServoFramebufferExtension.RenderbufferSourcePath, []),
+            .. CreateWebGlPatches(root, source),
             new(
                 Path.Combine(directory, "rpf_engine_extension.rs"),
                 null,
@@ -108,7 +103,7 @@ internal sealed class ServoEngineExtension
     internal static string[] RepositoryModules =>
     [
         EngineModule, NavigationModule, PopupModule, DialogModule,
-        NavigationWebViewModule, NavigationConstellationModule, NavigationBodyModule, PointerCancellationModule,
+        NavigationWebViewModule, NavigationConstellationModule, NavigationBodyModule, PointerCancellationModule, ServoWebGlPatch.PatchFile,
         .. GetRepositoryModuleNames(ServoTextInputExtension.Modules),
         .. GetRepositoryModuleNames(ServoFrameNavigationExtension.Modules),
         .. GetRepositoryModuleNames(ServoAudioExtension.Modules),
@@ -426,6 +421,25 @@ internal sealed class ServoEngineExtension
     private static FilePatch CreateOwnedModule(string root, string source, string destination, string name) =>
         new(Path.Combine(source, destination), null, File.ReadAllBytes(Path.Combine(root, NativeDirectory, ServoDirectory, name)));
 
+    /// <summary>Applies the reviewed WebGL framebuffer diff to the pinned checkout.</summary>
+    /// <param name="root">The RPF repository root.</param>
+    /// <param name="source">The verified external checkout.</param>
+    /// <returns>The reversible source patches.</returns>
+    private static FilePatch[] CreateWebGlPatches(string root, string source)
+    {
+        var sections = ServoWebGlPatch.Split(File.ReadAllText(Path.Combine(root, NativeDirectory, ServoDirectory, ServoWebGlPatch.PatchFile)));
+        var patches = new FilePatch[sections.Count];
+        for (var i = 0; i < patches.Length; i++)
+        {
+            var path = Path.Combine(source, sections[i].Path);
+            var original = File.ReadAllBytes(path);
+            var text = ServoWebGlPatch.Apply(sections[i].Path, System.Text.Encoding.UTF8.GetString(original), sections[i].Lines);
+            patches[i] = new(path, original, System.Text.Encoding.UTF8.GetBytes(text));
+        }
+
+        return patches;
+    }
+
     /// <summary>Creates guarded exact source substitutions and an optional module declaration.</summary>
     /// <param name="source">The verified external checkout.</param>
     /// <param name="relativePath">The checkout-relative source file.</param>
@@ -459,7 +473,7 @@ internal sealed class ServoEngineExtension
         text = ServoDelayGraphExtension.Transform(relativePath, text);
         text = ServoWaveShaperExtension.Transform(relativePath, text);
         text = ServoWaveShaperDspExtension.Transform(relativePath, text);
-        text = ServoFramebufferExtension.Transform(relativePath, text);
+        text = ServoWebGlPatch.TransformBindings(relativePath, text);
         return new(path, original, System.Text.Encoding.UTF8.GetBytes(text));
     }
 

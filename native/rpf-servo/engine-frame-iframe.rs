@@ -7,7 +7,7 @@ impl HTMLIFrameElement {
     /// Publishes the live name when its content attribute changes or is removed.
     pub(super) fn rpf_update_frame_name(&self) {
         if let Some(window) = self.GetContentWindow() {
-            window.set_name(self.upcast::<Element>().get_string_attribute(&local_name!("name")));
+            window.set_name(&*self.upcast::<Element>().get_string_attribute(&local_name!("name")));
         }
     }
 

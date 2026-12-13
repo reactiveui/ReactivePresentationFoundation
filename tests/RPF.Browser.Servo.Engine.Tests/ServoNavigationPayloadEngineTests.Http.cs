@@ -49,11 +49,20 @@ public sealed partial class ServoNavigationPayloadEngineTests
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(TimeSpan.FromSeconds(TimeoutSeconds));
         var requests = new List<CapturedRequest>();
-        for (var index = 1; index <= requestCount; ++index)
+        while (requests.Count < requestCount)
         {
             using var client = await listener.AcceptTcpClientAsync(timeout.Token);
             await using var stream = client.GetStream();
-            requests.Add(await ReadRequest(stream, timeout.Token));
+            var received = await ReadRequest(stream, timeout.Token);
+            if (received.Headers.Contains("/favicon.ico ", StringComparison.Ordinal))
+            {
+                // The engine requests an icon after each document; it is not part of the navigation under test.
+                await stream.WriteAsync("HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"u8.ToArray(), timeout.Token);
+                continue;
+            }
+
+            var index = requests.Count + 1;
+            requests.Add(received);
             var body = $"<!doctype html><script>function identify(){{return 'response-{index}'}}</script>";
             var cachePolicy = noStore ? "no-store" : "max-age=3600";
             var location = redirectTarget?.AbsoluteUri ?? "/final";

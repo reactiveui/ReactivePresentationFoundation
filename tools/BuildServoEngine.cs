@@ -13,7 +13,7 @@
 #:include ServoDelayGraphExtension.cs
 #:include ServoWaveShaperExtension.cs
 #:include ServoWaveShaperDspExtension.cs
-#:include ServoFramebufferExtension.cs
+#:include ServoWebGlPatch.cs
 #:include ServoBuildInputs.cs
 
 using System.ComponentModel;
@@ -54,6 +54,9 @@ namespace RPF.Tools
 
         /// <summary>The termination wait in seconds.</summary>
         private const int CleanupTimeoutSeconds = 30;
+
+        /// <summary>The largest accepted Cargo job count.</summary>
+        private const int MaximumBuildJobs = 64;
 
         /// <summary>Runs the source build and copies its library into repository artifacts.</summary>
         /// <param name="args">Optionally select the matching system toolchain.</param>
@@ -222,7 +225,7 @@ namespace RPF.Tools
             arguments.AddRange(
             [
                 "build", "--locked", "--release", "--target", rustTarget,
-                "-p", "servo-capi", "--features", "servo/webgl,servo/media-gstreamer", "--jobs", "2",
+                "-p", "servo-capi", "--features", "servo/webgl,servo/media-gstreamer", "--jobs", GetBuildJobs(),
             ]);
             if (OperatingSystem.IsWindows())
             {
@@ -230,6 +233,16 @@ namespace RPF.Tools
             }
 
             return [.. arguments];
+        }
+
+        /// <summary>Gets the Cargo parallelism, defaulting to a memory-conservative two jobs.</summary>
+        /// <returns>The job count text.</returns>
+        private static string GetBuildJobs()
+        {
+            var text = Environment.GetEnvironmentVariable("RPF_SERVO_BUILD_JOBS");
+            return int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var jobs) && jobs is >= 1 and <= MaximumBuildJobs
+                ? jobs.ToString(CultureInfo.InvariantCulture)
+                : "2";
         }
 
         /// <summary>Verifies that a system tool matches the upstream release's toolchain.</summary>

@@ -22,7 +22,7 @@ impl DocumentEventHandler {
         }
         let point = self.most_recent_mousemove_point.get().or(down_point).unwrap_or_else(|| Point2D::new(0.0, 0.0));
         let client = Point2D::new(point.x as i32, point.y as i32);
-        let scroll = self.window.scroll_offset();
+        let scroll = self.window.scroll_offset(cx);
         let page = Point2D::new(client.x + scroll.x as i32, client.y + scroll.y as i32);
 
         if had_gesture {
@@ -58,8 +58,8 @@ impl DocumentEventHandler {
                 0.0,
                 DOMString::from("mouse"),
                 true,
-                vec![],
-                vec![],
+                &[],
+                &[],
             );
             event.upcast::<Event>().set_composed(true);
             event.upcast::<Event>().fire(cx, &target);

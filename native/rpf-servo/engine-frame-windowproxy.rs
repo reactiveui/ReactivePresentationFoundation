@@ -4,7 +4,7 @@
 use super::*;
 
 impl WindowProxy {
-    pub(super) fn rpf_publish_frame_name(&self, name: &DOMString) {
+    pub(super) fn rpf_publish_frame_name(&self, name: &TracedDOMString) {
         let _ = self.global().script_to_constellation_chan().send(
             ScriptToConstellationMessage::RpfSetFrameName(self.browsing_context_id, name.to_string()),
         );

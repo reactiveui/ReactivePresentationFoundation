@@ -42,23 +42,24 @@ internal static class ServoPointerModifiersExtension
         }
 
         return relativePath == "components/script/dom/document/document_event_handler.rs"
-            ? ReplaceOnce(text, "        let mut pending_input_events = self.pending_input_events.borrow_mut();", """
-                        let mut pending_input_events = self.pending_input_events.borrow_mut();
+            ? ReplaceOnce(text, "        let pending = &mut *self.pending_input_state.borrow_mut();\n        if matches!(event.event.event, InputEvent::MouseMove(..)) {", """
+                        let pending = &mut *self.pending_input_state.borrow_mut();
                         if event.event.rpf_modifiers.is_some() {
                             // Explicit packets preserve order and prevent later legacy packets replacing an earlier slot.
-                            *self.mouse_move_event_index.borrow_mut() = None;
-                            *self.wheel_event_index.borrow_mut() = None;
-                            pending_input_events.push(event);
+                            pending.mouse_move_event_index = None;
+                            pending.wheel_event_index = None;
+                            pending.pending_input_events.push(event);
                             return;
                         }
                         // Legacy packets can coalesce only across adjacent events of the same kind.
                         // A later move must not replace a slot before a button or keyboard event.
                         if !matches!(event.event.event, InputEvent::MouseMove(..)) {
-                            *self.mouse_move_event_index.borrow_mut() = None;
+                            pending.mouse_move_event_index = None;
                         }
                         if !matches!(event.event.event, InputEvent::Wheel(..)) {
-                            *self.wheel_event_index.borrow_mut() = None;
+                            pending.wheel_event_index = None;
                         }
+                        if matches!(event.event.event, InputEvent::MouseMove(..)) {
                 """)
             : text;
     }
