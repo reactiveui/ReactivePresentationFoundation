@@ -144,6 +144,11 @@ public partial class FrameworkContentElement : ContentElement, IParentContext
             parent = accessText;
         }
 
+        if (this is Documents.TableCell or Documents.TableRow or Documents.TableRowGroup)
+        {
+            Documents.FlowTableGrid.NoteChange();
+        }
+
         var oldParent = Parent;
         _parentNotificationDepth++;
         try

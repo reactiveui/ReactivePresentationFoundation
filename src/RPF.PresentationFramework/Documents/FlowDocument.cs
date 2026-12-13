@@ -353,15 +353,19 @@ public partial class FlowDocument : TextElement
     internal void ApplyProperty(int start, int length, DependencyProperty property, object? value)
     {
         ValidateRange(start, length);
-        ArgumentNullException.ThrowIfNull(property);
-        if (!IsEditorFormattingProperty(property) && property != Block.TextAlignmentProperty && property != Block.FlowDirectionProperty)
-        {
-            throw new ArgumentException("The property is not supported text formatting.", nameof(property));
-        }
+        ApplyProperty([(start, start + length)], property, value);
+    }
 
+    /// <summary>Applies one formatting assignment to several disjoint ranges of the text in one pass over the document.</summary>
+    /// <param name = "ranges">The first offset and the offset after the end of each range, in ascending order.</param>
+    /// <param name = "property">The property value.</param>
+    /// <param name = "value">The formatting assignment.</param>
+    internal void ApplyProperty(ReadOnlySpan<(int Start, int End)> ranges, DependencyProperty property, object? value)
+    {
+        ValidateFormattingProperty(property);
         if (property == Block.FlowDirectionProperty)
         {
-            ApplyParagraphFlowDirection(start, length, (FlowDirection)value!);
+            ApplyParagraphFlowDirections(ranges, (FlowDirection)value!);
             return;
         }
 
@@ -371,27 +375,18 @@ public partial class FlowDocument : TextElement
         BeginChange();
         try
         {
+            var first = 0;
             foreach (var segment in segments)
             {
-                var from = Math.Max(start, segment.Start);
-                var to = Math.Min(start + length, segment.Start + segment.Text.Length);
-                if (from >= to)
+                var segmentEnd = segment.Start + segment.Text.Length;
+                while (first < ranges.Length && ranges[first].End <= segment.Start)
                 {
-                    continue;
+                    first++;
                 }
 
-                if (property == Block.TextAlignmentProperty)
+                for (var index = first; index < ranges.Length && ranges[index].Start < segmentEnd; index++)
                 {
-                    segment.Paragraph.SetValue(property, value);
-                }
-                else if (segment.Element is Run run)
-                {
-                    var selected = SplitRun(run, from - segment.Start, to - from);
-                    selected.SetValue(property, value);
-                }
-                else if (!segment.IsParagraphBreak)
-                {
-                    segment.Element.SetValue(property, value);
+                    ApplyToSegment(segment, Math.Max(ranges[index].Start, segment.Start), Math.Min(ranges[index].End, segmentEnd), property, value);
                 }
             }
         }
@@ -795,6 +790,45 @@ public partial class FlowDocument : TextElement
             {
                 AppendInlines([child], paragraph, segments, ref offset);
             }
+        }
+    }
+
+    /// <summary>Applies a formatting assignment to the part of a segment of the text between two offsets.</summary>
+    /// <param name = "segment">The segment.</param>
+    /// <param name = "from">The first offset of the part.</param>
+    /// <param name = "to">The offset after the part.</param>
+    /// <param name = "property">The property value.</param>
+    /// <param name = "value">The formatting assignment.</param>
+    private static void ApplyToSegment(DocumentSegment segment, int from, int to, DependencyProperty property, object? value)
+    {
+        if (from >= to)
+        {
+            return;
+        }
+
+        if (property == Block.TextAlignmentProperty)
+        {
+            segment.Paragraph.SetValue(property, value);
+        }
+        else if (segment.Element is Run run)
+        {
+            var selected = SplitRun(run, from - segment.Start, to - from);
+            selected.SetValue(property, value);
+        }
+        else if (!segment.IsParagraphBreak)
+        {
+            segment.Element.SetValue(property, value);
+        }
+    }
+
+    /// <summary>Checks that a property is one that text formatting applies.</summary>
+    /// <param name = "property">The property.</param>
+    private static void ValidateFormattingProperty(DependencyProperty property)
+    {
+        ArgumentNullException.ThrowIfNull(property);
+        if (!IsEditorFormattingProperty(property) && property != Block.TextAlignmentProperty && property != Block.FlowDirectionProperty)
+        {
+            throw new ArgumentException("The property is not supported text formatting.", nameof(property));
         }
     }
 

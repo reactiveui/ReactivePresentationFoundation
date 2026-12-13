@@ -129,7 +129,7 @@ public sealed class RichXamlPreserveTests
         await Assert.That(table.Columns[0].Width.Value).IsEqualTo(FirstColumn);
         await Assert.That(rows[0].Cells[0].ColumnSpan).IsEqualTo(Pair);
         await Assert.That(rows[1].Cells.Count).IsEqualTo(Pair);
-        await Assert.That(new TextRange(restored.ContentStart, restored.ContentEnd).Text).IsEqualTo("Head\r\nL\r\nR\r\n");
+        await Assert.That(new TextRange(restored.ContentStart, restored.ContentEnd).Text).IsEqualTo("Head\r\nL\tR\r\n");
     }
 
     /// <summary>Creates a document with a custom run.</summary>

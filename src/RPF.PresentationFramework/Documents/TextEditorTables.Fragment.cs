@@ -15,9 +15,7 @@ internal static partial class TextEditorTables
     /// <returns>The document with the table, or null when the range is not a table cell range.</returns>
     internal static FlowDocument? ExtractCells(TextRange range)
     {
-        return range.Start.Container.Document is { } document && TryGetCellRange(document, range.Start.Utf16Offset, range.End.Utf16Offset, out var selection)
-            ? CreateFragment(selection!)
-            : null;
+        return range.GetCellRange() is { } selection ? CreateFragment(selection) : null;
     }
 
     /// <summary>Gets the plain text of a fragment without the paragraph break that ends it.</summary>

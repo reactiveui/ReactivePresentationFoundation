@@ -128,7 +128,7 @@ public sealed class RichRtfStructureTests
         await Assert.That(table.Columns.Count).IsEqualTo(Pair);
         await Assert.That(table.Columns[0].Width.Value).IsEqualTo(WideColumnTwips / TwipsPerPixel);
         await Assert.That(CellText(rows[1].Cells[1])).IsEqualTo("D");
-        await Assert.That(new TextRange(document.ContentStart, document.ContentEnd).Text).IsEqualTo("A\r\nB\r\nC\r\nD\r\nAfter\r\n");
+        await Assert.That(new TextRange(document.ContentStart, document.ContentEnd).Text).IsEqualTo("A\tB\r\nC\tD\r\nAfter\r\n");
         await Assert.That(document.Blocks[1]).IsTypeOf<Paragraph>();
     }
 
@@ -360,7 +360,7 @@ public sealed class RichRtfStructureTests
         await Assert.That(rows[0].Cells[0].BorderThickness).IsEqualTo(unit);
         await Assert.That(((SolidColorBrush)rows[0].Cells[0].BorderBrush!).Color).IsEqualTo(Colors.Blue);
         await Assert.That(((SolidColorBrush)rows[0].Cells[1].Background!).Color).IsEqualTo(Colors.Yellow);
-        await Assert.That(new TextRange(restored.ContentStart, restored.ContentEnd).Text).IsEqualTo("Tall\r\nWide\r\nB1\r\nB2\r\nTail\r\n");
+        await Assert.That(new TextRange(restored.ContentStart, restored.ContentEnd).Text).IsEqualTo("Tall\tWide\r\nB1\tB2\r\nTail\r\n");
     }
 
     /// <summary>Verifies a nested table survives a write and read round trip.</summary>

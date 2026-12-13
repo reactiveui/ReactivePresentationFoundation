@@ -47,6 +47,9 @@ public class Table : Block
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
     public TableRowGroupCollection RowGroups => _rowGroups ??= new(this);
 
+    /// <summary>Gets or sets the grid of the cells that was made last, which is used again while the document and the spans of the cells are unchanged.</summary>
+    internal FlowTableGrid GridCache { get; set; }
+
     /// <summary>Gets the content of the table, which is its row groups.</summary>
     internal override IEnumerable<TextElement> Children => RowGroups;
 

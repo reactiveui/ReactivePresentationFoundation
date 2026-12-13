@@ -33,7 +33,7 @@ internal static class RichDocumentFormats
         var length = range.End.Utf16Offset - offset;
         var document = range.Start.Document;
         var cells = TextEditorTables.ExtractCells(range);
-        var text = GetCopyText(range, cells);
+        var text = range.Text;
         if (Allowed(data, DataFormats.UnicodeText, confirm))
         {
             data.SetData(DataFormats.UnicodeText, text, true);
@@ -87,7 +87,16 @@ internal static class RichDocumentFormats
         ArgumentNullException.ThrowIfNull(stream);
         EnsureSupported(format);
         var bytes = ReadBounded(stream);
-        if (format == DataFormats.Text || format == DataFormats.UnicodeText)
+        var plain = format == DataFormats.Text || format == DataFormats.UnicodeText;
+        if (range.IsTableCellRange)
+        {
+            // WPF replaces the text of a table cell range with plain text, and leaves it alone for the formats with markup.
+            if (plain)
+            {
+                range.Text = DecodeText(bytes);
+            }
+        }
+        else if (plain)
         {
             range.ReplaceFragment(ReadPlainText(DecodeText(bytes)));
         }
@@ -187,13 +196,6 @@ internal static class RichDocumentFormats
 
         return acceptsRichContent && data.GetDataPresent(DataFormats.Bitmap, true) ? DataFormats.Bitmap : string.Empty;
     }
-
-    /// <summary>Gets the plain text of a copied range.</summary>
-    /// <param name="range">The range.</param>
-    /// <param name="cells">The copied cells as a table, or null when the range is not a table cell range.</param>
-    /// <returns>The text.</returns>
-    private static string GetCopyText(TextRange range, FlowDocument? cells) =>
-        cells is null ? range.Text : TextEditorTables.GetFragmentText(cells);
 
     /// <summary>Writes the HTML representation of a copied range, with tables and lists where the HTML writer supports the content and as plain paragraphs of text where it does not.</summary>
     /// <param name="cells">The copied cells as a table, or null when the range is not a table cell range.</param>

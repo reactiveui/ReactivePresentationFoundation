@@ -22,8 +22,8 @@ public partial class RichTextBox
     /// <summary>Stores the cells that the selection selects, as they were found for the document and the selection of the next field.</summary>
     private TableCellSelection? _cellSelection;
 
-    /// <summary>Stores the document and its layout generation for which the cells of the selection were found.</summary>
-    private (FlowDocument? Document, long Generation, int Start, int Length) _cellSelectionKey;
+    /// <summary>Stores the document, its layout generation and the anchor and caret offsets for which the cells of the selection were found.</summary>
+    private (FlowDocument? Document, long Generation, int Anchor, int Moving) _cellSelectionKey;
 
     /// <summary>Names a table command.</summary>
     private enum TableCommand
@@ -159,15 +159,27 @@ public partial class RichTextBox
         }
 
         var document = Document;
-        var start = SelectedStart;
-        var key = (document, document.LayoutGeneration, start, length);
+        GetSelectionEnds(out var anchor, out var moving);
+        var key = (document, document.LayoutGeneration, anchor, moving);
         if (_cellSelectionKey != key)
         {
             _cellSelectionKey = key;
-            _ = TextEditorTables.TryGetCellRange(document, start, start + length, out _cellSelection);
+            _ = TextEditorTables.TryGetCellRange(document, anchor, moving, out _cellSelection);
         }
 
         return _cellSelection;
+    }
+
+    /// <summary>Gets the offsets of the two ends of the selection, the end that the selection grew from first.</summary>
+    /// <param name="anchor">Receives the anchor offset.</param>
+    /// <param name="moving">Receives the offset of the end that moves.</param>
+    private void GetSelectionEnds(out int anchor, out int moving)
+    {
+        var start = SelectedStart;
+        var end = start + SelectedLength;
+        var backwards = _anchor == end && _anchor != start;
+        anchor = backwards ? end : start;
+        moving = backwards ? start : end;
     }
 
     /// <summary>Runs a table command as one edit that can be undone.</summary>
@@ -182,8 +194,9 @@ public partial class RichTextBox
 
         var document = Document;
         var spans = TextEditorTables.GetSpans(document);
+        GetSelectionEnds(out var anchorEnd, out var movingEnd);
         var start = SelectedStart;
-        var target = TextEditorTables.Resolve(spans, start, start + SelectedLength);
+        var target = TextEditorTables.Resolve(document, spans, anchorEnd, movingEnd);
         if (command != TableCommand.InsertTable && target is null)
         {
             return;

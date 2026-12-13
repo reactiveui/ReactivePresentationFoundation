@@ -33,7 +33,7 @@ public class TableCell : TextElement
         nameof(ColumnSpan),
         typeof(int),
         typeof(TableCell),
-        new(DefaultSpan));
+        new(DefaultSpan, OnSpanChanged));
 
     /// <summary>Identifies the FlowDirection dependency property.</summary>
     public static readonly DependencyProperty FlowDirectionProperty = Block.FlowDirectionProperty.AddOwner(typeof(TableCell));
@@ -56,7 +56,7 @@ public class TableCell : TextElement
         nameof(RowSpan),
         typeof(int),
         typeof(TableCell),
-        new(DefaultSpan));
+        new(DefaultSpan, OnSpanChanged));
 
     /// <summary>Identifies the TextAlignment dependency property.</summary>
     public static readonly DependencyProperty TextAlignmentProperty = Block.TextAlignmentProperty.AddOwner(typeof(TableCell));
@@ -156,6 +156,11 @@ public class TableCell : TextElement
     /// <summary>Creates the automation peer of the cell.</summary>
     /// <returns>The table cell peer.</returns>
     protected override AutomationPeer OnCreateAutomationPeer() => new TableCellAutomationPeer(this);
+
+    /// <summary>Notes a change of the span of a cell, so that grids made before it are not used again.</summary>
+    /// <param name="sender">The cell.</param>
+    /// <param name="args">The change.</param>
+    private static void OnSpanChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args) => FlowTableGrid.NoteChange();
 }
 
 #nullable restore annotations

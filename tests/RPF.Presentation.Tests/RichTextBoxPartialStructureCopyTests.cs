@@ -16,8 +16,8 @@ public sealed class RichTextBoxPartialStructureCopyTests
     /// <summary>The offset of the third character of the first paragraph.</summary>
     private const int InsideBefore = 3;
 
-    /// <summary>The offset after the first character of the first cell of the second row, whose text starts at offset 16.</summary>
-    private const int InsideSecondRowCell = 17;
+    /// <summary>The offset after the first character of the first cell of the second row, whose text starts at offset 15, as a cell that another cell follows ends with a tab.</summary>
+    private const int InsideSecondRowCell = 16;
 
     /// <summary>The offset after the first character of the second list item, whose text starts at offset 5.</summary>
     private const int InsideSecondItem = 6;
@@ -25,8 +25,8 @@ public sealed class RichTextBoxPartialStructureCopyTests
     /// <summary>The offset after the first two characters of the paragraph after the list, whose text starts at offset 17.</summary>
     private const int InsideTail = 19;
 
-    /// <summary>The offset after the first four characters of the paragraph after the table, whose text starts at offset 24.</summary>
-    private const int InsideAfter = 28;
+    /// <summary>The offset after the first four characters of the paragraph after the table, whose text starts at offset 22.</summary>
+    private const int InsideAfter = 26;
 
     /// <summary>The number of rows that the copy holds.</summary>
     private const int Rows = 2;
@@ -80,7 +80,7 @@ public sealed class RichTextBoxPartialStructureCopyTests
         await Assert.That(xaml).Contains("<Table");
         await Assert.That(CountOf(xaml, "<TableRow ")).IsEqualTo(Rows);
         await Assert.That(xaml).DoesNotContain("b2");
-        await Assert.That(Data(DataFormats.UnicodeText)).IsEqualTo("ore\r\na1\r\nb1\r\na");
+        await Assert.That(Data(DataFormats.UnicodeText)).IsEqualTo("ore\r\na1\tb1\r\na");
     }
 
     /// <summary>A range from inside a table to the paragraph after it copies the cells from the start on and the paragraph.</summary>

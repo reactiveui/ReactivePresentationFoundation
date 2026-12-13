@@ -9,6 +9,9 @@ public partial class TextRange
     /// <summary>The tolerance for equivalent brush opacity formatting.</summary>
     private const double OpacityTolerance = 1e-12;
 
+    /// <summary>The distance in symbols from the closing edge of a paragraph to the opening edge of the next cell, which follows the closing edge of the cell.</summary>
+    private const int NextCellOffset = 2;
+
     /// <summary>Stores typingFormatting.</summary>
     private readonly Dictionary<DependencyProperty, object?> _typingFormatting = [];
 
@@ -43,6 +46,7 @@ public partial class TextRange
         position1.EnsureSameDocument(position2);
         _isEditorSelection = isEditorSelection;
         (_start, _end) = NormalizeEndpoints(position1, position2);
+        EnterCellRange(position1, position2);
         _normalizedGeneration = position1.Container.Generation;
     }
 
@@ -113,7 +117,7 @@ public partial class TextRange
             offset = snapshot.GetFormatNormalizedOffset(offset, LogicalDirection.Backward);
         }
 
-        return offset >= start && offset <= end;
+        return GetCellRange() is { } cells ? ContainsInCellRange(cells, offset) : offset >= start && offset <= end;
     }
 
     /// <summary>Changes the range boundaries.</summary>
@@ -126,6 +130,7 @@ public partial class TextRange
         Start.EnsureSameDocument(position1);
         Start.EnsureSameDocument(position2);
         (_start, _end) = NormalizeEndpoints(position1, position2);
+        EnterCellRange(position1, position2);
         _normalizedGeneration = position1.Container.Generation;
         if (_textBlockEditDepth != 0)
         {
@@ -165,12 +170,7 @@ public partial class TextRange
         }
         else
         {
-            var document = Start.Document;
-            var start = Start.Utf16Offset;
-            var end = End.Utf16Offset;
-            document.ApplyProperty(start, end - start, formattingProperty, value);
-            _start = TextPointer.FromTextOffset(document, start, Start.LogicalDirection);
-            _end = TextPointer.FromTextOffset(document, end, End.LogicalDirection);
+            ApplyToRange(formattingProperty, value);
         }
 
         IsFormattingChange = true;
@@ -382,6 +382,30 @@ public partial class TextRange
     private static object? ReadSegmentValue(FlowDocument.DocumentSegment segment, DependencyProperty property)
         => (IsParagraphProperty(property) ? segment.Paragraph : segment.Element).GetValue(property);
 
+    /// <summary>Checks whether a segment of the document text is selected by the range.</summary>
+    /// <param name = "segment">The segment.</param>
+    /// <param name = "property">The property.</param>
+    /// <param name = "selected">The offsets of the text that the range selects.</param>
+    /// <returns>Whether the segment overlaps the selected text and is of the kind the property applies to.</returns>
+    private static bool IsSelectedSegment(FlowDocument.DocumentSegment segment, DependencyProperty property, (int Start, int End)[] selected)
+    {
+        if (segment.IsParagraphBreak && !IsParagraphProperty(property))
+        {
+            return false;
+        }
+
+        var segmentEnd = segment.Start + segment.Text.Length;
+        for (var index = 0; index < selected.Length; index++)
+        {
+            if (segmentEnd > selected[index].Start && segment.Start < selected[index].End)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>Gets whether a property is applied to the paragraphs of a range and not to its runs.</summary>
     /// <param name="property">The property.</param>
     /// <returns>Whether the property is the text alignment or the flow direction of a block.</returns>
@@ -513,6 +537,17 @@ public partial class TextRange
             : result.Append(plainText, pendingStart, textEnd - pendingStart).ToString();
     }
 
+    /// <summary>Checks whether the end of a paragraph is written as a tab, as WPF writes the end of the only paragraph of a table cell when another cell of the row follows.</summary>
+    /// <param name="snapshot">The document topology.</param>
+    /// <param name="offset">The symbol boundary before the closing edge of the paragraph.</param>
+    /// <param name="paragraph">The paragraph.</param>
+    /// <returns>Whether the end of the paragraph separates two cells of a row.</returns>
+    private static bool IsCellSeparator(TextSymbolSnapshot snapshot, int offset, Paragraph paragraph) =>
+        paragraph.Parent is TableCell cell
+        && ReferenceEquals(cell.Blocks.FirstBlock, paragraph)
+        && snapshot.GetPointerContext(offset + 1, LogicalDirection.Forward) == TextPointerContext.ElementEnd
+        && snapshot.GetPointerContext(offset + NextCellOffset, LogicalDirection.Forward) == TextPointerContext.ElementStart;
+
     /// <summary>Gets the native range text that replaces the object placeholder or the closing edge at a symbol.</summary>
     /// <param name="snapshot">The document topology.</param>
     /// <param name="offset">The symbol boundary.</param>
@@ -537,6 +572,11 @@ public partial class TextRange
             return "\r\n";
         }
 
+        if (ended is Paragraph paragraph && IsCellSeparator(snapshot, offset, paragraph))
+        {
+            return "\t";
+        }
+
         return ended is InlineUIContainer && snapshot.ToUtf16Offset(offset + 1) > snapshot.ToUtf16Offset(offset) ? string.Empty : null;
     }
 
@@ -546,6 +586,12 @@ public partial class TextRange
         var container = _start.Container;
         if (_normalizedGeneration == container.Generation)
         {
+            return;
+        }
+
+        if (RefreshCellRange())
+        {
+            _normalizedGeneration = container.Generation;
             return;
         }
 
@@ -571,6 +617,25 @@ public partial class TextRange
         }
 
         _normalizedGeneration = container.Generation;
+    }
+
+    /// <summary>Applies formatting to the text of the range, or to the text of each row of the cells of a table cell range.</summary>
+    /// <param name="property">The formatting property.</param>
+    /// <param name="value">The value.</param>
+    private void ApplyToRange(DependencyProperty property, object? value)
+    {
+        if (GetCellRange() is { } cells)
+        {
+            ApplyToCellRange(cells, property, value);
+            return;
+        }
+
+        var document = Start.Document;
+        var start = Start.Utf16Offset;
+        var end = End.Utf16Offset;
+        document.ApplyProperty(start, end - start, property, value);
+        _start = TextPointer.FromTextOffset(document, start, Start.LogicalDirection);
+        _end = TextPointer.FromTextOffset(document, end, End.LogicalDirection);
     }
 
     /// <summary>Applies paragraph formatting or an editor typing override at a caret.</summary>
@@ -606,9 +671,10 @@ public partial class TextRange
     {
         object? result = null;
         var found = false;
+        var selected = GetSelectedUtf16Ranges();
         foreach (var segment in Start.Document.GetSegments())
         {
-            if (!IsSelectedSegment(segment, property))
+            if (!IsSelectedSegment(segment, property, selected))
             {
                 continue;
             }
@@ -626,19 +692,34 @@ public partial class TextRange
         return found ? result : Start.Document.GetValue(property);
     }
 
-    /// <summary>Provides IsSelectedSegment.</summary>
-    /// <param name = "segment">The segment.</param>
-    /// <param name = "property">The property.</param>
-    /// <returns>The operation result.</returns>
-    private bool IsSelectedSegment(FlowDocument.DocumentSegment segment, DependencyProperty property)
-        => segment.Start + segment.Text.Length > Start.Utf16Offset
-            && segment.Start < End.Utf16Offset
-            && (!segment.IsParagraphBreak || IsParagraphProperty(property));
+    /// <summary>Gets the UTF-16 offsets of the text that the range selects: one pair for a text range, or one for each row of a table cell range.</summary>
+    /// <returns>The first offset and the offset after the text of each part.</returns>
+    private (int Start, int End)[] GetSelectedUtf16Ranges()
+    {
+        if (GetCellRange() is not { } cells)
+        {
+            return [(Start.Utf16Offset, End.Utf16Offset)];
+        }
+
+        var segments = cells.Segments;
+        var ranges = new (int Start, int End)[segments.Count];
+        for (var index = 0; index < ranges.Length; index++)
+        {
+            ranges[index] = (segments[index].Start.Utf16Offset, segments[index].End.Utf16Offset);
+        }
+
+        return ranges;
+    }
 
     /// <summary>Reads text after normalizing structural edges to insertion boundaries.</summary>
     /// <returns>The selected plain text.</returns>
     private string ReadRangeText()
     {
+        if (GetCellRange() is { } cells)
+        {
+            return ReadCellRangeText(cells);
+        }
+
         var start = Start.SymbolOffset;
         var end = End.SymbolOffset;
         if (start == end)
@@ -670,6 +751,11 @@ public partial class TextRange
         }
 
         if (TryReplaceTextBlockRange(value))
+        {
+            return;
+        }
+
+        if (TryClearCellRange(value))
         {
             return;
         }

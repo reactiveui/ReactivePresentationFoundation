@@ -80,11 +80,12 @@ public sealed class RichTextBoxTableTabTests
     {
         var box = CreateTable();
         Place(box, "d");
+        var before = new TextRange(box.Document.ContentStart, box.Document.ContentEnd).Text;
 
         EditingCommands.TabForward.Execute(null, box);
 
         await Assert.That(SelectedLetter(box)).IsEqualTo("d");
-        await Assert.That(new TextRange(box.Document.ContentStart, box.Document.ContentEnd).Text.Contains('\t', StringComparison.Ordinal)).IsFalse();
+        await Assert.That(new TextRange(box.Document.ContentStart, box.Document.ContentEnd).Text).IsEqualTo(before);
     }
 
     /// <summary>Creates an editor with a table of two rows of two cells that hold the letters a to d.</summary>
@@ -133,5 +134,5 @@ public sealed class RichTextBoxTableTabTests
     /// <summary>Gets the selected text without the paragraph breaks.</summary>
     /// <param name="box">The editor.</param>
     /// <returns>The text.</returns>
-    private static string SelectedLetter(RichTextBox box) => box.Selection.Text.TrimEnd('\r', '\n');
+    private static string SelectedLetter(RichTextBox box) => box.Selection.Text.TrimEnd('\r', '\n', '\t');
 }

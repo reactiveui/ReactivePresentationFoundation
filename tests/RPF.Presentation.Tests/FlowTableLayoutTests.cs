@@ -211,6 +211,19 @@ public sealed class FlowTableLayoutTests
         await Assert.That(third.Y).IsEqualTo(Inset + FourLines);
     }
 
+    /// <summary>A cell that spans two columns moves behind a column that a row span of the row above keeps, as WPF places it, and does not overlap that cell.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ColumnSpanMovesBehindAColumnKeptByARowSpan()
+    {
+        var table = Grid(0, [Pixels(FirstColumn), Pixels(FirstColumn), Pixels(FirstColumn), Pixels(FirstColumn)], ["ab", "cd"], ["ef"]);
+        table.RowGroups[0].Rows[0].Cells[1].RowSpan = SpanOfTwo;
+        table.RowGroups[0].Rows[1].Cells[0].ColumnSpan = SpanOfTwo;
+        var editor = Create(Document(table));
+
+        await Assert.That(editor.GetCharacterRect(SecondRow).X).IsEqualTo(Inset + FirstColumn + FirstColumn);
+    }
+
     /// <summary>A cell that spans columns is as wide as the columns and the spacing between them.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

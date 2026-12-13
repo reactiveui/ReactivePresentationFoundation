@@ -54,3 +54,26 @@ On 11 December 2026, on a 4-core Linux container, two in-process BenchmarkDotNet
 | net11.0 | 40 | WalkInsertionPositions | none | 595 to 617 µs | 663 KB |
 
 At 10 lines the range of all text is about 80 to 130 ns slower and the selection about 200 to 300 ns slower, because the range now holds two frozen pointers instead of two place records (about 130 to 170 B more per operation); the intervals of the two builds do not overlap. At 40 lines the intervals overlap and the result is inconclusive. The walk over all insertion positions is new, so there is no earlier build to compare, and it allocates about 16 KB per line: each step clones pointers in `TextPointerBase` and `IsInsideCompoundSequence` allocates a two-element array. No EventPipe allocation trace or CPU profile was collected, so these allocation sources are from reading the code, not from sampled bytes. Windows and macOS were not run, and a single machine with a short in-process run is the measurement limit.
+
+## Table cell range
+
+`TableCellRangeBenchmarks` builds a table of 50 rows of 20 cells in which every seventh row and column holds a cell that spans two rows and two columns (about 1,000 cells). The range runs from the start of a cell in row 5 to the end of a cell in row 25, eight columns to the right, so its ends are in different cells. `CreateRange` builds `new TextRange(first, last)` and reads `IsEmpty`, `CreateRangeAfterSpanChange` first changes the `ColumnSpan` of a cell elsewhere in the table and then does the same (the change makes the cells be placed on the grid again), `ReadText` reads `TextRange.Text` of a prepared range, and `ApplyFormatting` applies `FontWeight` to a prepared range. The unchanged build keeps the range flat between its two offsets; the changed build finds the rectangle of cells between the ends (`TextRangeEditTables.BuildCellRange`), so the work and the selected text differ (the range of the changed build holds 21 rows of 9 cells, the unchanged one all text between the offsets), and `ReadText` and `ApplyFormatting` are not like-for-like operations.
+
+The changed build keeps the grid of the cells on the table (`FlowTableGrid.Build`) until the document changes, the rows or cells of a table are reparented, or a span of a cell changes, creates the two segments at the ends of the range and the others only when the text, formatting or containment of the range is used, and formats all rows of a range in one pass over the document (`FlowDocument.ApplyProperty` with several ranges).
+
+On 13 December 2026, on a 4-core Linux container, in-process BenchmarkDotNet runs (5 warmup, 15 iterations) of the unchanged and changed builds in separate processes gave these means with the 99.9% error half-interval:
+
+| Runtime | Method | Before | After |
+|---|---|---:|---:|
+| net10.0 | CreateRange | 18.88 ± 0.71 µs | 88.23 ± 4.59 µs |
+| net10.0 | CreateRangeAfterSpanChange | 896.01 ± 14.05 µs | 1,769.45 ± 28.83 µs |
+| net10.0 | ReadText | 24.31 ± 0.28 µs | 16.41 ± 0.57 µs |
+| net10.0 | ApplyFormatting | 1,320.65 ± 18.69 µs | 750.88 ± 12.19 µs |
+| net11.0 | CreateRange | 18.51 ± 0.41 µs | 86.48 ± 1.64 µs |
+| net11.0 | CreateRangeAfterSpanChange | 895.23 ± 22.45 µs | 1,703.63 ± 44.13 µs |
+| net11.0 | ReadText | 26.96 ± 0.95 µs | 18.78 ± 0.38 µs |
+| net11.0 | ApplyFormatting | 1,265.99 ± 28.40 µs | 700.24 ± 9.53 µs |
+
+All intervals are far apart. Creating a range over cells in an unchanged table is about 4.6 times the unchanged build, formatting it takes about 0.55 times. When a span changed since the last range, the cells are placed on the grid again (the change itself costs about 0.9 ms in both builds, so the added cost is about 0.8 ms, which is almost all of `FlowTableGrid.Build`: enumerating the 1,000 cells and reading their spans). A first version of this change, without the cached grid, lazily created segments and the one pass formatting, measured 995 µs and 1,074 µs for `CreateRange` and 3.08 ms and 3.13 ms for `ApplyFormatting` on net11.0 and net10.0. No EventPipe CPU sample or GcVerbose allocation trace was collected for this change (no profiler is installed in this environment), so there is no allocation finding and the split of the remaining 70 µs of `CreateRange` is not measured. Windows and macOS were not run, and a single machine with a short in-process run is the measurement limit.
+
+Verified on Linux. Not verified on Windows or macOS.

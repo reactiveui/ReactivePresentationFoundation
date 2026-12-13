@@ -77,10 +77,10 @@ public sealed class TableCellRangeTests
         await Assert.That(IsTableCellRange(box.Selection)).IsFalse();
     }
 
-    /// <summary>A range that holds the whole content of one cell with its paragraph break is a table cell range of one cell, which is what Tab selects.</summary>
+    /// <summary>The content of one cell that Tab selects is no table cell range, as the selection has no paragraph break of the cell.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task TheContentOfOneWholeCellIsATableCellRange()
+    public async Task TheCellContentThatTabSelectsIsNoTableCellRange()
     {
         var box = CreateTable();
         Place(box, "a");
@@ -88,7 +88,7 @@ public sealed class TableCellRangeTests
 
         EditingCommands.TabForward.Execute(null, box);
 
-        await Assert.That(IsTableCellRange(box.Selection)).IsTrue();
+        await Assert.That(IsTableCellRange(box.Selection)).IsFalse();
     }
 
     /// <summary>A range whose end is where a cell starts does not select that cell.</summary>
@@ -197,7 +197,7 @@ public sealed class TableCellRangeTests
         Select(box, "a", "e");
 
         box.RaiseEvent(new TextCompositionEventArgs("x") { RoutedEvent = UIElement.TextInputEvent });
-        await Assert.That(new TextRange(box.Document.ContentStart, box.Document.ContentEnd).Text).IsEqualTo("x\r\nx\r\nb\r\nc\r\nd\r\ne\r\nf\r\ng\r\nh\r\ni\r\n");
+        await Assert.That(new TextRange(box.Document.ContentStart, box.Document.ContentEnd).Text).IsEqualTo("x\r\nx\tb\tc\r\nd\te\tf\r\ng\th\ti\r\n");
 
         var rows = GetTable(box).RowGroups[0].Rows;
         await Assert.That(CellText(rows[0].Cells[0])).IsEqualTo("x");

@@ -16,7 +16,7 @@ public sealed class RichTextBoxFragmentMergeTests
     private const int TableStart = 8;
 
     /// <summary>The offset after the table of the source box.</summary>
-    private const int TableEnd = 24;
+    private const int TableEnd = 22;
 
     /// <summary>The offset after the third character of the first paragraph.</summary>
     private const int InsideBefore = 3;

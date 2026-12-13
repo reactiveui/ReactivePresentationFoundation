@@ -7,54 +7,34 @@ namespace System.Windows.Documents;
 /// <content>Finds the whole cells that a range of the text of a document selects.</content>
 internal static partial class TextEditorTables
 {
-    /// <summary>Finds the cells that a range across table cells selects, as WPF does for a text range whose ends are in cells of one row group (TextRange.IsTableCellRange).</summary>
+    /// <summary>Finds the cells that a range across table cells selects, as WPF does for a text range whose ends are in cells of one table.</summary>
     /// <param name="document">The document.</param>
-    /// <param name="start">The first UTF-16 offset of the range.</param>
-    /// <param name="end">The UTF-16 offset after the range.</param>
+    /// <param name="anchor">The UTF-16 offset of the anchor end of the range.</param>
+    /// <param name="moving">The UTF-16 offset of the moving end of the range.</param>
     /// <param name="selection">Receives the rectangle of selected cells.</param>
     /// <returns>Whether the range is a table cell range.</returns>
-    internal static bool TryGetCellRange(FlowDocument document, int start, int end, out TableCellSelection? selection)
+    internal static bool TryGetCellRange(FlowDocument document, int anchor, int moving, out TableCellSelection? selection)
     {
-        selection = TryGetCellRange(GetSpans(document), start, end);
+        selection = anchor == moving
+            ? null
+            : TextRangeEditTables.BuildCellRange(ResolvePosition(document, anchor, anchor > moving), ResolvePosition(document, moving, moving > anchor), false);
         return selection is not null;
     }
 
-    /// <summary>Finds the cells that a range across table cells selects.</summary>
-    /// <param name="spans">The paragraphs of the document with the offsets of their text.</param>
-    /// <param name="start">The first UTF-16 offset of the range.</param>
-    /// <param name="end">The UTF-16 offset after the range.</param>
-    /// <returns>The selected cells, or null when the range is not a table cell range.</returns>
-    internal static TableCellSelection? TryGetCellRange(List<ParagraphSpan> spans, int start, int end)
-    {
-        if (end <= start || spans.Count == 0)
-        {
-            return null;
-        }
-
-        var first = IndexOfSpan(spans, start);
-        var last = IndexOfSpan(spans, end);
-        if (last > first && spans[last].Start == end)
-        {
-            // The end of the range is where a paragraph starts, so the range does not include that paragraph.
-            last--;
-        }
-
-        return FromChains(spans, GetCellChain(spans[first].Paragraph), GetCellChain(spans[last].Paragraph), start, end);
-    }
-
     /// <summary>Finds the cells that a selection selects, or the cell that holds the caret or the selection.</summary>
+    /// <param name="document">The document.</param>
     /// <param name="spans">The paragraphs of the document with the offsets of their text.</param>
     /// <param name="start">The first UTF-16 offset of the selection.</param>
     /// <param name="end">The UTF-16 offset after the selection.</param>
     /// <returns>The cells of a table cell range, the cell that holds both ends, or null when the selection is in no cell.</returns>
-    internal static TableCellSelection? Resolve(List<ParagraphSpan> spans, int start, int end)
+    internal static TableCellSelection? Resolve(FlowDocument document, List<ParagraphSpan> spans, int start, int end)
     {
         if (spans.Count == 0)
         {
             return null;
         }
 
-        if (TryGetCellRange(spans, start, end) is { } range)
+        if (TryGetCellRange(document, start, end, out var range))
         {
             return range;
         }
@@ -214,38 +194,6 @@ internal static partial class TextEditorTables
         return nearest ?? (grid.Cells.Count == 0 ? null : grid.Cells[0].Element);
     }
 
-    /// <summary>Finds the cells that a range selects from the cells around the paragraphs at its two ends.</summary>
-    /// <param name="spans">The paragraphs with the offsets of their text.</param>
-    /// <param name="anchorChain">The cells around the paragraph at the start, from the outermost.</param>
-    /// <param name="movingChain">The cells around the paragraph at the end, from the outermost.</param>
-    /// <param name="start">The first UTF-16 offset of the range.</param>
-    /// <param name="end">The UTF-16 offset after the range.</param>
-    /// <returns>The selected cells, or null when the range is not a table cell range.</returns>
-    private static TableCellSelection? FromChains(List<ParagraphSpan> spans, List<TableCell> anchorChain, List<TableCell> movingChain, int start, int end)
-    {
-        var common = CountCommon(anchorChain, movingChain);
-        if (common < anchorChain.Count && common < movingChain.Count)
-        {
-            return CreateRange(anchorChain[common], movingChain[common]);
-        }
-
-        return common == anchorChain.Count && common == movingChain.Count && common > 0 && CoversCell(spans, anchorChain[common - 1], start, end)
-            ? CreateRange(anchorChain[common - 1], anchorChain[common - 1])
-            : null;
-    }
-
-    /// <summary>Builds the rectangle of cells between two cells.</summary>
-    /// <param name="anchor">The cell at the start of the range.</param>
-    /// <param name="moving">The cell at the end of the range.</param>
-    /// <returns>The cells, or null when the two cells are not in the same row group.</returns>
-    private static TableCellSelection? CreateRange(TableCell anchor, TableCell moving)
-    {
-        var group = GetRowGroup(anchor);
-        return group is not null && ReferenceEquals(group, GetRowGroup(moving)) && GetTable(anchor) is { } table
-            ? CreateSelection(table, anchor, moving, true)
-            : null;
-    }
-
     /// <summary>Builds the rectangle of cells that two cells of a table span.</summary>
     /// <param name="table">The table.</param>
     /// <param name="anchor">The first cell.</param>
@@ -268,37 +216,6 @@ internal static partial class TextEditorTables
         return new(table, grid, bounds, isRange);
     }
 
-    /// <summary>Counts the cells that two chains of cells have in common from the outside.</summary>
-    /// <param name="first">The first chain.</param>
-    /// <param name="second">The second chain.</param>
-    /// <returns>The number of leading cells that are the same.</returns>
-    private static int CountCommon(List<TableCell> first, List<TableCell> second)
-    {
-        var count = 0;
-        while (count < first.Count && count < second.Count && ReferenceEquals(first[count], second[count]))
-        {
-            count++;
-        }
-
-        return count;
-    }
-
-    /// <summary>Checks whether a range holds the whole content of a cell with its closing paragraph break.</summary>
-    /// <param name="spans">The paragraphs with the offsets of their text.</param>
-    /// <param name="cell">The cell.</param>
-    /// <param name="start">The first UTF-16 offset of the range.</param>
-    /// <param name="end">The UTF-16 offset after the range.</param>
-    /// <returns>Whether the range covers the cell.</returns>
-    private static bool CoversCell(List<ParagraphSpan> spans, TableCell cell, int start, int end)
-    {
-        if (!TryGetContentRange(spans, cell, out var cellStart, out var length))
-        {
-            return false;
-        }
-
-        return start <= cellStart && end >= Math.Min(cellStart + length, spans[^1].End);
-    }
-
     /// <summary>Checks whether a paragraph is in a cell of one of the rows.</summary>
     /// <param name="paragraph">The paragraph.</param>
     /// <param name="rows">The rows.</param>
@@ -315,6 +232,15 @@ internal static partial class TextEditorTables
 
         return false;
     }
+
+    /// <summary>Finds the position of an offset of the editor text; at the end of a range it does not enter the next paragraph or cell, which starts at the offset after a paragraph break.</summary>
+    /// <param name="document">The document.</param>
+    /// <param name="offset">The UTF-16 offset.</param>
+    /// <param name="isEnd">Whether the offset is at the end of the range.</param>
+    /// <returns>The position.</returns>
+    private static TextPointer ResolvePosition(FlowDocument document, int offset, bool isEnd) => isEnd
+        ? TextPointer.FromTextOffset(document, offset, LogicalDirection.Backward).GetInsertionPosition(LogicalDirection.Backward)
+        : TextPointer.FromTextOffset(document, offset);
 
     /// <summary>A place in the text of a paragraph.</summary>
     /// <param name="Paragraph">The paragraph.</param>

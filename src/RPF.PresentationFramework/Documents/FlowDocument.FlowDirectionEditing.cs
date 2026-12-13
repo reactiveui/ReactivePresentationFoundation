@@ -28,4 +28,15 @@ public partial class FlowDocument
             EndChange();
         }
     }
+
+    /// <summary>Sets the flow direction of the paragraphs that several ranges cover.</summary>
+    /// <param name = "ranges">The first offset and the offset after the end of each range.</param>
+    /// <param name = "value">The new flow direction.</param>
+    internal void ApplyParagraphFlowDirections(ReadOnlySpan<(int Start, int End)> ranges, FlowDirection value)
+    {
+        for (var index = 0; index < ranges.Length; index++)
+        {
+            ApplyParagraphFlowDirection(ranges[index].Start, ranges[index].End - ranges[index].Start, value);
+        }
+    }
 }
