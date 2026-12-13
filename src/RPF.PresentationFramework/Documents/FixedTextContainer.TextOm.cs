@@ -40,6 +40,11 @@ internal sealed partial class FixedTextContainer
     {
         get
         {
+            if (source is FixedDocumentSequence sequence)
+            {
+                return ((ITextContainer)sequence.TextContainer).Start;
+            }
+
             SyncVirtualPages();
             return _start!;
         }
@@ -50,6 +55,11 @@ internal sealed partial class FixedTextContainer
     {
         get
         {
+            if (source is FixedDocumentSequence sequence)
+            {
+                return ((ITextContainer)sequence.TextContainer).End;
+            }
+
             SyncVirtualPages();
             return _end!;
         }
@@ -71,11 +81,24 @@ internal sealed partial class FixedTextContainer
         }
     }
 
-    /// <summary>Gets or sets the view of the container; the container makes a view over all its pages when none was set.</summary>
+    /// <summary>
+    /// Gets or sets the view of the container; the container makes a view over all its pages when none was set. The container of a sequence has the view of the
+    /// container of the sequence.
+    /// </summary>
     ITextView? ITextContainer.TextView
     {
-        get => _textView ??= new FixedTextContainerView(this);
-        set => _textView = value;
+        get => source is FixedDocumentSequence sequence ? ((ITextContainer)sequence.TextContainer).TextView : _textView ??= new FixedTextContainerView(this);
+        set
+        {
+            if (source is FixedDocumentSequence sequence)
+            {
+                ((ITextContainer)sequence.TextContainer).TextView = value;
+            }
+            else
+            {
+                _textView = value;
+            }
+        }
     }
 
     /// <summary>Gets the view of the container.</summary>
@@ -134,6 +157,11 @@ internal sealed partial class FixedTextContainer
     internal FixedTextPointer VerifyPosition(ITextPointer position)
     {
         ArgumentNullException.ThrowIfNull(position);
+        if (source is FixedDocumentSequence)
+        {
+            throw new InvalidOperationException("The positions of a sequence belong to the container of the sequence.");
+        }
+
         if (!ReferenceEquals(position.TextContainer, this))
         {
             throw new ArgumentException("'position' is not in the TextContainer associated with this object.", nameof(position));
@@ -145,41 +173,8 @@ internal sealed partial class FixedTextContainer
     /// <summary>Gets the index of the page that holds a position.</summary>
     /// <param name="textPointer">The position.</param>
     /// <returns>The page index; <see cref="int.MaxValue"/> for a position that is not a fixed text pointer.</returns>
-    internal int GetPageNumber(ITextPointer textPointer)
-    {
-        if (textPointer is not FixedTextPointer pointer)
-        {
-            return int.MaxValue;
-        }
-
-        if (pointer.CompareTo(((ITextContainer)this).Start) == 0)
-        {
-            return 0;
-        }
-
-        if (pointer.CompareTo(((ITextContainer)this).End) == 0)
-        {
-            return PageCount - 1;
-        }
-
-        pointer.FlowPosition.GetFlowNode(pointer.LogicalDirection, out var flowNode, out _);
-        if (flowNode.Type == FlowNodeType.Boundary)
-        {
-            return flowNode.Fp > 0 ? PageCount - 1 : 0;
-        }
-
-        if (flowNode.Type is FlowNodeType.Virtual or FlowNodeType.Noop)
-        {
-            return flowNode.Value;
-        }
-
-        if (flowNode.FixedElement is { } element)
-        {
-            return element.PageIndex;
-        }
-
-        return FixedTextBuilder.GetFixedPosition(pointer.FlowPosition, pointer.LogicalDirection, out var fixedPosition) ? fixedPosition.Page : int.MaxValue;
-    }
+    internal int GetPageNumber(ITextPointer textPointer) =>
+        source is FixedDocumentSequence sequence ? GetSequencePageNumber(sequence, textPointer) : GetDocumentPageNumber(textPointer);
 
     /// <summary>Reads a page whose flow node is virtual, so that its nodes replace the virtual node.</summary>
     /// <param name="pageIndex">The page index.</param>
@@ -261,6 +256,45 @@ internal sealed partial class FixedTextContainer
         }
     }
 
+    /// <summary>Gets the index of the page of a document that holds a position.</summary>
+    /// <param name="textPointer">The position.</param>
+    /// <returns>The page index; <see cref="int.MaxValue"/> for a position that is not a fixed text pointer.</returns>
+    private int GetDocumentPageNumber(ITextPointer textPointer)
+    {
+        if (textPointer is not FixedTextPointer pointer)
+        {
+            return int.MaxValue;
+        }
+
+        if (pointer.CompareTo(((ITextContainer)this).Start) == 0)
+        {
+            return 0;
+        }
+
+        if (pointer.CompareTo(((ITextContainer)this).End) == 0)
+        {
+            return PageCount - 1;
+        }
+
+        pointer.FlowPosition.GetFlowNode(pointer.LogicalDirection, out var flowNode, out _);
+        if (flowNode.Type == FlowNodeType.Boundary)
+        {
+            return flowNode.Fp > 0 ? PageCount - 1 : 0;
+        }
+
+        if (flowNode.Type is FlowNodeType.Virtual or FlowNodeType.Noop)
+        {
+            return flowNode.Value;
+        }
+
+        if (flowNode.FixedElement is { } element)
+        {
+            return element.PageIndex;
+        }
+
+        return FixedTextBuilder.GetFixedPosition(pointer.FlowPosition, pointer.LogicalDirection, out var fixedPosition) ? fixedPosition.Page : int.MaxValue;
+    }
+
     /// <summary>Adds a virtual page to the flow order for each page that the document has and the flow order does not.</summary>
     private void SyncVirtualPages()
     {
@@ -276,6 +310,11 @@ internal sealed partial class FixedTextContainer
     /// <returns>The builder of the flow order.</returns>
     private FixedTextBuilder CreateBuilder()
     {
+        if (source is FixedDocumentSequence)
+        {
+            throw new InvalidOperationException("The text of a sequence is read from the containers of its documents and has no flow order of its own.");
+        }
+
         var builder = new FixedTextBuilder(this);
         _builder = builder;
         _start = new(false, LogicalDirection.Backward, new(this, builder.FixedFlowMap.FlowStartEdge, 1));

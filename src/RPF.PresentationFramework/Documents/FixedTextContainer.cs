@@ -9,6 +9,8 @@ namespace System.Windows.Documents;
 /// <summary>
 /// Gives access to the text of the pages of a fixed document or document sequence: the <see cref="Glyphs"/> elements of each page in reading order,
 /// the selection, and the highlights that show it. The reading order is inferred from the layout of the page as WPF does.
+/// For a document sequence the container reads each page from the container of the document that holds it, numbers the pages across the documents, and gives
+/// and takes the positions of the <see cref="DocumentSequenceTextContainer"/> of the sequence.
 /// </summary>
 /// <param name="source">The fixed document or fixed document sequence.</param>
 internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source) : ITextContainer
@@ -153,8 +155,8 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
     /// <param name="includesFlowEnd">Whether the selection reaches the end of the flow of the document, which then holds the leftover hyperlinks of the pages.</param>
     internal void Select(ITextPointer anchor, ITextPointer active, bool includesFlowEnd)
     {
-        _ = VerifyPosition(anchor);
-        _ = VerifyPosition(active);
+        VerifyOwned(anchor);
+        VerifyOwned(active);
         SelectionAnchor = anchor.GetFrozenPointer(anchor.LogicalDirection);
         SelectionActive = active.GetFrozenPointer(active.LogicalDirection);
         SetSelection(new FixedTextRange(anchor, active) { IncludesFlowEnd = includesFlowEnd });
@@ -163,6 +165,14 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
     /// <summary>Forgets the text that was read, so it is read again when needed.</summary>
     internal void Invalidate()
     {
+        if (source is FixedDocumentSequence)
+        {
+            foreach (var document in GetDocuments())
+            {
+                document.FixedContainer.Invalidate();
+            }
+        }
+
         _pages.Clear();
         _builder = null;
         _start = null;
@@ -336,6 +346,11 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
     /// <returns>The text of the page, or null when the page cannot be read.</returns>
     private PageText? GetPageText(int page)
     {
+        if (source is FixedDocumentSequence)
+        {
+            return GetSequencePageText(page);
+        }
+
         if (Locate(page) is not var (document, local))
         {
             return null;

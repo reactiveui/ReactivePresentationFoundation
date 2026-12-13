@@ -13,12 +13,12 @@ internal sealed partial class FixedTextContainer
     /// <summary>Gets the place that a position starts: the character after it, or when there is none the character before it, or the nearest text in either direction.</summary>
     /// <param name="pointer">The position, which belongs to this container.</param>
     /// <returns>The place; the first place of the document when the document has no text.</returns>
-    internal FixedTextPosition GetStartPlace(ITextPointer pointer) => ResolvePlace(VerifyPosition(pointer), LogicalDirection.Forward);
+    internal FixedTextPosition GetStartPlace(ITextPointer pointer) => ResolvePlace(pointer, LogicalDirection.Forward);
 
     /// <summary>Gets the place that a position ends: the character before it, or when there is none the character after it, or the nearest text in either direction.</summary>
     /// <param name="pointer">The position, which belongs to this container.</param>
     /// <returns>The place; the first place of the document when the document has no text.</returns>
-    internal FixedTextPosition GetEndPlace(ITextPointer pointer) => ResolvePlace(VerifyPosition(pointer), LogicalDirection.Backward);
+    internal FixedTextPosition GetEndPlace(ITextPointer pointer) => ResolvePlace(pointer, LogicalDirection.Backward);
 
     /// <summary>
     /// Gets the place that a position stands at as a caret: the character that its direction clings to, which tells the end of one line from the start of the next
@@ -26,7 +26,7 @@ internal sealed partial class FixedTextContainer
     /// </summary>
     /// <param name="pointer">The position, which belongs to this container.</param>
     /// <returns>The place; the first place of the document when the document has no text.</returns>
-    internal FixedTextPosition GetPlace(ITextPointer pointer) => ResolvePlace(VerifyPosition(pointer), pointer.LogicalDirection);
+    internal FixedTextPosition GetPlace(ITextPointer pointer) => ResolvePlace(pointer, pointer.LogicalDirection);
 
     /// <summary>Gets the places that a range covers.</summary>
     /// <param name="range">The range.</param>
@@ -50,12 +50,13 @@ internal sealed partial class FixedTextContainer
     /// <returns>The position; the start of the container when the place does not exist, as in a document without text.</returns>
     internal ITextPointer CreateFrozenPointer(FixedTextPosition place, LogicalDirection gravity)
     {
-        if (CreatePointer(place, gravity) is not { } pointer)
+        ITextPointer? pointer = source is FixedDocumentSequence sequence ? CreateSequencePointer(sequence, place, gravity) : CreatePointer(place, gravity);
+        if (pointer is null)
         {
             return ((ITextContainer)this).Start.GetFrozenPointer(gravity);
         }
 
-        ((ITextPointer)pointer).Freeze();
+        pointer.Freeze();
         return pointer;
     }
 
@@ -129,18 +130,17 @@ internal sealed partial class FixedTextContainer
     /// <returns>The page index.</returns>
     internal int GetPageOf(ITextPointer pointer, bool atEnd) => (atEnd ? GetEndPlace(pointer) : GetStartPlace(pointer)).Page;
 
-    /// <summary>Finds the place of a position.</summary>
+    /// <summary>Finds the place of a position of a document.</summary>
     /// <param name="pointer">The position.</param>
     /// <param name="preferred">The direction of the character that is looked at first.</param>
-    /// <returns>The place.</returns>
-    private static FixedTextPosition ResolvePlace(FixedTextPointer pointer, LogicalDirection preferred)
+    /// <returns>The place; null when the document has no text.</returns>
+    private static FixedTextPosition? TryResolvePlace(FixedTextPointer pointer, LogicalDirection preferred)
     {
         var other = preferred == LogicalDirection.Forward ? LogicalDirection.Backward : LogicalDirection.Forward;
         return GetPlaceOfFlow(pointer.FlowPosition, preferred)
             ?? GetPlaceOfFlow(pointer.FlowPosition, other)
             ?? ScanForPlace(pointer.FlowPosition, preferred)
-            ?? ScanForPlace(pointer.FlowPosition, other)
-            ?? default;
+            ?? ScanForPlace(pointer.FlowPosition, other);
     }
 
     /// <summary>Scans over the symbols in a direction to the first one that is next to text or an image.</summary>
@@ -176,4 +176,13 @@ internal sealed partial class FixedTextContainer
         var place = places[FindPlace(places, offset, direction)];
         return new(place.FixedNode.Page, place.RunIndex, offset - place.OffsetInFlowNode);
     }
+
+    /// <summary>Finds the place of a position.</summary>
+    /// <param name="pointer">The position.</param>
+    /// <param name="preferred">The direction of the character that is looked at first.</param>
+    /// <returns>The place.</returns>
+    private FixedTextPosition ResolvePlace(ITextPointer pointer, LogicalDirection preferred) =>
+        source is FixedDocumentSequence sequence
+            ? ResolveSequencePlace(sequence, sequence.TextContainer.VerifyPosition(pointer), preferred)
+            : TryResolvePlace(VerifyPosition(pointer), preferred) ?? default;
 }
