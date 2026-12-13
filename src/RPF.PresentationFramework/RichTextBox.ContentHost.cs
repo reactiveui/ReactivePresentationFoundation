@@ -361,6 +361,7 @@ public partial class RichTextBox
             DrawSpellingErrors(drawingContext, layout);
             DrawCaret(drawingContext, layout);
             DrawDropCaret(drawingContext);
+            DrawColumnResize(drawingContext);
         }
         finally
         {

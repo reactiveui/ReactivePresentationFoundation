@@ -123,7 +123,8 @@ public partial class RichTextBox
             }
 
             var insets = new FlowTableInsets(spacing, margin.Left + margin.Right, border.Left + padding.Left, border.Right + padding.Right);
-            var widths = FlowTableColumns.Calculate(user, double.IsFinite(width) ? width : GetUnboundedWidth(), in insets, out var offsets, out var tableWidth);
+            var available = double.IsFinite(width) ? width : GetUnboundedWidth();
+            var widths = FlowTableColumns.Calculate(user, available, in insets, out var offsets, out var tableWidth);
             var rightToLeft = IsRightToLeft(table);
             var tableLeft = rightToLeft && double.IsFinite(width) ? x + width - margin.Right - tableWidth : x + margin.Left;
             var geometry = new TableGeometry(tableLeft, y, tableWidth, spacing, rightToLeft, widths, offsets);
@@ -132,6 +133,7 @@ public partial class RichTextBox
             LayoutRows(state);
             y += geometry.Height + state.TopInset + padding.Bottom + border.Bottom;
             box.Bounds = new(geometry.Left, geometry.Top, tableWidth, y - geometry.Top);
+            box.Columns = new(widths, Math.Max(0, available - insets.Margins - insets.Leading - insets.Trailing), spacing, rightToLeft);
             box.TextStart = textStart;
             box.TextEnd = NextOffset();
             pending = margin.Bottom;

@@ -75,13 +75,19 @@ public partial class FlowDocument
     }
 
     /// <summary>Replaces the blocks of a range by the two halves and the blocks of the fragment.</summary>
-    /// <param name="placement">The halves and the place of the range.</param>
+    /// <param name="merge">The halves and the place of the range.</param>
     /// <param name="fragment">The content to insert.</param>
     /// <param name="open">Whether the last paragraph of the fragment goes on in the text that follows the range.</param>
-    private static void ApplyMerge(in MergePlacement placement, FlowDocument fragment, bool open)
+    private static void ApplyMerge(in MergePlacement merge, FlowDocument fragment, bool open)
     {
         var source = fragment.Blocks;
-        var mergeFirst = MergeFirst(in placement, source);
+        var mergeFirst = MergeFirst(in merge, source);
+        var placement = merge with { JoinsTail = mergeFirst && source.Count == 1 && open };
+        if (placement.JoinsTail)
+        {
+            CopyInlinesTo(placement.Head, placement.Tail);
+        }
+
         var mergeLast = MergeLast(in placement, source, open);
         var blocks = placement.Target.Blocks;
         var keepHead = placement.KeepsHead(mergeFirst);
@@ -224,7 +230,7 @@ public partial class FlowDocument
     /// <returns>The inserted length, or minus one when the document or the range cannot be merged and the caller flattens the content as before.</returns>
     private int TryMergeFragment(int start, int length, FlowDocument fragment, int insertedLength)
     {
-        if (fragment.Blocks.Count == 0 || !HasListContent(fragment) || FindMergeTarget(start, start + length) is not { } target)
+        if (fragment.Blocks.Count == 0 || (!HasListContent(fragment) && !HasBlockStructure) || FindMergeTarget(start, start + length) is not { } target)
         {
             return -1;
         }
@@ -282,13 +288,14 @@ public partial class FlowDocument
     /// <param name="Target">The paragraphs and blocks of the range.</param>
     /// <param name="Head">The paragraph before the range.</param>
     /// <param name="Tail">The paragraph after the range.</param>
-    private readonly record struct MergePlacement(MergeTarget Target, Paragraph Head, Paragraph Tail)
+    /// <param name="JoinsTail">Whether the fragment is one paragraph that goes on in the text after the range, so the second half is joined to the first half and not kept.</param>
+    private readonly record struct MergePlacement(MergeTarget Target, Paragraph Head, Paragraph Tail, bool JoinsTail = false)
     {
         /// <summary>Gets a value indicating whether the first paragraph stays as it is, because the range starts at its end.</summary>
         internal bool ReuseHead => ReferenceEquals(Head, Target.First.Paragraph);
 
         /// <summary>Gets a value indicating whether the last paragraph stays as it is, because the range ends at its start.</summary>
-        internal bool ReuseTail => ReferenceEquals(Tail, Target.Last.Paragraph);
+        internal bool ReuseTail => !JoinsTail && ReferenceEquals(Tail, Target.Last.Paragraph);
 
         /// <summary>Checks whether the first half stays in the document: it is the first paragraph itself, it has text of the fragment or text of its own.</summary>
         /// <param name="mergedFirst">Whether the first paragraph of the fragment was joined to the first half.</param>
@@ -298,7 +305,7 @@ public partial class FlowDocument
         /// <summary>Checks whether the second half stays in the document: it is the last paragraph itself, it has text, or it ends the blocks, where an empty paragraph keeps the caret.</summary>
         /// <param name="mergedLast">Whether the last paragraph of the fragment was joined to the second half.</param>
         /// <returns>Whether the second half is kept.</returns>
-        internal bool KeepsTail(bool mergedLast) => ReuseTail || mergedLast || Tail.Inlines.FirstInline is not null || Target.LastIndex == Target.Blocks.Count - 1;
+        internal bool KeepsTail(bool mergedLast) => !JoinsTail && (ReuseTail || mergedLast || Tail.Inlines.FirstInline is not null || Target.LastIndex == Target.Blocks.Count - 1);
     }
 
     /// <summary>The paragraphs that hold the two ends of a range and the blocks that hold the paragraphs.</summary>

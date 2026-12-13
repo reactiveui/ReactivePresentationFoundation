@@ -44,6 +44,12 @@ public partial class RichTextBox
     protected override void OnPointerMoved(Point position)
     {
         base.OnPointerMoved(position);
+        if (_columnResize is { } resize)
+        {
+            ContinueColumnResize(resize, position);
+            return;
+        }
+
         if (_pressedInlineChild is { } child)
         {
             var local = ToTextSpace(position);
@@ -56,6 +62,10 @@ public partial class RichTextBox
         else if (_selectingWithPointer)
         {
             ExtendPointerSelection(HitTestOffset(position));
+        }
+        else
+        {
+            UpdateTableBorderHover(position);
         }
     }
 
@@ -82,6 +92,11 @@ public partial class RichTextBox
             return;
         }
 
+        if (TryBeginColumnResize(position))
+        {
+            return;
+        }
+
         if (!SelectionEnabled)
         {
             return;
@@ -103,6 +118,12 @@ public partial class RichTextBox
     protected override void OnPointerReleased(Point position)
     {
         base.OnPointerReleased(position);
+        if (_columnResize is { } resize)
+        {
+            CompleteColumnResize(resize, position);
+            return;
+        }
+
         if (_pressedInlineChild is { } child)
         {
             var local = ToTextSpace(position);
@@ -121,6 +142,13 @@ public partial class RichTextBox
                 ExtendPointerSelection(HitTestOffset(position));
             }
         }
+    }
+
+    /// <inheritdoc/>
+    protected override void OnPointerCanceled()
+    {
+        base.OnPointerCanceled();
+        CancelColumnResize();
     }
 
     /// <summary>Finds a document cluster directly under the pointer.</summary>

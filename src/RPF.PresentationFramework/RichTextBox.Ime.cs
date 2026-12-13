@@ -177,6 +177,7 @@ public partial class RichTextBox : IImeCompositionEditor, IImeSurroundingTextEdi
     /// <param name="e">The focus change.</param>
     protected override void OnLostKeyboardFocus(KeyboardFocusChangedEventArgs e)
     {
+        CancelColumnResize();
         var host = _imeHost;
         var generation = _imeGeneration;
         _imeHost = null;

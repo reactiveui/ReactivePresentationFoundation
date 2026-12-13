@@ -64,6 +64,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
         AcceptsReturnProperty.OverrideMetadata(typeof(RichTextBox), new FrameworkPropertyMetadata(true));
         DefaultStyleKeyProperty.OverrideMetadata(typeof(RichTextBox), new FrameworkPropertyMetadata(typeof(RichTextBox)));
         RegisterFormattingCommands();
+        RegisterColumnResizeCursor(typeof(RichTextBox));
     }
 
     /// <summary>Initializes a new instance of the <see cref="RichTextBox"/> class.</summary>

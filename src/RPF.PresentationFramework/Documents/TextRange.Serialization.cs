@@ -37,8 +37,10 @@ public partial class TextRange
     internal void ReplaceFragment(FlowDocument fragment)
     {
         var start = Start.Utf16Offset;
+        var end = End.Utf16Offset;
         var document = Start.Document;
-        var inserted = document.ReplaceDocument(start, End.Utf16Offset - start, fragment);
+        document.NormalizeAnchoredRange(ref start, ref end);
+        var inserted = document.ReplaceDocument(start, end - start, fragment);
         _start = TextPointer.FromTextOffset(document, start);
         _end = TextPointer.FromTextOffset(document, start + inserted);
         Changed?.Invoke(this, EventArgs.Empty);

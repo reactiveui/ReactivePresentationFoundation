@@ -515,23 +515,9 @@ public partial class FlowDocument : TextElement
             return merged;
         }
 
-        var fragments = new List<DocumentFragment>();
-        var destinationSegments = GetSegments();
-        AddFragments(destinationSegments, 0, start, fragments, retainEmbedded: true);
-        AddFragments(fragment.GetSegments(), 0, insertedLength, fragments, retainEmbedded: true);
-        AddFragments(destinationSegments, start + length, PlainText.Length, fragments, retainEmbedded: true);
-        BeginChange();
-        try
-        {
-            Blocks.Clear();
-            Rebuild(fragments);
-        }
-        finally
-        {
-            EndChange();
-        }
-
-        return insertedLength;
+        return length > 0 && HasBlockStructure && EndsHaveDifferentParents(start, start + length)
+            ? ReplaceAcrossParents(start, length, fragment, insertedLength)
+            : ReplaceFlat(start, length, fragment, insertedLength);
     }
 
     /// <summary>Provides BeginChange.</summary>

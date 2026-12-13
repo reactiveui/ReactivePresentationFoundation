@@ -7125,6 +7125,7 @@ namespace System.Windows.Controls
         protected override void OnGotKeyboardFocus(System.Windows.Input.KeyboardFocusChangedEventArgs e) { }
         protected override void OnLostKeyboardFocus(System.Windows.Input.KeyboardFocusChangedEventArgs e) { }
         protected override void OnMouseWheel(System.Windows.Input.MouseWheelEventArgs e) { }
+        protected override void OnPointerCanceled() { }
         protected override void OnPointerMoved(System.Windows.Point position) { }
         protected override void OnPointerPressed(System.Windows.Point position) { }
         protected override void OnPointerReleased(System.Windows.Point position) { }
