@@ -217,9 +217,11 @@ namespace RPF.Tools
             }
             else
             {
-                await Run("rustup", cache, ["toolchain", "install", Toolchain, "--profile", "minimal"]);
-                await Run("rustup", cache, ["target", "add", "--toolchain", Toolchain, rustTarget]);
-                arguments.Add($"+{Toolchain}");
+                // The host must match the MSVC target on Windows; a GNU default host would compile build scripts with MinGW.
+                var toolchain = OperatingSystem.IsWindows() ? $"{Toolchain}-{rustTarget}" : Toolchain;
+                await Run("rustup", cache, ["toolchain", "install", toolchain, "--profile", "minimal"]);
+                await Run("rustup", cache, ["target", "add", "--toolchain", toolchain, rustTarget]);
+                arguments.Add($"+{toolchain}");
             }
 
             arguments.AddRange(

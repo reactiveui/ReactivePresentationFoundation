@@ -177,8 +177,12 @@ public sealed class ServoPointerModifierEngineTests
             session.Keyboard(true, "Control", "ControlLeft", ServoKeyModifiers.Control, 1, false, false);
             session.Wheel(PointerCoordinate, PointerCoordinate, 0, SecondWheelDelta, ServoWheelDeltaMode.Line, ServoKeyModifiers.None);
             WaitFor(session, "seen.filter(e=>e.type==='wheel').length===2");
+
+            // Release Control so the engine's shared keyboard state cannot leak into legacy-input tests.
+            session.Keyboard(false, "Control", "ControlLeft", ServoKeyModifiers.None, 1, false, false);
+            WaitFor(session, "seen.some(e=>e.type==='keyup')");
         }));
-        await CheckEvents(json, [WheelEvent, "keydown", WheelEvent], [1, ControlMask, 0]);
+        await CheckEvents(json, [WheelEvent, "keydown", WheelEvent, "keyup"], [1, ControlMask, 0, 0]);
         using var document = System.Text.Json.JsonDocument.Parse(json);
         await Assert.That(document.RootElement[0].GetProperty("delta").GetDouble()).IsEqualTo(FirstWheelDelta);
         await Assert.That(document.RootElement[2].GetProperty("delta").GetDouble()).IsEqualTo(SecondWheelDelta);

@@ -65,6 +65,15 @@ The `ServoShowcaseAudioEngineTests.RealToneContextStartsAndStops` test can keep 
 
 In a Fedora 45 run with the v0.8.0 engine, the genuine-engine suite exposed a lost initial pointer move when hit testing raced scene publication at device scale 2. The focused scaled-input cases passed in isolation, but the full-suite failure remains unresolved. Do not treat a successful engine build or the isolated test as proof of complete input behavior.
 
+### Servo v0.9.0 verification
+
+On 13 December 2026 the v0.9.0 source build was verified with the genuine-engine suite (`tests/RPF.Browser.Servo.Engine.Tests`, net11.0), which passed 232 cases with 4 live-page cases skipped on both hosts:
+
+- **Fedora 45 (WSL2, KWin session):** build with `--features servo/webgl,servo/media-gstreamer`; the aliased-engine-path case needs `RPF_SERVO_ENGINE_ALIAS_PATH` to name a hard link of the engine library.
+- **Windows 11 x64:** MSVC build with Visual Studio's C++ workload and Windows SDK 10.0.26100, LLVM (`LIBCLANG_PATH`), pkgconf and the GStreamer 1.28.9 MSVC runtime and developer files (`GSTREAMER_1_0_ROOT_MSVC_X86_64`, `PKG_CONFIG_PATH`). The helper pins the Rust host to the MSVC triple; a GNU host compiles build scripts with MinGW and fails. The engine directory and GStreamer's `bin` must be on `PATH` when the engine loads, otherwise ANGLE's `libEGL` is not found and WebView creation fails. The five live-page cases (`RPF_SERVO_LIVE_PAGE_TESTS=1`) also passed on Windows.
+
+Servo v0.9.0 requests `/favicon.ico` after each document, so loopback fixtures must answer it without counting it as a navigation request. Legacy pointer events carry the engine's shared keyboard modifier state; tests that press a modifier release it before finishing. macOS is not verified.
+
 Create and destroy a real embedded WebView, load a local HTML fixture, render inside an RPF window, resize, send keyboard and pointer input, observe title/load/navigation changes, cancel a navigation and asynchronously evaluate a scalar function. Run this on Windows and Linux before expanding the control. macOS requires a host; Android requires a device or emulator; iOS requires a separately verified engine/host route. A fake engine, external browser launch or standalone screenshot is not embedded-control verification.
 
 Before packaging, inspect the resulting native closure and size, include applicable [MPL 2.0](https://github.com/servo/servo/blob/main/LICENSE) and dependency notices, test disposal and callback races, and measure frame submission and allocations. No Servo implementation files have been imported into RPF as part of this investigation.

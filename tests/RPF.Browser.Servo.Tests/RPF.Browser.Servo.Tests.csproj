@@ -9,7 +9,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../tools/ServoBuildInputs.cs" Link="ServoBuildInputs.cs" />
-    <Compile Include="../../tools/ServoFramebufferExtension.cs" Link="ServoFramebufferExtension.cs" />
+    <Compile Include="../../tools/ServoWebGlPatch.cs" Link="ServoWebGlPatch.cs" />
     <Compile Include="../../tools/ServoDistribution.cs" Link="ServoDistribution.cs" />
     <ProjectReference Include="../../src/RPF.Browser.Servo/RPF.Browser.Servo.csproj" />
     <ProjectReference Include="../../src/RPF.Wpf.Skia/RPF.Wpf.Skia.csproj" />
