@@ -32,10 +32,10 @@ namespace RPF.Tools
     internal static class BuildServoEngine
     {
         /// <summary>The audited upstream source revision.</summary>
-        private const string Revision = "4e136d8ef31b7c4748fbfac606ca463f3efd7537";
+        private const string Revision = "d3c09dcb1e33f1106af961a2bb2e9db953b1edf8";
 
         /// <summary>The corresponding upstream release.</summary>
-        private const string Release = "v0.8.0";
+        private const string Release = "v0.9.0";
 
         /// <summary>The explicitly selected Rust toolchain.</summary>
         private const string Toolchain = "1.99.1";
