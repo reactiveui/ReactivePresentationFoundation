@@ -115,3 +115,17 @@ At the requested pause on 13 October 2026, the optional managed adapter and both
 EvaluateJavaScriptAsync is experimental and requires owner-thread pumping for delivery. Cancellation abandons delivery and does not promise to stop script execution. Accepted navigation invalidates pending requests; disposal faults them. Composite/DOM reference results currently fail explicitly. WPF-compatible synchronous InvokeScript and its argument conversions are still required.
 
 Six new real scripting fixtures, one engine-alias regression and four ABI/value unit fixtures compile but have not been executed. The earlier 12-pass real-engine gate predates these changes. The alias regression requires RPF_SERVO_ENGINE_ALIAS_PATH, a different hardlink to the engine identified by RPF_SERVO_ENGINE_PATH. See [the paused checkpoint](work-checkpoint.md) for verification commands and remaining work.
+
+## Rust minimization audit against Servo v0.9.0
+
+Every authored Rust module and pinned-source edit was compared with the v0.9.0 tree on 13 December 2026. None could be removed; the engine stays the same size.
+
+- Delay (`engine-audio-delay.rs`, `engine-audio-delay-graph.rs`, `engine-dom-delay.rs`): v0.9.0 now ships its own `DelayNode` with a reader and writer. The delay extensions were removed in a trial build and the Web Audio engine tests rerun on Windows. Upstream failed 3 of 20: `DelayNaNModulationUsesStandardDefault`, `DelayFeedbackOfflineRenderingProducesDecayingEchoes` and `DelayFeedbackRetainsAudioAndParameterDependencyOrdering`. The patches stay.
+- Compressor: upstream has no `DynamicsCompressorNode` (the factory is commented out in the IDL), so the module stays.
+- WaveShaper: upstream has the audio-thread node but no DOM node. Its oversampling and zero-sample handling are still wrong, so the DSP fixes and the DOM adapter stay.
+- Navigation payloads: upstream `UrlRequest` carries a URL and headers only, with no method or body. The payload modules stay.
+- Pointer cancellation: upstream cancels only touch input, so the mouse cancellation module stays.
+- Text input: upstream `ImeEvent::Commit` has no key-stroke correlation or cancellation semantics, so the commit path stays.
+- C ABI shims (`engine-extension.rs`, dialogs, popups, frames): upstream's `servo-capi` exposes only options, preferences, rendering context, WebView create, load, paint, resize and screenshot, so every RPF entry point stays.
+
+Re-run this audit when the pinned Servo revision changes. Rust is the only language that can patch the engine, so the managed (Native AOT C#) side keeps everything outside the engine.
