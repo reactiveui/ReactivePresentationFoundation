@@ -519,6 +519,14 @@ public partial class RichTextBox : Primitives.TextBoxBase
         e.Handled = true;
     }
 
+    /// <summary>Gets the position behind the object of a block container for the position in front of it.</summary>
+    /// <param name="start">The position in front of the object.</param>
+    /// <returns>The position inside the container behind its object, or null when the position is not in front of the object of a block container.</returns>
+    private static Documents.TextPointer? AfterEmbeddedObject(Documents.TextPointer start) =>
+        start.Parent is Documents.BlockUIContainer && start.GetPointerContext(Documents.LogicalDirection.Forward) == Documents.TextPointerContext.EmbeddedElement
+            ? start.GetPositionAtOffset(1, start.LogicalDirection)
+            : null;
+
     /// <summary>Validates custom split metadata before an append can modify any existing content.</summary>
     /// <param name="insertion">The insertion scope.</param>
     private static void VerifyAppendSplitTypes(Documents.TextPointer insertion)
@@ -657,6 +665,13 @@ public partial class RichTextBox : Primitives.TextBoxBase
     /// <param name="insertion">The insertion scope.</param>
     private void InsertAppendedText(string text, Documents.TextPointer insertion)
     {
+        if (insertion.Parent is Documents.BlockUIContainer)
+        {
+            // The end of a document that ends with a block container is behind its object: the text takes the paragraph after it.
+            new Documents.TextRange(insertion, insertion).Text = text;
+            return;
+        }
+
         if (!text.Contains('\r') && !text.Contains('\n'))
         {
             insertion.InsertTextInRun(text);
@@ -830,7 +845,18 @@ public partial class RichTextBox : Primitives.TextBoxBase
         _movingSelection = true;
         try
         {
-            Selection.Select(Pointer(_anchor), Pointer(_caret));
+            var anchor = Pointer(_anchor);
+            var caret = Pointer(_caret);
+            if (_caret - _anchor == 1)
+            {
+                caret = AfterEmbeddedObject(anchor) ?? caret;
+            }
+            else if (_anchor - _caret == 1)
+            {
+                anchor = AfterEmbeddedObject(caret) ?? anchor;
+            }
+
+            Selection.Select(anchor, caret);
         }
         finally
         {

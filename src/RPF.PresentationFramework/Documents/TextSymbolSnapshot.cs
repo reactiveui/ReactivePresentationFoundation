@@ -360,7 +360,13 @@ internal sealed class TextSymbolSnapshot
             return IsRunCaretBoundary(_texts[run], local);
         }
 
-        if (_parents[offset] is LineBreak or InlineUIContainer or BlockUIContainer)
+        // WPF allows caret stops inside a block container, in front of its object and behind it (TextPointerBase.IsAtSpecialCaretStop).
+        if (_parents[offset] is BlockUIContainer)
+        {
+            return true;
+        }
+
+        if (_parents[offset] is LineBreak or InlineUIContainer)
         {
             return false;
         }
