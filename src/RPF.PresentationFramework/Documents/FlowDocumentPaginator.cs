@@ -228,16 +228,16 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
             return;
         }
 
-        OnPagesChanged(new(0, int.MaxValue));
+        ReportAllPages();
     }
 
-    /// <summary>Discards the computed pages after the document changed.</summary>
+    /// <summary>Discards the computed pages after the document changed, and repaginates in the background when someone listens.</summary>
     /// <param name="sender">The document.</param>
     /// <param name="e">The event data.</param>
     private void OnDocumentChanged(object? sender, EventArgs e)
     {
         _paginatedRevision = -1;
-        OnPagesChanged(new(0, int.MaxValue));
+        ScheduleRefresh();
     }
 
     /// <summary>Finds the band that shows an offset: the last band that starts at or before it and does not leave it to another band.</summary>
@@ -364,6 +364,8 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
     /// <param name="run">The pagination.</param>
     private void Commit(FlowPaginationRun run)
     {
+        var hadPages = _pages.Count > 0 && HasPagesChangedHandlers;
+        var earlier = hadPages ? CaptureEarlierPages(run) : null;
         _run = null;
         _slabs.Clear();
         _pages.Clear();
@@ -384,6 +386,7 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
         _reusedBands = run.ReusedBands;
         GroupPages();
         _firstChangedPage = GetPageOfSlab(Math.Min(_reusedBands, _slabs.Count - 1));
+        ReportChangedPages(run, earlier, hadPages);
         OnPaginationCompleted(EventArgs.Empty);
     }
 

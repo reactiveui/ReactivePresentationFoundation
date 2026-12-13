@@ -1,0 +1,205 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Windows.Threading;
+
+namespace System.Windows.Documents;
+
+/// <content>
+/// Reports which pages an edit changed. WPF raises <c>PagesChanged</c> when the document is invalidated, from the first page that depends on the edit
+/// to the end of the document (<c>BreakRecordTable.OnInvalidateLayout</c>). This paginator raises it when the pagination that follows an edit is complete,
+/// for the pages whose drawing or document range differs from the page before: from the first of them to the last of them, and to the end when the page count changed.
+/// An edit that changes no page raises no event.
+/// </content>
+internal sealed partial class FlowDocumentPaginator
+{
+    /// <summary>Stores the callback that repaginates in the background after an edit.</summary>
+    private Action? _refreshCallback;
+
+    /// <summary>Stores whether a background repagination is queued.</summary>
+    private bool _refreshQueued;
+
+    /// <summary>Stores whether all pages were reported as changed since the last pagination, so that the pagination does not report them again.</summary>
+    private bool _allReported;
+
+    /// <summary>Stores the editor whose layout the kept column hashes describe.</summary>
+    private RichTextBox? _printedHost;
+
+    /// <summary>Stores the index of the first column that the kept hashes cover.</summary>
+    private int _printedFrom;
+
+    /// <summary>Stores the hashes of the columns of the last pagination that was compared, so that the next comparison does not hash the same layout again.</summary>
+    private ulong[]? _printed;
+
+    /// <summary>Hashes what a page shows and the document range it shows.</summary>
+    /// <param name="slabs">The columns of the pagination.</param>
+    /// <param name="page">The columns of the page.</param>
+    /// <param name="prints">The hashes of the columns.</param>
+    /// <returns>The hash.</returns>
+    private static ulong GetPagePrint(ReadOnlySpan<FlowSlab> slabs, PageRange page, ulong[] prints)
+    {
+        var print = FlowFingerprint.Start();
+        print.Add(page.Count);
+        for (var index = page.First; index < page.First + page.Count; index++)
+        {
+            var slab = slabs[index];
+            print.Add((long)prints[index]);
+            print.Add(slab.Height);
+            print.Add(slab.TextStart);
+            print.Add(slab.TextEnd);
+            print.Add((long)slab.EndedBy);
+            AddHoles(ref print, slab.Holes);
+        }
+
+        return print.Value;
+    }
+
+    /// <summary>Gets the range of pages to report.</summary>
+    /// <param name="first">The first page that differs among the pages that both paginations have, or -1.</param>
+    /// <param name="last">The last page that differs among them.</param>
+    /// <param name="common">The number of pages that both paginations have.</param>
+    /// <param name="countChanged">Whether the page count changed, which adds or removes the pages after the common ones.</param>
+    /// <returns>The first page and the number of pages, or null when no page changed.</returns>
+    private static (int Start, int Count)? GetChangedRange(int first, int last, int common, bool countChanged)
+    {
+        if (countChanged)
+        {
+            return (first < 0 ? common : first, int.MaxValue);
+        }
+
+        return first < 0 ? null : (first, last - first + 1);
+    }
+
+    /// <summary>Adds the ranges that a column leaves to other columns to a hash.</summary>
+    /// <param name="print">The hash.</param>
+    /// <param name="holes">The pairs of the first offset and the offset after the text, or null.</param>
+    private static void AddHoles(ref FlowFingerprint print, int[]? holes)
+    {
+        for (var hole = 0; holes is not null && hole < holes.Length; hole++)
+        {
+            print.Add(holes[hole]);
+        }
+    }
+
+    /// <summary>Reports all pages as changed.</summary>
+    private void ReportAllPages()
+    {
+        _allReported = true;
+        OnPagesChanged(new(0, int.MaxValue));
+    }
+
+    /// <summary>
+    /// Queues a repagination at background priority when pages were computed before and someone listens, so that the event for the pages
+    /// that the edit changed is raised without a request for pages.
+    /// </summary>
+    private void ScheduleRefresh()
+    {
+        if (_refreshQueued || _pages.Count == 0 || !HasPagesChangedHandlers)
+        {
+            return;
+        }
+
+        _refreshQueued = true;
+        _refreshCallback ??= RefreshInBackground;
+        _ = Dispatcher.CurrentDispatcher.BeginInvoke(_refreshCallback, DispatcherPriority.Background);
+    }
+
+    /// <summary>Does one slice of the repagination after an edit and queues the next one until the pagination is complete.</summary>
+    private void RefreshInBackground()
+    {
+        _refreshQueued = false;
+        if (!HasPagesChangedHandlers || PaginateSlice(Stopwatch.GetTimestamp() + GetSliceTicks()))
+        {
+            return;
+        }
+
+        ScheduleRefresh();
+    }
+
+    /// <summary>Takes what the pagination before looks like when the pagination that completes is to be compared with it.</summary>
+    /// <param name="run">The pagination that completes.</param>
+    /// <returns>The earlier pagination, or null when no event is to be raised or the page geometry changed, which changes all pages.</returns>
+    private EarlierPages? CaptureEarlierPages(FlowPaginationRun run) =>
+        _pages.Count == 0 || !HasPagesChangedHandlers || _actualSize != run.ActualSize || _paginatedKey != run.Key ? null : new([.. _slabs], [.. _pages], _layoutHost);
+
+    /// <summary>Raises the event for the pages that the pagination that just completed changed.</summary>
+    /// <param name="run">The pagination that completed.</param>
+    /// <param name="earlier">The pagination before it, or null when the page geometry changed.</param>
+    /// <param name="hadPages">Whether pages were computed before and someone listened.</param>
+    private void ReportChangedPages(FlowPaginationRun run, EarlierPages? earlier, bool hadPages)
+    {
+        var allReported = _allReported;
+        _allReported = false;
+        if (!hadPages)
+        {
+            return;
+        }
+
+        if (earlier is not { } before)
+        {
+            if (!allReported)
+            {
+                OnPagesChanged(new(0, int.MaxValue));
+            }
+
+            return;
+        }
+
+        if (FindChangedPages(run.ReusedBands, before) is { } change)
+        {
+            OnPagesChanged(new(change.Start, change.Count));
+        }
+    }
+
+    /// <summary>Gets the hashes of the columns of the pagination before when the last comparison kept them for the same layout.</summary>
+    /// <param name="before">The pagination before.</param>
+    /// <param name="firstBand">The first column that is compared.</param>
+    /// <returns>The hashes, or null when they must be computed.</returns>
+    private ulong[]? GetKeptPrints(in EarlierPages before, int firstBand) =>
+        before.Host is not null && ReferenceEquals(before.Host, _printedHost) && _printedFrom <= firstBand && _printed?.Length == before.Slabs.Length ? _printed : null;
+
+    /// <summary>Finds the pages that differ between the pagination before and the pagination that completed, for the same page geometry.</summary>
+    /// <param name="reusedBands">The number of columns at the start that the pagination took from the one before.</param>
+    /// <param name="before">The pagination before it.</param>
+    /// <returns>The first page that differs and the number of pages to report, or null when no page differs.</returns>
+    private (int Start, int Count)? FindChangedPages(int reusedBands, in EarlierPages before)
+    {
+        // The columns before the first one that was planned again, and so the pages before the page of that column, are those of the pagination before.
+        var common = Math.Min(before.Pages.Length, _pages.Count);
+        var firstPage = Math.Min(GetPageOfSlab(Math.Min(Math.Min(reusedBands, before.Slabs.Length), _slabs.Count - 1)), common - 1);
+        var firstBand = _pages[firstPage].First;
+        var slabs = CollectionsMarshal.AsSpan(_slabs);
+        var oldPrints = GetKeptPrints(before, firstBand) ?? before.Host?.ComputeBandFingerprints(before.Slabs, firstBand);
+        var newPrints = _layoutHost?.ComputeBandFingerprints(slabs, firstBand);
+        _printedHost = _layoutHost;
+        _printedFrom = firstBand;
+        _printed = newPrints;
+        if (oldPrints is null || newPrints is null)
+        {
+            return (firstPage, int.MaxValue);
+        }
+
+        var first = -1;
+        var last = -1;
+        for (var page = firstPage; page < common; page++)
+        {
+            if (GetPagePrint(before.Slabs, before.Pages[page], oldPrints) == GetPagePrint(slabs, _pages[page], newPrints))
+            {
+                continue;
+            }
+
+            first = first < 0 ? page : first;
+            last = page;
+        }
+
+        return GetChangedRange(first, last, common, before.Pages.Length != _pages.Count);
+    }
+
+    /// <summary>What the pagination before a new pagination looked like.</summary>
+    /// <param name="Slabs">The columns.</param>
+    /// <param name="Pages">The columns of each page.</param>
+    /// <param name="Host">The editor that laid the document out, which holds the layout the columns show.</param>
+    private readonly record struct EarlierPages(FlowSlab[] Slabs, PageRange[] Pages, RichTextBox? Host);
+}

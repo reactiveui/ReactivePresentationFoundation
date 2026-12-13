@@ -128,4 +128,8 @@ On 13 December 2026, on a 4-core Linux container, in-process BenchmarkDotNet run
 
 Every pair of movement results overlaps, so the movement is inconclusive (no measurable cost for resolving the caret offset at a paragraph end, which runs one more offset comparison per pointer); the net11.0 `MoveAcrossBoundaries` run at 100 paragraphs has a median of 2.467 ms and one slow iteration. A join takes about 5.6 ms at 100 paragraphs and about 30 to 34 ms at 400 (six times for four times the paragraphs), the cost of the existing edit path (`RichTextBox.ReplaceSelection` captures a clone of the document before and after each edit, and the symbol snapshot and plain text are rebuilt), which selecting the paragraph break and pressing Delete paid before as well. Where the time goes was not profiled and no allocation trace was collected (no EventPipe or dotTrace collector is installed in this environment), so this records no bottleneck and no allocation finding. Windows and macOS were not run; the container is shared and the runs are short in-process runs.
 
+## Pages changed after an edit
+
+Workload: `FlowPagesChangedBenchmarks` (edit one paragraph, then `PageCount`, with a `PagesChanged` handler); the numbers and the comparison with the unchanged build are in docs/flow-document-layout.md. Run with `--filter '*FlowPagesChangedBenchmarks*' --inProcess --warmupCount 5 --iterationCount 15` on net10.0 and net11.0.
+
 Verified on Linux. Not verified on Windows or macOS.

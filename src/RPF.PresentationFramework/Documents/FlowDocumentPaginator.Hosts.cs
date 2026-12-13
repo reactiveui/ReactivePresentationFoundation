@@ -41,7 +41,7 @@ internal sealed partial class FlowDocumentPaginator
     {
         if (_paginatedRevision >= 0 && _paginatedKey.TextOptions != FlowTextOptionsKey.Read(_document))
         {
-            OnPagesChanged(new(0, int.MaxValue));
+            ReportAllPages();
         }
     }
 

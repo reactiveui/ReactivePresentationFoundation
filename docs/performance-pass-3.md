@@ -46,7 +46,7 @@ The change allocates 26 to 95 percent less per operation in the table above (cou
 ## Rejected or not done
 
 * Incremental repagination, reusing the blocks of an unchanged part: rejected for this pass. The reused blocks would belong to a different clone of the document than the rest of the layout, which mixes elements of two documents in one layout. A change of the document lays the whole document out once more.
-* Reporting `PagesChanged` from the first affected page only: not done.
+* Reporting `PagesChanged` from the first affected page only: done later, with the incremental repagination, as a report of the pages whose content differs (see docs/flow-document-layout.md, `FlowPagesChangedTests`).
 * Moving the document of a column to the column under the pointer for input routing (`ContentOperations.SetParent`) was chosen over giving each column its own document clone, because the clone costs a copy per column.
 
 ## Tests

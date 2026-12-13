@@ -63,6 +63,9 @@ public abstract class DocumentPaginator
     /// <summary>Gets the source that produced this paginator.</summary>
     public abstract IDocumentPaginatorSource Source { get; }
 
+    /// <summary>Gets a value indicating whether a handler is subscribed to <see cref="PagesChanged"/>, which lets a paginator skip the work that only the event needs.</summary>
+    internal bool HasPagesChangedHandlers => _pagesChanged is not null;
+
     /// <summary>Cancels a pending asynchronous operation. The base paginator runs its operations synchronously, so there is nothing to cancel.</summary>
     /// <param name="userState">The operation identifier to cancel.</param>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "RCS1047", Justification = "Preserves the WPF asynchronous method name.")]
