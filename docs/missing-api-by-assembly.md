@@ -31,6 +31,11 @@ Uniform `Border` drawing now uses WPF's inset stroke and inner background; non-s
 
 The bitmap component assembly test now checks the initially unloaded case in a fresh TUnit process, so other tests cannot preload its fixture. The full Fedora 45 Skia suite passed with 16 skips; the Windows suite retained the existing text-decoration failure and 36 skips. This fixes test isolation and does not change the component resolver or establish additional API parity.
 
+## Recent verification progress — 13 December 2026
+
+- Servo v0.9.0 engine (`RPF.Browser.Servo.Engine.Tests`, `net11.0`, with the engine built from the pinned source plus the RPF patch set): Windows 11 x64 232 passed, 4 skipped (the live-page cases), 0 failed; the 5 live-page cases passed in a separate run. Fedora 45 (WSL2) 236 passed with live pages and the library alias test enabled, 0 skipped, 0 failed. One scaled-input case timed out once on a cold first run and passed on rerun. macOS not run. The WebView adapter tests (`RPF.Browser.Servo.Tests`) passed on net10.0 and net11.0 on Windows and on Fedora. No inventory entry changed, so no totals or work-status lists change.
+- Rust audit: with the delay patches removed, upstream v0.9.0 `DelayNode` failed 3 of 20 Web Audio engine tests on Windows, so all authored Rust modules stay; details in [the browser backend notes](browser-backend.md).
+
 ## Recent verification progress — 12 December 2026
 
 - Full test sweep, Release, `net10.0` and `net11.0`, one project at a time on Windows 11 and on Fedora 45 (WSL2); macOS not run. No entry is complete, so no totals or work-status lists change. Passing on both platforms: Aot.Generators, Baml, Cleanup, Core, Dashboard, Dashboard.Content, Presentation (40866 on Windows with 358 skipped, 40840 on Fedora with 240 skipped), Printing, Ribbon, Themes, UIAutomationClient, Viewport, Wpf.Compatibility, WindowsBase (6148 and 6140), Media and Platform. Also passing: Wayland and Platform.Linux on Fedora under Weston (568 of 568, 216 passed with 50 skipped), Wpf.Skia on Fedora (2678 passed), Reactive on Fedora (26 of 26), Sdk on Fedora (2984 passed).
