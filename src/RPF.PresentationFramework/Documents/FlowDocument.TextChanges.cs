@@ -17,6 +17,15 @@ public partial class FlowDocument
     /// <summary>Tracks whether the next notification already has precise run spans.</summary>
     private bool _runChangePrepared;
 
+    /// <summary>Tracks whether the notifications of the current change block compared topologies, which run edits whose spans were recorded exactly do not.</summary>
+    private bool _structuralChange;
+
+    /// <summary>Stores the layout generation that followed the last run edit with exact spans, or a negative number when there is none.</summary>
+    private long _recordedGeneration = -1;
+
+    /// <summary>Gets whether every notification of the change block was a run edit with exact spans, so that the last captured topology is the one of the document.</summary>
+    private bool HasOnlyRecordedChanges => _changeSnapshot is not null && !_structuralChange && !_runChangePrepared;
+
     /// <summary>Enables structural change tracking for an editor attachment.</summary>
     internal void TrackTextChanges() => _changeSnapshot = GetSymbolSnapshot();
 
@@ -60,24 +69,62 @@ public partial class FlowDocument
         var current = GetSymbolSnapshot();
         if (!_runChangePrepared)
         {
-            var start = 0;
-            while (start < previous.SymbolCount && start < current.SymbolCount && previous.HasSameSymbol(start, current, start))
-            {
-                start++;
-            }
-
-            var suffix = 0;
-            while (suffix < previous.SymbolCount - start && suffix < current.SymbolCount - start &&
-                previous.HasSameSymbol(previous.SymbolCount - suffix - 1, current, current.SymbolCount - suffix - 1))
-            {
-                suffix++;
-            }
-
-            (_textChanges ??= new()).Add(start, previous.SymbolCount - start - suffix, current.SymbolCount - start - suffix);
+            RecordStructuralChange(previous, current);
         }
 
+        _recordedGeneration = _runChangePrepared ? LayoutGeneration : -1;
         _changeSnapshot = current;
         _runChangePrepared = false;
+    }
+
+    /// <summary>Records the span between the common prefix and the common suffix of two topologies as one change.</summary>
+    /// <param name="previous">The topology before the change.</param>
+    /// <param name="current">The topology after the change.</param>
+    private void RecordStructuralChange(TextSymbolSnapshot previous, TextSymbolSnapshot current)
+    {
+        _structuralChange = true;
+        var start = 0;
+        while (start < previous.SymbolCount && start < current.SymbolCount && previous.HasSameSymbol(start, current, start))
+        {
+            start++;
+        }
+
+        var suffix = 0;
+        while (suffix < previous.SymbolCount - start && suffix < current.SymbolCount - start &&
+            previous.HasSameSymbol(previous.SymbolCount - suffix - 1, current, current.SymbolCount - suffix - 1))
+        {
+            suffix++;
+        }
+
+        (_textChanges ??= new()).Add(start, previous.SymbolCount - start - suffix, current.SymbolCount - start - suffix);
+    }
+
+    /// <summary>Publishes the end of a change block of run edits with exact spans, and keeps the topology that the last of them captured as the one of the document.</summary>
+    private void NotifyRecordedChanges()
+    {
+        InvalidateSnapshot();
+        if (!HasActiveMutation)
+        {
+            _symbolSnapshot = _changeSnapshot;
+        }
+
+        CompleteNotification();
+    }
+
+    /// <summary>Publishes the pending change when no change block is open.</summary>
+    private void CompleteNotification()
+    {
+        _changePending = true;
+        if (_changeDepth != 0)
+        {
+            return;
+        }
+
+        FreezeRemovedEmbeddedSnapshots();
+        _changePending = false;
+        _structuralChange = false;
+        Revision++;
+        Changed?.Invoke(this, TakeTextChanges());
     }
 
     /// <summary>Extracts immutable spans before invoking callback-capable document listeners.</summary>

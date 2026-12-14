@@ -783,7 +783,7 @@ public partial class TextRange
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
-    /// <summary>Replaces the text of the range in place when the document has structure, and else by rebuilding the document from the flat text.</summary>
+    /// <summary>Replaces the text of the range in place, and rebuilds a document without blocks from the flat text.</summary>
     /// <param name="start">The text offset of the start of the range.</param>
     /// <param name="normalized">The normalized replacement text.</param>
     private void ReplaceWithoutStructure(int start, string normalized)

@@ -18,6 +18,9 @@ internal static class FlowInternals
     /// <summary>Gets the number of document clones that the current thread made, which editors make to remember the document for undo.</summary>
     internal static long DocumentCloneCount => (long)typeof(FlowDocument).GetProperty("CloneCount", AnyMember)!.GetValue(null)!;
 
+    /// <summary>Gets the number of document topology snapshots that the current thread captured, which a change notification and the editing of a run capture.</summary>
+    internal static long SymbolSnapshotBuildCount => (long)typeof(FlowDocument).Assembly.GetType("System.Windows.Documents.TextSymbolSnapshot")!.GetProperty("BuildCount", AnyMember)!.GetValue(null)!;
+
     /// <summary>Gets the number of top level blocks that block layouts laid out on the current thread.</summary>
     internal static long LaidOutBlockCount => (long)typeof(RichTextBox).GetProperty(nameof(LaidOutBlockCount), AnyMember)!.GetValue(null)!;
 

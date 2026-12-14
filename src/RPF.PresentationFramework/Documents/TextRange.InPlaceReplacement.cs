@@ -4,38 +4,27 @@
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Documents/TextRangeBase.cs.
 namespace System.Windows.Documents;
 
-/// <summary>Replaces text in documents that hold lists, tables or sections without rebuilding their blocks.</summary>
+/// <summary>Replaces text in the runs that hold it without rebuilding the blocks of the document.</summary>
 public partial class TextRange
 {
-    /// <summary>Gets whether a document holds a block that is no paragraph, which a flat rebuild of the paragraphs would destroy.</summary>
-    /// <param name="document">The document.</param>
-    /// <returns>Whether the document holds a list, a table, a section or another block.</returns>
-    private static bool HasStructure(FlowDocument document)
+    /// <summary>Removes an empty run that a paragraph break left next to other inlines, which a break between two inlines has no run for.</summary>
+    /// <param name="paragraph">The paragraph of the run.</param>
+    /// <param name="candidate">The run.</param>
+    private static void RemoveEmptySplitRun(Paragraph? paragraph, Run? candidate)
     {
-        foreach (var block in document.Blocks)
+        if (paragraph is { Inlines.Count: > 1 } && candidate is { PhysicalText.Length: 0 } && ReferenceEquals(candidate.Parent, paragraph))
         {
-            if (block is not Paragraph)
-            {
-                return true;
-            }
+            _ = paragraph.Inlines.Remove(candidate);
         }
-
-        return false;
     }
-
-    /// <summary>Gets whether a deletion removes the separator of two paragraphs, which merges them with the rules of TextRangeEditLists.MergeParagraphs instead of a rebuild of the text.</summary>
-    /// <param name="text">The normalized replacement text.</param>
-    /// <returns>Whether the text is empty and the range ends in another paragraph than it starts in.</returns>
-    private bool IsParagraphJoin(string text) =>
-        text.Length == 0 && Start.Paragraph is { } first && End.Paragraph is { } last && !ReferenceEquals(first, last);
 
     /// <summary>Replaces the text of the range in the runs that hold it and joins and splits paragraphs.</summary>
     /// <param name="text">The normalized replacement text.</param>
-    /// <returns>Whether the text was replaced, which it is for documents that hold blocks other than paragraphs.</returns>
+    /// <returns>Whether the text was replaced, which it is for every document that holds a block.</returns>
     private bool TryReplaceInPlace(string text)
     {
         var document = Start.Document;
-        if (!HasStructure(document) && !IsParagraphJoin(text))
+        if (document.Blocks.Count == 0)
         {
             return false;
         }
@@ -85,8 +74,14 @@ public partial class TextRange
         }
         else if (SupportsParagraphSplit(run))
         {
+            var emptyBefore = run.PhysicalText.Length == 0;
             document.RecordParagraphOpeningReplacement(paragraph);
             ReplaceStructuralRun(paragraph, false, run, index, 0, text);
+            if (emptyBefore)
+            {
+                RemoveEmptySplitRun(run.Parent as Paragraph, run);
+                RemoveEmptySplitRun(_end.Paragraph, _end.Paragraph?.Inlines.FirstInline as Run);
+            }
         }
         else
         {

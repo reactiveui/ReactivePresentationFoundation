@@ -742,8 +742,7 @@ public abstract partial class TextElement : FrameworkContentElement
             return;
         }
 
-        if (ReferenceEquals(e.Property, Run.TextProperty) && this is Run { HasPendingPhysicalTextEdit: true } &&
-            RootDocument is null && GetDetachedTextRoot().PhysicalParent is TextBlock)
+        if (TryPublishPendingRunText(e.Property))
         {
             return;
         }
@@ -770,6 +769,25 @@ public abstract partial class TextElement : FrameworkContentElement
         var metadata = new FrameworkPropertyMetadata { AffectsRender = true };
         metadata.SetDefaultFrom(PropertyMetadata.CreateFreezableDefault(TextEffectCollection.Empty));
         return metadata;
+    }
+
+    /// <summary>Publishes the text of a run whose edit recorded its own spans, which captures no topology again, or leaves a run of a text block to the owner of the block.</summary>
+    /// <param name="property">The changed property.</param>
+    /// <returns>Whether the change of the property needs no further notification.</returns>
+    private bool TryPublishPendingRunText(DependencyProperty property)
+    {
+        if (!ReferenceEquals(property, Run.TextProperty) || this is not Run { HasPendingPhysicalTextEdit: true })
+        {
+            return false;
+        }
+
+        if (RootDocument is not { } publishing)
+        {
+            return GetDetachedTextRoot().PhysicalParent is TextBlock;
+        }
+
+        publishing.NotifyRecordedRunChange();
+        return true;
     }
 
     /// <summary>Publishes a change of a style value, the input state or the enabled state of the element, which is no content of the document.</summary>

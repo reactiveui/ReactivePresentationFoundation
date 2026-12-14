@@ -1,0 +1,170 @@
+plain1-type-end	[Create:(16,+1,-0)] text=Alpha\r\nBravox\r\nCharlie\r\n sel=13-13
+plain1-type-inside	[Create:(13,+1,-0)] text=Alpha\r\nBrxavo\r\nCharlie\r\n sel=10-10
+plain1-type-start	[Create:(11,+1,-0)] text=Alpha\r\nxBravo\r\nCharlie\r\n sel=8-8
+plain1-type-boundary	[Create:(13,+1,-0)] text=Alpha\r\nBrxavo\r\nCharlie\r\n sel=10-10
+plain1-type-three	[Create:(13,+1,-0)][Create:(14,+1,-0)][Create:(15,+1,-0)] text=Alpha\r\nBrxyzavo\r\nCharlie\r\n sel=12-12
+plain1-type-text	[Create:(13,+3,-0)] text=Alpha\r\nBrabcavo\r\nCharlie\r\n sel=12-12
+plain1-type-bold	[Create:(10,+12,-7)] text=Alpha\r\nBrxavo\r\nCharlie\r\n sel=10-10
+plain1-backspace-inside	[Create:(12,+0,-1)] text=Alpha\r\nBavo\r\nCharlie\r\n sel=8-8
+plain1-backspace-boundary	[Create:(12,+0,-1)] text=Alpha\r\nBavo\r\nCharlie\r\n sel=8-8
+plain1-backspace-first	[Create:(11,+0,-1)] text=Alpha\r\nravo\r\nCharlie\r\n sel=7-7
+plain1-backspace-join	[Create:(8,+7,-0)(16,+0,-9)] text=AlphaBravo\r\nCharlie\r\n sel=5-5
+plain1-backspace-three	[Create:(15,+0,-1)][Create:(14,+0,-1)][Create:(13,+0,-1)] text=Alpha\r\nBr\r\nCharlie\r\n sel=9-9
+plain1-delete-inside	[Create:(13,+0,-1)] text=Alpha\r\nBrvo\r\nCharlie\r\n sel=9-9
+plain1-delete-boundary	[Create:(13,+0,-1)] text=Alpha\r\nBrvo\r\nCharlie\r\n sel=9-9
+plain1-delete-join	[Create:(17,+9,-0)(27,+0,-11)] text=Alpha\r\nBravoCharlie\r\n sel=12-12
+plain1-delete-start	[Create:(11,+0,-1)] text=Alpha\r\nravo\r\nCharlie\r\n sel=7-7
+plain1-enter-inside	[Create:(13,+9,-5)] text=Alpha\r\nBr\r\navo\r\nCharlie\r\n sel=11-11
+plain1-enter-end	[Create:(9,+1,-1)(17,+5,-1)] text=Alpha\r\nBravo\r\n\r\nCharlie\r\n sel=14-14
+plain1-enter-start	[Create:(9,+13,-9)] text=Alpha\r\n\r\nBravo\r\nCharlie\r\n sel=9-9
+plain1-replace-selection	[Create:(12,+1,-2)] text=Alpha\r\nBXvo\r\nCharlie\r\n sel=9-9
+plain1-delete-selection	[Create:(12,+0,-2)] text=Alpha\r\nBvo\r\nCharlie\r\n sel=8-8
+plain1-replace-across	[Create:(12,+1,-4)(14,+6,-0)(21,+0,-11)] text=Alpha\r\nBXrlie\r\n sel=9-9
+plain1-delete-across	[Create:(12,+0,-4)(13,+6,-0)(20,+0,-11)] text=Alpha\r\nBrlie\r\n sel=8-8
+plain1-paste-text	[Create:(13,+6,-0)] text=Alpha\r\nBrpastedavo\r\nCharlie\r\n sel=15-15
+plain1-paste-lines	[Create:(13,+15,-5)] text=Alpha\r\nBrone\r\ntwoavo\r\nCharlie\r\n sel=17-17
+plain1-paste-over-selection	[Create:(12,+6,-2)] text=Alpha\r\nBpastedvo\r\nCharlie\r\n sel=14-14
+plain1-undo-redo-type	[Create:(13,+1,-0)] text=Alpha\r\nBrxavo\r\nCharlie\r\n sel=10-10 | undo [Undo:(13,+0,-1)] text=Alpha\r\nBravo\r\nCharlie\r\n sel=9-9 | redo [Redo:(13,+1,-0)] text=Alpha\r\nBrxavo\r\nCharlie\r\n sel=10-10
+plain1-undo-redo-typing-run	[Create:(13,+1,-0)][Create:(14,+1,-0)] text=Alpha\r\nBrxyavo\r\nCharlie\r\n sel=11-11 | undo [Undo:(14,+0,-1)] text=Alpha\r\nBrxavo\r\nCharlie\r\n sel=10-10 | redo [Redo:(14,+1,-0)] text=Alpha\r\nBrxyavo\r\nCharlie\r\n sel=11-11
+plain1-undo-redo-backspace	[Create:(12,+0,-1)] text=Alpha\r\nBavo\r\nCharlie\r\n sel=8-8 | undo [Undo:(12,+1,-0)] text=Alpha\r\nBravo\r\nCharlie\r\n sel=8-9 | redo [Redo:(12,+0,-1)] text=Alpha\r\nBavo\r\nCharlie\r\n sel=8-8
+plain1-undo-redo-join	[Create:(8,+7,-0)(16,+0,-9)] text=AlphaBravo\r\nCharlie\r\n sel=5-5 | undo [Undo:(8,+0,-7)(9,+9,-0)] text=Alpha\r\nBravo\r\nCharlie\r\n sel=5-7 | redo [Redo:(8,+7,-0)(16,+0,-9)] text=AlphaBravo\r\nCharlie\r\n sel=5-5
+plain1-undo-redo-delete-join	[Create:(17,+9,-0)(27,+0,-11)] text=Alpha\r\nBravoCharlie\r\n sel=12-12 | undo [Undo:(17,+0,-9)(18,+11,-0)] text=Alpha\r\nBravo\r\nCharlie\r\n sel=12-14 | redo [Redo:(17,+9,-0)(27,+0,-11)] text=Alpha\r\nBravoCharlie\r\n sel=12-12
+plain1-undo-redo-enter	[Create:(13,+9,-5)] text=Alpha\r\nBr\r\navo\r\nCharlie\r\n sel=11-11 | undo [Undo:(13,+5,-9)] text=Alpha\r\nBravo\r\nCharlie\r\n sel=9-11 | redo [Redo:(13,+9,-5)] text=Alpha\r\nBr\r\navo\r\nCharlie\r\n sel=11-11
+plain1-undo-redo-paste	[Create:(13,+15,-5)] text=Alpha\r\nBrone\r\ntwoavo\r\nCharlie\r\n sel=17-17 | undo [Undo:(13,+5,-15)] text=Alpha\r\nBravo\r\nCharlie\r\n sel=9-9 | redo [Redo:(13,+15,-5)] text=Alpha\r\nBrone\r\ntwoavo\r\nCharlie\r\n sel=17-17
+plain1-undo-redo-replace	[Create:(12,+1,-2)] text=Alpha\r\nBXvo\r\nCharlie\r\n sel=9-9 | undo [Undo:(12,+2,-1)] text=Alpha\r\nBravo\r\nCharlie\r\n sel=8-10 | redo [Redo:(12,+1,-2)] text=Alpha\r\nBXvo\r\nCharlie\r\n sel=9-9
+formatted0-type-end	[Create:(24,+1,-0)] text=Normal bold tailx\r\naabbcc\r\nlast\r\n sel=17-17
+formatted0-type-inside	[Create:(5,+1,-0)] text=Norxmal bold tail\r\naabbcc\r\nlast\r\n sel=4-4
+formatted0-type-start	[Create:(2,+1,-0)] text=xNormal bold tail\r\naabbcc\r\nlast\r\n sel=1-1
+formatted0-type-boundary	[Create:(9,+1,-0)] text=Normal xbold tail\r\naabbcc\r\nlast\r\n sel=8-8
+formatted0-type-three	[Create:(5,+1,-0)][Create:(6,+1,-0)][Create:(7,+1,-0)] text=Norxyzmal bold tail\r\naabbcc\r\nlast\r\n sel=6-6
+formatted0-type-text	[Create:(5,+3,-0)] text=Norabcmal bold tail\r\naabbcc\r\nlast\r\n sel=6-6
+formatted0-type-bold	[Create:(1,+14,-9)] text=Norxmal bold tail\r\naabbcc\r\nlast\r\n sel=4-4
+formatted0-backspace-inside	[Create:(4,+0,-1)] text=Nomal bold tail\r\naabbcc\r\nlast\r\n sel=2-2
+formatted0-backspace-boundary	[Create:(8,+0,-1)] text=Normalbold tail\r\naabbcc\r\nlast\r\n sel=6-6
+formatted0-backspace-first	[Create:(2,+0,-1)] text=ormal bold tail\r\naabbcc\r\nlast\r\n sel=0-0
+formatted0-backspace-join	 text=Normal bold tail\r\naabbcc\r\nlast\r\n sel=0-0
+formatted0-backspace-three	[Create:(23,+0,-1)][Create:(22,+0,-1)][Create:(21,+0,-1)] text=Normal bold t\r\naabbcc\r\nlast\r\n sel=13-13
+formatted0-delete-inside	[Create:(5,+0,-1)] text=Noral bold tail\r\naabbcc\r\nlast\r\n sel=3-3
+formatted0-delete-boundary	[Create:(12,+0,-1)] text=Normal old tail\r\naabbcc\r\nlast\r\n sel=7-7
+formatted0-delete-join	[Create:(25,+12,-0)(38,+0,-14)] text=Normal bold tailaabbcc\r\nlast\r\n sel=16-16
+formatted0-delete-start	[Create:(2,+0,-1)] text=ormal bold tail\r\naabbcc\r\nlast\r\n sel=0-0
+formatted0-enter-inside	[Create:(5,+25,-21)] text=Nor\r\nmal bold tail\r\naabbcc\r\nlast\r\n sel=5-5
+formatted0-enter-end	[Create:(0,+1,-1)(25,+5,-1)] text=Normal bold tail\r\n\r\naabbcc\r\nlast\r\n sel=18-18
+formatted0-enter-start	[Create:(0,+30,-26)] text=\r\nNormal bold tail\r\naabbcc\r\nlast\r\n sel=2-2
+formatted0-replace-selection	[Create:(3,+1,-2)] text=NXmal bold tail\r\naabbcc\r\nlast\r\n sel=2-2
+formatted0-delete-selection	[Create:(3,+0,-2)] text=Nmal bold tail\r\naabbcc\r\nlast\r\n sel=1-1
+formatted0-replace-across	[Create:(3,+1,-6)(7,+0,-4)(10,+0,-5)(11,+9,-0)(21,+0,-14)] text=NXbcc\r\nlast\r\n sel=2-2
+formatted0-delete-across	[Create:(3,+0,-6)(6,+0,-4)(9,+0,-5)(10,+9,-0)(20,+0,-14)] text=Nbcc\r\nlast\r\n sel=1-1
+formatted0-paste-text	[Create:(5,+6,-0)] text=Norpastedmal bold tail\r\naabbcc\r\nlast\r\n sel=9-9
+formatted0-paste-lines	[Create:(5,+31,-21)] text=Norone\r\ntwomal bold tail\r\naabbcc\r\nlast\r\n sel=11-11
+formatted0-paste-over-selection	[Create:(3,+6,-2)] text=Npastedmal bold tail\r\naabbcc\r\nlast\r\n sel=7-7
+formatted0-undo-redo-type	[Create:(5,+1,-0)] text=Norxmal bold tail\r\naabbcc\r\nlast\r\n sel=4-4 | undo [Undo:(5,+0,-1)] text=Normal bold tail\r\naabbcc\r\nlast\r\n sel=3-3 | redo [Redo:(5,+1,-0)] text=Norxmal bold tail\r\naabbcc\r\nlast\r\n sel=4-4
+formatted0-undo-redo-typing-run	[Create:(5,+1,-0)][Create:(6,+1,-0)] text=Norxymal bold tail\r\naabbcc\r\nlast\r\n sel=5-5 | undo [Undo:(6,+0,-1)] text=Norxmal bold tail\r\naabbcc\r\nlast\r\n sel=4-4 | redo [Redo:(6,+1,-0)] text=Norxymal bold tail\r\naabbcc\r\nlast\r\n sel=5-5
+formatted0-undo-redo-backspace	[Create:(4,+0,-1)] text=Nomal bold tail\r\naabbcc\r\nlast\r\n sel=2-2 | undo [Undo:(4,+1,-0)] text=Normal bold tail\r\naabbcc\r\nlast\r\n sel=2-3 | redo [Redo:(4,+0,-1)] text=Nomal bold tail\r\naabbcc\r\nlast\r\n sel=2-2
+formatted0-undo-redo-join	 text=Normal bold tail\r\naabbcc\r\nlast\r\n sel=0-0 | undo  text=Normal bold tail\r\naabbcc\r\nlast\r\n sel=0-0 | redo  text=Normal bold tail\r\naabbcc\r\nlast\r\n sel=0-0
+formatted0-undo-redo-delete-join	[Create:(25,+12,-0)(38,+0,-14)] text=Normal bold tailaabbcc\r\nlast\r\n sel=16-16 | undo [Undo:(25,+0,-12)(26,+14,-0)] text=Normal bold tail\r\naabbcc\r\nlast\r\n sel=16-18 | redo [Redo:(25,+12,-0)(38,+0,-14)] text=Normal bold tailaabbcc\r\nlast\r\n sel=16-16
+formatted0-undo-redo-enter	[Create:(5,+25,-21)] text=Nor\r\nmal bold tail\r\naabbcc\r\nlast\r\n sel=5-5 | undo [Undo:(5,+21,-25)] text=Normal bold tail\r\naabbcc\r\nlast\r\n sel=3-5 | redo [Redo:(5,+25,-21)] text=Nor\r\nmal bold tail\r\naabbcc\r\nlast\r\n sel=5-5
+formatted0-undo-redo-paste	[Create:(5,+31,-21)] text=Norone\r\ntwomal bold tail\r\naabbcc\r\nlast\r\n sel=11-11 | undo [Undo:(5,+21,-31)] text=Normal bold tail\r\naabbcc\r\nlast\r\n sel=3-3 | redo [Redo:(5,+31,-21)] text=Norone\r\ntwomal bold tail\r\naabbcc\r\nlast\r\n sel=11-11
+formatted0-undo-redo-replace	[Create:(3,+1,-2)] text=NXmal bold tail\r\naabbcc\r\nlast\r\n sel=2-2 | undo [Undo:(3,+2,-1)] text=Normal bold tail\r\naabbcc\r\nlast\r\n sel=1-3 | redo [Redo:(3,+1,-2)] text=NXmal bold tail\r\naabbcc\r\nlast\r\n sel=2-2
+formatted1-type-end	[Create:(38,+1,-0)] text=Normal bold tail\r\naabbccx\r\nlast\r\n sel=25-25
+formatted1-type-inside	[Create:(33,+1,-0)] text=Normal bold tail\r\naabxbcc\r\nlast\r\n sel=22-22
+formatted1-type-start	[Create:(28,+1,-0)] text=Normal bold tail\r\nxaabbcc\r\nlast\r\n sel=19-19
+formatted1-type-boundary	[Create:(30,+1,-0)] text=Normal bold tail\r\naaxbbcc\r\nlast\r\n sel=21-21
+formatted1-type-three	[Create:(33,+1,-0)][Create:(34,+1,-0)][Create:(35,+1,-0)] text=Normal bold tail\r\naabxyzbcc\r\nlast\r\n sel=24-24
+formatted1-type-text	[Create:(33,+3,-0)] text=Normal bold tail\r\naababcbcc\r\nlast\r\n sel=24-24
+formatted1-type-bold	[Create:(31,+9,-4)] text=Normal bold tail\r\naabxbcc\r\nlast\r\n sel=22-22
+formatted1-backspace-inside	[Create:(32,+0,-1)] text=Normal bold tail\r\naabcc\r\nlast\r\n sel=20-20
+formatted1-backspace-boundary	[Create:(29,+0,-1)] text=Normal bold tail\r\nabbcc\r\nlast\r\n sel=19-19
+formatted1-backspace-first	[Create:(28,+0,-1)] text=Normal bold tail\r\nabbcc\r\nlast\r\n sel=18-18
+formatted1-backspace-join	[Create:(25,+12,-0)(38,+0,-14)] text=Normal bold tailaabbcc\r\nlast\r\n sel=16-16
+formatted1-backspace-three	[Create:(37,+0,-1)][Create:(36,+0,-1)][Create:(33,+0,-1)] text=Normal bold tail\r\naab\r\nlast\r\n sel=21-21
+formatted1-delete-inside	[Create:(33,+0,-1)] text=Normal bold tail\r\naabcc\r\nlast\r\n sel=21-21
+formatted1-delete-boundary	[Create:(32,+0,-1)] text=Normal bold tail\r\naabcc\r\nlast\r\n sel=20-20
+formatted1-delete-join	[Create:(39,+6,-0)(46,+0,-8)] text=Normal bold tail\r\naabbcclast\r\n sel=24-24
+formatted1-delete-start	[Create:(28,+0,-1)] text=Normal bold tail\r\nabbcc\r\nlast\r\n sel=18-18
+formatted1-enter-inside	[Create:(33,+11,-7)] text=Normal bold tail\r\naab\r\nbcc\r\nlast\r\n sel=23-23
+formatted1-enter-end	[Create:(26,+1,-1)(39,+5,-1)] text=Normal bold tail\r\naabbcc\r\n\r\nlast\r\n sel=26-26
+formatted1-enter-start	[Create:(26,+18,-14)] text=Normal bold tail\r\n\r\naabbcc\r\nlast\r\n sel=20-20
+formatted1-replace-selection	[Create:(29,+1,-1)(32,+0,-1)] text=Normal bold tail\r\naXbcc\r\nlast\r\n sel=20-20
+formatted1-delete-selection	[Create:(29,+0,-1)(31,+0,-1)] text=Normal bold tail\r\nabcc\r\nlast\r\n sel=19-19
+formatted1-replace-across	[Create:(29,+1,-1)(32,+0,-2)(34,+0,-2)(35,+3,-0)(39,+0,-8)] text=Normal bold tail\r\naXt\r\n sel=20-20
+formatted1-delete-across	[Create:(29,+0,-1)(31,+0,-2)(33,+0,-2)(34,+3,-0)(38,+0,-8)] text=Normal bold tail\r\nat\r\n sel=19-19
+formatted1-paste-text	[Create:(33,+6,-0)] text=Normal bold tail\r\naabpastedbcc\r\nlast\r\n sel=27-27
+formatted1-paste-lines	[Create:(33,+17,-7)] text=Normal bold tail\r\naabone\r\ntwobcc\r\nlast\r\n sel=29-29
+formatted1-paste-over-selection	[Create:(29,+6,-1)(37,+0,-1)] text=Normal bold tail\r\napastedbcc\r\nlast\r\n sel=25-25
+formatted1-undo-redo-type	[Create:(33,+1,-0)] text=Normal bold tail\r\naabxbcc\r\nlast\r\n sel=22-22 | undo [Undo:(33,+0,-1)] text=Normal bold tail\r\naabbcc\r\nlast\r\n sel=21-21 | redo [Redo:(33,+1,-0)] text=Normal bold tail\r\naabxbcc\r\nlast\r\n sel=22-22
+formatted1-undo-redo-typing-run	[Create:(33,+1,-0)][Create:(34,+1,-0)] text=Normal bold tail\r\naabxybcc\r\nlast\r\n sel=23-23 | undo [Undo:(34,+0,-1)] text=Normal bold tail\r\naabxbcc\r\nlast\r\n sel=22-22 | redo [Redo:(34,+1,-0)] text=Normal bold tail\r\naabxybcc\r\nlast\r\n sel=23-23
+formatted1-undo-redo-backspace	[Create:(32,+0,-1)] text=Normal bold tail\r\naabcc\r\nlast\r\n sel=20-20 | undo [Undo:(32,+1,-0)] text=Normal bold tail\r\naabbcc\r\nlast\r\n sel=20-21 | redo [Redo:(32,+0,-1)] text=Normal bold tail\r\naabcc\r\nlast\r\n sel=20-20
+formatted1-undo-redo-join	[Create:(25,+12,-0)(38,+0,-14)] text=Normal bold tailaabbcc\r\nlast\r\n sel=16-16 | undo [Undo:(25,+0,-12)(26,+14,-0)] text=Normal bold tail\r\naabbcc\r\nlast\r\n sel=16-18 | redo [Redo:(25,+12,-0)(38,+0,-14)] text=Normal bold tailaabbcc\r\nlast\r\n sel=16-16
+formatted1-undo-redo-delete-join	[Create:(39,+6,-0)(46,+0,-8)] text=Normal bold tail\r\naabbcclast\r\n sel=24-24 | undo [Undo:(39,+0,-6)(40,+8,-0)] text=Normal bold tail\r\naabbcc\r\nlast\r\n sel=24-26 | redo [Redo:(39,+6,-0)(46,+0,-8)] text=Normal bold tail\r\naabbcclast\r\n sel=24-24
+formatted1-undo-redo-enter	[Create:(33,+11,-7)] text=Normal bold tail\r\naab\r\nbcc\r\nlast\r\n sel=23-23 | undo [Undo:(33,+7,-11)] text=Normal bold tail\r\naabbcc\r\nlast\r\n sel=21-23 | redo [Redo:(33,+11,-7)] text=Normal bold tail\r\naab\r\nbcc\r\nlast\r\n sel=23-23
+formatted1-undo-redo-paste	[Create:(33,+17,-7)] text=Normal bold tail\r\naabone\r\ntwobcc\r\nlast\r\n sel=29-29 | undo [Undo:(33,+7,-17)] text=Normal bold tail\r\naabbcc\r\nlast\r\n sel=21-21 | redo [Redo:(33,+17,-7)] text=Normal bold tail\r\naabone\r\ntwobcc\r\nlast\r\n sel=29-29
+formatted1-undo-redo-replace	[Create:(29,+1,-1)(32,+0,-1)] text=Normal bold tail\r\naXbcc\r\nlast\r\n sel=20-20 | undo [Undo:(29,+1,-1)(32,+1,-0)] text=Normal bold tail\r\naabbcc\r\nlast\r\n sel=19-21 | redo [Redo:(29,+1,-1)(32,+0,-1)] text=Normal bold tail\r\naXbcc\r\nlast\r\n sel=20-20
+list1-type-end	[Create:(17,+1,-0)] text=before\r\nonex\r\ntwo\r\nafter\r\n sel=12-12
+list1-type-inside	[Create:(15,+1,-0)] text=before\r\noxne\r\ntwo\r\nafter\r\n sel=10-10
+list1-type-start	[Create:(14,+1,-0)] text=before\r\nxone\r\ntwo\r\nafter\r\n sel=9-9
+list1-type-boundary	[Create:(15,+1,-0)] text=before\r\noxne\r\ntwo\r\nafter\r\n sel=10-10
+list1-type-three	[Create:(15,+1,-0)][Create:(16,+1,-0)][Create:(17,+1,-0)] text=before\r\noxyzne\r\ntwo\r\nafter\r\n sel=12-12
+list1-type-text	[Create:(15,+3,-0)] text=before\r\noabcne\r\ntwo\r\nafter\r\n sel=12-12
+list1-type-bold	[Create:(13,+10,-5)] text=before\r\noxne\r\ntwo\r\nafter\r\n sel=10-10
+list1-backspace-inside	[Create:(14,+0,-1)] text=before\r\nne\r\ntwo\r\nafter\r\n sel=8-8
+list1-backspace-boundary	[Create:(14,+0,-1)] text=before\r\nne\r\ntwo\r\nafter\r\n sel=8-8
+list1-backspace-first	[Create:(14,+0,-1)] text=before\r\nne\r\ntwo\r\nafter\r\n sel=8-8
+list1-backspace-join	[Create:(10,+18,-20)] text=before\r\none\r\ntwo\r\nafter\r\n sel=8-8
+list1-backspace-three	[Create:(16,+0,-1)][Create:(15,+0,-1)][Create:(14,+0,-1)] text=before\r\n\r\ntwo\r\nafter\r\n sel=8-8
+list1-delete-inside	[Create:(15,+0,-1)] text=before\r\noe\r\ntwo\r\nafter\r\n sel=9-9
+list1-delete-boundary	[Create:(15,+0,-1)] text=before\r\noe\r\ntwo\r\nafter\r\n sel=9-9
+list1-delete-join	[Create:(18,+5,-0)(25,+0,-9)] text=before\r\nonetwo\r\nafter\r\n sel=11-11
+list1-delete-start	[Create:(14,+0,-1)] text=before\r\nne\r\ntwo\r\nafter\r\n sel=8-8
+list1-enter-inside	[Create:(15,+2,-4)(18,+8,-0)] text=before\r\no\r\nne\r\ntwo\r\nafter\r\n sel=11-11
+list1-enter-end	[Create:(12,+1,-1)(18,+1,-1)(20,+6,-0)] text=before\r\none\r\n\r\ntwo\r\nafter\r\n sel=13-13
+list1-enter-start	[Create:(12,+4,-7)(17,+9,-0)] text=before\r\n\r\none\r\ntwo\r\nafter\r\n sel=10-10
+list1-replace-selection	[Create:(15,+1,-2)] text=before\r\noX\r\ntwo\r\nafter\r\n sel=10-10
+list1-delete-selection	[Create:(15,+0,-2)] text=before\r\no\r\ntwo\r\nafter\r\n sel=9-9
+list1-replace-across	[Create:(15,+1,-2)(19,+0,-9)] text=before\r\noX\r\nafter\r\n sel=10-10
+list1-delete-across	[Create:(15,+0,-2)(18,+0,-9)] text=before\r\no\r\nafter\r\n sel=9-9
+list1-paste-text	[Create:(15,+6,-0)] text=before\r\nopastedne\r\ntwo\r\nafter\r\n sel=15-15
+list1-paste-lines	[Create:(15,+14,-4)] text=before\r\noone\r\ntwone\r\ntwo\r\nafter\r\n sel=17-17
+list1-paste-over-selection	[Create:(15,+6,-2)] text=before\r\nopasted\r\ntwo\r\nafter\r\n sel=15-15
+list1-undo-redo-type	[Create:(15,+1,-0)] text=before\r\noxne\r\ntwo\r\nafter\r\n sel=10-10 | undo [Undo:(15,+0,-1)] text=before\r\none\r\ntwo\r\nafter\r\n sel=9-9 | redo [Redo:(15,+1,-0)] text=before\r\noxne\r\ntwo\r\nafter\r\n sel=10-10
+list1-undo-redo-typing-run	[Create:(15,+1,-0)][Create:(16,+1,-0)] text=before\r\noxyne\r\ntwo\r\nafter\r\n sel=11-11 | undo [Undo:(16,+0,-1)] text=before\r\noxne\r\ntwo\r\nafter\r\n sel=10-10 | redo [Redo:(16,+1,-0)] text=before\r\noxyne\r\ntwo\r\nafter\r\n sel=11-11
+list1-undo-redo-backspace	[Create:(14,+0,-1)] text=before\r\nne\r\ntwo\r\nafter\r\n sel=8-8 | undo [Undo:(14,+1,-0)] text=before\r\none\r\ntwo\r\nafter\r\n sel=8-9 | redo [Redo:(14,+0,-1)] text=before\r\nne\r\ntwo\r\nafter\r\n sel=8-8
+list1-undo-redo-join	[Create:(10,+18,-20)] text=before\r\none\r\ntwo\r\nafter\r\n sel=8-8 | undo [Undo:(10,+20,-18)] text=before\r\none\r\ntwo\r\nafter\r\n sel=8-8 | redo [Redo:(10,+18,-20)] text=before\r\none\r\ntwo\r\nafter\r\n sel=8-8
+list1-undo-redo-delete-join	[Create:(18,+5,-0)(25,+0,-9)] text=before\r\nonetwo\r\nafter\r\n sel=11-11 | undo [Undo:(18,+0,-5)(20,+9,-0)] text=before\r\none\r\ntwo\r\nafter\r\n sel=11-13 | redo [Redo:(18,+5,-0)(25,+0,-9)] text=before\r\nonetwo\r\nafter\r\n sel=11-11
+list1-undo-redo-enter	[Create:(15,+2,-4)(18,+8,-0)] text=before\r\no\r\nne\r\ntwo\r\nafter\r\n sel=11-11 | undo [Undo:(15,+4,-2)(20,+0,-8)] text=before\r\none\r\ntwo\r\nafter\r\n sel=9-11 | redo [Redo:(15,+2,-4)(18,+8,-0)] text=before\r\no\r\nne\r\ntwo\r\nafter\r\n sel=11-11
+list1-undo-redo-paste	[Create:(15,+14,-4)] text=before\r\noone\r\ntwone\r\ntwo\r\nafter\r\n sel=17-17 | undo [Undo:(15,+4,-14)] text=before\r\none\r\ntwo\r\nafter\r\n sel=9-9 | redo [Redo:(15,+14,-4)] text=before\r\noone\r\ntwone\r\ntwo\r\nafter\r\n sel=17-17
+list1-undo-redo-replace	[Create:(15,+1,-2)] text=before\r\noX\r\ntwo\r\nafter\r\n sel=10-10 | undo [Undo:(15,+2,-1)] text=before\r\none\r\ntwo\r\nafter\r\n sel=9-11 | redo [Redo:(15,+1,-2)] text=before\r\noX\r\ntwo\r\nafter\r\n sel=10-10
+table2-type-end	[Create:(30,+1,-0)] text=before\r\nr0c0	r0c1x\r\nr1c0	r1c1\r\nafter\r\n sel=18-18
+table2-type-inside	[Create:(28,+1,-0)] text=before\r\nr0c0	r0xc1\r\nr1c0	r1c1\r\nafter\r\n sel=16-16
+table2-type-start	[Create:(26,+1,-0)] text=before\r\nr0c0	xr0c1\r\nr1c0	r1c1\r\nafter\r\n sel=14-14
+table2-type-boundary	[Create:(28,+1,-0)] text=before\r\nr0c0	r0xc1\r\nr1c0	r1c1\r\nafter\r\n sel=16-16
+table2-type-three	[Create:(28,+1,-0)][Create:(29,+1,-0)][Create:(30,+1,-0)] text=before\r\nr0c0	r0xyzc1\r\nr1c0	r1c1\r\nafter\r\n sel=18-18
+table2-type-text	[Create:(28,+3,-0)] text=before\r\nr0c0	r0abcc1\r\nr1c0	r1c1\r\nafter\r\n sel=18-18
+table2-type-bold	[Create:(25,+11,-6)] text=before\r\nr0c0	r0xc1\r\nr1c0	r1c1\r\nafter\r\n sel=16-16
+table2-backspace-inside	[Create:(27,+0,-1)] text=before\r\nr0c0	rc1\r\nr1c0	r1c1\r\nafter\r\n sel=14-14
+table2-backspace-boundary	[Create:(27,+0,-1)] text=before\r\nr0c0	rc1\r\nr1c0	r1c1\r\nafter\r\n sel=14-14
+table2-backspace-first	[Create:(26,+0,-1)] text=before\r\nr0c0	0c1\r\nr1c0	r1c1\r\nafter\r\n sel=13-13
+table2-backspace-join	 text=before\r\nr0c0	r0c1\r\nr1c0	r1c1\r\nafter\r\n sel=12-12
+table2-backspace-three	[Create:(29,+0,-1)][Create:(28,+0,-1)][Create:(27,+0,-1)] text=before\r\nr0c0	r\r\nr1c0	r1c1\r\nafter\r\n sel=14-14
+table2-delete-inside	[Create:(28,+0,-1)] text=before\r\nr0c0	r01\r\nr1c0	r1c1\r\nafter\r\n sel=15-15
+table2-delete-boundary	[Create:(28,+0,-1)] text=before\r\nr0c0	r01\r\nr1c0	r1c1\r\nafter\r\n sel=15-15
+table2-delete-join	 text=before\r\nr0c0	r0c1\r\nr1c0	r1c1\r\nafter\r\n sel=19-19
+table2-delete-start	[Create:(26,+0,-1)] text=before\r\nr0c0	0c1\r\nr1c0	r1c1\r\nafter\r\n sel=13-13
+table2-enter-inside	[Create:(28,+8,-4)] text=before\r\nr0c0	r0\r\nc1\r\nr1c0	r1c1\r\nafter\r\n sel=17-17
+table2-enter-end	[Create:(24,+1,-1)(31,+5,-1)] text=before\r\nr0c0	r0c1\r\n\r\nr1c0	r1c1\r\nafter\r\n sel=19-19
+table2-enter-start	[Create:(24,+12,-8)] text=before\r\nr0c0	\r\nr0c1\r\nr1c0	r1c1\r\nafter\r\n sel=15-15
+table2-replace-selection	[Create:(27,+1,-2)] text=before\r\nr0c0	rX1\r\nr1c0	r1c1\r\nafter\r\n sel=15-15
+table2-delete-selection	[Create:(27,+0,-2)] text=before\r\nr0c0	r1\r\nr1c0	r1c1\r\nafter\r\n sel=14-14
+table2-replace-across	[Create:(14,+5,-8)] text=before\r\nX	r0c1\r\nr1c0	r1c1\r\nafter\r\n sel=9-9
+table2-delete-across	[Create:(14,+2,-8)(18,+2,-8)(24,+2,-8)(28,+2,-8)] text=before\r\n	\r\n	\r\nafter\r\n sel=8-8
+table2-paste-text	[Create:(28,+6,-0)] text=before\r\nr0c0	r0pastedc1\r\nr1c0	r1c1\r\nafter\r\n sel=21-21
+table2-paste-lines	[Create:(28,+14,-4)] text=before\r\nr0c0	r0one\r\ntwoc1\r\nr1c0	r1c1\r\nafter\r\n sel=23-23
+table2-paste-over-selection	[Create:(27,+6,-2)] text=before\r\nr0c0	rpasted1\r\nr1c0	r1c1\r\nafter\r\n sel=20-20
+table2-undo-redo-type	[Create:(28,+1,-0)] text=before\r\nr0c0	r0xc1\r\nr1c0	r1c1\r\nafter\r\n sel=16-16 | undo [Undo:(28,+0,-1)] text=before\r\nr0c0	r0c1\r\nr1c0	r1c1\r\nafter\r\n sel=15-15 | redo [Redo:(28,+1,-0)] text=before\r\nr0c0	r0xc1\r\nr1c0	r1c1\r\nafter\r\n sel=16-16
+table2-undo-redo-typing-run	[Create:(28,+1,-0)][Create:(29,+1,-0)] text=before\r\nr0c0	r0xyc1\r\nr1c0	r1c1\r\nafter\r\n sel=17-17 | undo [Undo:(29,+0,-1)] text=before\r\nr0c0	r0xc1\r\nr1c0	r1c1\r\nafter\r\n sel=16-16 | redo [Redo:(29,+1,-0)] text=before\r\nr0c0	r0xyc1\r\nr1c0	r1c1\r\nafter\r\n sel=17-17
+table2-undo-redo-backspace	[Create:(27,+0,-1)] text=before\r\nr0c0	rc1\r\nr1c0	r1c1\r\nafter\r\n sel=14-14 | undo [Undo:(27,+1,-0)] text=before\r\nr0c0	r0c1\r\nr1c0	r1c1\r\nafter\r\n sel=14-15 | redo [Redo:(27,+0,-1)] text=before\r\nr0c0	rc1\r\nr1c0	r1c1\r\nafter\r\n sel=14-14
+table2-undo-redo-join	 text=before\r\nr0c0	r0c1\r\nr1c0	r1c1\r\nafter\r\n sel=12-12 | undo  text=before\r\nr0c0	r0c1\r\nr1c0	r1c1\r\nafter\r\n sel=12-12 | redo  text=before\r\nr0c0	r0c1\r\nr1c0	r1c1\r\nafter\r\n sel=12-12
+table2-undo-redo-delete-join	 text=before\r\nr0c0	r0c1\r\nr1c0	r1c1\r\nafter\r\n sel=19-19 | undo  text=before\r\nr0c0	r0c1\r\nr1c0	r1c1\r\nafter\r\n sel=19-19 | redo  text=before\r\nr0c0	r0c1\r\nr1c0	r1c1\r\nafter\r\n sel=19-19
+table2-undo-redo-enter	[Create:(28,+8,-4)] text=before\r\nr0c0	r0\r\nc1\r\nr1c0	r1c1\r\nafter\r\n sel=17-17 | undo [Undo:(28,+4,-8)] text=before\r\nr0c0	r0c1\r\nr1c0	r1c1\r\nafter\r\n sel=15-17 | redo [Redo:(28,+8,-4)] text=before\r\nr0c0	r0\r\nc1\r\nr1c0	r1c1\r\nafter\r\n sel=17-17
+table2-undo-redo-paste	[Create:(28,+14,-4)] text=before\r\nr0c0	r0one\r\ntwoc1\r\nr1c0	r1c1\r\nafter\r\n sel=23-23 | undo [Undo:(28,+4,-14)] text=before\r\nr0c0	r0c1\r\nr1c0	r1c1\r\nafter\r\n sel=15-15 | redo [Redo:(28,+14,-4)] text=before\r\nr0c0	r0one\r\ntwoc1\r\nr1c0	r1c1\r\nafter\r\n sel=23-23
+table2-undo-redo-replace	[Create:(27,+1,-2)] text=before\r\nr0c0	rX1\r\nr1c0	r1c1\r\nafter\r\n sel=15-15 | undo [Undo:(27,+2,-1)] text=before\r\nr0c0	r0c1\r\nr1c0	r1c1\r\nafter\r\n sel=14-16 | redo [Redo:(27,+1,-2)] text=before\r\nr0c0	rX1\r\nr1c0	r1c1\r\nafter\r\n sel=15-15

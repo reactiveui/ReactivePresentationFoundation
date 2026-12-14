@@ -252,16 +252,15 @@ public partial class FlowDocument : TextElement
     {
         InvalidateSnapshot();
         CollectTextChanges();
-        _changePending = true;
-        if (_changeDepth != 0)
-        {
-            return;
-        }
+        CompleteNotification();
+    }
 
-        FreezeRemovedEmbeddedSnapshots();
-        _changePending = false;
-        Revision++;
-        Changed?.Invoke(this, TakeTextChanges());
+    /// <summary>Publishes the value of a run edit whose text change and topology the notification of the edit already collected, which captures no topology again.</summary>
+    internal void NotifyRecordedRunChange()
+    {
+        InvalidateSnapshot();
+        _recordedGeneration = LayoutGeneration;
+        CompleteNotification();
     }
 
     /// <summary>Publishes a change of the input state of an element of the document, which paints the editor again and leaves the layout, the pages and the text as they are.</summary>
@@ -270,15 +269,33 @@ public partial class FlowDocument : TextElement
     /// <summary>Prevents snapshot reuse while a property change is being published.</summary>
     internal void BeginMutation()
     {
+        var recorded = _activeMutations != 0 && _recordedGeneration == LayoutGeneration;
         _activeMutations++;
         InvalidateSnapshot();
+        if (recorded)
+        {
+            _recordedGeneration = LayoutGeneration;
+        }
     }
 
-    /// <summary>Discards intermediate snapshots after property publication finishes.</summary>
+    /// <summary>Discards intermediate snapshots after property publication finishes, and keeps the topology that a run edit with exact spans captured.</summary>
     internal void EndMutation()
     {
+        var recorded = _recordedGeneration == LayoutGeneration && _changeSnapshot is not null;
         _activeMutations--;
         InvalidateSnapshot();
+        if (!recorded)
+        {
+            return;
+        }
+
+        if (_activeMutations == 0)
+        {
+            _symbolSnapshot = _changeSnapshot;
+            return;
+        }
+
+        _recordedGeneration = LayoutGeneration;
     }
 
     /// <summary>Provides GetElementPointer.</summary>
@@ -543,6 +560,12 @@ public partial class FlowDocument : TextElement
         _changeDepth--;
         if (_changeDepth != 0 || !_changePending)
         {
+            return;
+        }
+
+        if (HasOnlyRecordedChanges)
+        {
+            NotifyRecordedChanges();
             return;
         }
 

@@ -21,6 +21,10 @@ internal sealed class TextSymbolSnapshot
     /// <summary>The editor width of a mnemonic character and its retained marker.</summary>
     private const int MarkedCharacterLength = 2;
 
+    /// <summary>Stores the number of document topologies that the current thread captured, which the tests of the cost of an edit read.</summary>
+    [ThreadStatic]
+    private static long _buildCount;
+
     /// <summary>The immutable symbol sequence.</summary>
     private readonly List<Symbol> _symbols = [];
 
@@ -55,6 +59,7 @@ internal sealed class TextSymbolSnapshot
     /// <param name="expected">The size of the snapshot that was built last, which sizes the lists, or the default when there was none.</param>
     private TextSymbolSnapshot(FlowDocument document, Run? changingRun = null, string? previousText = null, Size expected = default)
     {
+        _buildCount++;
         _changingRun = changingRun;
         _previousText = previousText;
         Reserve(expected);
@@ -103,6 +108,9 @@ internal sealed class TextSymbolSnapshot
             AppendElement(child, parent);
         }
     }
+
+    /// <summary>Gets the number of document topologies that the current thread captured.</summary>
+    internal static long BuildCount => _buildCount;
 
     /// <summary>Gets the symbol count.</summary>
     internal int SymbolCount => _symbols.Count;
