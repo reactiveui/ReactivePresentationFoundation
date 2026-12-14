@@ -181,10 +181,7 @@ public partial class RichTextBox : IDragDropTargetCleanup
     /// <summary>Drags the selection out of the rich text box and removes it when it was moved.</summary>
     private void StartSelectionDrag()
     {
-        var data = Documents.RichDocumentFormats.CopySelection(Selection);
-        var copying = new DataObjectCopyingEventArgs(data, true);
-        RaiseEvent(copying);
-        if (copying.CommandCancelled)
+        if (CreateCopyData(true) is not { } data)
         {
             return;
         }

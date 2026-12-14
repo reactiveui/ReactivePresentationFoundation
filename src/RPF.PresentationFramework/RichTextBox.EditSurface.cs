@@ -93,10 +93,19 @@ public partial class RichTextBox
         public void MoveCaret(int position, bool extend) => _box.MoveCaret(position, extend);
 
         /// <inheritdoc/>
-        public void MoveByCharacter(bool forward, bool extend) => _box.MoveCaret(_box.HorizontalTarget(extend, forward), extend);
+        public void MoveByCharacter(bool forward, bool extend)
+        {
+            var direction = forward ? Documents.LogicalDirection.Backward : Documents.LogicalDirection.Forward;
+            _box.MoveCaret(_box.HorizontalTarget(extend, forward), extend, direction);
+        }
 
         /// <inheritdoc/>
-        public void MoveToLineEdge(bool end, bool extend) => _box.MoveCaret(end ? _box.LineEnd(_box.CaretOffset) : _box.LineStart(_box.CaretOffset), extend);
+        public void MoveToLineEdge(bool end, bool extend)
+        {
+            var caret = _box.CaretOffset;
+            var direction = end ? Documents.LogicalDirection.Backward : Documents.LogicalDirection.Forward;
+            _box.MoveCaret(end ? _box.LineEnd(caret) : _box.LineStart(caret), extend, direction);
+        }
 
         /// <inheritdoc/>
         public void MoveByLines(int lines, bool extend)

@@ -276,27 +276,29 @@ public partial class TextPointer : ContentPosition
     /// <summary>Creates the insertion position that an editor offset stands for, keeping the caret at the end of a paragraph or line instead of moving it into the content that follows.</summary>
     /// <param name="document">The document.</param>
     /// <param name="offset">The editor offset.</param>
-    /// <returns>The insertion position, with forward gravity.</returns>
-    internal static TextPointer FromCaretOffset(FlowDocument document, int offset)
+    /// <param name="direction">The gravity of the position, which picks the run that takes text typed at the position when several runs meet at the offset.</param>
+    /// <returns>The insertion position, with the gravity.</returns>
+    internal static TextPointer FromCaretOffset(FlowDocument document, int offset, LogicalDirection direction = LogicalDirection.Forward)
     {
-        var pointer = FromTextOffset(document, offset);
+        var pointer = FromTextOffset(document, offset, direction);
         var snapshot = pointer.CurrentSnapshot;
         var raw = pointer._symbolOffset;
         var projected = snapshot.ToUtf16Offset(raw);
-        var target = snapshot.GetInsertionOffset(raw, LogicalDirection.Forward);
+        var opposite = direction == LogicalDirection.Forward ? LogicalDirection.Backward : LogicalDirection.Forward;
+        var target = snapshot.GetInsertionOffset(raw, direction);
 
-        // The paragraph break and the line break take two characters of the editor text, so a forward search
+        // The paragraph break and the line break take two characters of the editor text, so a search in one direction
         // from the end of a paragraph or in front of a line break crosses into the next one. The caret stays where the offset is.
         if (snapshot.ToUtf16Offset(target) != projected)
         {
-            var backward = snapshot.GetInsertionOffset(raw, LogicalDirection.Backward);
-            if (snapshot.ToUtf16Offset(backward) == projected)
+            var other = snapshot.GetInsertionOffset(raw, opposite);
+            if (snapshot.ToUtf16Offset(other) == projected)
             {
-                target = backward;
+                target = other;
             }
         }
 
-        return target == raw ? pointer : CreateSymbol(pointer.Container, target);
+        return target == raw ? pointer : CreateSymbol(pointer.Container, target, direction);
     }
 
     /// <summary>Validates a direction.</summary>

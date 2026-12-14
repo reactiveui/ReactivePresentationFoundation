@@ -55,6 +55,9 @@ public partial class RichTextBox : Primitives.TextBoxBase
     /// <summary>Stores the fixed selection endpoint.</summary>
     private int _anchor;
 
+    /// <summary>Stores the gravity of the active selection endpoint, which picks the run that takes text typed at a run boundary.</summary>
+    private Documents.LogicalDirection _caretDirection;
+
     /// <summary>Retains directional endpoints during internal selection updates.</summary>
     private bool _movingSelection;
 
@@ -144,7 +147,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public Documents.TextPointer CaretPosition
     {
-        get => Pointer(CaretOffset);
+        get => SelectedLength == 0 ? Selection.Start.GetPositionAtOffset(0, Selection.Start.LogicalDirection)! : Pointer(CaretOffset, _caretDirection);
         set
         {
             ArgumentNullException.ThrowIfNull(value);
@@ -153,7 +156,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
                 throw new ArgumentException("The pointer belongs to a different document.", nameof(value));
             }
 
-            SelectOffsets(value.Utf16Offset, 0);
+            SelectOffsets(value.Utf16Offset, 0, false, value.LogicalDirection);
         }
     }
 
@@ -426,7 +429,8 @@ public partial class RichTextBox : Primitives.TextBoxBase
     /// <param name="start">The first offset.</param>
     /// <param name="length">The UTF-16 length.</param>
     /// <param name="preserveTypingFormatting">Whether an insertion retains pending formatting.</param>
-    internal void SelectOffsets(int start, int length, bool preserveTypingFormatting = false)
+    /// <param name="direction">The gravity of the caret when the selection is empty.</param>
+    internal void SelectOffsets(int start, int length, bool preserveTypingFormatting = false, Documents.LogicalDirection direction = Documents.LogicalDirection.Backward)
     {
         VerifyAccess();
         ArgumentOutOfRangeException.ThrowIfNegative(start);
@@ -438,6 +442,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
 
         _anchor = Boundary(Math.Min(start, Text.Length), false);
         _caret = length == 0 ? _anchor : Boundary((int)Math.Min((long)start + length, Text.Length), true);
+        _caretDirection = length == 0 ? direction : Documents.LogicalDirection.Backward;
         UpdateSelection();
         InvalidateContent();
     }
@@ -445,7 +450,8 @@ public partial class RichTextBox : Primitives.TextBoxBase
     /// <summary>Moves the active endpoint and optionally extends selection.</summary>
     /// <param name="position">The target UTF-16 offset.</param>
     /// <param name="extend">Whether to retain the selection anchor.</param>
-    internal void MoveCaret(int position, bool extend)
+    /// <param name="direction">The gravity of the caret when the selection ends up empty.</param>
+    internal void MoveCaret(int position, bool extend, Documents.LogicalDirection direction = Documents.LogicalDirection.Backward)
     {
         Selection.TypingFormatting.Clear();
         if (_anchor < SelectedStart || _anchor > SelectedStart + SelectedLength)
@@ -458,6 +464,9 @@ public partial class RichTextBox : Primitives.TextBoxBase
         {
             _anchor = _caret;
         }
+
+        // The moving end of a selection that grows forward faces back into it, and the other way round.
+        _caretDirection = extend && _anchor != _caret ? MovingEndDirection() : direction;
 
         UpdateSelection();
         InvalidateContent();
@@ -659,11 +668,12 @@ public partial class RichTextBox : Primitives.TextBoxBase
     }
 
     /// <summary>Creates the clipboard representations of the selection, asking the SettingData and Copying events.</summary>
+    /// <param name="isDragDrop">Whether the data is created for a drag, which WPF also asks the SettingData and Copying events for.</param>
     /// <returns>The data object, or null when an event cancelled the command.</returns>
-    private IDataObject? CreateCopyData()
+    private IDataObject? CreateCopyData(bool isDragDrop = false)
     {
         var data = Documents.RichDocumentFormats.CopySelection(Selection, ConfirmDataFormat);
-        var copying = new DataObjectCopyingEventArgs(data, false);
+        var copying = new DataObjectCopyingEventArgs(data, isDragDrop);
         RaiseEvent(copying);
         return copying.CommandCancelled ? null : data;
     }
@@ -768,6 +778,11 @@ public partial class RichTextBox : Primitives.TextBoxBase
     /// <param name="backwards">Whether to delete before the caret.</param>
     private void Delete(bool backwards)
     {
+        if (SelectedLength == 0 && TryCrossBlockContainer(backwards))
+        {
+            return;
+        }
+
         if (SelectedLength == 0)
         {
             var caret = CaretOffset;
@@ -851,6 +866,12 @@ public partial class RichTextBox : Primitives.TextBoxBase
     /// <returns>The document pointer.</returns>
     private Documents.TextPointer Pointer(int offset) => Documents.TextPointer.FromCaretOffset(_document, offset);
 
+    /// <summary>Creates a document pointer for an offset.</summary>
+    /// <param name="offset">The UTF-16 offset.</param>
+    /// <param name="direction">The gravity of the pointer.</param>
+    /// <returns>The document pointer.</returns>
+    private Documents.TextPointer Pointer(int offset, Documents.LogicalDirection direction) => Documents.TextPointer.FromCaretOffset(_document, offset, direction);
+
     /// <summary>Captures the document and active selection.</summary>
     /// <returns>The formatted editor snapshot.</returns>
     private EditorState Capture()
@@ -897,8 +918,9 @@ public partial class RichTextBox : Primitives.TextBoxBase
         _movingSelection = true;
         try
         {
-            var anchor = Pointer(_anchor);
-            var caret = Pointer(_caret);
+            var direction = _anchor == _caret ? _caretDirection : Documents.LogicalDirection.Forward;
+            var anchor = Pointer(_anchor, direction);
+            var caret = _anchor == _caret ? anchor : Pointer(_caret, direction);
             if (_caret - _anchor == 1)
             {
                 caret = AfterEmbeddedObject(anchor) ?? caret;
@@ -916,6 +938,13 @@ public partial class RichTextBox : Primitives.TextBoxBase
         }
     }
 
+    /// <summary>Gets the gravity of the moving end of a selection that is not empty, which faces into the selection.</summary>
+    /// <returns>Backward when the selection grows forward from its anchor, otherwise Forward.</returns>
+    private Documents.LogicalDirection MovingEndDirection() => _anchor < _caret ? Documents.LogicalDirection.Backward : Documents.LogicalDirection.Forward;
+
+    /// <summary>Takes the gravity of the caret from the selection that changed: the gravity of its pointer when it is empty, otherwise the one of the end that is the caret.</summary>
+    private void TrackCaretDirection() => _caretDirection = SelectedLength == 0 ? Selection.End.LogicalDirection : Documents.LogicalDirection.Backward;
+
     /// <summary>Tracks externally changed selection boundaries and typing formatting.</summary>
     /// <param name="sender">The selected range.</param>
     /// <param name="args">The event arguments.</param>
@@ -930,6 +959,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
 
             _anchor = Boundary(SelectedStart, false);
             _caret = SelectedLength == 0 ? _anchor : Boundary(Selection.End.Utf16Offset, true);
+            TrackCaretDirection();
             if (_anchor != SelectedStart || _caret != Selection.End.Utf16Offset)
             {
                 UpdateSelection();

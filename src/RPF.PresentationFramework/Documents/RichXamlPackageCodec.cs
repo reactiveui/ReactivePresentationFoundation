@@ -76,21 +76,45 @@ internal static class RichXamlPackageCodec
     /// <param name = "document">The selected fragment.</param>
     /// <param name = "preserveTextElements">Whether custom element types keep their own name.</param>
     /// <returns>The OPC package bytes.</returns>
-    internal static byte[] Write(FlowDocument document, bool preserveTextElements = false)
+    internal static byte[] Write(FlowDocument document, bool preserveTextElements = false) => Create(document, preserveTextElements, false)!;
+
+    /// <summary>Creates a package for a fragment that holds images, as WPF creates the package of a copy only when the content needs a container for its images.</summary>
+    /// <param name = "document">The selected fragment.</param>
+    /// <returns>The OPC package bytes, or null when the fragment holds no image.</returns>
+    internal static byte[]? WriteIfImages(FlowDocument document) => Create(document, false, true);
+
+    /// <summary>Creates a package with independently owned image parts.</summary>
+    /// <param name = "document">The selected fragment.</param>
+    /// <param name = "preserveTextElements">Whether custom element types keep their own name.</param>
+    /// <param name = "requireImages">Whether a fragment without images has no package.</param>
+    /// <returns>The OPC package bytes, or null when images are required and the fragment holds none.</returns>
+    private static byte[]? Create(FlowDocument document, bool preserveTextElements, bool requireImages)
     {
+        var bitmaps = new List<BitmapSource>();
+        var xaml = RichXamlCodec.Write(
+            document,
+            bitmap =>
+            {
+                bitmaps.Add(bitmap);
+                return $"./Image{bitmaps.Count}.png";
+            },
+            preserveTextElements);
+        if (requireImages && bitmaps.Count == 0)
+        {
+            return null;
+        }
+
+        var images = new List<string>(bitmaps.Count);
         using var output = new MemoryStream();
         using (var archive = new ZipArchive(output, ZipArchiveMode.Create, true))
         {
-            var images = new List<string>();
-            string WriteImagePart(BitmapSource bitmap)
+            for (var index = 0; index < bitmaps.Count; index++)
             {
-                var name = $"Image{images.Count + 1}.png";
-                WritePart(archive, $"Xaml/{name}", RichImageCodec.WritePng(bitmap));
+                var name = $"Image{index + 1}.png";
+                WritePart(archive, $"Xaml/{name}", RichImageCodec.WritePng(bitmaps[index]));
                 images.Add(name);
-                return $"./{name}";
             }
 
-            var xaml = RichXamlCodec.Write(document, WriteImagePart, preserveTextElements);
             WritePart(archive, DocumentPart, Encoding.UTF8.GetBytes(xaml));
             var rootRelationships = CreateRelationships();
             rootRelationships.Add(Relationship("rDocument", EntryRelationship, $"/{DocumentPart}"));

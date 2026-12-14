@@ -88,7 +88,7 @@ public sealed class RichTextBoxClipboardTests
         await Assert.That(protectedClipboard).IsEqualTo("blocked");
     }
 
-    /// <summary>Copies rich formatting and restores it through paste and undo.</summary>
+    /// <summary>Copies rich formatting and restores it through paste and undo; text without images has no XAML package, as WPF makes the package only for content with images.</summary>
     /// <returns>The asynchronous assertion task.</returns>
     [Test]
     public async Task FormattedClipboardPreservesSelectionAndHistory()
@@ -108,7 +108,7 @@ public sealed class RichTextBoxClipboardTests
         var undone = target.Undo();
         var empty = Text(target);
         var redone = target.Redo();
-        await Assert.That(formats.Contains(DataFormats.XamlPackage)).IsTrue();
+        await Assert.That(formats.Contains(DataFormats.XamlPackage)).IsFalse();
         await Assert.That(formats.Contains(DataFormats.Rtf)).IsTrue();
         await Assert.That(formats.Contains(DataFormats.Html)).IsTrue();
         await Assert.That(pasted).IsEqualTo("formatted\r\n\r\n");

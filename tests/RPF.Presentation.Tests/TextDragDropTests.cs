@@ -234,6 +234,30 @@ public sealed class TextDragDropTests
         await Assert.That(result.targetText).IsEqualTo(Dropped);
     }
 
+    /// <summary>Verifies that the drag of rich content asks the SettingData event for each format before the Copying event, as a copy does.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RichDragRaisesSettingDataBeforeCopying()
+    {
+        var result = await PopupTests.OnUiThread(static unusedFactory =>
+        {
+            var run = new Run(SourceText);
+            var rich = new RichTextBox(new FlowDocument(new Paragraph(run)));
+            var target = new TextBox { Text = TargetText };
+            var scene = new Scene(rich, target);
+            var events = new List<string>();
+            DataObject.AddSettingDataHandler(rich, (_, e) => events.Add(e.Format));
+            DataObject.AddCopyingHandler(rich, (_, e) => events.Add(e.IsDragDrop ? "drag" : "copy"));
+            rich.Selection.Select(run.ContentStart.GetPositionAtOffset(SourceText.IndexOf(Word, StringComparison.Ordinal))!, run.ContentEnd);
+            var rect = rich.GetCharacterRect(SourceText.IndexOf("orld", StringComparison.Ordinal));
+            _ = scene.Drag(rect.X + Scene.Nudge, Scene.SecondX + CenterOf(target, DropBefore));
+            scene.Close();
+            return string.Join('|', events);
+        });
+
+        await Assert.That(result).IsEqualTo(string.Join('|', DataFormats.Text, DataFormats.UnicodeText, DataFormats.Rtf, DataFormats.Xaml, DataFormats.Html, "drag"));
+    }
+
     /// <summary>Verifies text dropped into a rich text box is inserted and removed from the source, and the insertion is one undo unit.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

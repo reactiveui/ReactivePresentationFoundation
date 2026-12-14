@@ -2,6 +2,8 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Text;
+using System.Windows.Controls;
+using System.Windows.Media.Imaging;
 
 namespace System.Windows.Documents;
 
@@ -34,19 +36,14 @@ internal static class RichDocumentFormats
         var document = range.Start.Document;
         var cells = TextEditorTables.ExtractCells(range);
         var text = range.Text;
-        if (Allowed(data, DataFormats.UnicodeText, confirm))
-        {
-            data.SetData(DataFormats.UnicodeText, text, true);
-        }
 
-        if (Allowed(data, DataFormats.Text, confirm))
+        // The order and the conditions follow TextEditorCopyPaste._CreateDataObject: the text formats only for a range with text,
+        // the XAML package only for content with images, then RTF, the bitmap of a single image, and XAML. The HTML format is an RPF addition.
+        AddTextFormats(data, text, confirm);
+        var hasImage = cells is null && HasImage(document, offset, length);
+        if (hasImage)
         {
-            data.SetData(DataFormats.Text, text, true);
-        }
-
-        if (Allowed(data, DataFormats.Html, confirm))
-        {
-            data.SetData(DataFormats.Html, WriteHtml(cells, document, offset, length), false);
+            AddXamlPackage(data, GetRichSource(cells, document, offset, length), confirm);
         }
 
         if (Allowed(data, DataFormats.Rtf, confirm))
@@ -54,14 +51,19 @@ internal static class RichDocumentFormats
             data.SetData(DataFormats.Rtf, Encoding.UTF8.GetString(RichRtfCodec.Write(GetRichSource(cells, document, offset, length))), false);
         }
 
-        if (Allowed(data, DataFormats.XamlPackage, confirm))
+        if (hasImage && length == 1)
         {
-            data.SetData(DataFormats.XamlPackage, RichXamlPackageCodec.Write(GetRichSource(cells, document, offset, length)), false);
+            AddBitmap(data, document, offset, confirm);
         }
 
         if (Allowed(data, DataFormats.Xaml, confirm))
         {
             data.SetData(DataFormats.Xaml, RichXamlCodec.Write(GetRichSource(cells, document, offset, length)), false);
+        }
+
+        if (Allowed(data, DataFormats.Html, confirm))
+        {
+            data.SetData(DataFormats.Html, WriteHtml(cells, document, offset, length), false);
         }
 
         return data;
@@ -216,6 +218,116 @@ internal static class RichDocumentFormats
         }
     }
 
+    /// <summary>Adds the plain text formats, which WPF adds only for a range that has text.</summary>
+    /// <param name="data">The data object.</param>
+    /// <param name="text">The text of the range.</param>
+    /// <param name="confirm">Asks whether a format may be added, or null.</param>
+    private static void AddTextFormats(DataObject data, string text, Func<IDataObject, string, bool>? confirm)
+    {
+        if (text.Length == 0)
+        {
+            return;
+        }
+
+        if (Allowed(data, DataFormats.Text, confirm))
+        {
+            data.SetData(DataFormats.Text, text, true);
+        }
+
+        if (Allowed(data, DataFormats.UnicodeText, confirm))
+        {
+            data.SetData(DataFormats.UnicodeText, text, true);
+        }
+    }
+
+    /// <summary>Adds the XAML package of content with images, which WPF creates only when the content needs a container for its images.</summary>
+    /// <param name="data">The data object.</param>
+    /// <param name="source">The content of the range.</param>
+    /// <param name="confirm">Asks whether a format may be added, or null.</param>
+    private static void AddXamlPackage(DataObject data, FlowDocument source, Func<IDataObject, string, bool>? confirm)
+    {
+        if (Allowed(data, DataFormats.XamlPackage, confirm) && RichXamlPackageCodec.WriteIfImages(source) is { } package)
+        {
+            data.SetData(DataFormats.XamlPackage, package, false);
+        }
+    }
+
+    /// <summary>Adds the bitmap of a selection that is one image, as WPF adds a CF_BITMAP for it.</summary>
+    /// <param name="data">The data object.</param>
+    /// <param name="document">The document.</param>
+    /// <param name="offset">The offset of the one object of the range.</param>
+    /// <param name="confirm">Asks whether a format may be added, or null.</param>
+    private static void AddBitmap(DataObject data, FlowDocument document, int offset, Func<IDataObject, string, bool>? confirm)
+    {
+        if (GetSelectedImage(document, offset) is { } image && Allowed(data, DataFormats.Bitmap, confirm))
+        {
+            data.SetImage(image);
+        }
+    }
+
+    /// <summary>Tells whether a range holds an image with a bitmap, which is what gives a copy a XAML package.</summary>
+    /// <param name="document">The document.</param>
+    /// <param name="offset">The first UTF-16 offset of the range.</param>
+    /// <param name="length">The length of the range.</param>
+    /// <returns>Whether an image with a bitmap lies in the range.</returns>
+    private static bool HasImage(FlowDocument document, int offset, int length)
+    {
+        var segments = document.GetSegments();
+        for (var index = 0; index < segments.Count; index++)
+        {
+            var segment = segments[index];
+            if (segment.Start >= offset + length)
+            {
+                break;
+            }
+
+            if (segment.Start + segment.Text.Length > offset && GetBitmap(segment.Element) is not null)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Gets the bitmap of the image that a container holds.</summary>
+    /// <param name="element">The element of a segment.</param>
+    /// <returns>The bitmap, or null when the element is not a container of an image with a bitmap.</returns>
+    private static BitmapSource? GetBitmap(TextElement element)
+    {
+        var child = element switch
+        {
+            InlineUIContainer inline => inline.Child,
+            BlockUIContainer block => block.Child,
+            _ => null,
+        };
+        return child is Image { Source: BitmapSource bitmap } ? bitmap : null;
+    }
+
+    /// <summary>Gets the bitmap of the selected image, when the range holds nothing else (TextSelection.GetUIElementSelected).</summary>
+    /// <param name="document">The document.</param>
+    /// <param name="offset">The first UTF-16 offset of the range, which holds one embedded object.</param>
+    /// <returns>The bitmap, or null when the object is not an image with a bitmap.</returns>
+    private static BitmapSource? GetSelectedImage(FlowDocument document, int offset)
+    {
+        var segments = document.GetSegments();
+        for (var index = 0; index < segments.Count; index++)
+        {
+            var segment = segments[index];
+            if (segment.Start > offset)
+            {
+                break;
+            }
+
+            if (segment.Start == offset)
+            {
+                return GetBitmap(segment.Element);
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>Gets the content that the writers of the formats with tables and lists write for a copied range.</summary>
     /// <param name="cells">The copied cells as a table, or null when the range is not a table cell range.</param>
     /// <param name="document">The document.</param>
@@ -271,9 +383,9 @@ internal static class RichDocumentFormats
 
             var image = data.GetData(DataFormats.Bitmap, true) switch
             {
-                System.Windows.Media.Imaging.BitmapSource bitmap => bitmap,
-                byte[] encoded => System.Windows.Media.Imaging.BitmapSource.Decode(encoded),
-                Stream source => System.Windows.Media.Imaging.BitmapSource.Decode(ReadBounded(source)),
+                BitmapSource bitmap => bitmap,
+                byte[] encoded => BitmapSource.Decode(encoded),
+                Stream source => BitmapSource.Decode(ReadBounded(source)),
                 _ => null,
             };
             if (image is null)

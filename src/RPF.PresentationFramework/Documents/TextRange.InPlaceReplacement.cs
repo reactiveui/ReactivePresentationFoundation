@@ -44,7 +44,7 @@ public partial class TextRange
 
                 if (text.Length > 0)
                 {
-                    InsertInPlace(document, start, text);
+                    InsertInPlace(document, start, text, end == start);
                 }
             }
             finally
@@ -66,9 +66,10 @@ public partial class TextRange
     /// <param name="document">The document.</param>
     /// <param name="offset">The offset.</param>
     /// <param name="text">The normalized text, which may hold paragraph breaks.</param>
-    private void InsertInPlace(FlowDocument document, int offset, string text)
+    /// <param name="collapsed">Whether the range was collapsed, so that its start picks the run that takes the text.</param>
+    private void InsertInPlace(FlowDocument document, int offset, string text, bool collapsed)
     {
-        var target = TextRangeEditParagraphs.FindInsertionTarget(document.GetSegments(), offset);
+        var target = FindTarget(document, offset, text, collapsed);
         if (target is null)
         {
             return;
@@ -103,5 +104,31 @@ public partial class TextRange
                 document.ApplyProperty(offset, text.Length, pair.Key, pair.Value);
             }
         }
+    }
+
+    /// <summary>Finds the run that takes the text: the run of the start of a collapsed range, unless a paragraph break splits the run at the offset.</summary>
+    /// <param name="document">The document.</param>
+    /// <param name="offset">The offset.</param>
+    /// <param name="text">The normalized text.</param>
+    /// <param name="collapsed">Whether the range was collapsed.</param>
+    /// <returns>The paragraph, the run and the index in the run, or null when the document has no place for the text.</returns>
+    private (Paragraph Paragraph, Run Run, int Index)? FindTarget(FlowDocument document, int offset, string text, bool collapsed)
+    {
+        var target = collapsed && !text.Contains('\n') ? TargetOfCollapsedStart() : null;
+        return target ?? TextRangeEditParagraphs.FindInsertionTarget(document.GetSegments(), offset);
+    }
+
+    /// <summary>Takes the run that holds the start of a collapsed range, which is the run on the side that the gravity picked at a run boundary.</summary>
+    /// <returns>The paragraph, the run and the index in the run, or null when the start is not inside a run of a paragraph.</returns>
+    private (Paragraph Paragraph, Run Run, int Index)? TargetOfCollapsedStart()
+    {
+        var start = Start;
+        if (start.Parent is not Run run || start.Paragraph is not { } paragraph)
+        {
+            return null;
+        }
+
+        var index = start.SymbolOffset - run.ContentStart.SymbolOffset;
+        return index < 0 || index > run.PhysicalText.Length ? null : (paragraph, run, index);
     }
 }

@@ -117,7 +117,7 @@ public partial class RichTextBox
                 Document.EndChange();
             }
 
-            SelectOffsets(after, 0, true);
+            SelectOffsets(after, 0, true, Documents.LogicalDirection.Forward);
         }
         finally
         {

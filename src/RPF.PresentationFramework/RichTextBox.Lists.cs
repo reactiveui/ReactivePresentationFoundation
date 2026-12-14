@@ -200,7 +200,7 @@ public partial class RichTextBox
                 }
             }
 
-            SelectOffsets(after, 0, true);
+            SelectOffsets(after, 0, true, Documents.LogicalDirection.Forward);
         }
         finally
         {
