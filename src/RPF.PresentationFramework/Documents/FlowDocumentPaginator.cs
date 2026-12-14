@@ -237,6 +237,7 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
     private void OnDocumentChanged(object? sender, EventArgs e)
     {
         _paginatedRevision = -1;
+        _run = null;
         ScheduleRefresh();
     }
 
@@ -392,7 +393,7 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
 
     /// <summary>Gets the page that the editors of the columns lay the document out for.</summary>
     /// <returns>The page.</returns>
-    private FlowPageContext GetPageContext() => new(_actualSize.Width, _actualSize.Height, _margin, _columns.Count, _columns.ColumnWidth, _columns.Gap) { Hints = _hints };
+    private FlowPageContext GetPageContext() => new(_actualSize.Width, _actualSize.Height, _margin, _columns.Count, _columns.ColumnWidth, _columns.Gap) { Hints = _hints, IsPaged = true };
 
     /// <summary>Puts the columns on pages: a page holds as many columns as fit next to each other, and a forced page break ends a page early.</summary>
     private void GroupPages()

@@ -54,6 +54,20 @@ internal static class FlowInternals
     /// <returns>The number of slices.</returns>
     internal static int GetSliceCount(DocumentPaginator paginator) => (int)paginator.GetType().GetProperty("SliceCount", AnyMember)!.GetValue(paginator)!;
 
+    /// <summary>Checks whether a flow document paginator holds a pagination that was started and is not complete.</summary>
+    /// <param name="paginator">The paginator of a flow document.</param>
+    /// <returns>Whether a run is under way.</returns>
+    internal static bool HasRun(DocumentPaginator paginator) => paginator.GetType().GetField("_run", AnyMember)!.GetValue(paginator) is not null;
+
+    /// <summary>Sets how long a flow document paginator waits after the last edit before it repaginates in the background; a paginator without the setting ignores it.</summary>
+    /// <param name="paginator">The paginator of a flow document.</param>
+    /// <param name="delay">The time to wait.</param>
+    internal static void SetRefreshDelay(DocumentPaginator paginator, TimeSpan delay) => paginator.GetType().GetProperty("RefreshDelay", AnyMember)?.SetValue(paginator, delay);
+
+    /// <summary>Runs the next slice of the background repagination of a flow document paginator now, as the dispatcher does at background priority.</summary>
+    /// <param name="paginator">The paginator of a flow document.</param>
+    internal static void RunBackgroundSlice(DocumentPaginator paginator) => _ = paginator.GetType().GetMethod("RefreshInBackground", AnyMember)!.Invoke(paginator, null);
+
     /// <summary>Gets the number of top level blocks that the last pagination of a flow document paginator took from the pagination before.</summary>
     /// <param name="paginator">The paginator of a flow document.</param>
     /// <returns>The number of blocks.</returns>

@@ -15,17 +15,32 @@ internal sealed class FlowPaginationRun
     /// <summary>The phase in which nothing was done yet.</summary>
     private const int PhaseStart = 0;
 
-    /// <summary>The phase in which the editor with the copy of the document is created and the layout starts.</summary>
-    private const int PhaseBeginLayout = 1;
+    /// <summary>The phase in which the document is copied, unless an earlier pass made an editor.</summary>
+    private const int PhaseCopy = 1;
+
+    /// <summary>The phase in which the editor that holds the copy is created, which refreshes the inherited values of the whole copy.</summary>
+    private const int PhaseCreateHost = 2;
+
+    /// <summary>The phase in which the layout starts: the blocks that an earlier layout holds are taken over.</summary>
+    private const int PhaseBeginLayout = 3;
 
     /// <summary>The phase in which the blocks of the document are laid out in slices.</summary>
-    private const int PhaseLayout = 2;
+    private const int PhaseLayout = 4;
 
-    /// <summary>The phase in which the layout is taken, cut into columns and checked for figures.</summary>
-    private const int PhaseEndLayout = 3;
+    /// <summary>The phase in which the finished layout is handed to the editor.</summary>
+    private const int PhaseCompleteLayout = 5;
+
+    /// <summary>The phase in which the finished layout is described to the planner.</summary>
+    private const int PhaseModel = 6;
+
+    /// <summary>The phase in which the layout is cut into columns.</summary>
+    private const int PhasePlan = 7;
+
+    /// <summary>The phase in which the places of figures and the cuts of floaters are checked, and the layout is repeated when they changed.</summary>
+    private const int PhaseHints = 8;
 
     /// <summary>The phase in which everything is done.</summary>
-    private const int PhaseDone = 4;
+    private const int PhaseDone = 9;
 
     /// <summary>The share of the width that a page margin adjustment gives back to avoid a column that is one pixel too narrow (FlowDocumentPage.FormatFinite).</summary>
     private const double MarginAdjustmentDrift = 100;
@@ -60,6 +75,9 @@ internal sealed class FlowPaginationRun
     /// <summary>Stores the hints of the layout before the current one, which tells a layout that alternates between two sets of hints.</summary>
     private FlowFigureHints? _earlierHints;
 
+    /// <summary>Stores the copy of the document that the next phase puts into an editor.</summary>
+    private FlowDocument? _copy;
+
     /// <summary>Stores the editor that holds the document being laid out.</summary>
     private RichTextBox? _host;
 
@@ -71,6 +89,21 @@ internal sealed class FlowPaginationRun
 
     /// <summary>Stores the number of top level blocks that the layout took from the baseline.</summary>
     private int _reusedBlocks;
+
+    /// <summary>Stores what the finished layout looks like to the planner, from the phase that describes it until the phase that checks the figures.</summary>
+    private FlowPaginationModel? _model;
+
+    /// <summary>Stores whether the document holds user interface elements inside its text, which the phase that describes the layout found.</summary>
+    private bool _embedded;
+
+    /// <summary>Stores the columns that the plan cut the layout into, until the phase that checks the figures.</summary>
+    private List<FlowSlab>? _planned;
+
+    /// <summary>Stores what a later pagination needs to continue from the plan, until the phase that checks the figures.</summary>
+    private FlowPaginationPlanner.Trace? _trace;
+
+    /// <summary>Stores where the plan cut floaters, or null when floaters are cut as one box, until the phase that checks the figures.</summary>
+    private List<FlowFloaterBreak>? _cuts;
 
     /// <summary>Initializes a new instance of the <see cref="FlowPaginationRun"/> class.</summary>
     /// <param name="document">The document to paginate.</param>
@@ -160,7 +193,7 @@ internal sealed class FlowPaginationRun
     /// <summary>Gets the page that the editors of the columns lay the document out for.</summary>
     /// <returns>The page.</returns>
     internal FlowPageContext GetPageContext() =>
-        new(ActualSize.Width, ActualSize.Height, Margin, Columns.Count, Columns.ColumnWidth, Columns.Gap) { Hints = Hints };
+        new(ActualSize.Width, ActualSize.Height, Margin, Columns.Count, Columns.ColumnWidth, Columns.Gap) { Hints = Hints, IsPaged = true };
 
     /// <summary>Does work until a time has passed or the run is complete.</summary>
     /// <param name="deadline">The timestamp after which no further piece of work is started.</param>
@@ -211,30 +244,48 @@ internal sealed class FlowPaginationRun
     /// <returns>Whether the phase is complete; false when it has to be called again.</returns>
     private bool RunCurrentPhase(long deadline)
     {
-        if (_phase == PhaseStart)
+        return _phase switch
         {
-            _phase = _document.PlainText.Length > 0 ? PhaseBeginLayout : PhaseDone;
-            return true;
+            PhaseStart => StartRun(),
+            PhaseCopy => CopyDocument(),
+            PhaseCreateHost => CreateHost(),
+            PhaseBeginLayout => BeginLayout(),
+            PhaseLayout => StepLayout(deadline),
+            PhaseCompleteLayout => CompleteLayout(),
+            PhaseModel => DescribeLayout(),
+            PhasePlan => PlanColumns(),
+            _ => CheckHints(),
+        };
+    }
+
+    /// <summary>Decides whether the document has text that needs a layout.</summary>
+    /// <returns>Always true: the phase is complete.</returns>
+    private bool StartRun()
+    {
+        _phase = _document.PlainText.Length > 0 ? PhaseCopy : PhaseDone;
+        return true;
+    }
+
+    /// <summary>Lays out the next blocks of the copy of the document until the deadline.</summary>
+    /// <param name="deadline">The timestamp after which no further block is laid out.</param>
+    /// <returns>Whether the phase is complete; false when it has to be called again.</returns>
+    private bool StepLayout(long deadline)
+    {
+        if (_layout!.Step(deadline))
+        {
+            return false;
         }
 
-        if (_phase == PhaseBeginLayout)
-        {
-            BeginLayout();
-            return true;
-        }
+        _phase = PhaseCompleteLayout;
+        return true;
+    }
 
-        if (_phase == PhaseLayout)
-        {
-            if (_layout!.Step(deadline))
-            {
-                return false;
-            }
-
-            _phase = PhaseEndLayout;
-            return true;
-        }
-
-        EndLayout();
+    /// <summary>Finishes the layout of the copy of the document.</summary>
+    /// <returns>Always true: the phase is complete.</returns>
+    private bool CompleteLayout()
+    {
+        _ = _layout!.Complete();
+        _phase = PhaseModel;
         return true;
     }
 
@@ -255,12 +306,34 @@ internal sealed class FlowPaginationRun
         Columns = FlowColumnLayout.Resolve(_document, width);
     }
 
-    /// <summary>Creates the editor with the copy of the document unless an earlier pass made it, and lays it out in the width of one column with the hints found so far.</summary>
-    private void BeginLayout()
+    /// <summary>Copies the document unless an earlier pass made an editor, which a layout that repeats for figures or floaters lays out again with other hints.</summary>
+    /// <returns>Always true: the phase is complete.</returns>
+    private bool CopyDocument()
     {
-        // A layout that repeats for figures or floaters lays out the copy again with other hints; the copy is not made again.
-        _host ??= FlowDocumentPaginator.CreateDocumentHost(_document);
-        _host.PageContext = GetPageContext();
+        _copy = _host is null ? FlowDocumentPaginator.CopyDocument(_document) : null;
+        _phase = PhaseCreateHost;
+        return true;
+    }
+
+    /// <summary>Creates the editor that holds the copy of the document, unless an earlier pass made it.</summary>
+    /// <returns>Always true: the phase is complete.</returns>
+    private bool CreateHost()
+    {
+        if (_copy is { } copy)
+        {
+            _host = FlowDocumentPaginator.CreateHost(copy);
+            _copy = null;
+        }
+
+        _phase = PhaseBeginLayout;
+        return true;
+    }
+
+    /// <summary>Starts to lay the copy of the document out in the width of one column with the hints found so far.</summary>
+    /// <returns>Always true: the phase is complete.</returns>
+    private bool BeginLayout()
+    {
+        _host!.PageContext = GetPageContext();
         if (_restartBlock >= 0)
         {
             // Only floaters were cut differently: the blocks before the first block that holds one of them stay as they are.
@@ -274,29 +347,66 @@ internal sealed class FlowPaginationRun
         }
 
         _phase = PhaseLayout;
+        return true;
     }
 
-    /// <summary>Takes the finished layout, cuts it into columns and decides whether the figures and floaters need another layout.</summary>
-    private void EndLayout()
+    /// <summary>Describes the finished layout to the planner.</summary>
+    /// <returns>Always true: the phase is complete.</returns>
+    private bool DescribeLayout()
     {
-        var host = _host!;
-        _ = _layout!.Complete();
-        var model = BuildModel(host, out var embedded);
-        LayoutHost = host;
+        _model = BuildModel(_host!, out var embedded);
+        _embedded = embedded;
+        LayoutHost = _host;
         SharesLayout = !embedded;
-        var cuts = _forbidBreaks || embedded ? null : new List<FlowFloaterBreak>();
-        var slabs = Plan(model, cuts, out var trace);
+        _phase = PhasePlan;
+        return true;
+    }
+
+    /// <summary>Cuts the described layout into columns.</summary>
+    /// <returns>Always true: the phase is complete.</returns>
+    private bool PlanColumns()
+    {
+        _cuts = _forbidBreaks || _embedded ? null : new List<FlowFloaterBreak>();
+        _planned = Plan(_model!, _cuts, out var trace);
+        _trace = trace;
+        _phase = PhaseHints;
+        return true;
+    }
+
+    /// <summary>Decides whether the figures and floaters need another layout, and completes the run when they do not.</summary>
+    /// <returns>Always true: the phase is complete.</returns>
+    private bool CheckHints()
+    {
+        var model = _model!;
+        var slabs = _planned!;
+        var cuts = _cuts;
         if (RepeatForHints(model, slabs, cuts))
         {
-            return;
+            ReleasePlan();
+            return true;
         }
 
         Slabs = slabs;
-        Result = !embedded && model.Figures.Count == 0 && (Hints is null || Hints.IsFloaterOnly) && model.BlockUnitStarts is { } starts ? new(host, trace, starts, Hints) : null;
+        Result = !_embedded && model.Figures.Count == 0 && (Hints is null || Hints.IsFloaterOnly) && model.BlockUnitStarts is { } starts ? new(_host!, _trace!, starts, Hints) : null;
+        ReleasePlan();
         _host = null;
         _layout = null;
         _phase = PhaseDone;
+        return true;
     }
+
+    /// <summary>Lets go of what the phases between the layout and the check of the figures hand on.</summary>
+    private void ReleasePlan()
+    {
+        _model = null;
+        _planned = null;
+        _trace = null;
+        _cuts = null;
+    }
+
+    /// <summary>Gets the phase that starts a layout again: the editor of the pass before is used again unless the pass left it with measured stand-ins.</summary>
+    /// <returns>The phase.</returns>
+    private int GetRestartPhase() => _host is null ? PhaseCopy : PhaseBeginLayout;
 
     /// <summary>Describes the finished layout to the planner and measures the embedded user interface elements of the document.</summary>
     /// <param name="host">The editor that laid the document out.</param>
@@ -461,7 +571,7 @@ internal sealed class FlowPaginationRun
         ReusedBands = 0;
         Hints = target;
         _restartBlock = restart;
-        _phase = PhaseBeginLayout;
+        _phase = GetRestartPhase();
         return true;
     }
 
@@ -487,6 +597,6 @@ internal sealed class FlowPaginationRun
         _restartBlock = -1;
         Hints = target;
         _figurePass = settled ? MaxFigurePasses : _figurePass + 1;
-        _phase = PhaseBeginLayout;
+        _phase = GetRestartPhase();
     }
 }

@@ -16,13 +16,18 @@ internal sealed partial class FlowDocumentPaginator
     /// <summary>Creates a read-only editor with an independent copy of the document, whose user interface elements are replaced by stand-ins that only take their room.</summary>
     /// <param name="document">The document to copy.</param>
     /// <returns>The editor.</returns>
-    internal static RichTextBox CreateDocumentHost(FlowDocument document)
+    internal static RichTextBox CreateDocumentHost(FlowDocument document) => CreateHost(CopyDocument(document));
+
+    /// <summary>Creates an independent copy of a document, whose user interface elements are replaced by stand-ins that only take their room.</summary>
+    /// <param name="document">The document to copy.</param>
+    /// <returns>The copy, which no editor holds yet.</returns>
+    internal static FlowDocument CopyDocument(FlowDocument document)
     {
         _documentHostCount++;
         var copy = document.Clone();
         CopyInheritedTextOptions(document, copy);
         ReplaceElements(copy.Blocks);
-        return CreateHost(copy);
+        return copy;
     }
 
     /// <summary>Reads a text option of a document: the value of the document, which is the value of the viewer that holds it when the document sets none itself.</summary>

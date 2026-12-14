@@ -15,10 +15,19 @@ namespace System.Windows.Documents;
 /// </content>
 internal sealed partial class FlowDocumentPaginator
 {
+    /// <summary>The time in milliseconds that the background repagination waits after the last edit before it starts, so that typing does not start work that the next key makes useless.</summary>
+    private const int QuietMilliseconds = 50;
+
     /// <summary>Stores the callback that repaginates in the background after an edit.</summary>
     private Action? _refreshCallback;
 
-    /// <summary>Stores whether a background repagination is queued.</summary>
+    /// <summary>Stores the timer that waits for the edits to stop.</summary>
+    private DispatcherTimer? _quietTimer;
+
+    /// <summary>Stores what the background repagination waits for.</summary>
+    private RefreshState _refreshState;
+
+    /// <summary>Stores whether an operation that runs the next slice is on the queue of the dispatcher.</summary>
     private bool _refreshQueued;
 
     /// <summary>Stores whether all pages were reported as changed since the last pagination, so that the pagination does not report them again.</summary>
@@ -32,6 +41,22 @@ internal sealed partial class FlowDocumentPaginator
 
     /// <summary>Stores the hashes of the columns of the last pagination that was compared, so that the next comparison does not hash the same layout again.</summary>
     private ulong[]? _printed;
+
+    /// <summary>What the background repagination that follows an edit waits for.</summary>
+    private enum RefreshState
+    {
+        /// <summary>Nothing: no repagination is scheduled.</summary>
+        None,
+
+        /// <summary>The edits to stop: the repagination starts when no edit came for <see cref="RefreshDelay"/>.</summary>
+        WaitingForQuiet,
+
+        /// <summary>The dispatcher: the next slice runs at background priority.</summary>
+        Queued,
+    }
+
+    /// <summary>Gets or sets how long the background repagination waits after the last edit before it starts; every edit starts the wait again, and zero starts at once.</summary>
+    internal TimeSpan RefreshDelay { get; set; } = TimeSpan.FromMilliseconds(QuietMilliseconds);
 
     /// <summary>Hashes what a page shows and the document range it shows.</summary>
     /// <param name="slabs">The columns of the pagination.</param>
@@ -91,12 +116,59 @@ internal sealed partial class FlowDocumentPaginator
     }
 
     /// <summary>
-    /// Queues a repagination at background priority when pages were computed before and someone listens, so that the event for the pages
-    /// that the edit changed is raised without a request for pages.
+    /// Schedules a repagination at background priority when pages were computed before and someone listens, so that the event for the pages
+    /// that the edit changed is raised without a request for pages. It starts when no edit came for <see cref="RefreshDelay"/>, and the slices that run
+    /// before that are dropped, so that a burst of edits costs one repagination and no slice starts while the next edit is likely to follow.
     /// </summary>
     private void ScheduleRefresh()
     {
-        if (_refreshQueued || _pages.Count == 0 || !HasPagesChangedHandlers)
+        if (_pages.Count == 0 || !HasPagesChangedHandlers)
+        {
+            return;
+        }
+
+        if (RefreshDelay <= TimeSpan.Zero)
+        {
+            _refreshState = RefreshState.Queued;
+            QueueRefresh();
+            return;
+        }
+
+        _refreshState = RefreshState.WaitingForQuiet;
+        var timer = _quietTimer ??= CreateQuietTimer();
+        timer.Stop();
+        timer.Interval = RefreshDelay;
+        timer.Start();
+    }
+
+    /// <summary>Creates the timer that waits for the edits to stop.</summary>
+    /// <returns>The timer, which is not running.</returns>
+    private DispatcherTimer CreateQuietTimer()
+    {
+        var timer = new DispatcherTimer(DispatcherPriority.Background, Dispatcher.CurrentDispatcher);
+        timer.Tick += OnQuiet;
+        return timer;
+    }
+
+    /// <summary>Starts the repagination when the edits stopped.</summary>
+    /// <param name="sender">The timer.</param>
+    /// <param name="e">The event data.</param>
+    private void OnQuiet(object? sender, EventArgs e)
+    {
+        _quietTimer?.Stop();
+        if (_refreshState != RefreshState.WaitingForQuiet)
+        {
+            return;
+        }
+
+        _refreshState = RefreshState.Queued;
+        QueueRefresh();
+    }
+
+    /// <summary>Puts an operation on the queue of the dispatcher that runs the next slice at background priority, unless one is there.</summary>
+    private void QueueRefresh()
+    {
+        if (_refreshQueued)
         {
             return;
         }
@@ -106,16 +178,22 @@ internal sealed partial class FlowDocumentPaginator
         _ = Dispatcher.CurrentDispatcher.BeginInvoke(_refreshCallback, DispatcherPriority.Background);
     }
 
-    /// <summary>Does one slice of the repagination after an edit and queues the next one until the pagination is complete.</summary>
+    /// <summary>Does one slice of the repagination after an edit and queues the next one until the pagination is complete; an operation that an edit overtook does nothing.</summary>
     private void RefreshInBackground()
     {
         _refreshQueued = false;
-        if (!HasPagesChangedHandlers || PaginateSlice(Stopwatch.GetTimestamp() + GetSliceTicks()))
+        if (_refreshState != RefreshState.Queued)
         {
             return;
         }
 
-        ScheduleRefresh();
+        if (!HasPagesChangedHandlers || PaginateSlice(Stopwatch.GetTimestamp() + GetSliceTicks()))
+        {
+            _refreshState = RefreshState.None;
+            return;
+        }
+
+        QueueRefresh();
     }
 
     /// <summary>Takes what the pagination before looks like when the pagination that completes is to be compared with it.</summary>

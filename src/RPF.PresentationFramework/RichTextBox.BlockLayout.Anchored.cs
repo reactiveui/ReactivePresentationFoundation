@@ -132,7 +132,7 @@ public partial class RichTextBox
             var glyphStart = _glyphs.Count;
             var chunkStart = _chunks.Count;
             var next = LayoutAnchoredContent(block, box, boxLeft + border.Left + padding.Left, boxTop + border.Top + padding.Top, width, markerIndex, out var contentBottom);
-            var height = double.IsNaN(placement.Height) ? contentBottom + padding.Bottom + border.Bottom - boxTop : placement.Height;
+            var height = double.IsNaN(placement.Height) ? Math.Min(contentBottom + padding.Bottom + border.Bottom - boxTop, placement.MaxHeight) : placement.Height;
             box.Bounds = new(boxLeft, boxTop, width + insetWidth, height);
             box.AnchorOffset = _segments[markerIndex].Start;
             box.AnchorTop = anchorTop;

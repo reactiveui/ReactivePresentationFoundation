@@ -14,6 +14,7 @@ namespace System.Windows.Documents;
 /// <param name="ReferenceWidth">The width of the reference area.</param>
 /// <param name="OffsetX">The horizontal offset.</param>
 /// <param name="OffsetY">The vertical offset.</param>
+/// <param name="MaxHeight">The tallest the border box may be when <paramref name="Height"/> is NaN: the area its anchor refers to on a page, or infinity when the document has no pages.</param>
 internal readonly record struct FlowAnchorPlacement(
     double ContentWidth,
     double MaxContentWidth,
@@ -23,7 +24,8 @@ internal readonly record struct FlowAnchorPlacement(
     double ReferenceLeft,
     double ReferenceWidth,
     double OffsetX,
-    double OffsetY)
+    double OffsetY,
+    double MaxHeight = double.PositiveInfinity)
 {
     /// <summary>The divisor that centers a block in its reference area.</summary>
     private const double Halves = 2;
@@ -122,8 +124,11 @@ internal readonly record struct FlowAnchorPlacement(
             height = FlowFigureMetrics.LimitHeight(figure, height, marginHeight, page);
         }
 
+        var follows = double.IsNaN(height);
+        var tallest = follows && page.IsPaged ? FlowFigureMetrics.LimitHeight(figure, double.PositiveInfinity, marginHeight, page) : double.PositiveInfinity;
+
         FlowFigureMetrics.GetReference(figure.HorizontalAnchor, page, column, out var left, out var width);
         var alignment = FlowFigureMetrics.GetAlignment(figure.HorizontalAnchor);
-        return new(isAuto ? double.NaN : maximum, maximum, height, alignment, figure.WrapDirection, left, width, figure.HorizontalOffset, figure.VerticalOffset);
+        return new(isAuto ? double.NaN : maximum, maximum, height, alignment, figure.WrapDirection, left, width, figure.HorizontalOffset, figure.VerticalOffset, tallest);
     }
 }

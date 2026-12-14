@@ -18,6 +18,9 @@ internal readonly record struct FlowPageContext(double PageWidth, double PageHei
     /// <summary>Gets the positions the paginator found for figures, or null when the page gives none.</summary>
     internal FlowFigureHints? Hints { get; init; }
 
+    /// <summary>Gets a value indicating whether the page belongs to a paginated document, whose page height limits a figure that follows its content.</summary>
+    internal bool IsPaged { get; init; }
+
     /// <summary>Gets the width of the content area of the page: the columns and the gaps between them.</summary>
     internal double ContentWidth => (ColumnWidth * Columns) + (Gap * (Columns - 1));
 

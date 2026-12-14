@@ -19,6 +19,12 @@ internal static class Program
             return;
         }
 
+        if (args is ["--slice-stall", var count, var repetitions] && int.TryParse(count, out var paragraphs) && int.TryParse(repetitions, out var repeat))
+        {
+            FlowSliceStallObservation.Run(paragraphs, repeat, Console.Out);
+            return;
+        }
+
         _ = BenchmarkSwitcher.FromAssembly(typeof(Program).Assembly).Run(args);
     }
 
