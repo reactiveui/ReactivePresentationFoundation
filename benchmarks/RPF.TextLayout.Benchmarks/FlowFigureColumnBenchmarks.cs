@@ -10,7 +10,7 @@ using BenchmarkDotNet.Attributes;
 
 namespace RPF.TextLayout.Benchmarks;
 
-/// <summary>Measures the pagination of a document with columns whose figures are wider than a column, with deterministic character measurement.</summary>
+/// <summary>Measures the pagination of a document with columns whose figures are wider than a column, with text beside them or with none, with deterministic character measurement.</summary>
 [MemoryDiagnoser]
 public class FlowFigureColumnBenchmarks
 {
@@ -31,9 +31,6 @@ public class FlowFigureColumnBenchmarks
 
     /// <summary>The gap between the columns.</summary>
     private const double ColumnGap = 16;
-
-    /// <summary>The width of a figure: wider than a column.</summary>
-    private const double FigureWidth = 500;
 
     /// <summary>The height of a figure.</summary>
     private const double FigureHeight = 120;
@@ -65,6 +62,14 @@ public class FlowFigureColumnBenchmarks
     /// <summary>Gets or sets the number of paragraphs of the document.</summary>
     [Params(100, 500)]
     public int Paragraphs { get; set; }
+
+    /// <summary>Gets or sets the width of a figure: 500 leaves room for text beside its part in the second column, 780 leaves none.</summary>
+    [Params(500, 780)]
+    public double FigureWidth { get; set; }
+
+    /// <summary>Gets or sets the sides of a figure that text flows around.</summary>
+    [Params(WrapDirection.Both, WrapDirection.None)]
+    public WrapDirection Wrap { get; set; }
 
     /// <summary>Creates the document and installs the measurement service.</summary>
     [GlobalSetup]
@@ -127,14 +132,14 @@ public class FlowFigureColumnBenchmarks
 
     /// <summary>Creates a figure that is wider than a column and anchored to the content area.</summary>
     /// <returns>The figure.</returns>
-    private static Figure MakeFigure()
+    private Figure MakeFigure()
     {
         var figure = new Figure
         {
             Width = new(FigureWidth),
             Height = new(FigureHeight),
             HorizontalAnchor = FigureHorizontalAnchor.ContentLeft,
-            WrapDirection = WrapDirection.Both,
+            WrapDirection = Wrap,
         };
         figure.Blocks.Add(new Paragraph(new Run("figure")));
         return figure;

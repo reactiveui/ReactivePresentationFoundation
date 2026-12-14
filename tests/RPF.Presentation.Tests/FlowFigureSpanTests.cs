@@ -99,7 +99,7 @@ public sealed class FlowFigureSpanTests
         await Assert.That(ColumnText(columns[1])).IsEqualTo(Lines(ThreeLineCount, 'e'));
     }
 
-    /// <summary>A figure that leaves no room beside it in its column moves with its text to the next column, and nothing is lost.</summary>
+    /// <summary>A figure that leaves no room beside it moves with its anchor line to the next column, where it is placed; nothing is lost.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task AFigureWithNoRoomBesideItKeepsItsTextWithIt()
@@ -111,8 +111,8 @@ public sealed class FlowFigureSpanTests
         using var page = paginator.GetPage(0);
         var columns = ColumnsOf(page);
 
-        await Assert.That(ColumnText(columns[1])).IsEqualTo(FigureText + Lines(TwoLineCount, 'c'));
-        await Assert.That(PageText(paginator, 1)).IsEqualTo(Lines(TwoLineCount, 'e'));
+        await Assert.That(ColumnText(columns[1])).IsEqualTo(FigureText + Lines(ThreeLineCount, 'c'));
+        await Assert.That(PageText(paginator, 1)).IsEqualTo(Lines(1, 'f'));
     }
 
     /// <summary>The figure is drawn over the width it has, also where it reaches past its column.</summary>

@@ -146,13 +146,15 @@ internal static partial class FlowFigurePlacement
             }
 
             var columnLeft = later * (page.ColumnWidth + page.Gap);
-            if (!Covers(figure, later, page) || GetRoomBeside(figure.Area.Wrap, left - columnLeft, right - columnLeft, page.ColumnWidth) < MinimumRoom)
+            if (!Covers(figure, later, page))
             {
                 continue;
             }
 
+            // A part with less than the room that text needs beside it keeps text away altogether: the text of the column starts below it.
+            var wrap = GetRoomBeside(figure.Area.Wrap, left - columnLeft, right - columnLeft, page.ColumnWidth) < MinimumRoom ? WrapDirection.None : figure.Area.Wrap;
             var ghostTop = slabs[other].Top + distance;
-            hints.AddGhost(new(ghostTop, ghostTop + figure.Height, left - columnLeft, right - columnLeft, figure.Area.Wrap, figure.Area.Side, true));
+            hints.AddGhost(new(ghostTop, ghostTop + figure.Height, left - columnLeft, right - columnLeft, wrap, figure.Area.Side, true, slabs[other].Top));
         }
     }
 }

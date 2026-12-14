@@ -13,7 +13,7 @@ internal sealed partial class FlowFigureHints
     internal int BreakCount => _breaks?.Count ?? 0;
 
     /// <summary>Gets a value indicating whether the hints hold cuts of floaters only: no place of a figure and no part of a figure in another column.</summary>
-    internal bool IsFloaterOnly => _figures.Count == 0 && _ghosts.Count == 0;
+    internal bool IsFloaterOnly => _figures.Count == 0 && _ghosts.Count == 0 && ColumnStartCount == 0;
 
     /// <summary>Checks whether two sets of hints, either of which can be missing, hold the same cuts for the floaters before a floater.</summary>
     /// <param name="first">The first hints, or null for no hints.</param>
@@ -169,14 +169,23 @@ internal sealed partial class FlowFigureHints
         }
 
         target._ghosts.AddRange(_ghosts);
+        if (_columnStarts is not null)
+        {
+            (target._columnStarts ??= []).AddRange(_columnStarts);
+        }
     }
 
     /// <summary>Checks whether another set of hints knows the same places of figures and the same parts of figures in other columns.</summary>
     /// <param name="other">The other hints, or null for no hints.</param>
     /// <returns>Whether the figures are the same; the cuts of floaters are not compared.</returns>
     internal bool AreFiguresSameAs(FlowFigureHints? other) => other is null
-        ? _figures.Count == 0 && _ghosts.Count == 0
-        : other._figures.Count == _figures.Count && other._ghosts.Count == _ghosts.Count && AreFiguresSame(other) && AreGhostsSame(other);
+        ? _figures.Count == 0 && _ghosts.Count == 0 && ColumnStartCount == 0
+        : other._figures.Count == _figures.Count
+            && other._ghosts.Count == _ghosts.Count
+            && other.ColumnStartCount == ColumnStartCount
+            && AreFiguresSame(other)
+            && AreGhostsSame(other)
+            && AreColumnStartsSame(other);
 
     /// <summary>Checks whether the cut at an index belongs to a floater.</summary>
     /// <param name="hints">The hints, or null for no hints.</param>

@@ -34,10 +34,12 @@ internal static partial class FlowPaginationPlanner
     /// <param name="sharedUnits">The number of units at the start of the model that are the same as the first units of the earlier plan.</param>
     /// <param name="trace">Receives what a later plan needs to continue from this one.</param>
     /// <param name="cuts">Receives where the plan cuts a floater that does not fit its column, or null when floaters are cut as one box.</param>
+    /// <param name="hints">The hints the document was laid out with: bands start at the anchor lines of figures without room and above parts that keep text away.</param>
     /// <returns>The bands in order.</returns>
-    internal static List<FlowSlab> Plan(FlowPaginationModel model, double height, Trace? earlier, int sharedUnits, out Trace trace, List<FlowFloaterBreak>? cuts = null)
+    internal static List<FlowSlab> Plan(FlowPaginationModel model, double height, Trace? earlier, int sharedUnits, out Trace trace, List<FlowFloaterBreak>? cuts = null, FlowFigureHints? hints = null)
     {
         var units = model.Units;
+        ApplyColumnStarts(model, hints);
         var slabs = new List<FlowSlab>();
         var unitRanges = new List<BandText>();
         var starts = new List<BandStart>();
@@ -55,7 +57,7 @@ internal static partial class FlowPaginationPlanner
 
         while (first < units.Count)
         {
-            var top = units[first].Top;
+            var top = GetBandTop(units[first].Top, slabs, hints);
             starts.Add(new(first, top, units[first].TextStart));
             var end = FindEnd(model, first, top, height, out var forced, out var readLimit);
             limits.Add(readLimit);

@@ -11,7 +11,16 @@ namespace System.Windows.Documents;
 /// <param name="Wrap">The sides of the area that text may flow around.</param>
 /// <param name="Side">Where the block sits in its column, which decides which blocks that clear floaters have to avoid it.</param>
 /// <param name="IsGhost">Whether the area is the part of a figure that reaches into this column from another one, and not a block of this column.</param>
-internal readonly record struct FlowExclusion(double Top, double Bottom, double Left, double Right, WrapDirection Wrap, HorizontalAlignment Side, bool IsGhost = false)
+/// <param name="Origin">The top of the column of the part of a figure that the layout assumed; NaN for an area that is not such a part.</param>
+internal readonly record struct FlowExclusion(
+    double Top,
+    double Bottom,
+    double Left,
+    double Right,
+    WrapDirection Wrap,
+    HorizontalAlignment Side,
+    bool IsGhost = false,
+    double Origin = double.NaN)
 {
     /// <summary>Moves the area.</summary>
     /// <param name="x">The distance to move to the right.</param>

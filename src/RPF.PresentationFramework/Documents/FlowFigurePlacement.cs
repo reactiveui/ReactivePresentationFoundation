@@ -20,8 +20,9 @@ internal static partial class FlowFigurePlacement
     /// <param name="figures">The figures with the place the layout gave them.</param>
     /// <param name="slabs">The columns the document was cut into.</param>
     /// <param name="page">The page the columns sit on.</param>
+    /// <param name="current">The hints the layout was made with, or null; an anchor line that started a column keeps doing so while it is the first line of its column.</param>
     /// <returns>The hints; they hold nothing when every figure stays at its anchor line in the first column.</returns>
-    internal static FlowFigureHints ComputeHints(List<FlowFigureInfo> figures, List<FlowSlab> slabs, in FlowPageContext page)
+    internal static FlowFigureHints ComputeHints(List<FlowFigureInfo> figures, List<FlowSlab> slabs, in FlowPageContext page, FlowFigureHints? current = null)
     {
         var hints = new FlowFigureHints();
         var columns = GetColumns(slabs, page.Columns);
@@ -40,6 +41,11 @@ internal static partial class FlowFigurePlacement
             if (moved || column != 0)
             {
                 hints.Set(figure.AnchorOffset, moved ? top : double.NaN, column);
+            }
+
+            if (StartsColumn(figure, slabs, anchorBand, page, current))
+            {
+                hints.AddColumnStart(figure.AnchorOffset);
             }
 
             AddGhosts(hints, figure, slabs, columns, band, top, page);
@@ -73,6 +79,19 @@ internal static partial class FlowFigurePlacement
     /// <returns>The bottom of the page or of the content area.</returns>
     internal static double GetLimit(FigureVerticalAnchor anchor, double bandTop, in FlowPageContext page) =>
         GetReferenceTop(anchor, bandTop, page) + GetReferenceHeight(anchor, page);
+
+    /// <summary>Checks whether the anchor line of a figure starts its column because the figure leaves no room beside it.</summary>
+    /// <param name="figure">The figure.</param>
+    /// <param name="slabs">The columns.</param>
+    /// <param name="anchorBand">The column that holds the anchor line.</param>
+    /// <param name="page">The page.</param>
+    /// <param name="current">The hints the layout was made with, or null.</param>
+    /// <returns>Whether the anchor line is the first line of its column and the figure has less than the room that text needs beside it.</returns>
+    private static bool StartsColumn(in FlowFigureInfo figure, List<FlowSlab> slabs, int anchorBand, in FlowPageContext page, FlowFigureHints? current) =>
+        anchorBand > 0
+        && Math.Abs(figure.AnchorTop - slabs[anchorBand].Top) <= Tolerance
+        && (current?.HasColumnStart(figure.AnchorOffset) == true
+            || GetRoomBeside(figure.Area.Wrap, figure.Area.Left, figure.Area.Right, page.ColumnWidth) < MinimumRoom);
 
     /// <summary>Checks whether a vertical anchor refers to the page and not to the content area.</summary>
     /// <param name="anchor">The vertical anchor.</param>

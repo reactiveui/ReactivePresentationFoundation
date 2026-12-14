@@ -330,10 +330,10 @@ internal sealed class FlowPaginationRun
     {
         if (!CanResumePlan(model, out var earlier, out var sharedUnits))
         {
-            return FlowPaginationPlanner.Plan(model, ContentHeight, null, 0, out trace, cuts);
+            return FlowPaginationPlanner.Plan(model, ContentHeight, null, 0, out trace, cuts, Hints);
         }
 
-        var slabs = FlowPaginationPlanner.Plan(model, ContentHeight, earlier.Trace, sharedUnits, out trace, cuts);
+        var slabs = FlowPaginationPlanner.Plan(model, ContentHeight, earlier.Trace, sharedUnits, out trace, cuts, Hints);
         ReusedBands = trace.ReusedBands;
         KeepEarlierCuts(earlier, slabs, trace.ReusedBands, cuts);
         return slabs;
@@ -401,7 +401,7 @@ internal sealed class FlowPaginationRun
     {
         if (placesFigures)
         {
-            return FlowFigurePlacement.ComputeHints(model.Figures, slabs, GetPageContext());
+            return FlowFigurePlacement.ComputeHints(model.Figures, slabs, GetPageContext(), Hints);
         }
 
         FlowFigureHints next = new();

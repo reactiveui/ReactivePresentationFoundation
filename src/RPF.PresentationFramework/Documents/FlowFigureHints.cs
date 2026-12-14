@@ -15,11 +15,17 @@ internal sealed partial class FlowFigureHints
     /// <summary>Stores the parts of figures that reach into a column from another one, in the coordinates of the document laid out in one column.</summary>
     private readonly List<FlowExclusion> _ghosts = [];
 
+    /// <summary>Stores the UTF-16 offsets of the anchors of figures whose anchor line starts a column, in document order, or null when there are none.</summary>
+    private List<int>? _columnStarts;
+
     /// <summary>Gets the number of figures that have a hint.</summary>
     internal int Count => _figures.Count;
 
     /// <summary>Gets the number of places the hints hold: figures that have a hint, parts of figures in other columns and cuts of floaters.</summary>
-    internal int Size => _figures.Count + _ghosts.Count + BreakCount;
+    internal int Size => _figures.Count + _ghosts.Count + BreakCount + ColumnStartCount;
+
+    /// <summary>Gets the number of figures whose anchor line starts a column.</summary>
+    internal int ColumnStartCount => _columnStarts?.Count ?? 0;
 
     /// <summary>Gets the parts of figures that reach into a column from another one, or null when there are none.</summary>
     internal List<FlowExclusion>? Ghosts => _ghosts.Count == 0 ? null : _ghosts;
@@ -50,6 +56,20 @@ internal sealed partial class FlowFigureHints
     /// <param name="anchorOffset">The UTF-16 offset of the anchor of the figure.</param>
     /// <returns>The zero based index of the column of its page that the figure sits in; the first column when nothing is known.</returns>
     internal int GetColumn(int anchorOffset) => _figures.TryGetValue(anchorOffset, out var hint) ? hint.Column : 0;
+
+    /// <summary>Records that the line of the anchor of a figure starts a column: the figure leaves no room beside it, so its anchor line moves to the next column with it.</summary>
+    /// <param name="anchorOffset">The UTF-16 offset of the anchor of the figure.</param>
+    internal void AddColumnStart(int anchorOffset) => (_columnStarts ??= []).Add(anchorOffset);
+
+    /// <summary>Checks whether the anchor line of a figure starts a column.</summary>
+    /// <param name="anchorOffset">The UTF-16 offset of the anchor of the figure.</param>
+    /// <returns>Whether the offset was recorded.</returns>
+    internal bool HasColumnStart(int anchorOffset) => _columnStarts?.Contains(anchorOffset) == true;
+
+    /// <summary>Gets the offsets of the anchors of the figures whose anchor line starts a column.</summary>
+    /// <param name="index">The index among the figures in document order.</param>
+    /// <returns>The UTF-16 offset of the anchor.</returns>
+    internal int GetColumnStart(int index) => _columnStarts![index];
 
     /// <summary>Adds the part of a figure that reaches into a column from another one.</summary>
     /// <param name="ghost">The area, in the coordinates of the document laid out in one column.</param>
@@ -101,6 +121,22 @@ internal sealed partial class FlowFigureHints
         for (var index = 0; index < _ghosts.Count; index++)
         {
             if (!IsSameArea(_ghosts[index], other._ghosts[index]))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Checks whether another set of hints holds the same anchors that start a column.</summary>
+    /// <param name="other">The other hints.</param>
+    /// <returns>Whether the anchors are the same, in the same order.</returns>
+    private bool AreColumnStartsSame(FlowFigureHints other)
+    {
+        for (var index = 0; index < ColumnStartCount; index++)
+        {
+            if (_columnStarts![index] != other._columnStarts![index])
             {
                 return false;
             }

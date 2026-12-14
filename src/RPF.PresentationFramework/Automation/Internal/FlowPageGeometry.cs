@@ -67,6 +67,14 @@ internal static class FlowPageGeometry
         HighlightSurfaces.Collect(scope, boxes);
         foreach (var box in boxes)
         {
+            if (ReferenceEquals(box.HighlightContainer ?? box.Document.TextContainer, container) && TryGetFigureOffset(scope, box, point, out var figureOffset))
+            {
+                return figureOffset;
+            }
+        }
+
+        foreach (var box in boxes)
+        {
             if (!ReferenceEquals(box.HighlightContainer ?? box.Document.TextContainer, container) || !IsInColumn(scope, box, point))
             {
                 continue;
@@ -137,6 +145,24 @@ internal static class FlowPageGeometry
     /// <param name="offset">The offset.</param>
     /// <returns>Whether a box of a page that is shown holds the offset.</returns>
     internal static bool IsShown(UIElement scope, TextContainer container, int offset) => TryFindBox(scope, container, offset, out _, out _);
+
+    /// <summary>Finds the text of a figure under a point of a page: a figure can lie over the neighbouring columns of its page, whose boxes show other text there.</summary>
+    /// <param name="scope">The viewer that shows the pages.</param>
+    /// <param name="box">The box of a column, which lays out the figures of the document.</param>
+    /// <param name="point">The point in the coordinates of the viewer.</param>
+    /// <param name="offset">Receives the offset of the nearest insertion edge of the content of the figure.</param>
+    /// <returns>Whether the point is over a figure of the band that the column shows, in the area the page lets the column draw.</returns>
+    private static bool TryGetFigureOffset(UIElement scope, RichTextBox box, Point point, out int offset)
+    {
+        offset = 0;
+        if (GetColumn(box) is not { Clip: { } clip } column || !clip.Bounds.Contains(scope.TranslatePoint(point, column)) || !box.TryHitTestFigure(scope.TranslatePoint(point, box), out var found))
+        {
+            return false;
+        }
+
+        offset = Math.Max(0, found - box.HighlightOffset);
+        return true;
+    }
 
     /// <summary>Creates a position of a text container.</summary>
     /// <param name="container">The text container.</param>
