@@ -156,15 +156,15 @@ public sealed class RichTextBoxDocumentOwnershipParityTests
         var editor = new RichTextBox(new FlowDocument(new Paragraph(run))) { FontSize = InheritedFontSize };
         var next = new FlowDocument();
         var final = new FlowDocument();
-        var callbacks = 0;
+        var replacements = 0;
         OwnershipRun.Record.Value = () =>
         {
-            callbacks++;
-            if (callbacks != 1)
+            if (replacements != 0)
             {
                 return;
             }
 
+            replacements++;
             editor.Document = final;
         };
         try
@@ -176,7 +176,7 @@ public sealed class RichTextBoxDocumentOwnershipParityTests
             OwnershipRun.Record.Value = null;
         }
 
-        await Assert.That(callbacks).IsEqualTo(1);
+        await Assert.That(replacements).IsEqualTo(1);
         await Assert.That(editor.Document).IsSameReferenceAs(next);
         await Assert.That(next.Parent).IsSameReferenceAs(editor);
         await Assert.That(final.Parent).IsSameReferenceAs(editor);

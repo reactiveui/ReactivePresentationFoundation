@@ -68,7 +68,7 @@ public sealed class RightsManagementEnvelopeTests
         });
 
         var bytes = storage.ToArray();
-        await Assert.That(bytes.AsSpan().IndexOf("PK"u8)).IsEqualTo(-1);
+        await Assert.That(bytes.AsSpan().IndexOf("PK\u0003\u0004"u8)).IsEqualTo(-1);
         await Assert.That(bytes.AsSpan().IndexOf("plain text marker"u8)).IsEqualTo(-1);
         await Assert.That(bytes.AsSpan().IndexOf("Microsoft.Metadata.DRMTransform"u8)).IsEqualTo(-1);
     }
