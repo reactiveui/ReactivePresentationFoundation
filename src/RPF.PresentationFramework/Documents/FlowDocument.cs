@@ -348,33 +348,6 @@ public partial class FlowDocument : TextElement
         position.InsertInline(inline);
     }
 
-    /// <summary>Restores an editor snapshot while retaining this document's identity.</summary>
-    /// <param name = "snapshot">The snapshot to restore.</param>
-    internal void RestoreFrom(FlowDocument snapshot)
-    {
-        ArgumentNullException.ThrowIfNull(snapshot);
-        BeginChange();
-        try
-        {
-            var blocks = new List<Block>();
-            foreach (var block in snapshot.Blocks)
-            {
-                blocks.Add(CloneBlock(block, container => snapshot.RestoreEmbeddedInline(container, this)));
-            }
-
-            snapshot.CopyLocalFormattingTo(this);
-            Blocks.Clear();
-            foreach (var block in blocks)
-            {
-                Blocks.Add(block);
-            }
-        }
-        finally
-        {
-            EndChange();
-        }
-    }
-
     /// <summary>Provides ApplyProperty.</summary>
     /// <param name = "start">The start value.</param>
     /// <param name = "length">The length value.</param>

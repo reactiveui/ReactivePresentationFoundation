@@ -107,7 +107,17 @@ public partial class TextRange
             return false;
         }
 
-        ReplaceStructuralRun(paragraph, wholeParagraph, run, offset, removed, text);
+        var document = Start.Document;
+        document.BeginBlockEdit(Start, End);
+        try
+        {
+            ReplaceStructuralRun(paragraph, wholeParagraph, run, offset, removed, text);
+        }
+        finally
+        {
+            document.EndBlockEdit();
+        }
+
         return true;
     }
 
@@ -176,17 +186,25 @@ public partial class TextRange
         }
 
         var document = Start.Document;
-        document.BeginChange();
+        document.BeginBlockEdit(Start, End);
         try
         {
-            var run = new Run(text);
-            paragraph.Inlines.Add(run);
-            _start = TextPointer.CreateSymbol(document, run.ContentStart.SymbolOffset, LogicalDirection.Backward);
-            _end = TextPointer.CreateSymbol(document, run.ContentEnd.SymbolOffset);
+            document.BeginChange();
+            try
+            {
+                var run = new Run(text);
+                paragraph.Inlines.Add(run);
+                _start = TextPointer.CreateSymbol(document, run.ContentStart.SymbolOffset, LogicalDirection.Backward);
+                _end = TextPointer.CreateSymbol(document, run.ContentEnd.SymbolOffset);
+            }
+            finally
+            {
+                document.EndChange();
+            }
         }
         finally
         {
-            document.EndChange();
+            document.EndBlockEdit();
         }
 
         return true;

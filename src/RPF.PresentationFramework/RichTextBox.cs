@@ -14,10 +14,10 @@ public partial class RichTextBox : Primitives.TextBoxBase
     public static readonly DependencyProperty IsDocumentEnabledProperty = DependencyProperty.Register(nameof(IsDocumentEnabled), typeof(bool), typeof(RichTextBox), new(false));
 
     /// <summary>Stores undo document snapshots.</summary>
-    private readonly Stack<EditorState> _undo = new();
+    private readonly StateStack _undo = new();
 
     /// <summary>Stores redo document snapshots.</summary>
-    private readonly Stack<EditorState> _redo = new();
+    private readonly StateStack _redo = new();
 
     /// <summary>Whether the page padding of the document is being set for the caret, which is not an edit and records no undo.</summary>
     private bool _applyingPagePadding;
@@ -568,12 +568,16 @@ public partial class RichTextBox : Primitives.TextBoxBase
     /// <param name="length">The selection length.</param>
     /// <param name="caret">The active endpoint.</param>
     /// <param name="typingFormatting">The future input formatting.</param>
+    /// <param name="previous">The snapshot before the edit that is being captured, whose blocks a snapshot shares when the edit named the blocks it changed, or null.</param>
     /// <returns>The snapshot.</returns>
-    private static EditorState Snapshot(Documents.FlowDocument source, int start, int length, int caret, Dictionary<DependencyProperty, object?> typingFormatting)
+    private static EditorState Snapshot(Documents.FlowDocument source, int start, int length, int caret, Dictionary<DependencyProperty, object?> typingFormatting, EditorState? previous = null)
     {
+        var allocated = GC.GetAllocatedBytesForCurrentThread();
         var generation = source.HasActiveMutation ? -1 : source.LayoutGeneration;
-        var clone = source.Clone();
-        return new(clone, start, length, caret, typingFormatting, null, source, generation == source.LayoutGeneration ? generation : -1);
+        var blocks = previous is { Source: { } earlier, Generation: >= 0 } && ReferenceEquals(earlier, source) ? source.TryCaptureBlocks(previous.Document, previous.Generation) : null;
+        blocks ??= source.CaptureBlocks();
+        Documents.FlowDocument.AddCapturedBytes(GC.GetAllocatedBytesForCurrentThread() - allocated);
+        return new(blocks, start, length, caret, typingFormatting, null, source, generation == source.LayoutGeneration ? generation : -1);
     }
 
     /// <summary>Removes the paragraph break that ends the plain text of a document.</summary>
@@ -855,7 +859,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
         var typing = CaptureTypingFormatting();
         return _previous.Shows(document)
             ? _previous with { Start = SelectedStart, Length = SelectedLength, Caret = CaretOffset, TypingFormatting = typing, Changes = null }
-            : Snapshot(document, SelectedStart, SelectedLength, CaretOffset, typing);
+            : Snapshot(document, SelectedStart, SelectedLength, CaretOffset, typing, _previous);
     }
 
     /// <summary>Keeps the text of the document for the next read unless a mutation is active or the content changed while it was read.</summary>
@@ -1005,14 +1009,14 @@ public partial class RichTextBox : Primitives.TextBoxBase
             _undo.Push(_previous);
         }
 
-        var state = _undo.Pop();
+        var state = _undo.Peek();
         var accumulated = new TextChangeAccumulator(state.Changes);
         foreach (var change in changes)
         {
             accumulated.Add(change.Offset, change.RemovedLength, change.AddedLength);
         }
 
-        _undo.Push(state with { Changes = accumulated.Snapshot() });
+        _undo.ReplaceTop(state with { Changes = accumulated.Snapshot() });
         TrimDocumentUndoHistory();
         ChangeBlockRecordedUndo = IsInChangeBlock;
     }
@@ -1026,19 +1030,14 @@ public partial class RichTextBox : Primitives.TextBoxBase
             return;
         }
 
-        var states = _undo.ToArray();
-        _undo.Clear();
-        for (var index = limit - 1; index >= 0; index--)
-        {
-            _undo.Push(states[index]);
-        }
+        _undo.TrimTo(limit);
     }
 
     /// <summary>Restores one document history entry.</summary>
     /// <param name="source">The source history stack.</param>
     /// <param name="destination">The reverse history stack.</param>
     /// <returns>Whether a document was restored.</returns>
-    private bool RestoreHistory(Stack<EditorState> source, Stack<EditorState> destination)
+    private bool RestoreHistory(StateStack source, StateStack destination)
     {
         VerifyAccess();
         if (IsReadOnly || !source.TryPop(out var state))
@@ -1102,7 +1101,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
     /// <summary>Publishes the direction and spans of a restored history unit.</summary>
     /// <param name="source">The source history stack.</param>
     /// <param name="changes">The restored spans.</param>
-    private void PublishHistoryChange(Stack<EditorState> source, TextChange[] changes) =>
+    private void PublishHistoryChange(StateStack source, TextChange[] changes) =>
         PublishChange(ReferenceEquals(source, _undo) ? UndoAction.Undo : UndoAction.Redo, changes);
 
     /// <summary>Reserves a document before any callback-capable editor preparation.</summary>
@@ -1269,7 +1268,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
     }
 
     /// <summary>Stores a formatted document and its selection.</summary>
-    /// <param name="Document">The cloned document.</param>
+    /// <param name="Document">The detached copies of the blocks of the document, and the formatting of the document.</param>
     /// <param name="Start">The selection start.</param>
     /// <param name="Length">The selection length.</param>
     /// <param name="Caret">The active endpoint.</param>
@@ -1278,7 +1277,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
     /// <param name="Source">The document that was cloned, or null when the snapshot was not made from a document of this editor.</param>
     /// <param name="Generation">The generation of the content of the source when it was cloned, or a negative number when the clone cannot stand in for later captures.</param>
     private sealed record EditorState(
-        Documents.FlowDocument Document,
+        Documents.BlockSnapshot Document,
         int Start,
         int Length,
         int Caret,
@@ -1291,6 +1290,6 @@ public partial class RichTextBox : Primitives.TextBoxBase
         /// <param name="document">The document that is captured.</param>
         /// <returns>Whether the document is the source, has not changed since the clone was made, and holds no embedded visuals, whose snapshots are bound to one clone.</returns>
         internal bool Shows(Documents.FlowDocument document) =>
-            Generation >= 0 && ReferenceEquals(Source, document) && !document.HasActiveMutation && Generation == document.LayoutGeneration && !Document.HasEmbeddedSnapshots;
+            Generation >= 0 && ReferenceEquals(Source, document) && !document.HasActiveMutation && Generation == document.LayoutGeneration && !Document.Shell.HasEmbeddedSnapshots;
     }
 }

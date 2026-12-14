@@ -31,22 +31,30 @@ public partial class TextRange
 
         var start = Start.Utf16Offset;
         var end = End.Utf16Offset;
-        document.BeginChange();
+        document.BeginBlockEdit(Start, End);
         try
         {
-            if (end > start)
+            document.BeginChange();
+            try
             {
-                TextRangeEditParagraphs.DeleteRange(document, start, end);
-            }
+                if (end > start)
+                {
+                    TextRangeEditParagraphs.DeleteRange(document, start, end);
+                }
 
-            if (text.Length > 0)
+                if (text.Length > 0)
+                {
+                    InsertInPlace(document, start, text);
+                }
+            }
+            finally
             {
-                InsertInPlace(document, start, text);
+                document.EndChange();
             }
         }
         finally
         {
-            document.EndChange();
+            document.EndBlockEdit();
         }
 
         _start = TextPointer.FromTextOffset(document, start);

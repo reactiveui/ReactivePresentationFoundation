@@ -170,18 +170,34 @@ public partial class RichTextBox
         _editingSelection = true;
         try
         {
-            Document.BeginChange();
+            var scoped = holder is null;
+            if (scoped)
+            {
+                Document.BeginBlockEdit(Selection.Start, Selection.End);
+            }
+
             try
             {
-                Selection.Text = "\r\n";
-                if (holder is not null && holder.Blocks.Count > blocks)
+                Document.BeginChange();
+                try
                 {
-                    TextEditorLists.MoveTrailingBlocks(holder, TextEditorLists.CreateItemAfter(holder));
+                    Selection.Text = "\r\n";
+                    if (holder is not null && holder.Blocks.Count > blocks)
+                    {
+                        TextEditorLists.MoveTrailingBlocks(holder, TextEditorLists.CreateItemAfter(holder));
+                    }
+                }
+                finally
+                {
+                    Document.EndChange();
                 }
             }
             finally
             {
-                Document.EndChange();
+                if (scoped)
+                {
+                    Document.EndBlockEdit();
+                }
             }
 
             SelectOffsets(after, 0, true);

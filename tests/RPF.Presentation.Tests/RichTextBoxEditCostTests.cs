@@ -145,10 +145,10 @@ public sealed class RichTextBoxEditCostTests
         await Assert.That(FlowInternals.LayoutBuildCount - before).IsGreaterThan(0);
     }
 
-    /// <summary>An edit clones the document once, for the undo state after it, and the clone before it is the one the last edit made.</summary>
+    /// <summary>An edit in place clones no whole document: the undo state after it shares the blocks that the edit did not change.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task AnEditClonesTheDocumentOnce()
+    public async Task AnEditClonesNoWholeDocument()
     {
         var box = CreateParagraphBox(ShortDocument);
         Type(box, "x");
@@ -159,8 +159,8 @@ public sealed class RichTextBoxEditCostTests
         var joined = Clones(() => Press(box, Key.Delete));
         var moved = Clones(() => Press(box, Key.Left));
 
-        await Assert.That(typed).IsEqualTo(1);
-        await Assert.That(joined).IsEqualTo(1);
+        await Assert.That(typed).IsEqualTo(0);
+        await Assert.That(joined).IsEqualTo(0);
         await Assert.That(moved).IsEqualTo(0);
     }
 
