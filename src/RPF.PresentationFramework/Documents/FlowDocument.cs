@@ -24,6 +24,10 @@ public partial class FlowDocument : TextElement
     /// <summary>The following run position after an inserted inline.</summary>
     private const int SplitRunOffset = 2;
 
+    /// <summary>Stores the number of document clones that the current thread made, which the tests of the cost of an edit read.</summary>
+    [ThreadStatic]
+    private static long _cloneCount;
+
     /// <summary>Stores the lazily initialized block children.</summary>
     private BlockCollection? _blocks;
 
@@ -79,6 +83,12 @@ public partial class FlowDocument : TextElement
 
     /// <summary>Gets the document end.</summary>
     public new TextPointer ContentEnd => TextPointer.CreateSymbol(this, GetSymbolSnapshot().SymbolCount);
+
+    /// <summary>Gets the number of document clones that the current thread made.</summary>
+    internal static long CloneCount => _cloneCount;
+
+    /// <summary>Gets a value indicating whether the document is an editor snapshot that holds placeholders of embedded visuals.</summary>
+    internal bool HasEmbeddedSnapshots => _embeddedSnapshots.Count != 0;
 
     /// <summary>Gets the generation of content and formatting visible to geometry queries.</summary>
     internal long LayoutGeneration { get; private set; }
@@ -253,6 +263,9 @@ public partial class FlowDocument : TextElement
         Revision++;
         Changed?.Invoke(this, TakeTextChanges());
     }
+
+    /// <summary>Publishes a change of the input state of an element of the document, which paints the editor again and leaves the layout, the pages and the text as they are.</summary>
+    internal void PublishInputStateChange() => (Parent as RichTextBox ?? FormattingOwner as RichTextBox)?.InvalidateInputState();
 
     /// <summary>Prevents snapshot reuse while a property change is being published.</summary>
     internal void BeginMutation()
@@ -452,6 +465,7 @@ public partial class FlowDocument : TextElement
     /// <returns>The operation result.</returns>
     internal FlowDocument Clone()
     {
+        _cloneCount++;
         var clone = new FlowDocument { FragmentLength = FragmentLength };
         CopyLocalFormattingTo(clone);
         CopyLineBreakingTo(clone);

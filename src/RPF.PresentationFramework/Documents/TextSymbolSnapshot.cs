@@ -9,6 +9,12 @@ namespace System.Windows.Documents;
 /// <summary>Captures structural symbols and a separate editor text projection.</summary>
 internal sealed class TextSymbolSnapshot
 {
+    /// <summary>The shift that gives the share of the expected size that a list keeps free for content that grew.</summary>
+    private const int ReserveSlackShift = 3;
+
+    /// <summary>The number of entries that a list keeps free for content that grew, which covers a small edit of a small document.</summary>
+    private const int ReserveSlack = 16;
+
     /// <summary>The synthesized editor newline width.</summary>
     private const int NewlineLength = 2;
 
@@ -46,10 +52,12 @@ internal sealed class TextSymbolSnapshot
     /// <param name="document">The container root.</param>
     /// <param name="changingRun">The optional changing run.</param>
     /// <param name="previousText">Its previous text.</param>
-    private TextSymbolSnapshot(FlowDocument document, Run? changingRun = null, string? previousText = null)
+    /// <param name="expected">The size of the snapshot that was built last, which sizes the lists, or the default when there was none.</param>
+    private TextSymbolSnapshot(FlowDocument document, Run? changingRun = null, string? previousText = null, Size expected = default)
     {
         _changingRun = changingRun;
         _previousText = previousText;
+        Reserve(expected);
         _parents.Add(document);
         _textOffsets.Add(0);
         foreach (var child in document.Children)
@@ -102,10 +110,11 @@ internal sealed class TextSymbolSnapshot
     /// <summary>Gets the editor projection length.</summary>
     internal int Utf16Length => _textOffsets[^1];
 
-    /// <summary>Captures the current document topology.</summary>
+    /// <summary>Captures the current document topology in lists that are sized for the expected content.</summary>
     /// <param name="document">The document.</param>
+    /// <param name="expected">The size of the snapshot of the document that was built last.</param>
     /// <returns>The immutable snapshot.</returns>
-    internal static TextSymbolSnapshot Create(FlowDocument document) => new(document);
+    internal static TextSymbolSnapshot Create(FlowDocument document, in Size expected) => new(document, null, null, expected);
 
     /// <summary>Captures topology immediately before a run text change.</summary>
     /// <param name="document">The document.</param>
@@ -138,6 +147,10 @@ internal sealed class TextSymbolSnapshot
     /// <param name="element">The text element.</param>
     /// <returns>Whether its declared editing behavior prohibits splitting.</returns>
     internal static bool IsNonmergeableTextElement(TextElement element) => TextSchema.IsNonMergeableInline(element.GetType());
+
+    /// <summary>Gets how many symbols, elements and runs the snapshot holds, which sizes the lists of the next snapshot of the same document.</summary>
+    /// <returns>The size.</returns>
+    internal Size GetSize() => new(_symbols.Count, _elements.Count, _texts.Count);
 
     /// <summary>Gets all boundaries of a captured element.</summary>
     /// <param name="element">The element.</param>
@@ -879,6 +892,29 @@ internal sealed class TextSymbolSnapshot
         _parents.Add(parent);
         _textOffsets.Add(_textOffsets[^1] + textLength);
     }
+
+    /// <summary>Sizes the lists for the content that is expected, so that building the snapshot does not grow them by doubling.</summary>
+    /// <param name="expected">The size of the snapshot that was built last, or the default when there was none.</param>
+    private void Reserve(in Size expected)
+    {
+        if (expected.Symbols == 0)
+        {
+            return;
+        }
+
+        var symbols = expected.Symbols + (expected.Symbols >> ReserveSlackShift) + ReserveSlack;
+        _ = _symbols.EnsureCapacity(symbols);
+        _ = _parents.EnsureCapacity(symbols + 1);
+        _ = _textOffsets.EnsureCapacity(symbols + 1);
+        _ = _elements.EnsureCapacity(expected.Elements + (expected.Elements >> ReserveSlackShift) + ReserveSlack);
+        _ = _texts.EnsureCapacity(expected.Texts + (expected.Texts >> ReserveSlackShift) + ReserveSlack);
+    }
+
+    /// <summary>Holds how large the snapshot of a document was.</summary>
+    /// <param name="Symbols">The number of symbols.</param>
+    /// <param name="Elements">The number of elements.</param>
+    /// <param name="Texts">The number of runs.</param>
+    internal readonly record struct Size(int Symbols, int Elements, int Texts);
 
     /// <summary>Captures all four boundaries of an element.</summary>
     /// <param name="ElementStart">The opening edge.</param>

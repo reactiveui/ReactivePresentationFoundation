@@ -7,20 +7,26 @@ namespace System.Windows.Documents;
 /// <content>Gives the range of a paste the shape of WPF: it never cuts a floater or figure, and a range across parents is emptied first.</content>
 public partial class FlowDocument
 {
+    /// <summary>Stores the generation of the content for which <see cref="_hasBlockStructure"/> was found, or a negative number.</summary>
+    private long _blockStructureGeneration = -1;
+
+    /// <summary>Stores whether a block of the document was no paragraph at <see cref="_blockStructureGeneration"/>.</summary>
+    private bool _hasBlockStructure;
+
     /// <summary>Gets a value indicating whether a block of the document is no paragraph, which a flat rebuild of the paragraphs would destroy.</summary>
     private bool HasBlockStructure
     {
         get
         {
-            foreach (var block in Blocks)
+            var generation = LayoutGeneration;
+            if (generation == _blockStructureGeneration && !HasActiveMutation)
             {
-                if (block is not Paragraph)
-                {
-                    return true;
-                }
+                return _hasBlockStructure;
             }
 
-            return false;
+            var found = ContainsNonParagraphBlock();
+            RememberBlockStructure(generation, found);
+            return found;
         }
     }
 
@@ -137,5 +143,34 @@ public partial class FlowDocument
         }
 
         return insertedLength;
+    }
+
+    /// <summary>Finds a block of the document that is no paragraph.</summary>
+    /// <returns>Whether a block is no paragraph.</returns>
+    private bool ContainsNonParagraphBlock()
+    {
+        foreach (var block in Blocks)
+        {
+            if (block is not Paragraph)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Keeps the structure found for the current content unless a mutation is active or the content changed while it was read.</summary>
+    /// <param name="generation">The generation of the content that was read.</param>
+    /// <param name="found">Whether a block was no paragraph.</param>
+    private void RememberBlockStructure(long generation, bool found)
+    {
+        if (HasActiveMutation || generation != LayoutGeneration)
+        {
+            return;
+        }
+
+        _blockStructureGeneration = generation;
+        _hasBlockStructure = found;
     }
 }

@@ -27,6 +27,15 @@ public partial class RichTextBox
     /// <summary>Identifies the newest document layout invocation.</summary>
     private ulong _richLayoutInvocation;
 
+    /// <summary>Stores the layout invocation that the retained geometry was kept at, which any invalidation or newer layout moves past.</summary>
+    private ulong _cachedLayoutInvocation;
+
+    /// <summary>Stores whether the retained geometry was built while the measure of the text box was invalid, so that the measure that is due can use it.</summary>
+    private bool _cachedLayoutBuiltBeforeMeasure;
+
+    /// <summary>Stores whether a measure of the text box already used the retained geometry.</summary>
+    private bool _cachedLayoutMeasured;
+
     /// <summary>Stores the layout that an incremental layout handed over, which the next layout request for the same inputs takes instead of laying the document out.</summary>
     private AdoptedLayout? _adoptedLayout;
 
@@ -141,6 +150,9 @@ public partial class RichTextBox
         _cachedLayoutKey = key;
         _cachedInlineMeasureStates = inlineStates;
         _cachedLayout = layout;
+        _cachedLayoutInvocation = _richLayoutInvocation;
+        _cachedLayoutBuiltBeforeMeasure = !IsMeasureValid;
+        _cachedLayoutMeasured = false;
         return layout;
     }
 
@@ -181,6 +193,21 @@ public partial class RichTextBox
     {
         _richLayoutInvocation++;
         DiscardCachedLayout();
+    }
+
+    /// <summary>
+    /// Discards the retained geometry for a measure of the text box, which lays the document out again so that an explicit invalidation of the measure observes
+    /// changes of a measurement service that kept its identity. Geometry that was built after the measure was invalidated and has not been invalidated since
+    /// already observed such changes and no measure used it yet, so a text box that lays out its own document keeps it.
+    /// </summary>
+    private void InvalidateRichLayoutForMeasure()
+    {
+        if (_cachedLayout is not null && _cachedLayoutBuiltBeforeMeasure && !_cachedLayoutMeasured && _cachedLayoutInvocation == _richLayoutInvocation && !ShowsPageElements && PageContext is null)
+        {
+            return;
+        }
+
+        InvalidateRichLayout();
     }
 
     /// <summary>Forgets the retained geometry without cancelling a layout that is being built.</summary>

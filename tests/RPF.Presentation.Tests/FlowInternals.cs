@@ -15,12 +15,24 @@ internal static class FlowInternals
     /// <summary>Gets the number of document layouts that text boxes built on the current thread.</summary>
     internal static long LayoutBuildCount => (long)typeof(RichTextBox).GetProperty(nameof(LayoutBuildCount), AnyMember)!.GetValue(null)!;
 
+    /// <summary>Gets the number of document clones that the current thread made, which editors make to remember the document for undo.</summary>
+    internal static long DocumentCloneCount => (long)typeof(FlowDocument).GetProperty("CloneCount", AnyMember)!.GetValue(null)!;
+
     /// <summary>Gets the number of top level blocks that block layouts laid out on the current thread.</summary>
     internal static long LaidOutBlockCount => (long)typeof(RichTextBox).GetProperty(nameof(LaidOutBlockCount), AnyMember)!.GetValue(null)!;
 
     /// <summary>Gets the number of editors with a copy of a document that the paginators created on the current thread.</summary>
     internal static long DocumentHostCount =>
         (long)typeof(FlowDocument).Assembly.GetType("System.Windows.Documents.FlowDocumentPaginator")!.GetProperty(nameof(DocumentHostCount), AnyMember)!.GetValue(null)!;
+
+    /// <summary>Gets the number of symbols of the current topology snapshot of a document, which builds the snapshot when the content changed.</summary>
+    /// <param name="document">The document.</param>
+    /// <returns>The number of symbols.</returns>
+    internal static int SymbolCount(FlowDocument document)
+    {
+        var snapshot = typeof(FlowDocument).GetMethod("GetSymbolSnapshot", AnyMember)!.Invoke(document, null)!;
+        return (int)snapshot.GetType().GetProperty(nameof(SymbolCount), AnyMember)!.GetValue(snapshot)!;
+    }
 
     /// <summary>Sets the length of the slices that asynchronous requests of a flow document paginator run.</summary>
     /// <param name="paginator">The paginator of a flow document.</param>

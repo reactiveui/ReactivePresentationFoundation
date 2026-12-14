@@ -469,6 +469,22 @@ public abstract partial class TextElement : FrameworkContentElement
         }
     }
 
+    /// <summary>
+    /// Publishes a change of the input state of the element, such as the pointer being over it, which paints the content of a document again but lays it out again only
+    /// where a style trigger on the state changes values: those changes are published on their own.
+    /// </summary>
+    internal void NotifyInputStateChanged()
+    {
+        if (RootDocument is { } document)
+        {
+            document.PublishInputStateChange();
+            return;
+        }
+
+        FindExistingDetachedTextContainer()?.Invalidate();
+        NotifyTextBlockChanged(this, false);
+    }
+
     /// <summary>Publishes a change of how the content looks that a style, the theme style or a trigger made, which is no edit of the document.</summary>
     internal void NotifyPresentationChanged()
     {
@@ -621,6 +637,13 @@ public abstract partial class TextElement : FrameworkContentElement
     /// <returns>The document owning the element before publication.</returns>
     protected override object? BeginPropertyChange(DependencyPropertyChangedEventArgs args)
     {
+        if (args.Property.ReadOnly)
+        {
+            // A read-only property holds the input state of the element, which edits no content and so opens no mutation that moves the layout generation.
+            _propertyChangeDepth++;
+            return null;
+        }
+
         var content = CaptureContentChange(args);
         _propertyChangeDepth++;
         try
@@ -714,9 +737,8 @@ public abstract partial class TextElement : FrameworkContentElement
             return;
         }
 
-        if (IsApplyingStyleValue || IsInputStateProperty(e.Property))
+        if (TryPublishStateChange(e.Property))
         {
-            NotifyPresentationChanged();
             return;
         }
 
@@ -728,11 +750,6 @@ public abstract partial class TextElement : FrameworkContentElement
 
         NotifyChanged(ReferenceEquals(e.Property, Run.TextProperty));
     }
-
-    /// <summary>Checks whether a property holds the input or enabled state of the element, which is no content of the document.</summary>
-    /// <param name="property">The changed property.</param>
-    /// <returns>Whether a change of it only changes how the element looks.</returns>
-    private static bool IsInputStateProperty(DependencyProperty property) => property.ReadOnly || ReferenceEquals(property, IsEnabledProperty);
 
     /// <summary>Checks whether a property only selects the style of the element, which does not edit its content.</summary>
     /// <param name="property">The changed property.</param>
@@ -753,6 +770,26 @@ public abstract partial class TextElement : FrameworkContentElement
         var metadata = new FrameworkPropertyMetadata { AffectsRender = true };
         metadata.SetDefaultFrom(PropertyMetadata.CreateFreezableDefault(TextEffectCollection.Empty));
         return metadata;
+    }
+
+    /// <summary>Publishes a change of a style value, the input state or the enabled state of the element, which is no content of the document.</summary>
+    /// <param name="property">The changed property.</param>
+    /// <returns>Whether the change only changes how the element looks and was published.</returns>
+    private bool TryPublishStateChange(DependencyProperty property)
+    {
+        if (!IsApplyingStyleValue && property.ReadOnly)
+        {
+            NotifyInputStateChanged();
+            return true;
+        }
+
+        if (!IsApplyingStyleValue && !ReferenceEquals(property, IsEnabledProperty))
+        {
+            return false;
+        }
+
+        NotifyPresentationChanged();
+        return true;
     }
 
     /// <summary>Copies the local value of a text option to another element, or clears it there when this element has none.</summary>

@@ -40,6 +40,15 @@ public partial class RichTextBox : Primitives.TextBoxBase
     /// <summary>Stores the document before its next change.</summary>
     private EditorState _previous;
 
+    /// <summary>Stores the plain text without the final paragraph break that was read last, which stays valid while the content of the document stays the same.</summary>
+    private string? _textCache;
+
+    /// <summary>Stores the document whose plain text <see cref="_textCache"/> holds.</summary>
+    private Documents.FlowDocument? _textCacheDocument;
+
+    /// <summary>Stores the generation of the content that <see cref="_textCache"/> holds.</summary>
+    private long _textCacheGeneration;
+
     /// <summary>Stores the active selection endpoint.</summary>
     private int _caret;
 
@@ -87,7 +96,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
         try
         {
             _selection = new(_document.ContentStart, _document.ContentStart);
-            _previous = new(_document.Clone(), 0, 0, 0, []);
+            _previous = Snapshot(_document, 0, 0, 0, []);
         }
         catch
         {
@@ -165,8 +174,16 @@ public partial class RichTextBox : Primitives.TextBoxBase
     {
         get
         {
-            var text = Document.PlainText;
-            return text.EndsWith("\r\n", StringComparison.Ordinal) ? text[..^"\r\n".Length] : text;
+            var document = Document;
+            var generation = document.LayoutGeneration;
+            if (ReferenceEquals(_textCacheDocument, document) && _textCacheGeneration == generation && !document.HasActiveMutation && _textCache is { } cached)
+            {
+                return cached;
+            }
+
+            var text = TrimFinalParagraphBreak(document.PlainText);
+            RememberText(document, generation, text);
+            return text;
         }
     }
 
@@ -398,6 +415,13 @@ public partial class RichTextBox : Primitives.TextBoxBase
         InvalidateContent();
     }
 
+    /// <summary>Paints the content again after a change of the input state of the document, such as the pointer entering an element, which changes no layout.</summary>
+    internal void InvalidateInputState()
+    {
+        InvalidateRenderOnly();
+        _view?.InvalidateRenderOnly();
+    }
+
     /// <summary>Selects a range without splitting a text element.</summary>
     /// <param name="start">The first offset.</param>
     /// <param name="length">The UTF-16 length.</param>
@@ -537,6 +561,25 @@ public partial class RichTextBox : Primitives.TextBoxBase
             RPF.TextElementSplitTypeRegistry.VerifyCanSplit(parent.GetType());
         }
     }
+
+    /// <summary>Clones a document into an editor snapshot and records which content of the document the clone shows.</summary>
+    /// <param name="source">The document to clone.</param>
+    /// <param name="start">The selection start.</param>
+    /// <param name="length">The selection length.</param>
+    /// <param name="caret">The active endpoint.</param>
+    /// <param name="typingFormatting">The future input formatting.</param>
+    /// <returns>The snapshot.</returns>
+    private static EditorState Snapshot(Documents.FlowDocument source, int start, int length, int caret, Dictionary<DependencyProperty, object?> typingFormatting)
+    {
+        var generation = source.HasActiveMutation ? -1 : source.LayoutGeneration;
+        var clone = source.Clone();
+        return new(clone, start, length, caret, typingFormatting, null, source, generation == source.LayoutGeneration ? generation : -1);
+    }
+
+    /// <summary>Removes the paragraph break that ends the plain text of a document.</summary>
+    /// <param name="text">The plain text of the document.</param>
+    /// <returns>The text without its final paragraph break.</returns>
+    private static string TrimFinalParagraphBreak(string text) => text.EndsWith("\r\n", StringComparison.Ordinal) ? text[..^"\r\n".Length] : text;
 
     /// <summary>Toggles underline while retaining other text decorations.</summary>
     private void ToggleUnderline()
@@ -797,31 +840,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
     /// <param name="position">The UTF-16 offset.</param>
     /// <param name="forward">Whether to round forward.</param>
     /// <returns>The safe offset.</returns>
-    private int Boundary(int position, bool forward)
-    {
-        if (position == Text.Length)
-        {
-            return position;
-        }
-
-        var previous = 0;
-        foreach (var boundary in Globalization.StringInfo.ParseCombiningCharacters(Text))
-        {
-            if (boundary == position)
-            {
-                return position;
-            }
-
-            if (boundary > position)
-            {
-                return forward ? boundary : previous;
-            }
-
-            previous = boundary;
-        }
-
-        return forward ? Text.Length : previous;
-    }
+    private int Boundary(int position, bool forward) => TextElementBoundary.Find(Text, position, forward);
 
     /// <summary>Creates a document pointer for an offset.</summary>
     /// <param name="offset">The UTF-16 offset.</param>
@@ -830,7 +849,30 @@ public partial class RichTextBox : Primitives.TextBoxBase
 
     /// <summary>Captures the document and active selection.</summary>
     /// <returns>The formatted editor snapshot.</returns>
-    private EditorState Capture() => new(Document.Clone(), SelectedStart, SelectedLength, CaretOffset, CaptureTypingFormatting());
+    private EditorState Capture()
+    {
+        var document = Document;
+        var typing = CaptureTypingFormatting();
+        return _previous.Shows(document)
+            ? _previous with { Start = SelectedStart, Length = SelectedLength, Caret = CaretOffset, TypingFormatting = typing, Changes = null }
+            : Snapshot(document, SelectedStart, SelectedLength, CaretOffset, typing);
+    }
+
+    /// <summary>Keeps the text of the document for the next read unless a mutation is active or the content changed while it was read.</summary>
+    /// <param name="document">The document that was read.</param>
+    /// <param name="generation">The generation of the content that was read.</param>
+    /// <param name="text">The text of the content.</param>
+    private void RememberText(Documents.FlowDocument document, long generation, string text)
+    {
+        if (document.HasActiveMutation || generation != document.LayoutGeneration)
+        {
+            return;
+        }
+
+        _textCache = text;
+        _textCacheDocument = document;
+        _textCacheGeneration = generation;
+    }
 
     /// <summary>Copies pending character formatting without retaining mutable decoration collections.</summary>
     /// <returns>The pending character formatting snapshot.</returns>
@@ -1088,7 +1130,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
         {
             var start = Documents.TextPointer.FromTextOffset(document, 0).GetInsertionPosition(Documents.LogicalDirection.Forward);
             selection = new(start, start);
-            previous = new(document.Clone(), 0, 0, 0, []);
+            previous = Snapshot(document, 0, 0, 0, []);
         }
         catch
         {
@@ -1233,5 +1275,22 @@ public partial class RichTextBox : Primitives.TextBoxBase
     /// <param name="Caret">The active endpoint.</param>
     /// <param name="TypingFormatting">The future input formatting.</param>
     /// <param name="Changes">The edits recorded since this snapshot.</param>
-    private sealed record EditorState(Documents.FlowDocument Document, int Start, int Length, int Caret, Dictionary<DependencyProperty, object?> TypingFormatting, TextChange[]? Changes = null);
+    /// <param name="Source">The document that was cloned, or null when the snapshot was not made from a document of this editor.</param>
+    /// <param name="Generation">The generation of the content of the source when it was cloned, or a negative number when the clone cannot stand in for later captures.</param>
+    private sealed record EditorState(
+        Documents.FlowDocument Document,
+        int Start,
+        int Length,
+        int Caret,
+        Dictionary<DependencyProperty, object?> TypingFormatting,
+        TextChange[]? Changes = null,
+        Documents.FlowDocument? Source = null,
+        long Generation = -1)
+    {
+        /// <summary>Checks whether the clone of the snapshot still shows the content of a document, so that capturing the document again needs no new clone.</summary>
+        /// <param name="document">The document that is captured.</param>
+        /// <returns>Whether the document is the source, has not changed since the clone was made, and holds no embedded visuals, whose snapshots are bound to one clone.</returns>
+        internal bool Shows(Documents.FlowDocument document) =>
+            Generation >= 0 && ReferenceEquals(Source, document) && !document.HasActiveMutation && Generation == document.LayoutGeneration && !Document.HasEmbeddedSnapshots;
+    }
 }

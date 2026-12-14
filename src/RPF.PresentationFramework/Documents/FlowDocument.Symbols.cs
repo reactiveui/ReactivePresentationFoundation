@@ -15,6 +15,9 @@ public partial class FlowDocument
     /// <summary>Retains stable document topology.</summary>
     private TextSymbolSnapshot? _symbolSnapshot;
 
+    /// <summary>Stores the size of the snapshot that was built last, which sizes the next one so that its lists do not grow by doubling.</summary>
+    private TextSymbolSnapshot.Size _symbolSnapshotSize;
+
     /// <summary>The identity shared by positions belonging to this document.</summary>
     private TextContainer? _textContainer;
 
@@ -131,7 +134,8 @@ public partial class FlowDocument
         }
 
         var generation = LayoutGeneration;
-        var snapshot = TextSymbolSnapshot.Create(this);
+        var snapshot = TextSymbolSnapshot.Create(this, _symbolSnapshotSize);
+        _symbolSnapshotSize = snapshot.GetSize();
         if (!HasActiveMutation && generation == LayoutGeneration)
         {
             _symbolSnapshot = snapshot;

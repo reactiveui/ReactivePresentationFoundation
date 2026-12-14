@@ -44,9 +44,10 @@ public partial class RichTextBox
     /// <returns>The size of the document, within the available size.</returns>
     internal Size MeasureView(Size availableSize)
     {
-        InvalidateRichLayout();
+        InvalidateRichLayoutForMeasure();
         SynchronizeInlineChildren();
         var layout = ResolveScrollLayout(availableSize, false);
+        _cachedLayoutMeasured = true;
         if (ShowsPageElements)
         {
             SynchronizePageElements(layout);
@@ -88,9 +89,11 @@ public partial class RichTextBox
             _ = ApplyTemplate();
         }
 
-        InvalidateRichLayout();
+        InvalidateRichLayoutForMeasure();
         InvalidateViewMeasure();
-        return base.MeasureOverride(constraint);
+        var size = base.MeasureOverride(constraint);
+        _cachedLayoutMeasured = true;
+        return size;
     }
 
     /// <summary>Drops the view when the template changes.</summary>
