@@ -108,4 +108,23 @@ internal static unsafe partial class UnsafeNativeMethods
     [LibraryImport("kernel32.dll", EntryPoint = "UnmapViewOfFile")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     internal static partial int UnmapViewOfFile(nint view);
+
+    /// <summary>Enters a COM apartment on the calling thread.</summary>
+    /// <param name="reserved">The reserved value, which is zero.</param>
+    /// <param name="model">The apartment model.</param>
+    /// <returns>The result.</returns>
+    [LibraryImport("ole32.dll", EntryPoint = "CoInitializeEx")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    internal static partial int CoInitializeEx(nint reserved, uint model);
+
+    /// <summary>Creates a COM object.</summary>
+    /// <param name="clsid">The class.</param>
+    /// <param name="outer">The aggregating object, or zero.</param>
+    /// <param name="context">The context of the server.</param>
+    /// <param name="iid">The interface.</param>
+    /// <param name="instance">Receives the object.</param>
+    /// <returns>The result.</returns>
+    [LibraryImport("ole32.dll", EntryPoint = "CoCreateInstance")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    internal static partial int CoCreateInstance(Guid* clsid, nint outer, uint context, Guid* iid, out nint instance);
 }
