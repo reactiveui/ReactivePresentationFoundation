@@ -19,6 +19,9 @@ public class RichTextBoxTypingBenchmarks
     /// <summary>The divisor that finds the middle of the document.</summary>
     private const int Halves = 2;
 
+    /// <summary>The offset in the text of the paragraph at which Delete removes a character.</summary>
+    private const int DeleteColumn = 3;
+
     /// <summary>The width the editor is laid out in.</summary>
     private const double EditorWidth = 400;
 
@@ -76,6 +79,38 @@ public class RichTextBoxTypingBenchmarks
     {
         for (var index = 0; index < Operations; index++)
         {
+            Press(Key.Back);
+            LayOut();
+        }
+
+        return _box.Document.Blocks.Count;
+    }
+
+    /// <summary>Deletes characters inside the middle paragraph with Delete, laying out after each one.</summary>
+    /// <returns>The number of paragraphs, which does not change.</returns>
+    [Benchmark]
+    public int DeleteAndLayOut()
+    {
+        for (var index = 0; index < Operations; index++)
+        {
+            var position = Middle().ContentStart.GetInsertionPosition(LogicalDirection.Forward).GetPositionAtOffset(DeleteColumn)!;
+            _box.Selection.Select(position, position);
+            Press(Key.Delete);
+            LayOut();
+        }
+
+        return _box.Document.Blocks.Count;
+    }
+
+    /// <summary>Joins the middle paragraph with the one before it with Backspace at its start, laying out after each join.</summary>
+    /// <returns>The number of paragraphs left.</returns>
+    [Benchmark]
+    public int BackspaceJoinAndLayOut()
+    {
+        for (var index = 0; index < Operations; index++)
+        {
+            var position = Middle().ContentStart.GetInsertionPosition(LogicalDirection.Forward);
+            _box.Selection.Select(position, position);
             Press(Key.Back);
             LayOut();
         }

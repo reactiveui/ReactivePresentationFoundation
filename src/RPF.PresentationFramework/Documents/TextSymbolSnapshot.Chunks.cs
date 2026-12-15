@@ -37,6 +37,9 @@ internal sealed partial class TextSymbolSnapshot
     /// <summary>Gets the number of chunks.</summary>
     internal int ChunkCount => _chunks.Length;
 
+    /// <summary>Gets the number of top level blocks that the chunks hold, or a negative number when the snapshot is not one of a document.</summary>
+    internal int BlockCount => _blockCount;
+
     /// <summary>Captures the blocks of a document after an edit that replaced some of them, with the chunks of the other blocks of an earlier snapshot.</summary>
     /// <param name="document">The document.</param>
     /// <param name="previous">The snapshot of the document from before the edit.</param>
@@ -99,6 +102,35 @@ internal sealed partial class TextSymbolSnapshot
         }
 
         return shared;
+    }
+
+    /// <summary>Gets the editor offset of the first symbol of a top level block.</summary>
+    /// <param name="block">The index of the block, or the number of blocks for the length of the text.</param>
+    /// <returns>The editor offset.</returns>
+    internal int GetBlockTextStart(int block) => _textStarts[block];
+
+    /// <summary>Finds the last top level block whose text starts at or before an editor offset.</summary>
+    /// <param name="textOffset">The editor offset.</param>
+    /// <returns>The index of the block, which is the first block for an offset in front of the text and the last for an offset behind it.</returns>
+    internal int FindBlockAt(int textOffset)
+    {
+        var starts = _textStarts;
+        var low = 0;
+        var high = _chunks.Length - 1;
+        while (low < high)
+        {
+            var middle = (low + high + 1) >> 1;
+            if (starts[middle] <= textOffset)
+            {
+                low = middle;
+            }
+            else
+            {
+                high = middle - 1;
+            }
+        }
+
+        return low;
     }
 
     /// <summary>Creates the starts of the chunks.</summary>

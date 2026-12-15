@@ -11,9 +11,14 @@ internal static class TextRangeEditParagraphs
     /// <param name="document">The document.</param>
     /// <param name="start">The first offset of the range.</param>
     /// <param name="end">The offset after the last character of the range.</param>
-    internal static void DeleteRange(FlowDocument document, int start, int end)
+    internal static void DeleteRange(FlowDocument document, int start, int end) => DeleteSegments(document.TryGetSegmentsAround(start, end) ?? document.GetSegments(), start, end);
+
+    /// <summary>Removes the text between two offsets from the runs and inlines of a list of segments, and joins the paragraphs whose separator lies in the range.</summary>
+    /// <param name="segments">The segments that touch the range and the first segment after them, which are the segments of the whole document or the ones of the blocks around the range.</param>
+    /// <param name="start">The first offset of the range.</param>
+    /// <param name="end">The offset after the last character of the range.</param>
+    internal static void DeleteSegments(List<FlowDocument.DocumentSegment> segments, int start, int end)
     {
-        var segments = document.GetSegments();
         var join = new PendingJoin();
         for (var index = segments.Count - 1; index >= 0; index--)
         {

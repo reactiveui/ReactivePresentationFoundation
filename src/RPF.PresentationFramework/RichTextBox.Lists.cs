@@ -227,7 +227,7 @@ public partial class RichTextBox
     /// <returns>Whether Backspace was taken by the structure.</returns>
     private bool TryBackspaceStructure()
     {
-        if (SelectedLength != 0 || CurrentParagraphs() is not { } range || !TextEditorLists.IsAtParagraphStart(Document, CaretOffset))
+        if (SelectedLength != 0 || !TextEditorLists.TryFindAtParagraphStart(Document, SelectedStart, CaretOffset, out var range))
         {
             return false;
         }

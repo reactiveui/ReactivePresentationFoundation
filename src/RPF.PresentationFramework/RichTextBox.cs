@@ -19,6 +19,9 @@ public partial class RichTextBox : Primitives.TextBoxBase
     /// <summary>Stores redo document snapshots.</summary>
     private readonly StateStack _redo = new();
 
+    /// <summary>Stands for the typing formatting of every editor state that was captured while no formatting is pending, which no one changes.</summary>
+    private readonly Dictionary<DependencyProperty, object?> _noTypingFormatting = [];
+
     /// <summary>Whether the page padding of the document is being set for the caret, which is not an edit and records no undo.</summary>
     private bool _applyingPagePadding;
 
@@ -912,11 +915,17 @@ public partial class RichTextBox : Primitives.TextBoxBase
     }
 
     /// <summary>Copies pending character formatting without retaining mutable decoration collections.</summary>
-    /// <returns>The pending character formatting snapshot.</returns>
+    /// <returns>The pending character formatting snapshot, which is one shared empty snapshot while nothing is pending.</returns>
     private Dictionary<DependencyProperty, object?> CaptureTypingFormatting()
     {
-        var formatting = new Dictionary<DependencyProperty, object?>();
-        foreach (var property in Selection.TypingFormatting)
+        var typing = Selection.TypingFormatting;
+        if (typing.Count == 0)
+        {
+            return _noTypingFormatting;
+        }
+
+        var formatting = new Dictionary<DependencyProperty, object?>(typing.Count);
+        foreach (var property in typing)
         {
             formatting.Add(property.Key, Documents.TextElement.CloneFormattingValue(property.Value));
         }

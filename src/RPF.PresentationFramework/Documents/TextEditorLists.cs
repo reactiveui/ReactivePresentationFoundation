@@ -20,23 +20,33 @@ internal static partial class TextEditorLists
     /// <returns>The first and last paragraph, or null when the document has no paragraph.</returns>
     internal static ParagraphRange? FindParagraphs(FlowDocument document, int start, int end)
     {
-        var spans = Spans(document);
-        var first = IndexAt(spans, start);
-        if (first < 0)
-        {
-            return null;
-        }
+        return TryFindLocal(document, start, end, out var first, out var last)
+            ? new ParagraphRange(first.Paragraph, last.Paragraph, end >= last.End)
+            : FindInSpans(Spans(document), start, end);
+    }
 
-        var last = first;
-        if (end > start)
+    /// <summary>Finds the paragraph of an empty selection, and whether the caret is at the start of its paragraph.</summary>
+    /// <param name="document">The document.</param>
+    /// <param name="start">The offset of the selection.</param>
+    /// <param name="caret">The offset of the caret, which is the offset of the selection unless the editor moved it.</param>
+    /// <param name="range">Receives the paragraph, which is both ends of the range.</param>
+    /// <returns>Whether the document has a paragraph for the selection and the caret is at the start of the paragraph of the caret.</returns>
+    internal static bool TryFindAtParagraphStart(FlowDocument document, int start, int caret, out ParagraphRange range)
+    {
+        if (!TryFindLocal(document, start, start, out var first, out _))
         {
-            for (var index = first + 1; index < spans.Count && spans[index].Start < end; index++)
+            range = default;
+            if (FindInSpans(Spans(document), start, start) is not { } found)
             {
-                last = index;
+                return false;
             }
+
+            range = found;
+            return IsAtParagraphStart(document, caret);
         }
 
-        return new(spans[first].Paragraph, spans[last].Paragraph, end >= spans[last].End);
+        range = new(first.Paragraph, first.Paragraph, start >= first.End);
+        return caret == start ? first.Start == caret : IsAtParagraphStart(document, caret);
     }
 
     /// <summary>Finds every paragraph from the first to the last of a range in reading order.</summary>
@@ -70,6 +80,11 @@ internal static partial class TextEditorLists
     /// <returns>Whether the offset is at a paragraph start.</returns>
     internal static bool IsAtParagraphStart(FlowDocument document, int offset)
     {
+        if (TryFindLocal(document, offset, offset, out var first, out _))
+        {
+            return first.Start == offset;
+        }
+
         var spans = Spans(document);
         var index = IndexAt(spans, offset);
         return index >= 0 && spans[index].Start == offset;
@@ -248,6 +263,65 @@ internal static partial class TextEditorLists
         }
 
         return true;
+    }
+
+    /// <summary>Finds the paragraphs that a selection covers in the list of the paragraphs of the whole document.</summary>
+    /// <param name="spans">The paragraphs of the document with their offsets.</param>
+    /// <param name="start">The first selected offset.</param>
+    /// <param name="end">The offset after the last selected character.</param>
+    /// <returns>The first and last paragraph, or null when the document has no paragraph.</returns>
+    private static ParagraphRange? FindInSpans(List<ParagraphSpan> spans, int start, int end)
+    {
+        var first = IndexAt(spans, start);
+        if (first < 0)
+        {
+            return null;
+        }
+
+        var last = first;
+        if (end > start)
+        {
+            for (var index = first + 1; index < spans.Count && spans[index].Start < end; index++)
+            {
+                last = index;
+            }
+        }
+
+        return new(spans[first].Paragraph, spans[last].Paragraph, end >= spans[last].End);
+    }
+
+    /// <summary>Finds the paragraphs that a selection covers from the segments of the top level blocks, from the block that holds the start of the selection on.</summary>
+    /// <param name="document">The document.</param>
+    /// <param name="start">The first selected offset.</param>
+    /// <param name="end">The offset after the last selected character.</param>
+    /// <param name="first">Receives the first paragraph that ends at or after the start, or the last paragraph of the document when none does.</param>
+    /// <param name="last">Receives the last paragraph that starts in front of the end.</param>
+    /// <returns>Whether the paragraphs were found, which they are unless the document has no block, its topology disagrees with its blocks or no paragraph lies from the start on.</returns>
+    /// <remarks>It finds what <see cref="FindInSpans"/> finds in the list of the paragraphs of the whole document.</remarks>
+    private static bool TryFindLocal(FlowDocument document, int start, int end, out ParagraphSpan first, out ParagraphSpan last)
+    {
+        first = default;
+        last = default;
+        if (document.GetBlockSnapshot() is not { } snapshot)
+        {
+            return false;
+        }
+
+        var segments = new List<FlowDocument.DocumentSegment>();
+        var block = snapshot.FindBlockAt(start);
+        var scan = new ParagraphScan(start, end, snapshot.GetBlockTextStart(block));
+        for (; block < snapshot.BlockCount && !scan.IsComplete; block++)
+        {
+            segments.Clear();
+            if (!document.TryAppendBlockSegments(snapshot, block, segments))
+            {
+                return false;
+            }
+
+            scan.Add(segments);
+        }
+
+        return scan.TryGetResult(out first, out last);
     }
 
     /// <summary>Lists the paragraphs of a document with their offsets.</summary>
