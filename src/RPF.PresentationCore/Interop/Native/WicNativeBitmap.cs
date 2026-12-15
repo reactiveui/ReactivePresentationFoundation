@@ -6,7 +6,6 @@ using System.Runtime.Versioning;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using RPF.Presentation.Native.Gdi;
 
 namespace RPF.Presentation.Native;
 
@@ -15,15 +14,6 @@ namespace RPF.Presentation.Native;
 [SupportedOSPlatform("windows")]
 internal static unsafe class WicNativeBitmap
 {
-    /// <summary>The <c>CLSCTX_INPROC_SERVER</c> context.</summary>
-    private const uint InProcessServer = 1;
-
-    /// <summary>The single-threaded apartment model.</summary>
-    private const uint SingleThreadedApartment = 2;
-
-    /// <summary>The slot of <c>Release</c> in every table.</summary>
-    private const int ReleaseSlot = 2;
-
     /// <summary>The slot of <c>CreatePalette</c> in <c>IWICImagingFactory</c>.</summary>
     private const int CreatePaletteSlot = 9;
 
@@ -102,12 +92,6 @@ internal static unsafe class WicNativeBitmap
     /// <summary>The bits that a channel is shifted by to reach the green of a palette entry.</summary>
     private const int GreenShift = 8;
 
-    /// <summary>The <c>CLSID_WICImagingFactory</c> class.</summary>
-    private static readonly Guid FactoryClass = new("CACAF262-9370-4615-A13B-9F5539DA4C0A");
-
-    /// <summary>The <c>IID_IWICImagingFactory</c> interface.</summary>
-    private static readonly Guid FactoryInterface = new("EC5EC8A9-C395-4314-9C77-54D7A935FF70");
-
     /// <summary>The ways in which WIC can describe the pixel formats of a native bitmap or icon.</summary>
     private static readonly (Guid Guid, PixelFormat Format)[] Formats =
     [
@@ -138,19 +122,8 @@ internal static unsafe class WicNativeBitmap
     /// <exception cref="COMException">WIC failed, for example because the handle is not a bitmap.</exception>
     internal static WicBitmap? TryRead(IntPtr handle, IntPtr palette, bool isIcon, Int32Rect sourceRect, BitmapSizeOptions? sizeOptions)
     {
-        // The handle of an apartment that another model entered already is not a problem for an in-process object.
-        _ = UnsafeNativeMethods.CoInitializeEx(0, SingleThreadedApartment);
-        nint factory;
-        int hr;
-        fixed (Guid* clsid = &FactoryClass)
-        {
-            fixed (Guid* iid = &FactoryInterface)
-            {
-                hr = UnsafeNativeMethods.CoCreateInstance(clsid, 0, InProcessServer, iid, out factory);
-            }
-        }
-
-        if (hr < 0 || factory == 0)
+        var factory = WicCom.CreateFactory();
+        if (factory == 0)
         {
             return null;
         }
@@ -158,15 +131,23 @@ internal static unsafe class WicNativeBitmap
         nint source = 0;
         try
         {
-            source = isIcon
-                ? Check(((delegate* unmanaged[MemberFunction]<nint, nint, nint*, int>)Method(factory, CreateFromIconSlot))(factory, handle, &source), source)
-                : Check(((delegate* unmanaged[MemberFunction]<nint, nint, nint, uint, nint*, int>)Method(factory, CreateFromBitmapSlot))(factory, handle, palette, UseAlpha, &source), source);
+            if (isIcon)
+            {
+                var fromIcon = (delegate* unmanaged[MemberFunction]<nint, nint, nint*, int>)WicCom.Method(factory, CreateFromIconSlot);
+                _ = WicCom.Check(fromIcon(factory, handle, &source), 1);
+            }
+            else
+            {
+                var fromBitmap = (delegate* unmanaged[MemberFunction]<nint, nint, nint, uint, nint*, int>)WicCom.Method(factory, CreateFromBitmapSlot);
+                _ = WicCom.Check(fromBitmap(factory, handle, palette, UseAlpha, &source), 1);
+            }
+
             return Transform(factory, source, sourceRect, sizeOptions);
         }
         finally
         {
-            Release(source);
-            Release(factory);
+            WicCom.Release(source);
+            WicCom.Release(factory);
         }
     }
 
@@ -184,14 +165,14 @@ internal static unsafe class WicNativeBitmap
         {
             if (!sourceRect.IsEmpty)
             {
-                var clipper = Create(factory, CreateClipperSlot);
+                var clipper = WicCom.Create(factory, CreateClipperSlot);
                 made.Add(clipper);
                 var rect = stackalloc int[ClipInts];
                 rect[0] = sourceRect.X;
                 rect[1] = sourceRect.Y;
                 rect[2] = sourceRect.Width;
                 rect[3] = sourceRect.Height;
-                _ = Check(((delegate* unmanaged[MemberFunction]<nint, nint, int*, int>)Method(clipper, InitializeSlot))(clipper, current, rect), 1);
+                _ = WicCom.Check(((delegate* unmanaged[MemberFunction]<nint, nint, int*, int>)WicCom.Method(clipper, InitializeSlot))(clipper, current, rect), 1);
                 current = clipper;
             }
 
@@ -204,15 +185,15 @@ internal static unsafe class WicNativeBitmap
                     throw new ArgumentException("The size options must give both the width and the height.", nameof(sizeOptions));
                 }
 
-                var scaler = Create(factory, CreateScalerSlot);
+                var scaler = WicCom.Create(factory, CreateScalerSlot);
                 made.Add(scaler);
-                var initialize = (delegate* unmanaged[MemberFunction]<nint, nint, uint, uint, uint, int>)Method(scaler, InitializeSlot);
-                _ = Check(initialize(scaler, current, (uint)scaledWidth, (uint)scaledHeight, FantInterpolation), 1);
+                var initialize = (delegate* unmanaged[MemberFunction]<nint, nint, uint, uint, uint, int>)WicCom.Method(scaler, InitializeSlot);
+                _ = WicCom.Check(initialize(scaler, current, (uint)scaledWidth, (uint)scaledHeight, FantInterpolation), 1);
                 current = scaler;
             }
             else if (sizeOptions is not null && sizeOptions.Rotation != Rotation.Rotate0)
             {
-                var rotator = Create(factory, CreateFlipRotatorSlot);
+                var rotator = WicCom.Create(factory, CreateFlipRotatorSlot);
                 made.Add(rotator);
                 var option = sizeOptions.Rotation switch
                 {
@@ -220,7 +201,7 @@ internal static unsafe class WicNativeBitmap
                     Rotation.Rotate180 => Rotate180Option,
                     _ => Rotate270Option,
                 };
-                _ = Check(((delegate* unmanaged[MemberFunction]<nint, nint, uint, int>)Method(rotator, InitializeSlot))(rotator, current, option), 1);
+                _ = WicCom.Check(((delegate* unmanaged[MemberFunction]<nint, nint, uint, int>)WicCom.Method(rotator, InitializeSlot))(rotator, current, option), 1);
                 current = rotator;
             }
 
@@ -230,7 +211,7 @@ internal static unsafe class WicNativeBitmap
         {
             foreach (var item in made)
             {
-                Release(item);
+                WicCom.Release(item);
             }
         }
     }
@@ -243,13 +224,13 @@ internal static unsafe class WicNativeBitmap
     {
         GetSize(source, out var width, out var height);
         Guid pixelFormat;
-        _ = Check(((delegate* unmanaged[MemberFunction]<nint, Guid*, int>)Method(source, GetPixelFormatSlot))(source, &pixelFormat), 1);
+        _ = WicCom.Check(((delegate* unmanaged[MemberFunction]<nint, Guid*, int>)WicCom.Method(source, GetPixelFormatSlot))(source, &pixelFormat), 1);
         var format = FormatOf(pixelFormat);
         var stride = ((((width * format.BitsPerPixel) + BitsPerByte - 1) / BitsPerByte) + RowAlignment - 1) & RowAlignmentMask;
         var pixels = new byte[checked(stride * height)];
         fixed (byte* first = pixels)
         {
-            _ = Check(((delegate* unmanaged[MemberFunction]<nint, nint, uint, uint, byte*, int>)Method(source, CopyPixelsSlot))(source, 0, (uint)stride, (uint)pixels.Length, first), 1);
+            _ = WicCom.Check(((delegate* unmanaged[MemberFunction]<nint, nint, uint, uint, byte*, int>)WicCom.Method(source, CopyPixelsSlot))(source, 0, (uint)stride, (uint)pixels.Length, first), 1);
         }
 
         return new(width, height, format, ReadPalette(factory, source, format), pixels, stride);
@@ -267,17 +248,17 @@ internal static unsafe class WicNativeBitmap
             return null;
         }
 
-        var palette = Create(factory, CreatePaletteSlot);
+        var palette = WicCom.Create(factory, CreatePaletteSlot);
         try
         {
-            _ = Check(((delegate* unmanaged[MemberFunction]<nint, nint, int>)Method(source, CopyPaletteSlot))(source, palette), 1);
+            _ = WicCom.Check(((delegate* unmanaged[MemberFunction]<nint, nint, int>)WicCom.Method(source, CopyPaletteSlot))(source, palette), 1);
             uint count;
-            _ = Check(((delegate* unmanaged[MemberFunction]<nint, uint*, int>)Method(palette, GetColorCountSlot))(palette, &count), 1);
+            _ = WicCom.Check(((delegate* unmanaged[MemberFunction]<nint, uint*, int>)WicCom.Method(palette, GetColorCountSlot))(palette, &count), 1);
             var colors = new uint[count];
             uint actual;
             fixed (uint* first = colors)
             {
-                _ = Check(((delegate* unmanaged[MemberFunction]<nint, uint, uint*, uint*, int>)Method(palette, GetColorsSlot))(palette, count, first, &actual), 1);
+                _ = WicCom.Check(((delegate* unmanaged[MemberFunction]<nint, uint, uint*, uint*, int>)WicCom.Method(palette, GetColorsSlot))(palette, count, first, &actual), 1);
             }
 
             var list = new List<Color>((int)actual);
@@ -291,7 +272,7 @@ internal static unsafe class WicNativeBitmap
         }
         finally
         {
-            Release(palette);
+            WicCom.Release(palette);
         }
     }
 
@@ -303,7 +284,7 @@ internal static unsafe class WicNativeBitmap
     {
         uint w;
         uint h;
-        _ = Check(((delegate* unmanaged[MemberFunction]<nint, uint*, uint*, int>)Method(source, GetSizeSlot))(source, &w, &h), 1);
+        _ = WicCom.Check(((delegate* unmanaged[MemberFunction]<nint, uint*, uint*, int>)WicCom.Method(source, GetSizeSlot))(source, &w, &h), 1);
         width = (int)w;
         height = (int)h;
     }
@@ -322,46 +303,6 @@ internal static unsafe class WicNativeBitmap
         }
 
         throw new NotSupportedException("The pixel format of the native bitmap is not supported.");
-    }
-
-    /// <summary>Creates a WIC object that the factory makes without arguments.</summary>
-    /// <param name="factory">The imaging factory.</param>
-    /// <param name="slot">The slot of the creating method.</param>
-    /// <returns>The object.</returns>
-    private static nint Create(nint factory, int slot)
-    {
-        nint created = 0;
-        return Check(((delegate* unmanaged[MemberFunction]<nint, nint*, int>)Method(factory, slot))(factory, &created), created);
-    }
-
-    /// <summary>Throws the exception of WPF for a failed result.</summary>
-    /// <param name="hr">The result.</param>
-    /// <param name="value">The value to return when the result is a success.</param>
-    /// <returns><paramref name="value"/>.</returns>
-    private static nint Check(int hr, nint value)
-    {
-        if (hr < 0)
-        {
-            Marshal.ThrowExceptionForHR(hr);
-        }
-
-        return value;
-    }
-
-    /// <summary>Reads a slot of the function table of a COM object.</summary>
-    /// <param name="instance">The interface pointer.</param>
-    /// <param name="slot">The slot.</param>
-    /// <returns>The address of the method.</returns>
-    private static void* Method(nint instance, int slot) => (*(void***)instance)[slot];
-
-    /// <summary>Releases a COM object, or does nothing for none.</summary>
-    /// <param name="instance">The interface pointer, or zero.</param>
-    private static void Release(nint instance)
-    {
-        if (instance != 0)
-        {
-            _ = ((delegate* unmanaged[MemberFunction]<nint, uint>)Method(instance, ReleaseSlot))(instance);
-        }
     }
 
     /// <summary>The pixels of a bitmap that WIC produced.</summary>

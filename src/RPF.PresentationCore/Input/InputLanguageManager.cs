@@ -48,7 +48,7 @@ public sealed class InputLanguageManager : Threading.DispatcherObject
     /// <summary>Initializes a new instance of the <see cref="InputLanguageManager"/> class.</summary>
     private InputLanguageManager()
     {
-        _currentInputLanguage = CultureInfo.CurrentCulture;
+        _currentInputLanguage = OperatingSystem.IsWindows() ? WindowsKeyboardLayouts.Current() : CultureInfo.CurrentCulture;
     }
 
     /// <summary>Occurs before the input language changes, and lets a handler reject the change.</summary>
@@ -89,7 +89,7 @@ public sealed class InputLanguageManager : Threading.DispatcherObject
     public static InputLanguageManager Current => _current ??= new();
 
     /// <summary>Gets the input languages that the registered source reports.</summary>
-    public IEnumerable AvailableInputLanguages => _inputLanguageSource is null ? Array.Empty<CultureInfo>() : _inputLanguageSource.InputLanguageList;
+    public IEnumerable AvailableInputLanguages => _inputLanguageSource is null ? DefaultLanguages() : _inputLanguageSource.InputLanguageList;
 
     /// <summary>Gets or sets the current input language.</summary>
     [TypeConverter(typeof(CultureInfoIetfLanguageTagConverter))]
@@ -229,6 +229,10 @@ public sealed class InputLanguageManager : Threading.DispatcherObject
         CurrentInputLanguage = culture;
         _previousLanguageId = previousLanguage;
     }
+
+    /// <summary>Lists the languages of the system when no source is registered.</summary>
+    /// <returns>The keyboard layout languages of Windows, or no languages on a system that has no layouts to read.</returns>
+    private static CultureInfo[] DefaultLanguages() => OperatingSystem.IsWindows() ? WindowsKeyboardLayouts.Available() : [];
 }
 
 #nullable restore annotations

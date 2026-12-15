@@ -34,12 +34,19 @@ public sealed class InputLanguageManagerTests
         await Assert.That(InputLanguageManager.Current).IsSameReferenceAs(first);
     }
 
-    /// <summary>Without a source, the manager reports the current culture and no available languages.</summary>
+    /// <summary>Without a source, the manager reports the current culture and no available languages, except on Windows, which lists its keyboard layouts.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task WithoutSourceTheManagerTracksItsOwnLanguage()
     {
         var manager = NewManager();
+        if (OperatingSystem.IsWindows())
+        {
+            // Windows reports its keyboard layouts even before a window registers a source, as WPF does.
+            await Assert.That(CountOf(manager.AvailableInputLanguages)).IsGreaterThan(0);
+            return;
+        }
+
         await Assert.That(manager.CurrentInputLanguage).IsEqualTo(CultureInfo.CurrentCulture);
         await Assert.That(CountOf(manager.AvailableInputLanguages)).IsEqualTo(0);
     }

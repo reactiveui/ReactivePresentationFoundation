@@ -127,4 +127,19 @@ internal static unsafe partial class UnsafeNativeMethods
     [LibraryImport("ole32.dll", EntryPoint = "CoCreateInstance")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     internal static partial int CoCreateInstance(Guid* clsid, nint outer, uint context, Guid* iid, out nint instance);
+
+    /// <summary>Gets the keyboard layout of a thread.</summary>
+    /// <param name="thread">The thread, or zero for the calling thread.</param>
+    /// <returns>The handle of the layout: the language identifier in its low word.</returns>
+    [LibraryImport("user32.dll", EntryPoint = "GetKeyboardLayout")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    internal static partial nint GetKeyboardLayout(uint thread);
+
+    /// <summary>Gets the keyboard layouts that are installed for the user.</summary>
+    /// <param name="count">The size of the buffer.</param>
+    /// <param name="layouts">Receives the handles of the layouts.</param>
+    /// <returns>The number of layouts.</returns>
+    [LibraryImport("user32.dll", EntryPoint = "GetKeyboardLayoutList")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    internal static partial int GetKeyboardLayoutList(int count, ref nint layouts);
 }

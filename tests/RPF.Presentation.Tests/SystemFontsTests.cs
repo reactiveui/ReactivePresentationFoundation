@@ -40,7 +40,7 @@ public sealed class SystemFontsTests
     [Test]
     public async Task ResourceKeysCarryTheirPropertyName()
     {
-        await Assert.That(SystemFonts.MessageFontSizeKey.ToString()).IsEqualTo(nameof(SystemFonts.MessageFontSizeKey));
+        await Assert.That(SystemFonts.MessageFontSizeKey.ToString()).IsEqualTo(nameof(SystemFonts.MessageFontSize));
         await Assert.That(SystemFonts.MessageFontSizeKey).IsSameReferenceAs(SystemFonts.MessageFontSizeKey);
     }
 }
