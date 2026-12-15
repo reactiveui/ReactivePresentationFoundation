@@ -113,7 +113,19 @@ public partial class RichTextBox
 
             var invocation = ++_richLayoutInvocation;
             bool IsCurrent() => invocation == _richLayoutInvocation && IsRichSourceCurrent(document, key.Generation, measurer);
-            var layout = new FlowBlockLayoutBuilder(document, width, measurer, IsCurrent, PageContext, GetHostPixelsPerDip()).Build();
+            if (TryUpdateLayout(document, measurer, in key, width, IsCurrent) is { } updated)
+            {
+                CountLayoutBuild();
+                return updated;
+            }
+
+            var builder = new FlowBlockLayoutBuilder(document, width, measurer, IsCurrent, PageContext, GetHostPixelsPerDip());
+            if (PageContext is null)
+            {
+                builder.KeepCheckpoints();
+            }
+
+            var layout = builder.Build();
             CountLayoutBuild();
             if (layout is null || !IsCurrent())
             {
@@ -145,6 +157,19 @@ public partial class RichTextBox
         }
 
         AddBlockMeasureStates(layout.Root, ref inlineStates);
+        StoreCachedLayout(document, measurer, in key, layout, inlineStates);
+        return layout;
+    }
+
+    /// <summary>Retains a layout and what it was built for.</summary>
+    /// <param name="document">The document that was laid out.</param>
+    /// <param name="measurer">The measurement service that was used.</param>
+    /// <param name="key">The inputs of the layout.</param>
+    /// <param name="layout">The layout.</param>
+    /// <param name="inlineStates">The measured sizes of the hosted visuals, or null when there are none.</param>
+    private void StoreCachedLayout(Documents.FlowDocument document, ITextMeasurer? measurer, in RichLayoutKey key, RichLayout layout, List<RichInlineMeasureState>? inlineStates)
+    {
+        document.ForgetBlockEdits(key.Generation);
         _cachedLayoutDocument = document;
         _cachedLayoutMeasurer = measurer;
         _cachedLayoutKey = key;
@@ -153,7 +178,6 @@ public partial class RichTextBox
         _cachedLayoutInvocation = _richLayoutInvocation;
         _cachedLayoutBuiltBeforeMeasure = !IsMeasureValid;
         _cachedLayoutMeasured = false;
-        return layout;
     }
 
     /// <summary>Takes the layout that an incremental layout handed over, when it was made for the inputs of the request.</summary>
@@ -217,6 +241,7 @@ public partial class RichTextBox
         _cachedLayoutDocument = null;
         _cachedLayoutMeasurer = null;
         _cachedInlineMeasureStates = null;
+        DiscardEditBase();
     }
 
     /// <summary>Checks whether hosted visuals still have their measured dimensions.</summary>
@@ -882,6 +907,9 @@ public partial class RichTextBox
         int LineOrdinal,
         bool IsRightToLeft)
     {
+        /// <summary>The UTF-16 offset of the first character of the glyph.</summary>
+        private int _start = Start;
+
         /// <summary>The current horizontal origin during layout.</summary>
         private double _x = X;
 
@@ -893,6 +921,9 @@ public partial class RichTextBox
 
         /// <summary>The current line height during layout.</summary>
         private double _height = Height;
+
+        /// <summary>Gets the UTF-16 offset of the first character of the glyph.</summary>
+        public int Start => _start;
 
         /// <summary>Gets the horizontal position.</summary>
         public double X => _x;
@@ -923,6 +954,10 @@ public partial class RichTextBox
             _height = height;
             _width += addedWidth;
         }
+
+        /// <summary>Moves the glyph after an edit in front of it changed the offsets of the text.</summary>
+        /// <param name="delta">The change of the offsets.</param>
+        internal void ShiftText(int delta) => _start += delta;
 
         /// <summary>Moves this unpublished glyph from paragraph space to document space.</summary>
         /// <param name="offsetX">The paragraph content's horizontal origin.</param>
@@ -959,14 +994,36 @@ public partial class RichTextBox
         double FontSize,
         Brush Foreground)
     {
+        /// <summary>The absolute document symbol start.</summary>
+        private int _symbolStart = SymbolStart;
+
+        /// <summary>The editor UTF-16 offset of the first character of the partition.</summary>
+        private int _textStart;
+
+        /// <summary>Gets the absolute document symbol start.</summary>
+        public int SymbolStart => _symbolStart;
+
         /// <summary>Gets the language, number substitution and metrics mode of the run the partition belongs to.</summary>
         internal RunTextOptions Options { get; init; } = RunTextOptions.Ideal;
 
         /// <summary>Gets the editor UTF-16 offset of the first character of the partition.</summary>
-        internal int TextStart { get; init; }
+        internal int TextStart
+        {
+            get => _textStart;
+            init => _textStart = value;
+        }
 
         /// <summary>Gets the horizontal origin of the containing line visual.</summary>
         internal double LineOriginX { get; init; }
+
+        /// <summary>Moves the partition after an edit in front of it changed the offsets.</summary>
+        /// <param name="symbolDelta">The change of the symbol offsets.</param>
+        /// <param name="textDelta">The change of the text offsets.</param>
+        internal void Shift(int symbolDelta, int textDelta)
+        {
+            _symbolStart += symbolDelta;
+            _textStart += textDelta;
+        }
     }
 
     /// <summary>Provides RichLayout.</summary>
@@ -993,6 +1050,15 @@ public partial class RichTextBox
 
         /// <summary>Gets the states before each top level block, from which a layout of a later copy of the document can continue, or null when none were kept.</summary>
         internal List<Documents.FlowLayoutCheckpoint>? Checkpoints { get; init; }
+
+        /// <summary>Gets a value indicating whether no other layout shares the glyphs, chunks, boxes and states of this one, so that an edit may move them in place.</summary>
+        internal bool IsOwned { get; init; }
+
+        /// <summary>Gets the width of the widest content of the last top level block.</summary>
+        internal double LastBlockExtent { get; init; }
+
+        /// <summary>Gets the number of symbols of the snapshot that the layout was made for.</summary>
+        internal int SymbolCount { get; init; }
 
         /// <summary>Gets the height of the document including its last margin, or zero to use the end of the text.</summary>
         internal double ContentHeight { get; init; }

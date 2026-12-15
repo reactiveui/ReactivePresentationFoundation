@@ -69,8 +69,17 @@ public partial class RichTextBox
         /// <summary>The identity of the next visual line.</summary>
         private int _lineOrdinal;
 
-        /// <summary>The width of the widest content.</summary>
+        /// <summary>The width of the widest content of the current top level block, which the layout of the block widens.</summary>
         private double _extentWidth;
+
+        /// <summary>The width of the widest content of the top level blocks before the current one.</summary>
+        private double _extentBase;
+
+        /// <summary>The width of the widest content of the top level block before the current one.</summary>
+        private double _previousBlockExtent;
+
+        /// <summary>Whether a top level block was started whose width has not been folded into the width of the document.</summary>
+        private bool _blockOpen;
 
         /// <summary>The end of the text of the document.</summary>
         private Point _end;
@@ -133,11 +142,13 @@ public partial class RichTextBox
         internal bool LayoutBlocksUntil(long deadline)
         {
             var blocks = _document.Blocks;
+            var limit = _windowEnd >= 0 ? _windowEnd : blocks.Count;
             while (!_cancelled)
             {
                 if (_frames.Count == 0)
                 {
-                    if (_nextBlock >= blocks.Count)
+                    FoldExtent();
+                    if (_nextBlock >= limit)
                     {
                         break;
                     }
@@ -146,6 +157,7 @@ public partial class RichTextBox
                     var block = blocks[_nextBlock];
                     _nextBlock++;
                     _laidOutBlockCount++;
+                    _blockOpen = true;
                     StartTopLevelBlock(block);
                     if (_frames.Count == 0 && Stopwatch.GetTimestamp() >= deadline)
                     {
@@ -159,7 +171,7 @@ public partial class RichTextBox
                 }
             }
 
-            return (_frames.Count > 0 || _nextBlock < blocks.Count) && !_cancelled;
+            return (_frames.Count > 0 || _nextBlock < limit) && !_cancelled;
         }
 
         /// <summary>Completes the layout of a document whose blocks were all laid out.</summary>
@@ -171,13 +183,18 @@ public partial class RichTextBox
                 return null;
             }
 
+            FoldExtent();
+            var extent = Math.Max(_extentBase, _extentWidth);
             var y = Math.Max(_blockBottom, _anchoredBottom);
-            _root.Bounds = new(0, 0, _extentWidth, y);
-            return new(_glyphs, _chunks, _end, _endHeight, _extentWidth, _document, _generation, _measurer)
+            _root.Bounds = new(0, 0, extent, y);
+            return new(_glyphs, _chunks, _end, _endHeight, extent, _document, _generation, _measurer)
             {
+                LastBlockExtent = _previousBlockExtent,
                 Root = _root,
                 Checkpoints = _checkpoints,
                 ContentHeight = Math.Max(y, _end.Y + _endHeight),
+                IsOwned = !_continued && _windowEnd < 0,
+                SymbolCount = _symbols.SymbolCount,
             };
         }
 
@@ -222,6 +239,20 @@ public partial class RichTextBox
         /// <param name="element">The element.</param>
         /// <returns>Whether the flow direction of the parent is right to left.</returns>
         private static bool IsParentRightToLeft(TextElement element) => element.Parent is TextElement parent && IsRightToLeft(parent);
+
+        /// <summary>Adds the width of the top level block that was laid out last to the width of the document.</summary>
+        private void FoldExtent()
+        {
+            if (!_blockOpen)
+            {
+                return;
+            }
+
+            _blockOpen = false;
+            _previousBlockExtent = _extentWidth;
+            _extentBase = Math.Max(_extentBase, _extentWidth);
+            _extentWidth = 0;
+        }
 
         /// <summary>Takes the margin that waits for the next block, except at the top of the document, where the space is suppressed (fSuppressTopSpace).</summary>
         /// <param name="pending">The pending margin.</param>

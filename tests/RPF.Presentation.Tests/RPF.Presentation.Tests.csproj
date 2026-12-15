@@ -109,6 +109,7 @@
     <Compile Include="../../validation/TextChangeBlockContract/Shared/*.cs" Link="TextChangeBlockContract/%(Filename)%(Extension)" />
     <Compile Include="../../validation/OpenTypeGeometryOracle/Fixtures/ControlledTrueTypeFont*.cs" Link="%(Filename)%(Extension)" />
     <EmbeddedResource Include="Fixtures/TypingScenarios.expected.txt" LogicalName="TypingScenarios.expected.txt" />
+    <EmbeddedResource Include="Fixtures/KeystrokeLayout.expected.txt" LogicalName="KeystrokeLayout.expected.txt" />
     <EmbeddedResource Include="Fixtures/PackApplicationResource.txt" LogicalName="PackApplicationResource.txt" />
     <EmbeddedResource Include="Fixtures/PackApplicationData.xml" LogicalName="PackApplicationData.xml" />
     <Using Include="RPF.Tests.Common" />

@@ -28,6 +28,10 @@ public partial class FlowDocument : TextElement
     [ThreadStatic]
     private static long _cloneCount;
 
+    /// <summary>Stores the number of times that the current thread built the text of a document, which the tests of the cost of an edit read.</summary>
+    [ThreadStatic]
+    private static long _plainTextBuildCount;
+
     /// <summary>Stores the lazily initialized block children.</summary>
     private BlockCollection? _blocks;
 
@@ -86,6 +90,9 @@ public partial class FlowDocument : TextElement
 
     /// <summary>Gets the number of document clones that the current thread made.</summary>
     internal static long CloneCount => _cloneCount;
+
+    /// <summary>Gets the number of times that the current thread built the text of a document.</summary>
+    internal static long PlainTextBuildCount => _plainTextBuildCount;
 
     /// <summary>Gets a value indicating whether the document is an editor snapshot that holds placeholders of embedded visuals.</summary>
     internal bool HasEmbeddedSnapshots => _embeddedSnapshots.Count != 0;
@@ -321,6 +328,24 @@ public partial class FlowDocument : TextElement
         }
 
         return new(this, offset);
+    }
+
+    /// <summary>Lists the segments of some top level blocks, which are the segments that a list of all blocks holds for them.</summary>
+    /// <param name="firstBlock">The index of the first block.</param>
+    /// <param name="blockCount">The number of blocks.</param>
+    /// <param name="startOffset">The text offset of the first segment of the first block.</param>
+    /// <returns>The segments, with the offsets that they have in the text of the whole document.</returns>
+    internal List<DocumentSegment> GetSegments(int firstBlock, int blockCount, int startOffset)
+    {
+        var segments = new List<DocumentSegment>();
+        var offset = startOffset;
+        var blocks = Blocks;
+        for (var index = firstBlock; index < firstBlock + blockCount; index++)
+        {
+            AppendBlock(blocks[index], segments, ref offset);
+        }
+
+        return segments;
     }
 
     /// <summary>Provides GetSegments.</summary>
@@ -727,27 +752,36 @@ public partial class FlowDocument : TextElement
     {
         foreach (var block in blocks)
         {
-            if (block is Paragraph paragraph)
+            AppendBlock(block, segments, ref offset);
+        }
+    }
+
+    /// <summary>Lists the segments of one top level block and of the blocks inside it.</summary>
+    /// <param name="block">The block.</param>
+    /// <param name="segments">The list that receives the segments.</param>
+    /// <param name="offset">The offset of the first segment, which receives the offset after the last one.</param>
+    private static void AppendBlock(Block block, List<DocumentSegment> segments, ref int offset)
+    {
+        if (block is Paragraph paragraph)
+        {
+            AppendInlines(paragraph.Inlines, paragraph, segments, ref offset);
+            segments.Add(new(paragraph, paragraph, offset, "\r\n", true));
+            offset += ParagraphSeparator.Length;
+        }
+        else if (block is Section section)
+        {
+            AppendBlocks(section.Blocks, segments, ref offset);
+        }
+        else if (block is List list)
+        {
+            foreach (var item in list.ListItems)
             {
-                AppendInlines(paragraph.Inlines, paragraph, segments, ref offset);
-                segments.Add(new(paragraph, paragraph, offset, "\r\n", true));
-                offset += ParagraphSeparator.Length;
+                AppendBlocks(item.Blocks, segments, ref offset);
             }
-            else if (block is Section section)
-            {
-                AppendBlocks(section.Blocks, segments, ref offset);
-            }
-            else if (block is List list)
-            {
-                foreach (var item in list.ListItems)
-                {
-                    AppendBlocks(item.Blocks, segments, ref offset);
-                }
-            }
-            else
-            {
-                AppendContainerBlocks(block, segments, ref offset);
-            }
+        }
+        else
+        {
+            AppendContainerBlocks(block, segments, ref offset);
         }
     }
 
@@ -983,6 +1017,7 @@ public partial class FlowDocument : TextElement
     /// <returns>The text of the current document segments.</returns>
     private string BuildPlainText()
     {
+        _plainTextBuildCount++;
         var generation = LayoutGeneration;
         var text = new System.Text.StringBuilder();
         foreach (var segment in GetSegments())

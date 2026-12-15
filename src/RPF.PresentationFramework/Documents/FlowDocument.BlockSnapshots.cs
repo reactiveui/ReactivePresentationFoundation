@@ -32,6 +32,12 @@ public partial class FlowDocument
     /// <summary>Stores the generation of the content when the open edit began.</summary>
     private long _blockEditGeneration;
 
+    /// <summary>Stores the top level blocks that the edits in place replaced since a generation of the content.</summary>
+    private BlockEdit _blockEditLog;
+
+    /// <summary>Stores whether <see cref="_blockEditLog"/> holds the edits that ended last.</summary>
+    private bool _hasBlockEditLog;
+
     /// <summary>Gets the number of top level blocks that the current thread cloned to remember a document.</summary>
     internal static long BlockCloneCount => _blockCloneCount;
 
@@ -62,14 +68,36 @@ public partial class FlowDocument
         }
     }
 
+    /// <summary>Forgets the replaced blocks once a layout shows the content as it is now, so that the blocks that later edits replace are listed from that layout on.</summary>
+    /// <param name="generation">The generation of the content that the layout shows.</param>
+    internal void ForgetBlockEdits(long generation)
+    {
+        if (generation == LayoutGeneration)
+        {
+            _hasBlockEditLog = false;
+        }
+    }
+
     /// <summary>Closes an edit that <see cref="BeginBlockEdit"/> opened.</summary>
     internal void EndBlockEdit()
     {
         _blockEditDepth--;
         if (_blockEditDepth == 0)
         {
+            RecordBlockEdit();
             _blockEditUnknown = true;
         }
+    }
+
+    /// <summary>Gets the top level blocks that the edits in place since a generation of the content replaced, when nothing else changed the content meanwhile.</summary>
+    /// <param name="fromGeneration">The generation of the content that a layout shows.</param>
+    /// <param name="edit">Receives the blocks that were replaced.</param>
+    /// <returns>Whether the content now differs from the content of the generation only by the blocks of <paramref name="edit"/>.</returns>
+    internal bool TryGetBlockEdit(long fromGeneration, out BlockEdit edit)
+    {
+        edit = _blockEditLog;
+        return _hasBlockEditLog && !HasActiveMutation && _blockEditDepth == 0 && edit.FromGeneration == fromGeneration && edit.ToGeneration == LayoutGeneration
+            && edit.OldCount - edit.OldSpan + edit.NewSpan == Blocks.Count;
     }
 
     /// <summary>Clones every top level block into a snapshot of the document.</summary>
@@ -182,6 +210,32 @@ public partial class FlowDocument
         return -1;
     }
 
+    /// <summary>Keeps the blocks that the edit that just ended replaced, together with the ones of the edits before it that no content change separates it from.</summary>
+    private void RecordBlockEdit()
+    {
+        var count = Blocks.Count;
+        var newSpan = count - (_blockEditCount - _blockEditSpan);
+        if (_blockEditUnknown || HasActiveMutation || newSpan < 0)
+        {
+            _hasBlockEditLog = false;
+            return;
+        }
+
+        var edit = new BlockEdit(_blockEditGeneration, LayoutGeneration, _blockEditStart, _blockEditSpan, newSpan, _blockEditCount);
+        if (_hasBlockEditLog && _blockEditLog.ToGeneration == edit.FromGeneration && _blockEditLog.OldCount - _blockEditLog.OldSpan + _blockEditLog.NewSpan == edit.OldCount)
+        {
+            var first = _blockEditLog;
+            var start = Math.Min(first.Start, edit.Start);
+            var firstTail = edit.OldCount - (first.Start + first.NewSpan);
+            var secondTail = count - (edit.Start + edit.NewSpan);
+            var tail = Math.Min(firstTail, secondTail);
+            edit = new(first.FromGeneration, edit.ToGeneration, start, first.OldCount - start - tail, count - start - tail, first.OldCount);
+        }
+
+        _blockEditLog = edit;
+        _hasBlockEditLog = true;
+    }
+
     /// <summary>Finds the top level blocks that a replacement of a range changes and keeps them for the snapshot that follows.</summary>
     /// <param name="start">The start of the replaced range.</param>
     /// <param name="end">The end of the replaced range.</param>
@@ -269,4 +323,13 @@ public partial class FlowDocument
 
         return null;
     }
+
+    /// <summary>The top level blocks that edits in place replaced: <see cref="OldSpan"/> blocks from <see cref="Start"/> on, which are <see cref="NewSpan"/> blocks now.</summary>
+    /// <param name="FromGeneration">The generation of the content before the first edit.</param>
+    /// <param name="ToGeneration">The generation of the content after the last edit.</param>
+    /// <param name="Start">The index of the first replaced block.</param>
+    /// <param name="OldSpan">The number of blocks that were replaced.</param>
+    /// <param name="NewSpan">The number of blocks that replaced them.</param>
+    /// <param name="OldCount">The number of top level blocks before the first edit.</param>
+    internal readonly record struct BlockEdit(long FromGeneration, long ToGeneration, int Start, int OldSpan, int NewSpan, int OldCount);
 }

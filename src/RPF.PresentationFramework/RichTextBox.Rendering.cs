@@ -484,15 +484,17 @@ public partial class RichTextBox
         }
 
         var current = new List<UIElement>();
-        foreach (var segment in Document.GetSegments())
+        var embedded = new List<Documents.TextElement>();
+        Document.CollectEmbeddedElements(embedded);
+        for (var index = 0; index < embedded.Count; index++)
         {
-            if (segment.Element is Documents.AnchoredBlock anchored)
+            if (embedded[index] is Documents.AnchoredBlock anchored)
             {
                 AttachBlockContainers(anchored.Blocks, current);
                 continue;
             }
 
-            if (segment.Element is not Documents.InlineUIContainer { Child: { } child })
+            if (embedded[index] is not Documents.InlineUIContainer { Child: { } child })
             {
                 continue;
             }

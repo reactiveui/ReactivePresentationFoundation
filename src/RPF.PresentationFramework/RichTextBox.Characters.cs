@@ -84,6 +84,11 @@ public partial class RichTextBox
     /// <param name="text">The typed text.</param>
     private void ExtendSelectionForOvertype(string text)
     {
+        if (!IsOvertype)
+        {
+            return;
+        }
+
         var length = OvertypeLength(Text, CaretOffset, SelectedLength, text);
         if (length <= 0)
         {

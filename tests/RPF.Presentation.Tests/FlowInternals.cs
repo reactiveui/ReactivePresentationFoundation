@@ -27,6 +27,12 @@ internal static class FlowInternals
     /// <summary>Gets the number of document topology snapshots that the current thread captured, which a change notification and the editing of a run capture.</summary>
     internal static long SymbolSnapshotBuildCount => (long)typeof(FlowDocument).Assembly.GetType("System.Windows.Documents.TextSymbolSnapshot")!.GetProperty("BuildCount", AnyMember)!.GetValue(null)!;
 
+    /// <summary>Gets the number of layouts that text boxes on the current thread brought up to date by laying out only the blocks that an edit replaced.</summary>
+    internal static long UpdatedLayoutCount => (long)typeof(RichTextBox).GetProperty(nameof(UpdatedLayoutCount), AnyMember)!.GetValue(null)!;
+
+    /// <summary>Gets the number of times that the current thread built the text of a document.</summary>
+    internal static long PlainTextBuildCount => (long)typeof(FlowDocument).GetProperty(nameof(PlainTextBuildCount), AnyMember)!.GetValue(null)!;
+
     /// <summary>Gets the number of top level blocks that block layouts laid out on the current thread.</summary>
     internal static long LaidOutBlockCount => (long)typeof(RichTextBox).GetProperty(nameof(LaidOutBlockCount), AnyMember)!.GetValue(null)!;
 

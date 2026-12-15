@@ -82,6 +82,105 @@ public partial class FlowDocument
         return copy;
     }
 
+    /// <summary>Lists the elements that need user interface hosting in the order of the segments of the document: anchored blocks and embedded containers that hold an element.</summary>
+    /// <param name="elements">Receives the elements.</param>
+    internal void CollectEmbeddedElements(List<TextElement> elements) => CollectFromBlocks(Blocks, elements);
+
+    /// <summary>Lists the elements that need user interface hosting in some blocks.</summary>
+    /// <param name="blocks">The blocks.</param>
+    /// <param name="elements">Receives the elements.</param>
+    private static void CollectFromBlocks(BlockCollection blocks, List<TextElement> elements)
+    {
+        for (var index = 0; index < blocks.Count; index++)
+        {
+            CollectFromBlock(blocks[index], elements);
+        }
+    }
+
+    /// <summary>Lists the elements that need user interface hosting in a block.</summary>
+    /// <param name="block">The block.</param>
+    /// <param name="elements">Receives the elements.</param>
+    private static void CollectFromBlock(Block block, List<TextElement> elements)
+    {
+        if (block is Paragraph paragraph)
+        {
+            CollectFromInlines(paragraph.InlineItems, elements);
+        }
+        else if (block is Section section)
+        {
+            CollectFromBlocks(section.Blocks, elements);
+        }
+        else if (block is List list)
+        {
+            for (var index = 0; index < list.ListItems.Count; index++)
+            {
+                CollectFromBlocks(list.ListItems[index].Blocks, elements);
+            }
+        }
+        else if (block is Table table)
+        {
+            CollectFromTable(table, elements);
+        }
+    }
+
+    /// <summary>Lists the elements that need user interface hosting in the cells of a table.</summary>
+    /// <param name="table">The table.</param>
+    /// <param name="elements">Receives the elements.</param>
+    private static void CollectFromTable(Table table, List<TextElement> elements)
+    {
+        for (var group = 0; group < table.RowGroups.Count; group++)
+        {
+            var rows = table.RowGroups[group].Rows;
+            for (var row = 0; row < rows.Count; row++)
+            {
+                var cells = rows[row].Cells;
+                for (var cell = 0; cell < cells.Count; cell++)
+                {
+                    CollectFromBlocks(cells[cell].Blocks, elements);
+                }
+            }
+        }
+    }
+
+    /// <summary>Lists the elements that need user interface hosting in some inlines.</summary>
+    /// <param name="inlines">The inlines.</param>
+    /// <param name="elements">Receives the elements.</param>
+    private static void CollectFromInlines(InlineCollection inlines, List<TextElement> elements)
+    {
+        for (var index = 0; index < inlines.Count; index++)
+        {
+            CollectFromInline(inlines[index], elements);
+        }
+    }
+
+    /// <summary>Lists the elements that need user interface hosting in an inline and in the content of it.</summary>
+    /// <param name="inline">The inline.</param>
+    /// <param name="elements">Receives the elements.</param>
+    private static void CollectFromInline(Inline inline, List<TextElement> elements)
+    {
+        if (inline is Span span)
+        {
+            CollectFromInlines(span.Inlines, elements);
+        }
+        else if (inline is AnchoredBlock anchored)
+        {
+            elements.Add(anchored);
+            CollectFromBlocks(anchored.Blocks, elements);
+        }
+        else
+        {
+            if (inline is InlineUIContainer { Child: not null })
+            {
+                elements.Add(inline);
+            }
+
+            if (inline is Run { EditingSplitChild: { } child })
+            {
+                CollectFromInline(child, elements);
+            }
+        }
+    }
+
     /// <summary>Adds the text of the paragraphs of a list or a table.</summary>
     /// <param name="block">The block.</param>
     /// <param name="segments">Receives the segments.</param>

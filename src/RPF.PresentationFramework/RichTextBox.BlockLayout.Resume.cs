@@ -102,7 +102,9 @@ public partial class RichTextBox
             _blockPending = state.BlockPending;
             _segmentIndex = state.SegmentIndex;
             _lineOrdinal = state.LineOrdinal;
-            _extentWidth = state.ExtentWidth;
+            _extentBase = state.ExtentWidth;
+            _extentWidth = 0;
+            _previousBlockExtent = state.PreviousBlockExtent;
             _end = state.End;
             _endHeight = state.EndHeight;
             _atTop = state.AtTop;
@@ -112,6 +114,7 @@ public partial class RichTextBox
             _anchoredBottom = state.AnchoredBottom;
             _floaterOrdinal = state.FloaterOrdinal;
             _reusedBlockCount += blocks;
+            _continued = true;
         }
 
         /// <summary>Takes the state before the next top level block when states are kept.</summary>
@@ -125,20 +128,22 @@ public partial class RichTextBox
             checkpoints.Add(new()
             {
                 Block = _nextBlock,
+                TextOffset = NextOffset(),
                 IsUsable = _pendingMarker is null,
                 BlockBottom = _blockBottom,
                 BlockPending = _blockPending,
-                SegmentIndex = _segmentIndex,
+                SegmentIndex = _segmentBase + _segmentIndex,
                 LineOrdinal = _lineOrdinal,
-                ExtentWidth = _extentWidth,
+                ExtentWidth = _extentBase,
+                PreviousBlockExtent = _previousBlockExtent,
                 End = _end,
                 EndHeight = _endHeight,
                 AtTop = _atTop,
                 Exclusions = _exclusions.Count == 0 ? [] : _exclusions.ToArray(),
                 AnchoredLine = _anchoredLine,
                 AnchoredBottom = _anchoredBottom,
-                GlyphCount = _glyphs.Count,
-                ChunkCount = _chunks.Count,
+                GlyphCount = _glyphBase + _glyphs.Count,
+                ChunkCount = _chunkBase + _chunks.Count,
                 FloaterOrdinal = _floaterOrdinal,
             });
         }

@@ -211,6 +211,23 @@ internal sealed class TextSymbolSnapshot
         return result.ToString();
     }
 
+    /// <summary>Reads one UTF-16 unit of the editor projection without building the projection.</summary>
+    /// <param name="offset">The editor offset of the unit.</param>
+    /// <param name="character">The unit.</param>
+    /// <returns>Whether the offset lies inside the projection.</returns>
+    internal bool TryGetProjectedCharacter(int offset, out char character)
+    {
+        character = default;
+        if (offset < 0 || offset >= Utf16Length)
+        {
+            return false;
+        }
+
+        var index = FindProjectedSymbol(offset);
+        character = ProjectCharacter(_symbols[index], offset - _textOffsets[index]);
+        return true;
+    }
+
     /// <summary>Gets the symbol context on a side.</summary>
     /// <param name="offset">The boundary.</param>
     /// <param name="direction">The side.</param>
@@ -487,11 +504,49 @@ internal sealed class TextSymbolSnapshot
         _ => null,
     };
 
+    /// <summary>Projects one unit of a symbol into editor text.</summary>
+    /// <param name="symbol">The symbol.</param>
+    /// <param name="within">The offset inside the projection of the symbol.</param>
+    /// <returns>The unit.</returns>
+    private static char ProjectCharacter(in Symbol symbol, int within)
+    {
+        if (symbol.Context == TextPointerContext.Text)
+        {
+            return symbol.RetainsMnemonicMarker && within == 0 ? '_' : symbol.Character;
+        }
+
+        if (IsObjectPosition(symbol))
+        {
+            return '\uFFFC';
+        }
+
+        return within == 0 ? '\r' : '\n';
+    }
+
     /// <summary>Checks whether a symbol is the embedded object position of a container: the object itself, or the end of a container that holds none.</summary>
     /// <param name="symbol">The symbol.</param>
     /// <returns>Whether the symbol projects to the object replacement character.</returns>
     private static bool IsObjectPosition(in Symbol symbol) => symbol.Context == TextPointerContext.EmbeddedElement ||
         (symbol.Context == TextPointerContext.ElementEnd && symbol.Target is InlineUIContainer { Child: null } or BlockUIContainer { Child: null });
+
+    /// <summary>Finds the symbol whose projection holds an editor offset.</summary>
+    /// <param name="offset">The editor offset, which lies inside the projection.</param>
+    /// <returns>The index of the symbol.</returns>
+    private int FindProjectedSymbol(int offset)
+    {
+        var index = _textOffsets.BinarySearch(offset);
+        if (index < 0)
+        {
+            return ~index - 1;
+        }
+
+        while (index + 1 < _textOffsets.Count && _textOffsets[index + 1] == offset)
+        {
+            index++;
+        }
+
+        return index;
+    }
 
     /// <summary>Tests formatting legality independently of caret unit boundaries.</summary>
     /// <param name="offset">The boundary.</param>

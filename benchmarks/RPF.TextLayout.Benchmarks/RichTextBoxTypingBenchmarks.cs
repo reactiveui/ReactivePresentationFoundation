@@ -69,6 +69,20 @@ public class RichTextBoxTypingBenchmarks
         return _box.Document.Blocks.Count;
     }
 
+    /// <summary>Deletes characters at the end of the middle paragraph with Backspace, laying out after each one.</summary>
+    /// <returns>The number of paragraphs, which does not change.</returns>
+    [Benchmark]
+    public int BackspaceAndLayOut()
+    {
+        for (var index = 0; index < Operations; index++)
+        {
+            Press(Key.Back);
+            LayOut();
+        }
+
+        return _box.Document.Blocks.Count;
+    }
+
     /// <summary>Moves the caret one character right and left, laying out after each move.</summary>
     /// <returns>The number of paragraphs, which does not change.</returns>
     [Benchmark]

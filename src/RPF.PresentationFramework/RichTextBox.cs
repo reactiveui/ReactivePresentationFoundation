@@ -190,6 +190,9 @@ public partial class RichTextBox : Primitives.TextBoxBase
         }
     }
 
+    /// <summary>Gets the length of the plain-text document representation, which the text itself is not built for.</summary>
+    internal int TextLength => TextElementBoundary.TextLength(Document.GetSymbolSnapshot());
+
     /// <summary>Gets the first selected UTF-16 offset.</summary>
     internal int SelectedStart => Selection.Start.Utf16Offset;
 
@@ -268,7 +271,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
     {
         Selection.TypingFormatting.Clear();
         _anchor = 0;
-        _caret = Text.Length;
+        _caret = TextLength;
         _movingSelection = true;
         try
         {
@@ -440,8 +443,8 @@ public partial class RichTextBox : Primitives.TextBoxBase
             Selection.TypingFormatting.Clear();
         }
 
-        _anchor = Boundary(Math.Min(start, Text.Length), false);
-        _caret = length == 0 ? _anchor : Boundary((int)Math.Min((long)start + length, Text.Length), true);
+        _anchor = Boundary(Math.Min(start, TextLength), false);
+        _caret = length == 0 ? _anchor : Boundary((int)Math.Min((long)start + length, TextLength), true);
         _caretDirection = length == 0 ? direction : Documents.LogicalDirection.Backward;
         UpdateSelection();
         InvalidateContent();
@@ -459,7 +462,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
             _anchor = SelectedStart;
         }
 
-        _caret = Boundary(Math.Clamp(position, 0, Text.Length), false);
+        _caret = Boundary(Math.Clamp(position, 0, TextLength), false);
         if (!extend)
         {
             _anchor = _caret;
@@ -706,7 +709,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
     /// <returns>The insertion position.</returns>
     private Documents.TextPointer GetAppendInsertion()
     {
-        var insertion = Documents.TextPointer.FromTextOffset(Document, Text.Length, Documents.LogicalDirection.Backward).GetInsertionPosition(Documents.LogicalDirection.Backward);
+        var insertion = Documents.TextPointer.FromTextOffset(Document, TextLength, Documents.LogicalDirection.Backward).GetInsertionPosition(Documents.LogicalDirection.Backward);
         for (var parent = insertion.Parent as Documents.TextElement; parent is not null; parent = parent.Parent as Documents.TextElement)
         {
             if (parent is Documents.Hyperlink hyperlink)
@@ -786,7 +789,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
         if (SelectedLength == 0)
         {
             var caret = CaretOffset;
-            var other = Boundary(Math.Clamp(caret + (backwards ? -1 : 1), 0, Text.Length), !backwards);
+            var other = Boundary(Math.Clamp(caret + (backwards ? -1 : 1), 0, TextLength), !backwards);
             if (other != caret && TryCrossTableStructure(caret, other, backwards))
             {
                 return;
@@ -814,7 +817,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
             return forward ? SelectedStart + SelectedLength : SelectedStart;
         }
 
-        return Boundary(Math.Clamp(CaretOffset + (forward ? 1 : -1), 0, Text.Length), forward);
+        return Boundary(Math.Clamp(CaretOffset + (forward ? 1 : -1), 0, TextLength), forward);
     }
 
     /// <summary>Finds a neighboring line at the current column.</summary>
@@ -832,7 +835,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
         var end = LineEnd(caret);
         var delimiter = Text.AsSpan(end).StartsWith("\r\n", StringComparison.Ordinal) ? "\r\n".Length : 1;
         var previous = start == 0 ? 0 : LineStart(start - 1);
-        var next = direction < 0 ? previous : Math.Min(Text.Length, end + delimiter);
+        var next = direction < 0 ? previous : Math.Min(TextLength, end + delimiter);
         return Boundary(Math.Min(LineEnd(next), next + caret - start), false);
     }
 
@@ -849,7 +852,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
         var end = Text.IndexOf('\n', position);
         if (end < 0)
         {
-            return Text.Length;
+            return TextLength;
         }
 
         return end > 0 && Text[end - 1] == '\r' ? end - 1 : end;
@@ -859,7 +862,8 @@ public partial class RichTextBox : Primitives.TextBoxBase
     /// <param name="position">The UTF-16 offset.</param>
     /// <param name="forward">Whether to round forward.</param>
     /// <returns>The safe offset.</returns>
-    private int Boundary(int position, bool forward) => TextElementBoundary.Find(Text, position, forward);
+    private int Boundary(int position, bool forward) =>
+        TextElementBoundary.TryFind(Document.GetSymbolSnapshot(), position, out var resolved) ? resolved : TextElementBoundary.Find(Text, position, forward);
 
     /// <summary>Creates a document pointer for an offset.</summary>
     /// <param name="offset">The UTF-16 offset.</param>
@@ -1291,7 +1295,10 @@ public partial class RichTextBox : Primitives.TextBoxBase
     /// <param name="changes">The public content spans.</param>
     private void PublishChange(UndoAction undoAction = UndoAction.None, TextChange[]? changes = null)
     {
+        RememberEditBase();
+        var (baseLayout, baseKey, baseDocument, baseMeasurer) = (_editBaseLayout, _editBaseKey, _editBaseDocument, _editBaseMeasurer);
         InvalidateRichLayout();
+        (_editBaseLayout, _editBaseKey, _editBaseDocument, _editBaseMeasurer) = (baseLayout, baseKey, baseDocument, baseMeasurer);
         InvalidateContentMeasure();
         InvalidateContent();
         OnTextChanged(new(TextChangedEvent, undoAction, changes ?? []));
