@@ -82,7 +82,7 @@ public sealed partial class OpenFolderDialogWindowsNativeTests
         }
     }
 
-    /// <summary>Cancellation and a native FolderOk veto restore the previous selection and prevent reentrant presentation.</summary>
+    /// <summary>Cancellation and a native FolderOk veto restore the previous selection; a nested ShowDialog opens a second native chooser exactly as WPF does.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]
     public async Task NativeCancellationAndVetoRestorePreviousSelection()
@@ -139,7 +139,9 @@ public sealed partial class OpenFolderDialogWindowsNativeTests
             await Assert.That(vetoed.Name).IsEqualTo(previous);
             await Assert.That(vetoed.Events).IsEqualTo(1);
             await Assert.That(vetoed.Observed).IsEqualTo(candidate);
-            await Assert.That(vetoed.Reentrant).IsNotNull();
+
+            // Native WPF (10.0, Windows 11 26300) opens a second chooser here instead of throwing; the operator cancels it.
+            await Assert.That(vetoed.Reentrant).IsNull();
         }
         finally
         {
