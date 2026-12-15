@@ -116,7 +116,7 @@ public sealed partial class WaylandActiveDialogOwnerTests
                 closeWatch.Restart();
                 owner.Close();
             }
-            else if (!closeWatch.IsRunning && ticks >= OwnerCloseSelectionTick && NativeMethods.SetFilename(chooser, Path.GetTempPath()) != 0)
+            else if (!closeWatch.IsRunning && ticks >= OwnerCloseSelectionTick && NativeMethods.SetFilename(GtkChooserLookup.Find(chooser), Path.GetTempPath()) != 0)
             {
                 NativeMethods.Respond(chooser, OwnerCloseAccept);
             }

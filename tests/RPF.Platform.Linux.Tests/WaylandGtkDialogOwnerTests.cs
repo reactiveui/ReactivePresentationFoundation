@@ -111,7 +111,7 @@ public sealed partial class WaylandGtkDialogOwnerTests
                 {
                     NativeMethods.Respond(widget, Cancel);
                 }
-                else if (ticks >= SelectionTick && NativeMethods.SetFilename(widget, Path.GetTempPath()) != 0)
+                else if (ticks >= SelectionTick && NativeMethods.SetFilename(GtkChooserLookup.Find(widget), Path.GetTempPath()) != 0)
                 {
                     NativeMethods.Respond(widget, Accept);
                 }
