@@ -92,13 +92,13 @@ internal sealed partial class FixedSomPageBuilder
         return first.IntersectsWith(second);
     }
 
-    /// <summary>Gets whether two blocks have the same rotation and scale.</summary>
+    /// <summary>Gets whether two blocks have the same rotation and scale; WPF compares the four values exactly, without a tolerance.</summary>
     /// <param name="first">The first matrix.</param>
     /// <param name="second">The second matrix.</param>
     /// <returns>True when the linear parts are equal.</returns>
     private static bool HaveSameLinearPart(Matrix first, Matrix second) =>
-        LayoutTransformMath.AreClose(first.M11, second.M11) && LayoutTransformMath.AreClose(first.M12, second.M12)
-        && LayoutTransformMath.AreClose(first.M21, second.M21) && LayoutTransformMath.AreClose(first.M22, second.M22);
+        first.M11.CompareTo(second.M11) == 0 && first.M12.CompareTo(second.M12) == 0
+        && first.M21.CompareTo(second.M21) == 0 && first.M22.CompareTo(second.M22) == 0;
 
     /// <summary>Gets the ratio of two heights, at least one.</summary>
     /// <param name="first">The first height.</param>

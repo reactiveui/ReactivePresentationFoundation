@@ -82,7 +82,7 @@ internal interface ITextView
     /// <returns>The position at the next caret unit edge.</returns>
     ITextPointer GetNextCaretUnitPosition(ITextPointer position, LogicalDirection direction);
 
-    /// <summary>Gets the position that a backspace moves to; the fixed text view does not support it.</summary>
+    /// <summary>Gets the position that a backspace moves to: the previous caret unit. WPF throws for the fixed text views; here it is the previous caret unit position, which is an addition.</summary>
     /// <param name="position">The position.</param>
     /// <returns>The position that the backspace moves to.</returns>
     ITextPointer GetBackspaceCaretUnitPosition(ITextPointer position);

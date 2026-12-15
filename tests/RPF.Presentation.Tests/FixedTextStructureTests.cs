@@ -78,6 +78,9 @@ public sealed class FixedTextStructureTests
     /// <summary>The height of a thin filled rectangle.</summary>
     private const double BarHeight = 2;
 
+    /// <summary>A scale factor error that is far below the tolerance of the layout comparisons.</summary>
+    private const double ScaleRounding = 1e-15;
+
     /// <summary>The text of two lines of one paragraph.</summary>
     private const string Joined = "AAA BBB";
 
@@ -125,6 +128,18 @@ public sealed class FixedTextStructureTests
 
         await Assert.That(CopyAll(withoutRule)).IsEqualTo(Joined);
         await Assert.That(CopyAll(withRule)).IsEqualTo(Separated);
+    }
+
+    /// <summary>WPF compares the rotation and scale of two lines exactly, so a line whose scale differs by a rounding error is another paragraph.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task LinesWhoseScaleDiffersByARoundingErrorAreTwoParagraphs()
+    {
+        var second = Text("BBB", Left, FirstLine + LinePitch);
+        second.RenderTransform = new MatrixTransform(1 + ScaleRounding, 0, 0, 1, 0, 0);
+        var viewer = Host(Text("AAA", Left, FirstLine), second);
+
+        await Assert.That(CopyAll(viewer)).IsEqualTo(Separated);
     }
 
     /// <summary>A rule that does not lie between the lines does not separate them.</summary>

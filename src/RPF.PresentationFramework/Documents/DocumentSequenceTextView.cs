@@ -131,15 +131,14 @@ internal sealed class DocumentSequenceTextView(FixedDocumentSequenceDocumentPage
     public ITextPointer GetNextCaretUnitPosition(ITextPointer position, LogicalDirection direction)
     {
         var tp = Container.VerifyPosition(position);
-        var child = ChildTextView!.GetNextCaretUnitPosition(tp.ChildPointer, direction);
-        return DocumentSequenceTextPointer.FromChild(tp.ChildBlock, child);
+        return DocumentSequenceTextContainer.GetCaretUnitPosition(tp, ChildTextView, direction, false);
     }
 
     /// <inheritdoc/>
     public ITextPointer GetBackspaceCaretUnitPosition(ITextPointer position)
     {
         var tp = Container.VerifyPosition(position);
-        return ChildTextView!.GetBackspaceCaretUnitPosition(tp.ChildPointer);
+        return DocumentSequenceTextContainer.GetCaretUnitPosition(tp, ChildTextView, LogicalDirection.Backward, true);
     }
 
     /// <inheritdoc/>

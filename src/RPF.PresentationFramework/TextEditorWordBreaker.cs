@@ -140,6 +140,33 @@ internal static class TextEditorWordBreaker
         return after == '\r' || (!IsSameClass(before, after) && !IsMidLetter(text, position - 1) && !IsMidLetter(text, position));
     }
 
+    /// <summary>Checks whether a position is at the start of a word or at the end of a word.</summary>
+    /// <param name="text">The text, with the characters around the position.</param>
+    /// <param name="position">The offset.</param>
+    /// <param name="insideWordForward">True to ask for the start of a word, false to ask for the end of a word.</param>
+    /// <returns>Whether the offset is a word boundary with the word on the given side.</returns>
+    internal static bool IsAtWordBoundary(string text, int position, bool insideWordForward)
+    {
+        if (insideWordForward)
+        {
+            return IsAtWordBoundary(text, position);
+        }
+
+        if (position >= text.Length)
+        {
+            return true;
+        }
+
+        if (position == 0 || Classify(text[position - 1]) == CharClass.Blank)
+        {
+            return false;
+        }
+
+        var before = text[position - 1];
+        var after = text[position];
+        return after == '\r' || (!IsSameClass(before, after) && !IsMidLetter(text, position - 1) && !IsMidLetter(text, position));
+    }
+
     /// <summary>Finds the start of the paragraph around an offset.</summary>
     /// <param name="text">The text.</param>
     /// <param name="position">The offset.</param>

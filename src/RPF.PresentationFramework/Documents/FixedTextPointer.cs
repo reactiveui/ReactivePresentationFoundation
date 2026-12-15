@@ -272,32 +272,10 @@ internal sealed class FixedTextPointer : ContentPosition, ITextPointer
     }
 
     /// <inheritdoc/>
-    int ITextPointer.MoveToLineBoundary(int count)
-    {
-        VerifyMovable();
-        var view = FixedTextContainer.TextView;
-        var position = view.GetPositionAtNextLine(this, double.NaN, count, out _, out count);
-        var lineRange = view.GetLineRange(position);
-        if (!lineRange.IsNull)
-        {
-            ((ITextPointer)this).MoveToPosition(lineRange.Start!);
-            LogicalDirection = lineRange.Start!.LogicalDirection;
-        }
-        else if (count > 0)
-        {
-            ((ITextPointer)this).MoveToPosition(position);
-            LogicalDirection = position.LogicalDirection;
-        }
-
-        return count;
-    }
+    int ITextPointer.MoveToLineBoundary(int count) => TextPointerBase.MoveToLineBoundary(this, FixedTextContainer.TextView, count, true);
 
     /// <inheritdoc/>
-    Rect ITextPointer.GetCharacterRect(LogicalDirection direction)
-    {
-        var view = FixedTextContainer.TextView;
-        return view.GetRectangleFromTextPosition(((ITextPointer)this).CreatePointer(direction));
-    }
+    Rect ITextPointer.GetCharacterRect(LogicalDirection direction) => TextPointerBase.GetCharacterRect(this, direction);
 
     /// <inheritdoc/>
     void ITextPointer.InsertTextInRun(string textData)

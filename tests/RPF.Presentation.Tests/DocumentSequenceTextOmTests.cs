@@ -19,6 +19,9 @@ public sealed class DocumentSequenceTextOmTests
     /// <summary>The namespace of the internal text object model types.</summary>
     private const string DocumentsNamespace = "System.Windows.Documents.";
 
+    /// <summary>The name of the property that gives the text container of a view or a position.</summary>
+    private const string TextContainerProperty = "TextContainer";
+
     /// <summary>The name of the interface of the positions.</summary>
     private const string PointerInterface = "ITextPointer";
 
@@ -365,7 +368,7 @@ public sealed class DocumentSequenceTextOmTests
 
         await Assert.That(view.GetType().Name).IsEqualTo("DocumentSequenceTextView");
         await Assert.That(((IServiceProvider)page).GetService(FrameworkType(ViewInterface))).IsSameReferenceAs(view);
-        await Assert.That(Prop(view, ViewInterface, "TextContainer")).IsSameReferenceAs(container);
+        await Assert.That(Prop(view, ViewInterface, TextContainerProperty)).IsSameReferenceAs(container);
         await Assert.That(segments.Count).IsEqualTo(1);
         await Assert.That((int)Invoke(start, PointerInterface, OffsetMethod, segmentStart)!).IsEqualTo(OneParagraphSymbols);
         await Assert.That((int)Invoke(start, PointerInterface, OffsetMethod, segmentEnd)!).IsEqualTo(DocumentCount * OneParagraphSymbols);
@@ -379,7 +382,7 @@ public sealed class DocumentSequenceTextOmTests
         await Assert.That((bool)Prop(view, ViewInterface, "IsValid")!).IsTrue();
     }
 
-    /// <summary>The next caret unit of the view of a page is a position of the sequence, one character on.</summary>
+    /// <summary>The next caret unit of the view of a page is a position of the sequence, one character on, and the backspace position is one character back.</summary>
     /// <returns>The assertions.</returns>
     [Test]
     public async Task CaretUnitsOfThePageViewAreSequencePositions()
@@ -392,9 +395,11 @@ public sealed class DocumentSequenceTextOmTests
 
         var next = Invoke(view, ViewInterface, "GetNextCaretUnitPosition", inside, LogicalDirection.Forward)!;
 
-        await Assert.That(Prop(next, PointerInterface, "TextContainer")).IsSameReferenceAs(container);
+        await Assert.That(Prop(next, PointerInterface, TextContainerProperty)).IsSameReferenceAs(container);
         await Assert.That((int)Invoke(inside, PointerInterface, OffsetMethod, next)!).IsEqualTo(1);
-        await Assert.That(ThrownBy(view, "GetBackspaceCaretUnitPosition", inside, ViewInterface)).IsEqualTo(typeof(NotSupportedException));
+        var back = Invoke(view, ViewInterface, "GetBackspaceCaretUnitPosition", inside)!;
+        await Assert.That(Prop(back, PointerInterface, TextContainerProperty)).IsSameReferenceAs(container);
+        await Assert.That((int)Invoke(inside, PointerInterface, OffsetMethod, back)!).IsEqualTo(-1);
     }
 
     /// <summary>The view of the container shows the segments of all documents, contains the positions of every document and has no point to look at.</summary>

@@ -91,7 +91,7 @@ internal sealed class FixedTextContainerView(FixedTextContainer container) : ITe
     public ITextPointer GetNextCaretUnitPosition(ITextPointer position, LogicalDirection direction) => ((ITextView)GetView(position)).GetNextCaretUnitPosition(position, direction);
 
     /// <inheritdoc/>
-    public ITextPointer GetBackspaceCaretUnitPosition(ITextPointer position) => throw new NotSupportedException("The fixed text view has no backspace caret unit.");
+    public ITextPointer GetBackspaceCaretUnitPosition(ITextPointer position) => ((ITextView)GetView(position)).GetBackspaceCaretUnitPosition(position);
 
     /// <inheritdoc/>
     public TextSegment GetLineRange(ITextPointer position) => ((ITextView)GetView(position)).GetLineRange(position);

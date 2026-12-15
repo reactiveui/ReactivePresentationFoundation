@@ -124,11 +124,15 @@ internal sealed class DocumentSequenceContainerView(DocumentSequenceTextContaine
     public ITextPointer GetNextCaretUnitPosition(ITextPointer position, LogicalDirection direction)
     {
         var tp = container.VerifyPosition(position);
-        return GetView(tp) is { } view ? DocumentSequenceTextPointer.FromChild(tp.ChildBlock, view.GetNextCaretUnitPosition(tp.ChildPointer, direction)) : position;
+        return DocumentSequenceTextContainer.GetCaretUnitPosition(tp, GetView(tp), direction, false);
     }
 
     /// <inheritdoc/>
-    public ITextPointer GetBackspaceCaretUnitPosition(ITextPointer position) => throw new NotSupportedException("The fixed text view has no backspace caret unit.");
+    public ITextPointer GetBackspaceCaretUnitPosition(ITextPointer position)
+    {
+        var tp = container.VerifyPosition(position);
+        return DocumentSequenceTextContainer.GetCaretUnitPosition(tp, GetView(tp), LogicalDirection.Backward, true);
+    }
 
     /// <inheritdoc/>
     public TextSegment GetLineRange(ITextPointer position)

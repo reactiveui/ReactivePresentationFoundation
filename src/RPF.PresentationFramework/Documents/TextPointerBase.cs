@@ -10,7 +10,7 @@ namespace System.Windows.Documents;
 /// The insertion-position logic that the positions of a text container share, as <c>TextPointerBase</c> of WPF: which positions a caret may stop at, and how
 /// a position moves to the nearest or the next one. It only uses the members of <see cref="ITextPointer"/> and the <see cref="TextSchema"/>.
 /// </summary>
-internal static class TextPointerBase
+internal static partial class TextPointerBase
 {
     /// <summary>The kinds of inline edge that a position can be at.</summary>
     private enum BorderingElementCategory

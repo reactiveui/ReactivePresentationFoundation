@@ -314,7 +314,7 @@ internal sealed partial class FixedTextView
     }
 
     /// <inheritdoc/>
-    ITextPointer ITextView.GetBackspaceCaretUnitPosition(ITextPointer position) => throw new NotSupportedException("The fixed text view has no backspace caret unit.");
+    ITextPointer ITextView.GetBackspaceCaretUnitPosition(ITextPointer position) => ((ITextView)this).GetNextCaretUnitPosition(position, LogicalDirection.Backward);
 
     /// <inheritdoc/>
     TextSegment ITextView.GetLineRange(ITextPointer position)

@@ -96,6 +96,31 @@ internal sealed class DocumentSequenceTextContainer : ITextContainer
         return 0;
     }
 
+    /// <summary>
+    /// Gets the position one caret unit from a position. The view of the document answers while it can move; at the first or last position of a document the
+    /// position moves to the next insertion position, which crosses into the neighbouring document, as the default of <c>FixedTextView</c> moves a position.
+    /// </summary>
+    /// <param name="position">The position of the sequence.</param>
+    /// <param name="childView">The view of the document that holds the position; null when the document has no view.</param>
+    /// <param name="direction">The direction to move in.</param>
+    /// <param name="backspace">Whether to give the position that a backspace leads to instead of the next caret unit.</param>
+    /// <returns>The new position; a copy of the position at the first or last position of the sequence.</returns>
+    internal static DocumentSequenceTextPointer GetCaretUnitPosition(DocumentSequenceTextPointer position, ITextView? childView, LogicalDirection direction, bool backspace)
+    {
+        var child = position.ChildPointer;
+        if (childView is not null)
+        {
+            child = backspace ? childView.GetBackspaceCaretUnitPosition(child) : childView.GetNextCaretUnitPosition(child, direction);
+            if (child.CompareTo(position.ChildPointer) != 0)
+            {
+                return DocumentSequenceTextPointer.FromChild(position.ChildBlock, child);
+            }
+        }
+
+        var moved = ((ITextPointer)position).CreatePointer();
+        return moved.MoveToNextInsertionPosition(direction) && moved is DocumentSequenceTextPointer crossed ? crossed : DocumentSequenceTextPointer.FromChild(position.ChildBlock, child);
+    }
+
     /// <inheritdoc/>
     void ITextContainer.BeginChange()
     {
