@@ -115,6 +115,22 @@ public class RichTextBoxTypingBenchmarks
         return _box.Document.Blocks.Count;
     }
 
+    /// <summary>Presses Enter at the end of the middle paragraph, which splits it in two, laying out after each press.</summary>
+    /// <returns>The number of paragraphs after the presses.</returns>
+    [Benchmark]
+    public int EnterAndLayOut()
+    {
+        for (var index = 0; index < Operations; index++)
+        {
+            var paragraph = Middle();
+            _box.Selection.Select(paragraph.ContentEnd, paragraph.ContentEnd);
+            Press(Key.Enter);
+            LayOut();
+        }
+
+        return _box.Document.Blocks.Count;
+    }
+
     /// <summary>Finds the paragraph in the middle of the document.</summary>
     /// <returns>The paragraph.</returns>
     private Paragraph Middle()

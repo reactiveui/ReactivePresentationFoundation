@@ -298,7 +298,7 @@ public partial class FlowDocument : TextElement
 
         if (_activeMutations == 0)
         {
-            _symbolSnapshot = _changeSnapshot;
+            CommitSymbolSnapshot(_changeSnapshot!);
             return;
         }
 

@@ -38,11 +38,20 @@ public partial class FlowDocument
     /// <summary>Stores whether <see cref="_blockEditLog"/> holds the edits that ended last.</summary>
     private bool _hasBlockEditLog;
 
+    /// <summary>Stores the generation of the content that the last layout during the open edit shows, or a negative number when no layout was made since the edit began.</summary>
+    private long _blockEditLayoutGeneration = -1;
+
+    /// <summary>Stores the number of top level blocks of the content that the last layout during the open edit shows.</summary>
+    private int _blockEditLayoutCount;
+
     /// <summary>Gets the number of top level blocks that the current thread cloned to remember a document.</summary>
     internal static long BlockCloneCount => _blockCloneCount;
 
     /// <summary>Gets the bytes that the current thread allocated to remember documents for editor history.</summary>
     internal static long CapturedBytes => _capturedBytes;
+
+    /// <summary>Gets the blocks of the document without creating a view of them.</summary>
+    internal BlockCollection BlockItems => _blocks ??= new(this);
 
     /// <summary>Adds the bytes that remembering a document allocated.</summary>
     /// <param name="bytes">The allocated bytes.</param>
@@ -60,6 +69,7 @@ public partial class FlowDocument
         _blockEditDepth++;
         if (_blockEditDepth == 1)
         {
+            _blockEditLayoutGeneration = -1;
             _blockEditUnknown = HasActiveMutation || !TryNameBlocks(start, end);
         }
         else if (!_blockEditUnknown)
@@ -72,9 +82,16 @@ public partial class FlowDocument
     /// <param name="generation">The generation of the content that the layout shows.</param>
     internal void ForgetBlockEdits(long generation)
     {
-        if (generation == LayoutGeneration)
+        if (generation != LayoutGeneration)
         {
-            _hasBlockEditLog = false;
+            return;
+        }
+
+        _hasBlockEditLog = false;
+        if (_blockEditDepth > 0 && !_blockEditUnknown && !HasActiveMutation)
+        {
+            _blockEditLayoutGeneration = generation;
+            _blockEditLayoutCount = BlockItems.Count;
         }
     }
 
@@ -95,8 +112,13 @@ public partial class FlowDocument
     /// <returns>Whether the content now differs from the content of the generation only by the blocks of <paramref name="edit"/>.</returns>
     internal bool TryGetBlockEdit(long fromGeneration, out BlockEdit edit)
     {
+        if (_blockEditDepth > 0)
+        {
+            return TryGetOpenBlockEdit(fromGeneration, out edit);
+        }
+
         edit = _blockEditLog;
-        return _hasBlockEditLog && !HasActiveMutation && _blockEditDepth == 0 && edit.FromGeneration == fromGeneration && edit.ToGeneration == LayoutGeneration
+        return _hasBlockEditLog && !HasActiveMutation && edit.FromGeneration == fromGeneration && edit.ToGeneration == LayoutGeneration
             && edit.OldCount - edit.OldSpan + edit.NewSpan == Blocks.Count;
     }
 
@@ -213,27 +235,60 @@ public partial class FlowDocument
     /// <summary>Keeps the blocks that the edit that just ended replaced, together with the ones of the edits before it that no content change separates it from.</summary>
     private void RecordBlockEdit()
     {
-        var count = Blocks.Count;
-        var newSpan = count - (_blockEditCount - _blockEditSpan);
-        if (_blockEditUnknown || HasActiveMutation || newSpan < 0)
+        if (_blockEditUnknown || HasActiveMutation || !TryCreateBlockEdit(out var edit))
         {
             _hasBlockEditLog = false;
             return;
         }
 
-        var edit = new BlockEdit(_blockEditGeneration, LayoutGeneration, _blockEditStart, _blockEditSpan, newSpan, _blockEditCount);
+        _blockEditLog = edit;
+        _hasBlockEditLog = true;
+    }
+
+    /// <summary>Gets the top level blocks that the open edit replaced so far, together with the ones of the edits before it, when nothing else changed the content meanwhile.</summary>
+    /// <param name="fromGeneration">The generation of the content that a layout shows.</param>
+    /// <param name="edit">Receives the blocks that were replaced.</param>
+    /// <returns>Whether the content now differs from the content of the generation only by the blocks of <paramref name="edit"/>.</returns>
+    private bool TryGetOpenBlockEdit(long fromGeneration, out BlockEdit edit)
+    {
+        edit = default;
+        if (_blockEditUnknown || HasActiveMutation || !TryCreateBlockEdit(out edit))
+        {
+            return false;
+        }
+
+        return edit.FromGeneration == fromGeneration;
+    }
+
+    /// <summary>Creates the edit that the open edit made since the last layout during it, or since it began, and joins it to the edits before it.</summary>
+    /// <param name="edit">Receives the replaced blocks.</param>
+    /// <returns>Whether the open edit replaced a number of blocks that is not negative.</returns>
+    private bool TryCreateBlockEdit(out BlockEdit edit)
+    {
+        var count = BlockItems.Count;
+        var tail = _blockEditCount - _blockEditStart - _blockEditSpan;
+        var hasLayout = _blockEditLayoutGeneration >= 0;
+        var fromGeneration = hasLayout ? _blockEditLayoutGeneration : _blockEditGeneration;
+        var oldCount = hasLayout ? _blockEditLayoutCount : _blockEditCount;
+        var oldSpan = hasLayout ? oldCount - _blockEditStart - tail : _blockEditSpan;
+        var newSpan = count - _blockEditStart - tail;
+        edit = new(fromGeneration, LayoutGeneration, _blockEditStart, oldSpan, newSpan, oldCount);
+        if (oldSpan < 0 || newSpan < 0)
+        {
+            return false;
+        }
+
         if (_hasBlockEditLog && _blockEditLog.ToGeneration == edit.FromGeneration && _blockEditLog.OldCount - _blockEditLog.OldSpan + _blockEditLog.NewSpan == edit.OldCount)
         {
             var first = _blockEditLog;
             var start = Math.Min(first.Start, edit.Start);
             var firstTail = edit.OldCount - (first.Start + first.NewSpan);
             var secondTail = count - (edit.Start + edit.NewSpan);
-            var tail = Math.Min(firstTail, secondTail);
-            edit = new(first.FromGeneration, edit.ToGeneration, start, first.OldCount - start - tail, count - start - tail, first.OldCount);
+            var joinedTail = Math.Min(firstTail, secondTail);
+            edit = new(first.FromGeneration, edit.ToGeneration, start, first.OldCount - start - joinedTail, count - start - joinedTail, first.OldCount);
         }
 
-        _blockEditLog = edit;
-        _hasBlockEditLog = true;
+        return true;
     }
 
     /// <summary>Finds the top level blocks that a replacement of a range changes and keeps them for the snapshot that follows.</summary>

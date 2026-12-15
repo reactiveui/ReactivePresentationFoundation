@@ -15,8 +15,8 @@ public partial class FlowDocument
     /// <summary>Retains stable document topology.</summary>
     private TextSymbolSnapshot? _symbolSnapshot;
 
-    /// <summary>Stores the size of the snapshot that was built last, which sizes the next one so that its lists do not grow by doubling.</summary>
-    private TextSymbolSnapshot.Size _symbolSnapshotSize;
+    /// <summary>Retains the topology that the document held last, which an edit of some blocks builds the next topology from.</summary>
+    private TextSymbolSnapshot? _symbolBase;
 
     /// <summary>The identity shared by positions belonging to this document.</summary>
     private TextContainer? _textContainer;
@@ -134,11 +134,10 @@ public partial class FlowDocument
         }
 
         var generation = LayoutGeneration;
-        var snapshot = TextSymbolSnapshot.Create(this, _symbolSnapshotSize);
-        _symbolSnapshotSize = snapshot.GetSize();
+        var snapshot = TryCreateIncrementalSnapshot() ?? TextSymbolSnapshot.Create(this);
         if (!HasActiveMutation && generation == LayoutGeneration)
         {
-            _symbolSnapshot = snapshot;
+            CommitSymbolSnapshot(snapshot);
         }
 
         return snapshot;
@@ -158,4 +157,20 @@ public partial class FlowDocument
         var direction = outside == end ? LogicalDirection.Backward : LogicalDirection.Forward;
         return TextPointer.CreateSymbol(this, offset, direction);
     }
+
+    /// <summary>Keeps a topology as the one that the document holds now.</summary>
+    /// <param name="snapshot">The topology.</param>
+    private void CommitSymbolSnapshot(TextSymbolSnapshot snapshot)
+    {
+        snapshot.Generation = LayoutGeneration;
+        _symbolSnapshot = snapshot;
+        _symbolBase = snapshot;
+    }
+
+    /// <summary>Builds the topology from the one that the document held last, when the open edit replaced only some of the blocks since it.</summary>
+    /// <returns>The topology, or null when it has to be built from all blocks.</returns>
+    private TextSymbolSnapshot? TryCreateIncrementalSnapshot() =>
+        _blockEditDepth > 0 && !_blockEditUnknown && _symbolBase is { } previous && previous.Generation >= _blockEditGeneration
+            ? TextSymbolSnapshot.TryCreateIncremental(this, previous, _blockEditStart, _blockEditCount - _blockEditStart - _blockEditSpan)
+            : null;
 }

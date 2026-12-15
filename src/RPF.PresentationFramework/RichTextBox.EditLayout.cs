@@ -100,7 +100,103 @@ public partial class RichTextBox
             after is null ? 0 : builder.WindowSegments - after.SegmentIndex,
             edit.NewSpan - edit.OldSpan,
             builder.ExtentWidth,
-            builder.LastBlockExtent);
+            builder.LastBlockExtent,
+            after is null ? 0 : builder.WindowLineOrdinal - after.LineOrdinal);
+    }
+
+    /// <summary>Checks that the blocks after the replaced ones can move to another height without being laid out again.</summary>
+    /// <param name="old">The layout from before the edit.</param>
+    /// <param name="builder">The builder that laid the blocks of the window out.</param>
+    /// <param name="edit">The blocks that the edit replaced.</param>
+    /// <returns>Whether the blocks after the replaced ones keep their layout at another height and the window ends in a state that differs only in height and line numbers.</returns>
+    private static bool CanReplayTail(RichLayout old, FlowBlockLayoutBuilder builder, in FlowDocument.BlockEdit edit)
+    {
+        var tailStart = edit.Start + edit.OldSpan;
+        var boxes = old.Root!.Children;
+        if (!builder.MatchesStateAtOtherHeight(old.Checkpoints![tailStart]))
+        {
+            return false;
+        }
+
+        for (var index = tailStart; index < boxes.Count; index++)
+        {
+            var box = boxes[index];
+            if (box.Kind != FlowBlockKind.Paragraph || double.IsNaN(box.LocalHeight) || box.Children.Count != 0)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Puts the blocks from a block on below a height, the way a layout of them places them: each box, glyph and chunk goes to the place that its paragraph gets.</summary>
+    /// <param name="layout">The layout, whose blocks from the first block on are paragraphs that were laid out without anything beside them.</param>
+    /// <param name="firstBlock">The index of the first block to move.</param>
+    /// <param name="bottom">The bottom of the blocks before it.</param>
+    /// <param name="pending">The bottom margin of the block before it.</param>
+    /// <param name="contentY">Receives the top of the content of the last block.</param>
+    /// <returns>The bottom of the last block.</returns>
+    private static double ReplayHeights(RichLayout layout, int firstBlock, double bottom, double pending, out double contentY)
+    {
+        var checkpoints = layout.Checkpoints!;
+        var boxes = layout.Root!.Children;
+        var glyphs = layout.Glyphs;
+        var chunks = layout.Chunks;
+        contentY = 0;
+        var y = bottom;
+        for (var index = firstBlock; index < boxes.Count; index++)
+        {
+            var box = boxes[index];
+            var state = checkpoints[index];
+            state.BlockBottom = y;
+            pending = Math.Max(pending, box.Margin.Top);
+            y += pending;
+            var top = y;
+            contentY = top + box.Border.Top + box.Padding.Top;
+            var glyphEnd = index + 1 < checkpoints.Count ? checkpoints[index + 1].GlyphCount : glyphs.Count;
+            for (var glyph = state.GlyphCount; glyph < glyphEnd; glyph++)
+            {
+                glyphs[glyph].MoveTo(contentY);
+            }
+
+            var chunkEnd = index + 1 < checkpoints.Count ? checkpoints[index + 1].ChunkCount : chunks.Count;
+            for (var chunk = state.ChunkCount; chunk < chunkEnd; chunk++)
+            {
+                chunks[chunk].MoveTo(contentY);
+            }
+
+            y = contentY + box.LocalHeight + box.Padding.Bottom + box.Border.Bottom;
+            pending = box.Margin.Bottom;
+            var bounds = box.Bounds;
+            box.Bounds = new(bounds.X, top, bounds.Width, y - top);
+        }
+
+        return y;
+    }
+
+    /// <summary>Creates the layout that results from the edit when the blocks after the replaced ones moved to another height.</summary>
+    /// <param name="old">The layout from before the edit, whose lists, boxes and states were changed.</param>
+    /// <param name="builder">The builder that laid the blocks of the window out.</param>
+    /// <param name="firstBlock">The index of the first block after the replaced ones.</param>
+    /// <param name="extent">The width of the widest content of the new layout.</param>
+    /// <param name="key">The inputs of the new layout.</param>
+    /// <returns>The layout.</returns>
+    private static RichLayout CreateReplayed(RichLayout old, FlowBlockLayoutBuilder builder, int firstBlock, double extent, in RichLayoutKey key)
+    {
+        var root = old.Root!;
+        var y = ReplayHeights(old, firstBlock, builder.WindowBottom, builder.WindowPending, out var contentY);
+        var bottom = Math.Max(y, builder.WindowAnchoredBottom);
+        root.Bounds = new(0, 0, extent, bottom);
+        var end = new Point(old.End.X, contentY + root.Children[^1].LocalEndY);
+        return old with
+        {
+            Generation = key.Generation,
+            Width = extent,
+            End = end,
+            ContentHeight = Math.Max(bottom, end.Y + old.EndHeight),
+            SymbolCount = builder.SymbolCount,
+        };
     }
 
     /// <summary>Creates the layout that results from the edit, once its blocks were replaced in the layout from before it.</summary>
@@ -162,6 +258,20 @@ public partial class RichTextBox
             }
         }
 
+        if (shift.Lines != 0)
+        {
+            for (var index = firstGlyph; index < glyphs.Count; index++)
+            {
+                glyphs[index].ShiftLine(shift.Lines);
+            }
+
+            var boxes = layout.Root!.Children;
+            for (var index = firstBlock; index < boxes.Count; index++)
+            {
+                boxes[index].FirstLine += shift.Lines;
+            }
+        }
+
         return ShiftStates(checkpoints, firstBlock, in shift, layout.LastBlockExtent);
     }
 
@@ -184,6 +294,7 @@ public partial class RichTextBox
             state.TextOffset += shift.Text;
             state.GlyphCount += shift.Glyphs;
             state.ChunkCount += shift.Chunks;
+            state.LineOrdinal += shift.Lines;
             state.ExtentWidth = widest;
         }
 
@@ -284,6 +395,15 @@ public partial class RichTextBox
         _editBaseMeasurer = _cachedLayoutMeasurer;
     }
 
+    /// <summary>Discards the retained geometry and keeps the layout from before the edit that is in progress, which the layout after the edit brings up to date.</summary>
+    private void InvalidateRichLayoutKeepingEditBase()
+    {
+        RememberEditBase();
+        var (baseLayout, baseKey, baseDocument, baseMeasurer) = (_editBaseLayout, _editBaseKey, _editBaseDocument, _editBaseMeasurer);
+        InvalidateRichLayout();
+        (_editBaseLayout, _editBaseKey, _editBaseDocument, _editBaseMeasurer) = (baseLayout, baseKey, baseDocument, baseMeasurer);
+    }
+
     /// <summary>Checks whether a layout can be brought up to date in place: it keeps its states, shows no hosted element, and no other layout or view shares it.</summary>
     /// <param name="layout">The layout.</param>
     /// <returns>Whether the layout can be the base of an edit.</returns>
@@ -321,13 +441,18 @@ public partial class RichTextBox
         }
 
         var builder = LayOutWindow(old, document, width, measurer, isCurrent, in edit);
+        var replay = false;
         if (builder is not null && !MatchesTail(old, builder, in edit))
         {
-            edit = ToEnd(in edit);
-            builder = LayOutWindow(old, document, width, measurer, isCurrent, in edit);
+            replay = CanReplayTail(old, builder, in edit);
+            if (!replay)
+            {
+                edit = ToEnd(in edit);
+                builder = LayOutWindow(old, document, width, measurer, isCurrent, in edit);
+            }
         }
 
-        return builder is null ? null : Splice(old, builder, in edit, in key);
+        return builder is null ? null : Splice(old, builder, in edit, in key, replay);
     }
 
     /// <summary>Takes the layout from before the edits when the blocks that the edits replaced can be laid out again on their own.</summary>
@@ -357,8 +482,9 @@ public partial class RichTextBox
     /// <param name="builder">The builder that laid the blocks of the window out.</param>
     /// <param name="edit">The blocks that the edit replaced.</param>
     /// <param name="key">The inputs of the new layout.</param>
+    /// <param name="replay">Whether the blocks after the replaced ones move to the height that the window ends at, which their own heights give.</param>
     /// <returns>The new layout.</returns>
-    private RichLayout Splice(RichLayout old, FlowBlockLayoutBuilder builder, in FlowDocument.BlockEdit edit, in RichLayoutKey key)
+    private RichLayout Splice(RichLayout old, FlowBlockLayoutBuilder builder, in FlowDocument.BlockEdit edit, in RichLayoutKey key, bool replay)
     {
         var checkpoints = old.Checkpoints!;
         var tailStart = edit.Start + edit.OldSpan;
@@ -371,7 +497,9 @@ public partial class RichTextBox
         ReplaceRange(root.Children, edit.Start, edit.OldSpan, builder.WindowBoxes);
         ReplaceRange(checkpoints, edit.Start, edit.OldSpan, builder.WindowCheckpoints);
         var extent = after is null ? builder.ExtentWidth : ShiftTail(old, edit.Start + edit.NewSpan, in shift);
-        var updated = CreateUpdated(old, builder, after, extent, in key);
+        var updated = replay
+            ? CreateReplayed(old, builder, edit.Start + edit.NewSpan, extent, in key)
+            : CreateUpdated(old, builder, after, extent, in key);
         StoreCachedLayout(builder.Document, builder.Measurer, in key, updated, null);
         _updatedLayoutCount++;
         return updated;
@@ -386,5 +514,6 @@ public partial class RichTextBox
     /// <param name="Blocks">The change of the number of blocks.</param>
     /// <param name="WindowExtent">The width of the widest content up to the end of the replaced blocks.</param>
     /// <param name="WindowLast">The width of the widest content of the last of the replaced blocks.</param>
-    private readonly record struct TailShift(int Text, int Symbol, int Glyphs, int Chunks, int Segments, int Blocks, double WindowExtent, double WindowLast);
+    /// <param name="Lines">The change of the identities of the visual lines.</param>
+    private readonly record struct TailShift(int Text, int Symbol, int Glyphs, int Chunks, int Segments, int Blocks, double WindowExtent, double WindowLast, int Lines);
 }

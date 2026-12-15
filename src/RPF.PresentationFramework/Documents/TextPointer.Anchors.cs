@@ -230,18 +230,8 @@ public partial class TextPointer
     /// <returns>The mapped boundary.</returns>
     private int MapRemovedAnchor(TextSymbolSnapshot snapshot)
     {
-        var prefix = 0;
-        while (prefix < _snapshot.SymbolCount && prefix < snapshot.SymbolCount && _snapshot.HasSameSymbol(prefix, snapshot, prefix))
-        {
-            prefix++;
-        }
-
-        var suffix = 0;
-        while (suffix < _snapshot.SymbolCount - prefix && suffix < snapshot.SymbolCount - prefix
-            && _snapshot.HasSameSymbol(_snapshot.SymbolCount - suffix - 1, snapshot, snapshot.SymbolCount - suffix - 1))
-        {
-            suffix++;
-        }
+        var prefix = TextSymbolSnapshot.CountCommonPrefix(_snapshot, snapshot);
+        var suffix = TextSymbolSnapshot.CountCommonSuffix(_snapshot, snapshot, Math.Min(_snapshot.SymbolCount, snapshot.SymbolCount) - prefix);
 
         return MapReplacement(_symbolOffset, prefix, _snapshot.SymbolCount - suffix, snapshot.SymbolCount - suffix, LogicalDirection);
     }

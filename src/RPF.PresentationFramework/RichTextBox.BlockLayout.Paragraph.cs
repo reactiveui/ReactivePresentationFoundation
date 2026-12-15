@@ -64,6 +64,7 @@ public partial class RichTextBox
         private void LayoutParagraph(Paragraph paragraph, FlowBlockBox parent, double x, double width, ref double y, ref double pending)
         {
             var box = CreateBox(paragraph, FlowBlockKind.Paragraph);
+            var placeIndependent = _exclusions.Count == 0 && _pendingMarker is null;
             var margin = box.Margin;
             var border = box.Border;
             var padding = box.Padding;
@@ -103,6 +104,12 @@ public partial class RichTextBox
             box.TextEnd = _segments[to - 1].Start + _segments[to - 1].Text.Length;
             box.FirstLine = firstLine;
             box.LineCount = _lineOrdinal - firstLine;
+            if (placeIndependent && anchors is null)
+            {
+                box.LocalHeight = builder.ContentHeight;
+                box.LocalEndY = builder.EndY;
+            }
+
             _extentWidth = Math.Max(_extentWidth, contentX + builder.MaxWidth + insetRight);
             RememberEnd(builder, to, contentX, contentY);
             parent.Children.Add(box);
@@ -158,7 +165,7 @@ public partial class RichTextBox
 
             foreach (var chunk in builder.Chunks)
             {
-                _chunks.Add(chunk with { X = chunk.X + offsetX, Y = chunk.Y + offsetY, LineOriginX = chunk.LineOriginX + offsetX });
+                _chunks.Add(chunk with { X = chunk.X + offsetX, Y = chunk.Y + offsetY, LocalY = chunk.Y, LineOriginX = chunk.LineOriginX + offsetX });
             }
         }
     }

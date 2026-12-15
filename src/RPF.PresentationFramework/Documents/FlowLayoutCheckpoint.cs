@@ -15,8 +15,8 @@ internal sealed class FlowLayoutCheckpoint
     /// <summary>Gets a value indicating whether a layout can continue from this state; a list marker that waits for its line makes the state depend on the block before it.</summary>
     internal required bool IsUsable { get; init; }
 
-    /// <summary>Gets the bottom of the top level blocks laid out so far.</summary>
-    internal required double BlockBottom { get; init; }
+    /// <summary>Gets or sets the bottom of the top level blocks laid out so far.</summary>
+    internal required double BlockBottom { get; set; }
 
     /// <summary>Gets the bottom margin of the last top level block, which has not been added yet.</summary>
     internal required double BlockPending { get; init; }
@@ -27,8 +27,8 @@ internal sealed class FlowLayoutCheckpoint
     /// <summary>Gets or sets the text offset of the first segment that no block has taken yet.</summary>
     internal required int TextOffset { get; set; }
 
-    /// <summary>Gets the identity of the next visual line.</summary>
-    internal required int LineOrdinal { get; init; }
+    /// <summary>Gets or sets the identity of the next visual line.</summary>
+    internal required int LineOrdinal { get; set; }
 
     /// <summary>Gets or sets the width of the widest content of the top level block in front of the state, which is zero in front of the first block.</summary>
     internal required double PreviousBlockExtent { get; set; }

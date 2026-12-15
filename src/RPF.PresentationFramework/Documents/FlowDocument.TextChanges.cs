@@ -83,18 +83,8 @@ public partial class FlowDocument
     private void RecordStructuralChange(TextSymbolSnapshot previous, TextSymbolSnapshot current)
     {
         _structuralChange = true;
-        var start = 0;
-        while (start < previous.SymbolCount && start < current.SymbolCount && previous.HasSameSymbol(start, current, start))
-        {
-            start++;
-        }
-
-        var suffix = 0;
-        while (suffix < previous.SymbolCount - start && suffix < current.SymbolCount - start &&
-            previous.HasSameSymbol(previous.SymbolCount - suffix - 1, current, current.SymbolCount - suffix - 1))
-        {
-            suffix++;
-        }
+        var start = TextSymbolSnapshot.CountCommonPrefix(previous, current);
+        var suffix = TextSymbolSnapshot.CountCommonSuffix(previous, current, Math.Min(previous.SymbolCount, current.SymbolCount) - start);
 
         (_textChanges ??= new()).Add(start, previous.SymbolCount - start - suffix, current.SymbolCount - start - suffix);
     }
@@ -105,7 +95,7 @@ public partial class FlowDocument
         InvalidateSnapshot();
         if (!HasActiveMutation)
         {
-            _symbolSnapshot = _changeSnapshot;
+            CommitSymbolSnapshot(_changeSnapshot!);
         }
 
         CompleteNotification();

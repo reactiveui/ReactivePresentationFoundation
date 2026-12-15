@@ -416,7 +416,15 @@ public partial class RichTextBox : Primitives.TextBoxBase
     /// <summary>Lays the content out and paints it again after a change of how the document looks that is no edit of it.</summary>
     internal void InvalidatePresentation()
     {
-        InvalidateRichLayout();
+        if (_document is { HasActiveMutation: true })
+        {
+            InvalidateRichLayoutKeepingEditBase();
+        }
+        else
+        {
+            InvalidateRichLayout();
+        }
+
         InvalidateContentMeasure();
         InvalidateContent();
     }
@@ -1295,10 +1303,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
     /// <param name="changes">The public content spans.</param>
     private void PublishChange(UndoAction undoAction = UndoAction.None, TextChange[]? changes = null)
     {
-        RememberEditBase();
-        var (baseLayout, baseKey, baseDocument, baseMeasurer) = (_editBaseLayout, _editBaseKey, _editBaseDocument, _editBaseMeasurer);
-        InvalidateRichLayout();
-        (_editBaseLayout, _editBaseKey, _editBaseDocument, _editBaseMeasurer) = (baseLayout, baseKey, baseDocument, baseMeasurer);
+        InvalidateRichLayoutKeepingEditBase();
         InvalidateContentMeasure();
         InvalidateContent();
         OnTextChanged(new(TextChangedEvent, undoAction, changes ?? []));

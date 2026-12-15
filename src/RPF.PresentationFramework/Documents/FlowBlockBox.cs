@@ -87,6 +87,12 @@ internal sealed class FlowBlockBox
     /// <summary>Gets or sets how far the lines of a piece of a floater lie below the same lines of the floater laid out in one piece.</summary>
     internal double PieceDy { get; set; }
 
+    /// <summary>Gets or sets the height of the lines of a paragraph whose layout does not depend on its place, or NaN when it does.</summary>
+    internal double LocalHeight { get; set; } = double.NaN;
+
+    /// <summary>Gets or sets the top of the last line of a paragraph with a <see cref="LocalHeight"/>, relative to its content.</summary>
+    internal double LocalEndY { get; set; }
+
     /// <summary>Gets the child boxes in document order.</summary>
     internal List<FlowBlockBox> Children { get; } = [];
 
@@ -146,6 +152,8 @@ internal sealed class FlowBlockBox
             FloaterContent = FloaterContent,
             IsContinuation = IsContinuation,
             PieceDy = PieceDy,
+            LocalHeight = LocalHeight,
+            LocalEndY = LocalEndY,
         };
         copy.Children.Capacity = Children.Count;
         for (var index = 0; index < Children.Count; index++)

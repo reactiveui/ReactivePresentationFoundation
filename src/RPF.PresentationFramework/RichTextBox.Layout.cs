@@ -922,6 +922,12 @@ public partial class RichTextBox
         /// <summary>The current line height during layout.</summary>
         private double _height = Height;
 
+        /// <summary>The visual line identity.</summary>
+        private int _lineOrdinal = LineOrdinal;
+
+        /// <summary>The vertical origin before the glyph was moved from paragraph space to document space, which gives the origin back exactly for any other place of the paragraph.</summary>
+        private double _originY;
+
         /// <summary>Gets the UTF-16 offset of the first character of the glyph.</summary>
         public int Start => _start;
 
@@ -936,6 +942,13 @@ public partial class RichTextBox
 
         /// <summary>Gets the arranged line height.</summary>
         public double Height => _height;
+
+        /// <summary>Gets the visual line identity.</summary>
+        public int LineOrdinal
+        {
+            get => _lineOrdinal;
+            init => _lineOrdinal = value;
+        }
 
         /// <summary>Gets whether this glyph contains text.</summary>
         internal bool HasText => TextKind != GlyphTextKind.Empty;
@@ -959,12 +972,21 @@ public partial class RichTextBox
         /// <param name="delta">The change of the offsets.</param>
         internal void ShiftText(int delta) => _start += delta;
 
+        /// <summary>Moves the glyph after an edit in front of it changed the number of lines.</summary>
+        /// <param name="delta">The change of the visual line identities.</param>
+        internal void ShiftLine(int delta) => _lineOrdinal += delta;
+
+        /// <summary>Moves the glyph to another place of its paragraph in the document, giving the origin that a layout of the paragraph there gives.</summary>
+        /// <param name="offsetY">The vertical origin of the content of the paragraph.</param>
+        internal void MoveTo(double offsetY) => _y = _originY + offsetY;
+
         /// <summary>Moves this unpublished glyph from paragraph space to document space.</summary>
         /// <param name="offsetX">The paragraph content's horizontal origin.</param>
         /// <param name="offsetY">The paragraph content's vertical origin.</param>
         internal void Translate(double offsetX, double offsetY)
         {
             _x += offsetX;
+            _originY = _y;
             _y += offsetY;
         }
     }
@@ -1000,6 +1022,16 @@ public partial class RichTextBox
         /// <summary>The editor UTF-16 offset of the first character of the partition.</summary>
         private int _textStart;
 
+        /// <summary>The vertical origin of the partition.</summary>
+        private double _y = Y;
+
+        /// <summary>Gets the vertical origin of the partition.</summary>
+        public double Y
+        {
+            get => _y;
+            init => _y = value;
+        }
+
         /// <summary>Gets the absolute document symbol start.</summary>
         public int SymbolStart => _symbolStart;
 
@@ -1016,6 +1048,9 @@ public partial class RichTextBox
         /// <summary>Gets the horizontal origin of the containing line visual.</summary>
         internal double LineOriginX { get; init; }
 
+        /// <summary>Gets the vertical origin that the partition has in the paragraph, before the paragraph was placed in the document.</summary>
+        internal double LocalY { get; init; }
+
         /// <summary>Moves the partition after an edit in front of it changed the offsets.</summary>
         /// <param name="symbolDelta">The change of the symbol offsets.</param>
         /// <param name="textDelta">The change of the text offsets.</param>
@@ -1024,6 +1059,10 @@ public partial class RichTextBox
             _symbolStart += symbolDelta;
             _textStart += textDelta;
         }
+
+        /// <summary>Moves the partition to another place of its paragraph in the document, giving the origin that a layout of the paragraph there gives.</summary>
+        /// <param name="offsetY">The vertical origin of the content of the paragraph.</param>
+        internal void MoveTo(double offsetY) => _y = LocalY + offsetY;
     }
 
     /// <summary>Provides RichLayout.</summary>

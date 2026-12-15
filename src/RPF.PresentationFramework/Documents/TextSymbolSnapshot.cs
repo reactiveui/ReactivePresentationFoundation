@@ -7,14 +7,8 @@ using System.Windows.Controls;
 namespace System.Windows.Documents;
 
 /// <summary>Captures structural symbols and a separate editor text projection.</summary>
-internal sealed class TextSymbolSnapshot
+internal sealed partial class TextSymbolSnapshot
 {
-    /// <summary>The shift that gives the share of the expected size that a list keeps free for content that grew.</summary>
-    private const int ReserveSlackShift = 3;
-
-    /// <summary>The number of entries that a list keeps free for content that grew, which covers a small edit of a small document.</summary>
-    private const int ReserveSlack = 16;
-
     /// <summary>The synthesized editor newline width.</summary>
     private const int NewlineLength = 2;
 
@@ -25,29 +19,8 @@ internal sealed class TextSymbolSnapshot
     [ThreadStatic]
     private static long _buildCount;
 
-    /// <summary>The immutable symbol sequence.</summary>
-    private readonly List<Symbol> _symbols = [];
-
-    /// <summary>The containing scope at each boundary.</summary>
-    private readonly List<DependencyObject?> _parents = [];
-
-    /// <summary>The editor projection at each boundary.</summary>
-    private readonly List<int> _textOffsets = [];
-
-    /// <summary>The captured element boundaries.</summary>
-    private readonly Dictionary<TextElement, ElementOffsets> _elements = [];
-
-    /// <summary>The captured run text.</summary>
-    private readonly Dictionary<Run, string> _texts = [];
-
-    /// <summary>The runs whose physical content contains a private mnemonic scope.</summary>
-    private readonly HashSet<Run> _accessTextRuns = [];
-
-    /// <summary>The run whose previous text is needed during property publication.</summary>
-    private readonly Run? _changingRun;
-
-    /// <summary>The previous text used for a pre-change topology.</summary>
-    private readonly string? _previousText;
+    /// <summary>The number of top level blocks that the chunks hold, or a negative number when the snapshot is not one of a document.</summary>
+    private readonly int _blockCount = -1;
 
     /// <summary>Whether the detached container's root is a paragraph.</summary>
     private readonly bool _detachedParagraphRoot;
@@ -56,21 +29,65 @@ internal sealed class TextSymbolSnapshot
     /// <param name="document">The container root.</param>
     /// <param name="changingRun">The optional changing run.</param>
     /// <param name="previousText">Its previous text.</param>
-    /// <param name="expected">The size of the snapshot that was built last, which sizes the lists, or the default when there was none.</param>
-    private TextSymbolSnapshot(FlowDocument document, Run? changingRun = null, string? previousText = null, Size expected = default)
+    private TextSymbolSnapshot(FlowDocument document, Run? changingRun = null, string? previousText = null)
     {
         _buildCount++;
-        _changingRun = changingRun;
-        _previousText = previousText;
-        Reserve(expected);
-        _parents.Add(document);
-        _textOffsets.Add(0);
-        foreach (var child in document.Children)
+        _document = document;
+        var blocks = document.BlockItems;
+        var count = blocks.Count;
+        _blockCount = count;
+        var builder = new ChunkBuilder(changingRun, previousText);
+        var chunks = new Chunk[Math.Max(count, 1)];
+        if (count == 0)
         {
-            AppendElement(child, document);
+            builder.Begin(document, 0);
+            chunks[0] = builder.End(null);
         }
 
-        _elements.Add(document, new(0, 0, SymbolCount, SymbolCount));
+        for (var index = 0; index < count; index++)
+        {
+            builder.Begin(document, 0);
+            builder.AppendElement(blocks[index], document);
+            chunks[index] = builder.End(blocks[index]);
+        }
+
+        _chunks = chunks;
+        CreateStarts(chunks, out _symbolStarts, out _textStarts);
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="TextSymbolSnapshot"/> class for a document after an edit that replaced some blocks, which shares the chunks of the other blocks.</summary>
+    /// <param name="document">The container root.</param>
+    /// <param name="blocks">The blocks of the document.</param>
+    /// <param name="previous">The snapshot of the document from before the edit.</param>
+    /// <param name="start">The number of blocks in front of the replaced ones.</param>
+    /// <param name="tail">The number of blocks after the replaced ones.</param>
+    private TextSymbolSnapshot(FlowDocument document, BlockCollection blocks, TextSymbolSnapshot previous, int start, int tail)
+    {
+        _buildCount++;
+        _document = document;
+        var count = blocks.Count;
+        _blockCount = count;
+        var builder = new ChunkBuilder(null, null);
+        var chunks = new Chunk[Math.Max(count, 1)];
+        var previousCount = previous._chunks.Length;
+        Array.Copy(previous._chunks, 0, chunks, 0, start);
+        Array.Copy(previous._chunks, previousCount - tail, chunks, count - tail, tail);
+        if (count == 0)
+        {
+            builder.Begin(document, 0);
+            chunks[0] = builder.End(null);
+        }
+
+        for (var index = start; index < count - tail; index++)
+        {
+            var capacity = index < previousCount - tail ? previous._chunks[index].Symbols.Length : 0;
+            builder.Begin(document, capacity);
+            builder.AppendElement(blocks[index], document);
+            chunks[index] = builder.End(blocks[index]);
+        }
+
+        _chunks = chunks;
+        CreateStarts(chunks, out _symbolStarts, out _textStarts);
     }
 
     /// <summary>Initializes a new instance of the <see cref="TextSymbolSnapshot"/> class for detached text.</summary>
@@ -79,17 +96,16 @@ internal sealed class TextSymbolSnapshot
     /// <param name="previousText">Its previous text.</param>
     private TextSymbolSnapshot(TextElement? root, Run? changingRun, string? previousText)
     {
-        _changingRun = changingRun;
-        _previousText = previousText;
         _detachedParagraphRoot = root is Paragraph;
-        _parents.Add(null);
-        _textOffsets.Add(0);
-        if (root is null)
+        var builder = new ChunkBuilder(changingRun, previousText);
+        builder.Begin(null, 0);
+        if (root is not null)
         {
-            return;
+            builder.AppendElement(root, null);
         }
 
-        AppendElement(root, null);
+        _chunks = [builder.End(null)];
+        CreateStarts(_chunks, out _symbolStarts, out _textStarts);
     }
 
     /// <summary>Initializes a new instance of the <see cref="TextSymbolSnapshot"/> class for inline content.</summary>
@@ -98,31 +114,31 @@ internal sealed class TextSymbolSnapshot
     /// <param name="previousText">Its previous text.</param>
     private TextSymbolSnapshot(TextBlock host, Run? changingRun, string? previousText)
     {
-        _changingRun = changingRun;
-        _previousText = previousText;
         DependencyObject parent = host.AccessTextOwner is { } accessText ? accessText : host;
-        _parents.Add(parent);
-        _textOffsets.Add(0);
+        var builder = new ChunkBuilder(changingRun, previousText);
+        builder.Begin(parent, 0);
         foreach (var child in host.Inlines.SnapshotItems())
         {
-            AppendElement(child, parent);
+            builder.AppendElement(child, parent);
         }
+
+        _chunks = [builder.End(null)];
+        CreateStarts(_chunks, out _symbolStarts, out _textStarts);
     }
 
     /// <summary>Gets the number of document topologies that the current thread captured.</summary>
     internal static long BuildCount => _buildCount;
 
     /// <summary>Gets the symbol count.</summary>
-    internal int SymbolCount => _symbols.Count;
+    internal int SymbolCount => _symbolStarts[^1];
 
     /// <summary>Gets the editor projection length.</summary>
-    internal int Utf16Length => _textOffsets[^1];
+    internal int Utf16Length => _textStarts[^1];
 
-    /// <summary>Captures the current document topology in lists that are sized for the expected content.</summary>
+    /// <summary>Captures the current document topology.</summary>
     /// <param name="document">The document.</param>
-    /// <param name="expected">The size of the snapshot of the document that was built last.</param>
     /// <returns>The immutable snapshot.</returns>
-    internal static TextSymbolSnapshot Create(FlowDocument document, in Size expected) => new(document, null, null, expected);
+    internal static TextSymbolSnapshot Create(FlowDocument document) => new(document);
 
     /// <summary>Captures topology immediately before a run text change.</summary>
     /// <param name="document">The document.</param>
@@ -156,39 +172,37 @@ internal sealed class TextSymbolSnapshot
     /// <returns>Whether its declared editing behavior prohibits splitting.</returns>
     internal static bool IsNonmergeableTextElement(TextElement element) => TextSchema.IsNonMergeableInline(element.GetType());
 
-    /// <summary>Gets how many symbols, elements and runs the snapshot holds, which sizes the lists of the next snapshot of the same document.</summary>
-    /// <returns>The size.</returns>
-    internal Size GetSize() => new(_symbols.Count, _elements.Count, _texts.Count);
-
     /// <summary>Gets all boundaries of a captured element.</summary>
     /// <param name="element">The element.</param>
     /// <returns>The four boundaries.</returns>
-    internal ElementOffsets GetElementOffsets(TextElement element) => _elements[element];
+    internal ElementOffsets GetElementOffsets(TextElement element) => ElementNear(element, -1);
 
     /// <summary>Finds a surviving element.</summary>
     /// <param name="element">The element.</param>
     /// <param name="offsets">The boundaries.</param>
     /// <returns>Whether it belongs to this snapshot.</returns>
-    internal bool TryGetElementOffsets(TextElement element, out ElementOffsets offsets) => _elements.TryGetValue(element, out offsets);
+    internal bool TryGetElementOffsets(TextElement element, out ElementOffsets offsets) => TryGetElementOffsets(element, -1, out offsets);
 
     /// <summary>Checks that a captured run still has the expected physical text.</summary>
     /// <param name="run">The edited run.</param>
     /// <param name="text">The text immediately before editing.</param>
     /// <returns>Whether this snapshot can stand in for the pre-edit snapshot.</returns>
-    internal bool HasCapturedRunText(Run run, string text) => _texts.TryGetValue(run, out var captured) && ReferenceEquals(captured, text);
+    internal bool HasCapturedRunText(Run run, string text) => TryFindEntry(run, -1, out var chunk, out var entry) && ReferenceEquals(_chunks[chunk].Entries[entry].Text, text);
 
     /// <summary>Gets the containing scope.</summary>
     /// <param name="offset">The boundary.</param>
     /// <returns>The immediate parent.</returns>
-    internal DependencyObject? GetParent(int offset) => _parents[offset];
+    internal DependencyObject? GetParent(int offset) => ParentAt(offset);
 
     /// <summary>Projects the snapshot's structural content into editor text.</summary>
     /// <returns>The editor's UTF-16 text.</returns>
     internal string GetPlainText()
     {
         var result = new System.Text.StringBuilder(Utf16Length);
-        foreach (var symbol in _symbols)
+        foreach (var chunk in _chunks)
         {
+            foreach (var symbol in chunk.Symbols)
+            {
             if (symbol.Context == TextPointerContext.Text)
             {
                 if (symbol.RetainsMnemonicMarker)
@@ -205,6 +219,7 @@ internal sealed class TextSymbolSnapshot
             else if (symbol.Context == TextPointerContext.ElementEnd && symbol.Target is Paragraph or LineBreak)
             {
                 _ = result.Append("\r\n");
+            }
             }
         }
 
@@ -224,7 +239,7 @@ internal sealed class TextSymbolSnapshot
         }
 
         var index = FindProjectedSymbol(offset);
-        character = ProjectCharacter(_symbols[index], offset - _textOffsets[index]);
+        character = ProjectCharacter(SymbolAt(index), offset - TextOffsetAt(index));
         return true;
     }
 
@@ -235,7 +250,7 @@ internal sealed class TextSymbolSnapshot
     internal TextPointerContext GetPointerContext(int offset, LogicalDirection direction)
     {
         var index = direction == LogicalDirection.Forward ? offset : offset - 1;
-        return index < 0 || index >= SymbolCount ? TextPointerContext.None : _symbols[index].Context;
+        return index < 0 || index >= SymbolCount ? TextPointerContext.None : SymbolAt(index).Context;
     }
 
     /// <summary>Gets the object adjacent to a boundary.</summary>
@@ -250,7 +265,7 @@ internal sealed class TextSymbolSnapshot
             return null;
         }
 
-        var symbol = _symbols[index];
+        var symbol = SymbolAt(index);
         return symbol.Context == TextPointerContext.Text ? null : symbol.Target;
     }
 
@@ -261,9 +276,9 @@ internal sealed class TextSymbolSnapshot
     internal Run? GetTextOwner(int offset, LogicalDirection direction)
     {
         var index = direction == LogicalDirection.Forward ? offset : offset - 1;
-        return index >= 0 && index < SymbolCount && _symbols[index].Context == TextPointerContext.Text
-            ? (Run)_symbols[index].Target
-            : _parents[offset] as Run;
+        return index >= 0 && index < SymbolCount && SymbolAt(index).Context == TextPointerContext.Text
+            ? (Run)SymbolAt(index).Target
+            : ParentAt(offset) as Run;
     }
 
     /// <summary>Gets adjoining text length.</summary>
@@ -278,16 +293,16 @@ internal sealed class TextSymbolSnapshot
         }
 
         var run = GetTextOwner(offset, direction)!;
-        if (!_accessTextRuns.Contains(run))
+        if (!IsAccessText(run, offset))
         {
-            var edges = _elements[run];
-            return direction == LogicalDirection.Forward ? _texts[run].Length - (offset - edges.ContentStart) : offset - edges.ContentStart;
+            var edges = ElementNear(run, offset);
+            return direction == LogicalDirection.Forward ? TextNear(run, offset).Length - (offset - edges.ContentStart) : offset - edges.ContentStart;
         }
 
         var increment = direction == LogicalDirection.Forward ? 1 : -1;
         var index = direction == LogicalDirection.Forward ? offset : offset - 1;
         var length = 0;
-        while (index >= 0 && index < SymbolCount && _symbols[index].Context == TextPointerContext.Text)
+        while (index >= 0 && index < SymbolCount && SymbolAt(index).Context == TextPointerContext.Text)
         {
             length++;
             index += increment;
@@ -309,17 +324,17 @@ internal sealed class TextSymbolSnapshot
         }
 
         var run = GetTextOwner(offset, direction)!;
-        if (!_accessTextRuns.Contains(run))
+        if (!IsAccessText(run, offset))
         {
-            var textStart = direction == LogicalDirection.Forward ? offset - _elements[run].ContentStart : 0;
-            return _texts[run].Substring(textStart, length);
+            var textStart = direction == LogicalDirection.Forward ? offset - ElementNear(run, offset).ContentStart : 0;
+            return TextNear(run, offset).Substring(textStart, length);
         }
 
         var start = direction == LogicalDirection.Forward ? offset : offset - length;
         var result = new System.Text.StringBuilder(length);
         for (var index = start; index < start + length; index++)
         {
-            _ = result.Append(_symbols[index].Character);
+            _ = result.Append(SymbolAt(index).Character);
         }
 
         return result.ToString();
@@ -344,7 +359,7 @@ internal sealed class TextSymbolSnapshot
     /// <summary>Projects a symbol boundary into editor text.</summary>
     /// <param name="offset">The symbol boundary.</param>
     /// <returns>The UTF-16 offset.</returns>
-    internal int ToUtf16Offset(int offset) => _textOffsets[offset];
+    internal int ToUtf16Offset(int offset) => TextOffsetAt(offset);
 
     /// <summary>Projects an editor offset without treating synthetic newlines as text symbols.</summary>
     /// <param name="offset">The editor offset.</param>
@@ -352,7 +367,7 @@ internal sealed class TextSymbolSnapshot
     /// <returns>The symbol boundary.</returns>
     internal int FromUtf16Offset(int offset, LogicalDirection direction)
     {
-        var first = _textOffsets.BinarySearch(offset);
+        var first = SearchTextOffset(offset);
         if (first < 0)
         {
             var following = ~first;
@@ -360,7 +375,7 @@ internal sealed class TextSymbolSnapshot
         }
 
         var increment = direction == LogicalDirection.Forward ? 1 : -1;
-        while (first + increment >= 0 && first + increment <= SymbolCount && _textOffsets[first + increment] == offset)
+        while (first + increment >= 0 && first + increment <= SymbolCount && TextOffsetAt(first + increment) == offset)
         {
             first += increment;
         }
@@ -375,9 +390,9 @@ internal sealed class TextSymbolSnapshot
     /// <returns>Whether symbol identity and content match.</returns>
     internal bool HasSameSymbol(int offset, TextSymbolSnapshot other, int otherOffset)
     {
-        var symbol = _symbols[offset];
-        return symbol == other._symbols[otherOffset] &&
-            (symbol.Context != TextPointerContext.EmbeddedElement || ReferenceEquals(_parents[offset], other._parents[otherOffset]));
+        var symbol = SymbolAt(offset);
+        return symbol == other.SymbolAt(otherOffset) &&
+            (symbol.Context != TextPointerContext.EmbeddedElement || ReferenceEquals(ParentAt(offset), other.ParentAt(otherOffset)));
     }
 
     /// <summary>Tests caret legality in the represented flow tree.</summary>
@@ -385,26 +400,25 @@ internal sealed class TextSymbolSnapshot
     /// <returns>Whether it is a legal insertion position.</returns>
     internal bool IsInsertionPosition(int offset)
     {
-        if (_parents[offset] is null)
+        if (ParentAt(offset) is null)
         {
             return true;
         }
 
-        if (_parents[offset] is Run run)
+        if (ParentAt(offset) is Run run)
         {
-            var local = _accessTextRuns.Contains(run)
-                ? _textOffsets[offset] - _textOffsets[_elements[run].ContentStart]
-                : offset - _elements[run].ContentStart;
-            return IsRunCaretBoundary(_texts[run], local);
+            var edges = ElementNear(run, offset);
+            var local = IsAccessText(run, offset) ? TextOffsetAt(offset) - TextOffsetAt(edges.ContentStart) : offset - edges.ContentStart;
+            return IsRunCaretBoundary(TextNear(run, offset), local);
         }
 
         // WPF allows caret stops inside a block container, in front of its object and behind it (TextPointerBase.IsAtSpecialCaretStop).
-        if (_parents[offset] is BlockUIContainer)
+        if (ParentAt(offset) is BlockUIContainer)
         {
             return true;
         }
 
-        if (_parents[offset] is LineBreak or InlineUIContainer)
+        if (ParentAt(offset) is LineBreak or InlineUIContainer)
         {
             return false;
         }
@@ -534,13 +548,13 @@ internal sealed class TextSymbolSnapshot
     /// <returns>The index of the symbol.</returns>
     private int FindProjectedSymbol(int offset)
     {
-        var index = _textOffsets.BinarySearch(offset);
+        var index = SearchTextOffset(offset);
         if (index < 0)
         {
             return ~index - 1;
         }
 
-        while (index + 1 < _textOffsets.Count && _textOffsets[index + 1] == offset)
+        while (index + 1 <= SymbolCount && TextOffsetAt(index + 1) == offset)
         {
             index++;
         }
@@ -554,7 +568,7 @@ internal sealed class TextSymbolSnapshot
     private bool IsFormatNormalizedPosition(int offset) =>
         FindNonmergeableFormatEdge(offset, LogicalDirection.Backward) is null &&
         FindNonmergeableFormatEdge(offset, LogicalDirection.Forward) is null &&
-        (_parents[offset] is Run || (_parents[offset] is not Section && IsInsertionPosition(offset)));
+        (ParentAt(offset) is Run || (ParentAt(offset) is not Section && IsInsertionPosition(offset)));
 
     /// <summary>Enters adjacent structural scopes until a format position is reached.</summary>
     /// <param name="offset">The original boundary.</param>
@@ -596,7 +610,7 @@ internal sealed class TextSymbolSnapshot
     {
         var context = direction == LogicalDirection.Forward ? TextPointerContext.ElementEnd : TextPointerContext.ElementStart;
         var increment = direction == LogicalDirection.Forward ? 1 : -1;
-        while (GetPointerContext(offset, direction) == context && _parents[offset] is Inline inline)
+        while (GetPointerContext(offset, direction) == context && ParentAt(offset) is Inline inline)
         {
             if (IsNonmergeableInline(inline))
             {
@@ -646,7 +660,7 @@ internal sealed class TextSymbolSnapshot
     private int? FindNormalizedInsertion(int offset, int start, LogicalDirection direction)
     {
         var found = FindInsertion(start, direction);
-        if (found is not { } candidate || _parents[offset] is not (LineBreak or InlineUIContainer))
+        if (found is not { } candidate || ParentAt(offset) is not (LineBreak or InlineUIContainer))
         {
             return found;
         }
@@ -680,9 +694,9 @@ internal sealed class TextSymbolSnapshot
     /// <returns>The edge's outward side, or the requested direction for an empty interior.</returns>
     private LogicalDirection GetNonmergeableInsertionDirection(int offset, LogicalDirection direction)
     {
-        if (_parents[offset] is InlineUIContainer container)
+        if (ParentAt(offset) is InlineUIContainer container)
         {
-            var edges = _elements[container];
+            var edges = ElementNear(container, offset);
             if (edges.ContentStart != edges.ContentEnd)
             {
                 return offset == edges.ContentStart ? LogicalDirection.Backward : LogicalDirection.Forward;
@@ -708,7 +722,7 @@ internal sealed class TextSymbolSnapshot
     /// <returns>Whether a Run can be inserted here.</returns>
     private bool IsPotentialInlinePosition(int offset, TextPointerContext backward, TextPointerContext forward)
     {
-        if (_parents[offset] is not (Paragraph or Span or TextBlock))
+        if (ParentAt(offset) is not (Paragraph or Span or TextBlock))
         {
             return false;
         }
@@ -730,7 +744,7 @@ internal sealed class TextSymbolSnapshot
     /// <returns>Whether the boundary can contain text.</returns>
     private bool CanInsertAfterObject(int offset, TextPointerContext forward, bool beforeObject) =>
         beforeObject || forward == TextPointerContext.ElementEnd ||
-        (_parents[offset] is TextBlock && GetAdjacentElement(offset, LogicalDirection.Forward) is Span { Inlines.Count: 0 });
+        (ParentAt(offset) is TextBlock && GetAdjacentElement(offset, LogicalDirection.Forward) is Span { Inlines.Count: 0 });
 
     /// <summary>Looks through mergeable span edges without crossing a run boundary.</summary>
     /// <param name="offset">The original boundary.</param>
@@ -839,145 +853,6 @@ internal sealed class TextSymbolSnapshot
 
         return null;
     }
-
-    /// <summary>Appends one element and its distinct opening and closing edges.</summary>
-    /// <param name="element">The element.</param>
-    /// <param name="parent">The containing scope.</param>
-    private void AppendElement(TextElement element, DependencyObject? parent)
-    {
-        if (element is Run { IsHostedEditingShellExtracted: true } extracted)
-        {
-            var extractedStart = SymbolCount;
-            AppendContent(extracted);
-            for (var offset = extractedStart; offset <= SymbolCount; offset++)
-            {
-                _parents[offset] = parent;
-            }
-
-            _elements.Add(extracted, new(extractedStart, extractedStart, SymbolCount, SymbolCount));
-            return;
-        }
-
-        var start = SymbolCount;
-        AppendSymbol(new(element, TextPointerContext.ElementStart), element, 0);
-        var contentStart = SymbolCount;
-        AppendContent(element);
-        var contentEnd = SymbolCount;
-        var projected = element is (InlineUIContainer { Child: null } or BlockUIContainer { Child: null }) ? 1 : 0;
-        if (element is Paragraph or LineBreak)
-        {
-            projected = NewlineLength;
-        }
-
-        AppendSymbol(new(element, TextPointerContext.ElementEnd), parent, projected);
-        _elements.Add(element, new(start, contentStart, contentEnd, SymbolCount));
-    }
-
-    /// <summary>Appends characters, objects or nested elements.</summary>
-    /// <param name="element">The content owner.</param>
-    private void AppendContent(TextElement element)
-    {
-        if (element is Run run)
-        {
-            var text = ReferenceEquals(run, _changingRun) ? _previousText! : run.PhysicalText;
-            _texts.Add(run, text);
-            if (run.GetAccessTextMnemonic(out var marker, out var length) is { } mnemonic)
-            {
-                AppendAccessTextRun(run, text, mnemonic, marker, length);
-                return;
-            }
-
-            foreach (var character in text)
-            {
-                AppendSymbol(new(run, TextPointerContext.Text, character), run, 1);
-            }
-
-            if (run.EditingSplitChild is { } splitChild)
-            {
-                AppendElement(splitChild, run);
-            }
-
-            return;
-        }
-
-        if (GetEmbeddedChild(element) is { } child)
-        {
-            AppendSymbol(new(child, TextPointerContext.EmbeddedElement), element, 1);
-            return;
-        }
-
-        foreach (var nested in element.Children)
-        {
-            AppendElement(nested, element);
-        }
-    }
-
-    /// <summary>Captures a private mnemonic scope while retaining marker text in range projections.</summary>
-    /// <param name="run">The publicly exposed outer run.</param>
-    /// <param name="text">Its retained text.</param>
-    /// <param name="mnemonic">The private mnemonic run.</param>
-    /// <param name="marker">The marker position.</param>
-    /// <param name="length">The mnemonic UTF-16 length.</param>
-    private void AppendAccessTextRun(Run run, string text, Run mnemonic, int marker, int length)
-    {
-        _ = _accessTextRuns.Add(run);
-        for (var index = 0; index < marker; index++)
-        {
-            AppendSymbol(new(run, TextPointerContext.Text, text[index]), run, 1);
-        }
-
-        var start = SymbolCount;
-        AppendSymbol(new(mnemonic, TextPointerContext.ElementStart), mnemonic, 0);
-        var contentStart = SymbolCount;
-        var key = text.Substring(marker + 1, length);
-        _texts.Add(mnemonic, key);
-        for (var index = 0; index < key.Length; index++)
-        {
-            AppendSymbol(new(mnemonic, TextPointerContext.Text, key[index], index == 0), mnemonic, index == 0 ? MarkedCharacterLength : 1);
-        }
-
-        var contentEnd = SymbolCount;
-        AppendSymbol(new(mnemonic, TextPointerContext.ElementEnd), run, 0);
-        _elements.Add(mnemonic, new(start, contentStart, contentEnd, SymbolCount));
-        for (var index = marker + 1 + length; index < text.Length; index++)
-        {
-            AppendSymbol(new(run, TextPointerContext.Text, text[index]), run, 1);
-        }
-    }
-
-    /// <summary>Appends a symbol and its following boundary.</summary>
-    /// <param name="symbol">The immutable symbol.</param>
-    /// <param name="parent">The following scope.</param>
-    /// <param name="textLength">The projected editor length.</param>
-    private void AppendSymbol(in Symbol symbol, DependencyObject? parent, int textLength)
-    {
-        _symbols.Add(symbol);
-        _parents.Add(parent);
-        _textOffsets.Add(_textOffsets[^1] + textLength);
-    }
-
-    /// <summary>Sizes the lists for the content that is expected, so that building the snapshot does not grow them by doubling.</summary>
-    /// <param name="expected">The size of the snapshot that was built last, or the default when there was none.</param>
-    private void Reserve(in Size expected)
-    {
-        if (expected.Symbols == 0)
-        {
-            return;
-        }
-
-        var symbols = expected.Symbols + (expected.Symbols >> ReserveSlackShift) + ReserveSlack;
-        _ = _symbols.EnsureCapacity(symbols);
-        _ = _parents.EnsureCapacity(symbols + 1);
-        _ = _textOffsets.EnsureCapacity(symbols + 1);
-        _ = _elements.EnsureCapacity(expected.Elements + (expected.Elements >> ReserveSlackShift) + ReserveSlack);
-        _ = _texts.EnsureCapacity(expected.Texts + (expected.Texts >> ReserveSlackShift) + ReserveSlack);
-    }
-
-    /// <summary>Holds how large the snapshot of a document was.</summary>
-    /// <param name="Symbols">The number of symbols.</param>
-    /// <param name="Elements">The number of elements.</param>
-    /// <param name="Texts">The number of runs.</param>
-    internal readonly record struct Size(int Symbols, int Elements, int Texts);
 
     /// <summary>Captures all four boundaries of an element.</summary>
     /// <param name="ElementStart">The opening edge.</param>

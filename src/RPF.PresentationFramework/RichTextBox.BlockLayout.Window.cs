@@ -84,6 +84,18 @@ public partial class RichTextBox
         /// <summary>Gets the height of the content once the window holds the last blocks of the document.</summary>
         internal double ContentBottom => Math.Max(_blockBottom, _anchoredBottom);
 
+        /// <summary>Gets the bottom of the top level blocks laid out so far.</summary>
+        internal double WindowBottom => _blockBottom;
+
+        /// <summary>Gets the bottom margin of the last top level block of the window, which the next block collapses with its top margin.</summary>
+        internal double WindowPending => _blockPending;
+
+        /// <summary>Gets the bottom of the lowest floater or figure so far.</summary>
+        internal double WindowAnchoredBottom => _anchoredBottom;
+
+        /// <summary>Gets the identity of the next visual line.</summary>
+        internal int WindowLineOrdinal => _lineOrdinal;
+
         /// <summary>Creates a builder for the top level blocks that an edit replaced, which starts from the state that the layout in front of them left.</summary>
         /// <param name="document">The document.</param>
         /// <param name="width">The available width.</param>
@@ -134,6 +146,23 @@ public partial class RichTextBox
         internal bool MatchesState(FlowLayoutCheckpoint state) =>
             state.IsUsable && _pendingMarker is null && _frames.Count == 0 && _atTop == state.AtTop && _lineOrdinal == state.LineOrdinal && _anchoredLine == state.AnchoredLine
             && _floaterOrdinal == state.FloaterOrdinal && MatchesHeights(state) && MatchesExclusions(state.Exclusions);
+
+        /// <summary>
+        /// Checks whether the blocks after the window can be put at another height and number their lines from another number, because the state after the window
+        /// equals the state that the layout from before the edit had in front of them in everything else: nothing flows around, nothing waits, and the bottom margin is the same.
+        /// </summary>
+        /// <param name="state">The state from before the edit.</param>
+        /// <returns>Whether the blocks after the window are laid out the way they were except for their height and the numbers of their lines.</returns>
+        internal bool MatchesStateAtOtherHeight(FlowLayoutCheckpoint state) =>
+            state.IsUsable && _pendingMarker is null && _frames.Count == 0 && !_atTop && !state.AtTop && _exclusions.Count == 0 && state.Exclusions.Length == 0
+            && _anchoredLine == state.AnchoredLine && _floaterOrdinal == state.FloaterOrdinal && MatchesMargins(state);
+
+        /// <summary>Checks whether the bottom margin and the bottom of the floaters are the ones of a state.</summary>
+        /// <param name="state">The state.</param>
+        /// <returns>Whether the bits of the heights are equal.</returns>
+        private bool MatchesMargins(FlowLayoutCheckpoint state) =>
+            BitConverter.DoubleToInt64Bits(_blockPending) == BitConverter.DoubleToInt64Bits(state.BlockPending)
+            && BitConverter.DoubleToInt64Bits(_anchoredBottom) == BitConverter.DoubleToInt64Bits(state.AnchoredBottom);
 
         /// <summary>Checks whether the heights that the following blocks start from are the ones of a state.</summary>
         /// <param name="state">The state.</param>
