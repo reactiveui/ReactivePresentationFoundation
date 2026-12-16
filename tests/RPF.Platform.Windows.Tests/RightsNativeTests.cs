@@ -3,11 +3,13 @@
 // See the LICENSE file in the project root for full license information.
 using System.Diagnostics;
 using System.Runtime.Versioning;
+using TUnit.Core.Enums;
 
 namespace RPF.Platform.Windows.Tests;
 
 /// <summary>Runs rights management against the real <c>msdrm.dll</c> and compares it with the lines that genuine WPF 11 wrote on a machine with no activated user.</summary>
 [NotInParallel]
+[RunOn(OS.Windows)]
 [SupportedOSPlatform("windows")]
 public sealed class RightsNativeTests
 {

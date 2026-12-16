@@ -3,11 +3,13 @@
 // See the LICENSE file in the project root for full license information.
 using System.Diagnostics;
 using System.Runtime.Versioning;
+using TUnit.Core.Enums;
 
 namespace RPF.Platform.Windows.Tests;
 
 /// <summary>Sends window messages to real RPF windows and compares the answers with the lines that genuine WPF 11 wrote.</summary>
 [NotInParallel]
+[RunOn(OS.Windows)]
 [SupportedOSPlatform("windows")]
 public sealed class WindowNativeTests
 {

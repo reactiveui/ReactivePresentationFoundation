@@ -8,11 +8,13 @@ using System.Text;
 using System.Windows;
 using System.Windows.Interop;
 using RPF.Platform.Windows.Interop;
+using TUnit.Core.Enums;
 
 namespace RPF.Platform.Windows.Tests;
 
 /// <summary>Drives a real ActiveX control of Windows, the Web Browser control, through the OLE container of the host.</summary>
 [NotInParallel]
+[RunOn(OS.Windows)]
 [SupportedOSPlatform("windows")]
 public sealed partial class ActiveXRealControlTests
 {

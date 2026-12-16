@@ -5,11 +5,13 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using System.Text;
+using TUnit.Core.Enums;
 
 namespace RPF.Platform.Windows.Tests;
 
 /// <summary>Runs the input languages, the system fonts, a native cursor and a color conversion on Windows and compares them with genuine WPF 11 and with what Windows reports.</summary>
 [NotInParallel]
+[RunOn(OS.Windows)]
 [SupportedOSPlatform("windows")]
 public sealed partial class PlatformNativeTests
 {

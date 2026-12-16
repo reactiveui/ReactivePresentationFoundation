@@ -2,11 +2,13 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.Versioning;
+using TUnit.Core.Enums;
 
 namespace RPF.Platform.Windows.Tests;
 
 /// <summary>Runs the composition target of a window source on Windows and compares the result with the lines that genuine WPF 11 wrote.</summary>
 [NotInParallel]
+[RunOn(OS.Windows)]
 [SupportedOSPlatform("windows")]
 public sealed class HostingNativeTests
 {
