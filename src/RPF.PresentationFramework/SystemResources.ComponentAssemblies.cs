@@ -37,6 +37,7 @@ internal static partial class SystemResources
 
         lock (ThemeDictionaryLock)
         {
+            ApplyPendingRegistrations();
             return LoadAssembly(name, typeof(SystemResources).Assembly);
         }
     }

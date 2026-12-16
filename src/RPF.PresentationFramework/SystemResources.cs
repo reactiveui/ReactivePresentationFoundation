@@ -34,8 +34,11 @@ internal static partial class SystemResources
     /// <summary>Guards the dictionaries, the registrations and the creation of cached entries.</summary>
     private static readonly Lock ThemeDictionaryLock = new();
 
-    /// <summary>The registered dictionary factories, by holding assembly name and resource name.</summary>
-    private static readonly Dictionary<string, Func<ResourceDictionary>> Registrations = [with(StringComparer.OrdinalIgnoreCase)];
+    /// <summary>
+    /// The registered dictionary factories, by holding assembly name and resource name. A theme assembly registers from a static constructor that
+    /// can run while another thread holds <see cref="ThemeDictionaryLock"/> and waits for that constructor, so registering takes no lock.
+    /// </summary>
+    private static readonly ConcurrentDictionary<string, Func<ResourceDictionary>> Registrations = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>The assemblies whose dictionary providers were already asked to register their dictionaries.</summary>
     private static readonly HashSet<string> LoadedAssemblies = [with(StringComparer.OrdinalIgnoreCase)];
@@ -52,6 +55,9 @@ internal static partial class SystemResources
     /// <summary>Marks a cached miss.</summary>
     private static readonly object SpecialNull = new();
 
+    /// <summary>One after a registration changed the dictionaries that the next use of <see cref="ThemeDictionaryLock"/> must forget.</summary>
+    private static int _registrationPending;
+
     /// <summary>
     /// Registers the factory of a theme or generic dictionary, which WPF would load from a BAML resource of an assembly.
     /// A theme assembly calls it from the static constructor of its dictionary class. The module initializer of the assembly runs that
@@ -65,12 +71,12 @@ internal static partial class SystemResources
         ArgumentException.ThrowIfNullOrEmpty(assemblyName);
         ArgumentException.ThrowIfNullOrEmpty(resourceName);
         ArgumentNullException.ThrowIfNull(factory);
-        lock (ThemeDictionaryLock)
-        {
-            Registrations[CreateRegistrationKey(assemblyName, resourceName)] = factory;
-            ClearCaches(includeGeneric: true);
-        }
 
+        // No lock: the static constructor of a dictionary class calls this while a thread that holds the lock waits for that constructor to finish.
+        Registrations[CreateRegistrationKey(assemblyName, resourceName)] = factory;
+        ResourceCache.Clear();
+        ThemeStyleCache.Clear();
+        _ = Interlocked.Exchange(ref _registrationPending, 1);
         ResourceDictionary.AdvanceVersion();
     }
 
@@ -95,6 +101,7 @@ internal static partial class SystemResources
         var style = resource as Style ?? (key is Type type ? FrameworkElement.StyleProperty.GetMetadata(type).DefaultValue as Style : null);
         lock (ThemeDictionaryLock)
         {
+            ApplyPendingRegistrations();
             var entry = style is null ? null : Controls.DefaultControlStyle.GetThemeEntry(style);
             ThemeStyleCache[key] = entry ?? SpecialNull;
             return entry;
@@ -118,6 +125,7 @@ internal static partial class SystemResources
 
         lock (ThemeDictionaryLock)
         {
+            ApplyPendingRegistrations();
             var assembly = key is Type typeKey ? typeKey.Assembly : ((ResourceKey)key).Assembly;
             var resource = assembly is null || IgnoreAssembly(assembly) ? null : FindDictionaryResource(key, assembly);
             ResourceCache[key] = resource ?? SpecialNull;
@@ -140,6 +148,7 @@ internal static partial class SystemResources
     {
         lock (ThemeDictionaryLock)
         {
+            ApplyPendingRegistrations();
             ClearCaches(includeGeneric: false);
         }
     }
@@ -150,6 +159,15 @@ internal static partial class SystemResources
     /// <returns>The key.</returns>
     private static string CreateRegistrationKey(string assemblyName, string resourceName) =>
         $"{assemblyName}{RegistrationSeparator}{resourceName}";
+
+    /// <summary>Forgets the dictionaries that a registration since the last call made stale; the caller holds the lock.</summary>
+    private static void ApplyPendingRegistrations()
+    {
+        if (Volatile.Read(ref _registrationPending) != 0 && Interlocked.Exchange(ref _registrationPending, 0) != 0)
+        {
+            ClearCaches(includeGeneric: true);
+        }
+    }
 
     /// <summary>Clears the caches and the loaded dictionaries; the caller holds the lock.</summary>
     /// <param name="includeGeneric">Whether the generic dictionaries are forgotten too.</param>

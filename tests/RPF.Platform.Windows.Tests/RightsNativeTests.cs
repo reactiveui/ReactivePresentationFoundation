@@ -95,9 +95,13 @@ public sealed class RightsNativeTests
         }
 
         var output = await stdout + await stderr;
+#if NET11_0_OR_GREATER
         var status = await child.WaitForExitStatusAsync(CancellationToken.None);
         await Assert.That(status.Signal).IsNull().Because(output);
         await Assert.That(status.ExitCode).IsEqualTo(0).Because(output);
+#else
+        await Assert.That(child.ExitCode).IsEqualTo(0).Because(output);
+#endif
     }
 
     /// <summary>The lines of RPF equal those of genuine WPF; run only by the child process of <see cref="RightsManagementMatchesGenuineWpf"/>.</summary>

@@ -173,9 +173,13 @@ public sealed class WindowNativeTests
         }
 
         var output = await stdout + await stderr;
+#if NET11_0_OR_GREATER
         var status = await child.WaitForExitStatusAsync(CancellationToken.None);
         await Assert.That(status.Signal).IsNull().Because(output);
         await Assert.That(status.ExitCode).IsEqualTo(0).Because(output);
+#else
+        await Assert.That(child.ExitCode).IsEqualTo(0).Because(output);
+#endif
     }
 
     /// <summary>The scenario of <see cref="SessionEndingMatchesGenuineWpf"/>; run only by the child process of that test.</summary>
