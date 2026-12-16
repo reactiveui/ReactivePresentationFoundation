@@ -35,4 +35,12 @@ public sealed partial class PlatformWpfWindow
         hotSpot = default;
         return HasNativeWindow && _backend is INativePopupGeometryBackend geometry && geometry.TryGetCursorSize(_handle, out size, out hotSpot);
     }
+
+    /// <inheritdoc />
+    bool IPopupWindowHost.TryGetPointerPosition(out Point position)
+    {
+        VerifyAccess();
+        position = default;
+        return HasNativeWindow && _backend is INativePopupGeometryBackend geometry && geometry.TryGetPointerPosition(_handle, out position);
+    }
 }

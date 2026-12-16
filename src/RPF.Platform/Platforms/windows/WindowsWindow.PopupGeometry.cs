@@ -54,6 +54,23 @@ internal sealed unsafe partial class WindowsWindow
         return true;
     }
 
+    /// <summary>Reads the position of the mouse pointer.</summary>
+    /// <param name="position">Receives the position in logical screen units.</param>
+    /// <returns>Whether the position could be read.</returns>
+    internal bool TryGetPointerPosition(out Point position)
+    {
+        position = default;
+        NativePoint point = default;
+        if (UnsafeNativeMethods.GetCursorPos(&point) == 0)
+        {
+            return false;
+        }
+
+        var scale = Scale;
+        position = new(point.X / scale, point.Y / scale);
+        return true;
+    }
+
     /// <summary>Reads the size of the mouse cursor that is shown now.</summary>
     /// <param name="size">Receives the size of the drawn part of the cursor image in logical units.</param>
     /// <param name="hotSpot">Receives the hot spot relative to the drawn part.</param>
