@@ -24,6 +24,7 @@ internal sealed partial class FlowDocumentPaginator
     internal static FlowDocument CopyDocument(FlowDocument document)
     {
         _documentHostCount++;
+        _copiedBlockCount += document.Blocks.Count;
         var copy = document.Clone();
         CopyInheritedTextOptions(document, copy);
         ReplaceElements(copy.Blocks);

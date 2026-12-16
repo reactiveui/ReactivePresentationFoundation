@@ -250,7 +250,13 @@ internal sealed class FlowBlockBox
     /// <returns>Whether the element reports the recorded size.</returns>
     private bool IsMeasuredAsRecorded(UIElement child)
     {
-        child.Measure(new(ChildAvailableWidth, double.PositiveInfinity));
+        var available = new Size(ChildAvailableWidth, double.PositiveInfinity);
+        if (child is FlowMeasureProxy standIn)
+        {
+            return standIn.MeasureTarget(available) == ChildSize;
+        }
+
+        child.Measure(available);
         return child.DesiredSize == ChildSize;
     }
 }

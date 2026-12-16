@@ -330,6 +330,55 @@ public partial class TextElementCollection<TextElementType> : IList<TextElementT
         return children;
     }
 
+    /// <summary>Replaces the elements from an index to the end with other elements as one change, which resolves the positions and publishes the change once.</summary>
+    /// <param name="index">The index of the first element that is replaced.</param>
+    /// <param name="items">The elements that follow the first ones, which no tree holds yet.</param>
+    internal void ReplaceFrom(int index, List<TextElementType> items)
+    {
+        _owner.VerifyAccess();
+        (_owner as FrameworkContentElement)?.CompleteInitialization();
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(index, Count);
+        for (var position = 0; position < items.Count; position++)
+        {
+            Validate(items[position]);
+        }
+
+        var removed = new TextElementType[Count - index];
+        for (var position = 0; position < removed.Length; position++)
+        {
+            removed[position] = this[index + position];
+        }
+
+        var document = (_owner as TextElement)?.RootDocument;
+        var container = FindExistingTextContainer();
+        SynchronizePointers(container);
+        document?.BeginMutation();
+        try
+        {
+            var removals = new (DependencyObject? OldParent, DependencyObject? Parent, ulong Version)[removed.Length];
+            for (var position = removed.Length - 1; position >= 0; position--)
+            {
+                Items.RemoveAt(index + position);
+                removals[position] = removed[position].SetContainerParentWithoutNotification(null);
+            }
+
+            var insertions = new (DependencyObject? OldParent, DependencyObject? Parent, ulong Version)[items.Count];
+            for (var position = 0; position < items.Count; position++)
+            {
+                Items.Add(items[position]);
+                insertions[position] = items[position].SetContainerParentWithoutNotification(_owner);
+            }
+
+            SynchronizePointers(container);
+            PublishReplacement(removed, removals, items, insertions);
+        }
+        finally
+        {
+            FinishChange(document);
+        }
+    }
+
     /// <summary>Adds generated simple content without observing the public collection.</summary>
     /// <param name="item">The generated child.</param>
     internal void AddSimpleItem(TextElementType item)
@@ -522,6 +571,45 @@ public partial class TextElementCollection<TextElementType> : IList<TextElementT
         {
             FinishChange(document);
         }
+    }
+
+    /// <summary>Publishes the ownership changes of elements that a replacement removed and added, and throws the first failure after all were published.</summary>
+    /// <param name="removed">The removed elements.</param>
+    /// <param name="removals">The ownership changes of the removed elements.</param>
+    /// <param name="added">The added elements.</param>
+    /// <param name="insertions">The ownership changes of the added elements.</param>
+    private static void PublishReplacement(
+        TextElementType[] removed,
+        (DependencyObject? OldParent, DependencyObject? Parent, ulong Version)[] removals,
+        List<TextElementType> added,
+        (DependencyObject? OldParent, DependencyObject? Parent, ulong Version)[] insertions)
+    {
+        System.Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        for (var position = 0; position < removed.Length; position++)
+        {
+            try
+            {
+                removed[position].PublishParentChange(removals[position]);
+            }
+            catch (Exception exception)
+            {
+                failure ??= System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            }
+        }
+
+        for (var position = 0; position < added.Count; position++)
+        {
+            try
+            {
+                added[position].PublishParentChange(insertions[position]);
+            }
+            catch (Exception exception)
+            {
+                failure ??= System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            }
+        }
+
+        failure?.Throw();
     }
 
     /// <summary>Synchronizes existing pointer positions without publishing callbacks.</summary>

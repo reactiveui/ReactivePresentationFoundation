@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/MS/Internal/documents/FlowDocumentPaginator.cs.
+using System.Runtime.InteropServices;
 using System.Windows.Data;
 
 namespace System.Windows.Documents;
@@ -184,7 +185,7 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
     /// <returns>The editor.</returns>
     internal static RichTextBox CreateHost(FlowDocument document)
     {
-        var host = new RichTextBox { IsReadOnly = true, IsDocumentEnabled = true, Template = HostTemplate, Background = document.Background };
+        var host = new RichTextBox { IsReadOnly = true, IsDocumentEnabled = true, RecordsHistory = false, Template = HostTemplate, Background = document.Background };
         host.Document = document;
         return host;
     }
@@ -354,13 +355,47 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
 
         if (_run is not { } run || !run.Matches(_document.Revision, actual, key))
         {
-            var continues = _baseline is not null && _paginatedKey.HasSameLayoutInputs(in key);
-            run = new(_document, actual, key, continues ? _baseline : null, continues && _paginatedRevision == _document.Revision && _paginatedKey == key);
+            run = CreateRun(actual, key);
             _run = run;
         }
 
         return run;
     }
+
+    /// <summary>Creates the pagination of the document and page size of now, which continues the last pagination when the layout of both has the same inputs.</summary>
+    /// <param name="actual">The size of the pages.</param>
+    /// <param name="key">The page properties of the document.</param>
+    /// <returns>The pagination.</returns>
+    private FlowPaginationRun CreateRun(Size actual, in FlowPageKey key)
+    {
+        if (_baseline is null || !_paginatedKey.HasSameLayoutInputs(in key))
+        {
+            return new(_document, actual, key);
+        }
+
+        var unchanged = _paginatedRevision == _document.Revision && _paginatedKey == key;
+        return new(_document, actual, key, _baseline, unchanged, _keptChangeCallback ??= BeforeKeptCopyChanges);
+    }
+
+    /// <summary>Takes what the pages of the last pagination need from the editor that laid them out, before a pagination changes the copy that the editor holds.</summary>
+    private void BeforeKeptCopyChanges()
+    {
+        // A pagination that is not completed leaves nothing to continue from: the next one copies the document again.
+        _baseline = null;
+        _committedHostStale = true;
+        if (_layoutHost is not { } host || _pages.Count == 0 || !HasPagesChangedHandlers || HasKeptPrintsFromStart())
+        {
+            return;
+        }
+
+        // The pages that changed are told from the hashes of the pages as they were, which the layout of the editor no longer describes once its copy changed.
+        _printed = host.ComputeBandFingerprints(CollectionsMarshal.AsSpan(_slabs), 0);
+        _printedFrom = 0;
+    }
+
+    /// <summary>Checks whether the hashes of the columns of the last pagination are kept for every column.</summary>
+    /// <returns>Whether the kept hashes start at the first column and cover every column.</returns>
+    private bool HasKeptPrintsFromStart() => _printed is { } kept && _printedFrom == 0 && kept.Length == _slabs.Count;
 
     /// <summary>Publishes the pages that a complete pagination computed.</summary>
     /// <param name="run">The pagination.</param>
@@ -381,6 +416,7 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
         _documentHeight = run.DocumentHeight;
         _hints = run.Hints;
         _layoutHost = run.LayoutHost;
+        _committedHostStale = false;
         _sharesLayout = run.SharesLayout;
         _hasFigures = run.HasFigures;
         _baseline = run.Result;

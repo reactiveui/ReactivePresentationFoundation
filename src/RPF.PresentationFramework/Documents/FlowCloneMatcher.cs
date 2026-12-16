@@ -18,9 +18,9 @@ internal static class FlowCloneMatcher
     /// <param name="newer">The copy that is laid out now.</param>
     /// <param name="pairs">Receives the element of the newer copy for each element of the older copy, for the elements of the blocks that match.</param>
     /// <returns>The number of blocks at the start of both documents that are the same, which is zero when the documents themselves differ.</returns>
-    internal static int MatchBlocks(FlowDocument older, FlowDocument newer, Dictionary<DependencyObject, DependencyObject> pairs)
+    internal static int MatchBlocks(FlowDocument older, FlowDocument newer, Dictionary<DependencyObject, DependencyObject>? pairs)
     {
-        if (!HaveSameDocumentValues(older, newer))
+        if (!HaveSameDocumentValues(older, newer, false))
         {
             return 0;
         }
@@ -39,19 +39,31 @@ internal static class FlowCloneMatcher
         return count;
     }
 
+    /// <summary>Compares a block of a document, or of an older copy, with a block of a copy, without pairing the elements; a block container may hold its element or its stand-in.</summary>
+    /// <param name="older">The block of the document or of an older copy.</param>
+    /// <param name="newer">The block of the copy.</param>
+    /// <returns>Whether the blocks are the same.</returns>
+    internal static bool MatchBlock(Block older, Block newer) => MatchBlock(older, newer, null);
+
+    /// <summary>Compares the local property values of two copies of a document, including the properties that decide the height of its pages, their margin and their columns.</summary>
+    /// <param name="older">The first document.</param>
+    /// <param name="newer">The second document.</param>
+    /// <returns>Whether both set the same properties to values that are the same.</returns>
+    internal static bool HaveSameValues(FlowDocument older, FlowDocument newer) => HaveSameDocumentValues(older, newer, true);
+
     /// <summary>Compares two blocks and the elements inside them.</summary>
     /// <param name="older">The block of the older copy.</param>
     /// <param name="newer">The block of the newer copy.</param>
     /// <param name="pairs">Receives the pairs of elements.</param>
     /// <returns>Whether the blocks are the same.</returns>
-    private static bool MatchBlock(Block older, Block newer, Dictionary<DependencyObject, DependencyObject> pairs)
+    private static bool MatchBlock(Block older, Block newer, Dictionary<DependencyObject, DependencyObject>? pairs)
     {
         if (older.GetType() != newer.GetType() || !HaveSameLocalValues(older, newer))
         {
             return false;
         }
 
-        pairs[older] = newer;
+        pairs?[older] = newer;
         return (older, newer) switch
         {
             (Paragraph first, Paragraph second) => MatchInlines(first.Inlines, second.Inlines, pairs),
@@ -63,12 +75,17 @@ internal static class FlowCloneMatcher
         };
     }
 
+    /// <summary>Checks whether a run holds a retained physical shell, which a copy keeps and the comparison does not look into.</summary>
+    /// <param name="run">The run.</param>
+    /// <returns>Whether the run holds a shell.</returns>
+    private static bool IsSplit(Run run) => run.EditingSplitChild is not null;
+
     /// <summary>Compares two collections of blocks.</summary>
     /// <param name="older">The blocks of the older copy.</param>
     /// <param name="newer">The blocks of the newer copy.</param>
     /// <param name="pairs">Receives the pairs of elements.</param>
     /// <returns>Whether the blocks are the same.</returns>
-    private static bool MatchBlocks(BlockCollection older, BlockCollection newer, Dictionary<DependencyObject, DependencyObject> pairs)
+    private static bool MatchBlocks(BlockCollection older, BlockCollection newer, Dictionary<DependencyObject, DependencyObject>? pairs)
     {
         if (older.Count != newer.Count)
         {
@@ -91,7 +108,7 @@ internal static class FlowCloneMatcher
     /// <param name="newer">The inlines of the newer copy.</param>
     /// <param name="pairs">Receives the pairs of elements.</param>
     /// <returns>Whether the inlines are the same.</returns>
-    private static bool MatchInlines(InlineCollection older, InlineCollection newer, Dictionary<DependencyObject, DependencyObject> pairs)
+    private static bool MatchInlines(InlineCollection older, InlineCollection newer, Dictionary<DependencyObject, DependencyObject>? pairs)
     {
         if (older.Count != newer.Count)
         {
@@ -114,17 +131,17 @@ internal static class FlowCloneMatcher
     /// <param name="newer">The inline of the newer copy.</param>
     /// <param name="pairs">Receives the pairs of elements.</param>
     /// <returns>Whether the inlines are the same.</returns>
-    private static bool MatchInline(Inline older, Inline newer, Dictionary<DependencyObject, DependencyObject> pairs)
+    private static bool MatchInline(Inline older, Inline newer, Dictionary<DependencyObject, DependencyObject>? pairs)
     {
         if (older.GetType() != newer.GetType() || !HaveSameLocalValues(older, newer))
         {
             return false;
         }
 
-        pairs[older] = newer;
+        pairs?[older] = newer;
         return (older, newer) switch
         {
-            (Run first, Run second) => string.Equals(first.Text, second.Text, StringComparison.Ordinal),
+            (Run first, Run second) => !IsSplit(first) && !IsSplit(second) && string.Equals(first.Text, second.Text, StringComparison.Ordinal),
             (LineBreak, LineBreak) => true,
             (Span first, Span second) => MatchInlines(first.Inlines, second.Inlines, pairs),
             (AnchoredBlock first, AnchoredBlock second) => MatchBlocks(first.Blocks, second.Blocks, pairs),
@@ -137,7 +154,7 @@ internal static class FlowCloneMatcher
     /// <param name="newer">The items of the newer copy.</param>
     /// <param name="pairs">Receives the pairs of elements.</param>
     /// <returns>Whether the items are the same.</returns>
-    private static bool MatchListItems(ListItemCollection older, ListItemCollection newer, Dictionary<DependencyObject, DependencyObject> pairs)
+    private static bool MatchListItems(ListItemCollection older, ListItemCollection newer, Dictionary<DependencyObject, DependencyObject>? pairs)
     {
         if (older.Count != newer.Count)
         {
@@ -153,7 +170,7 @@ internal static class FlowCloneMatcher
                 return false;
             }
 
-            pairs[first] = second;
+            pairs?[first] = second;
             if (!MatchBlocks(first.Blocks, second.Blocks, pairs))
             {
                 return false;
@@ -168,7 +185,7 @@ internal static class FlowCloneMatcher
     /// <param name="newer">The table of the newer copy.</param>
     /// <param name="pairs">Receives the pairs of elements.</param>
     /// <returns>Whether the tables are the same.</returns>
-    private static bool MatchTable(Table older, Table newer, Dictionary<DependencyObject, DependencyObject> pairs)
+    private static bool MatchTable(Table older, Table newer, Dictionary<DependencyObject, DependencyObject>? pairs)
     {
         var olderColumns = older.Columns;
         var newerColumns = newer.Columns;
@@ -184,7 +201,7 @@ internal static class FlowCloneMatcher
                 return false;
             }
 
-            pairs[olderColumns[index]] = newerColumns[index];
+            pairs?[olderColumns[index]] = newerColumns[index];
         }
 
         var olderGroups = older.RowGroups;
@@ -210,7 +227,7 @@ internal static class FlowCloneMatcher
     /// <param name="newer">The row group of the newer copy.</param>
     /// <param name="pairs">Receives the pairs of elements.</param>
     /// <returns>Whether the row groups are the same.</returns>
-    private static bool MatchRowGroup(TableRowGroup older, TableRowGroup newer, Dictionary<DependencyObject, DependencyObject> pairs)
+    private static bool MatchRowGroup(TableRowGroup older, TableRowGroup newer, Dictionary<DependencyObject, DependencyObject>? pairs)
     {
         var olderRows = older.Rows;
         var newerRows = newer.Rows;
@@ -219,7 +236,7 @@ internal static class FlowCloneMatcher
             return false;
         }
 
-        pairs[older] = newer;
+        pairs?[older] = newer;
         for (var index = 0; index < olderRows.Count; index++)
         {
             if (!MatchRow(olderRows[index], newerRows[index], pairs))
@@ -236,7 +253,7 @@ internal static class FlowCloneMatcher
     /// <param name="newer">The row of the newer copy.</param>
     /// <param name="pairs">Receives the pairs of elements.</param>
     /// <returns>Whether the rows are the same.</returns>
-    private static bool MatchRow(TableRow older, TableRow newer, Dictionary<DependencyObject, DependencyObject> pairs)
+    private static bool MatchRow(TableRow older, TableRow newer, Dictionary<DependencyObject, DependencyObject>? pairs)
     {
         var olderCells = older.Cells;
         var newerCells = newer.Cells;
@@ -245,7 +262,7 @@ internal static class FlowCloneMatcher
             return false;
         }
 
-        pairs[older] = newer;
+        pairs?[older] = newer;
         for (var index = 0; index < olderCells.Count; index++)
         {
             var first = olderCells[index];
@@ -255,7 +272,7 @@ internal static class FlowCloneMatcher
                 return false;
             }
 
-            pairs[first] = second;
+            pairs?[first] = second;
             if (!MatchBlocks(first.Blocks, second.Blocks, pairs))
             {
                 return false;
@@ -270,31 +287,36 @@ internal static class FlowCloneMatcher
     /// <param name="newer">The container of the newer copy.</param>
     /// <param name="pairs">Receives the pair of stand-ins.</param>
     /// <returns>Whether the containers are the same.</returns>
-    private static bool MatchContainer(BlockUIContainer older, BlockUIContainer newer, Dictionary<DependencyObject, DependencyObject> pairs)
+    private static bool MatchContainer(BlockUIContainer older, BlockUIContainer newer, Dictionary<DependencyObject, DependencyObject>? pairs)
     {
         if (older.Child is null || newer.Child is null)
         {
             return older.Child is null && newer.Child is null;
         }
 
-        if (older.Child is not FlowMeasureProxy first || newer.Child is not FlowMeasureProxy second || !ReferenceEquals(first.Target, second.Target))
+        if (!ReferenceEquals(older.Child is FlowMeasureProxy standIn ? standIn.Target : older.Child, newer.Child is FlowMeasureProxy other ? other.Target : newer.Child))
         {
             return false;
         }
 
-        pairs[first] = second;
+        if (older.Child is FlowMeasureProxy first && newer.Child is FlowMeasureProxy second)
+        {
+            pairs?[first] = second;
+        }
+
         return true;
     }
 
     /// <summary>Compares the local property values of two copies of a document, apart from the properties that decide the height of its pages, their margin and their columns.</summary>
     /// <param name="older">The first document.</param>
     /// <param name="newer">The second document.</param>
+    /// <param name="includeGeometry">Whether the properties that decide the pages are compared too.</param>
     /// <returns>Whether both set the same other properties to values that are the same.</returns>
     /// <remarks>
     /// The layout of the blocks reads the width of the columns from its inputs, not from these properties, so blocks that were laid out for one page geometry
     /// stand in for blocks of another geometry that gives the columns the same width. The widths of the page stay compared because tables read them.
     /// </remarks>
-    private static bool HaveSameDocumentValues(FlowDocument older, FlowDocument newer)
+    private static bool HaveSameDocumentValues(FlowDocument older, FlowDocument newer, bool includeGeometry)
     {
         var first = older.GetLocalValueEnumerator();
         var second = newer.GetLocalValueEnumerator();
@@ -302,7 +324,7 @@ internal static class FlowCloneMatcher
         while (first.MoveNext())
         {
             var entry = first.Current;
-            if (IsPageGeometry(entry.Property))
+            if (!includeGeometry && IsPageGeometry(entry.Property))
             {
                 continue;
             }
@@ -317,7 +339,7 @@ internal static class FlowCloneMatcher
         second.Reset();
         while (second.MoveNext())
         {
-            if (!IsPageGeometry(second.Current.Property))
+            if (includeGeometry || !IsPageGeometry(second.Current.Property))
             {
                 counted--;
             }

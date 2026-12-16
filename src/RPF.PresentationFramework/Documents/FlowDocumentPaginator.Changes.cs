@@ -33,13 +33,16 @@ internal sealed partial class FlowDocumentPaginator
     /// <summary>Stores whether all pages were reported as changed since the last pagination, so that the pagination does not report them again.</summary>
     private bool _allReported;
 
-    /// <summary>Stores the editor whose layout the kept column hashes describe.</summary>
-    private RichTextBox? _printedHost;
-
     /// <summary>Stores the index of the first column that the kept hashes cover.</summary>
     private int _printedFrom;
 
-    /// <summary>Stores the hashes of the columns of the last pagination that was compared, so that the next comparison does not hash the same layout again.</summary>
+    /// <summary>Stores whether a pagination in progress changed the copy that the editor of the last pagination holds, so that the layout of the editor no longer describes its pages.</summary>
+    private bool _committedHostStale;
+
+    /// <summary>Stores the callback that tells the paginator that the copy of the last pagination is about to change.</summary>
+    private Action? _keptChangeCallback;
+
+    /// <summary>Stores the hashes of the columns of the last pagination from the first kept column on, so that the next comparison does not hash the layout again; null when none are kept.</summary>
     private ulong[]? _printed;
 
     /// <summary>What the background repagination that follows an edit waits for.</summary>
@@ -57,6 +60,15 @@ internal sealed partial class FlowDocumentPaginator
 
     /// <summary>Gets or sets how long the background repagination waits after the last edit before it starts; every edit starts the wait again, and zero starts at once.</summary>
     internal TimeSpan RefreshDelay { get; set; } = TimeSpan.FromMilliseconds(QuietMilliseconds);
+
+    /// <summary>Gets the hashes of the columns of the pagination before when they were kept for its layout.</summary>
+    /// <param name="before">The pagination before.</param>
+    /// <param name="firstBand">The first column that is compared.</param>
+    /// <param name="kept">The hashes that the last comparison or the editor of a pagination in progress kept, or null.</param>
+    /// <param name="keptFrom">The first column that the kept hashes cover.</param>
+    /// <returns>The hashes, or null when they must be computed.</returns>
+    private static ulong[]? GetKeptPrints(in EarlierPages before, int firstBand, ulong[]? kept, int keptFrom) =>
+        kept is not null && keptFrom <= firstBand && kept.Length == before.Slabs.Length ? kept : null;
 
     /// <summary>Hashes what a page shows and the document range it shows.</summary>
     /// <param name="slabs">The columns of the pagination.</param>
@@ -200,7 +212,9 @@ internal sealed partial class FlowDocumentPaginator
     /// <param name="run">The pagination that completes.</param>
     /// <returns>The earlier pagination, or null when no event is to be raised or the page geometry changed, which changes all pages.</returns>
     private EarlierPages? CaptureEarlierPages(FlowPaginationRun run) =>
-        _pages.Count == 0 || !HasPagesChangedHandlers || _actualSize != run.ActualSize || _paginatedKey != run.Key ? null : new([.. _slabs], [.. _pages], _layoutHost);
+        _pages.Count == 0 || !HasPagesChangedHandlers || _actualSize != run.ActualSize || _paginatedKey != run.Key
+            ? null
+            : new([.. _slabs], [.. _pages], _committedHostStale ? null : _layoutHost);
 
     /// <summary>Raises the event for the pages that the pagination that just completed changed.</summary>
     /// <param name="run">The pagination that completed.</param>
@@ -210,6 +224,11 @@ internal sealed partial class FlowDocumentPaginator
     {
         var allReported = _allReported;
         _allReported = false;
+
+        // The hashes that are kept describe the pagination before; the pagination that completed keeps its own, or none.
+        var kept = _printed;
+        var keptFrom = _printedFrom;
+        _printed = null;
         if (!hadPages)
         {
             return;
@@ -225,35 +244,26 @@ internal sealed partial class FlowDocumentPaginator
             return;
         }
 
-        if (FindChangedPages(run.ReusedBands, before) is { } change)
+        if (FindChangedPages(run.ReusedBands, before, kept, keptFrom) is { } change)
         {
             OnPagesChanged(new(change.Start, change.Count));
         }
     }
 
-    /// <summary>Gets the hashes of the columns of the pagination before when the last comparison kept them for the same layout.</summary>
-    /// <param name="before">The pagination before.</param>
-    /// <param name="firstBand">The first column that is compared.</param>
-    /// <returns>The hashes, or null when they must be computed.</returns>
-    private ulong[]? GetKeptPrints(in EarlierPages before, int firstBand) =>
-        before.Host is not null && ReferenceEquals(before.Host, _printedHost) && _printedFrom <= firstBand && _printed?.Length == before.Slabs.Length ? _printed : null;
-
     /// <summary>Finds the pages that differ between the pagination before and the pagination that completed, for the same page geometry.</summary>
     /// <param name="reusedBands">The number of columns at the start that the pagination took from the one before.</param>
     /// <param name="before">The pagination before it.</param>
+    /// <param name="kept">The hashes of the columns of the pagination before that were kept, or null.</param>
+    /// <param name="keptFrom">The first column that the kept hashes cover.</param>
     /// <returns>The first page that differs and the number of pages to report, or null when no page differs.</returns>
-    private (int Start, int Count)? FindChangedPages(int reusedBands, in EarlierPages before)
+    private (int Start, int Count)? FindChangedPages(int reusedBands, in EarlierPages before, ulong[]? kept, int keptFrom)
     {
         // The columns before the first one that was planned again, and so the pages before the page of that column, are those of the pagination before.
         var common = Math.Min(before.Pages.Length, _pages.Count);
         var firstPage = Math.Min(GetPageOfSlab(Math.Min(Math.Min(reusedBands, before.Slabs.Length), _slabs.Count - 1)), common - 1);
         var firstBand = _pages[firstPage].First;
         var slabs = CollectionsMarshal.AsSpan(_slabs);
-        var oldPrints = GetKeptPrints(before, firstBand) ?? before.Host?.ComputeBandFingerprints(before.Slabs, firstBand);
-        var newPrints = _layoutHost?.ComputeBandFingerprints(slabs, firstBand);
-        _printedHost = _layoutHost;
-        _printedFrom = firstBand;
-        _printed = newPrints;
+        var newPrints = ComputePrints(before, firstBand, kept, keptFrom, out var oldPrints);
         if (oldPrints is null || newPrints is null)
         {
             return (firstPage, int.MaxValue);
@@ -273,6 +283,29 @@ internal sealed partial class FlowDocumentPaginator
         }
 
         return GetChangedRange(first, last, common, before.Pages.Length != _pages.Count);
+    }
+
+    /// <summary>Hashes the columns of the pagination that completed from the first column that was planned again, and finds the hashes of the pagination before.</summary>
+    /// <param name="before">The pagination before.</param>
+    /// <param name="firstBand">The first column that was planned again.</param>
+    /// <param name="kept">The hashes of the columns of the pagination before that were kept, or null.</param>
+    /// <param name="keptFrom">The first column that the kept hashes cover.</param>
+    /// <param name="oldPrints">Receives the hashes of the pagination before from the first column on, or null when its layout is gone.</param>
+    /// <returns>The hashes of the pagination that completed from the first column on, or null when it holds no layout.</returns>
+    private ulong[]? ComputePrints(in EarlierPages before, int firstBand, ulong[]? kept, int keptFrom, out ulong[]? oldPrints)
+    {
+        oldPrints = GetKeptPrints(before, firstBand, kept, keptFrom) ?? before.Host?.ComputeBandFingerprints(before.Slabs, firstBand);
+        var newPrints = _layoutHost?.ComputeBandFingerprints(CollectionsMarshal.AsSpan(_slabs), firstBand);
+        _printedFrom = firstBand;
+        _printed = newPrints;
+        if (newPrints is not null && kept is not null && keptFrom == 0 && ReferenceEquals(oldPrints, kept))
+        {
+            // The columns before the first one that was planned again are those of the pagination before, so their hashes are too.
+            Array.Copy(kept, newPrints, Math.Min(firstBand, Math.Min(kept.Length, newPrints.Length)));
+            _printedFrom = 0;
+        }
+
+        return newPrints;
     }
 
     /// <summary>What the pagination before a new pagination looked like.</summary>

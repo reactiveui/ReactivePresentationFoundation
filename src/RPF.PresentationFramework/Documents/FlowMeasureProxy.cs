@@ -10,10 +10,15 @@ internal sealed class FlowMeasureProxy(UIElement source) : FrameworkElement
     /// <summary>Gets the element that the stand-in measures, which a page shows in place of the stand-in.</summary>
     internal UIElement Target => source;
 
-    /// <inheritdoc/>
-    protected override Size MeasureOverride(Size availableSize)
+    /// <summary>Measures the element the way the stand-in measures it, without the measurement that the stand-in kept: a copy that is used again must see what the element reports now.</summary>
+    /// <param name="availableSize">The size that the stand-in is measured with.</param>
+    /// <returns>The size that the element reports.</returns>
+    internal Size MeasureTarget(Size availableSize)
     {
         source.Measure(availableSize);
         return source.DesiredSize;
     }
+
+    /// <inheritdoc/>
+    protected override Size MeasureOverride(Size availableSize) => MeasureTarget(availableSize);
 }

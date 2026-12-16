@@ -338,8 +338,19 @@ public partial class RichTextBox
             if (container.Child is { } child)
             {
                 box.ChildAvailableWidth = Math.Max(0, boxWidth - inset);
-                child.Measure(new(box.ChildAvailableWidth, double.PositiveInfinity));
-                size = child.DesiredSize;
+                var available = new Size(box.ChildAvailableWidth, double.PositiveInfinity);
+
+                // The stand-in of a copy that is laid out again measures its element again, which its own measurement would not.
+                if (child is FlowMeasureProxy standIn)
+                {
+                    size = standIn.MeasureTarget(available);
+                }
+                else
+                {
+                    child.Measure(available);
+                    size = child.DesiredSize;
+                }
+
                 box.ChildSize = size;
             }
 

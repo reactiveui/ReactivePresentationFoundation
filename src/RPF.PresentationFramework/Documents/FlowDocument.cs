@@ -166,6 +166,11 @@ public partial class FlowDocument : TextElement
         return previous is { IsParagraphBreak: true } && segments.Count > 1 ? segments[^PreviousSegmentOffset] : previous;
     }
 
+    /// <summary>Copies a top level block of a document that holds no inline user interface container, as <see cref="Clone"/> copies it.</summary>
+    /// <param name="block">The block.</param>
+    /// <returns>The copy, which no document holds.</returns>
+    internal static Block CloneTopLevelBlock(Block block) => CloneBlock(block);
+
     /// <summary>Provides CloneInline.</summary>
     /// <param name = "inline">The inline value.</param>
     /// <param name = "text">The text value.</param>
@@ -476,14 +481,22 @@ public partial class FlowDocument : TextElement
         target.Language = Language;
     }
 
+    /// <summary>Creates a document without blocks that has the formatting and the line breaking options of this document.</summary>
+    /// <returns>The document, which a copy of the blocks can be added to.</returns>
+    internal FlowDocument CreateShell()
+    {
+        var shell = new FlowDocument { FragmentLength = FragmentLength };
+        CopyLocalFormattingTo(shell);
+        CopyLineBreakingTo(shell);
+        return shell;
+    }
+
     /// <summary>Provides Clone.</summary>
     /// <returns>The operation result.</returns>
     internal FlowDocument Clone()
     {
         _cloneCount++;
-        var clone = new FlowDocument { FragmentLength = FragmentLength };
-        CopyLocalFormattingTo(clone);
-        CopyLineBreakingTo(clone);
+        var clone = CreateShell();
         foreach (var block in Blocks)
         {
             clone.Blocks.Add(CloneBlock(block, container => CaptureEmbeddedInline(container, clone)));

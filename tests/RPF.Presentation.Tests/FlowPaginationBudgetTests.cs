@@ -157,6 +157,7 @@ public sealed class FlowPaginationBudgetTests
         FlowInternals.SetRefreshDelay(paginator, TimeSpan.FromMilliseconds(QuietMilliseconds));
         var changes = new List<PagesChangedEventArgs>();
         var frame = Frame(paginator, changes);
+        var copied = FlowInternals.CopiedBlockCount;
         var hosts = FlowInternals.DocumentHostCount;
 
         SetText(document, Middle, Lines(ParagraphLines, 'x'));
@@ -168,10 +169,10 @@ public sealed class FlowPaginationBudgetTests
         await Assert.That(FlowInternals.DocumentHostCount).IsEqualTo(hosts);
 
         Dispatcher.PushFrame(frame);
-        var created = FlowInternals.DocumentHostCount - hosts;
+        var runs = (FlowInternals.CopiedBlockCount - copied) / (Paragraphs - Middle);
 
         var expected = Synchronous(Middle, Lines(ParagraphLines, 'y'));
-        await Assert.That(created).IsEqualTo(1);
+        await Assert.That(runs).IsEqualTo(1);
         await Assert.That(changes.Count).IsEqualTo(1);
         await Assert.That(changes[0].Start).IsEqualTo(expected.Changes[0].Start);
         await Assert.That(FlowInternals.DescribeColumns(paginator)).IsEqualTo(expected.Columns);

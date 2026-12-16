@@ -12,6 +12,9 @@ internal static class FlowInternals
     /// <summary>The flags that find a member whatever its visibility.</summary>
     private const BindingFlags AnyMember = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
 
+    /// <summary>The name of the type that paginates a flow document.</summary>
+    private const string PaginatorTypeName = "System.Windows.Documents.FlowDocumentPaginator";
+
     /// <summary>Gets the number of document layouts that text boxes built on the current thread.</summary>
     internal static long LayoutBuildCount => (long)typeof(RichTextBox).GetProperty(nameof(LayoutBuildCount), AnyMember)!.GetValue(null)!;
 
@@ -42,7 +45,11 @@ internal static class FlowInternals
 
     /// <summary>Gets the number of editors with a copy of a document that the paginators created on the current thread.</summary>
     internal static long DocumentHostCount =>
-        (long)typeof(FlowDocument).Assembly.GetType("System.Windows.Documents.FlowDocumentPaginator")!.GetProperty(nameof(DocumentHostCount), AnyMember)!.GetValue(null)!;
+        (long)typeof(FlowDocument).Assembly.GetType(PaginatorTypeName)!.GetProperty(nameof(DocumentHostCount), AnyMember)!.GetValue(null)!;
+
+    /// <summary>Gets the number of top level blocks that the paginators copied on the current thread.</summary>
+    internal static long CopiedBlockCount =>
+        (long)typeof(FlowDocument).Assembly.GetType(PaginatorTypeName)!.GetProperty(nameof(CopiedBlockCount), AnyMember)!.GetValue(null)!;
 
     /// <summary>Gets the length of the text of a document, as the editor counts offsets.</summary>
     /// <param name="document">The document.</param>
@@ -118,7 +125,7 @@ internal static class FlowInternals
     /// <param name="document">The document.</param>
     /// <returns>The paginator.</returns>
     internal static DocumentPaginator CreateFreshPaginator(FlowDocument document) =>
-        (DocumentPaginator)Activator.CreateInstance(typeof(FlowDocument).Assembly.GetType("System.Windows.Documents.FlowDocumentPaginator")!, AnyMember, null, [document], null)!;
+        (DocumentPaginator)Activator.CreateInstance(typeof(FlowDocument).Assembly.GetType(PaginatorTypeName)!, AnyMember, null, [document], null)!;
 
     /// <summary>Describes the columns that a flow document paginator cut the document into: the bands, their text ranges, what ended them and their holes.</summary>
     /// <param name="paginator">The paginator of a flow document.</param>

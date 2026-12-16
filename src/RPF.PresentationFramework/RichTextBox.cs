@@ -43,6 +43,9 @@ public partial class RichTextBox : Primitives.TextBoxBase
     /// <summary>Stores the document before its next change.</summary>
     private EditorState _previous;
 
+    /// <summary>Stores the state that stands for the document of an editor that remembers no history.</summary>
+    private EditorState? _unrecordedState;
+
     /// <summary>Stores the plain text without the final paragraph break that was read last, which stays valid while the content of the document stays the same.</summary>
     private string? _textCache;
 
@@ -165,6 +168,9 @@ public partial class RichTextBox : Primitives.TextBoxBase
 
     /// <summary>Gets or sets whether hosted document elements accept interaction.</summary>
     public bool IsDocumentEnabled { get => (bool?)GetValue(IsDocumentEnabledProperty) ?? false; set => SetValue(IsDocumentEnabledProperty, value); }
+
+    /// <summary>Gets a value indicating whether the editor remembers its document for undo and redo; the hidden editor of a pagination, which no one edits, does not.</summary>
+    internal bool RecordsHistory { get; init; } = true;
 
     /// <summary>Gets whether a document edit can be undone.</summary>
     internal override bool CanUndoCore => _undo.Count > 0;
@@ -887,10 +893,20 @@ public partial class RichTextBox : Primitives.TextBoxBase
     /// <returns>The document pointer.</returns>
     private Documents.TextPointer Pointer(int offset, Documents.LogicalDirection direction) => Documents.TextPointer.FromCaretOffset(_document, offset, direction);
 
+    /// <summary>Gets the state that stands for the document of an editor that remembers no history, which holds no block and is never restored.</summary>
+    /// <returns>The state, which is made once for the editor.</returns>
+    private EditorState GetUnrecordedState() =>
+        _unrecordedState ??= new(Documents.BlockSnapshot.Create(new(), []), 0, 0, 0, _noTypingFormatting);
+
     /// <summary>Captures the document and active selection.</summary>
     /// <returns>The formatted editor snapshot.</returns>
     private EditorState Capture()
     {
+        if (!RecordsHistory)
+        {
+            return _previous;
+        }
+
         var document = Document;
         var typing = CaptureTypingFormatting();
         return _previous.Shows(document)
@@ -1050,7 +1066,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
     /// <param name="changes">The current content spans.</param>
     private void RecordDocumentUndo(TextChange[] changes)
     {
-        if (!IsUndoEnabled || UndoLimit == 0)
+        if (!RecordsHistory || !IsUndoEnabled || UndoLimit == 0)
         {
             return;
         }
@@ -1180,7 +1196,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
         {
             var start = Documents.TextPointer.FromTextOffset(document, 0).GetInsertionPosition(Documents.LogicalDirection.Forward);
             selection = new(start, start);
-            previous = Snapshot(document, 0, 0, 0, []);
+            previous = RecordsHistory ? Snapshot(document, 0, 0, 0, []) : GetUnrecordedState();
         }
         catch
         {
@@ -1201,7 +1217,11 @@ public partial class RichTextBox : Primitives.TextBoxBase
         _document.SetFormattingOwnerWithoutNotification(null);
         _document.DocumentInteractionEnabled = null;
         _document = document;
-        document.TrackTextChanges();
+        if (RecordsHistory)
+        {
+            document.TrackTextChanges();
+        }
+
         _selection = selection;
         _caret = 0;
         _anchor = 0;

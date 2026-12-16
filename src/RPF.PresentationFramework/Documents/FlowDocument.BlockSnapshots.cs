@@ -78,6 +78,27 @@ public partial class FlowDocument
         }
     }
 
+    /// <summary>Declares that an edit in place replaces the top level blocks from an index to the end, before it replaces them.</summary>
+    /// <param name="start">The index of the first block that the edit replaces.</param>
+    /// <remarks>An edit inside another one, or in a document that is being changed, leaves the topology to be built from all blocks. Every call is closed by <see cref="EndBlockEdit"/>.</remarks>
+    internal void BeginTailEdit(int start)
+    {
+        _blockEditDepth++;
+        if (_blockEditDepth != 1)
+        {
+            _blockEditUnknown = true;
+            return;
+        }
+
+        var count = BlockItems.Count;
+        _blockEditLayoutGeneration = -1;
+        _blockEditUnknown = HasActiveMutation || start < 0 || start > count;
+        _blockEditStart = start;
+        _blockEditSpan = count - start;
+        _blockEditCount = count;
+        _blockEditGeneration = LayoutGeneration;
+    }
+
     /// <summary>Forgets the replaced blocks once a layout shows the content as it is now, so that the blocks that later edits replace are listed from that layout on.</summary>
     /// <param name="generation">The generation of the content that the layout shows.</param>
     internal void ForgetBlockEdits(long generation)

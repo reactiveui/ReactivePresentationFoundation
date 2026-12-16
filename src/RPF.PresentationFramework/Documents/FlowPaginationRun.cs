@@ -69,6 +69,9 @@ internal sealed class FlowPaginationRun
     /// <summary>Stores whether the plan of the baseline cuts columns of the height that this run cuts.</summary>
     private readonly bool _sharesPlan;
 
+    /// <summary>Stores what the paginator is told before the copy of the baseline changes, or null when the run never keeps the copy of the baseline.</summary>
+    private readonly Action? _beforeKeptChange;
+
     /// <summary>Stores what the run does next.</summary>
     private int _phase;
 
@@ -105,6 +108,15 @@ internal sealed class FlowPaginationRun
     /// <summary>Stores the number of top level blocks that the layout took from the baseline.</summary>
     private int _reusedBlocks;
 
+    /// <summary>Stores the editor of the baseline whose copy of the document this run brought up to date, or null when the run copied the document.</summary>
+    private RichTextBox? _keptHost;
+
+    /// <summary>Stores the layout that the editor of the baseline held before its copy was brought up to date, whose blocks at the start the layout of the run takes as they are.</summary>
+    private RichTextBox.KeptLayout? _keptEarlier;
+
+    /// <summary>Stores the number of top level blocks at the start of the kept copy that stayed as they are.</summary>
+    private int _keptBlocks = -1;
+
     /// <summary>Stores the layouts that the passes of this run kept, in the order of the passes.</summary>
     private List<RichTextBox.KeptLayout?>? _keptLayouts;
 
@@ -138,9 +150,11 @@ internal sealed class FlowPaginationRun
     /// <param name="key">The page properties of the document.</param>
     /// <param name="baseline">The pagination of an earlier revision of the document whose page properties give the layout the same inputs, or null to paginate everything.</param>
     /// <param name="unchanged">Whether the document is the one that the baseline paginated and only the size of the pages differs.</param>
-    internal FlowPaginationRun(FlowDocument document, Size actualSize, in FlowPageKey key, FlowPaginationBaseline? baseline = null, bool unchanged = false)
+    /// <param name="beforeKeptChange">What the paginator does before the copy of the baseline changes, or null to copy the document always.</param>
+    internal FlowPaginationRun(FlowDocument document, Size actualSize, in FlowPageKey key, FlowPaginationBaseline? baseline = null, bool unchanged = false, Action? beforeKeptChange = null)
     {
         _document = document;
+        _beforeKeptChange = beforeKeptChange;
         _baseline = baseline;
         Revision = document.Revision;
         ActualSize = actualSize;
@@ -394,9 +408,45 @@ internal sealed class FlowPaginationRun
     /// <returns>Always true: the phase is complete.</returns>
     private bool CopyDocument()
     {
+        if (_host is null && TryKeepCopy())
+        {
+            _phase = PhaseBeginLayout;
+            return true;
+        }
+
         _copy = _host is null ? FlowDocumentPaginator.CopyDocument(_document) : null;
         _phase = PhaseCreateHost;
         return true;
+    }
+
+    /// <summary>Brings the copy of the document that the editor of the baseline holds up to date, when the baseline is the layout of one pass and the editor can keep its copy.</summary>
+    /// <returns>Whether the editor of the baseline is the editor of the run now, with a copy of the document as it is.</returns>
+    private bool TryKeepCopy()
+    {
+        if (_beforeKeptChange is null || _keptHost is not null || _passIndex != 0 || _baseline is not { Passes: null } baseline || baseline.Host.Document is not { } copy)
+        {
+            return false;
+        }
+
+        // The layout that the editor holds is of the copy as it is now, so it is taken before the copy changes.
+        var earlier = baseline.Host.GetKeptLayout();
+        if (earlier is null || !FlowDocumentPaginator.TryUpdateCopy(_document, copy, BeforeKeptChange, out var sameBlocks))
+        {
+            return false;
+        }
+
+        _host = baseline.Host;
+        _keptHost = _host;
+        _keptEarlier = earlier;
+        _keptBlocks = sameBlocks;
+        return true;
+    }
+
+    /// <summary>Tells the paginator that the copy of the baseline is about to change, and lets the editor forget the layout of the copy as it was.</summary>
+    private void BeforeKeptChange()
+    {
+        _beforeKeptChange!();
+        _baseline!.Host.ForgetKeptLayout();
     }
 
     /// <summary>Creates the editor that holds the copy of the document, unless an earlier pass made it.</summary>
@@ -426,7 +476,7 @@ internal sealed class FlowPaginationRun
         }
         else
         {
-            _layout = _host.BeginIncrementalLayoutFrom(Columns.ColumnWidth, GetEarlierLayout());
+            _layout = _host.BeginIncrementalLayoutFrom(Columns.ColumnWidth, GetEarlierLayout(), IsKeptLayout() ? _keptBlocks : -1);
             _reusedBlocks = _passIndex == 0 ? _layout.ReusedBlocks : Math.Min(_reusedBlocks, _layout.ReusedBlocks);
         }
 
@@ -503,10 +553,19 @@ internal sealed class FlowPaginationRun
     /// <returns>The phase.</returns>
     private int GetRestartPhase() => _host is null ? PhaseCopy : PhaseBeginLayout;
 
+    /// <summary>Checks whether the layout that starts is the first one of the editor whose copy was kept, which continues from the layout that the editor held before its copy changed.</summary>
+    /// <returns>Whether the editor is the one of the baseline.</returns>
+    private bool IsKeptLayout() => _keptHost is not null && ReferenceEquals(_host, _keptHost) && _passIndex == 0 && _restartBlock < 0;
+
     /// <summary>Gets the layout of the baseline that the layout of the current pass continues from.</summary>
     /// <returns>The kept layout of the pass with the same number, or of the editor when one pass laid the document out; null when there is none.</returns>
     private RichTextBox.KeptLayout? GetEarlierLayout()
     {
+        if (IsKeptLayout())
+        {
+            return _keptEarlier;
+        }
+
         if (_baseline is not { } baseline)
         {
             return null;
@@ -536,7 +595,8 @@ internal sealed class FlowPaginationRun
             return CreateFigureResult(in page);
         }
 
-        return Hints is null || Hints.IsFloaterOnly ? new(_host!, _trace!, starts, Hints) { Page = page } : null;
+        // An editor that holds no layout, because the document changed while the layout was built, cannot be continued from.
+        return (Hints is null || Hints.IsFloaterOnly) && _host!.GetKeptLayout() is not null ? new(_host, _trace!, starts, Hints) { Page = page } : null;
     }
 
     /// <summary>Gets what a later pagination of a document with figures can continue from.</summary>

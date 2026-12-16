@@ -27,6 +27,23 @@ public partial class FlowDocument
     /// <summary>Gets the stable topology, if already captured, before a physical run mutation.</summary>
     internal TextSymbolSnapshot? CachedSymbolSnapshot => HasActiveMutation ? null : _symbolSnapshot;
 
+    /// <summary>Gets a value indicating whether a position that points into this document is still alive.</summary>
+    internal bool HasLivePointers
+    {
+        get
+        {
+            for (var index = 0; index < _textPointers.Count; index++)
+            {
+                if (_textPointers[index].TryGetTarget(out _))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
+
     /// <summary>Registers a live pointer without extending its lifetime.</summary>
     /// <param name="pointer">The position.</param>
     internal void RegisterPointer(TextPointer pointer)

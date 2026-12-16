@@ -122,13 +122,18 @@ internal sealed class TextContainer
     /// <summary>Resolves live positions before a later collection mutation can reuse an element identity.</summary>
     internal void SynchronizePointers()
     {
-        var snapshot = GetSnapshot();
         if (_document is not null)
         {
-            _document.SynchronizeTextPointers(snapshot);
+            // A document that no live position points into has nothing to resolve, so its topology is not built for it.
+            if (_document.HasLivePointers)
+            {
+                _document.SynchronizeTextPointers(GetSnapshot());
+            }
+
             return;
         }
 
+        var snapshot = GetSnapshot();
         foreach (var reference in _pointers)
         {
             if (reference.TryGetTarget(out var pointer))

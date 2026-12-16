@@ -28,6 +28,13 @@ public partial class RichTextBox
     /// <returns>The layout, which is built by repeated calls of <see cref="IncrementalLayout.Step"/>.</returns>
     internal IncrementalLayout BeginIncrementalLayoutFrom(double width, KeptLayout? earlier) => BeginIncrementalLayout(width, earlier?.Value as ContinuableLayout, -1);
 
+    /// <summary>Starts to lay the document out in slices with the blocks of the layout that this text box held before its document changed.</summary>
+    /// <param name="width">The width the document is laid out in.</param>
+    /// <param name="earlier">The layout that this text box kept before the blocks of its document after the first ones were replaced, or null to lay out every block.</param>
+    /// <param name="sameBlocks">The number of top level blocks at the start of the document that were not replaced, or a negative number when <paramref name="earlier"/> is of another one.</param>
+    /// <returns>The layout, which is built by repeated calls of <see cref="IncrementalLayout.Step"/>.</returns>
+    internal IncrementalLayout BeginIncrementalLayoutFrom(double width, KeptLayout? earlier, int sameBlocks) => BeginIncrementalLayout(width, earlier?.Value as ContinuableLayout, -1, sameBlocks);
+
     /// <summary>Gets the layout that this text box built in slices last, which a layout of a later copy of the same content can continue from.</summary>
     /// <returns>The layout, or null when the text box kept none.</returns>
     internal KeptLayout? GetKeptLayout() => _continuableLayout is { } kept ? new(kept) : null;
@@ -53,6 +60,13 @@ public partial class RichTextBox
         }
 
         return root.AreChildrenCurrent();
+    }
+
+    /// <summary>Lets go of the layout that this text box kept, because its document is about to change: a layout of the document as it was is of no use to a request for pages.</summary>
+    internal void ForgetKeptLayout()
+    {
+        _continuableLayout = null;
+        _adoptedLayout = null;
     }
 
     /// <summary>Lets go of the comparison with an earlier copy of the document, which would keep every earlier editor alive through the editor of the pagination before it.</summary>
@@ -151,8 +165,9 @@ public partial class RichTextBox
     /// <param name="width">The width the document is laid out in.</param>
     /// <param name="earlier">The layout that an earlier layout kept, whose blocks at the start of the document supply the unchanged blocks, or null.</param>
     /// <param name="ownBlocks">The number of blocks at the start that this text box laid out before and keeps, or a negative number to take blocks from <paramref name="earlier"/>.</param>
+    /// <param name="sameBlocks">The number of blocks at the start that stayed when the document changed, or a negative number when <paramref name="earlier"/> is of another text box.</param>
     /// <returns>The layout, which is built by repeated calls of <see cref="IncrementalLayout.Step"/>.</returns>
-    private IncrementalLayout BeginIncrementalLayout(double width, ContinuableLayout? earlier, int ownBlocks)
+    private IncrementalLayout BeginIncrementalLayout(double width, ContinuableLayout? earlier, int ownBlocks, int sameBlocks = -1)
     {
         var layoutWidth = Math.Max(1, width);
         var document = Document;
@@ -163,7 +178,7 @@ public partial class RichTextBox
         var pixelsPerDip = GetHostPixelsPerDip();
         var builder = new FlowBlockLayoutBuilder(document, layoutWidth, measurer, IsCurrent, PageContext, pixelsPerDip);
         builder.KeepCheckpoints();
-        var reused = TakeBlocks(builder, earlier, ownBlocks, in key, pixelsPerDip);
+        var reused = TakeBlocks(builder, earlier, ownBlocks, sameBlocks, in key, pixelsPerDip);
         if (reused < 0)
         {
             builder = new(document, layoutWidth, measurer, IsCurrent, PageContext, pixelsPerDip);
@@ -178,17 +193,23 @@ public partial class RichTextBox
     /// <param name="builder">The builder of the layout that starts.</param>
     /// <param name="earlier">The layout that an earlier layout kept, or null.</param>
     /// <param name="ownBlocks">The number of blocks that this text box keeps of its own layout, or a negative number.</param>
+    /// <param name="sameBlocks">The number of blocks at the start of the document that stayed when the document of this text box changed, or a negative number.</param>
     /// <param name="key">The inputs of the layout that starts.</param>
     /// <param name="pixelsPerDip">The device scale of this text box.</param>
     /// <returns>The number of blocks taken; zero when none was taken, and negative when the builder must not be used.</returns>
-    private int TakeBlocks(FlowBlockLayoutBuilder builder, ContinuableLayout? earlier, int ownBlocks, in RichLayoutKey key, double pixelsPerDip)
+    private int TakeBlocks(FlowBlockLayoutBuilder builder, ContinuableLayout? earlier, int ownBlocks, int sameBlocks, in RichLayoutKey key, double pixelsPerDip)
     {
         if (ownBlocks >= 0)
         {
             return TryContinueOwn(builder, in key, pixelsPerDip, ownBlocks);
         }
 
-        return earlier is null ? 0 : TryContinue(builder, earlier, in key, pixelsPerDip);
+        if (earlier is null)
+        {
+            return 0;
+        }
+
+        return sameBlocks >= 0 ? TryContinueKept(builder, earlier, sameBlocks, in key, pixelsPerDip) : TryContinue(builder, earlier, in key, pixelsPerDip);
     }
 
     /// <summary>Takes the blocks of an earlier layout of the same content into a builder, as far as the content and what the blocks read from the page did not change.</summary>
@@ -213,6 +234,30 @@ public partial class RichTextBox
         }
 
         return builder.ContinueFrom(kept.Layout, blocks, pairs) ? blocks : -1;
+    }
+
+    /// <summary>Takes the blocks of the layout that this text box held before the blocks of its document after the first ones were replaced, as they are.</summary>
+    /// <param name="builder">The builder of the layout that starts.</param>
+    /// <param name="kept">The layout that this text box held before the document changed.</param>
+    /// <param name="sameBlocks">The number of blocks at the start that were not replaced.</param>
+    /// <param name="key">The inputs of the layout that starts.</param>
+    /// <param name="pixelsPerDip">The device scale of this text box.</param>
+    /// <returns>The number of blocks taken; zero when no block could be taken and the builder is untouched, and negative when the builder must not be used.</returns>
+    private int TryContinueKept(FlowBlockLayoutBuilder builder, ContinuableLayout kept, int sameBlocks, in RichLayoutKey key, double pixelsPerDip)
+    {
+        if (!ReferenceEquals(kept.Layout.Document, Document) || !kept.IsSameInputs(in key, pixelsPerDip) || !ReferenceEquals(kept.Layout.Measurer, TextServices.Measurer)
+            || kept.Layout.Checkpoints is null || kept.Layout.Root is null || PageContext is null || kept.Page is null)
+        {
+            return 0;
+        }
+
+        var blocks = CountTakenBlocks(kept, sameBlocks);
+        if (blocks <= 0)
+        {
+            return 0;
+        }
+
+        return builder.ContinueFromOwn(kept.Layout, blocks) ? blocks : -1;
     }
 
     /// <summary>Counts the blocks of an earlier layout that stand in for the blocks of the layout that starts.</summary>
