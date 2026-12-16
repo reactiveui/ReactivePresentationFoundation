@@ -35,6 +35,9 @@ public sealed class FlowIncrementalPaginationTests
     /// <summary>The index of a paragraph in the middle of the long document.</summary>
     private const int Middle = 10;
 
+    /// <summary>The number of edits that follow the first pagination in the test of the editors that stay alive.</summary>
+    private const int EditsAfterTheFirst = 3;
+
     /// <summary>The number of random edits of one differential run.</summary>
     private const int Edits = 40;
 
@@ -142,10 +145,10 @@ public sealed class FlowIncrementalPaginationTests
         await Assert.That(Snapshot(paginator)).IsEqualTo(Snapshot(Fresh(document, HundredWide, FourLinePage)));
     }
 
-    /// <summary>A change of the page size repaginates everything, because the earlier layout was made for another width.</summary>
+    /// <summary>A change of the page height cuts the layout of every block again, and the pages are the same as those of a fresh paginator.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task ANewPageSizeRepaginatesEverything()
+    public async Task ANewPageHeightKeepsTheLayoutOfEveryBlock()
     {
         var document = Long();
         var paginator = Paginate(document, HundredWide, FourLinePage);
@@ -154,14 +157,14 @@ public sealed class FlowIncrementalPaginationTests
         paginator.PageSize = new(HundredWide, TallPage);
         _ = paginator.PageCount;
 
-        await Assert.That(FlowInternals.GetReusedBlocks(paginator)).IsEqualTo(0);
+        await Assert.That(FlowInternals.GetReusedBlocks(paginator)).IsEqualTo(document.Blocks.Count);
         await Assert.That(Snapshot(paginator)).IsEqualTo(Snapshot(Fresh(document, HundredWide, TallPage)));
     }
 
-    /// <summary>A document with a figure is paginated in full, and the pages are the same as those of a fresh paginator.</summary>
+    /// <summary>A document with a figure continues from the blocks before the edit, and the pages are the same as those of a fresh paginator.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task ADocumentWithAFigureIsRepaginatedInFull()
+    public async Task ADocumentWithAFigureContinuesFromTheEdit()
     {
         var document = Long();
         var figure = new Figure { Width = new(FigureWidth), HorizontalAnchor = FigureHorizontalAnchor.ColumnLeft };
@@ -176,8 +179,26 @@ public sealed class FlowIncrementalPaginationTests
         SetText(document, NearTheEnd, Replacement);
         _ = paginator.PageCount;
 
-        await Assert.That(FlowInternals.GetReusedBlocks(paginator)).IsEqualTo(0);
+        await Assert.That(FlowInternals.GetReusedBlocks(paginator)).IsGreaterThan(0);
         await Assert.That(Snapshot(paginator)).IsEqualTo(Snapshot(Fresh(document, HundredWide, FourLinePage)));
+    }
+
+    /// <summary>The editor that a pagination keeps holds no comparison with the copy of the document before it, which would keep every earlier editor alive through the later ones.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task TheKeptEditorHoldsNoEarlierCopyOfTheDocument()
+    {
+        var document = Long();
+        var paginator = Paginate(document, HundredWide, FourLinePage);
+        _ = paginator.PageCount;
+
+        for (var edit = 0; edit < EditsAfterTheFirst; edit++)
+        {
+            SetText(document, NearTheEnd, Replacement + edit.ToString(CultureInfo.InvariantCulture));
+            _ = paginator.PageCount;
+            await Assert.That(FlowInternals.GetKeptEditor(paginator)).IsNotNull();
+            await Assert.That(FlowInternals.HoldsBlockMatch(FlowInternals.GetKeptEditor(paginator)!)).IsFalse();
+        }
     }
 
     /// <summary>After many random edits the incremental paginator yields the pages that a full pagination of the edited document yields.</summary>

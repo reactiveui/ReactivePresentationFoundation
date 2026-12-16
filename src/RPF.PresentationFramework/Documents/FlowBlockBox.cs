@@ -54,6 +54,12 @@ internal sealed class FlowBlockBox
     /// <summary>Gets or sets the user interface element a block container holds.</summary>
     internal UIElement? Child { get; set; }
 
+    /// <summary>Gets or sets the width that the element of a block container was measured with.</summary>
+    internal double ChildAvailableWidth { get; set; }
+
+    /// <summary>Gets or sets the size that the element of a block container reported when it was measured.</summary>
+    internal Size ChildSize { get; set; }
+
     /// <summary>Gets or sets the marker of a list item, or null.</summary>
     internal FlowListMarker? Marker { get; set; }
 
@@ -120,11 +126,16 @@ internal sealed class FlowBlockBox
 
     /// <summary>Copies the box and the boxes inside it for the elements of another copy of the same content.</summary>
     /// <param name="elements">The element of the other copy for each element that boxes were made for.</param>
-    /// <returns>The copy, or null when an element has no counterpart or a box holds a user interface element, which only one layout can show.</returns>
+    /// <returns>The copy, or null when an element has no counterpart or the element of a block container does not report the size that the box was laid out with.</returns>
     internal FlowBlockBox? CloneFor(Dictionary<DependencyObject, DependencyObject> elements)
     {
         DependencyObject? source = null;
-        if (Child is not null || (Source is not null && !elements.TryGetValue(Source, out source)))
+        if (Source is not null && !elements.TryGetValue(Source, out source))
+        {
+            return null;
+        }
+
+        if (!TryMapChild(elements, out var child))
         {
             return null;
         }
@@ -141,6 +152,9 @@ internal sealed class FlowBlockBox
             TextEnd = TextEnd,
             FirstLine = FirstLine,
             LineCount = LineCount,
+            Child = child,
+            ChildAvailableWidth = ChildAvailableWidth,
+            ChildSize = ChildSize,
             Marker = Marker,
             Span = Span,
             Columns = Columns,
@@ -158,15 +172,35 @@ internal sealed class FlowBlockBox
         copy.Children.Capacity = Children.Count;
         for (var index = 0; index < Children.Count; index++)
         {
-            if (Children[index].CloneFor(elements) is not { } child)
+            if (Children[index].CloneFor(elements) is not { } inner)
             {
                 return null;
             }
 
-            copy.Children.Add(child);
+            copy.Children.Add(inner);
         }
 
         return copy;
+    }
+
+    /// <summary>Checks whether the user interface elements that the box and the boxes inside it hold still report the sizes that the boxes were laid out with.</summary>
+    /// <returns>Whether every element has the size it had; an element that changed since the layout makes the layout of the box out of date.</returns>
+    internal bool AreChildrenCurrent()
+    {
+        if (Child is { } child && !IsMeasuredAsRecorded(child))
+        {
+            return false;
+        }
+
+        for (var index = 0; index < Children.Count; index++)
+        {
+            if (!Children[index].AreChildrenCurrent())
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>Finds the box that was made for an element.</summary>
@@ -188,5 +222,35 @@ internal sealed class FlowBlockBox
         }
 
         return null;
+    }
+
+    /// <summary>Finds the element of another copy that stands in for the user interface element of the box, and measures it as the layout did.</summary>
+    /// <param name="elements">The element of the other copy for each element that boxes were made for.</param>
+    /// <param name="child">Receives the element, or null when the box holds none.</param>
+    /// <returns>Whether the box holds no element, or the other copy has a counterpart that reports the size the box was laid out with.</returns>
+    private bool TryMapChild(Dictionary<DependencyObject, DependencyObject> elements, out UIElement? child)
+    {
+        child = null;
+        if (Child is null)
+        {
+            return true;
+        }
+
+        if (!elements.TryGetValue(Child, out var mapped) || mapped is not UIElement counterpart || !IsMeasuredAsRecorded(counterpart))
+        {
+            return false;
+        }
+
+        child = counterpart;
+        return true;
+    }
+
+    /// <summary>Measures a user interface element of a block container the way the layout did and compares its size with the one the layout recorded.</summary>
+    /// <param name="child">The element, or the stand-in that a copy of the document holds for it.</param>
+    /// <returns>Whether the element reports the recorded size.</returns>
+    private bool IsMeasuredAsRecorded(UIElement child)
+    {
+        child.Measure(new(ChildAvailableWidth, double.PositiveInfinity));
+        return child.DesiredSize == ChildSize;
     }
 }

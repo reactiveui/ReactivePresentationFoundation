@@ -354,7 +354,8 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
 
         if (_run is not { } run || !run.Matches(_document.Revision, actual, key))
         {
-            run = new(_document, actual, key, _paginatedKey == key && _actualSize == actual ? _baseline : null);
+            var continues = _baseline is not null && _paginatedKey.HasSameLayoutInputs(in key);
+            run = new(_document, actual, key, continues ? _baseline : null, continues && _paginatedRevision == _document.Revision && _paginatedKey == key);
             _run = run;
         }
 

@@ -49,4 +49,19 @@ internal readonly record struct FlowPageKey(
         document.LineHeight,
         document.FontSize,
         FlowTextOptionsKey.Read(document));
+
+    /// <summary>Checks whether the blocks of a document laid out for another set of page properties would be laid out the same for these, given columns of the same width.</summary>
+    /// <param name="other">The other properties.</param>
+    /// <returns>Whether the widths of the page, the line height, the font size and the text options are the same; the height of the page, its padding and the columns may differ.</returns>
+    internal bool HasSameLayoutInputs(in FlowPageKey other) =>
+        this with
+        {
+            Height = other.Height,
+            MinHeight = other.MinHeight,
+            MaxHeight = other.MaxHeight,
+            Padding = other.Padding,
+            ColumnWidth = other.ColumnWidth,
+            ColumnGap = other.ColumnGap,
+            IsFlexible = other.IsFlexible,
+        } == other;
 }

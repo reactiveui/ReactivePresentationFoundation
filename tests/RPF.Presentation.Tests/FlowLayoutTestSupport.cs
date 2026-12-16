@@ -214,14 +214,25 @@ internal static class FlowLayoutTestSupport
     /// <param name="size">The desired size.</param>
     internal sealed class SizedChild(Size size) : UIElement
     {
+        /// <summary>Stores the size the element asks for.</summary>
+        private Size _size = size;
+
         /// <summary>Gets the size the element was last measured with.</summary>
         internal Size LastAvailable { get; private set; }
+
+        /// <summary>Changes the size the element asks for and invalidates its measure.</summary>
+        /// <param name="newSize">The new size.</param>
+        internal void Resize(Size newSize)
+        {
+            _size = newSize;
+            InvalidateMeasure();
+        }
 
         /// <inheritdoc/>
         protected override Size MeasureCore(Size availableSize)
         {
             LastAvailable = availableSize;
-            return size;
+            return _size;
         }
     }
 }

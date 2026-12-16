@@ -44,6 +44,16 @@ internal static class FlowInternals
     internal static long DocumentHostCount =>
         (long)typeof(FlowDocument).Assembly.GetType("System.Windows.Documents.FlowDocumentPaginator")!.GetProperty(nameof(DocumentHostCount), AnyMember)!.GetValue(null)!;
 
+    /// <summary>Gets the length of the text of a document, as the editor counts offsets.</summary>
+    /// <param name="document">The document.</param>
+    /// <returns>The number of UTF-16 offsets.</returns>
+    internal static int PlainTextLength(FlowDocument document) => GetPlainText(document).Length;
+
+    /// <summary>Gets the plain text of a document, as the layout numbers its characters.</summary>
+    /// <param name="document">The document.</param>
+    /// <returns>The text.</returns>
+    internal static string GetPlainText(FlowDocument document) => (string)typeof(FlowDocument).GetProperty("PlainText", AnyMember)!.GetValue(document)!;
+
     /// <summary>Gets the number of symbols of the current topology snapshot of a document, which builds the snapshot when the content changed.</summary>
     /// <param name="document">The document.</param>
     /// <returns>The number of symbols.</returns>
@@ -82,6 +92,17 @@ internal static class FlowInternals
     /// <param name="paginator">The paginator of a flow document.</param>
     /// <returns>The number of blocks.</returns>
     internal static int GetReusedBlocks(DocumentPaginator paginator) => (int)paginator.GetType().GetProperty("ReusedBlocks", AnyMember)!.GetValue(paginator)!;
+
+    /// <summary>Gets the editor that holds the layout the next pagination of a flow document paginator continues from.</summary>
+    /// <param name="paginator">The paginator of a flow document.</param>
+    /// <returns>The editor, or null when the paginator keeps none.</returns>
+    internal static object? GetKeptEditor(DocumentPaginator paginator) =>
+        paginator.GetType().GetField("_baseline", AnyMember)!.GetValue(paginator) is { } baseline ? baseline.GetType().GetProperty("Host", AnyMember)!.GetValue(baseline) : null;
+
+    /// <summary>Checks whether an editor of a pagination holds the comparison of its document with an earlier copy.</summary>
+    /// <param name="editor">The editor.</param>
+    /// <returns>Whether the editor holds it.</returns>
+    internal static bool HoldsBlockMatch(object editor) => editor.GetType().GetField("_blockMatch", AnyMember)!.GetValue(editor) is not null;
 
     /// <summary>Gets the number of columns that the last pagination of a flow document paginator took from the pagination before.</summary>
     /// <param name="paginator">The paginator of a flow document.</param>

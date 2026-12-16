@@ -20,7 +20,7 @@ internal static class FlowCloneMatcher
     /// <returns>The number of blocks at the start of both documents that are the same, which is zero when the documents themselves differ.</returns>
     internal static int MatchBlocks(FlowDocument older, FlowDocument newer, Dictionary<DependencyObject, DependencyObject> pairs)
     {
-        if (!HaveSameLocalValues(older, newer))
+        if (!HaveSameDocumentValues(older, newer))
         {
             return 0;
         }
@@ -58,6 +58,7 @@ internal static class FlowCloneMatcher
             (Section first, Section second) => MatchBlocks(first.Blocks, second.Blocks, pairs),
             (List first, List second) => MatchListItems(first.ListItems, second.ListItems, pairs),
             (Table first, Table second) => MatchTable(first, second, pairs),
+            (BlockUIContainer first, BlockUIContainer second) => MatchContainer(first, second, pairs),
             _ => false,
         };
     }
@@ -263,6 +264,77 @@ internal static class FlowCloneMatcher
 
         return true;
     }
+
+    /// <summary>Compares two block containers: they are the same when both hold no element, or the stand-ins in both measure the same element.</summary>
+    /// <param name="older">The container of the older copy.</param>
+    /// <param name="newer">The container of the newer copy.</param>
+    /// <param name="pairs">Receives the pair of stand-ins.</param>
+    /// <returns>Whether the containers are the same.</returns>
+    private static bool MatchContainer(BlockUIContainer older, BlockUIContainer newer, Dictionary<DependencyObject, DependencyObject> pairs)
+    {
+        if (older.Child is null || newer.Child is null)
+        {
+            return older.Child is null && newer.Child is null;
+        }
+
+        if (older.Child is not FlowMeasureProxy first || newer.Child is not FlowMeasureProxy second || !ReferenceEquals(first.Target, second.Target))
+        {
+            return false;
+        }
+
+        pairs[first] = second;
+        return true;
+    }
+
+    /// <summary>Compares the local property values of two copies of a document, apart from the properties that decide the height of its pages, their margin and their columns.</summary>
+    /// <param name="older">The first document.</param>
+    /// <param name="newer">The second document.</param>
+    /// <returns>Whether both set the same other properties to values that are the same.</returns>
+    /// <remarks>
+    /// The layout of the blocks reads the width of the columns from its inputs, not from these properties, so blocks that were laid out for one page geometry
+    /// stand in for blocks of another geometry that gives the columns the same width. The widths of the page stay compared because tables read them.
+    /// </remarks>
+    private static bool HaveSameDocumentValues(FlowDocument older, FlowDocument newer)
+    {
+        var first = older.GetLocalValueEnumerator();
+        var second = newer.GetLocalValueEnumerator();
+        var counted = 0;
+        while (first.MoveNext())
+        {
+            var entry = first.Current;
+            if (IsPageGeometry(entry.Property))
+            {
+                continue;
+            }
+
+            counted++;
+            if (!TryFindValue(ref second, entry.Property, out var other) || !AreValuesEqual(entry.Value, other))
+            {
+                return false;
+            }
+        }
+
+        second.Reset();
+        while (second.MoveNext())
+        {
+            if (!IsPageGeometry(second.Current.Property))
+            {
+                counted--;
+            }
+        }
+
+        return counted == 0;
+    }
+
+    /// <summary>Checks whether a property of a document only decides the height of its pages, the margin of its pages or its columns.</summary>
+    /// <param name="property">The property.</param>
+    /// <returns>Whether the property is one of them.</returns>
+    private static bool IsPageGeometry(DependencyProperty property) =>
+        ReferenceEquals(property, FlowDocument.PageHeightProperty) || ReferenceEquals(property, FlowDocument.MinPageHeightProperty)
+        || ReferenceEquals(property, FlowDocument.MaxPageHeightProperty) || ReferenceEquals(property, FlowDocument.PagePaddingProperty)
+        || ReferenceEquals(property, FlowDocument.ColumnWidthProperty) || ReferenceEquals(property, FlowDocument.ColumnGapProperty)
+        || ReferenceEquals(property, FlowDocument.IsColumnWidthFlexibleProperty) || ReferenceEquals(property, FlowDocument.ColumnRuleWidthProperty)
+        || ReferenceEquals(property, FlowDocument.ColumnRuleBrushProperty);
 
     /// <summary>Compares the local property values of two elements.</summary>
     /// <param name="older">The first element.</param>

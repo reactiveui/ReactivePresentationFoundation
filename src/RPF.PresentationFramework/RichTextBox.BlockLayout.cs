@@ -337,8 +337,10 @@ public partial class RichTextBox
             var size = default(Size);
             if (container.Child is { } child)
             {
-                child.Measure(new(Math.Max(0, boxWidth - inset), double.PositiveInfinity));
+                box.ChildAvailableWidth = Math.Max(0, boxWidth - inset);
+                child.Measure(new(box.ChildAvailableWidth, double.PositiveInfinity));
                 size = child.DesiredSize;
+                box.ChildSize = size;
             }
 
             var outerWidth = double.IsFinite(boxWidth) ? boxWidth : size.Width + inset;
