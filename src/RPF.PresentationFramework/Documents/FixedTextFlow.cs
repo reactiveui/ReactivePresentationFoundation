@@ -27,7 +27,7 @@ internal static class FixedTextFlow
     /// <returns>The runs in reading order, each with what separates it from the run before it, and the flow elements that hold them.</returns>
     internal static FixedFlowPage Order(List<FixedTextRun> markupRuns, FixedPage page, StoryFragments? structure = null)
     {
-        var flow = structure is not null && FixedStructureFlow.TryBuild(markupRuns, page, structure) is { } explicitFlow ? explicitFlow : BuildFromLayout(markupRuns, page);
+        var flow = structure is not null ? FixedStructureFlow.Build(markupRuns, page, structure) : BuildFromLayout(markupRuns, page);
         FixedLogicalLinks.Apply(flow, page);
         return flow;
     }

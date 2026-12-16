@@ -132,7 +132,7 @@ public partial class DocumentViewer
         }
 
         _selectionUnit = shift ? FixedSelectionUnit.Character : GetUnit(clickCount);
-        _selectionOrigin = GetUnitRange(container, position);
+        _selectionOrigin = GetUnitRange(position);
         if (_selectionOrigin is { } origin)
         {
             _selectionAnchor = origin.Start;
@@ -153,7 +153,7 @@ public partial class DocumentViewer
             return;
         }
 
-        if (_selectionUnit == FixedSelectionUnit.Character || _selectionOrigin is not { } origin || GetUnitRange(container, position) is not { } unit)
+        if (_selectionUnit == FixedSelectionUnit.Character || _selectionOrigin is not { } origin || GetUnitRange(position) is not { } unit)
         {
             container.Select(anchor, position);
             return;

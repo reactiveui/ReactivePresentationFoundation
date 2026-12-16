@@ -3,7 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows.Documents;
 
-/// <content>Moves of positions by character, word, line and paragraph, and the ranges of a word, a line and a paragraph.</content>
+/// <content>Moves of places by character, line and document, and the ranges of a line and a page; word and paragraph units are over positions (see Places).</content>
 internal sealed partial class FixedTextContainer
 {
     /// <summary>The factor from a height to its half.</summary>
@@ -15,10 +15,10 @@ internal sealed partial class FixedTextContainer
     /// <returns>True when a word starts at the index.</returns>
     internal static bool IsWordStart(string text, int index) => !char.IsWhiteSpace(text[index]) && TextEditorWordBreaker.IsAtWordBoundary(text, index);
 
-    /// <summary>Gets the position that a move leads to.</summary>
-    /// <param name="from">The position to move from.</param>
-    /// <param name="movement">The move.</param>
-    /// <returns>The new position, or null when the document has no text.</returns>
+    /// <summary>Gets the place that a move by character, line or document leads to.</summary>
+    /// <param name="from">The place to move from.</param>
+    /// <param name="movement">The move, which is not a move by word or paragraph.</param>
+    /// <returns>The new place, or null when the document has no text.</returns>
     internal FixedTextPosition? Move(FixedTextPosition from, FixedTextMovement movement)
     {
         var flat = new FixedTextFlat(this);
@@ -35,7 +35,7 @@ internal sealed partial class FixedTextContainer
             FixedTextMovement.PreviousCharacter => flat.GetPosition(StepCaretUnit(flat, stop, -1)),
             FixedTextMovement.DocumentStart => flat.GetPosition(0),
             FixedTextMovement.DocumentEnd => flat.GetPosition(last),
-            _ => MoveByUnit(from, movement, flat, stop),
+            _ => MoveByUnit(from, movement, flat),
         };
     }
 
@@ -61,57 +61,6 @@ internal sealed partial class FixedTextContainer
         return stops is null || index >= stops.Count || stops[index];
     }
 
-    /// <summary>Gets the word around a position, with the white space that follows it, limited to its paragraph.</summary>
-    /// <param name="position">The position.</param>
-    /// <returns>The range, or null when the position is at the end of its paragraph or the document has no text.</returns>
-    internal FixedTextSpan? GetWordSpan(FixedTextPosition position)
-    {
-        var flat = new FixedTextFlat(this);
-        if (flat.Count == 0)
-        {
-            return null;
-        }
-
-        var stop = flat.GetStop(position);
-        var text = flat.Text;
-        var paragraphEnd = flat.GetParagraphEnd(stop);
-        var low = flat.GetTextIndex(flat.GetParagraphStart(stop));
-        var high = paragraphEnd == flat.Count - 1 ? text.Length : flat.GetTextIndex(paragraphEnd) - 1;
-        var start = Math.Clamp(flat.GetTextIndex(stop), low, high);
-        if (start == high && start > low)
-        {
-            start--;
-        }
-
-        while (start > low && !IsWordStart(text, start))
-        {
-            start--;
-        }
-
-        var end = start + 1;
-        while (end < high && !IsWordStart(text, end))
-        {
-            end++;
-        }
-
-        return start >= high ? null : new FixedTextSpan(flat.GetPosition(flat.GetStop(start)), flat.GetPosition(flat.GetStop(end)));
-    }
-
-    /// <summary>Gets the paragraph around a position.</summary>
-    /// <param name="position">The position.</param>
-    /// <returns>The range, or null when the document has no text.</returns>
-    internal FixedTextSpan? GetParagraphSpan(FixedTextPosition position)
-    {
-        var flat = new FixedTextFlat(this);
-        if (flat.Count == 0)
-        {
-            return null;
-        }
-
-        var stop = flat.GetStop(position);
-        return new FixedTextSpan(flat.GetPosition(flat.GetParagraphStart(stop)), flat.GetPosition(flat.GetParagraphEnd(stop)));
-    }
-
     /// <summary>Gets the line around a position.</summary>
     /// <param name="position">The position.</param>
     /// <returns>The range, or null when the position is on no run.</returns>
@@ -127,54 +76,6 @@ internal sealed partial class FixedTextContainer
         return runs.Count == 0 ? null : new FixedTextSpan(new(page, 0, 0), new(page, runs.Count - 1, runs[^1].Text.Length));
     }
 
-    /// <summary>Gets the index in the text of the next word start.</summary>
-    /// <param name="flat">The flat text.</param>
-    /// <param name="stop">The stop to start from.</param>
-    /// <returns>The index of the next word start, or the length of the text.</returns>
-    private static int NextWordIndex(FixedTextFlat flat, int stop)
-    {
-        var text = flat.Text;
-        var index = flat.GetTextIndex(stop) + 1;
-        while (index < text.Length && !IsWordStart(text, index))
-        {
-            index++;
-        }
-
-        return Math.Min(index, text.Length);
-    }
-
-    /// <summary>Gets the index in the text of the word start before a stop.</summary>
-    /// <param name="flat">The flat text.</param>
-    /// <param name="stop">The stop to start from.</param>
-    /// <returns>The index of the word start before the stop, or zero.</returns>
-    private static int PreviousWordIndex(FixedTextFlat flat, int stop)
-    {
-        var text = flat.Text;
-        var index = flat.GetTextIndex(stop) - 1;
-        while (index > 0 && !IsWordStart(text, index))
-        {
-            index--;
-        }
-
-        return Math.Max(index, 0);
-    }
-
-    /// <summary>Gets the stop of the next paragraph start.</summary>
-    /// <param name="flat">The flat text.</param>
-    /// <param name="stop">The stop to start from.</param>
-    /// <returns>The stop of the next paragraph start, or the last stop.</returns>
-    private static int NextParagraphStop(FixedTextFlat flat, int stop) => flat.GetParagraphEnd(stop);
-
-    /// <summary>Gets the stop of the paragraph start before a stop.</summary>
-    /// <param name="flat">The flat text.</param>
-    /// <param name="stop">The stop to start from.</param>
-    /// <returns>The start of the paragraph of the stop, or of the paragraph before it when the stop is at the start.</returns>
-    private static int PreviousParagraphStop(FixedTextFlat flat, int stop)
-    {
-        var start = flat.GetParagraphStart(stop);
-        return start < stop || start == 0 ? start : flat.GetParagraphStart(start - 1);
-    }
-
     /// <summary>Gets whether a position lies on a run, with an offset inside its text.</summary>
     /// <param name="runs">The runs of the page.</param>
     /// <param name="position">The position.</param>
@@ -182,22 +83,18 @@ internal sealed partial class FixedTextContainer
     private static bool IsOnRun(IReadOnlyList<FixedTextRun> runs, FixedTextPosition position) =>
         (uint)position.Run < (uint)runs.Count && (uint)position.Offset <= (uint)runs[position.Run].Text.Length;
 
-    /// <summary>Gets the position that a move by word, line or paragraph leads to.</summary>
+    /// <summary>Gets the position that a move by line leads to.</summary>
     /// <param name="from">The position to move from.</param>
     /// <param name="movement">The move.</param>
     /// <param name="flat">The flat text.</param>
-    /// <param name="stop">The stop of the position.</param>
     /// <returns>The new position.</returns>
-    private FixedTextPosition MoveByUnit(FixedTextPosition from, FixedTextMovement movement, FixedTextFlat flat, int stop) => movement switch
+    private FixedTextPosition MoveByUnit(FixedTextPosition from, FixedTextMovement movement, FixedTextFlat flat) => movement switch
     {
-        FixedTextMovement.NextWord => flat.GetPosition(flat.GetStop(NextWordIndex(flat, stop))),
-        FixedTextMovement.PreviousWord => flat.GetPosition(flat.GetStop(PreviousWordIndex(flat, stop))),
         FixedTextMovement.LineStart => GetLineStart(from),
         FixedTextMovement.LineEnd => GetLineEnd(from),
         FixedTextMovement.NextLine => MoveByLine(from, true, flat),
         FixedTextMovement.PreviousLine => MoveByLine(from, false, flat),
-        FixedTextMovement.NextParagraph => flat.GetPosition(NextParagraphStop(flat, stop)),
-        _ => flat.GetPosition(PreviousParagraphStop(flat, stop)),
+        _ => throw new ArgumentOutOfRangeException(nameof(movement), movement, "Words and paragraphs are moved over the positions of the text."),
     };
 
     /// <summary>Gets the stop one caret unit away from a stop: the next stop in the direction that is at the edge of a caret unit.</summary>

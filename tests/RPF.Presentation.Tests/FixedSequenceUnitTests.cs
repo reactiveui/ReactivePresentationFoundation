@@ -76,7 +76,7 @@ public sealed class FixedSequenceUnitTests
     private const int ThirdPageNumber = 3;
 
     /// <summary>The binding flags of the members that the tests reach.</summary>
-    private const BindingFlags Members = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
+    private const BindingFlags Members = BindingFlags.Instance | BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public;
 
     /// <summary>The namespace of the internal types.</summary>
     private const string DocumentsNamespace = "System.Windows.Documents.";
@@ -345,23 +345,29 @@ public sealed class FixedSequenceUnitTests
         var fixture = Host();
         var container = TextOf(fixture.Viewer);
 
-        foreach (var movement in new[] { "NextWord", "NextParagraph" })
-        {
-            var next = Move(container, Place(fixture, 1, SecondOffset), movement);
-            await Assert.That(ReferenceOf(next)).IsSameReferenceAs(fixture.Sequence.References[1]);
-            await Assert.That(TextAfter(next)).IsEqualTo(CdcText);
-        }
+        var nextParagraph = Move(container, Place(fixture, 1, SecondOffset), "NextParagraph");
+        await Assert.That(ReferenceOf(nextParagraph)).IsSameReferenceAs(fixture.Sequence.References[1]);
+        await Assert.That(TextAfter(nextParagraph)).IsEqualTo(CdcText);
+
+        // As in WPF, a move by word stops at the end of the paragraph before it enters the next one.
+        var endOfWord = Move(container, Place(fixture, 1, SecondOffset), "NextWord");
+        await Assert.That(ReferenceOf(endOfWord)).IsSameReferenceAs(fixture.Sequence.References[0]);
+        await Assert.That(TextBefore(endOfWord)).IsEqualTo(BabText);
+        var nextWord = Move(container, endOfWord, "NextWord");
+        await Assert.That(ReferenceOf(nextWord)).IsSameReferenceAs(fixture.Sequence.References[1]);
+        await Assert.That(TextAfter(nextWord)).IsEqualTo(CdcText);
 
         var down = Move(container, Place(fixture, 1, SecondOffset), "NextLine");
         await Assert.That(ReferenceOf(down)).IsSameReferenceAs(fixture.Sequence.References[1]);
         await Assert.That(TextAfter(down)).IsEqualTo("DC");
 
-        foreach (var movement in new[] { "PreviousWord", "PreviousParagraph" })
-        {
-            var previous = Move(container, Place(fixture, FirstPageOfSecondDocument, 0), movement);
-            await Assert.That(ReferenceOf(previous)).IsSameReferenceAs(fixture.Sequence.References[0]);
-            await Assert.That(TextAfter(previous)).IsEqualTo(BabText);
-        }
+        var previousParagraph = Move(container, Place(fixture, FirstPageOfSecondDocument, 0), "PreviousParagraph");
+        await Assert.That(ReferenceOf(previousParagraph)).IsSameReferenceAs(fixture.Sequence.References[0]);
+        await Assert.That(TextAfter(previousParagraph)).IsEqualTo(BabText);
+
+        var previousWord = Move(container, Place(fixture, FirstPageOfSecondDocument, 0), "PreviousWord");
+        await Assert.That(ReferenceOf(previousWord)).IsSameReferenceAs(fixture.Sequence.References[0]);
+        await Assert.That(TextBefore(previousWord)).IsEqualTo(BabText);
 
         var up = Move(container, Place(fixture, FirstPageOfSecondDocument, SecondOffset), "PreviousLine");
         await Assert.That(ReferenceOf(up)).IsSameReferenceAs(fixture.Sequence.References[0]);

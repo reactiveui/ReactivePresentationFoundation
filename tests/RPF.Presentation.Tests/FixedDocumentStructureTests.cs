@@ -170,17 +170,17 @@ public sealed class FixedDocumentStructureTests
         await Assert.That(CopyAll(viewer)).IsEqualTo("BBB\nAAA CCC");
     }
 
-    /// <summary>A structure that names no element of the page leaves the order to the layout.</summary>
+    /// <summary>A structure that names no element of the page does not leave the order to the layout: as in WPF, the elements follow in markup order as one paragraph.</summary>
     /// <returns>The assertions.</returns>
     [Test]
-    public async Task StructureThatNamesNothingOfThePageLeavesTheLayoutOrder()
+    public async Task StructureThatNamesNothingOfThePageReadsTheElementsInMarkupOrder()
     {
         var viewer = Host(
             Fragments("<ParagraphStructure><NamedElement NameReference='Missing'/></ParagraphStructure>"),
-            Text("A", "AAA", FirstLine),
-            Text("B", "BBB", FirstLine + LinePitch));
+            Text("B", "BBB", FirstLine + LinePitch),
+            Text("A", "AAA", FirstLine));
 
-        await Assert.That(CopyAll(viewer)).IsEqualTo("AAA BBB");
+        await Assert.That(CopyAll(viewer)).IsEqualTo("BBB AAA");
     }
 
     /// <summary>A named canvas stands for the elements it holds, and a marker of a list item is not read as text.</summary>

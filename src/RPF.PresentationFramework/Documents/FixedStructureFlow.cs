@@ -30,15 +30,12 @@ internal sealed class FixedStructureFlow(List<FixedTextRun> markupRuns, FixedPag
     /// <summary>The text runs of the paragraph that is being built.</summary>
     private readonly List<FixedSomTextRun> _parts = [];
 
-    /// <summary>Whether a named element of the structure found at least one run.</summary>
-    private bool _referenced;
-
     /// <summary>Orders the runs of a page by the structure of its story fragments.</summary>
     /// <param name="markupRuns">The runs in markup order.</param>
     /// <param name="page">The page.</param>
     /// <param name="structure">The story fragments of the page.</param>
-    /// <returns>The runs and flow elements; null when no named element of the structure refers to an element of the page, which leaves the layout to order the page.</returns>
-    internal static FixedFlowPage? TryBuild(List<FixedTextRun> markupRuns, FixedPage page, StoryFragments structure)
+    /// <returns>The runs and flow elements; the runs that no named element refers to follow in markup order as one paragraph, even when none is referred to, as in WPF.</returns>
+    internal static FixedFlowPage Build(List<FixedTextRun> markupRuns, FixedPage page, StoryFragments structure)
     {
         var builder = new FixedStructureFlow(markupRuns, page);
         builder.IndexNames();
@@ -48,11 +45,6 @@ internal sealed class FixedStructureFlow(List<FixedTextRun> markupRuns, FixedPag
             {
                 builder.AddElement(block, builder._flow.Root);
             }
-        }
-
-        if (!builder._referenced)
-        {
-            return null;
         }
 
         builder.AddUnreferenced();
@@ -155,7 +147,6 @@ internal sealed class FixedStructureFlow(List<FixedTextRun> markupRuns, FixedPag
         {
             if (element is NamedElement { NameReference: { } name } && _names.TryGetValue(name, out var named))
             {
-                _referenced = true;
                 AddIndices(named.Indices, parent, ref text);
             }
         }
@@ -173,7 +164,6 @@ internal sealed class FixedStructureFlow(List<FixedTextRun> markupRuns, FixedPag
             return;
         }
 
-        _referenced = true;
         FixedSomBlock? text = null;
         AddIndices(named.Indices, parent, ref text);
         FlushText(parent, ref text);

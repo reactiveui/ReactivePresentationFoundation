@@ -21,9 +21,6 @@ internal sealed class FixedTextFlat
     /// <summary>The index in the string of the character at each stop.</summary>
     private readonly List<int> _stopToText = [];
 
-    /// <summary>The stop that each character of the string stands at; a separator stands at the stop behind it.</summary>
-    private readonly List<int> _textToStop = [];
-
     /// <summary>The stop of the first character of each run, by page and run.</summary>
     private readonly Dictionary<(int Page, int Run), int> _runStarts = [];
 
@@ -72,11 +69,6 @@ internal sealed class FixedTextFlat
     /// <returns>The index; the length of the string for the last stop.</returns>
     internal int GetTextIndex(int stop) => _stopToText[stop];
 
-    /// <summary>Gets the stop that a character of the string stands at.</summary>
-    /// <param name="index">The index in the string, which may be its length.</param>
-    /// <returns>The stop.</returns>
-    internal int GetStop(int index) => _textToStop[index];
-
     /// <summary>Gets the stop of a position.</summary>
     /// <param name="position">The position.</param>
     /// <returns>The index of the stop; the nearest stop when the position lies outside of the text.</returns>
@@ -103,36 +95,6 @@ internal sealed class FixedTextFlat
     /// <returns>The frozen position of the container.</returns>
     internal ITextPointer GetPointer(int stop, LogicalDirection gravity) => _container.CreateFrozenPointer(_stops[stop], gravity);
 
-    /// <summary>Gets the stop where the paragraph of a stop starts.</summary>
-    /// <param name="stop">The index of the stop.</param>
-    /// <returns>The index of the stop of the first character of the paragraph.</returns>
-    internal int GetParagraphStart(int stop)
-    {
-        var start = 0;
-        for (var index = 0; index < _paragraphStops.Count && _paragraphStops[index] <= stop; index++)
-        {
-            start = _paragraphStops[index];
-        }
-
-        return start;
-    }
-
-    /// <summary>Gets the stop where the paragraph of a stop ends.</summary>
-    /// <param name="stop">The index of the stop.</param>
-    /// <returns>The index of the stop of the first character of the next paragraph, or of the end of the text.</returns>
-    internal int GetParagraphEnd(int stop)
-    {
-        for (var index = 0; index < _paragraphStops.Count; index++)
-        {
-            if (_paragraphStops[index] > stop)
-            {
-                return _paragraphStops[index];
-            }
-        }
-
-        return _stops.Count - 1;
-    }
-
     /// <summary>Adds the stop at the end of the text.</summary>
     /// <param name="container">The text of the document.</param>
     private void AddEnd(FixedTextContainer container)
@@ -144,7 +106,6 @@ internal sealed class FixedTextFlat
 
         _stops.Add(whole.End);
         _stopToText.Add(_text.Length);
-        _textToStop.Add(_stops.Count - 1);
     }
 
     /// <summary>Adds the characters of a run, and the separator before it.</summary>
@@ -156,7 +117,6 @@ internal sealed class FixedTextFlat
         if (_text.Length > 0 && run.Break != FixedTextBreak.None)
         {
             _ = _text.Append('\n');
-            _textToStop.Add(_stops.Count);
         }
 
         _runStarts[(page, index)] = _stops.Count;
@@ -169,7 +129,6 @@ internal sealed class FixedTextFlat
         {
             _stops.Add(new(page, index, offset));
             _stopToText.Add(_text.Length);
-            _textToStop.Add(_stops.Count - 1);
             _ = _text.Append(run.Text[offset]);
         }
     }

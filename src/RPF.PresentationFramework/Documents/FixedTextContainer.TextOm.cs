@@ -196,6 +196,7 @@ internal sealed partial class FixedTextContainer
     /// <returns>The position; null when the page or the run does not exist.</returns>
     internal FixedTextPointer? CreatePointer(FixedTextPosition position, LogicalDirection gravity)
     {
+        SyncVirtualPages();
         if (GetStructure(position.Page) is not { } structure || position.Run < 0 || position.Run >= structure.RunNodes.Length)
         {
             return null;

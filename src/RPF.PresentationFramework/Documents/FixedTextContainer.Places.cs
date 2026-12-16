@@ -10,6 +10,27 @@ namespace System.Windows.Documents;
 /// </content>
 internal sealed partial class FixedTextContainer
 {
+    /// <summary>Gets the word around a position, with the white space that follows it, limited to its paragraph.</summary>
+    /// <param name="position">The position.</param>
+    /// <returns>The range, or null when the position is at the end of its paragraph or the document has no text.</returns>
+    internal static FixedTextRange? GetWordRange(ITextPointer position)
+    {
+        ArgumentNullException.ThrowIfNull(position);
+        var normalized = position.CreatePointer();
+        _ = normalized.MoveToInsertionPosition(LogicalDirection.Backward);
+        var word = TextPointerBase.GetWordRange(normalized);
+        return word is { Start: { } start, End: { } end } && start.CompareTo(end) != 0 ? new FixedTextRange(start, end) : null;
+    }
+
+    /// <summary>Gets the paragraph around a position.</summary>
+    /// <param name="position">The position.</param>
+    /// <returns>The range, or null when the document has no text.</returns>
+    internal static FixedTextRange? GetParagraphRange(ITextPointer position)
+    {
+        var paragraph = TextPointerBase.GetParagraphRange(position);
+        return paragraph is { Start: { IsAtInsertionPosition: true } start, End: { } end } ? new FixedTextRange(start, end) : null;
+    }
+
     /// <summary>Gets the place that a position starts: the character after it, or when there is none the character before it, or the nearest text in either direction.</summary>
     /// <param name="pointer">The position, which belongs to this container.</param>
     /// <returns>The place; the first place of the document when the document has no text.</returns>
@@ -70,22 +91,21 @@ internal sealed partial class FixedTextContainer
         return CreateFrozenPointer(place, atRunEnd ? LogicalDirection.Backward : LogicalDirection.Forward);
     }
 
-    /// <summary>Gets the position that a move leads to.</summary>
+    /// <summary>
+    /// Gets the position that a move leads to. A move by word or by paragraph walks the positions of the text as WPF's text editor does (the word boundary and the
+    /// paragraph range of <see cref="TextPointerBase"/>), so it reads only the text it passes; the other moves work on the places of the text.
+    /// </summary>
     /// <param name="from">The position to move from.</param>
     /// <param name="movement">The move.</param>
     /// <returns>The new position, or null when the document has no text.</returns>
-    internal ITextPointer? Move(ITextPointer from, FixedTextMovement movement) =>
-        Move(GetPlace(from), movement) is { } place ? CreateFrozenPointer(place) : null;
-
-    /// <summary>Gets the word around a position, with the white space that follows it, limited to its paragraph.</summary>
-    /// <param name="position">The position.</param>
-    /// <returns>The range, or null when the position is at the end of its paragraph or the document has no text.</returns>
-    internal FixedTextRange? GetWordRange(ITextPointer position) => GetWordSpan(GetPlace(position)) is { } span ? CreateRange(span) : null;
-
-    /// <summary>Gets the paragraph around a position.</summary>
-    /// <param name="position">The position.</param>
-    /// <returns>The range, or null when the document has no text.</returns>
-    internal FixedTextRange? GetParagraphRange(ITextPointer position) => GetParagraphSpan(GetPlace(position)) is { } span ? CreateRange(span) : null;
+    internal ITextPointer? Move(ITextPointer from, FixedTextMovement movement) => movement switch
+    {
+        FixedTextMovement.NextWord => MoveByWord(from, LogicalDirection.Forward),
+        FixedTextMovement.PreviousWord => MoveByWord(from, LogicalDirection.Backward),
+        FixedTextMovement.NextParagraph => MoveToNextParagraph(from),
+        FixedTextMovement.PreviousParagraph => MoveToPreviousParagraph(from),
+        _ => Move(GetPlace(from), movement) is { } place ? CreateFrozenPointer(place) : null,
+    };
 
     /// <summary>Gets the range of a page.</summary>
     /// <param name="page">The page index.</param>
@@ -129,6 +149,54 @@ internal sealed partial class FixedTextContainer
     /// <param name="atEnd">Whether the position ends a range, so the character before it decides.</param>
     /// <returns>The page index.</returns>
     internal int GetPageOf(ITextPointer pointer, bool atEnd) => (atEnd ? GetEndPlace(pointer) : GetStartPlace(pointer)).Page;
+
+    /// <summary>Moves a position to the next word boundary, as the selection commands of WPF's text editor do.</summary>
+    /// <param name="from">The position to move from.</param>
+    /// <param name="direction">The direction to move in.</param>
+    /// <returns>The frozen position; the position itself when there is no boundary further on.</returns>
+    private static ITextPointer MoveByWord(ITextPointer from, LogicalDirection direction)
+    {
+        var pointer = from.CreatePointer();
+        _ = TextPointerBase.MoveToNextWordBoundary(pointer, direction);
+        return pointer.GetFrozenPointer(direction == LogicalDirection.Forward ? LogicalDirection.Backward : LogicalDirection.Forward);
+    }
+
+    /// <summary>Moves a position to the start of the next paragraph, or to the end of the paragraph when it is the last one.</summary>
+    /// <param name="from">The position to move from.</param>
+    /// <returns>The frozen position.</returns>
+    private static ITextPointer MoveToNextParagraph(ITextPointer from)
+    {
+        if (TextPointerBase.GetParagraphRange(from) is not { Start: not null, End: { } end })
+        {
+            return from.GetFrozenPointer(from.LogicalDirection);
+        }
+
+        var pointer = end.CreatePointer();
+        return pointer.MoveToNextInsertionPosition(LogicalDirection.Forward)
+            ? (TextPointerBase.GetParagraphRange(pointer).Start ?? pointer).GetFrozenPointer(LogicalDirection.Backward)
+            : end.GetFrozenPointer(LogicalDirection.Backward);
+    }
+
+    /// <summary>Moves a position to the start of its paragraph, or to the start of the paragraph before it when it is at the start already.</summary>
+    /// <param name="from">The position to move from.</param>
+    /// <returns>The frozen position; the position itself when there is no paragraph before it.</returns>
+    private static ITextPointer MoveToPreviousParagraph(ITextPointer from)
+    {
+        if (TextPointerBase.GetParagraphRange(from) is not { Start: { } start, End: not null })
+        {
+            return from.GetFrozenPointer(from.LogicalDirection);
+        }
+
+        if (from.CompareTo(start) > 0)
+        {
+            return start.GetFrozenPointer(LogicalDirection.Backward);
+        }
+
+        var pointer = start.CreatePointer();
+        return pointer.MoveToNextInsertionPosition(LogicalDirection.Backward) && TextPointerBase.GetParagraphRange(pointer).Start is { } previous
+            ? previous.GetFrozenPointer(LogicalDirection.Backward)
+            : from.GetFrozenPointer(from.LogicalDirection);
+    }
 
     /// <summary>Finds the place of a position of a document.</summary>
     /// <param name="pointer">The position.</param>

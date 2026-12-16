@@ -151,7 +151,7 @@ internal sealed class FixedTextBoundaries(List<int> stops)
                 };
                 if (starts)
                 {
-                    stops.Add(flat.GetStop(new FixedTextPosition(page, index, 0)));
+                    stops.Add(flat.GetStop(new(page, index, 0)));
                 }
             }
         }

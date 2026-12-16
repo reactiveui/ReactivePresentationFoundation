@@ -115,13 +115,12 @@ public partial class DocumentViewer
     }
 
     /// <summary>Gets the word or the paragraph around a position, as far as a click or a drag selects by it.</summary>
-    /// <param name="container">The text of the document.</param>
     /// <param name="position">The position.</param>
     /// <returns>The range, or null when the selection is by characters.</returns>
-    private FixedTextRange? GetUnitRange(FixedTextContainer container, ITextPointer position) => _selectionUnit switch
+    private FixedTextRange? GetUnitRange(ITextPointer position) => _selectionUnit switch
     {
-        FixedSelectionUnit.Word => container.GetWordRange(position),
-        FixedSelectionUnit.Paragraph => container.GetParagraphRange(position),
+        FixedSelectionUnit.Word => FixedTextContainer.GetWordRange(position),
+        FixedSelectionUnit.Paragraph => FixedTextContainer.GetParagraphRange(position),
         _ => null,
     };
 

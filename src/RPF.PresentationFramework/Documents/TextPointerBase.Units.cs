@@ -107,6 +107,24 @@ internal static partial class TextPointerBase
         return new(wordStart, wordEnd, false);
     }
 
+    /// <summary>
+    /// Gets the range of the paragraph that holds a position: the content around it up to the edges of the nearest blocks, so the lines of a paragraph, the runs of a
+    /// line and the inline elements of a paragraph are one range. The range is made of the insertion positions at its ends.
+    /// </summary>
+    /// <param name="position">The position.</param>
+    /// <returns>The range, with frozen ends; an empty range when the content has no insertion position.</returns>
+    internal static TextSegment GetParagraphRange(ITextPointer position)
+    {
+        ArgumentNullException.ThrowIfNull(position);
+        var start = position.CreatePointer();
+        var end = position.CreatePointer();
+        SkipParagraphContent(start, LogicalDirection.Backward);
+        SkipParagraphContent(end, LogicalDirection.Forward);
+        var first = start.GetInsertionPosition(LogicalDirection.Forward);
+        var last = end.GetInsertionPosition(LogicalDirection.Backward);
+        return new(first, first.CompareTo(last) > 0 ? first : last, false);
+    }
+
     /// <summary>Moves a position to the next word boundary in a direction.</summary>
     /// <param name="navigator">The position, which must not be frozen.</param>
     /// <param name="movingDirection">The direction to move in.</param>
@@ -216,6 +234,44 @@ internal static partial class TextPointerBase
         }
 
         return rect;
+    }
+
+    /// <summary>Moves a position over all characters, embedded objects and inline element edges in a direction, up to the edge of the block that holds it.</summary>
+    /// <param name="navigator">The position to move, which must not be frozen.</param>
+    /// <param name="direction">The direction to move in.</param>
+    private static void SkipParagraphContent(ITextPointer navigator, LogicalDirection direction)
+    {
+        var nextContext = navigator.GetPointerContext(direction);
+        while (nextContext != TextPointerContext.None && !IsAtBlockEdge(navigator, direction, nextContext))
+        {
+            if (!navigator.MoveToNextContextPosition(direction))
+            {
+                return;
+            }
+
+            nextContext = navigator.GetPointerContext(direction);
+        }
+    }
+
+    /// <summary>Tells whether the symbol next to a position in a direction enters or leaves a block, which ends the content of a paragraph.</summary>
+    /// <param name="navigator">The position.</param>
+    /// <param name="direction">The direction that is looked at.</param>
+    /// <param name="context">What is next to the position in that direction.</param>
+    /// <returns>True when the symbol is the edge of an element that is not an inline element.</returns>
+    private static bool IsAtBlockEdge(ITextPointer navigator, LogicalDirection direction, TextPointerContext context)
+    {
+        var forward = direction == LogicalDirection.Forward;
+        if ((context == TextPointerContext.ElementStart && forward) || (context == TextPointerContext.ElementEnd && !forward))
+        {
+            return !typeof(Inline).IsAssignableFrom(navigator.GetElementType(direction));
+        }
+
+        if ((context == TextPointerContext.ElementEnd && forward) || (context == TextPointerContext.ElementStart && !forward))
+        {
+            return !typeof(Inline).IsAssignableFrom(navigator.ParentType);
+        }
+
+        return false;
     }
 
     /// <summary>Limits one end of a word to the block that holds the position: the end stops at the first edge of a block or embedded object.</summary>
