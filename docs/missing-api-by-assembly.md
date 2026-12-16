@@ -1369,13 +1369,13 @@ GTK custom-place display order remains open: the public shortcut list preserves 
 - `System.Windows.Controls.Primitives.Popup`: Windows/macOS monitor and cursor lookups and Windows capture path compiled, not run
 - `System.Windows.Shell.WindowChrome`: DWM/WM_NC* paths never run on Windows; "no effect" on macOS/Wayland is platform-imposed
 - `System.Windows.Input.Stylus`: WM_TABLET_QUERYSYSTEMGESTURESTATUS answer compiled, not run on Windows
-- `System.IO.Packaging.EncryptedPackageEnvelope`: Windows msdrm.dll run and file-share semantics on Windows, macOS compile pending
-- `System.IO.Packaging.RightsManagementInformation`: Windows msdrm run, WPF-written files, macOS compile pending
-- `System.Security.RightsManagement.CryptoProvider`: Windows msdrm run
-- `System.Security.RightsManagement.PublishLicense`: Windows msdrm run
-- `System.Security.RightsManagement.SecureEnvironment`: Windows msdrm run
-- `System.Security.RightsManagement.UnsignedPublishLicense`: Windows msdrm run
-- `System.Security.RightsManagement.UseLicense`: Windows msdrm run
+- `System.IO.Packaging.EncryptedPackageEnvelope`: needs an AD RMS server for the signed publish license and use license (the client side of msdrm.dll runs, see `RightsNativeTests`); file-share semantics on Windows, macOS compile pending
+- `System.IO.Packaging.RightsManagementInformation`: needs an AD RMS server to produce licenses; WPF-written files, macOS compile pending
+- `System.Security.RightsManagement.CryptoProvider`: needs a bound use license from an AD RMS server
+- `System.Security.RightsManagement.PublishLicense`: parsing of invalid input verified on Windows; `AcquireUseLicense` and a valid license need an AD RMS server
+- `System.Security.RightsManagement.SecureEnvironment`: the queries without activation and the failure of `Create` verified on Windows; activation needs an AD RMS server
+- `System.Security.RightsManagement.UnsignedPublishLicense`: the template round trip verified on Windows; `Sign` needs an activated user and an AD RMS server
+- `System.Security.RightsManagement.UseLicense`: parsing of invalid input verified on Windows; `Bind` needs a use license from an AD RMS server
 
 ### Awaiting Windows/macOS verification only (67 entries)
 
@@ -3196,7 +3196,7 @@ Generic weak-event registration preserves public event metadata for name-based l
 
 ### System.Security.RightsManagement
 
-The types of this namespace follow WPF through the internal `IRightsManagementClient`; the Windows client (`MsDrmClient`) calls `msdrm.dll`. Off Windows, or without `msdrm.dll`, the members that need the service throw `PlatformNotSupportedException` naming Windows. See [rights management](rights-management.md).
+The types of this namespace follow WPF through the internal `IRightsManagementClient`; the Windows client (`MsDrmClient`) calls `msdrm.dll`. On Windows 11 the parts that need no server equal genuine WPF 11 (`RightsNativeTests`: users, grants, name pairs, the template of an unsigned license, the queries of `SecureEnvironment` on a machine with no activated user, `NeedsGroupIdentityActivation` from `Create`, and the failures of parsing); signing, binding, encryption and the envelope need an activated machine and an AD RMS server, which this host does not have. `msdrm.dll` ends a process whose executable is an unsigned application host (exit code 127 at the first `DRMIsActivated`), in genuine WPF as well, so an application that uses it must start through `dotnet` or sign its host; the test runs the scenario in a child `dotnet` process. Off Windows, or without `msdrm.dll`, the members that need the service throw `PlatformNotSupportedException` naming Windows. See [rights management](rights-management.md).
 
 - `System.Security.RightsManagement.CryptoProvider` (class) - 0 members (awaiting verification: Windows msdrm run; `Encrypt`, `Decrypt`, `BlockSize`, `CanMergeBlocks` and `BoundGrants`)
 - `System.Security.RightsManagement.PublishLicense` (class) - 0 members (awaiting verification: Windows msdrm run; parsing, `AcquireUseLicense`, `AcquireUseLicenseNoUI` and `DecryptUnsignedPublishLicense`)
