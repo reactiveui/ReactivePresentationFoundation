@@ -127,6 +127,7 @@ internal static class OleDataConverter
         OleConstants.FormatDrop => ClipboardFileList.ToDropFiles(SplitPaths(data)),
         OleConstants.FormatDib => BitmapToDib(data),
         OleConstants.FormatDibV5 => BitmapToDibV5(data),
+        _ when services.FormatName(format) == OleFormatMap.StringFormat => WithTerminator(Encoding.Unicode.GetBytes(Encoding.UTF8.GetString(data)), sizeof(char)),
         _ => record == OleFormatMap.Bitmap ? BitmapPayload(format, data, services) : RegisteredPayload(record, data),
     };
 

@@ -18,6 +18,9 @@ internal static class OleFormatMap
     /// <summary>The framework name of OEM text, <c>DataFormats.OemText</c>.</summary>
     internal const string OemText = "OEMText";
 
+    /// <summary>The registered name of the string format that WPF writes next to the text formats, <c>DataFormats.StringFormat</c>.</summary>
+    internal const string StringFormat = "System.String";
+
     /// <summary>The framework name of a file drop list, <c>DataFormats.FileDrop</c>.</summary>
     internal const string FileDrop = "FileDrop";
 
@@ -148,8 +151,9 @@ internal static class OleFormatMap
     /// <summary>Lists the clipboard formats that the dragged data is offered in. Text is offered in all three text formats, rendered from the best text record.</summary>
     /// <param name="records">The dragged data, as framework format names and bytes.</param>
     /// <param name="services">The operating system services.</param>
+    /// <param name="clipboard">Whether the formats go to the clipboard, which lists the text as WPF does: ANSI text, the string format and Unicode text, and leaves OEM text to Windows.</param>
     /// <returns>The offered formats, in the order of the records.</returns>
-    internal static List<OfferedFormat> Offer(List<(string Name, byte[] Data)> records, IOleServices services)
+    internal static List<OfferedFormat> Offer(List<(string Name, byte[] Data)> records, IOleServices services, bool clipboard = false)
     {
         List<OfferedFormat> offered = [];
         var textRecord = BestText(records);
@@ -157,7 +161,7 @@ internal static class OleFormatMap
         {
             if (IsText(name))
             {
-                AddText(offered, textRecord);
+                AddText(offered, textRecord, services, clipboard);
             }
             else if (name == Bitmap)
             {
@@ -202,10 +206,20 @@ internal static class OleFormatMap
     /// <summary>Adds the three text formats once.</summary>
     /// <param name="offered">The offered formats.</param>
     /// <param name="textRecord">The record that renders them.</param>
-    private static void AddText(List<OfferedFormat> offered, string? textRecord)
+    /// <param name="services">The operating system services.</param>
+    /// <param name="clipboard">Whether the formats go to the clipboard.</param>
+    private static void AddText(List<OfferedFormat> offered, string? textRecord, IOleServices services, bool clipboard)
     {
         if (textRecord is null || Contains(offered, OleConstants.FormatUnicodeText, -1))
         {
+            return;
+        }
+
+        if (clipboard)
+        {
+            offered.Add(new(OleConstants.FormatText, textRecord));
+            AddRegistered(offered, StringFormat, textRecord, services);
+            offered.Add(new(OleConstants.FormatUnicodeText, textRecord));
             return;
         }
 

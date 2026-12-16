@@ -43,12 +43,13 @@ internal sealed unsafe partial class ManagedDataObject : IComTarget
     /// <param name="records">The dragged data.</param>
     /// <param name="services">The operating system services.</param>
     /// <param name="renderers">The functions that read the bytes of records, by record name, when a target asks for them; null when every record holds its bytes.</param>
-    internal ManagedDataObject(List<(string Name, byte[] Data)> records, IOleServices services, Dictionary<string, Func<byte[]>>? renderers = null)
+    /// <param name="clipboard">Whether the data goes to the clipboard, which lists the text formats as WPF does.</param>
+    internal ManagedDataObject(List<(string Name, byte[] Data)> records, IOleServices services, Dictionary<string, Func<byte[]>>? renderers = null, bool clipboard = false)
     {
         _records = records;
         _renderers = renderers;
         _services = services;
-        _offered = OleFormatMap.Offer(records, services);
+        _offered = OleFormatMap.Offer(records, services, clipboard);
     }
 
     /// <summary>Gets the object that native code calls through; the first caller owns its first reference.</summary>

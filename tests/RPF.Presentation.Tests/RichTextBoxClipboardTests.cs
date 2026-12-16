@@ -57,10 +57,10 @@ public sealed class RichTextBoxClipboardTests
         Press(box, System.Windows.Input.Key.Y);
         var redone = Text(box);
         await Assert.That(copied).IsEqualTo($"{ClipboardText}\r\n");
-        await Assert.That(cut).IsEqualTo("\r\n");
-        await Assert.That(pasted).IsEqualTo($"{ClipboardText}\r\n\r\n");
-        await Assert.That(undone).IsEqualTo("\r\n");
-        await Assert.That(redone).IsEqualTo($"{ClipboardText}\r\n\r\n");
+        await Assert.That(cut).IsEqualTo(string.Empty);
+        await Assert.That(pasted).IsEqualTo($"{ClipboardText}\r\n");
+        await Assert.That(undone).IsEqualTo(string.Empty);
+        await Assert.That(redone).IsEqualTo($"{ClipboardText}\r\n");
     }
 
     /// <summary>Verifies pasted text honors tab and return acceptance.</summary>

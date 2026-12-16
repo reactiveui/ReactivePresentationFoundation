@@ -31,6 +31,24 @@ public partial class TextRange
 
         var start = Start.Utf16Offset;
         var end = End.Utf16Offset;
+        if (text.Length == 0 && end > start && start == 0 && end >= document.PlainText.Length)
+        {
+            // WPF leaves no block when the whole content is removed, for cut, delete, backspace and a set of the empty text alike.
+            document.BeginChange();
+            try
+            {
+                document.Blocks.Clear();
+            }
+            finally
+            {
+                document.EndChange();
+            }
+
+            _start = TextPointer.FromTextOffset(document, 0);
+            _end = _start;
+            return true;
+        }
+
         document.BeginBlockEdit(Start, End);
         try
         {

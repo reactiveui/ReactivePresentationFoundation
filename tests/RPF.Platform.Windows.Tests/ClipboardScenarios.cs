@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Globalization;
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using System.Text;
@@ -61,6 +62,7 @@ internal static partial class ClipboardScenarios
         Clear();
         ApplicationCommands.Copy.Execute(null, box);
         lines.Add($"copy formats: {Has()}");
+        lines.Add($"copy all: {WithoutExtensions(Formats())}");
         lines.Add($"copy text: {Text()}");
         Clear();
         box.Selection.Select(box.Document.ContentStart, box.Document.ContentStart);
@@ -69,12 +71,88 @@ internal static partial class ClipboardScenarios
         box.SelectAll();
         Clear();
         ApplicationCommands.Cut.Execute(null, box);
+        var immediate = $"blocks={box.Document.Blocks.Count} text={TextOf(box)}";
         lines.Add($"cut formats: {Has()}");
+        lines.Add($"cut all: {WithoutExtensions(Formats())}");
         lines.Add($"cut text: {Text()}");
+        lines.Add($"after cut: blocks={box.Document.Blocks.Count} text={TextOf(box)}");
+        lines.Add($"right after cut: {immediate}");
+        lines.Add($"after delete: {Emptied(static box => EditingCommands.Delete.Execute(null, box))}");
+        lines.Add($"after backspace: {Emptied(static box => EditingCommands.Backspace.Execute(null, box))}");
+        lines.Add($"after text set: {Emptied(static box => box.Selection.Text = string.Empty)}");
+        lines.Add($"after load: {Emptied(static box => box.Selection.Load(new MemoryStream(), DataFormats.Text))}");
+        lines.Add($"single delete: {Emptied(static box => EditingCommands.Delete.Execute(null, box), true)}");
+        lines.Add($"single set: {Emptied(static box => box.Selection.Text = string.Empty, true)}");
+        lines.Add($"single cut: {Emptied(static box => ApplicationCommands.Cut.Execute(null, box), true)}");
+        lines.Add($"two cut: {Emptied(static box => ApplicationCommands.Cut.Execute(null, box))}");
+        lines.Add($"copy then cut: {Emptied(CopyThenCut, true)}");
+        lines.Add($"clear then cut: {Emptied(ClearThenCut, true)}");
+        lines.Add($"full sequence: {Emptied(FullSequence, true)}");
+        lines.Add($"collapse then cut: {Emptied(CollapseThenCut, true)}");
         RichTextBox fresh = new();
         lines.Add($"fresh: blocks={fresh.Document.Blocks.Count} text={TextOf(fresh)}");
         window.Close();
         return lines;
+    }
+
+    /// <summary>Copies the selected content and then cuts it.</summary>
+    /// <param name="box">The rich text box.</param>
+    private static void CopyThenCut(RichTextBox box)
+    {
+        ApplicationCommands.Copy.Execute(null, box);
+        ApplicationCommands.Cut.Execute(null, box);
+    }
+
+    /// <summary>Collapses the selection, selects all and cuts.</summary>
+    /// <param name="box">The rich text box.</param>
+    private static void CollapseThenCut(RichTextBox box)
+    {
+        box.Selection.Select(box.Document.ContentStart, box.Document.ContentStart);
+        box.SelectAll();
+        ApplicationCommands.Cut.Execute(null, box);
+    }
+
+    /// <summary>Repeats the steps of the main scenario before the cut.</summary>
+    /// <param name="box">The rich text box.</param>
+    private static void FullSequence(RichTextBox box)
+    {
+        Clear();
+        ApplicationCommands.Copy.Execute(null, box);
+        Clear();
+        box.Selection.Select(box.Document.ContentStart, box.Document.ContentStart);
+        ApplicationCommands.Copy.Execute(null, box);
+        box.SelectAll();
+        Clear();
+        ApplicationCommands.Cut.Execute(null, box);
+    }
+
+    /// <summary>Clears the clipboard and cuts.</summary>
+    /// <param name="box">The rich text box.</param>
+    private static void ClearThenCut(RichTextBox box)
+    {
+        Clear();
+        ApplicationCommands.Cut.Execute(null, box);
+    }
+
+    /// <summary>Selects all of a rich text box with formatted text and two paragraphs, applies an action and describes the document.</summary>
+    /// <param name="action">The action that removes the selected content.</param>
+    /// <param name="single">Whether the document has the first paragraph only.</param>
+    /// <returns>The number of blocks and the text.</returns>
+    private static string Emptied(Action<RichTextBox> action, bool single = false)
+    {
+        RichTextBox box = new() { Width = BoxExtent, Height = BoxExtent };
+        Paragraph first = new();
+        first.Inlines.Add(new Run("Hello "));
+        first.Inlines.Add(new Bold(new Run("world")));
+        box.Document = single ? new() { Blocks = { first } } : new() { Blocks = { first, new Paragraph(new Run("Two")) } };
+        var window = new Window { Left = Position, Top = Position, Width = Extent, Height = Extent, ShowInTaskbar = false, Content = box };
+        window.Show();
+        _ = box.Focus();
+        box.SelectAll();
+        action(box);
+        var result = $"blocks={box.Document.Blocks.Count} text={TextOf(box)}";
+        window.Close();
+        return result;
     }
 
     /// <summary>Empties the clipboard.</summary>
@@ -122,6 +200,11 @@ internal static partial class ClipboardScenarios
 
         return found.ToString();
     }
+
+    /// <summary>Removes the formats that RPF adds to those of WPF: the HTML format of rich text, which other programs paste as markup.</summary>
+    /// <param name="formats">The names separated by commas.</param>
+    /// <returns>The names that WPF writes too.</returns>
+    private static string WithoutExtensions(string formats) => formats.Replace(",HTML Format", string.Empty, StringComparison.Ordinal);
 
     /// <summary>Lists the formats on the clipboard in order.</summary>
     /// <returns>The names separated by commas.</returns>

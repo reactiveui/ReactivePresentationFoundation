@@ -57,7 +57,7 @@ internal sealed class OleClipboard : IDisposable
     internal int Set(List<(string Name, byte[] Data)> records, bool persist)
     {
         ArgumentNullException.ThrowIfNull(records);
-        ManagedDataObject data = new(records, _services);
+        ManagedDataObject data = new(records, _services, null, true);
         var result = Invoke(Operation.Set, data.Callable.Pointer, out _);
         if (OleConstants.Failed(result))
         {
@@ -136,7 +136,7 @@ internal sealed class OleClipboard : IDisposable
         for (var index = 0; index < formats.Count; index++)
         {
             var name = formats[index];
-            if (hasUnicode && (name == OleFormatMap.Text || name == OleFormatMap.OemText))
+            if (hasUnicode && (name == OleFormatMap.Text || name == OleFormatMap.OemText || name == OleFormatMap.StringFormat))
             {
                 continue;
             }

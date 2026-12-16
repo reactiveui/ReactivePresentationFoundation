@@ -108,10 +108,26 @@ public sealed class WindowNativeTests
     private static readonly string[] ExpectedClipboard =
     [
         "copy formats: CF13,Rich Text Format,Xaml",
+        "copy all: DataObject,CF1,System.String,CF13,Rich Text Format,Xaml,Ole Private Data,CF16,CF7",
         "copy text: Hello world<cr><lf>",
         "empty copy formats: ",
         "cut formats: CF13,Rich Text Format,Xaml",
+        "cut all: DataObject,CF1,System.String,CF13,Rich Text Format,Xaml,Ole Private Data,CF16,CF7",
         "cut text: Hello world<cr><lf>",
+        "after cut: blocks=0 text=",
+        "right after cut: blocks=0 text=",
+        "after delete: blocks=0 text=",
+        "after backspace: blocks=0 text=",
+        "after text set: blocks=0 text=",
+        "after load: blocks=0 text=",
+        "single delete: blocks=0 text=",
+        "single set: blocks=0 text=",
+        "single cut: blocks=0 text=",
+        "two cut: blocks=0 text=",
+        "copy then cut: blocks=0 text=",
+        "clear then cut: blocks=0 text=",
+        "full sequence: blocks=0 text=",
+        "collapse then cut: blocks=0 text=",
         "fresh: blocks=1 text=<cr><lf>",
     ];
 
