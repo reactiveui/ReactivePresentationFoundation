@@ -19,7 +19,17 @@ internal sealed partial class WindowsNativeWindowBackend : INativeWindowPlacemen
     {
         size = default;
         hotSpot = default;
-        return _windows.TryGetValue(handle, out var window) && window.IsOpen && window.TryGetCursorSize(out size, out hotSpot);
+
+        // Genuine WPF 11 on Windows 11 places a popup at the mouse 17 pixels below the pointer for every cursor (arrow and busy cursors compared),
+        // which is the sixteen units that popups assume without a report, so the measured image is not reported here.
+        return false;
+    }
+
+    /// <inheritdoc />
+    public bool TryGetPointerPosition(ulong handle, out Point position)
+    {
+        position = default;
+        return _windows.TryGetValue(handle, out var window) && window.IsOpen && window.TryGetPointerPosition(out position);
     }
 
     /// <inheritdoc />

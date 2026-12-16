@@ -19,4 +19,14 @@ internal interface INativePopupGeometryBackend
     /// <param name="hotSpot">The position of the hot spot relative to the top left corner of that part.</param>
     /// <returns>Whether the platform reports the cursor.</returns>
     bool TryGetCursorSize(ulong handle, out Size size, out Point hotSpot);
+
+    /// <summary>Reads the position of the mouse pointer.</summary>
+    /// <param name="handle">The native window identity, whose scale converts pixels to logical units.</param>
+    /// <param name="position">The position in logical screen units.</param>
+    /// <returns>Whether the platform reports the pointer.</returns>
+    bool TryGetPointerPosition(ulong handle, out Point position)
+    {
+        position = default;
+        return false;
+    }
 }

@@ -22,10 +22,10 @@
     <PackageVersion Include="PublicApiSharp.Analyzers" Version="2.2.0" />
     <PackageVersion Include="ReactiveUI.Primitives" Version="11.1.0" />
     <PackageVersion Include="AngleSharp" Version="1.11.1" />
-    <PackageVersion Include="TUnit" Version="1.90.6" Condition="'$(RPFRelativeSourceOracle)' != 'True'" />
-    <PackageVersion Include="TUnit" Version="1.90.6" Condition="'$(RPFRelativeSourceOracle)' == 'True'" />
-    <PackageVersion Include="SafeSign.Signing" Version="1.2.0" />
-    <PackageVersion Include="SafeSign.Providers" Version="1.2.0" />
+    <PackageVersion Include="TUnit" Version="1.92.1" Condition="'$(RPFRelativeSourceOracle)' != 'True'" />
+    <PackageVersion Include="TUnit" Version="1.92.1" Condition="'$(RPFRelativeSourceOracle)' == 'True'" />
+    <PackageVersion Include="SafeSign.Signing" Version="1.5.0" />
+    <PackageVersion Include="SafeSign.Providers" Version="1.5.0" />
     <PackageVersion Include="Tmds.DBus.Protocol" Version="0.95.2" />
     <PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
     <!-- These two projects consume the reviewed 10.0.13 implementation as a

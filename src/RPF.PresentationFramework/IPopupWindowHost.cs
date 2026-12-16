@@ -38,6 +38,15 @@ public interface IPopupWindowHost : IWindowHost
         return false;
     }
 
+    /// <summary>Reads the position of the mouse pointer from the system, which popups placed at the mouse use when no pointer movement has been reported.</summary>
+    /// <param name="position">The position in the coordinates of <see cref="ClientOrigin"/>.</param>
+    /// <returns>True when the platform reports the pointer. This member is an additive RPF extension; WPF reads the system cursor position.</returns>
+    bool TryGetPointerPosition(out Point position)
+    {
+        position = default;
+        return false;
+    }
+
     /// <summary>Positions and sizes a borderless transient surface without activating it unless requested.</summary>
     /// <param name="bounds">The client rectangle in the host's <see cref="CoordinateSpace"/>.</param>
     /// <param name="activate">Whether the surface should receive native activation.</param>
