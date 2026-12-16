@@ -22,18 +22,18 @@ public class HwndTarget : CompositionTarget
     /// <param name="hwnd">The window that is rendered into.</param>
     public HwndTarget(IntPtr hwnd)
     {
-        ArgumentOutOfRangeException.ThrowIfEqual(hwnd, IntPtr.Zero);
+        if (hwnd == IntPtr.Zero)
+        {
+            throw new ArgumentException("The window handle is not valid.", nameof(hwnd));
+        }
+
         Handle = hwnd;
     }
 
     /// <summary>Gets or sets the render mode preference.</summary>
     public RenderMode RenderMode
     {
-        get
-        {
-            VerifyNotDisposed();
-            return field;
-        }
+        get;
 
         set
         {
@@ -100,7 +100,7 @@ public class HwndTarget : CompositionTarget
             field = value;
             _window?.SetBackgroundColor(value);
         }
-    } = Colors.Transparent;
+    } = Colors.Black;
 
     /// <summary>Gets whether the window uses per-pixel opacity.</summary>
     public bool UsesPerPixelOpacity

@@ -9,6 +9,7 @@ internal interface ID3DBackBufferFactory
     /// <summary>Opens a surface and keeps a reference to it.</summary>
     /// <param name="surface">The address of the IDirect3DSurface9 interface.</param>
     /// <returns>The opened surface.</returns>
-    /// <exception cref="ArgumentException">The pointer is not a surface of a supported format.</exception>
+    /// <exception cref="ArgumentException">The pointer is not a surface.</exception>
+    /// <exception cref="NotSupportedException">The format of the surface is not supported.</exception>
     ID3DBackBuffer Open(IntPtr surface);
 }
