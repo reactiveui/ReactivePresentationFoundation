@@ -20,8 +20,11 @@ internal sealed unsafe class SystemInteropNative : IInteropNative
     /// <summary>The message of the exception that GDI objects raise outside Windows.</summary>
     private const string WindowsOnly = "Native bitmaps, icons and cursors are GDI objects and can be used only on Windows.";
 
-    /// <summary>The bytes of a BITMAP that GetObject returns and that are read: the type, size, row width, planes and bit count.</summary>
+    /// <summary>The bytes of a BITMAP that are read: the type, size, row width, planes and bit count.</summary>
     private const int BitmapObjectLength = 20;
+
+    /// <summary>The size of the buffer for GetObject, which is the size of a BITMAP on a 64 bit process; GetObject writes nothing and returns zero for a smaller buffer.</summary>
+    private const int BitmapObjectBuffer = 32;
 
     /// <summary>The offset of the width in a BITMAP.</summary>
     private const int BitmapWidthOffset = 4;
@@ -174,12 +177,12 @@ internal sealed unsafe class SystemInteropNative : IInteropNative
     private static bool TryGetBitmapInfoWindows(IntPtr bitmap, out NativeBitmapInfo info)
     {
         // The start of a BITMAP: type, width, height, bytes per row, planes, bits per pixel.
-        Span<byte> description = stackalloc byte[BitmapObjectLength];
+        Span<byte> description = stackalloc byte[BitmapObjectBuffer];
         description.Clear();
         int written;
         fixed (byte* buffer = description)
         {
-            written = UnsafeNativeMethods.GetObject(bitmap, BitmapObjectLength, buffer);
+            written = UnsafeNativeMethods.GetObject(bitmap, BitmapObjectBuffer, buffer);
         }
 
         if (written < BitmapObjectLength)

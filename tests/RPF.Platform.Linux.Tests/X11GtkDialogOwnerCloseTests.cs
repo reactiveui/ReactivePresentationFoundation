@@ -160,8 +160,13 @@ public sealed partial class X11GtkDialogOwnerTests
                 return;
             }
 
+            // Record the lease at first sight; later ticks may follow the owner's close, which releases the host.
+            if (!Found)
+            {
+                ModalDuring = owner.NativeHost is Host { ModalActive: true };
+            }
+
             Found = true;
-            ModalDuring = owner.NativeHost is Host { ModalActive: true };
             if (expired)
             {
                 TimedOut = true;
@@ -174,7 +179,7 @@ public sealed partial class X11GtkDialogOwnerTests
             else
             {
                 _ticks++;
-                if (_ticks >= SelectionTick && NativeMethods.SetFilename(chooser, Path.GetTempPath()) != 0)
+                if (_ticks >= SelectionTick && NativeMethods.SetFilename(GtkChooserLookup.Find(chooser), Path.GetTempPath()) != 0)
                 {
                     NativeMethods.Respond(chooser, Accept);
                 }

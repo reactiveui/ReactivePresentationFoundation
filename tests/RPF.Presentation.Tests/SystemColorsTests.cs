@@ -35,7 +35,7 @@ public sealed class SystemColorsTests
     [Test]
     public async Task ResourceKeysCarryTheirPropertyName()
     {
-        await Assert.That(SystemColors.WindowBrushKey.ToString()).IsEqualTo(nameof(SystemColors.WindowBrushKey));
+        await Assert.That(SystemColors.WindowBrushKey.ToString()).IsEqualTo(nameof(SystemColors.WindowBrush));
         await Assert.That(SystemColors.WindowBrushKey).IsSameReferenceAs(SystemColors.WindowBrushKey);
     }
 }

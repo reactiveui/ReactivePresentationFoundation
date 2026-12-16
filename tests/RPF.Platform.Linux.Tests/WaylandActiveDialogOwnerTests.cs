@@ -279,17 +279,22 @@ public sealed partial class WaylandActiveDialogOwnerTests
             var chooser = FindChooser();
             if (chooser != 0)
             {
-                found = true;
-                mainVisible = main.IsVisible;
-                secondaryVisible = secondary.IsVisible;
-                mainEnabled = main.IsEnabled;
-                secondaryEnabled = secondary.IsEnabled;
-                if (changeOwner)
+                // Observe once: the chooser can stay visible for later ticks after the response, by which time this test has changed the owner.
+                if (!found)
                 {
-                    secondary.IsEnabled = false;
+                    found = true;
+                    mainVisible = main.IsVisible;
+                    secondaryVisible = secondary.IsVisible;
+                    mainEnabled = main.IsEnabled;
+                    secondaryEnabled = secondary.IsEnabled;
+                    if (changeOwner)
+                    {
+                        secondary.IsEnabled = false;
+                    }
+
+                    suppression = (((PlatformWpfWindow)main.NativeHost!).IsDialogInputSuppressed, ((PlatformWpfWindow)secondary.NativeHost!).IsDialogInputSuppressed);
                 }
 
-                suppression = (((PlatformWpfWindow)main.NativeHost!).IsDialogInputSuppressed, ((PlatformWpfWindow)secondary.NativeHost!).IsDialogInputSuppressed);
                 NativeMethods.Respond(chooser, Cancel);
             }
             else if (Stopwatch.GetElapsedTime(start).TotalMilliseconds >= TimeoutMilliseconds)

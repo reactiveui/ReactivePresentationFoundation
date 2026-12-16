@@ -127,6 +127,11 @@ public sealed class InteropBitmap : BitmapSource
     /// <returns>The bitmap.</returns>
     internal static InteropBitmap FromBitmap(IntPtr bitmap, IntPtr palette, Int32Rect sourceRect, BitmapSizeOptions? sizeOptions)
     {
+        if (TryFromWic(bitmap, palette, false, sourceRect, sizeOptions) is { } native)
+        {
+            return native;
+        }
+
         if (!InteropImageReader.TryReadBitmap(InteropNative.Current, bitmap, palette, out var width, out var height, out var format, out var pixels))
         {
             throw new ArgumentException("The handle is not a bitmap that can be read.", nameof(bitmap));
@@ -143,6 +148,11 @@ public sealed class InteropBitmap : BitmapSource
     /// <returns>The bitmap.</returns>
     internal static InteropBitmap FromIcon(IntPtr icon, Int32Rect sourceRect, BitmapSizeOptions? sizeOptions)
     {
+        if (TryFromWic(icon, 0, true, sourceRect, sizeOptions) is { } native)
+        {
+            return native;
+        }
+
         if (!InteropImageReader.TryReadIcon(InteropNative.Current, icon, out var image))
         {
             throw new ArgumentException("The handle is not an icon that can be read.", nameof(icon));
@@ -279,6 +289,25 @@ public sealed class InteropBitmap : BitmapSource
     /// <param name="format">The pixel format.</param>
     /// <returns>True when only an invalidated rectangle is copied again.</returns>
     private static bool IsRenderFormat(PixelFormat format) => Array.IndexOf(RenderFormats, format) >= 0;
+
+    /// <summary>Creates a bitmap from a native bitmap or icon with the imaging component of Windows, as WPF does.</summary>
+    /// <param name="handle">The bitmap or icon handle.</param>
+    /// <param name="palette">The palette handle, or zero.</param>
+    /// <param name="isIcon">Whether the handle is an icon.</param>
+    /// <param name="sourceRect">The part to use, or the empty rectangle for all of it.</param>
+    /// <param name="sizeOptions">The size options, or null.</param>
+    /// <returns>The bitmap, or null when the platform is not Windows or the native services are not those of the system.</returns>
+    private static InteropBitmap? TryFromWic(IntPtr handle, IntPtr palette, bool isIcon, Int32Rect sourceRect, BitmapSizeOptions? sizeOptions)
+    {
+        if (!OperatingSystem.IsWindows() || InteropNative.Current is not SystemInteropNative)
+        {
+            return null;
+        }
+
+        var result = WicNativeBitmap.TryRead(handle, palette, isIcon, sourceRect, sizeOptions);
+        const double dpi = BitmapPixelOperations.DefaultDpi;
+        return result is null ? null : new(Create(result.Width, result.Height, dpi, dpi, result.Format, result.Palette, result.Pixels, result.Stride));
+    }
 
     /// <summary>Reports whether a rectangle has a negative part or reaches outside the bitmap.</summary>
     /// <param name="rect">The rectangle in pixels.</param>

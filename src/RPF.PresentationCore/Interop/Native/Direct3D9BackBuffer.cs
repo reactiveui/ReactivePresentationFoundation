@@ -284,9 +284,14 @@ internal sealed unsafe class Direct3D9BackBuffer : ID3DBackBuffer
         }
 
         var format = BinaryPrimitives.ReadUInt32LittleEndian(description);
-        if (result < 0 || !D3DPixelConverter.IsSupported(format))
+        if (result < 0)
         {
-            throw new ArgumentException("The back buffer must be an IDirect3DSurface9 in the format A8R8G8B8, X8R8G8B8 or A2R10G10B10.", "backBuffer");
+            throw new ArgumentException("The back buffer must be an IDirect3DSurface9.", "backBuffer");
+        }
+
+        if (!D3DPixelConverter.IsSupported(format))
+        {
+            throw new NotSupportedException("The back buffer must be in the format A8R8G8B8, X8R8G8B8 or A2R10G10B10.");
         }
 
         _format = format;

@@ -512,6 +512,7 @@ namespace RPF.Presentation
         void ConfigurePopup(System.Windows.Rect bounds, bool activate) { }
         bool TryGetCursorSize(out System.Windows.Size size, out System.Windows.Point hotSpot) { }
         bool TryGetMonitor(System.Windows.Rect area, out System.Windows.Rect monitor, out System.Windows.Rect workArea) { }
+        bool TryGetPointerPosition(out System.Windows.Point position) { }
     }
     public interface IPresentationEventLoop
     {
@@ -1801,13 +1802,13 @@ namespace System.Windows
     public enum MessageBoxImage
     {
         None = 0,
-        Error = 16,
         Hand = 16,
-        Stop = 16,
         Question = 32,
         Exclamation = 48,
-        Warning = 48,
         Asterisk = 64,
+        Stop = 16,
+        Error = 16,
+        Warning = 48,
         Information = 64,
     }
     [System.Flags]

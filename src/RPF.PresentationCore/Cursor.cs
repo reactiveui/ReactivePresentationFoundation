@@ -113,7 +113,7 @@ public sealed class Cursor : IDisposable
     /// <param name="data">The data of the cursor file.</param>
     /// <param name="handle">The native handle, which the cursor keeps alive.</param>
     /// <returns>The cursor.</returns>
-    internal static Cursor CreateFromHandle(byte[] data, SafeHandle handle) => new(data, "Handle", false) { _handle = handle };
+    internal static Cursor CreateFromHandle(byte[] data, SafeHandle handle) => new(data, nameof(CursorType.None), false) { _handle = handle };
 
     /// <summary>Gets the cursor bytes, which are empty for a predefined system cursor.</summary>
     /// <returns>The cursor bytes.</returns>

@@ -175,6 +175,11 @@ public partial class Popup
         return points.Map(Transform.Identity, new(x, y));
     }
 
+    /// <summary>Asks the host where the system reports the pointer.</summary>
+    /// <param name="geometry">The owner's desktop geometry.</param>
+    /// <returns>The position, or null when the host does not report it.</returns>
+    private static Point? ReadSystemPointer(RPF.Presentation.IPopupWindowHost geometry) => geometry.TryGetPointerPosition(out var position) ? position : null;
+
     /// <summary>Gets the element the popup is placed relative to: its placement target, else the element it sits in.</summary>
     /// <returns>The reference element, or null when the placement rectangle is in screen coordinates.</returns>
     private UIElement? GetPlacementReference()
@@ -366,7 +371,7 @@ public partial class Popup
             return known;
         }
 
-        var pointer = RPF.Presentation.PopupPresentationRuntime.GetPointer()
+        var pointer = ReadSystemPointer(geometry) ?? RPF.Presentation.PopupPresentationRuntime.GetPointer()
             ?? throw new NotSupportedException("Mouse placement requires a pointer coordinate reported by the presentation host.");
         var rectangle = mode == PlacementMode.Mouse ? GetCursorRectangle(pointer, geometry) : new(pointer.X, pointer.Y, 0, 0);
         _mouseRectangle = rectangle;

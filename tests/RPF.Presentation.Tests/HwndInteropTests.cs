@@ -92,7 +92,7 @@ public sealed class HwndInteropTests
         await Assert.That(() => target.RenderMode = (RenderMode)InvalidValue).Throws<InvalidEnumArgumentException>();
         target.Dispose();
         await Assert.That(() => target.BackgroundColor).Throws<ObjectDisposedException>();
-        await Assert.That(static () => new HwndTarget(IntPtr.Zero)).Throws<ArgumentOutOfRangeException>();
+        await Assert.That(static () => new HwndTarget(IntPtr.Zero)).Throws<ArgumentException>();
     }
 
     /// <summary>The image is empty, lockable, and cannot be frozen.</summary>

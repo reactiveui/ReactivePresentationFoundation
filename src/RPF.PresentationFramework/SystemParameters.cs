@@ -390,7 +390,7 @@ public static class SystemParameters
     }
 
     /// <summary>Gets the resource key used for the theme-wide keyboard focus style.</summary>
-    public static ResourceKey FocusVisualStyleKey { get; } = new SystemResourceKey(nameof(FocusVisualStyleKey));
+    public static ResourceKey FocusVisualStyleKey { get; } = new SystemResourceKey("FocusVisualStyle");
 
     /// <summary>Gets whether focus cues should remain visible independently of the latest input device.</summary>
     /// <remarks>A platform that has the setting supplies it; the others default to input-modality behavior.</remarks>
@@ -781,367 +781,367 @@ public static class SystemParameters
     public static Rect WorkArea => SystemMetrics.GetWorkArea(new(0, 0, WorkAreaWidth, WorkAreaHeight));
 
     /// <summary>Gets the resource key for the Border setting.</summary>
-    public static ResourceKey BorderKey { get; } = new SystemValueResourceKey(nameof(BorderKey), static () => Border);
+    public static ResourceKey BorderKey { get; } = new SystemValueResourceKey(nameof(Border), static () => Border);
 
     /// <summary>Gets the resource key for the BorderWidth setting.</summary>
-    public static ResourceKey BorderWidthKey { get; } = new SystemValueResourceKey(nameof(BorderWidthKey), static () => BorderWidth);
+    public static ResourceKey BorderWidthKey { get; } = new SystemValueResourceKey(nameof(BorderWidth), static () => BorderWidth);
 
     /// <summary>Gets the resource key for the CaptionHeight setting.</summary>
-    public static ResourceKey CaptionHeightKey { get; } = new SystemValueResourceKey(nameof(CaptionHeightKey), static () => CaptionHeight);
+    public static ResourceKey CaptionHeightKey { get; } = new SystemValueResourceKey(nameof(CaptionHeight), static () => CaptionHeight);
 
     /// <summary>Gets the resource key for the CaptionWidth setting.</summary>
-    public static ResourceKey CaptionWidthKey { get; } = new SystemValueResourceKey(nameof(CaptionWidthKey), static () => CaptionWidth);
+    public static ResourceKey CaptionWidthKey { get; } = new SystemValueResourceKey(nameof(CaptionWidth), static () => CaptionWidth);
 
     /// <summary>Gets the resource key for the CaretWidth setting.</summary>
-    public static ResourceKey CaretWidthKey { get; } = new SystemValueResourceKey(nameof(CaretWidthKey), static () => CaretWidth);
+    public static ResourceKey CaretWidthKey { get; } = new SystemValueResourceKey(nameof(CaretWidth), static () => CaretWidth);
 
     /// <summary>Gets the resource key for the ClientAreaAnimation setting.</summary>
-    public static ResourceKey ClientAreaAnimationKey { get; } = new SystemValueResourceKey(nameof(ClientAreaAnimationKey), static () => ClientAreaAnimation);
+    public static ResourceKey ClientAreaAnimationKey { get; } = new SystemValueResourceKey(nameof(ClientAreaAnimation), static () => ClientAreaAnimation);
 
     /// <summary>Gets the resource key for the ComboBoxAnimation setting.</summary>
-    public static ResourceKey ComboBoxAnimationKey { get; } = new SystemValueResourceKey(nameof(ComboBoxAnimationKey), static () => ComboBoxAnimation);
+    public static ResourceKey ComboBoxAnimationKey { get; } = new SystemValueResourceKey(nameof(ComboBoxAnimation), static () => ComboBoxAnimation);
 
     /// <summary>Gets the resource key for the ComboBoxPopupAnimation setting.</summary>
-    public static ResourceKey ComboBoxPopupAnimationKey { get; } = new SystemValueResourceKey(nameof(ComboBoxPopupAnimationKey), static () => ComboBoxPopupAnimation);
+    public static ResourceKey ComboBoxPopupAnimationKey { get; } = new SystemValueResourceKey(nameof(ComboBoxPopupAnimation), static () => ComboBoxPopupAnimation);
 
     /// <summary>Gets the resource key for the CursorHeight setting.</summary>
-    public static ResourceKey CursorHeightKey { get; } = new SystemValueResourceKey(nameof(CursorHeightKey), static () => CursorHeight);
+    public static ResourceKey CursorHeightKey { get; } = new SystemValueResourceKey(nameof(CursorHeight), static () => CursorHeight);
 
     /// <summary>Gets the resource key for the CursorShadow setting.</summary>
-    public static ResourceKey CursorShadowKey { get; } = new SystemValueResourceKey(nameof(CursorShadowKey), static () => CursorShadow);
+    public static ResourceKey CursorShadowKey { get; } = new SystemValueResourceKey(nameof(CursorShadow), static () => CursorShadow);
 
     /// <summary>Gets the resource key for the CursorWidth setting.</summary>
-    public static ResourceKey CursorWidthKey { get; } = new SystemValueResourceKey(nameof(CursorWidthKey), static () => CursorWidth);
+    public static ResourceKey CursorWidthKey { get; } = new SystemValueResourceKey(nameof(CursorWidth), static () => CursorWidth);
 
     /// <summary>Gets the resource key for the DragFullWindows setting.</summary>
-    public static ResourceKey DragFullWindowsKey { get; } = new SystemValueResourceKey(nameof(DragFullWindowsKey), static () => DragFullWindows);
+    public static ResourceKey DragFullWindowsKey { get; } = new SystemValueResourceKey(nameof(DragFullWindows), static () => DragFullWindows);
 
     /// <summary>Gets the resource key for the DropShadow setting.</summary>
-    public static ResourceKey DropShadowKey { get; } = new SystemValueResourceKey(nameof(DropShadowKey), static () => DropShadow);
+    public static ResourceKey DropShadowKey { get; } = new SystemValueResourceKey(nameof(DropShadow), static () => DropShadow);
 
     /// <summary>Gets the resource key for the FixedFrameHorizontalBorderHeight setting.</summary>
-    public static ResourceKey FixedFrameHorizontalBorderHeightKey { get; } = new SystemValueResourceKey(nameof(FixedFrameHorizontalBorderHeightKey), static () => FixedFrameHorizontalBorderHeight);
+    public static ResourceKey FixedFrameHorizontalBorderHeightKey { get; } = new SystemValueResourceKey(nameof(FixedFrameHorizontalBorderHeight), static () => FixedFrameHorizontalBorderHeight);
 
     /// <summary>Gets the resource key for the FixedFrameVerticalBorderWidth setting.</summary>
-    public static ResourceKey FixedFrameVerticalBorderWidthKey { get; } = new SystemValueResourceKey(nameof(FixedFrameVerticalBorderWidthKey), static () => FixedFrameVerticalBorderWidth);
+    public static ResourceKey FixedFrameVerticalBorderWidthKey { get; } = new SystemValueResourceKey(nameof(FixedFrameVerticalBorderWidth), static () => FixedFrameVerticalBorderWidth);
 
     /// <summary>Gets the resource key for the FlatMenu setting.</summary>
-    public static ResourceKey FlatMenuKey { get; } = new SystemValueResourceKey(nameof(FlatMenuKey), static () => FlatMenu);
+    public static ResourceKey FlatMenuKey { get; } = new SystemValueResourceKey(nameof(FlatMenu), static () => FlatMenu);
 
     /// <summary>Gets the resource key for the FocusBorderHeight setting.</summary>
-    public static ResourceKey FocusBorderHeightKey { get; } = new SystemValueResourceKey(nameof(FocusBorderHeightKey), static () => FocusBorderHeight);
+    public static ResourceKey FocusBorderHeightKey { get; } = new SystemValueResourceKey(nameof(FocusBorderHeight), static () => FocusBorderHeight);
 
     /// <summary>Gets the resource key for the FocusBorderWidth setting.</summary>
-    public static ResourceKey FocusBorderWidthKey { get; } = new SystemValueResourceKey(nameof(FocusBorderWidthKey), static () => FocusBorderWidth);
+    public static ResourceKey FocusBorderWidthKey { get; } = new SystemValueResourceKey(nameof(FocusBorderWidth), static () => FocusBorderWidth);
 
     /// <summary>Gets the resource key for the FocusHorizontalBorderHeight setting.</summary>
-    public static ResourceKey FocusHorizontalBorderHeightKey { get; } = new SystemValueResourceKey(nameof(FocusHorizontalBorderHeightKey), static () => FocusHorizontalBorderHeight);
+    public static ResourceKey FocusHorizontalBorderHeightKey { get; } = new SystemValueResourceKey(nameof(FocusHorizontalBorderHeight), static () => FocusHorizontalBorderHeight);
 
     /// <summary>Gets the resource key for the FocusVerticalBorderWidth setting.</summary>
-    public static ResourceKey FocusVerticalBorderWidthKey { get; } = new SystemValueResourceKey(nameof(FocusVerticalBorderWidthKey), static () => FocusVerticalBorderWidth);
+    public static ResourceKey FocusVerticalBorderWidthKey { get; } = new SystemValueResourceKey(nameof(FocusVerticalBorderWidth), static () => FocusVerticalBorderWidth);
 
     /// <summary>Gets the resource key for the ForegroundFlashCount setting.</summary>
-    public static ResourceKey ForegroundFlashCountKey { get; } = new SystemValueResourceKey(nameof(ForegroundFlashCountKey), static () => ForegroundFlashCount);
+    public static ResourceKey ForegroundFlashCountKey { get; } = new SystemValueResourceKey(nameof(ForegroundFlashCount), static () => ForegroundFlashCount);
 
     /// <summary>Gets the resource key for the FullPrimaryScreenHeight setting.</summary>
-    public static ResourceKey FullPrimaryScreenHeightKey { get; } = new SystemValueResourceKey(nameof(FullPrimaryScreenHeightKey), static () => FullPrimaryScreenHeight);
+    public static ResourceKey FullPrimaryScreenHeightKey { get; } = new SystemValueResourceKey(nameof(FullPrimaryScreenHeight), static () => FullPrimaryScreenHeight);
 
     /// <summary>Gets the resource key for the FullPrimaryScreenWidth setting.</summary>
-    public static ResourceKey FullPrimaryScreenWidthKey { get; } = new SystemValueResourceKey(nameof(FullPrimaryScreenWidthKey), static () => FullPrimaryScreenWidth);
+    public static ResourceKey FullPrimaryScreenWidthKey { get; } = new SystemValueResourceKey(nameof(FullPrimaryScreenWidth), static () => FullPrimaryScreenWidth);
 
     /// <summary>Gets the resource key for the GradientCaptions setting.</summary>
-    public static ResourceKey GradientCaptionsKey { get; } = new SystemValueResourceKey(nameof(GradientCaptionsKey), static () => GradientCaptions);
+    public static ResourceKey GradientCaptionsKey { get; } = new SystemValueResourceKey(nameof(GradientCaptions), static () => GradientCaptions);
 
     /// <summary>Gets the resource key for the HighContrast setting.</summary>
-    public static ResourceKey HighContrastKey { get; } = new SystemValueResourceKey(nameof(HighContrastKey), static () => HighContrast);
+    public static ResourceKey HighContrastKey { get; } = new SystemValueResourceKey(nameof(HighContrast), static () => HighContrast);
 
     /// <summary>Gets the resource key for the HorizontalScrollBarButtonWidth setting.</summary>
-    public static ResourceKey HorizontalScrollBarButtonWidthKey { get; } = new SystemValueResourceKey(nameof(HorizontalScrollBarButtonWidthKey), static () => HorizontalScrollBarButtonWidth);
+    public static ResourceKey HorizontalScrollBarButtonWidthKey { get; } = new SystemValueResourceKey(nameof(HorizontalScrollBarButtonWidth), static () => HorizontalScrollBarButtonWidth);
 
     /// <summary>Gets the resource key for the HorizontalScrollBarHeight setting.</summary>
-    public static ResourceKey HorizontalScrollBarHeightKey { get; } = new SystemValueResourceKey(nameof(HorizontalScrollBarHeightKey), static () => HorizontalScrollBarHeight);
+    public static ResourceKey HorizontalScrollBarHeightKey { get; } = new SystemValueResourceKey(nameof(HorizontalScrollBarHeight), static () => HorizontalScrollBarHeight);
 
     /// <summary>Gets the resource key for the HorizontalScrollBarThumbWidth setting.</summary>
-    public static ResourceKey HorizontalScrollBarThumbWidthKey { get; } = new SystemValueResourceKey(nameof(HorizontalScrollBarThumbWidthKey), static () => HorizontalScrollBarThumbWidth);
+    public static ResourceKey HorizontalScrollBarThumbWidthKey { get; } = new SystemValueResourceKey(nameof(HorizontalScrollBarThumbWidth), static () => HorizontalScrollBarThumbWidth);
 
     /// <summary>Gets the resource key for the HotTracking setting.</summary>
-    public static ResourceKey HotTrackingKey { get; } = new SystemValueResourceKey(nameof(HotTrackingKey), static () => HotTracking);
+    public static ResourceKey HotTrackingKey { get; } = new SystemValueResourceKey(nameof(HotTracking), static () => HotTracking);
 
     /// <summary>Gets the resource key for the IconGridHeight setting.</summary>
-    public static ResourceKey IconGridHeightKey { get; } = new SystemValueResourceKey(nameof(IconGridHeightKey), static () => IconGridHeight);
+    public static ResourceKey IconGridHeightKey { get; } = new SystemValueResourceKey(nameof(IconGridHeight), static () => IconGridHeight);
 
     /// <summary>Gets the resource key for the IconGridWidth setting.</summary>
-    public static ResourceKey IconGridWidthKey { get; } = new SystemValueResourceKey(nameof(IconGridWidthKey), static () => IconGridWidth);
+    public static ResourceKey IconGridWidthKey { get; } = new SystemValueResourceKey(nameof(IconGridWidth), static () => IconGridWidth);
 
     /// <summary>Gets the resource key for the IconHeight setting.</summary>
-    public static ResourceKey IconHeightKey { get; } = new SystemValueResourceKey(nameof(IconHeightKey), static () => IconHeight);
+    public static ResourceKey IconHeightKey { get; } = new SystemValueResourceKey(nameof(IconHeight), static () => IconHeight);
 
     /// <summary>Gets the resource key for the IconHorizontalSpacing setting.</summary>
-    public static ResourceKey IconHorizontalSpacingKey { get; } = new SystemValueResourceKey(nameof(IconHorizontalSpacingKey), static () => IconHorizontalSpacing);
+    public static ResourceKey IconHorizontalSpacingKey { get; } = new SystemValueResourceKey(nameof(IconHorizontalSpacing), static () => IconHorizontalSpacing);
 
     /// <summary>Gets the resource key for the IconTitleWrap setting.</summary>
-    public static ResourceKey IconTitleWrapKey { get; } = new SystemValueResourceKey(nameof(IconTitleWrapKey), static () => IconTitleWrap);
+    public static ResourceKey IconTitleWrapKey { get; } = new SystemValueResourceKey(nameof(IconTitleWrap), static () => IconTitleWrap);
 
     /// <summary>Gets the resource key for the IconVerticalSpacing setting.</summary>
-    public static ResourceKey IconVerticalSpacingKey { get; } = new SystemValueResourceKey(nameof(IconVerticalSpacingKey), static () => IconVerticalSpacing);
+    public static ResourceKey IconVerticalSpacingKey { get; } = new SystemValueResourceKey(nameof(IconVerticalSpacing), static () => IconVerticalSpacing);
 
     /// <summary>Gets the resource key for the IconWidth setting.</summary>
-    public static ResourceKey IconWidthKey { get; } = new SystemValueResourceKey(nameof(IconWidthKey), static () => IconWidth);
+    public static ResourceKey IconWidthKey { get; } = new SystemValueResourceKey(nameof(IconWidth), static () => IconWidth);
 
     /// <summary>Gets the resource key for the IsImmEnabled setting.</summary>
-    public static ResourceKey IsImmEnabledKey { get; } = new SystemValueResourceKey(nameof(IsImmEnabledKey), static () => IsImmEnabled);
+    public static ResourceKey IsImmEnabledKey { get; } = new SystemValueResourceKey(nameof(IsImmEnabled), static () => IsImmEnabled);
 
     /// <summary>Gets the resource key for the IsMediaCenter setting.</summary>
-    public static ResourceKey IsMediaCenterKey { get; } = new SystemValueResourceKey(nameof(IsMediaCenterKey), static () => IsMediaCenter);
+    public static ResourceKey IsMediaCenterKey { get; } = new SystemValueResourceKey(nameof(IsMediaCenter), static () => IsMediaCenter);
 
     /// <summary>Gets the resource key for the IsMenuDropRightAligned setting.</summary>
-    public static ResourceKey IsMenuDropRightAlignedKey { get; } = new SystemValueResourceKey(nameof(IsMenuDropRightAlignedKey), static () => IsMenuDropRightAligned);
+    public static ResourceKey IsMenuDropRightAlignedKey { get; } = new SystemValueResourceKey(nameof(IsMenuDropRightAligned), static () => IsMenuDropRightAligned);
 
     /// <summary>Gets the resource key for the IsMiddleEastEnabled setting.</summary>
-    public static ResourceKey IsMiddleEastEnabledKey { get; } = new SystemValueResourceKey(nameof(IsMiddleEastEnabledKey), static () => IsMiddleEastEnabled);
+    public static ResourceKey IsMiddleEastEnabledKey { get; } = new SystemValueResourceKey(nameof(IsMiddleEastEnabled), static () => IsMiddleEastEnabled);
 
     /// <summary>Gets the resource key for the IsMousePresent setting.</summary>
-    public static ResourceKey IsMousePresentKey { get; } = new SystemValueResourceKey(nameof(IsMousePresentKey), static () => IsMousePresent);
+    public static ResourceKey IsMousePresentKey { get; } = new SystemValueResourceKey(nameof(IsMousePresent), static () => IsMousePresent);
 
     /// <summary>Gets the resource key for the IsMouseWheelPresent setting.</summary>
-    public static ResourceKey IsMouseWheelPresentKey { get; } = new SystemValueResourceKey(nameof(IsMouseWheelPresentKey), static () => IsMouseWheelPresent);
+    public static ResourceKey IsMouseWheelPresentKey { get; } = new SystemValueResourceKey(nameof(IsMouseWheelPresent), static () => IsMouseWheelPresent);
 
     /// <summary>Gets the resource key for the IsPenWindows setting.</summary>
-    public static ResourceKey IsPenWindowsKey { get; } = new SystemValueResourceKey(nameof(IsPenWindowsKey), static () => IsPenWindows);
+    public static ResourceKey IsPenWindowsKey { get; } = new SystemValueResourceKey(nameof(IsPenWindows), static () => IsPenWindows);
 
     /// <summary>Gets the resource key for the IsRemotelyControlled setting.</summary>
-    public static ResourceKey IsRemotelyControlledKey { get; } = new SystemValueResourceKey(nameof(IsRemotelyControlledKey), static () => IsRemotelyControlled);
+    public static ResourceKey IsRemotelyControlledKey { get; } = new SystemValueResourceKey(nameof(IsRemotelyControlled), static () => IsRemotelyControlled);
 
     /// <summary>Gets the resource key for the IsRemoteSession setting.</summary>
-    public static ResourceKey IsRemoteSessionKey { get; } = new SystemValueResourceKey(nameof(IsRemoteSessionKey), static () => IsRemoteSession);
+    public static ResourceKey IsRemoteSessionKey { get; } = new SystemValueResourceKey(nameof(IsRemoteSession), static () => IsRemoteSession);
 
     /// <summary>Gets the resource key for the IsSlowMachine setting.</summary>
-    public static ResourceKey IsSlowMachineKey { get; } = new SystemValueResourceKey(nameof(IsSlowMachineKey), static () => IsSlowMachine);
+    public static ResourceKey IsSlowMachineKey { get; } = new SystemValueResourceKey(nameof(IsSlowMachine), static () => IsSlowMachine);
 
     /// <summary>Gets the resource key for the IsTabletPC setting.</summary>
-    public static ResourceKey IsTabletPCKey { get; } = new SystemValueResourceKey(nameof(IsTabletPCKey), static () => IsTabletPC);
+    public static ResourceKey IsTabletPCKey { get; } = new SystemValueResourceKey(nameof(IsTabletPC), static () => IsTabletPC);
 
     /// <summary>Gets the resource key for the KanjiWindowHeight setting.</summary>
-    public static ResourceKey KanjiWindowHeightKey { get; } = new SystemValueResourceKey(nameof(KanjiWindowHeightKey), static () => KanjiWindowHeight);
+    public static ResourceKey KanjiWindowHeightKey { get; } = new SystemValueResourceKey(nameof(KanjiWindowHeight), static () => KanjiWindowHeight);
 
     /// <summary>Gets the resource key for the KeyboardCues setting.</summary>
-    public static ResourceKey KeyboardCuesKey { get; } = new SystemValueResourceKey(nameof(KeyboardCuesKey), static () => KeyboardCues);
+    public static ResourceKey KeyboardCuesKey { get; } = new SystemValueResourceKey(nameof(KeyboardCues), static () => KeyboardCues);
 
     /// <summary>Gets the resource key for the KeyboardDelay setting.</summary>
-    public static ResourceKey KeyboardDelayKey { get; } = new SystemValueResourceKey(nameof(KeyboardDelayKey), static () => KeyboardDelay);
+    public static ResourceKey KeyboardDelayKey { get; } = new SystemValueResourceKey(nameof(KeyboardDelay), static () => KeyboardDelay);
 
     /// <summary>Gets the resource key for the KeyboardPreference setting.</summary>
-    public static ResourceKey KeyboardPreferenceKey { get; } = new SystemValueResourceKey(nameof(KeyboardPreferenceKey), static () => KeyboardPreference);
+    public static ResourceKey KeyboardPreferenceKey { get; } = new SystemValueResourceKey(nameof(KeyboardPreference), static () => KeyboardPreference);
 
     /// <summary>Gets the resource key for the KeyboardSpeed setting.</summary>
-    public static ResourceKey KeyboardSpeedKey { get; } = new SystemValueResourceKey(nameof(KeyboardSpeedKey), static () => KeyboardSpeed);
+    public static ResourceKey KeyboardSpeedKey { get; } = new SystemValueResourceKey(nameof(KeyboardSpeed), static () => KeyboardSpeed);
 
     /// <summary>Gets the resource key for the ListBoxSmoothScrolling setting.</summary>
-    public static ResourceKey ListBoxSmoothScrollingKey { get; } = new SystemValueResourceKey(nameof(ListBoxSmoothScrollingKey), static () => ListBoxSmoothScrolling);
+    public static ResourceKey ListBoxSmoothScrollingKey { get; } = new SystemValueResourceKey(nameof(ListBoxSmoothScrolling), static () => ListBoxSmoothScrolling);
 
     /// <summary>Gets the resource key for the MaximizedPrimaryScreenHeight setting.</summary>
-    public static ResourceKey MaximizedPrimaryScreenHeightKey { get; } = new SystemValueResourceKey(nameof(MaximizedPrimaryScreenHeightKey), static () => MaximizedPrimaryScreenHeight);
+    public static ResourceKey MaximizedPrimaryScreenHeightKey { get; } = new SystemValueResourceKey(nameof(MaximizedPrimaryScreenHeight), static () => MaximizedPrimaryScreenHeight);
 
     /// <summary>Gets the resource key for the MaximizedPrimaryScreenWidth setting.</summary>
-    public static ResourceKey MaximizedPrimaryScreenWidthKey { get; } = new SystemValueResourceKey(nameof(MaximizedPrimaryScreenWidthKey), static () => MaximizedPrimaryScreenWidth);
+    public static ResourceKey MaximizedPrimaryScreenWidthKey { get; } = new SystemValueResourceKey(nameof(MaximizedPrimaryScreenWidth), static () => MaximizedPrimaryScreenWidth);
 
     /// <summary>Gets the resource key for the MaximumWindowTrackHeight setting.</summary>
-    public static ResourceKey MaximumWindowTrackHeightKey { get; } = new SystemValueResourceKey(nameof(MaximumWindowTrackHeightKey), static () => MaximumWindowTrackHeight);
+    public static ResourceKey MaximumWindowTrackHeightKey { get; } = new SystemValueResourceKey(nameof(MaximumWindowTrackHeight), static () => MaximumWindowTrackHeight);
 
     /// <summary>Gets the resource key for the MaximumWindowTrackWidth setting.</summary>
-    public static ResourceKey MaximumWindowTrackWidthKey { get; } = new SystemValueResourceKey(nameof(MaximumWindowTrackWidthKey), static () => MaximumWindowTrackWidth);
+    public static ResourceKey MaximumWindowTrackWidthKey { get; } = new SystemValueResourceKey(nameof(MaximumWindowTrackWidth), static () => MaximumWindowTrackWidth);
 
     /// <summary>Gets the resource key for the MenuAnimation setting.</summary>
-    public static ResourceKey MenuAnimationKey { get; } = new SystemValueResourceKey(nameof(MenuAnimationKey), static () => MenuAnimation);
+    public static ResourceKey MenuAnimationKey { get; } = new SystemValueResourceKey(nameof(MenuAnimation), static () => MenuAnimation);
 
     /// <summary>Gets the resource key for the MenuBarHeight setting.</summary>
-    public static ResourceKey MenuBarHeightKey { get; } = new SystemValueResourceKey(nameof(MenuBarHeightKey), static () => MenuBarHeight);
+    public static ResourceKey MenuBarHeightKey { get; } = new SystemValueResourceKey(nameof(MenuBarHeight), static () => MenuBarHeight);
 
     /// <summary>Gets the resource key for the MenuButtonHeight setting.</summary>
-    public static ResourceKey MenuButtonHeightKey { get; } = new SystemValueResourceKey(nameof(MenuButtonHeightKey), static () => MenuButtonHeight);
+    public static ResourceKey MenuButtonHeightKey { get; } = new SystemValueResourceKey(nameof(MenuButtonHeight), static () => MenuButtonHeight);
 
     /// <summary>Gets the resource key for the MenuButtonWidth setting.</summary>
-    public static ResourceKey MenuButtonWidthKey { get; } = new SystemValueResourceKey(nameof(MenuButtonWidthKey), static () => MenuButtonWidth);
+    public static ResourceKey MenuButtonWidthKey { get; } = new SystemValueResourceKey(nameof(MenuButtonWidth), static () => MenuButtonWidth);
 
     /// <summary>Gets the resource key for the MenuCheckmarkHeight setting.</summary>
-    public static ResourceKey MenuCheckmarkHeightKey { get; } = new SystemValueResourceKey(nameof(MenuCheckmarkHeightKey), static () => MenuCheckmarkHeight);
+    public static ResourceKey MenuCheckmarkHeightKey { get; } = new SystemValueResourceKey(nameof(MenuCheckmarkHeight), static () => MenuCheckmarkHeight);
 
     /// <summary>Gets the resource key for the MenuCheckmarkWidth setting.</summary>
-    public static ResourceKey MenuCheckmarkWidthKey { get; } = new SystemValueResourceKey(nameof(MenuCheckmarkWidthKey), static () => MenuCheckmarkWidth);
+    public static ResourceKey MenuCheckmarkWidthKey { get; } = new SystemValueResourceKey(nameof(MenuCheckmarkWidth), static () => MenuCheckmarkWidth);
 
     /// <summary>Gets the resource key for the MenuDropAlignment setting.</summary>
-    public static ResourceKey MenuDropAlignmentKey { get; } = new SystemValueResourceKey(nameof(MenuDropAlignmentKey), static () => MenuDropAlignment);
+    public static ResourceKey MenuDropAlignmentKey { get; } = new SystemValueResourceKey(nameof(MenuDropAlignment), static () => MenuDropAlignment);
 
     /// <summary>Gets the resource key for the MenuFade setting.</summary>
-    public static ResourceKey MenuFadeKey { get; } = new SystemValueResourceKey(nameof(MenuFadeKey), static () => MenuFade);
+    public static ResourceKey MenuFadeKey { get; } = new SystemValueResourceKey(nameof(MenuFade), static () => MenuFade);
 
     /// <summary>Gets the resource key for the MenuHeight setting.</summary>
-    public static ResourceKey MenuHeightKey { get; } = new SystemValueResourceKey(nameof(MenuHeightKey), static () => MenuHeight);
+    public static ResourceKey MenuHeightKey { get; } = new SystemValueResourceKey(nameof(MenuHeight), static () => MenuHeight);
 
     /// <summary>Gets the resource key for the MenuPopupAnimation setting.</summary>
-    public static ResourceKey MenuPopupAnimationKey { get; } = new SystemValueResourceKey(nameof(MenuPopupAnimationKey), static () => MenuPopupAnimation);
+    public static ResourceKey MenuPopupAnimationKey { get; } = new SystemValueResourceKey(nameof(MenuPopupAnimation), static () => MenuPopupAnimation);
 
     /// <summary>Gets the resource key for the MenuShowDelay setting.</summary>
-    public static ResourceKey MenuShowDelayKey { get; } = new SystemValueResourceKey(nameof(MenuShowDelayKey), static () => MenuShowDelay);
+    public static ResourceKey MenuShowDelayKey { get; } = new SystemValueResourceKey(nameof(MenuShowDelay), static () => MenuShowDelay);
 
     /// <summary>Gets the resource key for the MenuWidth setting.</summary>
-    public static ResourceKey MenuWidthKey { get; } = new SystemValueResourceKey(nameof(MenuWidthKey), static () => MenuWidth);
+    public static ResourceKey MenuWidthKey { get; } = new SystemValueResourceKey(nameof(MenuWidth), static () => MenuWidth);
 
     /// <summary>Gets the resource key for the MinimizeAnimation setting.</summary>
-    public static ResourceKey MinimizeAnimationKey { get; } = new SystemValueResourceKey(nameof(MinimizeAnimationKey), static () => MinimizeAnimation);
+    public static ResourceKey MinimizeAnimationKey { get; } = new SystemValueResourceKey(nameof(MinimizeAnimation), static () => MinimizeAnimation);
 
     /// <summary>Gets the resource key for the MinimizedGridHeight setting.</summary>
-    public static ResourceKey MinimizedGridHeightKey { get; } = new SystemValueResourceKey(nameof(MinimizedGridHeightKey), static () => MinimizedGridHeight);
+    public static ResourceKey MinimizedGridHeightKey { get; } = new SystemValueResourceKey(nameof(MinimizedGridHeight), static () => MinimizedGridHeight);
 
     /// <summary>Gets the resource key for the MinimizedGridWidth setting.</summary>
-    public static ResourceKey MinimizedGridWidthKey { get; } = new SystemValueResourceKey(nameof(MinimizedGridWidthKey), static () => MinimizedGridWidth);
+    public static ResourceKey MinimizedGridWidthKey { get; } = new SystemValueResourceKey(nameof(MinimizedGridWidth), static () => MinimizedGridWidth);
 
     /// <summary>Gets the resource key for the MinimizedWindowHeight setting.</summary>
-    public static ResourceKey MinimizedWindowHeightKey { get; } = new SystemValueResourceKey(nameof(MinimizedWindowHeightKey), static () => MinimizedWindowHeight);
+    public static ResourceKey MinimizedWindowHeightKey { get; } = new SystemValueResourceKey(nameof(MinimizedWindowHeight), static () => MinimizedWindowHeight);
 
     /// <summary>Gets the resource key for the MinimizedWindowWidth setting.</summary>
-    public static ResourceKey MinimizedWindowWidthKey { get; } = new SystemValueResourceKey(nameof(MinimizedWindowWidthKey), static () => MinimizedWindowWidth);
+    public static ResourceKey MinimizedWindowWidthKey { get; } = new SystemValueResourceKey(nameof(MinimizedWindowWidth), static () => MinimizedWindowWidth);
 
     /// <summary>Gets the resource key for the MinimumWindowHeight setting.</summary>
-    public static ResourceKey MinimumWindowHeightKey { get; } = new SystemValueResourceKey(nameof(MinimumWindowHeightKey), static () => MinimumWindowHeight);
+    public static ResourceKey MinimumWindowHeightKey { get; } = new SystemValueResourceKey(nameof(MinimumWindowHeight), static () => MinimumWindowHeight);
 
     /// <summary>Gets the resource key for the MinimumWindowTrackHeight setting.</summary>
-    public static ResourceKey MinimumWindowTrackHeightKey { get; } = new SystemValueResourceKey(nameof(MinimumWindowTrackHeightKey), static () => MinimumWindowTrackHeight);
+    public static ResourceKey MinimumWindowTrackHeightKey { get; } = new SystemValueResourceKey(nameof(MinimumWindowTrackHeight), static () => MinimumWindowTrackHeight);
 
     /// <summary>Gets the resource key for the MinimumWindowTrackWidth setting.</summary>
-    public static ResourceKey MinimumWindowTrackWidthKey { get; } = new SystemValueResourceKey(nameof(MinimumWindowTrackWidthKey), static () => MinimumWindowTrackWidth);
+    public static ResourceKey MinimumWindowTrackWidthKey { get; } = new SystemValueResourceKey(nameof(MinimumWindowTrackWidth), static () => MinimumWindowTrackWidth);
 
     /// <summary>Gets the resource key for the MinimumWindowWidth setting.</summary>
-    public static ResourceKey MinimumWindowWidthKey { get; } = new SystemValueResourceKey(nameof(MinimumWindowWidthKey), static () => MinimumWindowWidth);
+    public static ResourceKey MinimumWindowWidthKey { get; } = new SystemValueResourceKey(nameof(MinimumWindowWidth), static () => MinimumWindowWidth);
 
     /// <summary>Gets the resource key for the MouseHoverHeight setting.</summary>
-    public static ResourceKey MouseHoverHeightKey { get; } = new SystemValueResourceKey(nameof(MouseHoverHeightKey), static () => MouseHoverHeight);
+    public static ResourceKey MouseHoverHeightKey { get; } = new SystemValueResourceKey(nameof(MouseHoverHeight), static () => MouseHoverHeight);
 
     /// <summary>Gets the resource key for the MouseHoverTime setting.</summary>
-    public static ResourceKey MouseHoverTimeKey { get; } = new SystemValueResourceKey(nameof(MouseHoverTimeKey), static () => MouseHoverTime);
+    public static ResourceKey MouseHoverTimeKey { get; } = new SystemValueResourceKey(nameof(MouseHoverTime), static () => MouseHoverTime);
 
     /// <summary>Gets the resource key for the MouseHoverWidth setting.</summary>
-    public static ResourceKey MouseHoverWidthKey { get; } = new SystemValueResourceKey(nameof(MouseHoverWidthKey), static () => MouseHoverWidth);
+    public static ResourceKey MouseHoverWidthKey { get; } = new SystemValueResourceKey(nameof(MouseHoverWidth), static () => MouseHoverWidth);
 
     /// <summary>Gets the resource key for the NavigationChromeDownLevelStyle setting.</summary>
-    public static ResourceKey NavigationChromeDownLevelStyleKey { get; } = new SystemResourceKey(nameof(NavigationChromeDownLevelStyleKey));
+    public static ResourceKey NavigationChromeDownLevelStyleKey { get; } = new SystemResourceKey("NavigationChromeDownLevelStyle");
 
     /// <summary>Gets the resource key for the NavigationChromeStyle setting.</summary>
-    public static ResourceKey NavigationChromeStyleKey { get; } = new SystemResourceKey(nameof(NavigationChromeStyleKey));
+    public static ResourceKey NavigationChromeStyleKey { get; } = new SystemResourceKey("NavigationChromeStyle");
 
     /// <summary>Gets the resource key for the PowerLineStatus setting.</summary>
-    public static ResourceKey PowerLineStatusKey { get; } = new SystemValueResourceKey(nameof(PowerLineStatusKey), static () => PowerLineStatus);
+    public static ResourceKey PowerLineStatusKey { get; } = new SystemValueResourceKey(nameof(PowerLineStatus), static () => PowerLineStatus);
 
     /// <summary>Gets the resource key for the PrimaryScreenHeight setting.</summary>
-    public static ResourceKey PrimaryScreenHeightKey { get; } = new SystemValueResourceKey(nameof(PrimaryScreenHeightKey), static () => PrimaryScreenHeight);
+    public static ResourceKey PrimaryScreenHeightKey { get; } = new SystemValueResourceKey(nameof(PrimaryScreenHeight), static () => PrimaryScreenHeight);
 
     /// <summary>Gets the resource key for the PrimaryScreenWidth setting.</summary>
-    public static ResourceKey PrimaryScreenWidthKey { get; } = new SystemValueResourceKey(nameof(PrimaryScreenWidthKey), static () => PrimaryScreenWidth);
+    public static ResourceKey PrimaryScreenWidthKey { get; } = new SystemValueResourceKey(nameof(PrimaryScreenWidth), static () => PrimaryScreenWidth);
 
     /// <summary>Gets the resource key for the ResizeFrameHorizontalBorderHeight setting.</summary>
-    public static ResourceKey ResizeFrameHorizontalBorderHeightKey { get; } = new SystemValueResourceKey(nameof(ResizeFrameHorizontalBorderHeightKey), static () => ResizeFrameHorizontalBorderHeight);
+    public static ResourceKey ResizeFrameHorizontalBorderHeightKey { get; } = new SystemValueResourceKey(nameof(ResizeFrameHorizontalBorderHeight), static () => ResizeFrameHorizontalBorderHeight);
 
     /// <summary>Gets the resource key for the ResizeFrameVerticalBorderWidth setting.</summary>
-    public static ResourceKey ResizeFrameVerticalBorderWidthKey { get; } = new SystemValueResourceKey(nameof(ResizeFrameVerticalBorderWidthKey), static () => ResizeFrameVerticalBorderWidth);
+    public static ResourceKey ResizeFrameVerticalBorderWidthKey { get; } = new SystemValueResourceKey(nameof(ResizeFrameVerticalBorderWidth), static () => ResizeFrameVerticalBorderWidth);
 
     /// <summary>Gets the resource key for the ScrollHeight setting.</summary>
-    public static ResourceKey ScrollHeightKey { get; } = new SystemValueResourceKey(nameof(ScrollHeightKey), static () => ScrollHeight);
+    public static ResourceKey ScrollHeightKey { get; } = new SystemValueResourceKey(nameof(ScrollHeight), static () => ScrollHeight);
 
     /// <summary>Gets the resource key for the ScrollWidth setting.</summary>
-    public static ResourceKey ScrollWidthKey { get; } = new SystemValueResourceKey(nameof(ScrollWidthKey), static () => ScrollWidth);
+    public static ResourceKey ScrollWidthKey { get; } = new SystemValueResourceKey(nameof(ScrollWidth), static () => ScrollWidth);
 
     /// <summary>Gets the resource key for the SelectionFade setting.</summary>
-    public static ResourceKey SelectionFadeKey { get; } = new SystemValueResourceKey(nameof(SelectionFadeKey), static () => SelectionFade);
+    public static ResourceKey SelectionFadeKey { get; } = new SystemValueResourceKey(nameof(SelectionFade), static () => SelectionFade);
 
     /// <summary>Gets the resource key for the ShowSounds setting.</summary>
-    public static ResourceKey ShowSoundsKey { get; } = new SystemValueResourceKey(nameof(ShowSoundsKey), static () => ShowSounds);
+    public static ResourceKey ShowSoundsKey { get; } = new SystemValueResourceKey(nameof(ShowSounds), static () => ShowSounds);
 
     /// <summary>Gets the resource key for the SmallCaptionHeight setting.</summary>
-    public static ResourceKey SmallCaptionHeightKey { get; } = new SystemValueResourceKey(nameof(SmallCaptionHeightKey), static () => SmallCaptionHeight);
+    public static ResourceKey SmallCaptionHeightKey { get; } = new SystemValueResourceKey(nameof(SmallCaptionHeight), static () => SmallCaptionHeight);
 
     /// <summary>Gets the resource key for the SmallCaptionWidth setting.</summary>
-    public static ResourceKey SmallCaptionWidthKey { get; } = new SystemValueResourceKey(nameof(SmallCaptionWidthKey), static () => SmallCaptionWidth);
+    public static ResourceKey SmallCaptionWidthKey { get; } = new SystemValueResourceKey(nameof(SmallCaptionWidth), static () => SmallCaptionWidth);
 
     /// <summary>Gets the resource key for the SmallIconHeight setting.</summary>
-    public static ResourceKey SmallIconHeightKey { get; } = new SystemValueResourceKey(nameof(SmallIconHeightKey), static () => SmallIconHeight);
+    public static ResourceKey SmallIconHeightKey { get; } = new SystemValueResourceKey(nameof(SmallIconHeight), static () => SmallIconHeight);
 
     /// <summary>Gets the resource key for the SmallIconWidth setting.</summary>
-    public static ResourceKey SmallIconWidthKey { get; } = new SystemValueResourceKey(nameof(SmallIconWidthKey), static () => SmallIconWidth);
+    public static ResourceKey SmallIconWidthKey { get; } = new SystemValueResourceKey(nameof(SmallIconWidth), static () => SmallIconWidth);
 
     /// <summary>Gets the resource key for the SmallWindowCaptionButtonHeight setting.</summary>
-    public static ResourceKey SmallWindowCaptionButtonHeightKey { get; } = new SystemValueResourceKey(nameof(SmallWindowCaptionButtonHeightKey), static () => SmallWindowCaptionButtonHeight);
+    public static ResourceKey SmallWindowCaptionButtonHeightKey { get; } = new SystemValueResourceKey(nameof(SmallWindowCaptionButtonHeight), static () => SmallWindowCaptionButtonHeight);
 
     /// <summary>Gets the resource key for the SmallWindowCaptionButtonWidth setting.</summary>
-    public static ResourceKey SmallWindowCaptionButtonWidthKey { get; } = new SystemValueResourceKey(nameof(SmallWindowCaptionButtonWidthKey), static () => SmallWindowCaptionButtonWidth);
+    public static ResourceKey SmallWindowCaptionButtonWidthKey { get; } = new SystemValueResourceKey(nameof(SmallWindowCaptionButtonWidth), static () => SmallWindowCaptionButtonWidth);
 
     /// <summary>Gets the resource key for the SnapToDefaultButton setting.</summary>
-    public static ResourceKey SnapToDefaultButtonKey { get; } = new SystemValueResourceKey(nameof(SnapToDefaultButtonKey), static () => SnapToDefaultButton);
+    public static ResourceKey SnapToDefaultButtonKey { get; } = new SystemValueResourceKey(nameof(SnapToDefaultButton), static () => SnapToDefaultButton);
 
     /// <summary>Gets the resource key for the StylusHotTracking setting.</summary>
-    public static ResourceKey StylusHotTrackingKey { get; } = new SystemValueResourceKey(nameof(StylusHotTrackingKey), static () => StylusHotTracking);
+    public static ResourceKey StylusHotTrackingKey { get; } = new SystemValueResourceKey(nameof(StylusHotTracking), static () => StylusHotTracking);
 
     /// <summary>Gets the resource key for the SwapButtons setting.</summary>
-    public static ResourceKey SwapButtonsKey { get; } = new SystemValueResourceKey(nameof(SwapButtonsKey), static () => SwapButtons);
+    public static ResourceKey SwapButtonsKey { get; } = new SystemValueResourceKey(nameof(SwapButtons), static () => SwapButtons);
 
     /// <summary>Gets the resource key for the ThickHorizontalBorderHeight setting.</summary>
-    public static ResourceKey ThickHorizontalBorderHeightKey { get; } = new SystemValueResourceKey(nameof(ThickHorizontalBorderHeightKey), static () => ThickHorizontalBorderHeight);
+    public static ResourceKey ThickHorizontalBorderHeightKey { get; } = new SystemValueResourceKey(nameof(ThickHorizontalBorderHeight), static () => ThickHorizontalBorderHeight);
 
     /// <summary>Gets the resource key for the ThickVerticalBorderWidth setting.</summary>
-    public static ResourceKey ThickVerticalBorderWidthKey { get; } = new SystemValueResourceKey(nameof(ThickVerticalBorderWidthKey), static () => ThickVerticalBorderWidth);
+    public static ResourceKey ThickVerticalBorderWidthKey { get; } = new SystemValueResourceKey(nameof(ThickVerticalBorderWidth), static () => ThickVerticalBorderWidth);
 
     /// <summary>Gets the resource key for the ThinHorizontalBorderHeight setting.</summary>
-    public static ResourceKey ThinHorizontalBorderHeightKey { get; } = new SystemValueResourceKey(nameof(ThinHorizontalBorderHeightKey), static () => ThinHorizontalBorderHeight);
+    public static ResourceKey ThinHorizontalBorderHeightKey { get; } = new SystemValueResourceKey(nameof(ThinHorizontalBorderHeight), static () => ThinHorizontalBorderHeight);
 
     /// <summary>Gets the resource key for the ThinVerticalBorderWidth setting.</summary>
-    public static ResourceKey ThinVerticalBorderWidthKey { get; } = new SystemValueResourceKey(nameof(ThinVerticalBorderWidthKey), static () => ThinVerticalBorderWidth);
+    public static ResourceKey ThinVerticalBorderWidthKey { get; } = new SystemValueResourceKey(nameof(ThinVerticalBorderWidth), static () => ThinVerticalBorderWidth);
 
     /// <summary>Gets the resource key for the ToolTipAnimation setting.</summary>
-    public static ResourceKey ToolTipAnimationKey { get; } = new SystemValueResourceKey(nameof(ToolTipAnimationKey), static () => ToolTipAnimation);
+    public static ResourceKey ToolTipAnimationKey { get; } = new SystemValueResourceKey(nameof(ToolTipAnimation), static () => ToolTipAnimation);
 
     /// <summary>Gets the resource key for the ToolTipFade setting.</summary>
-    public static ResourceKey ToolTipFadeKey { get; } = new SystemValueResourceKey(nameof(ToolTipFadeKey), static () => ToolTipFade);
+    public static ResourceKey ToolTipFadeKey { get; } = new SystemValueResourceKey(nameof(ToolTipFade), static () => ToolTipFade);
 
     /// <summary>Gets the resource key for the ToolTipPopupAnimation setting.</summary>
-    public static ResourceKey ToolTipPopupAnimationKey { get; } = new SystemValueResourceKey(nameof(ToolTipPopupAnimationKey), static () => ToolTipPopupAnimation);
+    public static ResourceKey ToolTipPopupAnimationKey { get; } = new SystemValueResourceKey(nameof(ToolTipPopupAnimation), static () => ToolTipPopupAnimation);
 
     /// <summary>Gets the resource key for the UIEffects setting.</summary>
-    public static ResourceKey UIEffectsKey { get; } = new SystemValueResourceKey(nameof(UIEffectsKey), static () => UIEffects);
+    public static ResourceKey UIEffectsKey { get; } = new SystemValueResourceKey(nameof(UIEffects), static () => UIEffects);
 
     /// <summary>Gets the resource key for the VerticalScrollBarButtonHeight setting.</summary>
-    public static ResourceKey VerticalScrollBarButtonHeightKey { get; } = new SystemValueResourceKey(nameof(VerticalScrollBarButtonHeightKey), static () => VerticalScrollBarButtonHeight);
+    public static ResourceKey VerticalScrollBarButtonHeightKey { get; } = new SystemValueResourceKey(nameof(VerticalScrollBarButtonHeight), static () => VerticalScrollBarButtonHeight);
 
     /// <summary>Gets the resource key for the VerticalScrollBarThumbHeight setting.</summary>
-    public static ResourceKey VerticalScrollBarThumbHeightKey { get; } = new SystemValueResourceKey(nameof(VerticalScrollBarThumbHeightKey), static () => VerticalScrollBarThumbHeight);
+    public static ResourceKey VerticalScrollBarThumbHeightKey { get; } = new SystemValueResourceKey(nameof(VerticalScrollBarThumbHeight), static () => VerticalScrollBarThumbHeight);
 
     /// <summary>Gets the resource key for the VerticalScrollBarWidth setting.</summary>
-    public static ResourceKey VerticalScrollBarWidthKey { get; } = new SystemValueResourceKey(nameof(VerticalScrollBarWidthKey), static () => VerticalScrollBarWidth);
+    public static ResourceKey VerticalScrollBarWidthKey { get; } = new SystemValueResourceKey(nameof(VerticalScrollBarWidth), static () => VerticalScrollBarWidth);
 
     /// <summary>Gets the resource key for the VirtualScreenHeight setting.</summary>
-    public static ResourceKey VirtualScreenHeightKey { get; } = new SystemValueResourceKey(nameof(VirtualScreenHeightKey), static () => VirtualScreenHeight);
+    public static ResourceKey VirtualScreenHeightKey { get; } = new SystemValueResourceKey(nameof(VirtualScreenHeight), static () => VirtualScreenHeight);
 
     /// <summary>Gets the resource key for the VirtualScreenLeft setting.</summary>
-    public static ResourceKey VirtualScreenLeftKey { get; } = new SystemValueResourceKey(nameof(VirtualScreenLeftKey), static () => VirtualScreenLeft);
+    public static ResourceKey VirtualScreenLeftKey { get; } = new SystemValueResourceKey(nameof(VirtualScreenLeft), static () => VirtualScreenLeft);
 
     /// <summary>Gets the resource key for the VirtualScreenTop setting.</summary>
-    public static ResourceKey VirtualScreenTopKey { get; } = new SystemValueResourceKey(nameof(VirtualScreenTopKey), static () => VirtualScreenTop);
+    public static ResourceKey VirtualScreenTopKey { get; } = new SystemValueResourceKey(nameof(VirtualScreenTop), static () => VirtualScreenTop);
 
     /// <summary>Gets the resource key for the VirtualScreenWidth setting.</summary>
-    public static ResourceKey VirtualScreenWidthKey { get; } = new SystemValueResourceKey(nameof(VirtualScreenWidthKey), static () => VirtualScreenWidth);
+    public static ResourceKey VirtualScreenWidthKey { get; } = new SystemValueResourceKey(nameof(VirtualScreenWidth), static () => VirtualScreenWidth);
 
     /// <summary>Gets the resource key for the WheelScrollLines setting.</summary>
-    public static ResourceKey WheelScrollLinesKey { get; } = new SystemValueResourceKey(nameof(WheelScrollLinesKey), static () => WheelScrollLines);
+    public static ResourceKey WheelScrollLinesKey { get; } = new SystemValueResourceKey(nameof(WheelScrollLines), static () => WheelScrollLines);
 
     /// <summary>Gets the resource key for the WindowCaptionButtonHeight setting.</summary>
-    public static ResourceKey WindowCaptionButtonHeightKey { get; } = new SystemValueResourceKey(nameof(WindowCaptionButtonHeightKey), static () => WindowCaptionButtonHeight);
+    public static ResourceKey WindowCaptionButtonHeightKey { get; } = new SystemValueResourceKey(nameof(WindowCaptionButtonHeight), static () => WindowCaptionButtonHeight);
 
     /// <summary>Gets the resource key for the WindowCaptionButtonWidth setting.</summary>
-    public static ResourceKey WindowCaptionButtonWidthKey { get; } = new SystemValueResourceKey(nameof(WindowCaptionButtonWidthKey), static () => WindowCaptionButtonWidth);
+    public static ResourceKey WindowCaptionButtonWidthKey { get; } = new SystemValueResourceKey(nameof(WindowCaptionButtonWidth), static () => WindowCaptionButtonWidth);
 
     /// <summary>Gets the resource key for the WindowCaptionHeight setting.</summary>
-    public static ResourceKey WindowCaptionHeightKey { get; } = new SystemValueResourceKey(nameof(WindowCaptionHeightKey), static () => WindowCaptionHeight);
+    public static ResourceKey WindowCaptionHeightKey { get; } = new SystemValueResourceKey(nameof(WindowCaptionHeight), static () => WindowCaptionHeight);
 
     /// <summary>Gets the resource key for the WorkArea setting.</summary>
-    public static ResourceKey WorkAreaKey { get; } = new SystemValueResourceKey(nameof(WorkAreaKey), static () => WorkArea);
+    public static ResourceKey WorkAreaKey { get; } = new SystemValueResourceKey(nameof(WorkArea), static () => WorkArea);
 
     /// <summary>Gets the animation of menus: none when menus are not animated, otherwise a fade or a scroll, as WPF does.</summary>
     /// <returns>The animation.</returns>

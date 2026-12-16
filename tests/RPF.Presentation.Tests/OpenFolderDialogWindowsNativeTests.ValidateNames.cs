@@ -59,10 +59,10 @@ public sealed partial class OpenFolderDialogWindowsNativeTests
         }
     }
 
-    /// <summary>A locked folder is rejected before FolderOk with either validation setting.</summary>
+    /// <summary>A locked folder follows native WPF: the Shell raises no alert and FolderOk runs once, with either validation setting.</summary>
     /// <param name="validate">The ValidateNames value.</param>
     /// <returns>The asynchronous test.</returns>
-    /// <remarks>In the titled chooser, submit the prefilled name, verify the sharing-violation alert, dismiss it, and cancel the chooser.</remarks>
+    /// <remarks>In the titled chooser, submit the prefilled name, accept the prefilled name; no alert appears.</remarks>
     [Test]
     [Arguments(false)]
     [Arguments(true)]
@@ -95,8 +95,9 @@ public sealed partial class OpenFolderDialogWindowsNativeTests
                 return (Result: dialog.ShowDialog(), Calls: calls, Name: dialog.FolderName);
             });
 
-            await Assert.That(observation.Result).IsFalse();
-            await Assert.That(observation.Calls).IsEqualTo(0);
+            // Native WPF on Windows 11 build 26300 shows no sharing-violation alert and accepts the folder.
+            await Assert.That(observation.Result).IsTrue();
+            await Assert.That(observation.Calls).IsEqualTo(1);
             await Assert.That(observation.Name).IsEqualTo(path);
         }
         finally

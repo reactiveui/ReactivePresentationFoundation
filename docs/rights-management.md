@@ -91,3 +91,9 @@ reopens it (a sharing violation of the reopen raises the `ContainerReopenFailed`
 without delete sharing cannot be replaced. The Windows sequence is written and compiled but has not run on Windows.
 
 Verified on Linux. Not verified on Windows or macOS.
+
+## Verification on Windows
+
+`RightsNativeTests` (tests/RPF.Platform.Windows.Tests) runs the scenario of `RightsScenarios` against the real `msdrm.dll` and compares it with the lines that genuine WPF 11 wrote on Windows 11 for the same source. It covers the parts that need no licensing server: users, grants, name pairs, the XrML template of an unsigned license, `SecureEnvironment` queries on a machine with no activated user, the failure of `Create` for a user that is not activated, and the failures of parsing invalid licenses. Signing, binding, encryption and the envelope need an activated machine and an AD RMS server and are not verified.
+
+`msdrm.dll` terminates a process whose executable is an unsigned application host (exit code 127 at `DRMIsActivated`); genuine WPF behaves the same. The test therefore runs the scenario in a child process started as `dotnet <assembly>`.

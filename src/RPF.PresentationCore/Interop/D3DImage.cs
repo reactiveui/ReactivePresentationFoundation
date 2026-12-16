@@ -166,7 +166,8 @@ public class D3DImage : ImageSource
     /// <exception cref="InvalidOperationException">The image is not locked.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="backBufferType"/> is not <see cref="D3DResourceType.IDirect3DSurface9"/>.</exception>
     /// <exception cref="PlatformNotSupportedException">The platform has no Direct3D, which is every platform except Windows.</exception>
-    /// <exception cref="ArgumentException">The surface is not a supported Direct3D 9 surface.</exception>
+    /// <exception cref="ArgumentException">The pointer is not a Direct3D 9 surface.</exception>
+    /// <exception cref="NotSupportedException">The format of the surface is not supported.</exception>
     public void SetBackBuffer(D3DResourceType backBufferType, IntPtr backBuffer, bool enableSoftwareFallback)
     {
         WritePreamble();

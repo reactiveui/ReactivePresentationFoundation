@@ -461,7 +461,7 @@ public sealed partial class X11GtkDialogOwnerTests
             }
 
             _firstParent = (ulong)parent;
-            if (_ticks < SelectionTick || NativeMethods.SetFilename(chooser, Path.GetTempPath()) == 0)
+            if (_ticks < SelectionTick || NativeMethods.SetFilename(GtkChooserLookup.Find(chooser), Path.GetTempPath()) == 0)
             {
                 return;
             }
