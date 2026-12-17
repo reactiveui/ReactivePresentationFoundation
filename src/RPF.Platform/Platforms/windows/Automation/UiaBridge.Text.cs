@@ -13,8 +13,13 @@ internal sealed partial class UiaBridge
 {
     /// <summary>Gets an interface pointer of the native object of a text range and adds a reference for the caller.</summary>
     /// <param name="range">The managed range, or null.</param>
-    /// <returns>The <c>ITextRangeProvider</c> pointer, which the caller releases, or zero for null.</returns>
-    internal nint RangePointer(ITextRangeProvider? range) => range is null ? 0 : UiaTextRangePattern.Create(this, range).Acquire(UiaTextRangePattern.Iid);
+    /// <returns>The <c>ITextRangeProvider</c> pointer, which the caller releases, or zero for null; the managed view of a native range gives the native range itself.</returns>
+    internal nint RangePointer(ITextRangeProvider? range) => range switch
+    {
+        null => 0,
+        UiaNativeTextRange native => native.Acquire(),
+        _ => UiaTextRangePattern.Create(this, range).Acquire(UiaTextRangePattern.Iid),
+    };
 
     /// <summary>Creates a <c>SAFEARRAY</c> of the native objects of text ranges.</summary>
     /// <param name="ranges">The managed ranges, or null.</param>

@@ -23,7 +23,7 @@ Genuine WPF 11 on the same Windows host was the oracle for imaging, fonts, inter
 
 These are listed in detail in [missing-api-by-assembly.md](missing-api-by-assembly.md).
 
-- **Not implemented:** JPEG XR (WMP) decode and encode; `System.Printing`, Ribbon and `ReachFramework` declared-only members; the text and item container patterns of native automation providers.
+- **Not implemented:** JPEG XR (WMP) decode and encode; `System.Printing`, Ribbon and `ReachFramework` declared-only members. The text and item container patterns of native automation providers are wrapped but run only against in-process fakes on Linux, not against a native provider on Windows.
 - **Needs services this project could not run:** rights management that requires an AD RMS server (seven entries); everything that requires macOS.
 - **Behavior that differs from WPF or is unverified:** text shaping and hinting differ from WPF's native engine; some drawing differs at 96 DPI; `InkPresenter` high contrast, OLE data objects across processes, and some `DragDrop` payloads (Color, `BinaryFormatter`) are not verified.
 - **Native AOT:** strict Native AOT publish of an application that uses the framework fails analysis (reflection and generic code paths). Do not rely on AOT support in this preview.

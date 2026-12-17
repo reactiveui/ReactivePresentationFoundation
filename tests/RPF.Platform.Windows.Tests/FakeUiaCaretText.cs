@@ -23,6 +23,9 @@ internal sealed class FakeUiaCaretText : ITextProvider, ITextCaretProvider, ITex
     /// <summary>Gets the log of the calls.</summary>
     internal List<string> Log => _inner.Log;
 
+    /// <summary>Gets the ranges that the selection hands out.</summary>
+    internal List<FakeUiaText> Selection => _inner.Selection;
+
     /// <summary>Gets or sets the range that is the caret, or null for no caret.</summary>
     internal ITextRangeProvider? Caret { get; set; }
 

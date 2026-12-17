@@ -194,14 +194,14 @@ public sealed class UiaNativePatternTests
         await Assert.That(services.LiveStrings).IsEqualTo(0);
     }
 
-    /// <summary>Verifies that a pattern that the native provider lacks, or that is not wrapped, gives null.</summary>
+    /// <summary>Verifies that a pattern that the native provider lacks gives null, and that the item container pattern is wrapped.</summary>
     /// <returns>A task that completes when the assertions finish.</returns>
     [Test]
-    public async Task MissingAndUnwrappedPatternsGiveNull()
+    public async Task MissingPatternsGiveNullAndTheItemContainerIsWrapped()
     {
         var (_, native, _) = Create();
         await Assert.That(native.GetPatternProvider(TextPatternIdentifiers.Pattern.Id)).IsNull();
-        await Assert.That(native.GetPatternProvider(ItemContainerPatternIdentifiers.Pattern.Id)).IsNull();
+        await Assert.That(native.GetPatternProvider(ItemContainerPatternIdentifiers.Pattern.Id) is IItemContainerProvider).IsTrue();
         await Assert.That(native.GetPatternProvider(0)).IsNull();
     }
 

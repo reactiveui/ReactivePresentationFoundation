@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <IsPackable>false</IsPackable>
+    <IsTestingPlatformApplication>false</IsTestingPlatformApplication>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/RPF.Platform/RPF.Platform.csproj" AdditionalProperties="RPFUiaInteropBenchmark=true;RPFWithoutAppleTargets=true" />
+    <PackageReference Include="BenchmarkDotNet" />
+    <Compile Include="../../tests/RPF.Platform.Windows.Tests/FakeUiaServices.cs" Link="FakeUiaServices.cs" />
+    <Compile Include="../../tests/RPF.Platform.Windows.Tests/FakeReservedValue.cs" Link="FakeReservedValue.cs" />
+    <Compile Include="../../tests/RPF.Platform.Windows.Tests/InlineUiaThread.cs" Link="InlineUiaThread.cs" />
+    <Using Include="BenchmarkDotNet.Attributes" />
+    <Using Include="RPF.Platform.Windows" />
+    <Using Include="RPF.Platform.Windows.Tests" />
+    <Using Include="System.Windows" />
+  </ItemGroup>
+  <Target Name="RemoveWindowsBaseFacade" BeforeTargets="ResolveAssemblyReferences" DependsOnTargets="ResolveTargetingPackAssets;ResolveLockFileReferences">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Reference.Filename)' == 'WindowsBase' And $([System.String]::Copy('%(Reference.RootDir)%(Reference.Directory)').Contains('microsoft.netcore.app.ref'))" />
+    </ItemGroup>
+  </Target>
+</Project>

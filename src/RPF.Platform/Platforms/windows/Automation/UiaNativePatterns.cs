@@ -3,14 +3,15 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Windows.Automation;
+using RPF.Platform.Windows.Interop;
 
 namespace RPF.Platform.Windows;
 
-/// <summary>Finds the managed provider for a pattern object of a native provider: every pattern except text and item container, whose arguments are variants passed by value.</summary>
+/// <summary>Finds the managed provider for a pattern object of a native provider: every pattern that WPF has a managed provider interface for, and the second text pattern.</summary>
 internal static class UiaNativePatterns
 {
     /// <summary>The interface ids and the wrappers by pattern identifier.</summary>
-    private static readonly Dictionary<int, (Guid Iid, Func<UiaNativePattern, object> Wrap)> Wrappers = new(19)
+    private static readonly Dictionary<int, (Guid Iid, Func<UiaNativePattern, object> Wrap)> Wrappers = new(22)
     {
         [InvokePatternIdentifiers.Pattern.Id] = (UiaInvokePattern.Iid, static pattern => new UiaNativeInvoke(pattern)),
         [TogglePatternIdentifiers.Pattern.Id] = (UiaTogglePattern.Iid, static pattern => new UiaNativeToggle(pattern)),
@@ -31,6 +32,9 @@ internal static class UiaNativePatterns
         [DockPatternIdentifiers.Pattern.Id] = (UiaDockPattern.Iid, static pattern => new UiaNativeDock(pattern)),
         [MultipleViewPatternIdentifiers.Pattern.Id] = (UiaMultipleViewPattern.Iid, static pattern => new UiaNativeMultipleView(pattern)),
         [SynchronizedInputPatternIdentifiers.Pattern.Id] = (UiaSynchronizedInputPattern.Iid, static pattern => new UiaNativeSynchronizedInput(pattern)),
+        [TextPatternIdentifiers.Pattern.Id] = (UiaTextPattern.Iid, UiaNativeText.Create),
+        [UiaConstants.Text2PatternId] = (UiaTextPattern.Iid2, static pattern => new UiaNativeText2(new(pattern, UiaNativePattern.PassesVariantInline))),
+        [ItemContainerPatternIdentifiers.Pattern.Id] = (UiaItemContainerPattern.Iid, static pattern => new UiaNativeItemContainer(pattern, UiaNativePattern.PassesVariantInline)),
     };
 
     /// <summary>Wraps the pattern object that a native provider returned.</summary>

@@ -24,6 +24,11 @@ internal sealed class ComReference : SafeHandle
         return new(pointer);
     }
 
+    /// <summary>Owns a reference that the caller hands over, without adding one.</summary>
+    /// <param name="pointer">The interface pointer.</param>
+    /// <returns>The owner of the reference.</returns>
+    internal static ComReference Adopt(nint pointer) => new(pointer);
+
     /// <inheritdoc/>
     protected override bool ReleaseHandle()
     {

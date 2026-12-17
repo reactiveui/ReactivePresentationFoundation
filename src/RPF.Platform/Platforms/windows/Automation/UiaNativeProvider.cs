@@ -8,7 +8,7 @@ using RPF.Platform.Windows.Interop;
 namespace RPF.Platform.Windows;
 
 /// <summary>A managed view of a native <c>IRawElementProviderSimple</c>, such as the provider that UI Automation keeps for a window.</summary>
-/// <remarks>The invoke, toggle, value, range value, expand collapse and selection item patterns of a native provider are reachable from managed code; other patterns report null.</remarks>
+/// <remarks>The patterns of a native provider are reachable from managed code through <see cref="UiaNativePatterns"/>; patterns that it does not know report null.</remarks>
 internal sealed unsafe class UiaNativeProvider : IRawElementProviderSimple, IDisposable
 {
     /// <summary>The slot of <c>IRawElementProviderSimple::get_ProviderOptions</c>.</summary>
@@ -105,6 +105,18 @@ internal sealed unsafe class UiaNativeProvider : IRawElementProviderSimple, IDis
         _ = ComClient.Release(pointer);
         return provider;
     }
+
+    /// <summary>Gets the native pointer of an element that managed code passes to a native provider.</summary>
+    /// <param name="provider">The element, or null.</param>
+    /// <param name="name">The name of the parameter.</param>
+    /// <returns>The <c>IRawElementProviderSimple</c> pointer, or zero for null.</returns>
+    /// <exception cref="ArgumentException">The element is not a managed view of a native provider.</exception>
+    internal static nint PointerOf(IRawElementProviderSimple? provider, string name) => provider switch
+    {
+        null => 0,
+        UiaNativeProvider native => native.Pointer,
+        _ => throw new ArgumentException("The element is not an element of a native provider.", name),
+    };
 
     /// <summary>Calls <c>GetPatternProvider</c>.</summary>
     /// <param name="patternId">The pattern identifier.</param>

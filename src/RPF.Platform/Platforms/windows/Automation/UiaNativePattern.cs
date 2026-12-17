@@ -21,11 +21,23 @@ internal sealed unsafe class UiaNativePattern : IDisposable
     /// <param name="services">The operating system services.</param>
     /// <param name="pointer">The interface pointer; this instance takes its own reference.</param>
     internal UiaNativePattern(IUiaServices services, nint pointer)
+        : this(services, pointer, ComReference.Acquire(pointer))
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="UiaNativePattern"/> class.</summary>
+    /// <param name="services">The operating system services.</param>
+    /// <param name="pointer">The interface pointer.</param>
+    /// <param name="reference">The owner of the reference that this instance holds.</param>
+    private UiaNativePattern(IUiaServices services, nint pointer, ComReference reference)
     {
         _services = services;
         Pointer = pointer;
-        _reference = ComReference.Acquire(pointer);
+        _reference = reference;
     }
+
+    /// <summary>Gets a value indicating whether the running platform passes a <c>VARIANT</c> argument by value on the stack, as 32-bit Windows does, instead of by reference to a copy.</summary>
+    internal static bool PassesVariantInline => sizeof(nint) == UiaConstants.X86PointerSize;
 
     /// <summary>Gets the native interface pointer, which stays valid until this instance is disposed.</summary>
     internal nint Pointer { get; }
@@ -35,6 +47,12 @@ internal sealed unsafe class UiaNativePattern : IDisposable
 
     /// <inheritdoc/>
     public void Dispose() => _reference.Dispose();
+
+    /// <summary>Wraps an interface pointer whose reference the caller hands over.</summary>
+    /// <param name="services">The operating system services.</param>
+    /// <param name="pointer">The interface pointer, which is not zero; this instance releases the reference.</param>
+    /// <returns>The pattern.</returns>
+    internal static UiaNativePattern Adopt(IUiaServices services, nint pointer) => new(services, pointer, ComReference.Adopt(pointer));
 
     /// <summary>Turns a failed <c>HRESULT</c> into the exception that the managed pattern interfaces use for it.</summary>
     /// <param name="hresult">The <c>HRESULT</c>.</param>
@@ -59,6 +77,32 @@ internal sealed unsafe class UiaNativePattern : IDisposable
             OleConstants.InvalidArgument => new ArgumentException("The native provider rejected an argument."),
             _ => new InvalidOperationException("The native provider failed.") { HResult = hresult },
         };
+    }
+
+    /// <summary>Reads the providers of a <c>SAFEARRAY</c> of <c>IUnknown</c> pointers; the array stays with the caller.</summary>
+    /// <param name="services">The operating system services.</param>
+    /// <param name="array">The array, which is not zero.</param>
+    /// <returns>The providers; an element that is zero stays null.</returns>
+    internal static IRawElementProviderSimple[] ReadProviders(IUiaServices services, nint array)
+    {
+        var providers = new IRawElementProviderSimple[services.VectorLength(array)];
+        var data = (nint*)services.AccessVector(array);
+        if (data is null)
+        {
+            return providers;
+        }
+
+        for (var index = 0; index < providers.Length; index++)
+        {
+            if (data[index] != 0)
+            {
+                _ = ComClient.AddRef(data[index]);
+                providers[index] = UiaNativeProvider.Wrap(services, data[index]);
+            }
+        }
+
+        services.UnaccessVector(array);
+        return providers;
     }
 
     /// <summary>Calls a method without arguments.</summary>
@@ -180,24 +224,7 @@ internal sealed unsafe class UiaNativePattern : IDisposable
 
         try
         {
-            var providers = new IRawElementProviderSimple[_services.VectorLength(array)];
-            var data = (nint*)_services.AccessVector(array);
-            if (data is null)
-            {
-                return providers;
-            }
-
-            for (var index = 0; index < providers.Length; index++)
-            {
-                if (data[index] != 0)
-                {
-                    _ = ComClient.AddRef(data[index]);
-                    providers[index] = UiaNativeProvider.Wrap(_services, data[index]);
-                }
-            }
-
-            _services.UnaccessVector(array);
-            return providers;
+            return ReadProviders(_services, array);
         }
         finally
         {
@@ -208,31 +235,26 @@ internal sealed unsafe class UiaNativePattern : IDisposable
     /// <summary>Calls a method that reads a <c>SAFEARRAY</c> of 32-bit integers.</summary>
     /// <param name="slot">The slot of the method.</param>
     /// <returns>The integers, or null when the native provider returned no array.</returns>
-    internal int[]? GetInts(int slot)
+    internal int[]? GetInts(int slot) => GetNumbers<int>(slot, UiaConstants.VtInt);
+
+    /// <summary>Calls a method that reads a <c>SAFEARRAY</c> of <c>double</c> values.</summary>
+    /// <param name="slot">The slot of the method.</param>
+    /// <returns>The numbers, or null when the native provider returned no array.</returns>
+    internal double[]? GetDoubles(int slot) => GetNumbers<double>(slot, UiaConstants.VtDouble);
+
+    /// <summary>Destroys an array that the native provider returned, with the elements it holds.</summary>
+    /// <param name="array">The array.</param>
+    /// <param name="type">The <c>VT_</c> type of its elements.</param>
+    internal void Destroy(nint array, ushort type)
     {
-        var array = GetPointer(slot);
-        if (array == 0)
-        {
-            return null;
-        }
-
-        try
-        {
-            var values = new int[_services.VectorLength(array)];
-            var data = _services.AccessVector(array);
-            if (data is not null)
-            {
-                new ReadOnlySpan<int>(data, values.Length).CopyTo(values);
-                _services.UnaccessVector(array);
-            }
-
-            return values;
-        }
-        finally
-        {
-            Destroy(array, UiaConstants.VtInt);
-        }
+        UiaVariant variant = new() { Type = (ushort)(type | UiaConstants.VtArray), Value = array };
+        _services.ClearVariant(&variant);
     }
+
+    /// <summary>Reads the function pointer in a slot of the native object.</summary>
+    /// <param name="slot">The slot.</param>
+    /// <returns>The function pointer.</returns>
+    internal nint Slot(int slot) => (*(nint**)Pointer)[slot];
 
     /// <summary>Calls a method that reads an interface pointer.</summary>
     /// <param name="slot">The slot of the method.</param>
@@ -259,6 +281,38 @@ internal sealed unsafe class UiaNativePattern : IDisposable
         return result;
     }
 
+    /// <summary>Calls a method that reads a <c>SAFEARRAY</c> of numbers.</summary>
+    /// <typeparam name="T">The type of the numbers.</typeparam>
+    /// <param name="slot">The slot of the method.</param>
+    /// <param name="type">The <c>VT_</c> type of the numbers.</param>
+    /// <returns>The numbers, or null when the native provider returned no array.</returns>
+    private T[]? GetNumbers<T>(int slot, ushort type)
+        where T : unmanaged
+    {
+        var array = GetPointer(slot);
+        if (array == 0)
+        {
+            return null;
+        }
+
+        try
+        {
+            var values = new T[_services.VectorLength(array)];
+            var data = _services.AccessVector(array);
+            if (data is not null)
+            {
+                new ReadOnlySpan<T>(data, values.Length).CopyTo(values);
+                _services.UnaccessVector(array);
+            }
+
+            return values;
+        }
+        finally
+        {
+            Destroy(array, type);
+        }
+    }
+
     /// <summary>Calls a method that takes an integer and reads a 32-bit integer.</summary>
     /// <param name="slot">The slot of the method.</param>
     /// <param name="argument">The argument.</param>
@@ -269,18 +323,4 @@ internal sealed unsafe class UiaNativePattern : IDisposable
         Check(((delegate* unmanaged[Stdcall]<nint, int, int*, int>)Slot(slot))(Pointer, argument, &value));
         return value;
     }
-
-    /// <summary>Destroys an array that the native provider returned, with the elements it holds.</summary>
-    /// <param name="array">The array.</param>
-    /// <param name="type">The <c>VT_</c> type of its elements.</param>
-    private void Destroy(nint array, ushort type)
-    {
-        UiaVariant variant = new() { Type = (ushort)(type | UiaConstants.VtArray), Value = array };
-        _services.ClearVariant(&variant);
-    }
-
-    /// <summary>Reads the function pointer in a slot of the native object.</summary>
-    /// <param name="slot">The slot.</param>
-    /// <returns>The function pointer.</returns>
-    private nint Slot(int slot) => (*(nint**)Pointer)[slot];
 }
