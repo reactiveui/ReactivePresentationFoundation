@@ -163,8 +163,6 @@ namespace RPF
     }
     public static class CollectionViewTypeRegistry
     {
-        [System.Diagnostics.CodeAnalysis.FeatureGuard(typeof(System.Diagnostics.CodeAnalysis.RequiresUnreferencedCodeAttribute))]
-        [System.Diagnostics.CodeAnalysis.FeatureSwitchDefinition("RPF.CollectionViewReflectionFallbackEnabled")]
         public static bool ReflectionFallbackEnabled { get; }
         public static void RegisterCollectionType(System.Type type) { }
         public static void RegisterItemType(System.Type type) { }

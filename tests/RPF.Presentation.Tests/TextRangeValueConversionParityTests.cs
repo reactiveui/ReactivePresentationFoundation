@@ -42,7 +42,7 @@ public sealed class TextRangeValueConversionParityTests
         _ = new FlowDocument(new Paragraph(run));
         var range = new TextRange(run.ContentStart, run.ContentEnd);
         RPF.RuntimeTypeRegistration<double>.RegisterConverter();
-        AppContext.SetSwitch(SwitchName, !registeredOnly);
+        ReflectionFallbackCacheIsolation.SetSwitch(SwitchName, !registeredOnly);
         try
         {
             var provider = TypeDescriptor.AddAttributes(typeof(double), new TypeConverterAttribute(typeof(CustomSizeConverter)));
@@ -62,7 +62,7 @@ public sealed class TextRangeValueConversionParityTests
         }
         finally
         {
-            AppContext.SetSwitch(SwitchName, hadSwitch ? previous : System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported);
+            ReflectionFallbackCacheIsolation.SetSwitch(SwitchName, hadSwitch ? previous : System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported);
         }
     }
 
@@ -177,13 +177,13 @@ public sealed class TextRangeValueConversionParityTests
             var range = new TextRange(run.ContentStart, collapsed ? run.ContentStart : run.ContentEnd);
             var initial = run.FontSize;
             RPF.RuntimeTypeRegistration<double>.RegisterConverter();
-            AppContext.SetSwitch(SwitchName, !registeredOnly);
+            ReflectionFallbackCacheIsolation.SetSwitch(SwitchName, !registeredOnly);
             range.ApplyPropertyValue(TextElement.FontSizeProperty, "24,5");
             await Assert.That(range.GetPropertyValue(TextElement.FontSizeProperty)).IsEqualTo(collapsed ? initial : FractionalSize);
         }
         finally
         {
-            AppContext.SetSwitch(SwitchName, hadSwitch ? previous : System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported);
+            ReflectionFallbackCacheIsolation.SetSwitch(SwitchName, hadSwitch ? previous : System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported);
             CultureInfo.CurrentCulture = original;
         }
     }

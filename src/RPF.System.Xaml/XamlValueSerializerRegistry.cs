@@ -13,6 +13,18 @@ namespace RPF;
 /// preserves the metadata required by TypeDescriptor; a supplied reader is responsible for its own provider behavior.</remarks>
 public static class XamlValueSerializerRegistry
 {
+#if !RPF_REGISTERED_TYPES_ONLY
+    /// <summary>Set once the general switch has been read for the current generation.</summary>
+    private const long GeneralSwitchKnown = 1;
+
+    /// <summary>The cached value of the general switch.</summary>
+    private const long GeneralSwitchOn = 2;
+
+    /// <summary>The step that starts a new generation, which discards a value read before a reset.</summary>
+    private const long GeneralSwitchGeneration = 4;
+
+#endif
+
     /// <summary>Retains annotated value types without preventing their unloading.</summary>
     private static readonly ConditionalWeakTable<Type, AttributeType> AttributeTypes = new();
 
@@ -25,18 +37,18 @@ public static class XamlValueSerializerRegistry
     /// <summary>Retains annotated serializer types without preventing their unloading.</summary>
     private static readonly ConditionalWeakTable<Type, SerializerType> SerializerTypes = new();
 
-    /// <summary>Gets whether unrestricted serializer reflection discovery is enabled.</summary>
-    [FeatureSwitchDefinition("RPF.ValueSerializerReflectionFallbackEnabled")]
-    [FeatureGuard(typeof(RequiresUnreferencedCodeAttribute))]
-    [UnconditionalSuppressMessage(
-        "Trimming",
-        "IL4000",
-        Justification = "WPF-compatible descriptor discovery remains enabled by default except under Native AOT, where it is disabled by default. Trimmed applications must disable " +
-            "RPF.ValueSerializerReflectionFallbackEnabled at publish time to remove the unrestricted path.")]
-    public static bool ReflectionFallbackEnabled =>
-        AppContext.TryGetSwitch("RPF.ValueSerializerReflectionFallbackEnabled", out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
+#if !RPF_REGISTERED_TYPES_ONLY
+    /// <summary>The generation in the upper bits and the cached general switch in the two lower bits.</summary>
+    private static long _generalSwitchState;
+
+#endif
+
+    /// <summary>Gets whether unrestricted serializer reflection discovery is enabled; the general RPF.ReflectionFallbackEnabled switch must also be on.</summary>
+    public static bool ReflectionFallbackEnabled => ConverterReflectionFallbackEnabled && FallbackSwitchEnabled;
 
     /// <summary>Gets whether unrestricted converter reflection discovery is enabled.</summary>
+    /// <remarks>The value of RPF.ReflectionFallbackEnabled is read once and kept, so the gate of every registry reads a single switch. A change made with
+    /// AppContext.SetSwitch after the first read is not seen by the process.</remarks>
     [FeatureSwitchDefinition("RPF.ReflectionFallbackEnabled")]
     [FeatureGuard(typeof(RequiresUnreferencedCodeAttribute))]
     [UnconditionalSuppressMessage(
@@ -47,9 +59,20 @@ public static class XamlValueSerializerRegistry
 #if RPF_REGISTERED_TYPES_ONLY
     public static bool ConverterReflectionFallbackEnabled => false;
 #else
-    public static bool ConverterReflectionFallbackEnabled =>
-        AppContext.TryGetSwitch("RPF.ReflectionFallbackEnabled", out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
+    public static bool ConverterReflectionFallbackEnabled
+    {
+        get
+        {
+            var state = Volatile.Read(ref _generalSwitchState);
+            return (state & GeneralSwitchKnown) != 0 ? (state & GeneralSwitchOn) != 0 : ReadGeneralSwitch(state);
+        }
+    }
 #endif
+
+    /// <summary>Gets the switch of this registry alone, which is on unless dynamic code is unsupported or the application turns it off.</summary>
+    [FeatureSwitchDefinition("RPF.ValueSerializerReflectionFallbackEnabled")]
+    internal static bool FallbackSwitchEnabled =>
+        AppContext.TryGetSwitch("RPF.ValueSerializerReflectionFallbackEnabled", out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
 
     /// <summary>Preserves the metadata needed to query the current type descriptor's attributes.</summary>
     /// <param name="type">The exact value type queried for serializer attributes.</param>
@@ -97,6 +120,21 @@ public static class XamlValueSerializerRegistry
         _ = SerializerTypes.TryAdd(type, new(type));
     }
 
+    /// <summary>Forgets the cached value of the general switch so the next gate reads it again, for tests that change it with AppContext.SetSwitch.</summary>
+    internal static void ResetReflectionFallbackCache()
+    {
+#if !RPF_REGISTERED_TYPES_ONLY
+        long observed;
+        long next;
+        do
+        {
+            observed = Volatile.Read(ref _generalSwitchState);
+            next = (observed & ~(GeneralSwitchGeneration - 1)) + GeneralSwitchGeneration;
+        }
+        while (Interlocked.CompareExchange(ref _generalSwitchState, next, observed) != observed);
+#endif
+    }
+
     /// <summary>Gets a value type carrying preserved attribute metadata.</summary>
     /// <param name="type">The exact requested type.</param>
     /// <returns>The registered type.</returns>
@@ -134,6 +172,18 @@ public static class XamlValueSerializerRegistry
     internal static Type GetSerializerType(Type type) => SerializerTypes.TryGetValue(type, out var entry)
         ? entry.Type
         : throw new InvalidOperationException($"Type '{type}' needs RPF.XamlValueSerializerRegistry.RegisterSerializerType(typeof(T)) before registered-only serializer activation.");
+
+#if !RPF_REGISTERED_TYPES_ONLY
+    /// <summary>Reads the general switch and keeps it unless a reset happened meanwhile.</summary>
+    /// <param name="observed">The state that was seen before the read.</param>
+    /// <returns>Whether the general switch is on.</returns>
+    private static bool ReadGeneralSwitch(long observed)
+    {
+        var enabled = AppContext.TryGetSwitch("RPF.ReflectionFallbackEnabled", out var value) ? value : RuntimeFeature.IsDynamicCodeSupported;
+        _ = Interlocked.CompareExchange(ref _generalSwitchState, observed | GeneralSwitchKnown | (enabled ? GeneralSwitchOn : 0), observed);
+        return enabled;
+    }
+#endif
 
     /// <summary>Stores a value type with the descriptor's metadata requirements.</summary>
     /// <param name="type">The preserved type.</param>

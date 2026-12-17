@@ -88,7 +88,7 @@ public sealed class BindingDataRowViewIndexerTests
         var row = table.DefaultView[0];
         var target = new TextBox();
         var previous = AppContext.TryGetSwitch(ReflectionSwitch, out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             using var expression = (BindingExpression)BindingOperations.SetBinding(target, TextBox.TextProperty, new Binding(NamePath)
@@ -112,7 +112,7 @@ public sealed class BindingDataRowViewIndexerTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 

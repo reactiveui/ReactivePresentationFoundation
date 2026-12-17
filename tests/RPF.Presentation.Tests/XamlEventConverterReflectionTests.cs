@@ -21,7 +21,7 @@ public sealed class XamlEventConverterReflectionTests
     public async Task HandlerIsBoundByNameWhenReflectionIsOn()
     {
         var previous = XamlValueSerializerRegistry.ConverterReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, true);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, true);
         try
         {
             using var writer = new XamlObjectWriter(new());
@@ -33,7 +33,7 @@ public sealed class XamlEventConverterReflectionTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -43,7 +43,9 @@ public sealed class XamlEventConverterReflectionTests
     public async Task HandlerBindingIsNotSupportedWhenReflectionIsOff()
     {
         var previous = XamlValueSerializerRegistry.ConverterReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        XamlSchemaMemberRegistry.Register(typeof(XamlEventRootParityTests.EventRoot));
+        XamlSchemaMemberRegistry.Register(typeof(XamlEventRootParityTests.EventTarget));
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             using var writer = new XamlObjectWriter(new());
@@ -54,7 +56,7 @@ public sealed class XamlEventConverterReflectionTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 

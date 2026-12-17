@@ -31,7 +31,7 @@ public sealed class PropertyPathDefaultNamespaceTests
         RegisterFixtures();
         _ = new First.PathNamespaceInternal();
         var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, reflectionEnabled);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, reflectionEnabled);
         try
         {
             await AssertAccessor("(PathNamespaceFirstOnly.Value)", First.PathNamespaceFirstOnly.ValueProperty);
@@ -44,7 +44,7 @@ public sealed class PropertyPathDefaultNamespaceTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -58,7 +58,7 @@ public sealed class PropertyPathDefaultNamespaceTests
     {
         RegisterFixtures();
         var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, reflectionEnabled);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, reflectionEnabled);
         try
         {
             var path = (PropertyPath)new PropertyPathConverter().ConvertFrom(new ResolverContext(), CultureInfo.InvariantCulture, "(PathNamespaceDuplicate.Value)")!;
@@ -67,7 +67,7 @@ public sealed class PropertyPathDefaultNamespaceTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 

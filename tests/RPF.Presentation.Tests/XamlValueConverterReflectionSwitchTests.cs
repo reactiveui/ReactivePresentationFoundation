@@ -19,7 +19,7 @@ public sealed class XamlValueConverterReflectionSwitchTests
     public async Task UnregisteredConverterIsCreatedWhenReflectionIsOn()
     {
         var previous = XamlValueSerializerRegistry.ConverterReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, true);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, true);
         try
         {
             var descriptor = new XamlValueConverter<TypeConverter>(typeof(UnregisteredConverter), null!);
@@ -29,7 +29,7 @@ public sealed class XamlValueConverterReflectionSwitchTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -39,7 +39,7 @@ public sealed class XamlValueConverterReflectionSwitchTests
     public async Task UnregisteredConverterIsRefusedWhenReflectionIsOff()
     {
         var previous = XamlValueSerializerRegistry.ConverterReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             var descriptor = new XamlValueConverter<TypeConverter>(typeof(OtherUnregisteredConverter), null!);
@@ -49,7 +49,7 @@ public sealed class XamlValueConverterReflectionSwitchTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -60,7 +60,7 @@ public sealed class XamlValueConverterReflectionSwitchTests
     {
         var previous = XamlValueSerializerRegistry.ConverterReflectionFallbackEnabled;
         XamlValueConverterRegistry.Register(typeof(RegisteredConverter));
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             var descriptor = new XamlValueConverter<TypeConverter>(typeof(RegisteredConverter), null!);
@@ -69,7 +69,7 @@ public sealed class XamlValueConverterReflectionSwitchTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -79,7 +79,7 @@ public sealed class XamlValueConverterReflectionSwitchTests
     public async Task SchemaConvertersNeedNoRegistrationWhenReflectionIsOff()
     {
         var previous = XamlValueSerializerRegistry.ConverterReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             var descriptor = new XamlValueConverter<TypeConverter>(typeof(Int32Converter), null!);
@@ -88,7 +88,7 @@ public sealed class XamlValueConverterReflectionSwitchTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 

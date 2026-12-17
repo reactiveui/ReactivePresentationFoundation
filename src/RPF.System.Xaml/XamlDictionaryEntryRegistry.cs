@@ -5,6 +5,8 @@ using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 
+using static RPF.XamlValueSerializerRegistry;
+
 namespace RPF;
 
 /// <summary>Preserves fallback property metadata for XAML dictionary entries.</summary>
@@ -15,15 +17,12 @@ public static class XamlDictionaryEntryRegistry
     /// <summary>Retains registered metadata without preventing collectible types from unloading.</summary>
     private static readonly ConditionalWeakTable<Type, Registration> Types = new();
 
-    /// <summary>Gets whether unregistered property reflection is enabled.</summary>
+    /// <summary>Gets whether unregistered property reflection is enabled; the general RPF.ReflectionFallbackEnabled switch must also be on.</summary>
+    public static bool ReflectionFallbackEnabled => ConverterReflectionFallbackEnabled && FallbackSwitchEnabled;
+
+    /// <summary>Gets the switch of this registry alone, which is on unless dynamic code is unsupported or the application turns it off.</summary>
     [FeatureSwitchDefinition("RPF.XamlDictionaryEntryReflectionFallbackEnabled")]
-    [FeatureGuard(typeof(RequiresUnreferencedCodeAttribute))]
-    [UnconditionalSuppressMessage(
-        "Trimming",
-        "IL4000",
-        Justification = "WPF-compatible reflection remains enabled by default except under Native AOT, where it is disabled by default. Trimmed applications must set " +
-            "RPF.XamlDictionaryEntryReflectionFallbackEnabled to false at publish time to remove the unrestricted fallback.")]
-    public static bool ReflectionFallbackEnabled =>
+    internal static bool FallbackSwitchEnabled =>
         AppContext.TryGetSwitch("RPF.XamlDictionaryEntryReflectionFallbackEnabled", out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
 
     /// <summary>Preserves an entry type's public properties for registered-only lookup.</summary>
@@ -46,7 +45,7 @@ public static class XamlDictionaryEntryRegistry
             _ = type!.Name;
         }
 
-        return ReflectionFallbackEnabled ? GetPropertyWithReflection(type, name) : GetRegisteredType(type).GetProperty(name);
+        return ConverterReflectionFallbackEnabled && FallbackSwitchEnabled ? GetPropertyWithReflection(type, name) : GetRegisteredType(type).GetProperty(name);
     }
 
     /// <summary>Finds the exact type with preserved public-property metadata.</summary>

@@ -88,4 +88,38 @@ What changed, and why each finding is gone without a suppression:
 
 Not shown by these runs: the fixture has a net10.0 target only, so the themed controls were not published with ILCompiler 11.0.0 (the smoke fixture covers `WindowsBase` and `PresentationCore` on net11.0). Only `linux-x64` was published. An application published with Native AOT now starts with the opt-in fallbacks off, so it must register what it needs (the generator does for the types it can see), as the registries report in their `NotSupportedException` messages.
 
+## Strict publish and suppressions, 2026-12-16
+
+The Native AOT publishes of this pass ran on Linux x64 with SDK 11.0.101 and the local package cache (the ILCompiler and runtime packs for `net10.0` 10.0.16 and `net11.0` 11.0.1 restore offline), with `IlcTreatWarningsAsErrors` and `ILLinkTreatWarningsAsErrors` on. "Before" is the checkout at `87c50900`; "after" is the checkout with the change below.
+
+| Fixture | Target | Before | After |
+| --- | --- | --- | --- |
+| `validation/FileDialogs/AotSmoke` (default configuration, the one that failed with 440 `IL3050` and 32 `IL2026` on 6 and 7 December) | `net11.0` | 0 diagnostics, executable of 49,427,944 bytes | 0 diagnostics, executable of 49,427,912 bytes; the file dialog test project reports 1 passed, 1 skipped (the skipped case needs a display) |
+| the same with `RPFRegisteredOnlySmoke=true` | `net11.0` | 0 diagnostics, configuration test 1 of 1 | 0 diagnostics, configuration test passed (1 passed, 1 skipped) |
+| the same, default configuration | `net10.0` | not measured | 0 diagnostics |
+| `tests/RPF.Aot.Smoke` | `net11.0` | 0 diagnostics, 15 of 15 | 0 diagnostics, 15 of 15 |
+| `tests/RPF.Aot.Smoke` | `net10.0` | not measured | 0 diagnostics, 15 of 15 |
+
+The failures that the inventory recorded on 6 and 7 December (generated enum registration and the XAML reflection fallbacks) are gone at `87c50900`: the typed enum tables and the Native AOT defaults of the fallback switches (commit `4bcf091f`) removed them. The same fixture with `PublishAot` and every RPF assembly rooted (`TrimmerRootAssembly` for `WindowsBase`, `PresentationCore`, `PresentationFramework` and `System.Xaml`) reports no diagnostic in an RPF assembly, before and after; three assemblies that RPF references report warnings once the whole of RPF is rooted: `System.Formats.Nrbf` (`IL3053`; 18 `IL3051` for the derived members of `SZArrayRecord<T>.Deserialize`), `System.Linq.Expressions` (`IL3053`; 3 `IL3050` for `DynamicObject` binders) and `System.Configuration.ConfigurationManager` (`IL2104`; 1 `IL2026`, 2 `IL2057`, 1 `IL2067`, 1 `IL2070` in `TypeUtil`). They are outside the RPF code and appear only when the whole of RPF is rooted; the default smoke publishes reach none of them. The analyzers report no `IL2xxx`, `IL3xxx` or `IL4xxx` finding in the projects built for this pass (the dependency chain of `PresentationFramework` for `net10.0` and `net11.0`, the test and benchmark projects, and `RPF.Reactive` for `net11.0`), all with warnings as errors; `RPF.Reactive.Ribbon` and `RPF.WindowsBase.Facade` were not analyzed in this pass because their dependencies were not built.
+
+### One feature guard
+
+The owner decision of this pass allows one `IL4000` suppression, on `XamlValueSerializerRegistry.ConverterReflectionFallbackEnabled`. The checkout carried ten more, one on the `ReflectionFallbackEnabled` property of each registry that has its own switch (`XamlSchemaMember`, `XamlCollectionSchema`, `XamlCollectionMethod`, `XamlDependencyPropertyField`, `XamlDictionaryEntry`, `XamlPrivateAccess`, `XamlShouldSerialize`, `XamlAttributeTypeName`, `ValueSerializer` and `CollectionView`). They are gone. The analyzer accepts as the body of a feature guard only another feature guard (a probe with `&&`, `||`, a field, a helper call and an `if` all report `IL4000`), so a registry property cannot read its own switch and be a guard. The registry properties are now plain feature switches, and each guarded call checks the one guard together with the switch of the registry (`ConverterReflectionFallbackEnabled && FallbackSwitchEnabled`), which the call-site analysis accepts (it supports `&&` in the condition). The behavior change is in [type registration](native-aot-type-registration.md#fallback-switches-and-the-feature-guard): a registry fallback is on only while the general switch is on too, so a trimmed application that is not published with Native AOT no longer keeps the registry fallbacks (the build assets turn the general switch off for it) and must register its types, as for Native AOT. `ReflectionFallbackGeneralSwitchTests` checks the conjunction for all ten registries and that reading the gates allocates nothing.
+
+The cost of the conjunction in a managed run is removed by reading the general switch once. A first version of the change read both switches from the runtime on every gate, which doubled the cost of `RegistryGates` of `benchmarks/RPF.FallbackGuard.Benchmarks` (319 ns to 620 ns on `net10.0`, 355 ns to 686 ns on `net11.0`). `XamlValueSerializerRegistry.ConverterReflectionFallbackEnabled` now keeps the value of `RPF.ReflectionFallbackEnabled` after its first read, so a gate asks the runtime for its own switch only. Measured interleaved against `87c50900` in two rounds per runtime, `RegistryGates` is 312.1 +/- 4.5 ns (baseline) and 317.5 +/- 3.5 ns (change) on `net10.0` in round 1, 301.7 +/- 4.6 and 307.0 +/- 3.8 in round 2, and 345.2 +/- 3.8 and 360.9 +/- 7.0 on `net11.0` in round 1, 338.9 +/- 5.7 and 346.6 +/- 4.8 in round 2: inconclusive on `net10.0` and in round 2 on `net11.0` (intervals overlap), slower by 15.7 ns for ten gates in round 1 on `net11.0`, which is at most about 1.6 ns per gate. `SchemaMembers` and `ParseGraph` stay inconclusive. The behavior that the cache costs is that a change of `RPF.ReflectionFallbackEnabled` made with `AppContext.SetSwitch` after the first gate is not seen; see [type registration](native-aot-type-registration.md#fallback-switches-and-the-feature-guard). The strict publishes above were repeated on the final code with the same result.
+
+`CreateRegistered` of the package signature algorithms no longer carries an `IL2026` suppression: its feature-guard check already covers the `CryptoConfig.CreateFromName` call.
+
+### Suppressions that remain
+
+None of these was added in this pass; each is tied to a WPF contract or to a base class annotation, so removing it needs a decision.
+
+| Member | Rule | Why it remains |
+| --- | --- | --- |
+| `XamlValueSerializerRegistry.ConverterReflectionFallbackEnabled` | `IL4000` | The one allowed suppression: the analyzer accepts no expression that reads a runtime switch as the body of a feature guard. |
+| `DependencyPropertyDescriptor.Converter`, `GetChildProperties`, `GetEditor` | `IL2046` | The base `PropertyDescriptor` members carry `RequiresUnreferencedCode`; WPF's public overrides do not, and the attribute would change the metadata of the public override. |
+| `NullableBoolConverter` constructor (assembly level) | `IL2026` | The `NullableConverter` base constructor carries `RequiresUnreferencedCode`; annotating the public constructor would warn every caller and every `TypeConverterAttribute` use. |
+| `SerializerDescriptor` constructor, `OpenTypeApplicationFontResource.GetAssemblyLocation` | `IL3000` | WPF exposes `Assembly.Location` unchanged; an empty value is the correct result for a bundled or Native AOT assembly. |
+| `UIElement.GetDelegateInvokeMethod` | `IL2070` | The `Invoke` method of a delegate type is always preserved by the trimmer; the lookup takes an arbitrary delegate type from a handler instance. |
+
 Verified on Linux. Not verified on Windows or macOS.

@@ -17,50 +17,36 @@ namespace RPF
     }
     public static class XamlAttributeTypeNameRegistry
     {
-        [System.Diagnostics.CodeAnalysis.FeatureGuard(typeof(System.Diagnostics.CodeAnalysis.RequiresUnreferencedCodeAttribute))]
-        [System.Diagnostics.CodeAnalysis.FeatureSwitchDefinition("RPF.XamlAttributeTypeNameReflectionFallbackEnabled")]
         public static bool ReflectionFallbackEnabled { get; }
         public static void Register(string name, System.Reflection.Assembly? context, System.Type? result) { }
     }
     public static class XamlCollectionMethodRegistry
     {
-        [System.Diagnostics.CodeAnalysis.FeatureGuard(typeof(System.Diagnostics.CodeAnalysis.RequiresUnreferencedCodeAttribute))]
-        [System.Diagnostics.CodeAnalysis.FeatureSwitchDefinition("RPF.XamlCollectionMethodReflectionFallbackEnabled")]
         public static bool ReflectionFallbackEnabled { get; }
         public static void Register(System.Type type) { }
     }
     public static class XamlCollectionSchemaRegistry
     {
-        [System.Diagnostics.CodeAnalysis.FeatureGuard(typeof(System.Diagnostics.CodeAnalysis.RequiresUnreferencedCodeAttribute))]
-        [System.Diagnostics.CodeAnalysis.FeatureSwitchDefinition("RPF.XamlCollectionSchemaReflectionFallbackEnabled")]
         public static bool ReflectionFallbackEnabled { get; }
         public static void Register(System.Type type) { }
     }
     public static class XamlDependencyPropertyFieldRegistry
     {
-        [System.Diagnostics.CodeAnalysis.FeatureGuard(typeof(System.Diagnostics.CodeAnalysis.RequiresUnreferencedCodeAttribute))]
-        [System.Diagnostics.CodeAnalysis.FeatureSwitchDefinition("RPF.XamlDependencyPropertyFieldReflectionFallbackEnabled")]
         public static bool ReflectionFallbackEnabled { get; }
         public static void Register(System.Type type) { }
     }
     public static class XamlDictionaryEntryRegistry
     {
-        [System.Diagnostics.CodeAnalysis.FeatureGuard(typeof(System.Diagnostics.CodeAnalysis.RequiresUnreferencedCodeAttribute))]
-        [System.Diagnostics.CodeAnalysis.FeatureSwitchDefinition("RPF.XamlDictionaryEntryReflectionFallbackEnabled")]
         public static bool ReflectionFallbackEnabled { get; }
         public static void Register(System.Type type) { }
     }
     public static class XamlPrivateAccessTypeRegistry
     {
-        [System.Diagnostics.CodeAnalysis.FeatureGuard(typeof(System.Diagnostics.CodeAnalysis.RequiresUnreferencedCodeAttribute))]
-        [System.Diagnostics.CodeAnalysis.FeatureSwitchDefinition("RPF.XamlPrivateAccessReflectionFallbackEnabled")]
         public static bool ReflectionFallbackEnabled { get; }
         public static void Register(System.Type type) { }
     }
     public static class XamlSchemaMemberRegistry
     {
-        [System.Diagnostics.CodeAnalysis.FeatureGuard(typeof(System.Diagnostics.CodeAnalysis.RequiresUnreferencedCodeAttribute))]
-        [System.Diagnostics.CodeAnalysis.FeatureSwitchDefinition("RPF.XamlSchemaMemberReflectionFallbackEnabled")]
         public static bool ReflectionFallbackEnabled { get; }
         public static void Register(System.Type type) { }
         public static void RegisterHandlerType(System.Type type) { }
@@ -84,8 +70,6 @@ namespace RPF
     }
     public static class XamlShouldSerializeRegistry
     {
-        [System.Diagnostics.CodeAnalysis.FeatureGuard(typeof(System.Diagnostics.CodeAnalysis.RequiresUnreferencedCodeAttribute))]
-        [System.Diagnostics.CodeAnalysis.FeatureSwitchDefinition("RPF.XamlShouldSerializeReflectionFallbackEnabled")]
         public static bool ReflectionFallbackEnabled { get; }
         public static void Register(System.Type type) { }
     }
@@ -114,8 +98,6 @@ namespace RPF
         [System.Diagnostics.CodeAnalysis.FeatureGuard(typeof(System.Diagnostics.CodeAnalysis.RequiresUnreferencedCodeAttribute))]
         [System.Diagnostics.CodeAnalysis.FeatureSwitchDefinition("RPF.ReflectionFallbackEnabled")]
         public static bool ConverterReflectionFallbackEnabled { get; }
-        [System.Diagnostics.CodeAnalysis.FeatureGuard(typeof(System.Diagnostics.CodeAnalysis.RequiresUnreferencedCodeAttribute))]
-        [System.Diagnostics.CodeAnalysis.FeatureSwitchDefinition("RPF.ValueSerializerReflectionFallbackEnabled")]
         public static bool ReflectionFallbackEnabled { get; }
         public static void RegisterSerializerType(System.Type type) { }
         public static void RegisterValueType(System.Type type) { }

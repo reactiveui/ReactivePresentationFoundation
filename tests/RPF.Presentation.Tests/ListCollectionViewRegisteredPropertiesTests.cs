@@ -24,7 +24,7 @@ public sealed class ListCollectionViewRegisteredPropertiesTests
         {
             foreach (var reflectionEnabled in (bool[])[true, false])
             {
-                AppContext.SetSwitch(SwitchName, reflectionEnabled);
+                ReflectionFallbackCacheIsolation.SetSwitch(SwitchName, reflectionEnabled);
                 var view = new ListCollectionView(new ObservableCollection<Row>
                 {
                     new() { Category = "B" },
@@ -41,7 +41,7 @@ public sealed class ListCollectionViewRegisteredPropertiesTests
         }
         finally
         {
-            AppContext.SetSwitch(SwitchName, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(SwitchName, previous);
         }
     }
 
@@ -53,7 +53,7 @@ public sealed class ListCollectionViewRegisteredPropertiesTests
         const string SwitchName = "RPF.ReflectionFallbackEnabled";
         const int SecondRank = 2;
         var previous = AppContext.TryGetSwitch(SwitchName, out var enabled) ? enabled : System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported;
-        AppContext.SetSwitch(SwitchName, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(SwitchName, false);
         try
         {
             RuntimeTypeRegistration<Row>.RegisterConverter();
@@ -75,7 +75,7 @@ public sealed class ListCollectionViewRegisteredPropertiesTests
         }
         finally
         {
-            AppContext.SetSwitch(SwitchName, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(SwitchName, previous);
         }
     }
 

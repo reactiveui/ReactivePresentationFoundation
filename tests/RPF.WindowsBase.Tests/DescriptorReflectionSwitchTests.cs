@@ -23,7 +23,7 @@ public sealed class DescriptorReflectionSwitchTests
         var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
         RegisterOwner();
         RuntimeTypeRegistration<int>.RegisterConverter();
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             var descriptor = DependencyPropertyDescriptor.FromProperty(ReflectionSwitchOwner.CountProperty, typeof(ReflectionSwitchOwner))!;
@@ -32,7 +32,7 @@ public sealed class DescriptorReflectionSwitchTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -43,7 +43,7 @@ public sealed class DescriptorReflectionSwitchTests
     {
         var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
         RegisterOwner();
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             var descriptor = DependencyPropertyDescriptor.FromProperty(ReflectionSwitchOwner.CountProperty, typeof(ReflectionSwitchOwner))!;
@@ -58,7 +58,7 @@ public sealed class DescriptorReflectionSwitchTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -68,7 +68,7 @@ public sealed class DescriptorReflectionSwitchTests
     public async Task ConverterAndChildPropertiesUseReflectionWhenItIsOn()
     {
         var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, true);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, true);
         try
         {
             var descriptor = DependencyPropertyDescriptor.FromProperty(ReflectionSwitchOwner.CountProperty, typeof(ReflectionSwitchOwner))!;
@@ -79,7 +79,7 @@ public sealed class DescriptorReflectionSwitchTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 

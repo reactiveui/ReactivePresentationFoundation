@@ -27,7 +27,7 @@ public sealed class ListCollectionViewRegisteredItemPropertiesTests
     {
         const string ReflectionSwitch = "RPF.ReflectionFallbackEnabled";
         var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, fallback);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, fallback);
         try
         {
             var view = new ListCollectionView(new ArrayList { new CustomItem(null!) });
@@ -35,7 +35,7 @@ public sealed class ListCollectionViewRegisteredItemPropertiesTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -50,7 +50,7 @@ public sealed class ListCollectionViewRegisteredItemPropertiesTests
         const string ReflectionSwitch = "RPF.ReflectionFallbackEnabled";
         const int ExpectedReads = 2;
         var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, fallback);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, fallback);
         try
         {
             var first = typeof(Model).GetProperty(nameof(Model.Name))!;
@@ -78,7 +78,7 @@ public sealed class ListCollectionViewRegisteredItemPropertiesTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -95,9 +95,10 @@ public sealed class ListCollectionViewRegisteredItemPropertiesTests
     {
         const string ReflectionSwitch = "RPF.ReflectionFallbackEnabled";
         var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, fallback);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, fallback);
         try
         {
+            RPF.CollectionViewTypeRegistry.RegisterCollectionType(typeof(List<Model>));
             RuntimeTypeRegistration<Model>.RegisterConverter();
             var item = new Model();
             var source = populated ? new List<Model> { item } : [];
@@ -130,7 +131,7 @@ public sealed class ListCollectionViewRegisteredItemPropertiesTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -144,7 +145,7 @@ public sealed class ListCollectionViewRegisteredItemPropertiesTests
     {
         const string ReflectionSwitch = "RPF.ReflectionFallbackEnabled";
         var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, fallback);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, fallback);
         try
         {
             RuntimeTypeRegistration<Model>.RegisterConverter();
@@ -178,7 +179,7 @@ public sealed class ListCollectionViewRegisteredItemPropertiesTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 

@@ -36,7 +36,7 @@ public sealed class DataGridEnumColumnRegistrationTests
     public async Task RegisteredEnumColumnUsesTheTypedTable()
     {
         var hadSwitch = AppContext.TryGetSwitch(DynamicCodeSwitch, out var previous);
-        AppContext.SetSwitch(DynamicCodeSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(DynamicCodeSwitch, false);
         try
         {
             RuntimeEnumRegistration<Registered>.Register(static () => Enum.GetValues<Registered>());
@@ -46,7 +46,7 @@ public sealed class DataGridEnumColumnRegistrationTests
         }
         finally
         {
-            AppContext.SetSwitch(DynamicCodeSwitch, !hadSwitch || previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(DynamicCodeSwitch, !hadSwitch || previous);
         }
     }
 
@@ -56,14 +56,14 @@ public sealed class DataGridEnumColumnRegistrationTests
     public async Task UnregisteredEnumColumnReportsTheMissingRegistration()
     {
         var hadSwitch = AppContext.TryGetSwitch(DynamicCodeSwitch, out var previous);
-        AppContext.SetSwitch(DynamicCodeSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(DynamicCodeSwitch, false);
         try
         {
             await Assert.That(static () => new DataGrid { ItemsSource = new[] { new UnregisteredRow() } }).Throws<InvalidOperationException>();
         }
         finally
         {
-            AppContext.SetSwitch(DynamicCodeSwitch, !hadSwitch || previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(DynamicCodeSwitch, !hadSwitch || previous);
         }
     }
 

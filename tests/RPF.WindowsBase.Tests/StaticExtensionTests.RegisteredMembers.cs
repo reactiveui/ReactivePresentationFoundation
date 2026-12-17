@@ -26,7 +26,7 @@ public sealed partial class StaticExtensionTests
             RPF.XamlStaticMemberRegistry.Register(typeof(RegisteredStaticChild));
             foreach (var reflection in new[] { true, false })
             {
-                AppContext.SetSwitch(switchName, reflection);
+                ReflectionFallbackCacheIsolation.SetSwitch(switchName, reflection);
                 await Assert.That(new StaticExtension(nameof(RegisteredStaticBase.HiddenGetter)) { MemberType = typeof(RegisteredStaticChild) }.ProvideValue(null!)).IsEqualTo(expectedPrivateValue);
                 await Assert.That(new StaticExtension(nameof(RegisteredStaticChild.Conflict)) { MemberType = typeof(RegisteredStaticChild) }.ProvideValue(null!)).IsEqualTo(expectedFieldValue);
                 await Assert.That(static () =>
@@ -35,7 +35,7 @@ public sealed partial class StaticExtensionTests
         }
         finally
         {
-            AppContext.SetSwitch(switchName, hadSwitch ? original : RuntimeFeature.IsDynamicCodeSupported);
+            ReflectionFallbackCacheIsolation.SetSwitch(switchName, hadSwitch ? original : RuntimeFeature.IsDynamicCodeSupported);
         }
     }
 
@@ -48,13 +48,13 @@ public sealed partial class StaticExtensionTests
         var hadSwitch = AppContext.TryGetSwitch(switchName, out var original);
         try
         {
-            AppContext.SetSwitch(switchName, false);
+            ReflectionFallbackCacheIsolation.SetSwitch(switchName, false);
             RuntimeTypeRegistry.RegisterPropertyLookup(typeof(RegisteredStaticOwner));
             await Assert.That(new StaticExtension(nameof(RegisteredStaticOwner.Value)) { MemberType = typeof(RegisteredStaticOwner) }.ProvideValue(null!)).IsEqualTo("registered");
         }
         finally
         {
-            AppContext.SetSwitch(switchName, hadSwitch ? original : RuntimeFeature.IsDynamicCodeSupported);
+            ReflectionFallbackCacheIsolation.SetSwitch(switchName, hadSwitch ? original : RuntimeFeature.IsDynamicCodeSupported);
         }
     }
 

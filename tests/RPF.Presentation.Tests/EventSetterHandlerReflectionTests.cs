@@ -20,7 +20,7 @@ public sealed class EventSetterHandlerReflectionTests
     public async Task HandlerIsBoundByNameWhenReflectionIsOn()
     {
         var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, true);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, true);
         try
         {
             var root = WriteSetter();
@@ -29,7 +29,7 @@ public sealed class EventSetterHandlerReflectionTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -48,7 +48,7 @@ public sealed class EventSetterHandlerReflectionTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -72,7 +72,9 @@ public sealed class EventSetterHandlerReflectionTests
         writer.WriteStartMember(handlerMember);
         if (probe)
         {
-            AppContext.SetSwitch(ReflectionSwitch, false);
+            // With the general switch off every registry fallback is off, so the extension is registered the way an application registers it.
+            XamlSchemaMemberRegistry.Register(typeof(HandlerProbeExtension));
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
             writer.WriteStartObject(probeType);
             writer.WriteEndObject();
         }

@@ -113,7 +113,7 @@ public sealed class WeakEventManagerSwitchTests
         {
             SetSwitch(name, initialValue);
             await Assert.That(ReadSwitch(name)).IsEqualTo(initialValue);
-            AppContext.SetSwitch(SwitchPrefix + name, !initialValue);
+            ReflectionFallbackCacheIsolation.SetSwitch(SwitchPrefix + name, !initialValue);
             await Assert.That(ReadSwitch(name)).IsEqualTo(initialValue);
             await Assert.That(ReadCache(name)).IsEqualTo(initialValue ? 1 : -1);
         }
@@ -640,7 +640,7 @@ public sealed class WeakEventManagerSwitchTests
     /// <param name="enabled">The desired switch value.</param>
     private static void SetSwitch(string name, bool enabled)
     {
-        AppContext.SetSwitch(SwitchPrefix + name, enabled);
+        ReflectionFallbackCacheIsolation.SetSwitch(SwitchPrefix + name, enabled);
         GetCacheField(name).SetValue(null, 0);
     }
 
@@ -872,7 +872,7 @@ public sealed class WeakEventManagerSwitchTests
         {
             for (var index = 0; index < SwitchNames.Length; index++)
             {
-                AppContext.SetSwitch(SwitchPrefix + SwitchNames[index], _values[index]);
+                ReflectionFallbackCacheIsolation.SetSwitch(SwitchPrefix + SwitchNames[index], _values[index]);
                 GetCacheField(SwitchNames[index]).SetValue(null, _caches[index]);
             }
         }

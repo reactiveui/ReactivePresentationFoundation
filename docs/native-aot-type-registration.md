@@ -130,9 +130,8 @@ Native AOT; no suppression is used. The generated initializer runs only
 when the serializer-specific switch is already false; earlier initializers and later switch changes need explicit
 registration. These registrations can retain additional metadata in a trimmed application.
 
-The `RPF.ValueSerializerReflectionFallbackEnabled` switch defaults to `true` independently of `RPF.ReflectionFallbackEnabled` for a trimmed publish that is not Native AOT, preserving the existing serializer
-discovery behavior unless applications explicitly opt in; a Native AOT publish turns it off (see "Native AOT defaults of the fallback switches"). RPF's source and canonical WindowsBase package build targets
-provide that default as a trim-time switch for trimmed and Native AOT publishing when no value was supplied. Set the
+The serializer fallback is on only while both `RPF.ValueSerializerReflectionFallbackEnabled` and the general `RPF.ReflectionFallbackEnabled` are on (see "Fallback switches and the feature guard"). The build targets turn the general switch off for every trimmed publish, so a trimmed application no longer keeps the serializer discovery unless it also sets the general switch to `true`; a Native AOT publish turns both off (see "Native AOT defaults of the fallback switches"). RPF's source and canonical WindowsBase package build targets
+provide the Native AOT default as a trim-time switch when no value was supplied. Set the
 switch at publish time to opt in; a trim-time switch may be compiled as a constant. Consumers installing the analyzer
 without those targets should explicitly configure the switch with `Trim="true"` to avoid retaining both paths. A
 standalone source-project fixture verifies selected type,
@@ -366,9 +365,31 @@ namespace that nothing registered with a `XamlSchemaException` that names it; th
 description. `RPF.XamlSchemaReflectionFallbackEnabled` is no longer read. See
 [registered XAML namespaces](xaml-namespace-manifests.md).
 
+## Fallback switches and the feature guard
+
 The general switch has one feature guard, `XamlValueSerializerRegistry.ConverterReflectionFallbackEnabled`; the guards in
 `RuntimeTypeRegistry`, `XamlSchemaTypeRegistry`, `XamlStaticMemberRegistry`, `XamlObjectWriter` and `XamlRegisteredConverter`
-delegate to it, so a single feature switch guards each trimmed path.
+delegate to it, so a single feature switch guards each trimmed path. The analyzer accepts no other expression as the body of a
+feature guard than another feature guard, so this property is the only member of the framework that carries `FeatureGuard` and
+the one `IL4000` suppression of the framework says why.
+
+The registry switches (`RPF.<Registry>ReflectionFallbackEnabled`) are plain feature switches, not guards. A registry property
+`ReflectionFallbackEnabled` is the conjunction of the general switch and the registry switch, and each guarded call asks for
+both (`ConverterReflectionFallbackEnabled && FallbackSwitchEnabled`), which the analyzer accepts as a check of the guard. The
+registry switch alone is the internal `FallbackSwitchEnabled`, which carries the `FeatureSwitchDefinition`. Two consequences:
+turning the general switch off turns every registry fallback off, and a registry switch cannot turn a fallback on while the
+general switch is off. The generated registrations read the public property, so they are written exactly when the registry is
+registered-only. An application that was trimmed without Native AOT and relied on a registry fallback with the general switch
+off must now register its types, as for Native AOT.
+
+The general switch is read once. `ConverterReflectionFallbackEnabled` asks `AppContext.TryGetSwitch` for `RPF.ReflectionFallbackEnabled` on its
+first call and keeps the value in a static field, so a registry gate reads only its own switch from the runtime, as it did
+before the general switch joined it. A change of the general switch made with `AppContext.SetSwitch` after the first gate
+was read is not seen by the process; set it in the runtime configuration or before the framework is first used. The registry
+switches are not cached and are read on every gate. RPF's tests change the general switch through
+`ReflectionFallbackCacheIsolation.SetSwitch`, which calls the internal `XamlValueSerializerRegistry.ResetReflectionFallbackCache`
+after each change. Under trimming and Native AOT the trimmer replaces the property with the constant of the publish-time
+switch, so the cache does not exist there.
 
 ## Native AOT defaults of the fallback switches
 
@@ -384,10 +405,10 @@ The runtime default alone does not remove the guarded reflection from a Native A
 when the switch is substituted at publish time. The build assets (`build/RPF.RuntimeRegistration.targets`, shipped as the
 WindowsBase canonical `buildTransitive` targets, and `Directory.Build.targets` of this repository) therefore add a
 `RuntimeHostConfigurationOption` with `Value="false"` and `Trim="true"` for each of these switches when `PublishAot` is
-true and the application did not set it. A trimmed publish that is not Native AOT keeps the previous defaults. Each guard
-is a feature guard for `RequiresUnreferencedCode`, so the analyzer and the ILCompiler see the guarded call as removed; the
-single `IL4000` suppression of `XamlValueSerializerRegistry.ConverterReflectionFallbackEnabled` is the one that already
-existed, and no other was added.
+true and the application did not set it. A trimmed publish that is not Native AOT turns the general switch off, which
+turns every registry fallback off (see above). Each guarded call is a check of the general feature guard, so the analyzer and the
+ILCompiler see the guarded call as removed; the single `IL4000` suppression of
+`XamlValueSerializerRegistry.ConverterReflectionFallbackEnabled` is the only one of the framework for feature guards.
 
 With a fallback off, the registry serves what the application and the generator registered and reports an unregistered
 request as the registry documents (a `NotSupportedException` naming the registry, or a null result).

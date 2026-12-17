@@ -21,7 +21,7 @@ public sealed class PropertyGroupRegisteredIndexerTests
     {
         RuntimeTypeRegistry.RegisterPropertyLookup(typeof(RegisteredIndexedItem));
         var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             var group = new PropertyGroupDescription("[token]");
@@ -30,7 +30,7 @@ public sealed class PropertyGroupRegisteredIndexerTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -40,7 +40,7 @@ public sealed class PropertyGroupRegisteredIndexerTests
     public async Task UnregisteredTypeGivesNoGroupWhenReflectionIsOff()
     {
         var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             var group = new PropertyGroupDescription("[token]");
@@ -51,7 +51,7 @@ public sealed class PropertyGroupRegisteredIndexerTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 

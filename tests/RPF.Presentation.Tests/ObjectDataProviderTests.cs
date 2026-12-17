@@ -169,7 +169,7 @@ public sealed class ObjectDataProviderTests
     public async Task ObjectInstanceNeedsReflectionDiscoveryToCallMethods()
     {
         var previous = RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             var source = new ObjectDataSource();
@@ -185,7 +185,7 @@ public sealed class ObjectDataProviderTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -195,7 +195,7 @@ public sealed class ObjectDataProviderTests
     public async Task ObjectInstanceReportsItsTypeWhenReflectionDiscoveryIsOn()
     {
         var previous = RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, true);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, true);
         try
         {
             var provider = new ObjectDataProvider { IsInitialLoadEnabled = false, ObjectInstance = new ObjectDataSource(), MethodName = nameof(ObjectDataSource.GetName) };
@@ -206,7 +206,7 @@ public sealed class ObjectDataProviderTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 

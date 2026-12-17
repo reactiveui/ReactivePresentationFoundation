@@ -22,7 +22,7 @@ public sealed class RegisteredTypeLookupTests
     public async Task ReflectionFindsAMappedTypeByName()
     {
         var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, true);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, true);
         try
         {
             var mapper = CreateMapper();
@@ -32,7 +32,7 @@ public sealed class RegisteredTypeLookupTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -43,7 +43,7 @@ public sealed class RegisteredTypeLookupTests
     {
         RuntimeTypeRegistry.RegisterTypeName(typeof(RegisteredLookupProbe));
         var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             var mapper = CreateMapper();
@@ -53,7 +53,7 @@ public sealed class RegisteredTypeLookupTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 

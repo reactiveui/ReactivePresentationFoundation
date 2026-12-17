@@ -38,7 +38,7 @@ public sealed class TextPointerNestedSplitEndParityTests
         const string SwitchName = "RPF.ReflectionFallbackEnabled";
         var hadSwitch = AppContext.TryGetSwitch(SwitchName, out var previous);
         var observation = CreateObservation(false);
-        AppContext.SetSwitch(SwitchName, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(SwitchName, false);
         try
         {
             Execute(observation);
@@ -50,7 +50,7 @@ public sealed class TextPointerNestedSplitEndParityTests
         }
         finally
         {
-            AppContext.SetSwitch(SwitchName, hadSwitch ? previous : System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported);
+            ReflectionFallbackCacheIsolation.SetSwitch(SwitchName, hadSwitch ? previous : System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported);
         }
     }
 

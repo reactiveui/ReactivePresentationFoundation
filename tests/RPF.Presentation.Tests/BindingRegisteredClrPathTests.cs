@@ -25,7 +25,7 @@ public sealed class BindingRegisteredClrPathTests
         var previous = AppContext.TryGetSwitch(SwitchName, out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
         RuntimeTypeRegistry.RegisterPropertyLookup(typeof(Root));
         RuntimeTypeRegistry.RegisterPropertyLookup(typeof(Leaf));
-        AppContext.SetSwitch(SwitchName, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(SwitchName, false);
         try
         {
             var first = new Leaf { Name = "first" };
@@ -49,7 +49,7 @@ public sealed class BindingRegisteredClrPathTests
         }
         finally
         {
-            AppContext.SetSwitch(SwitchName, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(SwitchName, previous);
         }
     }
 
@@ -61,7 +61,7 @@ public sealed class BindingRegisteredClrPathTests
         const string SwitchName = "RPF.ReflectionFallbackEnabled";
         var previous = AppContext.TryGetSwitch(SwitchName, out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
         RuntimeTypeRegistry.RegisterPropertyLookup(typeof(RetryRoot));
-        AppContext.SetSwitch(SwitchName, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(SwitchName, false);
         try
         {
             var root = new RetryRoot { Child = new RetryLeaf { Name = "ready" } };
@@ -74,7 +74,7 @@ public sealed class BindingRegisteredClrPathTests
         }
         finally
         {
-            AppContext.SetSwitch(SwitchName, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(SwitchName, previous);
         }
     }
 
@@ -85,7 +85,7 @@ public sealed class BindingRegisteredClrPathTests
     {
         const string SwitchName = "RPF.ReflectionFallbackEnabled";
         var previous = AppContext.TryGetSwitch(SwitchName, out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
-        AppContext.SetSwitch(SwitchName, true);
+        ReflectionFallbackCacheIsolation.SetSwitch(SwitchName, true);
         try
         {
             var target = new TextBlock();
@@ -94,7 +94,7 @@ public sealed class BindingRegisteredClrPathTests
         }
         finally
         {
-            AppContext.SetSwitch(SwitchName, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(SwitchName, previous);
         }
     }
 

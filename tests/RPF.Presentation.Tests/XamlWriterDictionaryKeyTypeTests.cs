@@ -28,14 +28,14 @@ public sealed class XamlWriterDictionaryKeyTypeTests
         var previous = !AppContext.TryGetSwitch(ReflectionSwitch, out var enabled) || enabled;
         try
         {
-            AppContext.SetSwitch(ReflectionSwitch, reflectionEnabled);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, reflectionEnabled);
             await Assert.That(GetKeyType(new Dictionary<int, string>())).IsEqualTo(typeof(int));
             await Assert.That(GetKeyType(new Dictionary<string, int>())).IsEqualTo(typeof(string));
             await Assert.That(GetKeyType(new Hashtable())).IsEqualTo(typeof(object));
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -47,16 +47,16 @@ public sealed class XamlWriterDictionaryKeyTypeTests
         var previous = !AppContext.TryGetSwitch(ReflectionSwitch, out var enabled) || enabled;
         try
         {
-            AppContext.SetSwitch(ReflectionSwitch, true);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, true);
             await Assert.That(GetKeyType(new UnregisteredDictionary())).IsEqualTo(typeof(object));
-            AppContext.SetSwitch(ReflectionSwitch, false);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
             var error = await Assert.That(static () => GetKeyType(new UnregisteredDictionary())).ThrowsExactly<TargetInvocationException>();
             await Assert.That(error!.InnerException).IsTypeOf<InvalidOperationException>();
             await Assert.That(error!.InnerException!.Message).Contains("XamlCollectionSchemaRegistry.Register");
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 

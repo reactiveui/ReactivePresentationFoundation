@@ -29,7 +29,7 @@ public sealed class BindingRegisteredIndexerViewTests
         var previous = AppContext.TryGetSwitch(ReflectionSwitch, out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
         RuntimeTypeRegistry.RegisterPropertyLookup(typeof(List<string>));
         RuntimeTypeRegistry.RegisterPropertyLookup(typeof(string));
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             using var expression = BindingOperations.SetBinding(target, TextBlock.TextProperty, new Binding("[missing]")
@@ -43,7 +43,7 @@ public sealed class BindingRegisteredIndexerViewTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -65,7 +65,7 @@ public sealed class BindingRegisteredIndexerViewTests
         RuntimeTypeRegistry.RegisterPropertyLookup(typeof(EnumerableSource));
         RuntimeTypeRegistry.RegisterPropertyLookup(typeof(Dictionary<string, string>));
         RuntimeTypeRegistration<string>.RegisterConverter();
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             using var expression = BindingOperations.SetBinding(target, TextBlock.TextProperty, new Binding($"[{Key}]")
@@ -79,7 +79,7 @@ public sealed class BindingRegisteredIndexerViewTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 

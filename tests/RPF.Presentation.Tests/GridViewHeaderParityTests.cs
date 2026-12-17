@@ -269,14 +269,14 @@ public sealed class GridViewHeaderParityTests
         const string ReflectionSwitch = "RPF.ReflectionFallbackEnabled";
         RPF.RuntimeTypeRegistry.RegisterPropertyLookup(typeof(string));
         var previous = RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             return action();
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 

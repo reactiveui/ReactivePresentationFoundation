@@ -104,7 +104,7 @@ public sealed class BindingDynamicIndexerTests
         const string ReflectionSwitch = "RPF.ReflectionFallbackEnabled";
         var previous = AppContext.TryGetSwitch(ReflectionSwitch, out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
         RPF.RuntimeTypeRegistry.RegisterPropertyLookup(typeof(DynamicSource));
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             var source = new DynamicSource { Value = Initial };
@@ -121,7 +121,7 @@ public sealed class BindingDynamicIndexerTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 

@@ -738,7 +738,7 @@ public partial class XamlType
             return null;
         }
 
-        return RPF.XamlAttributeTypeNameRegistry.ReflectionFallbackEnabled
+        return RPF.XamlValueSerializerRegistry.ConverterReflectionFallbackEnabled && RPF.XamlAttributeTypeNameRegistry.FallbackSwitchEnabled
             ? ResolveAttributeTypeWithReflection(name)
             : RPF.XamlAttributeTypeNameRegistry.ResolveRegistered(name, UnderlyingType?.Assembly);
     }

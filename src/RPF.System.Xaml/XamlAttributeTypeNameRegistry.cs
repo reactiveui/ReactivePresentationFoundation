@@ -5,6 +5,8 @@ using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 
+using static RPF.XamlValueSerializerRegistry;
+
 namespace RPF;
 
 /// <summary>Registers exact type-name lookups used by XAML metadata attributes.</summary>
@@ -19,15 +21,12 @@ public static class XamlAttributeTypeNameRegistry
     /// <summary>Registered results keyed by exact name and fallback assembly.</summary>
     private static readonly Dictionary<(string Name, Assembly? Context), Type?> Types = [];
 
-    /// <summary>Gets whether unregistered attribute names may use runtime reflection.</summary>
+    /// <summary>Gets whether unregistered attribute names may use runtime reflection; the general RPF.ReflectionFallbackEnabled switch must also be on.</summary>
+    public static bool ReflectionFallbackEnabled => ConverterReflectionFallbackEnabled && FallbackSwitchEnabled;
+
+    /// <summary>Gets the switch of this registry alone, which is on unless dynamic code is unsupported or the application turns it off.</summary>
     [FeatureSwitchDefinition("RPF.XamlAttributeTypeNameReflectionFallbackEnabled")]
-    [FeatureGuard(typeof(RequiresUnreferencedCodeAttribute))]
-    [UnconditionalSuppressMessage(
-        "Trimming",
-        "IL4000",
-        Justification = "WPF-compatible type-name reflection remains enabled by default except under Native AOT, where it is disabled by default. Trimmed applications must disable " +
-            "RPF.XamlAttributeTypeNameReflectionFallbackEnabled at publish time and register the required lookups.")]
-    public static bool ReflectionFallbackEnabled =>
+    internal static bool FallbackSwitchEnabled =>
         AppContext.TryGetSwitch("RPF.XamlAttributeTypeNameReflectionFallbackEnabled", out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
 
     /// <summary>Registers the result of one exact attribute-name lookup.</summary>
@@ -57,7 +56,7 @@ public static class XamlAttributeTypeNameRegistry
     /// <summary>Resolves an attribute name without an assembly fallback.</summary>
     /// <param name="name">The exact metadata name.</param>
     /// <returns>The resolved type, or null when the name is unresolved.</returns>
-    internal static Type? Resolve(string name) => ReflectionFallbackEnabled
+    internal static Type? Resolve(string name) => ConverterReflectionFallbackEnabled && FallbackSwitchEnabled
         ? ResolveWithReflection(name)
         : ResolveRegistered(name, null);
 

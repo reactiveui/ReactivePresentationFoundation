@@ -55,7 +55,7 @@ public sealed class PropertyPathRegisteredTypeNameTests
         var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
         RuntimeTypeRegistry.RegisterTypeName(typeof(TextBlock));
         RuntimeTypeRegistry.RegisterInitializer(typeof(TextBlock));
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             var path = (PropertyPath)new PropertyPathConverter().ConvertFrom(null, CultureInfo.InvariantCulture, "(TextBlock.Text)")!;
@@ -64,7 +64,7 @@ public sealed class PropertyPathRegisteredTypeNameTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -75,7 +75,7 @@ public sealed class PropertyPathRegisteredTypeNameTests
     {
         var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
         RuntimeTypeRegistry.RegisterTypeName(typeof(TextBlock));
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             var converter = new PropertyPathConverter();
@@ -86,7 +86,7 @@ public sealed class PropertyPathRegisteredTypeNameTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -97,7 +97,7 @@ public sealed class PropertyPathRegisteredTypeNameTests
     {
         var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
         RuntimeTypeRegistry.RegisterTypeName(typeof(DependencyObjectType));
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             await Assert.That(static () => new PropertyPathConverter().ConvertFrom(null, CultureInfo.InvariantCulture, "[(DependencyObjectType)sample]"))
@@ -107,7 +107,7 @@ public sealed class PropertyPathRegisteredTypeNameTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -119,7 +119,7 @@ public sealed class PropertyPathRegisteredTypeNameTests
         var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
         RuntimeTypeRegistry.RegisterInitializer(typeof(Size));
         RuntimeTypeRegistry.RegisterPropertyLookup(typeof(Size));
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             var path = (PropertyPath)new PropertyPathConverter().ConvertFrom(null, CultureInfo.InvariantCulture, "(Size.Width)")!;
@@ -128,7 +128,7 @@ public sealed class PropertyPathRegisteredTypeNameTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -139,7 +139,7 @@ public sealed class PropertyPathRegisteredTypeNameTests
     {
         var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
         RuntimeTypeRegistration<GridLength>.RegisterConverter();
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             var path = (PropertyPath)new PropertyPathConverter().ConvertFrom(null, CultureInfo.InvariantCulture, "[(GridLength)2]")!;
@@ -148,7 +148,7 @@ public sealed class PropertyPathRegisteredTypeNameTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 

@@ -18,7 +18,7 @@ public sealed class ShaderEffectRegistrationTests
     public async Task UnregisteredEffectIsClonedWhenReflectionIsAllowed()
     {
         var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, true);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, true);
         try
         {
             var clone = new UnregisteredEffect().Clone();
@@ -27,7 +27,7 @@ public sealed class ShaderEffectRegistrationTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -37,14 +37,14 @@ public sealed class ShaderEffectRegistrationTests
     public async Task UnregisteredEffectIsRefusedWhenReflectionIsOff()
     {
         var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             await Assert.That(static () => new UnregisteredOnlyEffect().Clone()).Throws<InvalidOperationException>();
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -55,7 +55,7 @@ public sealed class ShaderEffectRegistrationTests
     {
         ShaderEffectTypeRegistry.Register(typeof(RegisteredEffect));
         var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             var clone = new RegisteredEffect().Clone();
@@ -64,7 +64,7 @@ public sealed class ShaderEffectRegistrationTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 

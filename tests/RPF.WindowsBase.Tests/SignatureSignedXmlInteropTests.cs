@@ -35,7 +35,7 @@ public sealed class SignatureSignedXmlInteropTests
     public async Task SignedXmlPackageVerifies(string digest, string method, bool reflection)
     {
         var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, reflection);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, reflection);
         try
         {
             using var certificate = SignaturePackageTestSupport.CreateCertificate();
@@ -52,7 +52,7 @@ public sealed class SignatureSignedXmlInteropTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 

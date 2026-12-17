@@ -166,7 +166,7 @@ public sealed class CommandConverterTests
         var previous = AppContext.TryGetSwitch(ReflectionSwitch, out var configured) ? configured : RuntimeFeature.IsDynamicCodeSupported;
         RPF.XamlStaticMemberRegistry.Register(typeof(CommandConverterOwner));
         RPF.XamlStaticMemberRegistry.Register(typeof(CommandConverterDerivedOwner));
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             var converter = new CommandConverter();
@@ -180,7 +180,7 @@ public sealed class CommandConverterTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 

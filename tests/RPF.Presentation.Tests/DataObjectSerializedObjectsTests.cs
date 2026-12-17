@@ -322,16 +322,16 @@ public sealed class DataObjectSerializedObjectsTests
     {
         _ = AppContext.TryGetSwitch(ProcessSwitch, out var previousProcess);
         _ = AppContext.TryGetSwitch(ClipboardSwitch, out var previousClipboard);
-        AppContext.SetSwitch(ProcessSwitch, process);
-        AppContext.SetSwitch(ClipboardSwitch, clipboard);
+        ReflectionFallbackCacheIsolation.SetSwitch(ProcessSwitch, process);
+        ReflectionFallbackCacheIsolation.SetSwitch(ClipboardSwitch, clipboard);
         try
         {
             action();
         }
         finally
         {
-            AppContext.SetSwitch(ProcessSwitch, previousProcess);
-            AppContext.SetSwitch(ClipboardSwitch, previousClipboard);
+            ReflectionFallbackCacheIsolation.SetSwitch(ProcessSwitch, previousProcess);
+            ReflectionFallbackCacheIsolation.SetSwitch(ClipboardSwitch, previousClipboard);
         }
     }
 

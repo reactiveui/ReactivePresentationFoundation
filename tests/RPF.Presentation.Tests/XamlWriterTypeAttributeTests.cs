@@ -29,7 +29,7 @@ public sealed class XamlWriterTypeAttributeTests
         var instanceProvider = TypeDescriptor.AddAttributes(value, new DescriptionAttribute("instance"));
         try
         {
-            AppContext.SetSwitch(SwitchName, reflectionEnabled);
+            ReflectionFallbackCacheIsolation.SetSwitch(SwitchName, reflectionEnabled);
             var attributes = MarkupWriter.GetMarkupObjectFor(value).Attributes;
             await Assert.That((attributes[typeof(DescriptionAttribute)] as DescriptionAttribute)?.Description).IsEqualTo("type");
             var method = typeof(MarkupWriter).GetMethod("GetWrapperTypes", BindingFlags.Static | BindingFlags.NonPublic)!;
@@ -38,7 +38,7 @@ public sealed class XamlWriterTypeAttributeTests
         }
         finally
         {
-            AppContext.SetSwitch(SwitchName, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(SwitchName, previous);
             TypeDescriptor.RemoveProvider(instanceProvider, value);
             TypeDescriptor.RemoveProvider(typeProvider, typeof(AttributeProbe));
         }
@@ -61,7 +61,7 @@ public sealed class XamlWriterTypeAttributeTests
         var provider = TypeDescriptor.AddAttributes(typeof(FactoryProbe), new DescriptionAttribute("factory"));
         try
         {
-            AppContext.SetSwitch(SwitchName, reflectionEnabled);
+            ReflectionFallbackCacheIsolation.SetSwitch(SwitchName, reflectionEnabled);
             var markupType = typeof(MarkupWriter).Assembly.GetType("System.Windows.Markup.Primitives.FrameworkElementFactoryMarkupObject")!;
             var constructor = markupType.GetConstructor(BindingFlags.Instance | BindingFlags.NonPublic, null, [typeof(FrameworkElementFactory), typeof(XamlDesignerSerializationManager)], null)!;
             var markup = (MarkupObject)constructor.Invoke([new FrameworkElementFactory(typeof(FactoryProbe)), new XamlDesignerSerializationManager(null!)]);
@@ -69,7 +69,7 @@ public sealed class XamlWriterTypeAttributeTests
         }
         finally
         {
-            AppContext.SetSwitch(SwitchName, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(SwitchName, previous);
             TypeDescriptor.RemoveProvider(provider, typeof(FactoryProbe));
         }
     }
@@ -88,15 +88,15 @@ public sealed class XamlWriterTypeAttributeTests
         try
         {
             RPF.RuntimeTypeRegistration<EarlyAttributeProbe>.RegisterConverter();
-            AppContext.SetSwitch(GeneralSwitch, true);
-            AppContext.SetSwitch(SwitchName, true);
+            ReflectionFallbackCacheIsolation.SetSwitch(GeneralSwitch, true);
+            ReflectionFallbackCacheIsolation.SetSwitch(SwitchName, true);
             var attributes = MarkupWriter.GetMarkupObjectFor(new EarlyAttributeProbe()).Attributes;
             await Assert.That((attributes[typeof(DescriptionAttribute)] as DescriptionAttribute)?.Description).IsEqualTo(Early);
         }
         finally
         {
-            AppContext.SetSwitch(GeneralSwitch, previousGeneral);
-            AppContext.SetSwitch(SwitchName, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(GeneralSwitch, previousGeneral);
+            ReflectionFallbackCacheIsolation.SetSwitch(SwitchName, previous);
             TypeDescriptor.RemoveProvider(provider, typeof(EarlyAttributeProbe));
         }
     }
@@ -112,17 +112,17 @@ public sealed class XamlWriterTypeAttributeTests
         var previousGeneral = AppContext.TryGetSwitch(GeneralSwitch, out var generalEnabled) ? generalEnabled : System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported;
         try
         {
-            AppContext.SetSwitch(SwitchName, true);
-            AppContext.SetSwitch(GeneralSwitch, true);
+            ReflectionFallbackCacheIsolation.SetSwitch(SwitchName, true);
+            ReflectionFallbackCacheIsolation.SetSwitch(GeneralSwitch, true);
             var discovered = MarkupWriter.GetMarkupObjectFor(new UnregisteredAttributeProbe()).Attributes;
             await Assert.That((discovered[typeof(DescriptionAttribute)] as DescriptionAttribute)?.Description).IsEqualTo("declared");
-            AppContext.SetSwitch(GeneralSwitch, false);
+            ReflectionFallbackCacheIsolation.SetSwitch(GeneralSwitch, false);
             await Assert.That(static () => MarkupWriter.GetMarkupObjectFor(new UnregisteredAttributeProbe()).Attributes).Throws<InvalidOperationException>();
         }
         finally
         {
-            AppContext.SetSwitch(GeneralSwitch, previousGeneral);
-            AppContext.SetSwitch(SwitchName, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(GeneralSwitch, previousGeneral);
+            ReflectionFallbackCacheIsolation.SetSwitch(SwitchName, previous);
         }
     }
 

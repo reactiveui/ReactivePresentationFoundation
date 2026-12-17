@@ -36,7 +36,7 @@ public static class BindingListFilterRegistry
     /// <param name="filter">The nonempty filter expression.</param>
     internal static void ApplyFilter(IBindingListView list, string filter)
     {
-        if (CollectionViewTypeRegistry.ReflectionFallbackEnabled)
+        if (XamlValueSerializerRegistry.ConverterReflectionFallbackEnabled && CollectionViewTypeRegistry.FallbackSwitchEnabled)
         {
             ApplyFilterWithFallback(list, filter);
             return;

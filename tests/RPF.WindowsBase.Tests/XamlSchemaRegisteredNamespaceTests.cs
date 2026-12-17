@@ -271,14 +271,14 @@ public sealed class XamlSchemaRegisteredNamespaceTests
     private static async Task WithReflection(bool enabled, Func<Task> body)
     {
         var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, enabled);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, enabled);
         try
         {
             await body();
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 }

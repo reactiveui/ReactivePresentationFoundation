@@ -16,7 +16,7 @@ public sealed class TextPointerSpanSplitInitializationTests
     {
         const string SwitchName = "RPF.ReflectionFallbackEnabled";
         var hadSwitch = AppContext.TryGetSwitch(SwitchName, out var previous);
-        AppContext.SetSwitch(SwitchName, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(SwitchName, false);
         try
         {
             var actual = await OnSta(static () => Capture("normal"));
@@ -28,7 +28,7 @@ public sealed class TextPointerSpanSplitInitializationTests
         }
         finally
         {
-            AppContext.SetSwitch(SwitchName, hadSwitch ? previous : System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported);
+            ReflectionFallbackCacheIsolation.SetSwitch(SwitchName, hadSwitch ? previous : System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported);
         }
     }
 

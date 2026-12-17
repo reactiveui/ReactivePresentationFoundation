@@ -119,7 +119,7 @@ public sealed class PropertyPathRegisteredAccessorTests
         RPF.RuntimeTypeRegistry.RegisterInitializer(typeof(BaseClrOwner));
         RPF.RuntimeTypeRegistry.RegisterInitializer(typeof(DerivedClrOwner));
         RPF.RuntimeTypeRegistry.RegisterPropertyLookup(typeof(DerivedClrOwner));
-        AppContext.SetSwitch("RPF.ReflectionFallbackEnabled", false);
+        ReflectionFallbackCacheIsolation.SetSwitch("RPF.ReflectionFallbackEnabled", false);
         try
         {
             var path = Convert(typeof(DerivedClrOwner), ValueName);
@@ -131,7 +131,7 @@ public sealed class PropertyPathRegisteredAccessorTests
         }
         finally
         {
-            AppContext.SetSwitch("RPF.ReflectionFallbackEnabled", previous);
+            ReflectionFallbackCacheIsolation.SetSwitch("RPF.ReflectionFallbackEnabled", previous);
         }
     }
 

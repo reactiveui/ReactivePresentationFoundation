@@ -5,6 +5,8 @@ using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 
+using static RPF.XamlValueSerializerRegistry;
+
 namespace RPF;
 
 /// <summary>Preserves dependency-property field metadata for registered-only XAML writer lookup.</summary>
@@ -14,15 +16,12 @@ public static class XamlDependencyPropertyFieldRegistry
     /// <summary>Retains registrations without independently rooting collectible types.</summary>
     private static readonly ConditionalWeakTable<Type, Registration> Types = new();
 
-    /// <summary>Gets whether unrestricted dependency-property field reflection is enabled.</summary>
+    /// <summary>Gets whether unrestricted dependency-property field reflection is enabled; the general RPF.ReflectionFallbackEnabled switch must also be on.</summary>
+    public static bool ReflectionFallbackEnabled => ConverterReflectionFallbackEnabled && FallbackSwitchEnabled;
+
+    /// <summary>Gets the switch of this registry alone, which is on unless dynamic code is unsupported or the application turns it off.</summary>
     [FeatureSwitchDefinition("RPF.XamlDependencyPropertyFieldReflectionFallbackEnabled")]
-    [FeatureGuard(typeof(RequiresUnreferencedCodeAttribute))]
-    [UnconditionalSuppressMessage(
-        "Trimming",
-        "IL4000",
-        Justification = "WPF-compatible reflection remains enabled by default except under Native AOT, where it is disabled by default. Trimmed applications must set " +
-            "RPF.XamlDependencyPropertyFieldReflectionFallbackEnabled to false at publish time to remove the unrestricted fallback.")]
-    public static bool ReflectionFallbackEnabled =>
+    internal static bool FallbackSwitchEnabled =>
         AppContext.TryGetSwitch("RPF.XamlDependencyPropertyFieldReflectionFallbackEnabled", out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
 
     /// <summary>Preserves public fields on an exact dependency-property owner type.</summary>
@@ -37,7 +36,7 @@ public static class XamlDependencyPropertyFieldRegistry
     /// <param name="type">The exact owner type.</param>
     /// <param name="name">The field name.</param>
     /// <returns>The matching field, or null.</returns>
-    internal static FieldInfo? GetField(Type type, string name) => ReflectionFallbackEnabled
+    internal static FieldInfo? GetField(Type type, string name) => ConverterReflectionFallbackEnabled && FallbackSwitchEnabled
         ? GetFieldWithReflection(type, name)
         : FindField(GetRegisteredType(type), name);
 

@@ -24,7 +24,7 @@ public sealed class ListCollectionViewRegisteredTypeInferenceTests
     public async Task GeneratedEmptyTypedSourceCanAddNew()
     {
         var previous = CollectionViewTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             var view = new ListCollectionView(new List<GeneratedItem>());
@@ -34,7 +34,7 @@ public sealed class ListCollectionViewRegisteredTypeInferenceTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -44,7 +44,7 @@ public sealed class ListCollectionViewRegisteredTypeInferenceTests
     public async Task GeneratedDefaultViewsCanAddNew()
     {
         var previous = CollectionViewTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             var direct = (ListCollectionView)CollectionViewSource.GetDefaultView(new List<GeneratedDefaultItem>());
@@ -64,7 +64,7 @@ public sealed class ListCollectionViewRegisteredTypeInferenceTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -74,7 +74,7 @@ public sealed class ListCollectionViewRegisteredTypeInferenceTests
     public async Task GeneratedBindingSourcesCanAddNew()
     {
         var previous = CollectionViewTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             var binding = new Binding { Source = new List<GeneratedBindingItem>() };
@@ -95,7 +95,7 @@ public sealed class ListCollectionViewRegisteredTypeInferenceTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -105,7 +105,7 @@ public sealed class ListCollectionViewRegisteredTypeInferenceTests
     public async Task GeneratedStableLocalSourceCanAddNew()
     {
         var previous = CollectionViewTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             var source = new List<GeneratedLocalItem>();
@@ -120,7 +120,7 @@ public sealed class ListCollectionViewRegisteredTypeInferenceTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -131,7 +131,7 @@ public sealed class ListCollectionViewRegisteredTypeInferenceTests
     {
         const int Marker = 5;
         var previous = CollectionViewTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             var boxed = new ListCollectionView(new ArrayList { new int?(Marker) });
@@ -141,7 +141,7 @@ public sealed class ListCollectionViewRegisteredTypeInferenceTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -151,7 +151,7 @@ public sealed class ListCollectionViewRegisteredTypeInferenceTests
     public async Task RegisteredEmptyTypedSourceCanAddNew()
     {
         var previous = CollectionViewTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             CollectionViewTypeRegistry.RegisterCollectionType(typeof(List<ConstructibleItem>));
@@ -167,7 +167,7 @@ public sealed class ListCollectionViewRegisteredTypeInferenceTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -177,7 +177,7 @@ public sealed class ListCollectionViewRegisteredTypeInferenceTests
     public async Task RegisteredUntypedSourceRetriesUnknownItemType()
     {
         var previous = CollectionViewTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             CollectionViewTypeRegistry.RegisterCollectionType(typeof(ArrayList));
@@ -191,7 +191,7 @@ public sealed class ListCollectionViewRegisteredTypeInferenceTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -201,7 +201,7 @@ public sealed class ListCollectionViewRegisteredTypeInferenceTests
     public async Task RegisteredConstructorRetainsFailures()
     {
         var previous = CollectionViewTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             CollectionViewTypeRegistry.RegisterCollectionType(typeof(List<NoDefaultConstructor>));
@@ -216,7 +216,7 @@ public sealed class ListCollectionViewRegisteredTypeInferenceTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -226,7 +226,7 @@ public sealed class ListCollectionViewRegisteredTypeInferenceTests
     public async Task RegisteredCustomTypeProviderSelectsConstructor()
     {
         var previous = CollectionViewTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             CollectionViewTypeRegistry.RegisterCollectionType(typeof(ArrayList));
@@ -237,7 +237,7 @@ public sealed class ListCollectionViewRegisteredTypeInferenceTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -247,7 +247,7 @@ public sealed class ListCollectionViewRegisteredTypeInferenceTests
     public async Task CustomTypeRegistrationUsesExactIdentity()
     {
         var previous = CollectionViewTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             CollectionViewTypeRegistry.RegisterCollectionType(typeof(ArrayList));
@@ -261,7 +261,7 @@ public sealed class ListCollectionViewRegisteredTypeInferenceTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -271,7 +271,7 @@ public sealed class ListCollectionViewRegisteredTypeInferenceTests
     public async Task RegisteredMissingConstructorResultIsCached()
     {
         var previous = CollectionViewTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             CollectionViewTypeRegistry.RegisterCollectionType(typeof(ArrayList));
@@ -285,7 +285,7 @@ public sealed class ListCollectionViewRegisteredTypeInferenceTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -295,7 +295,7 @@ public sealed class ListCollectionViewRegisteredTypeInferenceTests
     public async Task MissingRegistrationsCanBeAddedAndRetried()
     {
         var previous = CollectionViewTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             var source = CreateLateSource();
@@ -308,7 +308,7 @@ public sealed class ListCollectionViewRegisteredTypeInferenceTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -318,7 +318,7 @@ public sealed class ListCollectionViewRegisteredTypeInferenceTests
     public async Task TypedListMetadataTakesPrecedence()
     {
         var previous = CollectionViewTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             var view = new ListCollectionView(new MetadataList());
@@ -327,7 +327,7 @@ public sealed class ListCollectionViewRegisteredTypeInferenceTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -339,8 +339,8 @@ public sealed class ListCollectionViewRegisteredTypeInferenceTests
         const string PropertyReflectionSwitch = "RPF.ReflectionFallbackEnabled";
         var previous = CollectionViewTypeRegistry.ReflectionFallbackEnabled;
         var previousPropertyReflection = RuntimeTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, false);
-        AppContext.SetSwitch(PropertyReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(PropertyReflectionSwitch, false);
         try
         {
             CollectionViewTypeRegistry.RegisterCollectionType(typeof(List<MetadataItem>));
@@ -351,8 +351,8 @@ public sealed class ListCollectionViewRegisteredTypeInferenceTests
         }
         finally
         {
-            AppContext.SetSwitch(PropertyReflectionSwitch, previousPropertyReflection);
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(PropertyReflectionSwitch, previousPropertyReflection);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -362,7 +362,7 @@ public sealed class ListCollectionViewRegisteredTypeInferenceTests
     public async Task FixedSizeSourceDoesNotRequireRegistrationForAddNew()
     {
         var previous = CollectionViewTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             var view = new ListCollectionView(Array.Empty<FixedSizeItem>());
@@ -372,7 +372,7 @@ public sealed class ListCollectionViewRegisteredTypeInferenceTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -382,7 +382,7 @@ public sealed class ListCollectionViewRegisteredTypeInferenceTests
     public async Task UnknownCustomItemTypeIsNotQueriedTwiceByAddNew()
     {
         var previous = CollectionViewTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, true);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, true);
         try
         {
             var item = new UnknownCustomItem();
@@ -392,7 +392,7 @@ public sealed class ListCollectionViewRegisteredTypeInferenceTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 

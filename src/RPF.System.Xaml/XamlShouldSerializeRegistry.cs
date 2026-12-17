@@ -5,6 +5,8 @@ using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 
+using static RPF.XamlValueSerializerRegistry;
+
 namespace RPF;
 
 /// <summary>Preserves method metadata for registered-only XAML serialization queries.</summary>
@@ -14,15 +16,12 @@ public static class XamlShouldSerializeRegistry
     /// <summary>Retains registered types without preventing collectible assemblies from unloading.</summary>
     private static readonly ConditionalWeakTable<Type, Registration> Types = new();
 
-    /// <summary>Gets whether unrestricted reflection remains enabled.</summary>
+    /// <summary>Gets whether unrestricted reflection remains enabled; the general RPF.ReflectionFallbackEnabled switch must also be on.</summary>
+    public static bool ReflectionFallbackEnabled => ConverterReflectionFallbackEnabled && FallbackSwitchEnabled;
+
+    /// <summary>Gets the switch of this registry alone, which is on unless dynamic code is unsupported or the application turns it off.</summary>
     [FeatureSwitchDefinition("RPF.XamlShouldSerializeReflectionFallbackEnabled")]
-    [FeatureGuard(typeof(RequiresUnreferencedCodeAttribute))]
-    [UnconditionalSuppressMessage(
-        "Trimming",
-        "IL4000",
-        Justification = "WPF-compatible reflection remains enabled by default except under Native AOT, where it is disabled by default. Trimmed applications must set " +
-            "RPF.XamlShouldSerializeReflectionFallbackEnabled to false at publish time to remove the unrestricted fallback.")]
-    public static bool ReflectionFallbackEnabled =>
+    internal static bool FallbackSwitchEnabled =>
         AppContext.TryGetSwitch("RPF.XamlShouldSerializeReflectionFallbackEnabled", out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
 
     /// <summary>Preserves the public and nonpublic methods used by XAML serialization.</summary>
@@ -47,7 +46,9 @@ public static class XamlShouldSerializeRegistry
             _ = type!.Name;
         }
 
-        return ReflectionFallbackEnabled ? GetMethodWithReflection(type, name, flags, arguments) : GetRegisteredType(type).GetMethod(name, flags, null, arguments, null);
+        return ConverterReflectionFallbackEnabled && FallbackSwitchEnabled
+            ? GetMethodWithReflection(type, name, flags, arguments)
+            : GetRegisteredType(type).GetMethod(name, flags, null, arguments, null);
     }
 
     /// <summary>Gets the registered type and its preserved method metadata.</summary>

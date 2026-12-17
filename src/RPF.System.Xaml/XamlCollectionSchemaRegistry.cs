@@ -5,6 +5,8 @@ using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 
+using static RPF.XamlValueSerializerRegistry;
+
 namespace RPF;
 
 /// <summary>Preserves collection schema method and interface metadata for registered-only lookup.</summary>
@@ -18,15 +20,12 @@ public static class XamlCollectionSchemaRegistry
     /// <summary>Retains registrations without independently rooting collectible types.</summary>
     private static readonly ConditionalWeakTable<Type, Registration> Types = new();
 
-    /// <summary>Gets whether unrestricted collection schema reflection is enabled.</summary>
+    /// <summary>Gets whether unrestricted collection schema reflection is enabled; the general RPF.ReflectionFallbackEnabled switch must also be on.</summary>
+    public static bool ReflectionFallbackEnabled => ConverterReflectionFallbackEnabled && FallbackSwitchEnabled;
+
+    /// <summary>Gets the switch of this registry alone, which is on unless dynamic code is unsupported or the application turns it off.</summary>
     [FeatureSwitchDefinition("RPF.XamlCollectionSchemaReflectionFallbackEnabled")]
-    [FeatureGuard(typeof(RequiresUnreferencedCodeAttribute))]
-    [UnconditionalSuppressMessage(
-        "Trimming",
-        "IL4000",
-        Justification = "WPF-compatible reflection remains enabled by default except under Native AOT, where it is disabled by default. Trimmed applications must set " +
-            "RPF.XamlCollectionSchemaReflectionFallbackEnabled to false at publish time to remove the unrestricted fallback.")]
-    public static bool ReflectionFallbackEnabled =>
+    internal static bool FallbackSwitchEnabled =>
         AppContext.TryGetSwitch("RPF.XamlCollectionSchemaReflectionFallbackEnabled", out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
 
     /// <summary>Preserves methods and interfaces on an exact collection or closed collection-interface type.</summary>
@@ -41,7 +40,7 @@ public static class XamlCollectionSchemaRegistry
     /// <param name="type">The queried type.</param>
     /// <param name="flags">The original binding flags.</param>
     /// <returns>The matching methods.</returns>
-    internal static MethodInfo[] GetMethods(Type type, BindingFlags flags) => ReflectionFallbackEnabled
+    internal static MethodInfo[] GetMethods(Type type, BindingFlags flags) => ConverterReflectionFallbackEnabled && FallbackSwitchEnabled
         ? GetMethodsWithReflection(type, flags)
         : GetRegisteredType(type).GetMethods(flags);
 
@@ -50,7 +49,7 @@ public static class XamlCollectionSchemaRegistry
     /// <param name="name">The method name.</param>
     /// <param name="arguments">The parameter types.</param>
     /// <returns>The matching method, or null.</returns>
-    internal static MethodInfo? GetPublicMethod(Type type, string name, Type[] arguments) => ReflectionFallbackEnabled
+    internal static MethodInfo? GetPublicMethod(Type type, string name, Type[] arguments) => ConverterReflectionFallbackEnabled && FallbackSwitchEnabled
         ? GetPublicMethodWithReflection(type, name, arguments)
         : GetRegisteredType(type).GetMethod(name, arguments);
 
@@ -68,13 +67,18 @@ public static class XamlCollectionSchemaRegistry
             _ = type!.Name;
         }
 
-        return ReflectionFallbackEnabled ? GetMethodWithReflection(type, name, flags, arguments) : GetRegisteredType(type).GetMethod(name, flags, null, arguments, null);
+        return ConverterReflectionFallbackEnabled && FallbackSwitchEnabled
+            ? GetMethodWithReflection(type, name, flags, arguments)
+            : GetRegisteredType(type).GetMethod(name, flags, null, arguments, null);
     }
 
     /// <summary>Gets the type's current interfaces.</summary>
     /// <param name="type">The queried type.</param>
     /// <returns>The interfaces in reflection order.</returns>
-    internal static Type[] GetInterfaces(Type type) => ReflectionFallbackEnabled ? GetInterfacesWithReflection(type) : GetRegisteredType(type).GetInterfaces();
+    internal static Type[] GetInterfaces(Type type) =>
+        ConverterReflectionFallbackEnabled && FallbackSwitchEnabled
+            ? GetInterfacesWithReflection(type)
+            : GetRegisteredType(type).GetInterfaces();
 
     /// <summary>Gets the exact type with preserved metadata.</summary>
     /// <param name="type">The queried type.</param>

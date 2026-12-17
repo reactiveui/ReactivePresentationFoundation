@@ -20,14 +20,14 @@ public sealed class SerializerFactoryReflectionTests
     {
         var descriptor = SerializerDescriptor.CreateFromFactoryInstance(new ProbeFactory());
         var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, true);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, true);
         try
         {
             await Assert.That(CreateFactory(descriptor)).IsTypeOf<ProbeFactory>();
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -38,14 +38,14 @@ public sealed class SerializerFactoryReflectionTests
     {
         var descriptor = SerializerDescriptor.CreateFromFactoryInstance(new ProbeFactory());
         var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             await Assert.That(CreateFactory(descriptor)).IsNull();
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 

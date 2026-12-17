@@ -21,7 +21,7 @@ public sealed partial class StaticExtensionTests
         {
             foreach (var reflection in new[] { true, false })
             {
-                AppContext.SetSwitch(switchName, reflection);
+                ReflectionFallbackCacheIsolation.SetSwitch(switchName, reflection);
                 var extension = new StaticExtension(nameof(Members.Reference));
                 var type = new CallbackType(typeof(Members), () =>
                 {
@@ -39,7 +39,7 @@ public sealed partial class StaticExtensionTests
         }
         finally
         {
-            AppContext.SetSwitch(switchName, hadSwitch ? original : RuntimeFeature.IsDynamicCodeSupported);
+            ReflectionFallbackCacheIsolation.SetSwitch(switchName, hadSwitch ? original : RuntimeFeature.IsDynamicCodeSupported);
         }
     }
 

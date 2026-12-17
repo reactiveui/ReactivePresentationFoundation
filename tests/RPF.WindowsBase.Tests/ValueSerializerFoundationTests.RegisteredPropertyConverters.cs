@@ -19,9 +19,10 @@ public sealed partial class ValueSerializerFoundationTests
     {
         var hadSwitch = AppContext.TryGetSwitch(ReflectionSwitch, out var original);
         var descriptor = new ConverterSelectionDescriptor();
+        RPF.XamlValueSerializerRegistry.RegisterValueType(typeof(int));
         try
         {
-            AppContext.SetSwitch(ReflectionSwitch, false);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
             await Assert.That(ValueSerializer.GetSerializerFor(descriptor)).IsNotNull();
             await Assert.That(descriptor.RegisteredCalls).IsEqualTo(1);
             await Assert.That(descriptor.ReflectionCalls).IsEqualTo(0);
@@ -32,13 +33,13 @@ public sealed partial class ValueSerializerFoundationTests
             descriptor.Error = null;
             await Assert.That(ValueSerializer.GetSerializerFor(descriptor)).IsNotNull();
 
-            AppContext.SetSwitch(ReflectionSwitch, true);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, true);
             await Assert.That(ValueSerializer.GetSerializerFor(descriptor)).IsNull();
             await Assert.That(descriptor.ReflectionCalls).IsEqualTo(1);
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, hadSwitch ? original : RuntimeFeature.IsDynamicCodeSupported);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, hadSwitch ? original : RuntimeFeature.IsDynamicCodeSupported);
         }
     }
 

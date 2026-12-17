@@ -124,12 +124,12 @@ public sealed class XamlWriterNullDefaultAttributeTests
         RPF.XamlArrayRegistration<int[]>.Register();
         try
         {
-            AppContext.SetSwitch(SwitchName, false);
+            ReflectionFallbackCacheIsolation.SetSwitch(SwitchName, false);
             await ArrayExtensionMatchesArrayPropertyUsingClrAssignability();
         }
         finally
         {
-            AppContext.SetSwitch(SwitchName, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(SwitchName, previous);
         }
     }
 
@@ -157,13 +157,13 @@ public sealed class XamlWriterNullDefaultAttributeTests
         var method = typeof(MarkupWriter).GetMethod("IsMatchingArray", BindingFlags.Static | BindingFlags.NonPublic)!;
         try
         {
-            AppContext.SetSwitch(SwitchName, dynamicFallback);
+            ReflectionFallbackCacheIsolation.SetSwitch(SwitchName, dynamicFallback);
             var exception = await Assert.That(() => method.Invoke(null, [property, new ArrayExtension()])).ThrowsExactly<TargetInvocationException>();
             await Assert.That(exception!.InnerException).IsTypeOf<NullReferenceException>();
         }
         finally
         {
-            AppContext.SetSwitch(SwitchName, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(SwitchName, previous);
         }
     }
 

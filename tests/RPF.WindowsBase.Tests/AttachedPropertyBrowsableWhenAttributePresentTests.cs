@@ -145,7 +145,7 @@ public sealed class AttachedPropertyBrowsableWhenAttributePresentTests
         TypeDescriptor.Refresh(typeof(RegisteredActiveModeOwner));
         TypeDescriptor.RegisterType<RegisteredActiveModeOwner>();
         var missing = new RegisteredMissingModeOwner();
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             await Assert.That(IsBrowsable(policy, missing, ValueProperty)).IsFalse();
@@ -153,7 +153,7 @@ public sealed class AttachedPropertyBrowsableWhenAttributePresentTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 

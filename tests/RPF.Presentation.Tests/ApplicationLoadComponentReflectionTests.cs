@@ -16,7 +16,7 @@ public sealed class ApplicationLoadComponentReflectionTests
     public async Task LoaderLoadsTheComponentWhenReflectionIsOn()
     {
         var previous = RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, true);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, true);
         var loader = new RecordingLoader();
         var previousLoader = PresentationRuntime.ComponentLoader;
         PresentationRuntime.ComponentLoader = loader;
@@ -30,7 +30,7 @@ public sealed class ApplicationLoadComponentReflectionTests
         finally
         {
             PresentationRuntime.ComponentLoader = previousLoader;
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -40,7 +40,7 @@ public sealed class ApplicationLoadComponentReflectionTests
     public async Task LoaderIsNotCalledWhenReflectionIsOff()
     {
         var previous = RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         var loader = new RecordingLoader();
         var previousLoader = PresentationRuntime.ComponentLoader;
         PresentationRuntime.ComponentLoader = loader;
@@ -53,7 +53,7 @@ public sealed class ApplicationLoadComponentReflectionTests
         finally
         {
             PresentationRuntime.ComponentLoader = previousLoader;
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 

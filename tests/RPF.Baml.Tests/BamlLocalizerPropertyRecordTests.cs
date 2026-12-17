@@ -431,7 +431,7 @@ public sealed partial class BamlLocalizerPropertyRecordTests
         const string ReflectionSwitch = "RPF.ReflectionFallbackEnabled";
         var bytes = SetterDocument();
         var previous = AppContext.TryGetSwitch(ReflectionSwitch, out var configured) ? configured : RuntimeFeature.IsDynamicCodeSupported;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             RPF.RuntimeTypeRegistry.RegisterTypeName(typeof(FrameworkElement));
@@ -441,7 +441,7 @@ public sealed partial class BamlLocalizerPropertyRecordTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 

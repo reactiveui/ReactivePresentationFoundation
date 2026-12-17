@@ -144,7 +144,7 @@ public sealed class ApplicationResourceSourceTests
     {
         const string ReflectionSwitch = "RPF.ReflectionFallbackEnabled";
         var previous = RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             var loader = new StubRootLoader(new FixedPage { Width = CompiledPageWidth });
@@ -156,7 +156,7 @@ public sealed class ApplicationResourceSourceTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 

@@ -86,10 +86,10 @@ public sealed class CommandConverterResolverTests
         var context = new CommandConverterContext(null, typeof(CommandConverterUnregisteredOwner));
         try
         {
-            AppContext.SetSwitch(ReflectionSwitch, true);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, true);
             await Assert.That(converter.ConvertFrom(context, null, OpenText)).IsSameReferenceAs(CommandConverterUnregisteredOwner.Open);
 
-            AppContext.SetSwitch(ReflectionSwitch, false);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
             var refused = await Assert.That(() => converter.ConvertFrom(context, null, OpenText)).Throws<InvalidOperationException>();
             await Assert.That(refused!.Message).Contains("XamlStaticMemberRegistry.Register");
 
@@ -98,7 +98,7 @@ public sealed class CommandConverterResolverTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -114,14 +114,14 @@ public sealed class CommandConverterResolverTests
         var context = new CommandConverterContext(null, typeof(CommandConverterOwner));
         try
         {
-            AppContext.SetSwitch(ReflectionSwitch, false);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
             await Assert.That(converter.ConvertFrom(context, null, PropertyText)).IsSameReferenceAs(CommandConverterOwner.Property);
             await Assert.That(() => converter.ConvertFrom(context, null, "owner.Missing")).Throws<NotSupportedException>();
             await Assert.That(() => converter.ConvertFrom(context, null, "owner.Copy")).Throws<NotSupportedException>();
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 

@@ -6,6 +6,8 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Windows.Markup;
 
+using static RPF.XamlValueSerializerRegistry;
+
 namespace RPF;
 
 /// <summary>Preserves member metadata for registered-only XAML schema discovery.</summary>
@@ -28,15 +30,12 @@ public static class XamlSchemaMemberRegistry
     /// <summary>Records types whose schema members are not enumerated, without preserving any metadata.</summary>
     private static readonly ConditionalWeakTable<Type, object> MemberlessTypes = new();
 
-    /// <summary>Gets whether unrestricted schema member reflection is enabled.</summary>
+    /// <summary>Gets whether unrestricted schema member reflection is enabled; the general RPF.ReflectionFallbackEnabled switch must also be on.</summary>
+    public static bool ReflectionFallbackEnabled => ConverterReflectionFallbackEnabled && FallbackSwitchEnabled;
+
+    /// <summary>Gets the switch of this registry alone, which is on unless dynamic code is unsupported or the application turns it off.</summary>
     [FeatureSwitchDefinition("RPF.XamlSchemaMemberReflectionFallbackEnabled")]
-    [FeatureGuard(typeof(RequiresUnreferencedCodeAttribute))]
-    [UnconditionalSuppressMessage(
-        "Trimming",
-        "IL4000",
-        Justification = "WPF-compatible reflection remains enabled by default except under Native AOT, where it is disabled by default. Trimmed applications must set " +
-            "RPF.XamlSchemaMemberReflectionFallbackEnabled to false at publish time to remove the unrestricted fallback.")]
-    public static bool ReflectionFallbackEnabled =>
+    internal static bool FallbackSwitchEnabled =>
         AppContext.TryGetSwitch("RPF.XamlSchemaMemberReflectionFallbackEnabled", out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
 
     /// <summary>Preserves constructors, properties, events and methods on an exact schema type.</summary>
@@ -70,7 +69,7 @@ public static class XamlSchemaMemberRegistry
     /// <param name="name">The handler method name.</param>
     /// <returns>The bound handler.</returns>
     internal static EventHandler<XamlSetMarkupExtensionEventArgs> CreateMarkupExtensionHandler(Type type, string name) =>
-        ReflectionFallbackEnabled
+        ConverterReflectionFallbackEnabled && FallbackSwitchEnabled
             ? CreateMarkupExtensionHandlerWithReflection(type, name)
             : (EventHandler<XamlSetMarkupExtensionEventArgs>)Delegate.CreateDelegate(typeof(EventHandler<XamlSetMarkupExtensionEventArgs>), GetRegisteredHandlerType(type), name);
 
@@ -79,7 +78,7 @@ public static class XamlSchemaMemberRegistry
     /// <param name="name">The handler method name.</param>
     /// <returns>The bound handler.</returns>
     internal static EventHandler<XamlSetTypeConverterEventArgs> CreateTypeConverterHandler(Type type, string name) =>
-        ReflectionFallbackEnabled
+        ConverterReflectionFallbackEnabled && FallbackSwitchEnabled
             ? CreateTypeConverterHandlerWithReflection(type, name)
             : (EventHandler<XamlSetTypeConverterEventArgs>)Delegate.CreateDelegate(typeof(EventHandler<XamlSetTypeConverterEventArgs>), GetRegisteredHandlerType(type), name);
 
@@ -89,7 +88,7 @@ public static class XamlSchemaMemberRegistry
     /// <returns>The matching constructors.</returns>
     internal static ConstructorInfo[] GetConstructors(Type type, BindingFlags flags)
     {
-        if (ReflectionFallbackEnabled)
+        if (ConverterReflectionFallbackEnabled && FallbackSwitchEnabled)
         {
             return GetConstructorsWithReflection(type, flags);
         }
@@ -102,7 +101,7 @@ public static class XamlSchemaMemberRegistry
     /// <returns>The public constructors.</returns>
     internal static ConstructorInfo[] GetPublicConstructors(Type type)
     {
-        if (ReflectionFallbackEnabled)
+        if (ConverterReflectionFallbackEnabled && FallbackSwitchEnabled)
         {
             return GetPublicConstructorsWithReflection(type);
         }
@@ -116,7 +115,7 @@ public static class XamlSchemaMemberRegistry
     /// <returns>The matching constructor, if any.</returns>
     internal static ConstructorInfo? GetParameterlessConstructor(Type type, BindingFlags flags)
     {
-        if (ReflectionFallbackEnabled)
+        if (ConverterReflectionFallbackEnabled && FallbackSwitchEnabled)
         {
             return GetParameterlessConstructorWithReflection(type, flags);
         }
@@ -128,7 +127,7 @@ public static class XamlSchemaMemberRegistry
     /// <param name="type">The type to construct.</param>
     /// <param name="arguments">The constructor arguments.</param>
     /// <returns>The constructed instance.</returns>
-    internal static object? CreateInstance(Type type, object?[]? arguments) => ReflectionFallbackEnabled
+    internal static object? CreateInstance(Type type, object?[]? arguments) => ConverterReflectionFallbackEnabled && FallbackSwitchEnabled
         ? CreateInstanceWithReflection(type, arguments)
         : Activator.CreateInstance(GetRegisteredType(type), arguments);
 
@@ -138,7 +137,7 @@ public static class XamlSchemaMemberRegistry
     /// <returns>The matching properties.</returns>
     internal static PropertyInfo[] GetProperties(Type type, BindingFlags flags)
     {
-        if (ReflectionFallbackEnabled)
+        if (ConverterReflectionFallbackEnabled && FallbackSwitchEnabled)
         {
             return GetPropertiesWithReflection(type, flags);
         }
@@ -152,7 +151,7 @@ public static class XamlSchemaMemberRegistry
     /// <returns>The matching events.</returns>
     internal static EventInfo[] GetEvents(Type type, BindingFlags flags)
     {
-        if (ReflectionFallbackEnabled)
+        if (ConverterReflectionFallbackEnabled && FallbackSwitchEnabled)
         {
             return GetEventsWithReflection(type, flags);
         }
@@ -166,7 +165,7 @@ public static class XamlSchemaMemberRegistry
     /// <returns>The matching methods.</returns>
     internal static MethodInfo[] GetMethods(Type type, BindingFlags flags)
     {
-        if (ReflectionFallbackEnabled)
+        if (ConverterReflectionFallbackEnabled && FallbackSwitchEnabled)
         {
             return GetMethodsWithReflection(type, flags);
         }
@@ -181,7 +180,7 @@ public static class XamlSchemaMemberRegistry
     /// <returns>The matching method, if any.</returns>
     internal static MethodInfo? GetParameterlessMethod(Type type, string name, BindingFlags flags)
     {
-        if (ReflectionFallbackEnabled)
+        if (ConverterReflectionFallbackEnabled && FallbackSwitchEnabled)
         {
             return GetParameterlessMethodWithReflection(type, name, flags);
         }
@@ -194,7 +193,7 @@ public static class XamlSchemaMemberRegistry
     /// <param name="name">The factory method name.</param>
     /// <param name="flags">The writer's binding flags.</param>
     /// <returns>The matching members in reflection order.</returns>
-    internal static MemberInfo[] GetNamedMethods(Type type, string name, BindingFlags flags) => ReflectionFallbackEnabled
+    internal static MemberInfo[] GetNamedMethods(Type type, string name, BindingFlags flags) => ConverterReflectionFallbackEnabled && FallbackSwitchEnabled
         ? GetNamedMethodsWithReflection(type, name, flags)
         : GetRegisteredNamedMethods(type, name, flags);
 

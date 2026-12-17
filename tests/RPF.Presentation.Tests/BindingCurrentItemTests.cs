@@ -109,7 +109,7 @@ public sealed class BindingCurrentItemTests
         var missingTarget = new TextBlock();
         var previous = AppContext.TryGetSwitch(SwitchName, out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
         RPF.RuntimeTypeRegistry.RegisterPropertyLookup(typeof(PlainSource));
-        AppContext.SetSwitch(SwitchName, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(SwitchName, false);
         try
         {
             using var expression = target.SetBinding(TextBlock.TextProperty, new Binding(nameof(PlainSource.Text)) { Source = source });
@@ -119,7 +119,7 @@ public sealed class BindingCurrentItemTests
         }
         finally
         {
-            AppContext.SetSwitch(SwitchName, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(SwitchName, previous);
         }
     }
 
@@ -138,7 +138,7 @@ public sealed class BindingCurrentItemTests
         var previous = AppContext.TryGetSwitch(SwitchName, out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
         RPF.RuntimeTypeRegistry.RegisterPropertyLookup(typeof(ObservableCollection<TextBlock>));
         RPF.RuntimeTypeRegistry.RegisterPropertyLookup(typeof(TextBlock));
-        AppContext.SetSwitch(SwitchName, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(SwitchName, false);
         try
         {
             using var expression = target.SetBinding(ContentControl.ContentProperty, new Binding("Count") { Source = source });
@@ -155,7 +155,7 @@ public sealed class BindingCurrentItemTests
         }
         finally
         {
-            AppContext.SetSwitch(SwitchName, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(SwitchName, previous);
         }
     }
 

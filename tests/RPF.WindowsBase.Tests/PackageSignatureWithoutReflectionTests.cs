@@ -33,7 +33,7 @@ public sealed class PackageSignatureWithoutReflectionTests
     public async Task SignVerifyAndCountersignWorkWhenReflectionIsOff(CertificateEmbeddingOption option)
     {
         var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             await Assert.That(RuntimeTypeRegistry.ReflectionFallbackEnabled).IsFalse();
@@ -76,7 +76,7 @@ public sealed class PackageSignatureWithoutReflectionTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -86,7 +86,7 @@ public sealed class PackageSignatureWithoutReflectionTests
     public async Task CustomObjectsAndReferencesWorkWhenReflectionIsOff()
     {
         var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             using var certificate = SignaturePackageTestSupport.CreateCertificate();
@@ -119,7 +119,7 @@ public sealed class PackageSignatureWithoutReflectionTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -129,7 +129,7 @@ public sealed class PackageSignatureWithoutReflectionTests
     public async Task ChangedPartIsDetectedWhenReflectionIsOff()
     {
         var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             using var certificate = SignaturePackageTestSupport.CreateCertificate();
@@ -146,7 +146,7 @@ public sealed class PackageSignatureWithoutReflectionTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 

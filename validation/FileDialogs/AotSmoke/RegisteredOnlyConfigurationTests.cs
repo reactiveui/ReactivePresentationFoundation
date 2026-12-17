@@ -37,9 +37,29 @@ public sealed class RegisteredOnlyConfigurationTests
 
         await Assert.That(AppContext.TryGetSwitch("System.ComponentModel.TypeDescriptor.RequireRegisteredTypes", out var strict) && strict).IsTrue();
 #else
-        await Assert.That(AppContext.TryGetSwitch("RPF.XamlSchemaMemberReflectionFallbackEnabled", out _)).IsFalse();
-        await Assert.That(AppContext.TryGetSwitch("RPF.XamlPrivateAccessReflectionFallbackEnabled", out _)).IsFalse();
-        await Assert.That(AppContext.TryGetSwitch("RPF.XamlAttributeTypeNameReflectionFallbackEnabled", out _)).IsFalse();
+        // The build assets (build/RPF.RuntimeRegistration.targets) turn each registry fallback off for a Native AOT publish that does not set it.
+        // A managed run has no such switch.
+        string[] aotDefaults =
+        [
+            "RPF.CollectionViewReflectionFallbackEnabled",
+            "RPF.ShaderEffectReflectionFallbackEnabled",
+            "RPF.ValueSerializerReflectionFallbackEnabled",
+            "RPF.XamlAttributeTypeNameReflectionFallbackEnabled",
+            "RPF.XamlCollectionMethodReflectionFallbackEnabled",
+            "RPF.XamlCollectionSchemaReflectionFallbackEnabled",
+            "RPF.XamlDependencyPropertyFieldReflectionFallbackEnabled",
+            "RPF.XamlDictionaryEntryReflectionFallbackEnabled",
+            "RPF.XamlPrivateAccessReflectionFallbackEnabled",
+            "RPF.XamlSchemaMemberReflectionFallbackEnabled",
+            "RPF.XamlShouldSerializeReflectionFallbackEnabled",
+            "RPF.XamlValueConverterReflectionFallbackEnabled",
+            "RPF.XamlWriterAttributeReflectionFallbackEnabled",
+        ];
+        foreach (var name in aotDefaults)
+        {
+            var present = AppContext.TryGetSwitch(name, out var enabled);
+            await Assert.That(System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported ? !present : present && !enabled).IsTrue();
+        }
 #endif
     }
 }

@@ -26,11 +26,14 @@ public sealed class XamlDictionaryKeyConversionTests
         const string SwitchName = "RPF.ReflectionFallbackEnabled";
         var oldCulture = CultureInfo.CurrentCulture;
         var hadSwitch = AppContext.TryGetSwitch(SwitchName, out var oldSwitch);
-        AppContext.SetSwitch(SwitchName, !registeredOnly);
+        ReflectionFallbackCacheIsolation.SetSwitch(SwitchName, !registeredOnly);
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("fr-FR");
         try
         {
             RPF.RuntimeTypeRegistration<double>.RegisterConverter();
+            RPF.XamlSchemaMemberRegistry.Register(typeof(object));
+            RPF.XamlCollectionSchemaRegistry.Register(typeof(Dictionary<double, object>));
+            RPF.XamlCollectionSchemaRegistry.Register(typeof(IDictionary<double, object>));
             var dictionary = new Dictionary<double, object>();
             var schema = GetSchema();
             using var writer = new XamlObjectWriter(schema, new XamlObjectWriterSettings { RootObjectInstance = dictionary });
@@ -46,7 +49,7 @@ public sealed class XamlDictionaryKeyConversionTests
         }
         finally
         {
-            AppContext.SetSwitch(SwitchName, hadSwitch ? oldSwitch : System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported);
+            ReflectionFallbackCacheIsolation.SetSwitch(SwitchName, hadSwitch ? oldSwitch : System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported);
             CultureInfo.CurrentCulture = oldCulture;
         }
     }
@@ -61,10 +64,11 @@ public sealed class XamlDictionaryKeyConversionTests
     {
         const string SwitchName = "RPF.ReflectionFallbackEnabled";
         var hadSwitch = AppContext.TryGetSwitch(SwitchName, out var oldSwitch);
-        AppContext.SetSwitch(SwitchName, !registeredOnly);
+        ReflectionFallbackCacheIsolation.SetSwitch(SwitchName, !registeredOnly);
         try
         {
             RPF.RuntimeTypeRegistration<Key>.RegisterConverter();
+            RPF.XamlSchemaMemberRegistry.Register(typeof(object));
             await Assert.That(ReadKey()).IsEqualTo(new("base:token"));
             var provider = TypeDescriptor.AddAttributes(typeof(Key), new TypeConverterAttribute(typeof(OverrideKeyConverter)));
             try
@@ -81,7 +85,7 @@ public sealed class XamlDictionaryKeyConversionTests
         }
         finally
         {
-            AppContext.SetSwitch(SwitchName, hadSwitch ? oldSwitch : System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported);
+            ReflectionFallbackCacheIsolation.SetSwitch(SwitchName, hadSwitch ? oldSwitch : System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported);
         }
     }
 

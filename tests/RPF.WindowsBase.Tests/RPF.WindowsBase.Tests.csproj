@@ -9,6 +9,7 @@
     <ProjectReference Include="../../src/RPF.PresentationFramework.Aero2/RPF.PresentationFramework.Aero2.csproj" Aliases="Aero2Theme" />
     <ProjectReference Include="../../src/RPF.System.Windows.Presentation/RPF.System.Windows.Presentation.csproj" />
     <Compile Include="../RPF.Presentation.Tests/HwndHostFixtures.cs" Link="HwndHostFixtures.cs" />
+    <Compile Include="../RPF.Presentation.Tests/ReflectionFallbackCacheIsolation.cs" Link="ReflectionFallbackCacheIsolation.cs" />
     <EmbeddedResource Include="Fixtures/SplashFixture.txt" LogicalName="$(AssemblyName).splash.fixture.txt" />
     <PackageReference Include="TUnit" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />

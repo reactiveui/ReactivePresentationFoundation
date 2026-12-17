@@ -23,7 +23,7 @@ public sealed class BindingNamedDependencyPropertyTests
         var target = new NamedTarget();
         RuntimeTypeRegistry.RegisterPropertyLookup(typeof(NamedTarget));
         var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             using var expression = target.SetBinding(nameof(NamedTarget.Alias), new Binding { Source = Bound });
@@ -32,7 +32,7 @@ public sealed class BindingNamedDependencyPropertyTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -44,7 +44,7 @@ public sealed class BindingNamedDependencyPropertyTests
         var target = new NamedTarget();
         RuntimeTypeRegistry.RegisterPropertyLookup(typeof(NamedTarget));
         var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             using var wrongType = target.SetBinding(nameof(NamedTarget.WrongType), new Binding { Source = "clr" });
@@ -55,7 +55,7 @@ public sealed class BindingNamedDependencyPropertyTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -67,7 +67,7 @@ public sealed class BindingNamedDependencyPropertyTests
         var target = new NamedTarget();
         RuntimeTypeRegistry.RegisterPropertyLookup(typeof(NamedTarget));
         var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             await Assert.That(() => target.SetBinding("Storage", new Binding { Source = Bound }))
@@ -75,7 +75,7 @@ public sealed class BindingNamedDependencyPropertyTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -86,7 +86,7 @@ public sealed class BindingNamedDependencyPropertyTests
     {
         var target = CreateIndirectTarget();
         var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             await Assert.That(() => target.SetBinding(nameof(IndirectTarget.Label), new Binding { Source = Bound }))
@@ -94,7 +94,7 @@ public sealed class BindingNamedDependencyPropertyTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -107,7 +107,7 @@ public sealed class BindingNamedDependencyPropertyTests
         var target = new SolidColorBrush();
         RuntimeTypeRegistry.RegisterPropertyLookup(typeof(NonvisualSource));
         var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             using var expression = (BindingExpression)BindingOperations.SetBinding(target, NonvisualSource.ValueProperty, new Binding(nameof(NonvisualSource.Alias))
@@ -123,7 +123,7 @@ public sealed class BindingNamedDependencyPropertyTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 

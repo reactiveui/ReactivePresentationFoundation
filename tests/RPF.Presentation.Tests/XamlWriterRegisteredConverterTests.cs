@@ -39,6 +39,15 @@ public sealed class XamlWriterRegisteredConverterTests
     /// <summary>The production markup-extension conversion helper.</summary>
     private const string MarkupConversionMethod = "CheckForMarkupExtension";
 
+    /// <summary>Registers the types the registered-only paths read, because the general switch also turns off the registry fallbacks.</summary>
+    [Before(Test)]
+    public void RegisterProbeTypes()
+    {
+        RPF.XamlValueSerializerRegistry.RegisterValueType(typeof(string));
+        RPF.XamlValueSerializerRegistry.RegisterValueType(typeof(PropertyProbe));
+        RPF.XamlShouldSerializeRegistry.Register(typeof(PropertyProbe));
+    }
+
     /// <summary>The writer uses the current instance provider for the selected property-discovery mode.</summary>
     /// <param name="reflectionEnabled">Whether reflection-based discovery is enabled.</param>
     /// <returns>The assertion task.</returns>
@@ -55,7 +64,7 @@ public sealed class XamlWriterRegisteredConverterTests
         TypeDescriptor.AddProvider(provider, target);
         try
         {
-            AppContext.SetSwitch(ReflectionSwitch, reflectionEnabled);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, reflectionEnabled);
             var property = FindPropertyProbeName(target);
             await Assert.That(property is not null).IsEqualTo(!reflectionEnabled);
             if (property is not null)
@@ -65,7 +74,7 @@ public sealed class XamlWriterRegisteredConverterTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
             TypeDescriptor.RemoveProvider(provider, target);
         }
 
@@ -84,13 +93,13 @@ public sealed class XamlWriterRegisteredConverterTests
         var previous = AppContext.TryGetSwitch(ReflectionSwitch, out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
         try
         {
-            AppContext.SetSwitch(ReflectionSwitch, false);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
             var property = GetTextMarkupProperty(target, XamlWriterMode.Value);
             await Assert.That(property.Value).IsEqualTo(Marker);
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -148,12 +157,12 @@ public sealed class XamlWriterRegisteredConverterTests
         var previous = AppContext.TryGetSwitch(ReflectionSwitch, out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
         try
         {
-            AppContext.SetSwitch(ReflectionSwitch, false);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
             await Assert.That(property.Value is DynamicResourceExtension { ResourceKey: Marker }).IsTrue();
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -199,12 +208,12 @@ public sealed class XamlWriterRegisteredConverterTests
         var previous = AppContext.TryGetSwitch(ReflectionSwitch, out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
         try
         {
-            AppContext.SetSwitch(ReflectionSwitch, false);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
             await Assert.That(property.Value).IsEqualTo(BoundText);
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -219,7 +228,7 @@ public sealed class XamlWriterRegisteredConverterTests
         var previous = AppContext.TryGetSwitch(ReflectionSwitch, out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
         try
         {
-            AppContext.SetSwitch(ReflectionSwitch, false);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
             await Assert.That(property.Value).IsEqualTo(BoundText);
             var provided = WithProvider(expression, new ExtensionConverter(), reflectionEnabled: false, () => property.Value);
             await Assert.That(provided is DynamicResourceExtension { ResourceKey: Marker }).IsTrue();
@@ -227,7 +236,7 @@ public sealed class XamlWriterRegisteredConverterTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -244,12 +253,12 @@ public sealed class XamlWriterRegisteredConverterTests
         var previous = AppContext.TryGetSwitch(ReflectionSwitch, out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
         try
         {
-            AppContext.SetSwitch(ReflectionSwitch, false);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
             await Assert.That(property.Value).IsEqualTo(MultiBoundText);
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -263,7 +272,7 @@ public sealed class XamlWriterRegisteredConverterTests
         var previous = AppContext.TryGetSwitch(ReflectionSwitch, out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
         try
         {
-            AppContext.SetSwitch(ReflectionSwitch, false);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
             await Assert.That(property.Value).IsEqualTo(MultiBoundText);
             var provided = WithProvider(expression, new ExtensionConverter(), reflectionEnabled: false, () => property.Value);
             await Assert.That(provided is DynamicResourceExtension { ResourceKey: Marker }).IsTrue();
@@ -271,7 +280,7 @@ public sealed class XamlWriterRegisteredConverterTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -288,12 +297,12 @@ public sealed class XamlWriterRegisteredConverterTests
         var previous = AppContext.TryGetSwitch(ReflectionSwitch, out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
         try
         {
-            AppContext.SetSwitch(ReflectionSwitch, false);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
             await Assert.That(property.Value).IsEqualTo(PriorityBoundText);
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -307,7 +316,7 @@ public sealed class XamlWriterRegisteredConverterTests
         var previous = AppContext.TryGetSwitch(ReflectionSwitch, out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
         try
         {
-            AppContext.SetSwitch(ReflectionSwitch, false);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
             await Assert.That(property.Value).IsEqualTo(PriorityBoundText);
             var provided = WithProvider(expression, new ExtensionConverter(), reflectionEnabled: false, () => property.Value);
             await Assert.That(provided is DynamicResourceExtension { ResourceKey: Marker }).IsTrue();
@@ -315,7 +324,7 @@ public sealed class XamlWriterRegisteredConverterTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -329,13 +338,13 @@ public sealed class XamlWriterRegisteredConverterTests
         var previous = AppContext.TryGetSwitch(ReflectionSwitch, out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
         try
         {
-            AppContext.SetSwitch(ReflectionSwitch, false);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
             var result = ElementPropertyMethod(MarkupConversionMethod).Invoke(null, [typeof(object), expression, null, false]);
             await Assert.That(result).IsSameReferenceAs(extension);
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -349,13 +358,13 @@ public sealed class XamlWriterRegisteredConverterTests
         var previous = AppContext.TryGetSwitch(ReflectionSwitch, out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
         try
         {
-            AppContext.SetSwitch(ReflectionSwitch, false);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
             var result = ElementPropertyMethod(MarkupConversionMethod).Invoke(null, [typeof(object), expression, null, false]);
             await Assert.That(result).IsSameReferenceAs(expression);
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -370,7 +379,7 @@ public sealed class XamlWriterRegisteredConverterTests
         var previous = AppContext.TryGetSwitch(ReflectionSwitch, out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
         try
         {
-            AppContext.SetSwitch(ReflectionSwitch, false);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
             await Assert.That(method.Invoke(null, [typeof(object), expression, null, false])).IsSameReferenceAs(extension);
             var provided = WithProvider(expression, new ExtensionConverter(), reflectionEnabled: false, () => method.Invoke(null, [typeof(object), expression, null, false]));
             await Assert.That(provided is DynamicResourceExtension { ResourceKey: Marker }).IsTrue();
@@ -378,7 +387,7 @@ public sealed class XamlWriterRegisteredConverterTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -398,12 +407,12 @@ public sealed class XamlWriterRegisteredConverterTests
         var previous = AppContext.TryGetSwitch(ReflectionSwitch, out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
         try
         {
-            AppContext.SetSwitch(ReflectionSwitch, false);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
             await Assert.That(property.Value).IsEqualTo(BoundText);
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -420,7 +429,7 @@ public sealed class XamlWriterRegisteredConverterTests
         var previous = AppContext.TryGetSwitch(ReflectionSwitch, out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
         try
         {
-            AppContext.SetSwitch(ReflectionSwitch, false);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
             await Assert.That(property.Value).IsEqualTo(BoundText);
             var provided = WithProvider(expression, new ExtensionConverter(), reflectionEnabled: false, () => property.Value);
             await Assert.That(provided is DynamicResourceExtension { ResourceKey: Marker }).IsTrue();
@@ -428,7 +437,7 @@ public sealed class XamlWriterRegisteredConverterTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -547,12 +556,12 @@ public sealed class XamlWriterRegisteredConverterTests
         TypeDescriptor.AddProvider(provider, instance);
         try
         {
-            AppContext.SetSwitch(ReflectionSwitch, reflectionEnabled);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, reflectionEnabled);
             return action();
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
             TypeDescriptor.RemoveProvider(provider, instance);
         }
     }

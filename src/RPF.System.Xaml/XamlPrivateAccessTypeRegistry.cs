@@ -5,6 +5,8 @@ using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 
+using static RPF.XamlValueSerializerRegistry;
+
 namespace RPF;
 
 /// <summary>Registers exact types used by XAML private-access grants.</summary>
@@ -15,15 +17,12 @@ public static class XamlPrivateAccessTypeRegistry
     /// <summary>Retains type names while allowing collectible assemblies to unload.</summary>
     private static readonly ConditionalWeakTable<Assembly, TypeNames> Assemblies = new();
 
-    /// <summary>Gets whether private-access types may be resolved through assembly reflection.</summary>
+    /// <summary>Gets whether private-access types may be resolved through assembly reflection; the general RPF.ReflectionFallbackEnabled switch must also be on.</summary>
+    public static bool ReflectionFallbackEnabled => ConverterReflectionFallbackEnabled && FallbackSwitchEnabled;
+
+    /// <summary>Gets the switch of this registry alone, which is on unless dynamic code is unsupported or the application turns it off.</summary>
     [FeatureSwitchDefinition("RPF.XamlPrivateAccessReflectionFallbackEnabled")]
-    [FeatureGuard(typeof(RequiresUnreferencedCodeAttribute))]
-    [UnconditionalSuppressMessage(
-        "Trimming",
-        "IL4000",
-        Justification = "WPF-compatible private-access reflection remains enabled by default except under Native AOT, where it is disabled by default. Trimmed applications must disable " +
-            "RPF.XamlPrivateAccessReflectionFallbackEnabled at publish time and register the required types.")]
-    public static bool ReflectionFallbackEnabled =>
+    internal static bool FallbackSwitchEnabled =>
         AppContext.TryGetSwitch("RPF.XamlPrivateAccessReflectionFallbackEnabled", out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
 
     /// <summary>Registers a type in its declaring assembly.</summary>
@@ -53,7 +52,7 @@ public static class XamlPrivateAccessTypeRegistry
     /// <param name="assembly">The configured access assembly.</param>
     /// <param name="name">The exact CLR type name.</param>
     /// <returns>The resolved type.</returns>
-    internal static Type Resolve(Assembly assembly, string name) => ReflectionFallbackEnabled
+    internal static Type Resolve(Assembly assembly, string name) => ConverterReflectionFallbackEnabled && FallbackSwitchEnabled
         ? ResolveWithReflection(assembly, name)
         : ResolveRegistered(assembly, name);
 

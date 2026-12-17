@@ -71,7 +71,10 @@ public sealed class CommandConverterXamlTests
     {
         const string ReflectionSwitch = "RPF.ReflectionFallbackEnabled";
         var previous = AppContext.TryGetSwitch(ReflectionSwitch, out var configured) ? configured : RuntimeFeature.IsDynamicCodeSupported;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+
+        // With the general switch off every registry fallback is off, so the key binding is registered the way an application registers it.
+        XamlSchemaMemberRegistry.Register(typeof(KeyBinding));
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             var binding = (KeyBinding)WpfXamlReader.Parse("<KeyBinding xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Command='Slider.IncreaseLarge'/>");
@@ -79,7 +82,7 @@ public sealed class CommandConverterXamlTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 

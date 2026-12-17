@@ -26,7 +26,7 @@ public sealed class XamlWriterLocalMarkupValueTests
     {
         var previous = !AppContext.TryGetSwitch(FieldReflectionSwitch, out var enabled) || enabled;
         RPF.XamlDependencyPropertyFieldRegistry.Register(typeof(DependencyTarget));
-        AppContext.SetSwitch(FieldReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(FieldReflectionSwitch, false);
         try
         {
             var target = new DependencyTarget();
@@ -42,7 +42,7 @@ public sealed class XamlWriterLocalMarkupValueTests
         }
         finally
         {
-            AppContext.SetSwitch(FieldReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(FieldReflectionSwitch, previous);
         }
     }
 
@@ -53,7 +53,7 @@ public sealed class XamlWriterLocalMarkupValueTests
     {
         var previous = !AppContext.TryGetSwitch(FieldReflectionSwitch, out var enabled) || enabled;
         RPF.XamlDependencyPropertyFieldRegistry.Register(typeof(ClrTarget));
-        AppContext.SetSwitch(FieldReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(FieldReflectionSwitch, false);
         try
         {
             var target = new ClrTarget();
@@ -69,7 +69,7 @@ public sealed class XamlWriterLocalMarkupValueTests
         }
         finally
         {
-            AppContext.SetSwitch(FieldReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(FieldReflectionSwitch, previous);
         }
     }
 
@@ -82,7 +82,11 @@ public sealed class XamlWriterLocalMarkupValueTests
     public async Task InstalledValueWorksWithEitherReflectionMode(bool enabled)
     {
         var previous = AppContext.TryGetSwitch(ReflectionSwitch, out var value) ? value : RuntimeFeature.IsDynamicCodeSupported;
-        AppContext.SetSwitch(ReflectionSwitch, enabled);
+        RPF.XamlSchemaMemberRegistry.Register(typeof(DependencyTarget));
+        RPF.XamlDependencyPropertyFieldRegistry.Register(typeof(DependencyTarget));
+        RPF.XamlSchemaMemberRegistry.Register(typeof(CallbackExtension));
+        RPF.XamlSchemaMemberRegistry.Register(typeof(Binding));
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, enabled);
         try
         {
             var target = new DependencyTarget();
@@ -98,7 +102,7 @@ public sealed class XamlWriterLocalMarkupValueTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -134,7 +138,11 @@ public sealed class XamlWriterLocalMarkupValueTests
     {
         var previous = AppContext.TryGetSwitch(ReflectionSwitch, out var setting) ? setting : RuntimeFeature.IsDynamicCodeSupported;
         RPF.RuntimeTypeRegistry.RegisterPropertyLookup(typeof(Source));
-        AppContext.SetSwitch(ReflectionSwitch, enabled);
+        RPF.XamlSchemaMemberRegistry.Register(typeof(DependencyTarget));
+        RPF.XamlDependencyPropertyFieldRegistry.Register(typeof(DependencyTarget));
+        RPF.XamlSchemaMemberRegistry.Register(typeof(CallbackExtension));
+        RPF.XamlSchemaMemberRegistry.Register(typeof(Binding));
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, enabled);
         try
         {
             var target = new DependencyTarget();
@@ -155,7 +163,7 @@ public sealed class XamlWriterLocalMarkupValueTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 

@@ -89,7 +89,7 @@ public sealed class RuntimeEnumRegistrationTests
     public async Task RegisteredEnumKeepsItsConversionBehavior()
     {
         var hadSwitch = AppContext.TryGetSwitch(ReflectionSwitch, out var previous);
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             RuntimeEnumRegistration<Plain>.Register();
@@ -105,7 +105,7 @@ public sealed class RuntimeEnumRegistrationTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, hadSwitch ? previous : RuntimeFeature.IsDynamicCodeSupported);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, hadSwitch ? previous : RuntimeFeature.IsDynamicCodeSupported);
         }
     }
 

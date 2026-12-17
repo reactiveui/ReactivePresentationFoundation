@@ -197,10 +197,6 @@ internal static class SignatureAlgorithms
     /// <summary>Creates an application-registered algorithm; this is the only place that discovers algorithms by name.</summary>
     /// <param name="name">The registered algorithm name.</param>
     /// <returns>The algorithm object, or null when nothing is registered for the name.</returns>
-    [UnconditionalSuppressMessage(
-        "Trimming",
-        "IL2026:RequiresUnreferencedCode",
-        Justification = "WPF supports application CryptoConfig registrations of XML digest and signature algorithms. Applications must preserve constructors of custom registered algorithm types.")]
     private static object? CreateRegistered(string name)
     {
         if (!RPF.RuntimeTypeRegistry.ReflectionFallbackEnabled || !System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported)

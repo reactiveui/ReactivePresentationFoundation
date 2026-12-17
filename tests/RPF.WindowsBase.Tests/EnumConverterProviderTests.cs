@@ -33,7 +33,7 @@ public sealed class EnumConverterProviderTests
     {
         const string reflectionSwitch = "RPF.ReflectionFallbackEnabled";
         var hadSwitch = AppContext.TryGetSwitch(reflectionSwitch, out var previous);
-        AppContext.SetSwitch(reflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(reflectionSwitch, false);
         var provider = new ConverterProvider(TypeDescriptor.GetProvider(typeof(TypeChoice)));
         TypeDescriptor.AddProvider(provider, typeof(TypeChoice));
         try
@@ -47,7 +47,7 @@ public sealed class EnumConverterProviderTests
         {
             TypeDescriptor.RemoveProvider(provider, typeof(TypeChoice));
             TypeDescriptor.Refresh(typeof(TypeChoice));
-            AppContext.SetSwitch(reflectionSwitch, hadSwitch ? previous : RuntimeFeature.IsDynamicCodeSupported);
+            ReflectionFallbackCacheIsolation.SetSwitch(reflectionSwitch, hadSwitch ? previous : RuntimeFeature.IsDynamicCodeSupported);
         }
     }
 
@@ -58,7 +58,7 @@ public sealed class EnumConverterProviderTests
     {
         const string reflectionSwitch = "RPF.ReflectionFallbackEnabled";
         var hadSwitch = AppContext.TryGetSwitch(reflectionSwitch, out var previous);
-        AppContext.SetSwitch(reflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(reflectionSwitch, false);
         object value = InstanceChoice.First;
         ConverterProvider? provider = null;
         try
@@ -79,7 +79,7 @@ public sealed class EnumConverterProviderTests
             }
 
             TypeDescriptor.Refresh(typeof(InstanceChoice));
-            AppContext.SetSwitch(reflectionSwitch, hadSwitch ? previous : RuntimeFeature.IsDynamicCodeSupported);
+            ReflectionFallbackCacheIsolation.SetSwitch(reflectionSwitch, hadSwitch ? previous : RuntimeFeature.IsDynamicCodeSupported);
         }
     }
 

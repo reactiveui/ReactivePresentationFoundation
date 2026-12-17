@@ -512,14 +512,14 @@ public sealed class PropertyChangedEventManagerSwitchTests
         {
             _previousCache = (int)_cache.GetValue(null)!;
             _previousValue = AppContext.TryGetSwitch(SwitchName, out var previous) && previous;
-            AppContext.SetSwitch(SwitchName, enabled);
+            ReflectionFallbackCacheIsolation.SetSwitch(SwitchName, enabled);
             _cache.SetValue(null, 0);
         }
 
         /// <inheritdoc/>
         public void Dispose()
         {
-            AppContext.SetSwitch(SwitchName, _previousValue);
+            ReflectionFallbackCacheIsolation.SetSwitch(SwitchName, _previousValue);
             _cache.SetValue(null, _previousCache);
         }
     }

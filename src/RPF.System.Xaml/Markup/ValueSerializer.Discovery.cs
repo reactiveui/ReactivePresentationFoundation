@@ -147,7 +147,7 @@ internal static partial class ValueSerializerRuntime
     /// <summary>Reads descriptor attributes when no explicit reader is registered.</summary>
     /// <param name="type">The value type.</param>
     /// <returns>The current provider's attributes.</returns>
-    private static AttributeCollection GetAttributesWithoutReader(Type type) => XamlValueSerializerRegistry.ReflectionFallbackEnabled
+    private static AttributeCollection GetAttributesWithoutReader(Type type) => XamlValueSerializerRegistry.ConverterReflectionFallbackEnabled && XamlValueSerializerRegistry.FallbackSwitchEnabled
         ? GetAttributesWithReflection(type)
         : XamlValueSerializerRegistry.GetValueAttributes(type);
 
@@ -160,7 +160,7 @@ internal static partial class ValueSerializerRuntime
     /// <summary>Finds the selected serializer's public parameterless constructor.</summary>
     /// <param name="type">The serializer type.</param>
     /// <returns>The constructor, or null if absent.</returns>
-    private static ConstructorInfo? GetConstructor(Type type) => XamlValueSerializerRegistry.ReflectionFallbackEnabled
+    private static ConstructorInfo? GetConstructor(Type type) => XamlValueSerializerRegistry.ConverterReflectionFallbackEnabled && XamlValueSerializerRegistry.FallbackSwitchEnabled
         ? GetConstructorWithReflection(type)
         : XamlValueSerializerRegistry.GetSerializerType(type).GetConstructor(Type.EmptyTypes);
 

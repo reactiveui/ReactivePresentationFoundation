@@ -5,6 +5,8 @@ using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 
+using static RPF.XamlValueSerializerRegistry;
+
 namespace RPF;
 
 /// <summary>Preserves metadata for registered-only collection view item inference and construction.</summary>
@@ -27,15 +29,12 @@ public static class CollectionViewTypeRegistry
     /// <summary>Retains registered item constructors without preventing type unloading.</summary>
     private static readonly ConditionalWeakTable<Type, ItemType> ItemTypes = new();
 
-    /// <summary>Gets whether unregistered collection interfaces and item constructors can be inspected.</summary>
+    /// <summary>Gets whether unregistered collection interfaces and item constructors can be inspected; the general RPF.ReflectionFallbackEnabled switch must also be on.</summary>
+    public static bool ReflectionFallbackEnabled => ConverterReflectionFallbackEnabled && FallbackSwitchEnabled;
+
+    /// <summary>Gets the switch of this registry alone, which is on unless dynamic code is unsupported or the application turns it off.</summary>
     [FeatureSwitchDefinition("RPF.CollectionViewReflectionFallbackEnabled")]
-    [FeatureGuard(typeof(RequiresUnreferencedCodeAttribute))]
-    [UnconditionalSuppressMessage(
-        "Trimming",
-        "IL4000",
-        Justification = "WPF-compatible reflection remains enabled by default except under Native AOT, where it is disabled by default. Trimmed applications must set " +
-            "RPF.CollectionViewReflectionFallbackEnabled to false at publish time so the toolchain removes the unregistered reflection path.")]
-    public static bool ReflectionFallbackEnabled =>
+    internal static bool FallbackSwitchEnabled =>
         AppContext.TryGetSwitch("RPF.CollectionViewReflectionFallbackEnabled", out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
 
     /// <summary>Preserves the interfaces of an exact source collection type.</summary>
@@ -57,14 +56,14 @@ public static class CollectionViewTypeRegistry
     /// <summary>Finds an IEnumerable{T} item type on the source type.</summary>
     /// <param name="sourceType">The concrete source type.</param>
     /// <returns>The generic item type, or null.</returns>
-    internal static Type? ResolveGenericItemType(Type sourceType) => ReflectionFallbackEnabled
+    internal static Type? ResolveGenericItemType(Type sourceType) => ConverterReflectionFallbackEnabled && FallbackSwitchEnabled
         ? ResolveGenericItemTypeWithReflection(sourceType)
         : ResolveGenericItemType(GetCollectionType(sourceType).GetInterfaces());
 
     /// <summary>Finds the inferred item type's public parameterless constructor.</summary>
     /// <param name="itemType">The inferred item type.</param>
     /// <returns>The public parameterless constructor, or null.</returns>
-    internal static ConstructorInfo? ResolveItemConstructor(Type itemType) => ReflectionFallbackEnabled
+    internal static ConstructorInfo? ResolveItemConstructor(Type itemType) => ConverterReflectionFallbackEnabled && FallbackSwitchEnabled
         ? ResolveItemConstructorWithReflection(itemType)
         : GetItemType(itemType).GetConstructor(Type.EmptyTypes);
 

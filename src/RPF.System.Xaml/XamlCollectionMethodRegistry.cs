@@ -5,6 +5,8 @@ using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 
+using static RPF.XamlValueSerializerRegistry;
+
 namespace RPF;
 
 /// <summary>Preserves collection method metadata for registered-only XAML object reading.</summary>
@@ -14,15 +16,12 @@ public static class XamlCollectionMethodRegistry
     /// <summary>Retains registration metadata without preventing collectible types from unloading.</summary>
     private static readonly ConditionalWeakTable<Type, Registration> Types = new();
 
-    /// <summary>Gets whether unregistered method reflection is enabled.</summary>
+    /// <summary>Gets whether unregistered method reflection is enabled; the general RPF.ReflectionFallbackEnabled switch must also be on.</summary>
+    public static bool ReflectionFallbackEnabled => ConverterReflectionFallbackEnabled && FallbackSwitchEnabled;
+
+    /// <summary>Gets the switch of this registry alone, which is on unless dynamic code is unsupported or the application turns it off.</summary>
     [FeatureSwitchDefinition("RPF.XamlCollectionMethodReflectionFallbackEnabled")]
-    [FeatureGuard(typeof(RequiresUnreferencedCodeAttribute))]
-    [UnconditionalSuppressMessage(
-        "Trimming",
-        "IL4000",
-        Justification = "WPF-compatible reflection remains enabled by default except under Native AOT, where it is disabled by default. Trimmed applications must set " +
-            "RPF.XamlCollectionMethodReflectionFallbackEnabled to false at publish time to remove the unrestricted fallback.")]
-    public static bool ReflectionFallbackEnabled =>
+    internal static bool FallbackSwitchEnabled =>
         AppContext.TryGetSwitch("RPF.XamlCollectionMethodReflectionFallbackEnabled", out var enabled) ? enabled : RuntimeFeature.IsDynamicCodeSupported;
 
     /// <summary>Preserves public method metadata on the exact declared collection type.</summary>
@@ -37,7 +36,7 @@ public static class XamlCollectionMethodRegistry
     /// <param name="type">The declared collection type.</param>
     /// <param name="arity">The number of parameters in an Add method.</param>
     /// <returns>Whether a matching method exists.</returns>
-    internal static bool HasAddMethod(Type type, int arity) => ReflectionFallbackEnabled
+    internal static bool HasAddMethod(Type type, int arity) => ConverterReflectionFallbackEnabled && FallbackSwitchEnabled
         ? HasAddMethodWithReflection(type, arity)
         : FindAddMethod(GetRegisteredType(type), arity);
 

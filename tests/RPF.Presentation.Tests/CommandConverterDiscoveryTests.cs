@@ -47,7 +47,7 @@ public sealed class CommandConverterDiscoveryTests
     {
         const string ReflectionSwitch = "RPF.ReflectionFallbackEnabled";
         var previous = AppContext.TryGetSwitch(ReflectionSwitch, out var configured) ? configured : RuntimeFeature.IsDynamicCodeSupported;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             var converter = new CommandConverter();
@@ -58,7 +58,7 @@ public sealed class CommandConverterDiscoveryTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -105,14 +105,14 @@ public sealed class CommandConverterDiscoveryTests
             var converter = new CommandConverter();
             foreach (var fallback in new[] { false, true })
             {
-                AppContext.SetSwitch(ReflectionSwitch, fallback);
+                ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, fallback);
                 await CheckCommands(converter, typeof(ScrollBar), scrollCommands);
                 await CheckCommands(converter, typeof(Slider), sliderCommands);
             }
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -123,7 +123,7 @@ public sealed class CommandConverterDiscoveryTests
     {
         const string ReflectionSwitch = "RPF.ReflectionFallbackEnabled";
         var previous = AppContext.TryGetSwitch(ReflectionSwitch, out var configured) ? configured : RuntimeFeature.IsDynamicCodeSupported;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             await Assert.That(RPF.CompiledCommandResolver.Resolve("Copy", null)).IsSameReferenceAs(ApplicationCommands.Copy);
@@ -135,7 +135,7 @@ public sealed class CommandConverterDiscoveryTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 

@@ -33,7 +33,7 @@ public sealed class PackageSignatureReflectionSwitchTests
     public async Task SigningAndVerifyingWorkWhenReflectionIsOff(string digest)
     {
         var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             using var rsa = RSA.Create(RsaKeySize);
@@ -54,7 +54,7 @@ public sealed class PackageSignatureReflectionSwitchTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -64,7 +64,7 @@ public sealed class PackageSignatureReflectionSwitchTests
     public async Task RelationshipsAndCustomObjectsWorkWhenReflectionIsOff()
     {
         var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             using var rsa = RSA.Create(RsaKeySize);
@@ -89,7 +89,7 @@ public sealed class PackageSignatureReflectionSwitchTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -99,7 +99,7 @@ public sealed class PackageSignatureReflectionSwitchTests
     public async Task EcdsaSigningWorksWhenReflectionIsOff()
     {
         var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             using var ecdsa = ECDsa.Create(ECCurve.NamedCurves.nistP256);
@@ -116,7 +116,7 @@ public sealed class PackageSignatureReflectionSwitchTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 
@@ -126,7 +126,7 @@ public sealed class PackageSignatureReflectionSwitchTests
     public async Task UnknownAlgorithmsAreNotSupportedWhenReflectionIsOff()
     {
         var previous = RuntimeTypeRegistry.ReflectionFallbackEnabled;
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         try
         {
             using var rsa = RSA.Create(RsaKeySize);
@@ -137,7 +137,7 @@ public sealed class PackageSignatureReflectionSwitchTests
         }
         finally
         {
-            AppContext.SetSwitch(ReflectionSwitch, previous);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, previous);
         }
     }
 

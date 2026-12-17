@@ -34,15 +34,15 @@ public sealed class ReflectionFallbackSwitchDefaultTests
                 await Assert.That(Read(name)).IsEqualTo(RuntimeFeature.IsDynamicCodeSupported);
             }
 
-            AppContext.SetSwitch(name, false);
+            ReflectionFallbackCacheIsolation.SetSwitch(name, false);
             await Assert.That(Read(name)).IsFalse();
-            AppContext.SetSwitch(name, true);
+            ReflectionFallbackCacheIsolation.SetSwitch(name, true);
             await Assert.That(Read(name)).IsTrue();
         }
         finally
         {
             // The runtime cannot unset a switch; the value that the default would give is restored.
-            AppContext.SetSwitch(name, hadSwitch ? previous : RuntimeFeature.IsDynamicCodeSupported);
+            ReflectionFallbackCacheIsolation.SetSwitch(name, hadSwitch ? previous : RuntimeFeature.IsDynamicCodeSupported);
         }
     }
 

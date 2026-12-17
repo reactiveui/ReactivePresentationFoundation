@@ -11,9 +11,9 @@ public sealed partial class TextFormatterTests
 
     /// <summary>Switches the composite font fallback of the managed shaper off, so that characters the test font lacks are measured with its missing glyph.</summary>
     [Before(Class)]
-    public static void DisableFontFallback() => AppContext.SetSwitch(FallbackSwitchName, false);
+    public static void DisableFontFallback() => ReflectionFallbackCacheIsolation.SetSwitch(FallbackSwitchName, false);
 
     /// <summary>Switches the composite font fallback of the managed shaper on again.</summary>
     [After(Class)]
-    public static void RestoreFontFallback() => AppContext.SetSwitch(FallbackSwitchName, true);
+    public static void RestoreFontFallback() => ReflectionFallbackCacheIsolation.SetSwitch(FallbackSwitchName, true);
 }

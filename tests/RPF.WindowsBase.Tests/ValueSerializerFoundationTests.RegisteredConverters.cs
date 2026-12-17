@@ -21,11 +21,12 @@ public sealed partial class ValueSerializerFoundationTests
     public async Task RegisteredConverterDiscoveryUsesCurrentProvider()
     {
         var hadSwitch = AppContext.TryGetSwitch(ReflectionSwitch, out var original);
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         RegisteredConverterProvider? provider = null;
         try
         {
             TypeDescriptor.RegisterType<RegisteredConverterValue>();
+            RPF.XamlValueSerializerRegistry.RegisterValueType(typeof(RegisteredConverterValue));
             await Assert.That(ValueSerializer.GetSerializerFor(typeof(RegisteredConverterValue))).IsNotNull();
             provider = new(TypeDescriptor.GetProvider(typeof(RegisteredConverterValue)));
             TypeDescriptor.AddProvider(provider, typeof(RegisteredConverterValue));
@@ -49,7 +50,7 @@ public sealed partial class ValueSerializerFoundationTests
             }
 
             TypeDescriptor.Refresh(typeof(RegisteredConverterValue));
-            AppContext.SetSwitch(ReflectionSwitch, hadSwitch ? original : RuntimeFeature.IsDynamicCodeSupported);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, hadSwitch ? original : RuntimeFeature.IsDynamicCodeSupported);
         }
     }
 
@@ -60,11 +61,12 @@ public sealed partial class ValueSerializerFoundationTests
     public async Task ReplacementProviderReceivesConverterRegistration()
     {
         var hadSwitch = AppContext.TryGetSwitch(ReflectionSwitch, out var original);
-        AppContext.SetSwitch(ReflectionSwitch, false);
+        ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
         RegistrationRequiredProvider? provider = null;
         try
         {
             RuntimeTypeRegistration<ProviderRegistrationValue>.RegisterConverter();
+            RPF.XamlValueSerializerRegistry.RegisterValueType(typeof(ProviderRegistrationValue));
             provider = new(TypeDescriptor.GetProvider(typeof(ProviderRegistrationValue)));
             TypeDescriptor.AddProvider(provider, typeof(ProviderRegistrationValue));
             await Assert.That(ValueSerializer.GetSerializerFor(typeof(ProviderRegistrationValue))).IsNotNull();
@@ -80,7 +82,7 @@ public sealed partial class ValueSerializerFoundationTests
             }
 
             TypeDescriptor.Refresh(typeof(ProviderRegistrationValue));
-            AppContext.SetSwitch(ReflectionSwitch, hadSwitch ? original : RuntimeFeature.IsDynamicCodeSupported);
+            ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, hadSwitch ? original : RuntimeFeature.IsDynamicCodeSupported);
         }
     }
 
