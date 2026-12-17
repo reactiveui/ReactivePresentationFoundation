@@ -157,7 +157,10 @@ public sealed class FixedTextAutomationTests
         await Assert.That(() => found.AddToSelection()).Throws<InvalidOperationException>();
     }
 
-    /// <summary>A range is expanded to the word with its white space, the line, the paragraph, the page and the document that hold it.</summary>
+    /// <summary>
+    /// A range is expanded to the character of its start, the word with its white space, the line without the space that joins it to the next one, the
+    /// paragraph, the page and the document that hold it.
+    /// </summary>
     /// <returns>The assertions.</returns>
     [Test]
     public async Task RangesExpandToUnits()
@@ -166,10 +169,10 @@ public sealed class FixedTextAutomationTests
         var found = text.DocumentRange.FindText("CD", false, false);
         var first = text.DocumentRange.FindText("AB", false, false);
 
-        await Assert.That(Expanded(found, TextUnit.Character)).IsEqualTo("CD");
+        await Assert.That(Expanded(found, TextUnit.Character)).IsEqualTo("C");
         await Assert.That(Expanded(found, TextUnit.Word)).IsEqualTo("CD ");
         await Assert.That(Expanded(first, TextUnit.Word)).IsEqualTo("AB ");
-        await Assert.That(Expanded(found, TextUnit.Line)).IsEqualTo(FirstLineWithSpace);
+        await Assert.That(Expanded(found, TextUnit.Line)).IsEqualTo(FirstLineText);
         await Assert.That(Expanded(found, TextUnit.Paragraph)).IsEqualTo(FirstParagraph);
         await Assert.That(Expanded(found, TextUnit.Page)).IsEqualTo(DocumentText);
         await Assert.That(Expanded(found, TextUnit.Document)).IsEqualTo(DocumentText);

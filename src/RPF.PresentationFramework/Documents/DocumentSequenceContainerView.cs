@@ -102,7 +102,29 @@ internal sealed class DocumentSequenceContainerView(DocumentSequenceTextContaine
             return position;
         }
 
-        return DocumentSequenceTextPointer.FromChild(tp.ChildBlock, view.GetPositionAtNextLine(tp.ChildPointer, suggestedX, count, out newSuggestedX, out linesMoved));
+        ITextPointer result = DocumentSequenceTextPointer.FromChild(tp.ChildBlock, view.GetPositionAtNextLine(tp.ChildPointer, suggestedX, count, out newSuggestedX, out linesMoved));
+
+        // A move that reached the edge of a document goes on in the documents next to it, as a move over the pages of the document viewer does.
+        var block = tp.ChildBlock;
+        while (linesMoved != count)
+        {
+            var forward = count > linesMoved;
+            block = forward ? block.NextBlock : block.PreviousBlock;
+            if (block is null)
+            {
+                break;
+            }
+
+            if (block.ChildContainer.TextView is FixedTextContainerView childView
+                && childView.EnterAtLine(forward, suggestedX, count - linesMoved, out var x, out var moved) is { } entered)
+            {
+                result = DocumentSequenceTextPointer.FromChild(block, entered);
+                newSuggestedX = x;
+                linesMoved += moved;
+            }
+        }
+
+        return result;
     }
 
     /// <inheritdoc/>
@@ -162,6 +184,17 @@ internal sealed class DocumentSequenceContainerView(DocumentSequenceTextContaine
 
     /// <inheritdoc/>
     public bool Validate(ITextPointer position) => true;
+
+    /// <summary>Gets the whole text of the page that a position is on.</summary>
+    /// <param name="position">The position.</param>
+    /// <returns>The range from the start to the end of the page; null when the document of the position has no pages.</returns>
+    internal TextSegment GetPageSegment(ITextPointer position)
+    {
+        var tp = container.VerifyPosition(position);
+        return GetView(tp) is FixedTextContainerView view && view.GetPageSegment(tp.ChildPointer) is { IsNull: false } page
+            ? new(new DocumentSequenceTextPointer(tp.ChildBlock, page.Start!), new DocumentSequenceTextPointer(tp.ChildBlock, page.End!), true)
+            : TextSegment.Null;
+    }
 
     /// <summary>Gets the view of the container of the document that a position is in.</summary>
     /// <param name="position">The position.</param>

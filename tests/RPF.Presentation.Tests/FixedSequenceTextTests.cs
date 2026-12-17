@@ -262,7 +262,10 @@ public sealed class FixedSequenceTextTests
         await Assert.That(ReferenceOf(Read<object>(container, ActiveName))).IsSameReferenceAs(fixture.Sequence.References[1]);
     }
 
-    /// <summary>The select by word keys carry the active end across the end of a document into the next one.</summary>
+    /// <summary>
+    /// The select by character keys carry the active end across the end of a document into the next one: the first step goes over the break between the
+    /// last paragraph of the document and the first paragraph of the next one, which is an insertion position of its own, the second over the first character.
+    /// </summary>
     /// <returns>The assertions.</returns>
     [Test]
     public async Task ExtendingTheSelectionByTheKeyboardCrossesTheDocumentBoundary()
@@ -276,8 +279,9 @@ public sealed class FixedSequenceTextTests
 
         await Assert.That(ReferenceOf(Read<object>(container, AnchorName))).IsSameReferenceAs(fixture.Sequence.References[0]);
         await Assert.That(ReferenceOf(Read<object>(container, ActiveName))).IsSameReferenceAs(fixture.Sequence.References[1]);
+        EditingCommands.SelectRightByCharacter.Execute(null, fixture.Viewer);
         ApplicationCommands.Copy.Execute(null, fixture.Viewer);
-        await Assert.That(Clipboard.GetText()).IsEqualTo("C");
+        await Assert.That(Clipboard.GetText().Trim()).IsEqualTo("C");
     }
 
     /// <summary>A search finds the text of a later document, and a search backward finds the text of the last one.</summary>

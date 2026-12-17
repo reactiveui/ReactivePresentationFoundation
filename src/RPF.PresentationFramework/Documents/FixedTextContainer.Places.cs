@@ -93,7 +93,8 @@ internal sealed partial class FixedTextContainer
 
     /// <summary>
     /// Gets the position that a move leads to. A move by word or by paragraph walks the positions of the text as WPF's text editor does (the word boundary and the
-    /// paragraph range of <see cref="TextPointerBase"/>), so it reads only the text it passes; the other moves work on the places of the text.
+    /// paragraph range of <see cref="TextPointerBase"/>), a move by character or to an edge of the document goes to an insertion position, and a move by line works on the
+    /// places of the lines; each reads only the text it passes.
     /// </summary>
     /// <param name="from">The position to move from.</param>
     /// <param name="movement">The move.</param>
@@ -104,7 +105,7 @@ internal sealed partial class FixedTextContainer
         FixedTextMovement.PreviousWord => MoveByWord(from, LogicalDirection.Backward),
         FixedTextMovement.NextParagraph => MoveToNextParagraph(from),
         FixedTextMovement.PreviousParagraph => MoveToPreviousParagraph(from),
-        _ => Move(GetPlace(from), movement) is { } place ? CreateFrozenPointer(place) : null,
+        _ => MoveByLayout(from, movement),
     };
 
     /// <summary>Gets the range of a page.</summary>

@@ -77,7 +77,7 @@ public sealed class FixedDocumentTextPatternTests
                 document.GetEnclosingElement() == viewer);
         });
 
-        await Assert.That(result).IsEqualTo("AB CD EA/BB DD|Single|1|True|CD |CD|AB CD |BB DD|1|1|True");
+        await Assert.That(result).IsEqualTo("AB CD EA/BB DD|Single|1|True|CD |CD|AB CD|BB DD|1|1|True");
     }
 
     /// <summary>Creates a document of one page: a paragraph of two lines, "AB CD" and "EA", and a second paragraph "BB DD".</summary>

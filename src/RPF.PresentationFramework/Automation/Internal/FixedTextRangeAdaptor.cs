@@ -38,23 +38,20 @@ internal sealed partial class FixedTextRangeAdaptor : ITextRangeProvider
     /// <inheritdoc/>
     public bool Compare(ITextRangeProvider range)
     {
-        var flat = new FixedTextFlat(_adaptor.Container);
-        if (Check(range) is not { } other || flat.Count == 0)
-        {
-            return false;
-        }
-
-        var (start, end) = GetStops(flat);
-        var (otherStart, otherEnd) = other.GetStops(flat);
-        return otherStart == start && otherEnd == end;
+        var other = ValidateAndThrow(range);
+        var (start, end) = GetNormalizedEnds();
+        var (otherStart, otherEnd) = other.GetNormalizedEnds();
+        return otherStart.CompareTo(start) == 0 && otherEnd.CompareTo(end) == 0;
     }
 
     /// <inheritdoc/>
     public int CompareEndpoints(TextPatternRangeEndpoint endpoint, ITextRangeProvider targetRange, TextPatternRangeEndpoint targetEndpoint)
     {
-        var target = Check(targetRange) ?? throw new ArgumentException("The range belongs to another provider.", nameof(targetRange));
-        var flat = new FixedTextFlat(_adaptor.Container);
-        return flat.Count == 0 ? 0 : GetStop(flat, endpoint).CompareTo(target.GetStop(flat, targetEndpoint));
+        var target = ValidateAndThrow(targetRange);
+        var (start, end) = GetNormalizedEnds();
+        var (targetStart, targetEnd) = target.GetNormalizedEnds();
+        var position = endpoint == TextPatternRangeEndpoint.Start ? start : end;
+        return position.CompareTo(targetEndpoint == TextPatternRangeEndpoint.Start ? targetStart : targetEnd);
     }
 
     /// <inheritdoc/>
@@ -122,12 +119,6 @@ internal sealed partial class FixedTextRangeAdaptor : ITextRangeProvider
     /// <inheritdoc/>
     public IRawElementProviderSimple[] GetChildren() => [];
 
-    /// <summary>Gets a range of this provider.</summary>
-    /// <param name="range">The range given by a client.</param>
-    /// <returns>The range, or null when it comes from another provider.</returns>
-    private static FixedTextRangeAdaptor? Check(ITextRangeProvider range) =>
-        range is FixedTextRangeAdaptor other ? other : null;
-
     /// <summary>Gets the part of a page that is visible in a viewer.</summary>
     /// <param name="viewer">The viewer.</param>
     /// <param name="page">The page index.</param>
@@ -164,23 +155,17 @@ internal sealed partial class FixedTextRangeAdaptor : ITextRangeProvider
         numbers.Add(rectangle.Height);
     }
 
-    /// <summary>Gets the stop of the flat text that an end of the range is at.</summary>
-    /// <param name="flat">The flat text of the document.</param>
-    /// <param name="endpoint">The end.</param>
-    /// <returns>The index of the stop.</returns>
-    private int GetStop(FixedTextFlat flat, TextPatternRangeEndpoint endpoint)
+    /// <summary>Gets a range of this provider.</summary>
+    /// <param name="range">The range given by a client.</param>
+    /// <returns>The range.</returns>
+    /// <exception cref="ArgumentNullException">The range is null.</exception>
+    /// <exception cref="ArgumentException">The range belongs to another provider or another text.</exception>
+    private FixedTextRangeAdaptor ValidateAndThrow(ITextRangeProvider range)
     {
-        var (start, end) = GetStops(flat);
-        return endpoint == TextPatternRangeEndpoint.Start ? start : end;
-    }
-
-    /// <summary>Gets the stops of the flat text that the ends of the range are at; the ends of an empty range are at one stop.</summary>
-    /// <param name="flat">The flat text of the document.</param>
-    /// <returns>The stop of the start and the stop of the end.</returns>
-    private (int Start, int End) GetStops(FixedTextFlat flat)
-    {
-        var start = flat.GetStop(_start, false);
-        return (start, _start.CompareTo(_end) == 0 ? start : flat.GetStop(_end, true));
+        ArgumentNullException.ThrowIfNull(range);
+        return range is FixedTextRangeAdaptor other && ReferenceEquals(other._adaptor.Container, _adaptor.Container)
+            ? other
+            : throw new ArgumentException("The range belongs to another text provider.", nameof(range));
     }
 
     /// <summary>Adds the rectangles of the part of the range on a page, in screen coordinates.</summary>

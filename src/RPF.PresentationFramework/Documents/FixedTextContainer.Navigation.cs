@@ -3,35 +3,29 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows.Documents;
 
-/// <content>Moves of places by character, line and document, and the ranges of a line and a page; word and paragraph units are over positions (see Places).</content>
+/// <content>
+/// Moves of positions by character, line and document, and the ranges of a line and a page; word and paragraph units are over positions (see Places). A move by
+/// character steps to the next insertion position and a move to an edge of the document goes to the insertion position next to the start or the end of the
+/// container, as WPF's text editor moves the selection, so neither reads more than the pages it passes; a move by line works on the places of the lines of the
+/// page and of the page next to it.
+/// </content>
 internal sealed partial class FixedTextContainer
 {
     /// <summary>The factor from a height to its half.</summary>
     private const double HalfFactor = 0.5;
 
-    /// <summary>Gets the place that a move by character, line or document leads to.</summary>
-    /// <param name="from">The place to move from.</param>
+    /// <summary>Gets the position that a move by character, line or document leads to.</summary>
+    /// <param name="from">The position to move from.</param>
     /// <param name="movement">The move, which is not a move by word or paragraph.</param>
-    /// <returns>The new place, or null when the document has no text.</returns>
-    internal FixedTextPosition? Move(FixedTextPosition from, FixedTextMovement movement)
+    /// <returns>The frozen position; null for a move by line in a document without text.</returns>
+    internal ITextPointer? MoveByLayout(ITextPointer from, FixedTextMovement movement) => movement switch
     {
-        var flat = new FixedTextFlat(this);
-        if (flat.Count == 0)
-        {
-            return null;
-        }
-
-        var last = flat.Count - 1;
-        var stop = flat.GetStop(from);
-        return movement switch
-        {
-            FixedTextMovement.NextCharacter => flat.GetPosition(StepCaretUnit(flat, stop, 1)),
-            FixedTextMovement.PreviousCharacter => flat.GetPosition(StepCaretUnit(flat, stop, -1)),
-            FixedTextMovement.DocumentStart => flat.GetPosition(0),
-            FixedTextMovement.DocumentEnd => flat.GetPosition(last),
-            _ => MoveByUnit(from, movement, flat),
-        };
-    }
+        FixedTextMovement.NextCharacter => MoveByCharacter(from, LogicalDirection.Forward),
+        FixedTextMovement.PreviousCharacter => MoveByCharacter(from, LogicalDirection.Backward),
+        FixedTextMovement.DocumentStart => GetTextEdge(from, LogicalDirection.Backward),
+        FixedTextMovement.DocumentEnd => GetTextEdge(from, LogicalDirection.Forward),
+        _ => MoveByLayoutLine(from, movement),
+    };
 
     /// <summary>Gets whether a position is at the edge of a caret unit: a group of characters that map to one rendered glyph, as the caret stops of the glyph run say.</summary>
     /// <param name="position">The position.</param>
@@ -77,35 +71,56 @@ internal sealed partial class FixedTextContainer
     private static bool IsOnRun(IReadOnlyList<FixedTextRun> runs, FixedTextPosition position) =>
         (uint)position.Run < (uint)runs.Count && (uint)position.Offset <= (uint)runs[position.Run].Text.Length;
 
+    /// <summary>Moves a position to the next insertion position in a direction, which is one caret unit away as the glyph runs of the page say.</summary>
+    /// <param name="from">The position to move from.</param>
+    /// <param name="direction">The direction to move in.</param>
+    /// <returns>The frozen position, which clings to the text after it, or to the text before it at the end of a run; the position itself at an edge of the text.</returns>
+    private static ITextPointer MoveByCharacter(ITextPointer from, LogicalDirection direction)
+    {
+        var pointer = from.CreatePointer();
+        if (!TextPointerBase.MoveToNextInsertionPosition(pointer, direction))
+        {
+            return from.GetFrozenPointer(from.LogicalDirection);
+        }
+
+        var gravity = pointer.GetPointerContext(LogicalDirection.Forward) == TextPointerContext.Text ? LogicalDirection.Forward : LogicalDirection.Backward;
+        return pointer.GetFrozenPointer(gravity);
+    }
+
+    /// <summary>Gets the insertion position next to the start or the end of the container of a position.</summary>
+    /// <param name="from">A position of the container.</param>
+    /// <param name="direction">Backward for the start of the text, forward for its end.</param>
+    /// <returns>The frozen position, which clings into the text.</returns>
+    private static ITextPointer GetTextEdge(ITextPointer from, LogicalDirection direction)
+    {
+        var container = from.TextContainer;
+        var inward = direction == LogicalDirection.Forward ? LogicalDirection.Backward : LogicalDirection.Forward;
+        var edge = (direction == LogicalDirection.Forward ? container.End : container.Start).CreatePointer();
+        _ = edge.MoveToInsertionPosition(inward);
+        return edge.GetFrozenPointer(inward);
+    }
+
     /// <summary>Gets the position that a move by line leads to.</summary>
     /// <param name="from">The position to move from.</param>
     /// <param name="movement">The move.</param>
-    /// <param name="flat">The flat text.</param>
-    /// <returns>The new position.</returns>
-    private FixedTextPosition MoveByUnit(FixedTextPosition from, FixedTextMovement movement, FixedTextFlat flat) => movement switch
+    /// <returns>The frozen position; the edge of the text when there is no line above or below; null when the document has no text.</returns>
+    private ITextPointer? MoveByLayoutLine(ITextPointer from, FixedTextMovement movement)
     {
-        FixedTextMovement.LineStart => GetLineStart(from),
-        FixedTextMovement.LineEnd => GetLineEnd(from),
-        FixedTextMovement.NextLine => MoveByLine(from, true, flat),
-        FixedTextMovement.PreviousLine => MoveByLine(from, false, flat),
-        _ => throw new ArgumentOutOfRangeException(nameof(movement), movement, "Words and paragraphs are moved over the positions of the text."),
-    };
-
-    /// <summary>Gets the stop one caret unit away from a stop: the next stop in the direction that is at the edge of a caret unit.</summary>
-    /// <param name="flat">The flat text.</param>
-    /// <param name="stop">The stop to start from.</param>
-    /// <param name="direction">One to move forward, minus one to move back.</param>
-    /// <returns>The stop; the first or last stop when there is none further.</returns>
-    private int StepCaretUnit(FixedTextFlat flat, int stop, int direction)
-    {
-        var last = flat.Count - 1;
-        var next = Math.Clamp(stop + direction, 0, last);
-        while (next > 0 && next < last && !IsAtCaretUnitBoundary(flat.GetPosition(next)))
+        var place = GetPlace(from);
+        if (GetRuns(place.Page).Count == 0)
         {
-            next += direction;
+            return null;
         }
 
-        return next;
+        FixedTextPosition? moved = movement switch
+        {
+            FixedTextMovement.LineStart => GetLineStart(place),
+            FixedTextMovement.LineEnd => GetLineEnd(place),
+            FixedTextMovement.NextLine => MoveByLine(place, true),
+            FixedTextMovement.PreviousLine => MoveByLine(place, false),
+            _ => throw new ArgumentOutOfRangeException(nameof(movement), movement, "Words and paragraphs are moved over the positions of the text."),
+        };
+        return moved is { } target ? CreateFrozenPointer(target) : GetTextEdge(from, movement == FixedTextMovement.NextLine ? LogicalDirection.Forward : LogicalDirection.Backward);
     }
 
     /// <summary>Gets the start of the line of a position.</summary>
@@ -141,13 +156,12 @@ internal sealed partial class FixedTextContainer
     /// <summary>Moves a position one line up or down, to the nearest place of its column.</summary>
     /// <param name="from">The position to move from.</param>
     /// <param name="down">Whether to move down.</param>
-    /// <param name="flat">The flat text.</param>
-    /// <returns>The new position; the start or the end of the document when there is no line above or below.</returns>
-    private FixedTextPosition MoveByLine(FixedTextPosition from, bool down, FixedTextFlat flat)
+    /// <returns>The new position; null when there is no line above or below.</returns>
+    private FixedTextPosition? MoveByLine(FixedTextPosition from, bool down)
     {
         if (GetAdjacentLine(from, down) is not var (page, line))
         {
-            return flat.GetPosition(down ? flat.Count - 1 : 0);
+            return null;
         }
 
         var x = GetCaretPoint(from).X;
@@ -173,7 +187,7 @@ internal sealed partial class FixedTextContainer
             }
         }
 
-        return best < 0 ? flat.GetPosition(down ? flat.Count - 1 : 0) : new(page, best, GetOffset(runs[best], element, bestPoint));
+        return best < 0 ? null : new(page, best, GetOffset(runs[best], element, bestPoint));
     }
 
     /// <summary>Finds the line above or below the line of a position.</summary>

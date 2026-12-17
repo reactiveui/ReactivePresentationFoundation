@@ -83,6 +83,14 @@ internal static partial class TextPointerBase
         return true;
     }
 
+    /// <summary>Gets whether a position is at the end of a table row, which is a caret stop at which typing is restricted.</summary>
+    /// <param name="position">The position.</param>
+    /// <returns>True when it is just before the closing tag of a row that is not empty.</returns>
+    internal static bool IsAtRowEnd(ITextPointer position) =>
+        typeof(TableRow).IsAssignableFrom(position.ParentType)
+        && position.GetPointerContext(LogicalDirection.Forward) == TextPointerContext.ElementEnd
+        && position.GetPointerContext(LogicalDirection.Backward) != TextPointerContext.ElementStart;
+
     /// <summary>Moves a position that is not at an insertion position to the closest one, as <see cref="MoveToInsertionPosition"/> does.</summary>
     /// <param name="navigator">The movable position.</param>
     /// <param name="initialPosition">A copy of the position before the move.</param>
@@ -428,14 +436,6 @@ internal static partial class TextPointerBase
             && backwardContext is TextPointerContext.ElementStart or TextPointerContext.None
             && typeof(Table).IsAssignableFrom(position.GetElementType(LogicalDirection.Forward));
     }
-
-    /// <summary>Gets whether a position is at the end of a table row, which is a caret stop at which typing is restricted.</summary>
-    /// <param name="position">The position.</param>
-    /// <returns>True when it is just before the closing tag of a row that is not empty.</returns>
-    private static bool IsAtRowEnd(ITextPointer position) =>
-        typeof(TableRow).IsAssignableFrom(position.ParentType)
-        && position.GetPointerContext(LogicalDirection.Forward) == TextPointerContext.ElementEnd
-        && position.GetPointerContext(LogicalDirection.Backward) != TextPointerContext.ElementStart;
 
     /// <summary>Walks up from a position while the parents are of an allowed type, looking for a limiting type.</summary>
     /// <param name="position">The position.</param>
