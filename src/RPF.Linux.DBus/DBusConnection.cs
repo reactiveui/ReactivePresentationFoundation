@@ -138,6 +138,25 @@ public sealed partial class DBusConnection : IDisposable
         return WithCancellation(_protocol.CallMethodAsync(CreateCall("NameHasOwner", name), static (message, _) => message.GetBodyReader().ReadBool()), cancellationToken);
     }
 
+    /// <summary>Gets the unique connection name that currently owns a well-known bus name.</summary>
+    /// <param name="name">The well-known bus name.</param>
+    /// <param name="cancellationToken">Cancels the wait; the remote operation may still complete.</param>
+    /// <returns>The unique owner name, or null when the name has no owner or the daemon cannot resolve it.</returns>
+    [SuppressMessage("Style", "SST2309", Justification = "Optional tokens always mean no cancellation; this default is a permanent API contract.")]
+    public async Task<string?> GetNameOwnerAsync(string name, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        PrepareCall(cancellationToken);
+        try
+        {
+            return await WithCancellation(_protocol.CallMethodAsync(CreateCall("GetNameOwner", name), ReadString), cancellationToken).ConfigureAwait(false);
+        }
+        catch (DBusErrorReplyException)
+        {
+            return null;
+        }
+    }
+
     /// <summary>Waits for the owned connection to close.</summary>
     /// <param name="cancellationToken">Cancels only this wait, leaving the connection open.</param>
     /// <returns>The protocol's disconnect reason, if any.</returns>

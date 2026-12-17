@@ -19,6 +19,9 @@ internal sealed unsafe class WindowsTaskbarSession : ITaskbarItemSession
     /// <summary>The <c>MSGFLT_ALLOW</c> action.</summary>
     private const uint FilterAllow = 1;
 
+    /// <summary>The <c>MSGFLT_DISALLOW</c> action.</summary>
+    private const uint FilterDisallow = 2;
+
     /// <summary>The number of dots per inch at which a pixel is one device-independent unit.</summary>
     private const double DefaultDpi = 96;
 
@@ -239,12 +242,12 @@ internal sealed unsafe class WindowsTaskbarSession : ITaskbarItemSession
         _ = UnsafeNativeMethods.DestroyIcon(icon);
     }
 
-    /// <summary>Lets the messages through that an elevated process would not get, registers the thumbnail buttons and listens to the window.</summary>
+    /// <summary>Configures the message filter, registers the thumbnail buttons and listens to the window.</summary>
     private void Attach()
     {
-        // The shell sends these two messages from a process that may have less rights, so an elevated application has to allow them.
+        // Reapplying taskbar state is harmless, but WM_COMMAND can invoke application callbacks and must remain protected by UIPI.
         _ = UnsafeNativeMethods.ChangeWindowMessageFilterEx(_window.Handle, ButtonCreatedMessage, FilterAllow, 0);
-        _ = UnsafeNativeMethods.ChangeWindowMessageFilterEx(_window.Handle, CommandMessage, FilterAllow, 0);
+        _ = UnsafeNativeMethods.ChangeWindowMessageFilterEx(_window.Handle, CommandMessage, FilterDisallow, 0);
 
         // The taskbar needs to know the most buttons that will be used before any is set; adding them again fails, which is not a problem.
         var registration = new ThumbButtonBuffer(TaskbarMapping.MaximumThumbButtons);
