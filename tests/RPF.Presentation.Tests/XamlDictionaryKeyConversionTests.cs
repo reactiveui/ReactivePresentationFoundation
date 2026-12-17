@@ -69,6 +69,8 @@ public sealed class XamlDictionaryKeyConversionTests
         {
             RPF.RuntimeTypeRegistration<Key>.RegisterConverter();
             RPF.XamlSchemaMemberRegistry.Register(typeof(object));
+            RPF.XamlCollectionSchemaRegistry.Register(typeof(Dictionary<Key, object>));
+            RPF.XamlCollectionSchemaRegistry.Register(typeof(IDictionary<Key, object>));
             await Assert.That(ReadKey()).IsEqualTo(new("base:token"));
             var provider = TypeDescriptor.AddAttributes(typeof(Key), new TypeConverterAttribute(typeof(OverrideKeyConverter)));
             try
