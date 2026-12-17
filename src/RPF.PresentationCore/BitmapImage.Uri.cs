@@ -40,6 +40,11 @@ public sealed partial class BitmapImage
         return ReadPackBytes(uri, readStream);
     }
 
+    /// <summary>Reads an encoded image without retaining more than the decoder accepts.</summary>
+    /// <param name="stream">The encoded source.</param>
+    /// <returns>The independently owned encoded bytes.</returns>
+    internal static byte[] ReadEncodedBytes(Stream stream) => OpenTypeFontSource.ReadBoundedBytes(stream, MaximumEncodedBytes);
+
     /// <summary>Reads an application resource, site-of-origin file or registered package part named by a pack URI.</summary>
     /// <param name="uri">The pack URI.</param>
     /// <param name="readStream">The optional stream reader.</param>
@@ -110,11 +115,6 @@ public sealed partial class BitmapImage
     {
         return (readStream ?? ReadEncodedBytes)(stream);
     }
-
-    /// <summary>Reads an encoded image without retaining more than the decoder accepts.</summary>
-    /// <param name="stream">The encoded source.</param>
-    /// <returns>The independently owned encoded bytes.</returns>
-    internal static byte[] ReadEncodedBytes(Stream stream) => OpenTypeFontSource.ReadBoundedBytes(stream, MaximumEncodedBytes);
 
     /// <summary>Checks the actual read location against the active XPS package.</summary>
     /// <param name="uri">The requested bitmap URI.</param>
