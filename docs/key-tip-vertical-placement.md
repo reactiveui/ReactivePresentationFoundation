@@ -27,4 +27,4 @@ KeyTipVerticalPlacement placement =
 
 The [source declaration](../src/RPF.Ribbon/KeyTipVerticalPlacement.cs) contains
 constants and zero executable methods, so executable line coverage is **N/A**.
-The [parity fixture](../validation/COHORTS.md) documents the checks. The actual Ribbon product passes a strict Release build and complete raw metadata comparison, including rejection of all 78 metadata leaf mutations. All three final isolated genuine-reference caller replays pass on .NET 10.0.13; see the [accepted joint validation receipt](validation/ribbon-enum-contracts-2026-10-17/README.md). Its source-only archive is independently verified. Runtime key tip behavior remains outside this declaration contract.
+The [parity fixture](../validation/COHORTS.md) documents the checks. The actual Ribbon product passes a strict Release build and complete raw metadata comparison, including rejection of all 78 metadata leaf mutations. All three final isolated genuine-reference caller replays pass on .NET 10.0.13; see the accepted joint validation receipt. Its source-only archive is independently verified. Runtime key tip behavior remains outside this declaration contract.

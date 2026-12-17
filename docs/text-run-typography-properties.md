@@ -1,6 +1,6 @@
 # Text run typography properties
 
-`System.Windows.Media.TextFormatting.TextRunTypographyProperties` is an abstract contract through which a derived class supplies typography choices for a text run. The PresentationCore addition supplies its complete public/protected surface and typed internal feature-cache representation. Actual-product behavior, exact public metadata, a 107-check genuine-reference consumer replay and whole new-file executable coverage passed. The [dated dossier](validation/text-run-typography-properties-2026-10-18/README.md) records the executed cohort and its limits.
+`System.Windows.Media.TextFormatting.TextRunTypographyProperties` is an abstract contract through which a derived class supplies typography choices for a text run. The PresentationCore addition supplies its complete public/protected surface and typed internal feature-cache representation. Actual-product behavior, exact public metadata, a 107-check genuine-reference consumer replay and whole new-file executable coverage passed. The dated dossier records the executed cohort and its limits.
 
 A concrete subclass must override all 43 getter-only properties. The base class has a protected parameterless constructor and the protected, nonvirtual `void OnPropertiesChanged()` hook; it cannot be instantiated directly. It declares no `Equals`, `GetHashCode` or equality-operator overrides. Object equality and hashing remain inherited identity behavior.
 

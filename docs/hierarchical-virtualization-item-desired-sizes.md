@@ -46,6 +46,6 @@ The getters have no setters. The public struct, members and backing fields retai
 
 ## Validation boundary
 
-The [dated record](validation/hierarchical-virtualization-item-desired-sizes-2026-10-18/README.md) records historical actual private builds and six item methods expanding to 28 passing cases. Fresh recovered evidence confirms exact genuine REF/runtime metadata and whole-file coverage of 43/43 executable lines and 30/30 branches, both 100%.
+The dated record records historical actual private builds and six item methods expanding to 28 passing cases. Fresh recovered evidence confirms exact genuine REF/runtime metadata and whole-file coverage of 43/43 executable lines and 30/30 branches, both 100%.
 
 Fresh bounded genuine implementation IL observations on Linux (v3043/v3050) matched candidate item observations, including all eight changed positions. Raw numeric hashes remain retained; only 30 hash-pair equality relationships across the six-case/five-type cohort are normalized in separate trees, so no absolute hash compatibility follows. Integrated strict build 3060 and all 28 item cases 3063 passed. The pinned shared archive passed independent extraction review 3073; commit/push remain pending. No Windows execution, virtualization, layout or native behavior is established.

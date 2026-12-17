@@ -31,4 +31,4 @@ The existing constraint/desired-size value types and `Panel` remain dependencies
 
 Nine focused test cases passed: one interface-shape case, six parameterized property checks, one oblivious-nullability check and one fixture caller exercising every accessor. Strict builds and exact genuine reference/runtime metadata comparisons passed. The product declaration has zero executable lines and zero executable branches, so line and branch coverage are **N/A**, not 100%.
 
-See the [actual managed results](../validation/managed-contracts-2026-10-18/README.md) for receipts and actor boundaries, and the [dated scope and validation dossier](../validation/hierarchical-virtualization-interface-2026-10-18/README.md) for source authority. Genuine Windows behavior remains unverified.
+See the actual managed results for receipts and actor boundaries, and the dated scope and validation dossier for source authority. Genuine Windows behavior remains unverified.

@@ -9,7 +9,7 @@ does not add public members or analyzer suppressions.
 This follows the pinned WPF 10.0.13
 [coercion implementation](https://github.com/dotnet/wpf/blob/v10.0.13/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Media/ArcSegment.cs)
 and its [property registration](https://github.com/dotnet/wpf/blob/v10.0.13/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Media/Generated/ArcSegment.cs).
-The [Linux validation receipt](validation/arc-size-coercion-2026-10-22/README.md)
+The Linux validation receipt
 records the build, tests and scoped declaration comparison.
 
 This correction does not establish complete arc compatibility. Transformed arc

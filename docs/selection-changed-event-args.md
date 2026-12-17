@@ -5,7 +5,7 @@ payload, paired with `SelectionChangedEventHandler(object sender,
 SelectionChangedEventArgs e)`. The existing generated API has been corrected and migrated to manually maintained
 class and delegate files, removed from `schema/selection-events.cs.template` and
 `schema/wpf-events.json`. The accepted .NET 10 evidence is sealed in the
-[dated dossier](validation/selection-changed-event-args-2026-10-17/README.md).
+dated dossier.
 
 The public constructor takes a `RoutedEvent`, a removed-items `IList`, and an
 added-items `IList`. It rejects null arguments in that order, using parameter

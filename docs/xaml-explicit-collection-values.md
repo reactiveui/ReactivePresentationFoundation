@@ -6,4 +6,4 @@ An assignable collection wrapper now becomes the property value, including an em
 
 The comparison uses [WPF v10.0.13 XamlPullParser.cs](https://github.com/dotnet/wpf/blob/v10.0.13/src/Microsoft.DotNet.Wpf/src/System.Xaml/System/Xaml/Parser/XamlPullParser.cs), particularly its collection `GetObject` preamble rules. The existing runtime graph round-trip regression and new populated-wrapper, empty-wrapper, direct-item and null-value assertions exercise the corrected path. SDK/settings-only migration is unchanged.
 
-The integrated net10.0 build passed with zero warnings/errors, and all 47 selected XAML, collection and source-info cases passed without skips. [Validation evidence](validation/xaml-explicit-collection-2026-10-23/README.md) records both the original failure and final results.
+The integrated net10.0 build passed with zero warnings/errors, and all 47 selected XAML, collection and source-info cases passed without skips. Validation evidence records both the original failure and final results.

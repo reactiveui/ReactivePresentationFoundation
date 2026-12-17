@@ -52,6 +52,6 @@ Browser dashboard demonstration in `BrowserWindow.cs` remains uncommitted pendin
 
 ## Housekeeping and recovery
 
-Two unused root binding logs were moved into `artifacts/root-log-archive-20261016`. Curated `docs/validation` and root `validation` contain linked receipts, executable fixtures and hash/provenance inputs; the audit found no safe blanket deletion. Keep required evidence. Do not commit build caches, IDE state, binaries or generated archives.
+Two unused root binding logs were moved into `artifacts/root-log-archive-20261016`. Root `validation` contains the executable fixtures still in use; completed cohorts are listed in `validation/COHORTS.md` and their removed sources and receipts are kept in Git history. Do not commit build caches, IDE state, binaries or generated archives.
 
 Recent byte-exact preservation directories under `%TEMP%`: `RpfBeforePluginReleaseTidyMerge-20261016` (54 entries), `RpfBeforePluginReleaseFinalMerge-20261016` (83), and `RpfBeforePluginReadmePointMerge-20261016` (104). Earlier date-serializer stash `47a4bf10aa62a930a25b356f0b93de960d0d9341` is retained and already applied; never blindly reapply/drop it. Publication helpers preserve dirty inventory/hashes; freeze tracked edits between prepare/publish/verify. Use fresh labels for later validated point commits.

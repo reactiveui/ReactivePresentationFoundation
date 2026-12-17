@@ -31,5 +31,4 @@ substitution is covered in [its own section](xaml-namespace-mapping-compatibilit
 covered separately, as is [attribute text normalization](xaml-attribute-text-compatibility.md).
 Public WPF loader integration and BAML still require further work.
 
-Focused tests are in `XamlAlternateContentTests`; validation receipts are stored
-under `docs/compatibility-receipts/xaml-alternate30/`.
+Focused tests are in `XamlAlternateContentTests`.

@@ -21,6 +21,5 @@ declaring an ignorable namespace rechecks preceding attributes using their raw
 namespace URIs. This matters when validating the exposed attribute count on
 Choice and Fallback.
 
-Focused C# tests are in `XamlNamespaceMappingTests`. Linux build and test receipts
-are stored under `docs/compatibility-receipts/xaml-namespacemapping31/`.
+Focused C# tests are in `XamlNamespaceMappingTests`.
 These checks cover namespace substitution, not complete WPF API or binary parity.

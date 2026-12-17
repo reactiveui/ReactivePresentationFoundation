@@ -26,6 +26,6 @@ identity and the CLR's default identity-hash service. The public `obj` annotatio
 matches WPF's nullable-oblivious contract; nullable analysis remains enabled in
 the implementation. The existing property, owner and freeze paths are unchanged.
 
-[Validation and migration evidence](validation/dependency-object-equality/README.md)
+Validation and migration evidence
 includes genuine-reference source/binary callers, prohibited override diagnostics,
 actual ownership tests and warmed allocation measurements on Linux.

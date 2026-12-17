@@ -1,6 +1,6 @@
 # Dependency-property metadata consumers
 
-Three repairs restore formatting inheritance, content DataContext inheritance and ToolTip's default binding mode after ordinary registration began separating original-owner metadata from property-wide defaults. Actual-DLL validation and source-bound results are retained in the [dated evidence record](validation/dependency-property-consumer-metadata-2026-10-18/README.md).
+Three repairs restore formatting inheritance, content DataContext inheritance and ToolTip's default binding mode after ordinary registration began separating original-owner metadata from property-wide defaults. Actual-DLL validation and source-bound results are retained in the dated evidence record.
 
 ## Formatting through a content tree
 
@@ -28,7 +28,7 @@ Control explicitly supplies `Inherits` owner metadata for FontFamily, FontSize, 
 
 FrameworkContentElement.Name continues to share FrameworkElement's Name property and supplies fresh owner metadata with an empty-string default. Its `IsAnimationProhibited` flag is false, including for Run. This follows pinned WPF v10.0.13 source: fresh content-owner metadata does not request that flag, and metadata merging does not copy it from FrameworkElement's original owner. FrameworkElement's own explicit true flag remains unchanged. Correcting this readable metadata value does not enable animation or add an animation API to content elements.
 
-The [added-owner integration record](validation/dependency-property-added-owner-integration-2026-10-18/README.md) records the final source and fresh validation separately. The earlier consumer archive below remains frozen evidence for its earlier source snapshot; its counts and coverage totals do not validate these later additions. The Name conclusion is source-derived, not a Windows WPF execution result or a claim of full WPF API parity.
+The added-owner integration record records the final source and fresh validation separately. The earlier consumer archive below remains frozen evidence for its earlier source snapshot; its counts and coverage totals do not validate these later additions. The Name conclusion is source-derived, not a Windows WPF execution result or a claim of full WPF API parity.
 
 ## Original repair scope and evidence
 

@@ -10,4 +10,3 @@ The public nonsealed class and its sealed getter overrides match WPF 10.0.13.
 The pointer constructor retains its `CLSCompliant(false)` metadata. Implementation
 and validation follow the pinned
 [WPF TextCharacters source](https://github.com/dotnet/wpf/blob/v10.0.13/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Media/textformatting/TextCharacters.cs).
-See the [Linux validation receipt](validation/text-characters-2026-10-22/README.md).

@@ -1,3 +1,0 @@
-cast;null;ArgumentException;Cannot add null to a collection of type 'UIElementCollection'.
-cast;Object;ArgumentException;Cannot add instance of type 'Object' to a collection of type 'UIElementCollection'. Only items of type 'UIElement' are allowed.
-cast;String;ArgumentException;Cannot add instance of type 'String' to a collection of type 'UIElementCollection'. Only items of type 'UIElement' are allowed.

@@ -1,6 +1,0 @@
-c71947cb02e3971fb3ab96c362417a018c5691fd19465fc784a24588b246ea9c  /tmp/rpf-inventory45/inputs/own/PresentationCore.dll
-d4e4b29bf4b2c8b8d829b52b0fee3d49113c9e1219b4fbc7b5042a8bdd7b707b  /tmp/rpf-inventory45/inputs/own/PresentationFramework.dll
-16cbd9db9cbfc463cbe4d7b3d071c0861cf93e562bc35b7d914e7b80a8ff63e9  /tmp/rpf-inventory45/inputs/own/RPF.Core.dll
-0940c58494e60e0e9d9eab43467ffdc23fe58cf8261abe556968085a9e1e7fcc  /tmp/rpf-inventory45/inputs/own/RPF.WindowsBase.dll
-0a3c1308f160839d617132938bc0f4c93ff2d990f04c274045dca98c3b0dcb98  /tmp/rpf-inventory45/inputs/own/System.Xaml.dll
-d3ec6c4673c04e2adccb4e2c5bd5b6ed614efe6f2caba857411804f986288d52  /tmp/rpf-inventory45/inputs/own/WindowsBase.dll

@@ -1,6 +1,6 @@
 # Value source
 
-`System.Windows.ValueSource` is a value container for a dependency property's base source and four modifier flags, including source-derived equality and hashing quirks. Strict builds, eight focused tests, whole-file coverage gates and exact genuine reference/runtime metadata comparisons passed. See the [actual managed results](validation/managed-contracts-2026-10-18/README.md) for receipts and actor boundaries, and the [dated validation record](validation/value-source-2026-10-18/README.md) for source authority.
+`System.Windows.ValueSource` is a value container for a dependency property's base source and four modifier flags, including source-derived equality and hashing quirks. Strict builds, eight focused tests, whole-file coverage gates and exact genuine reference/runtime metadata comparisons passed. See the actual managed results for receipts and actor boundaries, and the dated validation record for source authority.
 
 The public struct has five get-only properties: `BaseValueSource`, `IsExpression`, `IsAnimated`, `IsCoerced` and `IsCurrent`. It also declares `Equals(object o)`, `GetHashCode()`, `==` and `!=`. It is an ordinary struct without readonly metadata or an `IEquatable<ValueSource>` interface. Reference annotations on `Equals` remain nullable-oblivious.
 

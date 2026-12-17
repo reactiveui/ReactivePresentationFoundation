@@ -1,6 +1,0 @@
-type/System.Windows.DependencyPropertyHelper/abstract=True/sealed=True/attributes=Public, Abstract, Sealed, BeforeFieldInit
-method/System.Windows.ValueSource GetValueSource(System.Windows.DependencyObject, System.Windows.DependencyProperty)/Public, Static, HideBySig/params=dependencyObject:System.Windows.DependencyObject:None,dependencyProperty:System.Windows.DependencyProperty:None
-method/Boolean IsTemplatedValueDynamic(System.Windows.DependencyObject, System.Windows.DependencyProperty)/Public, Static, HideBySig/params=elementInTemplate:System.Windows.DependencyObject:None,dependencyProperty:System.Windows.DependencyProperty:None
-null/0/ArgumentNullException/dependencyObject
-null/1/ArgumentNullException/dependencyProperty
-Default

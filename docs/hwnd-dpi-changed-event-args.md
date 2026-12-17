@@ -65,6 +65,6 @@ The accessible contract is exact, while private runtime layout is intentionally 
 
 RPF delivers the types through `RPF.PresentationCore` for `net8.0`, `net9.0`, `net10.0`, and `net11.0`. The retained strict owner build for every target completed with zero warnings and zero errors. The focused `net10.0` run passed 6/6 tests. Whole-file production coverage is 17/17 executable lines; the file has zero executable branch points, so branch coverage is N/A. Source-project callers passed on all four targets, an unchanged WPF-reference-compiled caller passed against the candidate, and four isolated package callers passed against byte-matching package assets.
 
-The [dated validation dossier](validation/hwnd-dpi-changed-event-args-2026-10-20/README.md) and its machine-readable acceptance manifest bind these statements to technical commit `cac60baa86f79cbca19242785b76b05e9f490524` and the retained WPF 10.0.13 records.
+The dated validation dossier and its machine-readable acceptance manifest bind these statements to technical commit `cac60baa86f79cbca19242785b76b05e9f490524` and the retained WPF 10.0.13 records.
 
 This accepted slice supplies the passive managed payload, legacy pointer-to-value conversion, and delegate. It does not supply an `HwndSource`, HWND ownership, `WM_DPICHANGED` reception or dispatch, per-monitor awareness negotiation, monitor transitions, suggested-window repositioning, non-client scaling, layout/rendering propagation, native Windows execution evidence, or equivalent behavior on Linux or macOS.

@@ -47,6 +47,6 @@ Formatting always emits both components, including symmetric values, using the n
 
 ## Validation boundary
 
-The [dated actual-assembly receipt](validation/virtualization-cache-length-2026-10-17/README.md) records strict comparison of 17 declared public member rows, exact replay of all 1,696 frozen genuine observations (531 returns and 1,165 expected API throws), and whole-file coverage of 75/75 lines and 60/60 branches across both source files. This is a bounded .NET 10 PresentationFramework result with uncommitted XAML dependencies in the actor composition. It is not clean-main, whole-WPF, all-target-framework, Windows-runtime or package acceptance, and establishes no complete virtualization control implementation.
+The dated actual-assembly receipt records strict comparison of 17 declared public member rows, exact replay of all 1,696 frozen genuine observations (531 returns and 1,165 expected API throws), and whole-file coverage of 75/75 lines and 60/60 branches across both source files. This is a bounded .NET 10 PresentationFramework result with uncommitted XAML dependencies in the actor composition. It is not clean-main, whole-WPF, all-target-framework, Windows-runtime or package acceptance, and establishes no complete virtualization control implementation.
 
 The separate 04:32 UTC hourly regression records eight consumer and four producer rebuilds, 2,884 passing existing Linux .NET 10 tests and two successful samples against the captured composed source. This operational result does not expand the focused oracle, metadata or coverage scope above.

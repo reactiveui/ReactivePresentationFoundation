@@ -58,13 +58,13 @@ Coverage is **N/A for this declaration-only cohort**. Its actual PE has zero sco
 
 ## Additional enum candidate — 17 October 2026
 
-The [new scoped validation receipt](validation/presentation-enum-contracts-2026-10-17/README.md) records `ApplicationGesture` (44 named constants; 45 public field rows) and `IsOffscreenBehavior` (`Default=0`, `Onscreen=1`, `Offscreen=2`, `FromClip=3`; 5 public field rows), plus canonical localization attributes on `FlowDirection`, `TextAlignment` and `TextWrapping`. It also records 17 globally qualified CodeAnalysis attributes in six PresentationFramework files to avoid `System.Windows.Diagnostics` namespace shadowing.
+The new scoped validation receipt records `ApplicationGesture` (44 named constants; 45 public field rows) and `IsOffscreenBehavior` (`Default=0`, `Onscreen=1`, `Offscreen=2`, `FromClip=3`; 5 public field rows), plus canonical localization attributes on `FlowDirection`, `TextAlignment` and `TextWrapping`. It also records 17 globally qualified CodeAnalysis attributes in six PresentationFramework files to avoid `System.Windows.Diagnostics` namespace shadowing.
 
 The root's composed v220 candidate passes strict metadata comparison for all 109 canonical PresentationCore enums and the paired PE/PDB declaration-only proof, with strict .NET 10 PresentationCore and PresentationFramework builds reporting zero warnings/errors. This full-scope result includes the pending `TextDataFormat` CSV enum repair and does not certify a fully closed committed baseline. Associated Clipboard/DataFormats/Rust executable work still requires separate runtime and coverage acceptance. The earlier 20-type result above keeps its original actor and scope.
 
 ## PresentationFramework enum declarations — 17 October 2026
 
-The [v231 framework validation receipt](validation/framework-enum-contracts-2026-10-17/README.md) records 69 added PresentationFramework enums and five existing-enum repairs. The new declarations cover calendar/data-grid/control values, annotations, documents, navigation, message boxes, shell and window settings. Their four fixed cohorts contain 20/20/20/9 types and 85/111/121/49 public field rows, respectively: 366 rows and 297 named constants in total. Exact type inventories, all literals and attributes, and an archive of the actual promoted sources are retained in the receipt.
+The v231 framework validation receipt records 69 added PresentationFramework enums and five existing-enum repairs. The new declarations cover calendar/data-grid/control values, annotations, documents, navigation, message boxes, shell and window settings. Their four fixed cohorts contain 20/20/20/9 types and 85/111/121/49 public field rows, respectively: 366 rows and 297 named constants in total. Exact type inventories, all literals and attributes, and an archive of the actual promoted sources are retained in the receipt.
 
 The complete strict actual comparison passes for all **95 canonical public PresentationFramework enums**, with 508 public field rows and 413 named literals, and no actual-owner exemption. This includes the 26 previously present enums, with five repaired. `Orientation`, `HorizontalAlignment`, `VerticalAlignment` and `PlacementMode` gain canonical localization attributes. `PlacementMode.AbsolutePoint` becomes 5 and `Mouse` becomes 7. `ShutdownMode` changes underlying storage from `Int32` to `Byte`.
 
@@ -78,4 +78,4 @@ The strict Release .NET 10 PresentationFramework build passes with zero warnings
 WPF's generated reference assembly omits that flag, so the earlier exact-REF
 result remains tied to its historical actor. See the
 [current contract guide](serializable-enum-contracts.md) and
-[four-target validation record](validation/serializable-enums-2026-10-18/README.md).
+four-target validation record.

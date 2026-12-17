@@ -2,7 +2,7 @@
 
 `System.Windows.Documents.DocumentPage` holds a page's visual, size, bleed bounds and content bounds. It is a concrete, derivable `IDisposable` class owned by **PresentationCore**, including in genuine WPF 10.0.13 metadata.
 
-The recovered candidate passed exact genuine-runtime metadata comparison and whole-file coverage of 35/35 reported lines and 10/10 branches. Genuine reference metadata comparison **FAILS** on two retained compiler-generated event accessor attributes. Integrated strict build 3060 and all 14 portable focused cases 3063 passed. The pinned shared archive passed independent extraction review 3073; commit/push remain pending. The [validation record](validation/document-page-2026-10-18/README.md) distinguishes recovered evidence from later integrated measurements.
+The recovered candidate passed exact genuine-runtime metadata comparison and whole-file coverage of 35/35 reported lines and 10/10 branches. Genuine reference metadata comparison **FAILS** on two retained compiler-generated event accessor attributes. Integrated strict build 3060 and all 14 portable focused cases 3063 passed. The pinned shared archive passed independent extraction review 3073; commit/push remain pending. The validation record distinguishes recovered evidence from later integrated measurements.
 
 ## Constructing a page
 

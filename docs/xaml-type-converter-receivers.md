@@ -8,4 +8,4 @@ Receiver exceptions propagate directly. Conversion exceptions retain the writer'
 
 This is a bounded scalar prerequisite. Initialization and every directive, including dictionary keys, bypass receiver dispatch. Canonical dictionary receiver handling requires key conversion policy and retry state absent from the current writer; this change does not establish that parity. Markup-extension/fixup behavior and Setter, style, trigger or general WPF activation parity are outside this claim.
 
-The [validation record](validation/xaml-type-converter-receivers-2026-10-17/README.md) retains 17 passing focused tests, a successful official-reference-compiled caller against the candidate closure, canonical source/license evidence, and 100% selected-source line/branch coverage. It does not represent execution against the genuine Windows WPF runtime.
+The validation record retains 17 passing focused tests, a successful official-reference-compiled caller against the candidate closure, canonical source/license evidence, and 100% selected-source line/branch coverage. It does not represent execution against the genuine Windows WPF runtime.

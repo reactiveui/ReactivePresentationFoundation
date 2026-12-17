@@ -1,1 +1,0 @@
-Collection delivery, current-item cancellation and manager detachment passed.

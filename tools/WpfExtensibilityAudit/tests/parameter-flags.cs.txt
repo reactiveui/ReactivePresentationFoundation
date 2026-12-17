@@ -1,5 +1,0 @@
-namespace System.Windows;
-public class ResourceDictionary
-{
-    protected void OnGettingValue(object key, out object value, out bool canCache) { value = null!; canCache = false; }
-}

@@ -1,6 +1,0 @@
-phase=immediate;distinct=False;effective=8;local=8;bindingSame=True;oldStatus=Detached;current=True;coerced=True
-phase=source11;distinct=False;effective=8;local=8;bindingSame=True;oldStatus=Detached;current=True;coerced=True
-phase=identity-refresh;distinct=False;effective=8;local=8;bindingSame=True;oldStatus=Detached;current=True;coerced=True
-phase=immediate;distinct=True;effective=10;local=System.Windows.Data.BindingExpression;bindingSame=True;oldStatus=Detached;current=False;coerced=True
-phase=source11;distinct=True;effective=10;local=System.Windows.Data.BindingExpression;bindingSame=True;oldStatus=Detached;current=False;coerced=True
-phase=identity-refresh;distinct=True;effective=3;local=System.Windows.Data.BindingExpression;bindingSame=True;oldStatus=Detached;current=False;coerced=False

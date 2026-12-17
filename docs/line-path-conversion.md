@@ -16,7 +16,6 @@ Primary source: WPF v10.0.13
 [LineGeometry path serialization](https://github.com/dotnet/wpf/blob/v10.0.13/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Media/LineGeometry.cs)
 and [path context transform copying](https://github.com/dotnet/wpf/blob/v10.0.13/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Media/PathStreamGeometryContext.cs).
 
-See [local validation](validation/line-path-conversion-2026-10-22/README.md).
 Public declarations are unchanged. This section does not close rounded rectangle,
 ellipse or combined-geometry conversion, exact curve bounds or general native
 geometry equivalence; those retain their existing approximation limitations.

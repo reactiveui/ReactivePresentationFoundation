@@ -1,8 +1,0 @@
-TYPE System.ComponentModel.ErrorsChangedEventManager: Public, BeforeFieldInit; base=System.Windows.WeakEventManager
-  INTERFACES
-  METHOD Public, Static, HideBySig System.Void AddHandler(System.ComponentModel.INotifyDataErrorInfo source [None], System.EventHandler`1[System.ComponentModel.DataErrorsChangedEventArgs] handler [None])
-  METHOD Public, Static, HideBySig System.Void RemoveHandler(System.ComponentModel.INotifyDataErrorInfo source [None], System.EventHandler`1[System.ComponentModel.DataErrorsChangedEventArgs] handler [None])
-  METHOD Family, Virtual, HideBySig System.Windows.WeakEventManager+ListenerList NewListenerList()
-  METHOD Family, Virtual, HideBySig System.Void StartListening(System.Object source [None])
-  METHOD Family, Virtual, HideBySig System.Void StopListening(System.Object source [None])
-  PROPERTY System.ComponentModel.ErrorsChangedEventManager CurrentManager

@@ -6,8 +6,8 @@ method, so that the next pass can repeat it and compare.
 
 ## Method
 
-A console probe (`docs/performance-pass-1/Probe.Program.cs.txt` and `Probe.csproj.txt`; copy them to a folder outside the repository, rename
-them to `Program.cs` and `perf1-probe.csproj`, and set `RpfRoot` to the repository root) references the built `WindowsBase`,
+A console probe (its sources were removed from the repository and remain in Git history; it was run from a folder outside the
+repository) references the built `WindowsBase`,
 `PresentationCore` and `PresentationFramework` assemblies of the Release build and measures every scenario like this:
 
 1. The scenario builds its objects (untimed `Setup`), then runs `Run(iterations)` once per measured run.

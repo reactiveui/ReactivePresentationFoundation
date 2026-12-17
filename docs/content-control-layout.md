@@ -23,7 +23,7 @@ When an old visual's removal callback accepts newer content, the obsolete defaul
 
 The [C# headless lab](../samples/LayoutControlLab/README.md) and the dashboard **Layout lab** compare replacement and base-forwarding ContentControl/UserControl scenes. The headless output includes actual geometry, callback counts, pixel samples, hit identities and small PNGs. The dashboard routes real resize and mode-button clicks through the same scene classes.
 
-The [validation record](validation/content-control-layout/README.md) covers 2,290 passing Linux tests, unchanged WPF-compiled callers, thread/lifetime controls and actual raster output. The dashboard check builds and exercises the real window as an SDK library scene; it does not establish a complete executable/XAML or native-window launch. Native Windows and macOS verification remains pending.
+The validation record covers 2,290 passing Linux tests, unchanged WPF-compiled callers, thread/lifetime controls and actual raster output. The dashboard check builds and exercises the real window as an SDK library scene; it does not establish a complete executable/XAML or native-window launch. Native Windows and macOS verification remains pending.
 
 The same allocation actor on .NET 10.0.12 observed unchanged construction costs (1,832 bytes for ContentControl/UserControl), zero allocation for cached layout and 72 bytes for invalidated content layout. No instance fields were added. Raw CPU timings are retained as diagnostics, without a speed-improvement claim.
 

@@ -14,7 +14,7 @@ construction accessibility, slot flags and nullable-oblivious getters are retain
 The only suppressions prevent primary constructors from making WPF's internal
 construction public.
 
-See [local validation](validation/text-bounds-2026-10-22/README.md). Tests exercise
+See local validation. Tests exercise
 internal construction by reflection, without adding a public factory. These are
 formatter result carriers; TextFormatter/TextLine result production remains
 outstanding.

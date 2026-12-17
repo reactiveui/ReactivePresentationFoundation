@@ -9,6 +9,6 @@ The default remains counterclockwise.
 Validation belongs to the dependency-property registration, matching the pinned
 [WPF 10.0.13 registration](https://github.com/dotnet/wpf/blob/v10.0.13/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Media/Generated/ArcSegment.cs).
 It adds no public declarations or analyzer suppressions. See the
-[validation receipt](validation/arc-sweep-validation-2026-10-22/README.md).
+validation receipt.
 
 Native transformed arc conversion and complete geometry equivalence remain open.

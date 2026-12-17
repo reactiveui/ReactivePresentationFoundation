@@ -22,6 +22,4 @@ classification, callback ordering and exception restoration remain outstanding.
 No unsupported query is silently treated as a miss. Adding this class does not
 close visual-tree geometry hit-testing parity.
 
-See [local validation](validation/geometry-hit-test-parameters-2026-10-22/README.md)
-for scoped API checks, Linux tests and an unchanged WPF-reference binary proof.
 No new analyzer suppression or public convenience API is introduced.

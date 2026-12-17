@@ -4,7 +4,7 @@ See the [consumer metadata guide](dependency-property-consumer-metadata.md) for 
 
 Ordinary dependency-property registration keeps supplied callbacks on the original owner's metadata. An unrelated type added with `AddOwner` receives the property's default value without inheriting those original-owner callbacks. Attached-property registration instead keeps supplied metadata as the property-wide default, including its callbacks and coercer.
 
-The integrated source matches candidate v2088, exercised in frozen recovery-v2094. The [validation record](validation/dependency-property-callback-ownership-2026-10-18/README.md) identifies the focused runs, genuine-reference caller, measured coverage, retained differences and source-only evidence.
+The integrated source matches candidate v2088, exercised in frozen recovery-v2094. The validation record identifies the focused runs, genuine-reference caller, measured coverage, retained differences and source-only evidence.
 
 ## Choosing registration metadata
 

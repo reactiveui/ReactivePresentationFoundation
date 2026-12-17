@@ -1,4 +1,0 @@
-text/original=False/old=/new=bcd/parent=WatchedRun/text=bcd/font=40
-text/original=True/old=abcd/new=a/parent=Paragraph/text=a/font=40
-text/original=False/old=/new=d/parent=WatchedRun/text=d/font=40
-text/original=False/old=bcd/new=bc/parent=Paragraph/text=bc/font=40

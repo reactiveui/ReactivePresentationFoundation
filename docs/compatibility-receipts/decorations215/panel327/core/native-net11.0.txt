@@ -1,8 +1,0 @@
-shape;True;0;1;True;0;True;True;logicalParent;True;False
-lazy;0;False;InvalidOperationException;0
-cache;1;True;True;True;True;True;False
-direct;True;0;1;1
-custom;True;True;True
-null;True;True;False;2
-throw;True;0;2
-reentry;2;True;True

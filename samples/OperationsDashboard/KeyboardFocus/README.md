@@ -20,4 +20,4 @@ Build the dashboard with `-p:RPFBackend=Portable` for Windows or Linux RPF and `
 
 Portable RPF now implements the platform-neutral `FocusManager` scope state, logical routed events, restoration and separate focus-visual overlay. Native `HWND` focus handoff, Win32 message integration, Windows input-method services, Windows accessibility providers and the operating-system focus-cue policy remain genuinely Windows-only. RPF selects cues from keyboard versus pointer input and exposes `SystemParameters.KeyboardCues` as a portable policy boundary; it does not claim to reproduce the Windows control-panel setting on Linux.
 
-The original navigation evidence remains in the [advanced keyboard navigation parity receipt](../../../docs/validation/keyboard-navigation-parity-2026-10-18/README.md). The logical-focus and focus-visual extension is recorded in the [logical focus parity receipt](../../../docs/validation/logical-focus-parity-2026-10-18/README.md).
+The original navigation evidence remains in the advanced keyboard navigation parity receipt. The logical-focus and focus-visual extension is recorded in the logical focus parity receipt.

@@ -8,4 +8,4 @@ The comparison uses genuine Microsoft.WindowsDesktop.App.Ref 10.0.13 assemblies 
 
 `ProcessRenderMode` still retains a managed rendering preference in RPF; WPF obtains the effective software-rendering state through its native renderer. This metadata correction does not close that renderer integration gap or certify hardware/software pixel equivalence. SDK/settings-only migration is unchanged.
 
-The local net10.0 build passed with zero warnings/errors, and all ten selected contract, property, browsability and XAML cases passed. [Raw validation evidence](validation/render-options-nullability-2026-10-22/README.md) records the exact scope.
+The local net10.0 build passed with zero warnings/errors, and all ten selected contract, property, browsability and XAML cases passed. Raw validation evidence records the exact scope.

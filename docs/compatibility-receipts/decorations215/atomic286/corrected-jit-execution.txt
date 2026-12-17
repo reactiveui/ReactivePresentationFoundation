@@ -1,7 +1,0 @@
-PASS AtomicSplit: paragraph split publishes complete connected topology and live anchors
-PASS AtomicSplit: nested formatting splits preserve connected topology, identities and anchors
-PASS AtomicSplit: paragraph callback failure attempts remaining notifications and preserves later edits
-PASS AtomicSplit: inner span callback failure commits that split and preserves later edits
-AtomicSplit: 4/4 cases passed.
-
-EXIT_STATUS=0

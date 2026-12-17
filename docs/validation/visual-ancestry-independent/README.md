@@ -1,5 +1,0 @@
-Accepted frozen Visual ancestry scoped peer review; no material blocker found.
-
-One new sourcepartial implements3publicqueries withphysicalparentidentity/depthalignment andconstantstorage. Canonicalsignatures/effectiveNRT/noncompilerattributesmatch afteronly3explicitNullableContext(0) carriersaredisclosed. Existing53bodies/21callables/11fieldsunchanged. Provisionalself/validationthreadpoliciesremainaccuratelyqualified.
-
-Verified36ledgers3616entries. Genuine/SDK/focused11/fullPF1523/cost9×0B+positivecontrol supportstatedmanagedscope. Historical128Bmeasurementpreservedwithoutinventedcause. No source/docs/Git edits, heavybuild/testreplay or nativecertification.

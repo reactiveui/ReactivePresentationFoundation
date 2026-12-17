@@ -1,7 +1,0 @@
-runtime=.NET 10.0.13
-stage=active;value=0.1;base=20;progress=0.001;timelineCalls=1;customTimeCalls=0
-seekError=none
-notifications=1
-stage=afterFault;value=0.1;base=20;progress=0.5;timelineCalls=2;customTimeCalls=0
-stage=coerce;value=0.1;base=20;progress=0.5;timelineCalls=0;customTimeCalls=0
-stage=invalidate;value=50;base=20;progress=0.5;timelineCalls=1;customTimeCalls=0

@@ -1,8 +1,0 @@
-transform=False/old-get=False/empty-get=False/coerce=[XYZ>XYZ;old=-],[>;old=-],[XYZ>XYZ;old=-]/late=[XYZ>XYZ],[XYZ>XYZ],[XYZ>XYZ]/local=XYZ/effective=XYZ/physical=XYZRN/current=True/coerced=True
-transform=False/old-get=False/empty-get=True/coerce=[XYZ>XYZ;old=-],[>;old=-],empty-get=,[XYZ>XYZ;old=-]/late=[XYZ>],[>XYZ],[XYZ>XYZ]/local=XYZ/effective=XYZ/physical=XYZRN/current=True/coerced=True
-transform=False/old-get=True/empty-get=False/coerce=[XYZ>XYZ;old=a!bcd],[>;old=XYZ],[XYZ>XYZ;old=XYZ]/late=[XYZ>XYZ],[XYZ>XYZ],[a!bcd>XYZ]/local=XYZ/effective=XYZ/physical=XYZRN/current=True/coerced=True
-transform=False/old-get=True/empty-get=True/coerce=[XYZ>XYZ;old=a!bcd],[>;old=XYZ],empty-get=,[XYZ>XYZ;old=]/late=[XYZ>],[>XYZ],[a!bcd>XYZ]/local=XYZ/effective=XYZ/physical=XYZRN/current=True/coerced=True
-transform=True/old-get=False/empty-get=False/coerce=[XYZ>CXYZ;old=-],[>C;old=-],[CXYZ>CCXYZ;old=-]/late=[CXYZ>C],[C>CCXYZ],[CXYZ>CXYZ]/local=CXYZ/effective=CCXYZ/physical=CXYZRN/current=False/coerced=True
-transform=True/old-get=False/empty-get=True/coerce=[XYZ>CXYZ;old=-],[>C;old=-],empty-get=C,[CXYZ>CCXYZ;old=-]/late=[CXYZ>C],[C>CCXYZ],[CXYZ>CXYZ]/local=CXYZ/effective=CCXYZ/physical=CXYZRN/current=False/coerced=True
-transform=True/old-get=True/empty-get=False/coerce=[XYZ>CXYZ;old=a!bcd],[>C;old=CXYZ],[CXYZ>CCXYZ;old=C]/late=[CXYZ>C],[C>CCXYZ],[a!bcd>CXYZ]/local=CXYZ/effective=CCXYZ/physical=CXYZRN/current=False/coerced=True
-transform=True/old-get=True/empty-get=True/coerce=[XYZ>CXYZ;old=a!bcd],[>C;old=CXYZ],empty-get=C,[CXYZ>CCXYZ;old=C]/late=[CXYZ>C],[C>CCXYZ],[a!bcd>CXYZ]/local=CXYZ/effective=CCXYZ/physical=CXYZRN/current=False/coerced=True

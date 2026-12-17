@@ -1,7 +1,0 @@
-using System;using System.Collections;using System.ComponentModel;using System.Windows;using System.Windows.Controls;using System.Windows.Data;
-class V:ICollectionViewFactory{public ICollectionView CreateView()=>throw new InvalidOperationException("factory");}
-class T:ListCollectionView{public T(IList source):base(source){}public override Predicate<object> Filter{get=>base.Filter;set=>throw new InvalidOperationException("filter");}}
-static class Program{static string E(Action a){try{a();return "none";}catch(Exception e){return e.GetType().Name+":"+e.Message.Split('\n')[0];}}static ItemsControl N(){var c=new ItemsControl{ItemsSource=new object[]{1}};c.SetBinding(ItemsControl.ItemsSourceProperty,new Binding("Tag"){Source=new Border()});return c;}[STAThread]static void Main(){
-var n=N();n.Items.Filter=null;var h=new ListCollectionView(new object[]{1}){Filter=_=>false};n.ItemsSource=h;Console.WriteLine($"explicit-null;count={n.Items.Count};sameFilter={ReferenceEquals(n.Items.Filter,h.Filter)};hidden={h.Filter is not null}");
-foreach(var deferred in new[]{false,true}){var c=N();c.Items.Filter=_=>true;var token=deferred?c.Items.DeferRefresh():null;var v=new T(new object[]{1});Console.WriteLine($"shape-fail;deferred={deferred};{E(()=>c.ItemsSource=v)};sharedCount={E(()=>{_=v.Count;})}");Console.WriteLine($"replace;{E(()=>c.ItemsSource=new object[]{2})};sharedCount={E(()=>{_=v.Count;})}");Console.WriteLine($"exit;{E(()=>token?.Dispose())};ownerCount={E(()=>{_=c.Items.Count;})};sharedCount={E(()=>{_=v.Count;})}");}
-}}

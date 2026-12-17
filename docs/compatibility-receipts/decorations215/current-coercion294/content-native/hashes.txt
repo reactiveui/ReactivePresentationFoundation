@@ -1,8 +1,0 @@
-
-Algorithm : SHA256
-Hash      : 2AD3DC9E198FB5216CAE6BD139AFCF95AE792D495772697E8C838F4F87FD531F
-Path      : D:\Projects\Github\chrispulman\ReactivePresentationFoundation\docs\compatibility-receipts\decorations215\current-coercion294\content-native\Program.cs
-
-Algorithm : SHA256
-Hash      : 3C3AB31B3338AF3F060A659D872D0574A3A564DCE2D82ED3BF427FA02597589A
-Path      : D:\Projects\Github\chrispulman\ReactivePresentationFoundation\docs\compatibility-receipts\decorations215\current-coercion294\content-native\Native.csproj

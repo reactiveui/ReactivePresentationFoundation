@@ -1,8 +1,0 @@
-  Determining projects to restore...
-  Restored /tmp/rpf-constructor273/corrected/Probe.csproj (in 284 ms).
-  Generating native code
-/tmp/rpf-constructor273/corrected/refs/WindowsBase.dll : warning IL2104: Assembly 'WindowsBase' produced trim warnings. For more information see https://aka.ms/il2104 [/tmp/rpf-constructor273/corrected/Probe.csproj]
-/tmp/rpf-constructor273/corrected/refs/PresentationFramework.dll : warning IL2104: Assembly 'PresentationFramework' produced trim warnings. For more information see https://aka.ms/il2104 [/tmp/rpf-constructor273/corrected/Probe.csproj]
-/tmp/rpf-constructor273/corrected/refs/PresentationCore.dll : warning IL2104: Assembly 'PresentationCore' produced trim warnings. For more information see https://aka.ms/il2104 [/tmp/rpf-constructor273/corrected/Probe.csproj]
-  Probe -> /tmp/rpf-constructor273/corrected/native/
-EXIT_STATUS=0

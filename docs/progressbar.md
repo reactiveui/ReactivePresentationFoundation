@@ -20,4 +20,4 @@ Three alternating fresh-process pairs each construct and retain 100,000 controls
 
 The native-window validation retains two distinct failures outside the ProgressBar feature evidence. The aggregate Rust `rpf-window` run passes 7/8 tests; its single failure is second-owner creation returning 0 after an event loop was created on a separate Rust test thread. A separately run popup-focus/placement test also fails: expected outside motion `(330.0, 10.0)`, observed retained inside motion `(10.0, 10.0)`. The activated-popup input test passes separately. None of these results is a ProgressBar-specific failure or establishes general native compatibility.
 
-See the [scoped validation record](validation/progressbar/README.md) for source hashes, preserved failures and evidence boundaries. Earlier 1e8 results remain historical and are not counted as current f56 validation.
+See the scoped validation record for source hashes, preserved failures and evidence boundaries. Earlier 1e8 results remain historical and are not counted as current f56 validation.

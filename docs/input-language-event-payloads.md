@@ -39,4 +39,4 @@ The four public types ship in `PresentationCore.dll` through `RPF.PresentationCo
 
 RPF has no `InputLanguageManager`, public changing or changed event, event registration, dispatcher hook, keyboard-layout service, or native Windows/Linux/macOS input-language bridge. The existing [`IInputLanguageSource`](input-language-source-contract.md) declaration lets a consumer implement a source contract, but it does not own, construct, or dispatch these payloads. This accepted slice supplies no supported framework path that raises either event and no Windows runtime execution result.
 
-The [validation dossier](validation/input-language-event-payloads-2026-10-19/README.md) records the exact WPF 10.0.13 authorities, four-target builds and tests, whole-file coverage, metadata and IL comparison, source/reference/package callers, package delivery, and guarded current-base replay.
+The validation dossier records the exact WPF 10.0.13 authorities, four-target builds and tests, whole-file coverage, metadata and IL comparison, source/reference/package callers, package delivery, and guarded current-base replay.

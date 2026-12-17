@@ -23,6 +23,6 @@ The return type is `System.ComponentModel.GroupDescription`, physically supplied
 
 ## Validation scope
 
-The .NET 10.0.13 official-reference comparison passed raw public/protected metadata equality, including nullable encodings, and rejected 159 metadata mutations. An unchanged official-SDK caller also passed on the RPF runtime. The strict PresentationFramework build completed with zero warnings and zero errors; the six-module source proof covers 1,061 source files. Evidence and final focused-test counts are recorded in the [shared data-contract validation record](validation/data-contracts-2026-10-17/README.md).
+The .NET 10.0.13 official-reference comparison passed raw public/protected metadata equality, including nullable encodings, and rejected 159 metadata mutations. An unchanged official-SDK caller also passed on the RPF runtime. The strict PresentationFramework build completed with zero warnings and zero errors; the six-module source proof covers 1,061 source files. Evidence and final focused-test counts are recorded in the shared data-contract validation record.
 
 The ordinary delegate source definition is metadata-only for coverage accounting; executable source coverage is not applicable. This bounded contract covers CLR callback identity, nulls, integer arguments, multicast results, and exception propagation. It does not establish a grouping engine, a collection-view grouping pipeline, or full WPF behavior.

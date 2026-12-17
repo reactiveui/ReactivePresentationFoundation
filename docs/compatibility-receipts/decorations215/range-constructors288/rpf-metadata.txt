@@ -1,8 +1,0 @@
-Runtime=.NET 10.0.13;OS=Microsoft Windows 10.0.26300;Arch=X64
-Framework=PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35;Path=C:\Users\chris\AppData\Local\Temp\rpf-range-final-metadata\bin\Release\net10.0\PresentationFramework.dll
-TypeAttribute=System.Runtime.CompilerServices.NullableContextAttribute((Byte)1);Named=
-TypeAttribute=System.Runtime.CompilerServices.NullableAttribute((Byte)0);Named=
-TypeAttribute=System.Windows.Documents.TextElementEditingBehaviorAttribute();Named=IsMergeable = False,IsTypographicOnly = False
-ConstructorAttribute=System.Runtime.CompilerServices.NullableContextAttribute((Byte)0);Named=
-Parameter=0;Name=start;Type=System.Windows.Documents.TextPointer;Attributes=None;Read=Unknown;Write=Unknown
-Parameter=1;Name=end;Type=System.Windows.Documents.TextPointer;Attributes=None;Read=Unknown;Write=Unknown

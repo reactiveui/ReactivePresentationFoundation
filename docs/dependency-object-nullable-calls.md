@@ -14,4 +14,4 @@ The public reference types at these call boundaries are oblivious, matching the 
 
 This repair concerns source-level nullable compatibility. It preserves RPF's existing CLR slots, including separately tracked virtual-versus-nonvirtual differences. It does not normalize unrelated control properties or establish complete WPF API parity.
 
-The [portable caller fixture](../validation/COHORTS.md) and [validation receipt](validation/dependency-object-nullable-calls/README.md) document the unchanged genuine-WPF/SDK source proof and implementation-preservation checks.
+The [portable caller fixture](../validation/COHORTS.md) and validation receipt document the unchanged genuine-WPF/SDK source proof and implementation-preservation checks.

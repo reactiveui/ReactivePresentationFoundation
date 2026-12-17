@@ -2,7 +2,7 @@
 
 The accepted-storage seam gives trusted framework code a synchronous boundary after an owner's effective store accepts a write and before post-storage Core equality or reactive observer delivery. It records a storage fact, including an equal assignment, rather than a property-change notification or proof that logical content changed.
 
-The accepted implementation has passed the root strict build, focused runtime checks, whole-scope coverage gate and exact public metadata comparison described below. The [accepted validation record](validation/accepted-property-storage-2026-10-18/README.md) is the evidence destination. No document-cursor or native WPF parity result is claimed.
+The accepted implementation has passed the root strict build, focused runtime checks, whole-scope coverage gate and exact public metadata comparison described below. The accepted validation record is the evidence destination. No document-cursor or native WPF parity result is claimed.
 
 ## Internal surface and owner binding
 

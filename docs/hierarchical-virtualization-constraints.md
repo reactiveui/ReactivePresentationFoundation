@@ -30,4 +30,4 @@ Hashing XORs the cache, unit and actual viewport hashes. Values considered equal
 
 Internal mutable `ScrollGeneration` starts at zero and does not affect equality or hashing. Focused tests exercise both accessors through reflection without adding public API.
 
-The [18 October dossier](validation/hierarchical-virtualization-constraints-2026-10-18/README.md) records exact REF/runtime metadata, whole-file coverage of 19/19 lines and 10/10 branches, fresh bounded oracle replay, strict integrated build 3060 and 24 passing integrated cases 3063. The pinned shared archive passed independent extraction review 3073; Publication is recorded in Git history. This value contract establishes no virtualizing panel, realization, layout or rendering integration.
+The 18 October dossier records exact REF/runtime metadata, whole-file coverage of 19/19 lines and 10/10 branches, fresh bounded oracle replay, strict integrated build 3060 and 24 passing integrated cases 3063. The pinned shared archive passed independent extraction review 3073; Publication is recorded in Git history. This value contract establishes no virtualizing panel, realization, layout or rendering integration.

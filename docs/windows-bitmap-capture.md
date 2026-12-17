@@ -2,7 +2,7 @@
 
 The uploaded Windows capture has passed archive, provenance, compiler-input, and corpus-structure review. It is evidence for the native `BitmapSizeOptions` oracle; it does **not** accept the RPF implementation or close the thirteen bitmap HOLD rows.
 
-The [retained evidence capsule](validation/bitmap-windows-capture-2026-10-17/README.md) contains the original ZIP and supplied checksum, C# archive verifier, and independent review results. The ZIP SHA-256 is `983b7a3d305d2692108949c9475ae53d6024a2ef2f59dada60d0b4559e8f2203`.
+The retained evidence capsule contains the original ZIP and supplied checksum, C# archive verifier, and independent review results. The ZIP SHA-256 is `983b7a3d305d2692108949c9475ae53d6024a2ef2f59dada60d0b4559e8f2203`.
 
 ## What was verified
 

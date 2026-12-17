@@ -1,4 +1,0 @@
-distinct=False;transfer=False;reading=0;readingBase=0;readingFlags=False/False/False/True;value=0.40000000000000002;base=0;localSame=True;coercions=1;input=0.40000000000000002;timeline=1;flags=True/False/False/True
-distinct=False;transfer=True;reading=0;readingBase=0;readingFlags=False/False/False/True;value=0.40000000000000002;base=0.69999999999999996;localSame=True;coercions=1;input=0.40000000000000002;timeline=1;flags=True/False/False/True
-distinct=True;transfer=False;reading=0;readingBase=0;readingFlags=False/False/False/True;value=0.41000000000000003;base=0.41000000000000003;localSame=True;coercions=1;input=0.40000000000000002;timeline=1;flags=True/True/False/True
-distinct=True;transfer=True;reading=0;readingBase=0;readingFlags=False/False/False/True;value=0.41000000000000003;base=0.41000000000000003;localSame=True;coercions=1;input=0.40000000000000002;timeline=1;flags=True/True/False/True

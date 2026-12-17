@@ -1,4 +1,0 @@
-0TrueFalseforeign;count=none;empty=none;move=none
-shape;sort=none;group=none;filter=none
-defer;begin=none;end=InvalidOperationException:The calling thread cannot access this object because a different thread owns it.
-mutation;InvalidOperationException:Operation is not valid while ItemsSource is in use. Access and modify elements with ItemsControl.ItemsSource instead.

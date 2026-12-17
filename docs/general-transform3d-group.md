@@ -20,6 +20,6 @@ Every mutable group starts with its own mutable empty children collection. Repea
 
 The declared public/protected surface matches the genuine WPF reference metadata, including nullability and the protected `CreateInstanceCore` hook. Behavior is guided by the retained dotnet/wpf v10.0.0 source and focused tests against the built RPF assemblies. No native Windows behavioral capture was obtained for this group. The existing base class's internal affine-transform capability is outside this declared public/protected comparison.
 
-See the [validation record](validation/general-transform3d-group-2026-10-17/README.md) for retained authority, raw comparisons, tests, coverage, and build evidence.
+See the validation record for retained authority, raw comparisons, tests, coverage, and build evidence.
 
 Current root validation passes all five focused tests on .NET 10.0.13 and covers every reported executable line and branch in the group file. A genuine-reference-compiled caller also executes successfully against the product. The validation record retains the earlier test-harness thread-affinity failure and its correction, plus positive and negative metadata-comparer controls.

@@ -48,6 +48,6 @@ Preserved parsing quirks matter when validating user input: the bare string `px`
 
 ## Validation boundary
 
-The [dated actual-assembly receipt](validation/data-grid-length-2026-10-17/README.md) records strict comparison of 39 public member rows, exact replay of 10,784 frozen genuine observations and full coverage of both new source files. The genuine matrix has no platform-blocked rows. Separate source-guided formatting assertions extend coverage without becoming genuine-runtime oracle observations. This is a bounded .NET 10 PresentationFramework result, not whole-WPF, all-target-framework or clean-main acceptance.
+The dated actual-assembly receipt records strict comparison of 39 public member rows, exact replay of 10,784 frozen genuine observations and full coverage of both new source files. The genuine matrix has no platform-blocked rows. Separate source-guided formatting assertions extend coverage without becoming genuine-runtime oracle observations. This is a bounded .NET 10 PresentationFramework result, not whole-WPF, all-target-framework or clean-main acceptance.
 
 The separate 04:32 UTC hourly regression records eight consumer and four producer rebuilds, 2,884 passing existing Linux .NET 10 tests and two successful samples against the captured composed source. This operational result does not expand the focused oracle, metadata or coverage scope above.

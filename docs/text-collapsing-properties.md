@@ -30,6 +30,5 @@ and [word ellipsis](https://github.com/dotnet/wpf/blob/v10.0.13/src/Microsoft.Do
 
 The only new suppression is SST2323 on the base class: converting WPF's abstract
 class to an interface would break protected construction and class inheritance.
-See the [local validation receipt](validation/text-collapsing-properties-2026-10-22/README.md)
-for the scoped declaration comparison, Linux tests, and unchanged WPF-reference
-binary caller checks. These checks do not certify complete formatter behavior.
+The scoped declaration comparison, Linux tests, and unchanged WPF-reference
+binary caller checks do not certify complete formatter behavior.

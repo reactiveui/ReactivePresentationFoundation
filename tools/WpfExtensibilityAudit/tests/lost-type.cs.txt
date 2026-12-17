@@ -1,2 +1,0 @@
-namespace AuditFixtures;
-public class DifferentType { }

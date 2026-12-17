@@ -1,2 +1,0 @@
-False: events=owner,throw:owner owner=new child=new
-True: events=owner,throw:owner owner=new child=new

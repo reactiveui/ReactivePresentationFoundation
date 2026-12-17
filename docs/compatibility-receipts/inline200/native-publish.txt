@@ -1,7 +1,0 @@
-  Determining projects to restore...
-  Restored /tmp/rpf-inline200-native/Probe.csproj (in 307 ms).
-  Generating native code
-/home/engineer/.copilot/repos/ReactivePresentationFoundation/src/RPF.PresentationFramework/bin/Debug/net10.0/WindowsBase.dll : warning IL2104: Assembly 'WindowsBase' produced trim warnings. For more information see https://aka.ms/il2104 [/tmp/rpf-inline200-native/Probe.csproj]
-/home/engineer/.copilot/repos/ReactivePresentationFoundation/src/RPF.PresentationFramework/bin/Debug/net10.0/PresentationFramework.dll : warning IL2104: Assembly 'PresentationFramework' produced trim warnings. For more information see https://aka.ms/il2104 [/tmp/rpf-inline200-native/Probe.csproj]
-/home/engineer/.copilot/repos/ReactivePresentationFoundation/src/RPF.PresentationFramework/bin/Debug/net10.0/PresentationCore.dll : warning IL2104: Assembly 'PresentationCore' produced trim warnings. For more information see https://aka.ms/il2104 [/tmp/rpf-inline200-native/Probe.csproj]
-  Probe -> /tmp/rpf-inline200-native/native/

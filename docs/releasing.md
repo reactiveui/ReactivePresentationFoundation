@@ -33,7 +33,7 @@ and their dependencies are not bundled by this workflow; their reviewed staging
 and host verification are described in the [native distribution guide](servo-native-distribution.md).
 Mobile and WebAssembly experiments are outside this desktop release matrix.
 
-The [Manipulations package integration record](validation/manipulations-package-integration-2026-10-17/README.md) retains the actual twenty-one-package version-525 Linux partial-native pack, 50/50 CLI cases and the complete sixty-case consumer/evaluation profile. Its 100% line/branch result covers selected changed tool code only. The pack used dirty integration source at recorded HEAD `388b28294157256545a5d814bfa822e905642d17`; it is not a commit-only provenance or signing/release claim. Windows/full SDK, complete native assets, signing/trust and publication gates remain HOLD.
+The Manipulations package integration record retains the actual twenty-one-package version-525 Linux partial-native pack, 50/50 CLI cases and the complete sixty-case consumer/evaluation profile. Its 100% line/branch result covers selected changed tool code only. The pack used dirty integration source at recorded HEAD `388b28294157256545a5d814bfa822e905642d17`; it is not a commit-only provenance or signing/release claim. Windows/full SDK, complete native assets, signing/trust and publication gates remain HOLD.
 
 ## Certum and NuGet configuration
 

@@ -41,7 +41,7 @@ measure the correction's cost; they do not establish native WPF performance.
 Pooling and further optimization remain separate work.
 
 The isolated Linux gate passes 285 WindowsBase, 1,528 Presentation and 159 Skia
-tests: 1,972 total, with no failures or skips. The [current integration](validation/dependency-refresh-authority-root/README.md)
+tests: 1,972 total, with no failures or skips. The current integration
 also preserves Dispatcher events and passes 310 WindowsBase, 1,528 Presentation
 and 159 Skia cases: 1,997 total. This includes live idle-thread
 collection with a retained-owner control, failed and successful nested writes,
@@ -49,7 +49,7 @@ freeze publication, source-priority tests and real post-write equality callbacks
 The existing lower-style binding regression remains unchanged and passes.
 Strict product and affected test builds report zero warnings and errors.
 
-[Validation records](validation/dependency-refresh-authority/README.md) describe
+Validation records describe
 the unchanged genuine WPF-reference callers, actual SDK fixtures, source epochs,
 API/layout checks, historical failures and allocation/timing observations.
 Windows and macOS runtime validation remains outstanding for this slice.

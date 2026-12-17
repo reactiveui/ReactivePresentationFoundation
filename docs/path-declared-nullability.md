@@ -18,4 +18,4 @@ declaration audit found no missing or extra members, and all 30 top-level
 reference annotation entries match the official pack after correcting 19
 mismatches. A nullable-enabled compilation probe passes against both assemblies
 with warnings treated as errors. Receipts and audit limitations are recorded in
-`validation/path-declared-nullability-2026-10-23`.
+a dated validation record, since removed from the tree and kept in Git history.

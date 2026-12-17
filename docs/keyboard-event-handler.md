@@ -38,6 +38,6 @@ Strict `PresentationCore` owner builds completed with zero warnings and zero err
 
 Official reference/runtime and rebuilt reference/candidate comparisons both have raw and semantic public/protected metadata equality and reject all 159 independent scalar-leaf mutations. The exact seven-package `10.0.13-passive4035` feed passed isolated restore and strict package-caller builds on all four target frameworks; package callers passed on the same four pinned runtimes, and the four packaged `PresentationCore.dll` assets byte-match the audited owner builds.
 
-The [dated validation dossier](validation/keyboard-event-handler-2026-10-20/README.md) and machine-readable acceptance manifest bind those results to the exact technical commit, evidence lineage, package closure, protected inputs, and rejected stale evidence.
+The dated validation dossier and machine-readable acceptance manifest bind those results to the exact technical commit, evidence lineage, package closure, protected inputs, and rejected stale evidence.
 
 This accepted slice supplies only the passive managed delegate identity and ordinary direct invocation. It does not add a keyboard event, event owner or producer, routed-event registration or dispatch, `KeyboardEventArgs` production, keyboard-device state observation, focus acquisition, key translation, text input, platform integration, native calls, or Windows execution evidence.

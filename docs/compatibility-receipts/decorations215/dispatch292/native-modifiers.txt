@@ -1,7 +1,0 @@
-actual-public=False/copy=True
-actual-repeat=True
-actual-current=False
-current-repeat=False/oldref=True/newref=True
-actual-derived=False
-public-public=True
-coerced-repeat=False/oldref=True/newref=True

@@ -1,9 +1,0 @@
-GRAPH root-run: 0:Hyperlink > 1:Run|root > 2:String|root
-PASS root-run: Hyperlink getters=1; declaring=System.Windows.Documents.Span; readonly=True; serialization=Content
-GRAPH nested-siblings: 0:FlowDocument > 1:Paragraph > 2:Span > 3:Hyperlink > 4:Run|first > 5:String|first > 3:Run|middle > 4:String|middle > 3:Hyperlink > 4:Run|last > 5:String|last
-PASS nested-siblings: Hyperlink getters=2; declaring=System.Windows.Documents.Span; readonly=True; serialization=Content
-GRAPH explicit-inlines: 0:Hyperlink > 1:Run|explicit > 2:String|explicit
-PASS explicit-inlines: Hyperlink getters=1; declaring=System.Windows.Documents.Span; readonly=True; serialization=Content
-PASS parse-only: 3 public XAML graphs and 4 Hyperlink schema getters.
-
-EXIT_STATUS=0

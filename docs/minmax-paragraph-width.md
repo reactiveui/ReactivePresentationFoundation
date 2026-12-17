@@ -2,7 +2,7 @@
 
 `System.Windows.Media.TextFormatting.MinMaxParagraphWidth` in PresentationCore stores the smallest and largest paragraph widths that can fully contain specified text content. Its value contract consists of getter-only `double MinWidth` and `double MaxWidth`, typed and object equality, `IEquatable<MinMaxParagraphWidth>`, `==`, `!=`, and `GetHashCode()`.
 
-This guide describes the RPF value implementation and pinned WPF source. The [dated validation record](validation/minmax-paragraph-width-2026-10-18/README.md) records actual-product tests, public metadata comparison, consumer replay and coverage.
+This guide describes the RPF value implementation and pinned WPF source. The dated validation record records actual-product tests, public metadata comparison, consumer replay and coverage.
 
 ## Construction and default values
 
@@ -35,4 +35,4 @@ Consequently, positive and negative zero compare equal. Corresponding infinities
 
 ## Scope
 
-The implementation supplies the width-pair value contract only. It supplies no `TextFormatter` or `NativeTextFormatter` integration, text measurement, line breaking, layout or rendering. The [validation record](validation/minmax-paragraph-width-2026-10-18/README.md) distinguishes genuine metadata from portable candidate execution. Genuine Windows WPF runtime execution remains unperformed.
+The implementation supplies the width-pair value contract only. It supplies no `TextFormatter` or `NativeTextFormatter` integration, text measurement, line breaking, layout or rendering. The validation record distinguishes genuine metadata from portable candidate execution. Genuine Windows WPF runtime execution remains unperformed.

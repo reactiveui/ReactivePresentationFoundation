@@ -1,4 +1,0 @@
-coerce: ContentControl:2,Span:2,throw:span-coerce
-values=2/2/2
-unrelated: first>next
-format: 24,30,40,50,12

@@ -17,4 +17,4 @@ Validation covers the genuine-reference and actual repository-SDK caller, eleven
 
 A post-only allocation probe measured 24 bytes per escaped construction and zero bytes per warmed `ProvideValue` call; the escaped 4,096-byte array control measured 4,120 bytes. Each mode used 128 warmup operations and 512 samples on Linux .NET 10.0.12. These are local allocation observations, not a WPF speed comparison or cold-start result.
 
-See [validation details](validation/null-extension/README.md) for source provenance, initial failures, exact comparison scope and guards. The official observations use only public managed APIs on Linux; they do not establish native Windows WPF behavior.
+See validation details for source provenance, initial failures, exact comparison scope and guards. The official observations use only public managed APIs on Linux; they do not establish native Windows WPF behavior.

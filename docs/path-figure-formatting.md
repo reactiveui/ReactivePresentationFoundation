@@ -11,5 +11,5 @@ including the three new formatting cases, figure API/data, curve presence,
 primitive/converter, group, composite, mutation, and geometry operation tests.
 Product compilation and the final test-only build completed with zero warnings
 and errors. Test receipts are in
-`validation/path-figure-formatting-2026-10-23/core-tests.json`. Expected strings
+a dated validation record, since removed from the tree and kept in Git history. Expected strings
 come from the pinned source audit; no Windows execution oracle was run.

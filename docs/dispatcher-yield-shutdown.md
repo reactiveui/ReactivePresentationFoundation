@@ -27,7 +27,7 @@ operation-abort, timer-cleanup order. Official WPF can interrupt cleanup when an
 event handler throws. This difference is intentional; failure interruption parity
 is not claimed. The RPF-only Pump entry policy remains separate.
 
-[Retained validation](validation/dispatcher-yield-shutdown-2026-10-17/README.md)
+Retained validation
 records four Yield and nineteen shutdown tests on the .NET 10.0.13 Linux runtime,
 focused coverage, unchanged genuine-reference callers and semantic metadata
 comparison. All nine selected Yield metadata rows match; nineteen lifecycle rows
@@ -37,7 +37,7 @@ Dispatcher compatibility or Windows native message-loop behavior. General
 BeginInvoke overload behavior and precanceled-token publication remain outside
 this scope.
 
-The subsequent [unload phase integration](validation/dispatcher-unload-phase-2026-10-17/README.md)
+The subsequent unload phase integration
 covers host close or element detach from inside `ShutdownStarted`, before its
 flag commits. A weak, versioned `ShutdownFinished` fallback delivers pending
 unload when the already-captured Started handler list cannot include it; callback

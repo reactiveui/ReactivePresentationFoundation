@@ -1,5 +1,0 @@
-Accepted frozen ValidatePriority scoped peer review; no material blocker found.
-
-NewstaticmethodacceptsInactive..SendandusesdocumentedInvalidEnumArgumentExceptionelsewhere. ExactlyoneselectedNullableContext(0) carrierisnormalizedwhile rawEncodingEqual=false remains; existingmetadata/17fields/39bodiesunchanged. WB-onlyvalidationobserverandseparatePFhealthycontrolareaccuratelyscoped.
-
-Verified19final/curationledgers2521entries. Finalaeecomposition1961tests pass,7newrows/0Bvalidcalls+24Bpositivecontrolmeaningful. HistoricalDTO/overbroadobserverfailurespreserved. No compilers/testreplay/product/docs/Git edits or nativeCPU/APIcertification.

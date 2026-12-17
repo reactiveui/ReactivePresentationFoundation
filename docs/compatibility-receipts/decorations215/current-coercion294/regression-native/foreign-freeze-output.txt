@@ -1,8 +1,0 @@
-stage=validation;priorCurrent=False;outerCurrent=False;foreignError=none;foreignSameCandidate=True;ownerFrozen=True;candidateFrozen=False
-stage=validation;priorCurrent=False;outerCurrent=True;foreignError=none;foreignSameCandidate=True;ownerFrozen=True;candidateFrozen=False
-stage=validation;priorCurrent=True;outerCurrent=False;foreignError=none;foreignSameCandidate=True;ownerFrozen=True;candidateFrozen=False
-stage=validation;priorCurrent=True;outerCurrent=True;foreignError=none;foreignSameCandidate=True;ownerFrozen=True;candidateFrozen=False
-stage=coercion;priorCurrent=False;outerCurrent=False;foreignError=none;foreignSameCandidate=True;ownerFrozen=True;candidateFrozen=False
-stage=coercion;priorCurrent=False;outerCurrent=True;foreignError=none;foreignSameCandidate=True;ownerFrozen=True;candidateFrozen=False
-stage=coercion;priorCurrent=True;outerCurrent=False;foreignError=none;foreignSameCandidate=True;ownerFrozen=True;candidateFrozen=False
-stage=coercion;priorCurrent=True;outerCurrent=True;foreignError=none;foreignSameCandidate=True;ownerFrozen=True;candidateFrozen=False

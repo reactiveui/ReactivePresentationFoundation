@@ -1,7 +1,0 @@
-TYPE System.Windows.WeakEventManager`2: Public, BeforeFieldInit; base=System.Windows.WeakEventManager
-  INTERFACES
-  METHOD Public, Static, HideBySig System.Void AddHandler(TEventSource source [None], System.String eventName [None], System.EventHandler`1[TEventArgs] handler [None])
-  METHOD Family, Virtual, HideBySig System.Windows.WeakEventManager+ListenerList NewListenerList()
-  METHOD Public, Static, HideBySig System.Void RemoveHandler(TEventSource source [None], System.String eventName [None], System.EventHandler`1[TEventArgs] handler [None])
-  METHOD Family, Virtual, HideBySig System.Void StartListening(System.Object source [None])
-  METHOD Family, Virtual, HideBySig System.Void StopListening(System.Object source [None])

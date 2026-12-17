@@ -15,4 +15,4 @@ Input's exact original DLL was restored and matches its package entry. Ribbon us
 
 SDK-key and strict matches retain the scanner's declaration contract, including assembly-independent signature type names and logical owner aliases. They do not certify raw binary identity, complete attribute/nullability parity, forwarding resolution, rendering, behavior or platform support. Historical dated snapshots remain unchanged.
 
-The [validation capsule](validation/api-parity-baseline-2026-10-17-v771/README.md) retains bounded evidence, source recipe, negative controls and hashes. The authoritative eight-owner publication is the wrapped summary, whose actual candidateAssemblyCount is 8. The frozen V134 summarizer's raw intermediate still hardcodes six; its explicitly INTERNAL-labeled output is retained only for reproduction.
+The validation capsule retains bounded evidence, source recipe, negative controls and hashes. The authoritative eight-owner publication is the wrapped summary, whose actual candidateAssemblyCount is 8. The frozen V134 summarizer's raw intermediate still hardcodes six; its explicitly INTERNAL-labeled output is retained only for reproduction.

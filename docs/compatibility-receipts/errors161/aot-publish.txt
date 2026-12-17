@@ -1,4 +1,0 @@
-  Determining projects to restore...
-  Restored /tmp/rpf-errors161-probe/Probe.csproj (in 267 ms).
-  Generating native code
-  Probe -> /tmp/rpf-errors161-probe/native/

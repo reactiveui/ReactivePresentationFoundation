@@ -18,7 +18,7 @@ exists in the process directory. WPF 11 and the RPF Windows backend produced the
 same full Shell item path. GTK and Cocoa now have a bounded change to anchor bare
 names to the configured desktop; managed platform verification is described below.
 The fake-COM result does not verify native sidebar display or navigation. See
-[the configuration oracle](../CustomPlaceConfigurationOracle/README.md).
+the `CustomPlaceConfigurationOracle` row of the [validation catalog](../COHORTS.md).
 
 The bounded GTK change passed 48 managed probe cases on Fedora 45 and 45 with
 three Unix-only skips on Windows, from a fresh analyzer-clean Fedora Release

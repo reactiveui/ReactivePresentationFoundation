@@ -26,6 +26,5 @@ directives and generic type-argument grammar remain separate from this object
 attribute processing.
 
 `XamlAttributeTextTests` covers reader values, escaped literals, root and child
-markup extensions, declaring-type behavior, and object-writer results. Linux
-validation receipts are under `docs/compatibility-receipts/xaml-attribute33/`.
+markup extensions, declaring-type behavior, and object-writer results.
 This section does not establish complete WPF API or binary compatibility.

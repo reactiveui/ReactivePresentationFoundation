@@ -43,7 +43,7 @@ Normal CLR multicast invocation runs handlers in invocation-list order. Ref chan
 
 ## Validation scope
 
-The [validation record](validation/ready-delegate-contracts-2026-10-18/README.md) records passing builds on four target frameworks, six full metadata extracts, four exact genuine REF/runtime comparisons and actual candidate and genuine-runtime managed data-only replays, each with 34 callback entries. All eight generated methods per actor have Runtime+Managed implementation flags, RVA 0 and no IL bodies; these two declarations therefore have no authored executable methods and coverage is N/A with zero line and branch denominators. Root accepted these two delegate declarations within this measured managed scope.
+The validation record records passing builds on four target frameworks, six full metadata extracts, four exact genuine REF/runtime comparisons and actual candidate and genuine-runtime managed data-only replays, each with 34 callback entries. All eight generated methods per actor have Runtime+Managed implementation flags, RVA 0 and no IL bodies; these two declarations therefore have no authored executable methods and coverage is N/A with zero line and branch denominators. Root accepted these two delegate declarations within this measured managed scope.
 
 This contract covers typed managed callback invocation only. It does not establish ComponentDispatcher integration, a message pump, native Windows messages, DataGrid item creation or event production, Windows execution, or asynchronous delegate `BeginInvoke`/`EndInvoke` support. Those generated asynchronous signatures remain part of the required metadata comparison; the caller does not exercise them.
 

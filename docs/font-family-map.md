@@ -1,6 +1,6 @@
 # Font family map
 
-`System.Windows.Media.FontFamilyMap` stores Unicode ranges, a language reference, a target font-family name and a scale factor. You can construct and edit a map without a font owner or native font engine. The [dated validation record](validation/font-family-map-2026-10-18/README.md) records passing portable tests, actual-main validation and bounded source/output binding. The shared source-only archive passes independent review V2955.
+`System.Windows.Media.FontFamilyMap` stores Unicode ranges, a language reference, a target font-family name and a scale factor. You can construct and edit a map without a font owner or native font engine. The dated validation record records passing portable tests, actual-main validation and bounded source/output binding. The shared source-only archive passes independent review V2955.
 
 The public class is unsealed, derives from `System.Object`, and has a public parameterless constructor and four read/write properties. It can be constructed without a font owner or native font engine:
 

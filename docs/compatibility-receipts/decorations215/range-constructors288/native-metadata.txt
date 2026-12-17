@@ -1,5 +1,0 @@
-Runtime=.NET 10.0.13;OS=Microsoft Windows 10.0.26300;Arch=X64
-Framework=PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35;Path=C:\Users\chris\AppData\Local\dotnetup\dotnet\shared\Microsoft.WindowsDesktop.App\10.0.13\PresentationFramework.dll
-TypeAttribute=System.Windows.Documents.TextElementEditingBehaviorAttribute();Named=IsMergeable = False,IsTypographicOnly = False
-Parameter=0;Name=start;Type=System.Windows.Documents.TextPointer;Attributes=None;Read=Unknown;Write=Unknown
-Parameter=1;Name=end;Type=System.Windows.Documents.TextPointer;Attributes=None;Read=Unknown;Write=Unknown

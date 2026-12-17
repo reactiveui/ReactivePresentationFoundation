@@ -1,6 +1,6 @@
 # Frozen declaration inventory v2534 — 18 October 2026
 
-The [publication summary](api-parity-baseline-2026-10-18-v2534.json) compares 22 pinned WPF/shared reference assemblies with six accepted frozen candidate assemblies: PresentationCore, PresentationFramework, WindowsBase, RPF.WindowsBase, RPF.Core and System.Xaml. The metadata-only scanner completed at 08:52:33 UTC. The [provenance dossier](validation/api-parity-inventory-v2534/README.md) records the accepted `typography-v2497-accepted` cohort and verification boundaries.
+The [publication summary](api-parity-baseline-2026-10-18-v2534.json) compares 22 pinned WPF/shared reference assemblies with six accepted frozen candidate assemblies: PresentationCore, PresentationFramework, WindowsBase, RPF.WindowsBase, RPF.Core and System.Xaml. The metadata-only scanner completed at 08:52:33 UTC. The provenance dossier records the accepted `typography-v2497-accepted` cohort and verification boundaries.
 
 | Observation | Count |
 | --- | ---: |

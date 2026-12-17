@@ -29,4 +29,4 @@ constructors and `Invoke`/`BeginInvoke`/`EndInvoke` retain their WPF metadata sh
 `ValidateValueCallback` and `DependencyPropertyChangedEventHandler` are unchanged.
 
 See the [unchanged-source compatibility fixture](../validation/COHORTS.md)
-and [local validation receipts](validation/property-callback-contracts/README.md).
+and local validation receipts.

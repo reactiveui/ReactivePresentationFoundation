@@ -78,4 +78,4 @@ clipboard engine. Neither those behaviors nor full API completeness is accepted.
 The fixture is `validation/DataObjectEventOwnerParityV1544`; its README records
 the final verification receipts, accepted archive seal and retained canonical guidance.
 
-Durable accepted evidence: sealed archive, SHA-256 manifest, and [root dossier](validation/dataobject-events-2026-10-17/README.md). Receipts listed above are retained inside the archive under `results/final/`; `/tmp` paths identify their original execution locations. The independent seal verified the outer archive checksum, every inner checksum, actor/runner/tool binary pins, and all nine selected production-source comparisons.
+Durable accepted evidence: sealed archive, SHA-256 manifest, and root dossier. Receipts listed above are retained inside the archive under `results/final/`; `/tmp` paths identify their original execution locations. The independent seal verified the outer archive checksum, every inner checksum, actor/runner/tool binary pins, and all nine selected production-source comparisons.

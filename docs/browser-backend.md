@@ -61,7 +61,7 @@ A disposable Windows ANGLE probe reported RGBA8, depth 24, stencil 8 and zero sa
 
 The source build returns a missing WebGL swap chain as an error through Servo's resize reply channel instead of continuing to publish an image as though the resize succeeded. Servo currently logs that error internally; this is not a user-facing notification. Other resize and context-loss failure paths still need investigation, and this change does not implement WebGL context-loss recovery.
 
-The `ServoShowcaseAudioEngineTests.RealToneContextStartsAndStops` test can keep its tone running for an external output observation. Set `RPF_SERVO_AUDIO_OBSERVE_SECONDS` to an integer from 1 through 20; the default is zero. The test checks the audio context state, not speaker output. On Linux, `tools/ObserveBrowserAudio.cs` can measure the selected process's PulseAudio stream without saving raw audio; it requires the owning process ID and sink-input ID.
+The `ServoShowcaseAudioEngineTests.RealToneContextStartsAndStops` test can keep its tone running for an external output observation. Set `RPF_SERVO_AUDIO_OBSERVE_SECONDS` to an integer from 1 through 20; the default is zero. The test checks the audio context state, not speaker output.
 
 In a Fedora 45 run with the v0.8.0 engine, the genuine-engine suite exposed a lost initial pointer move when hit testing raced scene publication at device scale 2. The focused scaled-input cases passed in isolation, but the full-suite failure remains unresolved. Do not treat a successful engine build or the isolated test as proof of complete input behavior.
 

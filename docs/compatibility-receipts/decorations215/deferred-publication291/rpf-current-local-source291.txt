@@ -1,6 +1,0 @@
-default/transform=False/base=Default/current=True/coerced=True/expression=False/local=XYZ/enumerated=True/XYZ/serialize=True/effective=XYZ
-default/transform=True/base=Default/current=False/coerced=True/expression=False/local=UNSET/enumerated=False/NULL/serialize=False/effective=CXYZ
-style/transform=False/base=Style/current=True/coerced=True/expression=False/local=XYZ/enumerated=True/XYZ/serialize=True/effective=XYZ
-style/transform=True/base=Style/current=False/coerced=True/expression=False/local=UNSET/enumerated=False/NULL/serialize=False/effective=CXYZ
-expression/transform=False/base=Local/current=True/coerced=True/expression=True/local=XYZ/enumerated=True/XYZ/serialize=True/effective=XYZ
-expression/transform=True/base=Local/current=False/coerced=True/expression=True/local=EXPRESSION/enumerated=True/EXPRESSION/serialize=True/effective=CXYZ

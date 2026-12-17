@@ -17,7 +17,7 @@ System.Xaml in dotnet/wpf commit
 
 This is a loader prerequisite, not a complete presentation loader, BAML reader or
 source-information debugger service. Focused validation and declaration checks
-are recorded in `validation/xaml-source-info-2026-10-23/`.
+are recorded in a dated validation record, since removed from the tree and kept in Git history.
 
 The generic writer also classifies x:Base as a construction directive, matching
 WPF's IsConstructionDirective table. It can therefore read the root URI before

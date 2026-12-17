@@ -12,6 +12,5 @@ probe records allocation falling from 10,457,088 bytes to zero over 256 warmed
 calls on a group containing one zero-radius ellipse. These measurements apply
 to this scenario; elapsed samples are not native WPF performance comparisons.
 
-See the [validation receipt](validation/geometry-group-empty-2026-10-22/README.md).
 Public declarations are unchanged. Curve-preserving group conversion, transformed
 arc foundations and complete native geometry behavior remain separate work.

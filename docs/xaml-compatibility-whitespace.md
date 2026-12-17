@@ -27,8 +27,6 @@ property-element attributes.
 Tests in `XamlCompatibilityWhitespaceTests` cover preserved whitespace-only string content,
 normalization, visible descendants and overrides, property content, empty and
 sibling scopes, hidden AlternateContent, and disabled compatibility processing.
-Linux validation receipts are under
-`docs/compatibility-receipts/xaml-whitespace32/`.
 
 Text normalization also follows WPF's East Asian newline rules, trimming metadata
 on neighboring child types, and whitespace-significant collection metadata.

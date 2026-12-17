@@ -10,6 +10,6 @@ This is a targeted prepublication repair. It does not promise a joint atomic inv
 
 DependencyObject retains its existing 12 instance fields. The HeaderedContentControl callsite adds a compiler-owned empty singleton and cached trusted factory, with no user owner/context retained. The warmed internal helper measured 72 bytes per call on .NET 10.0.12, including its existing phase and Boolean boxing. First-use factory-cache allocation has not been measured; no zero-allocation or unchanged cold-constructor claim is made.
 
-See the [validation scope and evidence](../validation/headered-content-computed-flag/README.md), [WB helper regressions](../../tests/RPF.WindowsBase.Tests/DerivedReadOnlyBooleanTests.cs) and [two control regressions](../../tests/RPF.Presentation.Tests/HeaderedContentComputedFlagTests.cs). The existing [headered-content layout guide](headered-content-layout-dispatch.md) covers the independent layout dispatch work.
+See the validation scope and evidence, [WB helper regressions](../../tests/RPF.WindowsBase.Tests/DerivedReadOnlyBooleanTests.cs) and [two control regressions](../../tests/RPF.Presentation.Tests/HeaderedContentComputedFlagTests.cs). The existing [headered-content layout guide](headered-content-layout-dispatch.md) covers the independent layout dispatch work.
 
 After the upstream template migration, fresh foundation and presentation builds and actors pass the 2,688-case combined Linux gate. This count includes the separate ArrayExtension candidate; it is not a count of tests added by this repair.

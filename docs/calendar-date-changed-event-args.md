@@ -36,6 +36,6 @@ Genuine WPF uses this payload for calendar date changes. This RPF slice supplies
 
 ## Validation scope
 
-The [dated validation dossier](validation/calendar-date-changed-event-args-2026-10-19/README.md) records the exact WPF 10.0.13 source, reference, and runtime authorities; strict .NET 8–11 builds for the changed production and test sources; 7/7 focused tests on every target; 100% whole-file line and branch rates; matching candidate/runtime decompilation; official-reference, source, and package callers; and the four-target package.
+The dated validation dossier records the exact WPF 10.0.13 source, reference, and runtime authorities; strict .NET 8–11 builds for the changed production and test sources; 7/7 focused tests on every target; 100% whole-file line and branch rates; matching candidate/runtime decompilation; official-reference, source, and package callers; and the four-target package.
 
 The repository's full product analyzer graph remains on HOLD: the retained exact-`24dea60c` graph reports 672 pre-existing analyzer errors across unrelated dependency sources. The exact changed production and test sources themselves pass strict analyzers with zero warnings and zero errors on every supported target. The record does not establish a Calendar producer, routed-event delivery, control integration, native behavior, Windows execution, or complete WPF parity.

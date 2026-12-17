@@ -22,4 +22,4 @@ Equal derived positions do not imply equal hits: `(3, 2)` and `(5, 0)` differ be
 
 `GetHashCode()` returns `FirstCharacterIndex.GetHashCode() ^ TrailingLength.GetHashCode()`. Different hits can therefore collide: `(3, 2)` and `(2, 3)` both hash to 1, and every pair with equal components hashes to 0. Compare values using equality; a shared hash does not establish equality.
 
-The [dated validation dossier](validation/character-hit-2026-10-18/README.md) records actual-product tests, exact full public metadata comparison, genuine-reference caller replay and whole new-file coverage for this bounded value contract. Text formatting, glyph-run production, hit testing, rendering integration and whole-WPF parity remain outside its scope.
+The dated validation dossier records actual-product tests, exact full public metadata comparison, genuine-reference caller replay and whole new-file coverage for this bounded value contract. Text formatting, glyph-run production, hit testing, rendering integration and whole-WPF parity remain outside its scope.

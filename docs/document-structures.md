@@ -20,5 +20,4 @@ Source paths:
 - `src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Documents/DocumentStructures/SemanticBasicElement.cs`
 - `src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Documents/DocumentStructures/StoryFragments.cs`
 
-Linux validation receipts are under `docs/compatibility-receipts/document-structures35/`.
 This section does not establish complete WPF API, layout or binary compatibility.

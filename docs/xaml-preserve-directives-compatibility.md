@@ -28,6 +28,6 @@ sets. [Alternate-content grammar](xaml-alternate-content-compatibility.md) is
 covered separately. Namespace substitution and other XML-reader details remain
 further work. Full WPF API and binary compatibility remain incomplete.
 
-[Linux validation receipts](compatibility-receipts/xaml-preserve29/tests.json)
+Linux validation receipts
 record the new declaration checks and surrounding reader, writer, and loader
 regressions, with the strict net10.0 build output alongside them.

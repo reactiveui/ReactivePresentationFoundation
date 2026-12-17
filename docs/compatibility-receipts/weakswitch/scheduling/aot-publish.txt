@@ -1,4 +1,0 @@
-  Determining projects to restore...
-  Restored /tmp/rpf-scheduling179-probe/Probe.csproj (in 822 ms).
-  Generating native code
-  Probe -> /tmp/rpf-scheduling179-probe/native/

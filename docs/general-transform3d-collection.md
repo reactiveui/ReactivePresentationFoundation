@@ -14,4 +14,4 @@ The accepted V896 run executed all 12 focused tests successfully using an actual
 
 Earlier failures remain evidence: V855 passed five of six tests and exposed duplicate-slot clone sharing. V887 passed nine of ten after the clone fix, with one incorrect frozen-cycle test assumption. That assumption was corrected in the 12-test suite. V892 reported all 12 passing but its outer shell returned an unexplained exit 1; V896's independent child receipt establishes the accepted successful execution.
 
-The [evidence bundle](validation/general-transform3d-collection-2026-10-17/README.md) retains the exact product actor, source snapshots, metadata, raw coverage, launcher receipt, strict build logs, bounded failed history and harness. It is a scoped audit artifact, not a standalone runtime distribution.
+The evidence bundle retains the exact product actor, source snapshots, metadata, raw coverage, launcher receipt, strict build logs, bounded failed history and harness. It is a scoped audit artifact, not a standalone runtime distribution.

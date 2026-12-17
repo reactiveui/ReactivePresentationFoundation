@@ -1,6 +1,6 @@
 # Frozen declaration inventory v1711 — 17 October 2026
 
-The [machine-readable publication summary](api-parity-baseline-2026-10-17-v1711.json) records the metadata-only scanner completed at 23:39:02 UTC. It compares 22 reference assemblies with six frozen RPF core/facade producer assemblies: RPF.Core, RPF.WindowsBase, WindowsBase, PresentationCore, PresentationFramework and System.Xaml. The [evidence dossier](validation/api-parity-inventory-v1711/README.md) describes the guarded inputs and source provenance.
+The [machine-readable publication summary](api-parity-baseline-2026-10-17-v1711.json) records the metadata-only scanner completed at 23:39:02 UTC. It compares 22 reference assemblies with six frozen RPF core/facade producer assemblies: RPF.Core, RPF.WindowsBase, WindowsBase, PresentationCore, PresentationFramework and System.Xaml. The evidence dossier describes the guarded inputs and source provenance.
 
 | Observation | Count |
 | --- | ---: |

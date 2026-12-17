@@ -40,6 +40,6 @@ All 303 declared public/protected metadata leaves across the carrier and delegat
 
 Strict source and package builds completed with zero warnings and zero errors for `net8.0`, `net9.0`, `net10.0`, and `net11.0`. Source and package callers passed once on every target. The focused `net10.0` run passed 6/6 tests, and the official-WPF-reference-compiled caller passed when bound to the candidate physical closure. Whole changed-production coverage is 7/7 executable lines; the file contains zero executable branch points.
 
-The validated version `10.0.13-passive4007` contains an exact seven-package dependency closure. The [dated validation dossier](validation/ink-canvas-selection-editing-event-2026-10-20/README.md) and its machine-readable acceptance manifest bind these results to exact technical commit `ccfcefd0aa05a5c11e9390a1a1a926d141526c03` and the committed validation records.
+The validated version `10.0.13-passive4007` contains an exact seven-package dependency closure. The dated validation dossier and its machine-readable acceptance manifest bind these results to exact technical commit `ccfcefd0aa05a5c11e9390a1a1a926d141526c03` and the committed validation records.
 
 This accepted slice supplies only passive managed event data and a typed delegate. It does not supply `InkCanvas`, selection discovery or mutation, moving or resizing logic, event registration or production, routed-event dispatch, stylus or mouse input, rendering, platform integration, or native Windows execution.

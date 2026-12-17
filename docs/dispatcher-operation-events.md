@@ -10,4 +10,4 @@ These are tested portable RPF policies. Late subscription, exception ordering an
 
 On the local x64 allocation probe, ordinary operations retain eight base fields, an 80-byte raw instance, and warmed totals of 168 bytes for an action or 200 bytes for a typed operation. The first nonnull subscription adds a 104-byte lazy carrier; add/remove with an existing carrier allocates zero bytes for cached single handlers. The measured subscribed-abort scenario totals 352 bytes, including existing cancellation completion costs. Multicast delegate changes can allocate. CPU samples varied substantially on the shared host, so no speed improvement is claimed.
 
-See the [current integration](validation/dispatcher-operation-events-root/README.md), isolated validation and limitations, and [portable C# fixture](../validation/COHORTS.md).
+See the current integration, isolated validation and limitations, and [portable C# fixture](../validation/COHORTS.md).

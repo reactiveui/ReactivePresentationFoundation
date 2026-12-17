@@ -1,7 +1,0 @@
-# Independent Style admission replay
-
-Root replayed the frozen current candidate against main `96209e461ec86728ff9cdd4d40dc141cc710ecb2` on Linux. StyleSealingTests (12), StyleMutationLayoutTests (3), TriggerTests (10), and ControlContentAlignmentTests (27) passed: 52 passed, no failures or skips. This supplements the worker's complete PresentationFramework 1141/1141 and Skia 153/153 gates recorded in the linked current admission documentation.
-
-The unchanged Microsoft-reference fixture and real portable SDK-generated Page passed together: marker 43, ordinary width 42, triggered width 84, restored width 42, sealed graph true. The fixture SHA-256 remained `26799267352ef30db5f527b69e27313e5619afe0a1af9df52ca6827189dcd396`. The retained exact setter-signature probe also passed with propertyResult 0. These are portable compatibility checks, not native Windows execution.
-
-All 1363 source/configuration guards and 161 runtime guards passed before and after replay. Raw command logs, observed JSON, checksum lists, and TRX receipts accompany this document; TRX is archived with a `.txt` suffix. The worker's recorded paired allocation results remain scoped to their original binaries: first sealing costs 824 bytes and Setter construction increases by 8 bytes. This replay makes no new speed or allocation claim. EventSetter, per-target expressions, and the other documented Style gaps remain incomplete.

@@ -12,4 +12,4 @@ Local Linux validation passes 2,348 tests: 412 WindowsBase, 1,765 Presentation a
 
 The same synchronous allocation actor on actual .NET 10.0.12 reports identical values in all 35 paired rows. Ordinary DO construction remains 120 B and GetValue/cached layout remain 0 B. Invalidated nonempty own-item layout measures 112 B; generated-item paths measure 152 B, 752 B and 10,352 B for 1, 16 and 256 items respectively. These are existing measured costs, not optimization claims. Cold 256-item trees are bounded to four measured repetitions; CPU ticks collected alongside other work are diagnostics rather than a speed ranking.
 
-See the [compact validation record](validation/items-control-layout-dispatch/README.md) for public-reference provenance, actual source/binary caller identities, lifecycle observations, metadata/body comparison and the qualified full test results. Native Windows/macOS execution remains unverified.
+See the compact validation record for public-reference provenance, actual source/binary caller identities, lifecycle observations, metadata/body comparison and the qualified full test results. Native Windows/macOS execution remains unverified.

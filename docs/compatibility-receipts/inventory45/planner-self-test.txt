@@ -1,1 +1,0 @@
-Self-test PASS: 19 graph, identity, generic normalization, rejection and determinism checks.

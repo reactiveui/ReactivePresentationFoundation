@@ -47,4 +47,4 @@ Those historical measurements predate the current binding implementation and do 
 
 Validation includes unchanged genuine-reference and actual-SDK callers, operational and physical-thread tests, callback failures, positive subscription and GC ownership controls, generated XAML, dashboard interaction and real Skia pixels. Linux managed/raster checks do not certify native Windows or macOS behavior. Full WPF parity remains tracked in the API worklist.
 
-The [validation receipt](validation/relative-source/README.md) records the exact source/product epochs, measured costs, preserved failures and remaining limits. The [C# fixtures](../validation/COHORTS.md) provide reproducible source and SDK checks.
+The validation receipt records the exact source/product epochs, measured costs, preserved failures and remaining limits. The [C# fixtures](../validation/COHORTS.md) provide reproducible source and SDK checks.

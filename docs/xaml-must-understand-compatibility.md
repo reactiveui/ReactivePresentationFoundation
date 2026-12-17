@@ -34,7 +34,7 @@ compatibility remain incomplete.
 Preserve-directive validation and compatibility attribute ordering are described
 in [the preserve compatibility note](xaml-preserve-directives-compatibility.md).
 
-The [Linux validation receipts](compatibility-receipts/xaml-mustunderstand28/tests.json)
+The Linux validation receipts
 include the new support checks, restricted and overridden schemas, local
 assembly omissions, physical error locations, ProcessContent, and surrounding
 reader/loader regressions. The strict net10.0 build is retained alongside them.

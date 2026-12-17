@@ -1,8 +1,0 @@
-owner-sort;first=ccc;inner=1;same=True
-inner-sort;first=a;owner=0;same=True
-owner-group;groups=3;inner=1;same=True
-inner-group;null=True;owner=0;same=True
-replacement;sort=1;group=1;first=bbb;same=True/True
-currency-attach;1/1
-currency-move;2/2;pos=1
-currency-replace;4/4;pos=1

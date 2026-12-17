@@ -50,7 +50,7 @@ pinned commit. The complete source file has SHA-256
 the retained complete selected-class excerpt has SHA-256
 ac84b19d8422afa7ec7eed338c5926ca6c13274a2ed5a6397ccd52d4b13a589c.
 Its source, reference, runtime-metadata, license, and review pins are recorded in
-docs/validation/spot-location-2026-10-18/. The proposed adaptation is passive
+validation/COHORTS.md (cohort ReachSpotLocationParityV3766). The proposed adaptation is passive
 mutable storage and imports no XPS package, signature, signing, printing,
 rendering, native, or Windows operation.
 

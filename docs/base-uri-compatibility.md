@@ -23,7 +23,7 @@ presentation XAML loader. Pack URI syntax support alone does not establish resou
 retrieval or complete application compatibility.
 
 Declaration comparisons and focused Linux tests are recorded in
-`validation/base-uri-2026-10-23/`. These checks are scoped to this type and its
+a dated validation record, since removed from the tree and kept in Git history. These checks are scoped to this type and its
 lookup behavior; they are not a whole-WPF or binary compatibility result.
 
 The UIElement and ContentElement protected-internal virtual GetUIParentCore hooks

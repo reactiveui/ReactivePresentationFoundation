@@ -40,7 +40,7 @@ The subsequent [generated-page name increment](generated-page-names.md) register
 
 ## Local verification and memory cost
 
-The [validation record](validation/content-logical-ownership/README.md) records 2,099 passing unit tests on Linux/.NET 10, twelve unchanged Microsoft-WPF-reference binary callers, selected public metadata checks, and the shared sample and dashboard. The native Rust/X11 sample renders the same 720×720 image as the software capture and closes on its owner thread. Dashboard binding edits change the two focused content regions. Microsoft WPF Page/BAML compilation uses the shared source; native Windows and macOS execution remain pending.
+The validation record records 2,099 passing unit tests on Linux/.NET 10, twelve unchanged Microsoft-WPF-reference binary callers, selected public metadata checks, and the shared sample and dashboard. The native Rust/X11 sample renders the same 720×720 image as the software capture and closes on its owner thread. Dashboard binding edits change the two focused content regions. Microsoft WPF Page/BAML compilation uses the shared source; native Windows and macOS execution remain pending.
 
 Five unchanged C# observers cover allocation, callback counts, dedicated foreign-thread rejection and weak-reference lifetime. Warmed content writes and inherited-context pairs measure zero allocation in the bounded cases. A measured 128-byte context-pair regression was removed for exact built-in ContentControl/UserControl types; custom derived logical enumerators retain their dispatch and disposal behavior.
 

@@ -1,6 +1,6 @@
 # Family typeface
 
-`System.Windows.Media.FamilyTypeface` describes one mutable font face and owns its device-font character metrics. Strict net10.0 compilation and 14 main-project tests pass; exact raw metadata, 158-check genuine-reference caller replay and whole three-file coverage pass for the frozen cohort. The [dated validation record](validation/family-typeface-2026-10-18/README.md) identifies the separately measured sources and main build; source-only evidence sealing and independent extraction review passed.
+`System.Windows.Media.FamilyTypeface` describes one mutable font face and owns its device-font character metrics. Strict net10.0 compilation and 14 main-project tests pass; exact raw metadata, 158-check genuine-reference caller replay and whole three-file coverage pass for the frozen cohort. The dated validation record identifies the separately measured sources and main build; source-only evidence sealing and independent extraction review passed.
 
 The public class is unsealed, derives from `System.Object` and has a public parameterless constructor. It exposes 12 properties, typed and object `Equals` overloads, and `GetHashCode`. Its dictionary is reached through ordinary public construction:
 

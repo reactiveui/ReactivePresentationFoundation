@@ -1,4 +1,0 @@
-field;type=System.Object;readonly=True;static=True
-sentinel;text={DependencyProperty.UnsetValue};self=True;equalsSelf=True;equalsObject=False
-missing;same=True;text={DependencyProperty.UnsetValue}
-cleared;same=True;text={DependencyProperty.UnsetValue}

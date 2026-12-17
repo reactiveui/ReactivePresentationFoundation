@@ -2,9 +2,9 @@
 
 The portable `System.Windows.Controls.Viewport3D` is **Partial**. It provides real `ModelVisual3D` ownership, camera-projected managed picking, scoped declarative scene compilation and a managed software renderer (`RPF.Viewport`, see the [Viewport3D guide](native-viewport.md)). Mutable controls/visuals remain owned by their UI thread. Portable executables register the provider automatically; there is no native renderer to deploy.
 
-Final child integration passes 813 presentation tests on each of Linux .NET 8–11 and 226 SDK/compiler tests on each of .NET 10/11, with zero warnings, errors or skips. The SDK checks include three actual emitted-C# compile/execute scene cases. The validation receipt records these final ChildrenProperty/IAddChild results alongside the actual post-child Skia/adapter refresh and strict platform builds; earlier phases remain separately identified. The [actual declaration audit](validation/viewport-declarations/README.md) verifies the child property/interface but retains automation and inherited-interface gaps.
+Final child integration passes 813 presentation tests on each of Linux .NET 8–11 and 226 SDK/compiler tests on each of .NET 10/11, with zero warnings, errors or skips. The SDK checks include three actual emitted-C# compile/execute scene cases. The validation receipt records these final ChildrenProperty/IAddChild results alongside the actual post-child Skia/adapter refresh and strict platform builds; earlier phases remain separately identified. The actual declaration audit verifies the child property/interface but retains automation and inherited-interface gaps.
 
-The rasterizer is managed code, so `tests/RPF.Viewport.Tests` checks known depth and color pixels, clipping, lighting, textures, camera-only updates, handle epochs, budgets, thread rules and context destruction on every target framework without graphics hardware. The older [runtime receipt](validation/viewport-runtime/README.md) describes the previous native wgpu renderer. It is kept as history and does not describe the current renderer.
+The rasterizer is managed code, so `tests/RPF.Viewport.Tests` checks known depth and color pixels, clipping, lighting, textures, camera-only updates, handle epochs, budgets, thread rules and context destruction on every target framework without graphics hardware. The older runtime receipt describes the previous native wgpu renderer. It is kept as history and does not describe the current renderer.
 
 | Work | Evidence and phase |
 | --- | --- |
@@ -126,9 +126,9 @@ The provider is entirely managed and needs no native library.
 
 ## Run the genuine desktop probe
 
-The [standalone desktop tool](../tools/ViewportDesktopProbe/README.md) registers an application-owned viewport provider and shows a real Window containing this control.
+The standalone desktop tool registers an application-owned viewport provider and shows a real Window containing this control.
 
-The [older Linux run](validation/viewport-desktop/README.md) on Xvfb preserves window PNGs from the previous native renderer. It is history and does not describe the managed renderer.
+The older Linux run on Xvfb preserves window PNGs from the previous native renderer. It is history and does not describe the managed renderer.
 
 ## Pick geometry synchronously
 

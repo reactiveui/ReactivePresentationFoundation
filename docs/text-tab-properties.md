@@ -1,6 +1,6 @@
 # Text tab properties
 
-`System.Windows.Media.TextFormatting.TextTabProperties` describes a user-defined tab stop through four getter-only properties. The PresentationCore implementation has actual-product tests, exact public metadata comparison, genuine-reference consumer replay and whole new-file coverage; the [dated dossier](validation/text-tab-properties-2026-10-18/README.md) records that boundary.
+`System.Windows.Media.TextFormatting.TextTabProperties` describes a user-defined tab stop through four getter-only properties. The PresentationCore implementation has actual-product tests, exact public metadata comparison, genuine-reference consumer replay and whole new-file coverage; the dated dossier records that boundary.
 
 Its sole public constructor takes four required arguments, in this order: `TextTabProperties(TextTabAlignment alignment, double location, int tabLeader, int aligningChar)`. Use these exact names for named arguments:
 

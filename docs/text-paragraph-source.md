@@ -38,7 +38,6 @@ Pinned sources:
 The conditional hyphenation API is absent from the genuine public reference pack,
 so this section does not expose extra public lexical types or a Hyphenator property.
 
-See the [Linux validation receipt](validation/text-paragraph-source-2026-10-22/README.md).
 This supplies extensible contracts and actual paragraph defaults, not a completed
 TextFormatter engine. Shaping, line layout, native Windows/macOS execution,
 pre-bootstrap display discovery and broader binary/platform parity remain open.

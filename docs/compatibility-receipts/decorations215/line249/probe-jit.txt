@@ -1,2 +1,0 @@
-line-height-natural-baseline-stacking: PASS
-line-height-public-xaml: PASS

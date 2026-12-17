@@ -53,4 +53,4 @@ One fresh normal package contains eight primary DLL/XML assets plus 52 unchanged
 
 This slice supplies the carrier only. It does not parse XAML or BAML, produce or attach source information, inspect an object tree, look up an object from markup, resolve or open a URI, read a file, use a resource or satellite, or call native code. It does not implement or extend `VisualDiagnostics.GetXamlSourceInfo`, `VisualDiagnostics.IsXamlSourceInfoEnabled`, compiler line records, or a diagnostics service.
 
-The [validation dossier](validation/xaml-source-info-2026-10-19/README.md) gives the exact authority, gate results, corrections, and claim boundary. Exact pins identify the source, reference assembly, runtime assembly, final integration base, source files, tools, and retained evidence.
+The validation dossier gives the exact authority, gate results, corrections, and claim boundary. Exact pins identify the source, reference assembly, runtime assembly, final integration base, source files, tools, and retained evidence.

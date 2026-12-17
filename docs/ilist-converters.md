@@ -10,4 +10,4 @@ Numeric and point tokenization uses ASCII space as its separator. Leading whites
 
 Two diagnostic keys use a neutral resource and 13 localized resources, copied from the recorded official RESX/XLF authority. Resources have no executable coverage denominator.
 
-[Validation dossier](validation/ilist-converters-2026-10-17/README.md) retains six exact raw metadata comparisons, actual-assembly focused coverage, reference-compiled caller observations and source/PE/PDB identity receipts. This scope does not establish GlyphRun integration, MultiBinding behavior, or a native Windows runtime oracle comparison.
+Validation dossier retains six exact raw metadata comparisons, actual-assembly focused coverage, reference-compiled caller observations and source/PE/PDB identity receipts. This scope does not establish GlyphRun integration, MultiBinding behavior, or a native Windows runtime oracle comparison.

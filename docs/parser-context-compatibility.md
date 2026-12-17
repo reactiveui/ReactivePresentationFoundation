@@ -22,4 +22,4 @@ complete WPF application execution or binary compatibility.
 
 Strict net10.0 Linux validation covers defaults, XML round trips, namespace scopes,
 URI failures, whitespace conversion, nested scopes, mapper transitions and public
-metadata. Receipts are in `validation/xaml-markup-2026-10-23/`.
+metadata. Receipts are in a dated validation record, since removed from the tree and kept in Git history.

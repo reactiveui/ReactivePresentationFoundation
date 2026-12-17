@@ -71,7 +71,7 @@ wrong-CompilerPath log is retained. No missing diagnostic was reconstructed.
 The source-bound v1881 snapshot maps 1,134 product source documents across six modules. Its shared receive archive has SHA256 `0758dafb3e789a8286e9553b8051c877cc85a24125fa0a0aa38bd5d9d5d15d89` and verified source closure. Keep exact archive
 identity and receipt details in the verifier's packet; do not infer newer
 source acceptance from these frozen results. The
-[retained evidence](validation/live-shaping-owner-2026-10-18/README.md) includes
+retained evidence includes
 a final replay with both callers' DLL/PDB hashes sealed before execution and
 verified afterward, plus refreshed C# metadata verification. The
 [single-interface fixture](../validation/COHORTS.md)

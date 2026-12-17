@@ -2,7 +2,7 @@
 
 RPF's compatibility target includes the ways an application or control library can extend WPF. A matching class name and public members are insufficient if a derived control cannot compile, load or receive its overrides.
 
-Use the C# [extensibility audit](../tools/WpfExtensibilityAudit/README.md) to compare built assemblies and run its regression gate. The [validation record](validation/api-extensibility/README.md) separates declaration, source/binary, allocation and sample evidence.
+Use the C# extensibility audit to compare built assemblies and run its regression gate. The validation record separates declaration, source/binary, allocation and sample evidence.
 
 For APIs shared with WPF, preserve the declared base class, implemented interfaces, class visibility, abstract and sealed modifiers, accessible constructors, and public and protected member signatures. Preserve virtual slots, override accessibility and sealed overrides. An override must participate in the real operation that owns the callback; adding an unused protected method does not provide compatibility.
 
@@ -37,7 +37,7 @@ Unsealed does not mean publicly constructible. WPF exposes no public or protecte
 
 The shared [ShiftThemeDictionary](../samples/OperationsDashboard/OperationsDashboard.Controls/ShiftThemeDictionary.xaml) demonstrates an ordinary `x:Class` dictionary used by the sample and dashboard. Its code-behind derives from `ResourceDictionary`, calls generated `InitializeComponent`, and updates real keyed brushes consumed through `DynamicResource`. Applications can use this pattern without an RPF-specific base class.
 
-Local validation passes 2,169 current managed tests with zero failures/skips, an unchanged earlier SDK actor's 384 tests, genuine-reference derived callers, seventeen allocation/lifetime observations and the sample/dashboard raster and native lifecycle checks. The measured allocation paths have no regression. See the [validation record](validation/api-extensibility/README.md) for exact actors, scopes and remaining failures outside this repair.
+Local validation passes 2,169 current managed tests with zero failures/skips, an unchanged earlier SDK actor's 384 tests, genuine-reference derived callers, seventeen allocation/lifetime observations and the sample/dashboard raster and native lifecycle checks. The measured allocation paths have no regression. See the validation record for exact actors, scopes and remaining failures outside this repair.
 
 ## Canonical property-method restrictions
 

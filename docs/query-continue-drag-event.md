@@ -97,4 +97,4 @@ This cohort does not add or establish:
 - cursor feedback, hit testing, windowing, rendering, native calls, or Windows services;
 - execution on genuine Windows WPF or whole cross-platform drag-and-drop compatibility.
 
-Portable managed execution validates only the selected carrier, resource, exception, and direct typed-dispatch contract on its recorded actor. Static metadata/IL and package inspection add no Windows lifecycle evidence. The [dated validation dossier](validation/query-continue-drag-2026-10-18/README.md) records the exact WPF 10.0.13 provenance, retained results, the unrelated repository test-build blocker, and every remaining boundary.
+Portable managed execution validates only the selected carrier, resource, exception, and direct typed-dispatch contract on its recorded actor. Static metadata/IL and package inspection add no Windows lifecycle evidence. The dated validation dossier records the exact WPF 10.0.13 provenance, retained results, the unrelated repository test-build blocker, and every remaining boundary.

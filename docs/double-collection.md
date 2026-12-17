@@ -35,6 +35,6 @@ The public nested `Enumerator` implements `IEnumerator<double>`. It caches its c
 
 ## Validation boundary
 
-The [dated dossier](validation/double-collection-2026-10-17/README.md) records exact selected public/protected metadata agreement for the collection, converter, serializer and nested enumerator against genuine WindowsDesktop .NET 10.0.13 reference metadata. Six source-guided TUnit tests passed, with 188/188 executable lines and 76/76 reported branches across all three new files. Strict product builds passed on net8.0, net9.0, net10.0 and net11.0.
+The dated dossier records exact selected public/protected metadata agreement for the collection, converter, serializer and nested enumerator against genuine WindowsDesktop .NET 10.0.13 reference metadata. Six source-guided TUnit tests passed, with 188/188 executable lines and 76/76 reported branches across all three new files. Strict product builds passed on net8.0, net9.0, net10.0 and net11.0.
 
 This is bounded metadata, build and source-guided behavior evidence. Native Windows WPF behavior remains unobserved: the genuine runtime attempt failed during DirectWriteForwarder initialization. Coverage does not establish complete functional compatibility or all XAML integration behavior.

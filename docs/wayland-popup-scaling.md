@@ -40,7 +40,7 @@ The final controlled run uses the repaired server and includes pending-buffer de
 
 The final 12 managed tests rerun the affected classes after constant-only style renaming to resolve nine SST1471 diagnostics. They overlap the earlier 22 tests: they are neither 34 distinct tests nor a strict rerun of the complete 22-test selection. The strict build uses a Linux-x64-only fixture; earlier failed attempts remain retained with their duplicate-editorconfig, analyzer, and all-RID disk-copy diagnostics.
 
-See the [evidence index](validation/native-popup-scale-2026-10-17/README.md) for authoritative run locations and provenance boundaries, and the [controlled fixture instructions](../validation/COHORTS.md) for replay. The bundle retains full LLVM JSON/LCOV reports as gzip files, merged profdata, profile hash manifests, source snapshots, tools, receipts, and hashes. Raw `.profraw` payloads and the executable binary tar remain local and are excluded from the bundle; the bundle does not contain every raw input payload.
+See the evidence index for authoritative run locations and provenance boundaries, and the [controlled fixture instructions](../validation/COHORTS.md) for replay. The bundle retains full LLVM JSON/LCOV reports as gzip files, merged profdata, profile hash manifests, source snapshots, tools, receipts, and hashes. Raw `.profraw` payloads and the executable binary tar remain local and are excluded from the bundle; the bundle does not contain every raw input payload.
 
 ## SCTK 0.21.1 dispatch compatibility
 
@@ -52,7 +52,7 @@ remain direct implementations because those user-data pairs are outside the
 blanket. The exact expansion forwards the callback's
 `&QueueHandle<State>` unchanged to both delegated event paths.
 
-The [bounded repair record](validation/sctk-delegate-dispatch2-2026-10-19/README.md)
+The bounded repair record
 retains the locked/offline check and release build, the 56-pass native suite,
 focused clipboard and popup results, the AxisScroll compatibility assertion,
 nine controlled wire scenarios, and exact expansion evidence. Its changed-line

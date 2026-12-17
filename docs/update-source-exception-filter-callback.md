@@ -35,6 +35,3 @@ behavior, and original exception propagation. The delegate declaration has no
 executable source lines or branches, so ordinary source coverage is metadata-only
 with an N/A denominator, not 100% coverage. Both focused tests passed in the
 ten-case aggregate run.
-
-See the [shared validation record](validation/data-contracts-2026-10-17/README.md)
-for the sealed evidence and aggregate status.

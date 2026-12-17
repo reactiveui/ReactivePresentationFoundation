@@ -1,9 +1,0 @@
-# Native TUnit regression verification (live346)
-
-The eight C# TUnit cases here are an isolated copy of the current RPF live-shaping draft tests. They test native WPF on net10/net11: capability/default/null semantics, deferred live sorting and explicit paths, live filtering and filtered-out items, grouping, duplicate occurrence moves, and isolation of disabled modes. This is evidence that the expected assertions hold on native WPF; it does not validate RPF's unfinished implementation.
-
-The first native execution exposed a wrong expectation: adding a live-filter path silently rebuilds the view's local array and applies an earlier unobserved filter change without a collection notification. The assertion was corrected and both final native TUnit runs passed all8 cases, zero failures or skips. The corresponding test source is identical to the uncommitted RPF draft when this receipt was produced. MTP coverage inspection found no instrumented code because the tested WPF framework and test assemblies were excluded by the collector; no code-coverage claim is made.
-
-Copy both files to an isolated directory outside repository build props. Set DOTNET_ROOT and PATH to C:/Temp/rpf-dotnet-11-rc3 and run `dotnet build NativeTests.csproj -c Release`. Execute net10.0-windows/NativeTests.dll with C:/Program Files/dotnet/dotnet.exe and net11.0-windows/NativeTests.dll with the temporary host, passing `--coverage --coverage-output-format cobertura --report-trx --results-directory <directory>`. The parent replay build completed with zero warnings/errors. TRX and logs are retained in C:/Temp/rpf-live346-native-validated-net10.0-windows and C:/Temp/rpf-live346-native-validated-net11.0-windows.
-
-Real RPF live sorting, filtering and grouping, lifetime/reentrancy, nested paths and native intermediate publication remain in progress. This focused native test set does not establish whole WPF or native AOT parity.

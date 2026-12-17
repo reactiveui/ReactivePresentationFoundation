@@ -6,4 +6,4 @@ The planner reports 1,557 dependency edges, no cycles and a verified topological
 
 Use this queue to select a bounded implementation slice and identify prerequisites, then verify actual metadata and behavior separately. Missing declaration rows measure declared placement/signature debt; inherited members can satisfy calls. No row is certified complete. Assembly-independent signature normalization and logical owner matches do not prove physical identity or forwarding. Windows interop needs an explicit portable behavior policy.
 
-WebBrowser and BrowserInteropHelper remain user-owned excluded work. The [evidence dossier](validation/api-parity-inventory-v1711/README.md) retains raw results, guards, planner inputs, source tools and receipts. Frozen counts do not automatically include subsequent product changes.
+WebBrowser and BrowserInteropHelper remain user-owned excluded work. The evidence dossier retains raw results, guards, planner inputs, source tools and receipts. Frozen counts do not automatically include subsequent product changes.

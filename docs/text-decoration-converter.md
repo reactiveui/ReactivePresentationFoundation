@@ -12,4 +12,4 @@ A genuine-reference-compiled caller also passes against the frozen producer acto
 
 The collection remains based on `Collection<TextDecoration>`. Its constructors and converter attribute do not establish full WPF collection parity: Freezable/Animatable behavior, dependency-object ownership and notifications, freezing, cloning, collection-wide mutation validation, and other collection APIs remain outside this cohort. The standard `TextDecorations` collections are not WPF's cached frozen collections. Rendering and native Windows WPF execution are outside this evidence.
 
-The [retained evidence](validation/text-decoration-converter-2026-10-17/README.md) identifies the frozen actor and source by SHA-256 and PDB document checks. Its producer source predates unrelated current workspace changes; this is selected-source evidence and makes no exact-current-HEAD claim.
+The retained evidence identifies the frozen actor and source by SHA-256 and PDB document checks. Its producer source predates unrelated current workspace changes; this is selected-source evidence and makes no exact-current-HEAD claim.

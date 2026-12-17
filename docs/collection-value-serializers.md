@@ -10,6 +10,6 @@ Microsoft.WindowsDesktop.App.Ref 10.0.13 is the declaration authority. All three
 
 The actual .NET 10.0.13 focused child passed its single TUnit test. Coverage is 75/75 executable lines and 58/58 branches (100% each), across the three complete serializer files, the complete shared tokenizer and the entire three changed `Parse` blocks. Both 98% gates passed. The genuine-reference-compiled caller also ran against the verified product actor. These are product runtime observations; genuine Windows WPF runtime acceptance remains unestablished.
 
-The [evidence dossier](validation/collection-value-serializers-2026-10-17/README.md) retains raw metadata, process and coverage receipts, source provenance and scoped sources. Its seven-module, 1,027-document PDB proof identifies the frozen actor and producer snapshot; subsequent repository changes outside this scope are not represented by that proof.
+The evidence dossier retains raw metadata, process and coverage receipts, source provenance and scoped sources. Its seven-module, 1,027-document PDB proof identifies the frozen actor and producer snapshot; subsequent repository changes outside this scope are not represented by that proof.
 
 Strict product builds passed for `net8.0`, `net9.0`, `net10.0` and `net11.0` with zero warnings and errors. Retained PresentationFramework build logs cover the PresentationCore dependency closure for net8.0, net9.0 and net11.0; the separate strict PresentationCore log covers net10.0.

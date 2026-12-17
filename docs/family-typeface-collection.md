@@ -1,6 +1,6 @@
 # Family typeface collection
 
-`System.Windows.Media.FamilyTypefaceCollection` is a sealed ordered collection of [FamilyTypeface](family-typeface.md) objects. This guide describes the retained mutable operations. The [dated validation record](validation/family-typeface-collection-2026-10-18/README.md) records passing portable tests, actual-main validation and bounded source/output binding. The shared source-only archive passes independent review V2955.
+`System.Windows.Media.FamilyTypefaceCollection` is a sealed ordered collection of [FamilyTypeface](family-typeface.md) objects. This guide describes the retained mutable operations. The dated validation record records passing portable tests, actual-main validation and bounded source/output binding. The shared source-only archive passes independent review V2955.
 
 There is **no public constructor, factory or public owner path** in this scope. The real internal parameterless constructor creates an empty mutable collection. Actual tests invoke that constructor; the guard host also supplies its resulting object to a separately compiled public SDK caller. Neither technique creates an application construction API. No `FontFamily` integration or public collection producer is established.
 

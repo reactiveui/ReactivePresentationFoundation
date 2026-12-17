@@ -1,4 +1,0 @@
-  Determining projects to restore...
-  Restored /tmp/rpf-weakmemory172-probe/Probe.csproj (in 30 ms).
-  Generating native code
-  Probe -> /tmp/rpf-weakmemory172-probe/native/

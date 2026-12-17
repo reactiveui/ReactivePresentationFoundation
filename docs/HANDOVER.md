@@ -26,8 +26,8 @@ edited but never compiled.
 ## Landed after the first handover
 
 All verified on Linux only (not Windows, not macOS); their inventory entries are NOT yet updated.
-The agents' replacement inventory text is in `docs/handover-notes/<name>.inventory.txt`; apply it to
-`docs/missing-api-by-assembly.md`, then recompute the work-status table (`recount.pl` logic: counts
+The agents' replacement inventory text was kept in a handover notes folder that has since been removed
+(recover it from Git history); apply it to `docs/missing-api-by-assembly.md`, then recompute the work-status table (`recount.pl` logic: counts
 of the four lists).
 
 - `9fc96e94` imetsf2: Windows TSF text store, IMM32 read-back, macOS input sources (macOS not compiled).
@@ -103,7 +103,7 @@ Last whole-suite counts (net11.0, Linux): Presentation 19,989 (131 skipped); Med
 ## Next wave (not started)
 
 The weekly limit was reached right after six agents were launched, so none of them produced work. Their
-task descriptions are kept in `docs/handover-notes/briefs/`: `flowdocs7` (BlockUIContainer, Figure,
+task descriptions were kept in the removed handover notes folder (see Git history): `flowdocs7` (BlockUIContainer, Figure,
 Floater, RichTextBox paste, List editing, FlowDocument), `fixeddoc1` (fixed document text model),
 `aot2` (Native AOT analyzer pass, including the four Packaging IL2026/IL3050 findings that keep
 `RPF.WindowsBase` from importing `build/NativeAotAnalysis.props`), `perf2` (measured fixes of the

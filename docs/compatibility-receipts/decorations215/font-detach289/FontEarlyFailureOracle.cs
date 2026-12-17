@@ -1,7 +1,0 @@
-using System.Windows;
-using System.Windows.Documents;
-WatchedRun source=new(){Text="abcd"};Paragraph paragraph=new(source){FontSize=40};FlowDocument doc=new(paragraph);WatchedRun? child=null;int count=0;int failAt=int.Parse(args[0]);var marker=new InvalidOperationException("marker");
-WatchedRun.Record=(r,e)=>{if(!ReferenceEquals(r,source))child??=r;Console.WriteLine($"event={++count}/{e.OldValue}>{e.NewValue}/original={ReferenceEquals(r,source)}/text={r.Text}/doc={new TextRange(doc.ContentStart,doc.ContentEnd).Text.Replace("\r","R").Replace("\n","N")}");if(count==failAt)throw marker;};
-try{_=new Bold(source.ContentStart.GetPositionAtOffset(1)!,source.ContentStart.GetPositionAtOffset(3)!);}catch(Exception e){Console.WriteLine("same="+ReferenceEquals(marker,e));}
-WatchedRun.Record=null;Console.WriteLine($"final/source={source.Text}/sourceParent={source.Parent?.GetType().Name??"null"}/sourceFont={source.FontSize}/childText={child?.Text}/childFont={child?.FontSize}/childParent={child?.Parent?.GetType().Name??"null"}/childRange={new TextRange(child!.ContentStart,child.ContentEnd).Text}/doc={new TextRange(doc.ContentStart,doc.ContentEnd).Text.Replace("\r","R").Replace("\n","N")}");
-class WatchedRun:Run{public static Action<WatchedRun,DependencyPropertyChangedEventArgs>? Record;static WatchedRun(){FontSizeProperty.OverrideMetadata(typeof(WatchedRun),new FrameworkPropertyMetadata(12d,FrameworkPropertyMetadataOptions.Inherits,(d,e)=>Record?.Invoke((WatchedRun)d,e)));}}

@@ -1,7 +1,0 @@
-# Brush deserialization validation — Linux, 22 October 2026
-
-`declarations.json` compares Brush, SolidColorBrush and the three gradient brush classes against genuine Microsoft.WindowsDesktop.App.Ref 10.0.13 assemblies. There are no missing/extra accessible declarations in the recorded scope. `before-declarations.json` records the missing deserializer and explicit-interface parameter mismatch before this section. `remaining-reference-annotations.json` deliberately retains the other brush annotation differences; this is not a full nullable metadata certificate.
-
-Build `SourceAudit.csproj` outside repository output directories and run it with the net10.0 framework reference directory, candidate assembly-list file (PresentationCore, WindowsBase, System.Xaml), WPF reference assembly-list file, `types.txt`, output caller DLL and `WpfCaller.cs.txt`. The caller is emitted against WPF references. Build `BinaryCallerHost.csproj` and run its output with the RPF PresentationCore directory and that unchanged caller DLL. The JSON checks matching PresentationCore identity, packed-brush cache identity and named/numeric/scRGB conversion.
-
-The local tests cover packed channels, frozen cache identity, named/numeric mutability, invariant culture, unknown tags, malformed/truncated payloads, stream ownership and new public method metadata. Regression logs cover existing brush and runtime XAML behavior. The evidence does not certify ICC-backed ContextColor, full BAML parsing, localized diagnostics or rendered pixels.

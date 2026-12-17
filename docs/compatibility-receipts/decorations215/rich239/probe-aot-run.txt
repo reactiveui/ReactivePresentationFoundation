@@ -1,1 +1,0 @@
-rich-text-effects-symbol-line-scopes: PASS

@@ -1,2 +1,0 @@
-before/old=a/new=a/copy=True/snapshot=False/same-values=False
-after/old=XYZ/new=XYZ/copy=True/snapshot=False/snapshot-old=a/snapshot-new=a

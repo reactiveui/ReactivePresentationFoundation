@@ -55,4 +55,4 @@ Animatable and FrameworkContentElement, remain a separate binding-engine gap.
 The local-origin hook does not make those unsupported bindings operational.
 
 See the [C# callers](../validation/COHORTS.md) and
-[guarded evidence](validation/dependency-property-serialization/README.md).
+guarded evidence.

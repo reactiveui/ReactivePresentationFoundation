@@ -82,4 +82,4 @@ This cohort does not add or establish:
 - mouse, keyboard, stylus, touch, windowing, visual, rendering, or operating-system integration;
 - Windows WPF execution or full cross-platform drag-and-drop behavior.
 
-The [dated validation dossier](validation/give-feedback-event-2026-10-18/README.md) records the exact source/reference/runtime/license pins, executed results, evidence manifest, and bounded acceptance decision.
+The dated validation dossier records the exact source/reference/runtime/license pins, executed results, evidence manifest, and bounded acceptance decision.

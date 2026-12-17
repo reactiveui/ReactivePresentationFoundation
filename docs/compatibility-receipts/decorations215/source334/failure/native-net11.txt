@@ -1,7 +1,0 @@
-explicit-null;count=0;sameFilter=True;hidden=True
-shape-fail;deferred=False;InvalidOperationException:filter;sharedCount=InvalidOperationException:Cannot change or check the contents or Current position of CollectionView while Refresh is being deferred.
-replace;none;sharedCount=InvalidOperationException:Cannot change or check the contents or Current position of CollectionView while Refresh is being deferred.
-exit;none;ownerCount=none;sharedCount=InvalidOperationException:Cannot change or check the contents or Current position of CollectionView while Refresh is being deferred.
-shape-fail;deferred=True;InvalidOperationException:filter;sharedCount=InvalidOperationException:Cannot change or check the contents or Current position of CollectionView while Refresh is being deferred.
-replace;none;sharedCount=none
-exit;none;ownerCount=none;sharedCount=none

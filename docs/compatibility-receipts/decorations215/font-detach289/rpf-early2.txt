@@ -1,4 +1,0 @@
-event=1/12>40/original=False/text=/doc=abcdRN
-event=2/40>12/original=True/text=abcd/doc=abcdRN
-same=True
-final/source=abcd/sourceParent=null/sourceFont=12/childText=bcd/childFont=40/childParent=WatchedRun/childRange=bcd/doc=abcdRN

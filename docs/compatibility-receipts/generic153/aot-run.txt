@@ -1,1 +1,0 @@
-Rooted generic event reflection, worker delivery and final detachment passed.

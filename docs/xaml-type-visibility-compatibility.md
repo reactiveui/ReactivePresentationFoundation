@@ -51,7 +51,7 @@ readers, or asynchronous loading. SDK/settings-only migration and compatibility
 with prebuilt WPF libraries still require broader work.
 
 Focused Linux validation and the strict net10.0 build are recorded in
-[the validation receipts](compatibility-receipts/xaml-visibility28/tests.json).
+the validation receipts.
 Friend-metadata edge cases use synthetic assemblies so malformed declarations
 can be exercised without emitting invalid C# assembly attributes. Reader and
 mapper tests use actual runtime types and an XML-to-object transform.

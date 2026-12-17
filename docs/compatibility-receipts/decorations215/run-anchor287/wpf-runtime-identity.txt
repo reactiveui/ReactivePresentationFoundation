@@ -1,6 +1,0 @@
-
-Algorithm : SHA256
-Hash      : C6950A0D6ADDFB7A365C11FE0AA82A4677043A263102F1779AA9BE8FD3624019
-Path      : C:\Users\chris\AppData\Local\dotnetup\dotnet\shared\Microsoft.WindowsDesktop.App\10.0.13\PresentationFramework.dll
-
-

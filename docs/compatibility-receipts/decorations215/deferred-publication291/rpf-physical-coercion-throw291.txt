@@ -1,4 +1,0 @@
-current=False/getter=False/observed=-/local-before=a!bcd/effective-after-edit=a@!bcd/physical=a@!bcdRN/first=True
-current=False/getter=True/observed=a!bcd/local-before=a!bcd/effective-after-edit=a!bcd/physical=a@!bcdRN/first=True
-current=True/getter=False/observed=-/local-before=a!bcd/effective-after-edit=a@!bcd/physical=a@!bcdRN/first=True
-current=True/getter=True/observed=a!bcd/local-before=a!bcd/effective-after-edit=a!bcd/physical=a@!bcdRN/first=True

@@ -1,4 +1,0 @@
-default/False/calls=1/effective=0/current=False/coerced=False
-default/True/calls=1/effective=1/current=False/coerced=True
-local/False/calls=1/current=False/coerced=False
-local/True/calls=1/current=False/coerced=False

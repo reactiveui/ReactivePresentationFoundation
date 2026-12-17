@@ -10,4 +10,4 @@ The factory cache participates in the existing Freezable graph operations. Clone
 
 Migration is deliberately limited: `GeneralTransform3DGroup` is the intended first consumer, but its migration and collection behavior require separate validation. The factory evidence does not accept or certify that consumer change.
 
-The [validation record](validation/freezable-default-values-2026-10-17/README.md) retains twelve passing focused tests, changed executable-line and branch coverage, strict builds for four target frameworks, and complete declared public/protected metadata comparisons for `DependencyObject`, `Freezable`, and `PropertyMetadata` against the existing RPF baseline. That baseline is not genuine WPF; no whole-type WPF parity claim follows.
+The validation record retains twelve passing focused tests, changed executable-line and branch coverage, strict builds for four target frameworks, and complete declared public/protected metadata comparisons for `DependencyObject`, `Freezable`, and `PropertyMetadata` against the existing RPF baseline. That baseline is not genuine WPF; no whole-type WPF parity claim follows.

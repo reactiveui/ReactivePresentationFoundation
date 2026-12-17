@@ -14,4 +14,4 @@ The original cleanup delivery did not bracket existing `Resources` property dict
 
 Validation records and replay sources accompany this guide. Historical setup and fixture-design failures are preserved with their correction notes, rather than classified as passing product gates.
 
-The final full SDK suite passes 443/443 tests, with no failures or skips, against published f4b0b519 runtime products and a freshly compiled SDK actor. This includes 14 added execution rows and unchanged existing compiler/SDK coverage. Two internal test fixture composers now use the same complete initialization region as the production compiler. See [the validation record](validation/xaml-initialization-settlement/README.md).
+The final full SDK suite passes 443/443 tests, with no failures or skips, against published f4b0b519 runtime products and a freshly compiled SDK actor. This includes 14 added execution rows and unchanged existing compiler/SDK coverage. Two internal test fixture composers now use the same complete initialization region as the production compiler. See the validation record.

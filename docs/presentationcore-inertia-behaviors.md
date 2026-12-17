@@ -2,7 +2,7 @@
 
 The `System.Windows.Input.InertiaExpansionBehavior`, `InertiaRotationBehavior` and `InertiaTranslationBehavior` classes hold double-precision inertia settings in PresentationCore. Their internal bridge methods create the corresponding existing `System.Windows.Input.Manipulations` 2D behaviors and install them on the existing `InertiaProcessor2D`. The PresentationCore project references `RPF.Input.Manipulations`; this adds no substitute processor or engine changes.
 
-Strict builds, 29 focused tests and exact genuine reference/runtime metadata comparisons passed. Whole-file coverage gates passed for the three wrappers and `AngleUtil`. See the [actual managed results](validation/managed-contracts-2026-10-18/README.md) for receipts, coverage counts and actor boundaries, and the [section dossier](validation/presentationcore-inertia-behaviors-2026-10-18/README.md) for source authority. Earlier [2D processor acceptance](validation/manipulations-processors-2026-10-17/README.md) is separate evidence.
+Strict builds, 29 focused tests and exact genuine reference/runtime metadata comparisons passed. Whole-file coverage gates passed for the three wrappers and `AngleUtil`. See the actual managed results for receipts, coverage counts and actor boundaries, and the section dossier for source authority. Earlier 2D processor acceptance is separate evidence.
 
 ## Settings and explicit assignment
 

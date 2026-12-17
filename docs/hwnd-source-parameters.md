@@ -52,4 +52,4 @@ The public struct and the already-existing hook delegate are physically owned by
 
 This contract is cross-platform because its accepted behavior stops at managed value storage, mutation, delegate identity/invocation, and equality. It does not establish `HwndSource`, HWND creation, window-class registration, native parenting, style application, transparency, focus restoration, menu-mode focus, input-root preprocessing, non-client layout, message-loop integration, hook installation, Windows execution, or equivalent Linux/macOS window behavior.
 
-The [dated validation dossier](validation/hwnd-source-parameters-2026-10-19/README.md) records the WPF 10.0.13 authority, exact-base guard, strict four-target builds, focused behavior, whole-file coverage, metadata comparisons, package delivery, negative controls, independent source and archive review, and clean replay.
+The dated validation dossier records the WPF 10.0.13 authority, exact-base guard, strict four-target builds, focused behavior, whole-file coverage, metadata comparisons, package delivery, negative controls, independent source and archive review, and clean replay.

@@ -79,9 +79,6 @@ not a claim of native WPF performance or a stable throughput comparison.
 Windows and macOS execution remains to be verified. These additions do not
 establish full dependency-property or WPF parity.
 
-See the [validation records](validation/dependency-property-identities/README.md)
-for product/actor guards, failures retained during observer setup and test results.
-
 The current integration includes all preceding foundation changes and an actual
 RPF SDK build of the same physical reference-fixture source. Its separate
 integration record

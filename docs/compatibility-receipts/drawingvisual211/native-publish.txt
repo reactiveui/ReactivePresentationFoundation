@@ -1,5 +1,0 @@
-  Determining projects to restore...
-  Restored /tmp/rpf-drawing211-native/Probe.csproj (in 377 ms).
-  Generating native code
-/home/engineer/.copilot/repos/ReactivePresentationFoundation/src/RPF.PresentationFramework/bin/Debug/net10.0/WindowsBase.dll : warning IL2104: Assembly 'WindowsBase' produced trim warnings. For more information see https://aka.ms/il2104 [/tmp/rpf-drawing211-native/Probe.csproj]
-  Probe -> /tmp/rpf-drawing211-native/native/

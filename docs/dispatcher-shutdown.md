@@ -31,7 +31,7 @@ queue rejection from an exception raised by an operation-posted hook; it is
 an observable RPF-specific exception detail.
 
 The [composed Yield/shutdown guide](dispatcher-yield-shutdown.md) and its
-[retained validation](validation/dispatcher-yield-shutdown-2026-10-17/README.md)
+retained validation
 record the current behavior and scoped Linux evidence. Earlier lifecycle records
 remain historical; they do not establish the current ordering. Full Dispatcher
 compatibility and Windows native runtime behavior are not claimed. Applications
@@ -42,6 +42,6 @@ same weak, versioned callback used for `ShutdownStarted`. This covers a close or
 detach performed inside a Started handler: the dispatcher has already captured
 that event's handlers, but has not yet set `HasShutdownStarted`. Retiring the
 unload removes both subscriptions; reconnecting invalidates captured callbacks.
-The [unload phase integration record](validation/dispatcher-unload-phase-2026-10-17/README.md)
+The unload phase integration record
 retains the focused final-actor evidence. Broad regression admission remains
 pending; the overlapping pre-fix broad batch is explicitly rejected.

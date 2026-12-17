@@ -1,4 +1,0 @@
-runtime=.NET 10.0.13
-row=exact-effective-proposal;proposed=0.41000000000000003;preproposalGetValueTimelineCalls=0;preproposalBase=0.41000000000000003;preproposalSnapshotTotalTimelineCalls=0;setCurrentTimelineCalls=0;postproposalSnapshotTimelineCalls=0;coercionCalls=1;coercionInputs=0.41000000000000003;value=0.42000000000000004;base=0.42000000000000004;local=Unset;flags=current:False,coerced:True,animated:True
-row=setvalue09-after-current06;currentActionTimelineCalls=0;currentSnapshotTimelineCalls=0;currentValue=0.60999999999999999;setValueActionTimelineCalls=1;setValueSnapshotTimelineCalls=0;coercionCalls=1;value=0.41000000000000003;base=0.41000000000000003;local=0.90000000000000002;flags=current:False,coerced:True,animated:True
-row=default-metadata-zero-plus-coerce;coercionDefault=0;base=0;baseMethodCoercionCalls=0;value=0;getValueCoercionCalls=0;local=Unset;flags=current:False,coerced:False,animated:False

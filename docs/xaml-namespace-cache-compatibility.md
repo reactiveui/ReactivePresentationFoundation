@@ -24,4 +24,4 @@ outside this section. Public API additions are unchanged by this internal cache.
 A C# Reflection.Emit regression loads a namespace-defining assembly after an
 initial miss, verifies the miss stays shared, resolves a different fresh URI from
 the same assembly, and verifies compatibility-attribute discovery. Validation is
-recorded under `validation/xaml-namespace-cache-2026-10-23/`.
+recorded in a dated validation record, since removed from the tree and kept in Git history.

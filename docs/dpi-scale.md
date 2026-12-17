@@ -32,6 +32,4 @@ This scope covers the standalone value contract. Visual DPI propagation, monitor
 
 Accepted bounded validation: the official-reference-compiled caller passed against the six physical candidate assemblies; 7/7 focused tests passed with zero failures and zero skips. Raw and semantic declared public/protected metadata equality passed against Microsoft.WindowsDesktop.App.Ref 10.0.13, including nullable encodings. Rejected leaf mutations: `DpiScale`: 243. Selected whole-source executable coverage passed at 9/9 lines (100%); branches 2/2 (100%). Declaration-only delegates have no executable denominator. These are reference-assembly comparisons and candidate executions, not a Windows WPF runtime oracle or acceptance across all target frameworks.
 
-See the [sealed validation dossier](validation/navigation-dpi-contracts-2026-10-17/README.md).
-
 The seven focused cases cover physical closure, metadata shape, default values, raw values, value/boxed/array copies, culture independence, and internal equality short-circuit outcomes. The raw-value case checks 400 cross-axis pairs by raw double bits; those loop iterations are not separate tests.

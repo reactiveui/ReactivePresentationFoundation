@@ -133,7 +133,7 @@ with CS1729 for the internal constructors. Thirteen named MarkupObject and
 twelve MarkupProperty metadata mutations were rejected; both whitespace controls
 passed. Fifteen damaged-closure cases were rejected, the pristine guard passed,
 and original DLL/PDB hashes remained unchanged. The
-[retained evidence](validation/markup-primitives-2026-10-18/README.md) binds these
+retained evidence binds these
 results to the frozen candidate. These receipts establish this bounded contract fixture;
 they do not establish a public factory, MarkupWriter, end-to-end XAML
 serialization, package publication, or a broad consumer pipeline.

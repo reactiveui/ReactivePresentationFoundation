@@ -1,9 +1,0 @@
-Process terminated.
-Assertion failed.
-Invariant failure: Listener did not handle requested event.
-Listener of type 'Program+DecliningListener' registered with event manager of type 'Program+Probe', but then did not handle the event. The listener is coded incorrectly.
-   at System.Windows.WeakEventManager.ListenerList.FailInvariant(String message, String detail) in /home/engineer/.copilot/repos/ReactivePresentationFoundation/src/RPF.WindowsBase/WeakEventManager.ListenerList.cs:line 243
-   at System.Windows.WeakEventManager.ListenerList.DeliverEntry(ListenerEntry entry, Object sender, EventArgs args, Type managerType) in /home/engineer/.copilot/repos/ReactivePresentationFoundation/src/RPF.WindowsBase/WeakEventManager.ListenerList.cs:line 193
-   at System.Windows.WeakEventManager.ListenerList.DeliverEvent(Object sender, EventArgs args, Type managerType) in /home/engineer/.copilot/repos/ReactivePresentationFoundation/src/RPF.WindowsBase/WeakEventManager.ListenerList.cs:line 135
-   at Program.Probe.Run(String mode) in /home/engineer/.copilot/repos/ReactivePresentationFoundation/docs/compatibility-receipts/weakbase142/ProcessProbe.cs:line 22
-   at Program.Main(String[] args) in /home/engineer/.copilot/repos/ReactivePresentationFoundation/docs/compatibility-receipts/weakbase142/ProcessProbe.cs:line 9

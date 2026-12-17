@@ -6,4 +6,4 @@ The first eligible selections are DispatcherObject, DependencyObject, Freezable,
 
 Generic definitions are normalized for graph edges. Concrete generic arguments, member-signature dependencies and complete transitive generic substitution are outside this graph. A zero-fanout service can still be an operational prerequisite. Resolve inherited declarations and real caller behavior before treating declared-placement debt as a confirmed defect.
 
-See the [baseline](api-parity-baseline-2026-10-18-v2534.md) for 9,604 SDK and 9,363 strict matches among 37,100 reference rows, owner/alias debt and scope limitations; the [dossier](validation/api-parity-inventory-v2534/README.md) records provenance. CharacterMetrics source is outside this frozen cohort. WebBrowser and BrowserInteropHelper remain user-owned excluded work.
+See the [baseline](api-parity-baseline-2026-10-18-v2534.md) for 9,604 SDK and 9,363 strict matches among 37,100 reference rows, owner/alias debt and scope limitations; the dossier records provenance. CharacterMetrics source is outside this frozen cohort. WebBrowser and BrowserInteropHelper remain user-owned excluded work.

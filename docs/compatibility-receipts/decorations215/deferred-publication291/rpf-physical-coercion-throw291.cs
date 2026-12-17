@@ -1,8 +1,0 @@
-using System.Windows;
-using System.Windows.Documents;
-foreach(var current in new[]{false,true})foreach(var readOld in new[]{false,true}){
- WatchRun source=new(){Text="abcd"};Paragraph p=new(source){FontSize=40};FlowDocument doc=new(p);WatchRun? child=null;WatchRun.FontRecord=r=>{if(!ReferenceEquals(source,r)){child=r;throw new InvalidOperationException();}};try{_=new Bold(source.ContentStart.GetPositionAtOffset(1)!,source.ContentStart.GetPositionAtOffset(3)!);}catch(InvalidOperationException){}WatchRun.FontRecord=null;child!.ContentStart.InsertTextInRun("!");
- var failure=new InvalidOperationException("coercion");var observed="-";source.Coerce=v=>{if(readOld)observed=source.Text;throw failure;};Exception? actual=null;try{if(current)source.SetCurrentValue(Run.TextProperty,"XYZ");else source.SetValue(Run.TextProperty,"XYZ");}catch(Exception e){actual=e;}source.Coerce=null;
- var local=source.ReadLocalValue(Run.TextProperty);child.ContentStart.InsertTextInRun("@");Console.WriteLine($"current={current}/getter={readOld}/observed={observed}/local-before={local}/effective-after-edit={source.Text}/physical={new TextRange(doc.ContentStart,doc.ContentEnd).Text.Replace("\r","R").Replace("\n","N")}/first={ReferenceEquals(actual,failure)}");
-}
-class WatchRun:Run{public static Action<WatchRun>? FontRecord;public Func<object,object>? Coerce;static WatchRun(){FontSizeProperty.OverrideMetadata(typeof(WatchRun),new FrameworkPropertyMetadata(12d,FrameworkPropertyMetadataOptions.Inherits,(d,e)=>FontRecord?.Invoke((WatchRun)d)));TextProperty.OverrideMetadata(typeof(WatchRun),new FrameworkPropertyMetadata(string.Empty,null,(d,v)=>((WatchRun)d).Coerce?.Invoke(v)??v));}}

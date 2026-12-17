@@ -26,4 +26,4 @@ Creating this payload does not register or raise an event. This contract does no
 
 The [fixture README](../validation/COHORTS.md) describes the retained canonical source and checks.
 
-The [joint acceptance dossier](validation/media-event-payloads-2026-10-17/README.md) records passing raw metadata comparison, genuine-reference callers and the first combined 17-case execution. Whole-source line coverage is 6/6 (100%); there are no conditional branches (0/0, percentage null). Accepted source SHA-256: `B40E2CA2A478A88EAFD4C8E5B5AC805EDBADE7E1F22DB620FFD0599C97AD4BAE`. These checks cover standalone payload contracts and do not establish an event producer, owner integration or Windows-runtime replay.
+The joint acceptance dossier records passing raw metadata comparison, genuine-reference callers and the first combined 17-case execution. Whole-source line coverage is 6/6 (100%); there are no conditional branches (0/0, percentage null). Accepted source SHA-256: `B40E2CA2A478A88EAFD4C8E5B5AC805EDBADE7E1F22DB620FFD0599C97AD4BAE`. These checks cover standalone payload contracts and do not establish an event producer, owner integration or Windows-runtime replay.

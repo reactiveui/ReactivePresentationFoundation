@@ -13,6 +13,6 @@ Freezing continues to enforce existing property mutation and thread rules. Statu
 
 On the tested Linux/.NET 10 runtime, warmed `IsSealed` reads allocated **0 bytes per call** for mutable and frozen instances. Ordinary object construction remained **120 bytes**, and warmed `GetValue` reads remained **0 bytes**. Timing samples are diagnostic; this is not a WPF speed comparison.
 
-[Validation records](validation/dependency-object-sealing/README.md) cover canonical metadata, unchanged WPF binaries and actual SDK source. The current combined runtime passes 1,816 Linux tests: 169 freshly compiled WindowsBase tests, 1,488 retained Presentation tests and 159 retained Skia checks, with zero failures or skips. Windows and macOS execution remain pending.
+Validation records cover canonical metadata, unchanged WPF binaries and actual SDK source. The current combined runtime passes 1,816 Linux tests: 169 freshly compiled WindowsBase tests, 1,488 retained Presentation tests and 159 retained Skia checks, with zero failures or skips. Windows and macOS execution remain pending.
 
 Other internal sealing producers must report their actual state as their WPF hierarchies are migrated. This property does not complete those missing hierarchies or the broader property system.

@@ -1,6 +1,6 @@
 # Symbol-based text pointers
 
-`TextPointer` identifies a live boundary in a `FlowDocument` symbol sequence. Its public comparison, distance, and offset-navigation operations use symbols, not the editor's flattened text offsets. This implementation supplies structural positions needed by text-effect resolution; it does not establish full WPF text-container parity. The Linux validation run passed 27 focused pointer, editing, anchor and layout tests, plus the affected editor/document regressions. See the [validation record](validation/symbol-text-pointers-2026-10-22/README.md).
+`TextPointer` identifies a live boundary in a `FlowDocument` symbol sequence. Its public comparison, distance, and offset-navigation operations use symbols, not the editor's flattened text offsets. This implementation supplies structural positions needed by text-effect resolution; it does not establish full WPF text-container parity. The Linux validation run passed 27 focused pointer, editing, anchor and layout tests, plus the affected editor/document regressions. See the validation record.
 
 ## Symbols and boundaries
 

@@ -1,9 +1,0 @@
-callback/original=False/old=/new=bcd/parent=WatchedRun/source=abcd/tree=WatchedRun(abcd)
-pointers/selfContentParent=True/paragraph=True/rootDoc=True/parentToClone=2/parentWidth=6/cloneWidth=3/range=bcd/parentRange=abcd/parentForward=a/parentBackward=
-next/offset=1/parent=WatchedRun/forward=ElementStart/backward=Text/cloneStartOffset=3/docEndOffset=10
-callback/original=True/old=abcd/new=a/parent=Paragraph/source=a/tree=WatchedRun(a),WatchedRun(bcd)
-callback/original=False/old=/new=d/parent=WatchedRun/source=a/tree=WatchedRun(a),WatchedRun(bcd)
-pointers/selfContentParent=True/paragraph=True/rootDoc=True/parentToClone=3/parentWidth=5/cloneWidth=1/range=d/parentRange=bcd/parentForward=bc/parentBackward=
-next/offset=2/parent=WatchedRun/forward=ElementStart/backward=Text/cloneStartOffset=7/docEndOffset=12
-callback/original=False/old=bcd/new=bc/parent=Paragraph/source=a/tree=WatchedRun(a),WatchedRun(bc),WatchedRun(d)
-final/WatchedRun(a),Bold[WatchedRun(bc)],WatchedRun(d)

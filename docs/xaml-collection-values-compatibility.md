@@ -21,7 +21,7 @@ not every collection-related writer operation. Arbitrary list-typed directives,
 full markup-extension and dictionary-key semantics, and complete WPF writer
 compatibility remain separate work.
 
-[Direct node-stream tests](compatibility-receipts/xaml-collectionvalues28/tests.json)
+Direct node-stream tests
 verify immediate insertion, mixed object/scalar items, consecutive typed values,
 constructor arguments, result clearing, and the ordinary property boundary.
 Surrounding runtime-service and dictionary value-hook checks are included in

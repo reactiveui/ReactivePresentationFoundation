@@ -47,7 +47,7 @@ remain incomplete.
 Preserve-directive validation and compatibility attribute ordering are described
 in [the preserve compatibility note](xaml-preserve-directives-compatibility.md).
 
-The [local Linux test receipts](compatibility-receipts/xaml-processcontent28/tests.json)
+The local Linux test receipts
 record actual XML-to-object transforms, node-stream checks, invalid declarations,
 and surrounding reader/loader regressions. The strict build output is retained
 beside those receipts.

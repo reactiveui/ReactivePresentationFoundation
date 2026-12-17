@@ -14,10 +14,10 @@ validation/COHORTS.md (cohort InertiaBehaviorParityV398); license: third-party/d
 validation/COHORTS.md (cohort ManipulationPivotParityV413); license: third-party/dotnet-wpf/LICENSE.TXT
 
 Verified manipulation pivot source and behavior evidence:
-docs/validation/manipulation-pivot-2026-10-17/README.md
+validation/COHORTS.md (cohort ManipulationPivotActualV430)
 
 Verified inertia source and behavior evidence:
-docs/validation/inertia-behaviors-2026-10-17/README.md
+validation/COHORTS.md (cohort InertiaBehaviorActualV400)
 
 Upstream source location:
 https://github.com/dotnet/wpf/tree/v10.0.0/src/Microsoft.DotNet.Wpf/src/System.Windows.Input.Manipulations

@@ -24,7 +24,7 @@ does not copy command arrays; relative bounds are reevaluated from live resource
 
 This change inherits existing brush rasterization and conservative complex ink
 bounds limitations. It does not certify native Windows/macOS output or complete
-WPF parity. See the [local validation receipt](validation/drawing-opacity-masks-2026-10-22/README.md).
+WPF parity. See the local validation receipt.
 
 Pinned WPF v10.0.13 sources:
 

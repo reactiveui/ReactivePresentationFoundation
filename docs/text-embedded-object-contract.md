@@ -12,7 +12,7 @@ flags and nullable-oblivious declarations match the pinned
 [WPF v10.0.13 source](https://github.com/dotnet/wpf/blob/v10.0.13/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Media/textformatting/TextEmbeddedObject.cs).
 No analyzer suppression is required for this type.
 
-The [local validation](validation/text-embedded-object-2026-10-22/README.md)
+The local validation
 checks application override dispatch, retained drawing, declared signatures,
 and an unchanged library compiled against genuine WPF references. The formatter
 that automatically measures and places these objects in text lines remains

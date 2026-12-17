@@ -48,4 +48,4 @@ Both public types are physically owned by `PresentationCore, Version=10.0.0.0, C
 
 This slice supplies the passive carrier and typed managed callback only. It does not add `DocumentPaginator`, `GetPageAsync`, a `GetPageCompleted` event, request cancellation, page generation or caching, pagination invalidation, document layout, UI-thread dispatch, native printing, Windows runtime execution, or equivalent Linux/macOS document rendering behavior.
 
-The [dated validation dossier](validation/get-page-completed-event-args-2026-10-19/README.md) records the WPF 10.0.13 source/reference/runtime authority, exact owner and metadata checks, strict four-target builds, focused behavior, production-line coverage, caller and package delivery checks, mutation controls, and guarded exact-current composition.
+The dated validation dossier records the WPF 10.0.13 source/reference/runtime authority, exact owner and metadata checks, strict four-target builds, focused behavior, production-line coverage, caller and package delivery checks, mutation controls, and guarded exact-current composition.

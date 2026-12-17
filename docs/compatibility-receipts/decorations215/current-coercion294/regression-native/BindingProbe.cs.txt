@@ -1,7 +1,0 @@
-using System.Windows;
-using System.Windows.Data;
-using System.ComponentModel;
-class Program { [STAThread] static void Main(){ foreach(var distinct in new[]{false,true}) { var p=new Owner();var source=new Source();var expression=BindingOperations.SetBinding(p,Owner.P,new Binding("Value"){Source=source});p.SetCurrentValue(Owner.P,7);p.Callback=v=>{p.Callback=null;p.SetValue(Owner.P,9);return distinct?10:v;};p.SetCurrentValue(Owner.P,8);Print("immediate",p,expression,distinct);source.Value=11;Print("source11",p,expression,distinct);p.CoerceValue(Owner.P);Print("identity-refresh",p,expression,distinct); } }
-static void Print(string phase,Owner p,BindingExpressionBase e,bool distinct){var s=DependencyPropertyHelper.GetValueSource(p,Owner.P);Console.WriteLine($"phase={phase};distinct={distinct};effective={p.GetValue(Owner.P)};local={p.ReadLocalValue(Owner.P)};bindingSame={ReferenceEquals(BindingOperations.GetBindingExpression(p,Owner.P),e)};oldStatus={e.Status};current={s.IsCurrent};coerced={s.IsCoerced}");}}
-class Owner:DependencyObject{public Func<object,object>? Callback;public static readonly DependencyProperty P=DependencyProperty.Register("Value",typeof(int),typeof(Owner),new PropertyMetadata(0,null,(d,v)=>((Owner)d).Callback?.Invoke(v)??v));}
-class Source:INotifyPropertyChanged {int value=3;public int Value{get=>value;set{this.value=value;PropertyChanged?.Invoke(this,new PropertyChangedEventArgs(nameof(Value)));}}public event PropertyChangedEventHandler? PropertyChanged;}

@@ -21,4 +21,4 @@ Validated locally on Linux with the net10.0 target: 13 curve-presence cases and
 two path-conversion metadata cases passed. The presentation projects compiled
 without warnings or errors; the final test-only build also passed with zero
 warnings and errors. Receipts are in
-`validation/path-curve-presence-2026-10-23`. No Windows runtime oracle was run.
+a dated validation record, since removed from the tree and kept in Git history. No Windows runtime oracle was run.

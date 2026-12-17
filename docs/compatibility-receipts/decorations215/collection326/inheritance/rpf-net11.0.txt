@@ -1,9 +1,0 @@
-tree;leaf=False;custom=False;throw=False;trace=left>null,added:;right=1;logical=True;visual=True;value=null;original=False
-tree;leaf=False;custom=False;throw=True;trace=left>null,added:;right=1;logical=True;visual=True;value=null;original=True
-tree;leaf=False;custom=True;throw=False;trace=left>default,added:default;right=1;logical=True;visual=True;value=default;original=False
-tree;leaf=False;custom=True;throw=True;trace=left>default,added:default;right=1;logical=True;visual=True;value=default;original=True
-tree;leaf=True;custom=False;throw=False;trace=left>null,null>right,added:right;right=1;logical=True;visual=True;value=right;original=False
-tree;leaf=True;custom=False;throw=True;trace=left>null,null>right;right=0;logical=True;visual=False;value=right;original=True
-tree;leaf=True;custom=True;throw=False;trace=left>default,default>right,added:right;right=1;logical=True;visual=True;value=right;original=False
-tree;leaf=True;custom=True;throw=True;trace=left>default,default>right;right=0;logical=True;visual=False;value=right;original=True
-local;null>outer,outer>nested;nested

@@ -1,9 +1,0 @@
-TYPE System.Windows.Data.DataChangedEventManager: Public, BeforeFieldInit; base=System.Windows.WeakEventManager
-  INTERFACES
-  METHOD Public, Static, HideBySig System.Void AddHandler(System.Windows.Data.DataSourceProvider source [None], System.EventHandler`1[System.EventArgs] handler [None])
-  METHOD Public, Static, HideBySig System.Void AddListener(System.Windows.Data.DataSourceProvider source [None], System.Windows.IWeakEventListener listener [None])
-  METHOD Family, Virtual, HideBySig System.Windows.WeakEventManager+ListenerList NewListenerList()
-  METHOD Public, Static, HideBySig System.Void RemoveHandler(System.Windows.Data.DataSourceProvider source [None], System.EventHandler`1[System.EventArgs] handler [None])
-  METHOD Public, Static, HideBySig System.Void RemoveListener(System.Windows.Data.DataSourceProvider source [None], System.Windows.IWeakEventListener listener [None])
-  METHOD Family, Virtual, HideBySig System.Void StartListening(System.Object source [None])
-  METHOD Family, Virtual, HideBySig System.Void StopListening(System.Object source [None])

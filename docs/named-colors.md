@@ -19,6 +19,6 @@ color.A = 128;
 brush.Color = color;
 ```
 
-The [Color value guide](color-value-core.md) explains channel synchronization, equality and formatting. [ColorConverter](color-converter.md) describes case-insensitive named-text conversion and culture-aware numeric forms; named properties themselves do not parse text. The [named-colors dossier](validation/named-colors-2026-10-18/README.md) records this cohort's validation status. Earlier Color and converter dossiers retain their historical scope, including their then-current Colors declaration gap.
+The [Color value guide](color-value-core.md) explains channel synchronization, equality and formatting. [ColorConverter](color-converter.md) describes case-insensitive named-text conversion and culture-aware numeric forms; named properties themselves do not parse text. The named-colors dossier records this cohort's validation status. Earlier Color and converter dossiers retain their historical scope, including their then-current Colors declaration gap.
 
 This contract concerns the named-color class and its values. It establishes no new brush, rendering, ICC, complete Color or whole-WPF parity.

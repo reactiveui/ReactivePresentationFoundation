@@ -29,4 +29,4 @@ The retained RPF `Color.Parse` extension still accepts generated names, `#RRGGBB
 
 Trimmed text beginning with `ContextColor` followed by a literal space, ignoring case, explicitly throws `NotSupportedException` for unsupported ICC profile colors. No profile/context/native state or ICC APIs are added. Diagnostics use retained English resources; localized UI-culture diagnostics, genuine Windows WPF runtime behavior and native layout are outside the evidence scope.
 
-The [converter dossier](validation/color-converter-2026-10-18/README.md) records the executed product, oracle, metadata, genuine-reference caller and whole-file coverage gates. Earlier [value-core](validation/color-value-core-2026-10-18/README.md) and [numeric](validation/color-numeric-api-2026-10-18/README.md) dossiers retain their historical cohort statements unchanged.
+The converter dossier records the executed product, oracle, metadata, genuine-reference caller and whole-file coverage gates. Earlier value-core and numeric dossiers retain their historical cohort statements unchanged.

@@ -16,4 +16,4 @@ Set `RPF_TRIGGER_PARITY_SCENARIO=full` before launch, or pass `--full`, to execu
 
 The scenario is platform-neutral. Event-triggered Storyboards, key-frame animation markup, COM/OLE, HWND hosting, registry access, and Windows shell integration are outside this sample. EventTrigger/Storyboard markup is not presented as portable parity until the corresponding RPF compiler/runtime surface exists; the operating-system integrations remain Windows-only.
 
-The historical four-host validation matrix, analyzer receipts, and initial/final screenshots are recorded in [`docs/validation/trigger-state-parity-2026-10-18`](../../../docs/validation/trigger-state-parity-2026-10-18/README.md).
+The historical four-host validation matrix, analyzer receipts, and initial/final screenshots were recorded in a dated validation record that has been removed from the tree; it remains in Git history.

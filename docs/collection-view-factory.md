@@ -35,7 +35,7 @@ definition remains in `RPF.WindowsBase` behind an existing WindowsBase forwarder
 Defining the new factory directly in canonical WindowsBase does not resolve
 that pre-existing return-type ownership difference.
 
-The [joint validation record](validation/collection-view-contracts-2026-10-18/README.md)
+The joint validation record
 documents the strict build with zero warnings or errors, full raw metadata
 comparison with 22 leaf and 17 cardinality controls, and exact factory metadata
 and PE checks. The factory has one abstract method with RVA zero.

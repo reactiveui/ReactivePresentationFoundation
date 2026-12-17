@@ -28,8 +28,6 @@ base URI. The resolved URI is applied to dependency-object roots.
 The bool/restrictive reader overloads, asynchronous loading, and BAML loading
 remain pending, so this section does not establish full WPF compatibility.
 
-Linux build and focused reader, loader and schema regression receipts for the
-node-reader surface are under
-`docs/compatibility-receipts/wpf-public-reader34/`. Receipts for synchronous
-XML-backed overloads are under
-`docs/compatibility-receipts/wpf-sync-reader36/`.
+The Linux build and focused reader, loader and schema regression receipts for the
+node-reader surface and the synchronous XML-backed overloads were removed from the
+tree and remain in Git history.

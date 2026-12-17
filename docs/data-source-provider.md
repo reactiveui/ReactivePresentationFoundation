@@ -12,6 +12,6 @@ The complete declared public/protected metadata matches Microsoft.WindowsDesktop
 
 Seven focused TUnit tests passed in an actual .NET 10.0.13 child, exit 0 without timeout. Changed-file coverage reached 64/64 executable lines and 26/26 branches (100% each), passing both 98% gates. A genuine-reference-compiled caller also ran successfully against the frozen product actor; this is product execution, not acceptance by a genuine Windows WPF runtime.
 
-The [evidence dossier](validation/data-source-provider-2026-10-17/README.md) retains metadata, sources, raw process and coverage receipts, build history and the six-module/1,036-document frozen actor identity proof. The proof identifies that actor, not later repository changes.
+The evidence dossier retains metadata, sources, raw process and coverage receipts, build history and the six-module/1,036-document frozen actor identity proof. The proof identifies that actor, not later repository changes.
 
 Strict product builds passed for net8.0, net9.0, net10.0 and net11.0 with zero warnings/errors. PresentationFramework logs cover the product dependency closure, with separate WindowsBase facade logs. These later checks do not change the frozen actor identity.

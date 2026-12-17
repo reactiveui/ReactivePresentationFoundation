@@ -45,4 +45,4 @@ Both types are owned by strong-named `PresentationCore, Version=10.0.0.0, Public
 
 The accepted slice contains managed storage and delegate dispatch only. It does not add an input-provider implementation, focus negotiation or transfer, a public focus-acquisition event, a routed-event registration, keyboard polling, window activation, dispatcher integration, native calls, or a Windows/Linux/macOS backend. The retained validation executes the carrier against RPF and uses official WPF binaries as metadata and caller authorities; it does not execute genuine WPF focus behavior on Windows.
 
-The [dated validation dossier](validation/keyboard-input-provider-acquire-focus-event-2026-10-19/README.md) records the exact technical commit, admitted source set, WPF 10.0.13 metadata and IL evidence, builds, focused behavior, coverage, mutations, callers, package assets, archive review, and documentation guard.
+The dated validation dossier records the exact technical commit, admitted source set, WPF 10.0.13 metadata and IL evidence, builds, focused behavior, coverage, mutations, callers, package assets, archive review, and documentation guard.

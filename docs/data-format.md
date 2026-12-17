@@ -36,4 +36,4 @@ The WPF source declares the inaccessible cross-assembly interface `System.Privat
 
 Construction does not register a clipboard format, allocate a Windows clipboard identifier, consult the plural `DataFormats` catalog, cache or normalize a name, or call OLE or native code. The type adds no value equality or custom `ToString()` behavior. Two instances with equal values remain separate objects.
 
-The [validation dossier](validation/data-format-2026-10-19/README.md#root-evidence) records the accepted root execution. Exact authority and state pins identify the source, reference/runtime assets, reviewed predecessors, and successor-validation base. The stable-path root result ledger and exact-421 successor record contain the receipt-backed results.
+The validation dossier records the accepted root execution. Exact authority and state pins identify the source, reference/runtime assets, reviewed predecessors, and successor-validation base. The stable-path root result ledger and exact-421 successor record contain the receipt-backed results.

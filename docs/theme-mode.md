@@ -18,7 +18,7 @@ The converter advertises string input and string or `InstanceDescriptor` output.
 
 String output returns `Value`. A null destination type throws `ArgumentNullException` with parameter `destinationType`; unsupported values or destinations throw `NotSupportedException`. Descriptor output preserves the upstream quirk: it names the string constructor but supplies a boxed `ThemeMode` argument. Creating the descriptor succeeds; invoking it throws `ArgumentException` rather than reconstructing the value.
 
-The [validation record](validation/theme-mode-2026-10-17/README.md) retains raw exact metadata agreement with genuine WindowsDesktop 10.0.13 reference metadata, three focused runtime tests and selected whole-file coverage. Licensed WPF v10.0.0 source is guidance. Reference assemblies were used for compilation and metadata inspection, not executed as Windows WPF.
+The validation record retains raw exact metadata agreement with genuine WindowsDesktop 10.0.13 reference metadata, three focused runtime tests and selected whole-file coverage. Licensed WPF v10.0.0 source is guidance. Reference assemblies were used for compilation and metadata inspection, not executed as Windows WPF.
 
 ## Application.ThemeMode and Window.ThemeMode
 

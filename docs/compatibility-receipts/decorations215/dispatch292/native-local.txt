@@ -1,5 +1,0 @@
-actual-public=False/copy=True
-actual-repeat=True
-actual-current=False
-actual-derived=False
-public-public=True

@@ -1,3 +1,0 @@
-initial System.Windows.Data.ListCollectionView True/False True/False True/False
-requested True/True True/True True/True
-replacement True/True True/True True/True

@@ -15,6 +15,6 @@ public delegate IRawElementProviderSimple ClientSideProviderFactoryCallback(
     IntPtr hwnd, int idChild, int idObject);
 ```
 
-`IRawElementProviderSimple` is in namespace `System.Windows.Automation.Provider` but physically belongs to `UIAutomationTypes`. The accepted [provider interface foundation](validation/uiautomation-provider-contracts-2026-10-18/README.md) supplies the complete genuine interface and its real `ProviderOptions` dependency. The Client project references Types directly. Namespace membership does not move this interface into `UIAutomationProvider`.
+`IRawElementProviderSimple` is in namespace `System.Windows.Automation.Provider` but physically belongs to `UIAutomationTypes`. The accepted provider interface foundation supplies the complete genuine interface and its real `ProviderOptions` dependency. The Client project references Types directly. Namespace membership does not move this interface into `UIAutomationProvider`.
 
-This contract stores description data and a callback. It establishes no provider discovery, registration, native/COM backend, or event loop. The [validation record](validation/client-side-provider-description-2026-10-18/README.md) retains actual root measurements and their platform and release boundaries.
+This contract stores description data and a callback. It establishes no provider discovery, registration, native/COM backend, or event loop. The validation record retains actual root measurements and their platform and release boundaries.

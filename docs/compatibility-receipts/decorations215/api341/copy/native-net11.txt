@@ -1,9 +1,0 @@
-cold-large:ok
-cold-null:ArgumentNullException:Value cannot be null. (Parameter 'array')
-cold-rank:ArgumentException:CopyTo target is not a one-dimensional array. (Parameter 'array')
-cold-negative:ArgumentOutOfRangeException:index ('-1') must be a non-negative value. (Parameter 'index')\r\nActual value was -1.
-warm-large:ArgumentException:Destination array was not long enough. Check the destination index, length, and the array's lower bounds. (Parameter 'destinationArray')
-typed-incompatible:InvalidCastException:At least one element in the source array could not be cast down to the destination array type.
-short:ArgumentException:Destination array was not long enough. Check the destination index, length, and the array's lower bounds. (Parameter 'destinationArray')
-copied:null/a
-projection:ok

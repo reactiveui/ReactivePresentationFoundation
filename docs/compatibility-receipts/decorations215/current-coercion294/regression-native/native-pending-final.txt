@@ -1,6 +1,0 @@
-priorCurrent=False/invalidate=False/before=6/sourceReading=value=0;local=expression/pending=1/attachCalls=1/attachEvents=6->1/input=0/effective=1/calls=1/localSame=True/current=False/coerced=True
-priorCurrent=False/invalidate=True/before=6/sourceReading=value=0;local=expression/pending=1/attachCalls=1/attachEvents=6->1/input=0/effective=1/calls=1/localSame=True/current=False/coerced=True
-priorCurrent=True/invalidate=False/before=4/sourceReading=value=0;local=expression/pending=1/attachCalls=1/attachEvents=4->1/input=0/effective=1/calls=1/localSame=True/current=False/coerced=True
-priorCurrent=True/invalidate=True/before=4/sourceReading=value=0;local=expression/pending=1/attachCalls=1/attachEvents=4->1/input=0/effective=1/calls=1/localSame=True/current=False/coerced=True
-style/priorCurrent=False/before=6/reading=0/pending=1/input=0/effective=1/base=Local/localSame=True
-style/priorCurrent=True/before=4/reading=0/pending=1/input=0/effective=1/base=Local/localSame=True

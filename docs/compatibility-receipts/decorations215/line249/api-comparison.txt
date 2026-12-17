@@ -1,3 +1,0 @@
-System.Windows.Documents.Block: 12 reference rows, 12 candidate rows, exact=True
-System.Windows.Controls.TextBlock: 12 reference rows, 12 candidate rows, exact=True
-System.Windows.Documents.FlowDocument: 8 reference rows, 8 candidate rows, exact=True

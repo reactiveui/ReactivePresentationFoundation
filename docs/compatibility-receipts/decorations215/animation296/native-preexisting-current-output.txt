@@ -1,7 +1,0 @@
-runtime=.NET 10.0.13;wpf=C:\Users\chris\AppData\Local\dotnetup\dotnet\shared\Microsoft.WindowsDesktop.App\10.0.13\WindowsBase.dll
-removal=ApplyAnimationClock;stage=before;value=0.59999999999999998;base=0.59999999999999998;local=0.59999999999999998;source=Default;expression=False;animated=False;coerced=True;current=True;count=1;inputs=0.59999999999999998
-removal=ApplyAnimationClock;stage=active;value=0.40000000000000002;base=0;local=UnsetValue;source=Default;expression=False;animated=True;coerced=False;current=False;count=3;inputs=0.59999999999999998,0,0.40000000000000002
-removal=ApplyAnimationClock;stage=removed;value=0;base=0;local=UnsetValue;source=Default;expression=False;animated=False;coerced=False;current=False;count=4;inputs=0.59999999999999998,0,0.40000000000000002,0
-removal=BeginAnimation;stage=before;value=0.59999999999999998;base=0.59999999999999998;local=0.59999999999999998;source=Default;expression=False;animated=False;coerced=True;current=True;count=1;inputs=0.59999999999999998
-removal=BeginAnimation;stage=active;value=0.40000000000000002;base=0;local=UnsetValue;source=Default;expression=False;animated=True;coerced=False;current=False;count=3;inputs=0.59999999999999998,0,0.40000000000000002
-removal=BeginAnimation;stage=removed;value=0;base=0;local=UnsetValue;source=Default;expression=False;animated=False;coerced=False;current=False;count=4;inputs=0.59999999999999998,0,0.40000000000000002,0

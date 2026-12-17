@@ -8,6 +8,6 @@ Changing Name does not rewrite an explicitly registered alias. The [generated-pa
 
 Name metadata sets `UIPropertyMetadata.IsAnimationProhibited` and no layout or inheritance flags. The metadata/animation prerequisite enforces that flag in the real Animatable application path, before clocks or held snapshots can mutate the target. A matching string animation applied to an added owner of the actual Name property must fail.
 
-The [scoped validation](validation/framework-element-name/README.md) keeps the prerequisite separate, records genuine Microsoft-reference-compiled baseline and candidate probes, and checks supported source styles, binding, aliases, thread access, animation rejection and generated fields.
+The scoped validation keeps the prerequisite separate, records genuine Microsoft-reference-compiled baseline and candidate probes, and checks supported source styles, binding, aliases, thread access, animation rejection and generated fields.
 
-The original isolated failure probes recorded three signature gaps. Subsequent [Style setters](style-setters.md), [SetBinding validation](validation/setbinding-current/README.md) and [UIElementCollection.Add](uielementcollection-add.md) address those selected contracts. Their scoped evidence does not establish full SDK migration parity.
+The original isolated failure probes recorded three signature gaps. Subsequent [Style setters](style-setters.md), SetBinding validation and [UIElementCollection.Add](uielementcollection-add.md) address those selected contracts. Their scoped evidence does not establish full SDK migration parity.

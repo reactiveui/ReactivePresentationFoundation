@@ -1,9 +1,0 @@
-pointer/cache=!bcd/physical=!bcd/host=a!bcdRN/source=a!bcd
-setter/cache=XYZ/physical=XYZ/host=aXYZRN/source=aXYZ
-setvalue/cache=XYZ/physical=XYZ/host=aXYZRN/source=aXYZ
-current/cache=XYZ/physical=XYZ/host=aXYZRN/source=aXYZ
-empty/cache=/physical=bcd/host=abcdRN/source=abcd
-setter-empty/cache=/physical=/host=aRN/source=a
-current-empty/cache=/physical=/host=aRN/source=a
-clear/cache=/physical=/host=aRN/source=a
-delete/cache=/physical=/host=aRN/source=a

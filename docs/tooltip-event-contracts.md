@@ -27,4 +27,4 @@ The [fixture README](../validation/COHORTS.md) records the source pins and verif
 
 The acceptance boundary is the argument class, delegate, and six event members above. Existing ToolTipService dependency properties (13), hover behavior, popup lifecycle, automatic opening/closing integration, and the full service raw metadata are outside this boundary. They are outside acceptance; the parent partial received only the nullable-annotation alignment described above. No broader WPF parity or Windows-runtime replay is established.
 
-See the [retained evidence dossier](validation/size-tooltip-contracts-2026-10-17/README.md) for receipts, raw observations, comparisons, coverage, and retained failures. Across the size and tooltip selected files, coverage totals 60/60 executable lines and 14/14 branches (100%); this is not repository-wide coverage.
+See the retained evidence dossier for receipts, raw observations, comparisons, coverage, and retained failures. Across the size and tooltip selected files, coverage totals 60/60 executable lines and 14/14 branches (100%); this is not repository-wide coverage.

@@ -71,7 +71,7 @@ They add no type forwarders and do not change the existing `ICollectionView`
 forwarder. They do not follow the physical-owner arrangement described for the
 older [collection-view capability interfaces](collection-view-interfaces.md).
 
-The [collection-view contract validation record](validation/collection-view-contracts-2026-10-18/README.md)
+The collection-view contract validation record
 records checks against the captured v1817 candidate snapshot. Root validation
 reported a strict build with zero warnings and errors, full canonical metadata
 comparisons for both types, direct-owner PE checks, and successful genuine-reference

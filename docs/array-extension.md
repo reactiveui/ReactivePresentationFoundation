@@ -22,6 +22,6 @@ The checked preexisting System.Xaml type/member metadata, fields, properties, ev
 
 Local allocation observations on Linux .NET 10.0.12 use 128 warmups and 512 samples per mode: default/type construction 32 bytes; copying the tested one-element reference array 128 bytes; first Items 32 bytes; warm Items zero bytes; first AddChild 88 bytes; empty typed result 24 bytes; one reference/value result 32 bytes; two independently fresh results 64 bytes; positive 4,096-byte array 4,120 bytes. Setup is excluded and measured results escape; provider/callback semantics have separate controls. The fixed genuine cost actor was frozen before the candidate build. These measurements do not establish a speedup, cold-process, cross-runtime or native WPF result. Timings are diagnostic only.
 
-See [validation records](validation/array-extension/README.md) and [portable caller/probe sources](../validation/COHORTS.md). Existing compiler built-ins and Browser/native code are outside this change.
+See validation records and [portable caller/probe sources](../validation/COHORTS.md). Existing compiler built-ins and Browser/native code are outside this change.
 
-The published-header source binding and [independent combined validation](validation/combined-header-array/README.md) retain the final source continuity, original callers and complete XML checks.
+The published-header source binding and independent combined validation retain the final source continuity, original callers and complete XML checks.

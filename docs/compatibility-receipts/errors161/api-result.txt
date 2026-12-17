@@ -1,1 +1,0 @@
-7 selected metadata lines match, ignoring declaration order, CompilerGeneratedAttribute and private CurrentManager implementation properties.

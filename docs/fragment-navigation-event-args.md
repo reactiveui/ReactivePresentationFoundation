@@ -21,5 +21,3 @@ This scope covers the event-data primitive and typed delegate. It does not estab
 
 
 Accepted bounded validation: the official-reference-compiled caller passed against the six physical candidate assemblies; 6/6 focused tests passed with zero failures and zero skips. Raw and semantic declared public/protected metadata equality passed against Microsoft.WindowsDesktop.App.Ref 10.0.13, including nullable encodings. Rejected leaf mutations: `FragmentNavigationEventArgs`: 186; `FragmentNavigationEventHandler`: 159. Selected whole-source executable coverage passed at 8/8 lines (100%); branches 0/0 (N/A). Declaration-only delegates have no executable denominator. These are reference-assembly comparisons and candidate executions, not a Windows WPF runtime oracle or acceptance across all target frameworks.
-
-See the [sealed validation dossier](validation/navigation-dpi-contracts-2026-10-17/README.md).

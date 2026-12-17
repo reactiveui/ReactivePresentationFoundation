@@ -1,2 +1,0 @@
-local=False: span:first>next,span:next>winner,run:next>winner,run:first>next;values=winner/winner/winner
-local=True: span:first>next,span:next>winner,run:next>winner,run:first>next;values=next/winner/winner

@@ -1,6 +1,6 @@
 # Text collapsed range
 
-`System.Windows.Media.TextFormatting.TextCollapsedRange` describes the first source character, character count and original total width of a collapsed text range. The PresentationCore contract is a public sealed class with three getter-only properties. The [dated validation record](validation/text-collapsed-range-2026-10-18/README.md) records actual-product tests, complete public/protected metadata comparison, a bounded genuine-reference consumer and whole new-file coverage.
+`System.Windows.Media.TextFormatting.TextCollapsedRange` describes the first source character, character count and original total width of a collapsed text range. The PresentationCore contract is a public sealed class with three getter-only properties. The dated validation record records actual-product tests, complete public/protected metadata comparison, a bounded genuine-reference consumer and whole new-file coverage.
 
 | Property | Type | Meaning |
 | --- | --- | --- |

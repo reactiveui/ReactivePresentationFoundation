@@ -25,4 +25,4 @@ The public reference class attributes are augmented by two independently observe
 
 Validation reuses69 unchanged public-reference observation actors, an unchanged genuine caller and an actual repository-SDK caller. Their public results, extension state, callback traces/order, exception types/parameters/HResults/original causes and descriptor identities match the bounded official-managed observations. The official asset was exercised only through reviewed public APIs on Linux; this is not a native Windows/macOS WPF claim. The retained initializer case was not executed, and loader/native/initializer blockers remained blockers.
 
-See [validation](validation/static-extension/README.md) for current counters, provenance, setup failures and the corrected fixture-staging incident.
+See validation for current counters, provenance, setup failures and the corrected fixture-staging incident.

@@ -1,9 +1,0 @@
-prior=False/current=False/events=0->2;0->1/effective=1/local=1
-prior=False/current=True/events=0->2;0->1/effective=1/local=1
-prior=True/current=False/events=3->2;3->1/effective=1/local=1
-prior=True/current=True/events=3->2;3->1/effective=1/local=1
-failedNestedCurrent=False/events=2->99/effective=99/local=1/sameError=True
-refresh=1/local=1
-failedNestedCurrent=True/events=2->99/effective=99/local=1/sameError=True
-refresh=1/local=1
-notificationFailure/nestedSame=True/outerSame=True/events=1->2;1->99/effective=99/local=1

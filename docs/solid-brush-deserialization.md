@@ -10,4 +10,4 @@ The implementation follows WPF v10.0.13 [SolidColorBrush.cs](https://github.com/
 
 Profile-backed `ContextColor` still requires the missing ICC color-context backend and explicitly remains unsupported. This is not a complete BAML loader, serializer, localization implementation or brush-rendering certification. SDK/settings-only migration is unchanged.
 
-The integrated net10.0 build passed with zero warnings/errors and all 84 selected deserialization, brush, XAML and marker cases passed. An unchanged caller compiled against genuine WPF 10.0.13 references passed against RPF with matching PresentationCore identity. [Validation evidence](validation/solid-brush-deserialization-2026-10-23/README.md) records the scoped declaration match and remaining annotation gaps.
+The integrated net10.0 build passed with zero warnings/errors and all 84 selected deserialization, brush, XAML and marker cases passed. An unchanged caller compiled against genuine WPF 10.0.13 references passed against RPF with matching PresentationCore identity. Validation evidence records the scoped declaration match and remaining annotation gaps.

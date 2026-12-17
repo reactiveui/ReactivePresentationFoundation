@@ -10,4 +10,4 @@ The frozen original caller and host passed their strict V709 build. Replaying th
 
 The existing collection split grammar is unchanged and is not certified: repeated, leading and trailing delimiters may differ from WPF's tokenizer. Overflow-to-infinity behavior depends on the existing parser/runtime. V714's focused source-harness build failed NU1008; removing explicit package versions yielded the successful V715 build. This history is retained and does not waive acceptance requirements.
 
-The [evidence bundle](validation/point3d-collection-conversion-2026-10-17/README.md) contains raw logs, metadata, controls, coverage, envelopes, scoped sources, frozen caller/host DLLs and PDBs, product PresentationCore DLL/PDB and SHA256 inventory. It is a scoped audit artifact, not a standalone runtime distribution.
+The evidence bundle contains raw logs, metadata, controls, coverage, envelopes, scoped sources, frozen caller/host DLLs and PDBs, product PresentationCore DLL/PDB and SHA256 inventory. It is a scoped audit artifact, not a standalone runtime distribution.

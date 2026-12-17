@@ -30,6 +30,6 @@ The complete WPF XamlReader, restrictive reader and asynchronous dispatcher load
 remain separate work. SDK/settings-only migration and prebuilt-library compatibility
 are not established by these scoped checks.
 
-Validation receipts are in `validation/xaml-markup-2026-10-23/`. Strict net10.0
+Validation receipts are in a dated validation record, since removed from the tree and kept in Git history. Strict net10.0
 builds and focused Linux tests cover explicit mappings, stale misses, known-type
 precedence, visibility, lazy paths and schema resolution.

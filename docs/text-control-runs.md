@@ -22,5 +22,5 @@ The API declarations and constructor behavior were checked against the
 [`TextEndOfSegment`](https://github.com/dotnet/wpf/blob/v10.0.13/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Media/textformatting/TextEndOfSegment.cs),
 and [`TextHidden`](https://github.com/dotnet/wpf/blob/v10.0.13/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Media/textformatting/TextHidden.cs).
 
-The [Linux validation receipt](validation/text-control-runs-2026-10-22/README.md)
+The Linux validation receipt
 records declaration, runtime and unchanged WPF-library checks.

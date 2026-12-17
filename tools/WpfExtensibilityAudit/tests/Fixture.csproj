@@ -1,4 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><TargetFramework>net11.0</TargetFramework><Nullable>enable</Nullable><TreatWarningsAsErrors>true</TreatWarningsAsErrors><EnableDefaultCompileItems>false</EnableDefaultCompileItems><AssemblyName>AuditFixture</AssemblyName></PropertyGroup>
-  <ItemGroup><Compile Include="$(FixtureSource)" /></ItemGroup>
-</Project>

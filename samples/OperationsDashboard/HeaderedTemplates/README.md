@@ -22,7 +22,7 @@ env -u DISPLAY WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir \
   dotnet validation/COHORTS.md (cohort HeaderedTemplateVisualSample); license: third-party/dotnet-wpf/LICENSE.TXT --full
 ```
 
-The dated [compatibility receipt](../../../docs/validation/data-template-selector-parity-2026-10-18/README.md) records the historical four-host validation matrix, exact commands, and screenshots.
+The dated compatibility receipt records the historical four-host validation matrix, exact commands, and screenshots.
 
 On 18 November 2026, the relocated workspace's source harness built on Fedora 45 against RPF and cross-built against WPF with zero warnings and errors. On source base `590f707f`, the portable dashboard probe passed ownership, contrast, the full scenario and closure under headless Weston 15 with a synthetic seat. The dashboard used freshly built .NET 10 presentation packages alongside unchanged packages from the earlier full feed. Windows runtime, physical input and visual comparison remain unverified for the relocation.
 

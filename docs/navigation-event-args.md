@@ -36,6 +36,4 @@ This scope covers the event-data primitive and three delegate contracts. It does
 
 Accepted bounded validation: the official-reference-compiled caller passed against the six physical candidate assemblies; 6/6 focused tests passed with zero failures and zero skips. Raw and semantic declared public/protected metadata equality passed against Microsoft.WindowsDesktop.App.Ref 10.0.13, including nullable encodings. Rejected leaf mutations: `NavigationEventArgs`: 256; `NavigatedEventHandler`: 159; `LoadCompletedEventHandler`: 159; `NavigationStoppedEventHandler`: 159. Selected whole-source executable coverage passed at 16/16 lines (100%); branches 4/4 (100%). Declaration-only delegates have no executable denominator. These are reference-assembly comparisons and candidate executions, not a Windows WPF runtime oracle or acceptance across all target frameworks.
 
-See the [sealed validation dossier](validation/navigation-dpi-contracts-2026-10-17/README.md).
-
 The sixth focused test verifies the existing WebBrowser RaiseNavigated and RaiseLoadCompleted producer helpers, including payloads and absent subscribers. Their accepted helper behavior does not establish acceptance of the existing navigation engine or a complete navigation pipeline.

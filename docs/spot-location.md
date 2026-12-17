@@ -1,6 +1,6 @@
 # Spot location data
 
-> **Accepted bounded contract:** `System.Windows.Xps.Packaging.SpotLocation` is admitted in `RPF.ReachFramework`. The [dated validation dossier](validation/spot-location-2026-10-18/README.md) and root result ledger record the sealed v3928 technical closure, the v3938 exact-base replay, the root clean overlay replay, and the focused integration rerun. Acceptance is limited to the passive managed carrier described below.
+> **Accepted bounded contract:** `System.Windows.Xps.Packaging.SpotLocation` is admitted in `RPF.ReachFramework`. The dated validation dossier and root result ledger record the sealed v3928 technical closure, the v3938 exact-base replay, the root clean overlay replay, and the focused integration rerun. Acceptance is limited to the passive managed carrier described below.
 
 `System.Windows.Xps.Packaging.SpotLocation` is a public, unsealed mutable class in physical assembly `ReachFramework`. It groups a page URI with two coordinates:
 

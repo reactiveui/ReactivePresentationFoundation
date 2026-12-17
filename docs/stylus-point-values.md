@@ -79,4 +79,4 @@ The current RPF implementation embeds the pinned English neutral WPF messages. L
 
 These two types are passive managed values in `PresentationCore.dll` for `net8.0`, `net9.0`, `net10.0`, and `net11.0`. The implementation includes canonical internal description and packet-layout helpers so later managed stylus components can consume the same representation. It does not supply `StylusPointCollection`, a `StylusDevice`, device discovery, HID or tablet packet translation, event registration or routing, capture, promotion to mouse input, operating-system services, or a native input backend.
 
-The [dated validation dossier](validation/stylus-point-values-2026-10-19/README.md) records the WPF 10.0.13 authorities, exact-base technical seal, builds, tests, coverage, callers, metadata, mutations, package delivery, composition replay, and the remaining Windows-runtime and localization hold.
+The dated validation dossier records the WPF 10.0.13 authorities, exact-base technical seal, builds, tests, coverage, callers, metadata, mutations, package delivery, composition replay, and the remaining Windows-runtime and localization hold.

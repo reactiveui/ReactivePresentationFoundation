@@ -1,8 +1,0 @@
-Process terminated.
-Assertion failed.
-Invariant failure: Cannot modify a ListenerList that is in use
-   at System.Windows.WeakEventManager.ListenerList.FailInvariant(String message, String detail) in /home/engineer/.copilot/repos/ReactivePresentationFoundation/src/RPF.WindowsBase/WeakEventManager.ListenerList.cs:line 273
-   at System.Windows.WeakEventManager.ListenerList.VerifyWritable() in /home/engineer/.copilot/repos/ReactivePresentationFoundation/src/RPF.WindowsBase/WeakEventManager.ListenerList.cs:line 319
-   at System.Windows.WeakEventManager.ListenerList.Add(IWeakEventListener listener) in /home/engineer/.copilot/repos/ReactivePresentationFoundation/src/RPF.WindowsBase/WeakEventManager.ListenerList.cs:line 74
-   at Program.Probe.Run(String mode) in /home/engineer/.copilot/repos/ReactivePresentationFoundation/docs/compatibility-receipts/weakswitch/invariant/ProcessProbe.cs:line 27
-   at Program.Main(String[] args) in /home/engineer/.copilot/repos/ReactivePresentationFoundation/docs/compatibility-receipts/weakswitch/invariant/ProcessProbe.cs:line 9

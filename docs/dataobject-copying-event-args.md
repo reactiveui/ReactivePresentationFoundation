@@ -86,4 +86,4 @@ does not establish an automatic Clipboard pipeline, editor copy commands,
 Clipboard writes, drag initiation, or drag-and-drop integration. The
 `IsDragDrop` flag and cancellation state alone do not execute those operations.
 
-Durable accepted evidence: sealed archive, SHA-256 manifest, and [root dossier](validation/dataobject-events-2026-10-17/README.md). Receipts listed above are retained inside the archive under `results/initial/`; `/tmp` paths identify their original execution locations. The independent seal verified the outer archive checksum, every inner checksum, actor/runner/tool binary pins, and all nine selected production-source comparisons.
+Durable accepted evidence: sealed archive, SHA-256 manifest, and root dossier. Receipts listed above are retained inside the archive under `results/initial/`; `/tmp` paths identify their original execution locations. The independent seal verified the outer archive checksum, every inner checksum, actor/runner/tool binary pins, and all nine selected production-source comparisons.

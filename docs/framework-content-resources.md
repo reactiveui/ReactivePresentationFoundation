@@ -109,7 +109,7 @@ zero warnings/errors, the genuine official-reference caller, and the selected
 raw metadata comparison with 180 rejected negative mutations. The final focused
 run passed one comprehensive test; its exact five-file scope measured 74/74
 executable lines and 62/62 branches (100% each). These are scoped results, not a
-complete WPF parity claim. The [validation dossier](validation/framework-content-resources-2026-10-18/README.md)
+complete WPF parity claim. The validation dossier
 records bounded acceptance, retained failures and evidence limits. The sealed
 source-only archive was independently extracted and verified, including every
 inner hash, all 1119 source-document hashes, live executable-input hashes and

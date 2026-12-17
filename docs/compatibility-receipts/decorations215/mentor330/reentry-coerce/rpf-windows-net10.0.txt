@@ -1,2 +1,0 @@
-span:first>next,span:next>winner,coerce:winner,run:next>winner:getter=winner,coerce:next,run:first>next:getter=winner
-values=winner/winner/winner

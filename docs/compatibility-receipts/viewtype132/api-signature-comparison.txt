@@ -1,6 +1,0 @@
-Selected public/protected methods, fields, accessible properties and property attributes: reference=73, candidate=73.
-Missing=0; extra=0.
-Type flags (outside this member-signature comparison):
-Reference TYPE System.Windows.Data.CollectionViewSource: Public, BeforeFieldInit; base=System.Windows.DependencyObject
-Candidate TYPE System.Windows.Data.CollectionViewSource: Public; base=System.Windows.DependencyObject
-BeforeFieldInit differs because RPF retains an explicit static initializer. This comparison does not prove full metadata or behavioral parity.

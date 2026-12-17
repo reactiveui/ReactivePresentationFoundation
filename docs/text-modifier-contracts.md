@@ -10,4 +10,3 @@ Subclasses must implement `HasDirectionalEmbedding` and `FlowDirection`; those
 properties are abstract and supply no base defaults.
 
 The API follows the pinned [WPF v10.0.13 source](https://github.com/dotnet/wpf/blob/v10.0.13/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Media/textformatting/TextModifier.cs).
-See the [Linux validation receipt](validation/text-modifier-2026-10-22/README.md).

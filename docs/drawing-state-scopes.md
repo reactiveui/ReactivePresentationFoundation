@@ -38,4 +38,4 @@ The added tests exercise canonical abstract signatures, no-op scope pairing,
 underflow, automatic balancing, dispatcher access, coordinate order, clip order,
 retained resource identity, live updates, observer retirement, overlap composition,
 nested opacity, stopped opacity clocks and canvas restoration. Validation results
-are recorded in the [validation receipt](validation/drawing-state-scopes-2026-10-22/README.md).
+are recorded in the validation receipt.

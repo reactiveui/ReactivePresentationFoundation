@@ -1,5 +1,0 @@
-  Determining projects to restore...
-  Restored /tmp/rpf-standard157-probe/Probe.csproj (in 38 ms).
-  Generating native code
-/home/engineer/.copilot/repos/ReactivePresentationFoundation/src/RPF.PresentationFramework/bin/Debug/net10.0/PresentationFramework.dll : warning IL2104: Assembly 'PresentationFramework' produced trim warnings. For more information see https://aka.ms/il2104 [/tmp/rpf-standard157-probe/Probe.csproj]
-  Probe -> /tmp/rpf-standard157-probe/native/

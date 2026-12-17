@@ -8,4 +8,4 @@ The XAML and application logic are shared. Only the runtime API adapter is condi
 
 Linux validation covers both X11 (`WAYLAND_DISPLAY=`) and native Wayland (`DISPLAY=`). Windows-only interop is intentionally absent. Runtime resource references, templates, event attributes, deferred dictionaries and BAML loading are not claimed by this sample and remain portable compatibility work until separately demonstrated; they are not classified as Windows-only.
 
-The four-backend results are recorded in the [runtime XAML validation receipt](../../docs/validation/runtime-xaml-2026-10-18/README.md).
+The four-backend results are recorded in the runtime XAML validation receipt.

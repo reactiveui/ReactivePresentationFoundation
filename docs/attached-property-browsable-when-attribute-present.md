@@ -58,4 +58,4 @@ The type is owned by the strong-named `WindowsBase` assembly and ships in `RPF.W
 
 The accepted implementation provides the public attribute contract and its internal direct predicate. The current repository has no production call site that composes this predicate into `DependencyPropertyDescriptor`, an attached-property enumeration service, a designer, or an IDE property grid. The validation invokes the real internal predicate directly and through source/package consumers; it does not establish end-to-end property-browser discovery, editor UI behavior, Windows designer behavior, or whole-WPF parity.
 
-The [validation dossier](validation/attached-property-browsable-when-attribute-present-2026-10-19/README.md) records exact WPF 10.0.13 authority, technical bytes, builds, tests, coverage, metadata, callers, package assets, replay, and claim boundaries.
+The validation dossier records exact WPF 10.0.13 authority, technical bytes, builds, tests, coverage, metadata, callers, package assets, replay, and claim boundaries.

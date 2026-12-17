@@ -149,7 +149,7 @@ For a current-main defect, assign a fresh nonblocking repair agent while root co
 
 ## Windows capture evidence
 
-The reviewed Windows x64 .NET 10 bitmap capture is tracked under `docs/validation/bitmap-windows-capture-2026-10-17/`. Its original ZIP SHA-256 is `983b7a3d305d2692108949c9475ae53d6024a2ef2f59dada60d0b4559e8f2203`. The capture source was `31ebb9a38d2808ad6df18bcfe4df8b3fb2863765`; the host receipts identify Windows `10.0.26300`, X64, and genuine Windows Desktop runtime `10.0.13`. Preserve the capsule byte-for-byte and verify its `SHA256SUMS` after transfer. It is a native oracle corpus, not standalone RPF acceptance. GitHub Actions had no credit at the stopping point, so local Windows capture was used.
+The reviewed Windows x64 .NET 10 bitmap capture was tracked as a dated validation record, since removed from the tree and kept in Git history. Its original ZIP SHA-256 is `983b7a3d305d2692108949c9475ae53d6024a2ef2f59dada60d0b4559e8f2203`. The capture source was `31ebb9a38d2808ad6df18bcfe4df8b3fb2863765`; the host receipts identify Windows `10.0.26300`, X64, and genuine Windows Desktop runtime `10.0.13`. When restoring the capsule from history, verify its `SHA256SUMS`. It is a native oracle corpus, not standalone RPF acceptance. GitHub Actions had no credit at the stopping point, so local Windows capture was used.
 
 ## Rebuilt-environment bootstrap
 

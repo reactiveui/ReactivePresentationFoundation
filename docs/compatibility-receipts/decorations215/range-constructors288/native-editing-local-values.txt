@@ -1,6 +1,0 @@
-before/a/original=True/value=42/binding=True/local=BindingExpression/reference=True/brush=True/readonly=77
-before/bc/original=False/value=42/binding=False/local=Int32/reference=True/brush=True/readonly=71
-before/d/original=False/value=42/binding=False/local=Int32/reference=True/brush=True/readonly=71
-after/a/original=True/value=93/binding=True/local=BindingExpression/reference=True/brush=True/readonly=77
-after/bc/original=False/value=42/binding=False/local=Int32/reference=True/brush=True/readonly=71
-after/d/original=False/value=42/binding=False/local=Int32/reference=True/brush=True/readonly=71

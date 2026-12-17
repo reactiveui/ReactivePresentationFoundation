@@ -16,6 +16,5 @@ matches the factory pattern in the pinned WPF 10.0.13 registrations:
 No new public surface, analyzer suppression or SDK migration requirement is added.
 No performance ratio is claimed.
 
-See the [Linux validation receipt](validation/poly-segment-defaults-2026-10-22/README.md).
 Nullable annotations, arbitrary curve operations and full geometry/platform parity
 remain separate work; source/reference checks do not execute native Windows WPF.

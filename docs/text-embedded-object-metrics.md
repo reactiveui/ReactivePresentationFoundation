@@ -2,7 +2,7 @@
 
 `System.Windows.Media.TextFormatting.TextEmbeddedObjectMetrics` is a public, nonsealed class deriving directly from `System.Object`. The PresentationCore implementation supplies one public constructor, `TextEmbeddedObjectMetrics(double width, double height, double baseline)`, and three getter-only, nonvirtual `double` properties: `Width`, `Height` and `Baseline`.
 
-The bounded WPF 10.0.13 contract has actual-product tests, exact public metadata comparison, genuine-reference consumer replay and whole new-file coverage. The [dated validation record](validation/text-embedded-object-metrics-2026-10-18/README.md) records the executed gates and their limits.
+The bounded WPF 10.0.13 contract has actual-product tests, exact public metadata comparison, genuine-reference consumer replay and whole new-file coverage. The dated validation record records the executed gates and their limits.
 
 ## Construction and storage
 

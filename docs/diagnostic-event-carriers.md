@@ -44,4 +44,4 @@ Both constructors assign their four inputs directly. Reference values retain ide
 
 The parameterless internal constructor shown in genuine reference C# for `StaticResourceResolvedEventArgs` is a reference-assembly placeholder. The genuine implementation and RPF source use the internal four-parameter constructor shown above. Neither type declares a dedicated companion delegate in this cohort.
 
-The accepted validation result and exact source authority are recorded in the [diagnostic carrier validation dossier](validation/diagnostic-carriers-2026-10-18/README.md). No visual-tree notification, resource-diagnostics pipeline, framework dispatch, native integration, or Windows behavior is established by these payload classes or the caller-owned example.
+The accepted validation result and exact source authority are recorded in the diagnostic carrier validation dossier. No visual-tree notification, resource-diagnostics pipeline, framework dispatch, native integration, or Windows behavior is established by these payload classes or the caller-owned example.

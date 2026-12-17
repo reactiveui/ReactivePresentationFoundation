@@ -1,9 +1,0 @@
-using System.Windows;
-foreach(var outer in new[]{"set","current","coerce","invalidate"}) foreach(var inner in new[]{"set","current"}) foreach(var result in new[]{"identity","distinct","unset","throw"}) {
- var p=new Owner();p.SetValue(Owner.P,3);p.SetCurrentValue(Owner.P,7);p.Callback=v=>{p.Callback=null;Write(p,inner,9);if(result=="throw")throw new InvalidOperationException();return result=="unset"?DependencyProperty.UnsetValue:result=="distinct"?10:v;};
- try{Write(p,outer,8);}catch(InvalidOperationException){} Print($"outer={outer};inner={inner};result={result};immediate",p);p.CoerceValue(Owner.P);Print("identity-refresh",p);p.InvalidateProperty(Owner.P);Print("invalidate",p);
-}
-foreach(var result in new[]{"throw","unset"}){var p=new Owner();p.SetValue(Owner.P,1);p.SetCurrentValue(Owner.P,2);p.Callback=v=>{p.Callback=null;if(result=="throw")throw new InvalidOperationException();return DependencyProperty.UnsetValue;};try{p.SetValue(Owner.P,3);}catch(InvalidOperationException){}Print($"raw-failure={result}",p);p.CoerceValue(Owner.P);Print("raw-failure-refresh",p);}
-static void Write(Owner p,string mode,int value){switch(mode){case "set":p.SetValue(Owner.P,value);break;case "current":p.SetCurrentValue(Owner.P,value);break;case "coerce":p.CoerceValue(Owner.P);break;default:p.InvalidateProperty(Owner.P);break;}}
-static void Print(string label,Owner p){var s=DependencyPropertyHelper.GetValueSource(p,Owner.P);Console.WriteLine($"{label};value={p.GetValue(Owner.P)};local={p.ReadLocalValue(Owner.P)};current={s.IsCurrent};coerced={s.IsCoerced}");}
-class Owner:DependencyObject{public Func<object,object>? Callback;public static readonly DependencyProperty P=DependencyProperty.Register("Value",typeof(int),typeof(Owner),new PropertyMetadata(0,null,(d,v)=>((Owner)d).Callback?.Invoke(v)??v));}

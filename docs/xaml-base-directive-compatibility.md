@@ -16,8 +16,8 @@ SourceBamlUri remains callback fallback data, not a second writer base URI.
 
 This section changes generic writer behavior without adding public API. It does
 not complete presentation XamlReader, resource requests, relative resource loading
-or BAML. Scoped Linux tests and the strict build are recorded under
-`validation/xaml-base-directive-2026-10-23/`.
+or BAML. Scoped Linux tests and the strict build are recorded in
+a dated validation record, since removed from the tree and kept in Git history.
 
 Clear removes the open object scopes but retains the context base URI, as in WPF.
 A reused writer consequently cannot assign another base URI after Clear.

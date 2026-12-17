@@ -1,9 +1,0 @@
-# Missing-value sentinel diagnostic (unset337)
-
-DependencyProperty.UnsetValue now uses a private immutable C# sentinel whose ToString returns the native diagnostic `{DependencyProperty.UnsetValue}`. The public static readonly Object field, singleton reference identity and ordinary reference equality remain intact. No public helper type, equality override or new suppression is introduced. The constant diagnostic avoids formatting work on repeated calls.
-
-One identical C# program was built against Windows WPF and RPF on net10/net11. All four four-row outputs match after UTF-8 LF normalization: SHA2560521E8E55FB5FB4A62842EC07A090D5CF44BC27B9ACC7297A1D256017643CC7D. Rows verify public field shape, identity/equality, diagnostic text, absent local values and cleared local values. Projects retain checkout-specific RPF references and separate output paths. No window is shown. Native net10 uses WindowsDesktop10.0.13; net11 uses11.0.0-rc.3.26522.148.
-
-Two TUnit cases preserve those declaration, identity and local-value scenarios. Fresh Release builds with SDK11.0.100-rc.3.26522.148 and CustomAfterMicrosoftCommonProps=C:/Temp/rpf-owner329-portable-after.props have zero warnings/errors. WindowsBase1096 tests pass on each framework. Presentation6089 pass on each, with the same retained symlink-privilege failure1 and expected native-dialog skip1. MTP confirms the private sentinel ToString1/1 line covered, with zero branches. Skia/SDK results belong to the preceding receipts and were not rerun for this diagnostic-only change.
-
-Remaining: other named sentinel diagnostics, ItemCollection actual CollectionView base/interfaces and public-event reentrancy; empty/uninitialized Clear and local insertion/filter behavior; full currency-property/transaction ordering, deferred guards, template/generator/host/walker/layout/platform/native AOT cohorts. This four-row sentinel increment does not establish full WPF parity.

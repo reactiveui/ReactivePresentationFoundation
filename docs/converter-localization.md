@@ -10,4 +10,4 @@ The .NET 10.0.13 actor passes 132 source-authority cases covering both keys, all
 
 Resource-only additions have no executable source-line denominator; their line and branch coverage is N/A. The separate cache converter has measured executable coverage. This is source-complete localization evidence for the two keys, not a native runtime oracle for every language. The older genuine Windows .NET 10.0.13 bitmap captures cover French and Turkish only and remain unchanged.
 
-The [evidence record](validation/request-cache-localization-2026-10-17/README.md) also retains the rejected harness attempts. Their failures came from an incorrect message-prefix assumption and a relative DLL path; the product resources were already correct.
+The evidence record also retains the rejected harness attempts. Their failures came from an incorrect message-prefix assumption and a relative DLL path; the product resources were already correct.

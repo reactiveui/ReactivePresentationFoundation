@@ -17,5 +17,5 @@ location, including after Clear.
 The implementation removes two integers from each object frame and stores them
 once on the writer. No public API is added. The regression uses an actual
 parameterized parent constructor plus a child object, and separately invokes the
-protected hook from an external subclass. Receipts are under
-`validation/xaml-writer-context-location-2026-10-23/`.
+protected hook from an external subclass. Receipts are in
+a dated validation record, since removed from the tree and kept in Git history.

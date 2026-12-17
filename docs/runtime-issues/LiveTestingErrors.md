@@ -70,7 +70,7 @@ The correction in [`ServoFramePresenter.OnRender`](../../src/RPF.Browser.Servo/S
 | Corrected-source Windows/Linux full solution, all four target frameworks | PENDING |
 | Corrected-source 21 fresh packages, dashboard publish and non-skipped TUnit probe | PENDING |
 
-Local receipts and scope are retained in the [validation dossier](../validation/servo-rect-build-fix-2026-10-18/README.md).
+Local receipts and scope are retained in the validation dossier.
 
 This follow-up supplements the report published at `7c00bfd6699993faeb41c951e38618d610c33bcd` on 2026-10-18 at 12:48:07 UTC. That report records the external runs against `05f64a0d08148a7be05af5c2b6411ceaf853d058`; original host logs are not included. The reported CS0246 failures and skipped dashboard phases above remain the current external evidence. A local build or focused presenter test cannot establish corrected-source Windows, multi-target, package or dashboard acceptance. The prior Windows clipboard issue remains OPEN/HOLD with unknown cause because this run did not reach that path.
 

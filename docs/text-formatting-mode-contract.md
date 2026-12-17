@@ -12,7 +12,7 @@ public enum TextFormattingMode
 
 The underlying storage is `System.Int32`. The declaration preserves the historical `TypeForwardedFrom` attribute naming PresentationCore and its full public key. It is not a type forwarder: current ownership is WindowsBase.
 
-The [fixture](../validation/COHORTS.md) and [dated dossier](validation/text-formatting-mode-2026-10-18/README.md) establish this bounded runtime API contract. Exact raw metadata matches the official Microsoft.WindowsDesktop.App.Runtime.win-x64 10.0.13 WindowsBase PE, including the historical attribute. Independent PE checks confirm the owner, literals and zero executable production method bodies; production line/branch coverage is N/A.
+The [fixture](../validation/COHORTS.md) and dated dossier establish this bounded runtime API contract. Exact raw metadata matches the official Microsoft.WindowsDesktop.App.Runtime.win-x64 10.0.13 WindowsBase PE, including the historical attribute. Independent PE checks confirm the owner, literals and zero executable production method bodies; production line/branch coverage is N/A.
 
 The shipped Microsoft.WindowsDesktop.App.Ref 10.0.13 artifact omits that attribute. Its raw comparison remains a retained failure, and the candidate compiler-generated reference artifact also retains the attribute. Runtime metadata agreement does not establish universal reference-artifact parity or resolve a future packaging policy for that discrepancy.
 

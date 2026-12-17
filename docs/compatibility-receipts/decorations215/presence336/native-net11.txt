@@ -1,9 +1,0 @@
-add;has=True;count=0;unset=False;localTrue=True
-insert;has=True;count=0;unset=False;localTrue=True
-clear;has=False;count=1;unset=True;localTrue=False
-remove-False;remaining;has=True;count=1;local=True
-remove-False;empty;has=False;count=0;unset=True
-remove-True;remaining;has=True;count=1;local=True
-remove-True;empty;has=False;count=0;unset=True
-absent;has=False;unset=True
-invalid;error=ArgumentOutOfRangeException;has=False;unset=True

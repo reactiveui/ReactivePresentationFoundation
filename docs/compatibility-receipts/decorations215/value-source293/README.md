@@ -1,1 +1,0 @@
-Native API inventory for the missing DependencyPropertyHelper: both GetValueSource and IsTemplatedValueDynamic accept DependencyObject and DependencyProperty. Parameter names and flags, static type flags, null validation and default source are captured in native-api.txt. No public API implementation or complete source-state coverage is claimed here.

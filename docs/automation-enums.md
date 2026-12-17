@@ -25,4 +25,4 @@ Console.WriteLine($"{controlType}: {announcement}");
 
 These declarations provide prerequisites for later automation contracts. They do not implement automation peers, provider assemblies, pattern behavior, accessibility events, or a Linux AT-SPI2 tree. RPF's optional D-Bus transport is a separate foundation; an accessible application tree still needs a bridge and screen-reader validation.
 
-[Validation and reproducible callers](validation/automation-enums/README.md) cover exact public metadata, unchanged existing PresentationCore code and six exhaustive contract tests. Validation ran on Linux managed actors; native Windows and macOS accessibility behavior was not tested by this change.
+Validation and reproducible callers cover exact public metadata, unchanged existing PresentationCore code and six exhaustive contract tests. Validation ran on Linux managed actors; native Windows and macOS accessibility behavior was not tested by this change.

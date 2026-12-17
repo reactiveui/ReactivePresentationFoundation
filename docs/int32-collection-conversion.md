@@ -28,7 +28,7 @@ Unsupported converter inputs and destinations follow `TypeConverter` behavior, i
 
 ## Validation boundary
 
-The [17 October 2026 record](validation/int32-collection-conversion-2026-10-17/README.md) retains a strict actual PresentationCore .NET 10 build, exact comparison of ten declared metadata member rows without owner exemptions, and ten source-guided invariant cases inside **one** passing unfiltered TUnit test. Both whole new files achieve 16/16 lines and 16/16 branches together, with every paired PE/PDB executable start line represented. The two existing-collection discovery attributes are declaration-only and receive N/A executable coverage.
+The 17 October 2026 record retains a strict actual PresentationCore .NET 10 build, exact comparison of ten declared metadata member rows without owner exemptions, and ten source-guided invariant cases inside **one** passing unfiltered TUnit test. Both whole new files achieve 16/16 lines and 16/16 branches together, with every paired PE/PDB executable start line represented. The two existing-collection discovery attributes are declaration-only and receive N/A executable coverage.
 
 **Genuine behavior parity remains on HOLD.** All thirteen genuine availability probes were blocked by native PresentationCore initialization; the full genuine entrypoint failed before a behavior matrix. Those loader failures are not expected API exceptions or behavioral goldens. Source guidance comes from licensed dotnet/wpf v10.0.0 files; strict declaration authority comes from WindowsDesktop 10.0.13 metadata.
 

@@ -1,6 +1,0 @@
-using System;using System.Collections.Specialized;using System.Windows.Controls;
-static class Program
-{
- [STAThread]static void Main(){foreach(var fail in new[]{false,true})Run(fail);}
- static void Run(bool fail){var c=new ItemsControl();c.Items.Add("initial");c.Items.Filter=_=>true;var nested=false;var refreshed=false;var failure=new InvalidOperationException("reset");Exception? observed=null;((INotifyCollectionChanged)c.Items).CollectionChanged+=(_,e)=>{Console.WriteLine($"{fail};first:{e.Action};count={c.Items.Count}");if(e.Action==NotifyCollectionChangedAction.Add&&!nested){nested=true;c.Items.Clear();}};((INotifyCollectionChanged)c.Items).CollectionChanged+=(_,e)=>{Console.WriteLine($"{fail};second:{e.Action};count={c.Items.Count}");if(e.Action==NotifyCollectionChangedAction.Add&&!refreshed){refreshed=true;c.Items.Refresh();}else if(fail&&e.Action==NotifyCollectionChangedAction.Reset&&refreshed)throw failure;};try{c.Items.Add("outer");}catch(Exception e){observed=e;}Console.WriteLine($"{fail};result;error={ReferenceEquals(failure,observed)};has={c.HasItems};count={c.Items.Count}");c.Items.Add("recover");Console.WriteLine($"{fail};recovered;has={c.HasItems};count={c.Items.Count}");}
-}

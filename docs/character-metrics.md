@@ -1,6 +1,6 @@
 # Character metrics
 
-`System.Windows.Media.CharacterMetrics` stores seven device-font measurements in em units and exposes their comma-separated representation through `Metrics`. The PresentationCore addition supplies parsing, atomic updates, validation, formatting, equality and hashing. Strict net10.0 compilation, actual-product behavior, exact public metadata, 140-check genuine-reference consumer replay and whole two-file coverage pass; the [dated record](validation/character-metrics-2026-10-18/README.md) retains the remaining source-only retention gates.
+`System.Windows.Media.CharacterMetrics` stores seven device-font measurements in em units and exposes their comma-separated representation through `Metrics`. The PresentationCore addition supplies parsing, atomic updates, validation, formatting, equality and hashing. Strict net10.0 compilation, actual-product behavior, exact public metadata, 140-check genuine-reference consumer replay and whole two-file coverage pass; the dated record retains the remaining source-only retention gates.
 
 The public class is unsealed and derives directly from `System.Object`. It has a parameterless constructor and a `CharacterMetrics(string metrics)` constructor. Its seven numeric properties are read-only: `BlackBoxWidth`, `BlackBoxHeight`, `Baseline`, `LeftSideBearing`, `RightSideBearing`, `TopSideBearing` and `BottomSideBearing`. Update their values together through the writable `Metrics` string property. Default values are all zero and serialize as `"0,0"`.
 

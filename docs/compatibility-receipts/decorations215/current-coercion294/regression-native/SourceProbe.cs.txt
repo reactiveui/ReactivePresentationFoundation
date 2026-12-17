@@ -1,7 +1,0 @@
-using System.Windows;
-class Program { [STAThread] static void Main() { foreach(var initial in new[]{"default","local","style","binding"}) foreach(var current in new[]{false,true}){
-var p=new Owner();if(initial=="local")p.SetValue(Owner.P,3);if(initial=="style"){var style=new Style(typeof(Owner));style.Setters.Add(new Setter(Owner.P,3));p.Style=style;}if(initial=="binding")System.Windows.Data.BindingOperations.SetBinding(p,Owner.P,new System.Windows.Data.Binding("Value"){Source=new Source()});if(current)p.SetCurrentValue(Owner.P,7);p.Callback=v=>{p.Callback=null;p.SetValue(Owner.P,9);return 10;};p.SetCurrentValue(Owner.P,8);Print($"initial={initial};priorCurrent={current};immediate",p);p.CoerceValue(Owner.P);Print("refresh",p);}
-} static void Print(string label,Owner p){var s=DependencyPropertyHelper.GetValueSource(p,Owner.P);Console.WriteLine($"{label};effective={p.GetValue(Owner.P)};local={p.ReadLocalValue(Owner.P)};source={s.BaseValueSource};current={s.IsCurrent};coerced={s.IsCoerced}");}
-} class Owner:FrameworkElement{public Func<object,object>? Callback;public static readonly DependencyProperty P=DependencyProperty.Register("Value",typeof(int),typeof(Owner),new FrameworkPropertyMetadata(0,null,(d,v)=>((Owner)d).Callback?.Invoke(v)??v));}
-
- class Source { public int Value {get;set;}=3; }

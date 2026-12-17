@@ -42,4 +42,4 @@ RPF currently has no production code that reads this marker. On RPF and on non-W
 
 Applications that depend on a DPI-awareness policy must configure and test that policy in their actual Windows host. The accepted evidence verifies the declaration, reflection behavior, package delivery, and ordinary candidate callers on .NET 8 through .NET 11. It does not execute genuine Windows PresentationCore startup, validate a manifest interaction, or establish a portable DPI opt-out feature.
 
-The [dated validation dossier](validation/disable-dpi-awareness-attribute-2026-10-19/README.md) records the exact authorities, metadata, builds, tests, coverage, mutation controls, callers, packages, guarded current-base composition, and evidence limits.
+The dated validation dossier records the exact authorities, metadata, builds, tests, coverage, mutation controls, callers, packages, guarded current-base composition, and evidence limits.

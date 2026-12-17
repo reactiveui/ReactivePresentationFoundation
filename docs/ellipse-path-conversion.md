@@ -18,7 +18,7 @@ defines control points; the
 groups adjacent cubic commands. Direct construction avoids the flattening pass.
 No performance equality with native WPF is claimed.
 
-[Local validation](validation/ellipse-path-conversion-2026-10-22/README.md) includes
+Local validation includes
 all control points, animation/copy cases, unchanged WPF-reference binary execution,
 and pixel comparisons against an independently built native cubic path for fill
 and clipping. These Linux checks do not certify Windows/macOS equivalence,

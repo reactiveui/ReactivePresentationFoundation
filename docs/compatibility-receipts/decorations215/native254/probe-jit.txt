@@ -1,4 +1,0 @@
-native-public-xaml-constructor: PASS
-native-public-xaml-document-constructors: PASS
-native-public-xaml-line-properties: PASS
-native-public-xaml-validation: PASS

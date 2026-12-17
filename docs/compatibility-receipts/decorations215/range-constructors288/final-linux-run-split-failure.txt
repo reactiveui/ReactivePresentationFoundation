@@ -1,8 +1,0 @@
-bcd/error=InvalidOperationException:marker
-bcd/source=abcd/sourceForward=a/tree=WatchedRun(abcd)/caught=bcd/parent=WatchedRun/docEnd=10
-bcd/offset=2/width=3/range=abcd\r\n
-bcd/afteredit/source=abcd/caught=!bcd/tree=WatchedRun(abcd)/range=a!bcd\r\n
-d/error=InvalidOperationException:marker
-d/source=a/sourceForward=a/tree=WatchedRun(a),WatchedRun(bcd)/caught=d/parent=WatchedRun/docEnd=12
-d/offset=6/width=1/range=abcd\r\n
-d/afteredit/source=a/caught=!d/tree=WatchedRun(a),WatchedRun(bcd)/range=abc!d\r\n

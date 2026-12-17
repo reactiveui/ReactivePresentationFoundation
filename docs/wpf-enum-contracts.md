@@ -21,4 +21,4 @@ The candidate metadata reports zero declared methods and zero executable bodies 
 
 ## Dated evidence
 
-The [WindowsBase enum validation record](validation/windowsbase-enums-2026-10-18/README.md) contains build receipts, raw metadata extractions and comparisons, the metadata gate source and build receipt, source review, and original source provenance. The original WPF declarations and MIT license are retained separately under the evidence packet. The source repository is .NET Foundation WPF commit `4726a1a94599e1c2aa090f5326e2ca930f016c7d`.
+The WindowsBase enum validation record contains build receipts, raw metadata extractions and comparisons, the metadata gate source and build receipt, source review, and original source provenance. The original WPF declarations and MIT license are retained separately under the evidence packet. The source repository is .NET Foundation WPF commit `4726a1a94599e1c2aa090f5326e2ca930f016c7d`.

@@ -24,4 +24,4 @@ This converter does not render documents, change a viewer's zoom, or establish s
 
 The final frozen .NET 10 product has raw exact declared public/protected metadata agreement with the genuine 10.0.13 reference; all 118 scalar metadata mutation controls are rejected. Five focused tests pass on .NET 10.0.13, including direct calls from a consumer compiled against the official reference and identity checks for `DependencyProperty.UnsetValue`. Selected-file coverage is 40/40 executable lines and 42/42 branches. Strict .NET 8, 9, 10, and 11 builds complete with zero warnings and errors.
 
-Behavior is supported by retained genuine v10.0.0 source guidance and focused product tests. There is no Windows WPF execution oracle in this evidence, and this is not a whole-PresentationFramework parity claim. See the [retained evidence](validation/zoom-percentage-converter-2026-10-17/README.md).
+Behavior is supported by retained genuine v10.0.0 source guidance and focused product tests. There is no Windows WPF execution oracle in this evidence, and this is not a whole-PresentationFramework parity claim. See the retained evidence.

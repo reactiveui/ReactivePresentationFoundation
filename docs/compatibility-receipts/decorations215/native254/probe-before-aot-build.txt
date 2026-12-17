@@ -1,7 +1,0 @@
-  Determining projects to restore...
-  All projects are up-to-date for restore.
-  Generating native code
-/tmp/native254-before-input/WindowsBase.dll : warning IL2104: Assembly 'WindowsBase' produced trim warnings. For more information see https://aka.ms/il2104 [/tmp/rpf-native254-before/Probe.csproj]
-/tmp/native254-before-input/System.Xaml.dll : warning IL3053: Assembly 'System.Xaml' produced AOT analysis warnings. [/tmp/rpf-native254-before/Probe.csproj]
-/tmp/native254-before-input/System.Xaml.dll : warning IL2104: Assembly 'System.Xaml' produced trim warnings. For more information see https://aka.ms/il2104 [/tmp/rpf-native254-before/Probe.csproj]
-  Probe -> /tmp/rpf-native254-before/native/

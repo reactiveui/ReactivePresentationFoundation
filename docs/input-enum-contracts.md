@@ -44,4 +44,4 @@ The canonical comparison was independently reproduced, passed its self-check, an
 `Serializable` flag. WPF's generated reference assembly omits that flag, so
 the earlier exact-REF result above remains a historical result for its recorded
 actor. See the [current contract guide](serializable-enum-contracts.md) and
-[four-target validation record](validation/serializable-enums-2026-10-18/README.md).
+four-target validation record.

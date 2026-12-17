@@ -20,4 +20,4 @@ Any first operand other than `Visibility.Visible` returns `Collapsed` without pa
 
 `ConvertBack` ignores every argument and returns a new one-element array containing the exact `Binding.DoNothing` sentinel on each call.
 
-The [validation record](validation/menu-scrolling-visibility-converter-2026-10-17/README.md) records genuine WindowsDesktop 10.0.13 raw metadata agreement for the converter and interface, independent metadata mutation controls, focused execution and whole-converter coverage. The interface has no executable body and therefore has no executable coverage denominator.
+The validation record records genuine WindowsDesktop 10.0.13 raw metadata agreement for the converter and interface, independent metadata mutation controls, focused execution and whole-converter coverage. The interface has no executable body and therefore has no executable coverage denominator.

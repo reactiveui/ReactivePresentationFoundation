@@ -1,2 +1,0 @@
-foreign-owner;False;ok;ok;ok;ArgumentNullException:Children of 'System.Windows.Controls.UIElementCollection' cannot be null. Object derived from UIElement expected.;ArgumentNullException:Children of 'System.Windows.Controls.UIElementCollection' cannot be null. Object derived from UIElement expected.;InvalidOperationException:;InvalidOperationException:
-foreign-owner;True;ok;ok;InvalidOperationException:;InvalidOperationException:;InvalidOperationException:;InvalidOperationException:;InvalidOperationException:

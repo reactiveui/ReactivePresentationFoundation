@@ -10,4 +10,4 @@ These public `System.Int32` enums belong to `System.Windows.Controls.Ribbon`, su
 
 The declarations establish names and numeric values. Image sizing, label placement, menu interaction, rendering, and other Ribbon control behavior are outside this validation.
 
-The [validation dossier](validation/ribbon-enums-2026-10-18/README.md) retains source, licensing, build evidence, and exact metadata comparisons against genuine WPF 10.0.13 reference and runtime assemblies. All six comparisons passed. These were metadata inspections, not Windows runtime behavior tests.
+The validation dossier retains source, licensing, build evidence, and exact metadata comparisons against genuine WPF 10.0.13 reference and runtime assemblies. All six comparisons passed. These were metadata inspections, not Windows runtime behavior tests.

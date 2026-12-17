@@ -1,3 +1,0 @@
-e1336f804c411fa0ba4a8f9d92b29bd8f59c9e3d17f58425b2103a62cc1182f3  /home/engineer/.copilot/repos/ReactivePresentationFoundation/docs/compatibility-receipts/decorations215/rich239/RichEffectProbe.cs
-8e2da330c6ab9d8540ac8a686eca72df2f50cae9241d6ed3f273eaaecc2aff4a  /tmp/rpf-rich239-native/native/Probe
-a917f72ea00819db16318e0f5fffeeccbb93238d8d246c8cc5f757c9345676c5  /home/engineer/.copilot/repos/ReactivePresentationFoundation/src/RPF.PresentationFramework/bin/Debug/net10.0/PresentationFramework.dll

@@ -41,7 +41,7 @@ Public declaration checks and ordinary callers compiled against Microsoft Window
 
 The new flag surface does not by itself implement navigation journaling, inheritance barriers or every Freezable render-invalidation rule. Existing RPF layout fallback behavior remains in place. These APIs and the wider control set remain partial until their behavioral and platform gates are complete.
 
-The [validation record](validation/framework-property-metadata/README.md) contains 2,101 passing Linux unit cases, unchanged Microsoft-reference callers, public declaration checks and shared dashboard/native regression receipts. Native Windows and macOS verification remain pending. GitHub Actions credits are exhausted; validation uses local tools.
+The validation record contains 2,101 passing Linux unit cases, unchanged Microsoft-reference callers, public declaration checks and shared dashboard/native regression receipts. Native Windows and macOS verification remain pending. GitHub Actions credits are exhausted; validation uses local tools.
 
 ## Allocation checks
 

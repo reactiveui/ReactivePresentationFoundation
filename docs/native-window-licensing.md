@@ -1,6 +1,6 @@
 # Native window and clipboard notices
 
-The [Windows clipboard repair dossier](validation/windows-clipboard-repair-2026-10-17/README.md) records the owned Win32 publication adapter and retained source/build-manifest hashes. Its source and deterministic tests do not establish actual Windows runtime behavior. Existing dependency notice rows remain historical inventory evidence; this repair record does not itself regenerate or remove notices.
+The Windows clipboard repair dossier records the owned Win32 publication adapter and retained source/build-manifest hashes. Its source and deterministic tests do not establish actual Windows runtime behavior. Existing dependency notice rows remain historical inventory evidence; this repair record does not itself regenerate or remove notices.
 
 The root `LICENSE` carries the repository and Microsoft MIT notices and the full third-party notice texts for the native window and clipboard components. `docs/native-clipboard-notices.json` maps each crate version to its notice IDs, selected license, source evidence, and exact normalized SHA-256 hashes. Its historical filename is retained for existing consumers.
 

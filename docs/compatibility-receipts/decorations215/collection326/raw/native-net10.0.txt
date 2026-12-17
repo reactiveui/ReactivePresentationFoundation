@@ -1,8 +1,0 @@
-preowned;False;True;True;True;False;True
-preowned;True;True;True;True;True;True
-dirty;Collapsed;False;False;True;1
-dirty;Visible;True;True;True;1
-late-order;root,measure,arrange
-early-errors;True;second;True;True;first,second,root,measure
-content-init-order;window initialized,child initialized
-logical-owner-init;True;True

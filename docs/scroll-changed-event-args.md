@@ -70,4 +70,4 @@ The [validation fixture](../validation/COHORTS.md)
 contains constructor, component, boundary, dispatch, and custom routed-event
 checks. Its route check registers a separate direct event on `UIElement`; it
 does not establish `ScrollViewer.ScrollChanged` integration or a scrolling
-engine. Accepted .NET 10 verification recorded 3/3 focused tests passing, a passing official-reference-compiled caller on the physical candidate closure, raw public/protected metadata equality, and whole-file coverage of 23/23 executable lines and 0/0 branches. Execution used .NET 10.0.13. See the [accepted evidence dossier](validation/generator-routed-contracts-2026-10-17/README.md). This does not establish other-framework acceptance or Windows WPF runtime execution.
+engine. Accepted .NET 10 verification recorded 3/3 focused tests passing, a passing official-reference-compiled caller on the physical candidate closure, raw public/protected metadata equality, and whole-file coverage of 23/23 executable lines and 0/0 branches. Execution used .NET 10.0.13. See the accepted evidence dossier. This does not establish other-framework acceptance or Windows WPF runtime execution.

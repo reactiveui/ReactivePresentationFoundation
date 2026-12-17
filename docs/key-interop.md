@@ -10,7 +10,7 @@ Complete declared public/protected metadata agrees semantically with Microsoft.W
 
 One exhaustive focused TUnit test passed in an actual .NET 10.0.13 process, covering all 256 virtual-key bytes, every named key and alias, numeric keys from -256 through 512, and extreme values. Whole-file coverage reached 346/346 executable lines and 425/425 branches (100% each), passing both 98% gates. A genuine-reference-compiled caller also passed against the frozen product actor. Official reference assemblies supply declarations and compile the caller; genuine Windows WPF was not executed.
 
-The [evidence dossier](validation/key-interop-2026-10-17/README.md) retains the fresh recovery receipts, scoped sources and six-module/1,043-document actor proof. Acceptance is limited to this managed conversion and its facade forwarder. The frozen actor also contains other cohorts; its identity proof does not establish their acceptance or acceptance of later repository changes.
+The evidence dossier retains the fresh recovery receipts, scoped sources and six-module/1,043-document actor proof. Acceptance is limited to this managed conversion and its facade forwarder. The frozen actor also contains other cohorts; its identity proof does not establish their acceptance or acceptance of later repository changes.
 
 The enclosing validation batch wrapper exited 1 for an unresolved reason; child success and coverage acceptance are supported by their raw receipts and independent gate rechecks, not an aggregate wrapper pass.
 

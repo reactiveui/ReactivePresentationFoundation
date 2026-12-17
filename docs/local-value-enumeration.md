@@ -21,7 +21,7 @@ Entry equality compares property and payload reference identities. Enumerator eq
 
 The portable `WindowsBase` facade forwards both new struct identities to `RPF.WindowsBase`, so existing code compiled against WPF reference metadata can resolve the enumeration return and entry types in the portable load context. The validation record identifies the tested fixture and runtime; it does not establish arbitrary precompiled assembly compatibility.
 
-This feature does not upgrade existing binding expression identity or `SetCurrentValue` semantics: enumeration exposes the same preserved resolved local assignments as portable `ReadLocalValue`. Native WPF runtime behavior, full equality parity, arbitrary binding parity, and Windows/macOS execution have not been established. Validation is scoped to the [recorded Linux managed tests](validation/local-value-enumeration/README.md).
+This feature does not upgrade existing binding expression identity or `SetCurrentValue` semantics: enumeration exposes the same preserved resolved local assignments as portable `ReadLocalValue`. Native WPF runtime behavior, full equality parity, arbitrary binding parity, and Windows/macOS execution have not been established. Validation is scoped to the recorded Linux managed tests.
 
 An actual .NET 10 Linux x64 run measured the warmed loop below. Each value was identical across seven samples and style-only counts of 0, 1, 16 and 128. Traversing a snapshot that was already captured allocated zero managed bytes in this loop.
 

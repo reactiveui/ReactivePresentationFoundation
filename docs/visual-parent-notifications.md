@@ -36,4 +36,4 @@ Notification dispatch enters the canonical method once. It does not independentl
 
 Local Linux x64/.NET 10 checks pass 1,343 framework tests, including 11 new hook cases, plus 321 SDK, 159 Skia and 10 compatibility cases. Three unchanged Microsoft-reference probes now receive their expected callbacks. Nine earlier unchanged callers, including old RPF binaries and bounded weak-release checks, also pass with the new dispatch.
 
-The same allocation observer records unchanged construction and warmed-operation counts. Shared application captures are unchanged, and the instrumented generated sample completes real Linux startup, close, unload and dispatcher shutdown. See the [validation record](validation/visual-parent-hook/README.md) for exact inputs and limits. Native Windows and macOS execution remain unverified.
+The same allocation observer records unchanged construction and warmed-operation counts. Shared application captures are unchanged, and the instrumented generated sample completes real Linux startup, close, unload and dispatcher shutdown. See the validation record for exact inputs and limits. Native Windows and macOS execution remain unverified.

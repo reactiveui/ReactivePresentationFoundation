@@ -74,5 +74,5 @@ public inheritance rules, invalid arguments, foreign-thread metadata reads,
 read-only owner metadata, and release of direct and constructed-generic
 collectible types. This is a foundation feature, not certification of all
 property-system behavior. Windows and macOS runtime verification remains
-outstanding. [Recorded evidence](validation/dependency-object-types/README.md)
+outstanding. Recorded evidence
 identifies the frozen caller and actual before/after runs.

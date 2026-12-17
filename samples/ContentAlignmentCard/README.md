@@ -8,4 +8,4 @@ The checked-in `validation/COHORTS.md (cohort ContentAlignmentFixture); license:
 
 See [content alignment](../../docs/content-alignment.md) for precedence and scope.
 
-Validated portable direct-project results for this increment are in [the validation record](../../docs/validation/content-alignment/README.md). The generated fixture registers genuine Skia text measurement and records six successful behavior groups. Windows WPF and packaged SDK builds of this new sample remain unperformed.
+Validated portable direct-project results for this increment are in the validation record. The generated fixture registers genuine Skia text measurement and records six successful behavior groups. Windows WPF and packaged SDK builds of this new sample remain unperformed.

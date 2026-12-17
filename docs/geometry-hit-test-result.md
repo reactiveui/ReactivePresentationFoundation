@@ -36,4 +36,4 @@ The two changed product files reach 7/7 executable lines (100%) with no branch p
 
 This slice supplies the result carrier and its internal base-construction seam. It does not add geometry traversal, a hit-test producer, rendering behavior, native calls, dispatcher or thread affinity, or Windows runtime execution evidence. Direct carrier construction exercises the complete retained behavior without invoking a WPF hit-testing engine.
 
-The [validation dossier](validation/geometry-hit-test-result-2026-10-19/README.md) records the exact authority, product-path domain, hashes, technical gates, successor composition, replay boundary, and accepted admission.
+The validation dossier records the exact authority, product-path domain, hashes, technical gates, successor composition, replay boundary, and accepted admission.

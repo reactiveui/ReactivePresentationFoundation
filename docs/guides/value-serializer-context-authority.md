@@ -11,4 +11,4 @@ Each lookup invokes only the corresponding context overload once. If the context
 
 Ordinary lookups without a context retain their null validation. Public declarations, nullable annotations, fields, metadata selection, serializer activation, caching and converter adaptation are unchanged by this section. Converter eligibility and null-input conversion are separate pending work.
 
-These rules were established through public System.Xaml calls in the pinned official managed runtime and unchanged genuine-reference/actual-SDK consumers on RPF. The validation is managed Linux evidence; it does not certify native Windows behavior or a complete XAML reader/provider implementation. See [validation receipts](../validation/value-serializer-context/README.md).
+These rules were established through public System.Xaml calls in the pinned official managed runtime and unchanged genuine-reference/actual-SDK consumers on RPF. The validation is managed Linux evidence; it does not certify native Windows behavior or a complete XAML reader/provider implementation. See validation receipts.

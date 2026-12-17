@@ -21,5 +21,3 @@ The public contract was checked against the .NET 10 Windows Desktop reference de
 This feature covers the existing committed TextInput path. TextBox clipboard commands, IME composition and input-language selection remain incomplete; current-culture conversion is not a claim of WPF input-language parity. Windows/macOS execution, physical keyboard input, native WPF behavior and full TextBox parity have not been established by managed Linux tests. The control remains partial in the compatibility inventory.
 
 The Normal input branch retains the input string; programmatic edits skip conversion. Lower and Upper use the runtime's culture-aware string conversion once per nonempty user replacement, without a per-control cache, timer, subscription or extra text-element scan. Existing editing allocations still apply. This is a scoped allocation rationale, not a speed or zero-allocation claim.
-
-See the [scoped validation receipt and actual sample rasters](validation/textbox-character-casing/README.md).

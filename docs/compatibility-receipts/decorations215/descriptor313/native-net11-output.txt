@@ -1,9 +1,0 @@
-raw;type=MS.Internal.ComponentModel.DependencyObjectPropertyDescriptor;cached=True;marker=True
-forged;null=True
-synthetic;null=True
-wrapped;null=False;value=101;gets=0;reads=1;events=False
-wrapper-metadata;type=Int32;category=CustomCategory;description=CustomDescription;display=CustomDisplay;design=True;browsable=False;localizable=True
-shadow;component=Owner;propertyOwner=Shadow;value=11;gets=0;default=11
-provider;value=102;gets=0;events=False
-dropped;null=True
-restored;value=2;gets=0;events=True

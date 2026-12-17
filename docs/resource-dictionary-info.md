@@ -88,4 +88,4 @@ Portable applications normally obtain `RPF.PresentationFramework` through `React
 
 The selected body is passive managed reference storage and contains no platform dispatch. The evidence does not establish resource-dictionary discovery, loading, unloading, lookup, lifetime management, generic or themed dictionary tracking, BAML or pack-URI resolution, assembly loading, dispatcher, application, theme, style, template, rendering, native integration, genuine Windows WPF execution, or whole-WPF compatibility.
 
-The [validation dossier](validation/resource-dictionary-info-2026-10-18/README.md) records the exact WPF 10.0.13 authority, executed results, retained evidence, scoped waivers, and bounded disposition.
+The validation dossier records the exact WPF 10.0.13 authority, executed results, retained evidence, scoped waivers, and bounded disposition.

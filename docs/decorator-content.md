@@ -47,7 +47,7 @@ Rendering supports uniform corner radii; nonuniform radii remain a separate comp
 
 ## Validation
 
-Local Linux x64 validation on .NET 10.0.12 passes 1,332 framework tests, 321 SDK tests and nine unchanged-caller checks. These include real generated consumers, nullable-enabled WPF overrides, older RPF binaries and bounded object-lifetime observations. The [validation record](validation/decorator-content/README.md) contains the exact scope and receipts.
+Local Linux x64 validation on .NET 10.0.12 passes 1,332 framework tests, 321 SDK tests and nine unchanged-caller checks. These include real generated consumers, nullable-enabled WPF overrides, older RPF binaries and bounded object-lifetime observations. The validation record contains the exact scope and receipts.
 
 The shared sample and dashboard controls compile against Microsoft WPF reference 10.0.13, including Page/BAML generation. Portable execution verifies real parent relationships, mixed-content order and an inherited dashboard binding edit, with one owner-thread notification and 934 changed pixels in the focused capture. A separate instrumented generated sample opens a real Linux Rust window, renders, closes once, unloads and finishes dispatcher shutdown on its owner thread.
 

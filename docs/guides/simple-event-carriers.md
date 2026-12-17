@@ -41,7 +41,7 @@ The resize constructor copies the supplied `Size`, and its getter returns a valu
 
 These types provide event data and callable delegate contracts. They do not produce resize or packaging events, create windows, call native APIs, or run an XPS packaging backend. Caller-invoked handlers do not demonstrate framework event dispatch or genuine Windows behavior.
 
-See the [validation scope and source authority](../validation/simple-event-carriers-2026-10-18/README.md) for the acceptance status and evidence boundary.
+See the validation scope and source authority for the acceptance status and evidence boundary.
 
 ## Completion and XPS progress payloads
 
@@ -105,7 +105,7 @@ WritingCompletedEventHandler onWritten = (sender, e) =>
 onWritten(null, written);
 ```
 
-These are pure managed payloads and caller-invoked callbacks. They do not start writing or serialization, produce events, implement framework dispatch, or supply a writer, PrintTicket pipeline or backend. See the separate [BCL payload validation packet](../validation/bcl-passive-event-payloads-2026-10-18/README.md) for the current acceptance status and pinned source authority; results for the resize and packaging types above do not establish acceptance for these additional types.
+These are pure managed payloads and caller-invoked callbacks. They do not start writing or serialization, produce events, implement framework dispatch, or supply a writer, PrintTicket pipeline or backend. See the separate BCL payload validation packet for the current acceptance status and pinned source authority; results for the resize and packaging types above do not establish acceptance for these additional types.
 ## Writing cancellation and progress payloads
 
 `WritingCancelledEventArgs`, `WritingProgressChangedEventArgs` and their companion delegates belong to `System.Windows.Documents.Serialization` in physical `PresentationFramework`. Both payload classes are public and unsealed. Their public constructors and delegates are:
@@ -144,4 +144,4 @@ WritingProgressChangedEventHandler onProgress = (sender, e) =>
 onProgress(null, progress);
 ```
 
-These contracts carry data and support caller-invoked callbacks. They do not start a writing operation, produce cancellation or progress events, implement framework dispatch, or provide a serializer, writer, PrintTicket pipeline or backend. Root approved these four contracts within the recorded managed test and metadata scope, subject to final packet checks in the separate [writing payload validation dossier](../validation/writing-cancellation-progress-2026-10-18/README.md); earlier payload results do not satisfy their gates.
+These contracts carry data and support caller-invoked callbacks. They do not start a writing operation, produce cancellation or progress events, implement framework dispatch, or provide a serializer, writer, PrintTicket pipeline or backend. Root approved these four contracts within the recorded managed test and metadata scope, subject to final packet checks in the separate writing payload validation dossier; earlier payload results do not satisfy their gates.

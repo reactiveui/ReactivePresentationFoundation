@@ -19,4 +19,4 @@ The complete 310-enum audit found exact candidate-to-runtime contracts for all e
 
 Strict Release builds passed with warnings treated as errors for both owning projects on `net8.0`, `net9.0`, `net10.0`, and `net11.0`. Compiled contracts show empty method and constructor collections for both declarations on every target, so executable line and branch coverage are not applicable.
 
-The [validation dossier](validation/serializable-enums-2026-10-18/README.md) records source and authority provenance, output hashes, raw comparison results, build receipts, the explicit .NET 11 framework-identity boundary, and integrity manifests.
+The validation dossier records source and authority provenance, output hashes, raw comparison results, build receipts, the explicit .NET 11 framework-identity boundary, and integrity manifests.

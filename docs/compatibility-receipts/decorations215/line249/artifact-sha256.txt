@@ -1,3 +1,0 @@
-39bfdea00eb016483b64a9ac50fb7e1a6ec1b38e6e10da08dcaca68e1de80bc4  /home/engineer/.copilot/repos/ReactivePresentationFoundation/docs/compatibility-receipts/decorations215/line249/LineHeightProbe.cs
-84aeecf854d29befa2bc3f92c927165f5b145a50af806ecef46d31b3b0fdca75  /tmp/rpf-line249-native/native/Probe
-d953ed646e073493191234a720fc1b461aaae8d9a119dddcd12bc41a4ac8f20b  /home/engineer/.copilot/repos/ReactivePresentationFoundation/src/RPF.PresentationFramework/bin/Debug/net10.0/PresentationFramework.dll

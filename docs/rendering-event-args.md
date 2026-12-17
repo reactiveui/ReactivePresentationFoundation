@@ -26,4 +26,4 @@ The implementation follows the [retained dotnet/wpf v10.0.0 source](../validatio
 
 
 
-The [joint acceptance dossier](validation/media-event-payloads-2026-10-17/README.md) records passing raw metadata comparison, genuine-reference callers and the first combined 17-case execution. Whole-source line coverage is 4/4 (100%); there are no conditional branches (0/0, percentage null). Accepted source SHA-256: `1CB6DE1B5A18A7A32E442892BEED9BB3EA9E412A36CD377D42F077C5B40E6BDC`. These checks cover standalone payload contracts and do not establish an event producer, owner integration or Windows-runtime replay.
+The joint acceptance dossier records passing raw metadata comparison, genuine-reference callers and the first combined 17-case execution. Whole-source line coverage is 4/4 (100%); there are no conditional branches (0/0, percentage null). Accepted source SHA-256: `1CB6DE1B5A18A7A32E442892BEED9BB3EA9E412A36CD377D42F077C5B40E6BDC`. These checks cover standalone payload contracts and do not establish an event producer, owner integration or Windows-runtime replay.

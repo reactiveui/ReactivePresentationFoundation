@@ -60,4 +60,4 @@ This contract is limited to construction, mutable reference storage, the typed d
 
 The implementation is a passive managed slice and has no direct native dependency. Portable candidate tests can establish its storage and dispatch behavior on the recorded host. Source inspection and portable execution cannot establish the excluded key-tip system or Windows UI behavior.
 
-The [validation dossier](validation/ribbon-key-tip-accessed-event-args-2026-10-18/README.md) pins the accepted cohort, its required `RPF.PresentationCore` dependency, WPF 10.0.13 reference/runtime authority, MIT-licensed source, and retained root evidence. The focused suite passed 4/4 cases and reached 5/5 executable product lines; the metadata record explains the exact two-accessor difference caused by the official REF projection.
+The validation dossier pins the accepted cohort, its required `RPF.PresentationCore` dependency, WPF 10.0.13 reference/runtime authority, MIT-licensed source, and retained root evidence. The focused suite passed 4/4 cases and reached 5/5 executable product lines; the metadata record explains the exact two-accessor difference caused by the official REF projection.

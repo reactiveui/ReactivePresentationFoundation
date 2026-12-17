@@ -43,7 +43,7 @@ The wrong-value diagnostic uses the retained `MustBeOfType` resource: `CurrentUI
 
 ## Validation boundary
 
-The [focused parity fixture](../validation/COHORTS.md) records a strict build with zero warnings/errors, six passing uninstrumented focused tests, a passing caller compiled against the pinned official 10.0.13 references, exact raw metadata parity with mutation controls, and localized diagnostics against retained official XML. Coverage reached **12/12 executable lines and 6/6 branches**. The [evidence dossier](validation/resource-reference-expression-converter-2026-10-18/README.md) retains independently extracted and verified source/hash/log receipts.
+The [focused parity fixture](../validation/COHORTS.md) records a strict build with zero warnings/errors, six passing uninstrumented focused tests, a passing caller compiled against the pinned official 10.0.13 references, exact raw metadata parity with mutation controls, and localized diagnostics against retained official XML. Coverage reached **12/12 executable lines and 6/6 branches**. The evidence dossier retains independently extracted and verified source/hash/log receipts.
 
 The coverage scope is the entire new `ResourceReferenceExpressionConverter.cs` file, including its resource-manager static initializer, plus only the new `ResourceKey` getter in `ResourceReferenceExpression.cs`. The expression's converter attribute supplies discovery metadata. This scope does not establish coverage for the rest of the expression implementation. All 26 actual culture DLLs and the eight baseline assemblies are pinned; all 1,124 production PDB source entries are bound to a retained source snapshot. The evidence does not assert an exact Git build identity.
 

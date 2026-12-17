@@ -18,7 +18,7 @@ including transformed path/stream fills, curve clips, poly-curves and stroke gap
 A mixed arc contour is compared with explicit flattening. These verify Linux CPU
 Skia behavior; they do not establish native Windows WPF raster equivalence.
 
-The [validation receipt](validation/native-bezier-paths-2026-10-22/README.md) includes
+The validation receipt includes
 a fixed-input allocation/timing sample. In that sample managed allocation fell
 from 799,224 to 396,432 bytes/frame, with elapsed time falling from 1.96 to 1.17 s
 over 500 frames. These single samples exclude native allocation and general

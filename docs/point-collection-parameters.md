@@ -9,7 +9,7 @@ The comparison uses Microsoft's genuine Windows Desktop reference pack 10.0.13.
 An ordinary caller using all six public named-argument methods previously produced
 six CS1739 errors against RPF while compiling against WPF. The same caller now
 compiles against both. See the
-[declaration and Linux test receipts](validation/point-collection-parameters-2026-10-22/README.md).
+declaration and Linux test receipts.
 
 Scoped SST1318 suppressions preserve WPF's names where generic interfaces use
 different names. Scoped CA1725/SST1318 suppressions preserve the collection's

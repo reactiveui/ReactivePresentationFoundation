@@ -15,6 +15,6 @@ Root's retained strict Release builds passed for `net8.0`, `net9.0`, `net10.0`, 
 
 The candidate assemblies contain three and one enum types respectively, zero PE method definitions, and zero executable bodies. Executable line and branch coverage is N/A. These results establish declaration contracts only: no client/backend operations, provider navigation, COM activation, Windows execution, typed caller, packaging, or SDK consumption is established. Four separately proposed interfaces are outside this scope.
 
-See the [client evidence](validation/uiautomation-client-enums-2026-10-18/README.md) and [provider evidence](validation/uiautomation-provider-enums-2026-10-18/README.md) for actual raw results, current source snapshots, provenance, and licenses.
+See the client evidence and provider evidence for actual raw results, current source snapshots, provenance, and licenses.
 
-Later SDK source integration and its actual selection-test results are tracked in the [common SDK/package admission record](validation/enum-sdk-admission-2026-10-18/README.md). The pending statements above describe this owner metadata evidence set; consult the common record for later gates. Its measured changed-scope coverage passes; none of that integration changes the metadata failures or behavioral boundaries recorded here.
+Later SDK source integration and its actual selection-test results are tracked in the common SDK/package admission record. The pending statements above describe this owner metadata evidence set; consult the common record for later gates. Its measured changed-scope coverage passes; none of that integration changes the metadata failures or behavioral boundaries recorded here.

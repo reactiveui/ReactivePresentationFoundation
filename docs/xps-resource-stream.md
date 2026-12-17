@@ -50,4 +50,4 @@ The proposed portable contract is limited to reference storage, getters, null ac
 
 The source for this behavior uses only managed BCL references and builds for the declared `net8.0`, `net9.0`, `net10.0`, and `net11.0` targets. This does not establish Windows XPS behavior or whole-WPF compatibility.
 
-See the [dated validation dossier](validation/xps-resource-stream-2026-10-18/README.md) for exact authority pins and retained root results.
+See the dated validation dossier for exact authority pins and retained root results.

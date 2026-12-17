@@ -12,4 +12,4 @@ Illustrative values include:
 
 The hexadecimal values represent signed 32-bit HRESULT constants. The [complete declaration](../src/RPF.WindowsBase/RightsManagement/RightsManagementFailureCode.cs) lists all members and values. Declaring these codes does not provide a rights-management service or native DRM backend.
 
-The [validation dossier](validation/rights-management-failure-code-2026-10-18/README.md) retains original source, licensing, the successful net10.0 owner build, and exact metadata comparisons against genuine WPF 10.0.13 reference and runtime assemblies. Both comparisons passed. These metadata inspections do not establish Windows rights-management behavior.
+The validation dossier retains original source, licensing, the successful net10.0 owner build, and exact metadata comparisons against genuine WPF 10.0.13 reference and runtime assemblies. Both comparisons passed. These metadata inspections do not establish Windows rights-management behavior.

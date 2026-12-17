@@ -19,6 +19,5 @@ defines the point ordering and radius policy; the
 groups consecutive square lines into one poly segment. Direct construction avoids
 an intermediate flattening pass. No performance-equality claim is made.
 
-See [local validation](validation/rectangle-path-conversion-2026-10-22/README.md).
 Public declarations are unchanged. Other conversion, exact curve bounds, widening,
 boolean geometry and native platform equivalence remain separate work.

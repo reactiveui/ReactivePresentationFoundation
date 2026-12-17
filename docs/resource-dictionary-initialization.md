@@ -22,4 +22,4 @@ The initialization state shares the dictionary's existing synchronization object
 
 URI/IUriContext parity, nested Source replacement authority and XAML emitter failure settlement/resources bracketing are separate work. Source edits preserve their existing nontransactional factory/merged/late-identity ordering. A failed population still requires explicit settlement; this feature does not claim a fully repaired loader.
 
-[Validation evidence](validation/resource-dictionary-initialization/README.md) records the exact local source/product epochs and test results. Native Windows and macOS verification remains pending.
+Validation evidence records the exact local source/product epochs and test results. Native Windows and macOS verification remains pending.

@@ -19,4 +19,4 @@ Independent instances have no dispatcher affinity. Local checks exercise two dis
 
 On the measured Linux x64 .NET 10 runtime, each constructor allocates 24 bytes. Warm state reads, accepted write pairs and delegate invocation allocate 0 bytes. The same frozen observer preserves the comparable private two-bool control's 24-byte construction and zero-byte read/write costs, along with the existing DependencyObject 120-byte construction and zero-byte read controls. These are local allocation observations, not native WPF execution or a CPU speed claim.
 
-This is a prerequisite for collection views. It does not add ICollectionView, current-item navigation, CollectionViewSource, view events or currency management. [Validation](validation/current-changing-primitives/README.md) records exact product/source epochs and remaining verification limits.
+This is a prerequisite for collection views. It does not add ICollectionView, current-item navigation, CollectionViewSource, view events or currency management. Validation records exact product/source epochs and remaining verification limits.

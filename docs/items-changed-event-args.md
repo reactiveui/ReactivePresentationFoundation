@@ -32,6 +32,6 @@ ItemsChangedEventHandler handler = (sender, e) =>
 
 ## Validation scope
 
-The [parity fixture](../validation/COHORTS.md) contains metadata, payload, struct-copy, and delegate checks, including a caller compiled against genuine WindowsDesktop reference assemblies. Accepted .NET 10 verification recorded 6/6 focused tests passing, a passing official-reference-compiled caller on the physical candidate closure, raw public/protected metadata equality, and whole-file coverage of 14/14 executable lines and 0/0 branches. Execution used .NET 10.0.13. See the [accepted evidence dossier](validation/generator-routed-contracts-2026-10-17/README.md).
+The [parity fixture](../validation/COHORTS.md) contains metadata, payload, struct-copy, and delegate checks, including a caller compiled against genuine WindowsDesktop reference assemblies. Accepted .NET 10 verification recorded 6/6 focused tests passing, a passing official-reference-compiled caller on the physical candidate closure, raw public/protected metadata equality, and whole-file coverage of 14/14 executable lines and 0/0 branches. Execution used .NET 10.0.13. See the accepted evidence dossier.
 
 This scope covers the standalone event-data class and delegate. It does not establish `ItemsControl` integration, an item-container generation engine, collection-to-position mapping, virtualization, layout, rendering, or native platform behavior.

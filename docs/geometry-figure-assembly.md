@@ -52,4 +52,4 @@ native arc controls/counts/precision, defaults and change notifications. Strict
 builds completed with zero warnings and errors. The bounded declared API audit
 for `PathFigure` and `PathGeometry` still reports no missing or extra declarations.
 Receipts and exact scope are recorded in
-`validation/geometry-figure-assembly-2026-10-23`.
+a dated validation record, since removed from the tree and kept in Git history.

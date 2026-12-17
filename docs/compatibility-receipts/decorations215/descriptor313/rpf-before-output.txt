@@ -1,7 +1,0 @@
-raw;type=System.ComponentModel.ReflectPropertyDescriptor;cached=True;marker=False
-forged;null=False
-synthetic;null=False
-wrapped;null=False;value=101;gets=1;reads=1;events=False
-provider;value=102;gets=2;events=False
-dropped;null=False
-restored;value=2;gets=2;events=True

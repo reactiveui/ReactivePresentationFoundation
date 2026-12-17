@@ -1,9 +1,0 @@
-forward=True/override-before
-forward=True/metadata/old/new
-forward=True/override-after
-forward=True/manual-before
-forward=True/manual-after
-forward=False/override-before
-forward=False/override-after
-forward=False/manual-before
-forward=False/manual-after

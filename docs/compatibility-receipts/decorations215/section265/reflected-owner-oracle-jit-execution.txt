@@ -1,7 +1,0 @@
-get-wrong-owner: System.Reflection.TargetException; ParamName=<not ArgumentException>; Message=Object type System.Windows.Documents.Section does not match target type System.Object.
-set-wrong-owner: System.Reflection.TargetException; ParamName=<not ArgumentException>; Message=Object type System.Windows.Documents.Section does not match target type System.Object.
-get-null-owner: System.ArgumentNullException; ParamName=instance; Message=Value cannot be null. (Parameter 'instance')
-set-null-owner: System.ArgumentNullException; ParamName=instance; Message=Value cannot be null. (Parameter 'instance')
-PASS section-default: graph/bool/schema checks retained
-
-PROCESS_EXIT_STATUS=0

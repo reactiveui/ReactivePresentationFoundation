@@ -1,9 +1,0 @@
-ordinary ERR:InvalidOperationException
-#1 original=False 12->40 parent=WatchedRun members=S:WatchedRun doc=abcdRN
- fresh=parent:WatchedRun,para:Paragraph,same:True,text:bcd,range:5,root:FlowDocument
- retained=parent:WatchedRun,para:Paragraph,same:True,tofresh:True
-#2 original=True 40->12 parent=null members=S:WatchedRun doc=abcdRN
- fresh=parent:WatchedRun,para:null,same:True,text:abcd,range:8,root:FlowDocument
- retained=parent:WatchedRun,para:null,same:True,tofresh:True
-caught:stop2
-FINAL sourceParent=null sourceText=abcd font=12 doc=abcdRN

@@ -1,5 +1,0 @@
-run/observed=before||AFTER/text=AFTER/physical=AFTER
-content/effectiveOriginal=True/localOriginal=True/originalParent=False/nestedParent=True/children=1/childOriginal=True/childNested=False/changes=2
-animation/before=0.4/base=0.8
-animation/invalidated=0.4/base=0.8/local=0.8
-animation/removed=0.8/base=0.8/local=0.8

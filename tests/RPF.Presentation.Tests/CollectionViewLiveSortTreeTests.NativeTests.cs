@@ -43,7 +43,7 @@ public sealed partial class CollectionViewLiveSortTreeTests
     }
 
     /// <summary>All live371 threshold cohorts reproduce the retained ordered moves and final occurrence order.</summary>
-    /// <remarks>Expected hashes derive from docs/compatibility-receipts/decorations215/live371/net11.txt.</remarks>
+    /// <remarks>Expected hashes derive from the net11 live371 native receipt of the decorations215 cohort.</remarks>
     /// <param name="count">The accepted occurrence population.</param>
     /// <param name="dirtyCount">The changed occurrence population.</param>
     /// <param name="reverse">Whether dirty notifications arrive in reverse source order.</param>

@@ -56,8 +56,6 @@ raise that event through a route.
 
 Accepted bounded validation: the official-reference-compiled caller passed against the six physical candidate assemblies; 6/6 focused tests passed with zero failures and zero skips. Raw and semantic declared public/protected metadata equality passed against Microsoft.WindowsDesktop.App.Ref 10.0.13, including nullable encodings. Rejected leaf mutations: `DpiChangedEventArgs`: 88; `DpiChangedEventHandler`: 159. Selected whole-source executable coverage passed at 7/7 lines (100%); branches 0/0 (N/A). Declaration-only delegates have no executable denominator. These are reference-assembly comparisons and candidate executions, not a Windows WPF runtime oracle or acceptance across all target frameworks.
 
-See the [sealed validation dossier](validation/navigation-dpi-contracts-2026-10-17/README.md).
-
 Final coverage uses the third focused launch and coverage-third.cobertura.xml: the complete argument source plus the complete factory expression at schema/browser-core-api.cs.template line 53. Earlier coverage attempts remain in the dossier: the first used a bad relative settings path; the second passed all six tests but had stale instrumented DLLs and unusable coverage. Restored DLL hashes were verified before the successful third launch. These coverage collection problems are not contract test failures. No Window DPI integration or automatic propagation is established.
 
 The sixth focused case verifies DpiEventFactory, which preserves old/new scale values and the supplied event while leaving source null.
