@@ -15,11 +15,26 @@ namespace RPF.Platform.Linux;
 /// </summary>
 internal sealed class LauncherEntryPublisher : IDisposable
 {
+    /// <summary>The desktop selection variable defined by the XDG session.</summary>
+    private const string CurrentDesktopVariable = "XDG_CURRENT_DESKTOP";
+
+    /// <summary>The well-known name owned by GNOME Shell.</summary>
+    private const string GnomeShellService = "org.gnome.Shell";
+
+    /// <summary>The well-known name owned by KDE Plasma Shell.</summary>
+    private const string PlasmaShellService = "org.kde.plasmashell";
+
+    /// <summary>The well-known name owned by Unity.</summary>
+    private const string UnityShellService = "com.canonical.Unity";
+
     /// <summary>The ID of the desktop file the launcher knows the application by, or null when it cannot be found.</summary>
     private readonly string? _desktopId;
 
     /// <summary>Opens the session bus.</summary>
     private readonly Func<CancellationToken, Task<OwnedBus>> _connect;
+
+    /// <summary>The well-known name of the desktop shell that may activate quicklist entries.</summary>
+    private readonly string? _launcherService;
 
     /// <summary>The object path the update signal comes from.</summary>
     private readonly string _updatePath;
@@ -63,10 +78,12 @@ internal sealed class LauncherEntryPublisher : IDisposable
     /// <summary>Initializes a new instance of the <see cref="LauncherEntryPublisher"/> class.</summary>
     /// <param name="desktopId">The desktop file ID of the application, or null when it is not known, which switches the publisher off.</param>
     /// <param name="connect">Opens the session bus.</param>
-    internal LauncherEntryPublisher(string? desktopId, Func<CancellationToken, Task<OwnedBus>> connect)
+    /// <param name="launcherService">The trusted shell name, or null to select it from <c>XDG_CURRENT_DESKTOP</c>.</param>
+    internal LauncherEntryPublisher(string? desktopId, Func<CancellationToken, Task<OwnedBus>> connect, string? launcherService = null)
     {
         _desktopId = desktopId;
         _connect = connect;
+        _launcherService = launcherService ?? ResolveLauncherService(Environment.GetEnvironmentVariable(CurrentDesktopVariable));
         _updatePath = $"{LauncherEntryMessages.PathPrefix}rpf{Environment.ProcessId}";
     }
 
@@ -96,6 +113,54 @@ internal sealed class LauncherEntryPublisher : IDisposable
 
     /// <summary>Gets the menu handler, which tests call directly.</summary>
     internal DbusMenuHandler Menu => _menu;
+
+    /// <summary>Maps the XDG desktop list to the well-known name of the shell that consumes launcher entries.</summary>
+    /// <param name="desktop">The colon-separated <c>XDG_CURRENT_DESKTOP</c> value.</param>
+    /// <returns>The shell service, or null when this launcher protocol is not supported for the desktop.</returns>
+    internal static string? ResolveLauncherService(string? desktop)
+    {
+        if (string.IsNullOrWhiteSpace(desktop))
+        {
+            return null;
+        }
+
+        var names = desktop.AsSpan();
+        if (ContainsDesktop(names, "Unity"))
+        {
+            return UnityShellService;
+        }
+
+        if (ContainsDesktop(names, "GNOME"))
+        {
+            return GnomeShellService;
+        }
+
+        return ContainsDesktop(names, "KDE") ? PlasmaShellService : null;
+    }
+
+    /// <summary>Checks a colon-separated desktop list without allocating component strings.</summary>
+    /// <param name="names">The desktop list.</param>
+    /// <param name="expected">The desktop name to find.</param>
+    /// <returns>Whether one complete component matches.</returns>
+    private static bool ContainsDesktop(ReadOnlySpan<char> names, ReadOnlySpan<char> expected)
+    {
+        while (true)
+        {
+            var separator = names.IndexOf(':');
+            var component = (separator < 0 ? names : names[..separator]).Trim();
+            if (component.Equals(expected, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+
+            if (separator < 0)
+            {
+                return false;
+            }
+
+            names = names[(separator + 1)..];
+        }
+    }
 
     /// <inheritdoc/>
     public void Dispose()
@@ -225,6 +290,7 @@ internal sealed class LauncherEntryPublisher : IDisposable
         }
 
         var opened = await _connect(_stop.Token).ConfigureAwait(false);
+        _menu.SetEventAuthority(opened, _launcherService);
         lock (_gate)
         {
             _connection = opened;
