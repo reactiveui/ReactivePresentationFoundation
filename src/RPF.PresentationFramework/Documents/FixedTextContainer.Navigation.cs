@@ -9,12 +9,6 @@ internal sealed partial class FixedTextContainer
     /// <summary>The factor from a height to its half.</summary>
     private const double HalfFactor = 0.5;
 
-    /// <summary>Gets whether a word starts at an index, by the word breaker of the text editor, the port of the one WPF uses; white space and line breaks never start a word.</summary>
-    /// <param name="text">The text.</param>
-    /// <param name="index">The index of the character.</param>
-    /// <returns>True when a word starts at the index.</returns>
-    internal static bool IsWordStart(string text, int index) => !char.IsWhiteSpace(text[index]) && TextEditorWordBreaker.IsAtWordBoundary(text, index);
-
     /// <summary>Gets the place that a move by character, line or document leads to.</summary>
     /// <param name="from">The place to move from.</param>
     /// <param name="movement">The move, which is not a move by word or paragraph.</param>

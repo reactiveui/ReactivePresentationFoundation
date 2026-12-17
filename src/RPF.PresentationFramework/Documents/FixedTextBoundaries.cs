@@ -5,7 +5,10 @@ using System.Windows.Automation.Text;
 
 namespace System.Windows.Documents;
 
-/// <summary>The stops of a fixed document where a unit of text starts or ends, for the ranges of the UI Automation text pattern.</summary>
+/// <summary>
+/// The stops of a fixed document where a unit of text starts or ends, for the ranges of the UI Automation text pattern. The units are the character, the line, the
+/// page, the text run (format) and the document; the ranges move by words and by paragraphs over positions of the text, not over stops.
+/// </summary>
 /// <param name="stops">The stops in ascending order, from the start of the text to its end.</param>
 internal sealed class FixedTextBoundaries(List<int> stops)
 {
@@ -14,6 +17,7 @@ internal sealed class FixedTextBoundaries(List<int> stops)
     /// <param name="flat">The flat text of the document.</param>
     /// <param name="unit">The unit.</param>
     /// <returns>The boundaries; the unit Format is the text run.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The unit is a word or a paragraph.</exception>
     internal static FixedTextBoundaries Create(FixedTextContainer container, FixedTextFlat flat, TextUnit unit)
     {
         List<int> stops = [];
@@ -75,13 +79,9 @@ internal sealed class FixedTextBoundaries(List<int> stops)
                 stops.Add(stop);
             }
         }
-        else if (unit == TextUnit.Word)
+        else if (unit is TextUnit.Word or TextUnit.Paragraph)
         {
-            AddWordStops(flat, stops);
-        }
-        else if (unit == TextUnit.Paragraph)
-        {
-            stops.AddRange(flat.ParagraphStops);
+            throw new ArgumentOutOfRangeException(nameof(unit), unit, "Words and paragraphs are expanded and moved over the positions of the text.");
         }
         else if (unit != TextUnit.Document)
         {
@@ -105,30 +105,6 @@ internal sealed class FixedTextBoundaries(List<int> stops)
         }
 
         stops.Add(last);
-    }
-
-    /// <summary>Adds the stops where a word or a paragraph starts.</summary>
-    /// <param name="flat">The flat text of the document.</param>
-    /// <param name="stops">Receives the stops.</param>
-    private static void AddWordStops(FixedTextFlat flat, List<int> stops)
-    {
-        var text = flat.Text;
-        for (var stop = 0; stop < flat.Count - 1; stop++)
-        {
-            if (FixedTextContainer.IsWordStart(text, flat.GetTextIndex(stop)))
-            {
-                stops.Add(stop);
-            }
-        }
-
-        foreach (var paragraph in flat.ParagraphStops)
-        {
-            var index = stops.BinarySearch(paragraph);
-            if (index < 0)
-            {
-                stops.Insert(~index, paragraph);
-            }
-        }
     }
 
     /// <summary>Adds the stops where a line, a page or a text run starts.</summary>

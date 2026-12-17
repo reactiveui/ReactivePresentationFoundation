@@ -8,12 +8,18 @@ using System.Windows.Documents;
 
 namespace MS.Internal.Automation;
 
-/// <content>Moving and expanding a range by units of text.</content>
+/// <content>Moving and expanding a range by units of text: the words and the paragraphs over positions (see Pointers), the other units over the stops of the flat text.</content>
 internal sealed partial class FixedTextRangeAdaptor
 {
     /// <inheritdoc/>
     public void ExpandToEnclosingUnit(TextUnit unit)
     {
+        if (IsPositionUnit(unit))
+        {
+            ExpandByPositions(unit);
+            return;
+        }
+
         var flat = new FixedTextFlat(_adaptor.Container);
         if (flat.Count == 0)
         {
@@ -30,6 +36,11 @@ internal sealed partial class FixedTextRangeAdaptor
     /// <inheritdoc/>
     public int Move(TextUnit unit, int count)
     {
+        if (IsPositionUnit(unit))
+        {
+            return MoveByPositions(unit, count);
+        }
+
         var flat = new FixedTextFlat(_adaptor.Container);
         if (flat.Count == 0)
         {
@@ -47,6 +58,11 @@ internal sealed partial class FixedTextRangeAdaptor
     /// <inheritdoc/>
     public int MoveEndpointByUnit(TextPatternRangeEndpoint endpoint, TextUnit unit, int count)
     {
+        if (IsPositionUnit(unit))
+        {
+            return MoveEndpointByPositions(endpoint, unit, count);
+        }
+
         var flat = new FixedTextFlat(_adaptor.Container);
         if (flat.Count == 0)
         {

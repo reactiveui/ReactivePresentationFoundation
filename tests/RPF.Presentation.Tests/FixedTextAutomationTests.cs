@@ -28,8 +28,8 @@ public sealed class FixedTextAutomationTests
     /// <summary>A number of words that reaches past the end of the text.</summary>
     private const int PastTheEnd = 5;
 
-    /// <summary>The number of words from the start of the last paragraph to the end of the text.</summary>
-    private const int WordsToTheEnd = 3;
+    /// <summary>The number of moves by word from the last word of the first paragraph to the end of the text: its end, the two words of the second paragraph and its end.</summary>
+    private const int WordsToTheEnd = 4;
 
     /// <summary>A number of characters to move back.</summary>
     private const int BackThree = 3;
@@ -195,7 +195,10 @@ public sealed class FixedTextAutomationTests
         await Assert.That(range.GetText(-1)).IsEqualTo("EA");
         await Assert.That(range.Move(TextUnit.Paragraph, 1)).IsEqualTo(1);
         await Assert.That(range.GetText(-1)).IsEqualTo(SecondParagraph);
-        await Assert.That(range.Move(TextUnit.Paragraph, 1)).IsEqualTo(0);
+
+        // From the last paragraph the position snaps to the end of the paragraph before the move fails, which counts as a unit, as in WPF.
+        await Assert.That(range.Move(TextUnit.Paragraph, 1)).IsEqualTo(1);
+        await Assert.That(range.GetText(-1)).IsEqualTo(SecondParagraph);
         await Assert.That(range.Move(TextUnit.Line, -1)).IsEqualTo(-1);
         await Assert.That(range.GetText(-1)).IsEqualTo("EA");
         await Assert.That(range.Move(TextUnit.Document, -1)).IsEqualTo(0);
