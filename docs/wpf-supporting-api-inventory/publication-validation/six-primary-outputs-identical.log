@@ -1,6 +1,0 @@
-reference-declarations.jsonl byte-identical
-candidate-declarations.jsonl byte-identical
-member-gaps.jsonl byte-identical
-type-comparisons.jsonl byte-identical
-summary.json byte-identical
-assembly-metadata.json byte-identical

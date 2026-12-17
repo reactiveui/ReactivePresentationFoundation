@@ -25,7 +25,7 @@ Unchanged prebuilt WPF libraries can be loaded through `RPF.Wpf.Compatibility` a
 
 ## Scope and validation
 
-The repository's [parity inventory](api-parity-worklist.md) remains the authority for recorded reference-signature coverage. Adding geometry types does not establish complete WPF parity or certify every WPF application. Linux checks for this section are recorded below after integration. macOS and Windows execution require those operating systems and are not inferred from Linux results.
+The repository's parity inventory remains the authority for recorded reference-signature coverage. Adding geometry types does not establish complete WPF parity or certify every WPF application. Linux checks for this section are recorded below after integration. macOS and Windows execution require those operating systems and are not inferred from Linux results.
 
 Sources used for the API contract include the repository's WPF reference snapshot and the [official WPF geometry implementation](https://github.com/dotnet/wpf/tree/main/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Media). Polygon operations use [Clipper2's managed library](https://github.com/AngusJohnson/Clipper2/tree/main/CSharp).
 

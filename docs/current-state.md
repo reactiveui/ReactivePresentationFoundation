@@ -27,7 +27,7 @@ The portable implementation uses managed window/input, media and viewport paths.
 
 Use the [consumer guide](consumer/README.md) for application-facing instructions and [compiled bindings](compiled-bindings.md) for the optional typed binding extension. Inline formatting, embedded UI, backgrounds, decorations and text effects have scoped implementation evidence; the text/document system remains partial. Dependency-property, binding and animation compatibility work continues in the inventory.
 
-Neither a matching declaration nor an isolated fixture proves a complete control or feature family. The [API baseline](api-parity-baseline.md) and [control ledger](control-compatibility.md) retain their own inventory dates and scopes. Avoid treating their counts as current behavioral coverage. General WPF parity, full presentation Native AOT, complete accessibility/IME/printing and all desktop hardware/platform combinations remain open.
+Neither a matching declaration nor an isolated fixture proves a complete control or feature family. The API baseline and [control ledger](control-compatibility.md) retain their own inventory dates and scopes. Avoid treating their counts as current behavioral coverage. General WPF parity, full presentation Native AOT, complete accessibility/IME/printing and all desktop hardware/platform combinations remain open.
 
 ## Recorded validation routes
 

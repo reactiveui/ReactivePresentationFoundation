@@ -1,9 +1,0 @@
-#!/usr/bin/env bash
-set -euo pipefail
-. /workspace/setup/activate.sh
-audit_dir="$(cd -- "$(dirname -- "$0")" && pwd)"
-new_output="${1:?Pass a new output directory; do not overwrite the frozen proof}"
-test ! -e "$new_output"
-export DOTNET_GCHeapHardLimit=0x20000000 DOTNET_GCConserveMemory=9 DOTNET_gcServer=0
-dotnet build "$audit_dir/tool/SupportingAudit.csproj" -c Release -m:1 -p:UseSharedCompilation=false -p:ImportDirectoryBuildProps=false -p:ImportDirectoryBuildTargets=false --disable-build-servers
-dotnet "$audit_dir/tool/bin/Release/net10.0/SupportingAudit.dll" "$audit_dir/inputs.json" "$new_output"

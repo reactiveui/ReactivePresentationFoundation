@@ -4,7 +4,7 @@ This is an incremental coverage ledger, not a claim of WPF parity. A public type
 
 ## Inventory boundary and evidence
 
-The table below records the original `Control`-derived catalog. The machine-readable [API inventory](wpf-control-compatibility.json) now covers every public `FrameworkElement`-derived type across the installed Microsoft .NET 10.0.12 Windows desktop reference assemblies, including panels, abstract bases, template-part controls and Ribbon. The read-only probe reads API names, abstract flags, and base types; no Microsoft implementation is copied into RPF. Other frameworks, vendor controls, and user-defined subclasses are outside this boundary. The audit tool that produced it was removed in a repository cleanup and remains in Git history; the member-level [missing API inventory](missing-api-by-assembly.md) is the current list of gaps.
+The table below records the original `Control`-derived catalog. The machine-readable API inventory now covers every public `FrameworkElement`-derived type across the installed Microsoft .NET 10.0.12 Windows desktop reference assemblies, including panels, abstract bases, template-part controls and Ribbon. The read-only probe reads API names, abstract flags, and base types; no Microsoft implementation is copied into RPF. Other frameworks, vendor controls, and user-defined subclasses are outside this boundary. The audit tool that produced it was removed in a repository cleanup and remains in Git history; the member-level [missing API inventory](missing-api-by-assembly.md) is the current list of gaps.
 
 The original `Control`-derived table was generated on 2026-10-11 with this standalone C# file and `dotnet run inventory.cs --no-restore` after restoring once:
 

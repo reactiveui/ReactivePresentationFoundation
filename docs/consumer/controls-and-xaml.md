@@ -31,7 +31,7 @@ The table describes the portable preview. Native Windows builds retain Microsoft
 | Headless rendering | Render PNG frames from composable frame rectangles without a window | [Reactive frame workspace](../../samples/OperationsDashboard/README.md), [headless fixture](../../validation/COHORTS.md), [rendering notes](../rendering-options.md) |
 | Existing WPF binaries | Isolated loading, compatible identities/type forwarding, supported BAML hydration and connections | [Compatibility architecture](../architecture-and-compatibility.md); fixture coverage, not arbitrary assembly parity |
 
-The XAML compiler also recognizes `Application`, `ResourceDictionary`, `Style`, `Setter` and `DataTemplate`, with specialized handling for trigger/property elements. The larger [WPF control inventory](../wpf-control-compatibility.json) records the upstream surface; listed names alone do not mean the portable engine implements them.
+The XAML compiler also recognizes `Application`, `ResourceDictionary`, `Style`, `Setter` and `DataTemplate`, with specialized handling for trigger/property elements. The larger WPF control inventory records the upstream surface; listed names alone do not mean the portable engine implements them.
 
 
 

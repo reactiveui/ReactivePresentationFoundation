@@ -1,3 +1,0 @@
-Unhandled exception. System.IO.InvalidDataException: Hash/length mismatch: /dev/shm/rpf-supporting-api-inventory/restore-helper-build/tampered-input/output/assembly-metadata.json.gz.b64.txt
-   at Program.<<Main>$>g__Verify|0_1(String path, Int64 expectedBytes, String expectedSha256) in /dev/shm/rpf-supporting-api-inventory/RestoreInventory.cs:line 40
-   at Program.<Main>$(String[] args) in /dev/shm/rpf-supporting-api-inventory/RestoreInventory.cs:line 13

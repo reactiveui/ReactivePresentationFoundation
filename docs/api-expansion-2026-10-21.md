@@ -1,6 +1,6 @@
 # WPF API expansion — 21 October 2026
 
-This note records four bounded families developed from exact base `8aed6d0fa385923fe7e18fbc45b29cb2466b0b2e`. The [parity worklist](api-parity-worklist.md) retains its pinned WPF 10.0.13 inventory and historical counts; those counts are not recomputed by this expansion and are not feature-completion percentages.
+This note records four bounded families developed from exact base `8aed6d0fa385923fe7e18fbc45b29cb2466b0b2e`. The parity worklist retains its pinned WPF 10.0.13 inventory and historical counts; those counts are not recomputed by this expansion and are not feature-completion percentages.
 
 ## Accepted: CompositeCollection and CollectionContainer
 

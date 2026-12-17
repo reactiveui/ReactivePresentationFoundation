@@ -33,4 +33,4 @@ This is a bounded source-compatibility repair, not complete nullable annotation 
 
 `IValueConverter`, `RelativeSource` and the new namescope contracts are handled by their own foundation features. RPF-only extensions retain their deliberate nullable annotations. No migration to an RPF-only API is required for the selected canonical WPF contracts.
 
-See the [base-first API worklist](api-parity-worklist.md) and [API extensibility policy](api-extensibility.md).
+See the base-first API worklist and [API extensibility policy](api-extensibility.md).

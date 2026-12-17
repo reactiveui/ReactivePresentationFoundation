@@ -1,9 +1,0 @@
-{
-  "candidateCorrespondsToSealedCompletedGateOutputs": true,
-  "decoderProgramSHA256": "9606e2ee91fb3b5ca767bf349d3fe5d06369b8211cca93cd229524410119177b",
-  "decoderCopiedByteExactly": true,
-  "captureHelperSHA256": "07212eb96995ce4c3336874daaf54b9f85c0023e947e38ecf3afcbc5a1a5530b",
-  "captureHelperCopiedByteExactly": true,
-  "liveRootRead": false,
-  "productRebuild": false
-}

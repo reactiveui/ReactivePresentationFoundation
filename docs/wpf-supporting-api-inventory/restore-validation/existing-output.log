@@ -1,2 +1,0 @@
-Unhandled exception. System.IO.IOException: Output must not already exist.
-   at Program.<Main>$(String[] args) in /dev/shm/rpf-supporting-api-inventory/RestoreInventory.cs:line 8

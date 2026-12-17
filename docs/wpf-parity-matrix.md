@@ -6,7 +6,7 @@ Generated from repository evidence on 19 October 2026. Row-level data: [wpf-pari
 
 - **WPF types:** 2428 rows from the 22 pinned WPF reference assemblies in the v2534 worklist snapshot `api-parity-worklist-2026-10-18-v2534.json` (removed in the repository cleanup; in Git history), with 37,100 declared member rows (accessors included).
 - **RPF presence and declaration debt:** the six-candidate metadata cohort in the same worklist, plus a source scan of public/protected type declarations under `src/RPF.*`. The source scan is a regex, not a compiler, so treat it as approximate.
-- **User controls:** [wpf-control-compatibility.json](wpf-control-compatibility.json), the 185 FrameworkElement-derived controls. Missing member names are a lower bound, not signatures or behaviour.
+- **User controls:** wpf-control-compatibility.json (removed in the repository cleanup; in Git history), the 185 FrameworkElement-derived controls. Missing member names are a lower bound, not signatures or behaviour.
 - **Avalonia:** reflection over Avalonia 12.1.3 public types (desktop core, plus Android, iOS and Browser packages). This shows name-level presence only, not behaviour.
 - **Platform status:** [README.md](../README.md). WPF targets Windows only. RPF has scoped Windows and Linux validation, macOS is unverified, and Android and iOS are roadmap work with no supported workflow.
 
