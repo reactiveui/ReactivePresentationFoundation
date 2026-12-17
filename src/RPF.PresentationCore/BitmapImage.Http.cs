@@ -230,13 +230,23 @@ public sealed partial class BitmapImage
                 using var request = BitmapRequestPolicy.CreateRequest(_uri, _policy);
                 using var response = await WebClients.SendAsync(request).ConfigureAwait(false);
                 _ = response.EnsureSuccessStatusCode();
-                await using var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
-                await using var output = new MemoryStream();
-                byte[] buffer = new byte[BufferSize];
                 long total = response.Content.Headers.ContentLength.GetValueOrDefault();
+                if (total > MaximumEncodedBytes)
+                {
+                    throw new InvalidDataException("The bitmap payload exceeds the encoded input limit.");
+                }
+
+                await using var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
+                await using var output = total > 0 ? new MemoryStream((int)total) : new MemoryStream();
+                byte[] buffer = new byte[BufferSize];
                 int read;
                 while ((read = await stream.ReadAsync(buffer).ConfigureAwait(false)) != 0)
                 {
+                    if (output.Length > MaximumEncodedBytes - read)
+                    {
+                        throw new InvalidDataException("The bitmap payload exceeds the encoded input limit.");
+                    }
+
                     output.Write(buffer, 0, read);
                     if (total > 0)
                     {

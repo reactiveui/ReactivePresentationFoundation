@@ -9,6 +9,9 @@ namespace System.Windows.Media.Imaging;
 /// <summary>Loads bitmap URI sources.</summary>
 public sealed partial class BitmapImage
 {
+    /// <summary>The maximum encoded image payload retained before decoding.</summary>
+    internal const int MaximumEncodedBytes = 32 * 1024 * 1024;
+
     /// <summary>Reads a local file, FTP file, application resource, site-of-origin file or registered package part.</summary>
     /// <param name="uri">The source URI.</param>
     /// <param name="origin">The captured XPS package origin.</param>
@@ -17,6 +20,7 @@ public sealed partial class BitmapImage
     internal static byte[] ReadUriBytes(Uri uri, Uri? origin, Func<Stream, byte[]>? readStream = null)
     {
         EnsureUriAllowed(uri, origin);
+        readStream ??= ReadEncodedBytes;
         if (!uri.IsAbsoluteUri || uri.IsFile)
         {
             return ReadLocalBytes(uri.IsAbsoluteUri ? uri.LocalPath : uri.OriginalString, readStream);
@@ -94,13 +98,8 @@ public sealed partial class BitmapImage
     /// <returns>The encoded bytes.</returns>
     private static byte[] ReadLocalBytes(string path, Func<Stream, byte[]>? readStream)
     {
-        if (readStream is null)
-        {
-            return File.ReadAllBytes(path);
-        }
-
         using var file = File.OpenRead(path);
-        return readStream(file);
+        return (readStream ?? ReadEncodedBytes)(file);
     }
 
     /// <summary>Reads a resource stream using the optional bounded reader.</summary>
@@ -109,15 +108,13 @@ public sealed partial class BitmapImage
     /// <returns>The encoded bytes.</returns>
     private static byte[] ReadStreamBytes(Stream stream, Func<Stream, byte[]>? readStream)
     {
-        if (readStream is not null)
-        {
-            return readStream(stream);
-        }
-
-        using var buffer = new MemoryStream();
-        stream.CopyTo(buffer);
-        return buffer.ToArray();
+        return (readStream ?? ReadEncodedBytes)(stream);
     }
+
+    /// <summary>Reads an encoded image without retaining more than the decoder accepts.</summary>
+    /// <param name="stream">The encoded source.</param>
+    /// <returns>The independently owned encoded bytes.</returns>
+    internal static byte[] ReadEncodedBytes(Stream stream) => OpenTypeFontSource.ReadBoundedBytes(stream, MaximumEncodedBytes);
 
     /// <summary>Checks the actual read location against the active XPS package.</summary>
     /// <param name="uri">The requested bitmap URI.</param>

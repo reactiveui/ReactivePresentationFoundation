@@ -149,11 +149,7 @@ internal sealed class LazyImageSource
     /// <param name="stream">The stream.</param>
     /// <returns>The bytes.</returns>
     private static byte[] ReadToEnd(Stream stream)
-    {
-        using var buffer = new MemoryStream();
-        stream.CopyTo(buffer);
-        return buffer.ToArray();
-    }
+        => BitmapImage.ReadEncodedBytes(stream);
 
     /// <summary>Reads up to a number of bytes, fewer only at the end of the stream.</summary>
     /// <param name="stream">The stream.</param>
