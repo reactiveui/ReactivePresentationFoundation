@@ -66,8 +66,8 @@ internal static class SyntheticVerticalTables
     /// <summary>The major version of the 'avar' table with an item variation store.</summary>
     private const byte AvarVersionTwo = 2;
 
-    /// <summary>The 'cvar' tuple index of a tuple with an embedded peak.</summary>
-    private const ushort EmbeddedPeak = 0x8000;
+    /// <summary>The 'cvar' tuple index of a tuple with an embedded peak and its own point numbers.</summary>
+    private const ushort EmbeddedPeak = 0xA000;
 
     /// <summary>The F2Dot14 value of one.</summary>
     private const ushort FixedOne = 0x4000;

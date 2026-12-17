@@ -2,6 +2,8 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Buffers.Binary;
+
 namespace RPF.Media.Tests;
 
 /// <summary>
@@ -15,6 +17,9 @@ internal static class FractionalVariableFont
 
     /// <summary>The glyph of the square.</summary>
     internal const int SquareGlyph = 1;
+
+    /// <summary>The tag of the control value table.</summary>
+    internal const uint ControlValueTag = 0x63767420;
 
     /// <summary>The index of the named instance at the default weight.</summary>
     internal const int Regular = 0;
@@ -163,7 +168,45 @@ internal static class FractionalVariableFont
     /// <param name="withAvar2">Whether the font has a version 2 'avar' table that moves the normalized coordinate by its item delta.</param>
     /// <param name="cvar">The kind of the 'cvar' table.</param>
     /// <returns>The font bytes; the named instances are Regular, Semi and Heavy.</returns>
-    internal static byte[] Create(string family, bool withHvar = false, bool withVvar = false, bool withTopBearings = false, bool withAvar2 = false, CvarKind cvar = CvarKind.None)
+    internal static byte[] Create(string family, bool withHvar = false, bool withVvar = false, bool withTopBearings = false, bool withAvar2 = false, CvarKind cvar = CvarKind.None) =>
+        Build(family, withHvar, withVvar, withTopBearings, withAvar2, cvar, 1);
+
+    /// <summary>Creates the font with another move of the top of the square.</summary>
+    /// <param name="family">The family name.</param>
+    /// <param name="topDelta">The y delta of the top corners of the square at the heaviest weight.</param>
+    /// <returns>The font bytes; the named instances are Regular, Semi and Heavy.</returns>
+    internal static byte[] CreateWithTopDelta(string family, int topDelta) =>
+        Build(family, withHvar: false, withVvar: false, withTopBearings: false, withAvar2: false, CvarKind.None, topDelta);
+
+    /// <summary>Gets the face index that selects a named instance.</summary>
+    /// <param name="instance">The index of the named instance.</param>
+    /// <returns>The index that a font location fragment carries.</returns>
+    internal static int InstanceFaceIndex(int instance) => (instance + 1) << InstanceShift;
+
+    /// <summary>Creates a 'cvt ' table.</summary>
+    /// <param name="values">The control values.</param>
+    /// <returns>The table.</returns>
+    internal static byte[] ControlValues(params short[] values)
+    {
+        var table = new byte[values.Length * sizeof(short)];
+        for (var index = 0; index < values.Length; index++)
+        {
+            BinaryPrimitives.WriteInt16BigEndian(table.AsSpan(index * sizeof(short)), values[index]);
+        }
+
+        return table;
+    }
+
+    /// <summary>Builds the font.</summary>
+    /// <param name="family">The family name.</param>
+    /// <param name="withHvar">Whether the font has an HVAR table.</param>
+    /// <param name="withVvar">Whether the font has a VVAR table.</param>
+    /// <param name="withTopBearings">Whether the VVAR table has a top side bearing mapping.</param>
+    /// <param name="withAvar2">Whether the font has a version 2 'avar' table.</param>
+    /// <param name="cvar">The kind of the 'cvar' table.</param>
+    /// <param name="topDelta">The y delta of the top corners of the square at the heaviest weight.</param>
+    /// <returns>The font bytes.</returns>
+    private static byte[] Build(string family, bool withHvar, bool withVvar, bool withTopBearings, bool withAvar2, CvarKind cvar, int topDelta)
     {
         var axes = new[] { (SyntheticVariations.WeightAxis, (double)MinimumWeight, (double)RegularWeight, (double)HeavyWeight, AxisName) };
         var instances = new (int NameId, double[] Coordinates)[] { (RegularName, [RegularWeight]), (SemiName, [SemiWeight]), (HeavyName, [HeavyWeight]) };
@@ -172,7 +215,8 @@ internal static class FractionalVariableFont
         var region = new[] { (0.0, 1.0, 1.0) };
 
         // Points 0 to 3 are the corners; the phantom points 4 to 7 are the left and right ends of the advance and the top and bottom ends of the advance height.
-        var square = new SyntheticVariations.TupleVariation([1.0], null, [LowDelta, HighDelta, HighDelta, LowDelta, 1, AdvanceEndDelta, 0, 0], [0, 0, 1, 1, 0, 0, OriginDelta, BaselineDelta]);
+        int[] dx = [LowDelta, HighDelta, HighDelta, LowDelta, 1, AdvanceEndDelta, 0, 0];
+        var square = new SyntheticVariations.TupleVariation([1.0], null, dx, [0, 0, topDelta, topDelta, 0, 0, OriginDelta, BaselineDelta]);
         var tables = new List<(uint Tag, byte[] Data)>
         {
             (SyntheticSfnt.HeadTag, SyntheticVariations.Head(UnitsPerEm)),
@@ -213,11 +257,6 @@ internal static class FractionalVariableFont
 
         return SyntheticSfnt.Build(SyntheticSfnt.TrueTypeVersion, tables);
     }
-
-    /// <summary>Gets the face index that selects a named instance.</summary>
-    /// <param name="instance">The index of the named instance.</param>
-    /// <returns>The index that a font location fragment carries.</returns>
-    internal static int InstanceFaceIndex(int instance) => (instance + 1) << InstanceShift;
 
     /// <summary>Creates the name table.</summary>
     /// <param name="family">The family name.</param>

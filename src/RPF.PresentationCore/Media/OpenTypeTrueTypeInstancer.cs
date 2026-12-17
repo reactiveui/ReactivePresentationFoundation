@@ -56,6 +56,15 @@ internal sealed class OpenTypeTrueTypeInstancer
     /// <summary>The component flag that says instructions follow the components.</summary>
     private const int HaveInstructions = 0x0100;
 
+    /// <summary>The largest number of points of a composite glyph whose exact points are placed, which is the limit of the 'maxp' table.</summary>
+    private const int MaximumPlacedPoints = ushort.MaxValue;
+
+    /// <summary>The component flag that says the offset passes through the transform of the component.</summary>
+    private const int ScaledOffset = 0x0800;
+
+    /// <summary>The component flag that says the offset does not pass through the transform; it wins over <see cref="ScaledOffset"/>.</summary>
+    private const int UnscaledOffset = 0x1000;
+
     /// <summary>The number of bytes of a component transform of one scale.</summary>
     private const int ScaleBytes = 2;
 
@@ -130,6 +139,12 @@ internal sealed class OpenTypeTrueTypeInstancer
 
     /// <summary>The state of the bounding box of each glyph: zero unknown, one being computed, two known.</summary>
     private readonly byte[] _state;
+
+    /// <summary>The exact points of each composite glyph with its components placed, kept while the bounding boxes are computed.</summary>
+    private double[]?[]? _placed;
+
+    /// <summary>The state of the placed points of each glyph while the bounding boxes are computed: zero unknown, one being computed, two known.</summary>
+    private byte[]? _placedState;
 
     /// <summary>Initializes a new instance of the <see cref="OpenTypeTrueTypeInstancer"/> class.</summary>
     /// <param name="glyphCount">The number of glyphs.</param>
@@ -611,6 +626,68 @@ internal sealed class OpenTypeTrueTypeInstancer
     /// <returns>The value.</returns>
     private static double Fixed(byte[] data, int offset) => BinaryPrimitives.ReadInt16BigEndian(data.AsSpan(offset)) / FixedDivisor;
 
+    /// <summary>Gets the bounding box of the exact points of a glyph.</summary>
+    /// <param name="points">The x and y coordinates of each point.</param>
+    /// <returns>The bounding box, zero for a glyph without points.</returns>
+    private static double[] GetPointBounds(double[] points)
+    {
+        if (points.Length == 0)
+        {
+            return new double[CornerCount];
+        }
+
+        var result = new[] { double.MaxValue, double.MaxValue, double.MinValue, double.MinValue };
+        for (var index = 0; index + 1 < points.Length; index += WordSize)
+        {
+            result[MinimumXIndex] = Math.Min(result[MinimumXIndex], points[index]);
+            result[MinimumYIndex] = Math.Min(result[MinimumYIndex], points[index + 1]);
+            result[MaximumXIndex] = Math.Max(result[MaximumXIndex], points[index]);
+            result[MaximumYIndex] = Math.Max(result[MaximumYIndex], points[index + 1]);
+        }
+
+        return result;
+    }
+
+    /// <summary>Gets the offset of a component in the coordinates of its parent.</summary>
+    /// <param name="component">The component.</param>
+    /// <param name="transform">The transform of the component.</param>
+    /// <param name="parent">The points of the parent placed so far.</param>
+    /// <param name="parentCount">The number of values of the parent placed so far.</param>
+    /// <param name="child">The points of the component glyph.</param>
+    /// <param name="offset">The offset.</param>
+    /// <returns>Whether the offset is known; an attachment to a point that does not exist has none.</returns>
+    private static bool TryGetOffset(
+        in Component component,
+        (double A, double B, double C, double D) transform,
+        double[] parent,
+        int parentCount,
+        double[] child,
+        out (double X, double Y) offset)
+    {
+        var (a, b, c, d) = transform;
+        if ((component.Flags & ArgsAreOffsets) != 0)
+        {
+            // As in the outline reader, the offset passes through the transform only when it is scaled and not also unscaled.
+            offset = (component.Flags & (ScaledOffset | UnscaledOffset)) == ScaledOffset
+                ? ((a * component.OffsetX) + (c * component.OffsetY), (b * component.OffsetX) + (d * component.OffsetY))
+                : (component.OffsetX, component.OffsetY);
+            return true;
+        }
+
+        offset = default;
+        var parentAt = (long)component.First * WordSize;
+        var childAt = (long)component.Second * WordSize;
+        if (parentAt + 1 >= parentCount || childAt + 1 >= child.Length)
+        {
+            return false;
+        }
+
+        var childX = child[childAt];
+        var childY = child[childAt + 1];
+        offset = (parent[parentAt] - ((a * childX) + (c * childY)), parent[parentAt + 1] - ((b * childX) + (d * childY)));
+        return true;
+    }
+
     /// <summary>Adds the instance of one glyph.</summary>
     /// <param name="glyph">The glyph index.</param>
     /// <param name="data">The glyph record at the default instance.</param>
@@ -797,6 +874,8 @@ internal sealed class OpenTypeTrueTypeInstancer
     private void Finish()
     {
         var glyphs = _glyphs.Length;
+        _placed = new double[glyphs][];
+        _placedState = new byte[glyphs];
         for (var glyph = 0; glyph < glyphs; glyph++)
         {
             if (_components[glyph] is not null)
@@ -806,6 +885,9 @@ internal sealed class OpenTypeTrueTypeInstancer
                 MinimumX[glyph] = Round(bounds[MinimumXIndex]);
             }
         }
+
+        _placed = null;
+        _placedState = null;
 
         var size = 0;
         foreach (var record in _glyphs)
@@ -859,6 +941,10 @@ internal sealed class OpenTypeTrueTypeInstancer
     /// <param name="glyph">The glyph index.</param>
     /// <param name="depth">The nesting depth.</param>
     /// <returns>The bounding box: minimum x, minimum y, maximum x, maximum y.</returns>
+    /// <remarks>
+    /// The box of a composite glyph is the box of its exact points with every component placed, as the outline draws them. When a point is unknown,
+    /// because a component is malformed, missing or attached to a point that does not exist, the box joins the transformed boxes of the components.
+    /// </remarks>
     private double[] GetBounds(int glyph, int depth)
     {
         if (_state[glyph] == Known || _components[glyph] is not { } components || depth > MaximumDepth || _state[glyph] == Computing)
@@ -867,6 +953,18 @@ internal sealed class OpenTypeTrueTypeInstancer
         }
 
         _state[glyph] = Computing;
+        var result = TryGetPoints(glyph, 0) is { } points ? GetPointBounds(points) : GetComponentBounds(components, depth);
+        _bounds[glyph] = result;
+        _state[glyph] = Known;
+        return result;
+    }
+
+    /// <summary>Joins the transformed bounding boxes of the components of a composite glyph.</summary>
+    /// <param name="components">The components.</param>
+    /// <param name="depth">The nesting depth of the composite glyph.</param>
+    /// <returns>The bounding box.</returns>
+    private double[] GetComponentBounds(Component[] components, int depth)
+    {
         var result = new[] { double.MaxValue, double.MaxValue, double.MinValue, double.MinValue };
         foreach (var component in components)
         {
@@ -878,13 +976,83 @@ internal sealed class OpenTypeTrueTypeInstancer
             IncludeComponent(result, GetBounds(component.Glyph, depth + 1), component);
         }
 
-        if (result[MinimumXIndex] >= double.MaxValue)
+        return result[MinimumXIndex] >= double.MaxValue ? new double[CornerCount] : result;
+    }
+
+    /// <summary>Gets the exact points of a glyph, with the components of a composite glyph placed.</summary>
+    /// <param name="glyph">The glyph index.</param>
+    /// <param name="depth">The nesting depth.</param>
+    /// <returns>The x and y coordinates of each point, or null when a point is unknown.</returns>
+    private double[]? TryGetPoints(int glyph, int depth)
+    {
+        if (_components[glyph] is not { } components)
         {
-            result = new double[CornerCount];
+            // A glyph without an outline has no points; a simple glyph that cannot be read has none that are known.
+            return _glyphs[glyph].Length == 0 ? [] : _exact[glyph];
         }
 
-        _bounds[glyph] = result;
-        _state[glyph] = Known;
+        var placed = _placed!;
+        var state = _placedState!;
+        if (state[glyph] == Known)
+        {
+            return placed[glyph];
+        }
+
+        if (state[glyph] == Computing || depth > MaximumDepth)
+        {
+            return null;
+        }
+
+        state[glyph] = Computing;
+        placed[glyph] = PlaceComponents(components, depth);
+        state[glyph] = Known;
+        return placed[glyph];
+    }
+
+    /// <summary>Places the points of the components of a composite glyph.</summary>
+    /// <param name="components">The components.</param>
+    /// <param name="depth">The nesting depth of the composite glyph.</param>
+    /// <returns>The x and y coordinates of each point, or null when a point is unknown or the glyph has more points than <see cref="MaximumPlacedPoints"/>.</returns>
+    private double[]? PlaceComponents(Component[] components, int depth)
+    {
+        var children = new double[components.Length][];
+        var size = 0;
+        for (var index = 0; index < components.Length; index++)
+        {
+            var child = components[index].Glyph;
+            if (child >= _glyphs.Length || TryGetPoints(child, depth + 1) is not { } points)
+            {
+                return null;
+            }
+
+            children[index] = points;
+            size += points.Length;
+            if (size > MaximumPlacedPoints * WordSize)
+            {
+                return null;
+            }
+        }
+
+        var result = new double[size];
+        var position = 0;
+        for (var index = 0; index < components.Length; index++)
+        {
+            var transform = ReadTransform(components[index]);
+            var child = children[index];
+            if (!TryGetOffset(components[index], transform, result, position, child, out var offset))
+            {
+                return null;
+            }
+
+            var (a, b, c, d) = transform;
+            for (var point = 0; point + 1 < child.Length; point += WordSize)
+            {
+                result[position] = (a * child[point]) + (c * child[point + 1]) + offset.X;
+                result[position + 1] = (b * child[point]) + (d * child[point + 1]) + offset.Y;
+                position += WordSize;
+            }
+        }
+
         return result;
     }
 

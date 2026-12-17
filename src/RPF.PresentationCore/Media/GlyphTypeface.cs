@@ -20,7 +20,8 @@ namespace System.Windows.Media;
 /// metrics and empty outlines, as the native scaler does.
 /// Italic simulation shears outlines. Bold simulation widens each advance by 1/50 em (the one value observed from DirectWrite), reports the
 /// bold weight and emboldens the outline by an algorithm that is RPF's own; the side bearings are those of the regular face.
-/// A named instance of a variable font keeps the unrounded results of its variations (see docs/glyph-outlines.md); additional font sources remain incomplete.
+/// A named instance of a variable font keeps the unrounded outline of its variations and reports its design metrics in integer design units, as DirectWrite
+/// does (see docs/glyph-outlines.md); additional font sources remain incomplete.
 /// </remarks>
 [SuppressMessage("Design", "RCS1225:Make class sealed", Justification = "WPF exposes GlyphTypeface as a nonsealed class.")]
 public class GlyphTypeface : ISupportInitialize
@@ -343,34 +344,26 @@ public class GlyphTypeface : ISupportInitialize
     /// <returns>A fresh, mutable path geometry, which may be empty.</returns>
     /// <exception cref="InvalidOperationException">The glyph typeface is uninitialized.</exception>
     /// <exception cref="ArgumentException">The rendering size is zero, negative, NaN or rounds to zero in single precision.</exception>
-    /// <exception cref="NotSupportedException">
-    /// An infinite size or a subnormal or zero scale is used for an outline format other than CFF1 or CFF2.
-    /// </exception>
-    /// <exception cref="InvalidDataException">The outline data is malformed, exceeds a resource limit or produces a nonfinite TrueType coordinate.</exception>
+    /// <exception cref="InvalidDataException">The outline data is malformed or exceeds a resource limit.</exception>
     /// <remarks>
     /// RPF reads TrueType outlines with every kind of composite glyph; individual transform products are rounded to 1/64 design unit at
     /// each component edge. Decoding and expansion use bounded glyph,
     /// point, contour, instruction, segment and component budgets. CFF1 and CFF2 charstrings use
     /// independent operand, subroutine, token and segment budgets. A face with bold simulation returns the emboldened outline.
+    /// Every positive single-precision size is accepted, as by WPF: an infinite size or one that overflows single precision gives
+    /// infinite or NaN coordinates and a size whose scale underflows gives zero coordinates.
     /// </remarks>
 #pragma warning disable CS3021 // Preserve WPF's CLSCompliant(false) metadata on this public method.
     [CLSCompliant(false)]
     public Geometry GetGlyphOutline(ushort glyphIndex, double renderingEmSize, double hintingEmSize)
     {
-        const float minimumNormalScale = 1.17549435E-38F;
         var font = Font;
+
+        // WPF passes the size to DirectWrite as a float, which rejects a size that is not positive with E_INVALIDARG.
         var size = (float)renderingEmSize;
         if (!(size > 0))
         {
             throw new ArgumentException("Value does not fall within the expected range.");
-        }
-
-        // CFF1 accepts an infinite size and can underflow during coordinate scaling. Identify CFF1 lazily
-        // through its validated outline source when the scale would otherwise be rejected.
-        if ((float.IsPositiveInfinity(size) || size / font.Metrics.UnitsPerEm < minimumNormalScale)
-            && !font.HasCff1OutlineSource)
-        {
-            throw new NotSupportedException("The rendering size is outside the supported single-precision glyph scale range.");
         }
 
         var glyphId = glyphIndex < font.Metrics.GlyphCount ? glyphIndex : 0;
@@ -433,7 +426,7 @@ public class GlyphTypeface : ISupportInitialize
         var font = Font;
         var metrics = font.Metrics;
         var index = glyphIndex < metrics.GlyphCount ? glyphIndex : (ushort)0;
-        var vertical = GetVerticalGlyphMetrics(font, index);
+        var vertical = TryGetInstanceVertical(font, index, out var instance) ? instance : GetVerticalGlyphMetrics(font, index);
         var horizontal = GetHorizontalInkMetrics(font, index);
         var scale = renderingSize / metrics.UnitsPerEm;
         return (horizontal.Advance * scale, horizontal.Left * scale, horizontal.Right * scale,
@@ -528,42 +521,57 @@ public class GlyphTypeface : ISupportInitialize
         return !double.IsNaN(value);
     }
 
-    /// <summary>Gets the advance width of a glyph in design units: from the charstring of a CFF glyph, else the exact value of an instance, else the hmtx table.</summary>
+    /// <summary>
+    /// Gets the advance width of a glyph in design units: from the charstring of a CFF glyph, else the hmtx table, which holds the advance of an instance rounded
+    /// to an integer.
+    /// </summary>
     /// <param name="font">The initialized font snapshot.</param>
     /// <param name="glyphIndex">The validated glyph index.</param>
     /// <returns>The advance.</returns>
-    private static double GetDesignAdvance(OpenTypeFontData font, ushort glyphIndex)
-    {
-        if (font.ReadCffGlyphMetrics(glyphIndex) is { } cff)
-        {
-            return cff.Advance;
-        }
+    private static double GetDesignAdvance(OpenTypeFontData font, ushort glyphIndex) =>
+        font.ReadCffGlyphMetrics(glyphIndex) is { } cff ? cff.Advance : font.Metrics.GetAdvanceWidth(glyphIndex);
 
-        return TryGetInstanceValue(font, glyphIndex, OpenTypeInstanceData.AdvanceField, out var exact) ? exact : font.Metrics.GetAdvanceWidth(glyphIndex);
-    }
-
-    /// <summary>Gets the exact vertical metrics of a glyph of an instance of a variable font.</summary>
+    /// <summary>Gets the vertical metrics of a glyph of an instance of a variable font in integer design units.</summary>
     /// <param name="font">The initialized font snapshot.</param>
     /// <param name="glyphIndex">The validated glyph index.</param>
     /// <param name="metrics">The advance height, the vertical origin and the top and bottom side bearings in design units.</param>
     /// <returns>Whether the face is an instance with vertical metrics.</returns>
-    private static bool TryGetInstanceVertical(OpenTypeFontData font, ushort glyphIndex, out (double Advance, double Origin, double Top, double Bottom) metrics)
+    /// <remarks>
+    /// DirectWrite reports design metrics as integers, so the exact advance height, top side bearing and vertical origin are rounded half away from zero,
+    /// as the instance's 'vmtx' table holds them, and the bottom side bearing follows from them and the integer glyph bounds.
+    /// </remarks>
+    private static bool TryGetInstanceVertical(OpenTypeFontData font, ushort glyphIndex, out (int Advance, int Origin, int Top, int Bottom) metrics)
     {
         metrics = default;
-        if (font.Instance is not { HasVertical: true } instance || !TryGetInstanceValue(font, glyphIndex, OpenTypeInstanceData.AdvanceHeightField, out var advance))
+        if (font.Instance is not { HasVertical: true } instance || !TryGetInstanceValue(font, glyphIndex, OpenTypeInstanceData.AdvanceHeightField, out var exactAdvance))
         {
             return false;
         }
 
-        var (minimum, maximum) = instance.HasBounds
-            ? (instance.Get(glyphIndex, OpenTypeInstanceData.MinimumYField), instance.Get(glyphIndex, OpenTypeInstanceData.MaximumYField))
-            : font.ReadGlyphYBounds(glyphIndex);
-        var (origin, top) = instance.HasVerticalOrigin
-            ? (instance.Get(glyphIndex, OpenTypeInstanceData.OriginField), instance.Get(glyphIndex, OpenTypeInstanceData.OriginField) - maximum)
-            : (instance.Get(glyphIndex, OpenTypeInstanceData.TopBearingField) + maximum, instance.Get(glyphIndex, OpenTypeInstanceData.TopBearingField));
-        metrics = (advance, origin, top, advance - top - (maximum - minimum));
+        var (minimum, maximum) = font.ReadGlyphYBounds(glyphIndex);
+        var advance = RoundDesignUnits(exactAdvance);
+        int origin;
+        int top;
+        if (instance.HasVerticalOrigin)
+        {
+            origin = RoundDesignUnits(instance.Get(glyphIndex, OpenTypeInstanceData.OriginField));
+            top = unchecked((short)(origin - maximum));
+        }
+        else
+        {
+            top = RoundDesignUnits(instance.Get(glyphIndex, OpenTypeInstanceData.TopBearingField));
+            origin = unchecked((short)(top + maximum));
+        }
+
+        metrics = (advance, origin, top, unchecked((short)(advance - top - (maximum - minimum))));
         return true;
     }
+
+    /// <summary>Rounds an exact design-unit value of an instance half away from zero, as the instance's metric tables hold it.</summary>
+    /// <param name="value">The exact value.</param>
+    /// <returns>The integer value, clamped to the values that a signed or an unsigned word can hold.</returns>
+    private static int RoundDesignUnits(double value) =>
+        (int)Math.Clamp(Math.Round(value, MidpointRounding.AwayFromZero), short.MinValue, ushort.MaxValue);
 
     /// <summary>Interprets OS/2 embedding permissions using WPF's precedence rules.</summary>
     /// <param name="flags">The font's embedding flags, or null when unavailable.</param>
@@ -727,8 +735,7 @@ public class GlyphTypeface : ISupportInitialize
         }
 
         var offsets = HasItalicSimulation ? GetItalicBearingOffsets(font, glyphIndex, font.ReadGlyphWidth(glyphIndex)) : default;
-        var bearing = TryGetInstanceValue(font, glyphIndex, OpenTypeInstanceData.LeftBearingField, out var exactBearing) ? exactBearing : metrics.GetLeftSideBearing(glyphIndex);
-        return (bearing + offsets.Left) / metrics.UnitsPerEm;
+        return (double)(metrics.GetLeftSideBearing(glyphIndex) + offsets.Left) / metrics.UnitsPerEm;
     }
 
     /// <summary>Gets a normalized right side bearing for a glyph.</summary>
@@ -748,14 +755,6 @@ public class GlyphTypeface : ISupportInitialize
 
         var width = font.ReadGlyphWidth(glyphIndex);
         var offsets = GetItalicBearingOffsets(font, glyphIndex, width);
-        if (TryGetInstanceValue(font, glyphIndex, OpenTypeInstanceData.AdvanceField, out var advance)
-            && TryGetInstanceValue(font, glyphIndex, OpenTypeInstanceData.LeftBearingField, out var left)
-            && TryGetInstanceValue(font, glyphIndex, OpenTypeInstanceData.MaximumXField, out var maximum)
-            && TryGetInstanceValue(font, glyphIndex, OpenTypeInstanceData.MinimumXField, out var minimum))
-        {
-            return (advance - left - (maximum - minimum) - offsets.Right) / metrics.UnitsPerEm;
-        }
-
         var bearing = metrics.GetAdvanceWidth(glyphIndex) - metrics.GetLeftSideBearing(glyphIndex) - width - offsets.Right;
         return (double)bearing / metrics.UnitsPerEm;
     }
@@ -793,9 +792,9 @@ public class GlyphTypeface : ISupportInitialize
     {
         var font = Font;
         CheckGlyphIndex(glyphIndex, font.Metrics.GlyphCount);
-        if (TryGetInstanceVertical(font, glyphIndex, out var exact))
+        if (TryGetInstanceVertical(font, glyphIndex, out var instance))
         {
-            return exact.Advance / font.Metrics.UnitsPerEm;
+            return (double)instance.Advance / font.Metrics.UnitsPerEm;
         }
 
         var vertical = font.VerticalMetrics;
@@ -811,9 +810,9 @@ public class GlyphTypeface : ISupportInitialize
     {
         var font = Font;
         CheckGlyphIndex(glyphIndex, font.Metrics.GlyphCount);
-        if (TryGetInstanceVertical(font, glyphIndex, out var exact))
+        if (TryGetInstanceVertical(font, glyphIndex, out var instance))
         {
-            return exact.Top / font.Metrics.UnitsPerEm;
+            return (double)instance.Top / font.Metrics.UnitsPerEm;
         }
 
         if (font.ReadVerticalOrigin(glyphIndex) is not null)
@@ -835,8 +834,8 @@ public class GlyphTypeface : ISupportInitialize
     {
         var font = Font;
         CheckGlyphIndex(glyphIndex, font.Metrics.GlyphCount);
-        var bottom = TryGetInstanceVertical(font, glyphIndex, out var exact) ? exact.Bottom : GetVerticalGlyphMetrics(font, glyphIndex).Bottom;
-        return bottom / font.Metrics.UnitsPerEm;
+        var bottom = TryGetInstanceVertical(font, glyphIndex, out var instance) ? instance.Bottom : GetVerticalGlyphMetrics(font, glyphIndex).Bottom;
+        return (double)bottom / font.Metrics.UnitsPerEm;
     }
 
     /// <summary>Gets a glyph's normalized distance below the horizontal baseline.</summary>
@@ -847,12 +846,7 @@ public class GlyphTypeface : ISupportInitialize
         var font = Font;
         var metrics = font.Metrics;
         CheckGlyphIndex(glyphIndex, metrics.GlyphCount);
-        if (TryGetInstanceVertical(font, glyphIndex, out var exact))
-        {
-            return -(exact.Origin + exact.Bottom - exact.Advance) / metrics.UnitsPerEm;
-        }
-
-        var vertical = GetVerticalGlyphMetrics(font, glyphIndex);
+        var vertical = TryGetInstanceVertical(font, glyphIndex, out var instance) ? instance : GetVerticalGlyphMetrics(font, glyphIndex);
         return -(double)(vertical.Origin + vertical.Bottom - vertical.Advance) / metrics.UnitsPerEm;
     }
 

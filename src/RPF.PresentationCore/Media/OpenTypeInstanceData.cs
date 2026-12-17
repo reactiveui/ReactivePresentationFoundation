@@ -11,7 +11,9 @@ namespace System.Windows.Media;
 /// vertical origins, the bounding boxes and the outline points of TrueType glyphs, and the offsets of their components.
 /// </summary>
 /// <remarks>
-/// The OpenType specification ("OpenType Font Variations Overview") rounds only where a rasterizer hints, so RPF keeps the fractional values.
+/// The OpenType specification ("OpenType Font Variations Overview") rounds only where a rasterizer hints, so RPF keeps the fractional values for outlines.
+/// The design metrics that <see cref="GlyphTypeface"/> reports are rounded half away from zero, as the integer tables hold them, because DirectWrite reports
+/// integer design units.
 /// The table exists only in the font image that RPF builds for an instance; it is never part of a font file.
 /// </remarks>
 internal sealed class OpenTypeInstanceData

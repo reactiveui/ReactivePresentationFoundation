@@ -107,19 +107,16 @@ public sealed class GlyphTypefaceCff2BlendTests
     /// <summary>The VVAR vertical origin delta of the square at the heaviest weight.</summary>
     private const int OriginDelta = 5;
 
-    /// <summary>The vertical origin at the Semi instance: 900 + 5 * 0.5 = 902.5.</summary>
-    private const double SemiOrigin = 902.5;
-
     /// <summary>The top of the square: its y coordinate is 100 and its side 200.</summary>
     private const double SquareTop = Start + Side;
 
-    /// <summary>The top side bearing at the Semi instance: the origin 902.5 minus the top of the square, 300, is 602.5.</summary>
-    private const double SemiTopBearing = SemiOrigin - SquareTop;
+    /// <summary>The top side bearing at the Semi instance: the origin 902.5 rounded to 903 minus the top of the square, 300, is 603.</summary>
+    private const double SemiTopBearing = 603;
 
-    /// <summary>The advance height at the Semi instance: 1000 + 25 * 0.5 = 1012.5.</summary>
-    private const double SemiAdvanceHeight = 1012.5;
+    /// <summary>The advance height at the Semi instance: 1000 + 25 * 0.5 = 1012.5, rounded to 1013.</summary>
+    private const double SemiAdvanceHeight = 1013;
 
-    /// <summary>The bottom side bearing at the Semi instance: 1012.5 - 602.5 - 200 = 210.</summary>
+    /// <summary>The bottom side bearing at the Semi instance: 1013 - 603 - 200 = 210.</summary>
     private const double SemiBottomBearing = 210;
 
     /// <summary>The top side bearing at the default instance: 900 - 300 = 600.</summary>
@@ -193,7 +190,7 @@ public sealed class GlyphTypefaceCff2BlendTests
 
     /// <summary>
     /// The advance height, the top side bearing and the vertical origin of an instance come from 'VVAR', with the origin through its own mapping on top of 'VORG',
-    /// and the results are not rounded.
+    /// and the results are rounded to integer design units as DirectWrite reports them.
     /// </summary>
     /// <param name="instance">The index of the named instance.</param>
     /// <param name="advanceHeight">The expected advance height, in design units.</param>

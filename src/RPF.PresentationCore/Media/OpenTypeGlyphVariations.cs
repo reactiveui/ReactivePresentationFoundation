@@ -180,6 +180,46 @@ internal sealed partial class OpenTypeGlyphVariations
         }
     }
 
+    /// <summary>Reads the peak and the intermediate region of a tuple header.</summary>
+    /// <param name="headers">The reader of the tuple headers, positioned after the tuple index.</param>
+    /// <param name="index">The tuple index field.</param>
+    /// <param name="axisCount">The number of axes.</param>
+    /// <param name="sharedTuples">The shared tuples, axis by axis.</param>
+    /// <param name="region">The region of the tuple.</param>
+    /// <returns>Whether the header is well formed.</returns>
+    private static bool TryReadRegion(ref PackedReader headers, int index, int axisCount, double[] sharedTuples, out Region region)
+    {
+        var peak = new double[axisCount];
+        region = new(peak, [], [], false);
+        if ((index & EmbeddedPeakFlag) != 0)
+        {
+            if (!headers.TryReadTuple(peak))
+            {
+                return false;
+            }
+        }
+        else
+        {
+            var shared = index & TupleIndexMask;
+            if ((shared + 1) * axisCount > sharedTuples.Length)
+            {
+                return false;
+            }
+
+            Array.Copy(sharedTuples, shared * axisCount, peak, 0, axisCount);
+        }
+
+        if ((index & IntermediateFlag) == 0)
+        {
+            return true;
+        }
+
+        var start = new double[axisCount];
+        var end = new double[axisCount];
+        region = new(peak, start, end, true);
+        return headers.TryReadTuple(start) && headers.TryReadTuple(end);
+    }
+
     /// <summary>Gets the variation data of a glyph.</summary>
     /// <param name="glyph">The glyph index.</param>
     /// <returns>The data, or an empty span when the glyph has none.</returns>
@@ -250,7 +290,7 @@ internal sealed partial class OpenTypeGlyphVariations
     private bool TryReadTuple(ref PackedReader headers, ref PackedReader body, int[]? sharedPoints, int pointCount, out TupleData tuple)
     {
         tuple = default;
-        if (!headers.TryReadValue(true, false, out var size) || !headers.TryReadValue(true, false, out var index) || !TryReadRegion(ref headers, index, out var region))
+        if (!headers.TryReadValue(true, false, out var size) || !headers.TryReadValue(true, false, out var index) || !TryReadRegion(ref headers, index, AxisCount, _sharedTuples, out var region))
         {
             return false;
         }
@@ -273,44 +313,6 @@ internal sealed partial class OpenTypeGlyphVariations
         body.Seek(start + size);
         tuple = new(region, points, dx, dy);
         return true;
-    }
-
-    /// <summary>Reads the peak and the intermediate region of a tuple header.</summary>
-    /// <param name="headers">The reader of the tuple headers, positioned after the tuple index.</param>
-    /// <param name="index">The tuple index field.</param>
-    /// <param name="region">The region of the tuple.</param>
-    /// <returns>Whether the header is well formed.</returns>
-    private bool TryReadRegion(ref PackedReader headers, int index, out Region region)
-    {
-        var peak = new double[AxisCount];
-        region = new(peak, [], [], false);
-        if ((index & EmbeddedPeakFlag) != 0)
-        {
-            if (!headers.TryReadTuple(peak))
-            {
-                return false;
-            }
-        }
-        else
-        {
-            var shared = index & TupleIndexMask;
-            if ((shared + 1) * AxisCount > _sharedTuples.Length)
-            {
-                return false;
-            }
-
-            Array.Copy(_sharedTuples, shared * AxisCount, peak, 0, AxisCount);
-        }
-
-        if ((index & IntermediateFlag) == 0)
-        {
-            return true;
-        }
-
-        var start = new double[AxisCount];
-        var end = new double[AxisCount];
-        region = new(peak, start, end, true);
-        return headers.TryReadTuple(start) && headers.TryReadTuple(end);
     }
 
     /// <summary>The original points of a glyph and the sums of the deltas of its tuples.</summary>

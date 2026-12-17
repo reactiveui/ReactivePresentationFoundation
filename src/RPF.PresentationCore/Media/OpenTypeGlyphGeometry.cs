@@ -39,25 +39,25 @@ internal static partial class OpenTypeGlyphGeometry
     /// <summary>Creates geometry from one validated glyph in a standalone font.</summary>
     /// <param name="data">The complete standalone TrueType SFNT, including horizontal metrics and a supported cmap.</param>
     /// <param name="glyphId">The glyph index.</param>
-    /// <param name="renderingEmSize">The positive finite rendering size representable as a nonzero finite float scale.</param>
+    /// <param name="renderingEmSize">The rendering size, positive in single precision.</param>
     /// <param name="limits">The raw graph budgets, also used as default aggregate expansion/storage limits.</param>
     /// <returns>A frozen nonzero-winding geometry with closed filled figures.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The size, glyph index or limits are outside the supported domain.</exception>
-    /// <exception cref="InvalidDataException">Font data, a resource budget or a scaled coordinate is invalid.</exception>
+    /// <exception cref="InvalidDataException">Font data or a resource budget is invalid.</exception>
     internal static StreamGeometry Read(ReadOnlySpan<byte> data, int glyphId, double renderingEmSize, OpenTypeGlyphGraph.ReadLimits limits)
         => Read(data, glyphId, renderingEmSize, limits, new(limits.MaximumPoints, limits.MaximumPoints, limits.MaximumPoints, limits.MaximumComponents, limits.MaximumDepth));
 
     /// <summary>Creates geometry with independent raw decoding and flattened storage/work budgets.</summary>
     /// <param name="data">The complete standalone TrueType SFNT.</param>
     /// <param name="glyphId">The glyph index.</param>
-    /// <param name="renderingEmSize">The positive finite rendering size within the supported float domain.</param>
+    /// <param name="renderingEmSize">The rendering size, positive in single precision.</param>
     /// <param name="limits">The independent raw decoding budgets.</param>
     /// <param name="expansionLimits">The cumulative cached-point/contour, emitted-segment, component-operation and path-depth budgets.</param>
     /// <param name="directoryOffset">The selected SFNT directory offset in the font bytes.</param>
     /// <param name="italicSimulation">Whether to shear the assembled real points.</param>
     /// <returns>The complete frozen geometry.</returns>
     /// <exception cref="ArgumentOutOfRangeException">A size, glyph index or limit is unsupported.</exception>
-    /// <exception cref="InvalidDataException">Font data, a coordinate conversion or a work/storage budget is invalid.</exception>
+    /// <exception cref="InvalidDataException">Font data or a work/storage budget is invalid.</exception>
     internal static StreamGeometry Read(
         ReadOnlySpan<byte> data,
         int glyphId,
@@ -87,15 +87,15 @@ internal static partial class OpenTypeGlyphGeometry
         return geometry;
     }
 
-    /// <summary>Reads the horizontal metrics and validates the native single-precision rendering scale.</summary>
+    /// <summary>Reads the horizontal metrics and computes the native single-precision rendering scale.</summary>
     /// <param name="data">The complete TrueType font.</param>
     /// <param name="renderingEmSize">The rendering size in device-independent units.</param>
     /// <param name="directoryOffset">The selected SFNT directory offset.</param>
-    /// <returns>The horizontal metrics and scale.</returns>
+    /// <returns>The horizontal metrics and scale; the scale is infinite for a size that overflows single precision and zero when it underflows.</returns>
     private static (OpenTypeFontMetrics Metrics, float Scale) ReadMetricsAndScale(ReadOnlySpan<byte> data, double renderingEmSize, int directoryOffset)
     {
         var size = (float)renderingEmSize;
-        if (!double.IsFinite(renderingEmSize) || !float.IsFinite(size) || size <= 0)
+        if (!(size > 0))
         {
             throw new ArgumentOutOfRangeException(nameof(renderingEmSize));
         }
@@ -103,13 +103,7 @@ internal static partial class OpenTypeGlyphGeometry
         var metrics = OpenTypeFontMetrics.Parse(data, directoryOffset);
         var fixedPointSize = size / NativeEmScaleFactor;
         var fixedPointScale = fixedPointSize / metrics.UnitsPerEm;
-        var scale = fixedPointScale * NativeEmScaleFactor;
-        if (scale == 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(renderingEmSize));
-        }
-
-        return (metrics, scale);
+        return (metrics, fixedPointScale * NativeEmScaleFactor);
     }
 
     /// <summary>Gets the horizontal origin of a glyph: its minimum x coordinate minus its left side bearing.</summary>
@@ -188,18 +182,9 @@ internal static partial class OpenTypeGlyphGeometry
     /// <param name="point">The raw design-space point.</param>
     /// <param name="origin">The declared minimum x minus the horizontal bearing.</param>
     /// <param name="scale">The validated single-precision em scale.</param>
-    /// <returns>The finite single-precision rendering coordinate.</returns>
-    private static FloatPoint Scale(OpenTypeGlyphOutline.OutlinePoint point, double origin, float scale)
-    {
-        var horizontal = (float)(point.X - origin) * scale;
-        var vertical = (float)-point.Y * scale;
-        if (!float.IsFinite(horizontal) || !float.IsFinite(vertical))
-        {
-            throw new InvalidDataException("A scaled glyph coordinate exceeds the supported finite single-precision range.");
-        }
-
-        return new(horizontal, vertical);
-    }
+    /// <returns>The single-precision rendering coordinate, infinite or NaN when a product overflows.</returns>
+    private static FloatPoint Scale(OpenTypeGlyphOutline.OutlinePoint point, double origin, float scale) =>
+        new((float)(point.X - origin) * scale, (float)-point.Y * scale);
 
     /// <summary>Combines separately rounded float products without a fused multiply-add.</summary>
     /// <param name="endpoint">The scaled quadratic endpoint.</param>
@@ -213,7 +198,7 @@ internal static partial class OpenTypeGlyphGeometry
     }
 
     /// <summary>Widens stored float values, normalizing zero coordinates as observed in native glyph output.</summary>
-    /// <param name="point">The finite float point.</param>
+    /// <param name="point">The float point.</param>
     /// <returns>The geometry coordinate.</returns>
     private static Point Widen(FloatPoint point) => new(WidenCoordinate(point.X), WidenCoordinate(point.Y));
 

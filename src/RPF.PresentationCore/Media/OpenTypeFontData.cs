@@ -154,9 +154,6 @@ internal sealed class OpenTypeFontData
     /// <summary>Gets the validated default-instance font metrics.</summary>
     internal OpenTypeFontMetrics Metrics { get; }
 
-    /// <summary>Gets whether the selected face has a validated CFF1 outline source.</summary>
-    internal bool HasCff1OutlineSource => _cffFont.Value is not null;
-
     /// <summary>Gets the decoration metrics derived from the retained font snapshot.</summary>
     internal OpenTypeFontDecorationMetrics DecorationMetrics => _decorationMetrics.Value;
 

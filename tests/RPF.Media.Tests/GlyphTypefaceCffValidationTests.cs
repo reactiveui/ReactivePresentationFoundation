@@ -72,14 +72,17 @@ public sealed class GlyphTypefaceCffValidationTests
         await Assert.That(face.GetGlyphOutline(FaultyGlyph, float.Epsilon, 0).IsEmpty()).IsTrue();
     }
 
-    /// <summary>TrueType retains its existing minimum outline scale.</summary>
+    /// <summary>A TrueType outline at a size whose scale underflows keeps its contours at zero, as a CFF1 outline does.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task TrueTypeOutlineRejectsTinyRenderingSize()
+    public async Task TrueTypeOutlineUnderflowsAtTinyRenderingSize()
     {
         var face = new GlyphTypeface(new GlyphTypefaceContractTests.FontFixture(Create()).Uri);
 
-        await Assert.That(() => face.GetGlyphOutline(FaultyGlyph, float.Epsilon, 0)).ThrowsExactly<NotSupportedException>();
+        var outline = PathGeometry.CreateFromGeometry(face.GetGlyphOutline(FaultyGlyph, float.Epsilon, 0));
+        await Assert.That(outline.Figures.Count).IsEqualTo(1);
+        await Assert.That(outline.Figures[0].StartPoint.X).IsEqualTo(0);
+        await Assert.That(outline.Figures[0].StartPoint.Y).IsEqualTo(0);
     }
 
     /// <summary>Applies a matrix whose diagonal operand differs from a common uniform scale by one representable value.</summary>

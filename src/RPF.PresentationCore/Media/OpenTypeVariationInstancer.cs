@@ -8,9 +8,10 @@ namespace System.Windows.Media;
 /// <summary>Creates the static font of an instance of a variable font: the tables of the instance replace those of the default instance and the variation tables are dropped.</summary>
 /// <remarks>
 /// Outlines of TrueType variable fonts are written to new 'glyf' and 'loca' tables, with the coordinates rounded to design units.
-/// The unrounded values go to the private 'RPFI' table (see <see cref="OpenTypeInstanceData"/>), which the readers of RPF prefer.
+/// The unrounded values go to the private 'RPFI' table (see <see cref="OpenTypeInstanceData"/>), which the outline readers of RPF prefer.
 /// The 'CFF2' table is kept as it is: its blend operators are evaluated at the instance by the
 /// reader of the CFF2 table. The advances, bearings and font-wide metrics come from 'HVAR', 'VVAR' and 'MVAR', or from the phantom points of 'gvar' when 'HVAR' is absent.
+/// The 'cvar' table varies the control values of the 'cvt ' table, which are rounded to design units.
 /// </remarks>
 internal static class OpenTypeVariationInstancer
 {
@@ -46,6 +47,9 @@ internal static class OpenTypeVariationInstancer
 
     /// <summary>The cvar table tag.</summary>
     private const uint CvarTag = 0x63766172;
+
+    /// <summary>The 'cvt ' table tag.</summary>
+    private const uint CvtTag = 0x63767420;
 
     /// <summary>The STAT table tag.</summary>
     private const uint StatTag = 0x53544154;
@@ -300,6 +304,7 @@ internal static class OpenTypeVariationInstancer
         ComputeHorizontal(font, tables, normalized, horizontal, glyphs, exact);
         WriteHorizontal(output, hhea, exact);
         PatchFontValues(font, tables, normalized, output);
+        PatchControlValues(font, tables, variations.Axes.Length, normalized, output);
         PatchTraits(variations, user, output, head);
         var signature = BinaryPrimitives.ReadUInt32BigEndian(font[directoryOffset..]);
         var flags = ComputeVertical(font, directoryOffset, tables, normalized, output, glyphs, exact);
@@ -509,6 +514,23 @@ internal static class OpenTypeVariationInstancer
                 AddSigned(bytes, offset, delta, table == Os2Tag && offset is WinAscentField or WinDescentField);
             }
         }
+    }
+
+    /// <summary>Applies the 'cvar' table to the 'cvt ' table of the instance, which a hinted rasterizer and a subset of the instance read.</summary>
+    /// <param name="font">The complete font file.</param>
+    /// <param name="tables">The table directory.</param>
+    /// <param name="axisCount">The number of axes.</param>
+    /// <param name="normalized">The normalized coordinates.</param>
+    /// <param name="output">The tables of the new font.</param>
+    private static void PatchControlValues(ReadOnlySpan<byte> font, Dictionary<uint, OpenTypeFontMetrics.TableRange> tables, int axisCount, double[] normalized, SortedDictionary<uint, byte[]> output)
+    {
+        if (!tables.TryGetValue(CvarTag, out var range) || !output.TryGetValue(CvtTag, out var cvt))
+        {
+            return;
+        }
+
+        // A malformed 'cvar' table leaves the control values of the default instance.
+        _ = OpenTypeGlyphVariations.TryApplyControlValues(font.Slice(range.Offset, range.Length), axisCount, normalized, cvt);
     }
 
     /// <summary>Adds a delta to a 16-bit field.</summary>
