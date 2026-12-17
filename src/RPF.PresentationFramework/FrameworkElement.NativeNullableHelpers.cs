@@ -116,12 +116,13 @@ public partial class FrameworkElement
 
         /// <summary>Captures a child-first route before any initialization callback can mutate its tree.</summary>
         /// <param name="visual">The actual retained node.</param>
-        /// <param name="route">The child-first element and ownership snapshot.</param>
-        internal static void CollectInitializationRoute(Visual visual, List<(FrameworkElement Element, Visual? Parent, ulong Version)> route)
+        /// <param name="route">The child-first element and ownership snapshot, which is created when the first element needs it.</param>
+        internal static void CollectInitializationRoute(Visual visual, ref List<(FrameworkElement Element, Visual? Parent, ulong Version)>? route)
         {
-            foreach (var child in visual.VisualChildren)
+            var children = visual.VisualChildren;
+            for (var i = 0; i < children.Count; i++)
             {
-                ComposedStatics.CollectInitializationRoute(child, route);
+                ComposedStatics.CollectInitializationRoute(children[i], ref route);
             }
 
             if (visual is not FrameworkElement { _isInitialized: false } element)
@@ -129,7 +130,7 @@ public partial class FrameworkElement
                 return;
             }
 
-            route.Add((element, element.ParentVisual, element.ParentChangeVersion));
+            (route ??= []).Add((element, element.ParentVisual, element.ParentChangeVersion));
         }
 
         /// <summary>Attempts an independent snapshot node without allocating an Action for error capture.</summary>

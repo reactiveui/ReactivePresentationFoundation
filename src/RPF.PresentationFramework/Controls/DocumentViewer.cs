@@ -23,7 +23,11 @@ public partial class DocumentViewer : DocumentViewerBase
         nameof(Zoom),
         typeof(double),
         typeof(DocumentViewer),
-        new FrameworkPropertyMetadata(DefaultZoom, static (d, _) => ((DocumentViewer)d).OnZoomChanged(), static (_, v) => CoerceZoom((double)v!)),
+        new FrameworkPropertyMetadata(
+            DefaultZoom,
+            FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,
+            static (d, e) => ((DocumentViewer)d).OnZoomChanged((double)e.NewValue!),
+            static (_, v) => CoerceZoom((double)v!)),
         IsFinite);
 
     /// <summary>Identifies the <see cref="HorizontalOffset"/> property.</summary>
@@ -31,7 +35,7 @@ public partial class DocumentViewer : DocumentViewerBase
         nameof(HorizontalOffset),
         typeof(double),
         typeof(DocumentViewer),
-        new FrameworkPropertyMetadata(0.0, static (d, _) => ((DocumentViewer)d).OnOffsetChanged(), static (d, v) => ((DocumentViewer)d).CoerceOffset((double)v!, true)),
+        new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, static (d, e) => ((DocumentViewer)d).OnHorizontalOffsetChanged((double)e.NewValue!)),
         IsNonNegative);
 
     /// <summary>Identifies the <see cref="VerticalOffset"/> property.</summary>
@@ -39,7 +43,7 @@ public partial class DocumentViewer : DocumentViewerBase
         nameof(VerticalOffset),
         typeof(double),
         typeof(DocumentViewer),
-        new FrameworkPropertyMetadata(0.0, static (d, _) => ((DocumentViewer)d).OnOffsetChanged(), static (d, v) => ((DocumentViewer)d).CoerceOffset((double)v!, false)),
+        new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, static (d, e) => ((DocumentViewer)d).OnVerticalOffsetChanged((double)e.NewValue!)),
         IsNonNegative);
 
     /// <summary>Identifies the <see cref="MaxPagesAcross"/> property.</summary>
@@ -47,15 +51,15 @@ public partial class DocumentViewer : DocumentViewerBase
         nameof(MaxPagesAcross),
         typeof(int),
         typeof(DocumentViewer),
-        new FrameworkPropertyMetadata(1, static (d, _) => ((DocumentViewer)d).InvalidatePageLayout()),
-        static v => v is int count && count > 0 && count <= MaximumPagesAcross);
+        new FrameworkPropertyMetadata(1, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, static (d, e) => ((DocumentViewer)d).OnMaxPagesAcrossChanged((int)e.NewValue!)),
+        static v => v is int count && count > 0 && count <= DocumentViewerConstants.MaximumMaxPagesAcross);
 
     /// <summary>Identifies the <see cref="HorizontalPageSpacing"/> property.</summary>
     public static readonly DependencyProperty HorizontalPageSpacingProperty = DependencyProperty.Register(
         nameof(HorizontalPageSpacing),
         typeof(double),
         typeof(DocumentViewer),
-        new FrameworkPropertyMetadata(DefaultSpacing, static (d, _) => ((DocumentViewer)d).InvalidatePageLayout()),
+        new FrameworkPropertyMetadata(DefaultSpacing, static (d, e) => ((DocumentViewer)d).OnHorizontalPageSpacingChanged((double)e.NewValue!)),
         IsNonNegative);
 
     /// <summary>Identifies the <see cref="VerticalPageSpacing"/> property.</summary>
@@ -63,7 +67,7 @@ public partial class DocumentViewer : DocumentViewerBase
         nameof(VerticalPageSpacing),
         typeof(double),
         typeof(DocumentViewer),
-        new FrameworkPropertyMetadata(DefaultSpacing, static (d, _) => ((DocumentViewer)d).InvalidatePageLayout()),
+        new FrameworkPropertyMetadata(DefaultSpacing, static (d, e) => ((DocumentViewer)d).OnVerticalPageSpacingChanged((double)e.NewValue!)),
         IsNonNegative);
 
     /// <summary>Identifies the <see cref="ShowPageBorders"/> property.</summary>
@@ -71,7 +75,7 @@ public partial class DocumentViewer : DocumentViewerBase
         nameof(ShowPageBorders),
         typeof(bool),
         typeof(DocumentViewer),
-        new FrameworkPropertyMetadata(true, static (d, _) => ((DocumentViewer)d).OnShowPageBordersChanged()));
+        new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, static (d, e) => ((DocumentViewer)d).OnShowPageBordersChanged((bool)e.NewValue!)));
 
     /// <summary>Identifies the <see cref="ExtentWidth"/> property.</summary>
     public static readonly DependencyProperty ExtentWidthProperty;
@@ -106,26 +110,11 @@ public partial class DocumentViewer : DocumentViewerBase
     /// <summary>Stores the name of the scroll viewer of the template that shows the pages.</summary>
     private const string ContentHostName = "PART_ContentHost";
 
-    /// <summary>Stores the smallest permitted zoom percentage.</summary>
-    private const double MinimumZoom = 5.0;
-
-    /// <summary>Stores the largest permitted zoom percentage.</summary>
-    private const double MaximumZoom = 5000.0;
-
     /// <summary>Stores the default zoom percentage.</summary>
     private const double DefaultZoom = 100.0;
 
     /// <summary>Stores the default spacing between pages.</summary>
     private const double DefaultSpacing = 10.0;
-
-    /// <summary>Stores the largest permitted number of pages across.</summary>
-    private const int MaximumPagesAcross = 32;
-
-    /// <summary>Stores the distance of one line step.</summary>
-    private const double LineStep = 16.0;
-
-    /// <summary>Stores the number of pages across used by the thumbnail view.</summary>
-    private const int ThumbnailColumns = 4;
 
     /// <summary>Stores the key of <see cref="ExtentWidth"/>.</summary>
     private static readonly DependencyPropertyKey ExtentWidthKey;
@@ -157,22 +146,40 @@ public partial class DocumentViewer : DocumentViewerBase
     /// <summary>Stores the key of <see cref="CanDecreaseZoom"/>.</summary>
     private static readonly DependencyPropertyKey CanDecreaseZoomKey;
 
-    /// <summary>Stores the content of the scroll viewer of the template: the pages.</summary>
-    private DocumentGrid? _grid;
+    /// <summary>Stores the main scrolling region: the content of the scroll viewer of the template, which lays the pages out.</summary>
+    private DocumentGrid _documentScrollInfo = null!;
 
-    /// <summary>Stores the page view collection that was last given to the base class.</summary>
-    private ReadOnlyCollection<DocumentPageView>? _publishedViews;
+    /// <summary>Stores whether the scrolling region is telling the viewer what changed, so that the viewer does not tell it back.</summary>
+    private bool _internalIDSIChange;
+
+    /// <summary>Stores whether the page views of the scrolling region changed since the base class asked.</summary>
+    private bool _pageViewCollectionChanged;
+
+    /// <summary>Stores whether the first document was not assigned yet.</summary>
+    private bool _firstDocumentAssignment = true;
+
+    /// <summary>Stores the last extent width that was given to <see cref="ExtentWidth"/>.</summary>
+    private double _publishedExtentWidth;
+
+    /// <summary>Stores the last extent height that was given to <see cref="ExtentHeight"/>.</summary>
+    private double _publishedExtentHeight;
+
+    /// <summary>Stores the last viewport width that was given to <see cref="ViewportWidth"/>.</summary>
+    private double _publishedViewportWidth;
+
+    /// <summary>Stores the last viewport height that was given to <see cref="ViewportHeight"/>.</summary>
+    private double _publishedViewportHeight;
 
     /// <summary>Initializes static members of the <see cref="DocumentViewer"/> class.</summary>
     static DocumentViewer()
     {
-        ExtentWidthKey = RegisterKey(nameof(ExtentWidth), 0.0);
+        ExtentWidthKey = RegisterKey(nameof(ExtentWidth), 0.0, static (d, e) => ((DocumentViewer)d).OnExtentWidthChanged((double)e.NewValue!));
         ExtentWidthProperty = ExtentWidthKey.DependencyProperty;
-        ExtentHeightKey = RegisterKey(nameof(ExtentHeight), 0.0);
+        ExtentHeightKey = RegisterKey(nameof(ExtentHeight), 0.0, static (d, e) => ((DocumentViewer)d).OnExtentHeightChanged((double)e.NewValue!));
         ExtentHeightProperty = ExtentHeightKey.DependencyProperty;
-        ViewportWidthKey = RegisterKey(nameof(ViewportWidth), 0.0);
+        ViewportWidthKey = RegisterKey(nameof(ViewportWidth), 0.0, static (d, e) => ((DocumentViewer)d).OnViewportWidthChanged((double)e.NewValue!));
         ViewportWidthProperty = ViewportWidthKey.DependencyProperty;
-        ViewportHeightKey = RegisterKey(nameof(ViewportHeight), 0.0);
+        ViewportHeightKey = RegisterKey(nameof(ViewportHeight), 0.0, static (d, e) => ((DocumentViewer)d).OnViewportHeightChanged((double)e.NewValue!));
         ViewportHeightProperty = ViewportHeightKey.DependencyProperty;
         CanMoveUpKey = RegisterKey(nameof(CanMoveUp), false);
         CanMoveUpProperty = CanMoveUpKey.DependencyProperty;
@@ -189,6 +196,9 @@ public partial class DocumentViewer : DocumentViewerBase
         DefaultStyleKeyProperty.OverrideMetadata(typeof(DocumentViewer), new FrameworkPropertyMetadata(typeof(DocumentViewer)));
         RegisterCommands();
     }
+
+    /// <summary>Initializes a new instance of the <see cref="DocumentViewer"/> class.</summary>
+    public DocumentViewer() => CreateDocumentScrollInfo();
 
     /// <summary>Gets the command that fits the page height to the viewport.</summary>
     public static RoutedUICommand FitToHeightCommand { get; } = new("Fit To Height", nameof(FitToHeight), typeof(DocumentViewer));
@@ -256,9 +266,6 @@ public partial class DocumentViewer : DocumentViewerBase
     /// <summary>Gets the scroll viewer of the template that holds the pages, or null before the template is applied; the automation peer takes its scroll pattern from it.</summary>
     internal ScrollViewer? ScrollViewer { get; private set; }
 
-    /// <summary>Gets the content of the scroll viewer of the template, which holds the pages.</summary>
-    private DocumentGrid Grid => _grid ??= new(this);
-
     /// <summary>Scrolls up by one line.</summary>
     public void MoveUp() => OnMoveUpCommand();
 
@@ -323,27 +330,36 @@ public partial class DocumentViewer : DocumentViewerBase
     /// <inheritdoc/>
     protected override ReadOnlyCollection<DocumentPageView> GetPageViewsCollection(out bool changed)
     {
-        var views = Grid.PageViews;
-        changed = !ReferenceEquals(_publishedViews, views);
-        _publishedViews = views;
-        ApplyZoom(views);
-        return views;
+        changed = _pageViewCollectionChanged;
+        _pageViewCollectionChanged = false;
+        return _documentScrollInfo.PageViews ?? ReadOnlyCollection<DocumentPageView>.Empty;
     }
 
     /// <inheritdoc/>
     protected override void OnDocumentChanged()
     {
         base.OnDocumentChanged();
-        ResetOffsets();
+        AttachContent();
         _selectionAnchor = null;
         EndRubberbandMode();
         FindController.CloseIfUnavailable();
+
+        // A document that replaces another starts at its first page.
+        if (!_firstDocumentAssignment)
+        {
+            OnGoToPageCommand(1);
+        }
+
+        _firstDocumentAssignment = false;
     }
 
     /// <inheritdoc/>
     protected override void OnBringIntoView(DependencyObject element, Rect rect, int pageNumber)
     {
-        base.OnBringIntoView(element, rect, pageNumber);
-        VerticalOffset = Math.Max(0, (rect.Top * Zoom / DefaultZoom) - VerticalPageSpacing);
+        var zeroIndexed = pageNumber - 1;
+        if (zeroIndexed >= 0 && zeroIndexed < PageCount)
+        {
+            _ = _documentScrollInfo.MakeVisible(element, rect, zeroIndexed);
+        }
     }
 }

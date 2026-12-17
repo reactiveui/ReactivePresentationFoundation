@@ -131,8 +131,10 @@ public sealed class Aero2DocumentViewerThemeTests
         await Assert.That(content.Content).IsNotNull();
         await Assert.That(content.Content).IsTypeOf<FrameworkElement>();
         await Assert.That(content.Content).IsAssignableTo<IScrollInfo>();
-        await Assert.That(viewer.PageViews.Count).IsEqualTo(1);
-        await Assert.That(viewer.PageViews[0].IsDescendantOf(content)).IsTrue();
+        await Assert.That(viewer.PageViews.Count).IsEqualTo(0);
+        var shown = HostWithDocument();
+        await Assert.That(shown.PageViews.Count).IsEqualTo(1);
+        await Assert.That(shown.PageViews[0].IsDescendantOf(Part<ScrollViewer>(shown, ContentHostName))).IsTrue();
     }
 
     /// <summary>The find tool bar host and the tool bar host take the focusable value of the viewer, and the host of the find tool bar has the last tab index.</summary>
@@ -282,13 +284,13 @@ public sealed class Aero2DocumentViewerThemeTests
         await Assert.That(bordered.Pen).IsEqualTo(Aero2ButtonThemeTests.ColorOf(Brushes.Black));
         await Assert.That(bordered.Thickness).IsEqualTo(1.0);
 
-        // The shadow column on the right and the border on both sides add to the page; the star column absorbs the shadow column on the left.
+        // The grid gives a page the size of the page, so the border and the shadow are drawn inside it and do not make the container larger.
         var withBorder = container.DesiredSize;
         viewer.ShowPageBorders = false;
         Layout(viewer);
         await Assert.That(VisualTreeHelper.GetChild(container, 0)).IsTypeOf<ContentPresenter>();
-        await Assert.That(withBorder.Width - container.DesiredSize.Width).IsEqualTo(PageShadow + (Pair * OneThickness.Left));
-        await Assert.That(withBorder.Height - container.DesiredSize.Height).IsEqualTo(PageShadow + (Pair * OneThickness.Left));
+        await Assert.That(container.DesiredSize.Width).IsEqualTo(withBorder.Width);
+        await Assert.That(withBorder.Height).IsLessThanOrEqualTo(container.DesiredSize.Height);
     }
 
     /// <summary>The pages are the scrolling content: the extent and viewport reach the viewer, and the offsets of the viewer move the scroll viewer.</summary>
@@ -354,8 +356,9 @@ public sealed class Aero2DocumentViewerThemeTests
         await Assert.That(viewer.MasterPageNumber).IsEqualTo(1);
         await Assert.That(viewer.PageViews[0].DocumentPage).IsNotEqualTo(DocumentPage.Missing);
         viewer.NextPage();
+        Layout(viewer);
         await Assert.That(viewer.MasterPageNumber).IsEqualTo(Pair);
-        await Assert.That(viewer.VerticalOffset).IsEqualTo(0.0);
+        await Assert.That(viewer.VerticalOffset).IsGreaterThan(0.0);
     }
 
     /// <summary>Hosts a viewer in a sized grid and lays it out.</summary>
@@ -418,7 +421,7 @@ public sealed class Aero2DocumentViewerThemeTests
 
     /// <summary>A paginator of equal pages.</summary>
     /// <param name="source">The document.</param>
-    private sealed class TestPaginator(IDocumentPaginatorSource source) : DocumentPaginator
+    private sealed class TestPaginator(IDocumentPaginatorSource source) : DynamicDocumentPaginator
     {
         /// <summary>The width of a page.</summary>
         private const double PageWidth = 500;
@@ -437,6 +440,15 @@ public sealed class Aero2DocumentViewerThemeTests
 
         /// <inheritdoc/>
         public override IDocumentPaginatorSource Source => source;
+
+        /// <inheritdoc/>
+        public override ContentPosition GetObjectPosition(object value) => ContentPosition.Missing;
+
+        /// <inheritdoc/>
+        public override int GetPageNumber(ContentPosition contentPosition) => 0;
+
+        /// <inheritdoc/>
+        public override ContentPosition GetPagePosition(DocumentPage page) => ContentPosition.Missing;
 
         /// <inheritdoc/>
         public override DocumentPage GetPage(int pageNumber)

@@ -152,6 +152,22 @@ public class AdornerLayer : FrameworkElement
         InvalidateArrange();
     }
 
+    /// <summary>Gets whether an element has adorners, without allocating the array of <see cref="GetAdorners(UIElement)"/>.</summary>
+    /// <param name="element">The adorned element.</param>
+    /// <returns>Whether at least one adorner in the layer adorns the element.</returns>
+    internal bool HasAdorners(UIElement element)
+    {
+        for (var index = 0; index < _adorners.Count; index++)
+        {
+            if (ReferenceEquals(_adorners[index].AdornedElement, element))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>Adds an adorner to the layer, where it is drawn above the adorners with a lower or the same z-order that are in the layer.</summary>
     /// <param name="adorner">The adorner.</param>
     /// <param name="order">The z-order of the adorner, higher values are drawn on top.</param>

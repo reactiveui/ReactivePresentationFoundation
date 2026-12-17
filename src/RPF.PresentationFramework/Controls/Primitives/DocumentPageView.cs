@@ -207,8 +207,7 @@ public class DocumentPageView : FrameworkElement, IServiceProvider, IDisposable
             return;
         }
 
-        _page?.Dispose();
-        _page = null;
+        DisconnectPage();
         DocumentPaginator = null;
     }
 

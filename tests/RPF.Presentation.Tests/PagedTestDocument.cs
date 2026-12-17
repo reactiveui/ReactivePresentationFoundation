@@ -43,7 +43,7 @@ internal sealed class PagedTestDocument : IDocumentPaginatorSource
 
     /// <summary>A paginator of equal pages.</summary>
     /// <param name="source">The document.</param>
-    private sealed class Paginator(IDocumentPaginatorSource source) : DocumentPaginator
+    private sealed class Paginator(IDocumentPaginatorSource source) : DynamicDocumentPaginator
     {
         /// <summary>The width of a page.</summary>
         private const double Width = 200;
@@ -62,6 +62,15 @@ internal sealed class PagedTestDocument : IDocumentPaginatorSource
 
         /// <inheritdoc/>
         public override IDocumentPaginatorSource Source => source;
+
+        /// <inheritdoc/>
+        public override ContentPosition GetObjectPosition(object value) => ContentPosition.Missing;
+
+        /// <inheritdoc/>
+        public override int GetPageNumber(ContentPosition contentPosition) => 0;
+
+        /// <inheritdoc/>
+        public override ContentPosition GetPagePosition(DocumentPage page) => ContentPosition.Missing;
 
         /// <inheritdoc/>
         public override DocumentPage GetPage(int pageNumber)

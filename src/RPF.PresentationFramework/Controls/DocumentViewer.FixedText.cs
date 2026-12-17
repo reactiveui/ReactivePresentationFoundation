@@ -105,6 +105,17 @@ public partial class DocumentViewer
         return null;
     }
 
+    /// <summary>Gets the squared distance from a point to a rectangle.</summary>
+    /// <param name="bounds">The rectangle.</param>
+    /// <param name="point">The point.</param>
+    /// <returns>The squared distance, zero when the point is inside the rectangle.</returns>
+    private static double GetSquaredDistance(Rect bounds, Point point)
+    {
+        var dx = Math.Max(Math.Max(bounds.Left - point.X, point.X - bounds.Right), 0.0);
+        var dy = Math.Max(Math.Max(bounds.Top - point.Y, point.Y - bounds.Bottom), 0.0);
+        return (dx * dx) + (dy * dy);
+    }
+
     /// <summary>Starts a selection by the mouse when the mouse is over text: a click puts the anchor, a double click selects a word and a triple click a paragraph.</summary>
     /// <param name="point">The point in the coordinates of the viewer.</param>
     /// <param name="clickCount">The number of clicks in a row.</param>
@@ -172,10 +183,13 @@ public partial class DocumentViewer
     /// <summary>Gets the position of the text that is nearest to a point.</summary>
     /// <param name="container">The text of the document.</param>
     /// <param name="point">The point in the coordinates of the viewer.</param>
-    /// <param name="nearest">Whether a point outside every page is given the position nearest to it; otherwise there is no position.</param>
+    /// <param name="nearest">Whether a point outside every page is given the position of the page nearest to it; otherwise there is no position.</param>
     /// <returns>The position, or null when there is no text at the point.</returns>
     private ITextPointer? GetFixedPosition(FixedTextContainer container, Point point, bool nearest)
     {
+        var nearestPage = -1;
+        var nearestPoint = default(Point);
+        var nearestDistance = double.MaxValue;
         foreach (var view in PageViews)
         {
             if (view.PageNumber < 0 || FindFixedPage(view.DocumentPage.Visual) is not { } page || TransformToDescendant(page) is not { } transform)
@@ -184,13 +198,22 @@ public partial class DocumentViewer
             }
 
             var local = transform.Transform(point);
-            if (nearest || new Rect(page.RenderSize).Contains(local))
+            var bounds = new Rect(page.RenderSize);
+            if (bounds.Contains(local))
             {
                 return container.GetTextView(view.PageNumber).GetPointerFromPoint(local, true);
             }
+
+            var distance = GetSquaredDistance(bounds, local);
+            if (nearest && distance < nearestDistance)
+            {
+                nearestPage = view.PageNumber;
+                nearestPoint = local;
+                nearestDistance = distance;
+            }
         }
 
-        return null;
+        return nearestPage < 0 ? null : container.GetTextView(nearestPage).GetPointerFromPoint(nearestPoint, true);
     }
 
     /// <summary>Lets the find tool bar search the fixed text of a viewer.</summary>

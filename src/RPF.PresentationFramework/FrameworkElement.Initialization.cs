@@ -92,8 +92,13 @@ public partial class FrameworkElement : ISupportInitialize, IFrameworkInputEleme
             return;
         }
 
-        var route = new List<(FrameworkElement Element, Visual? Parent, ulong Version)>();
-        ComposedStatics.CollectInitializationRoute(visual, route);
+        List<(FrameworkElement Element, Visual? Parent, ulong Version)>? route = null;
+        ComposedStatics.CollectInitializationRoute(visual, ref route);
+        if (route is null)
+        {
+            return;
+        }
+
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         foreach (var entry in route)
         {

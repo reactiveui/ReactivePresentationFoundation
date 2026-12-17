@@ -2,11 +2,10 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-using System.Collections.ObjectModel;
 using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Input;
-using System.Windows.Media;
+using MS.Internal.Documents;
 
 namespace System.Windows.Controls;
 
@@ -20,54 +19,75 @@ public partial class DocumentViewer
         175.0, 150.0, 125.0, 100.0, 75.0, 66.0, 50.0, 33.0, 25.0, 10.0, 5.0,
     ];
 
-    /// <summary>Takes the offsets that the scroll viewer moved the pages to.</summary>
-    /// <param name="offset">The offsets of the pages.</param>
-    internal void OnGridScrolled(Vector offset)
+    /// <summary>Tells the viewer that the main scrolling region changed its extent, viewport, offsets, scale or pages across, so that the properties of the viewer follow.</summary>
+    internal void InvalidateDocumentScrollInfo()
     {
-        SetCurrentValue(HorizontalOffsetProperty, offset.X);
-        SetCurrentValue(VerticalOffsetProperty, offset.Y);
+        var info = _documentScrollInfo;
+        var wasInternal = _internalIDSIChange;
+        _internalIDSIChange = true;
+        try
+        {
+            Publish(ExtentWidthKey, ref _publishedExtentWidth, info.ExtentWidth);
+            Publish(ExtentHeightKey, ref _publishedExtentHeight, info.ExtentHeight);
+            Publish(ViewportWidthKey, ref _publishedViewportWidth, info.ViewportWidth);
+            Publish(ViewportHeightKey, ref _publishedViewportHeight, info.ViewportHeight);
+            if (!LayoutTransformMath.AreClose(HorizontalOffset, info.HorizontalOffset))
+            {
+                HorizontalOffset = info.HorizontalOffset;
+            }
+
+            if (!LayoutTransformMath.AreClose(VerticalOffset, info.VerticalOffset))
+            {
+                VerticalOffset = info.VerticalOffset;
+            }
+
+            var scrollZoom = info.Scale * DocumentViewerConstants.PercentPerScale;
+            if (!LayoutTransformMath.AreClose(Zoom, scrollZoom))
+            {
+                Zoom = scrollZoom;
+            }
+
+            if (MaxPagesAcross != info.MaxPagesAcross)
+            {
+                MaxPagesAcross = info.MaxPagesAcross;
+            }
+        }
+        finally
+        {
+            _internalIDSIChange = wasInternal;
+        }
     }
 
-    /// <summary>Takes the extent and viewport that the page grid measured and arranged, and the offsets it clamped to them.</summary>
-    /// <param name="extent">The size of the pages with their spacing.</param>
-    /// <param name="viewport">The size of the visible region.</param>
-    /// <param name="offset">The clamped offsets.</param>
-    internal void OnGridMetricsChanged(Size extent, Size viewport, Vector offset)
+    /// <summary>Tells the viewer that the page views of the main scrolling region changed.</summary>
+    internal void InvalidatePageViewsInternal()
     {
-        SetValue(ExtentWidthKey, extent.Width);
-        SetValue(ExtentHeightKey, extent.Height);
-        SetValue(ViewportWidthKey, viewport.Width);
-        SetValue(ViewportHeightKey, viewport.Height);
-        CoerceValue(HorizontalOffsetProperty);
-        CoerceValue(VerticalOffsetProperty);
-        OnGridScrolled(offset);
-        UpdateCanMove();
+        _pageViewCollectionChanged = true;
+        InvalidatePageViews();
     }
 
     /// <summary>Handles the FitToWidth command.</summary>
-    protected virtual void OnFitToWidthCommand() => FitAcross(1, true);
+    protected virtual void OnFitToWidthCommand() => _documentScrollInfo.FitToPageWidth();
 
     /// <summary>Handles the FitToHeight command.</summary>
-    protected virtual void OnFitToHeightCommand() => FitAcross(1, false);
+    protected virtual void OnFitToHeightCommand() => _documentScrollInfo.FitToPageHeight();
 
     /// <summary>Handles the FitToMaxPagesAcross command.</summary>
-    protected virtual void OnFitToMaxPagesAcrossCommand() => FitAcross(MaxPagesAcross, true);
+    protected virtual void OnFitToMaxPagesAcrossCommand() => _documentScrollInfo.FitColumns(MaxPagesAcross);
 
     /// <summary>Handles the FitToMaxPagesAcross command with an explicit page count.</summary>
     /// <param name="pagesAcross">The number of pages.</param>
     protected virtual void OnFitToMaxPagesAcrossCommand(int pagesAcross)
     {
-        if (pagesAcross is <= 0 or > MaximumPagesAcross)
+        if (pagesAcross is <= 0 or > DocumentViewerConstants.MaximumMaxPagesAcross)
         {
             throw new ArgumentOutOfRangeException(nameof(pagesAcross));
         }
 
-        MaxPagesAcross = pagesAcross;
-        FitAcross(pagesAcross, true);
+        _documentScrollInfo.FitColumns(pagesAcross);
     }
 
     /// <summary>Handles the ViewThumbnails command.</summary>
-    protected virtual void OnViewThumbnailsCommand() => OnFitToMaxPagesAcrossCommand(Math.Max(1, Math.Min(PageCount, ThumbnailColumns)));
+    protected virtual void OnViewThumbnailsCommand() => _documentScrollInfo.ViewThumbnails();
 
     /// <summary>Handles the Find command: shows the find tool bar, or hides it.</summary>
     protected virtual void OnFindCommand() => FindController.OnFindCommand();
@@ -95,62 +115,48 @@ public partial class DocumentViewer
     }
 
     /// <summary>Handles the MoveUp command.</summary>
-    protected virtual void OnMoveUpCommand() => VerticalOffset -= LineStep;
+    protected virtual void OnMoveUpCommand() => _documentScrollInfo.LineUp();
 
     /// <summary>Handles the MoveDown command.</summary>
-    protected virtual void OnMoveDownCommand() => VerticalOffset += LineStep;
+    protected virtual void OnMoveDownCommand() => _documentScrollInfo.LineDown();
 
     /// <summary>Handles the MoveLeft command.</summary>
-    protected virtual void OnMoveLeftCommand() => HorizontalOffset -= LineStep;
+    protected virtual void OnMoveLeftCommand() => _documentScrollInfo.LineLeft();
 
     /// <summary>Handles the MoveRight command.</summary>
-    protected virtual void OnMoveRightCommand() => HorizontalOffset += LineStep;
+    protected virtual void OnMoveRightCommand() => _documentScrollInfo.LineRight();
 
     /// <summary>Handles the ScrollPageUp command.</summary>
-    protected virtual void OnScrollPageUpCommand() => VerticalOffset -= ViewportHeight;
+    protected virtual void OnScrollPageUpCommand() => _documentScrollInfo.PageUp();
 
     /// <summary>Handles the ScrollPageDown command.</summary>
-    protected virtual void OnScrollPageDownCommand() => VerticalOffset += ViewportHeight;
+    protected virtual void OnScrollPageDownCommand() => _documentScrollInfo.PageDown();
 
     /// <summary>Handles the ScrollPageLeft command.</summary>
-    protected virtual void OnScrollPageLeftCommand() => HorizontalOffset -= ViewportWidth;
+    protected virtual void OnScrollPageLeftCommand() => _documentScrollInfo.PageLeft();
 
     /// <summary>Handles the ScrollPageRight command.</summary>
-    protected virtual void OnScrollPageRightCommand() => HorizontalOffset += ViewportWidth;
+    protected virtual void OnScrollPageRightCommand() => _documentScrollInfo.PageRight();
 
     /// <inheritdoc/>
-    protected override void OnPreviousPageCommand()
-    {
-        base.OnPreviousPageCommand();
-        ResetOffsets();
-    }
+    protected override void OnPreviousPageCommand() => _documentScrollInfo.ScrollToPreviousRow();
 
     /// <inheritdoc/>
-    protected override void OnNextPageCommand()
-    {
-        base.OnNextPageCommand();
-        ResetOffsets();
-    }
+    protected override void OnNextPageCommand() => _documentScrollInfo.ScrollToNextRow();
 
     /// <inheritdoc/>
-    protected override void OnFirstPageCommand()
-    {
-        base.OnFirstPageCommand();
-        ResetOffsets();
-    }
+    protected override void OnFirstPageCommand() => _documentScrollInfo.MakePageVisible(0);
 
     /// <inheritdoc/>
-    protected override void OnLastPageCommand()
-    {
-        base.OnLastPageCommand();
-        ResetOffsets();
-    }
+    protected override void OnLastPageCommand() => _documentScrollInfo.MakePageVisible(PageCount - 1);
 
     /// <inheritdoc/>
     protected override void OnGoToPageCommand(int pageNumber)
     {
-        base.OnGoToPageCommand(pageNumber);
-        ResetOffsets();
+        if (CanGoToPage(pageNumber))
+        {
+            _documentScrollInfo.MakePageVisible(pageNumber - 1);
+        }
     }
 
     /// <inheritdoc/>
@@ -248,24 +254,23 @@ public partial class DocumentViewer
             return;
         }
 
-        if ((Keyboard.Modifiers & ModifierKeys.Control) != 0)
+        // Without Control the wheel scrolls through the scroll viewer of the template.
+        if ((Keyboard.Modifiers & ModifierKeys.Control) == 0)
         {
-            Zoom = NextZoom(Zoom, e.Delta > 0);
-        }
-        else
-        {
-            VerticalOffset -= e.Delta;
+            return;
         }
 
+        Zoom = NextZoom(Zoom, e.Delta > 0);
         e.Handled = true;
     }
 
     /// <summary>Creates a read-only numeric property key.</summary>
     /// <param name="name">The property name.</param>
     /// <param name="defaultValue">The default value.</param>
+    /// <param name="changed">The callback that follows a change.</param>
     /// <returns>The key.</returns>
-    private static DependencyPropertyKey RegisterKey(string name, double defaultValue) =>
-        DependencyProperty.RegisterReadOnly(name, typeof(double), typeof(DocumentViewer), new FrameworkPropertyMetadata(defaultValue));
+    private static DependencyPropertyKey RegisterKey(string name, double defaultValue, PropertyChangedCallback changed) =>
+        DependencyProperty.RegisterReadOnly(name, typeof(double), typeof(DocumentViewer), new FrameworkPropertyMetadata(defaultValue, changed));
 
     /// <summary>Creates a read-only Boolean property key.</summary>
     /// <param name="name">The property name.</param>
@@ -320,7 +325,7 @@ public partial class DocumentViewer
     /// <summary>Clamps a zoom percentage.</summary>
     /// <param name="zoom">The requested zoom.</param>
     /// <returns>The permitted zoom.</returns>
-    private static double CoerceZoom(double zoom) => Math.Min(MaximumZoom, Math.Max(MinimumZoom, zoom));
+    private static double CoerceZoom(double zoom) => Math.Min(DocumentViewerConstants.MaximumZoom, Math.Max(DocumentViewerConstants.MinimumZoom, zoom));
 
     /// <summary>Finds the next zoom level above or below a zoom.</summary>
     /// <param name="current">The current zoom.</param>
@@ -375,18 +380,115 @@ public partial class DocumentViewer
         return action is not null;
     }
 
-    /// <summary>Lays the pages out again after a change of the zoom, the spacing or the number of pages across.</summary>
-    private void InvalidatePageLayout()
+    /// <summary>Sets a read-only property to a value when the value is not the one that was last set, which spares the boxing of the value.</summary>
+    /// <param name="key">The key of the property.</param>
+    /// <param name="published">The value that was last set.</param>
+    /// <param name="value">The value.</param>
+    private void Publish(DependencyPropertyKey key, ref double published, double value)
     {
-        InvalidateMeasure();
-        Grid.InvalidateMeasure();
+        if (LayoutTransformMath.AreClose(published, value))
+        {
+            return;
+        }
+
+        published = value;
+        SetValue(key, value);
     }
 
-    /// <summary>Gives the page grid the new setting of the page borders.</summary>
-    private void OnShowPageBordersChanged() => Grid.ShowPageBorders = ShowPageBorders;
+    /// <summary>Creates the main scrolling region, which lays the pages out.</summary>
+    private void CreateDocumentScrollInfo()
+    {
+        DocumentGrid grid = new() { DocumentViewerOwner = this, Name = "DocumentGrid", Focusable = false };
+        grid.SetCurrentValue(KeyboardNavigation.IsTabStopProperty, false);
+        _documentScrollInfo = grid;
+        AttachContent();
+        _documentScrollInfo.VerticalPageSpacing = VerticalPageSpacing;
+        _documentScrollInfo.HorizontalPageSpacing = HorizontalPageSpacing;
+    }
+
+    /// <summary>Gives the main scrolling region the paginator of the document.</summary>
+    private void AttachContent() => _documentScrollInfo.Content = Document?.DocumentPaginator as DynamicDocumentPaginator;
+
+    /// <summary>Gives the zoom to the main scrolling region and updates the flags of the zoom.</summary>
+    /// <param name="zoom">The new zoom.</param>
+    private void OnZoomChanged(double zoom)
+    {
+        if (!_internalIDSIChange)
+        {
+            _documentScrollInfo.SetScale(zoom / DocumentViewerConstants.PercentPerScale);
+        }
+
+        SetValue(CanIncreaseZoomKey, zoom < DocumentViewerConstants.MaximumZoom);
+        SetValue(CanDecreaseZoomKey, zoom > DocumentViewerConstants.MinimumZoom);
+        CommandManager.InvalidateRequerySuggested();
+    }
+
+    /// <summary>Gives the horizontal offset to the main scrolling region and updates the flags of the movement.</summary>
+    /// <param name="offset">The new offset.</param>
+    private void OnHorizontalOffsetChanged(double offset)
+    {
+        if (!_internalIDSIChange)
+        {
+            _documentScrollInfo.SetHorizontalOffset(offset);
+        }
+
+        SetValue(CanMoveLeftKey, offset > 0.0);
+        SetValue(CanMoveRightKey, offset < ExtentWidth - ViewportWidth);
+    }
+
+    /// <summary>Gives the vertical offset to the main scrolling region and updates the flags of the movement.</summary>
+    /// <param name="offset">The new offset.</param>
+    private void OnVerticalOffsetChanged(double offset)
+    {
+        if (!_internalIDSIChange)
+        {
+            _documentScrollInfo.SetVerticalOffset(offset);
+        }
+
+        SetValue(CanMoveUpKey, offset > 0.0);
+        SetValue(CanMoveDownKey, offset < ExtentHeight - ViewportHeight);
+    }
+
+    /// <summary>Updates the flag of the movement to the right.</summary>
+    /// <param name="extentWidth">The new extent width.</param>
+    private void OnExtentWidthChanged(double extentWidth) => SetValue(CanMoveRightKey, HorizontalOffset < extentWidth - ViewportWidth);
+
+    /// <summary>Updates the flag of the movement down.</summary>
+    /// <param name="extentHeight">The new extent height.</param>
+    private void OnExtentHeightChanged(double extentHeight) => SetValue(CanMoveDownKey, VerticalOffset < extentHeight - ViewportHeight);
+
+    /// <summary>Updates the flag of the movement to the right.</summary>
+    /// <param name="viewportWidth">The new viewport width.</param>
+    private void OnViewportWidthChanged(double viewportWidth) => SetValue(CanMoveRightKey, HorizontalOffset < ExtentWidth - viewportWidth);
+
+    /// <summary>Updates the flag of the movement down.</summary>
+    /// <param name="viewportHeight">The new viewport height.</param>
+    private void OnViewportHeightChanged(double viewportHeight) => SetValue(CanMoveDownKey, VerticalOffset < ExtentHeight - viewportHeight);
+
+    /// <summary>Lays the pages out with a number of pages across.</summary>
+    /// <param name="pagesAcross">The number of pages.</param>
+    private void OnMaxPagesAcrossChanged(int pagesAcross)
+    {
+        if (!_internalIDSIChange)
+        {
+            _documentScrollInfo.SetColumns(pagesAcross);
+        }
+    }
+
+    /// <summary>Gives the vertical spacing to the main scrolling region.</summary>
+    /// <param name="spacing">The new spacing.</param>
+    private void OnVerticalPageSpacingChanged(double spacing) => _documentScrollInfo.VerticalPageSpacing = spacing;
+
+    /// <summary>Gives the horizontal spacing to the main scrolling region.</summary>
+    /// <param name="spacing">The new spacing.</param>
+    private void OnHorizontalPageSpacingChanged(double spacing) => _documentScrollInfo.HorizontalPageSpacing = spacing;
+
+    /// <summary>Gives the main scrolling region the new setting of the page borders.</summary>
+    /// <param name="showPageBorders">Whether the pages show borders.</param>
+    private void OnShowPageBordersChanged(bool showPageBorders) => _documentScrollInfo.ShowPageBorders = showPageBorders;
 
     /// <summary>
-    /// Puts the page grid into the scroll viewer of the template, as WPF's <c>FindContentHost</c> does with its document grid: the grid is the content and
+    /// Puts the main scrolling region into the scroll viewer of the template, as WPF's <c>FindContentHost</c> does with its document grid: the region is the content and
     /// the scrolling component. A template without a scroll viewer named PART_ContentHost cannot show pages.
     /// </summary>
     /// <exception cref="NotSupportedException">The template has no scroll viewer named PART_ContentHost.</exception>
@@ -399,86 +501,11 @@ public partial class DocumentViewer
 
         ScrollViewer = contentHost;
         contentHost.Focusable = false;
-        contentHost.Content = Grid;
-        contentHost.ScrollInfo = Grid;
-    }
-
-    /// <summary>Applies the zoom to a set of page views.</summary>
-    /// <param name="views">The page views.</param>
-    private void ApplyZoom(ReadOnlyCollection<DocumentPageView> views)
-    {
-        var scale = Zoom / DefaultZoom;
-        for (var i = 0; i < views.Count; i++)
+        contentHost.Content = _documentScrollInfo;
+        contentHost.ScrollInfo = _documentScrollInfo;
+        if (!ReferenceEquals(_documentScrollInfo.Content, Document?.DocumentPaginator))
         {
-            views[i].LayoutTransform = new ScaleTransform(scale, scale);
+            AttachContent();
         }
-    }
-
-    /// <summary>Handles a zoom change.</summary>
-    private void OnZoomChanged()
-    {
-        var zoom = Zoom;
-        SetValue(CanIncreaseZoomKey, zoom < MaximumZoom);
-        SetValue(CanDecreaseZoomKey, zoom > MinimumZoom);
-        ApplyZoom(PageViews);
-        InvalidatePageLayout();
-        CommandManager.InvalidateRequerySuggested();
-    }
-
-    /// <summary>Handles an offset change.</summary>
-    private void OnOffsetChanged()
-    {
-        Grid.SetOffsets(HorizontalOffset, VerticalOffset);
-        UpdateCanMove();
-    }
-
-    /// <summary>Clamps an offset to the scrollable range.</summary>
-    /// <param name="offset">The requested offset.</param>
-    /// <param name="horizontal">True for the horizontal offset.</param>
-    /// <returns>The permitted offset.</returns>
-    private double CoerceOffset(double offset, bool horizontal)
-    {
-        var range = horizontal ? ExtentWidth - ViewportWidth : ExtentHeight - ViewportHeight;
-        return Math.Max(0, Math.Min(offset, Math.Max(0, range)));
-    }
-
-    /// <summary>Scrolls back to the origin.</summary>
-    private void ResetOffsets()
-    {
-        HorizontalOffset = 0;
-        VerticalOffset = 0;
-    }
-
-    /// <summary>Updates the movement flags from the offsets.</summary>
-    private void UpdateCanMove()
-    {
-        SetValue(CanMoveUpKey, VerticalOffset > 0);
-        SetValue(CanMoveDownKey, VerticalOffset < ExtentHeight - ViewportHeight);
-        SetValue(CanMoveLeftKey, HorizontalOffset > 0);
-        SetValue(CanMoveRightKey, HorizontalOffset < ExtentWidth - ViewportWidth);
-    }
-
-    /// <summary>Zooms so that a number of pages fill the viewport in one direction.</summary>
-    /// <param name="pagesAcross">The number of pages across.</param>
-    /// <param name="width">True to fit the width, false to fit the height.</param>
-    private void FitAcross(int pagesAcross, bool width)
-    {
-        var views = PageViews;
-        if (views.Count == 0 || Zoom <= 0)
-        {
-            return;
-        }
-
-        var pageSize = width ? views[0].DesiredSize.Width : views[0].DesiredSize.Height;
-        var viewport = width ? ViewportWidth : ViewportHeight;
-        var spacing = width ? HorizontalPageSpacing : VerticalPageSpacing;
-        var unscaled = pageSize * DefaultZoom / Zoom;
-        if (unscaled <= 0 || viewport <= 0)
-        {
-            return;
-        }
-
-        var available = viewport - ((pagesAcross + 1) * spacing);
-        Zoom = available > 0 ? CoerceZoom(available / (pagesAcross * unscaled) * DefaultZoom) : MinimumZoom;
     }
 }

@@ -6,328 +6,590 @@ using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
 using System.Windows.Media;
 
 namespace MS.Internal.Documents;
 
 /// <summary>
-/// The content of the scroll viewer of a document viewer: it lays out the pages of the viewer in rows with the spacing the viewer asks for and scrolls them.
-/// This is a reduced port of WPF's <c>DocumentGrid</c>: it holds one page, and has no text editor, no thumbnail view and no page cache.
+/// The content of the scroll viewer of a document viewer. It lays the pages of the document out in rows, as a continuous grid, and scrolls and scales them. Only the pages of the
+/// rows that are in view have page views. The sizes of the pages come from the <see cref="PageCache"/> and the rows from the <see cref="RowCache"/>.
+/// This port of WPF's <c>DocumentGrid</c> has no text view yet, so it cannot make the selection or the caret visible, and it has no rubber band selection.
 /// </summary>
-internal sealed class DocumentGrid : FrameworkElement, IScrollInfo
+internal sealed partial class DocumentGrid : FrameworkElement, IDocumentScrollInfo
 {
-    /// <summary>The pages that the grid shows.</summary>
-    private readonly List<DocumentGridPage> _pages = [];
+    /// <summary>The index of the background among the visual children.</summary>
+    private const int BackgroundVisualIndex = 0;
 
-    /// <summary>The views of the pages.</summary>
-    private readonly ReadOnlyCollection<DocumentPageView> _pageViews;
+    /// <summary>The index of the first page among the visual children.</summary>
+    private const int FirstPageVisualIndex = 1;
 
-    /// <summary>The viewer that owns the grid.</summary>
-    private readonly DocumentViewer _owner;
+    /// <summary>The distance of a line step.</summary>
+    private const double LineScrollAmount = 16.0;
 
-    /// <summary>The scroll viewer that owns the grid.</summary>
+    /// <summary>The size that a dimension without a limit gets.</summary>
+    private const double DefaultConstraintSize = 250.0;
+
+    /// <summary>The number of times that the measure takes in pages that were loaded while the pages were measured.</summary>
+    private const int MaximumMeasurePasses = 8;
+
+    /// <summary>The number that no page has, which says that no page is waited for.</summary>
+    private const int NoPage = -1;
+
+    /// <summary>The number of pages that a pass of pages in view usually has.</summary>
+    private const int UsualVisiblePages = 8;
+
+    /// <summary>The half of a distance.</summary>
+    private const double Half = 2.0;
+
+    /// <summary>The size that a dimension without a limit gets.</summary>
+    private static readonly Size DefaultConstraint = new(DefaultConstraintSize, DefaultConstraintSize);
+
+    /// <summary>The sizes of the pages.</summary>
+    private readonly PageCache _pageCache = new();
+
+    /// <summary>The rows of the layout.</summary>
+    private readonly RowCache _rowCache = new();
+
+    /// <summary>The pages that were loaded while the grid was measured and are not yet taken into the page cache.</summary>
+    private readonly List<LoadedPage> _loadedPages = [with(capacity: UsualVisiblePages)];
+
+    /// <summary>The visual children: the background and the grid pages in view.</summary>
+    private VisualCollection _childrenCollection = null!;
+
+    /// <summary>The views of the pages in view.</summary>
+    private ReadOnlyCollection<DocumentPageView>? _pageViews;
+
+    /// <summary>The viewer that hosts the grid.</summary>
+    private DocumentViewer? _documentViewerOwner;
+
+    /// <summary>The scroll viewer that scrolls the grid.</summary>
     private ScrollViewer? _scrollOwner;
 
-    /// <summary>The size of the content, with the spacing.</summary>
-    private Size _extent;
+    /// <summary>The scrolled distance from the left.</summary>
+    private double _horizontalOffset;
 
-    /// <summary>The size of the visible region.</summary>
-    private Size _viewport;
+    /// <summary>The scrolled distance from the top.</summary>
+    private double _verticalOffset;
 
-    /// <summary>The offset of the visible region.</summary>
-    private Vector _offset;
+    /// <summary>The height of the visible region.</summary>
+    private double _viewportHeight;
+
+    /// <summary>The width of the visible region.</summary>
+    private double _viewportWidth;
+
+    /// <summary>The index of the first row in view.</summary>
+    private int _firstVisibleRow;
+
+    /// <summary>The number of rows in view.</summary>
+    private int _visibleRowCount;
+
+    /// <summary>The number of the first page in view.</summary>
+    private int _firstVisiblePageNumber;
+
+    /// <summary>The number of the last page in view.</summary>
+    private int _lastVisiblePageNumber;
+
+    /// <summary>The number of pages on a row, as the viewer asked for.</summary>
+    private int _maxPagesAcross = 1;
+
+    /// <summary>The size that the grid was last arranged to.</summary>
+    private Size _previousConstraint;
+
+    /// <summary>The way the pages are laid out.</summary>
+    private DocumentLayout _documentLayout = new(1, ViewMode.SetColumns);
+
+    /// <summary>The number of layouts that were queued and did not run yet.</summary>
+    private int _documentLayoutsPending;
+
+    /// <summary>The row that the layout was built around while its pages were not loaded, which is laid out again when they are.</summary>
+    private RowInfo? _savedPivotRow;
+
+    /// <summary>The width of the extent when the rows changed last.</summary>
+    private double _lastRowChangeExtentWidth;
+
+    /// <summary>The vertical offset when the rows changed last.</summary>
+    private double _lastRowChangeVerticalOffset;
+
+    /// <summary>Whether a layout was asked for that waits for the viewport to have a size.</summary>
+    private bool _isLayoutRequested;
+
+    /// <summary>Whether a page is brought into view after the layout is complete.</summary>
+    private bool _pageJumpAfterLayout;
+
+    /// <summary>The page to bring into view after the layout is complete.</summary>
+    private int _pageJumpAfterLayoutPageNumber;
+
+    /// <summary>Whether the first layout of the rows did not complete yet.</summary>
+    private bool _firstRowLayout = true;
+
+    /// <summary>Whether the grid listens to the scroll changes of the scroll viewer.</summary>
+    private bool _scrollChangedEventAttached;
+
+    /// <summary>The background, which receives mouse input over the whole grid.</summary>
+    private Border? _documentGridBackground;
 
     /// <summary>Whether the pages show a border.</summary>
     private bool _showPageBorders = true;
 
+    /// <summary>The number of measure calls that are on the stack, while which page loads wait for the end of the measure.</summary>
+    private int _measureNesting;
+
     /// <summary>Initializes a new instance of the <see cref="DocumentGrid"/> class.</summary>
-    /// <param name="owner">The viewer that owns the grid.</param>
-    internal DocumentGrid(DocumentViewer owner)
+    internal DocumentGrid() => Initialize();
+
+    /// <summary>The ways to lay the pages out.</summary>
+    private enum ViewMode
     {
-        _owner = owner;
-        var page = new DocumentGridPage { ShowPageBorders = _showPageBorders };
-        _pages.Add(page);
-        AddVisualChild(page);
-        _pageViews = new([page.DocumentPageView]);
+        /// <summary>A number of pages on a row, at the scale that was set.</summary>
+        SetColumns = 0,
+
+        /// <summary>A number of pages on a row, scaled to fit the region.</summary>
+        FitColumns,
+
+        /// <summary>A page as wide as the region.</summary>
+        PageWidth,
+
+        /// <summary>A page as tall as the region.</summary>
+        PageHeight,
+
+        /// <summary>All pages in view.</summary>
+        Thumbnails,
+
+        /// <summary>A scale that was set.</summary>
+        Zoom,
+
+        /// <summary>A horizontal offset that was set while a layout was pending.</summary>
+        SetHorizontalOffset,
+
+        /// <summary>A vertical offset that was set while a layout was pending.</summary>
+        SetVerticalOffset,
+    }
+
+    /// <summary>The state of the update of the visual tree while the pages that are in view are put in order.</summary>
+    private enum VisualTreeModificationState
+    {
+        /// <summary>The pages in front of the first page that stays.</summary>
+        BeforeExisting = 0,
+
+        /// <summary>The pages that stay.</summary>
+        DuringExisting,
+
+        /// <summary>The pages after the last page that stays.</summary>
+        AfterExisting,
     }
 
     /// <inheritdoc/>
-    public bool CanHorizontallyScroll { get; set; }
+    public DynamicDocumentPaginator? Content
+    {
+        get => _pageCache.Content;
+        set
+        {
+            if (ReferenceEquals(value, _pageCache.Content))
+            {
+                return;
+            }
+
+            ReplaceContent(value);
+        }
+    }
 
     /// <inheritdoc/>
-    public bool CanVerticallyScroll { get; set; }
+    public int PageCount => _pageCache.PageCount;
 
     /// <inheritdoc/>
-    public double ExtentHeight => _extent.Height;
+    public int FirstVisiblePageNumber => _firstVisiblePageNumber;
 
     /// <inheritdoc/>
-    public double ExtentWidth => _extent.Width;
+    public double Scale => _rowCache.Scale;
 
     /// <inheritdoc/>
-    public double HorizontalOffset => _offset.X;
+    public int MaxPagesAcross => _maxPagesAcross;
 
     /// <inheritdoc/>
-    public ScrollViewer ScrollOwner { get => _scrollOwner!; set => _scrollOwner = value; }
+    public double VerticalPageSpacing
+    {
+        get => _rowCache.VerticalPageSpacing;
+        set
+        {
+            if (!double.IsFinite(value))
+            {
+                throw new ArgumentOutOfRangeException(nameof(value));
+            }
+
+            _rowCache.VerticalPageSpacing = value;
+        }
+    }
 
     /// <inheritdoc/>
-    public double VerticalOffset => _offset.Y;
+    public double HorizontalPageSpacing
+    {
+        get => _rowCache.HorizontalPageSpacing;
+        set
+        {
+            if (!double.IsFinite(value))
+            {
+                throw new ArgumentOutOfRangeException(nameof(value));
+            }
+
+            _rowCache.HorizontalPageSpacing = value;
+        }
+    }
 
     /// <inheritdoc/>
-    public double ViewportHeight => _viewport.Height;
-
-    /// <inheritdoc/>
-    public double ViewportWidth => _viewport.Width;
-
-    /// <summary>Gets the views of the pages.</summary>
-    internal ReadOnlyCollection<DocumentPageView> PageViews => _pageViews;
-
-    /// <summary>Gets or sets a value indicating whether the pages show a border and a shadow.</summary>
-    internal bool ShowPageBorders
+    public bool ShowPageBorders
     {
         get => _showPageBorders;
         set
         {
-            _showPageBorders = value;
-            for (var i = 0; i < _pages.Count; i++)
+            if (_showPageBorders == value)
             {
-                _pages[i].ShowPageBorders = value;
+                return;
+            }
+
+            _showPageBorders = value;
+            ApplyPageBorders(value);
+        }
+    }
+
+    /// <inheritdoc/>
+    public bool LockViewModes { get; set; }
+
+    /// <inheritdoc/>
+    public ReadOnlyCollection<DocumentPageView>? PageViews => _pageViews;
+
+    /// <inheritdoc/>
+    public ScrollViewer ScrollOwner
+    {
+        get => _scrollOwner!;
+        set
+        {
+            _scrollOwner = value;
+            InvalidateDocumentScrollInfo();
+        }
+    }
+
+    /// <inheritdoc/>
+    public DocumentViewer? DocumentViewerOwner
+    {
+        get => _documentViewerOwner;
+        set => _documentViewerOwner = value;
+    }
+
+    /// <summary>Gets the number of visual children: the background and the pages in view.</summary>
+    protected override int VisualChildrenCount => _childrenCollection.Count;
+
+    /// <summary>Gets a value indicating whether the viewport has a size.</summary>
+    private bool IsViewportNonzero => _viewportWidth > 0.0 && _viewportHeight > 0.0;
+
+    /// <summary>Gets the smallest scale of the current view mode.</summary>
+    private double CurrentMinimumScale =>
+        _documentLayout.ViewMode == ViewMode.Thumbnails ? DocumentViewerConstants.MinimumThumbnailsScale : DocumentViewerConstants.MinimumScale;
+
+    /// <summary>Releases the pages when the grid leaves the visual tree or joins another.</summary>
+    /// <param name="oldParent">The previous parent.</param>
+    protected internal override void OnVisualParentChanged(DependencyObject oldParent)
+    {
+        base.OnVisualParentChanged(oldParent);
+        if (VisualTreeHelper.GetParent(this) is not null)
+        {
+            ResetVisualTree(false);
+        }
+    }
+
+    /// <summary>Gets a visual child.</summary>
+    /// <param name="index">The index of the child.</param>
+    /// <returns>The child.</returns>
+    protected override Visual GetVisualChild(int index)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, _childrenCollection.Count);
+        return _childrenCollection[index];
+    }
+
+    /// <summary>Measures the pages that are in view.</summary>
+    /// <param name="availableSize">The available size.</param>
+    /// <returns>The size that the grid takes.</returns>
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        var constraint = double.IsInfinity(availableSize.Width) || double.IsInfinity(availableSize.Height) ? DefaultConstraint : availableSize;
+        _measureNesting++;
+        try
+        {
+            for (var pass = 0; pass < MaximumMeasurePasses; pass++)
+            {
+                RecalculateVisualPages(VerticalOffset, constraint);
+                MeasureChildren(constraint);
+
+                // Pages that were loaded in this pass can have another size than the page cache guessed: the rows are laid out again with their sizes and the pages that are in view can change.
+                if (!ApplyLoadedPages())
+                {
+                    break;
+                }
+            }
+        }
+        finally
+        {
+            _measureNesting--;
+        }
+
+        return constraint;
+    }
+
+    /// <summary>Arranges the pages that are in view in their rows.</summary>
+    /// <param name="finalSize">The size that the grid gets.</param>
+    /// <returns>The size that the grid takes.</returns>
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        UpdateViewport(finalSize);
+        if (IsViewportNonzero && ExecutePendingLayoutRequests())
+        {
+            _ = MeasureOverride(finalSize);
+        }
+
+        if (_previousConstraint != finalSize)
+        {
+            _previousConstraint = finalSize;
+            InvalidateDocumentScrollInfo();
+        }
+
+        if (_childrenCollection.Count == 0)
+        {
+            return finalSize;
+        }
+
+        ((UIElement)_childrenCollection[BackgroundVisualIndex]).Arrange(new(default, finalSize));
+        ArrangePages();
+        if (AdornerLayer.GetAdornerLayer(this) is { } layer && layer.HasAdorners(this))
+        {
+            layer.Update(this);
+        }
+
+        return finalSize;
+    }
+
+    /// <summary>Starts to show another paginator: forgets the pages of the old one and lays the rows out again.</summary>
+    /// <param name="value">The paginator, or null.</param>
+    private void ReplaceContent(DynamicDocumentPaginator? value)
+    {
+        if (_pageCache.Content is { } old)
+        {
+            old.GetPageNumberCompleted -= OnGetPageNumberCompleted;
+        }
+
+        DetachScrollChanged();
+        _pageCache.Content = value;
+        if (value is not null)
+        {
+            value.GetPageNumberCompleted += OnGetPageNumberCompleted;
+        }
+
+        _loadedPages.Clear();
+        CancelPendingMakeVisible();
+        ResetVisualTree(false);
+        ResetPageViewCollection();
+        _firstVisiblePageNumber = 0;
+        _lastVisiblePageNumber = 0;
+        _lastRowChangeExtentWidth = 0.0;
+        _lastRowChangeVerticalOffset = 0.0;
+        if (_documentLayout.ViewMode == ViewMode.Thumbnails)
+        {
+            _documentLayout.ViewMode = ViewMode.SetColumns;
+        }
+
+        // WPF queues this at Input priority. It is applied at once here: it waits for a viewport that has a size, and the arrange pass runs it then.
+        UpdateDocumentLayout(_documentLayout);
+        InvalidateMeasure();
+        InvalidateDocumentScrollInfo();
+    }
+
+    /// <summary>Stops listening to the scroll changes of the scroll viewer.</summary>
+    private void DetachScrollChanged()
+    {
+        if (_scrollOwner is { } owner)
+        {
+            owner.ScrollChanged -= OnScrollChanged;
+        }
+
+        _scrollChangedEventAttached = false;
+    }
+
+    /// <summary>Creates the visual children and listens to the rows.</summary>
+    private void Initialize()
+    {
+        _childrenCollection = new(this);
+        _rowCache.PageCache = _pageCache;
+        _rowCache.RowCacheChanged += OnRowCacheChanged;
+        _rowCache.RowLayoutCompleted += OnRowLayoutCompleted;
+    }
+
+    /// <summary>Shows or hides the borders of the pages in view.</summary>
+    /// <param name="show">Whether the borders show.</param>
+    private void ApplyPageBorders(bool show)
+    {
+        for (var i = FirstPageVisualIndex; i < _childrenCollection.Count; i++)
+        {
+            if (_childrenCollection[i] is DocumentGridPage page)
+            {
+                page.ShowPageBorders = show;
             }
         }
     }
 
-    /// <inheritdoc/>
-    protected override int VisualChildrenCount => _pages.Count;
-
-    /// <inheritdoc/>
-    public void LineDown() => SetVerticalOffset(VerticalOffset + ScrollMetrics.LineDelta);
-
-    /// <inheritdoc/>
-    public void LineLeft() => SetHorizontalOffset(HorizontalOffset - ScrollMetrics.LineDelta);
-
-    /// <inheritdoc/>
-    public void LineRight() => SetHorizontalOffset(HorizontalOffset + ScrollMetrics.LineDelta);
-
-    /// <inheritdoc/>
-    public void LineUp() => SetVerticalOffset(VerticalOffset - ScrollMetrics.LineDelta);
-
-    /// <inheritdoc/>
-    public Rect MakeVisible(Visual visual, Rect rectangle)
+    /// <summary>Takes in a new size of the viewport, and applies the view mode to the rows again when the view is locked.</summary>
+    /// <param name="finalSize">The size that the grid gets.</param>
+    private void UpdateViewport(Size finalSize)
     {
-        if (visual is null || rectangle.IsEmpty || !IsAncestorOf(visual))
-        {
-            return Rect.Empty;
-        }
-
-        var origin = ScrollMetrics.OffsetWithin(this, visual);
-        var target = new Rect(rectangle.X + origin.X + HorizontalOffset, rectangle.Y + origin.Y + VerticalOffset, rectangle.Width, rectangle.Height);
-        SetHorizontalOffset(Reveal(HorizontalOffset, ViewportWidth, target.Left, target.Right));
-        SetVerticalOffset(Reveal(VerticalOffset, ViewportHeight, target.Top, target.Bottom));
-        return rectangle;
-    }
-
-    /// <inheritdoc/>
-    public void MouseWheelDown() => SetVerticalOffset(VerticalOffset + ScrollMetrics.WheelDelta);
-
-    /// <inheritdoc/>
-    public void MouseWheelLeft() => SetHorizontalOffset(HorizontalOffset - ScrollMetrics.WheelDelta);
-
-    /// <inheritdoc/>
-    public void MouseWheelRight() => SetHorizontalOffset(HorizontalOffset + ScrollMetrics.WheelDelta);
-
-    /// <inheritdoc/>
-    public void MouseWheelUp() => SetVerticalOffset(VerticalOffset - ScrollMetrics.WheelDelta);
-
-    /// <inheritdoc/>
-    public void PageDown() => SetVerticalOffset(VerticalOffset + ViewportHeight);
-
-    /// <inheritdoc/>
-    public void PageLeft() => SetHorizontalOffset(HorizontalOffset - ViewportWidth);
-
-    /// <inheritdoc/>
-    public void PageRight() => SetHorizontalOffset(HorizontalOffset + ViewportWidth);
-
-    /// <inheritdoc/>
-    public void PageUp() => SetVerticalOffset(VerticalOffset - ViewportHeight);
-
-    /// <inheritdoc/>
-    public void SetHorizontalOffset(double offset)
-    {
-        if (!ApplyOffset(offset, _offset.Y))
+        if (LayoutTransformMath.AreClose(_viewportHeight, finalSize.Height) && LayoutTransformMath.AreClose(_viewportWidth, finalSize.Width))
         {
             return;
         }
 
-        _owner.OnGridScrolled(_offset);
-    }
-
-    /// <inheritdoc/>
-    public void SetVerticalOffset(double offset)
-    {
-        if (!ApplyOffset(_offset.X, offset))
+        _viewportWidth = finalSize.Width;
+        _viewportHeight = finalSize.Height;
+        if (LockViewModes && IsViewLoaded() && _rowCache.HasValidLayout && _rowCache.HasPage(_firstVisiblePageNumber))
         {
-            return;
+            ApplyViewParameters(_rowCache.GetRowForPageNumber(_firstVisiblePageNumber));
+            _ = MeasureOverride(finalSize);
         }
-
-        _owner.OnGridScrolled(_offset);
     }
 
-    /// <summary>Moves the visible region to offsets that the viewer coerced, without telling the viewer.</summary>
-    /// <param name="horizontal">The horizontal offset.</param>
-    /// <param name="vertical">The vertical offset.</param>
-    internal void SetOffsets(double horizontal, double vertical) => ApplyOffset(horizontal, vertical);
-
-    /// <inheritdoc/>
-    protected override Visual GetVisualChild(int index)
+    /// <summary>Measures the visual children.</summary>
+    /// <param name="constraint">The size of the grid.</param>
+    private void MeasureChildren(Size constraint)
     {
-        ArgumentOutOfRangeException.ThrowIfNegative(index);
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, _pages.Count);
-        return _pages[index];
-    }
-
-    /// <inheritdoc/>
-    protected override Size MeasureOverride(Size availableSize)
-    {
-        var infinite = new Size(double.PositiveInfinity, double.PositiveInfinity);
-        for (var i = 0; i < _pages.Count; i++)
+        var scale = Scale;
+        for (var i = 0; i < _childrenCollection.Count; i++)
         {
-            _pages[i].Measure(infinite);
+            if (i == BackgroundVisualIndex)
+            {
+                ((Border)_childrenCollection[i]).Measure(constraint);
+                continue;
+            }
+
+            var page = (DocumentGridPage)_childrenCollection[i];
+            if (page.IsMeasureValid)
+            {
+                continue;
+            }
+
+            var pageSize = _pageCache.GetPageSize(page.PageNumber);
+            pageSize = new(pageSize.Width * scale, pageSize.Height * scale);
+            page.Measure(pageSize);
+
+            // A page that was loaded by the measure can have another size than the cache guessed.
+            var newPageSize = _pageCache.GetPageSize(page.PageNumber);
+            newPageSize = new(newPageSize.Width * scale, newPageSize.Height * scale);
+            if (!LayoutTransformMath.AreClose(newPageSize.Width, pageSize.Width) || !LayoutTransformMath.AreClose(newPageSize.Height, pageSize.Height))
+            {
+                page.Measure(newPageSize);
+            }
         }
-
-        var extent = ComputeExtent();
-        var desired = new Size(
-            double.IsInfinity(availableSize.Width) ? extent.Width : Math.Min(extent.Width, availableSize.Width),
-            double.IsInfinity(availableSize.Height) ? extent.Height : Math.Min(extent.Height, availableSize.Height));
-        UpdateMetrics(extent, desired);
-        return desired;
     }
 
-    /// <inheritdoc/>
-    protected override Size ArrangeOverride(Size finalSize)
-    {
-        UpdateMetrics(ComputeExtent(), finalSize);
-        ArrangePages();
-        return finalSize;
-    }
-
-    /// <summary>Computes the offset that brings a range into view.</summary>
-    /// <param name="offset">The current offset.</param>
-    /// <param name="viewport">The viewport length.</param>
-    /// <param name="start">The range start in content coordinates.</param>
-    /// <param name="end">The range end in content coordinates.</param>
-    /// <returns>The new offset.</returns>
-    private static double Reveal(double offset, double viewport, double start, double end)
-    {
-        if (start >= offset && end <= offset + viewport)
-        {
-            return offset;
-        }
-
-        return start < offset || end - start > viewport ? start : end - viewport;
-    }
-
-    /// <summary>Clamps an offset to the scrollable range.</summary>
-    /// <param name="offset">The requested offset.</param>
-    /// <param name="extent">The content length.</param>
-    /// <param name="viewport">The viewport length.</param>
-    /// <returns>The clamped offset.</returns>
-    private static double ClampOffset(double offset, double extent, double viewport)
-    {
-        if (double.IsNaN(offset))
-        {
-            throw new ArgumentOutOfRangeException(nameof(offset));
-        }
-
-        return Math.Clamp(offset, 0, Math.Max(0, extent - viewport));
-    }
-
-    /// <summary>Takes new offsets, clamped to the scrollable range.</summary>
-    /// <param name="horizontal">The horizontal offset.</param>
-    /// <param name="vertical">The vertical offset.</param>
-    /// <returns>True when an offset changed.</returns>
-    private bool ApplyOffset(double horizontal, double vertical)
-    {
-        var offset = new Vector(ClampOffset(horizontal, _extent.Width, _viewport.Width), ClampOffset(vertical, _extent.Height, _viewport.Height));
-        if (Math.Abs(offset.X - _offset.X) < ScrollMetrics.Tolerance && Math.Abs(offset.Y - _offset.Y) < ScrollMetrics.Tolerance)
-        {
-            return false;
-        }
-
-        _offset = offset;
-        InvalidateArrange();
-        _scrollOwner?.InvalidateScrollInfo();
-        return true;
-    }
-
-    /// <summary>Takes the extent and the viewport, clamps the offsets to them and tells the viewer and the scroll viewer.</summary>
-    /// <param name="extent">The size of the content.</param>
-    /// <param name="viewport">The size of the visible region.</param>
-    private void UpdateMetrics(Size extent, Size viewport)
-    {
-        var changed = extent != _extent || viewport != _viewport;
-        _extent = extent;
-        _viewport = viewport;
-        var offset = new Vector(ClampOffset(_offset.X, extent.Width, viewport.Width), ClampOffset(_offset.Y, extent.Height, viewport.Height));
-        var moved = offset != _offset;
-        _offset = offset;
-        if (!changed && !moved)
-        {
-            return;
-        }
-
-        _owner.OnGridMetricsChanged(extent, viewport, _offset);
-        _scrollOwner?.InvalidateScrollInfo();
-    }
-
-    /// <summary>Computes the size of all laid out pages including the spacing.</summary>
-    /// <returns>The extent.</returns>
-    private Size ComputeExtent()
-    {
-        if (_pages.Count == 0)
-        {
-            return default;
-        }
-
-        var across = Math.Min(_owner.MaxPagesAcross, _pages.Count);
-        var rows = (_pages.Count + across - 1) / across;
-        var cell = CellSize();
-        return new(
-            (across * cell.Width) + ((across + 1) * _owner.HorizontalPageSpacing),
-            (rows * cell.Height) + ((rows + 1) * _owner.VerticalPageSpacing));
-    }
-
-    /// <summary>Gets the size of the largest page.</summary>
-    /// <returns>The size of a cell of the grid.</returns>
-    private Size CellSize()
-    {
-        var width = 0.0;
-        var height = 0.0;
-        for (var i = 0; i < _pages.Count; i++)
-        {
-            width = Math.Max(width, _pages[i].DesiredSize.Width);
-            height = Math.Max(height, _pages[i].DesiredSize.Height);
-        }
-
-        return new(width, height);
-    }
-
-    /// <summary>Arranges the pages in rows, shifted by the offsets.</summary>
+    /// <summary>Arranges the pages of the rows that are in view.</summary>
     private void ArrangePages()
     {
-        if (_pages.Count == 0)
+        var scale = Scale;
+        var visualChild = FirstPageVisualIndex;
+        for (var row = _firstVisibleRow; row < _firstVisibleRow + _visibleRowCount; row++)
+        {
+            CalculateRowOffsets(row, out var rowLeft, out var rowTop);
+            var currentRow = _rowCache.GetRow(row);
+            for (var page = currentRow.FirstPage; page < currentRow.FirstPage + currentRow.PageCount; page++)
+            {
+                if (visualChild > _childrenCollection.Count - 1)
+                {
+                    throw new InvalidOperationException("The visual tree of the document grid is out of sync with its rows.");
+                }
+
+                var pageSize = _pageCache.GetPageSize(page);
+                pageSize = new(pageSize.Width * scale, pageSize.Height * scale);
+                var pageOffset = _pageCache.IsContentRightToLeft
+                    ? new Point(Math.Max(ViewportWidth, ExtentWidth) - (rowLeft + pageSize.Width), rowTop)
+                    : new Point(rowLeft, rowTop);
+                ((UIElement)_childrenCollection[visualChild]).Arrange(new(pageOffset, pageSize));
+                rowLeft += pageSize.Width + HorizontalPageSpacing;
+                visualChild++;
+            }
+        }
+    }
+
+    /// <summary>Gets where a row starts: the rows are centered, and the last row of pages of one size starts at the left of the other rows.</summary>
+    /// <param name="row">The index of the row.</param>
+    /// <param name="left">Receives the horizontal offset of the row in the grid.</param>
+    /// <param name="top">Receives the vertical offset of the row in the grid.</param>
+    private void CalculateRowOffsets(int row, out double left, out double top)
+    {
+        var currentRow = _rowCache.GetRow(row);
+        var centerWidth = Math.Max(ViewportWidth, ExtentWidth);
+        var rowWidth = row == _rowCache.RowCount - 1 && !_pageCache.DynamicPageSizes ? ExtentWidth : currentRow.RowSize.Width;
+        left = ((centerWidth - rowWidth) / Half) + (HorizontalPageSpacing / Half) - HorizontalOffset;
+        top = ExtentHeight > ViewportHeight
+            ? currentRow.VerticalOffset + (VerticalPageSpacing / Half) - VerticalOffset
+            : currentRow.VerticalOffset + ((ViewportHeight - ExtentHeight) / Half) + (VerticalPageSpacing / Half);
+    }
+
+    /// <summary>Tells the scroll viewer and the viewer that the extent, the viewport, the offsets or the pages in view changed.</summary>
+    private void InvalidateDocumentScrollInfo()
+    {
+        _scrollOwner?.InvalidateScrollInfo();
+        _documentViewerOwner?.InvalidateDocumentScrollInfo();
+    }
+
+    /// <summary>Tells the viewer that the page views changed.</summary>
+    private void InvalidatePageViews()
+    {
+        if (_documentViewerOwner is not { } owner)
         {
             return;
         }
 
-        var across = Math.Min(_owner.MaxPagesAcross, _pages.Count);
-        var cell = CellSize();
-        var horizontalSpacing = _owner.HorizontalPageSpacing;
-        var verticalSpacing = _owner.VerticalPageSpacing;
-        for (var i = 0; i < _pages.Count; i++)
+        owner.InvalidatePageViewsInternal();
+        _ = owner.ApplyTemplate();
+    }
+
+    /// <summary>Asks the viewer for new page views by forgetting the old ones.</summary>
+    private void ResetPageViewCollection()
+    {
+        _pageViews = null;
+        InvalidatePageViews();
+    }
+
+    /// <summary>A page that a page view loaded, with its size.</summary>
+    /// <param name="PageNumber">The zero-based page number.</param>
+    /// <param name="Size">The size of the page.</param>
+    private readonly record struct LoadedPage(int PageNumber, Size Size);
+
+    /// <summary>The way that the pages are laid out and the request that made it.</summary>
+    private sealed class DocumentLayout
+    {
+        /// <summary>Initializes a new instance of the <see cref="DocumentLayout"/> class for a number of columns.</summary>
+        /// <param name="columns">The number of pages on a row.</param>
+        /// <param name="viewMode">The way to lay the pages out.</param>
+        internal DocumentLayout(int columns, ViewMode viewMode)
         {
-            var row = Math.DivRem(i, across, out var column);
-            var x = horizontalSpacing + (column * (cell.Width + horizontalSpacing)) - _offset.X;
-            var y = verticalSpacing + (row * (cell.Height + verticalSpacing)) - _offset.Y;
-            _pages[i].Arrange(new(x, y, _pages[i].DesiredSize.Width, _pages[i].DesiredSize.Height));
+            Columns = columns;
+            ViewMode = viewMode;
         }
+
+        /// <summary>Initializes a new instance of the <see cref="DocumentLayout"/> class for an offset.</summary>
+        /// <param name="offset">The offset.</param>
+        /// <param name="viewMode">The offset that is set.</param>
+        internal DocumentLayout(double offset, ViewMode viewMode)
+        {
+            Columns = 1;
+            Offset = offset;
+            ViewMode = viewMode;
+        }
+
+        /// <summary>Gets or sets the way to lay the pages out.</summary>
+        internal ViewMode ViewMode { get; set; }
+
+        /// <summary>Gets or sets the number of pages on a row.</summary>
+        internal int Columns { get; set; }
+
+        /// <summary>Gets the offset that is set.</summary>
+        internal double Offset { get; }
     }
 }

@@ -28,7 +28,7 @@ internal static class AnnotationFixedTestHost
     internal const double PageWidth = 600;
 
     /// <summary>The height of a page.</summary>
-    internal const double PageHeight = 200;
+    internal const double PageHeight = 700;
 
     /// <summary>The width of the viewer.</summary>
     internal const double ViewerWidth = 1200;
