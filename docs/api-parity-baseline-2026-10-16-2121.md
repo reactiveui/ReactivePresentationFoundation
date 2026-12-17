@@ -25,7 +25,7 @@ The largest declared gaps on present types are:
 | `System.Windows.Controls.Primitives.TextBoxBase` | 105 | 105 |
 | `System.Windows.Window` | 105 | 105 |
 
-These differences require inheritance and genuine-caller triage before implementation. The [dated dependency worklist](api-parity-worklist-2026-10-16-2121.json) contains 2,428 nodes and 1,557 recomputed edges with verified topological order. It certifies zero types complete. WebBrowser and BrowserInteropHelper remain user-owned excluded work.
+These differences require inheritance and genuine-caller triage before implementation. The dated dependency worklist contains 2,428 nodes and 1,557 recomputed edges with verified topological order. It certifies zero types complete. WebBrowser and BrowserInteropHelper remain user-owned excluded work.
 
 SDK keys compare kind/name, staticness, return/parameter types and generic arity. Strict keys additionally retain encoded declaration details, parameter names, flags and constants. Neither key covers all custom attributes, nullable annotations, binary routing, rendering or behavior. Inherited placement and private-accessor artifacts can affect gaps. Logical assembly-owner matches do not prove every physical candidate facade forwarder. The System.Printing reference input retains the existing SHA-pinned ReferenceAssemblyAttribute exception. No functional parity percentage follows from these counts.
 
@@ -36,4 +36,3 @@ The selected compilation history is System.Xaml/WindowsBase/facade v34, Presenta
 No product build or functional tests were performed by this metadata task. Attached root producer-build receipts remain separate compilation context. The compact provenance receipts retain guards, source identities, execution records and compressed raw metadata/build evidence. The [machine-readable summary](api-parity-baseline-2026-10-16-2121.json) is copied directly from the frozen tool summary. The [raw capture](../artifacts/api-baseline-v37/capture/) retains frozen binaries; these ignored binaries require separate preservation for exact replay. See the [reproduction instructions](../validation/COHORTS.md).
 
 Root independently verified this frozen snapshot at `2026-10-16T21:22:27.7560154+00:00`: all original input guards passed, a fresh audit reproduced all five metadata outputs and the summary byte-for-byte, and a planner rerun on the independently verified original audit paths reproduced the published worklist exactly. Root evidence records the results. Later product/source changes are outside this snapshot.
-

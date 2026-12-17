@@ -20,4 +20,4 @@ The producer is the frozen recovery-v1701 DLL/PDB cohort. Its authoritative arti
 
 The earlier genuine six-candidate V770/V771 observation was 734 present types, 8,481 SDK matches and 8,247 strict matches. The eight-candidate observation (752 / 8,682 / 8,448) has a different scope and is not the same comparison. Current working-tree edits do not change this frozen snapshot.
 
-Use the [bounded dependency worklist](api-parity-worklist-2026-10-17-v1711.md) for ordering. WebBrowser and BrowserInteropHelper remain user-owned excluded work. Behavior, XAML/BAML, native services, rendering and threading require separate evidence.
+Use the bounded dependency worklist for ordering. WebBrowser and BrowserInteropHelper remain user-owned excluded work. Behavior, XAML/BAML, native services, rendering and threading require separate evidence.

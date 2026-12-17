@@ -1,7 +1,0 @@
-# WPF API worklist — 17 October 2026, 00:09 UTC
-
-The [machine-readable queue](api-parity-worklist-2026-10-17-0009.json) orders 2,428 assembly-qualified reference types across the unchanged 22-assembly scope. All 1,557 direct base/interface and containing-type edges were independently rederived from frozen reference declarations and compared with every emitted prerequisite set. Every prerequisite precedes its dependent. Generic definitions are normalized; member-signature dependencies and concrete generic arguments are outside this DAG.
-
-The frozen observation has 582 present names, 7,514 SDK-key matches and 7,264 strict declaration-shape matches against 37,100 reference rows. It certifies zero complete types. A present name with zero declaration debt still needs operational, attribute, identity, platform and behavior verification. Strict keys normalize `RPF.WindowsBase` to `WindowsBase` and use assembly-independent type names; physical forwarding and raw WindowsBase identity remain separate gates. WebBrowser and BrowserInteropHelper are excluded from implementation authorization.
-
-Start with eligible foundations and verify ordinary genuine-reference callers before treating declared placement gaps as functional failures. Continue the existing [delivery guidance](api-parity-worklist.md#delivery-order), with dependency order from this new JSON. The [baseline](api-parity-baseline-2026-10-17-0009.md) and provenance explain counts and reproduction. Historical queues and their measurements are preserved.

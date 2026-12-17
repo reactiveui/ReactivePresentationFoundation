@@ -146,7 +146,7 @@ Size.Empty to an effective zero size while retaining the local base value. All 9
 selected Linux geometry/drawing cases pass, and scoped ArcSegment declarations
 have no missing/extra rows. Transformed arcs and complete geometry parity remain open.
 
-The accepted historical production snapshot is [v2534, 18 October 2026](api-parity-worklist-2026-10-18-v2534.json), with a [bounded usage guide](api-parity-worklist-2026-10-18-v2534.md). It contains 2,428 reference types, 880 present and 1,548 absent within six accepted frozen core/facade candidates, 1,557 acyclic dependency edges and no certified complete types. Absence from these candidates is not platform-wide absence; other module outputs were not scanned. CharacterMetrics is outside this accepted typography cohort.
+The accepted historical production snapshot is v2534, 18 October 2026, with a bounded usage guide; both were removed in the repository cleanup and remain in Git history. It contains 2,428 reference types, 880 present and 1,548 absent within six accepted frozen core/facade candidates, 1,557 acyclic dependency edges and no certified complete types. Absence from these candidates is not platform-wide absence; other module outputs were not scanned. CharacterMetrics is outside this accepted typography cohort.
 
 The [current baseline](api-parity-baseline.md) records 9,604 SDK-signature and 9,363 strict declared-row matches among 37,100 reference rows. The dossier records frozen source/artifact provenance and limitations, including logical owner aliases and unverified physical owner/forwarder identity. WebBrowser and BrowserInteropHelper remain user-owned excluded work.
 
@@ -396,7 +396,7 @@ The [DataFormat carrier](data-format.md) has an accepted five-row public REF-sco
 
 ### Delivery records
 
-The undated JSON retains the reviewed Events-era metadata snapshot; the [f71c JSON](api-parity-worklist-2026-10-16-f71c.json) preserves `f71c0be1`. The current baseline is linked above. These delivery records describe scoped implementations, including later behavioral corrections, without marking their enclosing types or foundations complete.
+The undated JSON with the reviewed Events-era metadata snapshot and the f71c JSON that preserved `f71c0be1` were removed in the repository cleanup and remain in Git history. The current baseline is linked above. These delivery records describe scoped implementations, including later behavioral corrections, without marking their enclosing types or foundations complete.
 
 The [PageMediaSize and PageResolution carrier record](page-media-size-and-resolution.md) documents the implemented managed value surface and its bounded validation scope. Four owner and four focused Release builds pass with zero warnings and errors; 5/5 focused tests pass per TFM; the complete selected sources reach 23/23 and 24/24 lines plus 6/6 branches each with a coherent negative; official/candidate carrier MemberRefs, standalone/package carrier and enum comparisons, the exact 17-path package, and four package callers pass. The constructors remain permissive while WPF applies separate validation at `PrintTicket` setters that this slice does not implement. Documentation and durable evidence are integrated. The frozen machine worklists remain historical, and this row does not certify printer, Print Schema, XPS backend, spooler, driver, signing, native Windows, Windows execution, or complete-WPF behavior.
 

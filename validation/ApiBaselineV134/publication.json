@@ -1,9 +1,0 @@
-{
-  "candidate": false,
-  "rootVerificationRequiredBeforePromotion": false,
-  "rootRunnerReproductionPassed": true,
-  "rootIndependentGraphPassed": true,
-  "datedBaseline": "docs/api-parity-baseline-2026-10-17-0009.md",
-  "datedWorklist": "docs/api-parity-worklist-2026-10-17-0009.json",
-  "existingCurrentPointersModified": true
-}

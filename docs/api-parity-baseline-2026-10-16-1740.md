@@ -23,7 +23,7 @@ The largest declared gaps on present types remain:
 | `FrameworkContentElement` | 116 | 119 |
 | `FlowDocument` | 113 | 113 |
 
-These differences require inheritance and genuine-caller triage before they can be treated as implementation failures. The [dated dependency worklist](api-parity-worklist-2026-10-16-1740.json) retains 2,428 nodes and 1,557 verified topological edges. It certifies zero types complete. WebBrowser and BrowserInteropHelper remain user-owned excluded work; their inventory rows are retained without implementation authorization.
+These differences require inheritance and genuine-caller triage before they can be treated as implementation failures. The dated dependency worklist retains 2,428 nodes and 1,557 verified topological edges. It certifies zero types complete. WebBrowser and BrowserInteropHelper remain user-owned excluded work; their inventory rows are retained without implementation authorization.
 
 SDK keys compare kind/name, staticness, return/parameter types and generic arity. Strict keys additionally retain encoded declaration details, parameter names, flags and constants. Neither key covers all custom attributes, nullable annotations, binary routing, rendering or behavior. Inherited placement and private-accessor artifacts can affect gaps. Reference exported forwards are not duplicate TypeDefs; logical assembly-owner matches do not prove every physical candidate facade forwarder. The System.Printing reference-pack input retains the existing SHA-pinned ReferenceAssemblyAttribute exception. No functional parity percentage follows from these counts.
 

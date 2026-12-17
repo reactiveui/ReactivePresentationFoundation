@@ -4,7 +4,7 @@ Generated from repository evidence on 19 October 2026. Row-level data: [wpf-pari
 
 ## Scope and sources
 
-- **WPF types:** 2428 rows from the 22 pinned WPF reference assemblies in [api-parity-worklist-2026-10-18-v2534.json](api-parity-worklist-2026-10-18-v2534.json), with 37,100 declared member rows (accessors included).
+- **WPF types:** 2428 rows from the 22 pinned WPF reference assemblies in the v2534 worklist snapshot `api-parity-worklist-2026-10-18-v2534.json` (removed in the repository cleanup; in Git history), with 37,100 declared member rows (accessors included).
 - **RPF presence and declaration debt:** the six-candidate metadata cohort in the same worklist, plus a source scan of public/protected type declarations under `src/RPF.*`. The source scan is a regex, not a compiler, so treat it as approximate.
 - **User controls:** [wpf-control-compatibility.json](wpf-control-compatibility.json), the 185 FrameworkElement-derived controls. Missing member names are a lower bound, not signatures or behaviour.
 - **Avalonia:** reflection over Avalonia 12.1.3 public types (desktop core, plus Android, iOS and Browser packages). This shows name-level presence only, not behaviour.

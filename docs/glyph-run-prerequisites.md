@@ -10,7 +10,7 @@ The pinned reference is `Microsoft.WindowsDesktop.App.Ref` **10.0.13**, assembly
 `bea140c070282b1b9c42f8637218b88ec27b0ed1de2dd72fb80f138612f8efa5`; its XML SHA-256 is
 `df0f1535c4b824f77edd459112fe4ac5d5d7cf45419e4c9394f695bac6c4e2e0`.
 The repository's PE-derived declaration inventory is
-`validation/ApiBaselineV134/capture/audit/reference-declarations.jsonl.gz`.
+`validation/ApiBaselineV134/capture/audit/reference-declarations.jsonl.gz` (removed in the repository cleanup; in Git history).
 
 Primary implementation sources:
 
