@@ -14,6 +14,9 @@ public sealed class LauncherEntryBusTests
     /// <summary>The desktop file ID that the checks use.</summary>
     private const string DesktopId = "rpf-checks.desktop";
 
+    /// <summary>The well-known bus name owned by the dock in the checks.</summary>
+    private const string DockService = "org.rpf.TestDock";
+
     /// <summary>The message of a bus that is not there.</summary>
     private const string NoBus = "No bus.";
 
@@ -92,7 +95,7 @@ public sealed class LauncherEntryBusTests
         await Assert.That(broken.IsAvailable).IsFalse();
     }
 
-    /// <summary>The jump list is served as a dbusmenu, with a layout the dock can read, and a click on an item runs it.</summary>
+    /// <summary>The jump list is readable by bus clients, but only events from the registered dock run its items.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     [RunOn(OS.Linux)]
@@ -100,6 +103,8 @@ public sealed class LauncherEntryBusTests
     {
         using var daemon = await PrivateBusDaemon.StartAsync();
         using var dock = await OwnedBus.ConnectAsync(daemon.Address);
+        using var attacker = await OwnedBus.ConnectAsync(daemon.Address);
+        await dock.ProtocolConnection.RequestNameAsync(DockService, RequestNameOptions.None);
         OwnedBus? app = null;
         using LauncherEntryPublisher publisher = new(
             DesktopId,
@@ -107,7 +112,8 @@ public sealed class LauncherEntryBusTests
             {
                 app = await OwnedBus.ConnectAsync(daemon.Address, token);
                 return app;
-            });
+            },
+            DockService);
         List<string> ran = [];
         JumpTask first = new() { Title = "First" };
         JumpTask second = new() { Title = "Second" };
@@ -118,16 +124,40 @@ public sealed class LauncherEntryBusTests
         var name = app!.UniqueName!;
         var layout = await ReadLayoutAsync(dock, name);
         var label = await ReadLabelAsync(dock, name, FirstItemId);
-        await SendEventAsync(dock, name, FirstItemId, "hovered");
+        var eventRejected = false;
+        var groupRejected = false;
+        try
+        {
+            await SendEventAsync(attacker, name, SecondItemId, Clicked);
+        }
+        catch (DBusErrorReplyException)
+        {
+            eventRejected = true;
+        }
+
+        try
+        {
+            _ = await SendEventGroupAsync(attacker, name, FirstItemId, Clicked);
+        }
+        catch (DBusErrorReplyException)
+        {
+            groupRejected = true;
+        }
+
         await SendEventAsync(dock, name, SecondItemId, Clicked);
+        var unknown = await SendEventGroupAsync(dock, name, FirstItemId, Clicked);
 
         await Assert.That(layout.Revision).IsEqualTo(1U);
         await Assert.That(layout.RootId).IsEqualTo(0);
         await Assert.That(layout.ChildCount).IsEqualTo(EntryCount);
         await Assert.That(model.Entries.Count).IsEqualTo(EntryCount);
         await Assert.That(label).IsEqualTo("First");
-        await Assert.That(ran.Count).IsEqualTo(1);
+        await Assert.That(eventRejected).IsTrue();
+        await Assert.That(groupRejected).IsTrue();
+        await Assert.That(unknown.Length).IsEqualTo(0);
+        await Assert.That(ran.Count).IsEqualTo(2);
         await Assert.That(ran[0]).IsEqualTo("Second");
+        await Assert.That(ran[1]).IsEqualTo("First");
     }
 
     /// <summary>Calls <c>GetLayout</c> of the menu of the application on the private bus.</summary>
@@ -192,6 +222,29 @@ public sealed class LauncherEntryBusTests
             writer.WriteUInt32(0);
         },
         static (_, _) => true);
+
+    /// <summary>Calls <c>EventGroup</c> for an item.</summary>
+    /// <param name="caller">The connection that calls.</param>
+    /// <param name="destination">The unique name of the application.</param>
+    /// <param name="id">The identifier of the item.</param>
+    /// <param name="type">The type of the event.</param>
+    /// <returns>The item identifiers the menu did not recognize.</returns>
+    private static Task<int[]> SendEventGroupAsync(OwnedBus caller, string destination, int id, string type) => CallAsync(
+        caller,
+        destination,
+        "EventGroup",
+        "a(isvu)",
+        (ref MessageWriter writer) =>
+        {
+            var events = writer.WriteArrayStart(DBusType.Struct);
+            writer.WriteStructureStart();
+            writer.WriteInt32(id);
+            writer.WriteString(type);
+            writer.WriteVariantInt32(0);
+            writer.WriteUInt32(0);
+            writer.WriteArrayEnd(events);
+        },
+        static (message, _) => message.GetBodyReader().ReadArrayOfInt32());
 
     /// <summary>Calls a method of the menu of the application on the private bus.</summary>
     /// <typeparam name="T">The type of the reply.</typeparam>

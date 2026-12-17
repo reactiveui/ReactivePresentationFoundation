@@ -72,4 +72,16 @@ public sealed class LauncherEntryMappingTests
         await Assert.That(LauncherDesktopId.Resolve(name => none.GetValueOrDefault(name), null)).IsNull();
         await Assert.That(LauncherDesktopId.ToApplicationUri("program.desktop")).IsEqualTo("application://program.desktop");
     }
+
+    /// <summary>Supported XDG desktops select their shell owner, while an unknown desktop cannot authorize menu events.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DesktopSelectsTheLauncherAuthority()
+    {
+        await Assert.That(LauncherEntryPublisher.ResolveLauncherService("ubuntu:GNOME")).IsEqualTo("org.gnome.Shell");
+        await Assert.That(LauncherEntryPublisher.ResolveLauncherService("KDE")).IsEqualTo("org.kde.plasmashell");
+        await Assert.That(LauncherEntryPublisher.ResolveLauncherService("Unity:Unity7")).IsEqualTo("com.canonical.Unity");
+        await Assert.That(LauncherEntryPublisher.ResolveLauncherService("Other")).IsNull();
+        await Assert.That(LauncherEntryPublisher.ResolveLauncherService(null)).IsNull();
+    }
 }

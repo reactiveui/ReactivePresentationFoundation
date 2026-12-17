@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using Tmds.DBus.Protocol;
+using OwnedBus = RPF.Linux.DBus.DBusConnection;
 
 namespace RPF.Platform.Linux;
 
@@ -29,11 +30,17 @@ internal sealed class DbusMenuHandler : IPathMethodHandler
     /// <summary>The error name for a call that names an unknown item or property.</summary>
     private const string InvalidArgs = "org.freedesktop.DBus.Error.InvalidArgs";
 
+    /// <summary>The error returned when an activation does not come from the desktop shell.</summary>
+    private const string AccessDenied = "org.freedesktop.DBus.Error.AccessDenied";
+
     /// <summary>The name of the status property of the menu interface.</summary>
     private const string StatusProperty = "Status";
 
     /// <summary>The model that is currently served.</summary>
     private DbusMenuModel _model = DbusMenuModel.Empty;
+
+    /// <summary>The bus and well-known shell name whose current unique owner may activate entries.</summary>
+    private EventAuthority? _eventAuthority;
 
     /// <inheritdoc/>
     public string Path => MenuPath;
@@ -45,11 +52,17 @@ internal sealed class DbusMenuHandler : IPathMethodHandler
     internal DbusMenuModel Model => Volatile.Read(ref _model);
 
     /// <inheritdoc/>
-    public ValueTask HandleMethodAsync(MethodContext context)
+    public async ValueTask HandleMethodAsync(MethodContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
         try
         {
+            if (IsActivationCall(context.Request) && !await IsEventSenderAuthorizedAsync(context.Request).ConfigureAwait(false))
+            {
+                context.ReplyError(AccessDenied, "Only the active desktop shell may activate menu items.");
+                return;
+            }
+
             Handle(context);
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
@@ -60,13 +73,42 @@ internal sealed class DbusMenuHandler : IPathMethodHandler
                 context.ReplyError("org.freedesktop.DBus.Error.Failed", ex.Message);
             }
         }
-
-        return ValueTask.CompletedTask;
     }
 
     /// <summary>Replaces the model that is served.</summary>
     /// <param name="model">The new model.</param>
     internal void SetModel(DbusMenuModel model) => Volatile.Write(ref _model, model);
+
+    /// <summary>Sets the well-known desktop shell name whose unique owner may activate entries.</summary>
+    /// <param name="connection">The session bus that authenticates sender and owner names.</param>
+    /// <param name="service">The desktop shell's well-known name, or null when the desktop is unsupported.</param>
+    internal void SetEventAuthority(OwnedBus connection, string? service)
+    {
+        ArgumentNullException.ThrowIfNull(connection);
+        Volatile.Write(ref _eventAuthority, service is null ? null : new(connection, service));
+    }
+
+    /// <summary>Gets whether a call can invoke an application callback.</summary>
+    /// <param name="request">The incoming call.</param>
+    /// <returns>Whether the routed member is an activation method.</returns>
+    private static bool IsActivationCall(Message request) =>
+        request.InterfaceAsString != PropertiesInterface && request.MemberAsString is "Event" or "EventGroup";
+
+    /// <summary>Compares the daemon-authenticated sender with the current owner of the configured shell name.</summary>
+    /// <param name="request">The incoming activation call.</param>
+    /// <returns>Whether the active desktop shell sent the call.</returns>
+    private async ValueTask<bool> IsEventSenderAuthorizedAsync(Message request)
+    {
+        var authority = Volatile.Read(ref _eventAuthority);
+        var sender = request.SenderAsString;
+        if (authority is null || string.IsNullOrEmpty(sender))
+        {
+            return false;
+        }
+
+        var owner = await authority.Connection.GetNameOwnerAsync(authority.Service).ConfigureAwait(false);
+        return string.Equals(sender, owner, StringComparison.Ordinal);
+    }
 
     /// <summary>Writes the properties of an item.</summary>
     /// <param name="writer">The writer.</param>
@@ -470,4 +512,9 @@ internal sealed class DbusMenuHandler : IPathMethodHandler
         entry.Activate?.Invoke();
         return true;
     }
+
+    /// <summary>The session bus authority used to validate activation senders.</summary>
+    /// <param name="Connection">The connection to the authenticating bus daemon.</param>
+    /// <param name="Service">The expected desktop shell's well-known name.</param>
+    private sealed record EventAuthority(OwnedBus Connection, string Service);
 }
