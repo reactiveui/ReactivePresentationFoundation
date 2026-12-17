@@ -14,7 +14,7 @@
     <RPFPackageVersion Condition="'$(RPFPackageVersion)' == ''">0.1.0-preview.0.2202</RPFPackageVersion>
   </PropertyGroup>
   <ItemGroup>
-    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.13.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.13.0" Condition="'$(IsRoslynComponent)' != 'true'" />
     <PackageVersion Include="MinVer" Version="8.0.0" />
     <PackageVersion Include="StyleSharp.Analyzers" Version="$(RoslynAnalyserVersion)" />
     <PackageVersion Include="PerformanceSharp.Analyzers" Version="$(RoslynAnalyserVersion)" />
@@ -83,4 +83,5 @@
     <PackageVersion Include="RPF.Wpf.Compatibility" Version="$(RPFPackageVersion)" />
     <PackageVersion Include="RPF.Wpf.Skia" Version="$(RPFPackageVersion)" />
   </ItemGroup>
+  <Import Project="build/RoslynComponentPackageVersions.props" />
 </Project>

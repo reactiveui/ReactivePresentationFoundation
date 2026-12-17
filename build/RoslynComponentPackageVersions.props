@@ -1,0 +1,12 @@
+<Project>
+  <!--
+    Source generators and analyzers run inside the compiler of the SDK that builds the consumer,
+    so they must not reference a newer Microsoft.CodeAnalysis than that compiler. Keep this at the
+    Roslyn version of the oldest supported SDK (11.0.101 ships 5.12). Other projects use the
+    version in Directory.Packages.props. Raise this only after a released SDK ships the newer
+    compiler.
+  -->
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" Condition="'$(IsRoslynComponent)' == 'true'" />
+  </ItemGroup>
+</Project>

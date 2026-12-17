@@ -10,6 +10,16 @@
                 "System.Windows.Extensions"
             ],
             "enabled": false
+        },
+        {
+            "description": "Source generators and analyzers must not reference a newer Roslyn than the compiler of the oldest supported SDK (build/RoslynComponentPackageVersions.props). Raise it by hand when a released SDK ships the newer compiler.",
+            "matchPackageNames": [
+                "Microsoft.CodeAnalysis.CSharp"
+            ],
+            "matchFileNames": [
+                "build/RoslynComponentPackageVersions.props"
+            ],
+            "enabled": false
         }
     ]
 }
