@@ -23,8 +23,8 @@ public sealed class GlyphRunDrawingRenderingTests
     /// <summary>The brush and group opacity.</summary>
     private const double HalfOpacity = 0.5;
 
-    /// <summary>The unsupported subnormal font scale.</summary>
-    private const double UnsupportedScale = 1E-40;
+    /// <summary>A font size whose single-precision outline scale underflows to zero.</summary>
+    private const double UnderflowingScale = 1E-40;
 
     /// <summary>The triangle's stable interior horizontal sample.</summary>
     private const int SampleX = 8;
@@ -141,22 +141,22 @@ public sealed class GlyphRunDrawingRenderingTests
         await Assert.That(Array.TrueForAll(bitmap.Pixels, static pixel => pixel == SKColors.White)).IsTrue();
     }
 
-    /// <summary>Checks unsupported outline scales fail before painting preceding siblings.</summary>
+    /// <summary>Checks that an outline scale that underflows draws an empty glyph and still paints the siblings before it.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task RejectsUnsupportedOutlineBeforePainting()
+    public async Task AnUnderflowingOutlineScaleDrawsNothing()
     {
         DrawingGroup group = new();
         group.Children.Add(new GeometryDrawing(Brushes.Red, null, new RectangleGeometry(new(0, 0, OutputSize, OutputSize))));
-        group.Children.Add(new GlyphRunDrawing(Brushes.Black, CreateRun(renderingSize: UnsupportedScale)));
+        group.Children.Add(new GlyphRunDrawing(Brushes.Black, CreateRun(renderingSize: UnderflowingScale)));
         DrawingVisual visual = CreateVisual(group, 0);
         using var bitmap = new SKBitmap(OutputSize, OutputSize);
         using var canvas = new SKCanvas(bitmap);
         canvas.Clear(SKColors.White);
         var saved = canvas.SaveCount;
-        await Assert.That(() => new SkiaVisualRenderer().Render(visual, canvas)).ThrowsExactly<NotSupportedException>();
+        new SkiaVisualRenderer().Render(visual, canvas);
         await Assert.That(canvas.SaveCount).IsEqualTo(saved);
-        await Assert.That(Array.TrueForAll(bitmap.Pixels, static pixel => pixel == SKColors.White)).IsTrue();
+        await Assert.That(Array.TrueForAll(bitmap.Pixels, static pixel => pixel == SKColors.Red)).IsTrue();
     }
 
     /// <summary>Creates an independently generated triangle at a nonzero baseline origin.</summary>
