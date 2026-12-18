@@ -49,39 +49,36 @@ internal sealed partial class OpenTypeGlyphGraph
     internal static OpenTypeGlyphGraph Read(ReadOnlySpan<byte> data, int glyphId, ReadLimits limits, int directoryOffset = 0)
     {
         ValidateLimits(limits);
-        var tables = OpenTypeFontMetrics.ReadDirectory(data, directoryOffset);
-        Require(U32(data, directoryOffset) is TrueTypeVersion or AppleTrueTypeVersion);
+        return Read(data, ReadTables(data, directoryOffset), glyphId, limits);
+    }
 
-        var head = OpenTypeFontMetrics.GetTable(data, tables, HeadTag, HeadLength);
-        var maxp = OpenTypeFontMetrics.GetTable(data, tables, MaxpTag, MaxpLength);
-        Require(U32(head, 0) == TrueTypeVersion && U32(head, HeadMagicOffset) == HeadMagic);
-        Require(U32(maxp, 0) == TrueTypeVersion);
-        var glyphCount = U16(maxp, GlyphCountOffset);
-        Require(glyphCount != 0);
+    /// <summary>Reads a reachable simple/composite graph from the glyph tables that were validated before.</summary>
+    /// <param name="data">The complete font bytes that <paramref name="tables"/> was read from.</param>
+    /// <param name="tables">The validated glyph tables of the face.</param>
+    /// <param name="glyphId">The requested root identifier.</param>
+    /// <param name="limits">The caller's complete resource limits.</param>
+    /// <returns>The immutable raw graph.</returns>
+    /// <exception cref="InvalidDataException">A reachable glyph, graph edge or resource limit is invalid.</exception>
+    internal static OpenTypeGlyphGraph Read(ReadOnlySpan<byte> data, GlyphTables tables, int glyphId, ReadLimits limits)
+    {
+        ArgumentNullException.ThrowIfNull(tables);
+        ValidateLimits(limits);
         ArgumentOutOfRangeException.ThrowIfNegative(glyphId);
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(glyphId, glyphCount);
-        var glyf = OpenTypeFontMetrics.GetTable(data, tables, GlyfTag, 0);
-        var offsets = ReadLocations(data, tables, head, glyphCount, glyf.Length);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(glyphId, tables.GlyphCount);
+        var glyf = data.Slice(tables.GlyphData.Offset, tables.GlyphData.Length);
         var budget = new Budget(limits);
-        var nodes = Traverse(glyf, offsets, (ushort)glyphId, budget, limits.MaximumDepth, out var rootComponentDepth);
-        if (tables.TryGetValue(OpenTypeInstanceData.Tag, out var instance))
+        var nodes = Traverse(glyf, tables.Offsets, (ushort)glyphId, budget, limits.MaximumDepth, out var rootComponentDepth);
+        if (tables.Instance is { } instance)
         {
             ApplyExact(nodes, data.Slice(instance.Offset, instance.Length));
         }
 
-        var profile = new MaximumProfile(
-            U16(maxp, MaxPointsOffset),
-            U16(maxp, MaxContoursOffset),
-            U16(maxp, MaxCompositePointsOffset),
-            U16(maxp, MaxCompositeContoursOffset),
-            U16(maxp, MaxComponentElementsOffset),
-            U16(maxp, MaxComponentDepthOffset));
-        return new((ushort)glyphId, nodes, profile, rootComponentDepth);
+        return new((ushort)glyphId, nodes, tables.Profile, rootComponentDepth);
     }
 
     /// <summary>Validates limits before reading or allocating any font data.</summary>
     /// <param name="limits">The caller's budgets.</param>
-    private static void ValidateLimits(ReadLimits limits)
+    internal static void ValidateLimits(ReadLimits limits)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(limits.MaximumGlyphs);
         ArgumentOutOfRangeException.ThrowIfNegative(limits.MaximumPoints);
@@ -148,20 +145,20 @@ internal sealed partial class OpenTypeGlyphGraph
 
             var child = node.Components[frame.NextComponent].GlyphId;
             stack[^1] = frame with { NextComponent = frame.NextComponent + 1 };
-            Require(states[child] != ActiveState);
+            Require(states.GetValueOrDefault(child) != ActiveState);
             var depth = frame.Depth + 1;
             Require(depth <= maximumDepth);
-            if (states[child] == CompleteState)
+            if (states.GetValueOrDefault(child) == CompleteState)
             {
-                Require((long)depth + heights[child] <= maximumDepth);
-                heights[frame.GlyphId] = Math.Max(heights[frame.GlyphId], heights[child] + 1);
+                Require((long)depth + heights.GetValueOrDefault(child) <= maximumDepth);
+                heights[frame.GlyphId] = Math.Max(heights.GetValueOrDefault(frame.GlyphId), heights.GetValueOrDefault(child) + 1);
                 continue;
             }
 
             AddNode(glyf, offsets, child, depth, budget, traversal);
         }
 
-        rootComponentDepth = heights[root];
+        rootComponentDepth = heights.GetValueOrDefault(root);
         return nodes;
     }
 
@@ -175,7 +172,7 @@ internal sealed partial class OpenTypeGlyphGraph
     private static void AddNode(ReadOnlySpan<byte> glyf, int[] offsets, ushort id, int depth, Budget budget, TraversalState traversal)
     {
         budget.ChargeGlyph();
-        var node = ReadGlyph(glyf.Slice(offsets[id], offsets[id + 1] - offsets[id]), id, traversal.States.Length, budget);
+        var node = ReadGlyph(glyf.Slice(offsets[id], offsets[id + 1] - offsets[id]), id, traversal.GlyphCount, budget);
         traversal.Nodes.Add(id, node);
         traversal.States[id] = ActiveState;
         traversal.Stack.Add(new(id, 0, depth));
@@ -186,7 +183,7 @@ internal sealed partial class OpenTypeGlyphGraph
     /// <param name="states">The traversal states.</param>
     /// <param name="heights">The completed subtree heights.</param>
     /// <param name="stack">The active path.</param>
-    private static void FinishNode(ushort id, byte[] states, int[] heights, List<Frame> stack)
+    private static void FinishNode(ushort id, Dictionary<ushort, byte> states, Dictionary<ushort, int> heights, List<Frame> stack)
     {
         states[id] = CompleteState;
         stack.RemoveAt(stack.Count - 1);
@@ -196,7 +193,7 @@ internal sealed partial class OpenTypeGlyphGraph
         }
 
         var parent = stack[^1].GlyphId;
-        heights[parent] = Math.Max(heights[parent], heights[id] + 1);
+        heights[parent] = Math.Max(heights.GetValueOrDefault(parent), heights.GetValueOrDefault(id) + 1);
     }
 
     /// <summary>Reads one glyph header and its complete simple or composite record payload.</summary>

@@ -278,6 +278,9 @@ public class GlyphTypeface : ISupportInitialize
     /// <summary>Gets the layout features of the face that keep the simple text line from showing it with nominal glyphs.</summary>
     internal TypographyAvailabilities TypographyAvailabilities => Font.Typography;
 
+    /// <summary>Gets the parsed data of the face, which the typefaces of one face share.</summary>
+    internal OpenTypeFontData FontData => Font;
+
     /// <summary>Gets the initialized font snapshot.</summary>
     private OpenTypeFontData Font
     {

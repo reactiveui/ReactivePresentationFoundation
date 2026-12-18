@@ -34,7 +34,34 @@ Documents without containers are unchanged (overlapping intervals). Documents wi
 
 ## Fixed document editor
 
-`FixedTextEditorBenchmarks` hosts a 24-page fixed document in a `DocumentViewer` (6 paragraphs of 4 lines per page, the first line of each paragraph short) and measures the editor of the viewer: `SelectByKeyboard` runs the selection commands of a line end, six lines down, two lines up, a line start and a word right and left from a caret on the second page; `HighlightAfterSelectionChange` selects from the second to the fourth page, draws the highlight visual of those pages and collapses the selection; `FindOnTheLastPage` searches the whole document for a text that only the last page holds. The cost of `HighlightAfterSelectionChange` is the drawing of the selected glyphs (font parsing in `OpenTypeGlyphGraph` and `OpenTypeFontMetrics` on every draw), not the selection.
+`FixedTextEditorBenchmarks` hosts a 24-page fixed document in a `DocumentViewer` (6 paragraphs of 4 lines per page, the first line of each paragraph short) and measures the editor of the viewer: `SelectByKeyboard` runs the selection commands of a line end, six lines down, two lines up, a line start and a word right and left from a caret on the second page; `HighlightAfterSelectionChange` selects from the second to the fourth page, draws the highlight visual of those pages and collapses the selection; `FindOnTheLastPage` searches the whole document for a text that only the last page holds. `HighlightAfterSelectionChange` used to parse the font again for every glyph of every draw (`OpenTypeGlyphGraph.ReadLocations` and `OpenTypeFontMetrics.Parse`, about 2.7 s per operation); the glyph tables of a face are now read once, the outline of a glyph is kept with its face, a run that is drawn again shares its frozen outlines, and a selection change redraws only the pages whose highlights changed (see the glyph outlines section).
+
+## Glyph outlines
+
+`GlyphRunOutlineBenchmarks` loads DejaVu Sans (Arial on Windows and macOS) once and reads the same 16 or 64 glyphs of one run on every operation: `GlyphOutlines` calls `GlyphTypeface.GetGlyphOutline` for each glyph, `RunGeometry` calls `GlyphRun.BuildGeometry` and `DrawRun` draws the run into a `DrawingGroup`.
+
+The glyph tables of a face (`head`, `maxp`, `loca`, the glyph data and the instance table) are validated once per face (`OpenTypeGlyphGraph.GlyphTables`, held lazily by `OpenTypeFontData`, which typefaces of one file share), the horizontal metrics are the ones the face parsed when it was loaded, and the frozen outline of a glyph at a size is kept per face in two generations of at most 512 outlines (`OpenTypeGlyphGeometryCache`). A glyph run that is drawn more than once records, for every drawing after the first, one frozen `StreamGeometry` with the figures of `BuildGeometry` and one polyline segment per contour (`GlyphRun.GetDrawingGeometry`), so freezing it visits a few objects per contour instead of one per edge; `BuildGeometry` still returns a fresh geometry as in WPF. Measured on 18 December 2026 on Linux x64 (4 shared cores, .NET 10.0.16 and 11.0.1, SDK 11.0.101), Release, in process, 5 warm-up and 15 measured iterations, the unchanged and changed builds one after the other in one session; mean ± error (99.9 %):
+
+| Runtime | Workload | Glyphs | Before | After |
+| --- | --- | --- | --- | --- |
+| net10.0 | HighlightAfterSelectionChange | | 2.670 ± 0.222 s | 1.335 ± 0.052 ms |
+| net10.0 | GlyphOutlines | 16 | 39.52 ± 3.23 ms | 0.570 ± 0.013 ms |
+| net10.0 | GlyphOutlines | 64 | 171.59 ± 14.39 ms | 2.581 ± 0.076 ms |
+| net10.0 | RunGeometry | 16 | 41.20 ± 5.42 ms | 4.692 ± 0.385 ms |
+| net10.0 | RunGeometry | 64 | 188.16 ± 19.97 ms | 22.85 ± 1.82 ms |
+| net10.0 | DrawRun | 16 | 44.84 ± 4.38 ms | 9.78 ± 1.03 µs |
+| net10.0 | DrawRun | 64 | 187.49 ± 18.71 ms | 10.49 ± 0.69 µs |
+| net11.0 | HighlightAfterSelectionChange | | 2.704 ± 0.153 s | 1.212 ± 0.138 ms |
+| net11.0 | GlyphOutlines | 16 | 37.36 ± 4.57 ms | 0.569 ± 0.046 ms |
+| net11.0 | GlyphOutlines | 64 | 170.37 ± 16.54 ms | 2.526 ± 0.130 ms |
+| net11.0 | RunGeometry | 16 | 45.96 ± 0.60 ms | 4.479 ± 0.455 ms |
+| net11.0 | RunGeometry | 64 | 190.64 ± 20.68 ms | 24.84 ± 1.85 ms |
+| net11.0 | DrawRun | 16 | 45.33 ± 3.92 ms | 10.64 ± 0.22 µs |
+| net11.0 | DrawRun | 64 | 193.00 ± 15.52 ms | 10.75 ± 0.42 µs |
+
+No interval overlaps. The means are of warmed operations. The first two operations of `HighlightAfterSelectionChange` (BenchmarkDotNet's two jitting operations, which draw the selected runs for the first and the second time) took 2.97 s and 2.88 s before and 0.87 s and 1.34 s after on net10.0, and 3.00 s and 2.83 s before and 0.87 s and 1.32 s after on net11.0: the first drawing outlines the runs from the kept glyph outlines, the second outlines them once more and freezes the packed copy, and later drawings reuse it.
+
+Allocation (EventPipe `GcVerbose` traces of the net11.0 benchmark runs, 3 warm-up and 8 measured iterations, sampled bytes divided by the operations of the trace run, first operations included): `HighlightAfterSelectionChange` went from about 442 MB per operation (5.74 GB over 13 operations, led by `OpenTypeGlyphGraph.ReadLocations` 311 MB, `OpenTypeFontMetrics.Parse` 239 MB and `OpenTypeGlyphGraph.Traverse` 232 MB of self allocation) to 662 MB in all, nearly all of it in the first two drawings (`GlyphRun.BuildGeometry` 619 MB, mostly the `LineSegment` objects of `GeometryAlgorithms.FromPolygons` and their property values; `GlyphRun.PackOutlines` about 30 MB); the 11 warmed operations sampled about 0.96 MB, all in the drawing group that `DrawingGroupRecording` builds for the highlight visual (`CreateScope`, `DrawingCollection.Add`), and nothing in font, glyph table or outline code. `GlyphOutlines` went from about 5.0 MB to 1.17 MB per operation; what remains is the copy that `GetGlyphOutline` returns (`PathGeometry.CreateFromGeometry` and `Freezable.CloneSession`, about 29 KB per glyph), which WPF's contract of a new geometry per call requires. `RunGeometry` went from about 12.7 MB to 9.1 MB per operation (the outlining in `GetOutlinedPathGeometry` and its segments). `DrawRun` went from about 13.2 MB to 13 KB per operation, which is the `GeometryDrawing` that closing the `DrawingGroup` builds (`DrawingGroupRecording.CreateGeometryDrawing`); `DrawGlyphRun` into a recorder allocates under 1 KiB once the run was drawn twice (`GlyphOutlineCacheTests`). CPU samples (`dotnet-sampled-thread-time`) of `HighlightAfterSelectionChange` fell from 30,324 to 1,726; most of what remains is freezing in the second drawing (`DependencyProperty.CaptureApplicableDefaults`, 616 self samples).
 
 ## Fixed document text range and insertion positions
 

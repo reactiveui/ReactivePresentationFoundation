@@ -185,6 +185,27 @@ public sealed class FixedDocumentTextTests
         await Assert.That(Draw(adorner)).IsNull();
     }
 
+    /// <summary>A change of the selection draws again only the pages whose highlights changed, as WPF draws again only the pages of the changed ranges.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task AChangedSelectionDrawsOnlyThePagesWhoseHighlightsChanged()
+    {
+        var fixture = Host();
+        var first = AdornerLayer.GetAdornerLayer(fixture.FirstPage)!.GetAdorners(fixture.FirstPage)![0];
+        var second = AdornerLayer.GetAdornerLayer(fixture.SecondPage)!.GetAdorners(fixture.SecondPage)![0];
+        ApplicationCommands.SelectAll.Execute(null, fixture.Viewer);
+        await Assert.That(first.IsArrangeValid).IsFalse();
+        fixture.Viewer.UpdateLayout();
+        await Assert.That(first.IsArrangeValid).IsTrue();
+        await Assert.That(second.IsArrangeValid).IsTrue();
+
+        EditingCommands.SelectLeftByCharacter.Execute(null, fixture.Viewer);
+
+        await Assert.That(((IDictionary)Read<object>(fixture.Document, HighlightsName)).Contains(fixture.FirstPage)).IsTrue();
+        await Assert.That(first.IsArrangeValid).IsTrue();
+        await Assert.That(second.IsArrangeValid).IsFalse();
+    }
+
     /// <summary>Pressing away from the text clears the selection.</summary>
     /// <returns>The assertions.</returns>
     [Test]

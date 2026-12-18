@@ -7,6 +7,7 @@
 
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
+using System.Threading;
 using System.Windows.Markup;
 using System.Windows.Media.Converters;
 using System.Windows.Media.TextFormatting;
@@ -82,6 +83,12 @@ public class GlyphRun : ISupportInitialize
 
     /// <summary>The first measured ink bounds, including an empty result.</summary>
     private Rect? _inkBounds;
+
+    /// <summary>Whether the run was drawn once, so that a further drawing keeps its outlines.</summary>
+    private bool _drawn;
+
+    /// <summary>The frozen outlines that every drawing after the first one shares, or null before the second drawing.</summary>
+    private Geometry _drawingGeometry;
 
     /// <summary>The baseline origin.</summary>
     private Point _baselineOrigin;
@@ -737,6 +744,123 @@ public class GlyphRun : ISupportInitialize
         }
 
         return bounds;
+    }
+
+    /// <summary>Gets the outlines that a drawing context records for the run.</summary>
+    /// <returns>
+    /// A fresh geometry of <see cref="BuildGeometry"/> for the first drawing; for every later drawing, one frozen geometry with the same figures that the drawings share.
+    /// </returns>
+    /// <remarks>
+    /// The glyph data of an initialized run do not change, so a run that is drawn again, such as the run of a <c>Glyphs</c> element of a page that
+    /// is drawn again, is outlined once more and then kept, as WPF realizes a run once for rendering. A run that is drawn once, such as the runs
+    /// that a formatted text makes for one drawing, keeps nothing.
+    /// </remarks>
+    internal Geometry GetDrawingGeometry()
+    {
+        CheckInitialized();
+        if (Volatile.Read(ref _drawingGeometry) is { } cached)
+        {
+            return cached;
+        }
+
+        var geometry = BuildGeometry();
+        if (!_drawn)
+        {
+            _drawn = true;
+            return geometry;
+        }
+
+        Geometry shared = PackOutlines(geometry);
+        if (shared is null)
+        {
+            if (!geometry.IsFrozen)
+            {
+                if (!geometry.CanFreeze)
+                {
+                    return geometry;
+                }
+
+                geometry.Freeze();
+            }
+
+            shared = geometry;
+        }
+
+        return Interlocked.CompareExchange(ref _drawingGeometry, shared, null) ?? shared;
+    }
+
+    /// <summary>Writes the line outlines of <see cref="BuildGeometry"/> into one frozen stream with the same figures and fill rule.</summary>
+    /// <param name="geometry">The outlines of the run.</param>
+    /// <returns>The frozen stream, or null when the outlines are not plain untransformed line figures.</returns>
+    /// <remarks>
+    /// Freezing visits every freezable of a graph, and an outlined glyph holds one segment for each edge. Consecutive line segments of a figure
+    /// become one polyline segment of the stream, so the shared geometry holds a few freezables for each contour instead of one for each edge.
+    /// </remarks>
+    private static StreamGeometry PackOutlines(Geometry geometry)
+    {
+        if (geometry is not GeometryGroup group || !IsIdentity(group) || !CanPack(group))
+        {
+            return null;
+        }
+
+        var stream = new StreamGeometry { FillRule = group.FillRule };
+        using (var context = stream.Open())
+        {
+            var children = group.Children;
+            for (var i = 0; i < children.Count; i++)
+            {
+                var figures = ((PathGeometry)children[i]).Figures;
+                for (var j = 0; j < figures.Count; j++)
+                {
+                    var figure = figures[j];
+                    context.BeginFigure(figure.StartPoint, figure.IsFilled, figure.IsClosed);
+                    var segments = figure.Segments;
+                    for (var k = 0; k < segments.Count; k++)
+                    {
+                        var line = (LineSegment)segments[k];
+                        context.LineTo(line.Point, line.IsStroked, line.IsSmoothJoin);
+                    }
+                }
+            }
+        }
+
+        stream.Freeze();
+        return stream;
+    }
+
+    /// <summary>Checks that a geometry has no transform or an identity transform.</summary>
+    /// <param name="geometry">The checked geometry.</param>
+    /// <returns>Whether the geometry places its figures unchanged.</returns>
+    private static bool IsIdentity(Geometry geometry) => geometry.Transform is not { } transform || transform.Value.IsIdentity;
+
+    /// <summary>Checks that every child of a group is an untransformed path of line segments.</summary>
+    /// <param name="group">The outlines of the run.</param>
+    /// <returns>Whether <see cref="PackOutlines"/> keeps every figure.</returns>
+    private static bool CanPack(GeometryGroup group)
+    {
+        var children = group.Children;
+        for (var i = 0; i < children.Count; i++)
+        {
+            if (children[i] is not PathGeometry path || !IsIdentity(path))
+            {
+                return false;
+            }
+
+            var figures = path.Figures;
+            for (var j = 0; j < figures.Count; j++)
+            {
+                var segments = figures[j].Segments;
+                for (var k = 0; k < segments.Count; k++)
+                {
+                    if (segments[k] is not LineSegment)
+                    {
+                        return false;
+                    }
+                }
+            }
+        }
+
+        return true;
     }
 
     /// <summary>Finds a stop at or before the character, falling forward when necessary.</summary>

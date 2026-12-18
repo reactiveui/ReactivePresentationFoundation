@@ -108,20 +108,19 @@ internal sealed partial class OpenTypeGlyphGraph
     {
         /// <summary>Initializes a new instance of the <see cref="TraversalState"/> class.</summary>
         /// <param name="glyphCount">The bounded number of possible glyph identifiers.</param>
-        internal TraversalState(int glyphCount)
-        {
-            States = new byte[glyphCount];
-            Heights = new int[glyphCount];
-        }
+        internal TraversalState(int glyphCount) => GlyphCount = glyphCount;
+
+        /// <summary>Gets the exclusive limit of the glyph identifiers.</summary>
+        internal int GlyphCount { get; }
 
         /// <summary>Gets the uniquely decoded nodes.</summary>
         internal Dictionary<ushort, Glyph> Nodes { get; } = [];
 
-        /// <summary>Gets the active and completed node states.</summary>
-        internal byte[] States { get; }
+        /// <summary>Gets the active and completed states of the visited glyphs; a glyph without an entry was not visited.</summary>
+        internal Dictionary<ushort, byte> States { get; } = [];
 
-        /// <summary>Gets the completed subtree heights.</summary>
-        internal int[] Heights { get; }
+        /// <summary>Gets the completed subtree heights of the visited glyphs; a glyph without an entry has height zero.</summary>
+        internal Dictionary<ushort, int> Heights { get; } = [];
 
         /// <summary>Gets the active iterative traversal path.</summary>
         internal List<Frame> Stack { get; } = [];

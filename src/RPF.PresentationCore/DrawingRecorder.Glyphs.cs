@@ -18,7 +18,7 @@ public partial class DrawingRecorder
             return;
         }
 
-        var geometry = glyphRun.BuildGeometry();
+        var geometry = glyphRun.GetDrawingGeometry();
         _commands.Add(new GeometryDrawCommand(foregroundBrush, null, geometry) { GlyphRun = glyphRun });
     }
 

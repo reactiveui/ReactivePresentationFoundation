@@ -67,14 +67,41 @@ internal static partial class OpenTypeGlyphGeometry
         int directoryOffset = 0,
         bool italicSimulation = false)
     {
-        var (metrics, scale) = ReadMetricsAndScale(data, renderingEmSize, directoryOffset);
-        var graph = OpenTypeGlyphGraph.Read(data, glyphId, limits, directoryOffset);
+        _ = CheckSize(renderingEmSize);
+        var metrics = OpenTypeFontMetrics.Parse(data, directoryOffset);
+        OpenTypeGlyphGraph.ValidateLimits(limits);
+        return Read(data, OpenTypeGlyphGraph.ReadTables(data, directoryOffset), metrics, glyphId, renderingEmSize, new(limits, expansionLimits), italicSimulation);
+    }
+
+    /// <summary>Creates geometry from the glyph tables and horizontal metrics of a face that were read before.</summary>
+    /// <param name="data">The complete font bytes that <paramref name="tables"/> and <paramref name="metrics"/> were read from.</param>
+    /// <param name="tables">The validated glyph tables of the face.</param>
+    /// <param name="metrics">The horizontal metrics of the face.</param>
+    /// <param name="glyphId">The glyph index.</param>
+    /// <param name="renderingEmSize">The rendering size, positive in single precision.</param>
+    /// <param name="limits">The raw decoding and the expansion budgets.</param>
+    /// <param name="italicSimulation">Whether to shear the assembled real points.</param>
+    /// <returns>The complete frozen geometry.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">A size, glyph index or limit is unsupported.</exception>
+    /// <exception cref="InvalidDataException">Font data or a work/storage budget is invalid.</exception>
+    internal static StreamGeometry Read(
+        ReadOnlySpan<byte> data,
+        OpenTypeGlyphGraph.GlyphTables tables,
+        OpenTypeFontMetrics metrics,
+        int glyphId,
+        double renderingEmSize,
+        in OutlineLimits limits,
+        bool italicSimulation = false)
+    {
+        ArgumentNullException.ThrowIfNull(metrics);
+        var scale = GetScale(CheckSize(renderingEmSize), metrics.UnitsPerEm);
+        var graph = OpenTypeGlyphGraph.Read(data, tables, glyphId, limits.Read);
         var (clearsOutline, metricGlyphId) = ValidateGraph(graph);
         var metricGlyph = graph.Glyphs[metricGlyphId];
-        var origin = GetOrigin(data, directoryOffset, metricGlyph, metrics);
+        var origin = GetOrigin(data, tables.Instance, metricGlyph, metrics);
         var outline = OpenTypeGlyphOutline.CreateForGeometry(
             graph,
-            expansionLimits,
+            limits.Expansion,
             italicSimulation ? CreateItalicTransform(origin) : null);
         var geometry = new StreamGeometry { FillRule = FillRule.Nonzero };
         if (!clearsOutline)
@@ -87,34 +114,35 @@ internal static partial class OpenTypeGlyphGeometry
         return geometry;
     }
 
-    /// <summary>Reads the horizontal metrics and computes the native single-precision rendering scale.</summary>
-    /// <param name="data">The complete TrueType font.</param>
+    /// <summary>Validates the rendering size in single precision.</summary>
     /// <param name="renderingEmSize">The rendering size in device-independent units.</param>
-    /// <param name="directoryOffset">The selected SFNT directory offset.</param>
-    /// <returns>The horizontal metrics and scale; the scale is infinite for a size that overflows single precision and zero when it underflows.</returns>
-    private static (OpenTypeFontMetrics Metrics, float Scale) ReadMetricsAndScale(ReadOnlySpan<byte> data, double renderingEmSize, int directoryOffset)
+    /// <returns>The positive single-precision size, which may be infinite.</returns>
+    private static float CheckSize(double renderingEmSize)
     {
         var size = (float)renderingEmSize;
-        if (!(size > 0))
-        {
-            throw new ArgumentOutOfRangeException(nameof(renderingEmSize));
-        }
+        return size > 0 ? size : throw new ArgumentOutOfRangeException(nameof(renderingEmSize));
+    }
 
-        var metrics = OpenTypeFontMetrics.Parse(data, directoryOffset);
+    /// <summary>Computes the native single-precision rendering scale.</summary>
+    /// <param name="size">The validated single-precision rendering size.</param>
+    /// <param name="unitsPerEm">The design units per em of the face.</param>
+    /// <returns>The scale; infinite for a size that overflows single precision and zero when it underflows.</returns>
+    private static float GetScale(float size, int unitsPerEm)
+    {
         var fixedPointSize = size / NativeEmScaleFactor;
-        var fixedPointScale = fixedPointSize / metrics.UnitsPerEm;
-        return (metrics, fixedPointScale * NativeEmScaleFactor);
+        var fixedPointScale = fixedPointSize / unitsPerEm;
+        return fixedPointScale * NativeEmScaleFactor;
     }
 
     /// <summary>Gets the horizontal origin of a glyph: its minimum x coordinate minus its left side bearing.</summary>
     /// <param name="data">The complete TrueType font.</param>
-    /// <param name="directoryOffset">The selected SFNT directory offset.</param>
+    /// <param name="instance">The range of the private table of an instance of a variable font, or null.</param>
     /// <param name="glyph">The glyph whose metrics the outline takes.</param>
     /// <param name="metrics">The horizontal metrics of the font.</param>
     /// <returns>The origin in design units; unrounded for an instance of a variable font, which keeps exact values in a private table.</returns>
-    private static double GetOrigin(ReadOnlySpan<byte> data, int directoryOffset, OpenTypeGlyphGraph.Glyph glyph, OpenTypeFontMetrics metrics)
+    private static double GetOrigin(ReadOnlySpan<byte> data, OpenTypeFontMetrics.TableRange? instance, OpenTypeGlyphGraph.Glyph glyph, OpenTypeFontMetrics metrics)
     {
-        if (OpenTypeFontMetrics.FindTableRange(data, directoryOffset, OpenTypeInstanceData.Tag) is { } range)
+        if (instance is { } range)
         {
             var table = data.Slice(range.Offset, range.Length);
             var minimum = OpenTypeInstanceData.GetField(table, glyph.GlyphId, OpenTypeInstanceData.MinimumXField);
@@ -206,6 +234,11 @@ internal static partial class OpenTypeGlyphGeometry
     /// <param name="value">The coordinate to widen.</param>
     /// <returns>The widened coordinate.</returns>
     private static double WidenCoordinate(float value) => (BitConverter.SingleToInt32Bits(value) & 0x7fffffff) == 0 ? 0D : value;
+
+    /// <summary>Bounds the work and storage of one outline.</summary>
+    /// <param name="Read">The raw glyph-graph decoding budgets.</param>
+    /// <param name="Expansion">The cumulative cached-point/contour, emitted-segment, component-operation and path-depth budgets.</param>
+    internal readonly record struct OutlineLimits(OpenTypeGlyphGraph.ReadLimits Read, OpenTypeGlyphOutline.ExpansionLimits Expansion);
 
     /// <summary>Preserves native precision through coordinate and cubic conversion.</summary>
     /// <param name="X">The horizontal float coordinate.</param>

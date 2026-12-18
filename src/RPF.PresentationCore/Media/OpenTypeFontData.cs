@@ -65,6 +65,9 @@ internal sealed class OpenTypeFontData
         MaximumOutlineComponentOperations,
         MaximumOutlineDepth);
 
+    /// <summary>The decoding and expansion budgets for a public glyph outline request.</summary>
+    private static readonly OpenTypeGlyphGeometry.OutlineLimits GlyphGeometryLimits = new(GlyphGeometryReadLimits, GlyphGeometryExpansionLimits);
+
     /// <summary>The decoded font bytes, never exposed for mutation.</summary>
     private readonly byte[] _bytes;
 
@@ -79,6 +82,12 @@ internal sealed class OpenTypeFontData
 
     /// <summary>The lazily parsed standalone CFF1 outline source.</summary>
     private readonly Lazy<OpenTypeCffFont?> _cffFont;
+
+    /// <summary>The lazily validated TrueType glyph tables that every outline of the face reads.</summary>
+    private readonly Lazy<OpenTypeGlyphGraph.GlyphTables> _glyphTables;
+
+    /// <summary>The frozen outlines of the glyphs that were drawn recently.</summary>
+    private readonly OpenTypeGlyphGeometryCache _glyphGeometries = new();
 
     /// <summary>The lazily interpreted decoration metrics.</summary>
     private readonly Lazy<OpenTypeFontDecorationMetrics> _decorationMetrics;
@@ -131,6 +140,7 @@ internal sealed class OpenTypeFontData
         Metrics = metrics;
         _glyphBounds = new(CreateGlyphBounds);
         _cffFont = new(CreateCffFont);
+        _glyphTables = new(CreateGlyphTables);
         _decorationMetrics = new(CreateDecorationMetrics);
         _lineMetrics = new(CreateLineMetrics);
         _symbol = new(ReadSymbol);
@@ -153,6 +163,10 @@ internal sealed class OpenTypeFontData
 
     /// <summary>Gets the validated default-instance font metrics.</summary>
     internal OpenTypeFontMetrics Metrics { get; }
+
+    /// <summary>Gets the validated TrueType glyph tables of the face, read on first use and shared by every outline.</summary>
+    /// <exception cref="InvalidDataException">The face has no valid TrueType glyph tables.</exception>
+    internal OpenTypeGlyphGraph.GlyphTables GlyphTables => _glyphTables.Value;
 
     /// <summary>Gets the decoration metrics derived from the retained font snapshot.</summary>
     internal OpenTypeFontDecorationMetrics DecorationMetrics => _decorationMetrics.Value;
@@ -294,7 +308,11 @@ internal sealed class OpenTypeFontData
     /// <param name="glyphId">The requested root glyph ID.</param>
     /// <param name="limits">The complete caller-specified work and allocation limits.</param>
     /// <returns>The immutable reachable glyph graph.</returns>
-    internal OpenTypeGlyphGraph ReadGlyphGraph(int glyphId, OpenTypeGlyphGraph.ReadLimits limits) => OpenTypeGlyphGraph.Read(_bytes, glyphId, limits, _directoryOffset);
+    internal OpenTypeGlyphGraph ReadGlyphGraph(int glyphId, OpenTypeGlyphGraph.ReadLimits limits)
+    {
+        OpenTypeGlyphGraph.ValidateLimits(limits);
+        return OpenTypeGlyphGraph.Read(_bytes, GlyphTables, glyphId, limits);
+    }
 
     /// <summary>Creates bounded unhinted design-space line/quadratic contours without applying WPF rendering policy.</summary>
     /// <param name="glyphId">The requested root glyph ID.</param>
@@ -304,14 +322,22 @@ internal sealed class OpenTypeFontData
     internal OpenTypeGlyphOutline ReadGlyphOutline(int glyphId, OpenTypeGlyphGraph.ReadLimits readLimits, OpenTypeGlyphOutline.ExpansionLimits expansionLimits) =>
         OpenTypeGlyphOutline.Create(ReadGlyphGraph(glyphId, readLimits), expansionLimits);
 
-    /// <summary>Creates bounded rendering geometry from the retained font snapshot.</summary>
+    /// <summary>Creates bounded rendering geometry from the retained font snapshot, or returns the geometry that was created for the same glyph, size and simulation before.</summary>
     /// <param name="glyphId">The requested glyph index.</param>
     /// <param name="renderingEmSize">The positive rendering size in device-independent units, which may be infinite for CFF1.</param>
     /// <param name="italicSimulation">Whether to shear the outline before rendering.</param>
-    /// <returns>The frozen glyph geometry.</returns>
-    internal StreamGeometry ReadGlyphGeometry(int glyphId, float renderingEmSize, bool italicSimulation = false) =>
-        _cffFont.Value?.ReadGlyphGeometry(glyphId, renderingEmSize, italicSimulation)
-        ?? OpenTypeGlyphGeometry.Read(_bytes, glyphId, renderingEmSize, GlyphGeometryReadLimits, GlyphGeometryExpansionLimits, _directoryOffset, italicSimulation);
+    /// <returns>The frozen glyph geometry, which callers share and must not change.</returns>
+    internal StreamGeometry ReadGlyphGeometry(int glyphId, float renderingEmSize, bool italicSimulation = false)
+    {
+        if (_glyphGeometries.TryGet(glyphId, renderingEmSize, italicSimulation, out var cached))
+        {
+            return cached;
+        }
+
+        var geometry = _cffFont.Value?.ReadGlyphGeometry(glyphId, renderingEmSize, italicSimulation)
+            ?? OpenTypeGlyphGeometry.Read(_bytes, GlyphTables, Metrics, glyphId, renderingEmSize, in GlyphGeometryLimits, italicSimulation);
+        return _glyphGeometries.Add(glyphId, renderingEmSize, italicSimulation, geometry);
+    }
 
     /// <summary>Creates a subset of the selected face with TrueType or CFF outlines.</summary>
     /// <param name="glyphs">The glyph indices to keep.</param>
@@ -341,6 +367,10 @@ internal sealed class OpenTypeFontData
     /// <summary>Creates the CFF1 reader only when outlines or dependent metrics are requested.</summary>
     /// <returns>The parsed CFF1 font, or null for another format.</returns>
     private OpenTypeCffFont? CreateCffFont() => OpenTypeCffFont.TryCreate(_bytes, Metrics, _directoryOffset, _variation);
+
+    /// <summary>Validates the TrueType glyph tables only when an outline is requested.</summary>
+    /// <returns>The validated tables.</returns>
+    private OpenTypeGlyphGraph.GlyphTables CreateGlyphTables() => OpenTypeGlyphGraph.ReadTables(_bytes, _directoryOffset);
 
     /// <summary>Reads the optional WPF-style vertical metrics.</summary>
     /// <returns>The explicit metrics, or null for synthesized metrics.</returns>
