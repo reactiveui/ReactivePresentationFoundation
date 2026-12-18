@@ -340,7 +340,8 @@ public partial class DocumentViewer : DocumentViewerBase
     {
         base.OnDocumentChanged();
         AttachContent();
-        _selectionAnchor = null;
+        FixedTextEditor.OnMouseUp();
+        FixedTextEditor.ClearSuggestedX();
         FindController.CloseIfUnavailable();
 
         // A document that replaces another starts at its first page.

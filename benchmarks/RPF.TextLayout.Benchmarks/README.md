@@ -32,6 +32,10 @@ On 10 December 2026, on a 4-core Linux container, in-process BenchmarkDotNet run
 
 Documents without containers are unchanged (overlapping intervals). Documents with containers read about 0.7 to 1.1 µs slower, which is the longer text; the intervals do not overlap. No EventPipe allocation trace or profile was collected, so this records no allocation finding. Windows and macOS were not run, and a single machine with a short in-process run is the measurement limit.
 
+## Fixed document editor
+
+`FixedTextEditorBenchmarks` hosts a 24-page fixed document in a `DocumentViewer` (6 paragraphs of 4 lines per page, the first line of each paragraph short) and measures the editor of the viewer: `SelectByKeyboard` runs the selection commands of a line end, six lines down, two lines up, a line start and a word right and left from a caret on the second page; `HighlightAfterSelectionChange` selects from the second to the fourth page, draws the highlight visual of those pages and collapses the selection; `FindOnTheLastPage` searches the whole document for a text that only the last page holds. The cost of `HighlightAfterSelectionChange` is the drawing of the selected glyphs (font parsing in `OpenTypeGlyphGraph` and `OpenTypeFontMetrics` on every draw), not the selection.
+
 ## Fixed document text range and insertion positions
 
 `FixedTextSelectionBenchmarks` reaches the internal text container of a fixed document through its service provider, with deterministic character measurement, on pages of 10 or 40 lines. `ReadAllText` reads the text of the range of all text, `SelectAllAndClear` selects all text and clears the selection, and `WalkInsertionPositions` steps through every insertion position of the document with `ITextPointer.GetNextInsertionPosition`. The last one returns zero on a build without the interface member, so only the changed build has a result for it.

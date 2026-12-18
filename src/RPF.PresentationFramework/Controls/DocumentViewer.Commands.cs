@@ -194,8 +194,8 @@ public partial class DocumentViewer
         }
 
         _ = Focus();
-        BeginFixedSelection(e.GetPosition(this), e.ClickCount);
-        if (_selectionAnchor is null)
+        FixedTextEditor.OnMouseDown(e.GetPosition(this), e.ClickCount);
+        if (!FixedTextEditor.IsMouseSelecting)
         {
             return;
         }
@@ -209,7 +209,7 @@ public partial class DocumentViewer
         ArgumentNullException.ThrowIfNull(e);
         base.OnMouseMove(e);
         FlowSelection?.ExtendSelection(e.GetPosition(this));
-        ExtendFixedSelection(e.GetPosition(this));
+        FixedTextEditor.OnMouseMove(e.GetPosition(this));
     }
 
     /// <inheritdoc/>
@@ -218,7 +218,7 @@ public partial class DocumentViewer
         ArgumentNullException.ThrowIfNull(e);
         base.OnMouseLeftButtonUp(e);
         FlowSelection?.EndSelection();
-        _selectionAnchor = null;
+        FixedTextEditor.OnMouseUp();
         if (!IsMouseCaptured)
         {
             return;
@@ -233,7 +233,7 @@ public partial class DocumentViewer
         ArgumentNullException.ThrowIfNull(e);
         base.OnLostMouseCapture(e);
         FlowSelection?.EndSelection();
-        _selectionAnchor = null;
+        FixedTextEditor.OnMouseUp();
     }
 
     /// <inheritdoc/>

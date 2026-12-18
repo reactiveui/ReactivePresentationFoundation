@@ -17,8 +17,14 @@ public sealed class FixedTextViewContractTests
     /// <summary>The caret stops of a three character run that has no stop before its second character: the bits 1010 of one hexadecimal digit.</summary>
     private const string SkipSecond = "A";
 
-    /// <summary>The name of the internal type of a position.</summary>
+    /// <summary>The name of the internal type of a place in the text of a page.</summary>
     private const string PositionTypeName = "System.Windows.Documents.FixedTextPosition";
+
+    /// <summary>The name of the internal interface of a text view.</summary>
+    private const string TextViewTypeName = "System.Windows.Documents.ITextView";
+
+    /// <summary>The name of the internal interface of a text position.</summary>
+    private const string PointerTypeName = "System.Windows.Documents.ITextPointer";
 
     /// <summary>The name of the view method that tells whether a position is at the edge of a caret unit.</summary>
     private const string BoundaryMethod = "IsAtCaretUnitBoundary";
@@ -97,15 +103,16 @@ public sealed class FixedTextViewContractTests
     [Test]
     public async Task TheViewKnowsTheEdgesOfCaretUnits()
     {
-        var view = View(Host(SkipSecond));
+        var container = Container(Host(SkipSecond));
+        var view = View(container);
 
-        await Assert.That((bool)Call(view, BoundaryMethod, Position(0))!).IsTrue();
-        await Assert.That((bool)Call(view, BoundaryMethod, Position(1))!).IsFalse();
-        await Assert.That((bool)Call(view, BoundaryMethod, Position(Third))!).IsTrue();
-        await Assert.That((bool)Call(view, BoundaryMethod, Position(Length))!).IsTrue();
-        await Assert.That(Call(view, NextMethod, Position(0), true)).IsEqualTo(Position(Third));
-        await Assert.That(Call(view, NextMethod, Position(Length), false)).IsEqualTo(Position(Third));
-        await Assert.That(Call(view, NextMethod, Position(Third), false)).IsEqualTo(Position(0));
+        await Assert.That((bool)CallView(view, BoundaryMethod, Position(container, 0))!).IsTrue();
+        await Assert.That((bool)CallView(view, BoundaryMethod, Position(container, 1))!).IsFalse();
+        await Assert.That((bool)CallView(view, BoundaryMethod, Position(container, Third))!).IsTrue();
+        await Assert.That((bool)CallView(view, BoundaryMethod, Position(container, Length))!).IsTrue();
+        await Assert.That(IsSame(CallView(view, NextMethod, Position(container, 0), LogicalDirection.Forward)!, Position(container, Third))).IsTrue();
+        await Assert.That(IsSame(CallView(view, NextMethod, Position(container, Length), LogicalDirection.Backward)!, Position(container, Third))).IsTrue();
+        await Assert.That(IsSame(CallView(view, NextMethod, Position(container, Third), LogicalDirection.Backward)!, Position(container, 0))).IsTrue();
     }
 
     /// <summary>The tight bounding geometry of a range is the rectangles that its characters cover on the page, and is empty for an empty range.</summary>
@@ -113,11 +120,12 @@ public sealed class FixedTextViewContractTests
     [Test]
     public async Task TheViewGivesTheTightBoundingGeometryOfARange()
     {
-        var view = View(Host(null));
+        var container = Container(Host(null));
+        var view = View(container);
 
-        var whole = (Geometry)Call(view, TightMethod, Position(0), Position(Length))!;
-        var half = (Geometry)Call(view, TightMethod, Position(0), Position(1))!;
-        var none = (Geometry)Call(view, TightMethod, Position(1), Position(1))!;
+        var whole = (Geometry)CallView(view, TightMethod, Position(container, 0), Position(container, Length))!;
+        var half = (Geometry)CallView(view, TightMethod, Position(container, 0), Position(container, 1))!;
+        var none = (Geometry)CallView(view, TightMethod, Position(container, 1), Position(container, 1))!;
 
         await Assert.That(whole.Bounds.Width).IsGreaterThan(0);
         await Assert.That(whole.Bounds.Left).IsGreaterThanOrEqualTo(Left - 1);
@@ -125,27 +133,45 @@ public sealed class FixedTextViewContractTests
         await Assert.That(none.Bounds.IsEmpty || none.Bounds.Width == 0).IsTrue();
     }
 
-    /// <summary>Creates a position on the first run of the first page.</summary>
+    /// <summary>Creates a position on the first run of the first page, which clings to the character at it, or to the one before it at the end of the run.</summary>
+    /// <param name="container">The text container.</param>
     /// <param name="offset">The offset in the run.</param>
     /// <returns>The position.</returns>
-    private static object Position(int offset) => Activator.CreateInstance(typeof(FixedPage).Assembly.GetType(PositionTypeName, true)!, 0, 0, offset)!;
-
-    /// <summary>Gets the text view of the first page of the document of a viewer.</summary>
-    /// <param name="viewer">The viewer.</param>
-    /// <returns>The view.</returns>
-    private static object View(DocumentViewer viewer)
+    private static object Position(object container, int offset)
     {
-        var container = ((IServiceProvider)viewer.Document!).GetService(typeof(FixedPage).Assembly.GetType("System.Windows.Documents.FixedTextContainer", true)!)!;
-        return container.GetType().GetMethod("GetTextView", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(container, [0])!;
+        var place = Activator.CreateInstance(typeof(FixedPage).Assembly.GetType(PositionTypeName, true)!, 0, 0, offset)!;
+        return container.GetType().GetMethod("CreateFrozenPointer", BindingFlags.Instance | BindingFlags.NonPublic, [place.GetType()])!.Invoke(container, [place])!;
     }
 
-    /// <summary>Calls a non-public instance method.</summary>
-    /// <param name="target">The object.</param>
+    /// <summary>Gets whether two positions are at the same place of the text.</summary>
+    /// <param name="left">One position.</param>
+    /// <param name="right">The other position.</param>
+    /// <returns>True when neither is before the other.</returns>
+    private static bool IsSame(object left, object right)
+    {
+        var pointerType = typeof(FixedPage).Assembly.GetType(PointerTypeName, true)!;
+        return (int)pointerType.GetMethod("CompareTo", [pointerType])!.Invoke(left, [right])! == 0;
+    }
+
+    /// <summary>Gets the text container of the document of a viewer.</summary>
+    /// <param name="viewer">The viewer.</param>
+    /// <returns>The container.</returns>
+    private static object Container(DocumentViewer viewer) =>
+        ((IServiceProvider)viewer.Document!).GetService(typeof(FixedPage).Assembly.GetType("System.Windows.Documents.FixedTextContainer", true)!)!;
+
+    /// <summary>Gets the text view of the first page of a document.</summary>
+    /// <param name="container">The text container of the document.</param>
+    /// <returns>The view.</returns>
+    private static object View(object container) =>
+        container.GetType().GetMethod("GetTextView", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(container, [0])!;
+
+    /// <summary>Calls a method of the text view interface, as WPF's editor calls the view.</summary>
+    /// <param name="view">The view.</param>
     /// <param name="method">The name of the method.</param>
     /// <param name="arguments">The arguments.</param>
     /// <returns>The result.</returns>
-    private static object? Call(object target, string method, params object[] arguments) =>
-        target.GetType().GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(target, arguments);
+    private static object? CallView(object view, string method, params object[] arguments) =>
+        typeof(FixedPage).Assembly.GetType(TextViewTypeName, true)!.GetMethod(method)!.Invoke(view, arguments);
 
     /// <summary>Hosts a viewer of a one page document with one line of text, and lays it out.</summary>
     /// <param name="caretStops">The caret stops of the glyph run, or null for none.</param>

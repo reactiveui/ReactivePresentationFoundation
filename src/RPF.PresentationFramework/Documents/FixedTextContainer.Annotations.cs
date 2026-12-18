@@ -107,7 +107,7 @@ internal sealed partial class FixedTextContainer
                 continue;
             }
 
-            foreach (var highlight in GetHighlights(span, index))
+            foreach (var highlight in GetHighlights(range, index))
             {
                 var bounds = highlight.Element.TransformToAncestor(page).TransformBounds(highlight.Bounds);
                 var converted = ToElement(page, element, bounds);
@@ -144,7 +144,7 @@ internal sealed partial class FixedTextContainer
             var brush = RPF.Presentation.FrozenBrushes.Create(order[i].Color);
             foreach (var segment in anchor.Segments)
             {
-                foreach (var highlight in GetHighlights(GetSpan(segment), index))
+                foreach (var highlight in GetHighlights(segment, index))
                 {
                     result.Add(new(highlight, brush));
                 }

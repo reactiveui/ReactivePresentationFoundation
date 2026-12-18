@@ -434,29 +434,8 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
         }
 
         Selection = next;
-        UpdateHighlights(old);
-        UpdateHighlights(next);
+        UpdateSelectionHighlights(next);
         SelectionChanged?.Invoke(this, EventArgs.Empty);
-    }
-
-    /// <summary>Shows a range as highlights on its pages.</summary>
-    /// <param name="range">The range, or null.</param>
-    private void UpdateHighlights(FixedTextRange? range)
-    {
-        if (range is not { } value)
-        {
-            return;
-        }
-
-        var span = GetSpan(value);
-        FixedTextSpan? current = Selection is { } selection ? GetSpan(selection) : null;
-        for (var page = span.Start.Page; page <= span.End.Page; page++)
-        {
-            if (GetPageText(page) is { } text)
-            {
-                text.Document.SetHighlights(text.Page, current is { } now ? GetHighlights(now, page) : []);
-            }
-        }
     }
 
     /// <summary>The text of a page that was read.</summary>

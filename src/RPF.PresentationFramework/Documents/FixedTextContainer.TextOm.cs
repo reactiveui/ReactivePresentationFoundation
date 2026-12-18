@@ -145,12 +145,6 @@ internal sealed partial class FixedTextContainer
         return element;
     }
 
-    /// <summary>Gets the text position of a position that lies in a text run or next to an image.</summary>
-    /// <param name="pointer">The position.</param>
-    /// <param name="direction">The direction of the symbol to look at.</param>
-    /// <returns>The page, the run and the offset in the run; null when the symbol is no text and no image.</returns>
-    internal static FixedTextPosition? GetTextPosition(FixedTextPointer pointer, LogicalDirection direction) => GetPlaceOfFlow(pointer.FlowPosition, direction);
-
     /// <summary>Checks that a position belongs to this container.</summary>
     /// <param name="position">The position.</param>
     /// <returns>The position as a fixed text pointer.</returns>

@@ -22,21 +22,26 @@ public partial class FixedDocument
     /// <summary>Gets the highlighted parts of the text on the pages of this document.</summary>
     internal Dictionary<FixedPage, List<FixedHighlight>> Highlights { get; } = [];
 
-    /// <summary>Replaces the highlights of a page and draws them again.</summary>
-    /// <param name="page">The page.</param>
-    /// <param name="highlights">The highlights; an empty list removes them.</param>
-    internal void SetHighlights(FixedPage page, List<FixedHighlight> highlights)
+    /// <summary>
+    /// Replaces the highlights of the selection on the pages of this document, as <c>OnHighlightChanged</c> of WPF does: the pages that lose their highlights and
+    /// the pages that have highlights are drawn again.
+    /// </summary>
+    /// <param name="highlights">The highlights of each page that has some; the lists are taken over, the dictionary is not.</param>
+    internal void SetSelectionHighlights(Dictionary<FixedPage, List<FixedHighlight>> highlights)
     {
-        if (highlights.Count == 0)
+        foreach (var page in Highlights.Keys)
         {
-            _ = Highlights.Remove(page);
-        }
-        else
-        {
-            Highlights[page] = highlights;
+            if (!highlights.ContainsKey(page) && Highlights.Remove(page))
+            {
+                HighlightVisual.GetHighlightVisual(page)?.InvalidateHighlights();
+            }
         }
 
-        HighlightVisual.GetHighlightVisual(page)?.InvalidateHighlights();
+        foreach (var (page, list) in highlights)
+        {
+            Highlights[page] = list;
+            HighlightVisual.GetHighlightVisual(page)?.InvalidateHighlights();
+        }
     }
 
     /// <summary>Tells the pages that the highlights of annotations changed.</summary>

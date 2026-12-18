@@ -41,14 +41,6 @@ internal sealed partial class FixedTextContainer
     /// <returns>The place; the first place of the document when the document has no text.</returns>
     internal FixedTextPosition GetEndPlace(ITextPointer pointer) => ResolvePlace(pointer, LogicalDirection.Backward);
 
-    /// <summary>
-    /// Gets the place that a position stands at as a caret: the character that its direction clings to, which tells the end of one line from the start of the next
-    /// when the two are the same position in the text of a joined run.
-    /// </summary>
-    /// <param name="pointer">The position, which belongs to this container.</param>
-    /// <returns>The place; the first place of the document when the document has no text.</returns>
-    internal FixedTextPosition GetPlace(ITextPointer pointer) => ResolvePlace(pointer, pointer.LogicalDirection);
-
     /// <summary>Gets the places that a range covers.</summary>
     /// <param name="range">The range.</param>
     /// <returns>The span; an empty range gives an empty span at its start place.</returns>
@@ -83,7 +75,7 @@ internal sealed partial class FixedTextContainer
 
     /// <summary>Makes the frozen position of a place that clings to the character that the place is at: backward at the end of a run, forward elsewhere.</summary>
     /// <param name="place">The place.</param>
-    /// <returns>The position, which gives the place back through <see cref="GetPlace"/>.</returns>
+    /// <returns>The position, which gives the place back through <see cref="GetStartPlace"/> or <see cref="GetEndPlace"/>.</returns>
     internal ITextPointer CreateFrozenPointer(FixedTextPosition place)
     {
         var runs = GetRuns(place.Page);
@@ -93,8 +85,8 @@ internal sealed partial class FixedTextContainer
 
     /// <summary>
     /// Gets the position that a move leads to. A move by word or by paragraph walks the positions of the text as WPF's text editor does (the word boundary and the
-    /// paragraph range of <see cref="TextPointerBase"/>), a move by character or to an edge of the document goes to an insertion position, and a move by line works on the
-    /// places of the lines; each reads only the text it passes.
+    /// paragraph range of <see cref="TextPointerBase"/>), a move by character or to an edge of the document goes to an insertion position, and a move by line asks the text view
+    /// of the container; each reads only the text it passes.
     /// </summary>
     /// <param name="from">The position to move from.</param>
     /// <param name="movement">The move.</param>
@@ -112,22 +104,6 @@ internal sealed partial class FixedTextContainer
     /// <param name="page">The page index.</param>
     /// <returns>The range from the start of the first run to the end of the last run, or null when the page has no text.</returns>
     internal FixedTextRange? GetPageRange(int page) => GetPageSpan(page) is { } span ? CreateRange(span) : null;
-
-    /// <summary>Finds a text in a part of the document.</summary>
-    /// <param name="pattern">The text to find.</param>
-    /// <param name="flags">How to match; <see cref="FindFlags.FindInReverse"/> finds the last match.</param>
-    /// <param name="culture">The culture that decides the case and the word boundaries.</param>
-    /// <param name="start">The start of the part to search.</param>
-    /// <param name="end">The end of the part to search.</param>
-    /// <returns>The range of the match, or null when the part holds no match.</returns>
-    internal FixedTextRange? Find(string pattern, FindFlags flags, Globalization.CultureInfo culture, ITextPointer start, ITextPointer end) =>
-        FindSpan(pattern, flags, culture, GetStartPlace(start), GetEndPlace(end)) is { } span ? CreateRange(span) : null;
-
-    /// <summary>Gets the highlights that a range makes on a page.</summary>
-    /// <param name="range">The range.</param>
-    /// <param name="page">The page index.</param>
-    /// <returns>The highlights, in the coordinates of their glyph elements.</returns>
-    internal List<FixedHighlight> GetHighlights(FixedTextRange range, int page) => GetHighlights(GetSpan(range), page);
 
     /// <summary>Gets the rectangle of the caret at a position in the coordinates of an element that shows its page.</summary>
     /// <param name="pointer">The position.</param>

@@ -68,46 +68,6 @@ internal sealed partial class FixedTextContainer
         return new(page, best, GetOffset(text.Runs[best], text.Page, point));
     }
 
-    /// <summary>Gets the rectangles that the characters of a range cover on a page.</summary>
-    /// <param name="range">The range.</param>
-    /// <param name="page">The page index.</param>
-    /// <returns>The highlights, in the coordinates of their glyph elements.</returns>
-    internal List<FixedHighlight> GetHighlights(FixedTextSpan range, int page)
-    {
-        List<FixedHighlight> highlights = [];
-        if (page < range.Start.Page || page > range.End.Page)
-        {
-            return highlights;
-        }
-
-        var runs = GetRuns(page);
-        for (var index = 0; index < runs.Count; index++)
-        {
-            var runStart = new FixedTextPosition(page, index, 0);
-            var runEnd = new FixedTextPosition(page, index, runs[index].Text.Length);
-            if (range.End <= runStart || range.Start >= runEnd)
-            {
-                continue;
-            }
-
-            var from = range.Start > runStart ? range.Start.Offset : 0;
-            var to = range.End < runEnd ? range.End.Offset : runs[index].Text.Length;
-            var run = runs[index];
-            if (run.Glyphs is not { } glyphs)
-            {
-                highlights.Add(new(run.Element, FixedSomImage.GetArea(run.Element), run.Line));
-                continue;
-            }
-
-            if (GetSpan(glyphs, run.StartIndex + Math.Min(from, run.GlyphLength), run.StartIndex + Math.Min(to, run.GlyphLength)) is { } bounds)
-            {
-                highlights.Add(new(glyphs, bounds, run.Line));
-            }
-        }
-
-        return highlights;
-    }
-
     /// <summary>Gets the distance between a point and a rectangle.</summary>
     /// <param name="bounds">The rectangle.</param>
     /// <param name="point">The point.</param>

@@ -357,9 +357,10 @@ public sealed class FixedSequenceUnitTests
         await Assert.That(ReferenceOf(nextWord)).IsSameReferenceAs(fixture.Sequence.References[1]);
         await Assert.That(TextAfter(nextWord)).IsEqualTo(CdcText);
 
+        // As the multi page text view of WPF does (GetPositionAtPageBoundary), a move into a page of one line lands at the start of that page.
         var down = Move(container, Place(fixture, 1, SecondOffset), "NextLine");
         await Assert.That(ReferenceOf(down)).IsSameReferenceAs(fixture.Sequence.References[1]);
-        await Assert.That(TextAfter(down)).IsEqualTo("DC");
+        await Assert.That(TextAfter(down)).IsEqualTo(CdcText);
 
         var previousParagraph = Move(container, Place(fixture, FirstPageOfSecondDocument, 0), "PreviousParagraph");
         await Assert.That(ReferenceOf(previousParagraph)).IsSameReferenceAs(fixture.Sequence.References[0]);

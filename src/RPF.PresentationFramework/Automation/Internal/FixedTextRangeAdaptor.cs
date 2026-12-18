@@ -182,7 +182,7 @@ internal sealed partial class FixedTextRangeAdaptor : ITextRangeProvider
         var visible = GetVisibleArea(viewer, page);
         var line = -1;
         var current = Rect.Empty;
-        foreach (var highlight in _adaptor.Container.GetHighlights(new FixedTextRange(_start, _end), page))
+        foreach (var highlight in _adaptor.Container.GetHighlights(_start, _end, page))
         {
             var topLeft = highlight.Element.PointToScreen(highlight.Bounds.TopLeft);
             var bottomRight = highlight.Element.PointToScreen(highlight.Bounds.BottomRight);

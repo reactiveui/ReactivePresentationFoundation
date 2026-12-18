@@ -245,16 +245,9 @@ internal sealed partial class FixedTextView
     /// <inheritdoc/>
     Geometry ITextView.GetTightBoundingGeometryFromTextPositions(ITextPointer startPosition, ITextPointer endPosition)
     {
-        var start = container.VerifyPosition(startPosition);
-        var end = container.VerifyPosition(endPosition);
-        if (start.CompareTo(end) > 0)
-        {
-            (start, end) = (end, start);
-        }
-
-        return GetTextPosition(start, LogicalDirection.Forward) is { } from && GetTextPosition(end, LogicalDirection.Backward) is { } to && from <= to
-            ? GetTightBoundingGeometryFromTextPositions(from, to)
-            : new PathGeometry();
+        _ = container.VerifyPosition(startPosition);
+        _ = container.VerifyPosition(endPosition);
+        return GetTightBoundingGeometry(startPosition, endPosition);
     }
 
     /// <inheritdoc/>
@@ -718,18 +711,6 @@ internal sealed partial class FixedTextView
 
         fixedp = new(FixedFlowMap.FixedStartEdge, 0);
         return false;
-    }
-
-    /// <summary>Gets the page, run and offset of a position on this page.</summary>
-    /// <param name="pointer">The position.</param>
-    /// <param name="direction">The direction of the symbol to look at.</param>
-    /// <returns>The text position; null when the position is not in text or next to an image of this page.</returns>
-    private FixedTextPosition? GetTextPosition(FixedTextPointer pointer, LogicalDirection direction)
-    {
-        var copy = new FixedTextPointer(true, direction, pointer.FlowPosition.Clone());
-        return GetFixedPosition(copy, out var fixedp, out var place) && place is not null && fixedp.Page == page
-            ? new(page, place.RunIndex, fixedp.Offset - place.StartIndex)
-            : null;
     }
 
     /// <summary>Gets the position that <see cref="ITextView.GetTextPositionFromPoint"/> answers for the point behind all content.</summary>

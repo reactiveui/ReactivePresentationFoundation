@@ -35,7 +35,7 @@ public sealed class FixedDocumentStructureTests
     private const string ValidateMethod = "ValidateDocumentStructure";
 
     /// <summary>The name of the method of a text view that finds the position at a point.</summary>
-    private const string PositionMethod = "GetTextPositionFromPoint";
+    private const string PositionMethod = "GetPointerFromPoint";
 
     /// <summary>The top of the third line.</summary>
     private const double ThirdLine = FirstLine + (2 * LinePitch);
@@ -309,14 +309,16 @@ public sealed class FixedDocumentStructureTests
         var snapped = Call(view, PositionMethod, new Point(Left + 1, FirstLine + 1), true);
         var far = Call(view, PositionMethod, new Point(PageWidth - 1, PageHeight - 1), false);
         var nearest = Call(view, PositionMethod, new Point(PageWidth - 1, PageHeight - 1), true);
-        var rectangle = (Rect)Call(view, "GetRectangleFromTextPosition", snapped!)!;
-        var line = Call(view, "GetLineRange", snapped!);
+        var textView = FrameworkType("System.Windows.Documents.ITextView");
+        var rectangle = (Rect)textView.GetMethod("GetRectangleFromTextPosition")!.Invoke(view, [snapped!])!;
+        var line = textView.GetMethod("GetLineRange")!.Invoke(view, [snapped!])!;
 
-        await Assert.That((bool)Call(view, "Contains", snapped!)!).IsTrue();
+        await Assert.That((bool)textView.GetMethod("Contains")!.Invoke(view, [snapped!])!).IsTrue();
         await Assert.That(far).IsNull();
         await Assert.That(nearest).IsNotNull();
         await Assert.That(rectangle.Height).IsGreaterThan(0);
         await Assert.That(line).IsNotNull();
+        await Assert.That((bool)line.GetType().GetProperty("IsNull", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(line)!).IsFalse();
     }
 
     /// <summary>Finds a type of the framework assembly.</summary>

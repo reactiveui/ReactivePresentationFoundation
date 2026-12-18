@@ -6,37 +6,36 @@ using System.Windows.Input;
 
 namespace System.Windows.Controls;
 
-/// <content>Selection of fixed text by the keyboard, and by double and triple clicks.</content>
+/// <content>
+/// Selection of fixed text by the keyboard and the mouse. The commands and the mouse are handled by the editor of the viewer (<see cref="FixedTextEditor"/>),
+/// which ports the parts of WPF's text editor that a read-only document uses; the viewer brings the moving position into view.
+/// </content>
 public partial class DocumentViewer
 {
-    /// <summary>The number of clicks in a row that select a word.</summary>
-    private const int WordClickCount = 2;
+    /// <summary>Gets the editor that selects and copies the fixed text of the document.</summary>
+    internal FixedTextEditor FixedTextEditor => field ??= new(this);
 
-    /// <summary>The number of clicks in a row that select a paragraph.</summary>
-    private const int ParagraphClickCount = 3;
-
-    /// <summary>What a drag of the mouse selects by.</summary>
-    private enum FixedSelectionUnit
+    /// <summary>
+    /// Brings a position into view after a selection command: as WPF's text editor does, the caret of a position on a page in view is scrolled into view as
+    /// little as possible, and the viewer goes to the page of any other position.
+    /// </summary>
+    /// <param name="container">The text of the document.</param>
+    /// <param name="position">The position.</param>
+    internal void BringFixedPositionIntoView(FixedTextContainer container, ITextPointer position)
     {
-        /// <summary>The selection grows by characters.</summary>
-        Character,
+        if (_documentScrollInfo.BringCaretIntoView(position))
+        {
+            return;
+        }
 
-        /// <summary>The selection grows by words.</summary>
-        Word,
+        var page = container.GetPageNumber(position);
+        if (page == int.MaxValue || GetVisiblePages().Contains(page))
+        {
+            return;
+        }
 
-        /// <summary>The selection grows by paragraphs.</summary>
-        Paragraph,
+        GoToPage(page + 1);
     }
-
-    /// <summary>Gets what a number of clicks in a row selects.</summary>
-    /// <param name="clickCount">The number of clicks in a row.</param>
-    /// <returns>A word for two clicks, a paragraph for three, else characters.</returns>
-    private static FixedSelectionUnit GetUnit(int clickCount) => clickCount switch
-    {
-        WordClickCount => FixedSelectionUnit.Word,
-        ParagraphClickCount => FixedSelectionUnit.Paragraph,
-        _ => FixedSelectionUnit.Character,
-    };
 
     /// <summary>Registers the class command bindings that select text with the keyboard.</summary>
     private static void RegisterSelectionCommands()
@@ -59,48 +58,5 @@ public partial class DocumentViewer
     /// <param name="command">The command.</param>
     /// <param name="movement">The move.</param>
     private static void BindSelection(RoutedCommand command, FixedTextMovement movement) =>
-        Bind(command, v => v.ExtendSelection(movement), static v => !v._documentScrollInfo.IsRubberbandMode && v.FixedText?.HasText() == true);
-
-    /// <summary>Gets the word or the paragraph around a position, as far as a click or a drag selects by it.</summary>
-    /// <param name="position">The position.</param>
-    /// <returns>The range, or null when the selection is by characters.</returns>
-    private FixedTextRange? GetUnitRange(ITextPointer position) => _selectionUnit switch
-    {
-        FixedSelectionUnit.Word => FixedTextContainer.GetWordRange(position),
-        FixedSelectionUnit.Paragraph => FixedTextContainer.GetParagraphRange(position),
-        _ => null,
-    };
-
-    /// <summary>Moves the end of the selection that is not the anchor, and keeps the anchor.</summary>
-    /// <param name="movement">The move.</param>
-    private void ExtendSelection(FixedTextMovement movement)
-    {
-        if (FixedText is not { } container || (container.SelectionAnchor ?? container.GetStart()) is not { } anchor)
-        {
-            return;
-        }
-
-        var active = container.SelectionActive ?? anchor;
-        if (container.Move(active, movement) is not { } next)
-        {
-            return;
-        }
-
-        container.Select(anchor, next, movement == FixedTextMovement.DocumentEnd);
-
-        // As WPF's text editor does, the caret of a position on a page in view is scrolled into view as little as possible, and the viewer goes to the page of
-        // any other position.
-        if (_documentScrollInfo.BringCaretIntoView(next))
-        {
-            return;
-        }
-
-        var page = container.GetPageOf(next, false);
-        if (GetVisiblePages().Contains(page))
-        {
-            return;
-        }
-
-        GoToPage(page + 1);
-    }
+        Bind(command, v => v.FixedTextEditor.ExtendSelection(movement), static v => !v._documentScrollInfo.IsRubberbandMode && v.FixedText?.HasText() == true);
 }

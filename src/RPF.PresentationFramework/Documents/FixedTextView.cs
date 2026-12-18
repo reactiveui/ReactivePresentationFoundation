@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Documents/FixedTextView.cs.
 using System.Windows.Media;
-using System.Windows.Media.TextFormatting;
 
 namespace System.Windows.Documents;
 
@@ -36,20 +35,6 @@ internal sealed partial class FixedTextView(FixedTextContainer container, int pa
         return RenderScope is { } scope && new Rect(scope.RenderSize).Contains(point);
     }
 
-    /// <summary>Checks that a position belongs to the page and lies on one of its text runs.</summary>
-    /// <param name="position">The position.</param>
-    /// <returns>True when the position is on the page.</returns>
-    internal bool Contains(FixedTextPosition position)
-    {
-        if (position.Page != page)
-        {
-            return false;
-        }
-
-        var runs = container.GetRuns(page);
-        return position.Run >= 0 && position.Run < runs.Count && position.Offset >= 0 && position.Offset <= runs[position.Run].Text.Length;
-    }
-
     /// <summary>Gets the position at a point of the page.</summary>
     /// <param name="point">The point in the coordinates of the page.</param>
     /// <param name="snapToText">Whether a point that lies on no text gives the position of the text nearest to it; otherwise there is no position.</param>
@@ -71,35 +56,11 @@ internal sealed partial class FixedTextView(FixedTextContainer container, int pa
     internal ITextPointer? GetPointerFromPoint(Point point, bool snapToText) =>
         GetTextPositionFromPoint(point, snapToText) is { } place ? container.CreateFrozenPointer(place) : null;
 
-    /// <summary>Checks whether a position is at the edge of a caret unit: a group of characters that map to one rendered glyph.</summary>
-    /// <param name="position">The position.</param>
-    /// <returns>True when the position is on the page and a caret may stand there.</returns>
-    internal bool IsAtCaretUnitBoundary(FixedTextPosition position) => position.Page == page && container.IsAtCaretUnitBoundary(position);
-
-    /// <summary>Gets the position one caret unit away from a position, as the caret stops of the glyph run give it.</summary>
-    /// <param name="position">The position.</param>
-    /// <param name="forward">Whether to move forward.</param>
-    /// <returns>The position at the edge of the next caret unit; the position itself when there is none further on the page.</returns>
-    internal FixedTextPosition GetNextCaretUnitPosition(FixedTextPosition position, bool forward)
-    {
-        var runs = container.GetRuns(page);
-        if (!Contains(position) || runs[position.Run] is not { Glyphs: { } glyphs } run || glyphs.ToGlyphRun() is not { } glyphRun)
-        {
-            return position;
-        }
-
-        var index = run.StartIndex + Math.Min(position.Offset, run.GlyphLength);
-        var count = glyphRun.Characters.Count;
-        var start = index >= count ? new CharacterHit(count - 1, 1) : new CharacterHit(index, 0);
-        var next = forward ? glyphRun.GetNextCaretCharacterHit(start) : glyphRun.GetPreviousCaretCharacterHit(start);
-        return next.Equals(start) ? position : new(page, position.Run, Math.Clamp(next.FirstCharacterIndex + next.TrailingLength - run.StartIndex, 0, run.GlyphLength));
-    }
-
     /// <summary>Gets the geometry that the characters between two positions cover on the page, as the union of the rectangles of the highlight of each run.</summary>
-    /// <param name="start">The start position.</param>
-    /// <param name="end">The end position.</param>
-    /// <returns>The geometry in the coordinates of the page; empty when the range covers no text of the page.</returns>
-    internal PathGeometry GetTightBoundingGeometryFromTextPositions(FixedTextPosition start, FixedTextPosition end)
+    /// <param name="start">One end of the text, a position of the container.</param>
+    /// <param name="end">The other end of the text.</param>
+    /// <returns>The geometry in the coordinates of the page; empty when the text covers nothing on the page.</returns>
+    private PathGeometry GetTightBoundingGeometry(ITextPointer start, ITextPointer end)
     {
         var geometry = new PathGeometry();
         if (RenderScope is not { } scope)
@@ -107,8 +68,10 @@ internal sealed partial class FixedTextView(FixedTextContainer container, int pa
             return geometry;
         }
 
-        foreach (var highlight in container.GetHighlights(new FixedTextSpan(start, end), page))
+        var highlights = container.GetHighlights(start, end, page);
+        for (var index = 0; index < highlights.Count; index++)
         {
+            var highlight = highlights[index];
             var bounds = highlight.Bounds;
             if (bounds.IsEmpty)
             {
@@ -125,16 +88,6 @@ internal sealed partial class FixedTextView(FixedTextContainer container, int pa
 
         return geometry;
     }
-
-    /// <summary>Gets the rectangle of the caret at a position.</summary>
-    /// <param name="position">The position.</param>
-    /// <returns>The rectangle in the coordinates of the page; empty when the position is not on the page.</returns>
-    internal Rect GetRectangleFromTextPosition(FixedTextPosition position) => Contains(position) ? container.GetCaretRectangle(position) : Rect.Empty;
-
-    /// <summary>Gets the line that a position is on.</summary>
-    /// <param name="position">The position.</param>
-    /// <returns>The range of the line; null when the position is not on the page.</returns>
-    internal FixedTextSpan? GetLineRange(FixedTextPosition position) => Contains(position) ? container.GetLineSpan(position) : null;
 
     /// <summary>Checks whether a point lies on the run of a position.</summary>
     /// <param name="position">The position nearest to the point.</param>

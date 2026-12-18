@@ -97,7 +97,10 @@ public sealed class FixedTextSelectionTests
         await Assert.That(Copy(viewer)).IsEqualTo("A");
     }
 
-    /// <summary>Shift+End extends to the end of the line and Shift+Home back to its start.</summary>
+    /// <summary>
+    /// Shift+End extends to the end of the line and Shift+Home back to its start. As the line range of WPF's fixed text view ends at the last glyph of the line,
+    /// the space that the flow text adds before the next line is not part of the line.
+    /// </summary>
     /// <returns>The assertions.</returns>
     [Test]
     public async Task ShiftEndAndHomeGoToTheEdgesOfTheLine()
@@ -106,7 +109,7 @@ public sealed class FixedTextSelectionTests
         Press(viewer, Key.Right, ModifierKeys.Shift);
 
         Press(viewer, Key.End, ModifierKeys.Shift);
-        await Assert.That(Copy(viewer)).IsEqualTo(FirstLineWithSpace);
+        await Assert.That(Copy(viewer)).IsEqualTo(FirstLineText);
 
         Press(viewer, Key.Home, ModifierKeys.Shift);
         await Assert.That(ApplicationCommands.Copy.CanExecute(null, viewer)).IsFalse();

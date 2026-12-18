@@ -564,8 +564,8 @@ public sealed class FixedTextOmTests
         var start = Prop(container, ContainerInterface, StartProperty)!;
         var inFirst = Invoke(start, PointerInterface, CreatePointerMethod, SymbolsBeforeText + TwoCharacters, LogicalDirection.Forward)!;
         var inSecond = Invoke(start, PointerInterface, CreatePointerMethod, SymbolsBeforeText + FirstLineLength + 1, LogicalDirection.Forward)!;
-        var mapFirst = TextPositionOf(inFirst);
-        var mapSecond = TextPositionOf(inSecond);
+        var mapFirst = TextPositionOf(container, inFirst);
+        var mapSecond = TextPositionOf(container, inSecond);
         var positionType = FrameworkType("FixedTextPosition");
         var secondRun = Activator.CreateInstance(positionType, 0, 1, 1)!;
         var back = Call(container, CreatePointerMethod, secondRun, LogicalDirection.Forward)!;
@@ -745,10 +745,10 @@ public sealed class FixedTextOmTests
     }
 
     /// <summary>Gets the page, run and offset that a position has in the text of a fixed document.</summary>
+    /// <param name="container">The text container.</param>
     /// <param name="pointer">The position.</param>
-    /// <returns>The text position; null when the position is not in text.</returns>
-    private static object? TextPositionOf(object pointer) =>
-        FrameworkType("FixedTextContainer").GetMethod("GetTextPosition", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public)!.Invoke(null, [pointer, LogicalDirection.Forward]);
+    /// <returns>The text position of the character after the position.</returns>
+    private static object? TextPositionOf(object container, object pointer) => Call(container, "GetStartPlace", pointer);
 
     /// <summary>Calls a method of a static position, which is a value type with internal members.</summary>
     /// <param name="target">The static position.</param>
