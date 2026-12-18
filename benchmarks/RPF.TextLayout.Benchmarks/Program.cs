@@ -25,6 +25,12 @@ internal static class Program
             return;
         }
 
+        if (args is ["--flow-edit", { } kind, { } place, var length, var times] && int.TryParse(length, out var blocks) && int.TryParse(times, out var edits))
+        {
+            FlowIncrementalElementsBenchmarks.RepeatEdit(kind, place, blocks, edits, Console.Out);
+            return;
+        }
+
         _ = BenchmarkSwitcher.FromAssembly(typeof(Program).Assembly).Run(args);
     }
 

@@ -13,6 +13,9 @@ internal sealed partial class FlowDocumentPaginator
     /// <summary>Gets the number of editors with a copy of a document that were created on the current thread.</summary>
     internal static long DocumentHostCount => _documentHostCount;
 
+    /// <summary>Gets the function that copies an inline user interface container as a container with a stand-in for its element.</summary>
+    private static Func<InlineUIContainer, InlineUIContainer> InlineStandIn { get; } = CreateInlineStandIn;
+
     /// <summary>Creates a read-only editor with an independent copy of the document, whose user interface elements are replaced by stand-ins that only take their room.</summary>
     /// <param name="document">The document to copy.</param>
     /// <returns>The editor.</returns>
@@ -25,7 +28,7 @@ internal sealed partial class FlowDocumentPaginator
     {
         _documentHostCount++;
         _copiedBlockCount += document.Blocks.Count;
-        var copy = document.Clone();
+        var copy = document.Clone(InlineStandIn);
         CopyInheritedTextOptions(document, copy);
         ReplaceElements(copy.Blocks);
         return copy;
@@ -72,6 +75,12 @@ internal sealed partial class FlowDocumentPaginator
     /// <returns>The document when it sets the option itself or has no owner, otherwise the owner.</returns>
     private static DependencyObject FindTextOptionHolder(FlowDocument document, DependencyProperty property) =>
         !document.HasLocalValue(property) && document.Parent is { } owner ? owner : document;
+
+    /// <summary>Copies an inline user interface container as a container whose element is a stand-in for the element of the container.</summary>
+    /// <param name="container">The container of the document.</param>
+    /// <returns>The container of the copy, without formatting.</returns>
+    private static InlineUIContainer CreateInlineStandIn(InlineUIContainer container) =>
+        container.Child is { } child ? new InlineUIContainer(new FlowMeasureProxy(child)) : new InlineUIContainer();
 
     /// <summary>Replaces the user interface elements of block containers by stand-ins.</summary>
     /// <param name="blocks">The blocks.</param>

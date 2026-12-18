@@ -7,6 +7,12 @@ namespace System.Windows.Documents;
 /// <param name="source">The element whose size the proxy reports.</param>
 internal sealed class FlowMeasureProxy(UIElement source) : FrameworkElement
 {
+    /// <summary>Stores the size that the element was last measured with in a line of text, or null when it was not.</summary>
+    private Size? _lineAvailable;
+
+    /// <summary>Stores the size that the element reported when it was last measured in a line of text.</summary>
+    private Size _lineSize;
+
     /// <summary>Gets the element that the stand-in measures, which a page shows in place of the stand-in.</summary>
     internal UIElement Target => source;
 
@@ -17,6 +23,29 @@ internal sealed class FlowMeasureProxy(UIElement source) : FrameworkElement
     {
         source.Measure(availableSize);
         return source.DesiredSize;
+    }
+
+    /// <summary>Measures the element in a line of text, and keeps the size that it was measured with and the size that it reported, which the line was laid out with.</summary>
+    /// <param name="availableSize">The size that the element is measured with.</param>
+    /// <returns>The size that the element reports.</returns>
+    internal Size MeasureInLine(Size availableSize)
+    {
+        var size = MeasureTarget(availableSize);
+        _lineAvailable = availableSize;
+        _lineSize = size;
+        return size;
+    }
+
+    /// <summary>Checks whether the element still reports the size that a line was laid out with, when it is measured as it was then.</summary>
+    /// <returns>Whether the element reports the same size; false when it was not measured in a line.</returns>
+    internal bool IsMeasuredAsInLine() => _lineAvailable is { } available && MeasureTarget(available) == _lineSize;
+
+    /// <summary>Takes the size that another stand-in for the same element was measured with in a line, when this stand-in takes the place of that one in a layout.</summary>
+    /// <param name="other">The stand-in whose glyph this stand-in takes.</param>
+    internal void TakeLineMeasure(FlowMeasureProxy other)
+    {
+        _lineAvailable = other._lineAvailable;
+        _lineSize = other._lineSize;
     }
 
     /// <inheritdoc/>

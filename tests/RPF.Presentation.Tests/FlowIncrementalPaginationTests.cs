@@ -29,8 +29,8 @@ public sealed class FlowIncrementalPaginationTests
     /// <summary>The index of a paragraph near the end of the long document.</summary>
     private const int NearTheEnd = 27;
 
-    /// <summary>The number of blocks that a paragraph near the end leaves to lay out again: itself and the two after it.</summary>
-    private const int BlocksFromTheEdit = 3;
+    /// <summary>The number of blocks that a paragraph near the end leaves to lay out again: itself, because the two after it are taken over.</summary>
+    private const int BlocksFromTheEdit = 1;
 
     /// <summary>The index of a paragraph in the middle of the long document.</summary>
     private const int Middle = 10;
@@ -74,7 +74,7 @@ public sealed class FlowIncrementalPaginationTests
     [After(Test)]
     public void AfterTest() => TextServices.Measurer = _previousMeasurer;
 
-    /// <summary>An edit near the end lays out only the blocks from the edit, takes the columns before it from the pagination before and yields the pages of a full pagination.</summary>
+    /// <summary>An edit near the end lays out only the edited block, takes the blocks after it and the columns before it, and yields the pages of a full pagination.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task AnEditNearTheEndLaysOutOnlyTheBlocksFromTheEdit()
@@ -201,6 +201,136 @@ public sealed class FlowIncrementalPaginationTests
         }
     }
 
+    /// <summary>An edit in the middle lays out and copies only the edited block: the blocks after it keep their layout at their new place.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task AnEditInTheMiddleLaysOutOnlyTheEditedBlock()
+    {
+        var document = Long();
+        var paginator = Paginate(document, HundredWide, FourLinePage);
+        _ = paginator.PageCount;
+
+        SetText(document, Middle, Replacement);
+        var blocks = FlowInternals.LaidOutBlockCount;
+        var copied = FlowInternals.CopiedBlockCount;
+        _ = paginator.PageCount;
+
+        await Assert.That(FlowInternals.LaidOutBlockCount - blocks).IsEqualTo(1);
+        await Assert.That(FlowInternals.CopiedBlockCount - copied).IsEqualTo(1);
+        await Assert.That(Snapshot(paginator)).IsEqualTo(Snapshot(Fresh(document, HundredWide, FourLinePage)));
+    }
+
+    /// <summary>An edit in the middle that keeps the height of its block takes the blocks after it as they are.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task AnEditThatKeepsTheHeightTakesTheBlocksAfterItAsTheyAre()
+    {
+        var document = Long();
+        var paginator = Paginate(document, HundredWide, FourLinePage);
+        _ = paginator.PageCount;
+
+        SetText(document, Middle, Lines(ParagraphLines, 'y'));
+        var blocks = FlowInternals.LaidOutBlockCount;
+        _ = paginator.PageCount;
+
+        await Assert.That(FlowInternals.LaidOutBlockCount - blocks).IsEqualTo(1);
+        await Assert.That(Snapshot(paginator)).IsEqualTo(Snapshot(Fresh(document, HundredWide, FourLinePage)));
+    }
+
+    /// <summary>A block inserted in the middle is the only block that is laid out and copied.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ABlockInsertedInTheMiddleIsTheOnlyBlockLaidOut()
+    {
+        var document = Long();
+        var paginator = Paginate(document, HundredWide, FourLinePage);
+        _ = paginator.PageCount;
+
+        document.Blocks.InsertBefore(BlockAt(document, Middle), LinesParagraph(ParagraphLines + 1, 'q'));
+        var blocks = FlowInternals.LaidOutBlockCount;
+        var copied = FlowInternals.CopiedBlockCount;
+        _ = paginator.PageCount;
+
+        await Assert.That(FlowInternals.LaidOutBlockCount - blocks).IsEqualTo(1);
+        await Assert.That(FlowInternals.CopiedBlockCount - copied).IsEqualTo(1);
+        await Assert.That(Snapshot(paginator)).IsEqualTo(Snapshot(Fresh(document, HundredWide, FourLinePage)));
+    }
+
+    /// <summary>A block removed from the middle leaves no block to lay out or copy.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ABlockRemovedFromTheMiddleLaysOutNoBlock()
+    {
+        var document = Long();
+        var paginator = Paginate(document, HundredWide, FourLinePage);
+        _ = paginator.PageCount;
+
+        _ = document.Blocks.Remove(BlockAt(document, Middle));
+        var blocks = FlowInternals.LaidOutBlockCount;
+        var copied = FlowInternals.CopiedBlockCount;
+        _ = paginator.PageCount;
+
+        await Assert.That(FlowInternals.LaidOutBlockCount - blocks).IsEqualTo(0);
+        await Assert.That(FlowInternals.CopiedBlockCount - copied).IsEqualTo(0);
+        await Assert.That(Snapshot(paginator)).IsEqualTo(Snapshot(Fresh(document, HundredWide, FourLinePage)));
+    }
+
+    /// <summary>
+    /// After random edits of documents with block containers, inline containers and figures the incremental paginator takes the blocks before and after the edit,
+    /// and yields the pages of a full pagination.
+    /// </summary>
+    /// <param name="seed">The seed of the random numbers.</param>
+    /// <param name="columns">The number of columns of the pages.</param>
+    /// <param name="kinds">The kinds of elements of the document.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(31, 1, FlowElementKinds.None)]
+    [Arguments(32, TwoColumns, FlowElementKinds.None)]
+    [Arguments(33, 1, FlowElementKinds.InlineContainers)]
+    [Arguments(34, TwoColumns, FlowElementKinds.InlineContainers)]
+    [Arguments(35, 1, FlowElementKinds.BlockContainers | FlowElementKinds.InlineContainers)]
+    [Arguments(36, TwoColumns, FlowElementKinds.BlockContainers)]
+    [Arguments(37, 1, FlowElementKinds.Figures)]
+    [Arguments(38, TwoColumns, FlowElementKinds.All)]
+    public async Task RandomEditsTakeTheBlocksAroundTheEditAndYieldTheSamePagesAsAFullPagination(int seed, int columns, FlowElementKinds kinds)
+    {
+        var random = new EditRandom(seed);
+        var wide = columns > 1;
+        var document = kinds == FlowElementKinds.None ? Create(random) : FlowRandomElements.Create(random, kinds, wide);
+        var width = wide ? TwoColumnPageWidth : HundredWide;
+        if (wide)
+        {
+            document.ColumnWidth = ColumnWidth;
+            document.ColumnGap = ColumnGap;
+        }
+
+        var paginator = Paginate(document, width, FourLinePage);
+        await Assert.That(FlowRandomElements.Describe(paginator)).IsEqualTo(FlowRandomElements.Describe(Fresh(document, width, FourLinePage)));
+
+        var reusedEdits = 0;
+        var tailEdits = 0;
+        for (var step = 0; step < Edits; step++)
+        {
+            var kind = kinds == FlowElementKinds.None ? Edit(document, random, StartBlocks + step) : FlowRandomElements.Edit(document, random, StartBlocks + step, kinds, wide);
+            var blocks = FlowInternals.LaidOutBlockCount;
+            _ = paginator.PageCount;
+            var laidOut = FlowInternals.LaidOutBlockCount - blocks;
+            var reused = FlowInternals.GetReusedBlocks(paginator);
+            reusedEdits += reused > 0 ? 1 : 0;
+            tailEdits += laidOut < document.Blocks.Count - reused ? 1 : 0;
+
+            await Assert.That(FlowRandomElements.Describe(paginator)).IsEqualTo(FlowRandomElements.Describe(Fresh(document, width, FourLinePage))).Because($"seed {seed}, step {step}, edit {kind}");
+        }
+
+        await Assert.That(reusedEdits).IsGreaterThan(0);
+
+        // A document with figures takes the blocks after the edit in its first pass only; the passes with the places of the figures lay them out again.
+        if ((kinds & FlowElementKinds.Figures) == 0)
+        {
+            await Assert.That(tailEdits).IsGreaterThan(0);
+        }
+    }
+
     /// <summary>After many random edits the incremental paginator yields the pages that a full pagination of the edited document yields.</summary>
     /// <param name="seed">The seed of the random numbers.</param>
     /// <param name="columns">The number of columns of the pages.</param>
@@ -216,6 +346,8 @@ public sealed class FlowIncrementalPaginationTests
     [Arguments(8, TwoColumns)]
     [Arguments(9, TwoColumns)]
     [Arguments(10, TwoColumns)]
+    [Arguments(106, TwoColumns)]
+    [Arguments(116, TwoColumns)]
     public async Task RandomEditsYieldTheSamePagesAsAFullPagination(int seed, int columns)
     {
         var random = new EditRandom(seed);

@@ -1099,6 +1099,9 @@ public partial class RichTextBox
         /// <summary>Gets the number of symbols of the snapshot that the layout was made for.</summary>
         internal int SymbolCount { get; init; }
 
+        /// <summary>Gets the indices of the glyphs of inline user interface containers whose element is a stand-in, in order, or null when the layout has none.</summary>
+        internal List<int>? StandIns { get; init; }
+
         /// <summary>Gets the height of the document including its last margin, or zero to use the end of the text.</summary>
         internal double ContentHeight { get; init; }
 

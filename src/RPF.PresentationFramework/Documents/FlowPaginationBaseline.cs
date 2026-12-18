@@ -10,14 +10,14 @@ namespace System.Windows.Documents;
 /// <param name="Host">The editor that laid out the copy of the document, which holds the layout with the state before each top level block.</param>
 /// <param name="Trace">What the planner needs to continue from the columns.</param>
 /// <param name="BlockUnitStarts">The index of the first unit of each top level block, followed by the number of units.</param>
-/// <param name="Hints">The cuts of floaters that the layout was made with, or null when no floater is cut; a later layout starts with them.</param>
-internal sealed record FlowPaginationBaseline(RichTextBox Host, FlowPaginationPlanner.Trace Trace, int[] BlockUnitStarts, FlowFigureHints? Hints = null)
+/// <param name="FirstCuts">The cuts of floaters that the plan of the first pass made, which a later plan adds for the columns it takes over, or null when floaters were cut as one box.</param>
+internal sealed record FlowPaginationBaseline(RichTextBox Host, FlowPaginationPlanner.Trace Trace, int[] BlockUnitStarts, List<FlowFloaterBreak>? FirstCuts = null)
 {
     /// <summary>Gets the page that the layout and the plan were made for, without hints.</summary>
     internal FlowPageContext Page { get; init; }
 
     /// <summary>
-    /// Gets the layouts of every pass of a document whose figures moved, in the order of the passes, or null when the layout of the host is the only one. The first pass
+    /// Gets the layouts of every pass of a document whose figures moved or whose floaters were cut, in the order of the passes, or null when the layout of the host is the only one. The first pass
     /// started without hints, and <see cref="Trace"/> and <see cref="BlockUnitStarts"/> are those of it. A later pagination of the document continues its pass from the layout
     /// of the pass with the same number.
     /// </summary>

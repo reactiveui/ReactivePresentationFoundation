@@ -50,6 +50,8 @@ public partial class RichTextBox
                 return false;
             }
 
+            TakeStandIns(earlier, state.GlyphCount);
+
             RestoreState(checkpoints, blocks);
             return true;
         }
@@ -72,6 +74,7 @@ public partial class RichTextBox
             }
 
             _glyphs.AddRange(CollectionsMarshal.AsSpan(earlier.Glyphs)[..state.GlyphCount]);
+            TakeStandIns(earlier, state.GlyphCount);
             _chunks.AddRange(CollectionsMarshal.AsSpan(earlier.Chunks)[..state.ChunkCount]);
             for (var index = 0; index < blocks; index++)
             {
@@ -187,6 +190,11 @@ public partial class RichTextBox
                 if (!pairs.TryGetValue(glyph.Element, out var element) || element is not TextElement mapped)
                 {
                     return false;
+                }
+
+                if (glyph.Element is InlineUIContainer { Child: FlowMeasureProxy before } && mapped is InlineUIContainer { Child: FlowMeasureProxy after })
+                {
+                    after.TakeLineMeasure(before);
                 }
 
                 _glyphs.Add(glyph with { Element = mapped });

@@ -148,25 +148,19 @@ public sealed class FlowSharedLayoutTests
         await Assert.That(TextLengthOf(secondHost.Document)).IsEqualTo(TextLengthOf(document));
     }
 
-    /// <summary>A document with a user interface element inside its text keeps one editor for each column, because the element can sit in one editor only.</summary>
+    /// <summary>An element inside the text has a stand-in within the copy that is laid out and the column that shows it takes the element, so the columns share the layout too.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task EmbeddedElementsKeepTheEditorOfEachColumn()
+    public async Task InlineElementsShareTheLayoutToo()
     {
         var document = LongDocument();
         ParagraphAt(document, 0).Inlines.Add(new InlineUIContainer(new Border { Width = ElementSize, Height = ElementSize }));
         var paginator = Paginate(document, HundredWide, FourLinePage);
         var before = FlowInternals.LayoutBuildCount;
 
-        var columns = 0;
-        var count = paginator.PageCount;
-        for (var number = 0; number < count; number++)
-        {
-            using var page = paginator.GetPage(number);
-            columns += ColumnsOf(page).Count;
-        }
+        BuildAll(paginator, paginator.PageCount);
 
-        await Assert.That(FlowInternals.LayoutBuildCount - before).IsGreaterThanOrEqualTo(1 + columns);
+        await Assert.That(FlowInternals.LayoutBuildCount - before).IsEqualTo(1);
     }
 
     /// <summary>A block that holds a user interface element is a stand-in on the pages, so it does not need an editor of its own either.</summary>

@@ -333,6 +333,21 @@ public partial class DependencyObject : DispatcherObject
         return ProjectDeferredLocalValue(property, raw);
     }
 
+    /// <summary>Gets the local assignments without capturing them, when each one is read as it is stored, as <see cref="GetLocalValueEnumerator"/> reads it.</summary>
+    /// <param name="values">
+    /// Receives the stored local assignments, or null when none were made; an entry that holds <see cref="DependencyProperty.UnsetValue"/> is not a local value.
+    /// The caller must not change them.
+    /// </param>
+    /// <param name="excluded">A property whose local value the caller reads on its own and ignores in the stored assignments, or null.</param>
+    /// <returns>Whether the stored assignments are the local values of the other properties; false when current values, expressions or a sealed state project them.</returns>
+    internal bool TryGetStoredLocalValues(out Dictionary<DependencyProperty, object?>? values, DependencyProperty? excluded)
+    {
+        VerifyAccess();
+        ValidateLocalValueRead(null);
+        values = _localValues;
+        return !IsSealed && (values is not CurrentValueStorage current || !HasCurrentValueModifiers(current, excluded)) && CaptureProjectedLocalExpressions() is not { Count: > 0 };
+    }
+
     /// <summary>Validates a local-value read without resolving a value.</summary>
     /// <param name="property">The requested property, or null for an enumeration snapshot.</param>
     internal virtual void ValidateLocalValueRead(DependencyProperty? property)

@@ -22,7 +22,7 @@ public partial class RichTextBox
         foreach (var glyph in layout.Glyphs)
         {
             AddToLine(lines, glyph);
-            embedded |= glyph.Element is InlineUIContainer { Child: not null };
+            embedded |= glyph.Element is InlineUIContainer { Child: not null and not FlowMeasureProxy };
         }
 
         var units = new List<FlowPaginationUnit>();

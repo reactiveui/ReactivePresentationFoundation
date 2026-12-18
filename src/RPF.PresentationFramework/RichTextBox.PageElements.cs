@@ -64,6 +64,19 @@ public partial class RichTextBox
             }
         }
 
+        // The elements in the text take the place of the glyphs of their stand-ins, in the line that holds them.
+        if (layout.StandIns is { } standIns)
+        {
+            for (var index = 0; index < standIns.Count; index++)
+            {
+                var glyph = layout.Glyphs[standIns[index]];
+                if (glyph.Element is InlineUIContainer { Child: FlowMeasureProxy { Target: { } target } } && ShowsLine(glyph.Y, glyph.Height))
+                {
+                    result.Add(new(target, new(glyph.X, glyph.Y, target.DesiredSize.Width, target.DesiredSize.Height)));
+                }
+            }
+        }
+
         return result;
     }
 

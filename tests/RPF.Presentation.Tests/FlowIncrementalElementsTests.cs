@@ -30,6 +30,9 @@ public sealed class FlowIncrementalElementsTests
     /// <summary>The number of blocks that a paragraph near the end leaves to lay out again: itself and the two after it.</summary>
     private const int BlocksFromTheEdit = 3;
 
+    /// <summary>The number of blocks that an edit near the end lays out when the blocks after it are taken over: the edited block.</summary>
+    private const int EditedBlock = 1;
+
     /// <summary>The number of blocks that a layout always lays out again when nothing changed: the last block.</summary>
     private const int LastBlock = 1;
 
@@ -95,8 +98,7 @@ public sealed class FlowIncrementalElementsTests
 
     /// <summary>
     /// After random edits the incremental paginator yields the pages of a full pagination for documents with figures, block containers and inline containers.
-    /// Seeds 7 and 9 are left out: after an edit they reach floaters that the pagination before cut, which the new pagination starts from,
-    /// and then they differ from a full pagination, as plain documents do (docs/flow-document-layout.md).
+    /// Seeds 7 and 9 reach floaters that the pagination before cut; they differed from a full pagination when a pagination started from those cuts.
     /// </summary>
     /// <param name="seed">The seed of the random numbers.</param>
     /// <param name="columns">The number of columns of the pages.</param>
@@ -110,14 +112,16 @@ public sealed class FlowIncrementalElementsTests
     [Arguments(4, TwoColumns, FlowElementKinds.Figures, true)]
     [Arguments(5, TwoColumns, FlowElementKinds.Figures, true)]
     [Arguments(6, TwoColumns, FlowElementKinds.Figures, true)]
+    [Arguments(7, 1, FlowElementKinds.BlockContainers, true)]
     [Arguments(8, 1, FlowElementKinds.BlockContainers, true)]
+    [Arguments(9, TwoColumns, FlowElementKinds.BlockContainers, true)]
     [Arguments(10, TwoColumns, FlowElementKinds.BlockContainers, true)]
-    [Arguments(11, 1, FlowElementKinds.InlineContainers, false)]
-    [Arguments(12, TwoColumns, FlowElementKinds.InlineContainers, false)]
+    [Arguments(11, 1, FlowElementKinds.InlineContainers, true)]
+    [Arguments(12, TwoColumns, FlowElementKinds.InlineContainers, true)]
     [Arguments(13, 1, FlowElementKinds.Figures | FlowElementKinds.BlockContainers, true)]
     [Arguments(14, TwoColumns, FlowElementKinds.Figures | FlowElementKinds.BlockContainers, true)]
-    [Arguments(15, 1, FlowElementKinds.All, false)]
-    [Arguments(16, TwoColumns, FlowElementKinds.All, false)]
+    [Arguments(15, 1, FlowElementKinds.All, true)]
+    [Arguments(16, TwoColumns, FlowElementKinds.All, true)]
     public async Task RandomEditsWithElementsYieldTheSamePagesAsAFullPagination(int seed, int columns, FlowElementKinds kinds, bool expectReuse)
     {
         var random = new EditRandom(seed);
@@ -152,7 +156,7 @@ public sealed class FlowIncrementalElementsTests
         }
     }
 
-    /// <summary>A document with a figure that stays at its anchor line continues from the first changed block with one layout of the blocks from it.</summary>
+    /// <summary>A document with a figure that stays at its anchor line continues from the first changed block, lays out the edited block and takes the blocks after it.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task AnEditAfterAFigureLaysOutOnlyTheBlocksFromTheEdit()
@@ -168,7 +172,7 @@ public sealed class FlowIncrementalElementsTests
         var laidOut = FlowInternals.LaidOutBlockCount - before;
 
         await Assert.That(FlowInternals.GetReusedBlocks(paginator)).IsEqualTo(NearTheEnd + 1);
-        await Assert.That(laidOut).IsEqualTo(BlocksFromTheEdit);
+        await Assert.That(laidOut).IsEqualTo(EditedBlock);
         await Assert.That(FlowRandomElements.Describe(paginator)).IsEqualTo(FlowRandomElements.Describe(Fresh(document, HundredWide, FourLinePage)));
     }
 
@@ -213,7 +217,7 @@ public sealed class FlowIncrementalElementsTests
         var laidOut = FlowInternals.LaidOutBlockCount - before;
 
         await Assert.That(FlowInternals.GetReusedBlocks(paginator)).IsEqualTo(NearTheEnd + 1);
-        await Assert.That(laidOut).IsEqualTo(BlocksFromTheEdit);
+        await Assert.That(laidOut).IsEqualTo(EditedBlock);
         await Assert.That(FlowRandomElements.Describe(paginator)).IsEqualTo(FlowRandomElements.Describe(Fresh(document, HundredWide, FourLinePage)));
     }
 

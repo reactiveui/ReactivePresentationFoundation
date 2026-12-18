@@ -45,6 +45,9 @@ public class Span : Inline
     public InlineCollection Inlines => (_inlines ??= new(this)).CreateView(this);
 #nullable restore annotations
 
+    /// <summary>Gets the child inlines without a view of their own.</summary>
+    internal InlineCollection InlineItems => _inlines ??= new(this);
+
     /// <summary>Gets the logical child elements.</summary>
     internal override IEnumerable<TextElement> Children => _inlines ??= new(this);
 

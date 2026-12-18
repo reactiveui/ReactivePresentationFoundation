@@ -63,9 +63,6 @@ internal sealed class FlowPaginationRun
     /// <summary>Stores whether the document did not change since the pagination of the baseline, and only the pages are another size.</summary>
     private readonly bool _unchanged;
 
-    /// <summary>Stores whether the baseline was made for the page of this run, apart from its hints.</summary>
-    private readonly bool _sameGeometry;
-
     /// <summary>Stores whether the plan of the baseline cuts columns of the height that this run cuts.</summary>
     private readonly bool _sharesPlan;
 
@@ -117,11 +114,14 @@ internal sealed class FlowPaginationRun
     /// <summary>Stores the number of top level blocks at the start of the kept copy that stayed as they are.</summary>
     private int _keptBlocks = -1;
 
+    /// <summary>Stores the number of top level blocks at the end of the kept copy that stayed as they are.</summary>
+    private int _keptTail;
+
     /// <summary>Stores the layouts that the passes of this run kept, in the order of the passes.</summary>
     private List<RichTextBox.KeptLayout?>? _keptLayouts;
 
-    /// <summary>Stores whether the first pass started without hints.</summary>
-    private bool _startedWithoutHints;
+    /// <summary>Stores the cuts of floaters that the plan of the first pass made, which a later pagination adds for the columns that it takes from this one.</summary>
+    private List<FlowFloaterBreak>? _firstCuts;
 
     /// <summary>Stores what a later pagination needs to continue from the plan of the first pass, once that pass planned.</summary>
     private FlowPaginationPlanner.Trace? _firstTrace;
@@ -163,14 +163,9 @@ internal sealed class FlowPaginationRun
         _unchanged = unchanged;
         if (baseline is not null)
         {
-            var page = baseline.Page;
-            _sameGeometry = page == (GetPageContext() with { Hints = null });
-            _sharesPlan = _sameGeometry || (baseline.Hints is null && BitConverter.DoubleToInt64Bits(page.ContentHeight) == BitConverter.DoubleToInt64Bits(ContentHeight));
+            // Every pagination starts without hints, as a full pagination does, so the plan of the first pass cuts the same columns when they are as high.
+            _sharesPlan = BitConverter.DoubleToInt64Bits(baseline.Page.ContentHeight) == BitConverter.DoubleToInt64Bits(ContentHeight);
         }
-
-        // Another page gives the floaters other cuts, so a layout for it starts as a full pagination does.
-        Hints = _sameGeometry ? baseline?.Hints : null;
-        _startedWithoutHints = Hints is null;
     }
 
     /// <summary>Gets the revision of the document that the run paginates.</summary>
@@ -217,23 +212,6 @@ internal sealed class FlowPaginationRun
 
     /// <summary>Gets what a later pagination of this document can continue from, or null when the document cannot be continued from: it holds figures or embedded user interface elements.</summary>
     internal FlowPaginationBaseline? Result { get; private set; }
-
-    /// <summary>Checks whether a document holds a user interface element inside its text.</summary>
-    /// <param name="document">The document.</param>
-    /// <returns>Whether an inline container holds an element.</returns>
-    internal static bool HasEmbeddedElements(FlowDocument document)
-    {
-        var segments = document.GetSegments();
-        for (var index = 0; index < segments.Count; index++)
-        {
-            if (segments[index].Element is InlineUIContainer { Child: not null })
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
 
     /// <summary>Checks whether a document holds a floater or figure.</summary>
     /// <param name="document">The document.</param>
@@ -292,15 +270,15 @@ internal sealed class FlowPaginationRun
     /// <param name="cuts">Receives the cuts, or is null when floaters are cut as one box.</param>
     private static void KeepEarlierCuts(FlowPaginationBaseline earlier, List<FlowSlab> slabs, int reused, List<FlowFloaterBreak>? cuts)
     {
-        if (cuts is null || earlier.Hints is not { } hints)
+        if (cuts is null || earlier.FirstCuts is not { } earlierCuts)
         {
             return;
         }
 
         var top = reused < slabs.Count ? slabs[reused].Top : double.PositiveInfinity;
-        for (var index = 0; index < hints.BreakCount; index++)
+        for (var index = 0; index < earlierCuts.Count; index++)
         {
-            var cut = hints.GetBreak(index);
+            var cut = earlierCuts[index];
             if (cut.At <= top + CutTolerance)
             {
                 cuts.Add(cut);
@@ -347,7 +325,7 @@ internal sealed class FlowPaginationRun
     /// <summary>Checks whether the layout of the baseline is the layout of the document at the width of the columns now, so that only the plan has to be made again.</summary>
     /// <returns>Whether the document did not change, the columns are as wide as they were, nothing is anchored whose place the page decides, and the editor still holds its layout.</returns>
     private bool CanReplan() =>
-        _unchanged && _baseline is { Passes: null, Hints: null } baseline
+        _unchanged && _baseline is { Passes: null } baseline
         && BitConverter.DoubleToInt64Bits(baseline.Page.ColumnWidth) == BitConverter.DoubleToInt64Bits(Columns.ColumnWidth)
         && !HasAnchoredBlocks(_document) && baseline.Host.IsKeptLayoutCurrent(Columns.ColumnWidth) && baseline.Host.AreKeptElementsCurrent();
 
@@ -419,18 +397,19 @@ internal sealed class FlowPaginationRun
         return true;
     }
 
-    /// <summary>Brings the copy of the document that the editor of the baseline holds up to date, when the baseline is the layout of one pass and the editor can keep its copy.</summary>
+    /// <summary>Brings the copy of the document that the editor of the baseline holds up to date, when the editor of the baseline laid out every pass and can keep its copy.</summary>
     /// <returns>Whether the editor of the baseline is the editor of the run now, with a copy of the document as it is.</returns>
     private bool TryKeepCopy()
     {
-        if (_beforeKeptChange is null || _keptHost is not null || _passIndex != 0 || _baseline is not { Passes: null } baseline || baseline.Host.Document is not { } copy)
+        if (_beforeKeptChange is null || _keptHost is not null || _passIndex != 0 || _baseline is not { } baseline || baseline.Host.Document is not { } copy)
         {
             return false;
         }
 
         // The layout that the editor holds is of the copy as it is now, so it is taken before the copy changes.
-        var earlier = baseline.Host.GetKeptLayout();
-        if (earlier is null || !FlowDocumentPaginator.TryUpdateCopy(_document, copy, BeforeKeptChange, out var sameBlocks))
+        // A pagination with figures continues every pass from the layout of the same pass, which are all layouts of the kept copy.
+        var earlier = baseline.Passes is { Count: > 0 } passes ? passes[0] : baseline.Host.GetKeptLayout();
+        if (earlier is null || !FlowDocumentPaginator.TryUpdateCopy(_document, copy, BeforeKeptChange, out var sameBlocks, out var tailBlocks))
         {
             return false;
         }
@@ -439,6 +418,7 @@ internal sealed class FlowPaginationRun
         _keptHost = _host;
         _keptEarlier = earlier;
         _keptBlocks = sameBlocks;
+        _keptTail = tailBlocks;
         return true;
     }
 
@@ -476,7 +456,12 @@ internal sealed class FlowPaginationRun
         }
         else
         {
-            _layout = _host.BeginIncrementalLayoutFrom(Columns.ColumnWidth, GetEarlierLayout(), IsKeptLayout() ? _keptBlocks : -1);
+            _layout = IsKeptLayout()
+                ? _host.BeginIncrementalLayoutFrom(Columns.ColumnWidth, GetEarlierLayout(), _keptBlocks, _passIndex == 0 ? _keptTail : 0)
+                : _host.BeginIncrementalLayoutFrom(Columns.ColumnWidth, GetEarlierLayout());
+
+            // The layout moves the blocks at the end of the kept layout into itself, so a later layout must not take them again.
+            _keptTail = 0;
             _reusedBlocks = _passIndex == 0 ? _layout.ReusedBlocks : Math.Min(_reusedBlocks, _layout.ReusedBlocks);
         }
 
@@ -511,6 +496,7 @@ internal sealed class FlowPaginationRun
         if (_passIndex == 0)
         {
             _firstTrace = trace;
+            _firstCuts = _cuts;
         }
 
         _phase = PhaseHints;
@@ -553,15 +539,15 @@ internal sealed class FlowPaginationRun
     /// <returns>The phase.</returns>
     private int GetRestartPhase() => _host is null ? PhaseCopy : PhaseBeginLayout;
 
-    /// <summary>Checks whether the layout that starts is the first one of the editor whose copy was kept, which continues from the layout that the editor held before its copy changed.</summary>
+    /// <summary>Checks whether the layout that starts is one of the editor whose copy was kept, which continues from the layout of the same pass before the copy changed.</summary>
     /// <returns>Whether the editor is the one of the baseline.</returns>
-    private bool IsKeptLayout() => _keptHost is not null && ReferenceEquals(_host, _keptHost) && _passIndex == 0 && _restartBlock < 0;
+    private bool IsKeptLayout() => _keptHost is not null && ReferenceEquals(_host, _keptHost) && _restartBlock < 0;
 
     /// <summary>Gets the layout of the baseline that the layout of the current pass continues from.</summary>
     /// <returns>The kept layout of the pass with the same number, or of the editor when one pass laid the document out; null when there is none.</returns>
     private RichTextBox.KeptLayout? GetEarlierLayout()
     {
-        if (IsKeptLayout())
+        if (IsKeptLayout() && _passIndex == 0)
         {
             return _keptEarlier;
         }
@@ -581,7 +567,7 @@ internal sealed class FlowPaginationRun
 
     /// <summary>Gets what a later pagination of the document can continue from.</summary>
     /// <param name="model">The laid out document of the last pass.</param>
-    /// <returns>The baseline, or null when the document cannot be continued from: it holds embedded user interface elements, or figures whose passes were not all kept.</returns>
+    /// <returns>The baseline, or null when the document cannot be continued from: it holds embedded user interface elements, or a pass kept no layout.</returns>
     private FlowPaginationBaseline? CreateResult(FlowPaginationModel model)
     {
         if (_embedded || model.BlockUnitStarts is not { } starts)
@@ -590,28 +576,28 @@ internal sealed class FlowPaginationRun
         }
 
         var page = GetPageContext() with { Hints = null };
-        if (model.Figures.Count > 0)
+        if (_passIndex > 0)
         {
-            return CreateFigureResult(in page);
+            return CreatePassResult(in page);
         }
 
         // An editor that holds no layout, because the document changed while the layout was built, cannot be continued from.
-        return (Hints is null || Hints.IsFloaterOnly) && _host!.GetKeptLayout() is not null ? new(_host, _trace!, starts, Hints) { Page = page } : null;
+        return _host!.GetKeptLayout() is not null ? new(_host, _trace!, starts, _firstCuts) { Page = page } : null;
     }
 
-    /// <summary>Gets what a later pagination of a document with figures can continue from.</summary>
+    /// <summary>Gets what a later pagination of a document that was laid out more than once, for figures or for the cuts of floaters, can continue from.</summary>
     /// <param name="page">The page of the passes.</param>
-    /// <returns>The baseline, or null when the first pass did not start without hints or a pass kept no layout.</returns>
-    private FlowPaginationBaseline? CreateFigureResult(in FlowPageContext page)
+    /// <returns>The baseline, or null when a pass kept no layout.</returns>
+    private FlowPaginationBaseline? CreatePassResult(in FlowPageContext page)
     {
         // Every pass lays the document out with other hints, so a later pagination continues each pass from the layout of the same pass. The plan that it
         // continues from is the one of the first pass, which started without hints just as the first pass of a later pagination does.
-        if (!_startedWithoutHints || _firstTrace is not { } trace || _firstStarts is not { } firstStarts || _keptLayouts is not { } kept)
+        if (_firstTrace is not { } trace || _firstStarts is not { } firstStarts || _keptLayouts is not { } kept)
         {
             return null;
         }
 
-        return kept.Count == _passIndex + 1 && !kept.Contains(null) ? new(_host!, trace, firstStarts) { Page = page, Passes = kept } : null;
+        return kept.Count == _passIndex + 1 && !kept.Contains(null) ? new(_host!, trace, firstStarts, _firstCuts) { Page = page, Passes = kept } : null;
     }
 
     /// <summary>Describes the finished layout to the planner and measures the embedded user interface elements of the document.</summary>
@@ -623,7 +609,7 @@ internal sealed class FlowPaginationRun
         var width = Columns.ColumnWidth;
         var model = host.BuildPaginationModel(width);
         var measuredHeight = 0.0;
-        embedded = model.HasEmbeddedElements || HasEmbeddedElements(_document);
+        embedded = model.HasEmbeddedElements;
         if (embedded)
         {
             host.Measure(new(width, double.PositiveInfinity));
@@ -664,7 +650,7 @@ internal sealed class FlowPaginationRun
     {
         earlier = _baseline;
         sharedUnits = 0;
-        if (earlier is null || !SharesPlanWith(earlier) || model.Figures.Count > 0 || model.BlockUnitStarts is not { } starts)
+        if (earlier is null || !SharesPlan() || model.Figures.Count > 0 || model.BlockUnitStarts is not { } starts)
         {
             return false;
         }
@@ -679,9 +665,8 @@ internal sealed class FlowPaginationRun
     }
 
     /// <summary>Checks whether the units of the first pass can be those of the baseline.</summary>
-    /// <param name="earlier">The baseline.</param>
-    /// <returns>Whether the run laid out blocks of the baseline with the hints of the baseline.</returns>
-    private bool SharesPlanWith(FlowPaginationBaseline earlier) => _sharesPlan && ReferenceEquals(Hints, earlier.Hints) && _reusedBlocks > 0 && _passIndex == 0;
+    /// <returns>Whether the first pass, which like the first pass of the baseline has no hints, took blocks of the baseline for columns of the same height.</returns>
+    private bool SharesPlan() => _sharesPlan && Hints is null && _reusedBlocks > 0 && _passIndex == 0;
 
     /// <summary>Starts another layout when the figures want other places or the floaters other cuts than the layout gave them.</summary>
     /// <param name="model">The laid out document.</param>
@@ -690,12 +675,6 @@ internal sealed class FlowPaginationRun
     /// <returns>Whether the layout is laid out again; false when the layout stays.</returns>
     private bool RepeatForHints(FlowPaginationModel model, List<FlowSlab> slabs, List<FlowFloaterBreak>? cuts)
     {
-        if (_passIndex == 0 && !_startedWithoutHints && model.Figures.Count > 0)
-        {
-            RestartWithoutHints();
-            return true;
-        }
-
         var placesFigures = _figurePass < MaxFigurePasses && model.Figures.Count > 0;
         var cutsFloaters = HasCuts(cuts);
         if (!placesFigures && !cutsFloaters)
@@ -785,31 +764,19 @@ internal sealed class FlowPaginationRun
         _floaterPass++;
         _passIndex++;
         _earlierHints = Hints;
-        _baseline = null;
         ReusedBands = 0;
         Hints = target;
-        _restartBlock = restart;
+
+        // The pass with the same number of the baseline was laid out with the hints that a full pagination has in this pass, and it can be taken up to the
+        // first block that changed, which lies after the first floater with other cuts when the edit is after it.
+        _restartBlock = HasEarlierPass() && restart < _reusedBlocks ? -1 : restart;
         _phase = GetRestartPhase();
         return true;
     }
 
-    /// <summary>Starts the first layout again without the cuts of floaters that the baseline left: a pagination that found figures starts as a full pagination does, with no hints.</summary>
-    private void RestartWithoutHints()
-    {
-        if (!SharesLayout)
-        {
-            _host = null;
-        }
-
-        _startedWithoutHints = true;
-        Hints = null;
-        _keptLayouts = null;
-        _earlierHints = null;
-        _reusedBlocks = 0;
-        ReusedBands = 0;
-        _restartBlock = -1;
-        _phase = GetRestartPhase();
-    }
+    /// <summary>Checks whether the baseline kept a layout of the pass that starts.</summary>
+    /// <returns>Whether the baseline kept the layouts of its passes and one with the number of the pass.</returns>
+    private bool HasEarlierPass() => _baseline?.Passes is { } passes && _passIndex < passes.Count && passes[_passIndex] is not null;
 
     /// <summary>Checks whether the current hints hold no more places than the hints of the layout before it.</summary>
     /// <returns>Whether the current hints are the simpler ones.</returns>

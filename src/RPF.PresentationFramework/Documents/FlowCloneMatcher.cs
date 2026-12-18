@@ -66,8 +66,8 @@ internal static class FlowCloneMatcher
         pairs?[older] = newer;
         return (older, newer) switch
         {
-            (Paragraph first, Paragraph second) => MatchInlines(first.Inlines, second.Inlines, pairs),
-            (Section first, Section second) => MatchBlocks(first.Blocks, second.Blocks, pairs),
+            (Paragraph first, Paragraph second) => MatchInlines(first.InlineItems, second.InlineItems, pairs),
+            (Section first, Section second) => MatchBlocks(first.BlockItems, second.BlockItems, pairs),
             (List first, List second) => MatchListItems(first.ListItems, second.ListItems, pairs),
             (Table first, Table second) => MatchTable(first, second, pairs),
             (BlockUIContainer first, BlockUIContainer second) => MatchContainer(first, second, pairs),
@@ -143,8 +143,9 @@ internal static class FlowCloneMatcher
         {
             (Run first, Run second) => !IsSplit(first) && !IsSplit(second) && string.Equals(first.Text, second.Text, StringComparison.Ordinal),
             (LineBreak, LineBreak) => true,
-            (Span first, Span second) => MatchInlines(first.Inlines, second.Inlines, pairs),
+            (Span first, Span second) => MatchInlines(first.InlineItems, second.InlineItems, pairs),
             (AnchoredBlock first, AnchoredBlock second) => MatchBlocks(first.Blocks, second.Blocks, pairs),
+            (InlineUIContainer first, InlineUIContainer second) => MatchChild(first.Child, second.Child, pairs),
             _ => false,
         };
     }
@@ -287,19 +288,26 @@ internal static class FlowCloneMatcher
     /// <param name="newer">The container of the newer copy.</param>
     /// <param name="pairs">Receives the pair of stand-ins.</param>
     /// <returns>Whether the containers are the same.</returns>
-    private static bool MatchContainer(BlockUIContainer older, BlockUIContainer newer, Dictionary<DependencyObject, DependencyObject>? pairs)
+    private static bool MatchContainer(BlockUIContainer older, BlockUIContainer newer, Dictionary<DependencyObject, DependencyObject>? pairs) => MatchChild(older.Child, newer.Child, pairs);
+
+    /// <summary>Compares the elements of two user interface containers: the same when both hold none, or both stand for the same element.</summary>
+    /// <param name="older">The element of the container of the older copy.</param>
+    /// <param name="newer">The element of the container of the newer copy.</param>
+    /// <param name="pairs">Receives the pair of stand-ins.</param>
+    /// <returns>Whether the elements are the same.</returns>
+    private static bool MatchChild(UIElement? older, UIElement? newer, Dictionary<DependencyObject, DependencyObject>? pairs)
     {
-        if (older.Child is null || newer.Child is null)
+        if (older is null || newer is null)
         {
-            return older.Child is null && newer.Child is null;
+            return older is null && newer is null;
         }
 
-        if (!ReferenceEquals(older.Child is FlowMeasureProxy standIn ? standIn.Target : older.Child, newer.Child is FlowMeasureProxy other ? other.Target : newer.Child))
+        if (!ReferenceEquals(older is FlowMeasureProxy standIn ? standIn.Target : older, newer is FlowMeasureProxy other ? other.Target : newer))
         {
             return false;
         }
 
-        if (older.Child is FlowMeasureProxy first && newer.Child is FlowMeasureProxy second)
+        if (older is FlowMeasureProxy first && newer is FlowMeasureProxy second)
         {
             pairs?[first] = second;
         }
@@ -361,9 +369,15 @@ internal static class FlowCloneMatcher
     /// <summary>Compares the local property values of two elements.</summary>
     /// <param name="older">The first element.</param>
     /// <param name="newer">The second element.</param>
-    /// <returns>Whether both set the same properties to values that are the same.</returns>
+    /// <returns>Whether both set the same properties to values that are the same; the text of runs, which a physical edit projects, is compared by the caller.</returns>
     private static bool HaveSameLocalValues(DependencyObject older, DependencyObject newer)
     {
+        var excluded = older is Run ? Run.TextProperty : null;
+        if (older.TryGetStoredLocalValues(out var stored, excluded) && newer.TryGetStoredLocalValues(out var storedNewer, excluded))
+        {
+            return HaveSameStoredValues(stored, storedNewer, excluded);
+        }
+
         var first = older.GetLocalValueEnumerator();
         var second = newer.GetLocalValueEnumerator();
         if (first.Count != second.Count)
@@ -381,6 +395,65 @@ internal static class FlowCloneMatcher
         }
 
         return true;
+    }
+
+    /// <summary>Compares the stored local assignments of two elements, which are their local values.</summary>
+    /// <param name="older">The assignments of the first element, or null when it has none.</param>
+    /// <param name="newer">The assignments of the second element, or null when it has none.</param>
+    /// <param name="excluded">A property that is not compared, or null.</param>
+    /// <returns>Whether both set the same other properties to values that are the same.</returns>
+    private static bool HaveSameStoredValues(Dictionary<DependencyProperty, object?>? older, Dictionary<DependencyProperty, object?>? newer, DependencyProperty? excluded)
+    {
+        var counted = 0;
+        if (older is not null)
+        {
+            foreach (var pair in older)
+            {
+                if (ReferenceEquals(pair.Value, DependencyProperty.UnsetValue) || ReferenceEquals(pair.Key, excluded))
+                {
+                    continue;
+                }
+
+                counted++;
+                if (!HasStoredValue(newer, pair.Key, pair.Value))
+                {
+                    return false;
+                }
+            }
+        }
+
+        return counted == CountStoredValues(newer, excluded);
+    }
+
+    /// <summary>Checks whether stored local assignments set a property to a value that is the same as another one.</summary>
+    /// <param name="values">The assignments, or null when there are none.</param>
+    /// <param name="property">The property.</param>
+    /// <param name="value">The other value.</param>
+    /// <returns>Whether the property is set to a value that is the same.</returns>
+    private static bool HasStoredValue(Dictionary<DependencyProperty, object?>? values, DependencyProperty property, object? value) =>
+        values is not null && values.TryGetValue(property, out var stored) && !ReferenceEquals(stored, DependencyProperty.UnsetValue) && AreValuesEqual(value, stored);
+
+    /// <summary>Counts the stored local assignments that are local values.</summary>
+    /// <param name="values">The assignments, or null when there are none.</param>
+    /// <param name="excluded">A property that is not counted, or null.</param>
+    /// <returns>The number of assignments of other properties that do not hold <see cref="DependencyProperty.UnsetValue"/>.</returns>
+    private static int CountStoredValues(Dictionary<DependencyProperty, object?>? values, DependencyProperty? excluded)
+    {
+        var count = 0;
+        if (values is null)
+        {
+            return count;
+        }
+
+        foreach (var pair in values)
+        {
+            if (!ReferenceEquals(pair.Value, DependencyProperty.UnsetValue) && !ReferenceEquals(pair.Key, excluded))
+            {
+                count++;
+            }
+        }
+
+        return count;
     }
 
     /// <summary>Finds the local value of a property in a set of local values.</summary>

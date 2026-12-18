@@ -141,31 +141,10 @@ public partial class RichTextBox
         /// <returns>Whether blocks remain to be laid out.</returns>
         internal bool LayoutBlocksUntil(long deadline)
         {
-            var blocks = _document.Blocks;
-            var limit = _windowEnd >= 0 ? _windowEnd : blocks.Count;
+            var limit = _windowEnd >= 0 ? _windowEnd : _document.Blocks.Count;
             while (!_cancelled)
             {
-                if (_frames.Count == 0)
-                {
-                    FoldExtent();
-                    if (_nextBlock >= limit)
-                    {
-                        break;
-                    }
-
-                    CaptureCheckpoint();
-                    var block = blocks[_nextBlock];
-                    _nextBlock++;
-                    _laidOutBlockCount++;
-                    _blockOpen = true;
-                    StartTopLevelBlock(block);
-                    if (_frames.Count == 0 && Stopwatch.GetTimestamp() >= deadline)
-                    {
-                        break;
-                    }
-                }
-
-                if (RunFrames(0, deadline, ref _blockBottom, ref _blockPending))
+                if ((_frames.Count == 0 && StartNextBlock(limit, deadline)) || RunFrames(0, deadline, ref _blockBottom, ref _blockPending))
                 {
                     break;
                 }
@@ -183,6 +162,7 @@ public partial class RichTextBox
                 return null;
             }
 
+            ScanStandIns();
             FoldExtent();
             var extent = Math.Max(_extentBase, _extentWidth);
             var y = Math.Max(_blockBottom, _anchoredBottom);
@@ -195,6 +175,7 @@ public partial class RichTextBox
                 ContentHeight = Math.Max(y, _end.Y + _endHeight),
                 IsOwned = !_continued && _windowEnd < 0,
                 SymbolCount = _symbols.SymbolCount,
+                StandIns = _standIns,
             };
         }
 
@@ -252,6 +233,27 @@ public partial class RichTextBox
             _previousBlockExtent = _extentWidth;
             _extentBase = Math.Max(_extentBase, _extentWidth);
             _extentWidth = 0;
+        }
+
+        /// <summary>Starts the layout of the next top level block, or takes the remaining blocks over from an earlier layout.</summary>
+        /// <param name="limit">The index of the block at which the layout stops.</param>
+        /// <param name="deadline">The timestamp after which no further block is started.</param>
+        /// <returns>Whether the layout stops: no block is left before the limit, or the block was laid out and the time is up.</returns>
+        private bool StartNextBlock(int limit, long deadline)
+        {
+            FoldExtent();
+            if (_nextBlock >= limit || TryTakeTail())
+            {
+                return true;
+            }
+
+            CaptureCheckpoint();
+            var block = _document.Blocks[_nextBlock];
+            _nextBlock++;
+            _laidOutBlockCount++;
+            _blockOpen = true;
+            StartTopLevelBlock(block);
+            return _frames.Count == 0 && Stopwatch.GetTimestamp() >= deadline;
         }
 
         /// <summary>Takes the margin that waits for the next block, except at the top of the document, where the space is suppressed (fSuppressTopSpace).</summary>

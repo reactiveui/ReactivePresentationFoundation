@@ -46,6 +46,9 @@ public class Section : Block
     public BlockCollection Blocks => (_blocks ??= new(this)).CreateView(this);
     #nullable restore annotations
 
+    /// <summary>Gets the grouped blocks without a view of their own.</summary>
+    internal BlockCollection BlockItems => _blocks ??= new(this);
+
     /// <summary>Gets the logical child elements.</summary>
     internal override IEnumerable<TextElement> Children => _blocks ??= new(this);
 

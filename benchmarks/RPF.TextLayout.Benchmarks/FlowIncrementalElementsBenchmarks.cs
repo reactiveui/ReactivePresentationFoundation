@@ -11,7 +11,7 @@ using BenchmarkDotNet.Attributes;
 
 namespace RPF.TextLayout.Benchmarks;
 
-/// <summary>Measures the pagination after an edit, after a new page height and the building of the pages, for documents with figures and block containers.</summary>
+/// <summary>Measures the pagination after an edit or a new page height, and the building of the pages, for documents with figures, block or inline containers and cut floaters.</summary>
 public class FlowIncrementalElementsBenchmarks
 {
     /// <summary>The number of characters of a paragraph.</summary>
@@ -35,6 +35,9 @@ public class FlowIncrementalElementsBenchmarks
     /// <summary>The number of leading characters that an edit replaces.</summary>
     private const int EditedPrefixLength = 10;
 
+    /// <summary>The number of edits after which the number in the prefix of an edit starts again, so that the prefix keeps its length.</summary>
+    private const int EditNumbers = 10_000;
+
     /// <summary>The divisor that gives the tenth of the document at its end.</summary>
     private const int Tenths = 10;
 
@@ -56,6 +59,18 @@ public class FlowIncrementalElementsBenchmarks
     /// <summary>The height of the element of a block container.</summary>
     private const double ElementHeight = 40;
 
+    /// <summary>The width of the element of an inline container.</summary>
+    private const double InlineElementWidth = 30;
+
+    /// <summary>The height of the element of an inline container.</summary>
+    private const double InlineElementHeight = 14;
+
+    /// <summary>The width of a floater.</summary>
+    private const double FloaterWidth = 200;
+
+    /// <summary>The number of characters of the text of a floater, which makes it taller than a page so that it is cut.</summary>
+    private const int FloaterLength = 4000;
+
     /// <summary>The height that the page alternates to.</summary>
     private const double OtherPageHeight = 900;
 
@@ -64,6 +79,9 @@ public class FlowIncrementalElementsBenchmarks
 
     /// <summary>The run in the middle that the edit changes.</summary>
     private Run _edited = new();
+
+    /// <summary>The run near the start that the early edit changes.</summary>
+    private Run _early = new();
 
     /// <summary>The run near the end that the late edit changes.</summary>
     private Run _late = new();
@@ -88,6 +106,12 @@ public class FlowIncrementalElementsBenchmarks
 
         /// <summary>Block containers that hold elements.</summary>
         BlockContainers,
+
+        /// <summary>Inline containers that hold elements in the text of paragraphs.</summary>
+        InlineContainers,
+
+        /// <summary>Floaters that are taller than a page, so that the pagination cuts them.</summary>
+        CutFloaters,
     }
 
     /// <summary>Gets or sets the number of paragraphs of the document.</summary>
@@ -95,7 +119,7 @@ public class FlowIncrementalElementsBenchmarks
     public int Paragraphs { get; set; }
 
     /// <summary>Gets or sets what the document holds besides paragraphs.</summary>
-    [Params(ElementKind.Plain, ElementKind.StaticFigures, ElementKind.MovingFigures, ElementKind.BlockContainers)]
+    [Params(ElementKind.Plain, ElementKind.StaticFigures, ElementKind.MovingFigures, ElementKind.BlockContainers, ElementKind.InlineContainers, ElementKind.CutFloaters)]
     public ElementKind Kind { get; set; }
 
     /// <summary>Creates the document and installs the measurement service.</summary>
@@ -129,6 +153,11 @@ public class FlowIncrementalElementsBenchmarks
                 _edited = run;
             }
 
+            if (index == Paragraphs / Tenths)
+            {
+                _early = run;
+            }
+
             if (index == Paragraphs - (Paragraphs / Tenths))
             {
                 _late = run;
@@ -140,13 +169,23 @@ public class FlowIncrementalElementsBenchmarks
         _paginator.ComputePageCount();
     }
 
+    /// <summary>Changes a paragraph at one tenth of the document and paginates again.</summary>
+    /// <returns>The number of pages.</returns>
+    [Benchmark]
+    public int EditNearTheStartAndPaginate()
+    {
+        _edits++;
+        _early.Text = Prefix(_edits) + _early.Text[EditedPrefixLength..];
+        return _paginator.PageCount;
+    }
+
     /// <summary>Changes one paragraph in the middle and paginates again.</summary>
     /// <returns>The number of pages.</returns>
     [Benchmark]
     public int EditAndPaginate()
     {
         _edits++;
-        _edited.Text = string.Create(CultureInfo.InvariantCulture, $"Changed {_edits} ") + _edited.Text[EditedPrefixLength..];
+        _edited.Text = Prefix(_edits) + _edited.Text[EditedPrefixLength..];
         return _paginator.PageCount;
     }
 
@@ -156,7 +195,7 @@ public class FlowIncrementalElementsBenchmarks
     public int EditNearTheEndAndPaginate()
     {
         _edits++;
-        _late.Text = string.Create(CultureInfo.InvariantCulture, $"Changed {_edits} ") + _late.Text[EditedPrefixLength..];
+        _late.Text = Prefix(_edits) + _late.Text[EditedPrefixLength..];
         return _paginator.PageCount;
     }
 
@@ -184,6 +223,35 @@ public class FlowIncrementalElementsBenchmarks
         return count;
     }
 
+    /// <summary>Runs one of the edits of the benchmark many times outside BenchmarkDotNet, so that an EventPipe trace of the process holds the edits and little else.</summary>
+    /// <param name="kind">The name of the kind of document.</param>
+    /// <param name="place">Where the edit is: start, middle or end.</param>
+    /// <param name="paragraphs">The number of paragraphs of the document.</param>
+    /// <param name="edits">The number of edits.</param>
+    /// <param name="output">Receives the number of pages after the last edit.</param>
+    internal static void RepeatEdit(string kind, string place, int paragraphs, int edits, TextWriter output)
+    {
+        var benchmark = new FlowIncrementalElementsBenchmarks { Paragraphs = paragraphs, Kind = Enum.Parse<ElementKind>(kind) };
+        benchmark.Setup();
+        var pages = 0;
+        for (var edit = 0; edit < edits; edit++)
+        {
+            pages = place switch
+            {
+                "start" => benchmark.EditNearTheStartAndPaginate(),
+                "middle" => benchmark.EditAndPaginate(),
+                _ => benchmark.EditNearTheEndAndPaginate(),
+            };
+        }
+
+        output.WriteLine(pages.ToString(CultureInfo.InvariantCulture));
+    }
+
+    /// <summary>Creates the text that an edit puts in front of a paragraph instead of its first characters; it has their number, so the paragraph keeps its length.</summary>
+    /// <param name="edit">The number of the edit.</param>
+    /// <returns>The text of <see cref="EditedPrefixLength"/> characters.</returns>
+    private static string Prefix(int edit) => string.Create(CultureInfo.InvariantCulture, $"Edit {edit % EditNumbers:D4} ");
+
     /// <summary>Gives a figure its width and a text.</summary>
     /// <param name="figure">The figure.</param>
     /// <returns>The same figure, ready to be anchored.</returns>
@@ -192,6 +260,20 @@ public class FlowIncrementalElementsBenchmarks
         figure.Width = new(FigureWidth);
         figure.Blocks.Add(new Paragraph(new Run("figure")));
         return figure;
+    }
+
+    /// <summary>Creates a text of the filler words.</summary>
+    /// <param name="length">The number of characters of the text.</param>
+    /// <returns>The text.</returns>
+    private static string CreateText(int length)
+    {
+        var text = new StringBuilder(length + Filler.Length);
+        while (text.Length < length)
+        {
+            _ = text.Append(Filler);
+        }
+
+        return text.ToString(0, length);
     }
 
     /// <summary>Puts an element of the kind in a paragraph, or before it as a block.</summary>
@@ -212,6 +294,16 @@ public class FlowIncrementalElementsBenchmarks
         else if (Kind == ElementKind.BlockContainers)
         {
             document.Blocks.Add(new BlockUIContainer(new Border { Width = ElementWidth, Height = ElementHeight }));
+        }
+        else if (Kind == ElementKind.InlineContainers)
+        {
+            paragraph.Inlines.InsertBefore(paragraph.Inlines.FirstInline, new InlineUIContainer(new Border { Width = InlineElementWidth, Height = InlineElementHeight }));
+        }
+        else if (Kind == ElementKind.CutFloaters)
+        {
+            var floater = new Floater { Width = FloaterWidth };
+            floater.Blocks.Add(new Paragraph(new Run(CreateText(FloaterLength))));
+            paragraph.Inlines.InsertBefore(paragraph.Inlines.FirstInline, floater);
         }
     }
 

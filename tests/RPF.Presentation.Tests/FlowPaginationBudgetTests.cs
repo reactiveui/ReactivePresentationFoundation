@@ -101,7 +101,7 @@ public sealed class FlowPaginationBudgetTests
         await Assert.That(changes.Count).IsGreaterThan(0);
     }
 
-    /// <summary>Each unit of the work of a repagination is a slice of its own when slices last no time: the dispatcher runs other work between the units.</summary>
+    /// <summary>Each unit of the work of a repagination that lays out every block is a slice of its own when slices last no time: the dispatcher runs other work between the units.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task EveryUnitOfARepaginationIsASliceOfItsOwn()
@@ -120,7 +120,12 @@ public sealed class FlowPaginationBudgetTests
             }
         }
 
-        SetText(document, 0, Lines(ParagraphLines, 'x'));
+        // Every block changes, so no block is taken over and every block is laid out again.
+        for (var index = 0; index < Paragraphs; index++)
+        {
+            SetText(document, index, Lines(ParagraphLines, 'x'));
+        }
+
         _ = Dispatcher.CurrentDispatcher.BeginInvoke(Beat, DispatcherPriority.Background);
         Dispatcher.PushFrame(frame);
 
@@ -169,7 +174,9 @@ public sealed class FlowPaginationBudgetTests
         await Assert.That(FlowInternals.DocumentHostCount).IsEqualTo(hosts);
 
         Dispatcher.PushFrame(frame);
-        var runs = (FlowInternals.CopiedBlockCount - copied) / (Paragraphs - Middle);
+
+        // A run copies the edited block once.
+        var runs = FlowInternals.CopiedBlockCount - copied;
 
         var expected = Synchronous(Middle, Lines(ParagraphLines, 'y'));
         await Assert.That(runs).IsEqualTo(1);

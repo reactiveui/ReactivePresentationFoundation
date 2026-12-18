@@ -74,6 +74,12 @@ public partial class RichTextBox
                 return options.Measure(text, options.ScriptFontSize(text, element.FontSize, face), face);
             }
 
+            // The stand-in of a copy that is laid out again measures its element again, which its own measurement would not.
+            if (child is Documents.FlowMeasureProxy standIn)
+            {
+                return standIn.MeasureInLine(new(width, double.PositiveInfinity));
+            }
+
             child.Measure(new(width, double.PositiveInfinity));
             return child.DesiredSize;
         }

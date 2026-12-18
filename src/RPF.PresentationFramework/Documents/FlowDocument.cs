@@ -166,10 +166,11 @@ public partial class FlowDocument : TextElement
         return previous is { IsParagraphBreak: true } && segments.Count > 1 ? segments[^PreviousSegmentOffset] : previous;
     }
 
-    /// <summary>Copies a top level block of a document that holds no inline user interface container, as <see cref="Clone"/> copies it.</summary>
+    /// <summary>Copies a top level block of a document, with what a function makes of each inline user interface container in it.</summary>
     /// <param name="block">The block.</param>
+    /// <param name="cloneEmbedded">Makes the copy of an inline user interface container.</param>
     /// <returns>The copy, which no document holds.</returns>
-    internal static Block CloneTopLevelBlock(Block block) => CloneBlock(block);
+    internal static Block CloneTopLevelBlock(Block block, Func<InlineUIContainer, InlineUIContainer> cloneEmbedded) => CloneBlock(block, cloneEmbedded);
 
     /// <summary>Provides CloneInline.</summary>
     /// <param name = "inline">The inline value.</param>
@@ -500,6 +501,21 @@ public partial class FlowDocument : TextElement
         foreach (var block in Blocks)
         {
             clone.Blocks.Add(CloneBlock(block, container => CaptureEmbeddedInline(container, clone)));
+        }
+
+        return clone;
+    }
+
+    /// <summary>Copies the document, with what a function makes of each inline user interface container in it.</summary>
+    /// <param name="cloneEmbedded">Makes the copy of an inline user interface container.</param>
+    /// <returns>The copy.</returns>
+    internal FlowDocument Clone(Func<InlineUIContainer, InlineUIContainer> cloneEmbedded)
+    {
+        _cloneCount++;
+        var clone = CreateShell();
+        foreach (var block in Blocks)
+        {
+            clone.Blocks.Add(CloneBlock(block, cloneEmbedded));
         }
 
         return clone;

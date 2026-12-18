@@ -333,18 +333,25 @@ public partial class TextElementCollection<TextElementType> : IList<TextElementT
     /// <summary>Replaces the elements from an index to the end with other elements as one change, which resolves the positions and publishes the change once.</summary>
     /// <param name="index">The index of the first element that is replaced.</param>
     /// <param name="items">The elements that follow the first ones, which no tree holds yet.</param>
-    internal void ReplaceFrom(int index, List<TextElementType> items)
+    internal void ReplaceFrom(int index, List<TextElementType> items) => ReplaceRange(index, Count - index, items);
+
+    /// <summary>Replaces a run of elements with other elements as one change, which resolves the positions and publishes the change once.</summary>
+    /// <param name="index">The index of the first element that is replaced.</param>
+    /// <param name="count">The number of elements that are replaced.</param>
+    /// <param name="items">The elements that take their place, which no tree holds yet.</param>
+    internal void ReplaceRange(int index, int count, List<TextElementType> items)
     {
         _owner.VerifyAccess();
         (_owner as FrameworkContentElement)?.CompleteInitialization();
         ArgumentOutOfRangeException.ThrowIfNegative(index);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(index, Count);
+        ArgumentOutOfRangeException.ThrowIfNegative(count);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(index, Count - count);
         for (var position = 0; position < items.Count; position++)
         {
             Validate(items[position]);
         }
 
-        var removed = new TextElementType[Count - index];
+        var removed = new TextElementType[count];
         for (var position = 0; position < removed.Length; position++)
         {
             removed[position] = this[index + position];
@@ -366,7 +373,7 @@ public partial class TextElementCollection<TextElementType> : IList<TextElementT
             var insertions = new (DependencyObject? OldParent, DependencyObject? Parent, ulong Version)[items.Count];
             for (var position = 0; position < items.Count; position++)
             {
-                Items.Add(items[position]);
+                Items.Insert(index + position, items[position]);
                 insertions[position] = items[position].SetContainerParentWithoutNotification(_owner);
             }
 

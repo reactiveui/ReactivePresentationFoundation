@@ -112,6 +112,23 @@ public partial class DependencyObject
         return false;
     }
 
+    /// <summary>Finds a current value that changes how any stored local assignment is read, as <see cref="ProjectCurrentLocalValue"/> reads it.</summary>
+    /// <param name="storage">The promoted local storage.</param>
+    /// <param name="excluded">A property whose modifier is ignored, or null.</param>
+    /// <returns>Whether any other property has an active current value modifier other than an accepted coerced value without a base of its own.</returns>
+    private bool HasCurrentValueModifiers(CurrentValueStorage storage, DependencyProperty? excluded)
+    {
+        foreach (var property in storage.CurrentValues.Keys)
+        {
+            if (!ReferenceEquals(property, excluded) && ReadCurrentValueModifier(property) is { } modifier && modifier.Coerced is not { BaseReference: null })
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>Snapshots raw identities and current-only keys before invoking any live provider.</summary>
     /// <param name="storage">The original local and modifier storage.</param>
     /// <returns>The independent public enumeration.</returns>
