@@ -65,6 +65,8 @@ internal sealed partial class WaylandNativeWindowBackend : INativeWindowBackend,
             timeoutMilliseconds = Earliest(timeoutMilliseconds, window.CursorAnimationTimeout);
         }
 
+        timeoutMilliseconds = Earliest(timeoutMilliseconds, _ibus?.TimeUntilRelease() ?? -1);
+
         var client = Client();
         client.Connection.WaitForWork(timeoutMilliseconds);
         if (_windows.Count == 0)
@@ -76,6 +78,9 @@ internal sealed partial class WaylandNativeWindowBackend : INativeWindowBackend,
     /// <inheritdoc />
     public void Dispose()
     {
+        DetachInputMethod();
+        _ibus?.Dispose();
+        _ibus = null;
         DisposeGpuFrames();
         foreach (var window in _windows.Values)
         {
@@ -154,6 +159,7 @@ internal sealed partial class WaylandNativeWindowBackend : INativeWindowBackend,
         }
 
         window.Update();
+        ReleaseInputMethodKeys();
         state = new()
         {
             Width = (uint)window.PixelWidth,
@@ -190,6 +196,7 @@ internal sealed partial class WaylandNativeWindowBackend : INativeWindowBackend,
             return InvalidHandle;
         }
 
+        _ibus?.Forget(window.SurfaceId);
         try
         {
             if (_gpuFrames.Remove(handle, out var frames))

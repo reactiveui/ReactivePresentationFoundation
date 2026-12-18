@@ -13,6 +13,7 @@
     <ProjectReference Include="../RPF.Linux.DBus/RPF.Linux.DBus.csproj" />
     <PackageReference Include="Tmds.DBus.Protocol" />
     <InternalsVisibleTo Include="RPF.Platform.Linux.Tests" />
+    <InternalsVisibleTo Include="RPF.IBus.Benchmarks" Condition="'$(RPFIBusBenchmark)' == 'true'" />
     <Using Include="RPF.Platform" />
     <Using Include="RPF.Wayland" />
     <Using Include="RPF.Platform.Input" />

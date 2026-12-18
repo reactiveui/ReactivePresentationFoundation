@@ -99,6 +99,9 @@ internal sealed partial class WaylandClient : IDisposable
     /// <summary>The surface holding keyboard focus.</summary>
     private uint _keyboardSurface;
 
+    /// <summary>The XKB modifier mask that the compositor reported last: the depressed, latched and locked modifiers.</summary>
+    private uint _modifierMask;
+
     /// <summary>Initializes a new instance of the <see cref="WaylandClient"/> class over a connection.</summary>
     /// <param name="connection">The connected compositor.</param>
     internal WaylandClient(WaylandConnection connection)
@@ -172,6 +175,12 @@ internal sealed partial class WaylandClient : IDisposable
     /// <summary>Gets the held modifier flags in the host packet encoding: alt 1, control 2, shift 4, super 8.</summary>
     internal uint Modifiers { get; private set; }
 
+    /// <summary>Gets or sets the filter that sees key events before the focused window, or null to send them to the window directly.</summary>
+    internal IWaylandKeyFilter? KeyFilter { get; set; }
+
+    /// <summary>Gets the surface that has keyboard focus, or zero.</summary>
+    internal uint KeyboardSurface => _keyboardSurface;
+
     /// <inheritdoc />
     public void Dispose()
     {
@@ -183,6 +192,20 @@ internal sealed partial class WaylandClient : IDisposable
     /// <summary>Connects using the process environment.</summary>
     /// <returns>The client.</returns>
     internal static WaylandClient Connect() => new(WaylandConnection.Connect());
+
+    /// <summary>Gives a window a key event that a <see cref="KeyFilter"/> took and did not consume.</summary>
+    /// <param name="window">The window.</param>
+    /// <param name="key">The key event.</param>
+    internal static void Deliver(WaylandWindow window, in WaylandKeyEvent key)
+    {
+        ArgumentNullException.ThrowIfNull(window);
+        window.OnKey(key.EvdevCode, key.Pressed, key.Modifiers, key.Scalar, key.DeadAccent);
+    }
+
+    /// <summary>Finds the window of a surface.</summary>
+    /// <param name="surfaceId">The surface id.</param>
+    /// <returns>The window, or null when no window owns the surface.</returns>
+    internal WaylandWindow? FindWindow(uint surfaceId) => _windows.GetValueOrDefault(surfaceId);
 
     /// <summary>Registers a window so input for its surface reaches it.</summary>
     /// <param name="surfaceId">The window's surface id.</param>
@@ -539,11 +562,11 @@ internal sealed partial class WaylandClient : IDisposable
     /// <param name="keyboard">The keyboard.</param>
     private void ConnectKeyboard(WlKeyboard keyboard)
     {
-        keyboard.Entered = surface => _keyboardSurface = surface;
+        keyboard.Entered = OnKeyboardEntered;
         keyboard.Left = OnKeyboardLeft;
         keyboard.KeyChanged = OnKey;
         keyboard.KeymapReceived = (descriptor, size) => _ = _xkb.TryLoad(descriptor, size);
-        keyboard.ModifiersChanged = _xkb.UpdateMask;
+        keyboard.ModifiersChanged = OnModifiersChanged;
         keyboard.RepeatInfoChanged = (rate, delay) =>
         {
             RepeatRate = rate;
@@ -593,10 +616,12 @@ internal sealed partial class WaylandClient : IDisposable
             return;
         }
 
+        KeyFilter?.OnKeyboardFocus(NoSurface);
         KeyboardWindow()?.OnKeyboardLeft();
         _keyboardSurface = NoSurface;
         _heldModifierKeys.Clear();
         Modifiers = 0;
+        _modifierMask = 0;
         _xkb.UpdateMask(0, 0, 0, 0);
     }
 
@@ -611,7 +636,38 @@ internal sealed partial class WaylandClient : IDisposable
             Modifiers = HeldModifierFlags();
         }
 
-        KeyboardWindow()?.OnKey(evdevCode, pressed, Modifiers, pressed ? _xkb.Utf32(evdevCode) : 0, pressed ? _xkb.DeadAccent(evdevCode) : '\0');
+        if (KeyboardWindow() is not { } window)
+        {
+            return;
+        }
+
+        var scalar = pressed ? _xkb.Utf32(evdevCode) : 0;
+        var accent = pressed ? _xkb.DeadAccent(evdevCode) : '\0';
+        if (KeyFilter is { } filter && filter.TryFilter(window, new(evdevCode, pressed, Modifiers, scalar, accent, _xkb.KeySym(evdevCode), _modifierMask)))
+        {
+            return;
+        }
+
+        window.OnKey(evdevCode, pressed, Modifiers, scalar, accent);
+    }
+
+    /// <summary>Records the surface that got keyboard focus.</summary>
+    /// <param name="surface">The surface id.</param>
+    private void OnKeyboardEntered(uint surface)
+    {
+        _keyboardSurface = surface;
+        KeyFilter?.OnKeyboardFocus(surface);
+    }
+
+    /// <summary>Applies the modifier and layout state of the compositor.</summary>
+    /// <param name="depressed">The depressed modifier mask.</param>
+    /// <param name="latched">The latched modifier mask.</param>
+    /// <param name="locked">The locked modifier mask.</param>
+    /// <param name="group">The locked layout group.</param>
+    private void OnModifiersChanged(uint depressed, uint latched, uint locked, uint group)
+    {
+        _modifierMask = depressed | latched | locked;
+        _xkb.UpdateMask(depressed, latched, locked, group);
     }
 
     /// <summary>Combines the flags of every held modifier key.</summary>

@@ -48,6 +48,21 @@ internal sealed unsafe class XkbKeyboard : IDisposable
         _context = null;
     }
 
+    /// <summary>Gets the Unicode scalar of a keysym, for a key that did not come from the keyboard of the seat.</summary>
+    /// <param name="keysym">The keysym.</param>
+    /// <returns>The scalar, or zero when the keysym has no text or libxkbcommon is not present.</returns>
+    internal static uint KeySymText(uint keysym)
+    {
+        try
+        {
+            return UnsafeNativeMethods.KeysymToUtf32(keysym);
+        }
+        catch (Exception error) when (error is DllNotFoundException or EntryPointNotFoundException)
+        {
+            return 0;
+        }
+    }
+
     /// <summary>Loads the keymap the compositor sent; the descriptor stays open for the caller to close.</summary>
     /// <param name="descriptor">The keymap file descriptor.</param>
     /// <param name="size">The keymap size in bytes, including its terminating NUL.</param>
@@ -91,6 +106,11 @@ internal sealed unsafe class XkbKeyboard : IDisposable
     internal uint Utf32(uint evdevCode) => _state is null
         ? 0
         : UnsafeNativeMethods.StateKeyGetUtf32(_state, evdevCode + EvdevOffset);
+
+    /// <summary>Gets the keysym a key produces in the current modifier and layout state.</summary>
+    /// <param name="evdevCode">The Linux key code.</param>
+    /// <returns>The keysym, or zero when no keymap is loaded or the key has none.</returns>
+    internal uint KeySym(uint evdevCode) => _state is null ? 0 : UnsafeNativeMethods.StateKeyGetOneSym(_state, evdevCode + EvdevOffset);
 
     /// <summary>Gets the spacing accent of a dead key in the current modifier state.</summary>
     /// <param name="evdevCode">The Linux key code.</param>

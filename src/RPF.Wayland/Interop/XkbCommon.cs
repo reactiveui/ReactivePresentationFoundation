@@ -96,4 +96,11 @@ internal static unsafe partial class UnsafeNativeMethods
     [LibraryImport("libxkbcommon.so.0", EntryPoint = "xkb_state_key_get_one_sym")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
     internal static partial uint StateKeyGetOneSym(XkbHandle state, uint key);
+
+    /// <summary>Gets the Unicode scalar of a keysym.</summary>
+    /// <param name="keysym">The keysym.</param>
+    /// <returns>The scalar, or zero when the keysym has no text.</returns>
+    [LibraryImport("libxkbcommon.so.0", EntryPoint = "xkb_keysym_to_utf32")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    internal static partial uint KeysymToUtf32(uint keysym);
 }

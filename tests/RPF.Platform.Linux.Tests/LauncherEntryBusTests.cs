@@ -35,6 +35,12 @@ public sealed class LauncherEntryBusTests
     /// <summary>The number of items in the menu of the checks: two headings and separators among them.</summary>
     private const int EntryCount = 5;
 
+    /// <summary>The title of the first jump task.</summary>
+    private const string FirstTitle = "First";
+
+    /// <summary>The number of jump tasks that the menu events run.</summary>
+    private const int ActivatedCount = 2;
+
     /// <summary>How long a check waits for the bus.</summary>
     private static readonly TimeSpan Deadline = TimeSpan.FromSeconds(15);
 
@@ -115,7 +121,7 @@ public sealed class LauncherEntryBusTests
             },
             DockService);
         List<string> ran = [];
-        JumpTask first = new() { Title = "First" };
+        JumpTask first = new() { Title = FirstTitle };
         JumpTask second = new() { Title = "Second" };
         var model = DbusMenuModel.FromCategories(1, [("Projects", [first]), (null, [second, new JumpTask()])], item => ran.Add(((JumpTask)item).Title));
         publisher.SetMenu(model);
@@ -151,13 +157,13 @@ public sealed class LauncherEntryBusTests
         await Assert.That(layout.RootId).IsEqualTo(0);
         await Assert.That(layout.ChildCount).IsEqualTo(EntryCount);
         await Assert.That(model.Entries.Count).IsEqualTo(EntryCount);
-        await Assert.That(label).IsEqualTo("First");
+        await Assert.That(label).IsEqualTo(FirstTitle);
         await Assert.That(eventRejected).IsTrue();
         await Assert.That(groupRejected).IsTrue();
         await Assert.That(unknown.Length).IsEqualTo(0);
-        await Assert.That(ran.Count).IsEqualTo(2);
+        await Assert.That(ran.Count).IsEqualTo(ActivatedCount);
         await Assert.That(ran[0]).IsEqualTo("Second");
-        await Assert.That(ran[1]).IsEqualTo("First");
+        await Assert.That(ran[1]).IsEqualTo(FirstTitle);
     }
 
     /// <summary>Calls <c>GetLayout</c> of the menu of the application on the private bus.</summary>

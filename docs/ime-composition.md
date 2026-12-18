@@ -86,6 +86,40 @@ has the Windows input method APIs.
   response.
 - `WaylandNativeWindowBackend` implements `INativeTextInputBackend`; cursor rectangles are divided by the surface scale.
 
+### Stage 4b, IBus (Linux)
+
+- `IBusTextInput` in `src/RPF.Platform.Linux/IBus` is an IBus client over D-Bus (`RPF.Linux.DBus`, Tmds.DBus.Protocol). It finds the
+  bus from `IBUS_ADDRESS` or from the address file `$XDG_CONFIG_HOME/ibus/bus/<machine-id>-<host>-<display>` (`IBusAddress`, which
+  follows `ibus_get_socket_path`), creates one input context (`CreateInputContext`) for the process with the capabilities preedit text,
+  focus and surrounding text, and moves its focus (`FocusIn`/`FocusOut`) to the surface whose control takes composition.
+- IBus parses match rules itself and rejects the unquoted values that Tmds.DBus writes (`MatchRuleInvalid`), so the client registers its signal
+  handlers without a rule and adds the quoted rules for its input context and for `GlobalEngineChanged` with `AddMatch` itself.
+- `WaylandNativeWindowBackend` uses it when `RPF_IM_MODULE` is `ibus`, when `GTK_IM_MODULE` is `ibus`, or when the compositor has no
+  `zwp_text_input_manager_v3`; `RPF_IM_MODULE=wayland` keeps the compositor input method (`LinuxInputMethodChoice`). The client starts on
+  the first text input request and connects in the background; until it is connected, and when no daemon answers, keys go to the window
+  as before.
+- `WaylandClient.KeyFilter` (an `IWaylandKeyFilter`) receives every key with its keysym, evdev code and modifier mask before the window. A
+  key of the surface that has the input context is sent with `ProcessKeyEvent` and held in `IBusEventQueue`; a key that the engine does
+  not use reaches the window in its original order with the notifications, a key that it uses is dropped (as GTK does), and a key with no
+  answer after 3 seconds reaches the window. The simple engine of IBus uses the presses of a compose sequence and not their releases, so
+  the releases reach the window. The engine handles keys in order and sends the signals of a key before its answer, so a
+  notification that arrives while keys wait goes after the oldest waiting key and before the keys typed later. `ForwardKeyEvent` reaches the
+  window as a key. The answers and signals are decoded on the receive loop of the D-Bus connection; the window thread is woken and takes
+  them in its next pass, and nothing waiting for the client start resumes on that loop.
+- `UpdatePreeditText`, `ShowPreeditText`, `HidePreeditText`, `CommitText` and `DeleteSurroundingText` become the `Preedit`, `Commit` and
+  `Delete` notifications of `NativeTextInputEvent`, so `ImeCompositionRouter` raises the same WPF composition events as on Windows and
+  Wayland. The IBus attributes give the clause styles (`IBusText`): a background or foreground colour marks the target clause, an error
+  underline an input error and any other underline the text being input. Positions in Unicode scalars are converted to UTF-16.
+- The cursor rectangle (`SetCursorLocationRelative` and `SetCursorLocation`), the surrounding text with cursor and anchor
+  (`SetSurroundingText`) and the purpose and hints (`ContentType`, with the GTK values) are sent for the focused surface. A password
+  purpose disables the input method for the control.
+- The open state is the global engine of the daemon (`GlobalEngine`, `GlobalEngineChanged`): an engine whose name does not start with
+  `xkb:` is open. It is reported as a `ModeChanged` notification with only the open status. IBus has no conversion or sentence mode of
+  its own; engines publish them as properties, which a client gets only with the property capability that takes them away from the IBus
+  panel, so they are not read back.
+- XIM is not written: RPF has no X11 window backend, and XIM needs an X11 connection and window to exchange client messages. The IBus
+  client does not depend on the display server.
+
 ### Dead keys and Alt-numpad
 
 - `TextCompositionManager` follows WPF for the characters that a host reports (`RPF.Presentation.TextInputReports.ProcessText`, an RPF
@@ -192,13 +226,17 @@ has the Windows input method APIs.
 
 ## What does not work
 
-- The Windows TSF text store is off by default (IMM32 is the default), no X11 (XIM/IBus) backend. The Windows and macOS backends compile and their decoding is unit tested on
-  Linux, but they were never run against a real input method. See below.
+- The Windows TSF text store is off by default (IMM32 is the default), and there is no XIM client. The Windows and macOS backends compile and their
+  decoding is unit tested on Linux, but they were never run against a real input method. See below.
+- The IBus client was run against an in-process fake daemon and against a real `ibus-daemon` 1.5.29 with the `xkb:us::eng` engine (compose
+  sequences), not with a converting engine such as Anthy or libpinyin, and not inside a real Wayland session. A key held during an IBus
+  composition does not repeat, keys that wait for an answer when the focus moves are dropped, and keys redirected to a hosted child window
+  are not sent to IBus.
 - `RichTextBox` does not edit formatting for a composition: the composition text takes the formatting that typed text would get.
 - `zwp_text_input_v3` has no clause styles, so on Wayland the whole preedit text is drawn as "being input" (dotted).
 - The TSF colours and the dash and squiggle line styles of a clause, speech and handwriting are not implemented; reconversion through TSF has no
   keyboard shortcut or menu entry. IMM32 reconversion is answered (see below); no other host reconverts.
-- Wayland reads back only the open state (`InputMethod.ImeState`, see above); `ImeConversionMode` and `ImeSentenceMode` are not read back,
+- Wayland and IBus read back only the open state (`InputMethod.ImeState`, see above); `ImeConversionMode` and `ImeSentenceMode` are not read back,
   and `ShowConfigureUI` and `ShowRegisterWordUI` show nothing on Wayland and macOS.
 
 ## Composition classes and what a TSF host adds
@@ -263,7 +301,8 @@ has the Windows input method APIs.
 
 ## Not done
 
-- X11 (XIM or IBus): a Linux X11 backend next to `WaylandNativeWindowBackend` in `src/RPF.Platform.Linux`, queuing the same events.
+- XIM: an X11 input method client needs an X11 window backend, which RPF does not have. IBus (stage 4b) serves X11 input method users whose
+  daemon is IBus.
 
 ## Deviations from WPF
 

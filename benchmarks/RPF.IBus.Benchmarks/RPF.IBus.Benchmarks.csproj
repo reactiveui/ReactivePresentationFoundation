@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <IsPackable>false</IsPackable>
+    <IsTestingPlatformApplication>false</IsTestingPlatformApplication>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/RPF.Platform.Linux/RPF.Platform.Linux.csproj" AdditionalProperties="RPFIBusBenchmark=true;RPFWithoutAppleTargets=true" />
+    <ProjectReference Include="../../src/RPF.Platform/RPF.Platform.csproj" AdditionalProperties="RPFIBusBenchmark=true;RPFWithoutAppleTargets=true" />
+    <ProjectReference Include="../../src/RPF.Wayland/RPF.Wayland.csproj" AdditionalProperties="RPFIBusBenchmark=true;RPFWithoutAppleTargets=true" />
+    <PackageReference Include="BenchmarkDotNet" />
+    <PackageReference Include="Tmds.DBus.Protocol" />
+    <Compile Include="../../tests/RPF.Platform.Linux.Tests/FakeIBusDaemon.cs" Link="FakeIBusDaemon.cs" />
+    <Compile Include="../../tests/RPF.Platform.Linux.Tests/PrivateBusDaemon.cs" Link="PrivateBusDaemon.cs" />
+    <Compile Include="../../tests/RPF.Platform.Linux.Tests/IBusTestWait.cs" Link="IBusTestWait.cs" />
+    <Using Include="BenchmarkDotNet.Attributes" />
+  </ItemGroup>
+</Project>
