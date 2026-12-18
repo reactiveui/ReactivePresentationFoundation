@@ -7,6 +7,7 @@ public sealed class DBusConnection : System.IDisposable
     public string? UniqueName { get; }
     public void Dispose() { }
     public System.Threading.Tasks.Task<string> GetIdAsync(System.Threading.CancellationToken cancellationToken = default) { }
+    public System.Threading.Tasks.Task<string?> GetNameOwnerAsync(string name, System.Threading.CancellationToken cancellationToken = default) { }
     public System.Threading.Tasks.Task<string[]> ListNamesAsync(System.Threading.CancellationToken cancellationToken = default) { }
     public System.Threading.Tasks.Task<bool> NameHasOwnerAsync(string name, System.Threading.CancellationToken cancellationToken = default) { }
     public System.Threading.Tasks.Task<System.Exception?> WaitForDisconnectAsync(System.Threading.CancellationToken cancellationToken = default) { }
