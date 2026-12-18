@@ -114,6 +114,22 @@ internal sealed class LauncherEntryPublisher : IDisposable
     /// <summary>Gets the menu handler, which tests call directly.</summary>
     internal DbusMenuHandler Menu => _menu;
 
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        _stop.Cancel();
+        _stop.Dispose();
+        OwnedBus? connection;
+        lock (_gate)
+        {
+            connection = _connection;
+            _connection = null;
+            _unavailable = true;
+        }
+
+        connection?.Dispose();
+    }
+
     /// <summary>Maps the XDG desktop list to the well-known name of the shell that consumes launcher entries.</summary>
     /// <param name="desktop">The colon-separated <c>XDG_CURRENT_DESKTOP</c> value.</param>
     /// <returns>The shell service, or null when this launcher protocol is not supported for the desktop.</returns>
@@ -138,46 +154,6 @@ internal sealed class LauncherEntryPublisher : IDisposable
         return ContainsDesktop(names, "KDE") ? PlasmaShellService : null;
     }
 
-    /// <summary>Checks a colon-separated desktop list without allocating component strings.</summary>
-    /// <param name="names">The desktop list.</param>
-    /// <param name="expected">The desktop name to find.</param>
-    /// <returns>Whether one complete component matches.</returns>
-    private static bool ContainsDesktop(ReadOnlySpan<char> names, ReadOnlySpan<char> expected)
-    {
-        while (true)
-        {
-            var separator = names.IndexOf(':');
-            var component = (separator < 0 ? names : names[..separator]).Trim();
-            if (component.Equals(expected, StringComparison.OrdinalIgnoreCase))
-            {
-                return true;
-            }
-
-            if (separator < 0)
-            {
-                return false;
-            }
-
-            names = names[(separator + 1)..];
-        }
-    }
-
-    /// <inheritdoc/>
-    public void Dispose()
-    {
-        _stop.Cancel();
-        _stop.Dispose();
-        OwnedBus? connection;
-        lock (_gate)
-        {
-            connection = _connection;
-            _connection = null;
-            _unavailable = true;
-        }
-
-        connection?.Dispose();
-    }
-
     /// <summary>Sets the progress shown by the launcher.</summary>
     /// <param name="state">The progress state.</param>
     /// <param name="value">The progress value.</param>
@@ -200,6 +176,30 @@ internal sealed class LauncherEntryPublisher : IDisposable
             _menu.SetModel(model);
             _properties = _properties with { Quicklist = _model is null ? null : DbusMenuHandler.MenuPath };
             MarkDirty();
+        }
+    }
+
+    /// <summary>Checks a colon-separated desktop list without allocating component strings.</summary>
+    /// <param name="names">The desktop list.</param>
+    /// <param name="expected">The desktop name to find.</param>
+    /// <returns>Whether one complete component matches.</returns>
+    private static bool ContainsDesktop(ReadOnlySpan<char> names, ReadOnlySpan<char> expected)
+    {
+        while (true)
+        {
+            var separator = names.IndexOf(':');
+            var component = (separator < 0 ? names : names[..separator]).Trim();
+            if (component.Equals(expected, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+
+            if (separator < 0)
+            {
+                return false;
+            }
+
+            names = names[(separator + 1)..];
         }
     }
 

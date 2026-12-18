@@ -94,22 +94,6 @@ internal sealed class DbusMenuHandler : IPathMethodHandler
     private static bool IsActivationCall(Message request) =>
         request.InterfaceAsString != PropertiesInterface && request.MemberAsString is "Event" or "EventGroup";
 
-    /// <summary>Compares the daemon-authenticated sender with the current owner of the configured shell name.</summary>
-    /// <param name="request">The incoming activation call.</param>
-    /// <returns>Whether the active desktop shell sent the call.</returns>
-    private async ValueTask<bool> IsEventSenderAuthorizedAsync(Message request)
-    {
-        var authority = Volatile.Read(ref _eventAuthority);
-        var sender = request.SenderAsString;
-        if (authority is null || string.IsNullOrEmpty(sender))
-        {
-            return false;
-        }
-
-        var owner = await authority.Connection.GetNameOwnerAsync(authority.Service).ConfigureAwait(false);
-        return string.Equals(sender, owner, StringComparison.Ordinal);
-    }
-
     /// <summary>Writes the properties of an item.</summary>
     /// <param name="writer">The writer.</param>
     /// <param name="entry">The item, or null for the root.</param>
@@ -302,6 +286,22 @@ internal sealed class DbusMenuHandler : IPathMethodHandler
         {
             writer.Dispose();
         }
+    }
+
+    /// <summary>Compares the daemon-authenticated sender with the current owner of the configured shell name.</summary>
+    /// <param name="request">The incoming activation call.</param>
+    /// <returns>Whether the active desktop shell sent the call.</returns>
+    private async ValueTask<bool> IsEventSenderAuthorizedAsync(Message request)
+    {
+        var authority = Volatile.Read(ref _eventAuthority);
+        var sender = request.SenderAsString;
+        if (authority is null || string.IsNullOrEmpty(sender))
+        {
+            return false;
+        }
+
+        var owner = await authority.Connection.GetNameOwnerAsync(authority.Service).ConfigureAwait(false);
+        return string.Equals(sender, owner, StringComparison.Ordinal);
     }
 
     /// <summary>Handles <c>Event</c>: a click runs the item.</summary>
