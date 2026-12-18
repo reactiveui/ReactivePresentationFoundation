@@ -3,8 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/MS/Internal/documents/DocumentGrid.cs.
 using System.Windows;
-using System.Windows.Controls.Primitives;
-using System.Windows.Media;
 using System.Windows.Threading;
 
 namespace MS.Internal.Documents;
@@ -72,7 +70,12 @@ internal sealed partial class DocumentGrid
     private void SetScaleDelegate(double scale)
     {
         _documentLayout.ViewMode = ViewMode.Zoom;
-        UpdateLayoutScale(scale);
+
+        // With the selection in view the page of the selection stays in view and the selection is centred after the layout; else the offsets scale with the pages.
+        if (!ZoomAroundSelection(scale))
+        {
+            UpdateLayoutScale(scale);
+        }
     }
 
     /// <summary>Scales the rows and keeps the position in the document: the offsets change by the factor that the extent changed by.</summary>
@@ -290,28 +293,9 @@ internal sealed partial class DocumentGrid
             : Math.Min(compensatedViewportWidth / rowWidth, thumbnailCompensatedViewportHeight / thumbnailCompensatedExtentHeight);
     }
 
-    /// <summary>Gets the number of the page that the layout is built around: the page at the top left of the grid, or else the first page in view.</summary>
+    /// <summary>Gets the number of the page that the layout is built around: the page of the selection in view, or the page at the top left of the grid, or else the first page in view.</summary>
     /// <returns>The zero-based page number.</returns>
-    private int GetActiveFocusPage() => GetDocumentPageViewFromPoint(default)?.PageNumber ?? _firstVisiblePageNumber;
-
-    /// <summary>Finds the page view at a point.</summary>
-    /// <param name="point">The point, in the coordinates of the grid.</param>
-    /// <returns>The page view, or null.</returns>
-    private DocumentPageView? GetDocumentPageViewFromPoint(Point point)
-    {
-        DependencyObject? current = VisualTreeHelper.HitTest(this, point)?.VisualHit;
-        while (current is not null)
-        {
-            if (current is DocumentPageView page)
-            {
-                return page;
-            }
-
-            current = VisualTreeHelper.GetParent(current);
-        }
-
-        return null;
-    }
+    private int GetActiveFocusPage() => GetDocumentPageViewFromPoint(GetActiveFocusPoint())?.PageNumber ?? _firstVisiblePageNumber;
 
     /// <summary>Gets whether a change of rows touches the rows that are in view.</summary>
     /// <param name="change">The change.</param>

@@ -14,7 +14,7 @@ namespace MS.Internal.Documents;
 /// <summary>
 /// The content of the scroll viewer of a document viewer. It lays the pages of the document out in rows, as a continuous grid, and scrolls and scales them. Only the pages of the
 /// rows that are in view have page views. The sizes of the pages come from the <see cref="PageCache"/> and the rows from the <see cref="RowCache"/>.
-/// This port of WPF's <c>DocumentGrid</c> has no text view yet, so it cannot make the selection or the caret visible, and it has no rubber band selection.
+/// The text view of the pages in view (<see cref="MultiPageTextView"/>) brings the selection and the caret into view and keeps the selection in the middle of a zoom.
 /// </summary>
 internal sealed partial class DocumentGrid : FrameworkElement, IDocumentScrollInfo
 {
@@ -386,6 +386,7 @@ internal sealed partial class DocumentGrid : FrameworkElement, IDocumentScrollIn
 
         _loadedPages.Clear();
         CancelPendingMakeVisible();
+        ResetTextView();
         ResetVisualTree(false);
         ResetPageViewCollection();
         _firstVisiblePageNumber = 0;
@@ -553,6 +554,7 @@ internal sealed partial class DocumentGrid : FrameworkElement, IDocumentScrollIn
     private void ResetPageViewCollection()
     {
         _pageViews = null;
+        UpdateTextViewPages();
         InvalidatePageViews();
     }
 

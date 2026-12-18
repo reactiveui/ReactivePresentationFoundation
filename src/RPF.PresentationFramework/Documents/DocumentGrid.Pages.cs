@@ -107,6 +107,7 @@ internal sealed partial class DocumentGrid
 
         _visiblePages.Clear();
         _pageViews = new(documentPageViews);
+        UpdateTextViewPages();
         InvalidatePageViews();
         InvalidateDocumentScrollInfo();
     }

@@ -49,6 +49,9 @@ public class DocumentPageView : FrameworkElement, IServiceProvider, IDisposable
     /// <summary>Stores the zoom of the page, which scales the page and divides the room that reflowing content gets.</summary>
     private double _pageZoom = 1;
 
+    /// <summary>The text view of the page view, made when it is first asked for.</summary>
+    private MS.Internal.Documents.DocumentPageTextView? _textView;
+
     /// <summary>Initializes a new instance of the <see cref="DocumentPageView"/> class.</summary>
     public DocumentPageView() => AddVisualChild(_host);
 
@@ -79,6 +82,7 @@ public class DocumentPageView : FrameworkElement, IServiceProvider, IDisposable
                 _paginator.GetPageCompleted -= OnGetPageCompleted;
             }
 
+            _textView = null;
             _paginator = value;
             if (_paginator is not null)
             {
@@ -105,6 +109,9 @@ public class DocumentPageView : FrameworkElement, IServiceProvider, IDisposable
     /// Without a running frame nothing would deliver the page, so the page is made by the measure.
     /// </summary>
     internal bool UseAsynchronousGetPage { get; set; } = true;
+
+    /// <summary>Gets the page that the view shows, or null while it shows none.</summary>
+    internal DocumentPage? DocumentPageInternal => _page;
 
     /// <summary>Gets a value indicating whether the view has been disposed.</summary>
     protected bool IsDisposed => _isDisposed;
@@ -141,13 +148,33 @@ public class DocumentPageView : FrameworkElement, IServiceProvider, IDisposable
         InvalidateMeasure();
     }
 
-    /// <summary>Gets the service of a type from the paginator.</summary>
+    /// <summary>Gets a service: the text view of the page view, which wraps the text view of the page, as in WPF, or else a service of the paginator.</summary>
     /// <param name="serviceType">The service type.</param>
     /// <returns>The service, or null when it is not available.</returns>
     protected object? GetService(Type serviceType)
     {
         ArgumentNullException.ThrowIfNull(serviceType);
-        return serviceType == typeof(DocumentPageView) ? this : (_paginator as IServiceProvider)?.GetService(serviceType);
+        if (serviceType == typeof(DocumentPageView))
+        {
+            return this;
+        }
+
+        if (_paginator is not IServiceProvider provider)
+        {
+            return null;
+        }
+
+        if (serviceType != typeof(ITextView))
+        {
+            return provider.GetService(serviceType);
+        }
+
+        if (_textView is null && provider.GetService(typeof(ITextContainer)) is ITextContainer container)
+        {
+            _textView = new(this, container);
+        }
+
+        return _textView;
     }
 
     /// <inheritdoc/>
@@ -186,6 +213,7 @@ public class DocumentPageView : FrameworkElement, IServiceProvider, IDisposable
         var zoomed = GetZoomedSize(_page.Size);
         var scale = ComputeScale(finalSize, zoomed);
         _host.Transform = new ScaleTransform(scale.Width * _pageZoom, scale.Height * _pageZoom);
+        _textView?.OnTransformChanged();
         return new(zoomed.Width * scale.Width, zoomed.Height * scale.Height);
     }
 
@@ -451,6 +479,7 @@ public class DocumentPageView : FrameworkElement, IServiceProvider, IDisposable
             _ = _host.Children.Add(visual);
         }
 
+        _textView?.OnPageConnected();
         OnPageConnected(EventArgs.Empty);
     }
 
@@ -464,6 +493,7 @@ public class DocumentPageView : FrameworkElement, IServiceProvider, IDisposable
 
         _page = null;
         _host.Children.Clear();
+        _textView?.OnPageDisconnected();
         OnPageDisconnected(EventArgs.Empty);
         page.Dispose();
     }

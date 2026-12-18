@@ -26,6 +26,9 @@ public partial class DocumentViewer
     /// <summary>Gets the access to the text of the document, or null when the document has none, such as a flow document.</summary>
     internal FixedTextContainer? FixedText => (Document as IServiceProvider)?.GetService(typeof(FixedTextContainer)) as FixedTextContainer;
 
+    /// <summary>Gets the start of the selection of the text of the document, or the caret when nothing is selected; null when there is neither.</summary>
+    internal ITextPointer? SelectionStart => FixedText is { } container ? container.Selection?.Start ?? container.SelectionActive : null;
+
     /// <summary>Gets the controller of the find tool bar.</summary>
     internal FindToolBarController FindController => field ??= new(new FixedFindTarget(this));
 
@@ -63,6 +66,9 @@ public partial class DocumentViewer
 
         return null;
     }
+
+    /// <summary>Clears the selection of the text of the document.</summary>
+    internal void ClearTextSelection() => FixedText?.Select(null);
 
     /// <summary>Selects all text of the document.</summary>
     internal void SelectAllFixedText() => FixedText?.Select(FixedText.GetAllRange() is { } all ? all with { IncludesFlowEnd = true } : null);
@@ -251,7 +257,9 @@ public partial class DocumentViewer
             }
 
             container.Select(result);
-            Show(container, result);
+
+            // As WPF's viewer does after a find, the grid brings the selection into view: it goes to the page of the match and scrolls the match into the viewport.
+            viewer._documentScrollInfo.MakeSelectionVisible();
             return true;
         }
 
@@ -296,20 +304,6 @@ public partial class DocumentViewer
             }
 
             return container.CreateFrozenPointer(up ? new(page, runs.Count - 1, runs[^1].Text.Length) : new(page, 0, 0), LogicalDirection.Forward);
-        }
-
-        /// <summary>Brings the page of a match into view.</summary>
-        /// <param name="container">The text of the document.</param>
-        /// <param name="result">The match.</param>
-        private void Show(FixedTextContainer container, FixedTextRange result)
-        {
-            var page = container.GetPageOf(result.Start, false);
-            if (viewer.GetVisiblePages().Contains(page))
-            {
-                return;
-            }
-
-            viewer.GoToPage(page + 1);
         }
     }
 }

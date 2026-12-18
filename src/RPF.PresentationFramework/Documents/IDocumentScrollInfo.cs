@@ -12,7 +12,7 @@ namespace MS.Internal.Documents;
 
 /// <summary>
 /// The main scrolling region of a document viewer: it lays the pages of a paginator out in rows, scrolls them and scales them, and tells the viewer what changed.
-/// The text view and the text container of WPF's interface, and making the selection visible, belong to the multi page text view, which RPF does not have yet.
+/// The text view is the multi page text view of the pages in view; WPF's viewer owns it for its text editor, RPF's grid owns it because RPF's viewer has no text editor.
 /// </summary>
 internal interface IDocumentScrollInfo : IScrollInfo
 {
@@ -43,6 +43,12 @@ internal interface IDocumentScrollInfo : IScrollInfo
     /// <summary>Gets or sets a value indicating whether the last view mode is applied again when the size of the region changes.</summary>
     bool LockViewModes { get; set; }
 
+    /// <summary>Gets the text view of the pages in view, or null when the content has no text container.</summary>
+    ITextView? TextView { get; }
+
+    /// <summary>Gets the text container of the content, or null when it has none.</summary>
+    ITextContainer? TextContainer { get; }
+
     /// <summary>Gets the views of the pages that are in view.</summary>
     ReadOnlyCollection<DocumentPageView>? PageViews { get; }
 
@@ -52,6 +58,9 @@ internal interface IDocumentScrollInfo : IScrollInfo
     /// <summary>Scrolls a page to the top of the region.</summary>
     /// <param name="pageNumber">The zero-based page number.</param>
     void MakePageVisible(int pageNumber);
+
+    /// <summary>Scrolls the selection of the viewer into view; nothing happens when nothing is selected.</summary>
+    void MakeSelectionVisible();
 
     /// <summary>Brings an object of the content into view.</summary>
     /// <param name="o">The object.</param>

@@ -179,19 +179,11 @@ public partial class DocumentViewer
     }
 
     /// <inheritdoc/>
-    protected override void OnPreviewMouseLeftButtonDown(MouseButtonEventArgs e)
-    {
-        ArgumentNullException.ThrowIfNull(e);
-        base.OnPreviewMouseLeftButtonDown(e);
-        UpdateRubberbandMode((Keyboard.Modifiers & ModifierKeys.Alt) != 0);
-    }
-
-    /// <inheritdoc/>
     protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
     {
         ArgumentNullException.ThrowIfNull(e);
         base.OnMouseLeftButtonDown(e);
-        if (_rubberband is not null)
+        if (_documentScrollInfo.IsRubberbandMode)
         {
             return;
         }
@@ -290,7 +282,7 @@ public partial class DocumentViewer
         Bind(ViewThumbnailsCommand, static v => v.OnViewThumbnailsCommand(), static v => v.PageCount > 0);
         Bind(ApplicationCommands.Find, static v => v.OnFindCommand(), static v => v.FindController.CanShow);
         Bind(ApplicationCommands.Copy, static v => v.CopyFixedSelection(), static v => v.HasFixedSelection);
-        Bind(ApplicationCommands.SelectAll, static v => v.SelectAllFixedText(), static v => v.FixedText?.GetAllRange() is not null);
+        Bind(ApplicationCommands.SelectAll, static v => v.SelectAllFixedText(), static v => v.FixedText?.HasText() == true);
         RegisterSelectionCommands();
         TextEditorCommands.RegisterSelectionCommands(typeof(DocumentViewer));
         Bind(ScrollBar.LineUpCommand, static v => v.OnMoveUpCommand(), static v => v.CanMoveUp);

@@ -81,6 +81,22 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
     /// <returns>The position, or null when the document has no text.</returns>
     internal ITextPointer? GetStart() => GetAllRange() is { } range ? range.Start : null;
 
+    /// <summary>Gets whether the document has text: it reads the pages up to the first page with text, where the range of all text reads every page.</summary>
+    /// <returns>Whether a page has a text run.</returns>
+    internal bool HasText()
+    {
+        var count = PageCount;
+        for (var page = 0; page < count; page++)
+        {
+            if (GetRuns(page).Count > 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>Gets the range of all text of the document.</summary>
     /// <returns>The range, or null when the document has no text.</returns>
     internal FixedTextRange? GetAllRange() => GetAllSpan() is { } span ? CreateRange(span) : null;
@@ -192,7 +208,7 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
             root = document.Pages[local].GetPageRoot(false);
             if (root?.IsArrangeValid == false)
             {
-                _ = document.DocumentPaginator.GetPage(local);
+                LayOutPage(document, root);
             }
         }
         catch (Exception exception) when (exception is InvalidOperationException or ApplicationException)
@@ -201,6 +217,17 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
         }
 
         return root;
+    }
+
+    /// <summary>Lays a page out at its size, which costs nothing for a page that was laid out at that size.</summary>
+    /// <param name="document">The document that holds the page.</param>
+    /// <param name="page">The page.</param>
+    private static void LayOutPage(FixedDocument document, FixedPage page)
+    {
+        if (document.DocumentPaginator is FixedDocumentPaginator paginator)
+        {
+            paginator.LayOutPage(page);
+        }
     }
 
     /// <summary>Appends the part of a run that a range covers.</summary>
@@ -372,6 +399,9 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
     /// <returns>The text of the page.</returns>
     private PageText ReadPageText(int page, FixedDocument document, FixedPage root)
     {
+        // As WPF's text builder does, the page is laid out before its text is read: a page that no viewer showed has no glyph positions otherwise, and the
+        // lines of the page could not be told apart.
+        LayOutPage(document, root);
         List<FixedTextRun> runs = [];
         for (var index = 0; index < root.Children.Count; index++)
         {

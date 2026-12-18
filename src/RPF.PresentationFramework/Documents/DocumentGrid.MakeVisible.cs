@@ -136,8 +136,18 @@ internal sealed partial class DocumentGrid
     /// <param name="data">What to bring into view.</param>
     private void MakeVisibleImpl(MakeVisibleData data)
     {
-        // Content positions need the text view of the multi page text view, which this port does not have yet.
-        if (data.Visual is not { } visual || !IsAncestorOf(visual))
+        if (data.Visual is not { } visual)
+        {
+            // A position of the text is made visible by its rectangle in the text view of the pages in view.
+            if (data.ContentPosition is ITextPointer position && TextViewContains(position))
+            {
+                MakeRectVisible(TextView!.GetRectangleFromTextPosition(position), false);
+            }
+
+            return;
+        }
+
+        if (!IsAncestorOf(visual))
         {
             return;
         }

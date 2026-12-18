@@ -280,9 +280,25 @@ internal sealed class FlowPosition : IComparable<FlowPosition>
     /// <param name="offsetStart">Receives the offset in the node.</param>
     internal void GetFlowNode(LogicalDirection direction, out FlowNode flowNode, out int offsetStart)
     {
-        var flow = GetClingPosition(direction);
-        offsetStart = flow._offset;
-        flowNode = flow._flowNode;
+        // The node and offset of the cling position, without the copy of the position that GetClingPosition makes.
+        if (direction == LogicalDirection.Forward)
+        {
+            if (_offset == NodeLength && GetNextFlowNode() is { } next)
+            {
+                flowNode = next;
+                offsetStart = 0;
+                return;
+            }
+        }
+        else if (_offset == 0 && GetPreviousFlowNode() is { } previous)
+        {
+            flowNode = previous;
+            offsetStart = previous.Type == FlowNodeType.Run ? previous.Value : 1;
+            return;
+        }
+
+        flowNode = _flowNode;
+        offsetStart = _offset;
     }
 
     /// <summary>Gets the run and object nodes between this position and a later one.</summary>

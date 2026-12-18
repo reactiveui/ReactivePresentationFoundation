@@ -271,6 +271,7 @@ internal sealed partial class DocumentGrid
         _horizontalOffset = offset;
         InvalidateMeasure();
         InvalidateDocumentScrollInfo();
+        UpdateTextView();
     }
 
     /// <summary>Sets the vertical offset, which clips to the extent when it is read.</summary>
@@ -290,6 +291,7 @@ internal sealed partial class DocumentGrid
         _verticalOffset = offset;
         InvalidateMeasure();
         InvalidateDocumentScrollInfo();
+        UpdateTextView();
     }
 
     /// <summary>Gets the horizontal offset that shows a page at the left edge.</summary>

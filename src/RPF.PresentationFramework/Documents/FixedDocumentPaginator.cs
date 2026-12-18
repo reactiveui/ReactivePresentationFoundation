@@ -5,7 +5,7 @@ namespace System.Windows.Documents;
 
 /// <summary>Provides synchronous layout of the document's inline fixed pages.</summary>
 /// <param name="owner">The owning document.</param>
-internal sealed class FixedDocumentPaginator(FixedDocument owner) : DynamicDocumentPaginator
+internal sealed class FixedDocumentPaginator(FixedDocument owner) : DynamicDocumentPaginator, IServiceProvider
 {
     /// <summary>The default US Letter page width in device independent units.</summary>
     private const double DefaultPageWidth = 816;
@@ -101,10 +101,19 @@ internal sealed class FixedDocumentPaginator(FixedDocument owner) : DynamicDocum
     public override int GetPageNumber(ContentPosition contentPosition)
     {
         ArgumentNullException.ThrowIfNull(contentPosition);
-        return contentPosition is FixedDocumentPaginationPosition position
-            ? position.PageNumber
+        if (contentPosition is FixedDocumentPaginationPosition position)
+        {
+            return position.PageNumber;
+        }
+
+        // A position of the text of the document is a content position in WPF; its page is the page of the text container.
+        return contentPosition is FixedTextPointer pointer && ReferenceEquals(((ITextPointer)pointer).TextContainer, owner.FixedContainer)
+            ? owner.FixedContainer.GetPageNumber(pointer)
             : throw new ArgumentException("The content position is not a fixed-document pagination position.");
     }
+
+    /// <inheritdoc/>
+    object? IServiceProvider.GetService(Type serviceType) => ((IServiceProvider)owner).GetService(serviceType);
 
     /// <inheritdoc/>
     public override ContentPosition GetPagePosition(DocumentPage page) => page is FixedDocumentPage fixedPage
@@ -161,6 +170,15 @@ internal sealed class FixedDocumentPaginator(FixedDocument owner) : DynamicDocum
     /// <summary>Publishes the document initialization boundary.</summary>
     /// <param name="e">The initialization data.</param>
     internal void DocumentInitialized(EventArgs e) => OnPaginationCompleted(e);
+
+    /// <summary>Lays a page out at its size, as WPF's text builder does before it reads the text of a page, whose glyph positions come from the layout.</summary>
+    /// <param name="page">The page.</param>
+    internal void LayOutPage(FixedPage page)
+    {
+        var size = ResolveSize(page);
+        page.Measure(size);
+        page.Arrange(new(size));
+    }
 
     /// <summary>Resolves unspecified dimensions using the paginator's physical defaults.</summary>
     /// <param name="page">The page.</param>

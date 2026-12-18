@@ -5567,7 +5567,6 @@ namespace System.Windows.Controls
         protected virtual void OnMoveRightCommand() { }
         protected virtual void OnMoveUpCommand() { }
         protected override void OnNextPageCommand() { }
-        protected override void OnPreviewMouseLeftButtonDown(System.Windows.Input.MouseButtonEventArgs e) { }
         protected override void OnPreviewMouseWheel(System.Windows.Input.MouseWheelEventArgs e) { }
         protected override void OnPreviousPageCommand() { }
         protected virtual void OnScrollPageDownCommand() { }

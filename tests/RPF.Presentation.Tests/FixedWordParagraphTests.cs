@@ -145,6 +145,9 @@ public sealed class FixedWordParagraphTests
     /// <summary>The text of the paragraph of the third page.</summary>
     private const string FourthParagraph = "AB";
 
+    /// <summary>The text of the first line of the second page.</summary>
+    private const string SecondPageFirstLine = "CD AB";
+
     /// <summary>The measurer that was registered before the test.</summary>
     private ITextMeasurer? _previous;
 
@@ -230,6 +233,30 @@ public sealed class FixedWordParagraphTests
         await Assert.That(TextOf(container, inNext)).IsEqualTo(SecondParagraph);
         await Assert.That(TextOf(container, onNextPage)).IsEqualTo(ThirdParagraph);
         await Assert.That(TextOf(container, onLastPage)).IsEqualTo(FourthParagraph);
+    }
+
+    /// <summary>
+    /// The paragraphs of a page that the viewer never showed are told apart, because the page is laid out when its text is read, as WPF's text builder lays
+    /// out each page that it reads.
+    /// </summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task TheParagraphsOfAPageThatTheViewerNeverShowedAreApart()
+    {
+        var pages = new UIElement[LongPages][];
+        for (var index = 0; index < LongPages - 1; index++)
+        {
+            pages[index] = [Label(FourthParagraph, FirstTop)];
+        }
+
+        pages[LongPages - 1] = [Label(SecondPageFirstLine, FirstTop), Label(SecondParagraph, ParagraphTop)];
+        var container = Container(HostPages(pages));
+
+        var first = Invoke(container, ParagraphRangeMethod, Place(container, LongPages - 1, 0, InsideFirstWord))!;
+        var second = Invoke(container, ParagraphRangeMethod, Place(container, LongPages - 1, SecondRun, InsideFirstWord))!;
+
+        await Assert.That(TextOf(container, first)).IsEqualTo(SecondPageFirstLine);
+        await Assert.That(TextOf(container, second)).IsEqualTo(SecondParagraph);
     }
 
     /// <summary>The paragraph range stands between two positions of the container that are frozen.</summary>
@@ -520,7 +547,7 @@ public sealed class FixedWordParagraphTests
     /// <returns>The viewer.</returns>
     private static DocumentViewer Host() => HostPages(
         [Label("AB CD", FirstTop), Label("DE AB", SecondTop), Label("BC DE", ParagraphTop)],
-        [Label("CD AB", FirstTop), Label("EA BD", SecondTop)],
+        [Label(SecondPageFirstLine, FirstTop), Label("EA BD", SecondTop)],
         [Label("AB", FirstTop)]);
 
     /// <summary>Hosts a document of many pages of one paragraph in a viewer and lays it out.</summary>

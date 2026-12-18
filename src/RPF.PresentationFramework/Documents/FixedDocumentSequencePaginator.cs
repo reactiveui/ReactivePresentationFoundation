@@ -87,6 +87,12 @@ internal sealed class FixedDocumentSequencePaginator(FixedDocumentSequence owner
     public override int GetPageNumber(ContentPosition contentPosition)
     {
         ArgumentNullException.ThrowIfNull(contentPosition);
+        if (contentPosition is DocumentSequenceTextPointer pointer && ReferenceEquals(((ITextPointer)pointer).TextContainer, owner.TextContainer))
+        {
+            // A position of the text of the sequence is a content position in WPF; its page is the page of the text container, across the documents.
+            return owner.FixedContainer.GetPageNumber(pointer);
+        }
+
         if (contentPosition is not FixedDocumentSequencePaginationPosition position)
         {
             throw new ArgumentException("The content position is not a fixed-document sequence pagination position.");

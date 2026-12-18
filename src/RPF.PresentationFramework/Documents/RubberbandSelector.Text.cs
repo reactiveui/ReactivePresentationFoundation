@@ -154,7 +154,7 @@ internal sealed partial class RubberbandSelector
     /// <returns>The text, each line followed by a line break.</returns>
     private string GetText()
     {
-        if (_viewer?.FixedText is not { } container || Page is not { } page)
+        if (TextContainer is not { } container || Page is not { } page)
         {
             return string.Empty;
         }

@@ -105,6 +105,9 @@ public sealed class FixedTextLayoutUnitAutomationTests
     /// <summary>The text of the second line.</summary>
     private const string SecondLineText = "DE AB";
 
+    /// <summary>The text of the second line of the second page.</summary>
+    private const string SecondPageLineText = "EA BD";
+
     /// <summary>The name of the movement to the next character.</summary>
     private const string NextCharacter = "NextCharacter";
 
@@ -153,6 +156,34 @@ public sealed class FixedTextLayoutUnitAutomationTests
 
         await Assert.That(Expanded(text.DocumentRange, TextUnit.Character)).IsEqualTo("A");
         await Assert.That(Expanded(text.DocumentRange.FindText("CD", false, false), TextUnit.Character)).IsEqualTo("C");
+    }
+
+    /// <summary>
+    /// The lines of a page that the viewer never showed are told apart, because the page is laid out when its text is read, as WPF's text builder lays out
+    /// each page that it reads: without the layout, the glyph runs of the page have no offsets and its two lines become one.
+    /// </summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task ThePagesThatTheViewerNeverShowedKeepTheirLines()
+    {
+        var pages = new UIElement[LongPages][];
+        for (var index = 0; index < LongPages - 1; index++)
+        {
+            pages[index] = [Label(FirstLineText, FirstTop)];
+        }
+
+        pages[LongPages - 1] = [Label(SecondPageLineText, FirstTop), Label(SecondParagraph, SecondTop)];
+        var viewer = HostPages(pages);
+        var text = TextOf(viewer);
+        var shown = new List<int>();
+        foreach (var view in viewer.PageViews)
+        {
+            shown.Add(view.PageNumber);
+        }
+
+        await Assert.That(shown).DoesNotContain(LongPages - 1);
+        await Assert.That(Expanded(text.DocumentRange.FindText(SecondPageLineText, false, false), TextUnit.Line)).IsEqualTo(SecondPageLineText);
+        await Assert.That(Expanded(text.DocumentRange.FindText(SecondParagraph, false, false), TextUnit.Line)).IsEqualTo(SecondParagraph);
     }
 
     /// <summary>A range expands to the line that holds its start: the text of the glyph runs of the line, without the space that joins it to the next line.</summary>
@@ -500,7 +531,7 @@ public sealed class FixedTextLayoutUnitAutomationTests
     /// <returns>The viewer.</returns>
     private static DocumentViewer Host() => HostPages(
         [Label(FirstLineText, FirstTop), Label(SecondLineText, SecondTop), Label("BC DE", ParagraphTop)],
-        [Label("CD AB", FirstTop), Label("EA BD", SecondTop)],
+        [Label("CD AB", FirstTop), Label(SecondPageLineText, SecondTop)],
         [Label("AB", FirstTop)]);
 
     /// <summary>Hosts a document of many pages of one paragraph in a viewer and lays it out.</summary>
@@ -539,9 +570,6 @@ public sealed class FixedTextLayoutUnitAutomationTests
                 _ = page.Children.Add(element);
             }
 
-            // The pages that the viewer does not show are laid out too, so the text of each page has its lines whichever page is shown.
-            page.Measure(new(PageWidth, PageHeight));
-            page.Arrange(new(0, 0, PageWidth, PageHeight));
             _ = document.Pages.Add(new PageContent { Child = page });
         }
 
