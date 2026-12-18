@@ -192,10 +192,11 @@ public abstract partial class BitmapSource : ImageSource, RPF.Presentation.IBgra
     /// <summary>Gets whether the resolution is known from the header of an image whose pixels are not decoded yet.</summary>
     internal virtual bool HeaderKnowsDpi => false;
 
-    /// <summary>Decodes a bitmap using the host's image decoder.</summary>
+    /// <summary>Decodes a bitmap using the host's image decoder, or the managed JPEG XR decoder for JPEG XR data.</summary>
     /// <param name="encodedBytes">Encoded image data.</param>
     /// <returns>The bitmap snapshot.</returns>
-    public static BitmapSource Decode(ReadOnlySpan<byte> encodedBytes) => ImageServices.Decoder.Decode(encodedBytes);
+    public static BitmapSource Decode(ReadOnlySpan<byte> encodedBytes) =>
+        JpegXrContainer.IsJpegXr(encodedBytes) ? JpegXrDecoder.Decode(encodedBytes.ToArray()) : ImageServices.Decoder.Decode(encodedBytes);
 
     /// <summary>Returns encoded image data, encoding raw snapshots as PNG.</summary>
     /// <returns>The independent byte array.</returns>
@@ -493,7 +494,7 @@ public abstract partial class BitmapSource : ImageSource, RPF.Presentation.IBgra
                 return null;
             }
 
-            var decoded = decoder.Decode(_encodedBytes);
+            var decoded = BuiltInImageDecoding.Decode(decoder, _encodedBytes);
             decoded.VerifySnapshotInitialized();
             return decoded;
         }

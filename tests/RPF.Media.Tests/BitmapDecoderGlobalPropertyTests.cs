@@ -15,9 +15,6 @@ public sealed class BitmapDecoderGlobalPropertyTests
     /// <summary>The first bytes of an icon file with no entries.</summary>
     private static readonly byte[] IconBytes = [0x00, 0x00, 0x01, 0x00, 0x00, 0x00];
 
-    /// <summary>The first bytes of a JPEG XR file.</summary>
-    private static readonly byte[] WmpBytes = [0x49, 0x49, 0xBC, 0x01, 0x08, 0x00, 0x00, 0x00];
-
     /// <summary>A JPEG decoder has no global metadata, palette, preview, thumbnail or color contexts.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -49,34 +46,28 @@ public sealed class BitmapDecoderGlobalPropertyTests
         }
     }
 
-    /// <summary>The JPEG XR decoder has no global metadata, thumbnail or color contexts; its preview needs a JPEG XR codec, which RPF has not.</summary>
+    /// <summary>
+    /// The JPEG XR decoder has no global metadata, palette, thumbnail or color contexts; its preview is the decoded image, which is not verified
+    /// against the Windows codec.
+    /// </summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task WmpDecoderReportsWhatTheTableDocuments()
     {
-        var metadataIsNull = false;
-        var thumbnailIsNull = false;
-        var contextsAreNull = false;
-        var previewUnavailable = false;
-        BitmapMetadataTestImages.WithDecoder(WmpBytes, 1, decoder =>
+        GlobalProperties found = default;
+        var frameWidth = 0;
+        BitmapMetadataTestImages.WithDecoder(JpegXrDecoderTests.Fixture("fmt0"), 1, decoder =>
         {
-            metadataIsNull = decoder.Metadata is null;
-            thumbnailIsNull = decoder.Thumbnail is null;
-            contextsAreNull = decoder.ColorContexts is null;
-            try
-            {
-                _ = decoder.Preview;
-            }
-            catch (NotSupportedException)
-            {
-                previewUnavailable = true;
-            }
+            found = new(decoder.Metadata, decoder.Palette, decoder.Preview, decoder.Thumbnail, decoder.ColorContexts);
+            frameWidth = decoder.Frames[0].PixelWidth;
         });
 
-        await Assert.That(metadataIsNull).IsTrue();
-        await Assert.That(thumbnailIsNull).IsTrue();
-        await Assert.That(contextsAreNull).IsTrue();
-        await Assert.That(previewUnavailable).IsTrue();
+        await Assert.That(found.Metadata).IsNull();
+        await Assert.That(found.Palette).IsNull();
+        await Assert.That(found.Thumbnail).IsNull();
+        await Assert.That(found.ColorContexts).IsNull();
+        await Assert.That(found.Preview).IsNotNull();
+        await Assert.That(((BitmapSource)found.Preview!).PixelWidth).IsEqualTo(frameWidth);
     }
 
     /// <summary>The codec information of the JPEG, TIFF and ICO decoders lists the MIME types of the codec documentation.</summary>

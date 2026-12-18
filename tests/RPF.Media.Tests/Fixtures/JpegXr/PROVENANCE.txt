@@ -1,0 +1,35 @@
+JPEG XR test fixtures
+
+Origin: generated for RPF on Linux, 2026-12-18. No third-party image content.
+
+Pixels: a synthetic pattern (sine and cosine bands over a disc, plus seeded
+pseudo-random noise), computed per pixel format by a small C program.
+
+Encoder: that C program linked against jxrlib (image/encode, image/sys,
+jxrgluelib), the BSD 2-Clause reference codec of ITU-T T.832 | ISO/IEC 29199-2
+from https://github.com/4creators/jxrlib, built with the system C compiler.
+The program and jxrlib were kept outside the repository.
+
+Resolution: every file stores 96 x 72 dots per inch.
+
+Expected values: the SHA-256 hashes in tests/RPF.Media.Tests/JpegXrDecoderTests.cs
+are the hashes of the pixels the jxrlib reference decoder (the PKImageDecode
+path that JxrDecApp uses) writes for each file in its container pixel format.
+
+Files (name: pixel format, size, encoder settings):
+fmt0.jxr: 24bppBGR, 21x18, lossless (quality 1), overlap 1
+fmt1.jxr: BlackWhite, 21x18, lossless
+fmt2.jxr: 8bppGray, 21x18, lossless
+fmt3.jxr: 16bppGray, 21x18, lossless
+fmt8.jxr: 32bppGrayFloat, 21x18, quality 1 (float is not bit-exact)
+fmt16.jxr: 32bppRGBE, 21x18, lossless
+fmt17.jxr: 32bppCMYK, 21x18, lossless
+fmt22.jxr: 32bppBGRA, 21x18, lossless, planar alpha
+fmt30.jxr: 16bppRGB565, 21x18, lossless
+fmt44.jxr: 32bppRGB, 21x18, lossless
+lossy_bgr24.jxr: 24bppBGR, 70x52, quality 30
+overlap2.jxr: 24bppBGR, 70x52, quality 40, overlap 2
+tiles_bgr24.jxr: 24bppBGR, 70x52, quality 10, 2x2 tiles
+yuv420.jxr: 24bppRGB, 70x52, quality 30, 4:2:0 chroma, overlap 2
+hardtiles_ol2_420.jxr: 24bppBGR, 70x52, quality 40, 4:2:0, overlap 2, 2x2 hard tiles
+alpha_planar_lossy.jxr: 32bppBGRA, 70x52, quality 20, planar alpha with alpha quality 12

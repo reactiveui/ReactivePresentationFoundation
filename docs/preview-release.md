@@ -23,7 +23,7 @@ Genuine WPF 11 on the same Windows host was the oracle for imaging, fonts, inter
 
 These are listed in detail in [missing-api-by-assembly.md](missing-api-by-assembly.md).
 
-- **Not implemented:** JPEG XR (WMP) decode and encode; `System.Printing`, Ribbon and `ReachFramework` declared-only members. The text and item container patterns of native automation providers are wrapped but run only against in-process fakes on Linux, not against a native provider on Windows.
+- **Not implemented:** JPEG XR (WMP) encode (decoding is described in [jpeg-xr-decoding.md](jpeg-xr-decoding.md)); `System.Printing`, Ribbon and `ReachFramework` declared-only members. The text and item container patterns of native automation providers are wrapped but run only against in-process fakes on Linux, not against a native provider on Windows.
 - **Needs services this project could not run:** rights management that requires an AD RMS server (seven entries); everything that requires macOS.
 - **Behavior that differs from WPF or is unverified:** text shaping and hinting differ from WPF's native engine; some drawing differs at 96 DPI; `InkPresenter` high contrast, OLE data objects across processes, and some `DragDrop` payloads (Color, `BinaryFormatter`) are not verified.
 - **Native AOT:** strict Native AOT publish of an application that uses the framework fails analysis (reflection and generic code paths). Do not rely on AOT support in this preview.
@@ -34,3 +34,5 @@ These are listed in detail in [missing-api-by-assembly.md](missing-api-by-assemb
 
 - **Windows:** put the folder of `servo_capi.dll` and the GStreamer 1.0 MSVC `bin` folder on `PATH` (the engine loads `libEGL.dll` and the GStreamer plugins by name), set `RPF_SERVO_ENGINE_PATH`, and for the alias and live page cases `RPF_SERVO_ENGINE_ALIAS_PATH` (a hard link of the engine) and `RPF_SERVO_LIVE_PAGE_TESTS=1`.
 - **Fedora:** run one runtime at a time with `-f net11.0` and `-f net10.0`. Each test process held more than 12,000 threads during the run, so running both runtimes at once reached the thread limit of the host. Whether those threads are a leak in the engine tests or in the bridge has not been investigated.
+
+Verified on Linux. Not verified on Windows or macOS.

@@ -204,8 +204,9 @@ public abstract partial class BitmapDecoder
         /// <summary>Gets whether the native decoder of the format has no global thumbnail, which is the case for every built-in format ("Creating a Bitmap Decoder").</summary>
         internal bool HasNoDecoderThumbnail => Format != BitmapContainerFormat.Unknown;
 
-        /// <summary>Gets whether the native decoder of the format has no global palette; only GIF has a global color table.</summary>
-        internal bool HasNoGlobalPalette => Format is BitmapContainerFormat.Bmp or BitmapContainerFormat.Icon or BitmapContainerFormat.Png or BitmapContainerFormat.Jpeg or BitmapContainerFormat.Tiff;
+        /// <summary>Gets whether the native decoder of the format has no global palette; only GIF has a global color table, and the HD Photo decoder reports none.</summary>
+        internal bool HasNoGlobalPalette => Format is BitmapContainerFormat.Bmp or BitmapContainerFormat.Icon or BitmapContainerFormat.Png
+            or BitmapContainerFormat.Jpeg or BitmapContainerFormat.Tiff or BitmapContainerFormat.Wmp;
 
         /// <summary>Gets whether the container format has an in-place metadata writer.</summary>
         internal bool IsWritableFormat => Format is BitmapContainerFormat.Jpeg or BitmapContainerFormat.Png or BitmapContainerFormat.Tiff or BitmapContainerFormat.Gif;
@@ -406,7 +407,7 @@ public abstract partial class BitmapDecoder
 
             try
             {
-                return host.DecodeFrames(bytes, options);
+                return Format == BitmapContainerFormat.Wmp ? [JpegXrDecoder.Decode(bytes)] : host.DecodeFrames(bytes, options);
             }
             catch (Exception failure) when (ImagingFailures.IsMappable(failure))
             {

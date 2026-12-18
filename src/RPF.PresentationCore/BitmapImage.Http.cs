@@ -78,7 +78,7 @@ public sealed partial class BitmapImage
             try
             {
                 IImageDecoder decoder = ImageServices.Decoder;
-                BitmapSource decoded = FinishDecoded(decoder is IImageDecoderWithOptions withOptions ? withOptions.Decode(bytes!, _createOptions) : decoder.Decode(bytes!), bytes!);
+                BitmapSource decoded = FinishDecoded(BuiltInImageDecoding.Decode(decoder, bytes!, _createOptions), bytes!);
                 InstallDownloadedSnapshot(decoded);
             }
             catch (Exception exception) when (exception is ArgumentException or InvalidOperationException or InvalidDataException or NotSupportedException or FormatException)

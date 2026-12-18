@@ -157,7 +157,20 @@ public abstract partial class BitmapDecoder : DispatcherObject
     public virtual BitmapPalette? Palette => GetContainer().GetPalette();
 
     /// <summary>Gets the global preview image.</summary>
-    public virtual BitmapSource? Preview => GetContainer().HasNoDecoderPreview ? null : GetUnavailableValue<BitmapSource>(nameof(Preview));
+    /// <remarks>The HD Photo decoder is the only built-in decoder with a preview; RPF gives the decoded first frame, which is not verified against the Windows codec.</remarks>
+    public virtual BitmapSource? Preview
+    {
+        get
+        {
+            var container = GetContainer();
+            if (container.HasNoDecoderPreview)
+            {
+                return null;
+            }
+
+            return container.Format == BitmapContainerFormat.Wmp ? container.GetFrames(this)[0] : GetUnavailableValue<BitmapSource>(nameof(Preview));
+        }
+    }
 
     /// <summary>Gets the global thumbnail image.</summary>
     public virtual BitmapSource? Thumbnail => GetContainer().HasNoDecoderThumbnail ? null : GetUnavailableValue<BitmapSource>(nameof(Thumbnail));

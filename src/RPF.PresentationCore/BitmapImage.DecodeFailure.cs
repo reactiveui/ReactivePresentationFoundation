@@ -41,7 +41,7 @@ public sealed partial class BitmapImage
         IImageDecoder decoder = ImageServices.Decoder;
         try
         {
-            return FinishDecoded(decoder is IImageDecoderWithOptions withOptions ? withOptions.Decode(bytes, _createOptions) : decoder.Decode(bytes), bytes);
+            return FinishDecoded(BuiltInImageDecoding.Decode(decoder, bytes, _createOptions), bytes);
         }
         catch (Exception failure) when (IsRecoverableDecodeFailure(bytes, failure))
         {

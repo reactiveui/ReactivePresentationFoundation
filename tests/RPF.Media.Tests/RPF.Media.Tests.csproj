@@ -21,6 +21,7 @@
     <Compile Include="../../validation/BitmapSourcePixelOracle/IndexedFormatConversionContractTests.cs" Link="IndexedFormatConversionContractTests.cs" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/AutomaticIndexedPaletteContractTests.cs" Link="AutomaticIndexedPaletteContractTests.cs" />
     <None Include="../../validation/IccMatrixProfile/Genuine/*.icc" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Fixtures/JpegXr/*.jxr" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphRunPositioningContractTests.cs" Link="GlyphRunPositioningContractTests.cs" />
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphRunInkBoundsContractTests.cs" Link="GlyphRunInkBoundsContractTests.cs" />
     <Compile Include="../../validation/GlyphTypefaceOracle/GlyphRunInkBoundsConstructorContractTests.cs" Link="GlyphRunInkBoundsConstructorContractTests.cs" />
