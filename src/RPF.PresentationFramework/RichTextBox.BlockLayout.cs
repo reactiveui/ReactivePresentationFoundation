@@ -48,11 +48,11 @@ public partial class RichTextBox
         /// <summary>The box of the document, which receives the boxes of the top level blocks.</summary>
         private readonly FlowBlockBox _root = new(FlowBlockKind.Document, null);
 
-        /// <summary>The glyphs of all paragraphs.</summary>
-        private readonly List<RichGlyph> _glyphs = [];
+        /// <summary>The glyphs of all paragraphs, or of the paragraphs after the first <see cref="_glyphBase"/> glyphs while the layout brings the lists of an earlier layout up to date.</summary>
+        private List<RichGlyph> _glyphs = [];
 
-        /// <summary>The drawn text of all paragraphs and markers.</summary>
-        private readonly List<RichChunk> _chunks = [];
+        /// <summary>The drawn text of all paragraphs and markers, or of those after the first <see cref="_chunkBase"/> chunks while the layout brings earlier lists up to date.</summary>
+        private List<RichChunk> _chunks = [];
 
         /// <summary>The index of the next top level block to lay out.</summary>
         private int _nextBlock;
@@ -162,6 +162,7 @@ public partial class RichTextBox
                 return null;
             }
 
+            SpliceAdoptedLists();
             ScanStandIns();
             FoldExtent();
             var extent = Math.Max(_extentBase, _extentWidth);

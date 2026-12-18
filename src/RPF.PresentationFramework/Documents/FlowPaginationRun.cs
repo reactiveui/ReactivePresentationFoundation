@@ -120,6 +120,9 @@ internal sealed class FlowPaginationRun
     /// <summary>Stores the layouts that the passes of this run kept, in the order of the passes.</summary>
     private List<RichTextBox.KeptLayout?>? _keptLayouts;
 
+    /// <summary>Stores the descriptions of the layouts of the passes of this run, in the order of the passes.</summary>
+    private List<FlowPaginationModel?>? _keptModels;
+
     /// <summary>Stores the cuts of floaters that the plan of the first pass made, which a later pagination adds for the columns that it takes from this one.</summary>
     private List<FlowFloaterBreak>? _firstCuts;
 
@@ -230,6 +233,27 @@ internal sealed class FlowPaginationRun
         return false;
     }
 
+    /// <summary>Checks whether a document has text, which is whether its text is not empty, without building the text of the whole document.</summary>
+    /// <param name="document">The document.</param>
+    /// <returns>Whether a segment of a top level block has text; the blocks are looked at in order until one has.</returns>
+    internal static bool HasText(FlowDocument document)
+    {
+        var blocks = document.Blocks;
+        for (var index = 0; index < blocks.Count; index++)
+        {
+            var segments = document.GetSegments(index, 1, 0);
+            for (var segment = 0; segment < segments.Count; segment++)
+            {
+                if (segments[segment].Text.Length != 0)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>Checks whether the run was made for a document revision and page geometry.</summary>
     /// <param name="revision">The revision of the document.</param>
     /// <param name="actualSize">The size of the pages.</param>
@@ -310,7 +334,7 @@ internal sealed class FlowPaginationRun
     /// <returns>Always true: the phase is complete.</returns>
     private bool StartRun()
     {
-        if (_document.PlainText.Length == 0)
+        if (!HasText(_document))
         {
             _phase = PhaseDone;
         }
@@ -473,7 +497,8 @@ internal sealed class FlowPaginationRun
     /// <returns>Always true: the phase is complete.</returns>
     private bool DescribeLayout()
     {
-        _model = BuildModel(_host!, out var embedded);
+        _model = BuildModel(_host!, GetEarlierModel(), out var embedded);
+        (_keptModels ??= []).Add(_model);
         if (_passIndex == 0)
         {
             _firstStarts = _model.BlockUnitStarts;
@@ -565,6 +590,11 @@ internal sealed class FlowPaginationRun
         return _passIndex == 0 ? baseline.Host.GetKeptLayout() : null;
     }
 
+    /// <summary>Gets the description of the layout of the baseline that the layout of the current pass continued from.</summary>
+    /// <returns>The description of the pass with the same number, or null when the pass continued from the layout of the pass before it or the baseline kept no description.</returns>
+    private FlowPaginationModel? GetEarlierModel() =>
+        _restartBlock < 0 && _baseline?.Models is { } models && _passIndex < models.Count ? models[_passIndex] : null;
+
     /// <summary>Gets what a later pagination of the document can continue from.</summary>
     /// <param name="model">The laid out document of the last pass.</param>
     /// <returns>The baseline, or null when the document cannot be continued from: it holds embedded user interface elements, or a pass kept no layout.</returns>
@@ -582,7 +612,7 @@ internal sealed class FlowPaginationRun
         }
 
         // An editor that holds no layout, because the document changed while the layout was built, cannot be continued from.
-        return _host!.GetKeptLayout() is not null ? new(_host, _trace!, starts, _firstCuts) { Page = page } : null;
+        return _host!.GetKeptLayout() is not null ? new(_host, _trace!, starts, _firstCuts) { Page = page, Models = _keptModels } : null;
     }
 
     /// <summary>Gets what a later pagination of a document that was laid out more than once, for figures or for the cuts of floaters, can continue from.</summary>
@@ -597,17 +627,18 @@ internal sealed class FlowPaginationRun
             return null;
         }
 
-        return kept.Count == _passIndex + 1 && !kept.Contains(null) ? new(_host!, trace, firstStarts, _firstCuts) { Page = page, Passes = kept } : null;
+        return kept.Count == _passIndex + 1 && !kept.Contains(null) ? new(_host!, trace, firstStarts, _firstCuts) { Page = page, Passes = kept, Models = _keptModels } : null;
     }
 
     /// <summary>Describes the finished layout to the planner and measures the embedded user interface elements of the document.</summary>
     /// <param name="host">The editor that laid the document out.</param>
+    /// <param name="earlier">The description of the layout that the layout of the pass continued from, which the description takes over, or null.</param>
     /// <param name="embedded">Receives whether the document holds user interface elements inside its text.</param>
     /// <returns>The model of the layout.</returns>
-    private FlowPaginationModel BuildModel(RichTextBox host, out bool embedded)
+    private FlowPaginationModel BuildModel(RichTextBox host, FlowPaginationModel? earlier, out bool embedded)
     {
         var width = Columns.ColumnWidth;
-        var model = host.BuildPaginationModel(width);
+        var model = host.BuildPaginationModel(width, earlier);
         var measuredHeight = 0.0;
         embedded = model.HasEmbeddedElements;
         if (embedded)

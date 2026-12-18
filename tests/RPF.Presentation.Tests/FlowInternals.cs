@@ -43,6 +43,9 @@ internal static class FlowInternals
     /// <summary>Gets the number of top level blocks that block layouts laid out on the current thread.</summary>
     internal static long LaidOutBlockCount => (long)typeof(RichTextBox).GetProperty(nameof(LaidOutBlockCount), AnyMember)!.GetValue(null)!;
 
+    /// <summary>Gets the number of units of laid out documents that text boxes described to the planner of the pages on the current thread.</summary>
+    internal static long DescribedUnitCount => (long)typeof(RichTextBox).GetProperty(nameof(DescribedUnitCount), AnyMember)!.GetValue(null)!;
+
     /// <summary>Gets the number of editors with a copy of a document that the paginators created on the current thread.</summary>
     internal static long DocumentHostCount =>
         (long)typeof(FlowDocument).Assembly.GetType(PaginatorTypeName)!.GetProperty(nameof(DocumentHostCount), AnyMember)!.GetValue(null)!;

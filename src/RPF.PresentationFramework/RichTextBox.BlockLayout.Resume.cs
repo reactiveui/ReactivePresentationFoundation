@@ -51,7 +51,7 @@ public partial class RichTextBox
             }
 
             TakeStandIns(earlier, state.GlyphCount);
-
+            RecordPrefix(earlier, blocks);
             RestoreState(checkpoints, blocks);
             return true;
         }
@@ -73,14 +73,25 @@ public partial class RichTextBox
                 return false;
             }
 
-            _glyphs.AddRange(CollectionsMarshal.AsSpan(earlier.Glyphs)[..state.GlyphCount]);
+            if (ReferenceEquals(_adopted, earlier))
+            {
+                // The lists of the earlier layout become the lists of this one: the glyphs and chunks before the state stay where they are.
+                _glyphBase = state.GlyphCount;
+                _chunkBase = state.ChunkCount;
+            }
+            else
+            {
+                _glyphs.AddRange(CollectionsMarshal.AsSpan(earlier.Glyphs)[..state.GlyphCount]);
+                _chunks.AddRange(CollectionsMarshal.AsSpan(earlier.Chunks)[..state.ChunkCount]);
+            }
+
             TakeStandIns(earlier, state.GlyphCount);
-            _chunks.AddRange(CollectionsMarshal.AsSpan(earlier.Chunks)[..state.ChunkCount]);
             for (var index = 0; index < blocks; index++)
             {
                 _root.Children.Add(root.Children[index]);
             }
 
+            RecordPrefix(earlier, blocks);
             RestoreState(checkpoints, blocks);
             return true;
         }

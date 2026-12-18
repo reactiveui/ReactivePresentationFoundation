@@ -149,15 +149,15 @@ public partial class RichTextBox
         /// <summary>Looks for inline stand-ins in the glyphs that were laid out since the last look.</summary>
         private void ScanStandIns()
         {
-            for (var index = _standInScan; index < _glyphs.Count; index++)
+            for (var index = _standInScan - _glyphBase; index < _glyphs.Count; index++)
             {
                 if (_glyphs[index].Element is InlineUIContainer { Child: FlowMeasureProxy })
                 {
-                    (_standIns ??= []).Add(index);
+                    (_standIns ??= []).Add(_glyphBase + index);
                 }
             }
 
-            _standInScan = _glyphs.Count;
+            _standInScan = _glyphBase + _glyphs.Count;
         }
     }
 }

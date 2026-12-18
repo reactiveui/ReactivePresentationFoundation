@@ -256,6 +256,17 @@ public partial class RichTextBox
         }
 
         var blocks = CountTakenBlocks(kept, sameBlocks);
+        if (CanAdoptLists(kept, blocks, tailBlocks))
+        {
+            // The kept layout is of the document before the change, so the text box drops it as its layout before the new layout changes its lists.
+            if (ReferenceEquals(_cachedLayout, kept.Layout))
+            {
+                DiscardCachedLayout();
+            }
+
+            builder.AdoptLists(kept.Layout);
+        }
+
         if (blocks > 0 && !builder.ContinueFromOwn(kept.Layout, blocks))
         {
             return -1;
@@ -277,6 +288,17 @@ public partial class RichTextBox
     private bool CanContinueKept(ContinuableLayout kept, in RichLayoutKey key, double pixelsPerDip) =>
         ReferenceEquals(kept.Layout.Document, Document) && kept.IsSameInputs(in key, pixelsPerDip) && ReferenceEquals(kept.Layout.Measurer, TextServices.Measurer)
         && kept.Layout.Checkpoints is not null && kept.Layout.Root is not null && PageContext is not null && kept.Page is not null;
+
+    /// <summary>Checks whether the layout that starts can take the glyph and chunk lists of a kept layout over and change them in place instead of copying them.</summary>
+    /// <param name="kept">The kept layout, which this text box laid out for its document before the document changed.</param>
+    /// <param name="blocks">The number of blocks at the start that the layout takes.</param>
+    /// <param name="tailBlocks">The number of blocks at the end that the layout may take over.</param>
+    /// <returns>
+    /// Whether the layout takes blocks of the kept layout and the kept layout is of an earlier generation of the document, so that this text box no longer hands it out
+    /// as its layout; the paginator lets go of the kept layout before the document changes and continues each pass from the kept layout of that pass once.
+    /// </returns>
+    private bool CanAdoptLists(ContinuableLayout kept, int blocks, int tailBlocks) =>
+        (blocks > 0 || tailBlocks > 0) && kept.Layout.Generation != Document.LayoutGeneration;
 
     /// <summary>Checks whether the blocks at the end of a kept layout can be taken over by a layout for the page context of now.</summary>
     /// <param name="kept">The kept layout, which has a page context.</param>
@@ -362,7 +384,7 @@ public partial class RichTextBox
         // A layout that an earlier request kept was made for another page context, so the one that is handed over replaces it.
         DiscardCachedLayout();
         _adoptedLayout = new(layout, key);
-        _continuableLayout = new(layout, key, pixelsPerDip, PageContext);
+        _continuableLayout = new(layout, key, pixelsPerDip, PageContext) { Reuse = builder.GetReuse() };
         CountLayoutBuild();
         return true;
     }
@@ -402,6 +424,21 @@ public partial class RichTextBox
     /// <param name="Pairs">The element of the document for each element of the blocks that are the same.</param>
     private sealed record BlockMatch(FlowDocument Older, FlowDocument Newer, long Generation, int Blocks, Dictionary<DependencyObject, DependencyObject> Pairs);
 
+    /// <summary>Which top level blocks a layout took from an earlier layout as they are.</summary>
+    /// <param name="Source">The earlier layout.</param>
+    /// <param name="Prefix">The number of blocks at the start that were taken.</param>
+    /// <param name="TailStart">The index in the layout of the first block at the end that was taken over at the height it had, or -1 when none was.</param>
+    /// <param name="TailSource">The index in the earlier layout of the first block at the end that was taken over.</param>
+    /// <param name="TailText">The number of characters that the text of the blocks taken over at the end moved by.</param>
+    private sealed record LayoutReuse(RichLayout Source, int Prefix, int TailStart, int TailSource, int TailText)
+    {
+        /// <summary>Gets the blocks at the end that were taken over at the height they had.</summary>
+        /// <param name="count">The number of blocks of the layout.</param>
+        /// <param name="earlierCount">The number of blocks of the earlier layout.</param>
+        /// <returns>The index of the first of them in the layout and in the earlier layout, which are the numbers of blocks when none was taken over, and how far their text moved.</returns>
+        internal (int Start, int Source, int Text) Tail(int count, int earlierCount) => TailStart < 0 ? (count, earlierCount, 0) : (TailStart, TailSource, TailText);
+    }
+
     /// <summary>A layout that was built in slices, with the inputs it was built for.</summary>
     /// <param name="Layout">The layout.</param>
     /// <param name="Key">The inputs of the layout.</param>
@@ -409,6 +446,9 @@ public partial class RichTextBox
     /// <param name="Page">The page it was laid out for.</param>
     private sealed record ContinuableLayout(RichLayout Layout, RichLayoutKey Key, double PixelsPerDip, FlowPageContext? Page)
     {
+        /// <summary>Gets which blocks the layout took from an earlier layout as they are, or null when it took none.</summary>
+        internal LayoutReuse? Reuse { get; init; }
+
         /// <summary>Checks whether the layout was built for the same inputs as another one apart from the content and the page.</summary>
         /// <param name="other">The inputs of the other layout.</param>
         /// <param name="pixelsPerDip">The device scale of the other layout.</param>

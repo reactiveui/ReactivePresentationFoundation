@@ -23,6 +23,12 @@ internal sealed record FlowPaginationBaseline(RichTextBox Host, FlowPaginationPl
     /// </summary>
     internal List<RichTextBox.KeptLayout?>? Passes { get; init; }
 
+    /// <summary>
+    /// Gets the descriptions of the layouts of the passes, in the order of the passes, which a later pagination of the document hands to the description of the layout of the pass with the
+    /// same number: it takes the units of the blocks that the layout took over, so a description must be used once. An entry is null when the pass kept no description.
+    /// </summary>
+    internal List<FlowPaginationModel?>? Models { get; init; }
+
     /// <summary>Gets the number of top level blocks of the document.</summary>
     internal int BlockCount => BlockUnitStarts.Length - 1;
 }

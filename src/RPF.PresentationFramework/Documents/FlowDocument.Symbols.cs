@@ -78,6 +78,12 @@ public partial class FlowDocument
     /// <param name="beforeMutation">The unchanged document snapshot saved before entering a mutation.</param>
     internal void PrepareRunEdit(Run run, string before, int offset, int removed, int inserted, TextSymbolSnapshot? beforeMutation = null)
     {
+        if (_changeSnapshot is null && !HasLivePointers)
+        {
+            // Only the record of the changes and the live positions read the topology before the edit, so without them none is captured.
+            return;
+        }
+
         var snapshot = beforeMutation ?? CachedSymbolSnapshot;
         if (snapshot is null || !snapshot.HasCapturedRunText(run, before))
         {
