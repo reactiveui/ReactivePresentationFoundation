@@ -47,9 +47,9 @@ public partial class ContentElement
     [EditorBrowsable(EditorBrowsableState.Never)]
     public bool ShouldSerializeCommandBindings() => _commandBindings is { Count: > 0 };
 
-    /// <summary>Captures registered command bindings without creating an empty collection.</summary>
-    /// <returns>The binding snapshot.</returns>
-    internal Input.CommandBinding[] CaptureCommandBindings() => _commandBindings?.Snapshot() ?? [];
+    /// <summary>Gets existing command bindings without creating a collection.</summary>
+    /// <returns>The existing collection, if any.</returns>
+    internal Input.CommandBindingCollection? GetCommandBindingsInternal() => _commandBindings;
 
     /// <summary>Gets existing input bindings without creating a collection.</summary>
     /// <returns>The existing collection, if any.</returns>

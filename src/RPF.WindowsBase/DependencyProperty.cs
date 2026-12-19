@@ -23,8 +23,14 @@ public sealed partial class DependencyProperty
     /// <summary>Serializes the registration inventory and exact owner-name index.</summary>
     private static readonly Lock RegistrationGate = new();
 
+    /// <summary>Caches the applicable metadata defaults of the runtime owner types that were frozen.</summary>
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Type, ApplicableDefaults> ApplicableDefaultsByType = new();
+
     /// <summary>Caches the immutable registration inventory until another successful registration.</summary>
     private static DependencyProperty[]? _registeredSnapshot;
+
+    /// <summary>Counts changes of the registrations, owners and metadata that decide which defaults apply to a type.</summary>
+    private static int _applicableDefaultsVersion;
 
     /// <summary>Reserves never-reused property identities.</summary>
     private static int _nextGlobalIndex;
@@ -374,6 +380,7 @@ public sealed partial class DependencyProperty
         lock (RegistrationGate)
         {
             PropertiesByName[(ownerType, Name)] = this;
+            _ = Interlocked.Increment(ref _applicableDefaultsVersion);
         }
 
         System.ComponentModel.DependencyPropertyDescriptor.ClearCache();
@@ -386,46 +393,16 @@ public sealed partial class DependencyProperty
     /// <returns>The current applicable metadata defaults.</returns>
     internal static Dictionary<DependencyProperty, object?> CaptureApplicableDefaults(Type ownerType)
     {
-        DependencyProperty[] registrations;
-        bool[] registeredOwners;
-        lock (RegistrationGate)
+        var applicable = GetApplicableDefaults(ownerType);
+        var properties = applicable.Properties;
+        var defaults = applicable.Defaults;
+        var values = new Dictionary<DependencyProperty, object?>(properties.Length);
+        for (var index = 0; index < properties.Length; index++)
         {
-            registrations = _registeredSnapshot ??= RegisteredProperties.ToArray();
-            registeredOwners = ArrayPool<bool>.Shared.Rent(registrations.Length);
-            for (var index = registrations.Length - 1; index >= 0; index--)
-            {
-                var property = registrations[index];
-                var registeredOwner = property.OwnerType.IsAssignableFrom(ownerType);
-                for (var type = ownerType; !registeredOwner && type is not null; type = type.BaseType)
-                {
-                    registeredOwner = PropertiesByName.TryGetValue((type, property.Name), out var namedProperty)
-                        && ReferenceEquals(namedProperty, property);
-                }
-
-                registeredOwners[index] = registeredOwner;
-            }
+            values.Add(properties[index], defaults[index]);
         }
 
-        // Metadata application can call back into the registry while holding a metadata lock.
-        // Retain the registration snapshot, but release its lock before any metadata access.
-        try
-        {
-            var defaults = new Dictionary<DependencyProperty, object?>();
-            for (var index = registrations.Length - 1; index >= 0; index--)
-            {
-                var property = registrations[index];
-                if (property.AppliesTo(ownerType, registeredOwners[index]))
-                {
-                    defaults.Add(property, property.GetMetadata(ownerType).DefaultValue);
-                }
-            }
-
-            return defaults;
-        }
-        finally
-        {
-            ArrayPool<bool>.Shared.Return(registeredOwners);
-        }
+        return values;
     }
 
     /// <summary>Reads the complete immutable registration inventory without executing metadata callbacks.</summary>
@@ -545,6 +522,7 @@ public sealed partial class DependencyProperty
             PropertiesByName[(ownerType, name)] = property;
             RegisteredProperties.Add(property);
             _registeredSnapshot = null;
+            _ = Interlocked.Increment(ref _applicableDefaultsVersion);
         }
 
         return property;
@@ -699,6 +677,84 @@ public sealed partial class DependencyProperty
         throw new ArgumentException($"Default value for the '{propertyName}' property cannot be bound to a specific thread.");
     }
 
+    /// <summary>Reads the cached applicable defaults of a runtime owner, rebuilding them after a registry or metadata change.</summary>
+    /// <param name="ownerType">The runtime owner.</param>
+    /// <returns>The current applicable properties and their metadata defaults.</returns>
+    private static ApplicableDefaults GetApplicableDefaults(Type ownerType)
+    {
+        var version = Volatile.Read(ref _applicableDefaultsVersion);
+        if (ApplicableDefaultsByType.TryGetValue(ownerType, out var cached) && cached.Version == version)
+        {
+            return cached;
+        }
+
+        var computed = ComputeApplicableDefaults(ownerType, version);
+        ApplicableDefaultsByType.AddOrUpdate(ownerType, computed);
+        return computed;
+    }
+
+    /// <summary>Finds the properties whose metadata applies to a runtime owner and reads their defaults.</summary>
+    /// <param name="ownerType">The runtime owner.</param>
+    /// <param name="version">The registry and metadata version read before the scan.</param>
+    /// <returns>The applicable properties and defaults, in the order frozen snapshots enumerate them.</returns>
+    private static ApplicableDefaults ComputeApplicableDefaults(Type ownerType, int version)
+    {
+        DependencyProperty[] registrations;
+        bool[] applies;
+        lock (RegistrationGate)
+        {
+            registrations = _registeredSnapshot ??= RegisteredProperties.ToArray();
+            applies = ArrayPool<bool>.Shared.Rent(registrations.Length);
+            for (var index = registrations.Length - 1; index >= 0; index--)
+            {
+                var property = registrations[index];
+                var registeredOwner = property.OwnerType.IsAssignableFrom(ownerType);
+                for (var type = ownerType; !registeredOwner && type is not null; type = type.BaseType)
+                {
+                    registeredOwner = PropertiesByName.TryGetValue((type, property.Name), out var namedProperty)
+                        && ReferenceEquals(namedProperty, property);
+                }
+
+                applies[index] = registeredOwner;
+            }
+        }
+
+        // Metadata application can call back into the registry while holding a metadata lock.
+        // Retain the registration snapshot, but release its lock before any metadata access.
+        try
+        {
+            var count = 0;
+            for (var index = registrations.Length - 1; index >= 0; index--)
+            {
+                applies[index] = registrations[index].AppliesTo(ownerType, applies[index]);
+                if (applies[index])
+                {
+                    count++;
+                }
+            }
+
+            var properties = new DependencyProperty[count];
+            var defaults = new object?[count];
+            var next = 0;
+            for (var index = registrations.Length - 1; index >= 0; index--)
+            {
+                if (applies[index])
+                {
+                    var property = registrations[index];
+                    properties[next] = property;
+                    defaults[next] = property.GetMetadata(ownerType).DefaultValue;
+                    next++;
+                }
+            }
+
+            return new(version, properties, defaults);
+        }
+        finally
+        {
+            ArrayPool<bool>.Shared.Return(applies);
+        }
+    }
+
     /// <summary>Applies original-owner metadata using the registration's real read-only authority.</summary>
     /// <param name="ownerType">The registering owner.</param>
     /// <param name="metadata">The supplied or generated owner metadata.</param>
@@ -822,6 +878,7 @@ public sealed partial class DependencyProperty
         System.ComponentModel.DependencyPropertyDescriptor.ClearCache();
         typeMetadata.MergeWith(baseMetadata, this);
         typeMetadata.Apply(this, forType);
+        _ = Interlocked.Increment(ref _applicableDefaultsVersion);
     }
 
     /// <summary>Retains missing-value identity with the native diagnostic name.</summary>
@@ -830,4 +887,10 @@ public sealed partial class DependencyProperty
         /// <inheritdoc/>
         public override string ToString() => "{DependencyProperty.UnsetValue}";
     }
+
+    /// <summary>Holds the properties whose metadata applies to one runtime owner type and their defaults.</summary>
+    /// <param name="Version">The registry and metadata version the scan started at.</param>
+    /// <param name="Properties">The applicable properties.</param>
+    /// <param name="Defaults">The metadata default of each property for the owner type.</param>
+    private sealed record ApplicableDefaults(int Version, DependencyProperty[] Properties, object?[] Defaults);
 }

@@ -216,6 +216,12 @@ public partial class ButtonBase : ICommandSource
             return;
         }
 
+        // An unchanged answer leaves IsEnabledCore unchanged, so the coercion is skipped as in WPF.
+        if (_commandCanExecute == canExecute)
+        {
+            return;
+        }
+
         _commandCanExecute = canExecute;
         CoerceValue(IsEnabledProperty);
     }

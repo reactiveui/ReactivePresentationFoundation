@@ -98,7 +98,8 @@ public sealed partial class SkiaVisualRenderer
             return;
         }
 
-        if (TryDrawWidenedStroke(canvas, new RectangleGeometry(command.Rect, command.RadiusX, command.RadiusY), pen, command.Rect))
+        // Only a widened stroke needs the geometry; building it for every frame would allocate a freezable per rectangle.
+        if (SkiaPenStyle.RequiresWidening(pen) && TryDrawWidenedStroke(canvas, new RectangleGeometry(command.Rect, command.RadiusX, command.RadiusY), pen, command.Rect))
         {
             return;
         }
@@ -716,12 +717,33 @@ public sealed partial class SkiaVisualRenderer
     {
         RenderCommands(canvas, commands, 0, commands.Count);
 
-        foreach (var child in visual.DrawingChildren)
+        // A list keeps its versioned traversal without boxing its enumerator once per visual and frame.
+        var children = visual.DrawingChildren;
+        if (children is List<Visual> list)
         {
-            if (!IsEmbeddedVisual(commands, child))
+            foreach (var child in list)
             {
-                RenderVisual(child, canvas);
+                RenderRemainingChild(canvas, commands, child);
             }
+
+            return;
+        }
+
+        foreach (var child in children)
+        {
+            RenderRemainingChild(canvas, commands, child);
+        }
+    }
+
+    /// <summary>Draws a child that the recorded commands do not already embed.</summary>
+    /// <param name="canvas">The target canvas.</param>
+    /// <param name="commands">The recorded drawing commands of the parent.</param>
+    /// <param name="child">The child visual.</param>
+    private void RenderRemainingChild(SKCanvas canvas, IReadOnlyList<DrawCommand> commands, Visual child)
+    {
+        if (!IsEmbeddedVisual(commands, child))
+        {
+            RenderVisual(child, canvas);
         }
     }
 

@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Buffers;
 using System.Diagnostics.CodeAnalysis;
 using System.Windows.Threading;
 
@@ -379,13 +380,8 @@ public sealed class CommandManager
     /// <returns>The stable binding snapshot.</returns>
     private static List<CommandBinding> CaptureCommandBindings(object sender)
     {
-        var instanceBindings = sender switch
-        {
-            UIElement visual => visual.CaptureCommandBindings(),
-            UIElement3D visual3D => visual3D.CaptureCommandBindings(),
-            _ => ((ContentElement)sender).CaptureCommandBindings(),
-        };
-        var result = new List<CommandBinding>(instanceBindings);
+        var instanceBindings = GetCommandBindings(sender);
+        var result = instanceBindings is null ? [] : new List<CommandBinding>(instanceBindings.Snapshot());
         lock (ClassBindingLock)
         {
             for (var type = sender.GetType(); type is not null; type = type.BaseType)
@@ -400,24 +396,83 @@ public sealed class CommandManager
         return result;
     }
 
+    /// <summary>Gets the existing instance command bindings of a route element without creating a collection.</summary>
+    /// <param name="sender">The route element.</param>
+    /// <returns>The existing collection, if any.</returns>
+    private static CommandBindingCollection? GetCommandBindings(object sender) => sender switch
+    {
+        UIElement visual => visual.GetCommandBindingsInternal(),
+        UIElement3D visual3D => visual3D.GetCommandBindingsInternal(),
+        _ => ((ContentElement)sender).GetCommandBindingsInternal(),
+    };
+
     /// <summary>Evaluates instance bindings before class bindings in derived-first order.</summary>
     /// <param name="sender">The current route target.</param>
     /// <param name="command">The routed command identity.</param>
     /// <param name="e">The routed command state.</param>
+    /// <remarks>The matching bindings are captured before the first one runs, and only a second match allocates.</remarks>
     private static void InvokeBindings(object sender, ICommand command, RoutedEventArgs e)
     {
-        foreach (var binding in CaptureCommandBindings(sender))
+        CommandBinding? first = null;
+        List<CommandBinding>? matches = null;
+        if (GetCommandBindings(sender) is { } instanceBindings)
         {
-            if (ReferenceEquals(binding.Command, command))
+            for (var index = 0; index < instanceBindings.Count; index++)
             {
-                binding.Invoke(sender, e);
+                AddMatch(instanceBindings[index], command, ref first, ref matches);
             }
+        }
 
+        lock (ClassBindingLock)
+        {
+            for (var type = sender.GetType(); type is not null; type = type.BaseType)
+            {
+                if (ClassBindings.TryGetValue(type, out var registered))
+                {
+                    for (var index = 0; index < registered.Count; index++)
+                    {
+                        AddMatch(registered[index], command, ref first, ref matches);
+                    }
+                }
+            }
+        }
+
+        if (matches is null)
+        {
+            first?.Invoke(sender, e);
+            return;
+        }
+
+        for (var index = 0; index < matches.Count; index++)
+        {
+            matches[index].Invoke(sender, e);
             if (e.Handled)
             {
                 return;
             }
         }
+    }
+
+    /// <summary>Records a binding of the queried command, keeping a single match without a list.</summary>
+    /// <param name="binding">The candidate binding.</param>
+    /// <param name="command">The routed command identity.</param>
+    /// <param name="first">The first match.</param>
+    /// <param name="matches">Every match in order, once there is more than one.</param>
+    private static void AddMatch(CommandBinding binding, ICommand command, ref CommandBinding? first, ref List<CommandBinding>? matches)
+    {
+        if (!ReferenceEquals(binding.Command, command))
+        {
+            return;
+        }
+
+        if (first is null)
+        {
+            first = binding;
+            return;
+        }
+
+        matches ??= [first];
+        matches.Add(binding);
     }
 
     /// <summary>Stores weak requery handlers and coalesces dispatcher notifications.</summary>
@@ -431,6 +486,9 @@ public sealed class CommandManager
 
         /// <summary>Prevents duplicate queued notifications.</summary>
         private bool _pending;
+
+        /// <summary>Caches the queued notification callback.</summary>
+        private Action? _raise;
 
         /// <summary>Adds a weak callback.</summary>
         /// <param name="handler">The callback retained by its owner.</param>
@@ -463,29 +521,39 @@ public sealed class CommandManager
             }
 
             _pending = true;
-            _ = _dispatcher.BeginInvoke(Raise, DispatcherPriority.Background);
+            _ = _dispatcher.BeginInvoke(_raise ??= Raise, DispatcherPriority.Background);
         }
 
         /// <summary>Invokes a stable callback snapshot outside collection enumeration.</summary>
         private void Raise()
         {
             _pending = false;
-            var handlers = new List<EventHandler>();
-            for (var index = _handlers.Count - 1; index >= 0; index--)
+            var handlers = ArrayPool<EventHandler>.Shared.Rent(_handlers.Count);
+            var count = 0;
+            try
             {
-                if (_handlers[index].TryGetTarget(out var handler))
+                for (var index = _handlers.Count - 1; index >= 0; index--)
                 {
-                    handlers.Add(handler);
+                    if (_handlers[index].TryGetTarget(out var handler))
+                    {
+                        handlers[count] = handler;
+                        count++;
+                    }
+                    else
+                    {
+                        _handlers.RemoveAt(index);
+                    }
                 }
-                else
+
+                for (var index = count - 1; index >= 0; index--)
                 {
-                    _handlers.RemoveAt(index);
+                    handlers[index](null, EventArgs.Empty);
                 }
             }
-
-            for (var index = handlers.Count - 1; index >= 0; index--)
+            finally
             {
-                handlers[index](null, EventArgs.Empty);
+                // Pooled arrays must not keep the weakly held callbacks alive.
+                ArrayPool<EventHandler>.Shared.Return(handlers, clearArray: true);
             }
         }
     }

@@ -297,7 +297,7 @@ internal sealed class GlyphsParser
     /// <returns>The advance.</returns>
     private double GetAdvance(ushort glyphIndex)
     {
-        var advance = _sideways ? _font.AdvanceHeights[glyphIndex] : _font.AdvanceWidths[glyphIndex];
+        var advance = _sideways ? _font.ReadAdvanceHeight(glyphIndex) : _font.ReadAdvanceWidth(glyphIndex);
         return advance * EmMultiplier;
     }
 

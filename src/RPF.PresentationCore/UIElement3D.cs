@@ -400,9 +400,9 @@ public abstract partial class UIElement3D : Visual3D, IInputElement
     /// <returns>The cached peer, or null.</returns>
     internal AutomationPeer? PeekAutomationPeer() => _automationPeer;
 
-    /// <summary>Captures the registered command bindings.</summary>
-    /// <returns>The binding snapshot.</returns>
-    internal CommandBinding[] CaptureCommandBindings() => _commandBindings?.Snapshot() ?? [];
+    /// <summary>Gets existing command bindings without creating a collection.</summary>
+    /// <returns>The existing collection, if any.</returns>
+    internal CommandBindingCollection? GetCommandBindingsInternal() => _commandBindings;
 
     /// <summary>Gets existing input bindings without creating a collection.</summary>
     /// <returns>The existing collection, if any.</returns>

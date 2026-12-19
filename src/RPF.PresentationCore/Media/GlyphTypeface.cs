@@ -95,6 +95,27 @@ public class GlyphTypeface : ISupportInitialize
     /// <summary>The cached nominal character map.</summary>
     private IDictionary<int, ushort>? _characterMap;
 
+    /// <summary>The accessor behind <see cref="AdvanceWidths"/>, created on first use.</summary>
+    private Func<ushort, double>? _advanceWidthAccessor;
+
+    /// <summary>The accessor behind <see cref="LeftSideBearings"/>, created on first use.</summary>
+    private Func<ushort, double>? _leftSideBearingAccessor;
+
+    /// <summary>The accessor behind <see cref="RightSideBearings"/>, created on first use.</summary>
+    private Func<ushort, double>? _rightSideBearingAccessor;
+
+    /// <summary>The accessor behind <see cref="AdvanceHeights"/>, created on first use.</summary>
+    private Func<ushort, double>? _advanceHeightAccessor;
+
+    /// <summary>The accessor behind <see cref="TopSideBearings"/>, created on first use.</summary>
+    private Func<ushort, double>? _topSideBearingAccessor;
+
+    /// <summary>The accessor behind <see cref="BottomSideBearings"/>, created on first use.</summary>
+    private Func<ushort, double>? _bottomSideBearingAccessor;
+
+    /// <summary>The accessor behind <see cref="DistancesFromHorizontalBaselineToBlackBoxBottom"/>, created on first use.</summary>
+    private Func<ushort, double>? _blackBoxBottomAccessor;
+
     /// <summary>Initializes a new instance of the <see cref="GlyphTypeface"/> class.</summary>
     public GlyphTypeface()
     {
@@ -255,25 +276,26 @@ public class GlyphTypeface : ISupportInitialize
     }
 
     /// <summary>Gets the normalized horizontal advance of each glyph.</summary>
-    public IDictionary<ushort, double> AdvanceWidths => new GlyphMetricDictionary((ushort)GlyphCount, GetAdvanceWidth);
+    public IDictionary<ushort, double> AdvanceWidths => new GlyphMetricDictionary((ushort)GlyphCount, _advanceWidthAccessor ??= GetAdvanceWidth);
 
     /// <summary>Gets the normalized left side bearing of each glyph.</summary>
-    public IDictionary<ushort, double> LeftSideBearings => new GlyphMetricDictionary((ushort)GlyphCount, GetLeftSideBearing);
+    public IDictionary<ushort, double> LeftSideBearings => new GlyphMetricDictionary((ushort)GlyphCount, _leftSideBearingAccessor ??= GetLeftSideBearing);
 
     /// <summary>Gets the normalized right side bearing of each glyph.</summary>
-    public IDictionary<ushort, double> RightSideBearings => new GlyphMetricDictionary((ushort)GlyphCount, GetRightSideBearing);
+    public IDictionary<ushort, double> RightSideBearings => new GlyphMetricDictionary((ushort)GlyphCount, _rightSideBearingAccessor ??= GetRightSideBearing);
 
     /// <summary>Gets the normalized vertical advance of each glyph.</summary>
-    public IDictionary<ushort, double> AdvanceHeights => new GlyphMetricDictionary((ushort)GlyphCount, GetAdvanceHeight);
+    public IDictionary<ushort, double> AdvanceHeights => new GlyphMetricDictionary((ushort)GlyphCount, _advanceHeightAccessor ??= GetAdvanceHeight);
 
     /// <summary>Gets the normalized top side bearing of each glyph.</summary>
-    public IDictionary<ushort, double> TopSideBearings => new GlyphMetricDictionary((ushort)GlyphCount, GetTopSideBearing);
+    public IDictionary<ushort, double> TopSideBearings => new GlyphMetricDictionary((ushort)GlyphCount, _topSideBearingAccessor ??= GetTopSideBearing);
 
     /// <summary>Gets the normalized bottom side bearing of each glyph.</summary>
-    public IDictionary<ushort, double> BottomSideBearings => new GlyphMetricDictionary((ushort)GlyphCount, GetBottomSideBearing);
+    public IDictionary<ushort, double> BottomSideBearings => new GlyphMetricDictionary((ushort)GlyphCount, _bottomSideBearingAccessor ??= GetBottomSideBearing);
 
     /// <summary>Gets each glyph's distance from the horizontal baseline to its black box bottom, in em units.</summary>
-    public IDictionary<ushort, double> DistancesFromHorizontalBaselineToBlackBoxBottom => new GlyphMetricDictionary((ushort)GlyphCount, GetDistanceFromHorizontalBaselineToBlackBoxBottom);
+    public IDictionary<ushort, double> DistancesFromHorizontalBaselineToBlackBoxBottom =>
+        new GlyphMetricDictionary((ushort)GlyphCount, _blackBoxBottomAccessor ??= GetDistanceFromHorizontalBaselineToBlackBoxBottom);
 
     /// <summary>Gets the layout features of the face that keep the simple text line from showing it with nominal glyphs.</summary>
     internal TypographyAvailabilities TypographyAvailabilities => Font.Typography;
@@ -436,6 +458,16 @@ public class GlyphTypeface : ISupportInitialize
             vertical.Advance * scale, vertical.Top * scale, vertical.Bottom * scale,
             -(vertical.Origin + vertical.Bottom - vertical.Advance) * scale);
     }
+
+    /// <summary>Reads one entry of <see cref="AdvanceWidths"/> without creating the dictionary view.</summary>
+    /// <param name="glyphIndex">The glyph index.</param>
+    /// <returns>The advance in em units.</returns>
+    internal double ReadAdvanceWidth(ushort glyphIndex) => GetAdvanceWidth(glyphIndex);
+
+    /// <summary>Reads one entry of <see cref="AdvanceHeights"/> without creating the dictionary view.</summary>
+    /// <param name="glyphIndex">The glyph index.</param>
+    /// <returns>The advance in em units.</returns>
+    internal double ReadAdvanceHeight(ushort glyphIndex) => GetAdvanceHeight(glyphIndex);
 
     /// <inheritdoc />
     void ISupportInitialize.BeginInit()

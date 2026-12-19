@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Buffers;
 using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -313,9 +314,9 @@ public class AdornerLayer : FrameworkElement
                 continue;
             }
 
-            var transform = ElementTransform(adorner);
-            _elementTransforms[adorner] = transform.Value;
-            adorner.LocalTransform = ToAffineTransform(adorner.GetDesiredTransform(transform));
+            var matrix = ElementMatrix(adorner);
+            _elementTransforms[adorner] = matrix;
+            adorner.LocalTransform = ToAffineTransform(adorner.GetDesiredTransform(new MatrixTransform(matrix)));
         }
 
         return finalSize;
@@ -388,15 +389,15 @@ public class AdornerLayer : FrameworkElement
         _visualCallback = (_, _) => RefreshWeak(weak, false);
     }
 
-    /// <summary>Gets the adorned element's affine transform into the layer's coordinates.</summary>
+    /// <summary>Gets the adorned element's affine mapping into the layer's coordinates.</summary>
     /// <param name="adorner">The adorner.</param>
-    /// <returns>The element-to-layer transform.</returns>
-    private MatrixTransform ElementTransform(Adorner adorner)
+    /// <returns>The element-to-layer matrix.</returns>
+    private Matrix ElementMatrix(Adorner adorner)
     {
         var origin = MouseGeometry.Transform(adorner.AdornedElement, default, this);
         var horizontal = MouseGeometry.Transform(adorner.AdornedElement, new(1, 0), this);
         var vertical = MouseGeometry.Transform(adorner.AdornedElement, new(0, 1), this);
-        return new(new Matrix(horizontal.X - origin.X, horizontal.Y - origin.Y, vertical.X - origin.X, vertical.Y - origin.Y, origin.X, origin.Y));
+        return new(horizontal.X - origin.X, horizontal.Y - origin.Y, vertical.X - origin.X, vertical.Y - origin.Y, origin.X, origin.Y);
     }
 
     /// <summary>Subscribes to visual invalidations within the decorated subtree.</summary>
@@ -428,10 +429,20 @@ public class AdornerLayer : FrameworkElement
         _refreshingTransforms = true;
         try
         {
-            var adorners = _adorners.ToArray();
-            for (var index = 0; index < adorners.Length; index++)
+            // Refreshing can remove adorners, so it walks a pooled copy of the list.
+            var count = _adorners.Count;
+            var adorners = ArrayPool<Adorner>.Shared.Rent(count);
+            _adorners.CopyTo(adorners);
+            try
             {
-                RefreshAdorner(adorners[index], removeOrphans);
+                for (var index = 0; index < count; index++)
+                {
+                    RefreshAdorner(adorners[index], removeOrphans);
+                }
+            }
+            finally
+            {
+                ArrayPool<Adorner>.Shared.Return(adorners, clearArray: true);
             }
         }
         finally
@@ -477,14 +488,15 @@ public class AdornerLayer : FrameworkElement
             return;
         }
 
-        var transform = ElementTransform(adorner);
-        if (_elementTransforms.TryGetValue(adorner, out var previous) && previous == transform.Value)
+        // An unchanged mapping keeps the placement without asking the adorner for another transform.
+        var matrix = ElementMatrix(adorner);
+        if (_elementTransforms.TryGetValue(adorner, out var previous) && previous == matrix)
         {
             return;
         }
 
-        _elementTransforms[adorner] = transform.Value;
-        adorner.LocalTransform = ToAffineTransform(adorner.GetDesiredTransform(transform));
+        _elementTransforms[adorner] = matrix;
+        adorner.LocalTransform = ToAffineTransform(adorner.GetDesiredTransform(new MatrixTransform(matrix)));
     }
 
     /// <summary>Checks whether an adorned element remains in the decorated subtree.</summary>
