@@ -70,7 +70,7 @@ internal static class EmbeddedColorProfiles
         {
             BitmapContainerFormat.Jpeg when frameIndex == 0 => FromJpeg(bytes),
             BitmapContainerFormat.Png when frameIndex == 0 => FromPng(bytes),
-            BitmapContainerFormat.Tiff => FromTiff(frameRoot),
+            BitmapContainerFormat.Tiff or BitmapContainerFormat.Wmp => FromTiff(frameRoot),
             _ => null,
         };
         return profile is not null && ColorContext.TryCreateEmbedded(profile) is { } context ? Array.AsReadOnly([context]) : null;
@@ -229,7 +229,7 @@ internal static class EmbeddedColorProfiles
         }
     }
 
-    /// <summary>Reads the profile stored in the directory of a TIFF frame.</summary>
+    /// <summary>Reads the profile stored in the directory of a TIFF or JPEG XR frame.</summary>
     /// <param name="frameRoot">The metadata root of the frame, or null.</param>
     /// <returns>The profile, or null.</returns>
     private static byte[]? FromTiff(MetadataNode? frameRoot) =>

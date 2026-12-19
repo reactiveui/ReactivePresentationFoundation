@@ -2,6 +2,8 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Collections.ObjectModel;
+using System.Net;
+using System.Net.Http;
 
 namespace System.Windows.Media.Imaging;
 
@@ -41,7 +43,8 @@ public abstract partial class BitmapDecoder
         return container;
     }
 
-    /// <summary>Reads and validates a container from a file or package URI for a format-specific decoder constructor.</summary>
+    /// <summary>Reads and validates a container from a URI for a format-specific decoder constructor.</summary>
+    /// <remarks>As in WPF, the URI is read synchronously: a file, a relative path, a package, FTP, HTTP or HTTPS.</remarks>
     /// <param name="uri">The encoded source URI.</param>
     /// <param name="expected">The container format the decoder requires.</param>
     /// <param name="options">The bitmap creation options.</param>
@@ -50,18 +53,32 @@ public abstract partial class BitmapDecoder
     internal static DecodedContainer OpenContainer(Uri uri, BitmapContainerFormat expected, BitmapCreateOptions options, BitmapCacheOption cacheOption)
     {
         ArgumentNullException.ThrowIfNull(uri);
-        if (!uri.IsAbsoluteUri || (!uri.IsFile && !string.Equals(uri.Scheme, System.IO.Packaging.PackUriHelper.UriSchemePack, StringComparison.OrdinalIgnoreCase)))
+        if (uri.IsAbsoluteUri && !uri.IsFile && !IsHttpUri(uri) && !IsFtpUri(uri) &&
+            !string.Equals(uri.Scheme, System.IO.Packaging.PackUriHelper.UriSchemePack, StringComparison.OrdinalIgnoreCase))
         {
-            throw new NotSupportedException("Format-specific decoders support only absolute file and pack URIs.");
+            throw new NotSupportedException("Format-specific decoders support only file, relative, pack, FTP, HTTP and HTTPS URIs.");
         }
 
-        if (!MS.Internal.XpsLoadingContext.IsUriAllowedInCurrentContext(uri))
+        if (uri.IsAbsoluteUri && !MS.Internal.XpsLoadingContext.IsUriAllowedInCurrentContext(uri))
         {
             throw new FileFormatException("The bitmap URI references a resource outside the originating XPS package.");
         }
 
-        var bytes = BitmapImage.ReadUriBytes(uri, MS.Internal.XpsLoadingContext.ActivePackageUri, ReadEncodedBytes);
+        var bytes = IsHttpUri(uri) ? ReadHttpBytes(uri) : BitmapImage.ReadUriBytes(uri, MS.Internal.XpsLoadingContext.ActivePackageUri, ReadEncodedBytes);
         return Open(bytes, expected, GetFrameDecoder(bytes), options, cacheOption, uri, false);
+    }
+
+    /// <summary>Returns the registered frame decoder, or the managed JPEG XR decoder for JPEG XR data when the host registers none.</summary>
+    /// <param name="bytes">The encoded container.</param>
+    /// <returns>The frame decoder.</returns>
+    internal static IImageFrameDecoder GetFrameDecoder(ReadOnlySpan<byte> bytes)
+    {
+        if (ImageServices.RegisteredDecoder is IImageFrameDecoder host)
+        {
+            return host;
+        }
+
+        return JpegXrContainer.IsJpegXr(bytes) ? JpegXrFrameDecoder.Instance : GetFrameDecoder();
     }
 
     /// <summary>Decodes frames immediately only for OnLoad without DelayCreation, as WPF does; unrecognized data is always decoded so that the host can reject it.</summary>
@@ -158,17 +175,29 @@ public abstract partial class BitmapDecoder
     private static IImageFrameDecoder GetFrameDecoder() => ImageServices.Decoder as IImageFrameDecoder ??
         throw new NotSupportedException("The rendering host must register an IImageFrameDecoder to decode complete bitmap containers.");
 
-    /// <summary>Returns the registered frame decoder, or the managed JPEG XR decoder for JPEG XR data when the host registers none.</summary>
-    /// <param name="bytes">The encoded container.</param>
-    /// <returns>The frame decoder.</returns>
-    private static IImageFrameDecoder GetFrameDecoder(ReadOnlySpan<byte> bytes)
+    /// <summary>Downloads an HTTP or HTTPS image synchronously, as the format-specific decoders of WPF do (<c>ProcessHttpFiles</c>).</summary>
+    /// <param name="uri">The absolute HTTP or HTTPS URI.</param>
+    /// <returns>The encoded bytes.</returns>
+    /// <exception cref="WebException">The request failed or the server answered with an error status.</exception>
+    private static byte[] ReadHttpBytes(Uri uri)
     {
-        if (ImageServices.RegisteredDecoder is IImageFrameDecoder host)
+        try
         {
-            return host;
+            using var request = new HttpRequestMessage(HttpMethod.Get, uri);
+            using var response = MS.Internal.WebClients.Send(request);
+            _ = response.EnsureSuccessStatusCode();
+            using var stream = response.Content.ReadAsStream();
+            return ReadEncodedBytes(stream);
         }
-
-        return JpegXrContainer.IsJpegXr(bytes) ? JpegXrFrameDecoder.Instance : GetFrameDecoder();
+        catch (HttpRequestException exception)
+        {
+            var status = exception.StatusCode.HasValue ? WebExceptionStatus.ProtocolError : WebExceptionStatus.ConnectFailure;
+            throw new WebException(exception.Message, exception, status, null);
+        }
+        catch (TaskCanceledException exception)
+        {
+            throw new WebException(exception.Message, exception, WebExceptionStatus.Timeout, null);
+        }
     }
 
     /// <summary>Stores the decoded state separately from the public decoder contract.</summary>
@@ -419,7 +448,7 @@ public abstract partial class BitmapDecoder
 
             try
             {
-                return Format == BitmapContainerFormat.Wmp ? [JpegXrDecoder.Decode(bytes)] : host.DecodeFrames(bytes, options);
+                return Format == BitmapContainerFormat.Wmp ? JpegXrDecoder.DecodeFrames(bytes) : host.DecodeFrames(bytes, options);
             }
             catch (Exception failure) when (ImagingFailures.IsMappable(failure))
             {

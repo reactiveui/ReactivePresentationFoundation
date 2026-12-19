@@ -197,10 +197,56 @@ public partial class BitmapSource
         }
     }
 
+    /// <summary>Creates a frozen-ready bitmap that takes ownership of tightly packed pixels without copying them.</summary>
+    /// <param name="pixels">The tightly packed pixels, which the caller must not change afterwards.</param>
+    /// <param name="width">The pixel width.</param>
+    /// <param name="height">The pixel height.</param>
+    /// <param name="resolution">The horizontal and vertical resolution.</param>
+    /// <param name="format">The pixel format, which must not be indexed.</param>
+    /// <returns>The bitmap.</returns>
+    internal static BitmapSource CreateFromOwnedPixels(byte[] pixels, int width, int height, (double X, double Y) resolution, PixelFormat format)
+    {
+        ArgumentNullException.ThrowIfNull(pixels);
+        int rowBytes = RawRowBytes(width, RawBitsPerPixel(format));
+        ValidateCreate(width, height, format, null, pixels.Length, rowBytes);
+        if (pixels.Length != (long)rowBytes * height)
+        {
+            throw new ArgumentException("The buffer must hold exactly the tightly packed rows.", nameof(pixels));
+        }
+
+        return CreateRawSnapshot(pixels, width, height, resolution.X, resolution.Y, format, null);
+    }
+
     /// <summary>Provides region-dependent converted pixels when a derived bitmap requires them.</summary>
     /// <param name="region">The validated copy region.</param>
     /// <returns>Tightly packed rows, or null for the stored snapshot.</returns>
     internal virtual byte[]? GetCopyPixelsOverride(Int32Rect region) => null;
+
+    /// <summary>Returns the stored pixels without copying them when they are tightly packed rows in a format, as <see cref="CopyPixels(Array, int, int)"/> would copy them.</summary>
+    /// <param name="format">The format the caller needs.</param>
+    /// <returns>The stored pixels, which the caller must not change, or null when the bitmap stores another format or computes its pixels on request.</returns>
+    internal virtual byte[]? GetStoredPixels(PixelFormat format)
+    {
+        if (this is not (CachedBitmap or SnapshotBitmapSource))
+        {
+            return null;
+        }
+
+        VerifySnapshotInitialized();
+        if (GetPixelFormatOverride() is not null)
+        {
+            return null;
+        }
+
+        EnsureDecodedPixels();
+        if (_bgraPixels is null || (_nativePixels is null ? PixelFormats.Bgra32 : _nativeFormat) != format)
+        {
+            return null;
+        }
+
+        var pixels = _nativePixels ?? _bgraPixels;
+        return pixels.Length == (long)RawRowBytes(_pixelWidth, RawBitsPerPixel(format)) * _pixelHeight ? pixels : null;
+    }
 
     /// <summary>Creates an independently owned raw cached snapshot.</summary>
     /// <param name="pixels">Tightly packed pixels.</param>

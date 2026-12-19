@@ -5,11 +5,17 @@ using System.Buffers.Binary;
 
 namespace System.Windows.Media.Imaging;
 
-/// <summary>Reads the metadata of every image file directory of a TIFF file without throwing on malformed data.</summary>
+/// <summary>Reads the metadata of every image file directory of a TIFF or JPEG XR file without throwing on malformed data.</summary>
 internal static class TiffMetadataReader
 {
     /// <summary>The maximum number of directories followed.</summary>
     private const int MaxDirectories = 4096;
+
+    /// <summary>The length of the JPEG XR file header.</summary>
+    private const int WmpHeaderLength = 8;
+
+    /// <summary>The position of the first directory offset in the JPEG XR file header.</summary>
+    private const int WmpDirectoryPosition = 4;
 
     /// <summary>The tag of the XMP packet.</summary>
     private const ushort XmpTag = 700;
@@ -38,24 +44,36 @@ internal static class TiffMetadataReader
     /// <summary>Reads one root block per directory.</summary>
     /// <param name="tiff">The encoded file.</param>
     /// <returns>The root blocks in directory order.</returns>
-    internal static List<MetadataNode> ReadFrames(ReadOnlySpan<byte> tiff)
+    internal static List<MetadataNode> ReadFrames(ReadOnlySpan<byte> tiff) =>
+        TiffIfdReader.TryReadHeader(tiff, out var bigEndian, out var offset) ? ReadChain(tiff, offset, bigEndian, "tiff") : [];
+
+    /// <summary>Reads one root block per directory of a JPEG XR (HD Photo) file, whose directories have the layout of little-endian TIFF directories.</summary>
+    /// <param name="file">The encoded file.</param>
+    /// <returns>The <c>wmphoto</c> root blocks in directory order.</returns>
+    internal static List<MetadataNode> ReadWmpFrames(ReadOnlySpan<byte> file) =>
+        file.Length >= WmpHeaderLength && JpegXrContainer.IsJpegXr(file)
+            ? ReadChain(file, BinaryPrimitives.ReadUInt32LittleEndian(file[WmpDirectoryPosition..]), false, "wmphoto")
+            : [];
+
+    /// <summary>Reads the directories of a chain, stopping at the first that cannot be read.</summary>
+    /// <param name="file">The encoded file.</param>
+    /// <param name="offset">The offset of the first directory.</param>
+    /// <param name="bigEndian">Whether the file is big-endian.</param>
+    /// <param name="format">The WIC short name of the root blocks.</param>
+    /// <returns>The root blocks in directory order.</returns>
+    private static List<MetadataNode> ReadChain(ReadOnlySpan<byte> file, uint offset, bool bigEndian, string format)
     {
         var frames = new List<MetadataNode>();
-        if (!TiffIfdReader.TryReadHeader(tiff, out var bigEndian, out var offset))
-        {
-            return frames;
-        }
-
         var visited = new HashSet<uint>();
         while (offset != 0 && frames.Count < MaxDirectories && visited.Add(offset))
         {
-            var ifd = TiffIfdReader.ReadDirectory(tiff, offset, bigEndian, DirectoryName, out var next);
+            var ifd = TiffIfdReader.ReadDirectory(file, offset, bigEndian, DirectoryName, out var next);
             if (ifd is null)
             {
                 break;
             }
 
-            var root = new MetadataNode { Format = "tiff" };
+            var root = new MetadataNode { Format = format };
             AttachPackets(ifd, bigEndian);
             root.AddBlock(DirectoryName, ifd);
             frames.Add(root);

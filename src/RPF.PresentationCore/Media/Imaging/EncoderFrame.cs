@@ -47,7 +47,7 @@ internal sealed class EncoderFrame
     /// <summary>Gets the tightly packed BGRA pixels.</summary>
     internal byte[] Pixels { get; }
 
-    /// <summary>Gets the pixels in <see cref="NativeFormat"/>, or <see langword="null"/> for a BGRA frame.</summary>
+    /// <summary>Gets the pixels in <see cref="NativeFormat"/>, or <see langword="null"/> for a BGRA frame; they can be the stored pixels of the frame, so encoders only read them.</summary>
     internal byte[]? NativePixels { get; private set; }
 
     /// <summary>Gets the stride of <see cref="NativePixels"/> in bytes.</summary>
@@ -94,16 +94,21 @@ internal sealed class EncoderFrame
     internal static EncoderFrame RequireSingle(IReadOnlyList<EncoderFrame> frames) =>
         frames.Count == 1 ? frames[0] : throw new NotSupportedException("The container supports only one frame.");
 
-    /// <summary>Extracts a frame's pixels in a given format, converting them when the frame has another format.</summary>
+    /// <summary>Extracts a frame's pixels in a given format: the stored pixels when the frame already stores that format, otherwise a converted copy.</summary>
     /// <param name="frame">The source frame.</param>
     /// <param name="format">The pixel format.</param>
     /// <returns>The extracted pixels.</returns>
     internal static EncoderFrame FromNative(BitmapSource frame, PixelFormat format)
     {
+        if (frame.GetStoredPixels(format) is { } stored)
+        {
+            return new(frame.PixelWidth, frame.PixelHeight, (frame.DpiX, frame.DpiY), []) { NativePixels = stored, NativeStride = TightStride(frame.PixelWidth, format), NativeFormat = format };
+        }
+
         BitmapSource source = frame.Format == format ? frame : new FormatConvertedBitmap(frame, format, null, 0);
         var width = source.PixelWidth;
         var height = source.PixelHeight;
-        var stride = checked((int)((((long)width * format.BitsPerPixel) + BitsPerByte - 1) / BitsPerByte));
+        var stride = TightStride(width, format);
         var pixels = new byte[checked(stride * height)];
         source.CopyPixels(pixels, stride, 0);
         return new(width, height, (source.DpiX, source.DpiY), []) { NativePixels = pixels, NativeStride = stride, NativeFormat = format };
@@ -125,6 +130,12 @@ internal sealed class EncoderFrame
         result.ReadIndices(frame);
         return result;
     }
+
+    /// <summary>Returns the length of a tightly packed row.</summary>
+    /// <param name="width">The width in pixels.</param>
+    /// <param name="format">The pixel format.</param>
+    /// <returns>The length in bytes.</returns>
+    private static int TightStride(int width, PixelFormat format) => checked((int)((((long)width * format.BitsPerPixel) + BitsPerByte - 1) / BitsPerByte));
 
     /// <summary>Reads the palette indices of an indexed frame, so that an encoder that stores palettes can write them.</summary>
     /// <param name="frame">The source frame.</param>

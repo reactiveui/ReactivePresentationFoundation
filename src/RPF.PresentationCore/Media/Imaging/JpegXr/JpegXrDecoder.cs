@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Buffers;
+using System.Diagnostics.CodeAnalysis;
 
 namespace System.Windows.Media.Imaging;
 
@@ -20,14 +21,24 @@ internal sealed class JpegXrDecoder
     /// <summary>The image header of the codestream.</summary>
     private readonly JpegXrImageHeader _image;
 
-    /// <summary>Initializes a new instance of the <see cref="JpegXrDecoder"/> class and reads the headers of a file.</summary>
+    /// <summary>Initializes a new instance of the <see cref="JpegXrDecoder"/> class and reads the headers of the first image of a file.</summary>
     /// <param name="data">The file.</param>
     /// <exception cref="FileFormatException">The file is invalid.</exception>
     /// <exception cref="NotSupportedException">The pixel format of the file is not supported.</exception>
     internal JpegXrDecoder(byte[] data)
+        : this(data, JpegXrContainer.Read(data))
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="JpegXrDecoder"/> class and reads the headers of one image of a file.</summary>
+    /// <param name="data">The file.</param>
+    /// <param name="container">The directory of the image.</param>
+    /// <exception cref="FileFormatException">The image is invalid.</exception>
+    /// <exception cref="NotSupportedException">The pixel format of the image is not supported.</exception>
+    private JpegXrDecoder(byte[] data, JpegXrContainer container)
     {
         _data = data;
-        _container = JpegXrContainer.Read(data);
+        _container = container;
         _image = OpenImage().Image;
         if (_container.HasPlanarAlpha)
         {
@@ -75,6 +86,34 @@ internal sealed class JpegXrDecoder
     /// <exception cref="NotSupportedException">The pixel format of the file is not supported.</exception>
     internal static BitmapSource Decode(byte[] data) => new JpegXrDecoder(data).ToBitmapSource();
 
+    /// <summary>Decodes every image of a file to frozen bitmaps, one for each directory of the container.</summary>
+    /// <param name="data">The file.</param>
+    /// <returns>The bitmaps in file order; the images after the first end at the first one whose directory or image header is invalid or unsupported.</returns>
+    /// <exception cref="FileFormatException">The first image is invalid.</exception>
+    /// <exception cref="NotSupportedException">The pixel format of the first image is not supported.</exception>
+    internal static BitmapSource[] DecodeFrames(byte[] data)
+    {
+        var containers = JpegXrContainer.ReadAll(data);
+        var decoders = new List<JpegXrDecoder>(containers.Count) { new(data, containers[0]) };
+        for (var i = 1; i < containers.Count; i++)
+        {
+            if (!TryOpen(data, containers[i], out var decoder))
+            {
+                break;
+            }
+
+            decoders.Add(decoder);
+        }
+
+        var frames = new BitmapSource[decoders.Count];
+        for (var i = 0; i < frames.Length; i++)
+        {
+            frames[i] = decoders[i].ToBitmapSource();
+        }
+
+        return frames;
+    }
+
     /// <summary>Decodes the image in its container pixel format.</summary>
     /// <param name="destination">The buffer that receives the pixels; the samples that the format does not write are left as they are.</param>
     /// <param name="offset">The offset of the first row.</param>
@@ -96,25 +135,39 @@ internal sealed class JpegXrDecoder
         }
     }
 
-    /// <summary>Decodes the image to a frozen bitmap in the WPF pixel format.</summary>
-    /// <returns>The bitmap.</returns>
+    /// <summary>Decodes the image to a frozen bitmap in the WPF pixel format, turned and flipped as the container says.</summary>
+    /// <returns>The bitmap, which owns the decoded pixels.</returns>
+    /// <remarks>A turned image swaps its width and height and its horizontal and vertical resolution.</remarks>
     internal BitmapSource ToBitmapSource()
     {
         var stride = Stride;
-        var pixels = new byte[checked(stride * _image.Height)];
-        var format = _container.Format;
-        if (JpegXrPixelConversion.IsDirect(format))
+        var length = checked(stride * _image.Height);
+        var orientation = _container.Orientation;
+        if (orientation == 0)
         {
-            DecodeNative(pixels, 0, stride);
-        }
-        else
-        {
-            Convert(pixels, stride);
+            var pixels = new byte[length];
+            DecodeTarget(pixels, stride);
+            return Freeze(BitmapSource.CreateFromOwnedPixels(pixels, _image.Width, _image.Height, (_container.DpiX, _container.DpiY), Format));
         }
 
-        var bitmap = BitmapSource.Create(_image.Width, _image.Height, _container.DpiX, _container.DpiY, Format, null, pixels, stride);
-        bitmap.Freeze();
-        return bitmap;
+        var stored = ArrayPool<byte>.Shared.Rent(length);
+        try
+        {
+            Array.Clear(stored, 0, length);
+            DecodeTarget(stored, stride);
+            var rotate = JpegXrOrientation.Rotates(orientation);
+            var (width, height) = rotate ? (_image.Height, _image.Width) : (_image.Width, _image.Height);
+            var resolution = rotate ? (_container.DpiY, _container.DpiX) : (_container.DpiX, _container.DpiY);
+            var format = Format;
+            var turnedStride = (int)TargetRowBytes(width, format);
+            var turned = new byte[checked(turnedStride * height)];
+            JpegXrOrientation.Apply(stored.AsSpan(0, length), stride, (_image.Width, _image.Height), format.BitsPerPixel, orientation, turned, turnedStride);
+            return Freeze(BitmapSource.CreateFromOwnedPixels(turned, width, height, resolution, format));
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(stored);
+        }
     }
 
     /// <summary>Returns the length of a tightly packed row in a WPF pixel format.</summary>
@@ -122,6 +175,49 @@ internal sealed class JpegXrDecoder
     /// <param name="format">The pixel format.</param>
     /// <returns>The length in bytes.</returns>
     private static long TargetRowBytes(int width, PixelFormat format) => ((((long)width) * format.BitsPerPixel) + BitsPerByte - 1) / BitsPerByte;
+
+    /// <summary>Freezes a bitmap.</summary>
+    /// <param name="bitmap">The bitmap.</param>
+    /// <returns>The frozen bitmap.</returns>
+    private static BitmapSource Freeze(BitmapSource bitmap)
+    {
+        bitmap.Freeze();
+        return bitmap;
+    }
+
+    /// <summary>Opens a later image of a file, which a reader may skip when it is invalid or unsupported.</summary>
+    /// <param name="data">The file.</param>
+    /// <param name="container">The directory of the image.</param>
+    /// <param name="decoder">The decoder of the image.</param>
+    /// <returns><see langword="true"/> when the image headers are valid and supported.</returns>
+    private static bool TryOpen(byte[] data, JpegXrContainer container, [NotNullWhen(true)] out JpegXrDecoder? decoder)
+    {
+        try
+        {
+            decoder = new(data, container);
+            return true;
+        }
+        catch (Exception exception) when (exception is FileFormatException or NotSupportedException)
+        {
+            decoder = null;
+            return false;
+        }
+    }
+
+    /// <summary>Decodes the image in its stored orientation and in the WPF pixel format.</summary>
+    /// <param name="pixels">The zeroed buffer that receives the pixels.</param>
+    /// <param name="stride">The distance between two rows.</param>
+    private void DecodeTarget(byte[] pixels, int stride)
+    {
+        if (JpegXrPixelConversion.IsDirect(_container.Format))
+        {
+            DecodeNative(pixels, 0, stride);
+        }
+        else
+        {
+            Convert(pixels, stride);
+        }
+    }
 
     /// <summary>Decodes the image into a rented buffer and converts it to the WPF pixel format.</summary>
     /// <param name="pixels">The buffer that receives the converted pixels.</param>

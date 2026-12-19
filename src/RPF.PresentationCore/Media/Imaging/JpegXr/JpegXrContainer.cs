@@ -1,7 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-// Ported from jxrlib (jxrgluelib/JXRGlueJxr.c, ReadContainer, ParsePFD and ParsePFDEntry),
+// Ported from jxrlib (jxrgluelib/JXRGlueJxr.c, ReadContainer, ParsePFD, ParsePFDEntry and PKImageDecode_Initialize_WMP),
 // Copyright (c) Microsoft Corporation, BSD-2-Clause; see third-party/jxrlib/LICENSE.
 using System.Buffers.Binary;
 
@@ -43,6 +43,12 @@ internal sealed class JpegXrContainer
     /// <summary>The tag of the pixel format.</summary>
     private const int PixelFormatTag = 0xBC01;
 
+    /// <summary>The tag of the orientation.</summary>
+    private const int OrientationTag = 0xBC02;
+
+    /// <summary>The number of orientations: the four flips, each with or without a quarter turn.</summary>
+    private const int OrientationCount = 8;
+
     /// <summary>The tag of the width resolution.</summary>
     private const int WidthResolutionTag = 0xBC82;
 
@@ -61,6 +67,9 @@ internal sealed class JpegXrContainer
     /// <summary>The tag of the alpha byte count.</summary>
     private const int AlphaByteCountTag = 0xBCC3;
 
+    /// <summary>The largest number of directories read from one file.</summary>
+    private const int MaximumDirectories = 1024;
+
     /// <summary>The resolution used when the file stores none.</summary>
     private const double DefaultDpi = 96;
 
@@ -77,6 +86,16 @@ internal sealed class JpegXrContainer
 
     /// <summary>Gets the container pixel format.</summary>
     internal JpegXrNativeFormat Format { get; private set; }
+
+    /// <summary>Gets the offset of the directory in the file.</summary>
+    internal int DirectoryOffset { get; private set; }
+
+    /// <summary>Gets the offset of the next directory, or zero for the last one.</summary>
+    internal uint NextDirectory { get; private set; }
+
+    /// <summary>Gets the orientation the directory stores, or zero (none) when it stores none.</summary>
+    /// <remarks>As in jxrlib, the orientation of the codestream header is ignored: only the container entry counts.</remarks>
+    internal int Orientation { get; private set; }
 
     /// <summary>Gets the horizontal resolution.</summary>
     internal double DpiX { get; private set; } = DefaultDpi;
@@ -105,7 +124,7 @@ internal sealed class JpegXrContainer
     internal static bool IsJpegXr(ReadOnlySpan<byte> data) =>
         data.Length >= DirectoryOffsetPosition && data[0] == (byte)'I' && data[1] == (byte)'I' && data[IdentifierPosition] == FormatIdentifier;
 
-    /// <summary>Reads the directory of a file.</summary>
+    /// <summary>Reads the first directory of a file.</summary>
     /// <param name="data">The file.</param>
     /// <returns>The container.</returns>
     /// <exception cref="FileFormatException">The directory is invalid.</exception>
@@ -116,8 +135,45 @@ internal sealed class JpegXrContainer
             throw JpegXrImageHeader.Invalid();
         }
 
-        var directory = BinaryPrimitives.ReadUInt32LittleEndian(data[DirectoryOffsetPosition..]);
-        if (directory > (uint)(data.Length - CountLength))
+        return ReadDirectory(data, BinaryPrimitives.ReadUInt32LittleEndian(data[DirectoryOffsetPosition..]));
+    }
+
+    /// <summary>Reads every directory of a file: the first must be valid, and the chain ends at the first later directory that is not.</summary>
+    /// <param name="data">The file.</param>
+    /// <returns>The containers in file order.</returns>
+    /// <exception cref="FileFormatException">The first directory is invalid.</exception>
+    internal static List<JpegXrContainer> ReadAll(ReadOnlySpan<byte> data)
+    {
+        var first = Read(data);
+        var containers = new List<JpegXrContainer>(1) { first };
+        var next = first.NextDirectory;
+        while (next != 0 && containers.Count < MaximumDirectories && !Contains(containers, next))
+        {
+            JpegXrContainer container;
+            try
+            {
+                container = ReadDirectory(data, next);
+            }
+            catch (FileFormatException)
+            {
+                break;
+            }
+
+            containers.Add(container);
+            next = container.NextDirectory;
+        }
+
+        return containers;
+    }
+
+    /// <summary>Reads the directory at an offset.</summary>
+    /// <param name="data">The file.</param>
+    /// <param name="directory">The offset of the directory.</param>
+    /// <returns>The container.</returns>
+    /// <exception cref="FileFormatException">The directory is invalid.</exception>
+    private static JpegXrContainer ReadDirectory(ReadOnlySpan<byte> data, uint directory)
+    {
+        if (directory < HeaderLength || directory > (uint)(data.Length - CountLength))
         {
             throw JpegXrImageHeader.Invalid();
         }
@@ -129,14 +185,33 @@ internal sealed class JpegXrContainer
             throw JpegXrImageHeader.Invalid();
         }
 
-        var container = new JpegXrContainer();
+        var container = new JpegXrContainer { DirectoryOffset = position };
         for (var i = 0; i < count; i++)
         {
             container.ReadEntry(data, data.Slice(position + CountLength + (i * EntryLength), EntryLength));
         }
 
+        var link = position + CountLength + (count * EntryLength);
+        container.NextDirectory = link <= data.Length - sizeof(uint) ? BinaryPrimitives.ReadUInt32LittleEndian(data[link..]) : 0;
         container.Validate(data.Length);
         return container;
+    }
+
+    /// <summary>Returns whether a directory was already read, so that a looping chain ends.</summary>
+    /// <param name="containers">The directories read so far.</param>
+    /// <param name="directory">The offset of the next directory.</param>
+    /// <returns><see langword="true"/> when the offset was read before.</returns>
+    private static bool Contains(List<JpegXrContainer> containers, uint directory)
+    {
+        for (var i = 0; i < containers.Count; i++)
+        {
+            if ((uint)containers[i].DirectoryOffset == directory)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Returns a value as a positive offset or length.</summary>
@@ -170,6 +245,16 @@ internal sealed class JpegXrContainer
 
             data.Slice((int)value, GuidLength).CopyTo(_pixelFormat);
             _hasPixelFormat = true;
+        }
+        else if (tag == OrientationTag)
+        {
+            // jxrlib fails a count other than one and asserts the value names one of the eight orientations.
+            if (count != 1 || value >= OrientationCount)
+            {
+                throw JpegXrImageHeader.Invalid();
+            }
+
+            Orientation = (int)value;
         }
         else if (tag == WidthResolutionTag)
         {

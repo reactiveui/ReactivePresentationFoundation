@@ -74,7 +74,7 @@ internal static class MetadataQuery
         var schemas = format switch
         {
             "jpg" => JpegSchemas,
-            "tiff" => TiffSchemas,
+            "tiff" or "wmphoto" => TiffSchemas,
             "png" => PngSchemas,
             "gif" => GifSchemas,
             _ => null,

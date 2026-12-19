@@ -435,16 +435,17 @@ public abstract partial class BitmapSource : ImageSource, RPF.Presentation.IBgra
         WritePostscript();
     }
 
-    /// <summary>Copies the independently owned snapshot and initialization state.</summary>
+    /// <summary>Copies the snapshot and initialization state.</summary>
     /// <param name="source">The source snapshot.</param>
+    /// <remarks>The pixel arrays are shared, not copied: a snapshot never writes into them after they are stored, it only replaces them.</remarks>
     private void CopySnapshot(BitmapSource source)
     {
         source.ReadPreamble();
         source.EnsureImageCreated();
         _encodedBytes = source._encodedBytes;
         _encodedOnlyDecoder = source._encodedOnlyDecoder;
-        _bgraPixels = source._bgraPixels is null ? null : (byte[])source._bgraPixels.Clone();
-        _nativePixels = source._nativePixels is null ? null : (byte[])source._nativePixels.Clone();
+        _bgraPixels = source._bgraPixels;
+        _nativePixels = source._nativePixels;
         _nativeFormat = source._nativeFormat;
         _nativePalette = source._nativePalette;
         _pixelWidth = source._pixelWidth;

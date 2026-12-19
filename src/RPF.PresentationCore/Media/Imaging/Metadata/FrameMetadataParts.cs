@@ -56,7 +56,7 @@ internal sealed class FrameMetadataParts
                 Jfif = Find(root, "/app0"),
                 Comment = FindText(root, "/com/TextEntry"),
             },
-            "tiff" => new FrameMetadataParts
+            "tiff" or "wmphoto" => new FrameMetadataParts
             {
                 Ifd = Find(root, "/ifd"),
                 Xmp = Find(root, "/ifd/xmp"),

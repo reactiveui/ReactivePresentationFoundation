@@ -194,7 +194,7 @@ public abstract partial class BitmapDecoder : DispatcherObject
         return created;
     }
 
-    /// <summary>Creates a decoder from an absolute file, package, FTP, HTTP or HTTPS URI.</summary>
+    /// <summary>Creates a decoder from a file, relative, package, FTP, HTTP or HTTPS URI.</summary>
     /// <param name="bitmapUri">The encoded image URI.</param>
     /// <param name="createOptions">The bitmap creation options.</param>
     /// <param name="cacheOption">The bitmap caching option.</param>
@@ -202,7 +202,7 @@ public abstract partial class BitmapDecoder : DispatcherObject
     public static BitmapDecoder Create(Uri bitmapUri, BitmapCreateOptions createOptions, BitmapCacheOption cacheOption) =>
         Create(bitmapUri, createOptions, cacheOption, null);
 
-    /// <summary>Creates a decoder from an absolute file, package, FTP, HTTP or HTTPS URI.</summary>
+    /// <summary>Creates a decoder from a file, relative, package, FTP, HTTP or HTTPS URI.</summary>
     /// <param name="bitmapUri">The encoded image URI.</param>
     /// <param name="createOptions">The bitmap creation options.</param>
     /// <param name="cacheOption">The bitmap caching option.</param>
@@ -211,20 +211,23 @@ public abstract partial class BitmapDecoder : DispatcherObject
     public static BitmapDecoder Create(Uri bitmapUri, BitmapCreateOptions createOptions, BitmapCacheOption cacheOption, RequestCachePolicy? uriCachePolicy)
     {
         ArgumentNullException.ThrowIfNull(bitmapUri);
-        if (!bitmapUri.IsAbsoluteUri || (!bitmapUri.IsFile && !IsHttpUri(bitmapUri) && !IsFtpUri(bitmapUri) &&
-            !string.Equals(bitmapUri.Scheme, System.IO.Packaging.PackUriHelper.UriSchemePack, StringComparison.OrdinalIgnoreCase)))
+        if (bitmapUri.IsAbsoluteUri && !bitmapUri.IsFile && !IsHttpUri(bitmapUri) && !IsFtpUri(bitmapUri) &&
+            !string.Equals(bitmapUri.Scheme, System.IO.Packaging.PackUriHelper.UriSchemePack, StringComparison.OrdinalIgnoreCase))
         {
-            throw new NotSupportedException("BitmapDecoder supports only absolute file, pack, FTP, HTTP and HTTPS URIs.");
+            throw new NotSupportedException("BitmapDecoder supports only file, relative, pack, FTP, HTTP and HTTPS URIs.");
         }
 
-        if (!MS.Internal.XpsLoadingContext.IsUriAllowedInCurrentContext(bitmapUri))
+        // As in WPF, only an absolute URI is checked against the package boundary here; a relative path is checked when it is read.
+        if (bitmapUri.IsAbsoluteUri && !MS.Internal.XpsLoadingContext.IsUriAllowedInCurrentContext(bitmapUri))
         {
             throw new FileFormatException("The bitmap URI references a resource outside the originating XPS package.");
         }
 
         if (IsHttpUri(bitmapUri))
         {
-            return new LateBoundBitmapDecoder(bitmapUri, GetFrameDecoder(), createOptions, cacheOption, uriCachePolicy);
+            // Without a registered host the decoder is chosen when the bytes arrive, so that a JPEG XR download uses the managed decoder.
+            var host = ImageServices.RegisteredDecoder is null ? null : GetFrameDecoder();
+            return new LateBoundBitmapDecoder(bitmapUri, host, createOptions, cacheOption, uriCachePolicy);
         }
 
         byte[] bytes = BitmapImage.ReadUriBytes(bitmapUri, MS.Internal.XpsLoadingContext.ActivePackageUri, ReadEncodedBytes);
@@ -296,14 +299,14 @@ public abstract partial class BitmapDecoder : DispatcherObject
     internal void RaiseDownloadProgress(DownloadProgressEventArgs args) => _downloadProgress?.Invoke(this, args);
 
     /// <summary>Identifies the FTP scheme, which is read synchronously.</summary>
-    /// <param name="uri">The absolute image URI.</param>
-    /// <returns>Whether the URI uses FTP.</returns>
-    private static bool IsFtpUri(Uri uri) => string.Equals(uri.Scheme, Uri.UriSchemeFtp, StringComparison.OrdinalIgnoreCase);
+    /// <param name="uri">The image URI, which may be relative.</param>
+    /// <returns>Whether the URI is absolute and uses FTP.</returns>
+    private static bool IsFtpUri(Uri uri) => uri.IsAbsoluteUri && string.Equals(uri.Scheme, Uri.UriSchemeFtp, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Identifies supported network schemes.</summary>
-    /// <param name="uri">The absolute image URI.</param>
-    /// <returns>Whether the URI uses HTTP or HTTPS.</returns>
-    private static bool IsHttpUri(Uri uri) => uri.Scheme is "http" or "https";
+    /// <param name="uri">The image URI, which may be relative.</param>
+    /// <returns>Whether the URI is absolute and uses HTTP or HTTPS.</returns>
+    private static bool IsHttpUri(Uri uri) => uri.IsAbsoluteUri && uri.Scheme is "http" or "https";
 
     /// <summary>Reads a bounded encoded snapshot while leaving the caller's stream open.</summary>
     /// <param name="stream">The encoded source.</param>

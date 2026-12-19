@@ -8,7 +8,7 @@ namespace System.Windows.Media.Imaging;
 /// <summary>Stores bitmap metadata using portable metadata query schemas.</summary>
 /// <remarks>
 /// Constructed metadata supports GIF graphics-control and image-descriptor queries. Metadata read from
-/// decoded JPEG, TIFF, PNG and GIF files answers WIC query paths and the photo property policies read-only.
+/// decoded JPEG, TIFF, JPEG XR (wmphoto), PNG and GIF files answers WIC query paths and the photo property policies read-only.
 /// </remarks>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1225", Justification = "WPF exposes BitmapMetadata as an inheritable class.")]
 public partial class BitmapMetadata : ImageMetadata, IEnumerable<string>
@@ -16,7 +16,7 @@ public partial class BitmapMetadata : ImageMetadata, IEnumerable<string>
     /// <summary>The formats whose queries resolve over a block tree.</summary>
     private static readonly string[] TreeFormats =
     [
-        "jpg", "png", "tiff", "ifd", "exif", "gps", "xmp", "iptc", "app1", "irb", "8bimiptc", "tEXt", "xmpalt", "xmpbag", "xmpseq",
+        "jpg", "png", "tiff", "wmphoto", "ifd", "exif", "gps", "xmp", "iptc", "app1", "irb", "8bimiptc", "tEXt", "xmpalt", "xmpbag", "xmpseq",
     ];
 
     /// <summary>Stores the canonical container or schema name.</summary>
@@ -164,6 +164,7 @@ public partial class BitmapMetadata : ImageMetadata, IEnumerable<string>
         "jpg" => "jpg",
         "png" => "png",
         "tiff" => "tiff",
+        "wmphoto" => "wmphoto",
         "gif" => "gif",
         "bmp" => "bmp",
         "ico" => "ico",
@@ -190,7 +191,7 @@ public partial class BitmapMetadata : ImageMetadata, IEnumerable<string>
     /// <summary>Identifies formats whose query location is the container root.</summary>
     /// <param name="format">The canonical short name.</param>
     /// <returns>Whether the format is a bitmap container.</returns>
-    private static bool IsContainer(string format) => format is "jpg" or "png" or "tiff" or "gif" or "bmp" or "ico" or "webp" or "heif";
+    private static bool IsContainer(string format) => format is "jpg" or "png" or "tiff" or "wmphoto" or "gif" or "bmp" or "ico" or "webp" or "heif";
 
     /// <summary>Identifies the formats whose queries resolve over a block tree.</summary>
     /// <param name="format">The canonical short name.</param>

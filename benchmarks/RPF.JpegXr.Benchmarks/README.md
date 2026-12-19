@@ -93,4 +93,68 @@ file (`JpegXrEncoder.WriteContainer`), the growth of the pooled codestream buffe
 (`JpegXrAdaptiveHuffman`). Every one is per image; nothing was sampled per macroblock or per pixel. The pixel copy could be avoided
 when the frame already has the stored format, and the codestream buffers could be sized from the image before encoding.
 
+## Pixel copies of bitmap snapshots
+
+`BitmapSnapshotBenchmarks` measures the pixel copies that every RPF bitmap snapshot made before 19 December 2026: `Create` is
+`BitmapSource.Create` from a caller array, `FrameCreate` is `BitmapFrame.Create` of a frozen bitmap followed by a one-pixel
+`CopyPixels` (which realizes the snapshot of the frame), and `Clone` is `BitmapSource.Clone` of a frozen bitmap. The source is a BGR24
+synthetic pattern, 64 x 48 (`small`) or 1024 x 768 (`large`); no input files are needed.
+
+The change shares the pixel arrays of a snapshot instead of copying them (`BitmapSource.CopySnapshot`: a snapshot only replaces its
+arrays, it never writes into them), lets `EncoderFrame.FromNative` read the stored pixels of a frame that already has the format the
+encoder stores, and lets the JPEG XR decoder hand its decoded pixels to the bitmap without the copy of `BitmapSource.Create`. The
+baseline is 10cc1a4f with this benchmark file added; both trees were built in Release and run in the same session, one after the
+other, while holding the shared build lock so that no other build ran:
+
+```bash
+RPF_JPEGXR_BENCH_DIR=<folder> dotnet benchmarks/RPF.JpegXr.Benchmarks/bin/Release/<tfm>/RPF.JpegXr.Benchmarks.dll \
+  --filter '*BitmapSnapshotBenchmarks*' '*JpegXrDecodeBenchmarks*' '*JpegXrEncodeBenchmarks*' --inProcess --warmupCount 5 --iterationCount 20
+```
+
+19 December 2026, the same machine as above (Ubuntu 24.04.5, Intel Xeon 2.10 GHz, 4 cores), SDK 11.0.101, BenchmarkDotNet 0.15.8,
+.NET 10.0.16 and 11.0.1. Mean ± the 99.9% half interval (Error).
+
+| Case | net10.0 before | net10.0 after | net11.0 before | net11.0 after |
+|---|---:|---:|---:|---:|
+| `Create` small | 12.34 ± 0.08 us | 9.62 ± 0.11 us | 12.06 ± 0.07 us | 9.62 ± 0.04 us |
+| `Create` large | 4,480 ± 281 us | 3,179 ± 22 us | 3,879 ± 180 us | 3,202 ± 37 us |
+| `FrameCreate` small | 7.85 ± 0.19 us | 1.65 ± 0.01 us | 7.32 ± 0.11 us | 1.66 ± 0.01 us |
+| `FrameCreate` large | 3,813 ± 132 us | 1.66 ± 0.02 us | 3,731 ± 142 us | 1.65 ± 0.01 us |
+| `Clone` small | 3.51 ± 0.06 us | 0.57 ± 0.00 us | 3.58 ± 0.08 us | 0.58 ± 0.00 us |
+| `Clone` large | 1,464 ± 279 us | 0.57 ± 0.00 us | 1,475 ± 350 us | 0.58 ± 0.00 us |
+| `Decode` small-lossless | 278.4 ± 2.9 us | 284.0 ± 2.0 us | 279.0 ± 1.7 us | 279.9 ± 1.6 us |
+| `Decode` small-lossy | 184.1 ± 1.1 us | 179.3 ± 1.2 us | 180.2 ± 1.5 us | 179.6 ± 0.9 us |
+| `Decode` large-lossless | 71,208 ± 514 us | 67,290 ± 189 us | 68,450 ± 341 us | 67,376 ± 360 us |
+| `Decode` large-lossy | 50,844 ± 743 us | 48,566 ± 188 us | 48,919 ± 827 us | 48,318 ± 323 us |
+| `Encode` small lossy | 375.4 ± 4.2 us | 341.9 ± 5.7 us | 373.7 ± 4.7 us | 335.9 ± 3.2 us |
+| `Encode` small lossless | 426.5 ± 3.4 us | 397.2 ± 5.8 us | 422.3 ± 3.6 us | 393.2 ± 3.5 us |
+| `Encode` large lossy | 102,702 ± 1,456 us | 87,805 ± 789 us | 97,427 ± 948 us | 86,915 ± 433 us |
+| `Encode` large lossless | 105,635 ± 2,274 us | 89,145 ± 484 us | 102,975 ± 1,528 us | 88,918 ± 523 us |
+
+The intervals do not overlap for every `Create`, `FrameCreate`, `Clone` and `Encode` case on both runtimes: `FrameCreate` and
+`Clone` no longer depend on the image size, `Create` keeps one copy of the caller pixels and the BGRA conversion, and `Encode` is
+7 to 16% faster. `Decode` large-lossless is faster on both runtimes and large-lossy and small-lossy on net10.0; the other `Decode`
+cases on net11.0 overlap and are inconclusive. `Decode` small-lossless on net10.0 was 2% slower with intervals that do not overlap;
+it was not repeated, and the same case on net11.0 overlaps.
+
+`GcVerbose` traces (`dotnet-trace --profile gc-verbose`, the same filters with 3 warmups and 8 iterations, net10.0 and net11.0, stacks
+under each benchmark method) before and after; the sampled bytes are weights of allocation ticks, not exact bytes per
+call, and the number of calls differs between runs:
+
+| Benchmark | Sampled `byte[]` share, net10.0 before | after | net11.0 before | after | Sites before that are gone |
+|---|---:|---:|---:|---:|---|
+| `FrameCreate` | 79% | 0% | 73% | 0% | `byte[]` copies in `BitmapFrame.Create` (`SourceBitmapFrame` constructor), `Object.MemberwiseClone` (`CopySnapshot`), `CachedBitmap.FromRawSnapshot` |
+| `Clone` | 75% | 0% | 67% | 0% | `byte[]` copies in `Freezable.CloneSession` (`CopySnapshot`) |
+| `Create` | 99% | 92% | 99% | 92% | `Object.MemberwiseClone` and `Array.Clone` (`CopySnapshot` in `CachedBitmap.FromRawSnapshot`) |
+| `Decode` | 84% | 44% | 84% | 43% | `Object.MemberwiseClone` and the copy in `BitmapSource.Create` after `JpegXrDecoder.ToBitmapSource` |
+| `Encode` | 88% | 26% | 88% | 27% | the snapshot copies of `BitmapFrame.Create`, `SourceBitmapFrame.EnsureImageCreated`, `BitmapSource.EnsureDpiCreated` and `CopySnapshot`, and the pixel copy of `EncoderFrame.FromNative` |
+
+What remains per call: in `FrameCreate` and `Clone`, only the objects of the new bitmap (the `Freezable` dictionaries, the event handler
+tables of `BitmapSource`, the lock of the frame); in `Create`, the copy of the caller pixels and the BGRA array
+(`RawBitmapConversion.ToBgraBasic`), which every RPF snapshot keeps for rendering; in `Decode`, the decoded pixels (the result), the
+BGRA array, the macroblock rows of the planes (`int[]`, `JpegXrPlane` constructor) and the copy of the encoded bytes in
+`BitmapSource.Decode(ReadOnlySpan<byte>)`; in `Encode`, the container file (`JpegXrEncoder.WriteContainer`) and the objects of the new
+frame. Two allocations outside imaging remain on these paths and are not changed here: the `List<Freezable>` of
+`Freezable.RaiseGraphChanged` on every freeze, and the `Freezable` dictionaries of every new bitmap.
+
 Verified on Linux. Not verified on Windows or macOS.

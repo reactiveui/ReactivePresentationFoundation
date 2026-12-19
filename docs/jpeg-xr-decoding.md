@@ -6,19 +6,27 @@ ITU-T T.832 | ISO/IEC 29199-2 (BSD 2-Clause, Copyright Microsoft Corporation; se
 
 ## Where it is used
 
-- `BitmapDecoder.Create`, `BitmapFrame.Create` and the `WmpBitmapDecoder` constructors: a file with the JPEG XR signature (`II`, `0xBC`) gives a `WmpBitmapDecoder` with one frame.
+- `BitmapDecoder.Create`, `BitmapFrame.Create` and the `WmpBitmapDecoder` constructors: a file with the JPEG XR signature (`II`, `0xBC`) gives a `WmpBitmapDecoder` with one frame for each image directory of the file.
 - `BitmapImage` (stream, file and HTTP sources) decodes a JPEG XR file with the port whatever image host is registered.
 - `BitmapSource.Decode(ReadOnlySpan<byte>)`, an RPF addition, decodes a JPEG XR file without a host.
 
 The JPEG XR pixels never go to the host. When the host registers no `IImageFrameDecoder` (or no image decoder at all),
-`BitmapDecoder.Create` from a stream, a file or a pack URI and the `WmpBitmapDecoder` constructors still decode a JPEG XR file with
-the port; such a decoder has no host thumbnails. Other containers, and HTTP sources of any format, still need a registered frame
-decoder and throw as before (`InvalidOperationException` with no decoder, `NotSupportedException` with a decoder that cannot decode
-containers).
+`BitmapDecoder.Create` from a stream, a file, a relative path, a pack or FTP URI and the `WmpBitmapDecoder` constructors still decode
+a JPEG XR file with the port; such a decoder has no host thumbnails. An HTTP or HTTPS download through `BitmapDecoder.Create` with no
+image decoder registered chooses the decoder when the bytes arrive, so a JPEG XR download completes with the port and any other format
+raises `DownloadFailed` with `NotSupportedException`. Other containers from the other sources still need a registered frame decoder
+and throw as before (`InvalidOperationException` with no decoder, `NotSupportedException` with a decoder that cannot decode containers).
+
+The format-specific decoder constructors (`WmpBitmapDecoder(Uri, ...)` and the others) read relative paths, FTP and HTTP or HTTPS
+URIs synchronously, as WPF does in `SetupDecoderFromUriOrStream` (`ProcessHttpFiles`); an HTTP error status gives a `WebException`.
+`BitmapDecoder.Create` takes a relative URI as a path relative to the current directory, as WPF opens `uri.OriginalString`.
 
 ## What is decoded
 
-- The container: the first image directory of the file, the pixel format GUID, the resolution (96 dpi when the file has none), and the image and planar alpha streams.
+- The container: every image directory of the file (each is a frame; the chain ends at the first later directory whose entries or image header are invalid or unsupported), the pixel format GUID, the orientation, the resolution (96 dpi when the file has none), and the image and planar alpha streams.
+- The orientation entry (`0xBC02`) of the container, as jxrlib applies it: bit 2 turns the image a quarter clockwise, then bit 0 flips it vertically and bit 1 horizontally. A turned image swaps its width and height and its horizontal and vertical resolution. As in jxrlib ('Vista behaviour'), the orientation in the codestream header is ignored, and a file without the entry is not turned. The raw `DecodeNative` path keeps the stored orientation.
+- The frame metadata: `BitmapFrame.Metadata` is a read-only `wmphoto` reader whose `/ifd` block is the image directory, read as a little-endian TIFF directory, with the EXIF and GPS directories and the XMP, IPTC and Photoshop packets as nested blocks, as the WIC metadata query pages list for JPEG-XR (`/ifd/{ushort=271}`, `/ifd/xmp`, `/ifd/exif`, `/ifd/gps`). `new BitmapMetadata("wmphoto")` is accepted.
+- The embedded ICC profile (tag 34675) of a directory is the `ColorContexts` of its frame, and converts the pixels unless the options carry `IgnoreColorProfile`, as for TIFF.
 - The codestream: spatial and frequency mode, one or more tiles, soft and hard tile boundaries, overlap filtering of none, one or two stages, every quantizer mode, the DC, lowpass, highpass and flexbits bands, and 4:2:0, 4:2:2 and 4:4:4 chroma.
 - Interleaved and planar alpha, and premultiplied formats.
 
@@ -45,7 +53,8 @@ Which of these conversions matches the formats that the Windows codec returns to
 ## What is not done
 
 - The N-channel and YUV container formats throw `NotSupportedException`; an unknown pixel format GUID and damaged data throw `FileFormatException`.
-- The orientation tag is ignored, frame metadata (`BitmapFrame.Metadata`) and embedded color contexts are not read, and only the first image of a file is decoded.
+- The photo metadata policies (`System.Title`, `BitmapMetadata.CameraManufacturer` and the others) throw `NotSupportedException` on `wmphoto` metadata: the WIC policy pages list paths for JPEG and TIFF only, and what WIC answers for HD Photo has not been checked on Windows.
+- Whether the Windows codec swaps the resolution of a turned image, reports more than one frame for a file with several image directories, and gives the frame metadata the same block names has not been compared on Windows. Images after the first are decoded when the frames are read, with the first one.
 - `WmpBitmapDecoder.Preview` is the decoded first frame; `Thumbnail` and `Palette` are `null`.
 - See the encoder section for what `WmpBitmapEncoder` does not do.
 
@@ -86,12 +95,15 @@ Not done in the encoder: frame metadata, color contexts and thumbnails are not w
 ## Performance
 
 `benchmarks/RPF.JpegXr.Benchmarks` measures decoding and copying the pixels into a caller buffer. A decode allocates the decoded
-bitmap and per-image working state (row buffers of the planes, coding contexts); it does not allocate per pixel or per macroblock.
+pixels, which the new bitmap keeps without a copy, and per-image working state (row buffers of the planes, coding contexts); it
+does not allocate per pixel or per macroblock. An image with an orientation other than 0 decodes into a pooled buffer and is turned
+into the pixels the bitmap keeps, so it allocates one pixel array as an image without one.
 
-`JpegXrEncodeBenchmarks` measures `WmpBitmapEncoder.Save` of a new frame: about 0.37 ms (lossy) and 0.43 ms (lossless) for
-64 x 48 BGR24 and about 105 ms for 1024 x 768 on Linux x64, with no difference between net10.0 and net11.0 beyond the error. An
-encode allocates per image (the converted pixels, the pooled codestream buffers, the plane rows, the coding contexts and the file),
-not per pixel or per macroblock; most allocations in that benchmark come from the snapshot of the new `BitmapFrame`. See
+`JpegXrEncodeBenchmarks` measures `WmpBitmapEncoder.Save` of a new frame: about 0.34 ms (lossy) and 0.39 ms (lossless) for
+64 x 48 BGR24 and about 87 to 89 ms for 1024 x 768 on Linux x64 on net10.0 and net11.0. An encode allocates per image (the
+converted pixels, the pooled codestream buffers, the plane rows, the coding contexts and the file), not per pixel or per macroblock.
+The encoder reads the stored pixels of a frozen frame that already has the stored format, and `BitmapFrame.Create` and `Clone`
+share the immutable pixels of the source instead of copying them. See
 `benchmarks/RPF.JpegXr.Benchmarks/README.md`.
 
 Verified on Linux. Not verified on Windows or macOS.

@@ -14,7 +14,7 @@ namespace System.Windows.Media.Imaging;
 /// <summary>Defers bitmap container decoding until an asynchronous image download completes.</summary>
 /// <remarks>
 /// RPF downloads at most 32 MiB of encoded data, then decodes all frames through the registered
-/// <see cref="IImageFrameDecoder"/> on the owning dispatcher. HTTP cache directives are sent to the
+/// <see cref="IImageFrameDecoder"/> on the owning dispatcher, or through the managed JPEG XR decoder when no host is registered. HTTP cache directives are sent to the
 /// server; RPF has no persistent response cache, so CacheOnly reports a cache miss without a request.
 /// Other response-cache behavior and format-specific decoder runtime types are not implemented.
 /// </remarks>
@@ -23,8 +23,8 @@ public sealed class LateBoundBitmapDecoder : BitmapDecoder
     /// <summary>The maximum encoded response size.</summary>
     private const int MaximumEncodedBytes = 32 * 1024 * 1024;
 
-    /// <summary>The host captured when the download starts.</summary>
-    private readonly IImageFrameDecoder _host;
+    /// <summary>The host captured when the download starts, or null to choose the decoder from the downloaded bytes.</summary>
+    private readonly IImageFrameDecoder? _host;
 
     /// <summary>The requested decoding options.</summary>
     private readonly BitmapCreateOptions _options;
@@ -64,11 +64,11 @@ public sealed class LateBoundBitmapDecoder : BitmapDecoder
 
     /// <summary>Initializes a new instance of the <see cref="LateBoundBitmapDecoder"/> class.</summary>
     /// <param name="uri">The absolute HTTP or HTTPS image URI.</param>
-    /// <param name="host">The captured complete-container decoder.</param>
+    /// <param name="host">The captured complete-container decoder, or null when no host is registered: the decoder is then chosen from the downloaded bytes.</param>
     /// <param name="options">The requested bitmap options.</param>
     /// <param name="cacheOption">The requested frame cache option.</param>
     /// <param name="cachePolicy">The optional HTTP cache policy.</param>
-    internal LateBoundBitmapDecoder(Uri uri, IImageFrameDecoder host, BitmapCreateOptions options, BitmapCacheOption cacheOption, RequestCachePolicy? cachePolicy)
+    internal LateBoundBitmapDecoder(Uri uri, IImageFrameDecoder? host, BitmapCreateOptions options, BitmapCacheOption cacheOption, RequestCachePolicy? cachePolicy)
         : base(uri)
     {
         SourceUri = uri;
@@ -417,7 +417,7 @@ public sealed class LateBoundBitmapDecoder : BitmapDecoder
     /// <returns>The completed decoder.</returns>
     private BitmapDecoder CreateCompletedDecoder(byte[] bytes, BitmapCreateOptions options)
     {
-        var decoder = CreateSnapshot(bytes, _host, options, _cacheOption, SourceUri, false);
+        var decoder = CreateSnapshot(bytes, _host ?? GetFrameDecoder(bytes), options, _cacheOption, SourceUri, false);
         if (_frameRequested)
         {
             decoder.RetainDownloadingFrame(_firstFrame);

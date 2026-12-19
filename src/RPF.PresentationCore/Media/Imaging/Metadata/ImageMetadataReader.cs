@@ -15,6 +15,7 @@ internal static class ImageMetadataReader
         BitmapContainerFormat.Jpeg => Single(JpegMetadataReader.Read(bytes)),
         BitmapContainerFormat.Png => Single(PngMetadataReader.Read(bytes)),
         BitmapContainerFormat.Tiff => TiffMetadataReader.ReadFrames(bytes),
+        BitmapContainerFormat.Wmp => TiffMetadataReader.ReadWmpFrames(bytes),
         BitmapContainerFormat.Gif => GifMetadataReader.TryRead(bytes, out _, out var frames) ? frames : [],
         _ => [],
     };

@@ -199,6 +199,14 @@ public abstract partial class BitmapFrame
         }
 
         /// <inheritdoc/>
+        internal override byte[]? GetStoredPixels(PixelFormat format)
+        {
+            ReadPreamble();
+            _decoder?.VerifyNetworkPixelAccess();
+            return ReadPixelSource().GetStoredPixels(format);
+        }
+
+        /// <inheritdoc/>
         internal override bool CanSerializeImage() => _decoder?.CanSerializeToString == true;
 
         /// <inheritdoc/>
