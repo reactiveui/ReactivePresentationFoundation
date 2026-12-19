@@ -5,10 +5,13 @@ namespace System.Windows.Media;
 
 /// <summary>Describes text with a font face and brush.</summary>
 /// <remarks>
-/// The ink metrics (<see cref="Extent"/>, overhangs) come from the lines of the managed text formatter when the typefaces resolve to
-/// font files and the registered measurer is absent or a glyph provider; the sizes (width, height, baseline, minimum width) come from the
-/// formatter when no measurer is registered. With another registered measurer the measurer decides the layout, the overhangs are zero and
-/// <see cref="Extent"/> equals <see cref="Height"/>.
+/// With no registered measurer, or with one that provides glyphs, the sizes, the ink metrics, the drawing and the geometries come from the
+/// lines of the managed text formatter, as in WPF, when the typefaces resolve to font files (a glyph provider shapes every typeface); the
+/// lines and the commands that draw them are kept until a property changes. With another registered measurer, an RPF seam for hosts and
+/// tests without glyphs, the measurer decides the layout and the drawing, and <see cref="Extent"/> and the overhangs still come from the
+/// formatter lines when the typefaces resolve to font files (otherwise the overhangs are zero and <see cref="Extent"/> equals
+/// <see cref="Height"/>). Without a font file and without a glyph provider, single-style text is recorded as one text command that the
+/// renderer lays out.
 /// </remarks>
 public partial class FormattedText
 {
@@ -310,7 +313,9 @@ public partial class FormattedText
         get => _pixelsPerDip;
         set
         {
+            // The glyph runs of the lines carry the scale, so the kept lines are formatted again.
             _pixelsPerDip = value;
+            ReleaseLines();
             ApplyFormattingMode();
         }
     }
@@ -632,5 +637,6 @@ public partial class FormattedText
         _formatterMetricsKnown = false;
         _formatterMinWidth = null;
         _levelsResolved = false;
+        ReleaseLines();
     }
 }

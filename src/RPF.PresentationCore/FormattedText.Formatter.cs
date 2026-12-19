@@ -17,11 +17,11 @@ public partial class FormattedText
     /// <summary>The hinting size of the run properties of the text, which WPF fixes at 12 whatever the font size is; nothing reads it.</summary>
     private const double DefaultHintingEmSize = 12;
 
-    /// <summary>The empty decorations that runs without decorations report.</summary>
-    private static readonly TextDecorationCollection NoDecorations = new();
+    /// <summary>The empty decorations that runs without decorations report, frozen so that texts on every thread can read them.</summary>
+    private static readonly TextDecorationCollection NoDecorations = Frozen(new TextDecorationCollection());
 
-    /// <summary>The empty effects that runs report.</summary>
-    private static readonly TextEffectCollection NoEffects = new();
+    /// <summary>The empty effects that runs report, frozen so that texts on every thread can read them.</summary>
+    private static readonly TextEffectCollection NoEffects = Frozen(new TextEffectCollection());
 
     /// <summary>The metrics of the formatter lines, or null when they are not available.</summary>
     private FormatterMetrics? _formatterMetrics;
@@ -38,8 +38,19 @@ public partial class FormattedText
     /// <summary>Gets a value indicating whether the registered measurer leaves the shaping to the formatter, so that the formatter lines describe the text.</summary>
     private static bool MeasurerAllowsFormatter => TextServices.Measurer is null or ITextGlyphProvider;
 
-    /// <summary>Gets a value indicating whether a glyph-providing measurer is registered and the text is drawn from the formatter lines, not recorded as one plain run.</summary>
-    private bool DrawsFormatterLines => !PrefersMeasurerLayout && TextServices.Measurer is ITextGlyphProvider && !IsPlain;
+    /// <summary>Gets a value indicating whether a glyph-providing measurer is registered and the text is drawn from the formatter lines.</summary>
+    private bool DrawsFormatterLines => !PrefersMeasurerLayout && TextServices.Measurer is ITextGlyphProvider;
+
+    /// <summary>Freezes a shared empty collection.</summary>
+    /// <typeparam name="T">The collection type.</typeparam>
+    /// <param name="collection">The collection.</param>
+    /// <returns>The frozen collection.</returns>
+    private static T Frozen<T>(T collection)
+        where T : Freezable
+    {
+        collection.Freeze();
+        return collection;
+    }
 
     /// <summary>Gets the metrics of the formatter lines when they describe the whole layout: no measurer is registered, or the text is drawn from them.</summary>
     /// <returns>The metrics, or null when the registered measurer determines the layout.</returns>
@@ -58,6 +69,7 @@ public partial class FormattedText
         _formatterMeasurer = measurer;
         _formatterMetricsKnown = true;
         _formatterMinWidth = null;
+        ReleaseLines();
         _formatterMetrics = CanUseFormatter() ? TryComputeFormatterMetrics() : null;
         return _formatterMetrics;
     }
@@ -66,7 +78,7 @@ public partial class FormattedText
     /// <returns>Whether the typefaces allow the formatter: a glyph provider shapes every typeface, any other measurer or none needs a font file for each.</returns>
     private bool CanUseFormatter()
     {
-        if (ShapingOptions.HasDirectionOrFeatures || Text.Length == 0)
+        if ((ShapingOptions.HasDirectionOrFeatures && !IsLeftToRightAsResolved()) || Text.Length == 0)
         {
             return false;
         }
@@ -109,59 +121,56 @@ public partial class FormattedText
         }
     }
 
-    /// <summary>Computes the metrics of the lines the way <c>FormattedText.DrawAndCalculateMetrics</c> does.</summary>
+    /// <summary>Computes the metrics of the lines the way <c>FormattedText.DrawAndCalculateMetrics</c> does, and keeps the lines for drawing.</summary>
     /// <returns>The metrics.</returns>
     private FormatterMetrics ComputeFormatterMetrics()
     {
         var metrics = new FormatterMetrics();
         var lines = FormatLines();
-        try
+        _lines = lines;
+        if (lines.Count == 0)
         {
-            if (lines.Count == 0)
-            {
-                return metrics;
-            }
-
-            var left = double.MaxValue;
-            var top = double.MaxValue;
-            var right = double.MinValue;
-            var bottom = double.MinValue;
-            var lineStartOfLongestLine = double.MaxValue;
-            double y = 0;
-            for (var index = 0; index < lines.Count; index++)
-            {
-                var line = lines[index];
-                var lineBottom = y + line.Height + line.OverhangAfter;
-                left = Math.Min(left, line.Start + line.OverhangLeading);
-                right = Math.Max(right, line.Start + line.Width - line.OverhangTrailing);
-                bottom = Math.Max(bottom, lineBottom);
-                top = Math.Min(top, lineBottom - line.Extent);
-                metrics.OverhangAfter = line.OverhangAfter;
-                metrics.Height += line.Height;
-                metrics.Width = Math.Max(metrics.Width, line.Width);
-                metrics.WidthIncludingTrailingWhitespace = Math.Max(metrics.WidthIncludingTrailingWhitespace, line.WidthIncludingTrailingWhitespace);
-                lineStartOfLongestLine = Math.Min(lineStartOfLongestLine, line.Start);
-                if (index == 0)
-                {
-                    metrics.Baseline = line.Baseline;
-                }
-
-                y += line.Height;
-            }
-
-            metrics.Extent = bottom - top;
-            metrics.OverhangLeading = left - lineStartOfLongestLine;
-            metrics.OverhangTrailing = metrics.Width - (right - lineStartOfLongestLine);
             return metrics;
         }
-        finally
+
+        var left = double.MaxValue;
+        var top = double.MaxValue;
+        var right = double.MinValue;
+        var bottom = double.MinValue;
+        var lineStartOfLongestLine = double.MaxValue;
+        double y = 0;
+        for (var index = 0; index < lines.Count; index++)
         {
-            for (var index = 0; index < lines.Count; index++)
+            var line = lines[index];
+            var lineBottom = y + line.Height + line.OverhangAfter;
+            left = Math.Min(left, line.Start + line.OverhangLeading);
+            right = Math.Max(right, line.Start + line.Width - line.OverhangTrailing);
+            bottom = Math.Max(bottom, lineBottom);
+            top = Math.Min(top, lineBottom - line.Extent);
+            metrics.OverhangAfter = line.OverhangAfter;
+            metrics.Height += line.Height;
+            metrics.Width = Math.Max(metrics.Width, line.Width);
+            metrics.WidthIncludingTrailingWhitespace = Math.Max(metrics.WidthIncludingTrailingWhitespace, line.WidthIncludingTrailingWhitespace);
+            lineStartOfLongestLine = Math.Min(lineStartOfLongestLine, line.Start);
+            if (index == 0)
             {
-                lines[index].Dispose();
+                metrics.Baseline = line.Baseline;
             }
+
+            y += line.Height;
         }
+
+        metrics.Extent = bottom - top;
+        metrics.OverhangLeading = left - lineStartOfLongestLine;
+        metrics.OverhangTrailing = metrics.Width - (right - lineStartOfLongestLine);
+        return metrics;
     }
+
+    /// <summary>Checks whether the forced direction is the one the formatter resolves anyway.</summary>
+    /// <remarks>That is left to right, without features, in a left-to-right paragraph of text without right-to-left characters.</remarks>
+    /// <returns>Whether the formatter lines describe the text as the forced direction would.</returns>
+    private bool IsLeftToRightAsResolved() =>
+        ShapingOptions.IsRightToLeft == false && string.IsNullOrEmpty(ShapingOptions.Features) && _flowDirection == FlowDirection.LeftToRight && !Bidi.RequiresAnalysis(Text, rightToLeft: false);
 
     /// <summary>Gets the minimum width from the formatter.</summary>
     /// <returns>The width, or null when the formatter does not describe the text.</returns>

@@ -85,6 +85,7 @@ internal static class DrawingGroupRecording
     {
         RPF.Presentation.DrawingResourceDrawCommand resource => resource.Drawing,
         RectangleDrawCommand rectangle => new GeometryDrawing(rectangle.Brush, rectangle.Pen, new RectangleGeometry(rectangle.Rect, rectangle.RadiusX, rectangle.RadiusY)),
+        GeometryDrawCommand { GlyphRun: { } run } glyphs => new GlyphRunDrawing(glyphs.Brush, run),
         GeometryDrawCommand geometry => CreateGeometryDrawing(geometry),
         ImageDrawCommand image => CreateImageDrawing(image),
         VideoDrawCommand video => CreateVideoDrawing(video),

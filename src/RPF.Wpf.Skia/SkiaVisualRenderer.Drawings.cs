@@ -115,8 +115,9 @@ public sealed partial class SkiaVisualRenderer
         }
 
         // Resolve outlines before painting any siblings. Unsupported font outlines
-        // fail explicitly rather than produce a partially painted drawing graph.
-        _ = run.BuildGeometry();
+        // fail explicitly rather than produce a partially painted drawing graph; the
+        // fill path is kept, so drawing the run does not read its outlines again.
+        _ = GetGlyphRunFill(run);
     }
 
     /// <summary>Checks retained vector, visual and bitmap cache brush references before recursive drawing bounds traversal.</summary>
@@ -229,10 +230,9 @@ public sealed partial class SkiaVisualRenderer
         }
         else if (drawing is GlyphRunDrawing { GlyphRun: { } run, ForegroundBrush: { } foreground })
         {
-            // This bounded path paints normalized font outlines, not WPF's hinted text
-            // rasterization. BuildGeometry retains its unsupported-outline boundaries and
-            // already includes the baseline origin; applying it again would shift the run.
-            DrawGeometry(canvas, new(foreground, null, run.BuildGeometry()));
+            // This path paints the font outlines, not WPF's hinted text rasterization.
+            // The outlines are placed at the baseline origin of the run.
+            DrawGlyphRun(canvas, foreground, run);
         }
         else if (drawing is ImageDrawing { ImageSource: DrawingImage image } vector)
         {

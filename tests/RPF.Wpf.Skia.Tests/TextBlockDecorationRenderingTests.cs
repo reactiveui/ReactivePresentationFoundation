@@ -24,7 +24,7 @@ public sealed class TextBlockDecorationRenderingTests
     /// <summary>The face shared by independent metric expectations and rendering.</summary>
     private const string FontName = "Arial";
 
-    /// <summary>Spaces isolate decoration pixels from glyph ink.</summary>
+    /// <summary>Spaces isolate decoration pixels from glyph ink; the decorations span them although FormattedText.Width leaves trailing white space out.</summary>
     private const string Source = "    ";
 
     /// <summary>The previous process-wide measurement backend.</summary>
@@ -72,7 +72,7 @@ public sealed class TextBlockDecorationRenderingTests
             _ => text.Baseline,
         };
         var thickness = location == TextDecorationLocation.Underline ? metrics.UnderlineThickness : metrics.StrikethroughThickness;
-        await AssertPixelBox(bitmap, SKColors.Red, new(0, center - (thickness / CenterDivisor), text.Width, thickness));
+        await AssertPixelBox(bitmap, SKColors.Red, new(0, center - (thickness / CenterDivisor), text.WidthIncludingTrailingWhitespace, thickness));
     }
 
     /// <summary>Preserves distinct same-location decorations and each defining scope's foreground.</summary>
@@ -103,9 +103,9 @@ public sealed class TextBlockDecorationRenderingTests
         await Assert.That(run.FontFamily.Source).IsEqualTo(FontName);
         await Assert.That(run.FontSize).IsEqualTo(FontSize);
         var top = text.Baseline + metrics.UnderlinePosition - (metrics.UnderlineThickness / CenterDivisor);
-        await AssertPixelBox(bitmap, SKColors.Red, new(0, top, text.Width, metrics.UnderlineThickness));
-        await AssertPixelBox(bitmap, SKColors.Blue, new(0, top + BandSpacing, text.Width, metrics.UnderlineThickness));
-        await AssertPixelBox(bitmap, SKColors.Green, new(0, top + (BandSpacing * ThirdBandOffsetMultiplier), text.Width, metrics.UnderlineThickness));
+        await AssertPixelBox(bitmap, SKColors.Red, new(0, top, text.WidthIncludingTrailingWhitespace, metrics.UnderlineThickness));
+        await AssertPixelBox(bitmap, SKColors.Blue, new(0, top + BandSpacing, text.WidthIncludingTrailingWhitespace, metrics.UnderlineThickness));
+        await AssertPixelBox(bitmap, SKColors.Green, new(0, top + (BandSpacing * ThirdBandOffsetMultiplier), text.WidthIncludingTrailingWhitespace, metrics.UnderlineThickness));
     }
 
     /// <summary>Applies an explicit pen's pixel dimensions and responds to live nested pen changes.</summary>
@@ -123,13 +123,13 @@ public sealed class TextBlockDecorationRenderingTests
         var text = Format(Source);
         var center = text.Baseline + ReadMetrics().UnderlinePosition;
         using var before = Render(target);
-        await AssertPixelBox(before, SKColors.Blue, new(0, center + InitialOffset - (Thickness / CenterDivisor), text.Width, Thickness));
+        await AssertPixelBox(before, SKColors.Blue, new(0, center + InitialOffset - (Thickness / CenterDivisor), text.WidthIncludingTrailingWhitespace, Thickness));
         decoration.PenOffset = ChangedOffset;
         pen.Brush = Brushes.Red;
         Layout(target);
         using var after = Render(target);
         await Assert.That(FindPixels(after, SKColors.Blue).Count).IsEqualTo(0);
-        await AssertPixelBox(after, SKColors.Red, new(0, center + ChangedOffset - (Thickness / CenterDivisor), text.Width, Thickness));
+        await AssertPixelBox(after, SKColors.Red, new(0, center + ChangedOffset - (Thickness / CenterDivisor), text.WidthIncludingTrailingWhitespace, Thickness));
         await Assert.That(pen.Thickness).IsEqualTo(Thickness);
     }
 

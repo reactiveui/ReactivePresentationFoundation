@@ -156,6 +156,11 @@ public partial class DrawingVisual
             return TryCreateRectangleInkRegion(rectangle, clips, out region);
         }
 
+        if (command is GeometryDrawCommand { GlyphRun: { } run })
+        {
+            return TryCreateGlyphRunInkRegion(run, clips, out region);
+        }
+
         if (command is GeometryDrawCommand geometry)
         {
             return TryCreateGeometryInkRegion(geometry, clips, out region);
@@ -267,6 +272,24 @@ public partial class DrawingVisual
                 command.Geometry,
                 command.Pen),
             out region);
+    }
+
+    /// <summary>Creates the ink region of a glyph run: its ink box at its baseline origin, not its outlines, as the hit testing and bounds
+    /// walkers of WPF take it.</summary>
+    /// <param name="run">The glyph run.</param>
+    /// <param name="clips">The active drawing clips.</param>
+    /// <param name="region">The resulting region.</param>
+    /// <returns>Whether the run has ink.</returns>
+    private static bool TryCreateGlyphRunInkRegion(GlyphRun run, IReadOnlyList<DrawingClip> clips, out DrawingInkRegion region)
+    {
+        var ink = run.ComputeInkBoundingBox();
+        if (ink.IsEmpty)
+        {
+            return RejectRegion(out region);
+        }
+
+        ink.Offset((Vector)run.BaselineOrigin);
+        return TryClipRegion(DrawingInkRegion.CreateRectangle(ink, SnapshotClips(clips)), out region);
     }
 
     /// <summary>Checks whether a geometry command has paint and nondegenerate bounds.</summary>

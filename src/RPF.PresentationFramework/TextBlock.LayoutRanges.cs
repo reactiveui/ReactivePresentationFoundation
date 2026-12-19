@@ -300,9 +300,8 @@ public partial class TextBlock
         {
             var emptyText = new FormattedText(" ", defaultStyle.Culture, FlowDirection.LeftToRight, defaultStyle.Typeface, defaultStyle.Size, defaultStyle.Foreground);
             emptyText.SetElementMetrics(defaultStyle.DisplayPixelsPerDip > 0 ? TextFormattingMode.Display : TextFormattingMode.Ideal, Math.Max(defaultStyle.DisplayPixelsPerDip, 1));
-            var size = TextRunServices.Measure(" ", defaultStyle.Size, defaultStyle.Typeface, defaultStyle.GetShapingOptions(null));
             line.Baseline = DisplayMetrics.RoundToPixels(emptyText.Baseline, defaultStyle.DisplayPixelsPerDip);
-            descent = DisplayMetrics.RoundToPixels(size.Height, defaultStyle.DisplayPixelsPerDip) - line.Baseline;
+            descent = DisplayMetrics.RoundToPixels(emptyText.Height, defaultStyle.DisplayPixelsPerDip) - line.Baseline;
         }
 
         line.Height = line.Baseline + descent;
@@ -368,7 +367,8 @@ public partial class TextBlock
     /// <returns>The size and the baseline relative to the top.</returns>
     private static (Size Size, double Baseline) MeasureInlineFragment(FormattedText? formatted, InlineLayoutRange range, in TextShapingOptions options)
     {
-        var size = range.Child?.DesiredSize ?? TextRunServices.Measure(range.Style.ShapeText(formatted!.Text), range.Style.Size, range.Style.Typeface, options);
+        // The height and the baseline both come from the text that draws the fragment, so that its glyphs sit on the line it reserves.
+        var size = range.Child?.DesiredSize ?? new(TextRunServices.Measure(range.Style.ShapeText(formatted!.Text), range.Style.Size, range.Style.Typeface, options).Width, formatted.Height);
         var baseline = formatted?.Baseline ?? GetBaselineOffset(range.Child!);
         if (formatted is not null && options.DisplayPixelsPerDip > 0)
         {

@@ -95,15 +95,15 @@ public sealed partial class TextFormatterTests
         };
         var source = new ScriptSource().Add(Latin, new LineRun { Effects = effects }).End();
         using var line = FormatTextLine(source, 0, WideParagraph, new());
-        List<(GeometryDrawing Drawing, double Offset, bool Clipped)> found = [];
+        List<(GlyphRunDrawing Drawing, double Offset, bool Clipped)> found = [];
         CollectOffsets(DrawLine(line), 0, false, found);
         await Assert.That(found.Count).IsEqualTo(PairLength);
         await Assert.That(found[0].Offset).IsEqualTo(0.0);
         await Assert.That(found[0].Clipped).IsTrue();
-        await Assert.That(ReferenceEquals(found[0].Drawing.Brush, Brushes.Black)).IsTrue();
+        await Assert.That(ReferenceEquals(found[0].Drawing.ForegroundBrush, Brushes.Black)).IsTrue();
         await Assert.That(found[1].Offset).IsEqualTo(EffectShift);
         await Assert.That(found[1].Clipped).IsTrue();
-        await Assert.That(ReferenceEquals(found[1].Drawing.Brush, Brushes.Red)).IsTrue();
+        await Assert.That(ReferenceEquals(found[1].Drawing.ForegroundBrush, Brushes.Red)).IsTrue();
         await Assert.That(new List<IndexedGlyphRun>(line.GetIndexedGlyphRuns()).Count).IsEqualTo(PairLength);
         await Assert.That(line.GetTextRunSpans()[0].Length).IsEqualTo(Latin.Length);
     }
@@ -186,16 +186,16 @@ public sealed partial class TextFormatterTests
         return provider.Calls;
     }
 
-    /// <summary>Collects the glyph geometries of a drawing with the horizontal offset and clipping of the groups around them.</summary>
+    /// <summary>Collects the glyph run drawings of a drawing with the horizontal offset and clipping of the groups around them.</summary>
     /// <param name="drawing">The drawing.</param>
     /// <param name="offset">The offset of the enclosing groups.</param>
     /// <param name="clipped">Whether an enclosing group clips.</param>
     /// <param name="found">Receives the geometries in drawing order.</param>
-    private static void CollectOffsets(Drawing drawing, double offset, bool clipped, List<(GeometryDrawing Drawing, double Offset, bool Clipped)> found)
+    private static void CollectOffsets(Drawing drawing, double offset, bool clipped, List<(GlyphRunDrawing Drawing, double Offset, bool Clipped)> found)
     {
-        if (drawing is GeometryDrawing { Brush: not null, Pen: null } geometry)
+        if (drawing is GlyphRunDrawing { ForegroundBrush: not null } glyphs)
         {
-            found.Add((geometry, offset, clipped));
+            found.Add((glyphs, offset, clipped));
         }
 
         if (drawing is not DrawingGroup group)

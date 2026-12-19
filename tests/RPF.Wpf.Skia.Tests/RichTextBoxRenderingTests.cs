@@ -167,7 +167,7 @@ public sealed class RichTextBoxRenderingTests
         await Assert.That(boldWidth).IsNotEqualTo(normalWidth);
     }
 
-    /// <summary>Measures real bold/italic faces and preserves formatted draw commands.</summary>
+    /// <summary>Measures real bold/italic faces and draws the formatting into the glyph runs.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task FormattingAndWrappedHitTestingAgree()
@@ -201,19 +201,22 @@ public sealed class RichTextBoxRenderingTests
             using var drawing = new DrawingRecorder();
             var host = (Controls.ScrollViewer)editor.Template!.FindName("PART_ContentHost", editor)!;
             ((UIElement)host.Content).RenderDrawing(drawing);
-            var commands = new List<FormattedTextDrawCommand>();
+
+            // The runs are drawn from the formatter lines of their text, as WPF draws them, so the formatting reaches the glyph runs.
+            var runs = new List<GlyphRun>();
             foreach (var command in drawing.Commands)
             {
-                if (command is FormattedTextDrawCommand formatted)
+                if (command is GeometryDrawCommand { GlyphRun: { } glyphs })
                 {
-                    commands.Add(formatted);
+                    runs.Add(glyphs);
                 }
             }
 
-            await Assert.That(commands.Count).IsGreaterThan(0);
-            await Assert.That(commands.Count).IsLessThan(run.Text.Length);
-            await Assert.That(commands[0].Text.Typeface.Weight).IsEqualTo(FontWeights.Bold);
-            await Assert.That(commands[0].Text.Typeface.Style).IsEqualTo(FontStyles.Italic);
+            await Assert.That(runs.Count).IsGreaterThan(0);
+            await Assert.That(runs.Count).IsLessThan(run.Text.Length);
+            var face = runs[0].GlyphTypeface;
+            await Assert.That(face.Weight == FontWeights.Bold || (face.StyleSimulations & StyleSimulations.BoldSimulation) != 0).IsTrue();
+            await Assert.That(face.Style != FontStyles.Normal || (face.StyleSimulations & StyleSimulations.ItalicSimulation) != 0).IsTrue();
             using var bitmap = new SKBitmap(Width, Height);
             using var canvas = new SKCanvas(bitmap);
             new SkiaVisualRenderer().Render(editor, canvas);
@@ -238,6 +241,8 @@ public sealed class RichTextBoxRenderingTests
     /// <returns>The asynchronous geometry and invalidation assertions.</returns>
     private static async Task VerifyScrollingGeometryAsync(Controls.RichTextBox editor, int offset, Size viewport, double inset, double scrollOffset)
     {
+        // As in WPF, an element arranged smaller than its desired size keeps that size and is clipped, so the viewport is measured first.
+        editor.Measure(viewport);
         editor.Arrange(new(0, 0, viewport.Width, viewport.Height));
         var character = editor.GetCharacterRect(offset);
         var minimumScrollableHeight = character.Bottom - (viewport.Height - inset);

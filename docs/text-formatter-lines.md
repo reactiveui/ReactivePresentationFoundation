@@ -411,22 +411,57 @@ of the first line, `Extent`, `OverhangAfter`, `OverhangLeading` (relative to the
 Which layout is used depends on the registered text measurer:
 
 - With no measurer, or with one that provides glyphs (`ITextGlyphProvider`, the Skia measurer), the formatter describes the
-  text: `Draw` (`DrawingContext.DrawText`) draws the lines with `TextLine.Draw` one below the other, `BuildGeometry` takes the
+  text whenever its typefaces resolve to font files (a glyph provider shapes every typeface): `Width`,
+  `WidthIncludingTrailingWhitespace`, `Height`, `Baseline`, `MinWidth`, `Extent` and the overhangs come from the lines,
+  `Draw` (`DrawingContext.DrawText`) draws the lines with `TextLine.Draw` one below the other, as `FormattedText.Draw` of WPF
+  does, so that single-style text is recorded as the glyph runs of its line like any other text, `BuildGeometry` takes the
   glyph outlines, the decoration lines (widened to the thickness of their pen) and rectangles of that drawing and combines
   them with the non-zero fill rule, and `BuildHighlightGeometry` is the union of `GetTextBounds` of every line, mirrored
-  inside the paragraph width for right-to-left text, as in WPF. The measurer layout is used when a typeface has no font
-  file (and no glyph provider is registered), for text with shaping options, and for the fallback text of a line that has no
-  glyph run.
+  inside the paragraph width for right-to-left text, as in WPF.
+- The measurer layout is used when a typeface has no font file and no glyph provider is registered, for text whose internal
+  shaping options set font features or force a direction other than the left-to-right one the formatter resolves anyway (a
+  left-to-right paragraph without right-to-left characters), and for the fallback text of a line that has no glyph run.
+  Then single-style text is recorded as one `FormattedTextDrawCommand` that the renderer lays out (the Skia renderer, the
+  XPS writer, ink bounds and hit testing read it as before) and other text as single-style pieces placed by the measurer.
 - With any other measurer (the fixed-advance measurers of headless tests) the measurer decides the sizes, the line breaking,
   the drawing and the geometries. `Extent`, `OverhangAfter`, `OverhangLeading` and `OverhangTrailing` still come from the
-  formatter lines when every typeface resolves to a font file, and are zero (`Extent` equals `Height`) otherwise.
+  formatter lines when every typeface resolves to a font file, and are zero (`Extent` equals `Height`) otherwise. Such a
+  measurer is an RPF seam (`TextServices.Measurer`) with no WPF counterpart: WPF always formats with its own text formatter.
+  It is kept for the drawing because the framework measures through the same measurer (the caret, selection and hit testing
+  of `TextBox`, `PasswordBox` and `RichTextBox`, and the layout of `TextBlock` runs), so glyphs placed at the advances of
+  the font file would not line up with that layout, and because these measurers exist to make layout independent of the
+  fonts a machine has installed. The only measurer RPF registers (`PlatformWpfBootstrap`) is the Skia measurer.
 
-The formatter formats in the `TextFormattingMode` of the constructor. Differences that remain: plain single-style text
-without justification is still recorded as one text command (`FormattedTextDrawCommand`) that the renderer draws with its
-own layout, not from the lines of the formatter, and with a glyph-providing measurer its `Width`,
-`WidthIncludingTrailingWhitespace`, `Height`, `Baseline` and `MinWidth` are those of the measurer, so that they agree with what
-the renderer draws (every other text takes them from the formatter lines it is drawn from); `TextAlignment.Justify` in the measurer layout widens the inner spaces of
-every wrapped line, while the formatter justifies its own lines.
+The text controls of RPF draw their runs through `FormattedText` (WPF draws them with `TextLine`), so with the Skia measurer a
+`TextBlock`, `TextBox` or `RichTextBox` run is drawn as the glyph runs of its formatter line too. A `TextBlock` run takes both
+its height and its baseline from that text, so that its glyphs sit on the line it reserves; its advance and the caret, selection
+and hit testing of the controls still come from the measurer, whose advances (in 1/64 pixel) can differ from the ideal units
+of the formatter by about a hundredth of a pixel.
+
+The lines are formatted once for each state of the text, when a size is first read or the text is first drawn, and kept with
+the commands that drew them until a property changes (any setter, any `Set...` range method and `PixelsPerDip`). Drawing the
+same text again at the same origin into a recorder replays the kept commands: nothing is formatted or allocated. A glyph run
+records one frozen geometry that every later drawing of the run shares, and since the text keeps its commands, its runs
+share it from the first drawing. The geometry builds the packed outlines of `GlyphRun.BuildGeometry` only when a consumer
+first reads it, so drawing new text reads no outline. The guidelines of a line at a baseline are frozen and shared by the
+lines drawn at that baseline (eight baselines are kept). The outlines and the guidelines of the
+kept commands are frozen, so drawings can share them, and the glyph runs are marked so that an element with a mirrored
+flow direction draws them readable, as it does with a text command. A recorder of a derived type is drawn into through its
+drawing methods every time. `BuildGeometry` reuses the commands kept for its origin
+(recording them when the origin differs) and returns the normalized outlines of their glyph runs and new copies of the other
+shapes, so the geometry it returns is never shared with a drawing.
+
+Consumers of the glyph runs: the Skia renderer draws a run as text of its font file (or, for a typeface without a plain
+font file, a style simulation or a sideways run, fills it from paths of its glyph outlines; see docs/glyph-outlines.md),
+without reading the recorded geometry, the XPS writer writes a `Glyphs` element, a drawing group
+keeps a `GlyphRunDrawing` (as the drawing context of a WPF drawing group does for `DrawGlyphRun`), and ink bounds and hit
+testing take the ink box of the run at its baseline origin, as the bounds and hit-test walkers of WPF do, so a point between
+two words hits the text.
+
+The formatter formats in the `TextFormattingMode` of the constructor. Differences that remain: `TextAlignment.Justify` in the
+measurer layout widens the inner spaces of every wrapped line, while the formatter justifies its own lines; the Skia renderer
+rasterizes the glyphs with Skia, whose hinting and antialiasing differ from DirectWrite, and fills the managed outlines
+of a run it cannot draw as text (without antialiasing for `TextRenderingMode.Aliased`); it finds them through `GeometryDrawCommand.GlyphRun`, an RPF addition.
 
 The line tests also run in a [Native AOT fixture](../validation/TextFormatterLinesAot/README.md) that publishes without trim or AOT warnings and passes on Linux x64 (Windows and macOS were not tested).
 

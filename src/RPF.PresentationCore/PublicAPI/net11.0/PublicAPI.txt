@@ -6941,6 +6941,7 @@ namespace System.Windows.Media
         public GeometryDrawCommand(System.Windows.Media.Brush? Brush, System.Windows.Media.Pen? Pen, System.Windows.Media.Geometry Geometry) { }
         public System.Windows.Media.Brush? Brush { get; init; }
         public System.Windows.Media.Geometry Geometry { get; init; }
+        public System.Windows.Media.GlyphRun? GlyphRun { get; }
         public System.Windows.Media.Pen? Pen { get; init; }
     }
     public sealed class GeometryDrawing : System.Windows.Media.Drawing

@@ -9,11 +9,15 @@ namespace System.Windows.Media;
 /// <param name="Geometry">The live geometry.</param>
 public sealed record GeometryDrawCommand(Brush? Brush, Pen? Pen, Geometry Geometry) : DrawCommand
 {
+    /// <summary>Gets the glyph run the geometry outlines, or null for other geometry.</summary>
+    /// <remarks>RPF addition (WPF does not expose its drawing commands): a renderer applies the text rendering options to the run, and the XPS writer keeps it as text.</remarks>
+    public GlyphRun? GlyphRun { get; internal init; }
+
     /// <summary>Gets a value indicating whether the geometry represents value-based primitive arguments.</summary>
     internal bool IsGeneratedPrimitive { get; init; }
 
-    /// <summary>Gets the glyph run the geometry outlines, so a writer of text such as XPS serialization can keep the run as text.</summary>
-    internal GlyphRun? GlyphRun { get; init; }
+    /// <summary>Gets a value indicating whether the glyph run was drawn by a formatted text, whose glyphs an element with a mirrored flow direction draws readable.</summary>
+    internal bool IsFormattedText { get; init; }
 
     /// <summary>Gets the live clocks to preserve when producing an independent primitive drawing.</summary>
     internal IReadOnlyList<(DependencyProperty Property, AnimationClock? Clock)>? PrimitiveClocks { get; init; }

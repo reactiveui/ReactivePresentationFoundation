@@ -46,7 +46,7 @@ public sealed partial class TextFormatterTests
         await Assert.That(glyphs.Count).IsEqualTo(PairLength);
         await AssertInside(glyphs[0], OriginX + MarkerStart - LineAdvance(MarkerText), OriginX + MarkerStart);
         await AssertInside(glyphs[1], OriginX + MarkerIndent, OriginX + MarkerIndent + LineAdvance(MarkerBody));
-        await Assert.That(glyphs[0].Geometry!.Bounds.Right).IsGreaterThan(OriginX + MarkerStart - LineAdvance(MarkerText));
+        await Assert.That(GlyphBounds(glyphs[0]).Right).IsGreaterThan(OriginX + MarkerStart - LineAdvance(MarkerText));
     }
 
     /// <summary>A marker whose offset is not before the text ends where the text starts.</summary>
@@ -154,12 +154,12 @@ public sealed partial class TextFormatterTests
     /// <returns>The marker properties.</returns>
     private static LineMarker CreateMarker(double offset) => new(offset, new ScriptSource().Add(MarkerText, new LineRun()).End());
 
-    /// <summary>Collects the glyph geometries a line draws, in drawing order.</summary>
+    /// <summary>Collects the glyph runs a line draws, in drawing order, which a drawing group keeps as glyph run drawings as in WPF.</summary>
     /// <param name="line">The line.</param>
-    /// <returns>The glyph geometries.</returns>
-    private static List<GeometryDrawing> DrawnGlyphs(TextLine line)
+    /// <returns>The glyph run drawings.</returns>
+    private static List<GlyphRunDrawing> DrawnGlyphs(TextLine line)
     {
-        List<GeometryDrawing> glyphs = [];
+        List<GlyphRunDrawing> glyphs = [];
         Collect(DrawLine(line), glyphs);
         return glyphs;
     }
@@ -169,12 +169,17 @@ public sealed partial class TextFormatterTests
     /// <param name="left">The smallest allowed left edge.</param>
     /// <param name="right">The largest allowed right edge.</param>
     /// <returns>The asynchronous assertions.</returns>
-    private static async Task AssertInside(GeometryDrawing drawing, double left, double right)
+    private static async Task AssertInside(GlyphRunDrawing drawing, double left, double right)
     {
-        var bounds = drawing.Geometry!.Bounds;
+        var bounds = GlyphBounds(drawing);
         await Assert.That(bounds.Left).IsGreaterThanOrEqualTo(left - GeometryTolerance);
         await Assert.That(bounds.Right).IsLessThanOrEqualTo(right + GeometryTolerance);
     }
+
+    /// <summary>Gets the bounds of the outlines of a drawn glyph run.</summary>
+    /// <param name="drawing">The drawing.</param>
+    /// <returns>The bounds.</returns>
+    private static Rect GlyphBounds(GlyphRunDrawing drawing) => drawing.GlyphRun!.BuildGeometry().Bounds;
 
     /// <summary>The marker text of the tests.</summary>
     /// <param name="offset">The offset.</param>

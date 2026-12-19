@@ -8,6 +8,9 @@ namespace RPF.Presentation;
 /// <summary>Records glyph runs and guideline scopes.</summary>
 public partial class DrawingRecorder
 {
+    /// <summary>Gets a value indicating whether the recorded commands are kept and replayed, so that a glyph run records its frozen shared outlines from the first drawing.</summary>
+    internal bool KeepsGlyphOutlines { get; init; }
+
     /// <inheritdoc/>
     public override void DrawGlyphRun(Brush? foregroundBrush, GlyphRun glyphRun)
     {
@@ -18,7 +21,7 @@ public partial class DrawingRecorder
             return;
         }
 
-        var geometry = glyphRun.GetDrawingGeometry();
+        var geometry = glyphRun.GetDrawingGeometry(KeepsGlyphOutlines);
         _commands.Add(new GeometryDrawCommand(foregroundBrush, null, geometry) { GlyphRun = glyphRun });
     }
 

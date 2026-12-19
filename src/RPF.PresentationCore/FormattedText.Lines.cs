@@ -10,6 +10,15 @@ namespace System.Windows.Media;
 /// <content>Drawing, geometry and highlight geometry made from the lines of the managed text formatter, as WPF makes them.</content>
 public partial class FormattedText
 {
+    /// <summary>The formatted lines of the current state, kept until a property changes; null when they were not formatted or were released.</summary>
+    private List<TextLine>? _lines;
+
+    /// <summary>The commands that drawing the lines at <see cref="_drawnOrigin"/> recorded, replayed while the text and the origin stay the same.</summary>
+    private DrawCommand[]? _drawnCommands;
+
+    /// <summary>The origin <see cref="_drawnCommands"/> were recorded at.</summary>
+    private Point _drawnOrigin;
+
     /// <summary>Gets or sets a value indicating whether the text is drawn through the layout of the registered measurer even where the formatter could describe it.</summary>
     internal bool PrefersMeasurerLayout { get; set; }
 
@@ -20,6 +29,11 @@ public partial class FormattedText
     /// <param name="context">The destination context.</param>
     /// <param name="origin">The top left of the first line.</param>
     /// <returns>True when the text was drawn; false when the layout of the measurer has to draw it.</returns>
+    /// <remarks>
+    /// A recorder of the base type receives the commands recorded by the previous draw at the same origin, so that drawing the same
+    /// text again formats nothing and allocates nothing; a derived recorder, which may override the drawing methods, is drawn into
+    /// through them every time.
+    /// </remarks>
     internal bool TryDrawLines(DrawingContext context, Point origin)
     {
         if (!UsesFormatterLines)
@@ -27,8 +41,50 @@ public partial class FormattedText
             return false;
         }
 
-        DrawLines(context, origin);
+        if (context.GetType() != typeof(DrawingRecorder))
+        {
+            DrawLines(context, origin);
+            return true;
+        }
+
+        var commands = GetDrawnCommands(origin);
+        for (var index = 0; index < commands.Length; index++)
+        {
+            context.Replay(commands[index]);
+        }
+
         return true;
+    }
+
+    /// <summary>Prepares a recorded command to be replayed: the outline of a glyph run and the guidelines of a line are frozen, so that the
+    /// command can be shared between drawings and a renderer may keep what it derives from them, and a glyph run is marked as drawn by a
+    /// formatted text.</summary>
+    /// <param name="command">The recorded command.</param>
+    /// <returns>The command to keep.</returns>
+    private static DrawCommand Keep(DrawCommand command)
+    {
+        if (command is GeometryDrawCommand { GlyphRun: not null } glyphs)
+        {
+            Freeze(glyphs.Geometry);
+            return glyphs with { IsFormattedText = true };
+        }
+
+        if (command is TransformDrawCommand { Guidelines: { } guidelines })
+        {
+            Freeze(guidelines);
+        }
+
+        return command;
+    }
+
+    /// <summary>Freezes a resource when it can be frozen.</summary>
+    /// <param name="resource">The resource, or null.</param>
+    private static void Freeze(Freezable? resource)
+    {
+        if (resource is { IsFrozen: false, CanFreeze: true })
+        {
+            resource.Freeze();
+        }
     }
 
     /// <summary>Gets the geometry a drawing command contributes to the geometry of the text: glyph outlines, decoration lines widened to the thickness of their pen, and rectangles.</summary>
@@ -46,14 +102,17 @@ public partial class FormattedText
             return null;
         }
 
-        if (drawn.GlyphRun is not null)
+        if (drawn.GlyphRun is { } run)
         {
-            return drawn.Geometry.IsEmpty() ? null : drawn.Geometry;
+            // The drawn outlines are shared by the drawings of the run, so the geometry of the text gets outlines of its own.
+            var outline = run.BuildGeometry();
+            return outline.IsEmpty() ? null : outline;
         }
 
         if (drawn.Geometry is not LineGeometry line)
         {
-            return drawn.Geometry;
+            // The command may be replayed into later drawings, so the geometry of the text gets its own copy.
+            return drawn.Geometry.CloneCurrentValue();
         }
 
         // A line has no area, so it is widened to the thickness of its pen, as WPF does for the decorations it draws as lines.
@@ -83,6 +142,47 @@ public partial class FormattedText
         }
     }
 
+    /// <summary>Disposes the kept lines and forgets the commands recorded from them.</summary>
+    private void ReleaseLines()
+    {
+        _drawnCommands = null;
+        if (_lines is not { } lines)
+        {
+            return;
+        }
+
+        _lines = null;
+        DisposeLines(lines);
+    }
+
+    /// <summary>Gets the formatted lines of the text, formatting them when they were released.</summary>
+    /// <returns>The lines, which the text keeps.</returns>
+    private List<TextLine> GetLines() => _lines ??= FormatLines();
+
+    /// <summary>Gets the commands that draw the lines at an origin, recording them when the text or the origin changed.</summary>
+    /// <param name="origin">The top left of the first line.</param>
+    /// <returns>The commands, with the glyph runs marked as drawn by a formatted text.</returns>
+    private DrawCommand[] GetDrawnCommands(Point origin)
+    {
+        if (_drawnCommands is { } cached && _drawnOrigin == origin)
+        {
+            return cached;
+        }
+
+        using var recorder = new DrawingRecorder { KeepsGlyphOutlines = true };
+        DrawLines(recorder, origin);
+        var recorded = recorder.Commands;
+        var commands = new DrawCommand[recorded.Count];
+        for (var index = 0; index < commands.Length; index++)
+        {
+            commands[index] = Keep(recorded[index]);
+        }
+
+        _drawnCommands = commands;
+        _drawnOrigin = origin;
+        return commands;
+    }
+
     /// <summary>Builds the geometry of the glyphs and decorations from the lines of the formatter.</summary>
     /// <param name="origin">The top left of the first line.</param>
     /// <returns>The geometry, <see cref="Geometry.Empty"/> when the lines have no outline, or null when the formatter does not describe the text.</returns>
@@ -93,11 +193,10 @@ public partial class FormattedText
             return null;
         }
 
-        using var recorder = new DrawingRecorder();
-        DrawLines(recorder, origin);
+        // The commands of the last draw at the origin are reused, and the ones recorded here serve the next draw there.
+        var commands = GetDrawnCommands(origin);
         GeometryGroup? accumulated = null;
-        var commands = recorder.Commands;
-        for (var index = 0; index < commands.Count; index++)
+        for (var index = 0; index < commands.Length; index++)
         {
             if (GetCommandGeometry(commands[index]) is { } geometry)
             {
@@ -123,28 +222,21 @@ public partial class FormattedText
             return false;
         }
 
-        var lines = FormatLines();
-        try
+        var lines = GetLines();
+        var lineOrigin = origin;
+        var position = 0;
+        for (var index = 0; index < lines.Count; index++)
         {
-            var lineOrigin = origin;
-            var position = 0;
-            for (var index = 0; index < lines.Count; index++)
+            var line = lines[index];
+            var from = Math.Max(position, startIndex);
+            var to = Math.Min(position + line.Length, startIndex + count);
+            if (from < to)
             {
-                var line = lines[index];
-                var from = Math.Max(position, startIndex);
-                var to = Math.Min(position + line.Length, startIndex + count);
-                if (from < to)
-                {
-                    result = AddLineBounds(result, line, (from, to), lineOrigin, GetParagraphWidth(index));
-                }
-
-                lineOrigin.Y += line.Height;
-                position += line.Length;
+                result = AddLineBounds(result, line, (from, to), lineOrigin, GetParagraphWidth(index));
             }
-        }
-        finally
-        {
-            DisposeLines(lines);
+
+            lineOrigin.Y += line.Height;
+            position += line.Length;
         }
 
         if (result?.IsEmpty() != false)
@@ -193,19 +285,12 @@ public partial class FormattedText
     /// <param name="origin">The top left of the first line.</param>
     private void DrawLines(DrawingContext context, Point origin)
     {
-        var lines = FormatLines();
-        try
+        var lines = GetLines();
+        var lineOrigin = origin;
+        for (var index = 0; index < lines.Count; index++)
         {
-            var lineOrigin = origin;
-            for (var index = 0; index < lines.Count; index++)
-            {
-                lines[index].Draw(context, lineOrigin, InvertAxes.None);
-                lineOrigin.Y += lines[index].Height;
-            }
-        }
-        finally
-        {
-            DisposeLines(lines);
+            lines[index].Draw(context, lineOrigin, InvertAxes.None);
+            lineOrigin.Y += lines[index].Height;
         }
     }
 }

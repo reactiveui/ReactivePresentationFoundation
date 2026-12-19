@@ -121,6 +121,18 @@ public sealed partial class SkiaVisualRenderer
     /// <param name="command">The live geometry command.</param>
     private static void DrawGeometry(SKCanvas canvas, GeometryDrawCommand command)
     {
+        if (command is { GlyphRun: { } run, Pen: null })
+        {
+            // A glyph run is drawn as text of its font file, or filled from its glyph outlines, so its recorded
+            // geometry, which outlines the run when read, is not read.
+            if (command.Brush is { } brush && !TryDrawGlyphRunText(canvas, brush, run))
+            {
+                DrawGlyphRun(canvas, brush, run);
+            }
+
+            return;
+        }
+
         var geometry = command.Geometry;
         if (!IsSupportedGeometry(geometry))
         {

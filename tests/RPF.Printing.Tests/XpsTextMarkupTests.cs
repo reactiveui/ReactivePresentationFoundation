@@ -111,12 +111,16 @@ public sealed class XpsTextMarkupTests
         var glyphs = GlyphsOf(XpsSavedPackage.ReadPage(stream, 0, 0));
         var fonts = XpsSavedPackage.ReadPageFonts(stream)[0];
 
+        // The text block draws the glyph run of its formatter line, whose baseline comes from the typeface, as on the screen.
+        var typeface = new Typeface(block.FontFamily, block.FontStyle, block.FontWeight, block.FontStretch);
+        var baseline = new FormattedText(Text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, typeface, FontSize, Brushes.Red, 1).Baseline;
+
         await Assert.That(glyphs.Count).IsEqualTo(1);
         await Assert.That(XpsSavedPackage.Attribute(glyphs[0], UnicodeStringAttribute)).IsEqualTo(Text);
         await Assert.That(XpsSavedPackage.Attribute(glyphs[0], FillAttribute)).IsEqualTo("#FFFF0000");
         await Assert.That(Number(glyphs[0], "FontRenderingEmSize")).IsEqualTo(FontSize);
         await Assert.That(Math.Abs(Absolute(glyphs[0]).X - Left)).IsLessThanOrEqualTo(Pixel);
-        await Assert.That(Math.Abs(Absolute(glyphs[0]).Y - (Top + Baseline))).IsLessThanOrEqualTo(Pixel);
+        await Assert.That(Math.Abs(Absolute(glyphs[0]).Y - (Top + baseline))).IsLessThanOrEqualTo(Pixel);
         await Assert.That(fonts.Count).IsEqualTo(1);
         await Assert.That(XpsSavedPackage.Attribute(glyphs[0], "FontUri")).IsEqualTo(fonts[0].Uri);
         await Assert.That(fonts[0].IsObfuscated).IsTrue();
@@ -269,7 +273,9 @@ public sealed class XpsTextMarkupTests
 
         await Assert.That(XpsSavedPackage.CountElements(page, GlyphsElement)).IsEqualTo(0);
         await Assert.That(XpsSavedPackage.Attribute(path, "Fill")).IsEqualTo("#FF000000");
-        await Assert.That(XpsSavedPackage.Attribute(path, "Data")).IsNotNull();
+
+        // The fallback text of the formatter line sits on the baseline of the line, so its outline can carry an offset and is then written as a property element.
+        await Assert.That(XpsSavedPackage.Attribute(path, "Data") is not null || XpsSavedPackage.CountElements(path, nameof(PathGeometry)) > 0).IsTrue();
     }
 
     /// <summary>Verifies text is written from the glyph and advance the font gives each character when no glyph provider is registered.</summary>

@@ -184,13 +184,13 @@ public sealed class SkiaTextFormatterLineTests
             line.Draw(context, new(0, 0), InvertAxes.None);
         }
 
-        List<GeometryDrawing> glyphs = [];
+        List<GlyphRunDrawing> glyphs = [];
         Collect(drawing, glyphs);
         await Assert.That(glyphs.Count).IsEqualTo(new List<IndexedGlyphRun>(line.GetIndexedGlyphRuns()).Count);
         await Assert.That(glyphs.Count).IsGreaterThan(1);
         foreach (var glyph in glyphs)
         {
-            await Assert.That(glyph.Geometry!.Bounds.IsEmpty).IsFalse();
+            await Assert.That(glyph.Bounds.IsEmpty).IsFalse();
         }
     }
 
@@ -282,14 +282,14 @@ public sealed class SkiaTextFormatterLineTests
         return width;
     }
 
-    /// <summary>Collects the geometry drawings of a drawing tree.</summary>
+    /// <summary>Collects the glyph run drawings of a drawing tree.</summary>
     /// <param name="drawing">The root of the tree.</param>
     /// <param name="found">Receives the drawings in drawing order.</param>
-    private static void Collect(Drawing drawing, List<GeometryDrawing> found)
+    private static void Collect(Drawing drawing, List<GlyphRunDrawing> found)
     {
-        if (drawing is GeometryDrawing { Brush: not null, Pen: null } geometry)
+        if (drawing is GlyphRunDrawing { ForegroundBrush: not null } glyphs)
         {
-            found.Add(geometry);
+            found.Add(glyphs);
         }
 
         if (drawing is not DrawingGroup group)

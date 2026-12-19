@@ -204,7 +204,7 @@ public sealed partial class TextFormatterTests
         await Assert.That(glyphs.Count).IsEqualTo(PairLength);
         await AssertInside(glyphs[0], OriginX, OriginX + content);
         await AssertInside(glyphs[1], OriginX + content, OriginX + content + LineAdvance(CollapseSymbol));
-        await Assert.That(glyphs[1].Geometry!.Bounds.Bottom).IsLessThanOrEqualTo(OriginY + collapsed.Baseline + GeometryTolerance);
+        await Assert.That(GlyphBounds(glyphs[1]).Bottom).IsLessThanOrEqualTo(OriginY + collapsed.Baseline + GeometryTolerance);
     }
 
     /// <summary>Alignment and indentation apply to the collapsed width, and the symbol width counts in it.</summary>

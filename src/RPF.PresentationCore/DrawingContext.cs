@@ -82,16 +82,21 @@ public abstract partial class DrawingContext : DispatcherObject, IDisposable
             return;
         }
 
+        // As FormattedText.Draw of WPF does, the text is drawn from the glyph runs of its formatter lines. Without a font file (or with a
+        // measurer that provides no glyphs) single-style text is recorded as one text command that the renderer lays out, and other
+        // text as single-style pieces placed by the layout of the measurer.
+        if (formattedText.TryDrawLines(this, origin))
+        {
+            return;
+        }
+
         if (formattedText.IsPlain)
         {
             Recorder.RecordText(formattedText, formattedText.GetPlainOrigin(origin));
             return;
         }
 
-        if (!formattedText.TryDrawLines(this, origin))
-        {
-            formattedText.DrawPieces(this, origin);
-        }
+        formattedText.DrawPieces(this, origin);
     }
 
     /// <summary>Closes the context during explicit disposal.</summary>

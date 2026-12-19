@@ -20,8 +20,8 @@ small methods with WPF's class numbering (`DirectionClass`, from `UnicodeClasses
 
 WPF mirrors a right-to-left element and draws its lines with an anti-mirror, so positions in a right-to-left `TextBlock` or `TextBox` are measured from
 the leading edge (the right edge on screen). RPF does the same: runs are placed from the leading edge in visual order (reversed for a right-to-left
-paragraph), and every text command recorded by a right-to-left element is flipped back about its own box (`UIElement.CopyRecordedCommands`, which now
-also flips the plain text of `TextBox`), so glyphs read correctly. `FrameworkElement.IsMirroredForText` is the element's right-to-left flow direction
+paragraph), and every text command recorded by a right-to-left element, and every glyph run a `FormattedText` drew, is flipped back about its own
+box (`UIElement.CopyRecordedCommands`, which now also flips the plain text of `TextBox`), so glyphs read correctly. `FrameworkElement.IsMirroredForText` is the element's right-to-left flow direction
 (every right-to-left element is mirrored by itself or an ancestor), so text in a right-to-left element inside a right-to-left parent is no longer drawn
 reversed.
 
@@ -33,7 +33,8 @@ reversed.
   drawn through the shaped path on the baseline of the direct path that the left-to-right runs use.
 - `FormattedText` (`FormattedText.Bidi.cs`): a right-to-left paragraph is placed from the right edge of `MaxTextWidth` (or ends at the origin when
   `MaxTextWidth` is 0), as WPF's `FormattedText` does; mixed lines are drawn as one run per level and style; `BuildHighlightGeometry` follows the runs.
-  The single run of a plain text records its direction in `FormattedTextDrawCommand.Shaping`.
+  A plain text is drawn from the glyph runs of its formatter line; only where the measurer lays it out (no font file and no glyph provider) is its
+  single run recorded as a text command, with its direction in `FormattedTextDrawCommand.Shaping`.
 - Arrow keys: WPF moves the caret logically (`TextEditorSelection.OnMoveRightByCharacter` maps Right to the forward direction in a left-to-right
   paragraph and to backward in a right-to-left one); RPF's `TextBox` already did this and was not changed.
 

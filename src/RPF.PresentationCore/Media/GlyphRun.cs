@@ -747,15 +747,18 @@ public class GlyphRun : ISupportInitialize
     }
 
     /// <summary>Gets the outlines that a drawing context records for the run.</summary>
+    /// <param name="kept">Whether the drawing is kept and replayed, as a formatted text keeps the commands that drew its lines.</param>
     /// <returns>
-    /// A fresh geometry of <see cref="BuildGeometry"/> for the first drawing; for every later drawing, one frozen geometry with the same figures that the drawings share.
+    /// A fresh geometry of <see cref="BuildGeometry"/> for the first drawing that is not kept; for a kept drawing and every later drawing, one
+    /// frozen geometry with the same figures that the drawings share.
     /// </returns>
     /// <remarks>
     /// The glyph data of an initialized run do not change, so a run that is drawn again, such as the run of a <c>Glyphs</c> element of a page that
-    /// is drawn again, is outlined once more and then kept, as WPF realizes a run once for rendering. A run that is drawn once, such as the runs
-    /// that a formatted text makes for one drawing, keeps nothing.
+    /// is drawn again, is kept, as WPF realizes a run once for rendering. A run that is drawn once and not kept keeps nothing. The shared geometry
+    /// builds its figures when a consumer first reads them, such as bounds, hit testing or a writer of outlines; a renderer that draws the glyphs
+    /// of the run from their outlines does not read them, so recording a run outlines nothing.
     /// </remarks>
-    internal Geometry GetDrawingGeometry()
+    internal Geometry GetDrawingGeometry(bool kept)
     {
         CheckInitialized();
         if (Volatile.Read(ref _drawingGeometry) is { } cached)
@@ -763,30 +766,23 @@ public class GlyphRun : ISupportInitialize
             return cached;
         }
 
-        var geometry = BuildGeometry();
-        if (!_drawn)
+        if (!kept && !_drawn)
         {
             _drawn = true;
-            return geometry;
+            return BuildGeometry();
         }
 
-        Geometry shared = PackOutlines(geometry);
-        if (shared is null)
-        {
-            if (!geometry.IsFrozen)
-            {
-                if (!geometry.CanFreeze)
-                {
-                    return geometry;
-                }
-
-                geometry.Freeze();
-            }
-
-            shared = geometry;
-        }
-
+        Geometry shared = StreamGeometry.CreateDeferred(BuildSharedOutlines, this, FillRule.Nonzero);
         return Interlocked.CompareExchange(ref _drawingGeometry, shared, null) ?? shared;
+    }
+
+    /// <summary>Builds the figures of the geometry that the drawings of a run share.</summary>
+    /// <param name="state">The glyph run.</param>
+    /// <returns>The outlines of <see cref="BuildGeometry"/>, with the line figures of each contour packed into one polyline.</returns>
+    private static PathGeometry BuildSharedOutlines(object state)
+    {
+        var geometry = ((GlyphRun)state).BuildGeometry();
+        return PackOutlines(geometry) is { } packed ? packed.GetPathGeometry() : geometry as PathGeometry ?? PathGeometry.CreateFromGeometry(geometry);
     }
 
     /// <summary>Writes the line outlines of <see cref="BuildGeometry"/> into one frozen stream with the same figures and fill rule.</summary>

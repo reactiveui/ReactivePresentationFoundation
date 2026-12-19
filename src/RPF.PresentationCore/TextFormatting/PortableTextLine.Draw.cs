@@ -99,8 +99,7 @@ internal sealed partial class PortableTextLine
     {
         var baselineY = origin.Y + _layout.Units.ToReal(_layout.Baseline);
         var bounds = Rect.Empty;
-        var guidelines = new GuidelineSet(null, [baselineY, 0], true);
-        drawingContext?.PushGuidelineSet(guidelines);
+        drawingContext?.PushGuidelineSet(BaselineGuidelines.Get(baselineY));
         try
         {
             bounds.Union(RenderMarker(drawingContext, origin));
@@ -290,7 +289,7 @@ internal sealed partial class PortableTextLine
         var top = baselineY - (segment.Metrics?.Baseline ?? 0);
         if (drawingContext is not null)
         {
-            drawingContext.PushGuidelineSet(new(null, [baselineY, 0], true));
+            drawingContext.PushGuidelineSet(BaselineGuidelines.Get(baselineY));
             try
             {
                 embedded.Draw(drawingContext, new(x, top), rightToLeft, false);

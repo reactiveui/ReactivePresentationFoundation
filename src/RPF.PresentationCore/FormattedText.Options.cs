@@ -24,6 +24,7 @@ public partial class FormattedText
     internal void SetElementMetrics(TextFormattingMode mode, double pixelsPerDip)
     {
         _pixelsPerDip = pixelsPerDip;
+        ReleaseLines();
         SetFormattingMode(mode);
     }
 

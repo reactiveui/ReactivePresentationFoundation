@@ -26,6 +26,12 @@ public sealed class StreamGeometry : Geometry
     /// <summary>Stores the immutable committed figures.</summary>
     private PathGeometry _path = EmptyPath;
 
+    /// <summary>Builds the figures of a stream created by <see cref="CreateDeferred"/> when they are first read, or null once they were built.</summary>
+    private Func<object, PathGeometry> _deferredBuild;
+
+    /// <summary>The state passed to <see cref="_deferredBuild"/>, kept with the stream.</summary>
+    private object _deferredState;
+
     /// <summary>Notifies retained render resources when committed command data changes.</summary>
     internal event EventHandler ContentChanged;
 
@@ -51,17 +57,24 @@ public sealed class StreamGeometry : Geometry
         get
         {
             ReadPreamble();
-            var pathMatrix = _path.Transform?.Value ?? Matrix.Identity;
+            var pathMatrix = Content.Transform?.Value ?? Matrix.Identity;
             var streamMatrix = Transform?.Value ?? Matrix.Identity;
-            return PathGeometryBounds.Calculate(_path.Figures, pathMatrix * streamMatrix);
+            return PathGeometryBounds.Calculate(Content.Figures, pathMatrix * streamMatrix);
         }
     }
+
+    /// <summary>Gets a value indicating whether the figures of a stream created by <see cref="CreateDeferred"/> are still to be built.</summary>
+    internal bool IsDeferred => Volatile.Read(ref _deferredBuild) is not null;
+
+    /// <summary>Gets the committed figures, building the deferred figures first.</summary>
+    private PathGeometry Content => Volatile.Read(ref _deferredBuild) is null ? _path : BuildDeferredContent();
 
     /// <summary>Clears the geometry's figures.</summary>
     public void Clear()
     {
         WritePreamble();
         _path = CreateSnapshot(EmptyPath, FillRule);
+        _deferredBuild = null;
         ContentChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -69,14 +82,14 @@ public sealed class StreamGeometry : Geometry
     public override bool IsEmpty()
     {
         ReadPreamble();
-        return _path.IsEmpty();
+        return Content.IsEmpty();
     }
 
     /// <inheritdoc/>
     public override bool MayHaveCurves()
     {
         ReadPreamble();
-        return _path.MayHaveCurves();
+        return Content.MayHaveCurves();
     }
 
     /// <summary>Opens a context for writing figures to this geometry.</summary>
@@ -105,12 +118,35 @@ public sealed class StreamGeometry : Geometry
         return stream;
     }
 
+    /// <summary>Creates a frozen stream whose figures are built when they are first read.</summary>
+    /// <param name="build">Builds the figures from the state; it must not depend on anything but the state, and may run more than once when
+    /// threads read the figures at the same time.</param>
+    /// <param name="state">The state passed to <paramref name="build"/>.</param>
+    /// <param name="fillRule">The fill rule of the stream.</param>
+    /// <returns>The frozen stream.</returns>
+    /// <remarks>
+    /// A drawing that keeps the outlines of a glyph run records such a stream, so that the outlines are built only for a consumer that reads
+    /// them (bounds, hit testing, geometry operations or a writer of outlines), not for every recording.
+    /// </remarks>
+    internal static StreamGeometry CreateDeferred(Func<object, PathGeometry> build, object state, FillRule fillRule)
+    {
+        // The figures are given the fill rule when they are built, so setting it does not snapshot the empty figures.
+        var stream = new StreamGeometry { _deferredState = state, _deferredBuild = build };
+        if (fillRule != FillRule.EvenOdd)
+        {
+            stream.FillRule = fillRule;
+        }
+
+        stream.Freeze();
+        return stream;
+    }
+
     /// <summary>Gets the retained path used by geometry algorithms.</summary>
     /// <returns>The retained path.</returns>
     internal PathGeometry GetPathGeometry()
     {
         ReadPreamble();
-        return _path;
+        return Content;
     }
 
     /// <inheritdoc/>
@@ -126,7 +162,7 @@ public sealed class StreamGeometry : Geometry
     protected override void CloneCore(Freezable source)
     {
         base.CloneCore(source);
-        _path = CreateSnapshot(((StreamGeometry)source)._path, FillRule);
+        CopyContent((StreamGeometry)source);
     }
 
     /// <inheritdoc/>
@@ -135,7 +171,7 @@ public sealed class StreamGeometry : Geometry
     protected override void CloneCurrentValueCore(Freezable source)
     {
         base.CloneCurrentValueCore(source);
-        _path = CreateSnapshot(((StreamGeometry)source)._path, FillRule);
+        CopyContent((StreamGeometry)source);
     }
 
     /// <inheritdoc/>
@@ -144,7 +180,7 @@ public sealed class StreamGeometry : Geometry
     protected override void GetAsFrozenCore(Freezable source)
     {
         base.GetAsFrozenCore(source);
-        _path = CreateSnapshot(((StreamGeometry)source)._path, FillRule);
+        CopyContent((StreamGeometry)source);
     }
 
     /// <inheritdoc/>
@@ -153,7 +189,7 @@ public sealed class StreamGeometry : Geometry
     protected override void GetCurrentValueAsFrozenCore(Freezable source)
     {
         base.GetCurrentValueAsFrozenCore(source);
-        _path = CreateSnapshot(((StreamGeometry)source)._path, FillRule);
+        CopyContent((StreamGeometry)source);
     }
 
 #nullable enable annotations
@@ -164,7 +200,12 @@ public sealed class StreamGeometry : Geometry
     private static void OnFillRuleChanged(DependencyObject dependencyObject, DependencyPropertyChangedEventArgs args)
     {
         var geometry = (StreamGeometry)dependencyObject;
-        geometry._path = CreateSnapshot(geometry._path, (FillRule)args.NewValue!);
+        if (geometry.IsDeferred)
+        {
+            return;
+        }
+
+        geometry._path = CreateSnapshot(geometry.Content, (FillRule)args.NewValue!);
     }
 
     /// <summary>Creates shared empty command data with no writer ownership.</summary>
@@ -193,11 +234,48 @@ public sealed class StreamGeometry : Geometry
         return snapshot;
     }
 
+    /// <summary>Builds the deferred figures and keeps them as the committed figures.</summary>
+    /// <returns>The committed figures.</returns>
+    private PathGeometry BuildDeferredContent()
+    {
+        if (Volatile.Read(ref _deferredBuild) is not { } build)
+        {
+            return _path;
+        }
+
+        var path = build(_deferredState);
+        if (!path.IsFrozen || path.FillRule != FillRule)
+        {
+            path = CreateSnapshot(path, FillRule);
+        }
+
+        // The figures are published before the builder is dropped, so a reader that sees no builder sees the figures.
+        _path = path;
+        Volatile.Write(ref _deferredBuild, null);
+        return path;
+    }
+
+    /// <summary>Copies the figures of a source into this copy of it; the figures of a deferred source are left to be built by the copy.</summary>
+    /// <param name="source">The source.</param>
+    /// <remarks>A copy is made inside a graph operation, where the figures cannot be built, so a deferred source is not built here.</remarks>
+    private void CopyContent(StreamGeometry source)
+    {
+        if (Volatile.Read(ref source._deferredBuild) is { } build)
+        {
+            _deferredState = source._deferredState;
+            Volatile.Write(ref _deferredBuild, build);
+            return;
+        }
+
+        _path = CreateSnapshot(source._path, FillRule);
+    }
+
     /// <summary>Commits a completed streaming context.</summary>
     /// <param name="path">The written path.</param>
     private void Complete(PathGeometry path)
     {
         _path = CreateSnapshot(path, FillRule);
+        _deferredBuild = null;
         ContentChanged?.Invoke(this, EventArgs.Empty);
     }
 

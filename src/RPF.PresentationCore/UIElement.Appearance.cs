@@ -245,9 +245,19 @@ public partial class UIElement
     private static (double Left, double Width)? GetTextBox(DrawCommand command) => command switch
     {
         FormattedTextDrawCommand text => (text.Origin.X, text.Text.WidthIncludingTrailingWhitespace),
+        GeometryDrawCommand { GlyphRun: { } run, IsFormattedText: true } => GetGlyphRunBox(run),
         TextDrawCommand text when TextServices.Measurer is not null => (text.Origin.X, TextServices.Measure(text.Text, text.FontSize).Width),
         _ => null,
     };
+
+    /// <summary>Gets the horizontal extent of the advances of a glyph run that a formatted text drew.</summary>
+    /// <param name="run">The glyph run.</param>
+    /// <returns>The left edge and width.</returns>
+    private static (double Left, double Width) GetGlyphRunBox(GlyphRun run)
+    {
+        var box = run.ComputeAlignmentBox();
+        return (run.BaselineOrigin.X + box.X, box.Width);
+    }
 
     /// <summary>Copies the commands of a recording, flipping text back where the element is mirrored so that glyphs are not drawn reversed.</summary>
     /// <param name="recorded">The recorded commands.</param>

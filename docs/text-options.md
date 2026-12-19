@@ -26,7 +26,7 @@ The tests cover defaults, metadata, accepted enum values, independent local stor
 
 - The attached `NumberSubstitution.CultureSource`, `CultureOverride` and `Substitution` properties are inherited and affect measure and render on `FrameworkElement` and `FrameworkContentElement`, as in WPF. The default culture source is `User` on elements and `Text` on content elements.
 - `MS.Internal.Text.DynamicPropertyReader.GetNumberSubstitution` is the one place that reads the three properties.
-- `DigitSubstitution` replaces the European digits of a run before it is measured, shaped and drawn. `FormattedText.Text` keeps the original characters; the drawn characters are `FormattedTextDrawCommand.DrawnText`. `FormattedText.SetNumberSubstitution` uses the same path.
+- `DigitSubstitution` replaces the European digits of a run before it is measured, shaped and drawn. `FormattedText.Text` keeps the original characters; the drawn characters are the glyphs of the formatter lines, or `FormattedTextDrawCommand.DrawnText` where the measurer lays out a single-style text. `FormattedText.SetNumberSubstitution` uses the same path.
 - Deviation: the percent, group and decimal symbols are only replaced when they stand beside a European digit; WPF replaces them wherever they occur in a substituted run.
 
 ## Language

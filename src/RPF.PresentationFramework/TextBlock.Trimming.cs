@@ -37,8 +37,8 @@ public partial class TextBlock
             ShapingOptions = style.GetShapingOptions(null),
         };
         formatted.SetElementMetrics(style.DisplayPixelsPerDip > 0 ? TextFormattingMode.Display : TextFormattingMode.Ideal, Math.Max(style.DisplayPixelsPerDip, 1));
-        var size = TextRunServices.Measure(InlineEllipsis, style.Size, style.Typeface, style.GetShapingOptions(null));
-        size = new(size.Width, DisplayMetrics.RoundToPixels(size.Height, style.DisplayPixelsPerDip));
+        var width = TextRunServices.Measure(InlineEllipsis, style.Size, style.Typeface, style.GetShapingOptions(null)).Width;
+        Size size = new(width, DisplayMetrics.RoundToPixels(formatted.Height, style.DisplayPixelsPerDip));
         return new(formatted, null, null, size, DisplayMetrics.RoundToPixels(formatted.Baseline, style.DisplayPixelsPerDip), 0, null);
     }
 
