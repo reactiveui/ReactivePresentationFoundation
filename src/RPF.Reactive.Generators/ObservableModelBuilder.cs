@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Threading;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 
 namespace RPF.Reactive.Generators;
 
@@ -34,16 +35,24 @@ internal static class ObservableModelBuilder
     /// <summary>The root namespace of RPF's own additions, which are not part of the WPF API.</summary>
     private const string ExcludedNamespace = "RPF";
 
+    /// <summary>The name of the compilation that reads the references.</summary>
+    private const string ProbeName = "RPF.Reactive.ObservedReferences";
+
     /// <summary>The number of parameters of an attached event's add and remove methods.</summary>
     private const int AttachedEventParameterCount = 2;
 
     /// <summary>Builds the generated files for a compilation.</summary>
-    /// <param name="input">The compilation and the names of the assemblies whose public API is observed.</param>
+    /// <param name="input">The references of the compilation and the names of the assemblies whose public API is observed, separated by semicolons.</param>
     /// <param name="cancellation">Cancels the work.</param>
     /// <returns>The generated files.</returns>
-    internal static GeneratedSources Build((Compilation Compilation, ImmutableArray<string> Assemblies) input, CancellationToken cancellation)
+    internal static GeneratedSources Build((ReferenceSet References, string Assemblies) input, CancellationToken cancellation)
     {
-        var compilation = input.Compilation;
+        // A compilation of the references alone, with their public members only: the output does not depend on the project's source.
+        var compilation = CSharpCompilation.Create(
+            ProbeName,
+            references: input.References.References,
+            options: new(OutputKind.DynamicallyLinkedLibrary));
+        var observed = ObservableMembersGenerator.SplitAssemblies(input.Assemblies);
         var dependencyObject = compilation.GetTypeByMetadataName("System.Windows.DependencyObject");
         var dependencyProperty = compilation.GetTypeByMetadataName("System.Windows.DependencyProperty");
         if (dependencyObject is null || dependencyProperty is null)
@@ -55,7 +64,7 @@ internal static class ObservableModelBuilder
         var owners = new SortedDictionary<string, List<OwnerModel>>(StringComparer.Ordinal);
         foreach (var assembly in compilation.SourceModule.ReferencedAssemblySymbols)
         {
-            if (!input.Assemblies.Contains(assembly.Name))
+            if (!observed.Contains(assembly.Name))
             {
                 continue;
             }
@@ -117,12 +126,12 @@ internal static class ObservableModelBuilder
         return members;
     }
 
-    /// <summary>Gets whether a type is a public class or struct of the WPF API, outside RPF's own namespaces.</summary>
+    /// <summary>Gets whether a type is a public class, struct or interface of the WPF API, outside RPF's own namespaces.</summary>
     /// <param name="type">The type.</param>
     /// <returns>Whether its members are observed.</returns>
     private static bool IsObservedType(INamedTypeSymbol type)
     {
-        if (type.TypeKind is not (TypeKind.Class or TypeKind.Struct) || !IsPublic(type))
+        if (type.TypeKind is not (TypeKind.Class or TypeKind.Struct or TypeKind.Interface) || !IsPublic(type))
         {
             return false;
         }
@@ -225,14 +234,14 @@ internal static class ObservableModelBuilder
         }
     }
 
-    /// <summary>Adds the observables of the instance and static events a type declares.</summary>
+    /// <summary>Adds the observables of the instance and static events a class or interface declares, and of the static events a struct declares.</summary>
     /// <param name="owner">The owner.</param>
     /// <param name="members">The members of the type.</param>
     private static void AddEvents(OwnerModel owner, List<ISymbol> members)
     {
         foreach (var member in members)
         {
-            if (member is not IEventSymbol { DeclaredAccessibility: Accessibility.Public } item || (!item.IsStatic && owner.Type.TypeKind != TypeKind.Class))
+            if (member is not IEventSymbol { DeclaredAccessibility: Accessibility.Public } item || (!item.IsStatic && owner.Type.TypeKind == TypeKind.Struct))
             {
                 continue;
             }

@@ -1,0 +1,37 @@
+[assembly: System.Runtime.Versioning.SupportedOSPlatform("Windows7.0")]
+namespace Microsoft.Windows.Themes;
+
+public static class DataGridHeaderBorderObservables
+{
+    extension(Microsoft.Windows.Themes.DataGridHeaderBorder source)
+    {
+        public System.IObservable<bool> ObserveIsClickable() { }
+        public System.IObservable<bool> ObserveIsHovered() { }
+        public System.IObservable<bool> ObserveIsPressed() { }
+        public System.IObservable<bool> ObserveIsSelected() { }
+        public System.IObservable<System.Windows.Controls.Orientation> ObserveOrientation() { }
+        public System.IObservable<System.Windows.Media.Brush> ObserveSeparatorBrush() { }
+        public System.IObservable<System.Windows.Visibility> ObserveSeparatorVisibility() { }
+        public System.IObservable<System.ComponentModel.ListSortDirection?> ObserveSortDirection() { }
+    }
+}
+public static class ScrollChromeObservables
+{
+    extension(Microsoft.Windows.Themes.ScrollChrome source)
+    {
+        public System.IObservable<bool> ObserveRenderMouseOver() { }
+        public System.IObservable<bool> ObserveRenderPressed() { }
+    }
+    extension(Microsoft.Windows.Themes.ScrollChrome)
+    {
+        public static System.IObservable<Microsoft.Windows.Themes.ScrollGlyph> ObserveScrollGlyph(System.Windows.DependencyObject element) { }
+    }
+}
+public static class SystemDropShadowChromeObservables
+{
+    extension(Microsoft.Windows.Themes.SystemDropShadowChrome source)
+    {
+        public System.IObservable<System.Windows.Media.Color> ObserveColor() { }
+        public System.IObservable<System.Windows.CornerRadius> ObserveCornerRadius() { }
+    }
+}

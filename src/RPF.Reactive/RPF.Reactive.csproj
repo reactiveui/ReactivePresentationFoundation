@@ -8,6 +8,13 @@
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="RPF.Reactive.Ribbon" />
+    <InternalsVisibleTo Include="RPF.Reactive.Tests" />
+    <InternalsVisibleTo Include="RPF.Reactive.Themes.Aero" />
+    <InternalsVisibleTo Include="RPF.Reactive.Themes.Aero2" />
+    <InternalsVisibleTo Include="RPF.Reactive.Themes.AeroLite" />
+    <InternalsVisibleTo Include="RPF.Reactive.Themes.Classic" />
+    <InternalsVisibleTo Include="RPF.Reactive.Themes.Luna" />
+    <InternalsVisibleTo Include="RPF.Reactive.Themes.Royale" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="ReactiveUI.Primitives" />
@@ -27,6 +34,5 @@
   </ItemGroup>
   <ItemGroup Condition="'$(UseWPF)' == 'true'">
     <Using Include="System.ComponentModel" />
-    <InternalsVisibleTo Include="RPF.Reactive.Tests" />
   </ItemGroup>
 </Project>

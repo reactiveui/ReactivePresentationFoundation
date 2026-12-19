@@ -15,8 +15,11 @@ internal sealed class ObsoleteText(string? attribute, bool isError)
     /// <summary>The state of members that are not obsolete.</summary>
     internal static readonly ObsoleteText None = new(null, false);
 
-    /// <summary>The metadata name of the obsolete attribute.</summary>
-    private const string ObsoleteAttribute = "System.ObsoleteAttribute";
+    /// <summary>The name of the obsolete attribute.</summary>
+    private const string ObsoleteAttribute = "ObsoleteAttribute";
+
+    /// <summary>The namespace of the obsolete attribute.</summary>
+    private const string SystemNamespace = "System";
 
     /// <summary>The index of the error flag among the attribute arguments.</summary>
     private const int ErrorArgument = 1;
@@ -34,6 +37,12 @@ internal sealed class ObsoleteText(string? attribute, bool isError)
     /// <returns>The obsolete state.</returns>
     internal static ObsoleteText For(ISymbol first, ISymbol? second, ISymbol? third) => Read(first) ?? Read(second) ?? Read(third) ?? None;
 
+    /// <summary>Gets whether an attribute class is <c>System.ObsoleteAttribute</c>, without formatting its name.</summary>
+    /// <param name="type">The attribute class, or null.</param>
+    /// <returns>Whether it is the obsolete attribute.</returns>
+    private static bool IsObsoleteAttribute(INamedTypeSymbol? type) =>
+        type is { Name: ObsoleteAttribute, ContainingType: null, ContainingNamespace: { Name: SystemNamespace, ContainingNamespace.IsGlobalNamespace: true } };
+
     /// <summary>Reads the obsolete state of one member.</summary>
     /// <param name="symbol">The member, or null.</param>
     /// <returns>The state, or null when the member is not obsolete.</returns>
@@ -46,7 +55,7 @@ internal sealed class ObsoleteText(string? attribute, bool isError)
 
         foreach (var data in symbol.GetAttributes())
         {
-            if (data.AttributeClass?.ToDisplayString() != ObsoleteAttribute)
+            if (!IsObsoleteAttribute(data.AttributeClass))
             {
                 continue;
             }

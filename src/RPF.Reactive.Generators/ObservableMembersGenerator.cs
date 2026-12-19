@@ -3,7 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System;
-using System.Collections.Immutable;
+using System.Collections.Generic;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Text;
@@ -16,43 +16,56 @@ namespace RPF.Reactive.Generators;
 /// </summary>
 /// <remarks>
 /// The MSBuild property <c>RPFObservedAssemblies</c>, made visible to the compiler, lists the observed assemblies separated by semicolons;
-/// without it the core WPF assemblies are observed.
+/// without it the WPF assemblies other than the ribbon and the themes are observed.
 /// </remarks>
 [Generator(LanguageNames.CSharp)]
 public sealed class ObservableMembersGenerator : IIncrementalGenerator
 {
+    /// <summary>The name of the step that reads the references of the compilation, for incremental tracking.</summary>
+    internal const string ReferencesStep = "RPFObservedReferences";
+
+    /// <summary>The name of the step that builds the generated sources, for incremental tracking.</summary>
+    internal const string SourcesStep = "RPFObservableSources";
+
     /// <summary>The analyzer configuration key of the observed assembly list.</summary>
     private const string AssembliesKey = "build_property.RPFObservedAssemblies";
 
-    /// <summary>The assemblies observed when the project names none.</summary>
-    private static readonly ImmutableArray<string> DefaultAssemblies = ["WindowsBase", "PresentationCore", "PresentationFramework"];
+    /// <summary>The assemblies observed when the project names none: the WPF assemblies that declare public properties or events, except the ribbon and the themes.</summary>
+    private const string DefaultAssemblies = "WindowsBase;PresentationCore;PresentationFramework;System.Xaml;ReachFramework;System.Printing;System.Windows.Input.Manipulations";
 
     /// <inheritdoc/>
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
         var assemblies = context.AnalyzerConfigOptionsProvider.Select(static (options, _) => ReadAssemblies(options));
-        var sources = context.CompilationProvider.Combine(assemblies).Select(ObservableModelBuilder.Build);
+
+        // Only the references decide the output, so an edit of the project's own source reuses the cached sources.
+        var references = context.CompilationProvider.Select(static (compilation, _) => ReferenceSet.From(compilation)).WithTrackingName(ReferencesStep);
+        var sources = references.Combine(assemblies).Select(ObservableModelBuilder.Build).WithTrackingName(SourcesStep);
         context.RegisterSourceOutput(sources, AddSources);
     }
 
-    /// <summary>Reads the observed assembly list from the project.</summary>
-    /// <param name="options">The analyzer configuration.</param>
+    /// <summary>Splits an assembly list separated by semicolons.</summary>
+    /// <param name="value">The list.</param>
     /// <returns>The assembly names.</returns>
-    private static ImmutableArray<string> ReadAssemblies(AnalyzerConfigOptionsProvider options)
+    internal static HashSet<string> SplitAssemblies(string value)
     {
-        if (!options.GlobalOptions.TryGetValue(AssembliesKey, out var value) || string.IsNullOrWhiteSpace(value))
-        {
-            return DefaultAssemblies;
-        }
-
-        var builder = ImmutableArray.CreateBuilder<string>();
+        var names = new HashSet<string>(StringComparer.Ordinal);
         foreach (var name in value.Split([';'], StringSplitOptions.RemoveEmptyEntries))
         {
-            builder.Add(name.Trim());
+            if (name.Trim() is { Length: > 0 } trimmed)
+            {
+                _ = names.Add(trimmed);
+            }
         }
 
-        return builder.ToImmutable();
+        return names;
     }
+
+    /// <summary>Reads the observed assembly list from the project, as text so that equal lists compare equal.</summary>
+    /// <param name="options">The analyzer configuration.</param>
+    /// <returns>The assembly names separated by semicolons.</returns>
+    private static string ReadAssemblies(AnalyzerConfigOptionsProvider options) =>
+        options.GlobalOptions.TryGetValue(AssembliesKey, out var value) && !string.IsNullOrWhiteSpace(value) ? value : DefaultAssemblies;
 
     /// <summary>Adds the generated files to the compilation.</summary>
     /// <param name="output">The output context.</param>

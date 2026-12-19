@@ -1,5 +1,11 @@
 [assembly: System.Runtime.CompilerServices.InternalsVisibleTo("RPF.Reactive.Ribbon")]
 [assembly: System.Runtime.CompilerServices.InternalsVisibleTo("RPF.Reactive.Tests")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("RPF.Reactive.Themes.Aero")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("RPF.Reactive.Themes.Aero2")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("RPF.Reactive.Themes.AeroLite")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("RPF.Reactive.Themes.Classic")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("RPF.Reactive.Themes.Luna")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("RPF.Reactive.Themes.Royale")]
 [assembly: System.Runtime.Versioning.SupportedOSPlatform("Windows7.0")]
 namespace Microsoft.Win32
 {
@@ -45,6 +51,14 @@ namespace System.ComponentModel
             public static System.IObservable<bool> ObserveIsInDesignMode(System.Windows.DependencyObject element) { }
         }
     }
+    public static class ICollectionViewObservables
+    {
+        extension(System.ComponentModel.ICollectionView source)
+        {
+            public System.IObservable<System.EventArgs> ObserveCurrentChanged() { }
+            public System.IObservable<System.ComponentModel.CurrentChangingEventArgs> ObserveCurrentChanging() { }
+        }
+    }
 }
 namespace System.Diagnostics
 {
@@ -63,6 +77,16 @@ namespace System.IO.Packaging
         extension(System.IO.Packaging.PackageDigitalSignatureManager source)
         {
             public System.IObservable<System.IO.Packaging.SignatureVerificationEventArgs> ObserveInvalidSignatureEvent() { }
+        }
+    }
+}
+namespace System.Printing
+{
+    public static class PrintTicketObservables
+    {
+        extension(System.Printing.PrintTicket source)
+        {
+            public System.IObservable<System.ComponentModel.PropertyChangedEventArgs> ObservePropertyChanged() { }
         }
     }
 }
@@ -308,6 +332,60 @@ namespace System.Windows
         extension(System.Windows.Freezable source)
         {
             public System.IObservable<System.EventArgs> ObserveChanged() { }
+        }
+    }
+    public static class IInputElementObservables
+    {
+        extension(System.Windows.IInputElement source)
+        {
+            public System.IObservable<System.Windows.Input.KeyboardFocusChangedEventArgs> ObserveGotKeyboardFocus() { }
+            public System.IObservable<System.Windows.Input.MouseEventArgs> ObserveGotMouseCapture() { }
+            public System.IObservable<System.Windows.Input.StylusEventArgs> ObserveGotStylusCapture() { }
+            public System.IObservable<System.Windows.Input.KeyEventArgs> ObserveKeyDown() { }
+            public System.IObservable<System.Windows.Input.KeyEventArgs> ObserveKeyUp() { }
+            public System.IObservable<System.Windows.Input.KeyboardFocusChangedEventArgs> ObserveLostKeyboardFocus() { }
+            public System.IObservable<System.Windows.Input.MouseEventArgs> ObserveLostMouseCapture() { }
+            public System.IObservable<System.Windows.Input.StylusEventArgs> ObserveLostStylusCapture() { }
+            public System.IObservable<System.Windows.Input.MouseEventArgs> ObserveMouseEnter() { }
+            public System.IObservable<System.Windows.Input.MouseEventArgs> ObserveMouseLeave() { }
+            public System.IObservable<System.Windows.Input.MouseButtonEventArgs> ObserveMouseLeftButtonDown() { }
+            public System.IObservable<System.Windows.Input.MouseButtonEventArgs> ObserveMouseLeftButtonUp() { }
+            public System.IObservable<System.Windows.Input.MouseEventArgs> ObserveMouseMove() { }
+            public System.IObservable<System.Windows.Input.MouseButtonEventArgs> ObserveMouseRightButtonDown() { }
+            public System.IObservable<System.Windows.Input.MouseButtonEventArgs> ObserveMouseRightButtonUp() { }
+            public System.IObservable<System.Windows.Input.MouseWheelEventArgs> ObserveMouseWheel() { }
+            public System.IObservable<System.Windows.Input.KeyboardFocusChangedEventArgs> ObservePreviewGotKeyboardFocus() { }
+            public System.IObservable<System.Windows.Input.KeyEventArgs> ObservePreviewKeyDown() { }
+            public System.IObservable<System.Windows.Input.KeyEventArgs> ObservePreviewKeyUp() { }
+            public System.IObservable<System.Windows.Input.KeyboardFocusChangedEventArgs> ObservePreviewLostKeyboardFocus() { }
+            public System.IObservable<System.Windows.Input.MouseButtonEventArgs> ObservePreviewMouseLeftButtonDown() { }
+            public System.IObservable<System.Windows.Input.MouseButtonEventArgs> ObservePreviewMouseLeftButtonUp() { }
+            public System.IObservable<System.Windows.Input.MouseEventArgs> ObservePreviewMouseMove() { }
+            public System.IObservable<System.Windows.Input.MouseButtonEventArgs> ObservePreviewMouseRightButtonDown() { }
+            public System.IObservable<System.Windows.Input.MouseButtonEventArgs> ObservePreviewMouseRightButtonUp() { }
+            public System.IObservable<System.Windows.Input.MouseWheelEventArgs> ObservePreviewMouseWheel() { }
+            public System.IObservable<System.Windows.Input.StylusButtonEventArgs> ObservePreviewStylusButtonDown() { }
+            public System.IObservable<System.Windows.Input.StylusButtonEventArgs> ObservePreviewStylusButtonUp() { }
+            public System.IObservable<System.Windows.Input.StylusDownEventArgs> ObservePreviewStylusDown() { }
+            public System.IObservable<System.Windows.Input.StylusEventArgs> ObservePreviewStylusInAirMove() { }
+            public System.IObservable<System.Windows.Input.StylusEventArgs> ObservePreviewStylusInRange() { }
+            public System.IObservable<System.Windows.Input.StylusEventArgs> ObservePreviewStylusMove() { }
+            public System.IObservable<System.Windows.Input.StylusEventArgs> ObservePreviewStylusOutOfRange() { }
+            public System.IObservable<System.Windows.Input.StylusSystemGestureEventArgs> ObservePreviewStylusSystemGesture() { }
+            public System.IObservable<System.Windows.Input.StylusEventArgs> ObservePreviewStylusUp() { }
+            public System.IObservable<System.Windows.Input.TextCompositionEventArgs> ObservePreviewTextInput() { }
+            public System.IObservable<System.Windows.Input.StylusButtonEventArgs> ObserveStylusButtonDown() { }
+            public System.IObservable<System.Windows.Input.StylusButtonEventArgs> ObserveStylusButtonUp() { }
+            public System.IObservable<System.Windows.Input.StylusDownEventArgs> ObserveStylusDown() { }
+            public System.IObservable<System.Windows.Input.StylusEventArgs> ObserveStylusEnter() { }
+            public System.IObservable<System.Windows.Input.StylusEventArgs> ObserveStylusInAirMove() { }
+            public System.IObservable<System.Windows.Input.StylusEventArgs> ObserveStylusInRange() { }
+            public System.IObservable<System.Windows.Input.StylusEventArgs> ObserveStylusLeave() { }
+            public System.IObservable<System.Windows.Input.StylusEventArgs> ObserveStylusMove() { }
+            public System.IObservable<System.Windows.Input.StylusEventArgs> ObserveStylusOutOfRange() { }
+            public System.IObservable<System.Windows.Input.StylusSystemGestureEventArgs> ObserveStylusSystemGesture() { }
+            public System.IObservable<System.Windows.Input.StylusEventArgs> ObserveStylusUp() { }
+            public System.IObservable<System.Windows.Input.TextCompositionEventArgs> ObserveTextInput() { }
         }
     }
     public static class LocalizationObservables
@@ -2780,6 +2858,13 @@ namespace System.Windows.Input
             public static System.IObservable<System.Windows.RoutedEventArgs> ObserveLostFocus(System.Windows.DependencyObject element) { }
         }
     }
+    public static class IManipulatorObservables
+    {
+        extension(System.Windows.Input.IManipulator source)
+        {
+            public System.IObservable<System.EventArgs> ObserveUpdated() { }
+        }
+    }
     public static class InputBindingObservables
     {
         extension(System.Windows.Input.InputBinding source)
@@ -2970,6 +3055,26 @@ namespace System.Windows.Input
         }
     }
 }
+namespace System.Windows.Input.Manipulations
+{
+    public static class InertiaProcessor2DObservables
+    {
+        extension(System.Windows.Input.Manipulations.InertiaProcessor2D source)
+        {
+            public System.IObservable<System.Windows.Input.Manipulations.Manipulation2DCompletedEventArgs> ObserveCompleted() { }
+            public System.IObservable<System.Windows.Input.Manipulations.Manipulation2DDeltaEventArgs> ObserveDelta() { }
+        }
+    }
+    public static class ManipulationProcessor2DObservables
+    {
+        extension(System.Windows.Input.Manipulations.ManipulationProcessor2D source)
+        {
+            public System.IObservable<System.Windows.Input.Manipulations.Manipulation2DCompletedEventArgs> ObserveCompleted() { }
+            public System.IObservable<System.Windows.Input.Manipulations.Manipulation2DDeltaEventArgs> ObserveDelta() { }
+            public System.IObservable<System.Windows.Input.Manipulations.Manipulation2DStartedEventArgs> ObserveStarted() { }
+        }
+    }
+}
 namespace System.Windows.Interop
 {
     public static class ComponentDispatcherObservables
@@ -2978,7 +3083,9 @@ namespace System.Windows.Interop
         {
             public static System.IObservable<System.EventArgs> ObserveEnterThreadModal() { }
             public static System.IObservable<System.EventArgs> ObserveLeaveThreadModal() { }
+            public static System.IObservable<(System.Windows.Interop.MSG Msg, bool Handled)> ObserveThreadFilterMessage() { }
             public static System.IObservable<System.EventArgs> ObserveThreadIdle() { }
+            public static System.IObservable<(System.Windows.Interop.MSG Msg, bool Handled)> ObserveThreadPreprocessMessage() { }
         }
     }
     public static class D3DImageObservables
@@ -2994,6 +3101,7 @@ namespace System.Windows.Interop
         extension(System.Windows.Interop.HwndHost source)
         {
             public System.IObservable<System.Windows.DpiChangedEventArgs> ObserveDpiChanged() { }
+            public System.IObservable<(nint Hwnd, int Msg, nint WParam, nint LParam, bool Handled)> ObserveMessageHook() { }
         }
     }
     public static class HwndSourceObservables
@@ -4893,6 +5001,54 @@ namespace System.Windows.Threading
         extension(System.Windows.Threading.DispatcherTimer source)
         {
             public System.IObservable<System.EventArgs> ObserveTick() { }
+        }
+    }
+}
+namespace System.Windows.Xps
+{
+    public static class XpsDocumentWriterObservables
+    {
+        extension(System.Windows.Xps.XpsDocumentWriter source)
+        {
+            public System.IObservable<System.Windows.Documents.Serialization.WritingCancelledEventArgs> ObserveWritingCancelled() { }
+            public System.IObservable<System.Windows.Documents.Serialization.WritingCompletedEventArgs> ObserveWritingCompleted() { }
+            public System.IObservable<System.Windows.Documents.Serialization.WritingPrintTicketRequiredEventArgs> ObserveWritingPrintTicketRequired() { }
+            public System.IObservable<System.Windows.Documents.Serialization.WritingProgressChangedEventArgs> ObserveWritingProgressChanged() { }
+        }
+    }
+}
+namespace System.Windows.Xps.Serialization
+{
+    public static class XpsPackagingPolicyObservables
+    {
+        extension(System.Windows.Xps.Serialization.XpsPackagingPolicy source)
+        {
+            public System.IObservable<System.Windows.Xps.Packaging.PackagingProgressEventArgs> ObservePackagingProgressEvent() { }
+        }
+    }
+    public static class XpsSerializationManagerAsyncObservables
+    {
+        extension(System.Windows.Xps.Serialization.XpsSerializationManagerAsync source)
+        {
+            public System.IObservable<System.Windows.Xps.Serialization.XpsSerializationCompletedEventArgs> ObserveXpsSerializationCompleted() { }
+        }
+    }
+    public static class XpsSerializationManagerObservables
+    {
+        extension(System.Windows.Xps.Serialization.XpsSerializationManager source)
+        {
+            public System.IObservable<System.Windows.Xps.Serialization.XpsSerializationPrintTicketRequiredEventArgs> ObserveXpsSerializationPrintTicketRequired() { }
+            public System.IObservable<System.Windows.Xps.Serialization.XpsSerializationProgressChangedEventArgs> ObserveXpsSerializationProgressChanged() { }
+        }
+    }
+}
+namespace System.Xaml
+{
+    public static class IXamlNameResolverObservables
+    {
+        extension(System.Xaml.IXamlNameResolver source)
+        {
+            public System.IObservable<System.EventArgs> ObserveOnNameScopeInitializationComplete() { }
         }
     }
 }

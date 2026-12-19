@@ -54,7 +54,7 @@ The sequencer returns ReactiveUI.Primitives `ISequencer` for immediate or deadli
 
 ### Typed observables for every property and event
 
-`RPF.Reactive` generates a typed `IObservable<T>` for every public dependency property and event of the WPF assemblies (WindowsBase, PresentationCore and PresentationFramework), on both the portable and the native WPF backend. A Roslyn source generator writes them at build time as C# 14 extension members built on ReactiveUI.Primitives, with no reflection, so they are safe for trimming and Native AOT. They are additive RPF API: WPF has no equivalent.
+`RPF.Reactive` generates a typed `IObservable<T>` for every public dependency property and event of the WPF assemblies (WindowsBase, PresentationCore, PresentationFramework, System.Xaml, ReachFramework, System.Printing and System.Windows.Input.Manipulations), on both the portable and the native WPF backend. A Roslyn source generator writes them at build time as C# 14 extension members built on ReactiveUI.Primitives, with no reflection, so they are safe for trimming and Native AOT. They are additive RPF API: WPF has no equivalent.
 
 The members sit in the namespace of the type they observe, so the usual `using System.Windows.Controls;` brings them in:
 
@@ -76,11 +76,14 @@ IObservable<EventArgs> idle = ComponentDispatcher.ObserveThreadIdle();      // s
 - An event `E` gives `ObserveE()`, typed as the handler's argument. A handler without parameters gives `RxVoid`. When a property observable already has the plain name, the event observable is `ObserveEEvent()`.
 - An attached event with `AddEHandler` and `RemoveEHandler` gives a static `Owner.ObserveE(element)`. A static event gives a static `Owner.ObserveE()`.
 - Members of generic types, such as `PageFunction<T>.Return`, are generic extension members.
-- Each subscription adds one handler, and disposing it removes the handler. Disposal from another thread stops delivery at once and removes the handler on the thread that owns the source.
+- An event of an interface gives an extension member on the interface, such as `inputElement.ObserveKeyDown()` on `IInputElement` and `view.ObserveCurrentChanged()` on `ICollectionView`.
+- A handler that takes arguments by reference, returns a value or has more than two parameters gives an observable of a tuple of its argument values, named after the parameters: `ComponentDispatcher.ObserveThreadFilterMessage()` is an `IObservable<(MSG Msg, bool Handled)>` and `host.ObserveMessageHook()` an `IObservable<(nint Hwnd, int Msg, nint WParam, nint LParam, bool Handled)>`. The values are those on entry to the handler. The observing handler leaves `ref` arguments unchanged and returns the default value, so observing never handles a message; add a handler to handle one.
+- Each subscription adds one handler, and disposing it removes the handler. Disposal from another thread stops delivery at once and removes the handler on the thread that owns the source. For a static event, such as `ComponentDispatcher.ThreadIdle`, that is the thread that subscribed. A disposed subscription holds neither the source nor the observer.
 - Obsolete WPF members give obsolete observables. A member is skipped when the type already has a member of the same name, such as `ButtonBase.ObserveClick()`.
 - The ribbon (`System.Windows.Controls.Ribbon`) has its observables in the companion package `RPF.Reactive.Ribbon`, such as `ribbon.ObserveShowQuickAccessToolBarOnTop()`, so that applications without a ribbon do not take a dependency on it. A project can choose the observed assemblies with the MSBuild property `RPFObservedAssemblies` (made visible with `<CompilerVisibleProperty Include="RPFObservedAssemblies" />`).
+- The theme assemblies declare the same type names in `Microsoft.Windows.Themes`, so each has its own companion package: `RPF.Reactive.Themes.Aero`, `RPF.Reactive.Themes.Aero2`, `RPF.Reactive.Themes.AeroLite`, `RPF.Reactive.Themes.Classic`, `RPF.Reactive.Themes.Luna` and `RPF.Reactive.Themes.Royale`, such as `decorator.ObserveBorderStyle()` on `ClassicBorderDecorator`. Reference only the one for the theme assembly the application references.
 
-Events that an observable cannot represent have none: `ComponentDispatcher.ThreadFilterMessage` and `ThreadPreprocessMessage` pass `ref` arguments that the handler must set synchronously, and the handler of `HwndHost.MessageHook` returns a value. RPF-only types in `RPF.*` namespaces are not covered. The test `GeneratedObservableCoverageTests` fails if any other public property or event lacks an observable.
+A handler with `out` parameters, pointers, by-reference returns or by-reference-like parameter types would have no observable; no public WPF event has one. RPF-only types in `RPF.*` namespaces are not covered. The test `GeneratedObservableCoverageTests` fails if any other public property or event lacks an observable.
 
 ### Dispatcher callback failures
 
@@ -93,3 +96,5 @@ Portable Brush/SolidColorBrush now use genuine Animatable/Freezable dependency p
 ### Leaf animations
 
 Portable `Animatable`, immutable timeline snapshots and independently scheduled `DoubleAnimation` clocks preserve base assignments while updating effective dependency-property values. Timing/control, composition/removal, coercion, clone/freeze origins, weak lifetime and observable callback failures pass all 17 animation scenarios on Linux across .NET 8–11; the complete presentation suite passes 772 scenarios per runtime. See [leaf animations](../animation-foundation.md) for usage and limits: Storyboard, keyframes, easing, clock trees, UIElement/Visual3D shared animation storage remain pending. [Forward logical MediaClock transport](../media-clock-binding.md) is validated separately; audio-slip coupling and synchronized clock trees remain pending.
+
+Verified on Linux. Not verified on Windows or macOS.

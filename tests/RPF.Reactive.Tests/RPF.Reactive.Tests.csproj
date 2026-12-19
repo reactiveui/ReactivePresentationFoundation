@@ -11,6 +11,14 @@
   <ItemGroup>
     <ProjectReference Include="../../src/RPF.Reactive/RPF.Reactive.csproj" />
     <ProjectReference Include="../../src/RPF.Reactive.Ribbon/RPF.Reactive.Ribbon.csproj" />
+    <ProjectReference Include="../../src/RPF.Reactive.Themes.Aero/RPF.Reactive.Themes.Aero.csproj" />
+    <ProjectReference Include="../../src/RPF.Reactive.Themes.Aero2/RPF.Reactive.Themes.Aero2.csproj" />
+    <ProjectReference Include="../../src/RPF.Reactive.Themes.AeroLite/RPF.Reactive.Themes.AeroLite.csproj" />
+    <ProjectReference Include="../../src/RPF.Reactive.Themes.Classic/RPF.Reactive.Themes.Classic.csproj" />
+    <ProjectReference Include="../../src/RPF.Reactive.Themes.Luna/RPF.Reactive.Themes.Luna.csproj" />
+    <ProjectReference Include="../../src/RPF.Reactive.Themes.Royale/RPF.Reactive.Themes.Royale.csproj" />
+    <ProjectReference Include="../../src/RPF.Reactive.Generators/RPF.Reactive.Generators.csproj" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
     <PackageReference Include="TUnit" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
     <Using Include="TUnit.Core" />

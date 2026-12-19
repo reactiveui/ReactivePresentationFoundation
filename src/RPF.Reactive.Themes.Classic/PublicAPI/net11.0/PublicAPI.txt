@@ -1,0 +1,34 @@
+namespace Microsoft.Windows.Themes;
+
+public static class ClassicBorderDecoratorObservables
+{
+    extension(Microsoft.Windows.Themes.ClassicBorderDecorator source)
+    {
+        public System.IObservable<System.Windows.Media.Brush> ObserveBackground() { }
+        public System.IObservable<System.Windows.Media.Brush> ObserveBorderBrush() { }
+        public System.IObservable<Microsoft.Windows.Themes.ClassicBorderStyle> ObserveBorderStyle() { }
+        public System.IObservable<System.Windows.Thickness> ObserveBorderThickness() { }
+    }
+}
+public static class DataGridHeaderBorderObservables
+{
+    extension(Microsoft.Windows.Themes.DataGridHeaderBorder source)
+    {
+        public System.IObservable<bool> ObserveIsClickable() { }
+        public System.IObservable<bool> ObserveIsHovered() { }
+        public System.IObservable<bool> ObserveIsPressed() { }
+        public System.IObservable<bool> ObserveIsSelected() { }
+        public System.IObservable<System.Windows.Controls.Orientation> ObserveOrientation() { }
+        public System.IObservable<System.Windows.Media.Brush> ObserveSeparatorBrush() { }
+        public System.IObservable<System.Windows.Visibility> ObserveSeparatorVisibility() { }
+        public System.IObservable<System.ComponentModel.ListSortDirection?> ObserveSortDirection() { }
+    }
+}
+public static class SystemDropShadowChromeObservables
+{
+    extension(Microsoft.Windows.Themes.SystemDropShadowChrome source)
+    {
+        public System.IObservable<System.Windows.Media.Color> ObserveColor() { }
+        public System.IObservable<System.Windows.CornerRadius> ObserveCornerRadius() { }
+    }
+}

@@ -58,6 +58,12 @@
     <Project Path="src/RPF.Reactive/RPF.Reactive.csproj" />
     <Project Path="src/RPF.Reactive.Generators/RPF.Reactive.Generators.csproj" />
     <Project Path="src/RPF.Reactive.Ribbon/RPF.Reactive.Ribbon.csproj" />
+    <Project Path="src/RPF.Reactive.Themes.Aero/RPF.Reactive.Themes.Aero.csproj" />
+    <Project Path="src/RPF.Reactive.Themes.Aero2/RPF.Reactive.Themes.Aero2.csproj" />
+    <Project Path="src/RPF.Reactive.Themes.AeroLite/RPF.Reactive.Themes.AeroLite.csproj" />
+    <Project Path="src/RPF.Reactive.Themes.Classic/RPF.Reactive.Themes.Classic.csproj" />
+    <Project Path="src/RPF.Reactive.Themes.Luna/RPF.Reactive.Themes.Luna.csproj" />
+    <Project Path="src/RPF.Reactive.Themes.Royale/RPF.Reactive.Themes.Royale.csproj" />
     <Project Path="src/RPF.Rendering.Skia/RPF.Rendering.Skia.csproj" />
     <Project Path="src/RPF.Xaml.Compiler/RPF.Xaml.Compiler.csproj" />
   </Folder>
