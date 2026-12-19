@@ -34,9 +34,9 @@ public abstract partial class BitmapDecoder
     internal static DecodedContainer OpenContainer(Stream stream, BitmapContainerFormat expected, BitmapCreateOptions options, BitmapCacheOption cacheOption)
     {
         ArgumentNullException.ThrowIfNull(stream);
-        var host = GetFrameDecoder();
         var start = stream.CanSeek ? stream.Position : 0;
-        var container = Open(ReadEncodedBytes(stream), expected, host, options, cacheOption, null, stream.CanWrite);
+        var bytes = ReadEncodedBytes(stream);
+        var container = Open(bytes, expected, GetFrameDecoder(bytes), options, cacheOption, null, stream.CanWrite);
         container.AttachSource(stream, start, cacheOption);
         return container;
     }
@@ -60,9 +60,8 @@ public abstract partial class BitmapDecoder
             throw new FileFormatException("The bitmap URI references a resource outside the originating XPS package.");
         }
 
-        var host = GetFrameDecoder();
         var bytes = BitmapImage.ReadUriBytes(uri, MS.Internal.XpsLoadingContext.ActivePackageUri, ReadEncodedBytes);
-        return Open(bytes, expected, host, options, cacheOption, uri, false);
+        return Open(bytes, expected, GetFrameDecoder(bytes), options, cacheOption, uri, false);
     }
 
     /// <summary>Decodes frames immediately only for OnLoad without DelayCreation, as WPF does; unrecognized data is always decoded so that the host can reject it.</summary>
@@ -158,6 +157,19 @@ public abstract partial class BitmapDecoder
     /// <returns>The registered frame decoder.</returns>
     private static IImageFrameDecoder GetFrameDecoder() => ImageServices.Decoder as IImageFrameDecoder ??
         throw new NotSupportedException("The rendering host must register an IImageFrameDecoder to decode complete bitmap containers.");
+
+    /// <summary>Returns the registered frame decoder, or the managed JPEG XR decoder for JPEG XR data when the host registers none.</summary>
+    /// <param name="bytes">The encoded container.</param>
+    /// <returns>The frame decoder.</returns>
+    private static IImageFrameDecoder GetFrameDecoder(ReadOnlySpan<byte> bytes)
+    {
+        if (ImageServices.RegisteredDecoder is IImageFrameDecoder host)
+        {
+            return host;
+        }
+
+        return JpegXrContainer.IsJpegXr(bytes) ? JpegXrFrameDecoder.Instance : GetFrameDecoder();
+    }
 
     /// <summary>Stores the decoded state separately from the public decoder contract.</summary>
     /// <param name="bytes">The owned encoded image bytes.</param>

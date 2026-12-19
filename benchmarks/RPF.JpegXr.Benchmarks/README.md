@@ -1,4 +1,4 @@
-# JPEG XR decode benchmarks
+# JPEG XR decode and encode benchmarks
 
 `JpegXrDecodeBenchmarks.Decode` decodes a JPEG XR file through `BitmapSource.Decode(ReadOnlySpan<byte>)`, the managed port of
 the jxrlib decoder (see [JPEG XR decoding](../../docs/jpeg-xr-decoding.md)), and copies the pixels into a buffer the benchmark
@@ -56,5 +56,41 @@ bytes in `BitmapSource.Decode`, and small per-image objects (coding contexts, qu
 weights are not exact bytes per call. Nothing was sampled per macroblock or per pixel: every allocation is per image, and its
 size follows the image width (rows) or the image size (pixels). The pixel buffer and the bitmap are part of the result; the
 plane rows, the double copy of the pixels and the copy of the encoded bytes could be pooled or avoided.
+
+## Encode
+
+`JpegXrEncodeBenchmarks.Encode` creates a `WmpBitmapEncoder` (with `Lossless` set from the parameter, other options at their WPF
+defaults, so the lossy case uses `ImageQualityLevel` 0.9), adds `BitmapFrame.Create` of a frozen BGR24 source and saves to
+`Stream.Null`. The source has a synthetic pattern, 64 x 48 (`small`) or 1024 x 768 (`large`). No input files are needed:
+
+```bash
+dotnet build benchmarks/RPF.JpegXr.Benchmarks/RPF.JpegXr.Benchmarks.csproj -c Release
+dotnet benchmarks/RPF.JpegXr.Benchmarks/bin/Release/net11.0/RPF.JpegXr.Benchmarks.dll \
+  --filter '*JpegXrEncodeBenchmarks*' --inProcess --warmupCount 5 --iterationCount 20
+```
+
+19 December 2026, the same machine and settings as the decode results. Mean ± the 99.9% half interval (Error) and the standard
+deviation.
+
+| Size | Lossless | net10.0 (10.0.16) | StdDev | net11.0 (11.0.1) | StdDev |
+|---|---|---:|---:|---:|---:|
+| `small` | `False` | 376.5 ± 2.28 us | 2.54 us | 371.7 ± 3.46 us | 3.98 us |
+| `small` | `True` | 431.0 ± 6.36 us | 7.33 us | 423.5 ± 1.99 us | 2.21 us |
+| `large` | `False` | 105,446.7 ± 3,431.56 us | 3,951.79 us | 105,213.8 ± 2,612.27 us | 3,008.29 us |
+| `large` | `True` | 108,076.8 ± 3,086.95 us | 3,554.94 us | 105,031.6 ± 2,518.67 us | 2,799.50 us |
+
+There is no baseline: before the port `WmpBitmapEncoder.Save` threw `NotSupportedException`. The error intervals of the two runtimes overlap
+in every case.
+
+`GcVerbose` traces on net10.0 and net11.0 (all four cases, 3 warmups and 8 iterations, stacks under `Encode`) attribute about 96%
+of the sampled bytes to the bitmap snapshot of the new frame, built by `BitmapFrame.Create` and completed on the first pixel read
+(inside `Save`, through `EncoderFrame.FromNative`) (`BitmapFrame.Create`,
+`SourceBitmapFrame.EnsureImageCreated`, `BitmapSource.CopySnapshot`, `BitmapSource.EnsureDpiCreated`: several copies of the
+source pixels; `Freezable.RaiseGraphChanged`: `List<Freezable>`), which is shared imaging code outside the encoder. The encoder's
+own sampled allocations, in order of weight, are the converted copy of the frame pixels (`EncoderFrame.FromNative`), the container
+file (`JpegXrEncoder.WriteContainer`), the growth of the pooled codestream buffers (`JpegXrBitWriter.Ensure`, rented from
+`ArrayPool<byte>.Shared`), the macroblock rows of the planes (`int[]`, `JpegXrEncoderPlane` constructor) and the coding contexts
+(`JpegXrAdaptiveHuffman`). Every one is per image; nothing was sampled per macroblock or per pixel. The pixel copy could be avoided
+when the frame already has the stored format, and the codestream buffers could be sized from the image before encoding.
 
 Verified on Linux. Not verified on Windows or macOS.

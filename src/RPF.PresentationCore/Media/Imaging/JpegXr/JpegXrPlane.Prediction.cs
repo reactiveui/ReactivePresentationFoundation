@@ -101,29 +101,11 @@ internal sealed partial class JpegXrPlane
     /// <summary>Gets a value indicating whether the chroma is subsampled.</summary>
     private bool Subsampled => ColorFormat is JpegXrColorFormat.Yuv420 or JpegXrColorFormat.Yuv422;
 
-    /// <summary>Counts the set bits of the low 16 bits.</summary>
-    /// <param name="value">The value.</param>
-    /// <returns>The number of set bits.</returns>
-    private static int CountOnes(int value) => Numerics.BitOperations.PopCount((uint)value & 0xffff);
-
-    /// <summary>Clamps a pattern model counter.</summary>
-    /// <param name="value">The counter.</param>
-    /// <returns>The clamped counter.</returns>
-    private static int Saturate(int value)
-    {
-        if ((uint)(value + CounterBound) >= CounterRange)
-        {
-            return value < 0 ? -CounterBound : CounterBound - 1;
-        }
-
-        return value;
-    }
-
     /// <summary>Updates the coded block pattern model.</summary>
     /// <param name="context">The coding context.</param>
     /// <param name="model">The model: zero for luma, one for chroma.</param>
     /// <param name="ones">The number of coded blocks, scaled to 16 blocks.</param>
-    private static void UpdateCbpModel(JpegXrCodingContext context, int model, int ones)
+    internal static void UpdateCbpModel(JpegXrCodingContext context, int model, int ones)
     {
         var count0 = Saturate(context.CbpCount0[model] + ones - AverageDifference);
         var count1 = Saturate(context.CbpCount1[model] + BlockLength - ones - AverageDifference);
@@ -143,7 +125,7 @@ internal sealed partial class JpegXrPlane
     /// <param name="horizontal">The horizontal strength.</param>
     /// <param name="vertical">The vertical strength.</param>
     /// <returns>One for top, zero for left, two for none.</returns>
-    private static int Direction(int horizontal, int vertical)
+    internal static int Direction(int horizontal, int vertical)
     {
         if (horizontal * OrientationWeight < vertical)
         {
@@ -151,6 +133,24 @@ internal sealed partial class JpegXrPlane
         }
 
         return vertical * OrientationWeight < horizontal ? FromLeft : FromBoth;
+    }
+
+    /// <summary>Counts the set bits of the low 16 bits.</summary>
+    /// <param name="value">The value.</param>
+    /// <returns>The number of set bits.</returns>
+    private static int CountOnes(int value) => Numerics.BitOperations.PopCount((uint)value & 0xffff);
+
+    /// <summary>Clamps a pattern model counter.</summary>
+    /// <param name="value">The counter.</param>
+    /// <returns>The clamped counter.</returns>
+    private static int Saturate(int value)
+    {
+        if ((uint)(value + CounterBound) >= CounterRange)
+        {
+            return value < 0 ? -CounterBound : CounterBound - 1;
+        }
+
+        return value;
     }
 
     /// <summary>Adds the first row of highpass coefficients of the block above.</summary>

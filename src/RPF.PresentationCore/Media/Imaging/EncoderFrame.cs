@@ -47,6 +47,15 @@ internal sealed class EncoderFrame
     /// <summary>Gets the tightly packed BGRA pixels.</summary>
     internal byte[] Pixels { get; }
 
+    /// <summary>Gets the pixels in <see cref="NativeFormat"/>, or <see langword="null"/> for a BGRA frame.</summary>
+    internal byte[]? NativePixels { get; private set; }
+
+    /// <summary>Gets the stride of <see cref="NativePixels"/> in bytes.</summary>
+    internal int NativeStride { get; private set; }
+
+    /// <summary>Gets the pixel format of <see cref="NativePixels"/>.</summary>
+    internal PixelFormat NativeFormat { get; private set; }
+
     /// <summary>Gets the bits of one palette index when the frame is an indexed bitmap whose indices could be read, otherwise zero.</summary>
     internal int IndexBits { get; private set; }
 
@@ -84,6 +93,21 @@ internal sealed class EncoderFrame
     /// <returns>The only frame.</returns>
     internal static EncoderFrame RequireSingle(IReadOnlyList<EncoderFrame> frames) =>
         frames.Count == 1 ? frames[0] : throw new NotSupportedException("The container supports only one frame.");
+
+    /// <summary>Extracts a frame's pixels in a given format, converting them when the frame has another format.</summary>
+    /// <param name="frame">The source frame.</param>
+    /// <param name="format">The pixel format.</param>
+    /// <returns>The extracted pixels.</returns>
+    internal static EncoderFrame FromNative(BitmapSource frame, PixelFormat format)
+    {
+        BitmapSource source = frame.Format == format ? frame : new FormatConvertedBitmap(frame, format, null, 0);
+        var width = source.PixelWidth;
+        var height = source.PixelHeight;
+        var stride = checked((int)((((long)width * format.BitsPerPixel) + BitsPerByte - 1) / BitsPerByte));
+        var pixels = new byte[checked(stride * height)];
+        source.CopyPixels(pixels, stride, 0);
+        return new(width, height, (source.DpiX, source.DpiY), []) { NativePixels = pixels, NativeStride = stride, NativeFormat = format };
+    }
 
     /// <summary>Reads a frame as straight-alpha BGRA.</summary>
     /// <param name="frame">The source frame.</param>

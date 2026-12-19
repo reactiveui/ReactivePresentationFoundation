@@ -8,6 +8,9 @@ namespace System.Windows.Media.Imaging;
 /// <summary>Selects one of the fixed Huffman tables of an alphabet from the statistics of the symbols decoded so far.</summary>
 internal sealed partial class JpegXrAdaptiveHuffman
 {
+    /// <summary>The number 2.</summary>
+    private const int Number2 = 2;
+
     /// <summary>The discriminant distance that switches to a neighbouring table.</summary>
     private const int Threshold = 8;
 
@@ -61,6 +64,12 @@ internal sealed partial class JpegXrAdaptiveHuffman
     /// <summary>Gets the decode table of the selected code.</summary>
     internal short[] Table { get; private set; }
 
+    /// <summary>Gets the encoder code table of the alphabet: the symbol count, then a code and length pair per symbol, per table.</summary>
+    internal int[] EncodeTable { get; private set; } = Codes4;
+
+    /// <summary>Gets the offset of the selected table in <see cref="EncodeTable"/>.</summary>
+    internal int EncodeOffset { get; private set; }
+
     /// <summary>Gets or sets the first discriminant.</summary>
     internal int Discriminant { get; set; }
 
@@ -81,6 +90,16 @@ internal sealed partial class JpegXrAdaptiveHuffman
 
     /// <summary>Forgets the statistics, so the next adaptation starts from the default table.</summary>
     internal void Reset() => _initialized = false;
+
+    /// <summary>Returns the code of a symbol in the selected encoder table.</summary>
+    /// <param name="symbol">The symbol.</param>
+    /// <returns>The code.</returns>
+    internal int Code(int symbol) => EncodeTable[EncodeOffset + (symbol << 1) + 1];
+
+    /// <summary>Returns the code length of a symbol in the selected encoder table.</summary>
+    /// <param name="symbol">The symbol.</param>
+    /// <returns>The code length in bits.</returns>
+    internal int CodeLength(int symbol) => EncodeTable[EncodeOffset + (symbol << 1) + Number2];
 
     /// <summary>Adds the first discriminant delta of a decoded symbol.</summary>
     /// <param name="symbol">The symbol.</param>
@@ -140,6 +159,20 @@ internal sealed partial class JpegXrAdaptiveHuffman
         _ => Table12[t],
     };
 
+    /// <summary>Returns the encoder code tables of an alphabet.</summary>
+    /// <param name="symbols">The number of symbols of the alphabet.</param>
+    /// <returns>The code tables.</returns>
+    private static int[] CodeTable(int symbols) => symbols switch
+    {
+        Four => Codes4,
+        Five => Codes5,
+        Six => Codes6,
+        Seven => Codes7,
+        Eight => Codes8,
+        Nine => Codes9,
+        _ => Codes12,
+    };
+
     /// <summary>Returns the discriminant deltas of an alphabet.</summary>
     /// <param name="symbols">The number of symbols of the alphabet.</param>
     /// <returns>The delta table, or <see langword="null"/> for an alphabet with a single table.</returns>
@@ -160,6 +193,8 @@ internal sealed partial class JpegXrAdaptiveHuffman
     {
         var symbols = _symbols;
         Table = DecodeTable(symbols, t);
+        EncodeTable = CodeTable(symbols);
+        EncodeOffset = symbols is Four or Eight ? 0 : ((symbols * Number2) + 1) * t;
         var delta = DeltaTable(symbols);
         if (delta is null)
         {

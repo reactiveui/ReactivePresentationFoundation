@@ -3,10 +3,21 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows.Media.Imaging;
 
-/// <summary>Holds the Windows Media Photo encoder options; saving is not supported on any platform.</summary>
-/// <remarks>The JPEG XR codec requires native infrastructure, so <see cref="BitmapEncoder.Save"/> reports <see cref="NotSupportedException"/> after validating its input.</remarks>
+/// <summary>Encodes images in the Windows Media Photo (JPEG XR) format with a managed port of the jxrlib reference encoder.</summary>
 public sealed class WmpBitmapEncoder : BitmapEncoder
 {
+    /// <summary>The number 2.</summary>
+    private const int Number2 = 2;
+
+    /// <summary>The number 3.</summary>
+    private const int Number3 = 3;
+
+    /// <summary>The number 4.</summary>
+    private const int Number4 = 4;
+
+    /// <summary>The number 7.</summary>
+    private const int Number7 = 7;
+
     /// <summary>The largest tile slice count.</summary>
     private const short MaximumTileSlices = 4096;
 
@@ -180,6 +191,75 @@ public sealed class WmpBitmapEncoder : BitmapEncoder
     }
 
     /// <inheritdoc/>
-    internal override byte[] Encode(IReadOnlyList<EncoderFrame> frames) =>
-        throw new NotSupportedException("Windows Media Photo (JPEG XR) encoding requires a native codec that is not available.");
+    internal override EncoderFrame CreateEncoderFrame(BitmapSource frame)
+    {
+        ArgumentNullException.ThrowIfNull(frame);
+        return EncoderFrame.FromNative(frame, EncodedFormat(frame.Format));
+    }
+
+    /// <inheritdoc/>
+    internal override byte[] Encode(IReadOnlyList<EncoderFrame> frames)
+    {
+        var frame = EncoderFrame.RequireSingle(frames);
+        var options = new JpegXrEncoderOptions
+        {
+            ImageQualityLevel = ImageQualityLevel,
+            Lossless = Lossless,
+            Orientation = Orientation(),
+            UseCodecOptions = UseCodecOptions,
+            QualityLevel = QualityLevel,
+            SubsamplingLevel = SubsamplingLevel,
+            OverlapLevel = OverlapLevel,
+            HorizontalTileSlices = HorizontalTileSlices,
+            VerticalTileSlices = VerticalTileSlices,
+            FrequencyOrder = FrequencyOrder,
+            InterleavedAlpha = InterleavedAlpha,
+            AlphaQualityLevel = AlphaQualityLevel,
+            ImageDataDiscardLevel = ImageDataDiscardLevel,
+            AlphaDataDiscardLevel = AlphaDataDiscardLevel,
+            DpiX = frame.DpiX,
+            DpiY = frame.DpiY,
+        };
+        return JpegXrEncoder.Encode(frame.NativePixels ?? [], frame.NativeStride, (frame.Width, frame.Height), FormatIndex(frame.NativeFormat), options);
+    }
+
+    /// <summary>Returns the pixel format the encoder stores for a source format.</summary>
+    /// <param name="format">The source format.</param>
+    /// <returns>The stored format.</returns>
+    private static PixelFormat EncodedFormat(PixelFormat format) => format.Id switch
+    {
+        PixelFormatId.Gray2 or PixelFormatId.Gray4 => PixelFormats.Gray8,
+        PixelFormatId.Default or PixelFormatId.Indexed1 or PixelFormatId.Indexed2 or PixelFormatId.Indexed4 or PixelFormatId.Indexed8 => PixelFormats.Bgra32,
+        _ => format,
+    };
+
+    /// <summary>Returns the last byte of the WIC GUID of a stored pixel format.</summary>
+    /// <param name="format">The stored format.</param>
+    /// <returns>The GUID byte.</returns>
+    /// <remarks>The identifiers of the pixel formats are the last bytes of their WIC GUIDs.</remarks>
+    private static int FormatIndex(PixelFormat format) => (int)format.Id;
+
+    /// <summary>Returns the codestream orientation of the rotation and flips.</summary>
+    /// <returns>The orientation, from 0 to 7.</returns>
+    private int Orientation()
+    {
+        var orientation = Rotation switch
+        {
+            Rotation.Rotate90 => Number4,
+            Rotation.Rotate180 => Number3,
+            Rotation.Rotate270 => Number7,
+            _ => 0,
+        };
+        if (FlipHorizontal)
+        {
+            orientation ^= Number2;
+        }
+
+        if (FlipVertical)
+        {
+            orientation ^= 1;
+        }
+
+        return orientation;
+    }
 }

@@ -186,9 +186,9 @@ public abstract partial class BitmapDecoder : DispatcherObject
     public static BitmapDecoder Create(Stream bitmapStream, BitmapCreateOptions createOptions, BitmapCacheOption cacheOption)
     {
         ArgumentNullException.ThrowIfNull(bitmapStream);
-        var decoder = GetFrameDecoder();
         var start = bitmapStream.CanSeek ? bitmapStream.Position : 0;
         byte[] bytes = ReadEncodedBytes(bitmapStream);
+        var decoder = GetFrameDecoder(bytes);
         var created = CreateSnapshot(bytes, decoder, createOptions, cacheOption, null, bitmapStream.CanWrite);
         created._container?.AttachSource(bitmapStream, start, cacheOption);
         return created;
@@ -222,14 +222,13 @@ public abstract partial class BitmapDecoder : DispatcherObject
             throw new FileFormatException("The bitmap URI references a resource outside the originating XPS package.");
         }
 
-        var decoder = GetFrameDecoder();
         if (IsHttpUri(bitmapUri))
         {
-            return new LateBoundBitmapDecoder(bitmapUri, decoder, createOptions, cacheOption, uriCachePolicy);
+            return new LateBoundBitmapDecoder(bitmapUri, GetFrameDecoder(), createOptions, cacheOption, uriCachePolicy);
         }
 
         byte[] bytes = BitmapImage.ReadUriBytes(bitmapUri, MS.Internal.XpsLoadingContext.ActivePackageUri, ReadEncodedBytes);
-        return CreateSnapshot(bytes, decoder, createOptions, cacheOption, bitmapUri, false);
+        return CreateSnapshot(bytes, GetFrameDecoder(bytes), createOptions, cacheOption, bitmapUri, false);
     }
 
     /// <summary>Creates a writer that edits metadata in the original encoded source.</summary>

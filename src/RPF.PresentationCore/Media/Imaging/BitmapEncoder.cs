@@ -8,9 +8,9 @@ namespace System.Windows.Media.Imaging;
 
 /// <summary>Encodes <see cref="BitmapFrame"/> instances into a bitmap container.</summary>
 /// <remarks>
-/// PNG, BMP, GIF, TIFF and baseline JPEG are encoded natively. Windows Media Photo (JPEG XR) has no
-/// portable encoder, so <see cref="WmpBitmapEncoder"/> validates its input and then reports
-/// <see cref="NotSupportedException"/>. Frame metadata of JPEG, TIFF, PNG and GIF frames is embedded (see docs/bitmap-metadata-queries.md); thumbnails and color contexts are not.
+/// PNG, BMP, GIF, TIFF and baseline JPEG are encoded natively. Windows Media Photo (JPEG XR) is
+/// encoded by <see cref="WmpBitmapEncoder"/> with the managed port of the jxrlib encoder.
+/// Frame metadata of JPEG, TIFF, PNG and GIF frames is embedded (see docs/bitmap-metadata-queries.md); thumbnails and color contexts are not.
 /// </remarks>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST1496", Justification = "WPF declares BitmapEncoder abstract.")]
 public abstract class BitmapEncoder : DispatcherObject
@@ -223,7 +223,7 @@ public abstract class BitmapEncoder : DispatcherObject
         List<EncoderFrame> pixels = [];
         foreach (var frame in source)
         {
-            var encoderFrame = EncoderFrame.From(frame);
+            var encoderFrame = CreateEncoderFrame(frame);
             encoderFrame.Metadata = frame.Metadata as BitmapMetadata;
             encoderFrame.Thumbnail = _format == BitmapContainerFormat.Tiff && frame.Thumbnail is { } thumbnail ? EncoderFrame.From(thumbnail) : null;
             pixels.Add(encoderFrame);
@@ -235,6 +235,11 @@ public abstract class BitmapEncoder : DispatcherObject
         stream.Write(bytes, 0, bytes.Length);
         _hasSaved = true;
     }
+
+    /// <summary>Extracts the pixels of a frame for <see cref="Encode"/>.</summary>
+    /// <param name="frame">The frame.</param>
+    /// <returns>The pixels.</returns>
+    internal virtual EncoderFrame CreateEncoderFrame(BitmapSource frame) => EncoderFrame.From(frame);
 
     /// <summary>Encodes frames into the container bytes.</summary>
     /// <param name="frames">The frame pixels.</param>

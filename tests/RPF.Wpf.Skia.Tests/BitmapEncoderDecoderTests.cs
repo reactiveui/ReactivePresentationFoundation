@@ -192,7 +192,7 @@ public sealed class BitmapEncoderDecoderTests
         await Assert.That(() => encoder.Save(stream)).ThrowsExactly<NotSupportedException>();
     }
 
-    /// <summary>The JPEG and Windows Media Photo encoders validate their options.</summary>
+    /// <summary>The JPEG and Windows Media Photo encoders validate their options, and the Windows Media Photo encoder writes a JPEG XR file.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task EncoderOptionsAreValidated()
@@ -208,7 +208,12 @@ public sealed class BitmapEncoderDecoderTests
         await Assert.That(() => wmp.HorizontalTileSlices = -1).ThrowsExactly<ArgumentOutOfRangeException>();
         wmp.Frames.Add(CreateFrame(CreateImage(true)));
         await using MemoryStream stream = new();
-        await Assert.That(() => wmp.Save(stream)).ThrowsExactly<NotSupportedException>();
+        wmp.Save(stream);
+        var saved = stream.ToArray();
+        await Assert.That(saved.Length).IsGreaterThan(0x10);
+        await Assert.That(saved[0]).IsEqualTo((byte)0x49);
+        await Assert.That(saved[1]).IsEqualTo((byte)0x49);
+        await Assert.That(saved[2]).IsEqualTo((byte)0xBC);
     }
 
     /// <summary>Encodes a frame with an encoder and returns the container bytes.</summary>

@@ -106,6 +106,25 @@ internal static class JpegXrPixelFormats
         0x83, 7, 1, 32, 6,
     ];
 
+    /// <summary>Writes the stored GUID of a WIC pixel format.</summary>
+    /// <param name="index">The last byte of the GUID.</param>
+    /// <param name="destination">The sixteen bytes of the GUID as a file stores them.</param>
+    internal static void WriteGuid(int index, Span<byte> destination)
+    {
+        FormatBase.CopyTo(destination);
+        destination[GuidLength - 1] = (byte)index;
+    }
+
+    /// <summary>Returns the format of a WIC pixel format index.</summary>
+    /// <param name="index">The last byte of the GUID.</param>
+    /// <returns>The format.</returns>
+    internal static JpegXrNativeFormat Get(int index)
+    {
+        Span<byte> stored = stackalloc byte[GuidLength];
+        WriteGuid(index, stored);
+        return Find(stored);
+    }
+
     /// <summary>Finds the format of a pixel format GUID as a file stores it.</summary>
     /// <param name="stored">The sixteen bytes of the GUID.</param>
     /// <returns>The format.</returns>

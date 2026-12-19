@@ -162,4 +162,57 @@ internal sealed partial class JpegXrAdaptiveHuffman
 
     /// <summary>Whether each alphabet size uses a second discriminant.</summary>
     private static readonly bool[] SecondDiscriminant = [false, false, false, false, false, false, true, false, false, false, false, false, true];
+
+    /// <summary>The encoder code tables of the four-symbol alphabet: the symbol count, then a code and length pair per symbol.</summary>
+    private static readonly int[] Codes4 =
+    [
+        4, 1, 1, 1, 2, 0, 3, 1, 3,
+    ];
+
+    /// <summary>The encoder code tables of the five-symbol alphabet: the symbol count, then a code and length pair per symbol.</summary>
+    private static readonly int[] Codes5 =
+    [
+        5, 1, 1, 1, 2, 1, 3, 0, 4, 1, 4,
+        5, 1, 1, 0, 3, 1, 3, 2, 3, 3, 3,
+    ];
+
+    /// <summary>The encoder code tables of the six-symbol alphabet: the symbol count, then a code and length pair per symbol.</summary>
+    private static readonly int[] Codes6 =
+    [
+        6, 1, 1, 0, 5, 1, 3, 1, 5, 1, 2, 1, 4,
+        6, 1, 2, 0, 4, 2, 2, 1, 4, 3, 2, 1, 3,
+        6, 0, 4, 1, 4, 1, 2, 2, 2, 3, 2, 1, 3,
+        6, 0, 5, 1, 5, 1, 2, 1, 1, 1, 4, 1, 3,
+    ];
+
+    /// <summary>The encoder code tables of the seven-symbol alphabet: the symbol count, then a code and length pair per symbol.</summary>
+    private static readonly int[] Codes7 =
+    [
+        7, 1, 2, 2, 2, 3, 2, 1, 3, 1, 4, 0, 5, 1, 5,
+        7, 1, 1, 1, 2, 1, 3, 1, 4, 1, 5, 0, 6, 1, 6,
+    ];
+
+    /// <summary>The encoder code tables of the eight-symbol alphabet: the symbol count, then a code and length pair per symbol.</summary>
+    private static readonly int[] Codes8 =
+    [
+        8, 2, 2, 1, 3, 1, 5, 1, 4, 3, 2, 2, 3, 0, 5, 3, 3,
+        8, 1, 3, 2, 3, 1, 4, 3, 3, 4, 3, 5, 3, 0, 4, 3, 2,
+    ];
+
+    /// <summary>The encoder code tables of the nine-symbol alphabet: the symbol count, then a code and length pair per symbol.</summary>
+    private static readonly int[] Codes9 =
+    [
+        9, 2, 3, 0, 5, 2, 4, 1, 5, 2, 5, 1, 1, 3, 3, 3, 5, 3, 4,
+        9, 1, 1, 1, 3, 2, 3, 1, 4, 1, 6, 3, 3, 1, 5, 0, 7, 1, 7,
+    ];
+
+    /// <summary>The encoder code tables of the twelve-symbol alphabet: the symbol count, then a code and length pair per symbol.</summary>
+    private static readonly int[] Codes12 =
+    [
+        12, 1, 5, 1, 6, 0, 7, 1, 7, 4, 5, 2, 3, 5, 5, 1, 1, 6, 5, 1, 4, 7, 5, 3, 3,
+        12, 2, 4, 2, 5, 0, 6, 1, 6, 3, 4, 2, 3, 3, 5, 3, 2, 3, 3, 4, 3, 1, 5, 5, 3,
+        12, 3, 2, 1, 3, 0, 7, 1, 7, 1, 5, 2, 3, 2, 7, 3, 3, 4, 3, 5, 3, 3, 7, 1, 4,
+        12, 1, 3, 3, 2, 0, 7, 1, 5, 2, 5, 2, 3, 1, 7, 3, 3, 3, 5, 4, 3, 1, 6, 5, 3,
+        12, 2, 3, 1, 1, 1, 7, 1, 4, 2, 7, 3, 3, 0, 8, 2, 4, 3, 7, 3, 4, 1, 8, 1, 5,
+    ];
 }

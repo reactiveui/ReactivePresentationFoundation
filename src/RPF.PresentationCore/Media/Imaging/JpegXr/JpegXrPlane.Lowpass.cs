@@ -92,6 +92,19 @@ internal sealed partial class JpegXrPlane
     /// <summary>The order of the subsampled chroma lowpass coefficients.</summary>
     private static readonly int[] ChromaRemap = [4, 1, 2, 3, 5, 6, 7];
 
+    /// <summary>Resets the adaptive scan totals.</summary>
+    /// <param name="totals">The totals.</param>
+    internal static void ResetTotals(int[] totals)
+    {
+        totals[0] = MaximumTotal;
+        var weight = TotalStep * JpegXrCodingContext.BlockLength;
+        for (var k = 1; k < JpegXrCodingContext.BlockLength; k++)
+        {
+            totals[k] = weight;
+            weight -= TotalStep;
+        }
+    }
+
     /// <summary>Decodes a quantizer selector.</summary>
     /// <param name="reader">The reader.</param>
     /// <param name="bits">The width of the selector.</param>
@@ -180,19 +193,6 @@ internal sealed partial class JpegXrPlane
 
         value = ReadBits(reader, bits);
         return value != 0 && reader.ReadBit() ? -value : value;
-    }
-
-    /// <summary>Resets the adaptive scan totals.</summary>
-    /// <param name="totals">The totals.</param>
-    private static void ResetTotals(int[] totals)
-    {
-        totals[0] = MaximumTotal;
-        var weight = TotalStep * JpegXrCodingContext.BlockLength;
-        for (var k = 1; k < JpegXrCodingContext.BlockLength; k++)
-        {
-            totals[k] = weight;
-            weight -= TotalStep;
-        }
     }
 
     /// <summary>Counts a coefficient at a scan location and moves the location forward when it becomes more frequent.</summary>

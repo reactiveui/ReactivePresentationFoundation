@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.IO;
+using System.Reflection;
 using System.Security.Cryptography;
 using System.Windows.Media.Imaging;
 
@@ -208,10 +209,84 @@ public sealed class JpegXrDecoderTests
         await Assert.That(hash).IsEqualTo("3bf7478ef55f3fec66279407fd7591af5ed48b1ed9158889cee571cf3491ffbd");
     }
 
+    /// <summary>BitmapDecoder.Create and the WmpBitmapDecoder constructor decode JPEG XR with the managed decoder when no frame decoder is registered.</summary>
+    /// <param name="plainHost">Whether a decoder without frame support is registered instead of none.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task JpegXrDecodesWithoutAFrameDecoder(bool plainHost)
+    {
+        string? created = null;
+        string? constructed = null;
+        Type? type = null;
+        WithoutFrameDecoder(plainHost, () =>
+        {
+            using var stream = new MemoryStream(Fixture("fmt0"), false);
+            var decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+            type = decoder.GetType();
+            created = Hash(Pixels(decoder.Frames[0]));
+            using var second = new MemoryStream(Fixture("fmt0"), false);
+            constructed = Hash(Pixels(new WmpBitmapDecoder(second, BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames[0]));
+        });
+
+        await Assert.That(type).IsEqualTo(typeof(WmpBitmapDecoder));
+        await Assert.That(created).IsEqualTo("7203c9b88f08813691a120ab548442573730570f3fd7eed9d12f3a2a73be340b");
+        await Assert.That(constructed).IsEqualTo(created);
+    }
+
+    /// <summary>Other containers still need a registered frame decoder: none gives InvalidOperationException, a plain decoder NotSupportedException.</summary>
+    /// <param name="plainHost">Whether a decoder without frame support is registered instead of none.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task OtherContainersStillNeedAFrameDecoder(bool plainHost)
+    {
+        byte[] png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0];
+        Exception? failure = null;
+        WithoutFrameDecoder(plainHost, () =>
+        {
+            try
+            {
+                using var stream = new MemoryStream(png, false);
+                _ = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+            }
+            catch (InvalidOperationException caught)
+            {
+                failure = caught;
+            }
+            catch (NotSupportedException caught)
+            {
+                failure = caught;
+            }
+        });
+
+        await Assert.That(failure?.GetType()).IsEqualTo(plainHost ? typeof(NotSupportedException) : typeof(InvalidOperationException));
+    }
+
     /// <summary>Reads a fixture.</summary>
     /// <param name="name">The fixture name without extension.</param>
     /// <returns>The file.</returns>
     internal static byte[] Fixture(string name) => File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Fixtures", "JpegXr", $"{name}.jxr"));
+
+    /// <summary>Runs an action with no registered image decoder, or with a decoder that cannot decode containers.</summary>
+    /// <param name="plainHost">Whether to register a decoder without frame support instead of none.</param>
+    /// <param name="action">The action.</param>
+    private static void WithoutFrameDecoder(bool plainHost, Action action)
+    {
+        var field = typeof(ImageServices).GetField("_decoder", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var previous = field.GetValue(null);
+        field.SetValue(null, plainHost ? new PlainDecoder() : null);
+        try
+        {
+            action();
+        }
+        finally
+        {
+            field.SetValue(null, previous);
+        }
+    }
 
     /// <summary>Decodes the first frame of a fixture through the public decoder.</summary>
     /// <param name="name">The fixture name.</param>
@@ -238,4 +313,11 @@ public sealed class JpegXrDecoderTests
     /// <param name="data">The buffer.</param>
     /// <returns>The hash.</returns>
     private static string Hash(byte[] data) => Convert.ToHexStringLower(SHA256.HashData(data));
+
+    /// <summary>A host decoder that decodes single images only.</summary>
+    private sealed class PlainDecoder : IImageDecoder
+    {
+        /// <inheritdoc/>
+        public BitmapSource Decode(ReadOnlySpan<byte> encodedBytes) => throw new NotSupportedException("The plain test decoder decodes nothing.");
+    }
 }
