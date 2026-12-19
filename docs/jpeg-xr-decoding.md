@@ -9,6 +9,7 @@ ITU-T T.832 | ISO/IEC 29199-2 (BSD 2-Clause, Copyright Microsoft Corporation; se
 - `BitmapDecoder.Create`, `BitmapFrame.Create` and the `WmpBitmapDecoder` constructors: a file with the JPEG XR signature (`II`, `0xBC`) gives a `WmpBitmapDecoder` with one frame for each image directory of the file.
 - `BitmapImage` (stream, file and HTTP sources) decodes a JPEG XR file with the port whatever image host is registered.
 - `BitmapSource.Decode(ReadOnlySpan<byte>)`, an RPF addition, decodes a JPEG XR file without a host.
+- As in WPF, `BitmapDecoder.Create`, `BitmapFrame.Create` and `BitmapImage` read a stream that cannot seek (a closed stream included) off the dispatcher thread: they return a downloading `LateBoundBitmapDecoder`, its 1 x 1 placeholder frame or a 1 x 1 placeholder image, close the stream when it has been read, and raise `DownloadProgress` (100) and `DownloadCompleted` or `DownloadFailed` on the dispatcher. A JPEG XR file read this way is decoded with the port. The format-specific decoder constructors read such a stream before they return.
 
 The JPEG XR pixels never go to the host. When the host registers no `IImageFrameDecoder` (or no image decoder at all),
 `BitmapDecoder.Create` from a stream, a file, a relative path, a pack or FTP URI and the `WmpBitmapDecoder` constructors still decode
@@ -95,9 +96,13 @@ Not done in the encoder: frame metadata, color contexts and thumbnails are not w
 ## Performance
 
 `benchmarks/RPF.JpegXr.Benchmarks` measures decoding and copying the pixels into a caller buffer. A decode allocates the decoded
-pixels, which the new bitmap keeps without a copy, and per-image working state (row buffers of the planes, coding contexts); it
-does not allocate per pixel or per macroblock. An image with an orientation other than 0 decodes into a pooled buffer and is turned
-into the pixels the bitmap keeps, so it allocates one pixel array as an image without one.
+pixels, which the new bitmap keeps without a copy, and per-image working state (coding contexts, prediction arrays of the planes);
+it does not allocate per pixel or per macroblock. The two macroblock rows of every plane are rented from the shared array pool and
+returned at the end of the codestream, `BitmapSource.Decode(ReadOnlySpan<byte>)` decodes from the span through a pooled copy, and
+the bitmap converts its pixels to BGRA only when they are first read for rendering or PNG encoding. Decoding is 3 to 8% faster than
+before these changes on net10.0 and net11.0, and allocates about 30% of the sampled bytes it did.
+An image with an orientation other than 0 decodes into a pooled buffer and is turned into the pixels the bitmap keeps, so it
+allocates one pixel array as an image without one.
 
 `JpegXrEncodeBenchmarks` measures `WmpBitmapEncoder.Save` of a new frame: about 0.34 ms (lossy) and 0.39 ms (lossless) for
 64 x 48 BGR24 and about 87 to 89 ms for 1024 x 768 on Linux x64 on net10.0 and net11.0. An encode allocates per image (the

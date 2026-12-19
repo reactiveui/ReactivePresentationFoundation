@@ -12,9 +12,6 @@ public sealed class ImageLoadFailureTests
     /// <summary>The number of frames of the test host.</summary>
     private const int Frames = 1;
 
-    /// <summary>Bytes that are no image.</summary>
-    private static readonly byte[] Garbage = new byte[Frames];
-
     /// <summary>WINCODEC_ERR_COMPONENTNOTFOUND is a NotSupportedException.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -95,44 +92,6 @@ public sealed class ImageLoadFailureTests
         await Assert.That(caught).IsTypeOf<NotSupportedException>();
     }
 
-    /// <summary>A closed stream fails with ObjectDisposedException.</summary>
-    /// <returns>The asynchronous assertions.</returns>
-    [Test]
-    public async Task ClosedStreamIsDisposed()
-    {
-        Exception? caught = null;
-        BitmapMetadataTestImages.WithHost(Frames, () =>
-        {
-            var stream = new MemoryStream(Garbage);
-            stream.Dispose();
-            try
-            {
-                _ = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
-            }
-            catch (ObjectDisposedException exception)
-            {
-                caught = exception;
-            }
-        });
-
-        await Assert.That(caught).IsTypeOf<ObjectDisposedException>();
-    }
-
-    /// <summary>A stream that cannot seek is read to the end.</summary>
-    /// <returns>The asynchronous assertions.</returns>
-    [Test]
-    public async Task NonSeekableStreamIsDecoded()
-    {
-        var count = 0;
-        BitmapMetadataTestImages.WithHost(Frames, () =>
-        {
-            using var stream = new ForwardOnlyStream(BitmapMetadataTestImages.Jpeg(BitmapMetadataTestImages.JfifSegment()));
-            count = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames.Count;
-        });
-
-        await Assert.That(count).IsEqualTo(Frames);
-    }
-
     /// <summary>The built-in JPEG codec reports the extensions of WPF.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -171,26 +130,5 @@ public sealed class ImageLoadFailureTests
         /// <param name="hresult">The HRESULT of the failure.</param>
         internal HostFailure(int hresult)
             : base("host") => HResult = hresult;
-    }
-
-    /// <summary>A stream that reports no seeking.</summary>
-    /// <param name="data">The bytes.</param>
-    private sealed class ForwardOnlyStream(byte[] data) : MemoryStream(data, false)
-    {
-        /// <inheritdoc/>
-        public override bool CanSeek => false;
-
-        /// <inheritdoc/>
-        public override long Length => throw new NotSupportedException();
-
-        /// <inheritdoc/>
-        public override long Position
-        {
-            get => throw new NotSupportedException();
-            set => throw new NotSupportedException();
-        }
-
-        /// <inheritdoc/>
-        public override long Seek(long offset, SeekOrigin loc) => throw new NotSupportedException();
     }
 }

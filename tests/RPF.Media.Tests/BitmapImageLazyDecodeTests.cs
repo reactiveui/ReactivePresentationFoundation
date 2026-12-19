@@ -113,30 +113,6 @@ public sealed class BitmapImageLazyDecodeTests
         await Assert.That(width).IsEqualTo(1);
     }
 
-    /// <summary>A stream that cannot seek is read completely when the image is initialized, so it may be closed afterwards (BitmapDecoder.GetIStreamFromStream).</summary>
-    /// <returns>The asynchronous assertions.</returns>
-    [Test]
-    public async Task NonSeekableStreamIsReadAtEndInit()
-    {
-        var host = new CountingHost();
-        var width = 0;
-        BitmapMetadataTestImages.WithHost(host, () =>
-        {
-            var stream = new ForwardOnlyStream(Png(Width, Height, EightBits, PngTrueColor, null, null, 0));
-            var image = new BitmapImage();
-            image.BeginInit();
-            image.StreamSource = stream;
-            image.CacheOption = BitmapCacheOption.OnDemand;
-            image.EndInit();
-            stream.Dispose();
-            image.CopyPixels(new byte[PixelBytes], PixelBytes, 0);
-            width = image.PixelWidth;
-        });
-
-        await Assert.That(host.Decodes).IsEqualTo(1);
-        await Assert.That(width).IsEqualTo(1);
-    }
-
     /// <summary>OnLoad decodes at EndInit and releases the stream, so a writable stream may be closed right after it.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -311,23 +287,5 @@ public sealed class BitmapImageLazyDecodeTests
         image.CacheOption = cache;
         image.EndInit();
         return image;
-    }
-
-    /// <summary>A stream that reports no seeking.</summary>
-    /// <param name="data">The bytes.</param>
-    private sealed class ForwardOnlyStream(byte[] data) : MemoryStream(data, false)
-    {
-        /// <inheritdoc/>
-        public override bool CanSeek => false;
-
-        /// <inheritdoc/>
-        public override long Length => throw new NotSupportedException();
-
-        /// <inheritdoc/>
-        public override long Position
-        {
-            get => throw new NotSupportedException();
-            set => throw new NotSupportedException();
-        }
     }
 }

@@ -9,11 +9,14 @@ using BenchmarkDotNet.Attributes;
 namespace RPF.JpegXr.Benchmarks;
 
 /// <summary>Measures the pixel copies of bitmap snapshots: <see cref="BitmapSource.Create(int, int, double, double, PixelFormat, BitmapPalette, Array, int)"/>,
-/// <see cref="BitmapFrame.Create(BitmapSource)"/> of a frozen bitmap and <see cref="BitmapSource.Clone"/>.</summary>
+/// <see cref="BitmapFrame.Create(BitmapSource)"/> of a frozen bitmap and <see cref="BitmapSource.Clone"/>, and the BGRA pixels a renderer reads.</summary>
 public class BitmapSnapshotBenchmarks
 {
     /// <summary>The bytes per BGR24 pixel.</summary>
     private const int BytesPerPixel = 3;
+
+    /// <summary>The bytes per BGRA pixel.</summary>
+    private const int BgraBytesPerPixel = 4;
 
     /// <summary>The resolution of the source.</summary>
     private const double Dpi = 96;
@@ -41,6 +44,9 @@ public class BitmapSnapshotBenchmarks
 
     /// <summary>The receiving buffer of the one pixel read.</summary>
     private readonly byte[] _pixel = new byte[BytesPerPixel];
+
+    /// <summary>The receiving buffer of the BGRA pixels.</summary>
+    private byte[] _bgra = [];
 
     /// <summary>The caller pixels.</summary>
     private byte[] _pixels = [];
@@ -73,6 +79,7 @@ public class BitmapSnapshotBenchmarks
             }
         }
 
+        _bgra = new byte[_width * _height * BgraBytesPerPixel];
         _source = BitmapSource.Create(_width, _height, Dpi, Dpi, PixelFormats.Bgr24, null, _pixels, stride);
         _source.Freeze();
     }
@@ -81,6 +88,16 @@ public class BitmapSnapshotBenchmarks
     /// <returns>The bitmap.</returns>
     [Benchmark]
     public BitmapSource Create() => BitmapSource.Create(_width, _height, Dpi, Dpi, PixelFormats.Bgr24, null, _pixels, _width * BytesPerPixel);
+
+    /// <summary>Creates a bitmap from the caller pixels and copies its BGRA pixels, as a renderer uploads them.</summary>
+    /// <returns>The bitmap.</returns>
+    [Benchmark]
+    public BitmapSource CreateAndCopyBgra()
+    {
+        var bitmap = BitmapSource.Create(_width, _height, Dpi, Dpi, PixelFormats.Bgr24, null, _pixels, _width * BytesPerPixel);
+        ((RPF.Presentation.IBgraBitmapPixels)bitmap).CopyBgra32Pixels(_bgra);
+        return bitmap;
+    }
 
     /// <summary>Creates a frame of the frozen bitmap and reads one pixel, which realizes the snapshot of the frame.</summary>
     /// <returns>The frame.</returns>

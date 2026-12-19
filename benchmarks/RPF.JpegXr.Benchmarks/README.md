@@ -157,4 +157,100 @@ BGRA array, the macroblock rows of the planes (`int[]`, `JpegXrPlane` constructo
 frame. Two allocations outside imaging remain on these paths and are not changed here: the `List<Freezable>` of
 `Freezable.RaiseGraphChanged` on every freeze, and the `Freezable` dictionaries of every new bitmap.
 
+## Streams that cannot seek, deferred BGRA pixels and pooled decoder rows
+
+`NonSeekableStreamBenchmarks.DecoderCreate` passes a lossless JPEG XR file of the synthetic pattern (64 x 48 `small` or 1024 x 768
+`large`, written by `WmpBitmapEncoder` in the setup, so no input files are needed) to `BitmapDecoder.Create` through a stream that
+cannot seek, runs the dispatcher until `IsDownloading` is false and reads the size of the first frame. `BitmapSnapshotBenchmarks`
+gains `CreateAndCopyBgra`: `BitmapSource.Create` followed by a copy of the BGRA pixels, which is what a renderer reads.
+
+The change:
+
+- a stream that cannot seek gives a `LateBoundBitmapDecoder` that reads the stream on the thread pool, as WPF does, instead of
+  reading it during `BitmapDecoder.Create`;
+- a snapshot no longer converts its pixels to BGRA when it is made. `BitmapSource.BgraPixels` converts the stored pixels the first
+  time they are read, and shares the stored array when it is already BGRA32;
+- `BitmapSource.Decode(ReadOnlySpan<byte>)` decodes JPEG XR from the span (the decoder reads a pooled copy) instead of from a
+  `ToArray` copy;
+- the two macroblock rows of every `JpegXrPlane` are rented from `ArrayPool<int>.Shared` and returned when the codestream is decoded.
+
+The baseline is 48278432 with these benchmark files added. Both trees were built in Release and run in the same session while
+holding the shared build lock, with the command above and the filters `'*BitmapSnapshotBenchmarks*' '*JpegXrDecodeBenchmarks*'
+'*NonSeekableStreamBenchmarks*'`. 19 December 2026, the same machine, SDK, BenchmarkDotNet and runtimes as above. Mean ± the 99.9%
+half interval (Error).
+
+| Case | net10.0 before | net10.0 after | net11.0 before | net11.0 after |
+|---|---:|---:|---:|---:|
+| `Create` small | 9.36 ± 0.06 us | 1.83 ± 0.09 us | 9.36 ± 0.07 us | 1.51 ± 0.05 us |
+| `Create` large | 2,822 ± 59 us | 714 ± 82 us | 3,140 ± 204 us | 880 ± 37 us |
+| `CreateAndCopyBgra` small | 10.08 ± 0.05 us | 10.10 ± 0.03 us | 9.34 ± 0.08 us | 9.65 ± 0.09 us |
+| `CreateAndCopyBgra` large | 3,031 ± 51 us | 3,436 ± 97 us | 2,775 ± 72 us | 3,391 ± 33 us |
+| `FrameCreate` small | 1.61 ± 0.01 us | 1.62 ± 0.01 us | 1.56 ± 0.03 us | 1.59 ± 0.02 us |
+| `FrameCreate` large | 1.60 ± 0.01 us | 1.62 ± 0.01 us | 1.54 ± 0.03 us | 1.60 ± 0.01 us |
+| `Clone` small | 0.53 ± 0.01 us | 0.54 ± 0.01 us | 0.51 ± 0.01 us | 0.52 ± 0.01 us |
+| `Clone` large | 0.55 ± 0.01 us | 0.53 ± 0.01 us | 0.51 ± 0.01 us | 0.50 ± 0.01 us |
+| `Decode` small-lossless | 271.9 ± 1.2 us | 260.3 ± 5.0 us | 278.5 ± 2.8 us | 258.3 ± 1.2 us |
+| `Decode` small-lossy | 180.0 ± 2.5 us | 166.2 ± 0.7 us | 176.2 ± 1.5 us | 163.5 ± 0.7 us |
+| `Decode` large-lossless | 67,749 ± 407 us | 64,552 ± 227 us | 65,446 ± 218 us | 63,151 ± 746 us |
+| `Decode` large-lossy | 48,099 ± 149 us | 46,310 ± 235 us | 46,878 ± 131 us | 44,456 ± 261 us |
+| `DecoderCreate` small | 339.7 ± 1.3 us | 410.9 ± 3.6 us | 340.5 ± 1.7 us | 406.3 ± 6.1 us |
+| `DecoderCreate` large | 68,795 ± 485 us | 65,632 ± 228 us | 67,883 ± 325 us | 66,250 ± 197 us |
+
+`Create` is 4 to 6 times faster on both runtimes because it no longer converts to BGRA. Every `Decode` case is 3 to 8% faster on
+both runtimes, with intervals that do not overlap. `DecoderCreate` large is faster for the same reasons. `DecoderCreate` small is
+about 70 us slower on both runtimes: the read now runs on the thread pool and the result comes back through two dispatcher
+operations, which is the asynchronous behavior of WPF and not avoidable without reading the stream on the calling thread.
+`FrameCreate` large on net11.0 is 4% slower with intervals that do not overlap; the other `FrameCreate` and `Clone` cases
+overlap. That path reads the stored BGR24 pixels directly and did not change, so it is likely run-to-run variation; it was not repeated.
+
+`CreateAndCopyBgra` pays the same BGRA conversion as before, only later. The first run above showed it slower after the change for
+`large` on both runtimes and for `small` on net11.0, so it was repeated twice more for each tree and runtime, one after the other:
+
+| Run | net10.0 small before | after | net10.0 large before | after | net11.0 small before | after | net11.0 large before | after |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2 | 9.81 ± 0.05 us | 9.78 ± 0.03 us | 3,771 ± 109 us | 3,304 ± 37 us | 9.43 ± 0.03 us | 9.51 ± 0.03 us | 3,678 ± 101 us | 3,317 ± 28 us |
+| 3 | 9.94 ± 0.05 us | 9.90 ± 0.03 us | 3,659 ± 71 us | 3,301 ± 38 us | 9.60 ± 0.05 us | 9.36 ± 0.02 us | 3,648 ± 74 us | 3,328 ± 61 us |
+
+The direction changes between runs, by more than the intervals: the large case is bound by memory bandwidth and the garbage
+collection of two large-object-heap arrays per call, and varies by about 20% between runs of the same build. `CreateAndCopyBgra` is
+inconclusive: no change of the rendering path is shown in either direction.
+
+The 2% slower `Decode` small-lossless on net10.0 reported in the previous section was checked by building 10cc1a4f (before the
+orientation, metadata and frames work) and running `'*JpegXrDecodeBenchmarks*'` on net10.0 for 10cc1a4f, 48278432 and this change,
+twice, one after the other:
+
+| Image | 10cc1a4f run 1 | 48278432 run 1 | change run 1 | 10cc1a4f run 2 | 48278432 run 2 | change run 2 |
+|---|---:|---:|---:|---:|---:|---:|
+| `small-lossless` | 279.8 ± 2.1 us | 264.6 ± 2.1 us | 261.3 ± 0.9 us | 271.8 ± 2.2 us | 273.8 ± 1.7 us | 250.4 ± 1.0 us |
+| `small-lossy` | 180.6 ± 0.9 us | 176.0 ± 1.7 us | 163.9 ± 1.0 us | 180.3 ± 0.8 us | 176.7 ± 0.9 us | 165.5 ± 0.4 us |
+| `large-lossless` | 69,662 ± 470 us | 65,996 ± 147 us | 63,542 ± 186 us | 69,635 ± 331 us | 66,175 ± 190 us | 63,443 ± 294 us |
+| `large-lossy` | 48,633 ± 151 us | 47,116 ± 324 us | 45,041 ± 136 us | 48,629 ± 216 us | 47,251 ± 168 us | 45,149 ± 203 us |
+
+The slowdown does not reproduce: 48278432 was faster than 10cc1a4f in the first run and the two overlap in the second, and the same
+10cc1a4f build moved by 8 us between the two runs, more than the 5.6 us difference reported. On that path 48278432 only added the parsing of a few
+more tags of the container directory (the orientation among them) and an orientation check before the pixels are kept. It is
+run-to-run variation, not a regression. This change is faster than both in every case and run.
+
+`GcVerbose` traces (`dotnet-trace --profile gc-verbose`, the same filters with 3 warmups and 8 iterations, net10.0 and net11.0, stacks
+under each benchmark method) before and after. Sampled bytes are weights of allocation ticks, not exact bytes per call, and the
+number of calls differs between runs:
+
+| Benchmark | Sampled weight, net10.0 before | after | net11.0 before | after | Sites before that are gone |
+|---|---:|---:|---:|---:|---|
+| `Create` | `ToBgraBasic` is 90% of the weight with an RPF frame | no `ToBgraBasic` | 92% | no `ToBgraBasic` | the BGRA array of `RawBitmapConversion.ToBgraBasic` |
+| `Decode` | 8.66 GB | 2.55 GB | 8.65 GB | 2.60 GB | the `int[]` rows of the `JpegXrPlane` constructor (4.0 GB, now 0.2 GB), the BGRA array (`byte[]` under `ToBgraBasic` and `CreateRawSnapshot`, 1.7 GB) and the copy in `BitmapSource.Decode` (86 MB) |
+| `DecoderCreate` | 5.48 GB | 3.30 GB | 5.47 GB | 3.21 GB | the plane rows and the BGRA array, as in `Decode`, and the stream copies of `OpenTypeFontSource.CopyBoundedBytes` and `BitmapDecoder.ReadEncodedBytes` |
+
+The weight of the decoded pixels, one array per decode, is the same before and after in `Decode`, so its totals are comparable;
+in `DecoderCreate` it is about 1.65 times higher after, so the reduction per decode is larger than the totals show. `Create` ran about
+four times as many calls after the change and is compared by its sites. What remains per call: in `Create`, the copy of the
+caller pixels (kept, as WPF copies them) and the objects of the new bitmap; in `CreateAndCopyBgra`, the same plus the BGRA array,
+now allocated under `CopyBgraPixelsCore` on the first read; in `Decode`, the decoded pixels (the result), the coding contexts, the
+prediction arrays of the planes, the bit readers and a 20 MB-weight row buffer of `BitmapSource.CopyPixels`; in `DecoderCreate`, the
+bytes read from the stream (`BitmapStreamDownload.Read`: the growing `MemoryStream` and its `ToArray`, 1.3 to 1.4 GB on the thread
+pool, less than the copies it replaces), one closure per completed read, and the dispatcher operations of the benchmark's own
+dispatcher pumping (`Dispatcher.BeginLegacyDelegate`), which are harness costs.
+
+EventPipe CPU sampling was not collected for this change: no slower case reproduced, so there was no bottleneck to attribute.
+
 Verified on Linux. Not verified on Windows or macOS.

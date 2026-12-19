@@ -18,8 +18,8 @@ public abstract partial class BitmapSource : ImageSource, RPF.Presentation.IBgra
     /// <summary>The decoder known to return an encoded-only result for this snapshot.</summary>
     private IImageDecoder? _encodedOnlyDecoder;
 
-    /// <summary>The optional tightly packed, straight-alpha BGRA snapshot.</summary>
-    private byte[]? _bgraPixels;
+    /// <summary>The optional straight-alpha BGRA pixels; null when the snapshot holds no pixels.</summary>
+    private BgraPixels? _bgraPixels;
 
     /// <summary>The native pixels when their storage differs from BGRA32.</summary>
     private byte[]? _nativePixels;
@@ -71,8 +71,9 @@ public abstract partial class BitmapSource : ImageSource, RPF.Presentation.IBgra
             return;
         }
 
-        _bgraPixels = RawBitmapConversion.ToBgra(nativePixels, PixelFormats.Bgr24, pixelWidth);
-        _nativePixels = _bgraPixels;
+        var bgra = RawBitmapConversion.ToBgra(nativePixels, PixelFormats.Bgr24, pixelWidth);
+        _bgraPixels = BgraPixels.FromBgra(bgra);
+        _nativePixels = bgra;
         _nativeFormat = PixelFormats.Bgr32;
     }
 
@@ -196,7 +197,7 @@ public abstract partial class BitmapSource : ImageSource, RPF.Presentation.IBgra
     /// <param name="encodedBytes">Encoded image data.</param>
     /// <returns>The bitmap snapshot.</returns>
     public static BitmapSource Decode(ReadOnlySpan<byte> encodedBytes) =>
-        JpegXrContainer.IsJpegXr(encodedBytes) ? JpegXrDecoder.Decode(encodedBytes.ToArray()) : ImageServices.Decoder.Decode(encodedBytes);
+        JpegXrContainer.IsJpegXr(encodedBytes) ? JpegXrDecoder.Decode(encodedBytes) : ImageServices.Decoder.Decode(encodedBytes);
 
     /// <summary>Returns encoded image data, encoding raw snapshots as PNG.</summary>
     /// <returns>The independent byte array.</returns>
@@ -206,7 +207,7 @@ public abstract partial class BitmapSource : ImageSource, RPF.Presentation.IBgra
         EnsureImageCreated();
         return _encodedBytes.Length != 0 || _bgraPixels is null
             ? (byte[])_encodedBytes.Clone()
-            : BgraPngEncoder.Encode(_bgraPixels, _pixelWidth, _pixelHeight, _dpiX, _dpiY);
+            : BgraPngEncoder.Encode(_bgraPixels.Pixels, _pixelWidth, _pixelHeight, _dpiX, _dpiY);
     }
 
     /// <summary>Creates an internal immutable pixel snapshot for bitmap conversion.</summary>
@@ -226,7 +227,7 @@ public abstract partial class BitmapSource : ImageSource, RPF.Presentation.IBgra
             throw new ArgumentException("The buffer must contain exactly four bytes per pixel.", nameof(pixels));
         }
 
-        result._bgraPixels = (byte[])pixels.Clone();
+        result._bgraPixels = BgraPixels.FromBgra((byte[])pixels.Clone());
         return result;
     }
 
@@ -289,7 +290,7 @@ public abstract partial class BitmapSource : ImageSource, RPF.Presentation.IBgra
         ReadPreamble();
         EnsureImageCreated();
         EnsureDecodedPixels();
-        (_bgraPixels ?? throw new InvalidOperationException("This bitmap snapshot stores encoded data.")).CopyTo(destination);
+        (_bgraPixels ?? throw new InvalidOperationException("This bitmap snapshot stores encoded data.")).Pixels.CopyTo(destination);
     }
 
     /// <summary>Gives the snapshot the size and resolution of an image that was read from its header, before any pixels exist.</summary>

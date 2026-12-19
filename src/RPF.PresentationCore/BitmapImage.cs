@@ -134,9 +134,9 @@ public sealed partial class BitmapImage : BitmapSource, ISupportInitialize
             return;
         }
 
-        if (_streamSource is null && _uriSource is { IsAbsoluteUri: true } remote && remote.Scheme is "http" or "https")
+        if (IsDownloadSource())
         {
-            BeginHttpDownload(remote);
+            BeginDownload();
             return;
         }
 

@@ -128,8 +128,8 @@ internal sealed class JpegXrCodestream
     /// <exception cref="FileFormatException">The codestream is invalid.</exception>
     internal void Decode(JpegXrPixelWriter writer)
     {
-        var primary = new JpegXrPlane(Image, Primary);
-        var alpha = AlphaHeader is null ? null : new JpegXrPlane(Image, AlphaHeader);
+        using var primary = new JpegXrPlane(Image, Primary);
+        using var alpha = AlphaHeader is null ? null : new JpegXrPlane(Image, AlphaHeader);
         if (alpha is not null)
         {
             primary.DecodeSubband = alpha.Header.Subband;

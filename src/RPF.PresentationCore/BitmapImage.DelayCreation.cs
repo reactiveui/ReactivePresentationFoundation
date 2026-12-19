@@ -76,11 +76,12 @@ public sealed partial class BitmapImage
     /// <summary>Tells whether the source of a delayed image is one whose header can be read without its pixels.</summary>
     /// <returns>True for a stream or a local, resource or package URI that is not downloaded and was not realized before.</returns>
     private bool CanReadDelayedHeader() =>
-        _deferredSnapshot is null && _cacheOption != BitmapCacheOption.OnLoad && !IsHttpSource();
+        _deferredSnapshot is null && _cacheOption != BitmapCacheOption.OnLoad && !IsDownloadSource();
 
-    /// <summary>Tells whether the source is downloaded over HTTP.</summary>
-    /// <returns>True for an absolute HTTP or HTTPS URI source.</returns>
-    private bool IsHttpSource() => _streamSource is null && _uriSource is { IsAbsoluteUri: true } remote && remote.Scheme is "http" or "https";
+    /// <summary>Tells whether the source is downloaded: over HTTP, or read off the dispatcher thread from a stream that cannot seek, as WPF reads it.</summary>
+    /// <returns>True for an absolute HTTP or HTTPS URI source or a stream that cannot seek (a closed stream included).</returns>
+    private bool IsDownloadSource() =>
+        _streamSource is { } stream ? !stream.CanSeek : _uriSource is { IsAbsoluteUri: true } remote && remote.Scheme is "http" or "https";
 
     /// <summary>Creates the delayed snapshot or starts its HTTP request.</summary>
     private void RealizeDelayedImage()
@@ -103,9 +104,9 @@ public sealed partial class BitmapImage
             return;
         }
 
-        if (IsHttpSource())
+        if (IsDownloadSource())
         {
-            BeginHttpDownload(_uriSource!);
+            BeginDownload();
             return;
         }
 

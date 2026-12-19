@@ -3,10 +3,13 @@
 // See the LICENSE file in the project root for full license information.
 // Ported from jxrlib (image/decode/strdec.c, image/sys/strcodec.c and image/sys/strPredQuant.c),
 // Copyright (c) Microsoft Corporation, BSD-2-Clause; see third-party/jxrlib/LICENSE.
+using System.Buffers;
+
 namespace System.Windows.Media.Imaging;
 
 /// <summary>Decodes one image plane of a JPEG XR codestream into two macroblock rows of coefficients.</summary>
-internal sealed partial class JpegXrPlane
+/// <remarks>The two macroblock rows are rented from the shared pool and returned by <see cref="Dispose"/>.</remarks>
+internal sealed partial class JpegXrPlane : IDisposable
 {
     /// <summary>The number of coefficients of a 4:2:0 chroma macroblock.</summary>
     private const int Chroma420Length = 64;
@@ -28,6 +31,9 @@ internal sealed partial class JpegXrPlane
 
     /// <summary>The quantizers of each tile column.</summary>
     private readonly JpegXrQuantizers[] _tiles;
+
+    /// <summary>The number of coefficients of the two macroblock rows of each channel; the rented rows may be longer.</summary>
+    private readonly int[] _rowLengths;
 
     /// <summary>The DC and lowpass coefficients of the current macroblock, 16 per channel.</summary>
     private readonly int[] _blockDc;
@@ -123,11 +129,14 @@ internal sealed partial class JpegXrPlane
         _blockDc = new int[channels * JpegXrCodingContext.BlockLength];
         Row0 = new int[channels][];
         Row1 = new int[channels][];
+        _rowLengths = new int[channels];
         for (var ch = 0; ch < channels; ch++)
         {
             var length = JpegXrInverseTransform.Guard + JpegXrInverseTransform.Guard + ((MacroblockWidth + 1) * MacroblockLength(ch));
-            Row0[ch] = new int[length];
-            Row1[ch] = new int[length];
+            _rowLengths[ch] = length;
+            Row0[ch] = ArrayPool<int>.Shared.Rent(length);
+            Row1[ch] = ArrayPool<int>.Shared.Rent(length);
+            Array.Clear(Row0[ch], 0, length);
         }
 
         var predictions = channels * MacroblockWidth;
@@ -208,6 +217,13 @@ internal sealed partial class JpegXrPlane
     /// <summary>Gets a value indicating whether the macroblock starts a tile.</summary>
     internal bool StartsTile => _contextLeft && _contextTop;
 
+    /// <summary>Returns the rented macroblock rows.</summary>
+    public void Dispose()
+    {
+        ReturnRows(Row0);
+        ReturnRows(Row1);
+    }
+
     /// <summary>Gets the number of coefficients a macroblock of a channel holds.</summary>
     /// <param name="channel">The channel.</param>
     /// <returns>The number of coefficients.</returns>
@@ -233,7 +249,7 @@ internal sealed partial class JpegXrPlane
         Row = row;
         for (var ch = 0; ch < Row1.Length; ch++)
         {
-            Array.Clear(Row1[ch]);
+            Array.Clear(Row1[ch], 0, _rowLengths[ch]);
         }
     }
 
@@ -322,6 +338,20 @@ internal sealed partial class JpegXrPlane
         }
 
         UpdatePrediction();
+    }
+
+    /// <summary>Returns rented row buffers once.</summary>
+    /// <param name="rows">The buffers.</param>
+    private static void ReturnRows(int[][] rows)
+    {
+        for (var i = 0; i < rows.Length; i++)
+        {
+            if (rows[i].Length != 0)
+            {
+                ArrayPool<int>.Shared.Return(rows[i]);
+                rows[i] = [];
+            }
+        }
     }
 
     /// <summary>Sets the quantizers that the frame header makes uniform.</summary>

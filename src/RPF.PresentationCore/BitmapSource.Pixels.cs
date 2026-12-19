@@ -244,7 +244,7 @@ public partial class BitmapSource
             return null;
         }
 
-        var pixels = _nativePixels ?? _bgraPixels;
+        var pixels = _nativePixels ?? _bgraPixels.Pixels;
         return pixels.Length == (long)RawRowBytes(_pixelWidth, RawBitsPerPixel(format)) * _pixelHeight ? pixels : null;
     }
 
@@ -261,9 +261,7 @@ public partial class BitmapSource
     {
         var source = new SnapshotBitmapSource
         {
-            _bgraPixels = palette is not null && IsIndexed(format)
-                ? RawBitmapConversion.IndexedToBgra(pixels, width, height, RawBitsPerPixel(format), PaletteColors(palette))
-                : RawBitmapConversion.ToBgra(pixels, format, width),
+            _bgraPixels = BgraPixels.FromNative(pixels, format, palette, width, height),
             _nativePixels = format == PixelFormats.Bgra32 ? null : pixels,
             _nativeFormat = format,
             _nativePalette = IsIndexed(format) && palette is not null ? SnapshotPalette(palette) : null,
@@ -453,7 +451,7 @@ public partial class BitmapSource
     private byte[] GetRawPixels()
     {
         EnsureDecodedPixels();
-        return _nativePixels ?? _bgraPixels ?? throw new NotSupportedException("Copying encoded image pixels in their native format is not yet supported.");
+        return _nativePixels ?? _bgraPixels?.Pixels ?? throw new NotSupportedException("Copying encoded image pixels in their native format is not yet supported.");
     }
 
     /// <summary>Copies one region row, repacking a non-byte-aligned indexed start.</summary>

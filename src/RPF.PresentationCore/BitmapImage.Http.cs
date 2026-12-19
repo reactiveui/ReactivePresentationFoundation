@@ -9,7 +9,7 @@ using MS.Internal;
 
 namespace System.Windows.Media.Imaging;
 
-/// <summary>Downloads HTTP bitmap sources without blocking the dispatcher.</summary>
+/// <summary>Downloads HTTP bitmap sources and reads streams that cannot seek without blocking the dispatcher.</summary>
 public sealed partial class BitmapImage
 {
     /// <summary>The active download shared with clones.</summary>
@@ -25,13 +25,23 @@ public sealed partial class BitmapImage
         }
     }
 
-    /// <summary>Initializes the placeholder and starts a download.</summary>
-    /// <param name="uri">The requested image.</param>
-    private void BeginHttpDownload(Uri uri)
+    /// <summary>Identifies the failures of decoding downloaded data, which are reported instead of thrown.</summary>
+    /// <param name="exception">The failure.</param>
+    /// <returns>Whether the failure is a decode failure.</returns>
+    private static bool IsDownloadDecodeFailure(Exception exception) =>
+        exception is ArgumentException or InvalidOperationException or InvalidDataException or NotSupportedException or FormatException or IOException;
+
+    /// <summary>Initializes the placeholder and starts the download of the URI source or the read of the stream source.</summary>
+    private void BeginDownload()
     {
         const int Dpi = 96;
         const int Stride = 4;
-        EnsureUriAllowed(uri, _xpsOrigin);
+        var stream = _streamSource;
+        if (stream is null)
+        {
+            EnsureUriAllowed(_uriSource!, _xpsOrigin);
+        }
+
         var placeholder = Create(1, 1, Dpi, Dpi, PixelFormats.Pbgra32, null, new byte[Stride], Stride);
         if ((_createOptions & BitmapCreateOptions.DelayCreation) != 0)
         {
@@ -44,7 +54,8 @@ public sealed partial class BitmapImage
 
         _initializing = false;
         _initialized = true;
-        var download = new HttpBitmapDownload(Dispatcher ?? System.Windows.Threading.Dispatcher.CurrentDispatcher, uri, UriCachePolicy);
+        var dispatcher = Dispatcher ?? System.Windows.Threading.Dispatcher.CurrentDispatcher;
+        var download = stream is null ? new HttpBitmapDownload(dispatcher, _uriSource!, UriCachePolicy) : new HttpBitmapDownload(dispatcher, stream);
         _download = download;
         download.Add(this);
         if (!IsFrozen && (_createOptions & BitmapCreateOptions.DelayCreation) == 0)
@@ -81,9 +92,9 @@ public sealed partial class BitmapImage
                 BitmapSource decoded = FinishDecoded(BuiltInImageDecoding.Decode(decoder, bytes!, _createOptions), bytes!);
                 InstallDownloadedSnapshot(decoded);
             }
-            catch (Exception exception) when (exception is ArgumentException or InvalidOperationException or InvalidDataException or NotSupportedException or FormatException)
+            catch (Exception exception) when (IsDownloadDecodeFailure(exception))
             {
-                error = exception is NotSupportedException ? exception : new NotSupportedException("The downloaded image format is not supported.", exception);
+                error = ToReportedFailure(exception);
             }
         }
 
@@ -101,6 +112,12 @@ public sealed partial class BitmapImage
 
         RaiseDownloadCompleted();
     }
+
+    /// <summary>Wraps an HTTP decode failure as RPF reports it; a stream reports the failure of its decoder unchanged, as WPF's late-bound decoder does.</summary>
+    /// <param name="exception">The failure.</param>
+    /// <returns>The reported failure.</returns>
+    private Exception ToReportedFailure(Exception exception) =>
+        _streamSource is not null || exception is NotSupportedException ? exception : new NotSupportedException("The downloaded image format is not supported.", exception);
 
     /// <summary>Installs or defers a downloaded snapshot.</summary>
     /// <param name="decoded">The decoded image.</param>
@@ -127,14 +144,17 @@ public sealed partial class BitmapImage
         PreserveBmpNativeFormat();
     }
 
-    /// <summary>Shares the response between a bitmap and its live clones.</summary>
+    /// <summary>Shares the response or the stream bytes between a bitmap and its live clones.</summary>
     private sealed class HttpBitmapDownload
     {
         /// <summary>The dispatcher that owns the bitmaps.</summary>
         private readonly Dispatcher _dispatcher;
 
-        /// <summary>The requested URI.</summary>
-        private readonly Uri _uri;
+        /// <summary>The requested URI, or null for a stream.</summary>
+        private readonly Uri? _uri;
+
+        /// <summary>The stream that cannot seek, or null for a URI.</summary>
+        private readonly Stream? _stream;
 
         /// <summary>The cache policy of the request, or null.</summary>
         private readonly RequestCachePolicy? _policy;
@@ -165,6 +185,15 @@ public sealed partial class BitmapImage
             _policy = policy;
         }
 
+        /// <summary>Initializes a new instance of the <see cref="HttpBitmapDownload"/> class that reads a stream that cannot seek.</summary>
+        /// <param name="dispatcher">The owner dispatcher.</param>
+        /// <param name="stream">The stream, which is closed when it has been read, as WPF closes it.</param>
+        internal HttpBitmapDownload(Dispatcher dispatcher, Stream stream)
+        {
+            _dispatcher = dispatcher;
+            _stream = stream;
+        }
+
         /// <summary>Adds a bitmap without extending its lifetime.</summary>
         /// <param name="bitmap">The listener.</param>
         internal void Add(BitmapImage bitmap)
@@ -183,8 +212,17 @@ public sealed partial class BitmapImage
             }
         }
 
-        /// <summary>Starts the transport operation.</summary>
-        internal void Start() => _ = DownloadAsync();
+        /// <summary>Starts the transport operation or the read of the stream.</summary>
+        internal void Start()
+        {
+            if (_stream is null)
+            {
+                _ = DownloadAsync();
+                return;
+            }
+
+            BitmapStreamDownload.Start(_stream, OnStreamRead);
+        }
 
         /// <summary>Checks whether the current thread owns the download dispatcher.</summary>
         /// <returns>Whether the dispatcher is accessible.</returns>
@@ -217,6 +255,18 @@ public sealed partial class BitmapImage
             bitmap.CompleteHttpDownload(bytes, error);
         }
 
+        /// <summary>Posts the result of reading the stream: progress and the bytes, or the failure, which the image receives without progress as in WPF.</summary>
+        /// <param name="result">The bytes read and the failure, if any.</param>
+        private void OnStreamRead(BitmapStreamDownload.Result result)
+        {
+            if (result.Error is null)
+            {
+                _ = _dispatcher.BeginInvoke(() => PublishProgress(BitmapStreamDownload.CompletePercent));
+            }
+
+            _ = _dispatcher.BeginInvoke(() => Publish(result.Error is null ? result.Bytes : null, result.Error));
+        }
+
         /// <summary>Downloads bytes and posts the result to the dispatcher.</summary>
         /// <returns>The transport task.</returns>
         private async Task DownloadAsync()
@@ -227,7 +277,7 @@ public sealed partial class BitmapImage
             Exception? error = null;
             try
             {
-                using var request = BitmapRequestPolicy.CreateRequest(_uri, _policy);
+                using var request = BitmapRequestPolicy.CreateRequest(_uri!, _policy);
                 using var response = await WebClients.SendAsync(request).ConfigureAwait(false);
                 _ = response.EnsureSuccessStatusCode();
                 long total = response.Content.Headers.ContentLength.GetValueOrDefault();

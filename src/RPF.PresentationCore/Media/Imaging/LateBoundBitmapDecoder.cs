@@ -13,7 +13,8 @@ namespace System.Windows.Media.Imaging;
 
 /// <summary>Defers bitmap container decoding until an asynchronous image download completes.</summary>
 /// <remarks>
-/// RPF downloads at most 32 MiB of encoded data, then decodes all frames through the registered
+/// The download is an HTTP or HTTPS request, or the read of a caller stream that cannot seek, which is read on the thread pool and then
+/// closed, as WPF's <c>BitmapDownload</c> does. RPF downloads at most 32 MiB of encoded data, then decodes all frames through the registered
 /// <see cref="IImageFrameDecoder"/> on the owning dispatcher, or through the managed JPEG XR decoder when no host is registered. HTTP cache directives are sent to the
 /// server; RPF has no persistent response cache, so CacheOnly reports a cache miss without a request.
 /// Other response-cache behavior and format-specific decoder runtime types are not implemented.
@@ -69,6 +70,23 @@ public sealed class LateBoundBitmapDecoder : BitmapDecoder
     /// <param name="cacheOption">The requested frame cache option.</param>
     /// <param name="cachePolicy">The optional HTTP cache policy.</param>
     internal LateBoundBitmapDecoder(Uri uri, IImageFrameDecoder? host, BitmapCreateOptions options, BitmapCacheOption cacheOption, RequestCachePolicy? cachePolicy)
+        : this(host, uri, options, cacheOption, cachePolicy) => StartDownload();
+
+    /// <summary>Initializes a new instance of the <see cref="LateBoundBitmapDecoder"/> class that reads a stream that cannot seek.</summary>
+    /// <param name="stream">The caller stream; it is read on the thread pool and closed, as WPF closes it.</param>
+    /// <param name="host">The captured complete-container decoder, or null when no host is registered: the decoder is then chosen from the bytes read.</param>
+    /// <param name="options">The requested bitmap options.</param>
+    /// <param name="cacheOption">The requested frame cache option.</param>
+    internal LateBoundBitmapDecoder(Stream stream, IImageFrameDecoder? host, BitmapCreateOptions options, BitmapCacheOption cacheOption)
+        : this(host, null, options, cacheOption, null) => BitmapStreamDownload.Start(stream, OnStreamRead);
+
+    /// <summary>Initializes a new instance of the <see cref="LateBoundBitmapDecoder"/> class with the state shared by the HTTP and stream downloads.</summary>
+    /// <param name="host">The captured complete-container decoder, or null.</param>
+    /// <param name="uri">The absolute HTTP or HTTPS image URI, or null for a stream.</param>
+    /// <param name="options">The requested bitmap options.</param>
+    /// <param name="cacheOption">The requested frame cache option.</param>
+    /// <param name="cachePolicy">The optional HTTP cache policy.</param>
+    private LateBoundBitmapDecoder(IImageFrameDecoder? host, Uri? uri, BitmapCreateOptions options, BitmapCacheOption cacheOption, RequestCachePolicy? cachePolicy)
         : base(uri)
     {
         SourceUri = uri;
@@ -79,7 +97,6 @@ public sealed class LateBoundBitmapDecoder : BitmapDecoder
         _dispatcher = Dispatcher ?? System.Windows.Threading.Dispatcher.CurrentDispatcher;
         _firstFrame = BitmapFrame.CreateDownloading(this);
         _frames = Array.AsReadOnly(new[] { _firstFrame });
-        StartDownload();
     }
 
     /// <summary>Gets the real container decoder after the download completes.</summary>
@@ -138,8 +155,8 @@ public sealed class LateBoundBitmapDecoder : BitmapDecoder
     /// <inheritdoc/>
     public override BitmapSource? Thumbnail => ReadCompletedDecoder()?.Thumbnail;
 
-    /// <summary>Gets the original URI without accessing download state.</summary>
-    internal Uri SourceUri { get; }
+    /// <summary>Gets the original URI without accessing download state, or null for a stream.</summary>
+    internal Uri? SourceUri { get; }
 
     /// <inheritdoc/>
     internal override void SealObject()
@@ -153,6 +170,12 @@ public sealed class LateBoundBitmapDecoder : BitmapDecoder
         VerifyAccess();
         _clones.Add(new(frame));
     }
+
+    /// <summary>Identifies the failures of decoding downloaded data, which are reported instead of thrown.</summary>
+    /// <param name="exception">The failure.</param>
+    /// <returns>Whether the failure is a decode failure.</returns>
+    private static bool IsDecodeFailure(Exception exception) =>
+        exception is ArgumentException or InvalidOperationException or InvalidDataException or NotSupportedException or FormatException or IOException;
 
     /// <summary>Reads completed state and preserves WPF's failed-decoder property behavior.</summary>
     /// <returns>The completed decoder, or null while pending.</returns>
@@ -272,6 +295,54 @@ public sealed class LateBoundBitmapDecoder : BitmapDecoder
         return output.ToArray();
     }
 
+    /// <summary>Posts the result of reading a stream in the order of WPF's <c>BitmapDownload.ReadCallback</c>.</summary>
+    /// <param name="result">The bytes read and the failure, if any.</param>
+    private void OnStreamRead(BitmapStreamDownload.Result result)
+    {
+        if (result.Error is null)
+        {
+            _ = TryPost(() => PublishProgress(BitmapStreamDownload.CompletePercent)) && TryPost(() => Publish(result.Bytes, null));
+            return;
+        }
+
+        var error = result.Error;
+        if (TryPost(() => Publish(null, error)) && result.ReadFailed)
+        {
+            _ = TryPost(() => PublishPartial(result.Bytes));
+        }
+    }
+
+    /// <summary>
+    /// Hands the bytes read before a stream failure to a decoder, as WPF's download thread still calls the decoder after it reported the
+    /// failure: the decoder raises progress and then a second failure or a completion. Its frames stopped listening at the first failure,
+    /// and the decoder stays failed.
+    /// </summary>
+    /// <param name="bytes">The bytes read before the failure.</param>
+    private void PublishPartial(byte[] bytes)
+    {
+        RaiseDownloadProgress(new(BitmapStreamDownload.CompletePercent));
+        if ((_options & BitmapCreateOptions.DelayCreation) == 0)
+        {
+            try
+            {
+                _ = CreateSnapshot(bytes, _host ?? GetFrameDecoder(bytes), _options, _cacheOption, null, false);
+            }
+            catch (Exception exception) when (IsDecodeFailure(exception))
+            {
+                RaiseDownloadFailed(new(exception));
+                return;
+            }
+        }
+
+        RaiseDownloadCompleted();
+    }
+
+    /// <summary>Wraps an HTTP decode failure as RPF reports it; a stream reports the failure of its decoder unchanged, as WPF does.</summary>
+    /// <param name="exception">The failure.</param>
+    /// <returns>The reported failure.</returns>
+    private Exception ToReportedFailure(Exception exception) =>
+        SourceUri is null || exception is NotSupportedException ? exception : new NotSupportedException("The downloaded image format is not supported.", exception);
+
     /// <summary>Queues a private operation while preserving dispatcher exception routing.</summary>
     /// <param name="action">The notification to publish.</param>
     private void Post(Action action) => _ = _dispatcher.Schedule(action, DispatcherPriority.Normal, _dispatcher.Timestamp, observeFailure: true);
@@ -339,9 +410,9 @@ public sealed class LateBoundBitmapDecoder : BitmapDecoder
             {
                 _decoder = CreateCompletedDecoder(bytes!, _options);
             }
-            catch (Exception exception) when (exception is ArgumentException or InvalidOperationException or InvalidDataException or NotSupportedException or FormatException)
+            catch (Exception exception) when (IsDecodeFailure(exception))
             {
-                error = exception is NotSupportedException ? exception : new NotSupportedException("The downloaded image format is not supported.", exception);
+                error = ToReportedFailure(exception);
             }
         }
 
@@ -405,7 +476,7 @@ public sealed class LateBoundBitmapDecoder : BitmapDecoder
             _decoder = CreateCompletedDecoder(_pendingBytes, _options & ~BitmapCreateOptions.DelayCreation);
             _pendingBytes = null;
         }
-        catch (Exception exception) when (exception is ArgumentException or InvalidOperationException or InvalidDataException or FormatException)
+        catch (Exception exception) when (SourceUri is not null && exception is ArgumentException or InvalidOperationException or InvalidDataException or FormatException)
         {
             throw new NotSupportedException("The downloaded image format is not supported.", exception);
         }

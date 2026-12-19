@@ -12,14 +12,16 @@ namespace System.Windows.Media.Imaging;
 /// RPF loads streams, absolute file URIs and registered package resources synchronously through the rendering host's
 /// <see cref="IImageFrameDecoder"/>. Returned frames are frozen, independently owned snapshots.
 /// All cache options retain independent pixel snapshots; frames are decoded on first use unless the cache option is OnLoad without DelayCreation (docs/bitmap-decoder-options.md).
-/// HTTP and HTTPS URIs produce an asynchronous late-bound decoder. WPF source-stream lifetime rules
-/// (a closed stream is tolerated) and URI decoder caching are not implemented.
+/// HTTP and HTTPS URIs and streams that cannot seek (a closed stream included) produce an asynchronous late-bound decoder. URI decoder caching is not implemented.
 /// GIF container metadata and the metadata of JPEG, TIFF, PNG and GIF frames are read from the encoded bytes (see docs/bitmap-metadata-queries.md).
 /// The global palette, color contexts, preview, thumbnail and metadata follow the native decoders (docs/bitmap-decoder-options.md): they are null for every built-in
 /// format except the GIF palette and metadata; only a container whose format is not known reports <see cref="NotSupportedException"/>, and so does the preview of JPEG XR.
 /// </remarks>
 public abstract partial class BitmapDecoder : DispatcherObject
 {
+    /// <summary>The text of a built-in decoder without a URI.</summary>
+    private const string ImageText = "image";
+
     /// <summary>The maximum encoded payload accepted by the portable snapshot decoder.</summary>
     private const int MaximumEncodedBytes = 32 * 1024 * 1024;
 
@@ -42,8 +44,8 @@ public abstract partial class BitmapDecoder : DispatcherObject
     private EventHandler<DownloadProgressEventArgs>? _downloadProgress;
 
     /// <summary>Initializes a new instance of the <see cref="BitmapDecoder"/> class for an asynchronous download.</summary>
-    /// <param name="sourceUri">The original absolute image URI.</param>
-    internal BitmapDecoder(Uri sourceUri)
+    /// <param name="sourceUri">The original absolute image URI, or null for a stream that cannot seek.</param>
+    internal BitmapDecoder(Uri? sourceUri)
     {
         _sourceUri = sourceUri;
         _isLateBound = true;
@@ -179,14 +181,25 @@ public abstract partial class BitmapDecoder : DispatcherObject
     internal bool CanSerializeToString => (_sourceUri ?? _container?.SourceUri) is not null;
 
     /// <summary>Creates a decoder from the remaining bytes of a caller-owned stream.</summary>
-    /// <param name="bitmapStream">The readable encoded image stream, which remains open.</param>
+    /// <remarks>
+    /// As in WPF, a stream that cannot seek gives a downloading <see cref="LateBoundBitmapDecoder"/>: the stream is read on the thread pool
+    /// and closed, and the decoder completes on the dispatcher. A seekable stream is read now and remains open.
+    /// </remarks>
+    /// <param name="bitmapStream">The encoded image stream.</param>
     /// <param name="createOptions">The bitmap creation options.</param>
     /// <param name="cacheOption">The bitmap caching option.</param>
-    /// <returns>A decoder containing frozen frames.</returns>
+    /// <returns>A decoder containing frozen frames, or a late-bound decoder for a stream that cannot seek.</returns>
     public static BitmapDecoder Create(Stream bitmapStream, BitmapCreateOptions createOptions, BitmapCacheOption cacheOption)
     {
         ArgumentNullException.ThrowIfNull(bitmapStream);
-        var start = bitmapStream.CanSeek ? bitmapStream.Position : 0;
+        if (!bitmapStream.CanSeek)
+        {
+            // Without a registered host the decoder is chosen when the bytes have been read, as for an HTTP download.
+            var host = ImageServices.RegisteredDecoder is null ? null : GetFrameDecoder();
+            return new LateBoundBitmapDecoder(bitmapStream, host, createOptions, cacheOption);
+        }
+
+        var start = bitmapStream.Position;
         byte[] bytes = ReadEncodedBytes(bitmapStream);
         var decoder = GetFrameDecoder(bytes);
         var created = CreateSnapshot(bytes, decoder, createOptions, cacheOption, null, bitmapStream.CanWrite);
@@ -247,7 +260,13 @@ public abstract partial class BitmapDecoder : DispatcherObject
             return _sourceUri.ToString();
         }
 
-        return _container is null ? base.ToString()! : _container.SourceUri?.ToString() ?? "Image";
+        if (_container is null)
+        {
+            // WPF formats a built-in decoder without a URI, a late-bound one included, as SafeSecurityHelper.IMAGE.
+            return _isLateBound ? ImageText : base.ToString()!;
+        }
+
+        return _container.SourceUri?.ToString() ?? ImageText;
     }
 
     /// <summary>Creates a writer that edits the metadata of one frame in the original stream.</summary>

@@ -86,6 +86,25 @@ internal sealed class JpegXrDecoder
     /// <exception cref="NotSupportedException">The pixel format of the file is not supported.</exception>
     internal static BitmapSource Decode(byte[] data) => new JpegXrDecoder(data).ToBitmapSource();
 
+    /// <summary>Decodes the first image of a JPEG XR file held in caller memory, reading it from a pooled copy.</summary>
+    /// <param name="data">The file.</param>
+    /// <returns>The frozen bitmap, which keeps no reference to the copy.</returns>
+    /// <exception cref="FileFormatException">The file is invalid.</exception>
+    /// <exception cref="NotSupportedException">The pixel format is not supported.</exception>
+    internal static BitmapSource Decode(ReadOnlySpan<byte> data)
+    {
+        var copy = ArrayPool<byte>.Shared.Rent(data.Length);
+        try
+        {
+            data.CopyTo(copy);
+            return new JpegXrDecoder(copy, JpegXrContainer.Read(copy.AsSpan(0, data.Length))).ToBitmapSource();
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(copy);
+        }
+    }
+
     /// <summary>Decodes every image of a file to frozen bitmaps, one for each directory of the container.</summary>
     /// <param name="data">The file.</param>
     /// <returns>The bitmaps in file order; the images after the first end at the first one whose directory or image header is invalid or unsupported.</returns>

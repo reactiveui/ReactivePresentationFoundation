@@ -10,7 +10,7 @@ internal sealed class JpegXrFrameDecoder : IImageFrameDecoder
     internal static JpegXrFrameDecoder Instance { get; } = new();
 
     /// <inheritdoc/>
-    public BitmapSource Decode(ReadOnlySpan<byte> encodedBytes) => JpegXrDecoder.Decode(encodedBytes.ToArray());
+    public BitmapSource Decode(ReadOnlySpan<byte> encodedBytes) => JpegXrDecoder.Decode(encodedBytes);
 
     /// <inheritdoc/>
     public BitmapSource Decode(ReadOnlySpan<byte> encodedBytes, BitmapCreateOptions options) => Decode(encodedBytes);
