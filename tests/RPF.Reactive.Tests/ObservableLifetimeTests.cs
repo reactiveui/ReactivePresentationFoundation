@@ -151,6 +151,7 @@ public sealed class ObservableLifetimeTests
     /// <summary>A warmed event observable forwards each event without allocating more than a plain handler does; the arguments are made before the loop.</summary>
     /// <returns>The asynchronous test.</returns>
     [Test]
+    [NotInParallel]
     public async Task EventNotificationDoesNotAllocate()
     {
         long observed = -1;
@@ -178,6 +179,7 @@ public sealed class ObservableLifetimeTests
     /// <summary>A warmed property observable delivers each change without allocating more than the same change of an unobserved element; the boxed values are made before the loop.</summary>
     /// <returns>The asynchronous test.</returns>
     [Test]
+    [NotInParallel]
     public async Task PropertyNotificationDoesNotAllocate()
     {
         long observed = -1;
