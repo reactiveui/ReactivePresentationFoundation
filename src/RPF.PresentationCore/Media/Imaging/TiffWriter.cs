@@ -3,8 +3,8 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows.Media.Imaging;
 
-/// <summary>Writes little-endian uncompressed TIFF files with one IFD per frame.</summary>
-internal static class TiffWriter
+/// <summary>Writes little-endian TIFF files with one IFD per frame.</summary>
+internal static partial class TiffWriter
 {
     /// <summary>The tag of the sub-directories, whose first directory holds the thumbnail.</summary>
     private const ushort SubIfdsTag = 330;
@@ -74,8 +74,9 @@ internal static class TiffWriter
 
     /// <summary>Encodes frames as a multi-page TIFF.</summary>
     /// <param name="frames">The frames.</param>
+    /// <param name="compression">The requested compression.</param>
     /// <returns>The TIFF file bytes.</returns>
-    internal static byte[] Encode(IReadOnlyList<EncoderFrame> frames)
+    internal static byte[] Encode(IReadOnlyList<EncoderFrame> frames, TiffCompressOption compression)
     {
         using MemoryStream output = new();
         using BinaryWriter writer = new(output);
@@ -86,7 +87,7 @@ internal static class TiffWriter
         var previousNext = HeaderSize - NextFieldSize;
         for (var i = 0; i < frames.Count; i++)
         {
-            var (directory, nextField) = WriteFrame(writer, frames[i]);
+            var (directory, nextField) = WriteFrame(writer, frames[i], compression);
             Patch(writer, previousNext, directory);
             previousNext = nextField;
         }
@@ -209,9 +210,17 @@ internal static class TiffWriter
     /// <summary>Writes the pixels, the values that the structural tags point at and returns the structural entries of an image.</summary>
     /// <param name="writer">The destination.</param>
     /// <param name="image">The pixels of the frame or of its thumbnail.</param>
+    /// <param name="compression">The requested compression.</param>
     /// <returns>The entries of the structural tags.</returns>
-    private static List<TiffEntry> WriteImage(BinaryWriter writer, EncoderFrame image)
+    private static List<TiffEntry> WriteImage(BinaryWriter writer, EncoderFrame image, TiffCompressOption compression)
     {
+        var bilevel = image.NativePixels is not null && image.NativeFormat == PixelFormats.BlackWhite;
+        var scheme = bilevel ? BilevelScheme(compression) : ColorScheme(compression);
+        if (bilevel || scheme != NoCompression)
+        {
+            return WriteStrips(writer, image, scheme);
+        }
+
         var samples = image.IsOpaque ? RgbSamples : EncoderFrame.BytesPerPixel;
         var start = (int)writer.BaseStream.Position;
         WritePixels(writer, image, samples);
@@ -246,7 +255,7 @@ internal static class TiffWriter
             return;
         }
 
-        List<TiffEntry> structural = frame.Thumbnail is null ? [] : WriteImage(writer, frame.Thumbnail);
+        List<TiffEntry> structural = frame.Thumbnail is null ? [] : WriteImage(writer, frame.Thumbnail, TiffCompressOption.Default);
         writer.Flush();
         var all = TiffIfdWriter.Prepare(block ?? new MetadataNode(), writer.BaseStream, structural);
         var directory = TiffIfdWriter.WriteDirectory(writer.BaseStream, all, 0, out _);
@@ -256,10 +265,11 @@ internal static class TiffWriter
     /// <summary>Writes a frame's pixels, auxiliary values, metadata values, thumbnail and directory.</summary>
     /// <param name="writer">The destination.</param>
     /// <param name="frame">The frame.</param>
+    /// <param name="compression">The requested compression.</param>
     /// <returns>The offset of the directory and of its next-directory field.</returns>
-    private static (int Directory, int NextField) WriteFrame(BinaryWriter writer, EncoderFrame frame)
+    private static (int Directory, int NextField) WriteFrame(BinaryWriter writer, EncoderFrame frame, TiffCompressOption compression)
     {
-        var entries = WriteImage(writer, frame);
+        var entries = WriteImage(writer, frame, compression);
         var parts = FrameMetadataParts.From(frame.Metadata);
         AddPackets(entries, writer.BaseStream, parts);
         AddThumbnail(entries, writer, frame, parts);

@@ -15,6 +15,9 @@ internal static class TiffLzwDecoder
     /// <summary>The first dynamic dictionary entry.</summary>
     private const int FirstEntry = 258;
 
+    /// <summary>The initial code width.</summary>
+    private const int InitialBits = 9;
+
     /// <summary>The maximum code width.</summary>
     private const int MaximumBits = 12;
 
@@ -33,179 +36,158 @@ internal static class TiffLzwDecoder
     /// <returns>The expanded bytes.</returns>
     internal static byte[] Decode(ReadOnlySpan<byte> source, int length)
     {
+        var output = new byte[length];
+        Decode(source, output);
+        return output;
+    }
+
+    /// <summary>Decodes a complete strip that must end with the end code after exactly filling the destination.</summary>
+    /// <param name="source">The encoded strip.</param>
+    /// <param name="output">The destination, whose length is the expected expanded length.</param>
+    internal static void Decode(ReadOnlySpan<byte> source, Span<byte> output)
+    {
         Span<short> prefix = stackalloc short[MaximumCodes];
         Span<byte> suffix = stackalloc byte[MaximumCodes];
-        Span<byte> stack = stackalloc byte[MaximumCodes];
-        var output = new byte[length];
-        var state = new State();
-        while (TryReadCode(source, ref state, out int code))
+        Span<ushort> lengths = stackalloc ushort[MaximumCodes];
+        lengths[..Clear].Fill(1);
+        long totalBits = (long)source.Length * BitsPerByte;
+        long bit = 0;
+        int bits = InitialBits;
+        int available = FirstEntry;
+        int previous = -1;
+        bool started = false;
+        int written = 0;
+        while (bit + bits <= totalBits)
         {
+            int code = ReadCode(source, bit, bits);
+            bit += bits;
             if (code == Clear)
             {
-                state.Reset();
+                bits = InitialBits;
+                available = FirstEntry;
+                previous = -1;
+                started = true;
                 continue;
             }
 
             if (code == End)
             {
-                return state.Started && state.Written == length ? output : throw new FormatException(InvalidData);
+                if (!started || written != output.Length)
+                {
+                    throw new FormatException(InvalidData);
+                }
+
+                return;
             }
 
-            int current = code;
-            int count = ExpandCode(code, state, prefix, suffix, stack, out byte first);
-            if (count > output.Length - state.Written)
+            if (!started || code > available || (code == available && previous < 0))
             {
                 throw new FormatException(InvalidData);
             }
 
-            while (count > 0)
-            {
-                count--;
-                output[state.Written] = stack[count];
-                state.Written++;
-            }
-
-            AddEntry(prefix, suffix, ref state, first);
-            state.Previous = current;
-            state.First = first;
+            int count = Expand(code, previous, available, output[written..], prefix, suffix, lengths);
+            AddEntry(previous, output[written], lengths, prefix, suffix, ref available, ref bits);
+            written += count;
+            previous = code;
         }
 
         throw new FormatException(InvalidData);
     }
 
-    /// <summary>Reads one most-significant-bit-first code.</summary>
-    /// <param name="source">The encoded strip.</param>
-    /// <param name="state">The decoder state.</param>
-    /// <param name="code">The decoded code.</param>
-    /// <returns>Whether a complete code was available.</returns>
-    private static bool TryReadCode(ReadOnlySpan<byte> source, ref State state, out int code)
+    /// <summary>Writes the string of a code, including the code being defined, at the start of the target.</summary>
+    /// <param name="code">The code.</param>
+    /// <param name="previous">The previous code.</param>
+    /// <param name="available">The next dictionary entry.</param>
+    /// <param name="target">The remaining output.</param>
+    /// <param name="prefix">The prefix codes.</param>
+    /// <param name="suffix">The final bytes.</param>
+    /// <param name="lengths">The string lengths.</param>
+    /// <returns>The number of bytes written.</returns>
+    private static int Expand(int code, int previous, int available, Span<byte> target, ReadOnlySpan<short> prefix, ReadOnlySpan<byte> suffix, ReadOnlySpan<ushort> lengths)
     {
-        code = 0;
-        if (state.Bit + state.Bits > (long)source.Length * BitsPerByte)
-        {
-            return false;
-        }
-
-        for (int index = 0; index < state.Bits; index++)
-        {
-            int position = state.Bit + index;
-            code = (code << 1) | ((source[position / BitsPerByte] >> (BitsPerByte - 1 - (position % BitsPerByte))) & 1);
-        }
-
-        state.Bit += state.Bits;
-        return true;
-    }
-
-    /// <summary>Expands a code into reversed bytes, including the next-code special case.</summary>
-    /// <param name="code">The encoded code.</param>
-    /// <param name="state">The current dictionary state.</param>
-    /// <param name="prefix">The dictionary prefixes.</param>
-    /// <param name="suffix">The dictionary suffixes.</param>
-    /// <param name="stack">The reverse output buffer.</param>
-    /// <param name="first">The first expanded byte.</param>
-    /// <returns>The number of expanded bytes.</returns>
-    private static int ExpandCode(int code, State state, ReadOnlySpan<short> prefix, ReadOnlySpan<byte> suffix, Span<byte> stack, out byte first)
-    {
-        if (!IsValidCode(code, state))
+        bool defined = code < available;
+        int count = defined ? lengths[code] : lengths[previous] + 1;
+        if (count > target.Length)
         {
             throw new FormatException(InvalidData);
         }
 
-        int count = 0;
-        if (code == state.Available)
+        if (defined)
         {
-            stack[count] = state.First;
-            count++;
-            code = state.Previous;
+            WriteString(target[..count], code, prefix, suffix);
+        }
+        else
+        {
+            // The code being defined: the previous string followed by its own first byte.
+            WriteString(target[..(count - 1)], previous, prefix, suffix);
+            target[count - 1] = target[0];
         }
 
-        while (code >= Clear)
-        {
-            if (code < FirstEntry || code >= state.Available || count >= stack.Length)
-            {
-                throw new FormatException(InvalidData);
-            }
-
-            stack[count] = suffix[code];
-            count++;
-            code = prefix[code];
-        }
-
-        if (count >= stack.Length)
-        {
-            throw new FormatException(InvalidData);
-        }
-
-        first = (byte)code;
-        stack[count] = first;
-        count++;
         return count;
     }
 
-    /// <summary>Checks a code against the active dictionary.</summary>
-    /// <param name="code">The encoded code.</param>
-    /// <param name="state">The decoder state.</param>
-    /// <returns>Whether the code can be expanded.</returns>
-    private static bool IsValidCode(int code, State state) =>
-        state.Started && code <= state.Available && (code != state.Available || state.Previous >= 0);
-
-    /// <summary>Adds a dictionary entry and applies TIFF's early code-width change.</summary>
-    /// <param name="prefix">The dictionary prefixes.</param>
-    /// <param name="suffix">The dictionary suffixes.</param>
-    /// <param name="state">The decoder state.</param>
-    /// <param name="first">The first byte of the current code.</param>
-    private static void AddEntry(Span<short> prefix, Span<byte> suffix, ref State state, byte first)
+    /// <summary>Adds the previous string extended by the current first byte, and applies TIFF's early code-width change.</summary>
+    /// <param name="previous">The previous code.</param>
+    /// <param name="first">The first byte of the current string.</param>
+    /// <param name="lengths">The string lengths.</param>
+    /// <param name="prefix">The prefix codes.</param>
+    /// <param name="suffix">The final bytes.</param>
+    /// <param name="available">The next dictionary entry.</param>
+    /// <param name="bits">The code width.</param>
+    private static void AddEntry(int previous, byte first, Span<ushort> lengths, Span<short> prefix, Span<byte> suffix, ref int available, ref int bits)
     {
-        if (state.Previous < 0 || state.Available >= MaximumCodes)
+        if (previous < 0 || available >= MaximumCodes)
         {
             return;
         }
 
-        prefix[state.Available] = (short)state.Previous;
-        suffix[state.Available] = first;
-        state.Available++;
-        state.Bits += state.Bits < MaximumBits && state.Available == (1 << state.Bits) - 1 ? 1 : 0;
+        prefix[available] = (short)previous;
+        suffix[available] = first;
+        lengths[available] = (ushort)(lengths[previous] + 1);
+        available++;
+        bits += bits < MaximumBits && available == (1 << bits) - 1 ? 1 : 0;
     }
 
-    /// <summary>Mutable strip-local LZW decoding state.</summary>
-    private struct State
+    /// <summary>Writes the string of a dictionary entry, whose length is the target length.</summary>
+    /// <param name="target">The destination of exactly the entry's length.</param>
+    /// <param name="code">The entry.</param>
+    /// <param name="prefix">The prefix codes.</param>
+    /// <param name="suffix">The final bytes.</param>
+    private static void WriteString(Span<byte> target, int code, ReadOnlySpan<short> prefix, ReadOnlySpan<byte> suffix)
     {
-        /// <summary>The initial code width.</summary>
-        private const int InitialBits = 9;
-
-        /// <summary>Initializes a new instance of the <see cref="State"/> struct.</summary>
-        public State()
+        int position = target.Length - 1;
+        while (code >= FirstEntry)
         {
+            target[position] = suffix[code];
+            position--;
+            code = prefix[code];
         }
 
-        /// <summary>Gets or sets the current bit offset.</summary>
-        internal int Bit { get; set; }
+        target[position] = (byte)code;
+    }
 
-        /// <summary>Gets or sets the current code width.</summary>
-        internal int Bits { get; set; } = InitialBits;
-
-        /// <summary>Gets or sets the next dictionary entry.</summary>
-        internal int Available { get; set; } = FirstEntry;
-
-        /// <summary>Gets or sets the previous code.</summary>
-        internal int Previous { get; set; } = -1;
-
-        /// <summary>Gets or sets the first byte of the previous code.</summary>
-        internal byte First { get; set; }
-
-        /// <summary>Gets or sets the number of expanded bytes.</summary>
-        internal int Written { get; set; }
-
-        /// <summary>Gets or sets whether a clear code has been read.</summary>
-        internal bool Started { get; set; }
-
-        /// <summary>Clears the dictionary while retaining the stream position and output.</summary>
-        internal void Reset()
+    /// <summary>Reads one code of up to 12 bits, the most significant bit first; the caller checks that the bits exist.</summary>
+    /// <param name="source">The encoded strip.</param>
+    /// <param name="bit">The bit position.</param>
+    /// <param name="bits">The code width.</param>
+    /// <returns>The code.</returns>
+    private static int ReadCode(ReadOnlySpan<byte> source, long bit, int bits)
+    {
+        const int WindowBits = 24;
+        const int MiddleShift = 8;
+        const int TopShift = 16;
+        const int LastByte = 2;
+        int index = (int)(bit / BitsPerByte);
+        int window = source[index] << TopShift;
+        if (index + 1 < source.Length)
         {
-            Bits = InitialBits;
-            Available = FirstEntry;
-            Previous = -1;
-            Started = true;
+            window |= source[index + 1] << MiddleShift;
+            if (index + LastByte < source.Length)
+            {
+                window |= source[index + LastByte];
+            }
         }
+
+        return (window >> (WindowBits - (int)(bit & (BitsPerByte - 1)) - bits)) & ((1 << bits) - 1);
     }
 }
