@@ -280,12 +280,20 @@ public partial class HwndSource : PresentationSource, IDisposable, IWin32Window,
     public static HwndSource? FromHwnd(IntPtr hwnd)
     {
         ArgumentOutOfRangeException.ThrowIfEqual(hwnd, IntPtr.Zero);
-        foreach (var source in CurrentSources)
+        var sources = RentLiveSources(out var count);
+        try
         {
-            if (source is HwndSource { IsDisposed: false } candidate && candidate.Handle == hwnd)
+            for (var i = 0; i < count; i++)
             {
-                return candidate;
+                if (sources[i] is HwndSource { IsDisposed: false } candidate && candidate.Handle == hwnd)
+                {
+                    return candidate;
+                }
             }
+        }
+        finally
+        {
+            ReturnLiveSources(sources);
         }
 
         return null;

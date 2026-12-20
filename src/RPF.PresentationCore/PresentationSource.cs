@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Buffers;
 using System.Collections;
 using System.Windows.Media;
 
@@ -175,6 +176,32 @@ public abstract class PresentationSource : Threading.DispatcherObject
             });
         }
     }
+
+    /// <summary>Copies the sources that are still alive into a pooled array, so that a caller that runs every frame allocates nothing.</summary>
+    /// <param name="count">The number of sources copied to the start of the array.</param>
+    /// <returns>The pooled array, which the caller gives back with <see cref="ReturnLiveSources"/>.</returns>
+    internal static PresentationSource[] RentLiveSources(out int count)
+    {
+        lock (SourcesLock)
+        {
+            var sources = ArrayPool<PresentationSource>.Shared.Rent(Math.Max(1, Sources.Count));
+            count = 0;
+            for (var i = 0; i < Sources.Count; i++)
+            {
+                if (Sources[i].TryGetTarget(out var source))
+                {
+                    sources[count] = source;
+                    count++;
+                }
+            }
+
+            return sources;
+        }
+    }
+
+    /// <summary>Gives back an array from <see cref="RentLiveSources"/>, cleared so that the pool keeps no source alive.</summary>
+    /// <param name="sources">The pooled array.</param>
+    internal static void ReturnLiveSources(PresentationSource[] sources) => ArrayPool<PresentationSource>.Shared.Return(sources, clearArray: true);
 
     /// <summary>Notifies the content-rendered subscribers after the first frame.</summary>
     internal void RaiseContentRendered() => _contentRendered?.Invoke(this, EventArgs.Empty);
