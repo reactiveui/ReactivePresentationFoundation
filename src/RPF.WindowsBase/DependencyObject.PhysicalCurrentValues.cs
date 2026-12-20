@@ -203,6 +203,11 @@ public partial class DependencyObject
         return true;
     }
 
+    /// <summary>Owns a physical base reference and its distinct accepted coercion result; a value held in its modifier, so that a coercion allocates no record.</summary>
+    /// <param name="BaseReference">The independent physical base projection.</param>
+    /// <param name="Value">The ordinary accepted effective value.</param>
+    private readonly record struct CoercedCurrentValue(DeferredPropertyValue? BaseReference, object? Value);
+
     /// <summary>Owns an identity-coerced reference until an actual effective read caches its accepted result.</summary>
     /// <param name="projection">The live accepted physical projection.</param>
     private sealed class DeferredCoercionReference(Func<object?> projection)
@@ -225,9 +230,4 @@ public partial class DependencyObject
             _projection = null;
         }
     }
-
-    /// <summary>Owns a physical base reference and its distinct accepted coercion result.</summary>
-    /// <param name="BaseReference">The independent physical base projection.</param>
-    /// <param name="Value">The ordinary accepted effective value.</param>
-    private sealed record CoercedCurrentValue(DeferredPropertyValue? BaseReference, object? Value);
 }

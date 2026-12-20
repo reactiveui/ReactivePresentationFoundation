@@ -307,9 +307,9 @@ public sealed partial class BindingExpression
     private bool OwnsNotifySubscriptionRevision(ulong revision) => !IsDetached && revision == _notifySubscriptionRevision;
 
     /// <summary>Collects every property- and value-level notification error.</summary>
-    /// <param name="errors">The merged current payload set.</param>
+    /// <param name="errors">The merged current payload set; an empty set that allocates nothing when no source can report errors.</param>
     /// <returns>Whether every application query completed successfully.</returns>
-    private bool TryGetNotifyDataErrors(out List<object?> errors)
+    private bool TryGetNotifyDataErrors(out IReadOnlyList<object?> errors)
     {
         errors = [];
         try
@@ -318,24 +318,33 @@ public sealed partial class BindingExpression
             {
                 if (ParentBinding.ValidatesOnNotifyDataErrors && _source.SourceItem is INotifyDataErrorInfo source)
                 {
-                    ExpressionErrorsSubscription.ReadErrors(source, _source.SourcePropertyName ?? string.Empty, errors);
+                    List<object?> reported = [];
+                    errors = reported;
+                    ExpressionErrorsSubscription.ReadErrors(source, _source.SourcePropertyName ?? string.Empty, reported);
                 }
 
                 return true;
             }
 
+            if (_notifyDataErrorOwnerSubscription is null && _notifyDataErrorValueSubscription is null)
+            {
+                return true;
+            }
+
+            List<object?> merged = [];
+            errors = merged;
             if (_notifyDataErrorOwnerSubscription is { } owner)
             {
-                ExpressionErrorsSubscription.ReadErrors(owner.Source, owner.PropertyName, errors);
+                ExpressionErrorsSubscription.ReadErrors(owner.Source, owner.PropertyName, merged);
                 if (ReferenceEquals(owner.Source, _source.Value))
                 {
-                    ExpressionErrorsSubscription.ReadErrors(owner.Source, string.Empty, errors);
+                    ExpressionErrorsSubscription.ReadErrors(owner.Source, string.Empty, merged);
                 }
             }
 
             if (_notifyDataErrorValueSubscription is { } value)
             {
-                ExpressionErrorsSubscription.ReadErrors(value.Source, value.PropertyName, errors);
+                ExpressionErrorsSubscription.ReadErrors(value.Source, value.PropertyName, merged);
             }
 
             return true;

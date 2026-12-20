@@ -143,6 +143,7 @@ public partial class DependencyObject
             _owner = owner;
             _property = property;
             _phase = phase;
+            phase.MarkEscaped();
             _isCurrent = isCurrent;
         }
 

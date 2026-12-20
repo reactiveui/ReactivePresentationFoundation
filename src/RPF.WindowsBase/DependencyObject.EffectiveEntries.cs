@@ -20,14 +20,20 @@ public partial class DependencyObject
     /// <returns>The identity to retain, if any.</returns>
     private static object? GetTrackedWriteIdentity(DependencyProperty property, CurrentValueStorage storage, EffectiveValueCandidate candidate, ValuePublicationPhase phase) =>
         phase.TrackedCurrentWrite?.Identity ??
-        (candidate.PreservesTrackedCurrent ? storage.AcceptedEntries.GetValueOrDefault(property)?.CurrentWriteIdentity : null);
+        (candidate.PreservesTrackedCurrent ? storage.AcceptedEntries.GetValueOrDefault(property).CurrentWriteIdentity : null);
+
+    /// <summary>Checks whether a modifier holds this exact accepted entry rather than an earlier or a later replacement of it.</summary>
+    /// <param name="modifier">The modifier.</param>
+    /// <param name="entry">The accepted entry.</param>
+    /// <returns>Whether the modifier holds the entry.</returns>
+    private static bool HoldsEntry(CurrentValueRequest modifier, in EffectiveValueEntry entry) => modifier.Entry is { } held && held.Identity == entry.Identity;
 
     /// <summary>Creates immutable accepted composition before replacing its predecessor.</summary>
     /// <param name="candidate">The admitted prepared candidate.</param>
     /// <param name="value">The prepared effective value.</param>
     /// <param name="entry">The accepted raw composition.</param>
     /// <returns>The composed replacement, or no modifier for an identity raw value.</returns>
-    private static CurrentValueRequest? ComposeEffectiveEntry(EffectiveValueCandidate candidate, object? value, EffectiveValueEntry entry)
+    private static CurrentValueRequest? ComposeEffectiveEntry(EffectiveValueCandidate candidate, object? value, in EffectiveValueEntry entry)
     {
         if (!candidate.HasCurrent && !candidate.Coerced)
         {
@@ -211,7 +217,7 @@ public partial class DependencyObject
             return;
         }
 
-        using var pendingInvalidation = invalidatedExpression?.BeginTargetInvalidation(phase, prepared.HasValue);
+        using var pendingInvalidation = phase.HoldBy(invalidatedExpression?.BeginTargetInvalidation(phase, prepared.HasValue));
         SetAdmittedValueCore(property, value, current, recoerce, validate, invalidate, (phase, prepared, invalidatedExpression));
         CompleteInvalidatedExpression(property, phase, invalidatedExpression);
     }
@@ -261,19 +267,17 @@ public partial class DependencyObject
         (ValuePublicationPhase Phase, (bool HasValue, object? Value, object? Previous) Prepared, Expression? Expression) context)
     {
         var (phase, prepared, expression) = context;
-        var candidate = new EffectiveValueCandidate(current, value)
-        {
-            BaseReference = recoerce ? ReadCurrentValueModifier(property)?.Coerced?.BaseReference : null,
-            AllowsFrozenCompletion = IsSealed,
-            HadLocalSource = _localValues?.ContainsKey(property) == true,
-            LocalSource = _localValues?.GetValueOrDefault(property),
-            Origin = ReadCurrentValueOrigin(property),
-            InvalidatesCurrent = invalidate,
-            Source = CaptureCurrentValueSource(),
-            HasCurrentInput = validate,
-            PreservesTrackedCurrent = PreservesTrackedWrite(recoerce, invalidate),
-            PreparedExpression = prepared.HasValue ? expression : null,
-        };
+        var candidate = phase.RentCandidate(current, value);
+        candidate.BaseReference = recoerce ? ReadCurrentValueModifier(property)?.Coerced?.BaseReference : null;
+        candidate.AllowsFrozenCompletion = IsSealed;
+        candidate.HadLocalSource = _localValues?.ContainsKey(property) == true;
+        candidate.LocalSource = _localValues?.GetValueOrDefault(property);
+        candidate.Origin = ReadCurrentValueOrigin(property);
+        candidate.InvalidatesCurrent = invalidate;
+        candidate.Source = CaptureCurrentValueSource();
+        candidate.HasCurrentInput = validate;
+        candidate.PreservesTrackedCurrent = PreservesTrackedWrite(recoerce, invalidate);
+        candidate.PreparedExpression = prepared.HasValue ? expression : null;
         phase.Candidate = candidate;
         phase.IsRecoercion = recoerce;
         phase.IsPreparingCandidate = false;
@@ -303,7 +307,14 @@ public partial class DependencyObject
         {
             phase.Candidate = null;
             phase.IsPreparingCandidate = false;
-            ReleaseLocalExpression(candidate.RetiredExpression);
+            try
+            {
+                ReleaseLocalExpression(candidate.RetiredExpression);
+            }
+            finally
+            {
+                candidate.Release();
+            }
         }
     }
 
@@ -449,6 +460,7 @@ public partial class DependencyObject
             value)
         {
             CurrentWriteIdentity = GetTrackedWriteIdentity(property, storage, candidate, phase),
+            Identity = storage.NextEntryIdentity(),
         };
         var replacement = ComposeEffectiveEntry(candidate, value, entry);
         AcceptCandidateRawSource(property, storage, candidate);
@@ -501,7 +513,7 @@ public partial class DependencyObject
 
         var storage = CreateAcceptanceStorage(false);
         var old = storage.CurrentValues.GetValueOrDefault(property);
-        var entry = new EffectiveValueEntry(storage.NextSequence(), origin, expression, raw, null, false, value);
+        var entry = new EffectiveValueEntry(storage.NextSequence(), origin, expression, raw, null, false, value) { Identity = storage.NextEntryIdentity() };
         storage.AcceptedEntries[property] = entry;
         storage.CurrentValues[property] = new(entry.Sequence, raw, null, origin)
         {
@@ -541,7 +553,7 @@ public partial class DependencyObject
 
         if (modifier.Entry is { } entry)
         {
-            storage.AcceptedEntries[property] = entry with { Current = null, HasCurrent = false };
+            storage.AcceptedEntries[property] = entry with { Current = null, HasCurrent = false, Identity = storage.NextEntryIdentity() };
         }
 
         _ = storage.CurrentValues.Remove(property);
@@ -614,10 +626,10 @@ public partial class DependencyObject
             return;
         }
 
-        var replacement = entry with { Effective = value, IsPendingDefault = false };
+        var replacement = entry with { Effective = value, IsPendingDefault = false, Identity = storage.NextEntryIdentity() };
         storage.AcceptedEntries[property] = replacement;
         var modifier = ReadCurrentValueModifier(property);
-        if (modifier is null || !ReferenceEquals(modifier.Entry, entry))
+        if (modifier is null || !HoldsEntry(modifier, entry))
         {
             return;
         }
@@ -637,7 +649,7 @@ public partial class DependencyObject
 
         var storage = CreateAcceptanceStorage(false);
         var raw = expression.LocalBaseValue;
-        storage.AcceptedEntries[property] = new(storage.NextSequence(), CurrentValueOrigin.Local, expression, raw, null, false, raw, true);
+        storage.AcceptedEntries[property] = new(storage.NextSequence(), CurrentValueOrigin.Local, expression, raw, null, false, raw, true) { Identity = storage.NextEntryIdentity() };
         storage.SetMetadataCoercion(property, false);
         _localValues = storage;
     }
@@ -672,15 +684,13 @@ public partial class DependencyObject
 
         var raw = expression.LocalBaseValue;
         using var phase = BeginValuePublication(property, LocalExpressionPublication);
-        var candidate = new EffectiveValueCandidate(true, raw)
-        {
-            CompletesPendingDefault = true,
-            RawBase = raw,
-            HadLocalSource = true,
-            LocalSource = expression,
-            Origin = CurrentValueOrigin.Local,
-            Source = CaptureCurrentValueSource(),
-        };
+        var candidate = phase.RentCandidate(true, raw);
+        candidate.CompletesPendingDefault = true;
+        candidate.RawBase = raw;
+        candidate.HadLocalSource = true;
+        candidate.LocalSource = expression;
+        candidate.Origin = CurrentValueOrigin.Local;
+        candidate.Source = CaptureCurrentValueSource();
         phase.Candidate = candidate;
         try
         {
@@ -691,6 +701,7 @@ public partial class DependencyObject
         finally
         {
             phase.Candidate = null;
+            candidate.Release();
         }
     }
 
@@ -853,10 +864,10 @@ public partial class DependencyObject
         }
 
         var rebasedOrigin = GetRebasedEntryOrigin(entry.Origin, origin, priority);
-        var replacement = RebaseAcceptedRawValue(property, entry, rebasedOrigin);
+        var replacement = RebaseAcceptedRawValue(property, entry, rebasedOrigin) with { Identity = storage.NextEntryIdentity() };
         storage.AcceptedEntries[property] = replacement;
         var modifier = ReadCurrentValueModifier(property);
-        if (modifier is null || !ReferenceEquals(modifier.Entry, entry))
+        if (modifier is null || !HoldsEntry(modifier, entry))
         {
             return;
         }
@@ -870,7 +881,7 @@ public partial class DependencyObject
     /// <param name="entry">The actual accepted entry.</param>
     /// <param name="origin">The accepted raw priority.</param>
     /// <returns>The same-sequence rebased composition.</returns>
-    private EffectiveValueEntry RebaseAcceptedRawValue(DependencyProperty property, EffectiveValueEntry entry, CurrentValueOrigin origin)
+    private EffectiveValueEntry RebaseAcceptedRawValue(DependencyProperty property, in EffectiveValueEntry entry, CurrentValueOrigin origin)
     {
         return ReadCurrentValueModifier(property)?.Coerced?.BaseReference is not null || !TryReadKnownRawBase(property, origin, out var raw, out var expression)
             ? entry with { Origin = origin }
@@ -1108,13 +1119,42 @@ public partial class DependencyObject
         return TryReadDeferredPreviousValue(property, out var retained) ? retained : reference.Read();
     }
 
-    /// <summary>Owns only one admitted call's preparation, never a slot in accepted storage.</summary>
+    /// <summary>Owns raw source and genuine current identity independently of effective coercion; a value stored in place, so that a change allocates no entry.</summary>
+    /// <param name="Sequence">The actual acceptance sequence.</param>
+    /// <param name="Origin">The accepted raw priority.</param>
+    /// <param name="RawExpression">The exact retained raw expression identity.</param>
+    /// <param name="RawBase">The preserved actual raw base.</param>
+    /// <param name="Current">The genuine current input.</param>
+    /// <param name="HasCurrent">Whether current ownership survived coercion.</param>
+    /// <param name="Effective">The accepted effective cache.</param>
+    /// <param name="IsPendingDefault">Whether the newly accepted raw expression still selects its uncoerced initial default.</param>
+    private readonly record struct EffectiveValueEntry(
+        ulong Sequence,
+        CurrentValueOrigin Origin,
+        Expression? RawExpression,
+        object? RawBase,
+        object? Current,
+        bool HasCurrent,
+        object? Effective,
+        bool IsPendingDefault = false)
+    {
+        /// <summary>Gets the framework write owning the retained current input, if any.</summary>
+        internal object? CurrentWriteIdentity { get; init; }
+
+        /// <summary>Gets the identity the accepting storage gave this entry, which a modifier compares to find out whether it holds this exact entry.</summary>
+        internal ulong Identity { get; init; }
+    }
+
+    /// <summary>Owns only one admitted call's preparation, never a slot in accepted storage; its publication attempt reuses it for later calls.</summary>
     /// <param name="current">Whether this is a current assignment.</param>
     /// <param name="proposal">The validated proposal.</param>
     private sealed class EffectiveValueCandidate(bool current, object? proposal)
     {
         /// <summary>Gets whether raw source ownership is preserved.</summary>
-        internal bool IsCurrent { get; } = current;
+        internal bool IsCurrent { get; private set; } = current;
+
+        /// <summary>Gets or sets whether an admitted call is preparing with this candidate, which then is not reused.</summary>
+        internal bool InUse { get; set; }
 
         /// <summary>Gets or sets whether explicit invalidation consumes current ownership.</summary>
         internal bool InvalidatesCurrent { get; set; }
@@ -1184,28 +1224,51 @@ public partial class DependencyObject
 
         /// <summary>Gets or sets the projected expression whose prepared value is being accepted.</summary>
         internal Expression? PreparedExpression { get; set; }
-    }
 
-    /// <summary>Owns raw source and genuine current identity independently of effective coercion.</summary>
-    /// <param name="Sequence">The actual acceptance sequence.</param>
-    /// <param name="Origin">The accepted raw priority.</param>
-    /// <param name="RawExpression">The exact retained raw expression identity.</param>
-    /// <param name="RawBase">The preserved actual raw base.</param>
-    /// <param name="Current">The genuine current input.</param>
-    /// <param name="HasCurrent">Whether current ownership survived coercion.</param>
-    /// <param name="Effective">The accepted effective cache.</param>
-    /// <param name="IsPendingDefault">Whether the newly accepted raw expression still selects its uncoerced initial default.</param>
-    private sealed record EffectiveValueEntry(
-        ulong Sequence,
-        CurrentValueOrigin Origin,
-        Expression? RawExpression,
-        object? RawBase,
-        object? Current,
-        bool HasCurrent,
-        object? Effective,
-        bool IsPendingDefault = false)
-    {
-        /// <summary>Gets the framework write owning the retained current input, if any.</summary>
-        internal object? CurrentWriteIdentity { get; init; }
+        /// <summary>Starts a new admitted call with this candidate, resetting every state of the earlier call.</summary>
+        /// <param name="current">Whether this is a current assignment.</param>
+        /// <param name="proposal">The validated proposal.</param>
+        internal void Reset(bool current, object? proposal)
+        {
+            IsCurrent = current;
+            InUse = true;
+            InvalidatesCurrent = false;
+            CompletesPendingDefault = false;
+            IsAnimationRefresh = false;
+            HasCurrentInput = false;
+            PreservesTrackedCurrent = false;
+            UsesAnimationOutput = false;
+            UnmodifiedEffective = null;
+            CurrentInput = proposal;
+            PreservesNewerCurrent = false;
+            Source = default;
+            Proposal = proposal;
+            AllowsFrozenCompletion = false;
+            BaseReference = null;
+            RawBase = null;
+            Coerced = false;
+            HasCurrent = false;
+            Origin = default;
+            HasInheritedAcceptance = false;
+            HadLocalSource = false;
+            LocalSource = null;
+            RetiredExpression = null;
+            PreparedExpression = null;
+        }
+
+        /// <summary>Ends the admitted call, releasing the values it held so that a reused candidate keeps nothing alive.</summary>
+        internal void Release()
+        {
+            InUse = false;
+            UnmodifiedEffective = null;
+            CurrentInput = null;
+            Source = default;
+            Proposal = null;
+            BaseReference = null;
+            RawBase = null;
+            LocalSource = null;
+            RetiredExpression = null;
+            PreparedExpression = null;
+        }
     }
 }

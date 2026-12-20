@@ -66,7 +66,9 @@ public partial class DependencyObject
     internal object BeginAnimationPublication(DependencyProperty property)
     {
         VerifyPropertyStoreAccess();
-        return BeginValuePublication(property);
+        var phase = BeginValuePublication(property);
+        phase.MarkEscaped();
+        return phase;
     }
 
     /// <summary>Checks whether the exact live animation attempt may continue.</summary>

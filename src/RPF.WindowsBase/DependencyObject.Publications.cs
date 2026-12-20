@@ -83,6 +83,8 @@ public partial class DependencyObject
         {
             if (phase.IsOwnedBy(this, property))
             {
+                // The caller keeps the identity to compare later, so the attempt is never reused.
+                phase.MarkEscaped();
                 return phase;
             }
         }
@@ -98,15 +100,36 @@ public partial class DependencyObject
     internal virtual IDisposable? BeginPreparedTargetPublication(DependencyProperty property, object? value, object publicationIdentity) =>
         ReadLocalExpression(property)?.BeginPreparedTargetPublication(value, publicationIdentity);
 
-    /// <summary>Begins an independent, never-reused effective publication attempt.</summary>
+    /// <summary>Begins an independent effective publication attempt, reusing a completed attempt of this thread that nothing outside its lifetime holds.</summary>
     /// <param name="property">The target identity.</param>
     /// <param name="expressionKind">The main expression source, excluding storage initialization and ordinary refresh.</param>
     /// <returns>The lexical publication authority.</returns>
     private ValuePublicationPhase BeginValuePublication(DependencyProperty property, byte expressionKind = NoExpressionPublication)
     {
-        var phase = new ValuePublicationPhase(this, property, _activePublicationPhase, expressionKind);
+        var pool = GetPublicationPhasePool();
+        var phase = pool?.Rent() ?? new ValuePublicationPhase();
+        phase.Begin(this, property, _activePublicationPhase, expressionKind, pool);
         _activePublicationPhase = phase;
         return phase;
+    }
+
+    /// <summary>Finds the reusable attempts of the owner's dispatcher when the calling thread is that dispatcher's thread.</summary>
+    /// <returns>The pool, or null when the attempt must not be reused.</returns>
+    private PublicationPhasePool? GetPublicationPhasePool()
+    {
+        if (Dispatcher is not { } dispatcher || !dispatcher.CheckAccess())
+        {
+            return null;
+        }
+
+        if (dispatcher.PropertyChangeRecords is PublicationPhasePool pool)
+        {
+            return pool;
+        }
+
+        pool = new();
+        dispatcher.PropertyChangeRecords = pool;
+        return pool;
     }
 
     /// <summary>Creates a frame only when the private caller does not already own one.</summary>
@@ -623,7 +646,7 @@ public partial class DependencyObject
         }
 
         using var targetScope = authority.Phase is { Candidate: { IsCurrent: true, HasCurrentInput: true } } targetPhase
-            ? BeginPreparedTargetPublication(property, value, targetPhase)
+            ? targetPhase.HoldBy(BeginPreparedTargetPublication(property, value, targetPhase))
             : null;
         if (!CanPublishValue(property, authority))
         {
@@ -853,25 +876,63 @@ public partial class DependencyObject
             publication.Phase is { ExpressionKind: LocalExpressionPublication or TemplateExpressionPublication } && _expression!.IsValueRequestCurrent(_request);
     }
 
+    /// <summary>Keeps completed attempts of one dispatcher's thread for reuse; only that thread rents and returns them.</summary>
+    private sealed class PublicationPhasePool
+    {
+        /// <summary>The most attempts kept, which covers the usual nesting of property changes inside callbacks.</summary>
+        private const int Capacity = 8;
+
+        /// <summary>The completed attempts.</summary>
+        private readonly ValuePublicationPhase?[] _phases = new ValuePublicationPhase?[Capacity];
+
+        /// <summary>The number of completed attempts kept.</summary>
+        private int _count;
+
+        /// <summary>Takes a completed attempt.</summary>
+        /// <returns>The attempt, or null when none is kept.</returns>
+        internal ValuePublicationPhase? Rent()
+        {
+            if (_count == 0)
+            {
+                return null;
+            }
+
+            _count--;
+            var phase = _phases[_count];
+            _phases[_count] = null;
+            return phase;
+        }
+
+        /// <summary>Keeps a completed attempt unless the pool is full.</summary>
+        /// <param name="phase">The completed attempt.</param>
+        internal void Return(ValuePublicationPhase phase)
+        {
+            if (_count < Capacity)
+            {
+                _phases[_count] = phase;
+                _count++;
+            }
+        }
+    }
+
     /// <summary>Holds one stack lifetime; completion clears every target and chain reference.</summary>
+    /// <remarks>
+    /// A completed attempt goes back to its dispatcher's pool unless it escaped: an attempt handed to an expression, an animation,
+    /// a framework coercion or a deferred read as an identity can be compared after its lifetime and is never reused.
+    /// </remarks>
     private sealed class ValuePublicationPhase : IDisposable
     {
         /// <summary>Stores whether this exact attempt has left its lexical lifetime.</summary>
         private bool _completed;
 
-        /// <summary>Initializes a new instance of the <see cref="ValuePublicationPhase"/> class.</summary>
-        /// <param name="owner">The target identity.</param>
-        /// <param name="property">The property identity.</param>
-        /// <param name="previous">The immediately enclosing synchronous attempt.</param>
-        /// <param name="expressionKind">The main expression source, or an unprotected ordinary phase.</param>
-        internal ValuePublicationPhase(DependencyObject owner, DependencyProperty property, ValuePublicationPhase? previous, byte expressionKind)
-        {
-            Owner = owner;
-            Property = property;
-            Previous = previous;
-            ExpressionKind = expressionKind;
-            PreviousBaseSource = owner.ReadStoredBaseValueSource(property);
-        }
+        /// <summary>Stores whether a holder outside the lexical lifetime received this attempt, which then is never reused.</summary>
+        private bool _escaped;
+
+        /// <summary>The pool this attempt returns to at completion, or null.</summary>
+        private PublicationPhasePool? _pool;
+
+        /// <summary>The candidate this attempt reuses for its admitted mutations.</summary>
+        private EffectiveValueCandidate? _spareCandidate;
 
         /// <summary>Gets the live target, released at completion.</summary>
         internal DependencyObject? Owner { get; private set; }
@@ -943,7 +1004,7 @@ public partial class DependencyObject
         internal bool HasResolvedBase { get; set; }
 
         /// <summary>Gets the actual base source before this phase's raw admissions or callbacks.</summary>
-        internal BaseValueSourceInternal PreviousBaseSource { get; }
+        internal BaseValueSourceInternal PreviousBaseSource { get; private set; }
 
         /// <summary>Gets or sets whether actual acceptance changed an inheritable base source independently of its value.</summary>
         internal bool InheritedSourceChanged { get; set; }
@@ -970,7 +1031,7 @@ public partial class DependencyObject
         internal DependencyObject? InheritedStructuralParent { get; set; }
 
         /// <summary>Gets whether this main attempt owns an expression source.</summary>
-        internal byte ExpressionKind { get; }
+        internal byte ExpressionKind { get; private set; }
 
         /// <summary>Gets the priority certified at this producer's actual raw acceptance boundary.</summary>
         internal ExpressionValuePriority AcceptedRawPriority { get; private set; }
@@ -1000,6 +1061,90 @@ public partial class DependencyObject
             InheritedPropagation = null;
             InheritedStructuralParent = null;
             InheritedNextValue = null;
+            if (_escaped || _pool is not { } pool)
+            {
+                return;
+            }
+
+            // A pooled attempt keeps no values or candidate of its completed lifetime alive.
+            InheritedPreviousValue = null;
+            ResolvedBase = null;
+            Candidate = null;
+            _pool = null;
+            pool.Return(this);
+        }
+
+        /// <summary>Starts the lifetime of a new or reused attempt, resetting every state of an earlier lifetime.</summary>
+        /// <param name="owner">The target identity.</param>
+        /// <param name="property">The property identity.</param>
+        /// <param name="previous">The immediately enclosing synchronous attempt.</param>
+        /// <param name="expressionKind">The main expression source, or an unprotected ordinary phase.</param>
+        /// <param name="pool">The pool the attempt returns to at completion, or null.</param>
+        internal void Begin(DependencyObject owner, DependencyProperty property, ValuePublicationPhase? previous, byte expressionKind, PublicationPhasePool? pool)
+        {
+            _spareCandidate?.Release();
+            _completed = false;
+            _escaped = false;
+            _pool = pool;
+            Owner = owner;
+            Property = property;
+            Previous = previous;
+            ExpressionKind = expressionKind;
+            Invalidated = false;
+            IsDeliveringNotification = false;
+            IsRecoercion = false;
+            AcceptsUnchangedValue = false;
+            Candidate = null;
+            IsPreparingCandidate = false;
+            AnimationProducesValue = false;
+            HasAnimationCoercion = false;
+            ConsumesAnimationCurrent = false;
+            IsStorageInitialization = false;
+            HasMetadataCoercion = false;
+            AcceptsMetadataCoercion = false;
+            ResolvedSource = null;
+            ResolvedBase = null;
+            HasResolvedBase = false;
+            InheritedSourceChanged = false;
+            PreviousInheritanceContribution = default;
+            InheritedPreviousValue = null;
+            InheritedNextValue = null;
+            HasAcceptedInheritedChange = false;
+            InheritedPropagation = null;
+            InheritedContext = default;
+            InheritedStructuralParent = null;
+            AcceptedRawPriority = default;
+            PreservesHigherExpression = false;
+            PreviousBaseSource = owner.ReadStoredBaseValueSource(property);
+        }
+
+        /// <summary>Records that a holder outside the lexical lifetime received this attempt, so that it is never reused.</summary>
+        internal void MarkEscaped() => _escaped = true;
+
+        /// <summary>Records that an expression keeps this attempt as its publication identity while the returned scope lasts, so that it is never reused.</summary>
+        /// <param name="scope">The scope an expression returned after it received this attempt, or null when it kept nothing.</param>
+        /// <returns>The scope.</returns>
+        internal IDisposable? HoldBy(IDisposable? scope)
+        {
+            _escaped |= scope is not null;
+            return scope;
+        }
+
+        /// <summary>Prepares the candidate of one admitted mutation, reusing this attempt's candidate when no mutation uses it.</summary>
+        /// <param name="current">Whether this is a current assignment.</param>
+        /// <param name="proposal">The validated proposal.</param>
+        /// <returns>The reset candidate.</returns>
+        internal EffectiveValueCandidate RentCandidate(bool current, object? proposal)
+        {
+            if (_spareCandidate is { InUse: false } spare)
+            {
+                spare.Reset(current, proposal);
+                return spare;
+            }
+
+            var candidate = new EffectiveValueCandidate(current, proposal) { InUse = true };
+            _spareCandidate ??= candidate;
+            return candidate;
         }
 
         /// <summary>Checks whether this attempt stays current when another attempt only accepts the value it committed.</summary>

@@ -100,6 +100,7 @@ public partial class DependencyObject
             Owner = owner;
             Property = property;
             Phase = phase;
+            phase.MarkEscaped();
             _reference = reference;
             Value = reference;
             Previous = _activeDeferredPreviousRead;

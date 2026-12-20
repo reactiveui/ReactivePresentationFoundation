@@ -255,6 +255,7 @@ public partial class DependencyObject
             Current = null,
             HasCurrent = false,
             RawExpression = ReadProjectedLocalExpression(property),
+            Identity = storage.NextEntryIdentity(),
         };
     }
 

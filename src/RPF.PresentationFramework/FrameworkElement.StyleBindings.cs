@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Buffers;
+
 namespace System.Windows;
 
 /// <content>Evaluates the bindings and the resource references that the setters of the styles of this element have as values.</content>
@@ -73,26 +75,24 @@ public partial class FrameworkElement
     private void ResolveStyleBindings(Dictionary<DependencyProperty, object?> values, ref HashSet<Data.BindingBase>? active)
     {
         List<(DependencyProperty Property, Data.BindingBase Binding)>? bound = null;
-        List<(DependencyProperty Property, DynamicResourceExtension Reference)>? referenced = null;
-        foreach (var item in values)
+
+        // The references are collected in a pooled buffer, so that refreshing a style with resource references allocates nothing.
+        (DependencyProperty Property, DynamicResourceExtension Reference)[]? referenced = null;
+        try
         {
-            if (item.Value is Data.BindingBase binding)
+            var referenceCount = CollectStyleExpressions(values, ref bound, ref referenced);
+            for (var index = 0; index < referenceCount; index++)
             {
-                (bound ??= []).Add((item.Key, binding));
-            }
-            else
-            {
-                _styleWriteBack?.Untrack(this, item.Key);
-                if (item.Value is DynamicResourceExtension reference)
-                {
-                    (referenced ??= []).Add((item.Key, reference));
-                }
+                var (property, reference) = referenced![index];
+                values[property] = ReadStyleResource(property, reference);
             }
         }
-
-        foreach (var (property, reference) in referenced ?? [])
+        finally
         {
-            values[property] = ReadStyleResource(property, reference);
+            if (referenced is not null)
+            {
+                ArrayPool<(DependencyProperty Property, DynamicResourceExtension Reference)>.Shared.Return(referenced, clearArray: true);
+            }
         }
 
         if (bound is null)
@@ -106,6 +106,37 @@ public partial class FrameworkElement
             _ = active.Add(binding);
             values[property] = ReadStyleBinding(property, binding);
         }
+    }
+
+    /// <summary>Collects the bindings and the resource references in one layer of style values, and stops writing back the properties no binding sets.</summary>
+    /// <param name="values">The collected values of the layer.</param>
+    /// <param name="bound">The bindings, which is created when the first one is found.</param>
+    /// <param name="referenced">The resource references, rented from the shared pool when the first one is found; the caller returns it.</param>
+    /// <returns>The number of resource references.</returns>
+    private int CollectStyleExpressions(
+        Dictionary<DependencyProperty, object?> values,
+        ref List<(DependencyProperty Property, Data.BindingBase Binding)>? bound,
+        ref (DependencyProperty Property, DynamicResourceExtension Reference)[]? referenced)
+    {
+        var referenceCount = 0;
+        foreach (var item in values)
+        {
+            if (item.Value is Data.BindingBase binding)
+            {
+                (bound ??= []).Add((item.Key, binding));
+                continue;
+            }
+
+            _styleWriteBack?.Untrack(this, item.Key);
+            if (item.Value is DynamicResourceExtension reference)
+            {
+                referenced ??= ArrayPool<(DependencyProperty Property, DynamicResourceExtension Reference)>.Shared.Rent(values.Count);
+                referenced[referenceCount] = (item.Key, reference);
+                referenceCount++;
+            }
+        }
+
+        return referenceCount;
     }
 
     /// <summary>Reads the value a binding of a setter has for this element, and follows the property when the binding writes back.</summary>

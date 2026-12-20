@@ -127,7 +127,7 @@ public partial class DependencyObject
     /// <param name="request">The selected accepted envelope.</param>
     /// <returns>Whether it supplies an independent current input instead of freshly resolved raw source.</returns>
     private static bool UsesCurrentBaseInput(CurrentValueRequest request) =>
-        request.Coerced is null || request.Coerced.BaseReference is not null;
+        request.Coerced is not { BaseReference: null };
 
     /// <summary>Checks actual source precedence without guessing unresolved default-style lookups.</summary>
     /// <param name="request">The candidate modifier.</param>
@@ -462,6 +462,9 @@ public partial class DependencyObject
         /// <summary>Stores a monotonic reservation sequence independently of active modifier restoration.</summary>
         private ulong _sequence;
 
+        /// <summary>Stores the last identity given to an accepted entry, which stands in for the reference identity of an entry value.</summary>
+        private ulong _entryIdentity;
+
         /// <summary>Stores accepted raw bases for constrained values and native style operations.</summary>
         private Dictionary<DependencyProperty, AcceptedStyleBase?>? _styleBases;
 
@@ -490,6 +493,7 @@ public partial class DependencyObject
         {
             Authority = source.Authority;
             _sequence = source._sequence;
+            _entryIdentity = source._entryIdentity;
             _metadataCoercions = source._metadataCoercions is { Count: > 0 } coercions ? new(coercions) : null;
             _acceptedSources = source._acceptedSources is { Count: > 0 } sources ? new(sources) : null;
             _styleBases = source._styleBases is { } bases ? new(bases) : null;
@@ -571,6 +575,10 @@ public partial class DependencyObject
         /// <summary>Creates the sparse raw-base index only when an actual constrained or styled base needs it.</summary>
         /// <returns>The exclusively owned raw-base index.</returns>
         internal Dictionary<DependencyProperty, AcceptedStyleBase?> EnsureStyleBases() => _styleBases ??= [];
+
+        /// <summary>Gives a new or replaced accepted entry an identity that no other entry of this storage has.</summary>
+        /// <returns>The next entry identity.</returns>
+        internal ulong NextEntryIdentity() => ++_entryIdentity;
 
         /// <summary>Reserves a sequence that is never restored or reused after failure.</summary>
         /// <returns>The next sequence.</returns>

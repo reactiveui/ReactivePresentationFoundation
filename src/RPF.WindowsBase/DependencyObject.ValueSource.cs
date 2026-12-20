@@ -108,7 +108,8 @@ public partial class DependencyObject
     /// <returns>The value obtained by the one existing getter evaluation.</returns>
     internal object? ReadValueForFrozenCapture(DependencyProperty property, out bool metadataDefault)
     {
-        var phase = new ValuePublicationPhase(this, property, null, 0);
+        var phase = new ValuePublicationPhase();
+        phase.Begin(this, property, null, NoExpressionPublication, null);
         using var resolution = new SourceResolutionScope(phase);
         var value = GetValue(property);
         metadataDefault = phase.ResolvedSource is { Source: BaseValueSourceInternal.Default, IsExpression: false };
@@ -151,13 +152,13 @@ public partial class DependencyObject
             return false;
         }
 
-        _ = storage.AcceptedEntries.TryGetValue(property, out var entry);
+        var hasEntry = storage.AcceptedEntries.TryGetValue(property, out var entry);
         var hasIdentity = storage.TryReadAcceptedSource(property, out var identity);
-        if (entry is { IsPendingDefault: true, Origin: CurrentValueOrigin.Local })
+        if (hasEntry && entry is { IsPendingDefault: true, Origin: CurrentValueOrigin.Local })
         {
             identity = new(BaseValueSourceInternal.Local, entry.RawExpression is not null);
         }
-        else if (!hasIdentity && entry is { Origin: CurrentValueOrigin.Local })
+        else if (!hasIdentity && hasEntry && entry is { Origin: CurrentValueOrigin.Local })
         {
             identity = new(BaseValueSourceInternal.Local, entry.RawExpression is not null);
         }
