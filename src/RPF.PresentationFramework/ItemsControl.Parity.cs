@@ -336,12 +336,19 @@ public partial class ItemsControl
         ApplyAlternation(element, item);
         ApplyContainerStyle(element, item);
         ApplyItemBindingGroup(element);
-        if (ReferenceEquals(element, item) || element is HeaderedContentControl || element is not ContentControl { ContentStringFormat: null } content || ItemStringFormat is not { } format)
+        if (ReferenceEquals(element, item) || element is HeaderedContentControl || ItemStringFormat is not { } format)
         {
             return;
         }
 
-        content.SetCurrentValue(ContentControl.ContentStringFormatProperty, format);
+        if (element is ContentControl { ContentStringFormat: null } content)
+        {
+            content.SetCurrentValue(ContentControl.ContentStringFormatProperty, format);
+        }
+        else if (element is ContentPresenter { ContentStringFormat: null } presenter)
+        {
+            presenter.SetCurrentValue(ContentPresenter.ContentStringFormatProperty, format);
+        }
     }
 
     /// <summary>Assigns the alternation index to a container.</summary>

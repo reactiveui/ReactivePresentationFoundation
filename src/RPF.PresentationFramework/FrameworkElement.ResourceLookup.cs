@@ -91,17 +91,15 @@ public partial class FrameworkElement
     /// <param name="scope">The current resource scope.</param>
     /// <param name="property">The consuming property.</param>
     /// <returns>The current control or admitted content template.</returns>
-    internal static FrameworkTemplate? GetResourceLookupTemplate(DependencyObject owner, DependencyObject scope, DependencyProperty? property)
-    {
-        if (ReferenceEquals(owner, scope) && (ReferenceEquals(property, StyleProperty) || ReferenceEquals(property, Control.TemplateProperty)))
-        {
-            return null;
-        }
-
-        return scope is Control control
-            ? control.ReadEffectiveValue(Control.TemplateProperty) as FrameworkTemplate ?? (control as ContentControl)?.AppliedContentTemplate
-            : null;
-    }
+    internal static FrameworkTemplate? GetResourceLookupTemplate(DependencyObject owner, DependencyObject scope, DependencyProperty? property) =>
+        ReferenceEquals(owner, scope) && (ReferenceEquals(property, StyleProperty) || ReferenceEquals(property, Control.TemplateProperty))
+            ? null
+            : scope switch
+            {
+                Control control => control.ReadEffectiveValue(Control.TemplateProperty) as FrameworkTemplate ?? (control as ContentControl)?.AppliedContentTemplate,
+                ContentPresenter presenter => presenter.AppliedContentTemplate,
+                _ => null,
+            };
 
     /// <summary>Gets the next resource scope without changing public logical ownership.</summary>
     /// <param name="owner">The current resource owner.</param>

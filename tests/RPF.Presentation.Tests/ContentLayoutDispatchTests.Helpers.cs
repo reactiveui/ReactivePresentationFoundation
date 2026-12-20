@@ -22,6 +22,9 @@ public sealed partial class ContentLayoutDispatchTests
     /// <summary>The bound on the owner thread waiting while the observer runs its full collections, which take longer than the ordinary wait on a loaded machine.</summary>
     private const int CollectionWaitSeconds = 300;
 
+    /// <summary>The binding flags of private instance fields.</summary>
+    private const BindingFlags PrivateInstance = BindingFlags.Instance | BindingFlags.NonPublic;
+
     /// <summary>The common owner allocation.</summary>
     private static readonly Size Available = new(100, 80);
 
@@ -37,9 +40,9 @@ public sealed partial class ContentLayoutDispatchTests
     /// <summary>The asymmetric margin used to distinguish content size from outer desired size.</summary>
     private static readonly Thickness ProbeMargin = new(2, 3, 4, 5);
 
-    /// <summary>The actual private dirty slot observed alongside public ownership and detach behavior.</summary>
-    private static readonly FieldInfo ContentDirty = typeof(ContentControl).GetField("_contentDirty", BindingFlags.Instance | BindingFlags.NonPublic)
-        ?? throw new MissingFieldException(typeof(ContentControl).FullName, "_contentDirty");
+    /// <summary>The private slot of the content presentation, whose dirty flag is observed alongside public ownership and detach behavior.</summary>
+    private static readonly FieldInfo PresentationSlot = typeof(ContentControl).GetField("_presentation", PrivateInstance)
+        ?? throw new MissingFieldException(typeof(ContentControl).FullName, "_presentation");
 
     /// <summary>Performs an ordinary owner-thread measurement and arrangement.</summary>
     /// <param name="element">The actual element.</param>
@@ -51,9 +54,17 @@ public sealed partial class ContentLayoutDispatchTests
 
     /// <summary>Reads the actual private state only to certify that nested accepted content was not dirtied.</summary>
     /// <param name="owner">The real content owner.</param>
-    /// <returns>The stored dirty flag.</returns>
-    private static bool ReadDirty(ContentControl owner) =>
-        (bool)(ContentDirty.GetValue(owner) ?? throw new InvalidOperationException("The content dirty flag was not readable."));
+    /// <returns>The stored dirty flag; a presentation that was never created is dirty.</returns>
+    private static bool ReadDirty(ContentControl owner)
+    {
+        if (PresentationSlot.GetValue(owner) is not { } presentation)
+        {
+            return true;
+        }
+
+        var dirty = presentation.GetType().GetField("_contentDirty", PrivateInstance) ?? throw new MissingFieldException(presentation.GetType().FullName, "_contentDirty");
+        return (bool)(dirty.GetValue(presentation) ?? throw new InvalidOperationException("The content dirty flag was not readable."));
+    }
 
     /// <summary>Checks actual content, logical and physical ownership together.</summary>
     /// <param name="owner">The real owner.</param>

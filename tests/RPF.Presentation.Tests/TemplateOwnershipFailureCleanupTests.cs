@@ -72,8 +72,8 @@ public sealed class TemplateOwnershipFailureCleanupTests
         await Assert.That(presenter.TemplatedParent).IsSameReferenceAs(second);
         await Assert.That(presenter.VisualParent).IsSameReferenceAs(second);
         await Assert.That(presenter.Content).IsEqualTo("new");
-        await Assert.That(presenter.FontSize).IsEqualTo(ReplacementFont);
-        await Assert.That(presenter.Foreground).IsSameReferenceAs(blue);
+        await Assert.That(presenter.GetValue(Control.FontSizeProperty)).IsEqualTo(ReplacementFont);
+        await Assert.That(presenter.GetValue(Control.ForegroundProperty)).IsSameReferenceAs(blue);
     }
 
     /// <summary>A throwing actual header detach callback cannot leave the old item host next to an explicit root.</summary>

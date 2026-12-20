@@ -401,7 +401,7 @@ public sealed class Aero2DocumentViewerThemeTests
     private static ContentControl FindContainer(DocumentViewer viewer)
     {
         var parent = VisualTreeHelper.GetParent(viewer.PageViews[0]);
-        while (parent is not null and (not ContentControl or ContentPresenter))
+        while (parent is not null and not ContentControl)
         {
             parent = VisualTreeHelper.GetParent(parent);
         }

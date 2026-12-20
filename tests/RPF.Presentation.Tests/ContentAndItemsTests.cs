@@ -152,7 +152,7 @@ public sealed class ContentAndItemsTests
         button.Measure(new(AvailableExtent, AvailableExtent));
         var presenter = (ContentPresenter)VisualTreeHelper.GetChild(button, 0);
         var content = (TextBlock)VisualTreeHelper.GetChild(presenter, 0);
-        await Assert.That(presenter.Foreground).IsSameReferenceAs(foreground);
+        await Assert.That(presenter.GetValue(Control.ForegroundProperty)).IsSameReferenceAs(foreground);
         await Assert.That(content.Foreground).IsSameReferenceAs(foreground);
     }
 
@@ -174,8 +174,8 @@ public sealed class ContentAndItemsTests
         owner.FontSize = OwnerFontSize;
         owner.Foreground = Brushes.Black;
         await Assert.That(presenter.Content).IsEqualTo(LocalText);
-        await Assert.That(presenter.FontSize).IsEqualTo(TemplateFontSize);
-        await Assert.That(presenter.Foreground).IsSameReferenceAs(foreground);
+        await Assert.That(presenter.GetValue(Control.FontSizeProperty)).IsEqualTo(TemplateFontSize);
+        await Assert.That(presenter.GetValue(Control.ForegroundProperty)).IsSameReferenceAs(foreground);
     }
 
     /// <summary>Verifies implicit templates create independent presenter trees, including repeated data items.</summary>

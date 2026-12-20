@@ -36,11 +36,11 @@ internal sealed class PopupRoot : ContentPresenter
     internal Popup? Owner { get; set; }
 
     /// <inheritdoc/>
-    protected override Size MeasureOverride(Size constraint)
+    protected override Size MeasureOverride(Size availableSize)
     {
         var limit = _limit;
         var available = limit == default
-            ? constraint
+            ? availableSize
             : new Size(Hold(limit.Width, Width, MinWidth, MaxWidth), Hold(limit.Height, Height, MinHeight, MaxHeight));
         var wanted = base.MeasureOverride(available);
         if (limit != default && Owner is { } popup)

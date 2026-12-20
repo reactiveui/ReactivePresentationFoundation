@@ -7,7 +7,7 @@ namespace System.Windows;
 internal sealed class TemplateTriggerEvaluator
 {
     /// <summary>Stores the templated control.</summary>
-    private readonly Control _control;
+    private readonly FrameworkElement _control;
 
     /// <summary>Finds a named part of the tree the template created.</summary>
     private readonly Func<string, object?> _findName;
@@ -58,14 +58,14 @@ internal sealed class TemplateTriggerEvaluator
     }
 
     /// <summary>Initializes a new instance of the <see cref="TemplateTriggerEvaluator"/> class for the triggers of any template.</summary>
-    /// <param name="control">The control the template is applied to: the templated parent of the tree the template created.</param>
+    /// <param name="control">The control or presenter the template is applied to: the templated parent of the tree the template created.</param>
     /// <param name="template">The template whose triggers apply.</param>
     /// <param name="triggers">The triggers of the template.</param>
     /// <param name="findName">Finds a named part of the tree the template created.</param>
     /// <param name="bindingElement">The element the bindings of the triggers are evaluated for.</param>
     /// <param name="isCurrent">The optional exact template instance ownership check.</param>
     internal TemplateTriggerEvaluator(
-        Control control,
+        FrameworkElement control,
         FrameworkTemplate template,
         TriggerCollection triggers,
         Func<string, object?> findName,

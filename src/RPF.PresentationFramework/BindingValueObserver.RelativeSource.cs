@@ -82,21 +82,36 @@ internal sealed partial class BindingValueObserver
                 continue;
             }
 
-            var parent = FindForwardingDataScope(child);
-            if (parent is null || !AreSourceItemsEqual(child.DataContext, parent.DataContext))
+            var scope = ForwardDataScope(child);
+            if (HasPreviousDataScope(scope))
             {
-                return child;
+                return scope;
             }
 
-            if (HasPreviousDataScope(parent))
-            {
-                return parent;
-            }
-
-            element = parent;
+            element = scope;
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// Follows the owners that only forward the context of a scope: a factory root to its presenter, and a presenter to the content control
+    /// that templates it, which shares the same context as in WPF.
+    /// </summary>
+    /// <param name="scope">The local data scope.</param>
+    /// <returns>The outermost owner sharing the context, which has no local context itself when the search must continue above it.</returns>
+    private static FrameworkElement ForwardDataScope(FrameworkElement scope)
+    {
+        while (FindForwardingDataScope(scope) is { } parent && AreSourceItemsEqual(scope.DataContext, parent.DataContext))
+        {
+            scope = parent;
+            if (!HasPreviousDataScope(scope))
+            {
+                break;
+            }
+        }
+
+        return scope;
     }
 
     /// <summary>Finds the owner of a framework-provided or portable factory data context.</summary>
@@ -105,7 +120,7 @@ internal sealed partial class BindingValueObserver
     private static FrameworkElement? FindForwardingDataScope(FrameworkElement child) => child switch
     {
         ContentPresenter { TemplatedParent: ContentControl or HeaderedItemsControl } presenter => (FrameworkElement)presenter.TemplatedParent!,
-        { ParentVisual: ContentControl owner } when DataTemplate.GetContentTemplate(child) is { Factory: not null, HasCompiledFactory: false } => owner,
+        { ParentVisual: (ContentControl or ContentPresenter) and FrameworkElement owner } when DataTemplate.GetContentTemplate(child) is { Factory: not null, HasCompiledFactory: false } => owner,
         _ => RelativeParent(child) as Controls.Primitives.GridViewRowPresenterBase,
     };
 

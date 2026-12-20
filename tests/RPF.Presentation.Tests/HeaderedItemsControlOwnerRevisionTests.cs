@@ -44,7 +44,7 @@ public sealed class HeaderedItemsControlOwnerRevisionTests
             return currentTemplate;
         });
         control.Measure(new(LayoutExtent, LayoutExtent));
-        var presenter = (ContentControl)control.VisualChildren[1];
+        var presenter = (ContentPresenter)control.VisualChildren[1];
         var content = presenter.Content;
         var template = presenter.ContentTemplate;
         var child = SingleVisual(presenter.VisualChildren);
@@ -74,7 +74,7 @@ public sealed class HeaderedItemsControlOwnerRevisionTests
             return obsoleteTemplate;
         });
         control.Measure(new(LayoutExtent, LayoutExtent));
-        var presenter = (ContentControl)control.VisualChildren[1];
+        var presenter = (ContentPresenter)control.VisualChildren[1];
         var template = presenter.ContentTemplate;
         var child = SingleVisual(presenter.VisualChildren);
         var context = current.DataContext;
@@ -110,7 +110,7 @@ public sealed class HeaderedItemsControlOwnerRevisionTests
             return currentTemplate;
         });
         control.Measure(new(LayoutExtent, LayoutExtent));
-        var presenter = (ContentControl)control.VisualChildren[1];
+        var presenter = (ContentPresenter)control.VisualChildren[1];
         var template = presenter.ContentTemplate;
         var child = SingleVisual(presenter.VisualChildren);
         var header = control.Header;
@@ -132,7 +132,7 @@ public sealed class HeaderedItemsControlOwnerRevisionTests
         const string format = "Header: {0}";
         var control = new HeaderedItemsControl { OverridesDefaultStyle = true, HeaderStringFormat = format };
         control.Header = new CallbackFormattingHeader(() => control.Header = currentText);
-        var presenter = (ContentControl)control.VisualChildren[1];
+        var presenter = (ContentPresenter)control.VisualChildren[1];
         var header = control.Header;
         var content = presenter.Content;
         await Assert.That(header).IsEqualTo(currentText);
@@ -150,7 +150,7 @@ public sealed class HeaderedItemsControlOwnerRevisionTests
         _ = control.Items.Add(item);
         control.Measure(new(LayoutExtent, LayoutExtent));
         var itemHost = control.VisualChildren[0];
-        var presenter = (ContentControl)control.VisualChildren[1];
+        var presenter = (ContentPresenter)control.VisualChildren[1];
         var initialContext = presenter.DataContext;
         object? detachedContext = OwnerContext;
         var state = new CallbackState();
@@ -202,7 +202,7 @@ public sealed class HeaderedItemsControlOwnerRevisionTests
         };
         control.Header = new();
         control.Measure(new(LayoutExtent, LayoutExtent));
-        var presenter = (ContentControl)control.VisualChildren[1];
+        var presenter = (ContentPresenter)control.VisualChildren[1];
         var child = SingleVisual(presenter.VisualChildren);
         var header = control.Header;
         var content = presenter.Content;
@@ -222,7 +222,7 @@ public sealed class HeaderedItemsControlOwnerRevisionTests
     {
         var header = new Border();
         var control = new HeaderedItemsControl { OverridesDefaultStyle = true, Header = header };
-        var presenter = (ContentControl)control.VisualChildren[1];
+        var presenter = (ContentPresenter)control.VisualChildren[1];
         var observation = new ForeignVisualObservation();
         var thread = new Thread(() => observation.Visual = new()) { IsBackground = true };
         thread.Start();

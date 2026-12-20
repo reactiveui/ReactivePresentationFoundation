@@ -112,7 +112,7 @@ public class DataTemplate : FrameworkTemplate
     /// <param name="owner">The retaining content owner.</param>
     /// <param name="template">The creating template.</param>
     /// <param name="initializedNodes">The nodes provisionally assigned to a presenter.</param>
-    internal static void AssociateContent(FrameworkElement element, ContentControl owner, DataTemplate template, List<FrameworkElement> initializedNodes)
+    internal static void AssociateContent(FrameworkElement element, ContentPresentation owner, DataTemplate template, List<FrameworkElement> initializedNodes)
     {
         if (ContentTemplates.Remove(element, out var previous))
         {
@@ -137,7 +137,7 @@ public class DataTemplate : FrameworkTemplate
         }
 
         var applied = new TemplateTriggerEvaluator(
-            owner,
+            owner.Element,
             template,
             triggers,
             name => owner.FindDataTemplateName(template, name, out _),
@@ -264,7 +264,7 @@ public class DataTemplate : FrameworkTemplate
 
         foreach (var node in association.InitializedNodes)
         {
-            if (ReferenceEquals(node.RawTemplatedParent, owner))
+            if (ReferenceEquals(node.RawTemplatedParent, owner.Element))
             {
                 node.RawTemplatedParent = null;
             }
@@ -280,7 +280,7 @@ public class DataTemplate : FrameworkTemplate
         foreach (var child in visual.VisualChildren)
         {
             if (child is FrameworkElement element &&
-                (element.RawTemplatedParent is not null || (visual is ContentControl owner && owner.RetainsContentVisual(element))))
+                (element.RawTemplatedParent is not null || ContentPresentation.Of(visual)?.RetainsContentVisual(element) == true))
             {
                 continue;
             }
@@ -332,10 +332,10 @@ public class DataTemplate : FrameworkTemplate
     /// <param name="owner">The retaining content owner.</param>
     /// <param name="template">The creating template.</param>
     /// <param name="initializedNodes">The nodes assigned to the retaining presenter.</param>
-    private sealed class ContentAssociation(ContentControl owner, DataTemplate template, List<FrameworkElement> initializedNodes)
+    private sealed class ContentAssociation(ContentPresentation owner, DataTemplate template, List<FrameworkElement> initializedNodes)
     {
         /// <summary>Gets the retaining content owner.</summary>
-        internal WeakReference<ContentControl> Owner { get; } = new(owner);
+        internal WeakReference<ContentPresentation> Owner { get; } = new(owner);
 
         /// <summary>Gets the creating definition.</summary>
         internal DataTemplate Template { get; } = template;

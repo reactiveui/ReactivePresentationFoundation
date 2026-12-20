@@ -82,10 +82,10 @@ public sealed partial class HeaderedContentLayoutDispatchTests
         public Action? MeasureEntry { get; set; }
 
         /// <summary>Gets the actual default header presenter while attached.</summary>
-        public ContentControl HeaderHost => (ContentControl)VisualChildren[0];
+        public ContentPresenter HeaderHost => (ContentPresenter)VisualChildren[0];
 
         /// <summary>Gets the actual default content presenter while attached.</summary>
-        public ContentControl ContentHost => (ContentControl)VisualChildren[1];
+        public ContentPresenter ContentHost => (ContentPresenter)VisualChildren[1];
 
         /// <inheritdoc/>
         [SuppressMessage("Naming", "CA1725", Justification = "Retains the canonical inherited Control parameter name.")]

@@ -303,6 +303,10 @@ internal sealed partial class ItemContainerCoordinator
         {
             contentContainer.PrepareItemContext(entry.Item);
         }
+        else if (element is ContentPresenter presenter)
+        {
+            presenter.PrepareItemContext(entry.Item);
+        }
         else
         {
             element.DataContext = entry.Item;
@@ -321,6 +325,10 @@ internal sealed partial class ItemContainerCoordinator
         if (element is ContentControl content)
         {
             content.ClearItemContext();
+        }
+        else if (element is ContentPresenter presenter)
+        {
+            presenter.ClearItemContext();
         }
         else if (!ReferenceEquals(element.DataContext, ContentControl.DisconnectedItem))
         {
@@ -956,12 +964,19 @@ internal sealed partial class ItemContainerCoordinator
         }
 
         ValidateContainer(entry.Container, true);
-        if (retained || entry.Container is not ContentControl content)
+        if (retained)
         {
             return;
         }
 
-        content.StageItemVisual();
+        if (entry.Container is ContentControl content)
+        {
+            content.StageItemVisual();
+        }
+        else if (entry.Container is ContentPresenter presenter)
+        {
+            presenter.StageItemVisual();
+        }
     }
 
     /// <summary>Detaches a container without searching when its visual position is unchanged.</summary>

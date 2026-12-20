@@ -914,7 +914,11 @@ namespace System.Windows.Controls
     {
         extension(System.Windows.Controls.ContentPresenter source)
         {
+            public System.IObservable<object> ObserveContent() { }
             public System.IObservable<string> ObserveContentSource() { }
+            public System.IObservable<string> ObserveContentStringFormat() { }
+            public System.IObservable<System.Windows.DataTemplate> ObserveContentTemplate() { }
+            public System.IObservable<System.Windows.Controls.DataTemplateSelector> ObserveContentTemplateSelector() { }
             public System.IObservable<bool> ObserveRecognizesAccessKey() { }
         }
     }

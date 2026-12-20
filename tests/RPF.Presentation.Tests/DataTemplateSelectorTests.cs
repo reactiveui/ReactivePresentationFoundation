@@ -260,10 +260,10 @@ public sealed class DataTemplateSelectorTests
         element.UpdateLayout();
     }
 
-    /// <summary>Reads the generated text of a content control, below the content presenter of its theme template.</summary>
-    /// <param name="control">The content control.</param>
+    /// <summary>Reads the generated text of a content control or presenter, below the content presenter of its theme template.</summary>
+    /// <param name="control">The content control or presenter.</param>
     /// <returns>The generated text.</returns>
-    private static string ChildText(ContentControl control) => ThemeTemplateTree.FindDescendant<TextBlock>(control)!.Text;
+    private static string ChildText(FrameworkElement control) => ThemeTemplateTree.FindDescendant<TextBlock>(control)!.Text;
 
     /// <summary>Searches a realized subtree for a text value.</summary>
     /// <param name="root">The subtree root.</param>

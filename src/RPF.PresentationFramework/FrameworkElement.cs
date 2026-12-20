@@ -269,7 +269,7 @@ public partial class FrameworkElement : UIElement
     }
 
     /// <summary>Gets or sets the actual control origin used by template ownership services.</summary>
-    internal Control? RawTemplatedParent { get; set; }
+    internal FrameworkElement? RawTemplatedParent { get; set; }
 
     /// <summary>Registers a name in the namescope that owns this element.</summary>
     /// <param name="name">The name.</param>

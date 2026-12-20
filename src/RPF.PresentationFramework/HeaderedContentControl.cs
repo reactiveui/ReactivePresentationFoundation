@@ -67,10 +67,10 @@ public partial class HeaderedContentControl : ContentControl
     internal bool UsesHeaderOnlyPresentation { get; set; }
 
     /// <summary>Gets the default header presentation host.</summary>
-    internal ContentControl HeaderPresentation => _headerPresentation;
+    internal ContentPresenter HeaderPresentation => _headerPresentation;
 
     /// <summary>Gets the default content presentation host.</summary>
-    internal ContentControl ContentPresentation => _contentPresentation;
+    internal ContentPresenter ContentPresentation => _contentPresentation;
 
     /// <summary>Copies certified content after logical ownership, independently of public observer failures.</summary>
     /// <param name="version">The current outer presentation request.</param>
@@ -118,14 +118,15 @@ public partial class HeaderedContentControl : ContentControl
         failure?.Throw();
     }
 
-    /// <summary>Refreshes appearance before measuring the composed presentation.</summary>
+    /// <summary>Places the content presenter inside the padding and content alignment before measuring the composed presentation, as a WPF template binds them.</summary>
     internal void RefreshPresentation()
     {
-        _headerPresentation.FontSize = FontSize;
-        _headerPresentation.Foreground = Foreground;
-        _contentPresentation.FontSize = FontSize;
-        _contentPresentation.Foreground = Foreground;
-        _contentPresentation.Padding = Padding;
+        var padding = Padding;
+        if (_contentPresentation.Margin != padding)
+        {
+            _contentPresentation.Margin = padding;
+        }
+
         RefreshContentAlignment();
     }
 
@@ -251,18 +252,18 @@ public partial class HeaderedContentControl : ContentControl
     private void RefreshContentAlignment()
     {
         var horizontal = HorizontalContentAlignment;
-        if (_contentPresentation.HorizontalContentAlignment != horizontal)
+        if (_contentPresentation.HorizontalAlignment != horizontal)
         {
-            _contentPresentation.HorizontalContentAlignment = horizontal;
+            _contentPresentation.HorizontalAlignment = horizontal;
         }
 
         var vertical = VerticalContentAlignment;
-        if (_contentPresentation.VerticalContentAlignment == vertical)
+        if (_contentPresentation.VerticalAlignment == vertical)
         {
             return;
         }
 
-        _contentPresentation.VerticalContentAlignment = vertical;
+        _contentPresentation.VerticalAlignment = vertical;
     }
 
     /// <summary>Chooses and formats the header presentation.</summary>

@@ -101,8 +101,8 @@ internal sealed class RetainedTabPresentation
     private static bool UpdatePresenter(TabItem tab, Entry entry, bool active)
     {
         var host = entry.Presenter;
-        host.Foreground = tab.Foreground;
-        host.FontSize = tab.FontSize;
+        host.SetValue(Documents.TextElement.ForegroundProperty, tab.Foreground);
+        host.SetValue(Documents.TextElement.FontSizeProperty, tab.FontSize);
         var restoreFocus = !active && ContainsFocus(host);
         host.Visibility = active ? Visibility.Visible : Visibility.Collapsed;
         return restoreFocus;

@@ -15,10 +15,14 @@ internal sealed partial class BindingValueObserver
     /// <summary>Keeps parent events from retaining a removed binding target.</summary>
     private VisualContextSubscription? _visualContextSubscription;
 
-    /// <summary>Records whether the target property obtains its implicit source from its parent.</summary>
+    /// <summary>
+    /// Records whether the target property obtains its implicit source from its parent: the data context itself, and, as in WPF, the content of
+    /// a presenter, whose own data context is the content it presents.
+    /// </summary>
     /// <param name="property">The target property.</param>
     internal void ConfigureVisualParentContext(DependencyProperty? property) =>
-        _usesVisualParentContext = ReferenceEquals(property, FrameworkElement.DataContextProperty) &&
+        _usesVisualParentContext = (ReferenceEquals(property, FrameworkElement.DataContextProperty) ||
+            (_target is ContentPresenter && ReferenceEquals(property, ContentPresenter.ContentProperty))) &&
             !_binding.HasExplicitSource && _binding.RelativeSource is null && string.IsNullOrEmpty(_binding.ElementName);
 
     /// <summary>Subscribes to the appropriate source-context changes.</summary>

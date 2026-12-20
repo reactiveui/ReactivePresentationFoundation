@@ -451,7 +451,11 @@ public partial class ItemsControl : Control, Markup.IAddChild
         }
         else if (element is ContentControl content)
         {
-            PrepareContentContainer(content, item);
+            content.PrepareItemContent(item, ContainerItemTemplate(), ItemTemplateSelector);
+        }
+        else if (element is ContentPresenter presenter)
+        {
+            presenter.PrepareItemContent(item, ContainerItemTemplate(), ItemTemplateSelector);
         }
         else if (element is HeaderedItemsControl headeredItems)
         {
@@ -480,6 +484,10 @@ public partial class ItemsControl : Control, Markup.IAddChild
         else if (element is ContentControl content)
         {
             content.ClearItemContent();
+        }
+        else if (element is ContentPresenter presenter)
+        {
+            presenter.ClearItemContent();
         }
         else if (element is HeaderedItemsControl headeredItems)
         {
@@ -528,10 +536,9 @@ public partial class ItemsControl : Control, Markup.IAddChild
     private static bool IsItemPresentationProperty(DependencyProperty property) =>
         property == ItemTemplateProperty || property == ItemTemplateSelectorProperty || property == DisplayMemberPathProperty;
 
-    /// <summary>Gives a content container the item as content with the item template, or the template that shows the display member path.</summary>
-    /// <param name="content">The container.</param>
-    /// <param name="item">The represented item.</param>
-    private void PrepareContentContainer(ContentControl content, object item)
+    /// <summary>Gets the template a content container shows its item with: the item template, or the template that shows the display member path.</summary>
+    /// <returns>The template, or null when the container chooses one itself.</returns>
+    private DataTemplate? ContainerItemTemplate()
     {
         var path = DisplayMemberPath;
         var template = ItemTemplate;
@@ -540,7 +547,7 @@ public partial class ItemsControl : Control, Markup.IAddChild
             template = new() { Factory = value => new TextBlock { Text = Primitives.Selector.ReadMemberPath(value, path)?.ToString() ?? string.Empty } };
         }
 
-        content.PrepareItemContent(item, template, ItemTemplateSelector);
+        return template;
     }
 
     /// <summary>Exchanges the default item host with the active control-template tree.</summary>

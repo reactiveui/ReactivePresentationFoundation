@@ -87,24 +87,6 @@ public sealed class ContentPresenterApplyTemplateTests
         await Assert.That(VisualTreeHelper.GetChildrenCount(presenter)).IsEqualTo(0);
     }
 
-    /// <summary>An explicit control template retains precedence over the content template.</summary>
-    /// <returns>The asynchronous assertions.</returns>
-    [Test]
-    public async Task ExplicitControlTemplateRetainsPrecedence()
-    {
-        var dataTemplate = new DataTemplate { VisualTree = new(typeof(AdornedElementPlaceholder)) };
-        var presenter = new ContentPresenter
-        {
-            Content = Item,
-            ContentTemplate = dataTemplate,
-            Template = new(typeof(ContentPresenter)) { VisualTree = new(typeof(Border)) },
-        };
-
-        await Assert.That(presenter.ApplyTemplate()).IsTrue();
-        await Assert.That(VisualTreeHelper.GetChild(presenter, 0)).IsTypeOf<Border>();
-        await Assert.That(dataTemplate.IsSealed).IsFalse();
-    }
-
     /// <summary>Initialization replacement cannot report an abandoned data tree as applied.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

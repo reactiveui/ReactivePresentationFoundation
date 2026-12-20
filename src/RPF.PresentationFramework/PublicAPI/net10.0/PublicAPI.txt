@@ -4575,16 +4575,32 @@ namespace System.Windows.Controls
         void System.Windows.Markup.IAddChild.AddChild(object value) { }
         void System.Windows.Markup.IAddChild.AddText(string text) { }
     }
-    public class ContentPresenter : System.Windows.Controls.ContentControl
+    [System.Windows.Localizability(System.Windows.LocalizationCategory.None, Readability=System.Windows.Readability.Unreadable)]
+    public class ContentPresenter : System.Windows.FrameworkElement
     {
         public ContentPresenter() { }
+        public static readonly System.Windows.DependencyProperty ContentProperty;
         public static readonly System.Windows.DependencyProperty ContentSourceProperty;
+        public static readonly System.Windows.DependencyProperty ContentStringFormatProperty;
+        public static readonly System.Windows.DependencyProperty ContentTemplateProperty;
+        public static readonly System.Windows.DependencyProperty ContentTemplateSelectorProperty;
         public static readonly System.Windows.DependencyProperty RecognizesAccessKeyProperty;
+        public object Content { get; set; }
         public string ContentSource { get; set; }
+        [System.ComponentModel.Bindable(true)]
+        public string ContentStringFormat { get; set; }
+        public System.Windows.DataTemplate ContentTemplate { get; set; }
+        public System.Windows.Controls.DataTemplateSelector ContentTemplateSelector { get; set; }
         public bool RecognizesAccessKey { get; set; }
+        protected override System.Windows.Size ArrangeOverride(System.Windows.Size finalSize) { }
         protected virtual System.Windows.DataTemplate ChooseTemplate() { }
-        protected override void OnContentTemplateChanged(System.Windows.DataTemplate oldContentTemplate, System.Windows.DataTemplate newContentTemplate) { }
+        protected override System.Windows.Size MeasureOverride(System.Windows.Size availableSize) { }
+        protected virtual void OnContentStringFormatChanged(string oldContentStringFormat, string newContentStringFormat) { }
+        protected virtual void OnContentTemplateChanged(System.Windows.DataTemplate oldContentTemplate, System.Windows.DataTemplate newContentTemplate) { }
+        protected virtual void OnContentTemplateSelectorChanged(System.Windows.Controls.DataTemplateSelector oldContentTemplateSelector, System.Windows.Controls.DataTemplateSelector newContentTemplateSelector) { }
+        protected override void OnPropertyChanged(System.Windows.DependencyPropertyChangedEventArgs e) { }
         protected virtual void OnTemplateChanged(System.Windows.DataTemplate oldTemplate, System.Windows.DataTemplate newTemplate) { }
+        [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
         public bool ShouldSerializeContentTemplateSelector() { }
     }
     public class ContextMenu : System.Windows.Controls.Primitives.MenuBase

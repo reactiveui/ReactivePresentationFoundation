@@ -34,4 +34,8 @@ Resized ContentControl replacement layout
 UserControl base content
 Resized UserControl base content
 
-The subsequent [ItemsControl layout repair](items-control-layout-dispatch.md) extends inherited override dispatch to its existing item host. Headered/selector layout routes, proper ItemsPresenter/template hosting, ContentPresenter's canonical base type, framework Core sealing and native Windows/macOS visual verification remain separate work; these changes do not establish complete WPF or control-family parity.
+The subsequent [ItemsControl layout repair](items-control-layout-dispatch.md) extends inherited override dispatch to its existing item host. Headered/selector layout routes, proper ItemsPresenter/template hosting, framework Core sealing and native Windows/macOS visual verification remain separate work; these changes do not establish complete WPF or control-family parity.
+
+ContentPresenter now derives from FrameworkElement, as in WPF, so it no longer inherits the ContentControl layout described above. It measures and arranges its single child in its whole slot; padding and content alignment belong to the control template around it. ContentControl without a control template still lays out its default content through the same internal presentation helper that the presenter uses.
+
+Verified on Linux. Not verified on Windows or macOS.

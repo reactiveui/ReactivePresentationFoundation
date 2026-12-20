@@ -82,7 +82,7 @@ public sealed partial class HeaderedLayoutDispatchTests
         public StackPanel Host => (StackPanel)VisualChildren[0];
 
         /// <summary>Gets the retained default header presenter.</summary>
-        public ContentControl Presenter => (ContentControl)VisualChildren[1];
+        public ContentPresenter Presenter => (ContentPresenter)VisualChildren[1];
 
         /// <inheritdoc/>
         [SuppressMessage("Naming", "CA1725", Justification = "Retains the canonical inherited Control parameter name.")]

@@ -34,8 +34,8 @@ public sealed class HeaderedItemsControlTests
         var header = new Border { Width = HeaderHeight, Height = HeaderHeight };
         var item = new Border { Width = ItemWidth, Height = ItemHeight };
         var control = new HeaderedItemsControl { OverridesDefaultStyle = true, Header = header, FontSize = FirstFontSize, Foreground = Brushes.Red };
-        var presenter = (ContentControl)control.VisualChildren[1];
-        var inheritedBeforeMeasure = presenter.FontSize;
+        var presenter = (ContentPresenter)control.VisualChildren[1];
+        var inheritedBeforeMeasure = (double)presenter.GetValue(Control.FontSizeProperty)!;
         _ = control.Items.Add(item);
         control.Measure(new(Extent, Extent));
         control.Arrange(new(0, 0, control.DesiredSize.Width, control.DesiredSize.Height));
@@ -45,24 +45,24 @@ public sealed class HeaderedItemsControlTests
         await Assert.That(control.VisualChildren[0].VisualChildren[0]).IsSameReferenceAs(item);
         await Assert.That(control.VisualChildren[1].VisualChildren[0]).IsSameReferenceAs(header);
         await Assert.That(inheritedBeforeMeasure).IsEqualTo(FirstFontSize);
-        await Assert.That(presenter.FontSize).IsEqualTo(FirstFontSize);
-        await Assert.That(presenter.Foreground).IsSameReferenceAs(Brushes.Red);
+        await Assert.That((double)presenter.GetValue(Control.FontSizeProperty)!).IsEqualTo(FirstFontSize);
+        await Assert.That(presenter.GetValue(Control.ForegroundProperty)).IsSameReferenceAs(Brushes.Red);
         await Assert.That(presenter.ReadLocalValue(Control.FontSizeProperty)).IsSameReferenceAs(DependencyProperty.UnsetValue);
         await Assert.That(presenter.ReadLocalValue(Control.ForegroundProperty)).IsSameReferenceAs(DependencyProperty.UnsetValue);
         control.FontSize = SecondFontSize;
         control.Foreground = Brushes.Blue;
         var typographyInvalidatedLayout = !control.IsMeasureValid;
-        var updatedBeforeMeasure = presenter.FontSize;
-        var brushBeforeMeasure = presenter.Foreground;
+        var updatedBeforeMeasure = (double)presenter.GetValue(Control.FontSizeProperty)!;
+        var brushBeforeMeasure = presenter.GetValue(Control.ForegroundProperty);
         control.Measure(new(Extent, Extent));
         await Assert.That(typographyInvalidatedLayout).IsTrue();
         await Assert.That(updatedBeforeMeasure).IsEqualTo(SecondFontSize);
         await Assert.That(brushBeforeMeasure).IsSameReferenceAs(Brushes.Blue);
-        await Assert.That(presenter.Foreground).IsSameReferenceAs(Brushes.Blue);
+        await Assert.That(presenter.GetValue(Control.ForegroundProperty)).IsSameReferenceAs(Brushes.Blue);
         header.SetValue(Control.FontSizeProperty, LocalFontSize);
         control.FontSize = FinalFontSize;
         control.Measure(new(Extent, Extent));
-        await Assert.That(presenter.FontSize).IsEqualTo(FinalFontSize);
+        await Assert.That((double)presenter.GetValue(Control.FontSizeProperty)!).IsEqualTo(FinalFontSize);
         await Assert.That((double)header.GetValue(Control.FontSizeProperty)!).IsEqualTo(LocalFontSize);
         await Assert.That(presenter.ReadLocalValue(Control.FontSizeProperty)).IsSameReferenceAs(DependencyProperty.UnsetValue);
     }
@@ -116,7 +116,7 @@ public sealed class HeaderedItemsControlTests
     public async Task HeaderFormatUpdatesAndNullRemovesFormattedPresentation()
     {
         var control = new HeaderedItemsControl { OverridesDefaultStyle = true, Header = "value", HeaderStringFormat = "Header: {0}" };
-        var presenter = (ContentControl)control.VisualChildren[1];
+        var presenter = (ContentPresenter)control.VisualChildren[1];
         var first = presenter.Content;
         control.HeaderStringFormat = "Updated: {0}";
         var second = presenter.Content;

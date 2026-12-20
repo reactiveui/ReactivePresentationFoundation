@@ -18,7 +18,7 @@ public sealed class HeaderedItemsControlReentryTests
         var header = new Border();
         var templateRoot = new Border();
         var control = new HeaderedItemsControl { Header = header };
-        var defaultPresenter = (ContentControl)control.VisualChildren[1];
+        var defaultPresenter = (ContentPresenter)control.VisualChildren[1];
         var replacement = new ControlTemplate { Factory = _ => templateRoot };
         control.HeaderTemplateSelector = new TemplateReplacingSelector(replacement);
         control.Measure(new(Extent, Extent));

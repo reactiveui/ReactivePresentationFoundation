@@ -44,7 +44,7 @@ public sealed class HeaderedTemplateCurrentLifecycleTests
         control.Resources[typeof(object)] = new DataTemplate { Factory = _ => part };
         control.Header = data;
         control.Measure(new(LayoutExtent, LayoutExtent));
-        var presenter = (ContentControl)control.VisualChildren[1];
+        var presenter = (ContentPresenter)control.VisualChildren[1];
         var actualContent = presenter.Content;
         var actualPart = SingleVisual(presenter.VisualChildren);
         var context = part.DataContext;
@@ -66,7 +66,7 @@ public sealed class HeaderedTemplateCurrentLifecycleTests
         control.Resources[typeof(object)] = new DataTemplate { Factory = _ => newPart };
         var invalid = !control.IsMeasureValid;
         control.Measure(new(LayoutExtent, LayoutExtent));
-        var actual = SingleVisual(((ContentControl)control.VisualChildren[1]).VisualChildren);
+        var actual = SingleVisual(((ContentPresenter)control.VisualChildren[1]).VisualChildren);
         var size = control.DesiredSize;
         var oldParent = oldPart.VisualParent;
         await Assert.That(invalid).IsTrue();
@@ -92,7 +92,7 @@ public sealed class HeaderedTemplateCurrentLifecycleTests
         first.Child = null;
         second.Child = control;
         second.Measure(new(LayoutExtent, LayoutExtent));
-        var actual = SingleVisual(((ContentControl)control.VisualChildren[1]).VisualChildren);
+        var actual = SingleVisual(((ContentPresenter)control.VisualChildren[1]).VisualChildren);
         var oldParent = oldPart.VisualParent;
         await Assert.That(actual).IsSameReferenceAs(newPart);
         await Assert.That(oldParent).IsNull();
@@ -236,7 +236,7 @@ public sealed class HeaderedTemplateCurrentLifecycleTests
 
         control.DataContextChanged -= callback;
         control.Measure(new(LayoutExtent, LayoutExtent));
-        var actualPart = SingleVisual(((ContentControl)control.VisualChildren[1]).VisualChildren);
+        var actualPart = SingleVisual(((ContentPresenter)control.VisualChildren[1]).VisualChildren);
         var actualParent = control.VisualParent;
         var actualContext = control.DataContext;
         await Assert.That(initialContext).IsNull();

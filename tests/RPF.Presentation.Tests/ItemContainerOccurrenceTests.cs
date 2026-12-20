@@ -174,7 +174,7 @@ public sealed class ItemContainerOccurrenceTests
         source[1] = replacement;
         var linkedItem = items.ItemContainerGenerator.ItemFromContainer(second);
         var linkedContext = second.DataContext;
-        var linkedContent = second.Content;
+        var linkedContent = ContentOf(second);
         Layout(items);
 
         await Assert.That(firstItem).IsEqualTo(replacement);
@@ -307,7 +307,7 @@ public sealed class ItemContainerOccurrenceTests
         var observedContent = new List<object?>();
         var collectionChanges = new List<object?>();
         var replaced = false;
-        ((INotifyCollectionChanged)items.Items).CollectionChanged += (_, _) => collectionChanges.Add(container.Content);
+        ((INotifyCollectionChanged)items.Items).CollectionChanged += (_, _) => collectionChanges.Add(ContentOf(container));
         container.DataContextChanged += (_, change) =>
         {
             if (replaced || !ReferenceEquals(change.NewValue, intermediate))
@@ -316,9 +316,9 @@ public sealed class ItemContainerOccurrenceTests
             }
 
             replaced = true;
-            observedContent.Add(container.Content);
+            observedContent.Add(ContentOf(container));
             items.Items[0] = lastItem;
-            observedContent.Add(container.Content);
+            observedContent.Add(ContentOf(container));
         };
 
         items.Items[0] = intermediate;
@@ -337,7 +337,7 @@ public sealed class ItemContainerOccurrenceTests
         await Assert.That(linkedItem).IsSameReferenceAs(lastItem);
         await Assert.That(ContainerAt(items, 0)).IsSameReferenceAs(container);
         await Assert.That(contextAfterReplacement).IsSameReferenceAs(!useListBox && useText ? intermediate : lastItem);
-        await Assert.That(container.Content).IsSameReferenceAs(intermediate);
+        await Assert.That(ContentOf(container)).IsSameReferenceAs(intermediate);
         await Assert.That(container.DataContext).IsSameReferenceAs(useListBox ? lastItem : intermediate);
         if (items is not ListBox list)
         {
@@ -376,7 +376,7 @@ public sealed class ItemContainerOccurrenceTests
         owner.Items[0] = intermediate;
 
         await Assert.That(prepared).IsEquivalentTo([last, intermediate], TUnit.Assertions.Enums.CollectionOrdering.Matching);
-        await Assert.That(container.Content).IsSameReferenceAs(intermediate);
+        await Assert.That(ContentOf(container)).IsSameReferenceAs(intermediate);
         await Assert.That(container.DataContext).IsSameReferenceAs(last);
         await Assert.That(owner.ItemContainerGenerator.ItemFromContainer(container)).IsSameReferenceAs(last);
     }
@@ -390,7 +390,7 @@ public sealed class ItemContainerOccurrenceTests
     public async Task ReentrantOwnContainerReplacementPreparesDetachedWrapper(bool useListBox)
     {
         var intermediate = new object();
-        var own = useListBox ? (ContentControl)new ListBoxItem() : new ContentPresenter();
+        var own = useListBox ? (FrameworkElement)new ListBoxItem() : new ContentPresenter();
         ItemsControl owner = useListBox ? new ListBox() : new ItemsControl();
         _ = owner.Items.Add(new());
         Layout(owner);
@@ -412,7 +412,7 @@ public sealed class ItemContainerOccurrenceTests
         await Assert.That(generator.ContainerFromIndex(0)).IsSameReferenceAs(own);
         await Assert.That(generator.ItemFromContainer(container)).IsSameReferenceAs(DependencyProperty.UnsetValue);
         await Assert.That(container.VisualParent).IsNull();
-        await Assert.That(container.Content).IsSameReferenceAs(intermediate);
+        await Assert.That(ContentOf(container)).IsSameReferenceAs(intermediate);
         await Assert.That(container.DataContext?.ToString()).IsEqualTo(DisconnectedMarker);
     }
 
@@ -435,12 +435,12 @@ public sealed class ItemContainerOccurrenceTests
         var generatorChanges = new List<ItemsChangedEventArgs>();
         object? contextAtRemoval = null;
         object? contentAtRemoval = null;
-        var initialContent = container.Content;
+        var initialContent = ContentOf(container);
         generator.ItemsChanged += (_, change) =>
         {
             generatorChanges.Add(change);
             contextAtRemoval = container.DataContext;
-            contentAtRemoval = container.Content;
+            contentAtRemoval = ContentOf(container);
         };
         ((INotifyCollectionChanged)owner.Items).CollectionChanged += (_, change) => collectionChanges.Add(change.Action);
         container.DataContextChanged += (_, change) =>
@@ -477,7 +477,7 @@ public sealed class ItemContainerOccurrenceTests
         await Assert.That(owner.Items.Count).IsEqualTo(0);
         await Assert.That(generator.ItemFromContainer(container)).IsSameReferenceAs(DependencyProperty.UnsetValue);
         await Assert.That(container.VisualParent).IsNull();
-        await Assert.That(container.Content).IsSameReferenceAs(intermediate);
+        await Assert.That(ContentOf(container)).IsSameReferenceAs(intermediate);
         await Assert.That(container.DataContext?.ToString()).IsEqualTo(DisconnectedMarker);
     }
 
@@ -617,7 +617,7 @@ public sealed class ItemContainerOccurrenceTests
         await Assert.That(ContainerAt(items, 0)).IsSameReferenceAs(container);
         await Assert.That(items.ItemContainerGenerator.ItemFromContainer(container)).IsSameReferenceAs(replacement);
         await Assert.That(container.DataContext).IsSameReferenceAs(replacement);
-        await Assert.That(container.Content).IsSameReferenceAs(replacement);
+        await Assert.That(ContentOf(container)).IsSameReferenceAs(replacement);
     }
 
     /// <summary>A selected duplicate replacement unselects only the wrapper at the replaced position.</summary>
@@ -937,7 +937,12 @@ public sealed class ItemContainerOccurrenceTests
     /// <param name="control">The item owner.</param>
     /// <param name="index">The source position.</param>
     /// <returns>The generated container.</returns>
-    private static ContentControl ContainerAt(FrameworkElement control, int index) => (ContentControl)HostOf(control).VisualChildren[index];
+    private static FrameworkElement ContainerAt(FrameworkElement control, int index) => (FrameworkElement)HostOf(control).VisualChildren[index];
+
+    /// <summary>Reads the content of a generated container, a content control or a content presenter.</summary>
+    /// <param name="container">The container.</param>
+    /// <returns>The content.</returns>
+    private static object? ContentOf(FrameworkElement container) => container.GetValue(ContentControl.ContentProperty);
 
     /// <summary>Gets the panel that hosts the containers: the tab panel of a tab control, inside the items presenter of another theme template, or the first visual child.</summary>
     /// <param name="control">The items control.</param>
