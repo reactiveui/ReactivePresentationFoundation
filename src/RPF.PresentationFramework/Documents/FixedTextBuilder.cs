@@ -439,6 +439,20 @@ internal sealed class FixedTextBuilder(FixedTextContainer container)
             current.SetValue(FixedElement.CellSpacingProperty, 0.0);
         }
 
+        // The language of the page on the section of a page read from its layout and on each element of a page structure, and the direction of a paragraph
+        // whose runs are mostly written from right to left, as FixedSOMPage, FixedDSBuilder and FixedSOMFixedBlock set them.
+        // A language that the element already has is not stored again; the languages are the cached instances of XmlLanguage, so the same tag is the same
+        // instance.
+        if (element.TakesPageLanguage && flow.Language is { } language && !ReferenceEquals(current.GetValue(FixedElement.LanguageProperty), language))
+        {
+            current.SetValue(FixedElement.LanguageProperty, language);
+        }
+
+        if (element.IsRightToLeft)
+        {
+            current.SetValue(FixedElement.FlowDirectionProperty, FlowDirection.RightToLeft);
+        }
+
         if (element.Kind == FixedFlowKind.Link)
         {
             StartHyperlink(page, pageIndex, element.NavigateUri, element.Name, element.HelpText);

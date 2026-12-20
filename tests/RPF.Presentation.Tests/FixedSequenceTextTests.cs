@@ -72,11 +72,14 @@ public sealed class FixedSequenceTextTests
     /// <summary>The name of the property that holds the selection.</summary>
     private const string SelectionName = "Selection";
 
+    /// <summary>The name of the property that holds the selection object of a container, with its anchor and moving position.</summary>
+    private const string TextSelectionName = "TextSelection";
+
     /// <summary>The name of the property that holds the end of the selection that stays.</summary>
-    private const string AnchorName = "SelectionAnchor";
+    private const string AnchorName = "AnchorPosition";
 
     /// <summary>The name of the property that holds the end of the selection that moves.</summary>
-    private const string ActiveName = "SelectionActive";
+    private const string ActiveName = "MovingPosition";
 
     /// <summary>The name of the property that holds the start of a range.</summary>
     private const string StartName = "Start";
@@ -212,7 +215,7 @@ public sealed class FixedSequenceTextTests
         await Assert.That(Read<object>(selection, StartName).GetType().Name).IsEqualTo(SequencePointerName);
         await Assert.That(ReferenceOf(Read<object>(selection, StartName))).IsSameReferenceAs(fixture.Sequence.References[1]);
         await Assert.That(ReferenceOf(Read<object>(selection, EndName))).IsSameReferenceAs(fixture.Sequence.References[1]);
-        await Assert.That(ReferenceOf(Read<object>(container, AnchorName))).IsSameReferenceAs(fixture.Sequence.References[1]);
+        await Assert.That(ReferenceOf(Read<object>(Read<object>(container, TextSelectionName), AnchorName))).IsSameReferenceAs(fixture.Sequence.References[1]);
         ApplicationCommands.Copy.Execute(null, fixture.Viewer);
         await Assert.That(Clipboard.GetText()).IsEqualTo("CD");
         await Assert.That(((IDictionary)Read<object>(fixture.Documents[1], HighlightsName)).Contains(fixture.Pages[1][0])).IsTrue();
@@ -234,7 +237,7 @@ public sealed class FixedSequenceTextTests
             fixture.Viewer.DispatchPointerPressed(point);
             fixture.Viewer.DispatchPointerReleased(point);
 
-            await Assert.That(ReferenceOf(Read<object>(container, AnchorName))).IsSameReferenceAs(fixture.Sequence.References[document]);
+            await Assert.That(ReferenceOf(Read<object>(Read<object>(container, TextSelectionName), AnchorName))).IsSameReferenceAs(fixture.Sequence.References[document]);
         }
     }
 
@@ -258,8 +261,8 @@ public sealed class FixedSequenceTextTests
         await Assert.That(((IDictionary)Read<object>(fixture.Documents[0], HighlightsName)).Contains(fixture.Pages[0][1])).IsTrue();
         await Assert.That(((IDictionary)Read<object>(fixture.Documents[1], HighlightsName)).Contains(fixture.Pages[1][0])).IsTrue();
         await Assert.That(((IDictionary)Read<object>(fixture.Documents[ThirdDocument], HighlightsName)).Count).IsEqualTo(0);
-        await Assert.That(ReferenceOf(Read<object>(container, AnchorName))).IsSameReferenceAs(fixture.Sequence.References[0]);
-        await Assert.That(ReferenceOf(Read<object>(container, ActiveName))).IsSameReferenceAs(fixture.Sequence.References[1]);
+        await Assert.That(ReferenceOf(Read<object>(Read<object>(container, TextSelectionName), AnchorName))).IsSameReferenceAs(fixture.Sequence.References[0]);
+        await Assert.That(ReferenceOf(Read<object>(Read<object>(container, TextSelectionName), ActiveName))).IsSameReferenceAs(fixture.Sequence.References[1]);
     }
 
     /// <summary>
@@ -277,8 +280,8 @@ public sealed class FixedSequenceTextTests
 
         EditingCommands.SelectRightByCharacter.Execute(null, fixture.Viewer);
 
-        await Assert.That(ReferenceOf(Read<object>(container, AnchorName))).IsSameReferenceAs(fixture.Sequence.References[0]);
-        await Assert.That(ReferenceOf(Read<object>(container, ActiveName))).IsSameReferenceAs(fixture.Sequence.References[1]);
+        await Assert.That(ReferenceOf(Read<object>(Read<object>(container, TextSelectionName), AnchorName))).IsSameReferenceAs(fixture.Sequence.References[0]);
+        await Assert.That(ReferenceOf(Read<object>(Read<object>(container, TextSelectionName), ActiveName))).IsSameReferenceAs(fixture.Sequence.References[1]);
         EditingCommands.SelectRightByCharacter.Execute(null, fixture.Viewer);
         ApplicationCommands.Copy.Execute(null, fixture.Viewer);
         await Assert.That(Clipboard.GetText().Trim()).IsEqualTo("C");
@@ -333,14 +336,14 @@ public sealed class FixedSequenceTextTests
     public async Task ThePositionAtAPointOfALaterDocumentBelongsToTheSequence()
     {
         var fixture = Host();
-        var view = Invoke(TextOf(fixture.Viewer), "GetTextView", FirstPageOfSecondDocument)!;
+        var view = Invoke(TextOf(fixture.Viewer), "GetDocumentPageTextView", FirstPageOfSecondDocument)!;
 
-        var position = Invoke(view, "GetPointerFromPoint", new Point(Left + 1, Top + MiddleOfLine), true)!;
+        var position = FrameworkType("ITextView").GetMethod("GetTextPositionFromPoint")!.Invoke(view, [new Point(Left + 1, Top + MiddleOfLine), true])!;
 
         await Assert.That(position.GetType().Name).IsEqualTo(SequencePointerName);
         await Assert.That(ContainerOf(position)).IsSameReferenceAs(SequenceContainer(fixture.Sequence));
         await Assert.That(ReferenceOf(position)).IsSameReferenceAs(fixture.Sequence.References[1]);
-        await Assert.That(Invoke(TextOf(fixture.Viewer), "GetPageOf", position, false)).IsEqualTo(FirstPageOfSecondDocument);
+        await Assert.That(Invoke(TextOf(fixture.Viewer), "GetPageNumber", position)).IsEqualTo(FirstPageOfSecondDocument);
     }
 
     /// <summary>The page views of the viewer answer the position at a point of their page through the text view of the page of the sequence.</summary>

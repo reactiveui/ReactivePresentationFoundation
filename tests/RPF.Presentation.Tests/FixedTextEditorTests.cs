@@ -49,6 +49,9 @@ public sealed class FixedTextEditorTests
     /// <summary>The distance between the tops of two lines of the paragraph.</summary>
     private const double LinePitch = 14;
 
+    /// <summary>The distance between the tops of lines that are separate paragraphs.</summary>
+    private const double ParagraphPitch = 60;
+
     /// <summary>The number of layout passes that settle the viewer.</summary>
     private const int LayoutPasses = 4;
 
@@ -159,6 +162,23 @@ public sealed class FixedTextEditorTests
 
         Press(viewer, Key.Home, ModifierKeys.Shift);
         await Assert.That(ApplicationCommands.Copy.CanExecute(null, viewer)).IsFalse();
+    }
+
+    /// <summary>
+    /// Shift+End from the start of a paragraph of one line selects the paragraph break too, as <c>OnSelectToLineEnd</c> of WPF does, so the next Shift+Right
+    /// takes the first character of the next paragraph.
+    /// </summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task ShiftEndFromTheStartOfAParagraphSelectsItsBreak()
+    {
+        var viewer = Host(ParagraphPitch);
+
+        Press(viewer, Key.End, ModifierKeys.Shift);
+        await Assert.That(Copy(viewer)).StartsWith(LongLine);
+
+        Press(viewer, Key.Right, ModifierKeys.Shift);
+        await Assert.That(Copy(viewer)).IsEqualTo($"{LongLine}\n{ShortLine[..1]}");
     }
 
     /// <summary>A selection that ends in the space after a line highlights the glyphs of the line up to its last one, as one that ends before the space.</summary>
@@ -357,12 +377,17 @@ public sealed class FixedTextEditorTests
 
     /// <summary>Hosts a viewer of the test page in an adorner decorator and lays it out.</summary>
     /// <returns>The viewer.</returns>
-    private static DocumentViewer Host()
+    private static DocumentViewer Host() => Host(LinePitch);
+
+    /// <summary>Hosts a viewer of a page of the three test lines in an adorner decorator and lays it out.</summary>
+    /// <param name="pitch">The distance between the tops of two lines; a large distance makes each line a paragraph.</param>
+    /// <returns>The viewer.</returns>
+    private static DocumentViewer Host(double pitch)
     {
         var page = new FixedPage { Width = PageWidth, Height = PageHeight };
         _ = page.Children.Add(CreateGlyphs(LongLine, FirstLine));
-        _ = page.Children.Add(CreateGlyphs(ShortLine, FirstLine + LinePitch));
-        _ = page.Children.Add(CreateGlyphs(LongLine, FirstLine + (LastLine * LinePitch)));
+        _ = page.Children.Add(CreateGlyphs(ShortLine, FirstLine + pitch));
+        _ = page.Children.Add(CreateGlyphs(LongLine, FirstLine + (LastLine * pitch)));
         var document = new FixedDocument();
         _ = document.Pages.Add(new PageContent { Child = page });
         var viewer = new DocumentViewer { Document = document };

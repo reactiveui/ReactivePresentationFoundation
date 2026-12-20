@@ -578,7 +578,7 @@ public sealed class FixedSequenceUnitTests
 
         ApplicationCommands.Copy.Execute(null, fixture.Viewer);
         await Assert.That(Clipboard.GetText()).IsEqualTo(CdcText);
-        await Assert.That(Invoke(container, "GetPageOf", Read(Read(container, SelectionName), StartName), false)).IsEqualTo(FirstPageOfSecondDocument + 1);
+        await Assert.That(Invoke(container, "GetPageNumber", Read(Read(container, SelectionName), StartName))).IsEqualTo(FirstPageOfSecondDocument + 1);
         await Assert.That(Invoke(container, "GetText", [FrameworkType(RangeType)], Invoke(container, "GetAllRange")!)).IsEqualTo("ABA\nBAB\nXYX\nCDC\nDCD\nEAE\nEBE");
         await Assert.That(AllText.Length).IsGreaterThan(0);
     }

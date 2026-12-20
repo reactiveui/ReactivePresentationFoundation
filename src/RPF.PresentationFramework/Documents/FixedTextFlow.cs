@@ -4,6 +4,7 @@
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Documents/FixedTextBuilder.cs.
 using System.Globalization;
 using System.Windows.Documents.DocumentStructures;
+using System.Windows.Markup;
 
 namespace System.Windows.Documents;
 
@@ -68,6 +69,13 @@ internal static class FixedTextFlow
     private static FixedFlowPage BuildFromLayout(List<FixedTextRun> markupRuns, FixedPage page)
     {
         var flow = new FixedFlowPage();
+
+        // FixedSOMPageConstructor gives the page the compatible culture of its language, and FixedSOMPage.SetRTFProperties puts it on the section of the page.
+        var pageLanguage = page.Language;
+        var compatibleName = pageLanguage.GetCompatibleCulture().IetfLanguageTag;
+        var pageName = pageLanguage.IetfLanguageTag;
+        flow.Language = string.Equals(compatibleName, pageName, StringComparison.OrdinalIgnoreCase) ? pageLanguage : XmlLanguage.GetLanguage(compatibleName);
+        flow.Root.TakesPageLanguage = true;
         foreach (var group in FixedSomPageBuilder.Build(markupRuns, page))
         {
             AddBoxes(group.Boxes, flow, flow.Root);
@@ -76,7 +84,7 @@ internal static class FixedTextFlow
         return flow;
     }
 
-    /// <summary>Adds the runs of the blocks and tables of a group or a cell to the runs in reading order; a table is read cell by cell, row by row.</summary>
+    /// <summary>Adds the runs of the blocks, tables and groups of a group or a cell to the runs in reading order; a table is read cell by cell, row by row.</summary>
     /// <param name="boxes">The blocks and tables.</param>
     /// <param name="flow">The page that receives the runs.</param>
     /// <param name="parent">The flow element that holds the blocks.</param>
@@ -86,11 +94,19 @@ internal static class FixedTextFlow
         {
             if (box is FixedSomBlock block)
             {
-                _ = flow.AddBlock(parent, block);
+                if (flow.AddBlock(parent, block) is { } paragraph)
+                {
+                    paragraph.IsRightToLeft = block.IsRtl;
+                }
             }
             else if (box is FixedSomTable table)
             {
                 AddTable(table, flow, parent);
+            }
+            else if (box is FixedSomGroup group)
+            {
+                // A group of a cell makes no element of its own; its boxes are read in the cell.
+                AddBoxes(group.Boxes, flow, parent);
             }
         }
     }
@@ -109,16 +125,7 @@ internal static class FixedTextFlow
             foreach (var cell in row.Cells)
             {
                 var cellNode = rowNode.Add(new(FixedFlowKind.TableCell) { ColumnSpan = cell.ColumnSpan });
-                if (cell.Groups is null)
-                {
-                    AddBoxes(cell.Boxes, flow, cellNode);
-                    continue;
-                }
-
-                foreach (var group in cell.Groups)
-                {
-                    AddBoxes(group.Boxes, flow, cellNode);
-                }
+                AddBoxes(cell.Boxes, flow, cellNode);
             }
         }
     }

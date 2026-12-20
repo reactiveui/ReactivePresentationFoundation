@@ -57,38 +57,48 @@ internal sealed partial class FixedTextEditor
         ClearSuggestedX();
         _selectionUnit = SelectionUnit.Character;
         _mouseAnchor = null;
-        if (viewer.GetFixedTextPosition(container, point, false) is not { } position)
+        if (viewer.GetFixedTextPosition(point, false) is not { } position)
         {
             container.Select(null);
             return;
         }
 
+        var selection = container.TextSelection;
         var shift = (Keyboard.Modifiers & ModifierKeys.Shift) != 0;
-        if (shift && container.SelectionAnchor is { } existing)
+        if (shift && selection.AnchorPosition is { } existing)
         {
             _mouseAnchor = existing;
-            container.Select(existing, position);
+            selection.ExtendToPosition(position, false);
             return;
         }
 
+        // A double click selects the word and a triple click the paragraph, as TextEditorMouse of WPF asks the selection; where there is none, the caret goes to
+        // the position.
         _selectionUnit = shift ? SelectionUnit.Character : GetUnit(clickCount);
-        _selectionOrigin = GetUnitRange(position);
+        _selectionOrigin = _selectionUnit switch
+        {
+            SelectionUnit.Word => selection.SelectWord(position),
+            SelectionUnit.Paragraph => selection.SelectParagraph(position),
+            _ => null,
+        };
         if (_selectionOrigin is { } origin)
         {
             _mouseAnchor = origin.Start;
-            container.Select(origin.Start, origin.End);
             return;
         }
 
         _mouseAnchor = position;
-        container.Select(position, position);
+        if (_selectionUnit == SelectionUnit.Character)
+        {
+            selection.SetCaretToPosition(position);
+        }
     }
 
     /// <summary>Extends the selection by the mouse to a point.</summary>
     /// <param name="point">The point in the coordinates of the viewer.</param>
     internal void OnMouseMove(Point point)
     {
-        if (_mouseAnchor is not { } anchor || viewer.FixedText is not { } container || viewer.GetFixedTextPosition(container, point, true) is not { } position)
+        if (_mouseAnchor is not { } anchor || viewer.FixedText is not { } container || viewer.GetFixedTextPosition(point, true) is not { } position)
         {
             return;
         }

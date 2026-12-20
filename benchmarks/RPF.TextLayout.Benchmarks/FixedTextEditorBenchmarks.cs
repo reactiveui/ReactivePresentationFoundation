@@ -14,7 +14,8 @@ namespace RPF.TextLayout.Benchmarks;
 /// <summary>
 /// Measures the selection of the text of a 24 page fixed document in a viewer through its entry points: the keyboard selection commands (line end, lines down
 /// and up, line start, words), the highlights that a selection over three pages makes and their drawing, and a search from the start of the document for a
-/// text of its last page. The container is internal, so the benchmark reaches it through the service provider of the document.
+/// text of its last page, a click and a double click on a word of the first page, and the rectangles and end carets of an annotation over a paragraph
+/// of the first page. The container is internal, so the benchmark reaches it through the service provider of the document.
 /// </summary>
 public class FixedTextEditorBenchmarks
 {
@@ -62,6 +63,24 @@ public class FixedTextEditorBenchmarks
 
     /// <summary>The number of characters of the caret selection on the second page.</summary>
     private const int CaretOffset = 5;
+
+    /// <summary>The distance from the left edge of the text to the point that the click benchmarks press, inside the word "paragraph".</summary>
+    private const double WordX = 72;
+
+    /// <summary>Half the em size, which puts the pressed point in the middle of a line.</summary>
+    private const double HalfEm = 5;
+
+    /// <summary>The line of the first paragraph that the clicked word is on.</summary>
+    private const int WordLine = 2;
+
+    /// <summary>The number of clicks in a row that select a word.</summary>
+    private const int DoubleClick = 2;
+
+    /// <summary>The offset in its run of the start of the annotated range.</summary>
+    private const int AnchorStartOffset = 2;
+
+    /// <summary>The last line of the second paragraph, where the annotated range ends.</summary>
+    private const int AnchorEndLine = (2 * LinesPerParagraph) - 1;
 
     /// <summary>The run of the last page of the selection where the highlighted selection ends.</summary>
     private const int SelectionEndRun = 2;
@@ -121,6 +140,33 @@ public class FixedTextEditorBenchmarks
     /// <summary>The method that draws an adorner.</summary>
     private static readonly MethodInfo RenderMethod = HighlightType.GetMethod("OnRender", Members, [typeof(DrawingContext)])!;
 
+    /// <summary>The editor that a viewer selects fixed text with.</summary>
+    private static readonly PropertyInfo EditorProperty = typeof(DocumentViewer).GetProperty("FixedTextEditor", Members)!;
+
+    /// <summary>The method of the editor that handles a press of the mouse.</summary>
+    private static readonly MethodInfo MouseDownMethod = EditorProperty.PropertyType.GetMethod("OnMouseDown", Members, [typeof(Point), typeof(int)])!;
+
+    /// <summary>The method of the editor that handles a release of the mouse.</summary>
+    private static readonly MethodInfo MouseUpMethod = EditorProperty.PropertyType.GetMethod("OnMouseUp", Members, Type.EmptyTypes)!;
+
+    /// <summary>The type of a range of the text of a fixed document.</summary>
+    private static readonly Type RangeType = typeof(FixedPage).Assembly.GetType($"{Namespace}FixedTextRange", true)!;
+
+    /// <summary>The type of the anchor of an annotation over the text of a fixed document.</summary>
+    private static readonly Type AnchorType = typeof(FixedPage).Assembly.GetType("MS.Internal.Annotations.FixedTextAnchor", true)!;
+
+    /// <summary>The interface through which the annotation components measure an anchor.</summary>
+    private static readonly Type AnchorRangeType = typeof(FixedPage).Assembly.GetType("MS.Internal.Annotations.IAnchorRange", true)!;
+
+    /// <summary>The method that gives the rectangles of an anchor in the coordinates of an element.</summary>
+    private static readonly MethodInfo RectanglesMethod = AnchorRangeType.GetMethod("GetRectangles", Members, [typeof(UIElement)])!;
+
+    /// <summary>The method that gives the caret rectangle of the start of an anchor.</summary>
+    private static readonly MethodInfo StartRectangleMethod = AnchorRangeType.GetMethod("GetStartRectangle", Members, [typeof(UIElement)])!;
+
+    /// <summary>The method that gives the caret rectangle of the end of an anchor.</summary>
+    private static readonly MethodInfo EndRectangleMethod = AnchorRangeType.GetMethod("GetEndRectangle", Members, [typeof(UIElement)])!;
+
     /// <summary>The viewer of the document.</summary>
     private DocumentViewer? _viewer;
 
@@ -147,6 +193,15 @@ public class FixedTextEditorBenchmarks
 
     /// <summary>The drawing that the highlights are drawn into.</summary>
     private DrawingGroup? _drawing;
+
+    /// <summary>The editor of the viewer.</summary>
+    private object? _editor;
+
+    /// <summary>A point inside a word of the third line of the first page, in the coordinates of the viewer.</summary>
+    private Point _wordPoint;
+
+    /// <summary>The anchor of an annotation over the second paragraph of the first page.</summary>
+    private object? _anchor;
 
     /// <summary>Gets or sets the number of pages of the document.</summary>
     [Params(24)]
@@ -175,6 +230,12 @@ public class FixedTextEditorBenchmarks
         _documentStart = Place(0, 0, 0);
         _documentEnd = Place(Pages - 1, (LinesPerParagraph * ParagraphsPerPage) - 1, CaretOffset);
         _drawing = new();
+        _editor = EditorProperty.GetValue(_viewer);
+        var firstPage = (FixedPage)PageMethod.Invoke(_container, [0])!;
+        _wordPoint = firstPage.TransformToAncestor(_viewer).Transform(new(Left + WordX, FirstTop + (LinePitch * WordLine) + HalfEm));
+        object[] ends = [Place(0, LinesPerParagraph, AnchorStartOffset), Place(0, AnchorEndLine, CaretOffset)];
+        var range = Activator.CreateInstance(RangeType, BindingFlags.Instance | BindingFlags.NonPublic, null, ends, null)!;
+        _anchor = Activator.CreateInstance(AnchorType, BindingFlags.Instance | BindingFlags.NonPublic, null, [_container, range], null)!;
     }
 
     /// <summary>Selects from a caret on the second page with the keyboard: to the line end, lines down and up, to the line start, and a word left and right.</summary>
@@ -233,6 +294,39 @@ public class FixedTextEditorBenchmarks
     [Benchmark]
     public int FindOnTheLastPage() =>
         FindMethod.Invoke(_container, [$"on page {Pages - 1} has", NoFlags, CultureInfo.InvariantCulture, _documentStart, _documentEnd]) is null ? 0 : 1;
+
+    /// <summary>Clicks inside a word of the first page, which hit tests the page and puts the caret, and releases the mouse.</summary>
+    /// <returns>1 when the editor ran.</returns>
+    [Benchmark]
+    public int ClickOnAPage()
+    {
+        _ = MouseDownMethod.Invoke(_editor, [_wordPoint, 1]);
+        _ = MouseUpMethod.Invoke(_editor, null);
+        return 1;
+    }
+
+    /// <summary>Double clicks inside a word of the first page, which hit tests the page twice and selects the word.</summary>
+    /// <returns>1 when the editor ran.</returns>
+    [Benchmark]
+    public int DoubleClickAWord()
+    {
+        _ = MouseDownMethod.Invoke(_editor, [_wordPoint, 1]);
+        _ = MouseUpMethod.Invoke(_editor, null);
+        _ = MouseDownMethod.Invoke(_editor, [_wordPoint, DoubleClick]);
+        _ = MouseUpMethod.Invoke(_editor, null);
+        return 1;
+    }
+
+    /// <summary>Measures the annotation of a paragraph of the first page as its components do: its rectangles in the viewer and the carets of its ends.</summary>
+    /// <returns>The number of rectangles.</returns>
+    [Benchmark]
+    public int AnnotationRectanglesOfAPage()
+    {
+        var rectangles = (System.Collections.ICollection)RectanglesMethod.Invoke(_anchor, [_viewer])!;
+        var start = (Rect)StartRectangleMethod.Invoke(_anchor, [_viewer])!;
+        var end = (Rect)EndRectangleMethod.Invoke(_anchor, [_viewer])!;
+        return rectangles.Count + (start.IsEmpty ? 0 : 1) + (end.IsEmpty ? 0 : 1);
+    }
 
     /// <summary>Finds the font of the glyph runs.</summary>
     /// <returns>The URI of the font file.</returns>

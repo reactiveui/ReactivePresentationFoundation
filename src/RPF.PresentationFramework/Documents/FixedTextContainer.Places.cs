@@ -105,14 +105,6 @@ internal sealed partial class FixedTextContainer
     /// <returns>The range from the start of the first run to the end of the last run, or null when the page has no text.</returns>
     internal FixedTextRange? GetPageRange(int page) => GetPageSpan(page) is { } span ? CreateRange(span) : null;
 
-    /// <summary>Gets the rectangle of the caret at a position in the coordinates of an element that shows its page.</summary>
-    /// <param name="pointer">The position.</param>
-    /// <param name="element">The element, which is the page or one of its ancestors.</param>
-    /// <param name="atEnd">Whether the position ends a range, so the character before it decides.</param>
-    /// <returns>The rectangle, or an empty rectangle when the page is not shown in the element.</returns>
-    internal Rect GetCaretRectangle(ITextPointer pointer, UIElement element, bool atEnd) =>
-        GetCaretRectangle(atEnd ? GetEndPlace(pointer) : GetStartPlace(pointer), element);
-
     /// <summary>Gets the empty range at the start of the container, which a document without text has in place of a range of its text.</summary>
     /// <returns>The range.</returns>
     internal FixedTextRange GetEmptyRange()
@@ -120,12 +112,6 @@ internal sealed partial class FixedTextContainer
         var start = ((ITextContainer)this).Start;
         return new(start, start);
     }
-
-    /// <summary>Gets the page that a place of a position is on.</summary>
-    /// <param name="pointer">The position.</param>
-    /// <param name="atEnd">Whether the position ends a range, so the character before it decides.</param>
-    /// <returns>The page index.</returns>
-    internal int GetPageOf(ITextPointer pointer, bool atEnd) => (atEnd ? GetEndPlace(pointer) : GetStartPlace(pointer)).Page;
 
     /// <summary>Moves a position to the next word boundary, as the selection commands of WPF's text editor do.</summary>
     /// <param name="from">The position to move from.</param>

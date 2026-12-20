@@ -50,17 +50,38 @@ internal static partial class TextPointerBase
     /// <returns>True for a newline character.</returns>
     internal static bool IsCharUnicodeNewLine(char ch) => ch is '\n' or '\r' or '\v' or '\f' or '\u0085' or '\u2028' or '\u2029';
 
+    /// <summary>Gets whether the edge of a line break element is next to a position, past the formatting tags in the direction.</summary>
+    /// <param name="thisPosition">The position.</param>
+    /// <param name="direction">The direction to look in.</param>
+    /// <returns>True when such an edge is next to the position.</returns>
+    internal static bool IsNextToRichLineBreak(ITextPointer thisPosition, LogicalDirection direction) => IsNextToRichBreak(thisPosition, direction, typeof(LineBreak));
+
+    /// <summary>Gets whether the edge of a paragraph is next to a position, past the formatting tags in the direction.</summary>
+    /// <param name="thisPosition">The position.</param>
+    /// <param name="direction">The direction to look in.</param>
+    /// <returns>True when such an edge is next to the position.</returns>
+    internal static bool IsNextToParagraphBreak(ITextPointer thisPosition, LogicalDirection direction) => IsNextToRichBreak(thisPosition, direction, typeof(Paragraph));
+
     /// <summary>Gets whether the edge of a line break element or a paragraph is next to a position, past the formatting tags in the direction.</summary>
     /// <param name="thisPosition">The position.</param>
     /// <param name="direction">The direction to look in.</param>
     /// <returns>True when such an edge is next to the position.</returns>
-    private static bool IsNextToRichBreak(ITextPointer thisPosition, LogicalDirection direction)
+    private static bool IsNextToRichBreak(ITextPointer thisPosition, LogicalDirection direction) => IsNextToRichBreak(thisPosition, direction, null);
+
+    /// <summary>Gets whether the edge of a break element is next to a position, past the formatting tags in the direction.</summary>
+    /// <param name="thisPosition">The position.</param>
+    /// <param name="direction">The direction to look in.</param>
+    /// <param name="lineBreakType">The type of the break element, <see cref="LineBreak"/> or <see cref="Paragraph"/>; null for either.</param>
+    /// <returns>True when such an edge is next to the position.</returns>
+    private static bool IsNextToRichBreak(ITextPointer thisPosition, LogicalDirection direction, Type? lineBreakType)
     {
         var position = thisPosition;
         while (position is not null)
         {
             var neighbor = position.GetElementType(direction);
-            if (typeof(LineBreak).IsAssignableFrom(neighbor) || typeof(Paragraph).IsAssignableFrom(neighbor))
+            if (lineBreakType is null
+                ? typeof(LineBreak).IsAssignableFrom(neighbor) || typeof(Paragraph).IsAssignableFrom(neighbor)
+                : lineBreakType.IsAssignableFrom(neighbor))
             {
                 return true;
             }

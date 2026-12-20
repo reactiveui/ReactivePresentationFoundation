@@ -127,13 +127,103 @@ internal sealed class FixedSomLineBuilder(FixedSomLineCollection lines)
             }
         }
 
-        _transform = transform;
-        _stroke = stroke;
-        _fill = fill;
+        FindLines(geometry, transform, stroke, fill);
+    }
+
+    /// <summary>Finds the lines of the geometry of a path whose bounds are not those of a line.</summary>
+    /// <param name="geometry">The geometry.</param>
+    /// <param name="transform">The transform to the page.</param>
+    /// <param name="stroke">Whether the path is stroked.</param>
+    /// <param name="fill">Whether the path is filled and its bounds were not a line.</param>
+    private void FindLines(Geometry geometry, Matrix transform, bool stroke, bool fill)
+    {
         var pathGeometry = PathGeometry.CreateFromGeometry(geometry);
-        for (var index = 0; index < pathGeometry.Figures.Count; index++)
+        if (geometry is StreamGeometry)
         {
-            WalkFigure(pathGeometry.Figures[index]);
+            // WPF walks the data of a stream geometry with its geometry walker, which this walk of the figures follows.
+            _transform = transform;
+            _stroke = stroke;
+            _fill = fill;
+            for (var index = 0; index < pathGeometry.Figures.Count; index++)
+            {
+                WalkFigure(pathGeometry.Figures[index]);
+            }
+
+            return;
+        }
+
+        if (fill)
+        {
+            ProcessSolidPath(transform, pathGeometry);
+        }
+
+        if (stroke)
+        {
+            ProcessOutlinePath(transform, pathGeometry);
+        }
+    }
+
+    /// <summary>Adds a line for each figure of a filled geometry of several figures whose bounds are those of a thin line, as <c>_ProcessSolidPath</c> of WPF does.</summary>
+    /// <param name="transform">The transform to the page.</param>
+    /// <param name="pathGeometry">The geometry.</param>
+    private void ProcessSolidPath(Matrix transform, PathGeometry pathGeometry)
+    {
+        // The bounds of the whole geometry were checked already, which covers a geometry of one figure.
+        var figures = pathGeometry.Figures;
+        if (figures.Count <= 1)
+        {
+            return;
+        }
+
+        for (var index = 0; index < figures.Count; index++)
+        {
+            var single = new PathGeometry();
+            single.Figures.Add(figures[index]);
+            _ = ProcessFilledRect(transform, single.Bounds);
+        }
+    }
+
+    /// <summary>
+    /// Adds the straight segments of each figure of a stroked geometry and the closing segment of a closed figure, as <c>_ProcessOutlinePath</c> of WPF does:
+    /// a curve only moves the current point, and a segment counts whether or not it is stroked.
+    /// </summary>
+    /// <param name="transform">The transform to the page.</param>
+    /// <param name="pathGeometry">The geometry.</param>
+    private void ProcessOutlinePath(Matrix transform, PathGeometry pathGeometry)
+    {
+        var figures = pathGeometry.Figures;
+        for (var index = 0; index < figures.Count; index++)
+        {
+            var figure = figures[index];
+            var segments = figure.Segments;
+            var startPoint = figure.StartPoint;
+            var lastPoint = startPoint;
+            for (var segmentIndex = 0; segmentIndex < segments.Count; segmentIndex++)
+            {
+                if (segments[segmentIndex] is LineSegment line)
+                {
+                    AddLine(lastPoint, line.Point, transform);
+                    lastPoint = line.Point;
+                }
+                else if (segments[segmentIndex] is PolyLineSegment poly)
+                {
+                    var points = poly.Points;
+                    for (var pointIndex = 0; pointIndex < points.Count; pointIndex++)
+                    {
+                        AddLine(lastPoint, points[pointIndex], transform);
+                        lastPoint = points[pointIndex];
+                    }
+                }
+                else
+                {
+                    lastPoint = GetEnd(segments[segmentIndex], lastPoint);
+                }
+            }
+
+            if (figure.IsClosed)
+            {
+                AddLine(lastPoint, startPoint, transform);
+            }
         }
     }
 
@@ -160,7 +250,7 @@ internal sealed class FixedSomLineBuilder(FixedSomLineCollection lines)
         return false;
     }
 
-    /// <summary>Adds a line when its ends have the same x or the same y value.</summary>
+    /// <summary>Adds a line when its ends have exactly the same x or the same y value, as <c>_AddLine</c> of WPF compares them.</summary>
     /// <param name="start">The first end.</param>
     /// <param name="end">The second end.</param>
     /// <param name="transform">The transform to the page.</param>
@@ -168,11 +258,11 @@ internal sealed class FixedSomLineBuilder(FixedSomLineCollection lines)
     {
         start = transform.Transform(start);
         end = transform.Transform(end);
-        if (LayoutTransformMath.AreClose(start.X, end.X))
+        if (FixedSomCompare.AreExactlyEqual(start.X, end.X))
         {
             lines.AddVertical(start, end);
         }
-        else if (LayoutTransformMath.AreClose(start.Y, end.Y))
+        else if (FixedSomCompare.AreExactlyEqual(start.Y, end.Y))
         {
             lines.AddHorizontal(start, end);
         }

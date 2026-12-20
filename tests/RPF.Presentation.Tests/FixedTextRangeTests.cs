@@ -256,8 +256,8 @@ public sealed class FixedTextRangeTests
         var selection = Get(container, "Selection")!;
 
         await Assert.That(ReadText(container, selection)).IsEqualTo("AB");
-        await Assert.That((int)Invoke(Get(container, "SelectionAnchor")!, PointerInterface, CompareToMethod, anchor)!).IsEqualTo(0);
-        await Assert.That((int)Invoke(Get(container, "SelectionActive")!, PointerInterface, CompareToMethod, active)!).IsEqualTo(0);
+        await Assert.That((int)Invoke(Get(Get(container, nameof(TextSelection))!, "AnchorPosition")!, PointerInterface, CompareToMethod, anchor)!).IsEqualTo(0);
+        await Assert.That((int)Invoke(Get(Get(container, nameof(TextSelection))!, "MovingPosition")!, PointerInterface, CompareToMethod, active)!).IsEqualTo(0);
         await Assert.That((int)Invoke(Get(selection, StartProperty)!, PointerInterface, CompareToMethod, active)!).IsEqualTo(0);
         await Assert.That((int)Invoke(Get(selection, EndProperty)!, PointerInterface, CompareToMethod, anchor)!).IsEqualTo(0);
 

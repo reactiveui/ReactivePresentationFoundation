@@ -9,9 +9,6 @@ namespace System.Windows.Documents;
 /// <content>Positions of points and rectangles of positions.</content>
 internal sealed partial class FixedTextContainer
 {
-    /// <summary>The weight of the vertical distance, so that the nearest line wins over the nearest run of another line.</summary>
-    private const double LineWeight = 1000;
-
     /// <summary>The factor that takes the middle of a length.</summary>
     private const double Half = 0.5;
 
@@ -40,71 +37,6 @@ internal sealed partial class FixedTextContainer
         var box = glyphRun.ComputeAlignmentBox();
         box.Offset(glyphRun.BaselineOrigin.X, glyphRun.BaselineOrigin.Y);
         return transform.TransformBounds(box);
-    }
-
-    /// <summary>Gets the position nearest to a point of a page.</summary>
-    /// <param name="page">The page index.</param>
-    /// <param name="point">The point in the coordinates of the page element.</param>
-    /// <returns>The position, or null when the page has no text.</returns>
-    internal FixedTextPosition? GetPosition(int page, Point point)
-    {
-        if (GetPageText(page) is not { } text || text.Runs.Count == 0)
-        {
-            return null;
-        }
-
-        var best = 0;
-        var bestDistance = double.PositiveInfinity;
-        for (var index = 0; index < text.Runs.Count; index++)
-        {
-            var distance = Distance(GetBounds(text.Runs[index], text.Page), point);
-            if (distance < bestDistance)
-            {
-                best = index;
-                bestDistance = distance;
-            }
-        }
-
-        return new(page, best, GetOffset(text.Runs[best], text.Page, point));
-    }
-
-    /// <summary>Gets the distance between a point and a rectangle.</summary>
-    /// <param name="bounds">The rectangle.</param>
-    /// <param name="point">The point.</param>
-    /// <returns>Zero for a point in the rectangle; otherwise the distance to its nearest edge, so the nearest line wins.</returns>
-    private static double Distance(Rect bounds, Point point)
-    {
-        if (bounds.IsEmpty)
-        {
-            return double.PositiveInfinity;
-        }
-
-        var dx = Math.Max(Math.Max(bounds.Left - point.X, point.X - bounds.Right), 0);
-        var dy = Math.Max(Math.Max(bounds.Top - point.Y, point.Y - bounds.Bottom), 0);
-        return (dy * LineWeight) + dx;
-    }
-
-    /// <summary>Gets the offset in a run that a point of the page is nearest to.</summary>
-    /// <param name="run">The run.</param>
-    /// <param name="page">The page element.</param>
-    /// <param name="point">The point in the coordinates of the page.</param>
-    /// <returns>The number of characters before the point.</returns>
-    private static int GetOffset(FixedTextRun run, FixedPage page, Point point)
-    {
-        if (run.Glyphs is not { } glyphs)
-        {
-            var area = GetBounds(run, page);
-            return point.X > area.Left + (area.Width * Half) ? 1 : 0;
-        }
-
-        if (glyphs.ToGlyphRun() is not { } glyphRun || page.TransformToDescendant(glyphs) is not { } transform)
-        {
-            return 0;
-        }
-
-        var local = transform.Transform(point);
-        var hit = glyphRun.GetCaretCharacterHitFromDistance(local.X - glyphRun.BaselineOrigin.X, out _);
-        return Math.Clamp(hit.FirstCharacterIndex + hit.TrailingLength - run.StartIndex, 0, run.GlyphLength);
     }
 
     /// <summary>Gets the rectangle of a span of characters of a glyph element.</summary>

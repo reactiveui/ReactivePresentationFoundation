@@ -18,7 +18,7 @@ public partial class DocumentViewer
     internal FixedTextContainer? FixedText => (Document as IServiceProvider)?.GetService(typeof(FixedTextContainer)) as FixedTextContainer;
 
     /// <summary>Gets the start of the selection of the text of the document, or the caret when nothing is selected; null when there is neither.</summary>
-    internal ITextPointer? SelectionStart => FixedText is { } container ? container.Selection?.Start ?? container.SelectionActive : null;
+    internal ITextPointer? SelectionStart => FixedText is { } container ? container.Selection?.Start ?? container.TextSelection.MovingPosition : null;
 
     /// <summary>Gets the controller of the find tool bar.</summary>
     internal FindToolBarController FindController => field ??= new(new FixedFindTarget(this));
@@ -76,40 +76,36 @@ public partial class DocumentViewer
         FixedTextEditor.Copy();
     }
 
-    /// <summary>Gets the position of the text that is nearest to a point.</summary>
-    /// <param name="container">The text of the document.</param>
+    /// <summary>
+    /// Gets the position of the text at a point, as WPF's <c>TextEditorMouse</c> asks the text view of the viewer: the multi-page text view of the grid finds the
+    /// page under the point and the text view of that page (<c>FixedTextView</c>, or <c>DocumentSequenceTextView</c> for a sequence) gives the position.
+    /// </summary>
     /// <param name="point">The point in the coordinates of the viewer.</param>
-    /// <param name="nearest">Whether a point outside every page is given the position of the page nearest to it; otherwise there is no position.</param>
+    /// <param name="nearest">
+    /// Whether a point outside every page in view is given the position of the page nearest to it, as the viewer of WPF does when it brings the point of a
+    /// selection drag into view; otherwise there is no position.
+    /// </param>
     /// <returns>The position, or null when there is no text at the point.</returns>
-    internal ITextPointer? GetFixedTextPosition(FixedTextContainer container, Point point, bool nearest)
+    internal ITextPointer? GetFixedTextPosition(Point point, bool nearest)
     {
-        var nearestPage = -1;
-        var nearestPoint = default(Point);
-        var nearestDistance = double.MaxValue;
-        foreach (var view in PageViews)
+        if (_documentScrollInfo is not { TextView: MultiPageTextView textView } grid || TransformToDescendant(grid) is not { } transform
+            || !transform.TryTransform(point, out var local))
         {
-            if (view.PageNumber < 0 || FindFixedPage(view.DocumentPage.Visual) is not { } page || TransformToDescendant(page) is not { } transform)
-            {
-                continue;
-            }
+            return null;
+        }
 
-            var local = transform.Transform(point);
-            var bounds = new Rect(page.RenderSize);
-            if (bounds.Contains(local))
+        // As TextEditorMouse of WPF does on a mouse down, the layout is brought up to date when a page view is not valid. A drag also updates it, where WPF
+        // skips the move, because a selection change can invalidate a page view that shows annotations and RPF can dispatch the next move before a layout pass.
+        if (!textView.IsValid)
+        {
+            textView.RenderScope.UpdateLayout();
+            if (!textView.IsValid)
             {
-                return container.GetTextView(view.PageNumber).GetPointerFromPoint(local, true);
-            }
-
-            var distance = GetSquaredDistance(bounds, local);
-            if (nearest && distance < nearestDistance)
-            {
-                nearestPage = view.PageNumber;
-                nearestPoint = local;
-                nearestDistance = distance;
+                return null;
             }
         }
 
-        return nearestPage < 0 ? null : container.GetTextView(nearestPage).GetPointerFromPoint(nearestPoint, true);
+        return textView.GetTextPositionFromPoint(local, true) ?? (nearest ? textView.GetTextPositionFromNearestPage(local) : null);
     }
 
     /// <summary>Finds the fixed page of a page visual.</summary>
@@ -131,17 +127,6 @@ public partial class DocumentViewer
         }
 
         return null;
-    }
-
-    /// <summary>Gets the squared distance from a point to a rectangle.</summary>
-    /// <param name="bounds">The rectangle.</param>
-    /// <param name="point">The point.</param>
-    /// <returns>The squared distance, zero when the point is inside the rectangle.</returns>
-    private static double GetSquaredDistance(Rect bounds, Point point)
-    {
-        var dx = Math.Max(Math.Max(bounds.Left - point.X, point.X - bounds.Right), 0.0);
-        var dy = Math.Max(Math.Max(bounds.Top - point.Y, point.Y - bounds.Bottom), 0.0);
-        return (dx * dx) + (dy * dy);
     }
 
     /// <summary>Lets the find tool bar search the fixed text of a viewer.</summary>

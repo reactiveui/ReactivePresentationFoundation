@@ -38,6 +38,15 @@ internal sealed class FixedFlowNode(FixedFlowKind kind)
     /// <summary>Gets or sets the automation help text of a link element.</summary>
     internal string? HelpText { get; set; }
 
+    /// <summary>
+    /// Gets or sets a value indicating whether the element takes the language of its page (<see cref="FixedFlowPage.Language"/>): the section of a page that is
+    /// read from its layout (<c>FixedSOMPage.SetRTFProperties</c>) and each element of a page structure (<c>FixedDSBuilder</c>).
+    /// </summary>
+    internal bool TakesPageLanguage { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether a paragraph read from the layout of a page flows from right to left (<c>FixedSOMFixedBlock.SetRTFProperties</c>).</summary>
+    internal bool IsRightToLeft { get; set; }
+
     /// <summary>Gets a value indicating whether the element holds text runs itself and not other elements.</summary>
     internal bool IsLeaf => Kind is FixedFlowKind.Paragraph or FixedFlowKind.Image;
 

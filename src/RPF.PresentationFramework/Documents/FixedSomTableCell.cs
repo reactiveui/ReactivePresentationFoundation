@@ -20,11 +20,11 @@ internal sealed class FixedSomTableCell
     /// <summary>Gets the bounds of the cell; they grow when a box that reaches out of the lines is added.</summary>
     internal Rect BoundingRect { get; private set; }
 
-    /// <summary>Gets the blocks and tables of the cell before they are grouped.</summary>
+    /// <summary>
+    /// Gets the blocks and tables of the cell; once the cell is grouped, its groups in reading order, followed by the boxes that are added after, as the
+    /// semantic boxes of a cell of WPF are (the cells of nested tables are not grouped).
+    /// </summary>
     internal List<IFixedSomBox> Boxes { get; } = [];
-
-    /// <summary>Gets the groups of the cell in reading order, or null when the cell is not grouped (the cells of nested tables are not).</summary>
-    internal List<FixedSomGroup>? Groups { get; private set; }
 
     /// <summary>Gets or sets the number of columns that the cell spans.</summary>
     internal int ColumnSpan { get; set; } = 1;
@@ -32,9 +32,16 @@ internal sealed class FixedSomTableCell
     /// <summary>Gets a value indicating whether the cell holds neither text nor a non empty table.</summary>
     internal bool IsEmpty => !Boxes.Exists(static box => box is FixedSomTable { IsEmpty: false } or FixedSomBlock { IsWhiteSpace: false });
 
-    /// <summary>Sets the groups of the cell.</summary>
+    /// <summary>Replaces the boxes of the cell with its groups, as <c>_CreateGroups</c> of WPF replaces the semantic boxes of the cell.</summary>
     /// <param name="groups">The groups in reading order.</param>
-    internal void SetGroups(List<FixedSomGroup> groups) => Groups = groups;
+    internal void SetGroups(List<FixedSomGroup> groups)
+    {
+        Boxes.Clear();
+        for (var index = 0; index < groups.Count; index++)
+        {
+            Boxes.Add(groups[index]);
+        }
+    }
 
     /// <summary>Adds a block or a table to the cell, or to a table that the cell holds when it fits there.</summary>
     /// <param name="box">The block or table.</param>

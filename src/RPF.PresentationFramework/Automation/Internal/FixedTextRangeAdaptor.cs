@@ -107,8 +107,10 @@ internal sealed partial class FixedTextRangeAdaptor : ITextRangeProvider
             return;
         }
 
-        var page = alignToTop ? _adaptor.Container.GetPageOf(_start, false) : _adaptor.Container.GetPageOf(_end, true);
-        if (viewer.GetVisiblePages().Contains(page))
+        // As WPF's TextRangeAdaptor does, the start looks forward into the range and the end backward, and the page is the one the paginator gives the position.
+        var pointer = alignToTop ? _start.CreatePointer(LogicalDirection.Forward) : _end.CreatePointer(LogicalDirection.Backward);
+        var page = _adaptor.Container.GetPageNumber(pointer);
+        if (page == int.MaxValue || viewer.GetVisiblePages().Contains(page))
         {
             return;
         }

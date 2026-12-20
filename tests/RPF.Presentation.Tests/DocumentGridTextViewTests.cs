@@ -233,7 +233,7 @@ public sealed class DocumentGridTextViewTests
         EditingCommands.SelectDownByLine.Execute(null, viewer);
         Layout(host);
 
-        await Assert.That(PageOf(container, Prop(container, null, "SelectionActive")!)).IsEqualTo(ThirdPage);
+        await Assert.That(PageOf(container, Prop(Prop(container, null, nameof(TextSelection))!, null, "MovingPosition")!)).IsEqualTo(ThirdPage);
         await Assert.That(viewer.VerticalOffset).IsGreaterThan(0.0);
         await Assert.That(viewer.VerticalOffset).IsLessThan(MinimalScroll);
     }
@@ -375,7 +375,7 @@ public sealed class DocumentGridTextViewTests
     /// <param name="container">The container.</param>
     /// <param name="position">The position.</param>
     /// <returns>The page index.</returns>
-    private static int PageOf(object container, object position) => (int)Invoke(container, "GetPageOf", position, false)!;
+    private static int PageOf(object container, object position) => (int)Invoke(container, "GetPageNumber", position)!;
 
     /// <summary>Creates a position of a place.</summary>
     /// <param name="container">The container.</param>

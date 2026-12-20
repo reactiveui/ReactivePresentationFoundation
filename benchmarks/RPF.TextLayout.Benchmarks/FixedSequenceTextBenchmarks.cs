@@ -87,7 +87,7 @@ public class FixedSequenceTextBenchmarks
     private static readonly MethodInfo FindMethod = FlowContainerType.GetMethod("Find", Members)!;
 
     /// <summary>The method that gives the text view of a page.</summary>
-    private static readonly MethodInfo TextViewMethod = FlowContainerType.GetMethod("GetTextView", Members)!;
+    private static readonly MethodInfo TextViewMethod = FlowContainerType.GetMethod("GetDocumentPageTextView", Members)!;
 
     /// <summary>The method that reads the text of a range.</summary>
     private static readonly MethodInfo? TextMethod = FindOneParameterMethod(FlowContainerType, "GetText", "FixedTextRange");
@@ -123,7 +123,7 @@ public class FixedSequenceTextBenchmarks
     /// <summary>The end of the range of all text.</summary>
     private object? _end;
 
-    /// <summary>The text view of the first page of the last document.</summary>
+    /// <summary>The text view of the first page of the last document, as the paginator of the sequence gives it.</summary>
     private object? _lastDocumentView;
 
     /// <summary>The method of the text view that gives the position at a point; null when the view has none.</summary>
@@ -177,7 +177,7 @@ public class FixedSequenceTextBenchmarks
         _startOfSecondDocument = Place(PagesPerDocument, 0, 0);
         _insideLastWord = Place(PagesPerDocument - 1, LinesPerPage - 1, lastLength - WordTail);
         _lastDocumentView = TextViewMethod.Invoke(_container, [(Documents - 1) * PagesPerDocument]);
-        _pointerMethod = _lastDocumentView!.GetType().GetMethod("GetPointerFromPoint", Members);
+        _pointerMethod = typeof(FixedPage).Assembly.GetType($"{Namespace}ITextView", true)!.GetMethod("GetTextPositionFromPoint");
         _ = ReadAllText();
     }
 

@@ -35,27 +35,6 @@ internal sealed partial class FixedTextView(FixedTextContainer container, int pa
         return RenderScope is { } scope && new Rect(scope.RenderSize).Contains(point);
     }
 
-    /// <summary>Gets the position at a point of the page.</summary>
-    /// <param name="point">The point in the coordinates of the page.</param>
-    /// <param name="snapToText">Whether a point that lies on no text gives the position of the text nearest to it; otherwise there is no position.</param>
-    /// <returns>The position, or null when the page has no text, or the point lies on none and <paramref name="snapToText"/> is false.</returns>
-    internal FixedTextPosition? GetTextPositionFromPoint(Point point, bool snapToText)
-    {
-        if (container.GetPosition(page, point) is not { } position)
-        {
-            return null;
-        }
-
-        return snapToText || IsOnRun(position, point) ? position : null;
-    }
-
-    /// <summary>Gets the frozen position of the container at a point of the page.</summary>
-    /// <param name="point">The point in the coordinates of the page.</param>
-    /// <param name="snapToText">Whether a point that lies on no text gives the position of the text nearest to it; otherwise there is no position.</param>
-    /// <returns>The position, or null when the page has no text, or the point lies on none and <paramref name="snapToText"/> is false.</returns>
-    internal ITextPointer? GetPointerFromPoint(Point point, bool snapToText) =>
-        GetTextPositionFromPoint(point, snapToText) is { } place ? container.CreateFrozenPointer(place) : null;
-
     /// <summary>Gets the geometry that the characters between two positions cover on the page, as the union of the rectangles of the highlight of each run.</summary>
     /// <param name="start">One end of the text, a position of the container.</param>
     /// <param name="end">The other end of the text.</param>
@@ -88,11 +67,4 @@ internal sealed partial class FixedTextView(FixedTextContainer container, int pa
 
         return geometry;
     }
-
-    /// <summary>Checks whether a point lies on the run of a position.</summary>
-    /// <param name="position">The position nearest to the point.</param>
-    /// <param name="point">The point in the coordinates of the page.</param>
-    /// <returns>True when the point is in the bounds of the run.</returns>
-    private bool IsOnRun(FixedTextPosition position, Point point) =>
-        RenderScope is { } scope && FixedTextContainer.GetBounds(container.GetRuns(page)[position.Run], scope).Contains(point);
 }
