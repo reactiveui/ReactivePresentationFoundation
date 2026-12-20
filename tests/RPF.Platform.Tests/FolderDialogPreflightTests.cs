@@ -75,9 +75,12 @@ public sealed class FolderDialogPreflightTests
         try
         {
             Environment.CurrentDirectory = directory.FullName;
+
+            // The process reports its directory canonically, so on macOS the /var temporary folder reads back below /private/var.
+            var captured = Environment.CurrentDirectory;
             var snapshot = FolderDialogPreflightSnapshot.Capture(null, string.Empty, string.Empty, null, root: "root");
             Environment.CurrentDirectory = later.FullName;
-            await Assert.That(snapshot.AnchorRoot("root")).IsEqualTo(Path.Combine(directory.FullName, "root"));
+            await Assert.That(snapshot.AnchorRoot("root")).IsEqualTo(Path.Combine(captured, "root"));
             using var preflight = new FolderDialogPreflight(snapshot, new FolderDialogHistory());
             await Assert.That(preflight.TryTake(out var result)).IsTrue();
             await Assert.That(result).IsNotNull();
@@ -404,8 +407,11 @@ public sealed class FolderDialogPreflightTests
             places.Clear();
             using var job = new FolderDialogPreflight(snapshot, new());
             var result = WaitForResult(job);
-            await Assert.That(result?.InitialDirectory).IsEqualTo(destination);
-            await Assert.That(result?.Places.SequenceEqual([destination, root.FullName, destination]) == true).IsTrue();
+
+            // Parent traversal through the alias lands in the canonical directory, below /private/var on macOS.
+            var physicalDestination = PhysicalPath.Resolve(destination);
+            await Assert.That(result?.InitialDirectory).IsEqualTo(physicalDestination);
+            await Assert.That(result?.Places.SequenceEqual([physicalDestination, root.FullName, physicalDestination]) == true).IsTrue();
         }
         finally
         {

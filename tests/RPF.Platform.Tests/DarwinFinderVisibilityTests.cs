@@ -9,14 +9,29 @@ namespace RPF.Platform.Tests;
 /// <summary>Checks packed Finder metadata and the native no-follow visibility policy.</summary>
 public sealed partial class DarwinFinderVisibilityTests
 {
-    /// <summary>The complete native response size.</summary>
-    private const int ResponseSize = 56;
+    /// <summary>The reply size: the u_int32_t length followed by the 32-byte FinderInfo.</summary>
+    private const int ResponseSize = 36;
 
-    /// <summary>The header-only native response size.</summary>
-    private const int HeaderSize = 24;
+    /// <summary>The Finder flags offset: the length field plus the flags offset inside FileInfo and FolderInfo.</summary>
+    private const int FlagsOffset = 12;
 
-    /// <summary>The common-mask offset.</summary>
-    private const int MaskOffset = 4;
+    /// <summary>The size of the zero-filled test buffers, leaving room past the expected reply.</summary>
+    private const int BufferSize = ResponseSize * 2;
+
+    /// <summary>The attrlist reserved-field offset.</summary>
+    private const int ReservedOffset = 2;
+
+    /// <summary>The attrlist common-mask offset.</summary>
+    private const int CommonMaskOffset = 4;
+
+    /// <summary>The offset of the attrlist volume, directory, file and fork masks.</summary>
+    private const int OtherGroupsOffset = 8;
+
+    /// <summary>The attrlist bitmap count, ATTR_BIT_MAP_COUNT.</summary>
+    private const ushort AttributeGroupCount = 5;
+
+    /// <summary>The FinderInfo attribute, ATTR_CMN_FNDRINFO.</summary>
+    private const uint FinderInfoAttribute = 0x00004000;
 
     /// <summary>An arbitrary inode.</summary>
     private const ulong SampleInode = 3;
@@ -41,9 +56,9 @@ public sealed partial class DarwinFinderVisibilityTests
     [Test]
     public async Task ParsesBigEndianFlags()
     {
-        var bytes = Response(ResponseSize, 0x4000);
-        bytes[32] = 0x40;
-        bytes[33] = 0x01;
+        var bytes = Response(ResponseSize);
+        bytes[FlagsOffset] = 0x40;
+        bytes[FlagsOffset + 1] = 0x01;
         await Assert.That(DarwinFinderVisibility.TryParse(bytes, out var flags)).IsTrue();
         await Assert.That(flags).IsEqualTo((ushort)0x4001);
         var entry = new UnixFolderSnapshotIdentity.EntryMetadata(0x4000, 1, 0, SampleInode, 0, flags);
@@ -51,20 +66,56 @@ public sealed partial class DarwinFinderVisibilityTests
         await Assert.That(UnixFolderSnapshotIdentity.IsVisible(entry, true)).IsTrue();
     }
 
-    /// <summary>An omitted unsupported attribute is valid, while truncation and foreign masks are rejected.</summary>
+    /// <summary>The kernel zero-fills FinderInfo for an entry without it, which leaves the entry visible.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task ValidatesReturnedAttributesAndLengths()
+    public async Task ZeroFilledFinderInfoIsVisible()
     {
-        await Assert.That(DarwinFinderVisibility.TryParse(Response(HeaderSize, 0), out _)).IsTrue();
-        await Assert.That(DarwinFinderVisibility.TryParse(Response(ResponseSize, 0), out _)).IsFalse();
-        await Assert.That(DarwinFinderVisibility.TryParse(Response(HeaderSize, 0x4000), out _)).IsFalse();
-        await Assert.That(DarwinFinderVisibility.TryParse(Response(ResponseSize, 1), out _)).IsFalse();
-        await Assert.That(DarwinFinderVisibility.TryParse(new byte[23], out _)).IsFalse();
-        var bytes = Response(ResponseSize, 0x80004000);
-        await Assert.That(DarwinFinderVisibility.TryParse(bytes, out _)).IsTrue();
-        bytes[8] = 1;
+        await Assert.That(DarwinFinderVisibility.TryParse(Response(ResponseSize), out var flags)).IsTrue();
+        await Assert.That(flags).IsEqualTo((ushort)0);
+        var entry = new UnixFolderSnapshotIdentity.EntryMetadata(0x4000, 1, 0, SampleInode, 0, flags);
+        await Assert.That(UnixFolderSnapshotIdentity.IsVisible(entry, false)).IsTrue();
+    }
+
+    /// <summary>Only the exact length of the requested reply is accepted.</summary>
+    /// <param name="length">The reported length.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(0U)]
+    [Arguments(4U)]
+    [Arguments(24U)]
+    [Arguments(35U)]
+    [Arguments(37U)]
+    [Arguments(56U)]
+    public async Task RejectsUnexpectedLengths(uint length) =>
+        await Assert.That(DarwinFinderVisibility.TryParse(Response(length), out _)).IsFalse();
+
+    /// <summary>A buffer shorter than the reply is rejected even when its length field matches.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task RejectsTruncatedBuffer()
+    {
+        var bytes = new byte[ResponseSize - 1];
+        BinaryPrimitives.WriteUInt32LittleEndian(bytes, ResponseSize);
         await Assert.That(DarwinFinderVisibility.TryParse(bytes, out _)).IsFalse();
+    }
+
+    /// <summary>The request asks only for FinderInfo, so the kernel zero-fills it for an entry without any.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task RequestAsksOnlyForFinderInfo()
+    {
+        var request = new byte[DarwinFinderVisibility.RequestSize];
+        request.AsSpan().Fill(0xff);
+        DarwinFinderVisibility.WriteRequest(request);
+        var bitmapCount = BinaryPrimitives.ReadUInt16LittleEndian(request);
+        var reserved = BinaryPrimitives.ReadUInt16LittleEndian(request.AsSpan(ReservedOffset));
+        var common = BinaryPrimitives.ReadUInt32LittleEndian(request.AsSpan(CommonMaskOffset));
+        var otherGroupsClear = request.AsSpan(OtherGroupsOffset).IndexOfAnyExcept((byte)0) < 0;
+        await Assert.That(bitmapCount).IsEqualTo(AttributeGroupCount);
+        await Assert.That(reserved).IsEqualTo((ushort)0);
+        await Assert.That(common).IsEqualTo(FinderInfoAttribute);
+        await Assert.That(otherGroupsClear).IsTrue();
     }
 
     /// <summary>Access, I/O, and missing-entry errors must not be confused with unavailable filesystem metadata.</summary>
@@ -162,15 +213,13 @@ public sealed partial class DarwinFinderVisibilityTests
         }
     }
 
-    /// <summary>Creates a response with native header fields.</summary>
+    /// <summary>Creates a zero-filled reply with the given length field and room past the expected size.</summary>
     /// <param name="length">The reported length.</param>
-    /// <param name="mask">The returned common mask.</param>
     /// <returns>The response buffer.</returns>
-    private static byte[] Response(uint length, uint mask)
+    private static byte[] Response(uint length)
     {
-        var bytes = new byte[56];
+        var bytes = new byte[BufferSize];
         BinaryPrimitives.WriteUInt32LittleEndian(bytes, length);
-        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(MaskOffset), mask);
         return bytes;
     }
 

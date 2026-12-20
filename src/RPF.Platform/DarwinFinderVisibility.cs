@@ -6,35 +6,33 @@ using System.Buffers.Binary;
 namespace RPF.Platform;
 
 /// <summary>Reads the entry's Finder information without following its final symbolic link.</summary>
-/// <remarks>Uses Apple's sys/attr.h ABI and getattrlist(2) packed buffer layout.</remarks>
+/// <remarks>
+/// Uses Apple's sys/attr.h ABI and the getattrlist(2) packed buffer layout. Only ATTR_CMN_FNDRINFO is requested:
+/// without ATTR_CMN_RETURNED_ATTRS the kernel zero-fills the FinderInfo of an entry that has none and fails the
+/// call with the real error for any other FinderInfo read failure (xnu bsd/vfs/vfs_attrlist.c, attr_pack_common).
+/// </remarks>
 internal static partial class DarwinFinderVisibility
 {
-    /// <summary>The requested Finder information attribute.</summary>
+    /// <summary>The size of the attrlist request (xnu bsd/sys/attr.h, struct attrlist).</summary>
+    internal const int RequestSize = 24;
+
+    /// <summary>The reply size: the u_int32_t length followed by the 32-byte FinderInfo.</summary>
+    internal const int ResponseSize = 36;
+
+    /// <summary>The requested Finder information attribute (ATTR_CMN_FNDRINFO).</summary>
     private const uint FinderInfo = 0x00004000;
 
-    /// <summary>The returned-attribute bitmap attribute.</summary>
-    private const uint ReturnedAttributes = 0x80000000;
-
-    /// <summary>The attrlist size and returned-buffer header size.</summary>
-    private const int HeaderSize = 24;
-
-    /// <summary>The complete FinderInfo response size.</summary>
-    private const int ResponseSize = 56;
-
-    /// <summary>The attrlist bitmap count.</summary>
+    /// <summary>The attrlist bitmap count (ATTR_BIT_MAP_COUNT).</summary>
     private const ushort AttributeMaskCount = 5;
 
-    /// <summary>The common mask offset.</summary>
+    /// <summary>The common mask offset in the attrlist request.</summary>
     private const int CommonMaskOffset = 4;
 
-    /// <summary>The other attribute mask offset.</summary>
-    private const int OtherMaskOffset = 8;
+    /// <summary>The Finder flags offset: the length field plus the flags offset inside FileInfo and FolderInfo.</summary>
+    private const int FlagsOffset = 12;
 
-    /// <summary>The size of the other attribute masks.</summary>
-    private const int OtherMaskSize = 16;
-
-    /// <summary>The flags offset in the complete response.</summary>
-    private const int FlagsOffset = 32;
+    /// <summary>The getattrlist option that leaves a final symbolic link unfollowed (FSOPT_NOFOLLOW).</summary>
+    private const nuint NoFollow = 1;
 
     /// <summary>Darwin ENOTSUP.</summary>
     private const int NotSupported = 45;
@@ -53,20 +51,17 @@ internal static partial class DarwinFinderVisibility
     /// <returns>Whether flags were read, or the filesystem explicitly does not support them.</returns>
     internal static unsafe bool TryRead(int descriptor, string name, out ushort flags, out int error)
     {
-        // uint length + five uint returned masks + 32 bytes FinderInfo.
         Span<byte> buffer = stackalloc byte[ResponseSize];
-        Span<byte> attributes = stackalloc byte[HeaderSize];
-        attributes.Clear();
-        BinaryPrimitives.WriteUInt16LittleEndian(attributes, AttributeMaskCount);
-        BinaryPrimitives.WriteUInt32LittleEndian(attributes[CommonMaskOffset..], ReturnedAttributes | FinderInfo);
+        Span<byte> attributes = stackalloc byte[RequestSize];
+        WriteRequest(attributes);
         int status;
         fixed (byte* data = buffer)
         {
             fixed (byte* request = attributes)
             {
                 status = descriptor == CurrentDirectory
-                    ? NativeMethods.GetAttributes(name, request, data, (nuint)buffer.Length, 1)
-                    : NativeMethods.GetAttributesAt(descriptor, name, request, data, (nuint)buffer.Length, 1);
+                    ? NativeMethods.GetAttributes(name, request, data, (nuint)buffer.Length, NoFollow)
+                    : NativeMethods.GetAttributesAt(descriptor, name, request, data, (nuint)buffer.Length, NoFollow);
             }
         }
 
@@ -77,38 +72,28 @@ internal static partial class DarwinFinderVisibility
         return status == 0 ? TryParse(buffer, out flags) : IsUnsupported(error);
     }
 
+    /// <summary>Writes the attrlist that requests only the entry's FinderInfo.</summary>
+    /// <param name="request">The destination of at least <see cref="RequestSize"/> bytes.</param>
+    internal static void WriteRequest(Span<byte> request)
+    {
+        request[..RequestSize].Clear();
+        BinaryPrimitives.WriteUInt16LittleEndian(request, AttributeMaskCount);
+        BinaryPrimitives.WriteUInt32LittleEndian(request[CommonMaskOffset..], FinderInfo);
+    }
+
     /// <summary>Recognizes only explicit Darwin unsupported-operation errors.</summary>
     /// <param name="error">The native errno.</param>
     /// <returns>Whether the metadata operation is unsupported.</returns>
     internal static bool IsUnsupported(int error) => error is NotSupported or NotImplemented;
 
-    /// <summary>Validates the packed returned-mask and FinderInfo buffer.</summary>
+    /// <summary>Validates the packed length and FinderInfo buffer.</summary>
     /// <param name="buffer">The complete native output buffer.</param>
-    /// <param name="flags">The returned Finder flags, or zero for an unsupported attribute.</param>
+    /// <param name="flags">The returned Finder flags.</param>
     /// <returns>Whether the buffer is valid.</returns>
     internal static bool TryParse(ReadOnlySpan<byte> buffer, out ushort flags)
     {
         flags = 0;
-        if (buffer.Length < HeaderSize)
-        {
-            return false;
-        }
-
-        var size = BinaryPrimitives.ReadUInt32LittleEndian(buffer);
-        var returned = BinaryPrimitives.ReadUInt32LittleEndian(buffer[CommonMaskOffset..]);
-        if (size < HeaderSize || size > buffer.Length ||
-            (returned & ~(ReturnedAttributes | FinderInfo)) != 0 ||
-            buffer.Slice(OtherMaskOffset, OtherMaskSize).IndexOfAnyExcept((byte)0) >= 0)
-        {
-            return false;
-        }
-
-        if ((returned & FinderInfo) == 0)
-        {
-            return size == HeaderSize;
-        }
-
-        if (size != ResponseSize)
+        if (buffer.Length < ResponseSize || BinaryPrimitives.ReadUInt32LittleEndian(buffer) != ResponseSize)
         {
             return false;
         }

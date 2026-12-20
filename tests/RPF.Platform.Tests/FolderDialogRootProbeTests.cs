@@ -72,7 +72,9 @@ public sealed class FolderDialogRootProbeTests
             using var absentTarget = new FolderDialogRootProbe(Path.Combine(root.FullName, Alias, "..", LexicalOnly));
             using var missingParent = new FolderDialogRootProbe(Path.Combine(root.FullName, "missing", "..", LexicalOnly));
             await Assert.That(WaitForResult(throughLink, out var resolved)).IsTrue();
-            await Assert.That(resolved).IsEqualTo(expected.FullName);
+
+            // Parent traversal through the alias lands in the canonical directory, below /private/var on macOS.
+            await Assert.That(resolved).IsEqualTo(PhysicalPath.Resolve(expected.FullName));
             await Assert.That(WaitForResult(absentTarget, out var absent)).IsTrue();
             await Assert.That(absent).IsNull();
             await Assert.That(WaitForResult(missingParent, out var missing)).IsTrue();

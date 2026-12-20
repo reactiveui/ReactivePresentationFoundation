@@ -380,9 +380,12 @@ public sealed class FolderDialogHistoryTests
         var history = new FolderDialogHistory();
         var client = Guid.NewGuid();
         history.Remember(client, [hint]);
-        await Assert.That(history.ChooseInitial(client, hint, folders.Fallback)).IsEqualTo(target);
-        await Assert.That(history.ChooseInitial(client, missing, folders.Fallback)).IsEqualTo(target);
-        await Assert.That(history.ChooseInitial(null, missing, hint)).IsEqualTo(target);
+
+        // Parent traversal through the alias lands in the canonical directory, below /private/var on macOS.
+        var physicalTarget = PhysicalPath.Resolve(target);
+        await Assert.That(history.ChooseInitial(client, hint, folders.Fallback)).IsEqualTo(physicalTarget);
+        await Assert.That(history.ChooseInitial(client, missing, folders.Fallback)).IsEqualTo(physicalTarget);
+        await Assert.That(history.ChooseInitial(null, missing, hint)).IsEqualTo(physicalTarget);
         await Assert.That(history.ChooseInitial(null, missing, folders.Fallback)).IsEqualTo(folders.Fallback);
     }
 

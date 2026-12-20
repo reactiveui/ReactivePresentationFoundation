@@ -67,19 +67,23 @@ public sealed class FolderDialogPlacesTests
             _ = Directory.CreateSymbolicLink(finalLink, destination);
             var traversal = Path.Combine(root.FullName, Alias, "..", Destination);
             var linkedTraversal = Path.Combine(root.FullName, Alias, "..", FinalLink);
+
+            // Parent traversal through the alias lands in the canonical directory, below /private/var on macOS.
+            var physicalDestination = PhysicalPath.Combine(physical, Destination);
+            var physicalFinalLink = PhysicalPath.Combine(physical, FinalLink);
             if (!absolute)
             {
-                await Assert.That(FolderDialogPlaces.ResolveHint(Path.Combine(Alias, "..", Destination), root.FullName)).IsEqualTo(destination);
-                await Assert.That(FolderDialogPlaces.ResolveHint(Path.Combine(Alias, "..", FinalLink), root.FullName)).IsEqualTo(finalLink);
+                await Assert.That(FolderDialogPlaces.ResolveHint(Path.Combine(Alias, "..", Destination), root.FullName)).IsEqualTo(physicalDestination);
+                await Assert.That(FolderDialogPlaces.ResolveHint(Path.Combine(Alias, "..", FinalLink), root.FullName)).IsEqualTo(physicalFinalLink);
                 return;
             }
 
             var result = FolderDialogPlaces.Resolve([new(traversal), new(sibling), new(linkedTraversal), new(traversal)]);
-            await Assert.That(result).IsEquivalentTo([destination, sibling, finalLink, destination], CollectionOrdering.Matching);
+            await Assert.That(result).IsEquivalentTo([physicalDestination, sibling, physicalFinalLink, physicalDestination], CollectionOrdering.Matching);
             var snapshotPath = Path.Combine(root.FullName, Alias, "..", Destination);
             var snapshotLink = Path.Combine(root.FullName, Alias, "..", FinalLink);
-            await Assert.That(FolderDialogPlaces.Resolve(new(Guid.Empty, snapshotPath, null), root.FullName)).IsEqualTo(destination);
-            await Assert.That(FolderDialogPlaces.Resolve(new(Guid.Empty, snapshotLink, null), root.FullName)).IsEqualTo(finalLink);
+            await Assert.That(FolderDialogPlaces.Resolve(new(Guid.Empty, snapshotPath, null), root.FullName)).IsEqualTo(physicalDestination);
+            await Assert.That(FolderDialogPlaces.Resolve(new(Guid.Empty, snapshotLink, null), root.FullName)).IsEqualTo(physicalFinalLink);
         }
         finally
         {

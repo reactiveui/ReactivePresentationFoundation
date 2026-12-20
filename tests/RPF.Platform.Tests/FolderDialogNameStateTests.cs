@@ -623,12 +623,16 @@ public sealed class FolderDialogNameStateTests
         _ = Directory.CreateSymbolicLink(Path.Combine(folders.Root, "link"), deep);
         _ = Directory.CreateSymbolicLink(Path.Combine(elsewhere, "leaf"), expected);
         var state = new FolderDialogNameState(string.Empty, folders.Root, multiselect: true);
+
+        // Parent traversal through the link lands in the canonical directory, below /private/var on macOS.
+        var physicalExpected = PhysicalPath.Resolve(expected);
+        var physicalLeaf = PhysicalPath.Combine(elsewhere, "leaf");
         state.EntryChanged("link/../first");
         await Assert.That(state.TryResolve(folders.Root, [], out var names)).IsTrue();
-        await Assert.That(names).IsEquivalentTo(new[] { expected });
+        await Assert.That(names).IsEquivalentTo(new[] { physicalExpected });
         state.EntryChanged("\"link/../first\" \"link/../leaf\"");
         await Assert.That(state.TryResolve(folders.Root, [], out names)).IsTrue();
-        await Assert.That(names).IsEquivalentTo(new[] { expected, Path.Combine(elsewhere, "leaf") });
+        await Assert.That(names).IsEquivalentTo(new[] { physicalExpected, physicalLeaf });
         state.EntryChanged("missing/../first");
         await Assert.That(state.TryResolve(folders.Root, [], out names)).IsFalse();
     }
