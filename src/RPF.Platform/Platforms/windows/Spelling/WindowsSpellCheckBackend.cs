@@ -16,8 +16,8 @@ internal sealed partial class WindowsSpellCheckBackend : ISpellCheckBackend
     /// <summary>The extension of a user dictionary file of the service.</summary>
     private const string DictionaryExtension = ".dic";
 
-    /// <summary>The checkers by language; a null checker records that the language has none.</summary>
-    private readonly Dictionary<string, IWindowsSpellChecker?> _checkers = [with(StringComparer.OrdinalIgnoreCase)];
+    /// <summary>The spellers by language; a null speller records that the language has none.</summary>
+    private readonly Dictionary<string, WindowsSpeller?> _checkers = [with(StringComparer.OrdinalIgnoreCase)];
 
     /// <summary>The words that are ignored, which a checker created later has to ignore too.</summary>
     private readonly List<string> _ignored = [];
@@ -25,8 +25,11 @@ internal sealed partial class WindowsSpellCheckBackend : ISpellCheckBackend
     /// <summary>The custom dictionaries that are registered.</summary>
     private readonly List<UserDictionary> _dictionaries = [];
 
-    /// <summary>The service.</summary>
-    private readonly IWindowsSpellCheckerFactory _factory;
+    /// <summary>The errors of the last check, reused so that a check allocates no list.</summary>
+    private readonly List<WindowsSpellingError> _errors = [];
+
+    /// <summary>The service, with the retries of WPF.</summary>
+    private readonly WindowsSpellingService _service;
 
     /// <summary>The folder that holds the dictionary files.</summary>
     private readonly string _directory;
@@ -39,7 +42,7 @@ internal sealed partial class WindowsSpellCheckBackend : ISpellCheckBackend
     /// <param name="directory">The folder that holds the temporary dictionary files.</param>
     internal WindowsSpellCheckBackend(IWindowsSpellCheckerFactory factory, string directory)
     {
-        _factory = factory;
+        _service = new(factory);
         _directory = directory;
     }
 
@@ -50,14 +53,21 @@ internal sealed partial class WindowsSpellCheckBackend : ISpellCheckBackend
     public bool IsCorrect(string languageTag, string word)
     {
         var checker = CheckerOf(languageTag);
-        return checker is null || IsClean(checker.ComprehensiveCheck(word));
+        return checker is null || !checker.ComprehensiveCheck(word, _errors) || IsClean(_errors);
     }
 
     /// <inheritdoc/>
     public IReadOnlyList<string> Suggest(string languageTag, string word)
     {
         var checker = CheckerOf(languageTag);
-        return checker is null ? [] : SuggestionsOf(checker, word, checker.ComprehensiveCheck(word));
+        if (checker is null)
+        {
+            return [];
+        }
+
+        List<string> suggestions = [];
+        _ = checker.CheckWithSuggestions(word, _errors, suggestions);
+        return suggestions;
     }
 
     /// <inheritdoc/>
@@ -120,13 +130,13 @@ internal sealed partial class WindowsSpellCheckBackend : ISpellCheckBackend
         }
 
         _checkers.Clear();
-        _factory.Dispose();
+        _service.Dispose();
     }
 
     /// <summary>Checks whether the errors of a text need no action, which makes the text clean.</summary>
     /// <param name="errors">The errors the service reported.</param>
     /// <returns>Whether every error needs no action.</returns>
-    internal static bool IsClean(IReadOnlyList<WindowsSpellingError> errors)
+    internal static bool IsClean(List<WindowsSpellingError> errors)
     {
         for (var index = 0; index < errors.Count; index++)
         {
@@ -139,48 +149,10 @@ internal sealed partial class WindowsSpellCheckBackend : ISpellCheckBackend
         return true;
     }
 
-    /// <summary>Collects the suggestions for the errors of a word: the suggestions of the service for an error, and the replacement of an automatic correction.</summary>
-    /// <param name="checker">The checker of the language.</param>
-    /// <param name="word">The word.</param>
-    /// <param name="errors">The errors of the word.</param>
-    /// <returns>The suggestions without repeats, in the order of the errors.</returns>
-    private static List<string> SuggestionsOf(IWindowsSpellChecker checker, string word, IReadOnlyList<WindowsSpellingError> errors)
-    {
-        List<string> result = [];
-        for (var index = 0; index < errors.Count; index++)
-        {
-            var error = errors[index];
-            if (error.Action == WindowsSpellingErrorAction.GetSuggestions)
-            {
-                AddDistinct(result, checker.Suggest(word));
-            }
-            else if (error.Action == WindowsSpellingErrorAction.Replace && error.Replacement.Length > 0 && !result.Contains(error.Replacement))
-            {
-                result.Add(error.Replacement);
-            }
-        }
-
-        return result;
-    }
-
-    /// <summary>Adds the suggestions that a list does not hold yet.</summary>
-    /// <param name="target">The list.</param>
-    /// <param name="suggestions">The suggestions.</param>
-    private static void AddDistinct(List<string> target, IReadOnlyList<string> suggestions)
-    {
-        for (var index = 0; index < suggestions.Count; index++)
-        {
-            if (!target.Contains(suggestions[index]))
-            {
-                target.Add(suggestions[index]);
-            }
-        }
-    }
-
-    /// <summary>Finds the checker of a language, and creates it the first time.</summary>
+    /// <summary>Finds the speller of a language, and creates it the first time; as in WPF the first speller is created without retries.</summary>
     /// <param name="languageTag">The IETF language tag.</param>
-    /// <returns>The checker, or null when the service has none for the language.</returns>
-    private IWindowsSpellChecker? CheckerOf(string languageTag)
+    /// <returns>The speller, or null when the service has none for the language or it is gone after a failure.</returns>
+    private WindowsSpeller? CheckerOf(string languageTag)
     {
         if (_isDisposed || languageTag.Length == 0)
         {
@@ -189,16 +161,33 @@ internal sealed partial class WindowsSpellCheckBackend : ISpellCheckBackend
 
         if (_checkers.TryGetValue(languageTag, out var known))
         {
-            return known;
+            return known is not null && known.IsAlive ? known : null;
         }
 
-        var checker = _factory.IsSupported(languageTag) ? _factory.CreateSpellChecker(languageTag) : null;
+        var checker = CreateSpeller(languageTag);
         _checkers[languageTag] = checker;
-        if (checker is null)
+        if (checker is not null)
         {
-            return null;
+            Prepare(checker, languageTag);
         }
 
+        return checker;
+    }
+
+    /// <summary>Creates the speller of a language the service supports.</summary>
+    /// <param name="languageTag">The IETF language tag.</param>
+    /// <returns>The speller, or null when the service has none for the language.</returns>
+    private WindowsSpeller? CreateSpeller(string languageTag)
+    {
+        var created = _service.IsSupported(languageTag) ? _service.CreateSpellChecker(languageTag, false) : null;
+        return created is null ? null : new WindowsSpeller(_service, languageTag, created, _ignored);
+    }
+
+    /// <summary>Passes the ignored words and the dictionaries without a language to a new speller.</summary>
+    /// <param name="checker">The speller.</param>
+    /// <param name="languageTag">The IETF language tag of the speller.</param>
+    private void Prepare(WindowsSpeller checker, string languageTag)
+    {
         for (var index = 0; index < _ignored.Count; index++)
         {
             checker.Ignore(_ignored[index]);
@@ -211,8 +200,6 @@ internal sealed partial class WindowsSpellCheckBackend : ISpellCheckBackend
                 _dictionaries[index].Register(languageTag);
             }
         }
-
-        return checker;
     }
 
     /// <summary>Makes the path of a new temporary dictionary file.</summary>

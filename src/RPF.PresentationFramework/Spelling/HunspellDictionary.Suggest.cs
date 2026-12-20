@@ -9,6 +9,9 @@ internal sealed partial class HunspellDictionary
     /// <summary>Gets the words of the list with their flags.</summary>
     internal IReadOnlyDictionary<string, int[]> Stems => _stems;
 
+    /// <summary>Gets a value indicating whether the dictionary can make compound words, with compound flags or <c>COMPOUNDRULE</c>.</summary>
+    internal bool HasCompounding => _affixes.HasCompoundFlags || _affixes.CompoundRules.Count > 0;
+
     /// <summary>Finds words that a misspelled word may have been meant to be.</summary>
     /// <param name="word">The misspelled word.</param>
     /// <param name="maxCount">The most suggestions to return.</param>

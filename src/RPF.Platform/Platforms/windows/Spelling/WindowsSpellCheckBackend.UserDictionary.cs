@@ -55,7 +55,7 @@ internal sealed partial class WindowsSpellCheckBackend
             _ = _owner._dictionaries.Remove(this);
             foreach (var language in _registered)
             {
-                _owner._factory.UnregisterUserDictionary(_path, language);
+                _owner._service.UnregisterUserDictionary(_path, language);
             }
 
             _registered.Clear();
@@ -96,7 +96,7 @@ internal sealed partial class WindowsSpellCheckBackend
                 return;
             }
 
-            if (_owner._factory.RegisterUserDictionary(_path, languageTag))
+            if (_owner._service.RegisterUserDictionary(_path, languageTag))
             {
                 _registered.Add(languageTag);
             }

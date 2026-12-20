@@ -47,86 +47,71 @@ internal sealed unsafe class WindowsComSpellCheckerFactory : IWindowsSpellChecke
     }
 
     /// <inheritdoc/>
-    public bool IsSupported(string languageTag)
+    public int IsSupported(string languageTag, out bool supported)
     {
+        supported = false;
+        if (_factory.IsNull)
+        {
+            return ComObject.Ok;
+        }
+
+        Unsafe.SkipInit(out int answer);
+        int hr;
+        fixed (char* tag = languageTag)
+        {
+            hr = ((delegate* unmanaged[MemberFunction]<nint, char*, int*, int>)_factory.Method(IsSupportedSlot))(_factory.Handle, tag, &answer);
+        }
+
+        supported = hr >= ComObject.Ok && answer != 0;
+        return hr;
+    }
+
+    /// <inheritdoc/>
+    public int CreateSpellChecker(string languageTag, out IWindowsSpellChecker? checker)
+    {
+        checker = null;
+        if (_factory.IsNull)
+        {
+            return ComObject.Ok;
+        }
+
+        Unsafe.SkipInit(out nint created);
+        int hr;
+        fixed (char* tag = languageTag)
+        {
+            hr = ((delegate* unmanaged[MemberFunction]<nint, char*, nint*, int>)_factory.Method(CreateSpellCheckerSlot))(_factory.Handle, tag, &created);
+        }
+
+        if (hr >= ComObject.Ok && created != 0)
+        {
+            checker = new WindowsComSpellChecker(new(created));
+        }
+
+        return hr;
+    }
+
+    /// <inheritdoc/>
+    public int RegisterUserDictionary(string dictionaryPath, string languageTag) => CallRegistrar(RegisterSlot, dictionaryPath, languageTag);
+
+    /// <inheritdoc/>
+    public int UnregisterUserDictionary(string dictionaryPath, string languageTag) => CallRegistrar(UnregisterSlot, dictionaryPath, languageTag);
+
+    /// <inheritdoc/>
+    public bool Reinitialize()
+    {
+        Release();
+        _factory = ShellCom.Create(FactoryClass, FactoryInterface);
         if (_factory.IsNull)
         {
             return false;
         }
 
-        Unsafe.SkipInit(out int supported);
-        int hr;
-        fixed (char* tag = languageTag)
-        {
-            hr = ((delegate* unmanaged[MemberFunction]<nint, char*, int*, int>)_factory.Method(IsSupportedSlot))(_factory.Handle, tag, &supported);
-        }
-
-        return hr >= ComObject.Ok && supported != 0;
+        _ = _factory.QueryInterface(RegistrarInterface, out _registrar);
+        return true;
     }
 
     /// <inheritdoc/>
-    public IWindowsSpellChecker? CreateSpellChecker(string languageTag)
-    {
-        if (_factory.IsNull)
-        {
-            return null;
-        }
-
-        Unsafe.SkipInit(out nint checker);
-        int hr;
-        fixed (char* tag = languageTag)
-        {
-            hr = ((delegate* unmanaged[MemberFunction]<nint, char*, nint*, int>)_factory.Method(CreateSpellCheckerSlot))(_factory.Handle, tag, &checker);
-        }
-
-        return hr >= ComObject.Ok && checker != 0 ? new WindowsComSpellChecker(new(checker)) : null;
-    }
-
-    /// <inheritdoc/>
-    public bool RegisterUserDictionary(string dictionaryPath, string languageTag)
-    {
-        if (_registrar.IsNull)
-        {
-            return false;
-        }
-
-        int hr;
-        fixed (char* path = dictionaryPath)
-        {
-            fixed (char* tag = languageTag)
-            {
-                hr = ((delegate* unmanaged[MemberFunction]<nint, char*, char*, int>)_registrar.Method(RegisterSlot))(_registrar.Handle, path, tag);
-            }
-        }
-
-        return hr >= ComObject.Ok;
-    }
-
-    /// <inheritdoc/>
-    public void UnregisterUserDictionary(string dictionaryPath, string languageTag)
-    {
-        if (_registrar.IsNull)
-        {
-            return;
-        }
-
-        fixed (char* path = dictionaryPath)
-        {
-            fixed (char* tag = languageTag)
-            {
-                _ = ((delegate* unmanaged[MemberFunction]<nint, char*, char*, int>)_registrar.Method(UnregisterSlot))(_registrar.Handle, path, tag);
-            }
-        }
-    }
-
-    /// <inheritdoc/>
-    public void Dispose()
-    {
-        _registrar.Release();
-        _registrar = default;
-        _factory.Release();
-        _factory = default;
-    }
+    public void Dispose() => Release();
 
     /// <summary>Creates the factory of the service.</summary>
     /// <returns>The factory, or null when the system has no spell checking service (before Windows 8, or the service is not installed).</returns>
@@ -140,5 +125,35 @@ internal sealed unsafe class WindowsComSpellCheckerFactory : IWindowsSpellChecke
 
         _ = factory.QueryInterface(RegistrarInterface, out var registrar);
         return new(factory, registrar);
+    }
+
+    /// <summary>Calls a method of <c>IUserDictionariesRegistrar</c> that takes a path and a language.</summary>
+    /// <param name="slot">The slot of the method.</param>
+    /// <param name="dictionaryPath">The path of the file.</param>
+    /// <param name="languageTag">The IETF language tag.</param>
+    /// <returns>The <c>HRESULT</c> of the call; <see cref="WindowsSpellingRetry.NoInterface"/> when the service has no registrar.</returns>
+    private int CallRegistrar(int slot, string dictionaryPath, string languageTag)
+    {
+        if (_registrar.IsNull)
+        {
+            return WindowsSpellingRetry.NoInterface;
+        }
+
+        fixed (char* path = dictionaryPath)
+        {
+            fixed (char* tag = languageTag)
+            {
+                return ((delegate* unmanaged[MemberFunction]<nint, char*, char*, int>)_registrar.Method(slot))(_registrar.Handle, path, tag);
+            }
+        }
+    }
+
+    /// <summary>Releases the service object and its registrar.</summary>
+    private void Release()
+    {
+        _registrar.Release();
+        _registrar = default;
+        _factory.Release();
+        _factory = default;
     }
 }
