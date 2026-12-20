@@ -84,6 +84,9 @@ public sealed class SubsurfaceHostingTests
     /// <summary>The number of bytes of a pixel.</summary>
     private const int BytesPerPixel = 4;
 
+    /// <summary>The number of buffers of the release check.</summary>
+    private const int TwoBuffers = 2;
+
     /// <summary>Gets the window title of the tests.</summary>
     private static ReadOnlySpan<byte> Title => "parent"u8;
 
@@ -466,6 +469,184 @@ public sealed class SubsurfaceHostingTests
         }
     }
 
+    /// <summary>A buffer that a caller committed and that was shown when the subsurface was hidden is attached again when it is shown, without a new frame.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ShowingAHiddenSubsurfaceAttachesTheCommittedBufferAgain()
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            return;
+        }
+
+        using var compositor = new ScriptedOutputCompositor(SubcompositorGlobal);
+        using var client = new WaylandClient(new WaylandConnection(compositor.Connect()));
+        using var parent = WaylandWindow.Open(client, Title, ParentSize, ParentSize);
+        using var child = WaylandWindow.OpenSubsurface(client, parent, new(ChildX, ChildY, ChildWidth, ChildHeight))!;
+        var buffer = client.Connection.Add<WlBuffer>(new(client.Connection));
+        child.CommitFrame(buffer, child.PixelWidth, child.PixelHeight);
+        Synchronize(client);
+        var attaches = compositor.Count(child.SurfaceId, Attach);
+
+        child.SetSubsurfaceVisible(false);
+        child.SetSubsurfaceVisible(true);
+        Synchronize(client);
+        var buffers = compositor.FirstWords(child.SurfaceId, Attach);
+
+        using (Assert.Multiple())
+        {
+            await Assert.That(buffers.Length).IsEqualTo(attaches + TwoSubsurfaces);
+            await Assert.That(buffers[attaches]).IsEqualTo(0U);
+            await Assert.That(buffers[attaches + 1]).IsEqualTo(buffer.Id);
+        }
+    }
+
+    /// <summary>
+    /// The buffers committed while the subsurface is hidden are kept, the newest one is attached when it is shown, and the release of a kept buffer reaches its owner only
+    /// once a newer buffer replaced it.
+    /// </summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task TheNewestBufferCommittedWhileHiddenIsAttachedWhenShown()
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            return;
+        }
+
+        using var compositor = new ScriptedOutputCompositor(SubcompositorGlobal);
+        using var client = new WaylandClient(new WaylandConnection(compositor.Connect()));
+        using var parent = WaylandWindow.Open(client, Title, ParentSize, ParentSize);
+        using var child = WaylandWindow.OpenSubsurface(client, parent, new(ChildX, ChildY, ChildWidth, ChildHeight))!;
+        var releases = new int[TwoBuffers];
+        var shown = client.Connection.Add<WlBuffer>(new(client.Connection));
+        shown.Released = () => releases[0]++;
+        var newer = client.Connection.Add<WlBuffer>(new(client.Connection));
+        newer.Released = () => releases[1]++;
+        child.CommitFrame(shown, child.PixelWidth, child.PixelHeight);
+        Synchronize(client);
+
+        child.SetSubsurfaceVisible(false);
+        compositor.Send(shown.Id, 0);
+        Synchronize(client);
+        var heldWhileKept = releases[0];
+        child.CommitFrame(newer, child.PixelWidth, child.PixelHeight);
+        var releasedWhenReplaced = releases[0];
+        Synchronize(client);
+        var attaches = compositor.Count(child.SurfaceId, Attach);
+        child.SetSubsurfaceVisible(true);
+        Synchronize(client);
+        var buffers = compositor.FirstWords(child.SurfaceId, Attach);
+
+        using (Assert.Multiple())
+        {
+            await Assert.That(heldWhileKept).IsEqualTo(0);
+            await Assert.That(releasedWhenReplaced).IsEqualTo(1);
+            await Assert.That(releases[1]).IsEqualTo(0);
+            await Assert.That(buffers.Length).IsEqualTo(attaches + 1);
+            await Assert.That(buffers[attaches]).IsEqualTo(newer.Id);
+        }
+    }
+
+    /// <summary>A kept buffer that its owner destroyed while the subsurface was hidden is not attached again, and a frame presented while hidden replaces a kept buffer.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ADestroyedOrReplacedBufferIsNotAttachedWhenShown()
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            return;
+        }
+
+        using var compositor = new ScriptedOutputCompositor(SubcompositorGlobal);
+        using var client = new WaylandClient(new WaylandConnection(compositor.Connect()));
+        using var parent = WaylandWindow.Open(client, Title, ParentSize, ParentSize);
+        using var child = WaylandWindow.OpenSubsurface(client, parent, new(ChildX, ChildY, ChildWidth, ChildHeight))!;
+        var destroyed = client.Connection.Add<WlBuffer>(new(client.Connection));
+        child.CommitFrame(destroyed, child.PixelWidth, child.PixelHeight);
+        child.SetSubsurfaceVisible(false);
+        destroyed.Destroy();
+        Synchronize(client);
+        var beforeShow = compositor.Count(child.SurfaceId, Attach);
+        child.SetSubsurfaceVisible(true);
+        Synchronize(client);
+        var afterDestroyed = compositor.Count(child.SurfaceId, Attach);
+
+        var replaced = client.Connection.Add<WlBuffer>(new(client.Connection));
+        var released = 0;
+        replaced.Released = () => released++;
+        child.CommitFrame(replaced, child.PixelWidth, child.PixelHeight);
+        child.SetSubsurfaceVisible(false);
+        var pixels = Marshal.AllocHGlobal(ChildWidth * ChildHeight * BytesPerPixel);
+        try
+        {
+            _ = child.Present(pixels, ChildWidth, ChildHeight);
+            var releasedByFrame = released;
+            Synchronize(client);
+            var attaches = compositor.Count(child.SurfaceId, Attach);
+            child.SetSubsurfaceVisible(true);
+            Synchronize(client);
+            var buffers = compositor.FirstWords(child.SurfaceId, Attach);
+
+            using (Assert.Multiple())
+            {
+                await Assert.That(afterDestroyed).IsEqualTo(beforeShow);
+                await Assert.That(releasedByFrame).IsEqualTo(0);
+                await Assert.That(buffers.Length).IsEqualTo(attaches + 1);
+                await Assert.That(buffers[attaches]).IsNotEqualTo(0U);
+                await Assert.That(buffers[attaches]).IsNotEqualTo(replaced.Id);
+            }
+        }
+        finally
+        {
+            Marshal.FreeHGlobal(pixels);
+        }
+    }
+
+    /// <summary>The key filter of the seat is told when a subsurface takes the keyboard focus of its parent and when the parent takes it back.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task TheKeyFilterFollowsTheSubsurfaceThatHoldsTheFocus()
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            return;
+        }
+
+        using var compositor = new ScriptedOutputCompositor(SubcompositorGlobal);
+        using var client = new WaylandClient(new WaylandConnection(compositor.Connect()));
+        using var parent = WaylandWindow.Open(client, Title, ParentSize, ParentSize);
+        using var child = WaylandWindow.OpenSubsurface(client, parent, new(ChildX, ChildY, ChildWidth, ChildHeight))!;
+        var filter = new RedirectRecorder();
+        client.KeyFilter = filter;
+
+        _ = parent.SetKeyboardDelegate(child);
+        var delegated = parent.KeyboardDelegateSurface;
+        _ = parent.SetKeyboardDelegate(null);
+
+        using (Assert.Multiple())
+        {
+            await Assert.That(delegated).IsEqualTo(child.SurfaceId);
+            await Assert.That(parent.KeyboardDelegateSurface).IsEqualTo(0U);
+            await Assert.That(filter.Redirects).IsEquivalentTo([(parent.SurfaceId, child.SurfaceId), (parent.SurfaceId, 0U)]);
+        }
+    }
+
+    /// <summary>Warmed cycles of a committed buffer, hiding and showing the subsurface allocate nothing on the calling thread.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task WarmedHideAndShowOfACommittedBufferAllocatesNothing()
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            return;
+        }
+
+        const int Cycles = 64;
+        using var adapter = new SubsurfaceFrameBenchmarkAdapter();
+        await Assert.That(adapter.MeasureCycleAllocations(Cycles)).IsEqualTo(0L);
+    }
+
     /// <summary>Makes the first window of the compositor active.</summary>
     /// <param name="compositor">The compositor.</param>
     /// <param name="client">The client.</param>
@@ -486,5 +667,24 @@ public sealed class SubsurfaceHostingTests
     {
         client.Connection.Roundtrip();
         client.Connection.Roundtrip();
+    }
+
+    /// <summary>Records the keyboard redirects that a key filter is told about and takes no key.</summary>
+    private sealed class RedirectRecorder : IWaylandKeyFilter
+    {
+        /// <summary>Gets the redirects in order.</summary>
+        internal List<(uint Surface, uint Target)> Redirects { get; } = [];
+
+        /// <inheritdoc />
+        public bool TryFilter(WaylandWindow window, in WaylandKeyEvent key) => false;
+
+        /// <inheritdoc />
+        public void OnKeyboardFocus(uint surface)
+        {
+            // The redirects are what these tests check.
+        }
+
+        /// <inheritdoc />
+        public void OnKeyboardRedirect(uint surface, uint target) => Redirects.Add((surface, target));
     }
 }

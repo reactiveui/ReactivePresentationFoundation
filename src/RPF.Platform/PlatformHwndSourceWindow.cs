@@ -220,6 +220,7 @@ internal sealed partial class PlatformHwndSourceWindow : IHwndSourceWindow, INat
         }
 
         DrainInput();
+        DrainTextInput(_input);
         if (_disposed || !_invalidated)
         {
             return;
@@ -322,22 +323,38 @@ internal sealed partial class PlatformHwndSourceWindow : IHwndSourceWindow, INat
     /// <summary>Hands the waiting ordered input to the dispatcher of the root visual.</summary>
     private void DrainInput()
     {
-        var root = _client.RootVisual as UIElement;
-        if (!ReferenceEquals(root, _inputRoot))
-        {
-            _inputRoot = root;
-            _input = root is null ? null : new(root);
-        }
-
+        var dispatcher = InputDispatcher();
         while (!_disposed && _identity != 0 && _backend.NextEvent(_identity, InputVersion, InputPacketSize, out var input) == 1)
         {
-            if (_input is not { } dispatcher)
+            if (dispatcher is null)
             {
                 continue;
             }
 
             DispatchInput(dispatcher, input);
         }
+    }
+
+    /// <summary>Gets the input dispatcher of the root visual that is presented, and makes a new one when the root changed.</summary>
+    /// <returns>The dispatcher, or null when the source has no root element.</returns>
+    private WindowInputDispatcher? InputDispatcher()
+    {
+        var root = _client.RootVisual as UIElement;
+        if (ReferenceEquals(root, _inputRoot))
+        {
+            return _input;
+        }
+
+        _inputRoot = root;
+        _input = null;
+        if (root is not null)
+        {
+            var dispatcher = new WindowInputDispatcher(root);
+            dispatcher.ResetNativeTextInput = ResetNativeTextInput;
+            _input = dispatcher;
+        }
+
+        return _input;
     }
 
     /// <summary>Routes one ordered native event.</summary>

@@ -285,6 +285,52 @@ public sealed class IBusTextInputTests
         await Assert.That(session.Daemon.Requests()).Contains($"ProcessKeyEvent {KeyN:x} {CodeN} {ShiftMask:x}");
     }
 
+    /// <summary>
+    /// A subsurface that holds the keyboard focus of its window takes the context, the keys of the window and the notifications, and the window gets them back when the
+    /// redirect ends.
+    /// </summary>
+    /// <returns>The asynchronous test.</returns>
+    [Test]
+    [RunOn(OS.Linux)]
+    public async Task ASubsurfaceThatHoldsTheFocusOfItsWindowTakesTheContext()
+    {
+        await using var session = await Session.StartAsync();
+        session.Daemon.KeyEngine = (keySym, _, state) =>
+        {
+            if (keySym == KeyN && (state & ReleaseMask) == 0)
+            {
+                session.Daemon.SendPreedit("n", 1, true);
+            }
+
+            return keySym == KeyN;
+        };
+
+        session.Input.SetEnabled(SecondSurface, true, TextInputPurpose.Normal);
+        session.Input.OnKeyboardFocus(FirstSurface);
+        var withoutRedirect = session.Input.ContextSurface;
+        session.Input.OnKeyboardRedirect(FirstSurface, SecondSurface);
+        await Assert.That(session.Input.ContextSurface).IsEqualTo(SecondSurface);
+        await session.Daemon.WaitForRequestAsync(FocusIn);
+
+        await session.TypeAsync(FirstSurface, KeyN, CodeN);
+        var preedit = await session.NextAsync(SecondSurface);
+        await session.TypeAsync(FirstSurface, KeyB, CodeB);
+        await session.WaitForKeysAsync(TwoKeys);
+        var keySurfaces = session.Target.Keys.ConvertAll(static entry => entry.Surface);
+        var parentNotified = session.Input.TryDequeue(FirstSurface, out _);
+
+        session.Input.OnKeyboardRedirect(FirstSurface, 0);
+        using (Assert.Multiple())
+        {
+            await Assert.That(withoutRedirect).IsEqualTo(0U);
+            await Assert.That(preedit.Kind).IsEqualTo(NativeTextInputEventKind.Preedit);
+            await Assert.That(preedit.Text).IsEqualTo("n");
+            await Assert.That(keySurfaces).IsEquivalentTo([SecondSurface, SecondSurface]);
+            await Assert.That(parentNotified).IsFalse();
+            await Assert.That(session.Input.ContextSurface).IsEqualTo(0U);
+        }
+    }
+
     /// <summary>A key that the engine sends on reaches the window as a key of the layout.</summary>
     /// <returns>The asynchronous test.</returns>
     [Test]

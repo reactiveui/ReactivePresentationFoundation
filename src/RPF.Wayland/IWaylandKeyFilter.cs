@@ -16,4 +16,12 @@ internal interface IWaylandKeyFilter
     /// <summary>Reports that the keyboard focus moved, before the window that lost it is told.</summary>
     /// <param name="surface">The surface that has keyboard focus, or zero when none has it.</param>
     void OnKeyboardFocus(uint surface);
+
+    /// <summary>
+    /// Reports that a window gave its keyboard focus to one of its subsurfaces, or took it back: while the window has keyboard focus, the subsurface stands in for it, takes
+    /// its keys and owns the text input.
+    /// </summary>
+    /// <param name="surface">The surface of the window that the compositor gives keyboard focus to.</param>
+    /// <param name="target">The surface of the subsurface that stands in for it, or zero to end the redirect.</param>
+    void OnKeyboardRedirect(uint surface, uint target);
 }

@@ -145,6 +145,9 @@ internal sealed class IBusTextInput : IIBusContextSink, IWaylandKeyFilter, IDisp
     /// <summary>The state that each surface asked for.</summary>
     private readonly Dictionary<uint, SurfaceState> _surfaces = [];
 
+    /// <summary>The subsurface that stands in for a surface while that surface has keyboard focus, by the surface: a child source that holds the focus of its window.</summary>
+    private readonly Dictionary<uint, uint> _redirects = [];
+
     /// <summary>Stops the connection attempt.</summary>
     private readonly CancellationTokenSource _stop = new();
 
@@ -271,10 +274,38 @@ internal sealed class IBusTextInput : IIBusContextSink, IWaylandKeyFilter, IDisp
         if (_focus != 0)
         {
             // A key that waits for the window that lost the focus would arrive after its leave event.
-            _queue.Remove(_focus, keys: true, notifications: false);
+            _queue.Remove(Active(_focus), keys: true, notifications: false);
         }
 
         _focus = surface;
+        Sync();
+    }
+
+    /// <inheritdoc />
+    public void OnKeyboardRedirect(uint surface, uint target)
+    {
+        var before = Active(_focus);
+        if (target == 0 || target == surface)
+        {
+            _ = _redirects.Remove(surface);
+        }
+        else
+        {
+            _redirects[surface] = target;
+        }
+
+        var after = Active(_focus);
+        if (after == before)
+        {
+            return;
+        }
+
+        if (before != 0)
+        {
+            // The window that lost the focus of its parent was told that the keyboard left it.
+            _queue.Remove(before, keys: true, notifications: false);
+        }
+
         Sync();
     }
 
@@ -374,16 +405,27 @@ internal sealed class IBusTextInput : IIBusContextSink, IWaylandKeyFilter, IDisp
     {
         _ = _surfaces.Remove(surface);
         _queue.Remove(surface, keys: true, notifications: true);
+        _ = _redirects.Remove(surface);
+        foreach (var pair in _redirects)
+        {
+            if (pair.Value == surface)
+            {
+                _ = _redirects.Remove(pair.Key);
+                break;
+            }
+        }
+
         _focus = _focus == surface ? 0 : _focus;
         Sync();
     }
 
     /// <summary>Offers a key of a surface. A key of the surface that the context serves goes to IBus; any key goes behind the keys and notifications that wait.</summary>
-    /// <param name="surface">The surface that has keyboard focus.</param>
+    /// <param name="surface">The surface that has keyboard focus; the key belongs to the subsurface that stands in for it, if any.</param>
     /// <param name="key">The key.</param>
     /// <returns>Whether the key was taken; it reaches the window later through <see cref="IIBusKeyTarget"/> unless IBus uses it.</returns>
     internal bool TryFilter(uint surface, in WaylandKeyEvent key)
     {
+        surface = Active(surface);
         if (surface == _contextSurface && Volatile.Read(ref _context) is { } context)
         {
             var sequence = _queue.AddKey(surface, key, Math.Max(1, Environment.TickCount64 + _answerTimeout));
@@ -431,7 +473,7 @@ internal sealed class IBusTextInput : IIBusContextSink, IWaylandKeyFilter, IDisp
     /// <returns>Whether a notification was taken.</returns>
     internal bool TryDequeue(uint surface, out NativeTextInputEvent input)
     {
-        if (surface == _focus && TryTakeOpenChange(out var open))
+        if (surface == Active(_focus) && TryTakeOpenChange(out var open))
         {
             input = NativeTextInputEvent.ModeChanged(open ? 1 : 0, NativeTextInputMode.Unchanged, NativeTextInputMode.Unchanged);
             return true;
@@ -665,7 +707,8 @@ internal sealed class IBusTextInput : IIBusContextSink, IWaylandKeyFilter, IDisp
             return;
         }
 
-        var wanted = _focus != 0 && _surfaces.TryGetValue(_focus, out var state) && state.Enabled ? _focus : 0;
+        var focus = Active(_focus);
+        var wanted = focus != 0 && _surfaces.TryGetValue(focus, out var state) && state.Enabled ? focus : 0;
         if (wanted == _contextSurface)
         {
             if (wanted != 0)
@@ -741,6 +784,11 @@ internal sealed class IBusTextInput : IIBusContextSink, IWaylandKeyFilter, IDisp
             context.SetSurroundingText(state.Text, IBusText.ScalarCount(state.Text, state.Cursor), IBusText.ScalarCount(state.Text, state.Anchor));
         }
     }
+
+    /// <summary>Resolves the surface that stands in for a surface that has keyboard focus.</summary>
+    /// <param name="surface">The surface, or zero.</param>
+    /// <returns>The subsurface that the surface redirects to, or the surface itself.</returns>
+    private uint Active(uint surface) => surface != 0 && _redirects.TryGetValue(surface, out var target) ? target : surface;
 
     /// <summary>Gets or creates the state of a surface.</summary>
     /// <param name="surface">The surface.</param>

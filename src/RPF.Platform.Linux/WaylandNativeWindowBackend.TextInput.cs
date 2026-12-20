@@ -220,6 +220,17 @@ internal sealed partial class WaylandNativeWindowBackend : INativeTextInputModeB
         var ibus = new IBusTextInput(cancellation => OwnedBus.ConnectAsync(address, cancellation), this, client.Connection.SignalIdleWait, IBusClientName);
         _ibus = ibus;
         client.KeyFilter = ibus;
+
+        // A child source can hold the keyboard focus of its window before the input method was chosen.
+        foreach (var window in _windows.Values)
+        {
+            var target = window.KeyboardDelegateSurface;
+            if (target != 0)
+            {
+                ibus.OnKeyboardRedirect(window.SurfaceId, target);
+            }
+        }
+
         ibus.OnKeyboardFocus(client.KeyboardSurface);
         ibus.Start();
         return ibus;

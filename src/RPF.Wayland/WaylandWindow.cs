@@ -310,6 +310,7 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
         _client.Connection.Flush();
         IsOpen = false;
         _hiddenFrame = null;
+        ForgetKeptBuffers();
         if (_parent is { IsOpen: true } parent)
         {
             // Removing a subsurface takes effect with the next commit of its parent.
@@ -530,31 +531,19 @@ internal sealed unsafe partial class WaylandWindow : IDisposable
         ReadOnlySpan<byte> frame = new((void*)pixels, _framebuffer.FrameSize);
         frame.CopyTo(_framebuffer.Pixels(slot));
         _presentedSlot = slot;
-        CommitFrame(_framebuffer.Submit(slot), width, height);
+        CommitBuffer(_framebuffer.Submit(slot), width, height, external: false);
         return true;
     }
 
     /// <summary>Attaches pixel content already owned by a Wayland buffer.</summary>
+    /// <remarks>
+    /// While a subsurface is hidden the buffer is not attached: it is kept, as is the buffer that was shown when the subsurface was hidden, and showing the subsurface
+    /// attaches it again. The release of a kept buffer reaches its owner only once the buffer is replaced or the window closes.
+    /// </remarks>
     /// <param name="buffer">The ready-to-display buffer.</param>
     /// <param name="width">The width in pixels.</param>
     /// <param name="height">The height in pixels.</param>
-    internal void CommitFrame(WlBuffer buffer, int width, int height)
-    {
-        ApplyScale();
-        if (_subsurfaceShown)
-        {
-            _surface.Attach(buffer);
-            _surface.DamageBuffer(0, 0, width, height);
-        }
-        else
-        {
-            _surface.Attach(null);
-        }
-
-        _surface.Commit();
-        RetirePresentedRequests(width, height);
-        _client.Connection.Flush();
-    }
+    internal void CommitFrame(WlBuffer buffer, int width, int height) => CommitBuffer(buffer, width, height, external: true);
 
     /// <summary>Applies pending events and generates key repeats.</summary>
     internal void Update()

@@ -62,5 +62,11 @@ public partial class SeatCapabilityLifecycleTests
 
         /// <inheritdoc />
         public void OnKeyboardFocus(uint surface) => Focus.Add(surface);
+
+        /// <inheritdoc />
+        public void OnKeyboardRedirect(uint surface, uint target)
+        {
+            // The window of these tests has no subsurface to hand its focus to.
+        }
     }
 }
