@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Globalization;
+using System.IO;
 using System.Windows.Media.TextFormatting;
 using RPF.FontOracle;
 
@@ -23,6 +24,21 @@ public sealed class TextLineIndexedGlyphRunTests
 
     /// <summary>The paragraph width that breaks the sentence after its second word, as a fraction of the sentence.</summary>
     private const double NarrowFraction = 0.75;
+
+    /// <summary>The Unicode range of the first map of the composite family.</summary>
+    private const string LatinRange = "0000-00FF";
+
+    /// <summary>The file of the symbol face.</summary>
+    private const string SymbolFile = "symbol.ttf";
+
+    /// <summary>The Windows symbol subtable format of the symbol face.</summary>
+    private const int SymbolFormat = 4;
+
+    /// <summary>The symbol area code of the letter A.</summary>
+    private const int SymbolA = 0xF041;
+
+    /// <summary>The symbol area code of the letter B.</summary>
+    private const int SymbolB = 0xF042;
 
     /// <summary>The measurer that was registered before the test.</summary>
     private ITextMeasurer? _previous;
@@ -97,6 +113,50 @@ public sealed class TextLineIndexedGlyphRunTests
         await Assert.That(runs[0].GlyphRun.BaselineOrigin.Y).IsEqualTo(line.Baseline).Within(Tolerance);
     }
 
+    /// <summary>
+    /// A symbol face shows complex characters on a simple text line, as WPF clears the complex mask of <c>CheckFastPathNominalGlyphs</c> for symbol
+    /// faces (genuine WPF 11 formats Wingdings text with a no-break space or a Hebrew letter as a <c>SimpleTextLine</c>).
+    /// </summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ASymbolFaceShowsComplexCharactersOnASimpleLine()
+    {
+        using var scope = CreateScope();
+        scope.Write(SymbolFile, ControlledTrueTypeFont.CreateSymbolCharacterMap((SymbolFormat, [(SymbolA, 1), (SymbolB, 1)])));
+        var uri = new Uri(Path.Combine(scope.Folder, SymbolFile));
+        GlyphTypeface face = new(uri);
+        FontFamily family = new(uri, $"./#{face.FamilyNames?[CultureInfo.GetCultureInfo("en-US")]}");
+        Typeface typeface = new(family, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
+        using var formatter = TextFormatter.Create();
+        using var line = formatter.FormatLine(new Source("A\u00A0B\u05D0", new Properties(typeface)), 0, 0, new Paragraph(TextAlignment.Left), null);
+        var runs = new List<IndexedGlyphRun>(line.GetIndexedGlyphRuns());
+
+        await Assert.That(runs.Count).IsGreaterThan(0);
+        await Assert.That(runs[0].GlyphRun.BaselineOrigin).IsEqualTo(default(Point));
+    }
+
+    /// <summary>
+    /// A composite font (here one of two family maps) has no glyph typeface of its own, so its text is never on a simple text line, as in WPF (a family
+    /// of one map takes the glyph typeface of its target there too).
+    /// </summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ACompositeFontIsNeverOnASimpleLine()
+    {
+        using var scope = CreateScope();
+        FontFamily composite = new();
+        composite.FamilyMaps.Add(new() { Target = SystemFontScope.Alpha, Unicode = LatinRange });
+        composite.FamilyMaps.Add(new() { Target = SystemFontScope.Alpha });
+        Typeface typeface = new(composite, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
+        using var formatter = TextFormatter.Create();
+        using var line = formatter.FormatLine(new Source(Letters, new Properties(typeface)), 0, 0, new Paragraph(TextAlignment.Left), null);
+        var runs = new List<IndexedGlyphRun>(line.GetIndexedGlyphRuns());
+
+        await Assert.That(typeface.TryGetGlyphTypeface(out _)).IsFalse();
+        await Assert.That(runs.Count).IsGreaterThan(0);
+        await Assert.That(runs[0].GlyphRun.BaselineOrigin.Y).IsEqualTo(line.Baseline).Within(Tolerance);
+    }
+
     /// <summary>Creates the font directory with the primary family.</summary>
     /// <returns>The active scope.</returns>
     private static SystemFontScope CreateScope()
@@ -120,13 +180,14 @@ public sealed class TextLineIndexedGlyphRunTests
     }
 
     /// <summary>The run properties of the tests.</summary>
-    private sealed class Properties : TextRunProperties
+    /// <param name="typeface">The typeface, or null for the primary family of the tests.</param>
+    private sealed class Properties(Typeface? typeface = null) : TextRunProperties
     {
         /// <summary>The em size of the text.</summary>
         private const double Em = 20;
 
         /// <inheritdoc/>
-        public override Typeface Typeface { get; } = new(SystemFontScope.Alpha);
+        public override Typeface Typeface { get; } = typeface ?? new(SystemFontScope.Alpha);
 
         /// <inheritdoc/>
         public override double FontRenderingEmSize => Em;
@@ -181,10 +242,11 @@ public sealed class TextLineIndexedGlyphRunTests
 
     /// <summary>A text source of one run of characters followed by the end of the paragraph.</summary>
     /// <param name="text">The text.</param>
-    private sealed class Source(string text) : TextSource
+    /// <param name="properties">The properties of the characters, or null for those of the primary family.</param>
+    private sealed class Source(string text, Properties? properties = null) : TextSource
     {
         /// <summary>The properties of the characters.</summary>
-        private readonly Properties _properties = new();
+        private readonly Properties _properties = properties ?? new();
 
         /// <inheritdoc/>
         public override TextRun GetTextRun(int textSourceCharacterIndex) => textSourceCharacterIndex < text.Length

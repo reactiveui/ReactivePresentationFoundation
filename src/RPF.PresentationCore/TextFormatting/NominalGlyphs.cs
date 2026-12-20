@@ -2,6 +2,8 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Media/Typeface.cs (CheckFastPathNominalGlyphs).
+// The complex, fast text and ideograph ranges were read from the native character attribute table of WPF 11.0.0 (MILGetClassificationTables)
+// through MS.Internal.Classification on Windows.
 
 using System.Globalization;
 
@@ -10,29 +12,41 @@ namespace System.Windows.Media.TextFormatting;
 /// <summary>Decides whether a run of text can be shown with the nominal glyphs of its face, as the simple text line of WPF requires.</summary>
 internal static class NominalGlyphs
 {
-    /// <summary>The first character that may need shaping beyond nominal glyphs (combining marks start here).</summary>
-    private const int FirstShapedCharacter = 0x0300;
-
-    /// <summary>The first character after the combining marks of the Latin script block that is nominal again (Greek).</summary>
-    private const int FirstNominalAfterMarks = 0x0370;
-
-    /// <summary>The first character of the scripts that need shaping or reordering (Hebrew).</summary>
-    private const int FirstComplexScript = 0x0590;
-
     /// <summary>The first character that is not ASCII, from which every character is looked up in the face.</summary>
     private const int AsciiLimit = 0x80;
 
     /// <summary>The number of ASCII characters that one word of the record of the characters found in the face holds.</summary>
     private const int KnownWordBits = 64;
 
+    /// <summary>The number of values that describe a range: its first and its last code unit.</summary>
+    private const int RangeValues = 2;
+
+    /// <summary>Gets the ranges, first and last code unit in pairs, that WPF's native character attribute table flags <c>CharacterComplex</c>.</summary>
+    private static ReadOnlySpan<ushort> ComplexRanges =>
+    [
+        0x0000, 0x001F, 0x007F, 0x00A0, 0x00AD, 0x00AD, 0x0300, 0x036F, 0x0483, 0x0489, 0x0590, 0x109F, 0x1100, 0x167F, 0x1700, 0x1DFF,
+        0x200B, 0x200F, 0x2028, 0x202E, 0x2060, 0x2060, 0x206A, 0x206F, 0x20AA, 0x20AA, 0x20D0, 0x20FF, 0x23DA, 0x23DB, 0x2B00, 0x2E7F,
+        0x3006, 0x3007, 0x3021, 0x302F, 0x3031, 0x3035, 0x3038, 0x303A, 0x3099, 0x309A, 0x3100, 0x318F, 0x31A0, 0x31EF, 0x3200, 0x321F,
+        0x3260, 0x327F, 0x32C0, 0x3357, 0x3371, 0x3376, 0x3380, 0x33DF, 0xA000, 0xF8FF, 0xFB1D, 0xFE2F, 0xFE69, 0xFE69, 0xFE70, 0xFF00,
+        0xFF04, 0xFF04, 0xFFA0, 0xFFDF, 0xFFE1, 0xFFE1, 0xFFE5, 0xFFE7, 0xFFEF, 0xFFEF, 0xFFF9, 0xFFFB, 0xFFFE, 0xFFFF
+    ];
+
+    /// <summary>Gets the ranges, first and last code unit in pairs, that WPF's native character attribute table flags <c>CharacterFastText</c>.</summary>
+    private static ReadOnlySpan<ushort> FastTextRanges =>
+    [
+        0x0020, 0x007E, 0x00A1, 0x00AC, 0x00AE, 0x00FF, 0x0180, 0x024F, 0x1E00, 0x1EFF, 0x3040, 0x3098, 0x309B, 0x30FF
+    ];
+
+    /// <summary>Gets the ranges, first and last code unit in pairs, that WPF's native character attribute table flags <c>CharacterIdeo</c>.</summary>
+    private static ReadOnlySpan<ushort> IdeographRanges =>
+    [
+        0x3400, 0x9FFF, 0xF900, 0xFAFF
+    ];
+
     /// <summary>Determines whether a character is shown with a nominal glyph, whatever the face.</summary>
     /// <param name="character">The character.</param>
-    /// <returns>False for combining marks, surrogates and the scripts that need shaping or reordering; the fast text and ideographic characters are not complex.</returns>
-    internal static bool IsSimple(char character) =>
-        character < FirstShapedCharacter
-        || character is >= (char)FirstNominalAfterMarks and < (char)FirstComplexScript
-        || IsFastText(character)
-        || IsIdeograph(character);
+    /// <returns>False for the characters that WPF's native character attribute table flags complex.</returns>
+    internal static bool IsSimple(char character) => !InRanges(ComplexRanges, character);
 
     /// <summary>Determines whether the characters of a text are all shown with nominal glyphs, whatever the face.</summary>
     /// <param name="text">The text.</param>
@@ -128,21 +142,41 @@ internal static class NominalGlyphs
         return true;
     }
 
-    /// <summary>Determines whether a character is one of the fast text ranges: Latin, Vietnamese precomposed letters, hiragana and kana.</summary>
+    /// <summary>Determines whether a character is fast text, as WPF's native character attribute table flags it.</summary>
     /// <param name="character">The character.</param>
     /// <returns>Whether it is fast text.</returns>
-    private static bool IsFastText(char character) =>
-        character is >= (char)0x20 and <= (char)0x7E
-        or >= (char)0xA1 and <= (char)0x24F
-        or >= (char)0x1E00 and <= (char)0x1EFF
-        or >= (char)0x3040 and <= (char)0x3098
-        or >= (char)0x309B and <= (char)0x30FF;
+    private static bool IsFastText(char character) => InRanges(FastTextRanges, character);
 
-    /// <summary>Determines whether a character is a CJK ideograph.</summary>
+    /// <summary>Determines whether a character is an ideograph, as WPF's native character attribute table flags it.</summary>
     /// <param name="character">The character.</param>
-    /// <returns>Whether it is in the unified, extension A or compatibility ideograph blocks of the basic plane.</returns>
-    private static bool IsIdeograph(char character) =>
-        character is >= (char)0x3400 and <= (char)0x4DBF
-        or >= (char)0x4E00 and <= (char)0x9FFF
-        or >= (char)0xF900 and <= (char)0xFAFF;
+    /// <returns>Whether it is an ideograph.</returns>
+    private static bool IsIdeograph(char character) => InRanges(IdeographRanges, character);
+
+    /// <summary>Determines whether a character is in one of a sorted list of ranges.</summary>
+    /// <param name="ranges">The first and the last code unit of each range, in pairs, in ascending order.</param>
+    /// <param name="character">The character.</param>
+    /// <returns>Whether a range holds the character.</returns>
+    private static bool InRanges(ReadOnlySpan<ushort> ranges, char character)
+    {
+        var low = 0;
+        var high = (ranges.Length / RangeValues) - 1;
+        while (low <= high)
+        {
+            var middle = (low + high) >>> 1;
+            if (character < ranges[middle * RangeValues])
+            {
+                high = middle - 1;
+            }
+            else if (character > ranges[(middle * RangeValues) + 1])
+            {
+                low = middle + 1;
+            }
+            else
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 }
