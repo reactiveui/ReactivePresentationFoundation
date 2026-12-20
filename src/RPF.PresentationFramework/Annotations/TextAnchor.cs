@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/MS/Internal/Annotations/TextAnchor.cs.
 using System.Collections.ObjectModel;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Windows.Documents;
 using MS.Internal.Annotations;
@@ -33,10 +34,10 @@ public sealed partial class TextAnchor
     }
 
     /// <summary>Gets the position where the range ends.</summary>
-    public ContentPosition BoundingEnd => End!;
+    public ContentPosition BoundingEnd => _fixed is { } fixedAnchor ? (ContentPosition)fixedAnchor.End! : End!;
 
     /// <summary>Gets the position where the range starts.</summary>
-    public ContentPosition BoundingStart => Start!;
+    public ContentPosition BoundingStart => _fixed is { } fixedAnchor ? (ContentPosition)fixedAnchor.Start! : Start!;
 
     /// <summary>Gets the start of the first segment, or null when there are no segments.</summary>
     internal TextPointer? Start => _segments.Count > 0 ? _segments[0].Start : null;
@@ -45,13 +46,18 @@ public sealed partial class TextAnchor
     internal TextPointer? End => _segments.Count > 0 ? _segments[^1].End : null;
 
     /// <summary>Gets a value indicating whether the anchor is one segment of no length.</summary>
-    internal bool IsEmpty => _segments.Count == 1 && ReferenceEquals(_segments[0].Start, _segments[0].End);
+    internal bool IsEmpty => _fixed?.IsEmpty ?? (_segments.Count == 1 && ReferenceEquals(_segments[0].Start, _segments[0].End));
 
     /// <summary>Gets the text of the anchor, the text of its segments joined.</summary>
     internal string Text
     {
         get
         {
+            if (_fixed is { } fixedAnchor)
+            {
+                return fixedAnchor.Text;
+            }
+
             StringBuilder text = new();
             foreach (var segment in _segments)
             {
@@ -65,16 +71,26 @@ public sealed partial class TextAnchor
     /// <summary>Gets the segments of the anchor.</summary>
     internal ReadOnlyCollection<TextSegment> TextSegments => _segments.AsReadOnly();
 
-    /// <summary>Gets a hash code for the anchor, based on the number of segments and the offsets of its ends.</summary>
+    /// <summary>Gets the hash code of the object, which WPF does not derive from the segments: two equal anchors can have different hash codes.</summary>
     /// <returns>The hash code.</returns>
-    public override int GetHashCode() => HashCode.Combine(_segments.Count, Start?.SymbolOffset, End?.SymbolOffset);
+    public override int GetHashCode() => RuntimeHelpers.GetHashCode(this);
 
     /// <summary>Determines whether another object is an anchor with the same segments.</summary>
     /// <param name="obj">The object to compare.</param>
     /// <returns>True when the anchors have the same positions.</returns>
     public override bool Equals(object? obj)
     {
-        if (obj is not TextAnchor other || other._segments.Count != _segments.Count)
+        if (obj is not TextAnchor other)
+        {
+            return false;
+        }
+
+        if (_fixed is not null || other._fixed is not null)
+        {
+            return _fixed is not null && _fixed.Equals(other._fixed);
+        }
+
+        if (other._segments.Count != _segments.Count)
         {
             return false;
         }

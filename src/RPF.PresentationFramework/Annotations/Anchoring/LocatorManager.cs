@@ -35,6 +35,9 @@ internal sealed partial class LocatorManager : DispatcherObject
     /// <summary>The processor of text selections, which clamps anchors to the shown text.</summary>
     private TextSelectionProcessor? _textProcessor;
 
+    /// <summary>The processor of fixed page locator parts.</summary>
+    private FixedPageProcessor? _fixedPageProcessor;
+
     /// <summary>The prefixes that the members of the group that is being resolved start with, or null.</summary>
     private ContentLocator[]? _groupPrefixes;
 
@@ -125,6 +128,10 @@ internal sealed partial class LocatorManager : DispatcherObject
     /// <summary>Sets whether anchors of text are clamped to the text that the viewer shows, which is on by default and off to resolve the whole anchor.</summary>
     /// <param name="clamping">True to clamp.</param>
     internal void SetClamping(bool clamping) => _textProcessor?.Clamping = clamping;
+
+    /// <summary>Sets whether fixed pages are resolved from their document instead of from the page views that show them, as WPF's FixedPageProcessor.UseLogicalTree.</summary>
+    /// <param name="useLogicalTree">True to resolve pages that are not shown.</param>
+    internal void SetUseLogicalTree(bool useLogicalTree) => _fixedPageProcessor?.UseLogicalTree = useLogicalTree;
 
     /// <summary>Clamps anchors of text to a range of document offsets, as a printed page shows, instead of to the pages of the viewer.</summary>
     /// <param name="start">The start of the range.</param>
@@ -243,7 +250,9 @@ internal sealed partial class LocatorManager : DispatcherObject
         _textProcessor = textProcessor;
         RegisterSelectionProcessor(textProcessor, typeof(TextRange));
         RegisterSelectionProcessor(textProcessor, typeof(TextAnchor));
-        RegisterSubTreeProcessor(new FixedPageProcessor(this), FixedPageProcessor.Id);
+        FixedPageProcessor fixedPageProcessor = new(this);
+        _fixedPageProcessor = fixedPageProcessor;
+        RegisterSubTreeProcessor(fixedPageProcessor, FixedPageProcessor.Id);
         RegisterSelectionProcessor(new FixedTextSelectionProcessor(), typeof(FixedTextAnchor));
     }
 

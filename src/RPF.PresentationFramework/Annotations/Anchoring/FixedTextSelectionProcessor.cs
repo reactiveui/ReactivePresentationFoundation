@@ -65,7 +65,9 @@ internal sealed class FixedTextSelectionProcessor : SelectionProcessor
             var start = GetPointForPointer(container, startPointer);
             var endPointer = segment.End.CreatePointer(LogicalDirection.Backward);
             var endPage = GetPage(container, endPointer, "end", selection);
-            var end = GetPointForPointer(container, endPointer);
+
+            // A range that reaches the end of the flow ends at the end of the container, whose point WPF moves by half the line height.
+            var end = GetPointForPointer(container, segment.IncludesFlowEnd ? ((ITextContainer)container).End : endPointer);
             var firstPage = pages.Count;
             var numberOfPages = endPage - startPage;
             var i = 0;
@@ -164,13 +166,10 @@ internal sealed class FixedTextSelectionProcessor : SelectionProcessor
         ArgumentNullException.ThrowIfNull(startNode);
         ArgumentNullException.ThrowIfNull(locatorPart);
         attachmentLevel = AttachmentLevel.Unresolved;
-        var view = (startNode as DocumentPageView ?? (startNode is FixedPage page ? FixedAnnotationSupport.GetView(page) : null))
-            ?? throw new ArgumentException("The start node must be a page view or a fixed page.", nameof(startNode));
-
         var count = int.Parse(
             locatorPart.NameValuePairs[TextSelectionProcessor.CountAttribute] ?? throw new ArgumentException($"The locator part has no '{TextSelectionProcessor.CountAttribute}' item."),
             NumberFormatInfo.InvariantInfo);
-        if (FixedAnnotationSupport.GetContainer(view) is not { } container)
+        if (!TryGetPage(startNode, out var view, out var container, out var pageNumber))
         {
             return null;
         }
@@ -179,7 +178,7 @@ internal sealed class FixedTextSelectionProcessor : SelectionProcessor
         for (var i = 0; i < count; i++)
         {
             ReadSegment(locatorPart, i, out var start, out var end);
-            if (ResolveSegment(container, view.PageNumber, start, end) is { IsEmpty: false } range)
+            if (ResolveSegment(container, pageNumber, start, end) is { IsEmpty: false } range)
             {
                 anchor.AddSegment(range);
             }
@@ -197,6 +196,34 @@ internal sealed class FixedTextSelectionProcessor : SelectionProcessor
     /// <summary>Gets the types of the locator parts that the processor handles.</summary>
     /// <returns>A copy of the list of types.</returns>
     internal override XmlQualifiedName[] GetLocatorPartTypes() => (XmlQualifiedName[])LocatorPartTypeNames.Clone();
+
+    /// <summary>
+    /// Finds the page that a locator part is resolved on, from the page view that shows it or, for a page that no view shows, from its document as WPF
+    /// does for AnnotationHelper.GetAnchorInfo.
+    /// </summary>
+    /// <param name="startNode">The page view or the fixed page.</param>
+    /// <param name="view">The page view, or null when no view shows the page.</param>
+    /// <param name="container">The text container of the document.</param>
+    /// <param name="pageNumber">The index of the page.</param>
+    /// <returns>True when the page and its container are found.</returns>
+    private static bool TryGetPage(DependencyObject startNode, out DocumentPageView? view, [NotNullWhen(true)] out FixedTextContainer? container, out int pageNumber)
+    {
+        var page = startNode as FixedPage;
+        view = startNode as DocumentPageView ?? (page is not null ? FixedAnnotationSupport.GetView(page) : null);
+        if (view is not null)
+        {
+            container = FixedAnnotationSupport.GetContainer(view);
+            pageNumber = view.PageNumber;
+            return container is not null;
+        }
+
+        if (page is null)
+        {
+            throw new ArgumentException("The start node must be a page view or a fixed page.", nameof(startNode));
+        }
+
+        return FixedAnnotationSupport.TryGetLogicalPage(page, out container, out pageNumber);
+    }
 
     /// <summary>Gets the text between two points of a page, as the text view of the page gives the positions at the points.</summary>
     /// <param name="container">The text container.</param>

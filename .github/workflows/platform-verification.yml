@@ -1,11 +1,8 @@
 name: Platform verification
 # Runs the test filters listed in .github/platform-verification.txt on macOS (and on Linux and Windows for comparison),
 # so that a pull request can record the macOS evidence of the entries it verifies. Local Windows and Linux runs stay the primary evidence.
+# Started by hand only (workflow_dispatch), so that pushes to a pull request do not use Actions minutes.
 on:
-  pull_request:
-    paths:
-      - '.github/platform-verification.txt'
-      - '.github/workflows/platform-verification.yml'
   workflow_dispatch:
 permissions:
   contents: read

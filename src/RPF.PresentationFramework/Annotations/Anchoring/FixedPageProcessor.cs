@@ -5,6 +5,7 @@
 using System.Globalization;
 using System.Windows.Annotations;
 using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
 using System.Xml;
 
 namespace MS.Internal.Annotations.Anchoring;
@@ -30,6 +31,9 @@ internal sealed class FixedPageProcessor : SubTreeProcessor
         : base(manager)
     {
     }
+
+    /// <summary>Gets or sets a value indicating whether pages are resolved from the document instead of from the page views that show them.</summary>
+    internal bool UseLogicalTree { get; set; }
 
     /// <summary>Creates the locator part of a page.</summary>
     /// <param name="page">The page index.</param>
@@ -101,6 +105,14 @@ internal sealed class FixedPageProcessor : SubTreeProcessor
         var pageNumberString = locatorPart.NameValuePairs[ValueAttributeName]
             ?? throw new ArgumentException($"The locator part '{locatorPart.PartType.Name}' has no '{ValueAttributeName}' item.", nameof(locatorPart));
         var pageNumber = int.Parse(pageNumberString, NumberFormatInfo.InvariantInfo);
+        if (UseLogicalTree)
+        {
+            // As WPF does for AnnotationHelper.GetAnchorInfo, the page is taken from the document, whether or not a page view shows it.
+            return startNode is FixedDocument or FixedDocumentSequence && FixedAnnotationSupport.GetContainer(startNode) is { } container
+                ? container.GetPage(pageNumber)
+                : null;
+        }
+
         if (startNode is not DocumentPageView view)
         {
             return null;

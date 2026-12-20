@@ -22,6 +22,9 @@ internal sealed class AttachedAnnotation : IAttachedAnnotation
     /// <summary>Gets how much of the anchor resolved.</summary>
     private AttachmentLevel _attachmentLevel;
 
+    /// <summary>The public object last given for the whole resolved anchor, reused while it shows the same anchor.</summary>
+    private object? _resolvedAnchor;
+
     /// <summary>The element the annotation is attached to.</summary>
     private DependencyObject? _parent;
 
@@ -73,8 +76,8 @@ internal sealed class AttachedAnnotation : IAttachedAnnotation
     /// <summary>Gets the resolved anchor.</summary>
     public object? AttachedAnchor => _attachedAnchor;
 
-    /// <summary>Gets the whole resolved anchor.</summary>
-    public object? ResolvedAnchor => FullyAttachedAnchor;
+    /// <summary>Gets the whole resolved anchor as WPF gives it: an anchor in the text of a fixed document is a <see cref="TextAnchor"/> too.</summary>
+    public object? ResolvedAnchor => _resolvedAnchor = TextAnchor.ToPublic(FullyAttachedAnchor, _resolvedAnchor);
 
     /// <summary>Gets the whole resolved anchor.</summary>
     public object? FullyAttachedAnchor => _attachmentLevel == AttachmentLevel.Full ? _attachedAnchor : _fullyAttachedAnchor;

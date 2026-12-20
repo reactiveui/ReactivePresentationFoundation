@@ -16,24 +16,48 @@ public sealed partial class TextAnchor : IAnchorRange
     string IAnchorRange.Text => Text;
 
     /// <inheritdoc/>
-    AnnotationHighlightLayer? IAnchorRange.HighlightLayer => Start?.Container.HighlightLayer;
+    AnnotationHighlightLayer? IAnchorRange.HighlightLayer => _fixed is IAnchorRange fixedRange ? fixedRange.HighlightLayer : Start?.Container.HighlightLayer;
 
     /// <inheritdoc/>
-    AnnotationHighlightLayer IAnchorRange.GetOrCreateHighlightLayer() => Start!.Container.GetOrCreateHighlightLayer();
+    AnnotationHighlightLayer IAnchorRange.GetOrCreateHighlightLayer() =>
+        _fixed is IAnchorRange fixedRange ? fixedRange.GetOrCreateHighlightLayer() : Start!.Container.GetOrCreateHighlightLayer();
 
     /// <inheritdoc/>
-    Rect IAnchorRange.GetStartRectangle(UIElement element) => Start is { } start ? HighlightSurfaces.GetAnchorRectangle(element, start, false) : Rect.Empty;
+    Rect IAnchorRange.GetStartRectangle(UIElement element)
+    {
+        if (_fixed is IAnchorRange fixedRange)
+        {
+            return fixedRange.GetStartRectangle(element);
+        }
+
+        return Start is { } start ? HighlightSurfaces.GetAnchorRectangle(element, start, false) : Rect.Empty;
+    }
 
     /// <inheritdoc/>
-    Rect IAnchorRange.GetEndRectangle(UIElement element) => End is { } end ? HighlightSurfaces.GetAnchorRectangle(element, end, true) : Rect.Empty;
+    Rect IAnchorRange.GetEndRectangle(UIElement element)
+    {
+        if (_fixed is IAnchorRange fixedRange)
+        {
+            return fixedRange.GetEndRectangle(element);
+        }
+
+        return End is { } end ? HighlightSurfaces.GetAnchorRectangle(element, end, true) : Rect.Empty;
+    }
 
     /// <inheritdoc/>
     bool IAnchorRange.ContainsPoint(UIElement element, Point point) =>
-        Start is { } start && HighlightSurfaces.TryGetOffsetFromPoint(element, point, start.Container, out var offset) && ContainsOffset(offset);
+        _fixed is IAnchorRange fixedRange
+            ? fixedRange.ContainsPoint(element, point)
+            : Start is { } start && HighlightSurfaces.TryGetOffsetFromPoint(element, point, start.Container, out var offset) && ContainsOffset(offset);
 
     /// <inheritdoc/>
     IReadOnlyList<AnchorRectangle> IAnchorRange.GetRectangles(UIElement element)
     {
+        if (_fixed is IAnchorRange fixedRange)
+        {
+            return fixedRange.GetRectangles(element);
+        }
+
         List<AnchorRectangle> rectangles = [];
         foreach (var segment in _segments)
         {

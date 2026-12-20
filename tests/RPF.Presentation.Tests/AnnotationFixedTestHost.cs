@@ -212,7 +212,16 @@ internal static class AnnotationFixedTestHost
     /// <returns>The element.</returns>
     private static Glyphs CreateGlyphs(string text, double top)
     {
-        var glyphs = new Glyphs { FontUri = GlyphsFontFixture.Source, UnicodeString = text, FontRenderingEmSize = Em, Fill = Brushes.Black };
+        // The origin is set, as in an XPS page: WPF orders the text of glyphs with no origin by a box of NaN coordinates.
+        var glyphs = new Glyphs
+        {
+            FontUri = GlyphsFontFixture.Source,
+            UnicodeString = text,
+            FontRenderingEmSize = Em,
+            Fill = Brushes.Black,
+            OriginX = 0,
+            OriginY = new GlyphTypeface(GlyphsFontFixture.Source).Baseline * Em,
+        };
         FixedPage.SetLeft(glyphs, Left);
         FixedPage.SetTop(glyphs, top);
         return glyphs;

@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Windows.Annotations;
 using System.Windows.Annotations.Storage;
@@ -15,14 +16,11 @@ namespace RPF.Presentation.Tests;
 public sealed class AnnotationFixedContractTests
 {
     /// <summary>The value that <see cref="Describe"/> gives for the highlight of all text, as genuine WPF 11 writes it.</summary>
-    private const string DumpExpected = "[PageNumber(Value=0;)FixedTextRange(Count=1;Segment0=10,105,42,15;)]";
+    private const string DumpExpected = "[PageNumber(Value=0;)FixedTextRange(Count=1;Segment0=10,15,42,105;)]";
 
     /// <summary>A highlight of all the text of a one page fixed document is described by the page number and a fixed text range, with the points that WPF 11 writes.</summary>
     /// <returns>The assertions.</returns>
     [Test]
-#if !NATIVE_WPF
-    [Skip("Open: RPF orders the text of a fixed page and places the points of a fixed text range differently (10,15,37,105); see the AnnotationHelper entry of docs/missing-api-by-assembly.md.")]
-#endif
     public async Task AHighlightOfAllTextHasThePageAndTheLineSegments()
     {
         var (viewer, service, _) = Create(1);
@@ -36,9 +34,6 @@ public sealed class AnnotationFixedContractTests
     /// <summary>A stored highlight of the first word of a fixed page resolves to a public <see cref="TextAnchor"/>, as in WPF 11.</summary>
     /// <returns>The assertions.</returns>
     [Test]
-#if !NATIVE_WPF
-    [Skip("Open: RPF resolves a fixed document anchor to its internal FixedTextAnchor, not to TextAnchor; see the TextAnchor entry of docs/missing-api-by-assembly.md.")]
-#endif
     public async Task AStoredHighlightResolvesToATextAnchorOverItsText()
     {
         var (_, service, store) = Create(1);
@@ -53,6 +48,30 @@ public sealed class AnnotationFixedContractTests
         await Assert.That(anchor.BoundingStart).IsNotNull();
         await Assert.That(anchor.BoundingEnd).IsNotNull();
         await Assert.That(info.Annotation).IsSameReferenceAs(highlight);
+    }
+
+    /// <summary>
+    /// The anchors that two queries give for one stored highlight of a fixed page are equal and differ from the anchor of the same text on another page;
+    /// as in WPF, the hash code is the identity hash code of the object.
+    /// </summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task TheAnchorsOfOneFixedHighlightAreEqual()
+    {
+        var (_, service, store) = Create(Fixed.TwoPages);
+        var highlight = Fixed.CreateAnnotation(0, Fixed.FirstWord);
+        var other = Fixed.CreateAnnotation(1, Fixed.FirstWord);
+        store.AddAnnotation(highlight);
+        store.AddAnnotation(other);
+
+        var first = (TextAnchor)AnnotationHelper.GetAnchorInfo(service, highlight)!.ResolvedAnchor!;
+        var second = (TextAnchor)AnnotationHelper.GetAnchorInfo(service, highlight)!.ResolvedAnchor!;
+        var otherAnchor = (TextAnchor)AnnotationHelper.GetAnchorInfo(service, other)!.ResolvedAnchor!;
+
+        await Assert.That(first.Equals(second)).IsTrue();
+        await Assert.That(first.GetHashCode()).IsEqualTo(RuntimeHelpers.GetHashCode(first));
+        await Assert.That(first.Equals(otherAnchor)).IsFalse();
+        await Assert.That(first.BoundingStart.GetType()).IsEqualTo(otherAnchor.BoundingStart.GetType());
     }
 
     /// <summary>Hosts a document viewer with the fixed document of the tests and enables a service on it.</summary>

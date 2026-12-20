@@ -37,6 +37,7 @@ internal static class FixedAnnotationSupport
             {
                 DocumentPageView view => view.DocumentPaginator?.Source,
                 DocumentViewerBase viewer => viewer.Document,
+                FixedDocument or FixedDocumentSequence => current as IDocumentPaginatorSource,
                 _ => null,
             };
             if (source is IServiceProvider provider)
@@ -46,6 +47,42 @@ internal static class FixedAnnotationSupport
         }
 
         return null;
+    }
+
+    /// <summary>Finds the text container and the index of a page that belongs to a fixed document, through the logical parents of the page.</summary>
+    /// <param name="page">The page.</param>
+    /// <param name="container">The text container of the outermost fixed document of the page.</param>
+    /// <param name="index">The index of the page in the container.</param>
+    /// <returns>True when the page belongs to a fixed document.</returns>
+    internal static bool TryGetLogicalPage(FixedPage page, [NotNullWhen(true)] out FixedTextContainer? container, out int index)
+    {
+        DependencyObject? document = null;
+        for (var current = LogicalTreeHelper.GetParent(page); current is not null; current = LogicalTreeHelper.GetParent(current))
+        {
+            if (current is FixedDocument or FixedDocumentSequence)
+            {
+                document = current;
+            }
+        }
+
+        container = document is not null ? GetContainer(document) : null;
+        index = -1;
+        if (container is null)
+        {
+            return false;
+        }
+
+        var count = container.PageCount;
+        for (var i = 0; i < count; i++)
+        {
+            if (ReferenceEquals(container.GetPage(i), page))
+            {
+                index = i;
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Finds the page view that shows a page.</summary>

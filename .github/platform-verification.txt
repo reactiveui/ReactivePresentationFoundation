@@ -1,5 +1,5 @@
 # Test filters that the platform verification workflow runs on macOS, Linux and Windows: project|framework|tree node filter.
-# Keep the list to the entries that a pull request verifies; the workflow runs when this file changes.
+# Keep the list to the entries that a pull request verifies; start the workflow by hand when Actions minutes are available.
 tests/RPF.Presentation.Tests|net11.0|/*/*/*Annotation*/*
 tests/RPF.Presentation.Tests|net10.0|/*/*/*Annotation*/*
 tests/RPF.Presentation.Tests|net11.0|/*/*/FlowPagesChanged*/*
