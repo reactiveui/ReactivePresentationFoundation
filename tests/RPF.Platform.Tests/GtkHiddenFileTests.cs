@@ -498,7 +498,7 @@ public sealed partial class GtkHiddenFileTests
     private static HashSet<string>? ReadPolicy(string path, out bool refresh, Func<bool> available, Action? beforeOpen = null, GtkHiddenFile.TestHooks? hooks = null)
     {
         const int CurrentWorkingDirectory = -100;
-        var descriptor = NativeMethods.OpenAt(CurrentWorkingDirectory, path, 0x10000 | 0x80000);
+        var descriptor = NativeMethods.OpenAt(CurrentWorkingDirectory, path, GtkHiddenFile.DirectoryFlag | 0x80000);
         if (descriptor < 0)
         {
             throw new IOException("Could not open test directory.");

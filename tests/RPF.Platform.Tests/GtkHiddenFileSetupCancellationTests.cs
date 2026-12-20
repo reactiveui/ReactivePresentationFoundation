@@ -43,7 +43,7 @@ public sealed partial class GtkHiddenFileSetupCancellationTests
         {
             var policy = Path.Combine(root.FullName, ".hidden");
             await File.WriteAllTextAsync(policy, "hidden\n");
-            parent = NativeMethods.OpenAt(CurrentWorkingDirectory, root.FullName, 0x10000 | 0x80000);
+            parent = NativeMethods.OpenAt(CurrentWorkingDirectory, root.FullName, GtkHiddenFile.DirectoryFlag | 0x80000);
             await Assert.That(parent).IsGreaterThanOrEqualTo(0);
             var cancelled = false;
             var beforeOpen = 0;

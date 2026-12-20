@@ -10,6 +10,9 @@ namespace RPF.Platform;
 /// <summary>Reads GTK's per-directory hidden-name list without decoding arbitrary filename bytes lossily.</summary>
 internal static partial class GtkHiddenFile
 {
+    /// <summary>Gets the Linux O_DIRECTORY flag; Arm and PowerPC use 040000 instead of the generic 0200000.</summary>
+    internal static readonly int DirectoryFlag = RuntimeInformation.ProcessArchitecture is Architecture.Arm or Architecture.Arm64 or Architecture.Ppc64le ? 0x4000 : 0x10000;
+
     /// <summary>The directory-local GTK policy filename.</summary>
     private const string PolicyName = ".hidden";
 
@@ -206,13 +209,13 @@ internal static partial class GtkHiddenFile
     private static int OpenProcDirectory(Func<bool>? available, Func<bool>? isCancelled)
     {
         const int CurrentWorkingDirectory = -100;
-        const int DirectoryPathFlags = 0x200000 | 0x80000 | 0x10000;
+        var directoryPathFlags = 0x200000 | 0x80000 | DirectoryFlag;
         const long ProcSuperMagic = 0x9fa0;
         var procAvailable = available?.Invoke() != false;
         ThrowIfCancelled(isCancelled);
         var procDirectory = !procAvailable
             ? -1
-            : NativeMethods.OpenAt(CurrentWorkingDirectory, "/proc/self/fd", DirectoryPathFlags);
+            : NativeMethods.OpenAt(CurrentWorkingDirectory, "/proc/self/fd", directoryPathFlags);
         try
         {
             ThrowIfCancelled(isCancelled);
