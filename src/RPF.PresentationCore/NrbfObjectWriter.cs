@@ -156,6 +156,9 @@ internal static class NrbfObjectWriter
     /// <summary>The names of the members of a rectangle.</summary>
     private static readonly string[] RectangleMembers = ["x", "y", "width", "height"];
 
+    /// <summary>The member names of a color.</summary>
+    private static readonly string[] ColorMembers = ["name", "value", "knownColor", "state"];
+
     /// <summary>The names of the members of JSON data.</summary>
     private static readonly string[] JsonMembers = ["<JsonBytes>k__BackingField", "<InnerTypeAssemblyQualifiedName>k__BackingField"];
 
@@ -619,6 +622,10 @@ internal static class NrbfObjectWriter
             writer.Writer.Write(rectangle.Width);
             writer.Writer.Write(rectangle.Height);
         }
+        else if (value is Color color)
+        {
+            WriteColor(writer, color);
+        }
         else
         {
             return false;
@@ -627,7 +634,7 @@ internal static class NrbfObjectWriter
         return true;
     }
 
-    /// <summary>Writes the integer drawing structures and <see cref="SizeF"/>.</summary>
+    /// <summary>Writes the integer drawing structures, <see cref="SizeF"/> and <see cref="Color"/>.</summary>
     /// <param name="writer">The record writer.</param>
     /// <param name="value">The object.</param>
     /// <returns><see langword="true"/> when the object was written.</returns>
@@ -667,6 +674,31 @@ internal static class NrbfObjectWriter
         }
 
         return true;
+    }
+
+    /// <summary>Writes a color with its private state, as the drawing library serializes it.</summary>
+    /// <param name="writer">The record writer.</param>
+    /// <param name="color">The color.</param>
+    private static void WriteColor(NrbfRecordWriter writer, Color color)
+    {
+        WriteDrawing(
+            writer,
+            typeof(Color),
+            ColorMembers,
+            [NrbfMemberType.OfString(), NrbfMemberType.OfPrimitive(NrbfPrimitiveType.Int64), NrbfMemberType.OfPrimitive(NrbfPrimitiveType.Int16), NrbfMemberType.OfPrimitive(NrbfPrimitiveType.Int16)]);
+        var name = ColorFields.Name(ref color);
+        if (name is null)
+        {
+            writer.WriteNull();
+        }
+        else
+        {
+            writer.WriteString(LibraryId, name);
+        }
+
+        writer.Writer.Write(ColorFields.Value(ref color));
+        writer.Writer.Write(ColorFields.KnownColor(ref color));
+        writer.Writer.Write(ColorFields.State(ref color));
     }
 
     /// <summary>Writes the library and the class header of a drawing structure.</summary>

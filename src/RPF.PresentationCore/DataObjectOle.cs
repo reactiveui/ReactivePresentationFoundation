@@ -104,16 +104,33 @@ internal static partial class DataObjectOle
             return SFalse;
         }
 
-        return data.GetData(NameOf(format), true) is { } value && IsTransferable(value) ? SOk : DvEFormatEtc;
+        return data.GetData(NameOf(format), true) is { } value && (IsTransferable(value) || value is DataObjectMedium) ? SOk : DvEFormatEtc;
     }
 
-    /// <summary>Renders a format into a new global memory medium.</summary>
+    /// <summary>
+    /// Renders a format into a new global memory medium.
+    /// In the drag loop of the shell, a missing format renders an empty medium and a stored medium renders a copy of itself, whatever medium is requested, as in WPF.
+    /// </summary>
     /// <param name="data">The data object.</param>
     /// <param name="format">The format description.</param>
     /// <returns>The medium owning the rendered block.</returns>
     /// <exception cref="COMException">The aspect, medium or format is unsupported.</exception>
     internal static STGMEDIUM Render(DataObject data, FORMATETC format)
     {
+        if (IsInDragLoop(data))
+        {
+            var loopName = NameOf(format);
+            if (!data.GetDataPresent(loopName))
+            {
+                return default;
+            }
+
+            if (data.GetRawData(loopName) is DataObjectMedium stored)
+            {
+                return stored.GetData();
+            }
+        }
+
         var request = ValidateRequest(format);
         if (request != SOk)
         {
@@ -130,11 +147,13 @@ internal static partial class DataObjectOle
         return new STGMEDIUM { tymed = TYMED.TYMED_HGLOBAL, unionmember = handle, pUnkForRelease = null };
     }
 
-    /// <summary>Stores the global memory block of a medium in the data object.</summary>
+    /// <summary>
+    /// Stores a medium in the data object: the value of a global memory block, or any other medium as it is, which the data object then owns.
+    /// </summary>
     /// <param name="data">The data object.</param>
     /// <param name="format">The format description.</param>
-    /// <param name="medium">The medium holding the block.</param>
-    /// <param name="release">Whether the data object takes ownership of the block.</param>
+    /// <param name="medium">The medium holding the data.</param>
+    /// <param name="release">Whether the data object takes ownership of the medium; otherwise it stores a copy.</param>
     /// <exception cref="COMException">The aspect, medium or format is unsupported.</exception>
     internal static void Store(DataObject data, FORMATETC format, ref STGMEDIUM medium, bool release)
     {
@@ -145,7 +164,16 @@ internal static partial class DataObjectOle
             throw NotImplemented();
         }
 
-        data.SetData(name, ReadMedium(name, format, medium), true);
+        var stored = name.Length == 0 ? null : data.GetRawData(name) as DataObjectMedium;
+        if (medium.tymed != TYMED.TYMED_HGLOBAL)
+        {
+            StoreMedium(data, name, format, medium, release, stored);
+            return;
+        }
+
+        var value = ReadMedium(name, format, medium);
+        stored?.Dispose();
+        data.SetData(name, value, true);
         if (!release)
         {
             return;
@@ -165,7 +193,7 @@ internal static partial class DataObjectOle
         var result = new List<FORMATETC>(names.Length);
         foreach (var name in names)
         {
-            if (name != DataFormats.StringFormat && data.GetData(name, true) is { } value && IsTransferable(value))
+            if (name != DataFormats.StringFormat && data.GetData(name, true) is { } value && (IsTransferable(value) || value is DataObjectMedium))
             {
                 result.Add(new FORMATETC
                 {
@@ -179,6 +207,31 @@ internal static partial class DataObjectOle
         }
 
         return [.. result];
+    }
+
+    /// <summary>Stores a medium other than global memory as it is, refreshing the medium that the format already holds.</summary>
+    /// <param name="data">The data object.</param>
+    /// <param name="name">The format name.</param>
+    /// <param name="format">The format description.</param>
+    /// <param name="medium">The medium.</param>
+    /// <param name="release">Whether the data object takes ownership of the medium; otherwise it stores a copy.</param>
+    /// <param name="stored">The medium that the format already holds, or null.</param>
+    /// <exception cref="COMException">The format is not specified.</exception>
+    private static void StoreMedium(DataObject data, string name, FORMATETC format, STGMEDIUM medium, bool release, DataObjectMedium? stored)
+    {
+        if (name.Length == 0)
+        {
+            throw Failure(DvEFormatEtc);
+        }
+
+        var clipboardFormat = unchecked((ushort)format.cfFormat);
+        if (stored is not null)
+        {
+            stored.Refresh(clipboardFormat, medium, !release);
+            return;
+        }
+
+        data.SetData(name, new DataObjectMedium(clipboardFormat, medium, !release), true);
     }
 
     /// <summary>Checks a medium that a caller hands over and reads its global memory block.</summary>

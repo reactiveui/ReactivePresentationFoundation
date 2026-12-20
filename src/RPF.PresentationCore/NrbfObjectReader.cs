@@ -36,11 +36,23 @@ internal static class NrbfObjectReader
     /// <summary>The name of the member that holds the height.</summary>
     private const string HeightMember = "height";
 
+    /// <summary>The name of the member that holds the name of a color.</summary>
+    private const string NameMember = "name";
+
+    /// <summary>The name of the member that holds the ARGB value of a color.</summary>
+    private const string ColorValueMember = "value";
+
+    /// <summary>The name of the member that holds the known color of a color.</summary>
+    private const string KnownColorMember = "knownColor";
+
+    /// <summary>The name of the member that holds the state flags of a color.</summary>
+    private const string StateMember = "state";
+
     /// <summary>The full name of the generic list class.</summary>
     private const string ListDefinition = "System.Collections.Generic.List`1";
 
     /// <summary>The readers of the classes that wrap a primitive, by class name.</summary>
-    private static readonly Dictionary<string, Func<ClassRecord, object>> ClassReaders = new(StringComparer.Ordinal)
+    private static readonly Dictionary<string, Func<ClassRecord, object?>> ClassReaders = new(StringComparer.Ordinal)
     {
         ["System.Boolean"] = static record => record.GetBoolean(ValueMember),
         ["System.Byte"] = static record => record.GetByte(ValueMember),
@@ -70,6 +82,7 @@ internal static class NrbfObjectReader
             new Rectangle(record.GetInt32(XMember), record.GetInt32(YMember), record.GetInt32(WidthMember), record.GetInt32(HeightMember)),
         ["System.Drawing.RectangleF"] = static record =>
             new RectangleF(record.GetSingle(XMember), record.GetSingle(YMember), record.GetSingle(WidthMember), record.GetSingle(HeightMember)),
+        ["System.Drawing.Color"] = static record => ReadColor(record),
     };
 
     /// <summary>The readers of lists, by the full name of the element type.</summary>
@@ -187,6 +200,7 @@ internal static class NrbfObjectReader
         types[typeof(SizeF).FullName!] = typeof(SizeF);
         types[typeof(Rectangle).FullName!] = typeof(Rectangle);
         types[typeof(RectangleF).FullName!] = typeof(RectangleF);
+        types[typeof(Color).FullName!] = typeof(Color);
         return types;
     }
 
@@ -199,6 +213,14 @@ internal static class NrbfObjectReader
         types[$"{typeof(T).FullName}[]"] = typeof(T[]);
         types[$"{ListDefinition}[{typeof(T).FullName}]"] = typeof(List<T>);
     }
+
+    /// <summary>Reads a color from its private state, when the record has every member of it.</summary>
+    /// <param name="record">The record.</param>
+    /// <returns>The color, or null when a member is missing.</returns>
+    private static Color? ReadColor(ClassRecord record) =>
+        record.HasMember(NameMember) && record.HasMember(ColorValueMember) && record.HasMember(KnownColorMember) && record.HasMember(StateMember)
+            ? ColorFields.Create(record.GetInt64(ColorValueMember), record.GetInt16(StateMember), record.GetString(NameMember), (KnownColor)record.GetInt16(KnownColorMember))
+            : null;
 
     /// <summary>Reads a class record of a supported class.</summary>
     /// <param name="record">The record.</param>

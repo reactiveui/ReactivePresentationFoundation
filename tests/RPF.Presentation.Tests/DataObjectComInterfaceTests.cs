@@ -217,16 +217,18 @@ public sealed class DataObjectComInterfaceTests
         await Assert.That(data.GetDataPresent(DataFormats.UnicodeText)).IsFalse();
     }
 
-    /// <summary>Storing through an unsupported medium is rejected.</summary>
+    /// <summary>As in WPF, a medium other than global memory is stored in the drag loop rather than rejected.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task SetDataRejectsUnsupportedMedia()
+    public async Task SetDataStoresOtherMediaInTheDragLoop()
     {
         var format = Format(DataFormats.UnicodeText);
         var medium = new STGMEDIUM { tymed = TYMED.TYMED_GDI };
-        ComDataObject com = InDragLoop();
+        DataObject data = InDragLoop();
+        ComDataObject com = data;
 
-        await Assert.That(FailureOf(() => com.SetData(ref format, ref medium, false))).IsEqualTo(TymedFailure);
+        await Assert.That(FailureOf(() => com.SetData(ref format, ref medium, false))).IsEqualTo(0);
+        await Assert.That(data.GetDataPresent(DataFormats.UnicodeText)).IsTrue();
     }
 
     /// <summary>Raw bytes of any format leave as a copied block.</summary>

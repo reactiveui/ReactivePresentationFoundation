@@ -13,10 +13,4 @@ internal interface INativeDropData
     /// <param name="format">The name of the data format.</param>
     /// <returns>The bytes, or null when the format is not available.</returns>
     byte[]? Read(string format);
-
-    /// <summary>Writes data in a format into the data object of the drag, as a target does when it reports what it did with the data (the performed drop effect of an optimized move).</summary>
-    /// <param name="format">The name of the data format.</param>
-    /// <param name="data">The bytes, in the encoding that <see cref="Read"/> returns for the format.</param>
-    /// <returns><see langword="true"/> when the source took the data; the default has no write path to the source.</returns>
-    bool SetData(string format, byte[] data) => false;
 }

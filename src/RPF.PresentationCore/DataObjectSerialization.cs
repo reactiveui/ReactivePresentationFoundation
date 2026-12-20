@@ -18,7 +18,10 @@ public static class DataObjectSerialization
     /// <param name="data">The data object.</param>
     /// <param name="format">The format name.</param>
     /// <param name="bytes">The data of the format.</param>
-    /// <returns><see langword="true"/> when the data is a serialized object, JSON data, or an object of a type that is written without <c>BinaryFormatter</c>.</returns>
+    /// <returns>
+    /// <see langword="true"/> when the data is a serialized object, JSON data, or a serializable object.
+    /// A serializable object that only <c>BinaryFormatter</c> writes is written as the exception that says why it was not written, as WPF does.
+    /// </returns>
     public static bool TryEncode(IDataObject data, string format, out byte[] bytes)
     {
         ArgumentNullException.ThrowIfNull(data);
@@ -26,12 +29,15 @@ public static class DataObjectSerialization
         var raw = ReadRaw(data, format);
         var serialized = IsPlainData(raw)
             ? null
-            : raw as SerializedData ?? SerializedData.Create(raw, format);
+            : raw as SerializedData ?? SerializedData.TrySerialize(raw, format);
         bytes = serialized?.Wire ?? [];
         return serialized is not null;
     }
 
-    /// <summary>Gets whether the data of a format is a .NET object that cannot be written for another process: not plain data and not a type written without <c>BinaryFormatter</c>.</summary>
+    /// <summary>
+    /// Gets whether the data of a format is a .NET object that is not written for another process:
+    /// not plain data, and not serializable or a type that a predefined format must not hold.
+    /// </summary>
     /// <param name="data">The data object.</param>
     /// <param name="format">The format name.</param>
     /// <returns><see langword="true"/> when <see cref="Encode"/> raises <see cref="NotSupportedException"/> for the format.</returns>
@@ -40,14 +46,14 @@ public static class DataObjectSerialization
         ArgumentNullException.ThrowIfNull(data);
         ArgumentException.ThrowIfNullOrEmpty(format);
         var raw = ReadRaw(data, format);
-        return !IsPlainData(raw) && raw is not SerializedData && SerializedData.Create(raw, format) is null;
+        return !IsPlainData(raw) && raw is not SerializedData && SerializedData.TrySerialize(raw, format) is null;
     }
 
     /// <summary>Serializes the data of a format that is a .NET object, as it is rendered for another process.</summary>
     /// <param name="data">The data object.</param>
     /// <param name="format">The format name.</param>
     /// <returns>The data of the format: the persistent object identifier followed by the records.</returns>
-    /// <exception cref="NotSupportedException">The object is of a type that only <c>BinaryFormatter</c> writes; <c>BinaryFormatter</c> is disabled or not available.</exception>
+    /// <exception cref="NotSupportedException">The object is not serializable, or a predefined format holds an object of a type that only <c>BinaryFormatter</c> writes.</exception>
     /// <exception cref="InvalidOperationException">The data of the format is plain data (text, bytes, a stream, a file list or an image) or missing.</exception>
     public static byte[] Encode(IDataObject data, string format)
     {
@@ -59,8 +65,7 @@ public static class DataObjectSerialization
             throw new InvalidOperationException("The data of the format is not a .NET object that is serialized.");
         }
 
-        var serialized = raw as SerializedData ?? SerializedData.Create(raw, format);
-        return serialized?.Wire ?? throw SerializedData.UnsupportedForWrite();
+        return (raw as SerializedData ?? SerializedData.Serialize(raw, format)).Wire;
     }
 
     /// <summary>Tries to take the data of a format as a serialized object that is read when a consumer asks for a type.</summary>

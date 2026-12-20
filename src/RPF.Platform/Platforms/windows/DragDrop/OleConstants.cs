@@ -76,8 +76,14 @@ internal static class OleConstants
     /// <summary>The <c>TYMED_HGLOBAL</c> storage kind.</summary>
     internal const uint MediumGlobal = 1;
 
+    /// <summary>The <c>TYMED_FILE</c> storage kind.</summary>
+    internal const uint MediumFile = 2;
+
     /// <summary>The <c>TYMED_ISTREAM</c> storage kind.</summary>
     internal const uint MediumStream = 4;
+
+    /// <summary>The <c>TYMED_ISTORAGE</c> storage kind.</summary>
+    internal const uint MediumStorage = 8;
 
     /// <summary>The <c>TYMED_GDI</c> storage kind.</summary>
     internal const uint MediumGdi = 16;

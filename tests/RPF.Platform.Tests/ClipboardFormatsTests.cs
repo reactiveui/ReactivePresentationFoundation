@@ -208,7 +208,10 @@ public sealed class ClipboardFormatsTests
         await Assert.That(ClipboardDib.ToBitmapFile(plain.AsSpan(0, InfoHeader - 1))).IsNull();
     }
 
-    /// <summary>Publishes a file list, an image and custom formats and reads them back through the managed backend.</summary>
+    /// <summary>
+    /// Publishes a file list, an image and custom formats and reads them back through the managed backend.
+    /// A plain object is serializable (<see cref="Type.IsSerializable"/>), so it is published as WPF renders it without <c>BinaryFormatter</c>: as the exception that says why.
+    /// </summary>
     /// <returns>The test task.</returns>
     [Test]
     public async Task BackendTransfersFilesImagesAndCustomFormats()
@@ -231,7 +234,7 @@ public sealed class ClipboardFormatsTests
             names.Add(name);
         }
 
-        await Assert.That(names.Contains(CustomObject)).IsFalse();
+        await Assert.That(names.Contains(CustomObject)).IsTrue();
         await Assert.That(names.Contains(CustomStream)).IsTrue();
         await Assert.That(ReferenceEquals(backend.GetDataObject(), data)).IsTrue();
         var other = new PlatformClipboardBackend(native).GetDataObject();
@@ -242,7 +245,8 @@ public sealed class ClipboardFormatsTests
         await Assert.That(image is BitmapSource || image is byte[]).IsTrue();
         await Assert.That(Encoding.UTF8.GetString((byte[])other.GetData(CustomText, false)!)).IsEqualTo("custom");
         await Assert.That(((byte[])other.GetData(CustomStream, false)!)[0]).IsEqualTo((byte)'z');
-        await Assert.That(other.GetDataPresent(CustomObject, false)).IsFalse();
+        await Assert.That(other.GetDataPresent(CustomObject, false)).IsTrue();
+        await Assert.That(other.GetData(CustomObject, false)).IsTypeOf<NotSupportedException>();
     }
 
     /// <summary>Forgets the published data object when the clipboard changes or is cleared.</summary>

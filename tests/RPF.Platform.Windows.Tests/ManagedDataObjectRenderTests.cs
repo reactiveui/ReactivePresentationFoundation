@@ -13,11 +13,11 @@ public sealed class ManagedDataObjectRenderTests
     /// <summary>The name of the format that holds a stream.</summary>
     private const string StreamFormat = "Custom.Stream";
 
-    /// <summary>The name of the format that holds an object that only <c>BinaryFormatter</c> writes.</summary>
+    /// <summary>The name of the format that holds an object that is not serializable.</summary>
     private const string ObjectFormat = "Custom.Object";
 
-    /// <summary>The failure code of <see cref="NotSupportedException"/>.</summary>
-    private const int NotSupportedResult = unchecked((int)0x80131515);
+    /// <summary>The failure code of WPF for an object that is not serializable: <c>DV_E_TYMED</c>.</summary>
+    private const int NotSerializableResult = unchecked((int)0x80040069);
 
     /// <summary>The name of the format that holds a number.</summary>
     private const string NumberFormat = "Custom.Number";
@@ -101,10 +101,10 @@ public sealed class ManagedDataObjectRenderTests
         await Assert.That(records[0].Data).IsEquivalentTo(First);
     }
 
-    /// <summary>A record whose object cannot be serialized is dropped when the backend renders at once, and fails when a target asks otherwise.</summary>
+    /// <summary>A record whose object is not serializable is dropped when the backend renders at once, and fails as in WPF when a target asks otherwise.</summary>
     /// <returns>A task that completes when the assertions finish.</returns>
     [Test]
-    public async Task ObjectsThatNeedBinaryFormatterFailWhenRendered()
+    public async Task ObjectsThatAreNotSerializableFailWhenRendered()
     {
         DataObject source = new();
         source.SetData(ObjectFormat, new Unsupported(), false);
@@ -117,7 +117,7 @@ public sealed class ManagedDataObjectRenderTests
         DragRecordRenderers.Materialize(records, renderers);
         await Assert.That(unsupported).IsTrue();
         await Assert.That(asked).IsNull();
-        await Assert.That(result).IsEqualTo(NotSupportedResult);
+        await Assert.That(result).IsEqualTo(NotSerializableResult);
         await Assert.That(() => DataObjectSerialization.Encode(source, ObjectFormat)).Throws<NotSupportedException>();
         await Assert.That(records.Count).IsEqualTo(0);
     }
@@ -152,8 +152,7 @@ public sealed class ManagedDataObjectRenderTests
         return result == OleConstants.Ok ? services.Take(storage.Handle) : null;
     }
 
-    /// <summary>An object that only <c>BinaryFormatter</c> writes.</summary>
-    [Serializable]
+    /// <summary>An object that is not serializable, which WPF does not render for another process.</summary>
     private sealed class Unsupported
     {
         /// <summary>Gets or sets a value.</summary>

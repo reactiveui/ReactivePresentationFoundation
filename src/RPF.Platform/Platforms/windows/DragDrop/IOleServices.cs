@@ -42,6 +42,43 @@ internal unsafe interface IOleServices
     /// <param name="medium">The medium.</param>
     void ReleaseMedium(StgMedium* medium);
 
+    /// <summary>Duplicates the handle of a medium for a format, as <c>OleDuplicateData</c> does; this default copies global memory.</summary>
+    /// <param name="handle">The handle.</param>
+    /// <param name="format">The clipboard format id.</param>
+    /// <returns>The duplicate, or zero.</returns>
+    nint DuplicateData(nint handle, ushort format)
+    {
+        var size = GlobalSize(handle);
+        var source = LockGlobal(handle);
+        if (source == 0)
+        {
+            return 0;
+        }
+
+        try
+        {
+            var copy = AllocateGlobal(size == 0 ? 1 : size);
+            var target = copy == 0 ? 0 : LockGlobal(copy);
+            if (target == 0)
+            {
+                if (copy != 0)
+                {
+                    FreeGlobal(copy);
+                }
+
+                return 0;
+            }
+
+            Buffer.MemoryCopy((void*)source, (void*)target, (long)size, (long)size);
+            UnlockGlobal(copy);
+            return copy;
+        }
+        finally
+        {
+            UnlockGlobal(handle);
+        }
+    }
+
     /// <summary>Registers a clipboard format by name.</summary>
     /// <param name="name">The format name.</param>
     /// <returns>The format id, or zero.</returns>

@@ -44,6 +44,15 @@ internal static unsafe partial class UnsafeNativeMethods
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     internal static partial int DoDragDrop(nint data, nint source, uint allowedEffects, uint* effect);
 
+    /// <summary>Duplicates the handle of a medium for a clipboard format.</summary>
+    /// <param name="source">The handle.</param>
+    /// <param name="format">The clipboard format id.</param>
+    /// <param name="flags">The <c>GMEM_</c> allocation flags of a global memory duplicate.</param>
+    /// <returns>The duplicate, or zero.</returns>
+    [LibraryImport("ole32.dll", EntryPoint = "OleDuplicateData")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    internal static partial nint OleDuplicateData(nint source, ushort format, uint flags);
+
     /// <summary>Frees the storage of a medium that was received from <c>IDataObject::GetData</c>.</summary>
     /// <param name="medium">The medium.</param>
     [LibraryImport("ole32.dll", EntryPoint = "ReleaseStgMedium")]

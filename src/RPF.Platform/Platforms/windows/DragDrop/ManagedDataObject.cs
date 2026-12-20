@@ -6,7 +6,10 @@ using RPF.Platform.Windows.Interop;
 
 namespace RPF.Platform.Windows;
 
-/// <summary>An <c>IDataObject</c> over the dragged data, callable from native code; formats are rendered into global memory on request and <c>SetData</c> stores the shell's private formats.</summary>
+/// <summary>
+/// An <c>IDataObject</c> over the dragged data, callable from native code; formats are rendered into global memory on request and
+/// <c>SetData</c> stores the media of the shell's private formats as WPF does: any storage kind, copied when the caller keeps it, and released when replaced or with the object.
+/// </summary>
 internal sealed unsafe partial class ManagedDataObject : IComTarget
 {
     /// <summary>The name of the format that tells that the data object is in the drag loop.</summary>
@@ -33,8 +36,8 @@ internal sealed unsafe partial class ManagedDataObject : IComTarget
     /// <summary>The formats that the data is offered in.</summary>
     private readonly List<OfferedFormat> _offered;
 
-    /// <summary>The data that targets set, by clipboard format: the shell's drag image and drop effect formats.</summary>
-    private readonly Dictionary<ushort, byte[]> _private = [];
+    /// <summary>The media that targets set, by clipboard format: the shell's drag image and drop effect formats. The data object owns them.</summary>
+    private readonly Dictionary<ushort, StgMedium> _private = [];
 
     /// <summary>The object that native code calls through, created when it is first needed.</summary>
     private ComCallable? _callable;
@@ -53,22 +56,31 @@ internal sealed unsafe partial class ManagedDataObject : IComTarget
     }
 
     /// <summary>Gets the object that native code calls through; the first caller owns its first reference.</summary>
-    internal ComCallable Callable => _callable ??= new(this, Vtable);
+    internal ComCallable Callable => _callable ??= new(this, Vtable) { Destroyed = ReleaseStoredMedia };
 
     /// <summary>Gets a value indicating whether the shell drag helper marked this data object as being in the drag loop, which is when targets may set any format.</summary>
     internal bool InDragLoop =>
-        _private.TryGetValue(_services.RegisterFormat(InShellDragLoop), out var flag) && flag.Length >= sizeof(int) && BitConverter.ToInt32(flag) != 0;
+        _private.TryGetValue(_services.RegisterFormat(InShellDragLoop), out var flag) && flag.Medium == OleConstants.MediumGlobal && CopyGlobal(flag.Handle) is { Length: >= sizeof(int) } bytes
+        && BitConverter.ToInt32(bytes) != 0;
 
     /// <inheritdoc/>
     public bool Implements(in Guid iid) => iid == OleConstants.IUnknown || iid == OleConstants.IDataObject;
 
     /// <summary>Marks the data object as being in the drag loop, as WPF does when it gives the shell a drag image.</summary>
-    internal void MarkInDragLoop() => _private[_services.RegisterFormat(InShellDragLoop)] = BitConverter.GetBytes(1);
+    internal void MarkInDragLoop()
+    {
+        var handle = Store(BitConverter.GetBytes(1));
+        if (handle != 0)
+        {
+            Keep(_services.RegisterFormat(InShellDragLoop), new() { Medium = OleConstants.MediumGlobal, Handle = handle });
+        }
+    }
 
-    /// <summary>Gets the data that a target set in a clipboard format.</summary>
+    /// <summary>Gets the global memory that a target set in a clipboard format.</summary>
     /// <param name="format">The clipboard format id.</param>
-    /// <returns>A copy of the memory, or null when none was set.</returns>
-    internal byte[]? PrivateData(ushort format) => _private.TryGetValue(format, out var data) ? data : null;
+    /// <returns>A copy of the memory, or null when none was set or the medium is not global memory.</returns>
+    internal byte[]? PrivateData(ushort format) =>
+        _private.TryGetValue(format, out var medium) && medium.Medium == OleConstants.MediumGlobal && medium.Handle != 0 ? CopyGlobal(medium.Handle) : null;
 
     /// <summary>Renders a format into global memory.</summary>
     /// <param name="format">The format asked for.</param>
@@ -76,19 +88,23 @@ internal sealed unsafe partial class ManagedDataObject : IComTarget
     /// <returns>The <c>HRESULT</c>.</returns>
     internal int GetData(FormatEtc* format, StgMedium* medium)
     {
+        if (format is not null && GetSetMedium(format, medium) is { } answered)
+        {
+            return answered;
+        }
+
         var check = Check(format, out var offered);
         if (OleConstants.Failed(check))
         {
             return check;
         }
 
-        var payload = offered is { } item ? Render(item) : PrivateData(format->Format);
-        if (payload is null)
+        if (offered is not { } item || Render(item) is not { } payload)
         {
             return OleConstants.InvalidFormat;
         }
 
-        var kind = ChooseMedium(offered?.Media ?? OleConstants.MediumGlobal, format->Medium);
+        var kind = ChooseMedium(item.Media, format->Medium);
         return Deliver(payload, kind, medium);
     }
 
@@ -121,23 +137,8 @@ internal sealed unsafe partial class ManagedDataObject : IComTarget
             return OleConstants.NotImplemented;
         }
 
-        if (medium->Medium != OleConstants.MediumGlobal || medium->Handle == 0)
-        {
-            return OleConstants.InvalidMedium;
-        }
-
-        var copy = CopyGlobal(medium->Handle);
-        if (copy is null)
-        {
-            return OleConstants.InvalidArgument;
-        }
-
-        _private[format->Format] = copy;
-        if (release)
-        {
-            _services.ReleaseMedium(medium);
-        }
-
+        // The data object takes over a medium that is handed over and keeps a copy of one that the caller keeps.
+        Keep(format->Format, release ? *medium : Copy(format->Format, *medium));
         return OleConstants.Ok;
     }
 
@@ -196,6 +197,108 @@ internal sealed unsafe partial class ManagedDataObject : IComTarget
         }
 
         return (allowed & OleConstants.MediumEnhancedMetafile) != 0 ? OleConstants.MediumEnhancedMetafile : OleConstants.MediumMetafilePicture;
+    }
+
+    /// <summary>Adds a reference to a stream or storage.</summary>
+    /// <param name="pointer">The interface pointer.</param>
+    /// <returns>The pointer, or null when there is none.</returns>
+    private static nint? AddReference(nint pointer)
+    {
+        if (pointer == 0)
+        {
+            return null;
+        }
+
+        _ = ComClient.AddRef(pointer);
+        return pointer;
+    }
+
+    /// <summary>Stores a medium for a format, releasing the medium that the format held.</summary>
+    /// <param name="format">The clipboard format id.</param>
+    /// <param name="medium">The medium, which the data object now owns.</param>
+    private void Keep(ushort format, StgMedium medium)
+    {
+        if (_private.TryGetValue(format, out var previous))
+        {
+            _services.ReleaseMedium(&previous);
+        }
+
+        _private[format] = medium;
+    }
+
+    /// <summary>Releases the stored media when native code releases the data object.</summary>
+    private void ReleaseStoredMedia()
+    {
+        foreach (var pair in _private)
+        {
+            var medium = pair.Value;
+            _services.ReleaseMedium(&medium);
+        }
+
+        _private.Clear();
+    }
+
+    /// <summary>Copies a medium as WPF does: handles are duplicated, streams and storages gain a reference, and so does the owner object.</summary>
+    /// <param name="format">The clipboard format id.</param>
+    /// <param name="source">The medium.</param>
+    /// <returns>The copy, which the receiver releases; an empty medium when the handle cannot be duplicated.</returns>
+    private StgMedium Copy(ushort format, StgMedium source)
+    {
+        nint? handle = source.Medium switch
+        {
+            OleConstants.MediumGlobal or OleConstants.MediumFile or OleConstants.MediumEnhancedMetafile or OleConstants.MediumGdi or OleConstants.MediumMetafilePicture
+                => Duplicate(source.Handle, format),
+            OleConstants.MediumStorage or OleConstants.MediumStream => AddReference(source.Handle),
+            _ => 0,
+        };
+
+        if (handle is not { } copied)
+        {
+            return default;
+        }
+
+        if (source.Owner != 0)
+        {
+            _ = ComClient.AddRef(source.Owner);
+        }
+
+        return new() { Medium = source.Medium, Handle = copied, Owner = source.Owner };
+    }
+
+    /// <summary>Duplicates a handle as <c>OleDuplicateData</c> does.</summary>
+    /// <param name="handle">The handle.</param>
+    /// <param name="format">The clipboard format id.</param>
+    /// <returns>The duplicate, or null when there is no handle or it cannot be duplicated.</returns>
+    private nint? Duplicate(nint handle, ushort format)
+    {
+        var copy = handle == 0 ? 0 : _services.DuplicateData(handle, format);
+        return copy == 0 ? null : copy;
+    }
+
+    /// <summary>Answers a request for a format that a target set, and in the drag loop for a format that the data object does not have.</summary>
+    /// <param name="format">The format asked for.</param>
+    /// <param name="medium">Receives the medium.</param>
+    /// <returns>The <c>HRESULT</c>, or null when the format is rendered from the dragged data.</returns>
+    private int? GetSetMedium(FormatEtc* format, StgMedium* medium)
+    {
+        // In the drag loop, WPF hands back a copy of a set medium whatever medium is asked for, and an empty medium for a format it does not have.
+        if (medium is not null && InDragLoop)
+        {
+            if (_private.TryGetValue(format->Format, out var stored))
+            {
+                *medium = Copy(format->Format, stored);
+                return OleConstants.Ok;
+            }
+
+            if (Find(format->Format, format->Index) is null)
+            {
+                *medium = default;
+                return OleConstants.Ok;
+            }
+        }
+
+        // Out of the drag loop a set medium is not rendered: WPF does not serialize the medium it holds.
+        return _private.ContainsKey(format->Format) ? OleConstants.InvalidMedium : null;
     }
 
     /// <summary>Gets whether a clipboard format is one that the drag helper of the shell stores in the data object.</summary>

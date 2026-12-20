@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 // Adapted from dotnet/winforms v11.0.0, src/System.Private.Windows.Core/src/System/Private/Windows/Ole/BinaryFormatUtilities.cs.
+using System.Diagnostics.CodeAnalysis;
 using System.Formats.Nrbf;
 using System.Globalization;
 using System.Reflection.Metadata;
@@ -9,6 +10,7 @@ using System.Runtime.Serialization;
 using System.Text;
 using System.Text.Json;
 using System.Windows.Nrbf;
+using RPF;
 
 namespace System.Windows.Ole;
 
@@ -36,8 +38,11 @@ internal sealed class SerializedData
     /// <summary>The message when JSON data is damaged.</summary>
     internal const string JsonDeserializationFailed = "Failed to deserialize JSON data.";
 
-    /// <summary>The message when both switches enable <c>BinaryFormatter</c>, which RPF does not have.</summary>
-    private const string BinaryFormatterMissing = $"{BinaryFormatterNotSupported} The BinaryFormatter package is not part of RPF.";
+    /// <summary>The message when an object that is not serializable is rendered for another process.</summary>
+    private const string NotSerializable = "The data of the format is not a serializable object.";
+
+    /// <summary>The result of OLE when the data cannot be rendered on the requested medium.</summary>
+    private const int InvalidMedium = unchecked((int)0x80040069);
 
     /// <summary>The identifier that precedes a serialized object in the data of a format.</summary>
     private static readonly byte[] Prefix = new Guid(0xFD9EA796, 0x3B13, 0x4370, 0xA6, 0x79, 0x56, 0x10, 0x6B, 0xB2, 0x88, 0xFB).ToByteArray();
@@ -45,6 +50,10 @@ internal sealed class SerializedData
     /// <summary>The message when an object needs a resolver, with the type name.</summary>
     private static readonly CompositeFormat UseTypedApi = CompositeFormat.Parse(
         "Please use 'TryGetData<T>' APIs with a 'resolver' function that defines a set of allowed types to deserialize '{0}'.");
+
+    /// <summary>The message when the type that JSON data names is not registered, with the type and assembly names.</summary>
+    private static readonly CompositeFormat TypeNotRegistered = CompositeFormat.Parse(
+        "Could not load type '{0}' from assembly '{1}'. Register the type with RuntimeTypeRegistry.RegisterTypeName when reflection discovery is off.");
 
     /// <summary>The names of the formats that WPF defines.</summary>
     private static readonly HashSet<string> PredefinedFormats =
@@ -127,16 +136,58 @@ internal sealed class SerializedData
     /// <returns><see langword="true"/> for a predefined format.</returns>
     internal static bool IsPredefinedFormat(string format) => PredefinedFormats.Contains(format);
 
-    /// <summary>Creates the exception for an object that only <c>BinaryFormatter</c> can write, which the checks of the switches name as they do when such an object is read.</summary>
-    /// <returns>The exception to throw when the object is rendered for another process.</returns>
-    internal static NotSupportedException UnsupportedForWrite()
+    /// <summary>
+    /// Gets whether WPF renders an object for another process as a serialized object: the persistent object format, or a serializable type.
+    /// Every type that is written without <c>BinaryFormatter</c> is serializable, so this is asked only for the other types.
+    /// </summary>
+    /// <param name="value">The object.</param>
+    /// <param name="format">The name of the format.</param>
+    /// <returns><see langword="true"/> when the object is serialized; other objects are not rendered.</returns>
+    internal static bool IsSerializable(object value, string format) =>
+        format == DataFormats.Serializable
+        || value is ISerializable or IJsonData or Enum or Delegate
+        || value.GetType().IsDefined(typeof(SerializableAttribute), false);
+
+    /// <summary>Tries to serialize an object as it is rendered for another process, without raising for an object that is not rendered.</summary>
+    /// <param name="value">The object.</param>
+    /// <param name="format">The name of the format.</param>
+    /// <returns>The serialized object, or null when the object is not serializable, or is a type that a predefined format must not hold.</returns>
+    internal static SerializedData? TrySerialize(object value, string format)
     {
-        if (!BinaryFormatterEnabled())
+        var written = Create(value, format);
+        if (written is not null || !IsSerializable(value, format))
         {
-            return new(BinaryFormatterNotSupported);
+            return written;
         }
 
-        return new(ClipboardBinaryFormatterEnabled() ? BinaryFormatterMissing : BinaryFormatterNotSupportedInClipboard);
+        try
+        {
+            return SerializeUnknown(value, format);
+        }
+        catch (RestrictedTypeDeserializationException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Serializes an object as it is rendered for another process.
+    /// When the object needs <c>BinaryFormatter</c> and that is disabled or not available, the exception is written in its place, as WPF does.
+    /// </summary>
+    /// <param name="value">The object.</param>
+    /// <param name="format">The name of the format.</param>
+    /// <returns>The serialized object.</returns>
+    /// <exception cref="NotSupportedException">The object is not serializable.</exception>
+    /// <exception cref="RestrictedTypeDeserializationException">A predefined format holds an object of a type that only <c>BinaryFormatter</c> writes.</exception>
+    internal static SerializedData Serialize(object value, string format)
+    {
+        var written = Create(value, format);
+        if (written is not null)
+        {
+            return written;
+        }
+
+        return IsSerializable(value, format) ? SerializeUnknown(value, format) : throw new NotSupportedException(NotSerializable) { HResult = InvalidMedium };
     }
 
     /// <summary>Gets whether the process enables <c>BinaryFormatter</c>.</summary>
@@ -176,7 +227,7 @@ internal sealed class SerializedData
             }
         }
 
-        return EnsureBinaryFormatter<T>(typed, resolver);
+        return EnsureBinaryFormatter(typed, resolver, out value);
     }
 
     /// <summary>Reads the root of a record.</summary>
@@ -246,14 +297,19 @@ internal sealed class SerializedData
         }
 
         var bound = binder.BindToType(innerName);
-        if (!bound.IsAssignableTo(binder.Root) || bound == typeof(object))
+        if (!bound.IsAssignableTo(binder.Root))
         {
-            // Reading JSON data as object needs the stored type name bound with Type.GetType, which is not trim safe.
             return ReadOutcome.Refused;
         }
 
+        if (bound == typeof(object))
+        {
+            // The untyped methods, and a resolver that answers object, read the type that the data names, as WPF does.
+            bound = FindStoredType(qualifiedName, innerName);
+        }
+
         // The serializer raises its own exception when the type has no generated metadata and runtime reflection is off.
-        if (JsonSerializer.Deserialize(bytes.GetArray(), RPF.DataObjectJsonResolverRegistry.GetTypeInfo(bound)) is not T typed)
+        if (JsonSerializer.Deserialize(bytes.GetArray(), DataObjectJsonResolverRegistry.GetTypeInfo(bound)) is not T typed)
         {
             return ReadOutcome.Refused;
         }
@@ -262,14 +318,101 @@ internal sealed class SerializedData
         return ReadOutcome.Read;
     }
 
+    /// <summary>Finds the type that JSON data names, for a read that is bound to <see cref="object"/>.</summary>
+    /// <param name="qualifiedName">The assembly qualified name that the data stores.</param>
+    /// <param name="name">The parsed name.</param>
+    /// <returns>The type.</returns>
+    /// <exception cref="TypeLoadException">The type is not found, or is not registered while reflection discovery is off.</exception>
+    private static Type FindStoredType(string qualifiedName, TypeName name) => RuntimeTypeRegistry.ReflectionFallbackEnabled
+        ? FindStoredTypeWithReflection(qualifiedName, name)
+        : FindRegisteredStoredType(name);
+
+    /// <summary>Finds the type that JSON data names as WPF does: by the assembly qualified name, then by the full name alone.</summary>
+    /// <param name="qualifiedName">The assembly qualified name that the data stores.</param>
+    /// <param name="name">The parsed name.</param>
+    /// <returns>The type.</returns>
+    [RequiresUnreferencedCode("The type that JSON data names is found by name in the loaded assemblies.")]
+    private static Type FindStoredTypeWithReflection(string qualifiedName, TypeName name) =>
+        Type.GetType(qualifiedName, throwOnError: false) ?? Type.GetType(name.FullName, throwOnError: true)!;
+
+    /// <summary>Finds the type that JSON data names among the types registered with <see cref="RuntimeTypeRegistry.RegisterTypeName(Type)"/>.</summary>
+    /// <param name="name">The parsed name.</param>
+    /// <returns>The type.</returns>
+    /// <exception cref="TypeLoadException">No loaded assembly of the name registers the type.</exception>
+    private static Type FindRegisteredStoredType(TypeName name)
+    {
+        var assemblyName = name.AssemblyName?.Name;
+        var assemblies = AppDomain.CurrentDomain.GetAssemblies();
+        for (var index = 0; index < assemblies.Length; index++)
+        {
+            var assembly = assemblies[index];
+            if ((assemblyName is null || string.Equals(assembly.GetName().Name, assemblyName, StringComparison.Ordinal))
+                && RuntimeTypeRegistry.TryGetRegisteredType(assembly, name.FullName, out var type))
+            {
+                return type;
+            }
+        }
+
+        throw new TypeLoadException(string.Format(CultureInfo.InvariantCulture, TypeNotRegistered, name.FullName, assemblyName));
+    }
+
+    /// <summary>Serializes a serializable object that is not written without <c>BinaryFormatter</c>, writing the exception in its place when <c>BinaryFormatter</c> refuses it.</summary>
+    /// <param name="value">The object.</param>
+    /// <param name="format">The name of the format.</param>
+    /// <returns>The serialized object or exception.</returns>
+    /// <exception cref="RestrictedTypeDeserializationException">The format is a predefined format.</exception>
+    private static SerializedData SerializeUnknown(object value, string format)
+    {
+        try
+        {
+            return SerializeWithBinaryFormatter(value, format);
+        }
+        catch (NotSupportedException exception) when (exception is not RestrictedTypeDeserializationException)
+        {
+            return Create(exception, format)!;
+        }
+    }
+
+    /// <summary>Serializes an object that only <c>BinaryFormatter</c> writes, after the checks of the switches that WPF makes.</summary>
+    /// <param name="value">The object.</param>
+    /// <param name="format">The name of the format.</param>
+    /// <returns>The serialized object.</returns>
+    /// <exception cref="NotSupportedException"><c>BinaryFormatter</c> is disabled or not available.</exception>
+    /// <exception cref="RestrictedTypeDeserializationException">The format is a predefined format.</exception>
+    private static SerializedData SerializeWithBinaryFormatter(object value, string format)
+    {
+        if (!BinaryFormatterEnabled())
+        {
+            throw new NotSupportedException(BinaryFormatterNotSupported);
+        }
+
+        if (!ClipboardBinaryFormatterEnabled())
+        {
+            throw new NotSupportedException(BinaryFormatterNotSupportedInClipboard);
+        }
+
+        if (IsPredefinedFormat(format))
+        {
+            throw new RestrictedTypeDeserializationException(UnexpectedClipboardType);
+        }
+
+        using MemoryStream stream = new();
+        BinaryFormatterBridge.Serialize(stream, value);
+        return new(stream.ToArray(), format);
+    }
+
     /// <summary>Raises what the clipboard raises when the object is of a type that only <c>BinaryFormatter</c> reads.</summary>
     /// <typeparam name="T">The requested type.</typeparam>
     /// <param name="typed">Whether the call names a type.</param>
     /// <param name="resolver">The resolver of the call.</param>
-    /// <returns><see langword="false"/> for an untyped call on a predefined format, which holds a class that it must not hold.</returns>
+    /// <param name="value">The object that <c>BinaryFormatter</c> read.</param>
+    /// <returns>
+    /// Whether <c>BinaryFormatter</c> read an object of the type; <see langword="false"/> for an untyped call on a predefined format, which holds a class that it must not hold.
+    /// </returns>
     /// <exception cref="NotSupportedException">The object needs a resolver or <c>BinaryFormatter</c>, which is not available.</exception>
-    private bool EnsureBinaryFormatter<T>(bool typed, Func<TypeName, Type?>? resolver)
+    private bool EnsureBinaryFormatter<T>(bool typed, Func<TypeName, Type?>? resolver, out T? value)
     {
+        value = default;
         if (typed && resolver is null)
         {
             throw new NotSupportedException(string.Format(CultureInfo.InvariantCulture, UseTypedApi, typeof(T).FullName));
@@ -286,12 +429,19 @@ internal sealed class SerializedData
         }
 
         // The restricted type of WPF: a predefined format never reaches BinaryFormatter, and the untyped methods return null for it.
-        if (!IsPredefinedFormat(Format))
+        if (IsPredefinedFormat(Format))
         {
-            throw new NotSupportedException(BinaryFormatterMissing);
+            return typed ? throw new RestrictedTypeDeserializationException(UnexpectedClipboardType) : false;
         }
 
-        return typed ? throw new RestrictedTypeDeserializationException(UnexpectedClipboardType) : false;
+        using MemoryStream stream = new(_records, false);
+        if (BinaryFormatterBridge.Deserialize(stream, new FormatterBinder(new(typeof(T), typed, resolver))) is not T read)
+        {
+            return false;
+        }
+
+        value = read;
+        return true;
     }
 
     /// <summary>Reads the root of the records, and turns a type that the request does not allow into the restricted type exception for a predefined format.</summary>
@@ -356,6 +506,9 @@ internal sealed class SerializedData
         /// <summary>Gets a value indicating whether the request names a type.</summary>
         internal bool Typed { get; }
 
+        /// <summary>Gets a value indicating whether the request has a resolver.</summary>
+        internal bool HasResolver => _resolver is not null;
+
         /// <summary>Gets whether the requested type is the type of a name, ignoring the version of the assembly.</summary>
         /// <param name="name">The type name.</param>
         /// <returns><see langword="true"/> when the names are the same.</returns>
@@ -410,6 +563,38 @@ internal sealed class SerializedData
             {
                 return null;
             }
+        }
+    }
+
+    /// <summary>Binds the type names that <c>BinaryFormatter</c> reads to the types that a request allows, as the type binder of WPF does.</summary>
+    private sealed class FormatterBinder : SerializationBinder
+    {
+        /// <summary>The binder of the request.</summary>
+        private readonly Binder _binder;
+
+        /// <summary>Initializes a new instance of the <see cref="FormatterBinder"/> class.</summary>
+        /// <param name="binder">The binder of the request.</param>
+        internal FormatterBinder(Binder binder) => _binder = binder;
+
+        /// <inheritdoc/>
+        public override Type? BindToType(string assemblyName, string typeName)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(assemblyName);
+            ArgumentException.ThrowIfNullOrWhiteSpace(typeName);
+
+            // The untyped methods let BinaryFormatter bind any type once both switches are set.
+            if (!_binder.Typed)
+            {
+                return null;
+            }
+
+            // A typed request never reaches BinaryFormatter without a resolver.
+            if (!_binder.HasResolver)
+            {
+                throw new InvalidOperationException();
+            }
+
+            return _binder.BindToType(TypeName.Parse($"{typeName}, {assemblyName}"));
         }
     }
 }

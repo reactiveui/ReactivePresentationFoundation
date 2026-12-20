@@ -138,6 +138,13 @@ public sealed partial class DataObject : IDataObject
     public void SetData(object data)
     {
         ArgumentNullException.ThrowIfNull(data);
+
+        // WPF also stores a serializable object under the persistent object format, unless that format already has data.
+        if (data is System.Runtime.Serialization.ISerializable && !_data.ContainsKey(DataFormats.Serializable))
+        {
+            SetData(DataFormats.Serializable, data);
+        }
+
         SetData(data.GetType(), data);
     }
 

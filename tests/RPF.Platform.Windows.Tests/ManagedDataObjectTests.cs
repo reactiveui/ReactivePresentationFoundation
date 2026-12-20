@@ -29,6 +29,9 @@ public sealed class ManagedDataObjectTests
     /// <summary>A reference count of three.</summary>
     private const int ThreeReferences = 3;
 
+    /// <summary>The global memory blocks that a data object holds in the drag loop with one set format: the drag loop flag and the format.</summary>
+    private const int HeldBlocks = 2;
+
     /// <summary>The bytes of the pixel of the test bitmap.</summary>
     private const int PixelBytes = 4;
 
@@ -165,7 +168,7 @@ public sealed class ManagedDataObjectTests
         await Assert.That(walk.SetDirection).IsEqualTo(OleConstants.NotImplemented);
     }
 
-    /// <summary>Data that the shell sets is stored, released when asked, listed and returned.</summary>
+    /// <summary>Data that the shell sets is stored, listed and returned, and released with the data object.</summary>
     /// <returns>A task that completes when the assertions finish.</returns>
     [Test]
     public async Task SetDataStoresPrivateFormatsOfTheShell()
@@ -176,14 +179,15 @@ public sealed class ManagedDataObjectTests
         var moveBytes = Convert.FromHexString(MoveEffectHex);
         data.MarkInDragLoop();
         var result = Set(data, services, shellFormat, moveBytes, release: true, OleConstants.MediumGlobal);
-        var wrongMedium = Set(data, services, shellFormat, "x"u8.ToArray(), release: false, OleConstants.MediumStream);
         var back = Get(data, services, shellFormat, out var getResult);
         await Assert.That(result).IsEqualTo(OleConstants.Ok);
-        await Assert.That(wrongMedium).IsEqualTo(OleConstants.InvalidMedium);
         await Assert.That(getResult).IsEqualTo(OleConstants.Ok);
         await Assert.That(back).IsEquivalentTo(moveBytes);
         await Assert.That(data.PrivateData(shellFormat)).IsEquivalentTo(moveBytes);
         await Assert.That(Walk(data).All).Contains(shellFormat);
+        var heldBlocks = services.LiveBlocks;
+        _ = ComClient.Release(data.Callable.Pointer);
+        await Assert.That(heldBlocks).IsEqualTo(HeldBlocks);
         await Assert.That(services.LiveBlocks).IsEqualTo(0);
     }
 

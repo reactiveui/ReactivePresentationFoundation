@@ -18,6 +18,9 @@ internal sealed unsafe class Win32OleServices : IOleServices
     /// <summary>The bits in one 32-bit pixel.</summary>
     private const ushort BitsPerPixel = 32;
 
+    /// <summary>The flags that OLE duplicates global memory with: <c>GMEM_MOVEABLE</c> and <c>GMEM_ZEROINIT</c>.</summary>
+    private const uint MovableZeroed = 0x0002 | 0x0040;
+
     /// <inheritdoc/>
     public int AnsiCodePage => (int)UnsafeNativeMethods.GetAnsiCodePage();
 
@@ -44,6 +47,9 @@ internal sealed unsafe class Win32OleServices : IOleServices
 
     /// <inheritdoc/>
     public void ReleaseMedium(StgMedium* medium) => UnsafeNativeMethods.ReleaseStgMedium(medium);
+
+    /// <inheritdoc/>
+    public nint DuplicateData(nint handle, ushort format) => UnsafeNativeMethods.OleDuplicateData(handle, format, MovableZeroed);
 
     /// <inheritdoc/>
     public ushort RegisterFormat(string name) => (ushort)UnsafeNativeMethods.RegisterClipboardFormat(name);
