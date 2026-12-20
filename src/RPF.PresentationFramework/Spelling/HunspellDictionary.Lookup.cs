@@ -47,6 +47,35 @@ internal sealed partial class HunspellDictionary
         return found || IsBrokenCorrect(form);
     }
 
+    /// <summary>Checks a word already converted from input, accepting only the forms one pass of the suggestions asks for.</summary>
+    /// <param name="word">The converted word.</param>
+    /// <param name="use">Whether words of the list, compound words or both are accepted.</param>
+    /// <returns>Whether the word is correct in a form the pass accepts.</returns>
+    /// <remarks>Any form is checked by <see cref="IsCorrectConverted(string)"/>, so the check of the text boxes keeps its direct path.</remarks>
+    internal bool IsCorrectConverted(string word, CompoundUse use)
+    {
+        if (use == CompoundUse.Any)
+        {
+            return IsCorrectConverted(word);
+        }
+
+        if (word.Length == 0)
+        {
+            return true;
+        }
+
+        var form = word.Replace(TypographicApostrophe, Apostrophe);
+        var culture = _affixes.Culture;
+        var lower = SpellingCasing.ToLower(form, culture);
+        var title = SpellingCasing.ToTitle(form, culture);
+        if (IsForbidden(form) || IsForbidden(lower) || IsForbidden(title))
+        {
+            return false;
+        }
+
+        return FindCased(form, lower, title, use) || (use != CompoundUse.Only && IsBrokenCorrect(form));
+    }
+
     /// <summary>Checks whether a flag is among flags.</summary>
     /// <param name="flags">The flags.</param>
     /// <param name="flag">The flag, or <see cref="HunspellAffixData.NoFlag"/>.</param>
@@ -78,6 +107,23 @@ internal sealed partial class HunspellDictionary
     /// <returns>Whether the word is in the list with the forbidden flag.</returns>
     private bool IsForbidden(string word) => _stems.TryGetValue(word, out var flags) && HasFlag(flags, _affixes.ForbiddenFlag);
 
+    /// <summary>Looks a word up in the capitalisations its own capitalisation allows.</summary>
+    /// <param name="form">The word as written.</param>
+    /// <param name="lower">The word in lower case.</param>
+    /// <param name="title">The word with a capital first letter.</param>
+    /// <param name="use">Whether words of the list, compound words or both are accepted.</param>
+    /// <returns>Whether one of the forms is found.</returns>
+    private bool FindCased(string form, string lower, string title, CompoundUse use)
+    {
+        var upper = char.IsUpper(form[0]);
+        return SpellingCasing.Classify(form) switch
+        {
+            CapitalizationKind.InitialCap => Find(form, true, upper, use) || Find(lower, false, upper, use),
+            CapitalizationKind.AllCaps => Find(form, true, upper, use) || Find(title, false, upper, use) || Find(lower, false, upper, use),
+            _ => Find(form, true, upper, use),
+        };
+    }
+
     /// <summary>Looks a word up in exactly its capitalisation.</summary>
     /// <param name="word">The word.</param>
     /// <param name="keepCaseAllowed">Whether a word that has to keep its capitalisation may match.</param>
@@ -88,6 +134,27 @@ internal sealed partial class HunspellDictionary
         if (TryMatch(word, new(LookupRole.Word, keepCaseAllowed, HunspellAffixData.NoFlag), out _))
         {
             return true;
+        }
+
+        if (_affixes.HasCompoundFlags && IsCompoundWord(word, keepCaseAllowed, upperAllowed))
+        {
+            return true;
+        }
+
+        return _affixes.CompoundRules.Count > 0 && IsCompoundByRule(word, keepCaseAllowed);
+    }
+
+    /// <summary>Looks a word up in exactly its capitalisation, either as a word of the list or its affixed form only, or as a compound word only.</summary>
+    /// <param name="word">The word.</param>
+    /// <param name="keepCaseAllowed">Whether a word that has to keep its capitalisation may match.</param>
+    /// <param name="upperAllowed">Whether the input started with a capital letter, which a compound word that ends with a <c>FORCEUCASE</c> word needs.</param>
+    /// <param name="use">Either <see cref="CompoundUse.Never"/> or <see cref="CompoundUse.Only"/>.</param>
+    /// <returns>Whether the word is found in the form the use accepts.</returns>
+    private bool Find(string word, bool keepCaseAllowed, bool upperAllowed, CompoundUse use)
+    {
+        if (use == CompoundUse.Never)
+        {
+            return TryMatch(word, new(LookupRole.Word, keepCaseAllowed, HunspellAffixData.NoFlag), out _);
         }
 
         if (_affixes.HasCompoundFlags && IsCompoundWord(word, keepCaseAllowed, upperAllowed))

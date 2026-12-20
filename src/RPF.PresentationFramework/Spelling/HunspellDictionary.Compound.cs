@@ -58,7 +58,7 @@ internal sealed partial class HunspellDictionary
     private bool IsCompoundWord(string word, bool keepCaseAllowed, bool upperAllowed)
     {
         var search = new CompoundSearch(word, keepCaseAllowed, upperAllowed, CompoundBudget);
-        return Extend(ref search, 0, 0, default) || IsSimplifiedCompound(word, keepCaseAllowed, upperAllowed);
+        return Extend(ref search, 0, default, default) || IsSimplifiedCompound(word, keepCaseAllowed, upperAllowed);
     }
 
     /// <summary>Checks a text that has the replacement of a <c>CHECKCOMPOUNDPATTERN</c> line where the two texts of the pattern meet.</summary>
@@ -105,7 +105,7 @@ internal sealed partial class HunspellDictionary
                 IgnoredPattern = index,
                 IgnoredAt = found + pattern.EndText.Length,
             };
-            if (Extend(ref search, 0, 0, default))
+            if (Extend(ref search, 0, default, default))
             {
                 return true;
             }
@@ -119,10 +119,10 @@ internal sealed partial class HunspellDictionary
     /// <summary>Tries the places where the next part of a compound word may end.</summary>
     /// <param name="search">The state of the search.</param>
     /// <param name="start">The position where the next part starts.</param>
-    /// <param name="weight">The number of words of the parts before.</param>
+    /// <param name="tally">The words and syllables of the parts before.</param>
     /// <param name="previous">The part before, or a default match for the first part.</param>
     /// <returns>Whether the text from the position on is a series of parts that completes a compound word.</returns>
-    private bool Extend(ref CompoundSearch search, int start, int weight, in AffixMatch previous)
+    private bool Extend(ref CompoundSearch search, int start, CompoundTally tally, in AffixMatch previous)
     {
         var minimum = _affixes.CompoundMin;
         var length = search.Word.Length;
@@ -133,7 +133,7 @@ internal sealed partial class HunspellDictionary
                 return false;
             }
 
-            if (TryPartAt(ref search, start, split, weight, previous))
+            if (TryPartAt(ref search, start, split, tally, previous))
             {
                 return true;
             }
@@ -146,20 +146,23 @@ internal sealed partial class HunspellDictionary
     /// <param name="search">The state of the search.</param>
     /// <param name="start">The position where the part starts.</param>
     /// <param name="split">The position where the part ends.</param>
-    /// <param name="weight">The number of words of the parts before.</param>
+    /// <param name="tally">The words and syllables of the parts before.</param>
     /// <param name="previous">The part before, or a default match for the first part.</param>
     /// <returns>Whether the text completes to a compound word.</returns>
-    private bool TryPartAt(ref CompoundSearch search, int start, int split, int weight, in AffixMatch previous)
+    private bool TryPartAt(ref CompoundSearch search, int start, int split, CompoundTally tally, in AffixMatch previous)
     {
         var role = previous.Stem is null ? LookupRole.First : LookupRole.Middle;
         var context = new LookupContext(role, search.KeepCaseAllowed, HunspellAffixData.NoFlag);
-        if (!TryMatch(search.Word[start..split], context, out var match) || !IsPairAllowed(ref search, previous, match, start, split))
+        var part = search.Word[start..split];
+        if (!TryMatch(part, context, out var match) || !IsPairAllowed(ref search, previous, match, start, split))
         {
             return false;
         }
 
-        var total = weight + WordsOf(match);
-        if (ExceedsMaximum(total + 1, search.Word[..split]))
+        var total = new CompoundTally(tally.Words + WordsOf(match), tally.Syllables + InnerPartSyllables(part, match));
+
+        // Without a syllable limit no last part can bring the words back within COMPOUNDWORDMAX, so the search stops here.
+        if (_affixes.CompoundMaxSyllables <= 0 && ExceedsWordLimit(total.Words + 1))
         {
             return false;
         }
@@ -170,13 +173,14 @@ internal sealed partial class HunspellDictionary
     /// <summary>Tries the rest of the text as the last part of a compound word.</summary>
     /// <param name="search">The state of the search.</param>
     /// <param name="split">The position where the last part starts.</param>
-    /// <param name="weight">The number of words of the parts before.</param>
+    /// <param name="tally">The words and syllables of the parts before.</param>
     /// <param name="previous">The part before.</param>
     /// <returns>Whether the rest is a last part that the parts before allow.</returns>
-    private bool TryLastPart(ref CompoundSearch search, int split, int weight, in AffixMatch previous)
+    private bool TryLastPart(ref CompoundSearch search, int split, CompoundTally tally, in AffixMatch previous)
     {
         var context = new LookupContext(LookupRole.Last, search.KeepCaseAllowed, HunspellAffixData.NoFlag);
-        if (!TryMatch(search.Word[split..], context, out var last) || ExceedsMaximum(weight + WordsOf(last), search.Word))
+        var part = search.Word[split..];
+        if (!TryMatch(part, context, out var last) || ExceedsMaximum(tally, part, last))
         {
             return false;
         }
@@ -192,10 +196,10 @@ internal sealed partial class HunspellDictionary
     /// <summary>Tries the form with a letter written once that a compound word has twice, such as <c>Schiffahrt</c> for <c>Schiff</c> and <c>fahrt</c>.</summary>
     /// <param name="search">The state of the search.</param>
     /// <param name="split">The position where the part before ends.</param>
-    /// <param name="weight">The number of words of the parts up to there.</param>
+    /// <param name="tally">The words and syllables of the parts up to there.</param>
     /// <param name="previous">The part before.</param>
     /// <returns>Whether the text with the letter written out completes to a compound word.</returns>
-    private bool TryRestoredLetter(ref CompoundSearch search, int split, int weight, in AffixMatch previous)
+    private bool TryRestoredLetter(ref CompoundSearch search, int split, CompoundTally tally, in AffixMatch previous)
     {
         var word = search.Word;
         if (!_affixes.SimplifiedTriple || split < TripleLookBehind || word[split - 1] != word[split - TripleLookBehind])
@@ -210,7 +214,7 @@ internal sealed partial class HunspellDictionary
             IgnoredAt = search.IgnoredAt,
             SimplifiedAt = split,
         };
-        var found = TryLastPart(ref inner, split, weight, previous) || Extend(ref inner, split, weight, previous);
+        var found = TryLastPart(ref inner, split, tally, previous) || Extend(ref inner, split, tally, previous);
         search.Budget = inner.Budget;
         return found;
     }
@@ -222,10 +226,16 @@ internal sealed partial class HunspellDictionary
 
     /// <summary>Checks a number of words against <c>COMPOUNDWORDMAX</c>.</summary>
     /// <param name="words">The number of words.</param>
-    /// <param name="text">The written text of the parts so far, for the syllable limit of <c>COMPOUNDSYLLABLE</c>.</param>
-    /// <returns>Whether the file limits the words, the number is above the limit and the syllables do not allow more words.</returns>
-    private bool ExceedsMaximum(int words, ReadOnlySpan<char> text) =>
-        _affixes.CompoundWordMax > 0 && words > _affixes.CompoundWordMax && !_affixes.IsWithinSyllableLimit(text);
+    /// <returns>Whether the file limits the words and the number is above the limit.</returns>
+    private bool ExceedsWordLimit(int words) => _affixes.CompoundWordMax > 0 && words > _affixes.CompoundWordMax;
+
+    /// <summary>Checks a compound word that ends with a last part against <c>COMPOUNDWORDMAX</c> and the syllable limit of <c>COMPOUNDSYLLABLE</c>.</summary>
+    /// <param name="tally">The words and syllables of the parts before the last part.</param>
+    /// <param name="part">The written text of the last part.</param>
+    /// <param name="last">The last part.</param>
+    /// <returns>Whether the word has more words than the file allows and its syllables do not allow more words.</returns>
+    private bool ExceedsMaximum(CompoundTally tally, ReadOnlySpan<char> part, in AffixMatch last) =>
+        ExceedsWordLimit(tally.Words + WordsOf(last)) && !_affixes.IsWithinSyllableLimit(tally.Syllables + LastPartSyllables(part, last));
 
     /// <summary>Checks the rules that depend on two parts that meet: repeated word, capital, triple letter, pattern and replacement.</summary>
     /// <param name="search">The state of the search.</param>

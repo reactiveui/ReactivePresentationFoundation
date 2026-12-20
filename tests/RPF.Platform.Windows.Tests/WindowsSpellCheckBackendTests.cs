@@ -43,7 +43,7 @@ public sealed class WindowsSpellCheckBackendTests
     [Test]
     public async Task OnlySupportedLanguagesCanBeChecked()
     {
-        using var scope = new Scope(English);
+        using var scope = new WindowsSpellingScope(English);
 
         await Assert.That(scope.Backend.CanCheck(English)).IsTrue();
         await Assert.That(scope.Backend.CanCheck(German)).IsFalse();
@@ -56,7 +56,7 @@ public sealed class WindowsSpellCheckBackendTests
     [Test]
     public async Task CheckersAreCreatedOncePerLanguage()
     {
-        using var scope = new Scope(English);
+        using var scope = new WindowsSpellingScope(English);
 
         _ = scope.Backend.CanCheck(English);
         _ = scope.Backend.IsCorrect(English, Hello);
@@ -70,7 +70,7 @@ public sealed class WindowsSpellCheckBackendTests
     [Test]
     public async Task ErrorsThatNeedAnActionMakeAWordWrong()
     {
-        using var scope = new Scope(English);
+        using var scope = new WindowsSpellingScope(English);
         scope.Checker.Errors[Hello] = [];
         scope.Checker.Errors[Misspelled] = [new(0, Misspelled.Length, WindowsSpellingErrorAction.GetSuggestions, string.Empty)];
         scope.Checker.Errors["teh"] = [new(0, "teh".Length, WindowsSpellingErrorAction.Replace, "the")];
@@ -92,7 +92,7 @@ public sealed class WindowsSpellCheckBackendTests
     [Test]
     public async Task UnsupportedLanguagesAcceptEveryWord()
     {
-        using var scope = new Scope(English);
+        using var scope = new WindowsSpellingScope(English);
 
         await Assert.That(scope.Backend.IsCorrect(German, Misspelled)).IsTrue();
         await Assert.That(scope.Backend.Suggest(German, Misspelled)).IsEmpty();
@@ -103,7 +103,7 @@ public sealed class WindowsSpellCheckBackendTests
     [Test]
     public async Task SuggestionsFollowTheCorrectiveAction()
     {
-        using var scope = new Scope(English);
+        using var scope = new WindowsSpellingScope(English);
         scope.Checker.Errors[Misspelled] = [new(0, Misspelled.Length, WindowsSpellingErrorAction.GetSuggestions, string.Empty)];
         scope.Checker.Suggestions[Misspelled] = [World, "wrote", World];
         scope.Checker.Errors["teh"] = [new(0, "teh".Length, WindowsSpellingErrorAction.Replace, "the")];
@@ -123,7 +123,7 @@ public sealed class WindowsSpellCheckBackendTests
     [Test]
     public async Task IgnoredWordsReachEveryChecker()
     {
-        using var scope = new Scope(English, German);
+        using var scope = new WindowsSpellingScope(English, German);
         _ = scope.Backend.CanCheck(English);
 
         scope.Backend.IgnoreWord(Misspelled);
@@ -141,7 +141,7 @@ public sealed class WindowsSpellCheckBackendTests
     [Test]
     public async Task CustomDictionariesAreRegisteredAsTemporaryFiles()
     {
-        using var scope = new Scope(English);
+        using var scope = new WindowsSpellingScope(English);
 
         var handle = scope.Backend.AddCustomDictionary(English, [FooBar, "bazqux"]);
 
@@ -166,7 +166,7 @@ public sealed class WindowsSpellCheckBackendTests
     [Test]
     public async Task DictionariesWithoutALanguageApplyToEveryChecker()
     {
-        using var scope = new Scope(English, German);
+        using var scope = new WindowsSpellingScope(English, German);
         _ = scope.Backend.CanCheck(English);
 
         var handle = scope.Backend.AddCustomDictionary(string.Empty, [FooBar]);
@@ -185,7 +185,7 @@ public sealed class WindowsSpellCheckBackendTests
     [Test]
     public async Task RefusedDictionariesLeaveNoFile()
     {
-        using var scope = new Scope(English);
+        using var scope = new WindowsSpellingScope(English);
         scope.Factory.RefuseDictionaries = true;
 
         var handle = scope.Backend.AddCustomDictionary(English, [FooBar]);
@@ -204,7 +204,7 @@ public sealed class WindowsSpellCheckBackendTests
     [Test]
     public async Task DisposingTheBackendReleasesEverything()
     {
-        using var scope = new Scope(English);
+        using var scope = new WindowsSpellingScope(English);
         _ = scope.Backend.CanCheck(English);
         _ = scope.Backend.AddCustomDictionary(English, [FooBar]);
 
@@ -229,142 +229,5 @@ public sealed class WindowsSpellCheckBackendTests
         }
 
         return languages;
-    }
-
-    /// <summary>A fake service, a backend over it, and the temporary folder of its dictionaries.</summary>
-    private sealed class Scope : IDisposable
-    {
-        /// <summary>Initializes a new instance of the <see cref="Scope"/> class.</summary>
-        /// <param name="languages">The languages the fake service supports.</param>
-        internal Scope(params string[] languages)
-        {
-            Directory = Path.Combine(Path.GetTempPath(), $"spell-windows-{Guid.NewGuid():N}");
-            Factory = new(languages);
-            Backend = new(Factory, Directory);
-        }
-
-        /// <summary>Gets the folder of the dictionary files.</summary>
-        internal string Directory { get; }
-
-        /// <summary>Gets the fake service.</summary>
-        internal FakeFactory Factory { get; }
-
-        /// <summary>Gets the backend.</summary>
-        internal WindowsSpellCheckBackend Backend { get; }
-
-        /// <summary>Gets the checker of the first language.</summary>
-        internal FakeChecker Checker
-        {
-            get
-            {
-                _ = Backend.CanCheck(Factory.Languages[0]);
-                return Factory.Checkers[Factory.Languages[0]];
-            }
-        }
-
-        /// <inheritdoc/>
-        public void Dispose()
-        {
-            Backend.Dispose();
-            if (System.IO.Directory.Exists(Directory))
-            {
-                System.IO.Directory.Delete(Directory, true);
-            }
-        }
-    }
-
-    /// <summary>A fake service.</summary>
-    private sealed class FakeFactory : IWindowsSpellCheckerFactory
-    {
-        /// <summary>Initializes a new instance of the <see cref="FakeFactory"/> class.</summary>
-        /// <param name="languages">The languages the service supports.</param>
-        internal FakeFactory(string[] languages) => Languages = languages;
-
-        /// <summary>Gets the supported languages.</summary>
-        internal string[] Languages { get; }
-
-        /// <summary>Gets the languages a checker was created for.</summary>
-        internal List<string> Created { get; } = [];
-
-        /// <summary>Gets the checkers by language.</summary>
-        internal Dictionary<string, FakeChecker> Checkers { get; } = [];
-
-        /// <summary>Gets the dictionaries that are registered.</summary>
-        internal List<(string Path, string Language)> Registered { get; } = [];
-
-        /// <summary>Gets the dictionaries that were unregistered.</summary>
-        internal List<(string Path, string Language)> Unregistered { get; } = [];
-
-        /// <summary>Gets or sets a value indicating whether the service refuses dictionaries.</summary>
-        internal bool RefuseDictionaries { get; set; }
-
-        /// <summary>Gets a value indicating whether the service was disposed.</summary>
-        internal bool IsDisposed { get; private set; }
-
-        /// <inheritdoc/>
-        public bool IsSupported(string languageTag)
-        {
-            var requested = languageTag;
-            return Array.Exists(Languages, language => string.Equals(language, requested, StringComparison.OrdinalIgnoreCase));
-        }
-
-        /// <inheritdoc/>
-        public IWindowsSpellChecker? CreateSpellChecker(string languageTag)
-        {
-            Created.Add(languageTag);
-            FakeChecker checker = new();
-            Checkers[languageTag] = checker;
-            return checker;
-        }
-
-        /// <inheritdoc/>
-        public bool RegisterUserDictionary(string dictionaryPath, string languageTag)
-        {
-            if (RefuseDictionaries)
-            {
-                return false;
-            }
-
-            Registered.Add((dictionaryPath, languageTag));
-            return true;
-        }
-
-        /// <inheritdoc/>
-        public void UnregisterUserDictionary(string dictionaryPath, string languageTag)
-        {
-            _ = Registered.Remove((dictionaryPath, languageTag));
-            Unregistered.Add((dictionaryPath, languageTag));
-        }
-
-        /// <inheritdoc/>
-        public void Dispose() => IsDisposed = true;
-    }
-
-    /// <summary>A fake checker that answers from tables.</summary>
-    private sealed class FakeChecker : IWindowsSpellChecker
-    {
-        /// <summary>Gets the errors by word.</summary>
-        internal Dictionary<string, WindowsSpellingError[]> Errors { get; } = [];
-
-        /// <summary>Gets the suggestions by word.</summary>
-        internal Dictionary<string, string[]> Suggestions { get; } = [];
-
-        /// <summary>Gets the words that were ignored.</summary>
-        internal List<string> Ignored { get; } = [];
-
-        /// <summary>Gets a value indicating whether the checker was disposed.</summary>
-        internal bool IsDisposed { get; private set; }
-
-        /// <inheritdoc/>
-        public IReadOnlyList<WindowsSpellingError> ComprehensiveCheck(string text) => Errors.TryGetValue(text, out var errors) ? errors : [];
-
-        /// <inheritdoc/>
-        public IReadOnlyList<string> Suggest(string word) => Suggestions.TryGetValue(word, out var suggestions) ? suggestions : [];
-
-        /// <inheritdoc/>
-        public void Ignore(string word) => Ignored.Add(word);
-
-        /// <inheritdoc/>
-        public void Dispose() => IsDisposed = true;
     }
 }

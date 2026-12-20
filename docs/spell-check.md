@@ -37,7 +37,13 @@ Windows, as in WPF `WinRTSpellerInterop`: a word is clean when `ComprehensiveChe
 an error that asks for suggestions and the replacement of an automatic correction; a deletion has none. A custom dictionary is written to a temporary UTF-16 `.dic` file (with the byte order mark the service needs) and registered with
 `IUserDictionariesRegistrar` for the language of its `#LID` line (a dictionary without one is registered for every language that has a checker); it is unregistered and the file deleted when the dictionary leaves
 `SpellCheck.CustomDictionaries`, or the control stops spell checking. The service is called through function pointers of the COM tables (no runtime COM marshalling), so it works with Native AOT.
-The retries upstream makes around COM calls are not ported; a failing call reports no error and no suggestion. They concern the Windows spell checking service only (COM does not exist on Linux and macOS), so the open item is Windows-only and cannot be written or run on Linux.
+The retries of WPF's `RetryHelper` are ported. `IsSupported`, `CreateSpellChecker`, `RegisterUserDictionary` and `UnregisterUserDictionary` are tried up to three times, and the service object is created
+again before each further attempt. A check, a check with its suggestions, and `Ignore` are tried up to three times, and the `ISpellChecker` is created again through the service (with the same retries) before each
+further attempt. As in WPF, a failure while the errors or the suggestions of a check are read retries the whole check, and the first `ISpellChecker` of a language is created without retries. Only the failures
+that WPF retries are retried: those whose `HRESULT` the runtime raises as `COMException` or `UnauthorizedAccessException` (`Marshal.GetExceptionForHR`; the exception is made only for a failed call, so a call
+that succeeds allocates nothing). Deviations: where WPF throws (a failure that is not retried, the last failed attempt, or a service object that cannot be created again), RPF reports no error and no
+suggestion; an `ISpellChecker` that cannot be created again leaves the language to the Hunspell dictionaries; and the words ignored with "Ignore All" are passed to an `ISpellChecker` that is created again
+(WPF keeps its own list and never calls `ISpellChecker.Ignore`). The retries are tested on Linux against a fake service that fails on request; they have not run against the Windows service.
 
 macOS: the IETF tag is mapped to a language of `NSSpellChecker.availableLanguages` (the same tag, then the tag without its last parts, then the first language of the same primary language). A word is correct when
 `checkSpellingOfString` finds no misspelling in it, the suggestions are `guessesForWordRange`, and `ignoreWord` and the words of custom dictionaries are held in the spell document of the control
@@ -152,10 +158,14 @@ affix of the other kind has to license it), and prefixes and suffixes combine on
   word when applying one `REP` replacement to it gives a word that is correct on its own.
 - `CHECKCOMPOUNDPATTERN end[/flag] begin[/flag] [replacement]` forbids a part that ends with `end` (and has the flag on its stem) followed by a part that starts with `begin`. The end text `0` limits the pattern
   to a first part without an affix. With a replacement, the word in which the replacement stands for `end` and `begin` is correct and the plain form is not (`o b z`: `fozar`, not `foobar`).
-- `COMPOUNDSYLLABLE max vowels`: a compound word that has more words than `COMPOUNDWORDMAX` allows is still correct while the vowels of its written text (the characters of the second field) do not exceed the first field. Hunspell counts the syllables of the stems and takes off those of the suffix for the Hungarian language only; RPF counts the written text for every language, which was written from the hunspell(5) manual and not compared with Hunspell output.
+- `COMPOUNDSYLLABLE max vowels` and `SYLLABLENUM flags`: a compound word that has more words than `COMPOUNDWORDMAX` allows is still correct while its syllables, the vowels of the second field, do not
+  exceed the first field (`0` turns the rule off). As the Hunspell 1.7.2 binary was observed to: for most languages only the last part counts, and a last part with a suffix counts no syllable. For Hungarian
+  (`LANG hu`, `hu_HU`) every part counts; a suffix that allows no further affix does not count the vowels it adds; a last part without an affix whose stem has the flag `I` and not `J` counts one less.
+  `SYLLABLENUM` works as a switch (the flags it lists are not read) and only for Hungarian: a suffix of the class `c` counts two more, one of the class `J` one more, and one of the class `I` one more when the
+  stem has `J`. The cases of the tests were compared with `hunspell -l`; the rules come from those observations, not from the Hunspell sources, so a Hungarian dictionary can still be judged differently
+  in cases the tests do not cover.
 - `COMPOUNDMORESUFFIXES`: a part of a compound word may have two suffixes (with `COMPLEXPREFIXES`, two prefixes). Without the option a part has at most one, while a word of its own keeps two.
 - `FULLSTRIP`: a rule may be used on a word that is only its added text, so that the stem is the text it strips; without the option the stem has to keep at least one character of the word. Both were written from the hunspell(5) manual.
-- Not implemented: `SYLLABLENUM` (the Hungarian syllable rules for flags of suffixes), `MAXCPDSUGS` and compound word suggestions.
 
 The German compounding example of the manual (with the decapitalizing prefixes reduced to the letters A and C) is covered by a test with the accepted and rejected words of the manual, except the forms
 that end with a hyphen, because the text splitter does not pass a trailing hyphen to the dictionary.
@@ -164,9 +174,21 @@ that end with a hyphen, because the text splitter does not pass a trailing hyphe
 
 ## Suggestions
 
-Suggestions are ranked: capitalisation variants, `MAP` related letters, `REP` replacements, two letters swapped, a letter replaced (keys next to it first, then `TRY` order), a
-letter removed, a letter added, the word split into two words, the words of the list whose `PHONE` code equals that of the misspelled word (only with a `PHONE` table), then words of the list within two edits, and then, when fewer suggestions than the limit were found, the words found by n-gram similarity (see below). The work for one word is capped (up to 6,000
+Suggestions are made in this order, as the Hunspell 1.7.2 binary was observed to: capitalisation variants, then the edits, each found word in the order the edit makes it: `REP` replacements (pattern by
+pattern, from the start of the word), `MAP` related letters, two neighbours swapped (and both pairs of a word of four or five letters), two letters two to four places apart swapped, a letter replaced by its
+capital or a key next to it (`KEY`), a letter removed (from the end), a letter of `TRY` added (letter by letter, from the end), a letter moved two to four places, a letter replaced by a letter of `TRY`
+(letter by letter, from the end), a doubled pair of letters written once (`xabab` to `xab`), and the word split into two words. Then the words of the list whose `PHONE` code equals that of the misspelled
+word (only with a `PHONE` table), the words of the list within two edits, and, when fewer suggestions than the limit were found, the words found by n-gram similarity (see below). These
+similar words are left out when a `REP` replacement or a `MAP` related letter led to a suggestion. The work for one word is capped (up to 6,000
 related-character lookups, 6,000 other lookups, and 400,000 words compared) and at most ten suggestions are returned. The suggestions take the capitalisation of the misspelled word.
+
+### Compound word suggestions
+
+In a dictionary with compound words the edits above accept words of the list and their affixed forms only. A second pass then runs the same edits and accepts compound words only (the two words of a split
+must both be compound words); its suggestions follow those of the first pass. The second pass is skipped when a `REP` replacement or a `MAP` related letter led to a suggestion, when `MAXCPDSUGS` is `0`, or
+when the first pass found ten suggestions. `MAXCPDSUGS` (default 3; a negative value keeps the default) is checked before each kind of edit, so the kind that reaches it can add more. When the second pass
+found a compound word, the phonetic, edit-distance and n-gram words are left out. These rules and the order were compared with `hunspell -a` on the cases of the tests; Hunspell's default `KEY` rows
+(`qwertyuiop|asdfghjkl|zxcvbnm`) are not used when the affix file has none, and RPF keeps its default `TRY` characters, which Hunspell does not have.
 
 ### N-gram suggestions
 
@@ -212,7 +234,7 @@ capital forms).
 - The language of a `.lex` file is matched by primary language only.
 - The `PHONE` algorithm is a port of the Aspell phonetic matcher as Hunspell uses it, compared line by line with the phonet.cxx of Hunspell but not against Hunspell output. Hunspell ranks phonetic candidates together with n-gram similarity scores; RPF ranks the words with an equal code after the edit-based stages and before the scan, and the n-gram words come last.
 - The `BREAK` rules follow the manual: breaks are recursive, `^x` cuts `x` from the start and `x$` from the end, other patterns split at the first occurrence, and a word with ten or more places where a pattern starts is not broken. The limit of ten comes from the Hunspell sources as understood; it was not compared with Hunspell output.
-- The compound and affix rules above are written from the description in the `hunspell(5)` manual and checked with its examples; they were not compared with Hunspell output, and dictionaries that depend on behaviour the manual does not describe (such as the Hungarian syllable rules) may be judged differently.
+- The compound and affix rules above are written from the description in the `hunspell(5)` manual and checked with its examples. Only the syllable rules and the compound word suggestions were compared with Hunspell output (the 1.7.2 binary, on the cases of the tests); dictionaries that depend on behaviour neither describes may be judged differently.
 - The Windows and macOS spell checkers (below) are compiled and unit-tested against fakes on Linux; they have not run on Windows or macOS.
 
 Verified on Linux. Not verified on Windows or macOS.

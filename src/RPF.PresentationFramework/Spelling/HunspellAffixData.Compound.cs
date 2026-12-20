@@ -8,6 +8,9 @@ namespace RPF.Presentation.Spelling;
 /// <content>The compounding switches, the <c>CHECKCOMPOUNDPATTERN</c> table, <c>COMPLEXPREFIXES</c> and the n-gram suggestion settings.</content>
 internal sealed partial class HunspellAffixData
 {
+    /// <summary>The number of compound word suggestions when the affix file does not say (<c>MAXCPDSUGS</c>).</summary>
+    internal const int DefaultMaxCompoundSuggestions = 3;
+
     /// <summary>The number of n-gram suggestions when the affix file does not say.</summary>
     internal const int DefaultMaxNgramSuggestions = 4;
 
@@ -40,6 +43,12 @@ internal sealed partial class HunspellAffixData
 
     /// <summary>The keyword of the option that sets the similarity factor of n-gram suggestions.</summary>
     private const string MaxDiffKeyword = "MAXDIFF";
+
+    /// <summary>The keyword of the option that limits the compound word suggestions.</summary>
+    private const string MaxCompoundKeyword = "MAXCPDSUGS";
+
+    /// <summary>The language code of Hungarian, whose compounding rules count syllables in their own way.</summary>
+    private const string HungarianLanguage = "hu";
 
     /// <summary>The character that separates the text of a compound pattern from its flag.</summary>
     private const char PatternFlagSeparator = '/';
@@ -104,6 +113,15 @@ internal sealed partial class HunspellAffixData
     /// <summary>Gets the similarity factor of the n-gram suggestions, from 0 to 10.</summary>
     internal int MaxDiff { get; private set; } = DefaultMaxDiff;
 
+    /// <summary>Gets the most compound word suggestions (<c>MAXCPDSUGS</c>); the limit is checked before each kind of edit, so one kind may pass it, and 0 turns them off.</summary>
+    internal int MaxCompoundSuggestions { get; private set; } = DefaultMaxCompoundSuggestions;
+
+    /// <summary>Gets a value indicating whether the language of the file is Hungarian (<c>LANG hu</c>), whose compound words count the syllables of every part.</summary>
+    internal bool HungarianCompounding { get; private set; }
+
+    /// <summary>Gets a value indicating whether <c>SYLLABLENUM</c> is set, which makes some Hungarian suffixes count extra syllables.</summary>
+    internal bool SyllableNumbering { get; private set; }
+
     /// <summary>Gets a value indicating whether prefixes may be stacked twice and suffixes once, instead of the other way round.</summary>
     internal bool ComplexPrefixes => _switches[(int)SwitchKind.ComplexPrefixes];
 
@@ -162,7 +180,7 @@ internal sealed partial class HunspellAffixData
     /// <returns>Whether the option is such a number option.</returns>
     internal bool SetNumber(string keyword, string value)
     {
-        if (keyword is not (CompoundWordMaxKeyword or MaxNgramKeyword or MaxDiffKeyword))
+        if (keyword is not (CompoundWordMaxKeyword or MaxNgramKeyword or MaxDiffKeyword or MaxCompoundKeyword))
         {
             return false;
         }
@@ -180,6 +198,10 @@ internal sealed partial class HunspellAffixData
         {
             MaxNgramSuggestions = number;
         }
+        else if (keyword == MaxCompoundKeyword)
+        {
+            MaxCompoundSuggestions = number;
+        }
         else
         {
             MaxDiff = Math.Min(number, LargestMaxDiff);
@@ -187,6 +209,14 @@ internal sealed partial class HunspellAffixData
 
         return true;
     }
+
+    /// <summary>Notes the language code of the <c>LANG</c> line, for the Hungarian compounding rules.</summary>
+    /// <param name="code">The language code, such as <c>hu_HU</c>.</param>
+    internal void SetLanguageCode(string code) =>
+        HungarianCompounding = code.StartsWith(HungarianLanguage, StringComparison.Ordinal) && (code.Length == HungarianLanguage.Length || code[HungarianLanguage.Length] is '_' or '-');
+
+    /// <summary>Notes a <c>SYLLABLENUM</c> line; the flags it lists do not matter, it switches the Hungarian syllable rules of suffixes on.</summary>
+    internal void SetSyllableNumbering() => SyllableNumbering = true;
 
     /// <summary>Stores the limit and the vowels of a <c>COMPOUNDSYLLABLE</c> line.</summary>
     /// <param name="fields">The fields of the line, with the keyword first: the number of syllables and the vowels.</param>
@@ -201,32 +231,26 @@ internal sealed partial class HunspellAffixData
         CompoundVowels = fields[SyllableVowelsField];
     }
 
-    /// <summary>Checks whether a text has no more syllables than <c>COMPOUNDSYLLABLE</c> allows; a syllable is a vowel of the line.</summary>
-    /// <param name="text">The written text of the parts of a compound word.</param>
-    /// <returns>Whether the file gives a limit and the text stays within it.</returns>
-    internal bool IsWithinSyllableLimit(ReadOnlySpan<char> text)
-    {
-        if (CompoundMaxSyllables <= 0)
-        {
-            return false;
-        }
+    /// <summary>Checks whether a number of syllables is within the limit of <c>COMPOUNDSYLLABLE</c>.</summary>
+    /// <param name="syllables">The syllables of the compound word that count.</param>
+    /// <returns>Whether the file gives a limit and the syllables stay within it.</returns>
+    internal bool IsWithinSyllableLimit(int syllables) => CompoundMaxSyllables > 0 && syllables <= CompoundMaxSyllables;
 
+    /// <summary>Counts the vowels of <c>COMPOUNDSYLLABLE</c> in a text; each vowel is a syllable.</summary>
+    /// <param name="text">The text.</param>
+    /// <returns>The number of vowels.</returns>
+    internal int CountVowels(ReadOnlySpan<char> text)
+    {
         var count = 0;
         for (var index = 0; index < text.Length; index++)
         {
-            if (!CompoundVowels.Contains(text[index], StringComparison.Ordinal))
+            if (CompoundVowels.Contains(text[index], StringComparison.Ordinal))
             {
-                continue;
-            }
-
-            count++;
-            if (count > CompoundMaxSyllables)
-            {
-                return false;
+                count++;
             }
         }
 
-        return true;
+        return count;
     }
 
     /// <summary>Adds a <c>CHECKCOMPOUNDPATTERN</c> line; the line that only gives the number of patterns is skipped.</summary>

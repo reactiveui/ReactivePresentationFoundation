@@ -200,6 +200,7 @@ internal static class HunspellAffixParser
         if (keyword == "LANG")
         {
             data.Culture = ResolveCulture(value);
+            data.SetLanguageCode(value);
             return;
         }
 
@@ -234,6 +235,12 @@ internal static class HunspellAffixParser
         if (keyword == "COMPOUNDSYLLABLE")
         {
             data.SetCompoundSyllable(fields);
+            return;
+        }
+
+        if (keyword == "SYLLABLENUM")
+        {
+            data.SetSyllableNumbering();
             return;
         }
 

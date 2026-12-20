@@ -219,7 +219,7 @@ public partial class RichTextBox : IImeCompositionEditor, IImeSurroundingTextEdi
     }
 
     /// <summary>Completes the composition in progress, which keeps its text, and tells the input method to forget it.</summary>
-    private void CompleteImeComposition() => (IsImeComposing || _imeStartPending ? Window.GetWindow(this)?.NativeHost as ITextInputWindowHost : null)?.ResetTextInput();
+    private void CompleteImeComposition() => (IsImeComposing || _imeStartPending ? TextInputWindowHosts.Find(this) : null)?.ResetTextInput();
 
     /// <summary>Forgets the composition after the document changed under it, and tells the input method to forget it.</summary>
     private void AbandonImeComposition()
@@ -230,7 +230,7 @@ public partial class RichTextBox : IImeCompositionEditor, IImeSurroundingTextEdi
         }
 
         ClearImeState();
-        (Window.GetWindow(this)?.NativeHost as ITextInputWindowHost)?.ResetTextInput();
+        TextInputWindowHosts.Find(this)?.ResetTextInput();
     }
 
     /// <summary>Forgets where the composition is and that its undo state was recorded.</summary>
@@ -288,7 +288,7 @@ public partial class RichTextBox : IImeCompositionEditor, IImeSurroundingTextEdi
     /// <summary>Tells the input method of the window the state, conversion mode, sentence mode and hints that this control asks for.</summary>
     private void ReportImeMode()
     {
-        if (!IsKeyboardFocused || Window.GetWindow(this)?.NativeHost is not ITextInputWindowHost host)
+        if (!IsKeyboardFocused || TextInputWindowHosts.Find(this) is not { } host)
         {
             return;
         }
@@ -299,7 +299,7 @@ public partial class RichTextBox : IImeCompositionEditor, IImeSurroundingTextEdi
     /// <summary>Tells the input method of the window whether this rich text box takes composition, and where the caret and the text are.</summary>
     private void ReportImeState()
     {
-        if (!IsKeyboardFocused || Window.GetWindow(this)?.NativeHost is not ITextInputWindowHost host)
+        if (!IsKeyboardFocused || TextInputWindowHosts.Find(this) is not { } host)
         {
             return;
         }
@@ -342,7 +342,7 @@ public partial class RichTextBox : IImeCompositionEditor, IImeSurroundingTextEdi
     /// <param name="includeSurroundingText">Whether to report the text around the caret too, which a selection change makes stale.</param>
     private void ReportImeCaret(bool includeSurroundingText)
     {
-        if (_imeEditing || !IsKeyboardFocused || Window.GetWindow(this) is not { NativeHost: ITextInputWindowHost host } window)
+        if (_imeEditing || !IsKeyboardFocused || TextInputWindowHosts.Find(this, out var root) is not { } host || root is null)
         {
             return;
         }
@@ -353,7 +353,7 @@ public partial class RichTextBox : IImeCompositionEditor, IImeSurroundingTextEdi
         }
 
         var caret = GetCharacterRect(Math.Min(_caret, Text.Length));
-        var rectangle = TransformToAncestor(window).TransformBounds(new(caret.X, caret.Y, ImeCaretWidth, caret.Height));
+        var rectangle = TextInputWindowHosts.ToRoot(this, root, new(caret.X, caret.Y, ImeCaretWidth, caret.Height));
         if (rectangle == _imeReportedCaret)
         {
             return;

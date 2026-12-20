@@ -6,7 +6,7 @@ using System.Text;
 namespace RPF.Presentation.Spelling;
 
 /// <summary>Finds the words a misspelled word may have been meant to be: capitalisation variants, replacement patterns, one edit away, two words, and words two edits away.</summary>
-internal sealed class HunspellSuggester
+internal sealed partial class HunspellSuggester
 {
     /// <summary>The characters that suggestions try when the affix file has none.</summary>
     private const string DefaultTryCharacters = "esianrtolcdugmphbyfvkwzxjq'";
@@ -38,47 +38,11 @@ internal sealed class HunspellSuggester
     /// <summary>The number of numbers that fit on the stack for the distance calculation.</summary>
     private const int StackNumbers = 256;
 
-    /// <summary>The rank of a capitalisation variant.</summary>
-    private const int CaseRank = 0;
-
-    /// <summary>The rank of the capitalised variant, which comes after the lower-case variant.</summary>
-    private const int TitleRank = 1;
-
-    /// <summary>The rank of the variant in capitals, which comes last.</summary>
-    private const int UpperRank = 2;
-
-    /// <summary>The rank of related-character suggestions.</summary>
-    private const int MapRank = 500;
-
-    /// <summary>The rank of a replacement pattern.</summary>
-    private const int ReplacementRank = 1000;
-
-    /// <summary>The rank of two letters that are swapped.</summary>
-    private const int SwapRank = 2000;
-
-    /// <summary>The rank of a letter that is replaced by a key that is next to it.</summary>
-    private const int KeyRank = 2100;
-
-    /// <summary>The rank of a letter that is removed.</summary>
-    private const int DeleteRank = 2200;
-
-    /// <summary>The rank of a letter that is replaced by another one.</summary>
-    private const int ReplaceRank = 2300;
-
-    /// <summary>The rank of a letter that is added.</summary>
-    private const int InsertRank = 2400;
-
-    /// <summary>The rank of a word that is split into two.</summary>
-    private const int SplitRank = 2500;
-
-    /// <summary>The rank of a word that sounds like the misspelled word, by the <c>PHONE</c> table.</summary>
-    private const int PhoneticRank = 2800;
-
-    /// <summary>The rank of the words found by the scan.</summary>
-    private const int ScanRank = 3000;
+    /// <summary>The rank of the words found by the scan, which come after every edit of both passes.</summary>
+    private const int ScanRank = 1 << 29;
 
     /// <summary>The rank of the words found by n-gram similarity, which come after those found by the scan.</summary>
-    private const int NgramRank = 3500;
+    private const int NgramRank = ScanRank + (1 << 20);
 
     /// <summary>The number of letters a word may be longer or shorter than the misspelled word, apart from half of its length, to be compared by n-gram similarity.</summary>
     private const int NgramLengthAllowance = 2;
@@ -121,6 +85,18 @@ internal sealed class HunspellSuggester
 
     /// <summary>The number of related-character lookups that are left.</summary>
     private int _mapLookups = LookupBudget;
+
+    /// <summary>The rank of the next candidate, so that the suggestions keep the order in which they were generated.</summary>
+    private int _sequence;
+
+    /// <summary>The forms the current pass accepts: words of the list in the first pass, compound words in the compound pass.</summary>
+    private CompoundUse _use;
+
+    /// <summary>The number of compound words the compound pass found.</summary>
+    private int _compoundCount;
+
+    /// <summary>Whether a replacement pattern or a related character led to a suggestion, which makes the compound pass unnecessary.</summary>
+    private bool _hasPatternSuggestion;
 
     /// <summary>Initializes a new instance of the <see cref="HunspellSuggester"/> class.</summary>
     /// <param name="dictionary">The dictionary to take words from.</param>
@@ -178,21 +154,31 @@ internal sealed class HunspellSuggester
     /// <summary>Finds suggestions.</summary>
     /// <param name="maxCount">The most suggestions to return.</param>
     /// <returns>The suggestions, best first.</returns>
+    /// <remarks>
+    /// As the Hunspell 1.7.2 binary was observed to: the first pass looks for words of the list and their affixed forms, the compound pass then for compound words
+    /// (unless a replacement pattern or related character found a word, or <c>MAXCPDSUGS</c> is 0), and the words of similar sound, spelling and letter sequences
+    /// are only looked for when neither the compound pass nor a replacement pattern or related character found a word.
+    /// </remarks>
     internal IReadOnlyList<string> Suggest(int maxCount)
     {
+        // A capitalisation variant may be a compound word; the edits of the first pass may not.
+        var compounding = _dictionary.HasCompounding;
+        _use = CompoundUse.Any;
         AddCaseVariants();
-        AddRelatedCharacters();
-        AddReplacements();
-        AddEdits();
-        AddSplits();
-        AddPhonetic();
-        if (_found.Count < maxCount)
+        _use = compounding ? CompoundUse.Never : CompoundUse.Any;
+        AddEdits(false);
+        if (compounding && !_hasPatternSuggestion && _found.Count < maxCount && _affixes.MaxCompoundSuggestions > 0)
         {
-            AddScan();
-            if (_found.Count < maxCount)
-            {
-                AddNgrams();
-            }
+            _use = CompoundUse.Only;
+            _lookups = LookupBudget;
+            _mapLookups = LookupBudget;
+            AddEdits(true);
+        }
+
+        _use = CompoundUse.Any;
+        if (_compoundCount == 0 && !_hasPatternSuggestion)
+        {
+            AddSimilarWords(maxCount);
         }
 
         _found.Sort(static (left, right) => left.Rank != right.Rank ? left.Rank.CompareTo(right.Rank) : string.CompareOrdinal(left.Text, right.Text));
@@ -306,9 +292,9 @@ internal sealed class HunspellSuggester
     private void AddCaseVariants()
     {
         var culture = _affixes.Culture;
-        Offer(SpellingCasing.ToLower(_word, culture), CaseRank);
-        Offer(SpellingCasing.ToTitle(_word, culture), TitleRank);
-        Offer(SpellingCasing.ToUpper(_word, culture), UpperRank);
+        Offer(SpellingCasing.ToLower(_word, culture));
+        Offer(SpellingCasing.ToTitle(_word, culture));
+        Offer(SpellingCasing.ToUpper(_word, culture));
     }
 
     /// <summary>Adds candidates formed from dictionary-defined related letters and sequences.</summary>
@@ -322,6 +308,7 @@ internal sealed class HunspellSuggester
         var pending = new Stack<MapState>();
         pending.Push(new(0, string.Empty, false));
         var remaining = MapStateBudget;
+        var rank = _sequence++;
         while (pending.Count > 0 && remaining > 0 && _mapLookups > 0)
         {
             remaining--;
@@ -330,7 +317,7 @@ internal sealed class HunspellSuggester
             {
                 if (state.Changed)
                 {
-                    OfferRelated(state.Text);
+                    OfferRelated(state.Text, rank);
                 }
 
                 continue;
@@ -368,22 +355,19 @@ internal sealed class HunspellSuggester
         return matched;
     }
 
-    /// <summary>Adds the words that the replacement patterns of the affix file lead to.</summary>
+    /// <summary>Adds the words that the replacement patterns of the affix file lead to, pattern by pattern.</summary>
     private void AddReplacements()
     {
-        var order = 0;
         foreach (var (pattern, replacement) in _affixes.Replacements)
         {
-            AddReplacement(pattern, replacement, ReplacementRank + order);
-            order++;
+            AddReplacement(pattern, replacement);
         }
     }
 
     /// <summary>Adds the words that one replacement pattern leads to.</summary>
     /// <param name="pattern">The pattern, in which <c>^</c> and <c>$</c> anchor it to the start and the end of the word.</param>
     /// <param name="replacement">The replacement.</param>
-    /// <param name="rank">The rank of the words.</param>
-    private void AddReplacement(string pattern, string replacement, int rank)
+    private void AddReplacement(string pattern, string replacement)
     {
         var anchoredStart = pattern.StartsWith('^');
         var anchoredEnd = pattern.EndsWith('$');
@@ -400,69 +384,24 @@ internal sealed class HunspellSuggester
             var atEnd = !anchoredEnd || index + text.Length == _base.Length;
             if (atStart && atEnd)
             {
-                Offer(string.Concat(_base.AsSpan(0, index), replacement, _base.AsSpan(index + text.Length)), rank);
+                Offer(string.Concat(_base.AsSpan(0, index), replacement, _base.AsSpan(index + text.Length)));
             }
 
             index = _base.IndexOf(text, index + 1, StringComparison.Ordinal);
         }
     }
 
-    /// <summary>Adds the words that are one edit away.</summary>
-    private void AddEdits()
+    /// <summary>Adds the words of similar sound, spelling and letter sequences: those of the <c>PHONE</c> code, then, while there are fewer than wanted, the scan and the n-grams.</summary>
+    /// <param name="maxCount">The most suggestions wanted.</param>
+    private void AddSimilarWords(int maxCount)
     {
-        var tryCharacters = _affixes.TryCharacters.Length > 0 ? _affixes.TryCharacters : DefaultTryCharacters;
-        for (var index = 0; index + 1 < _base.Length; index++)
+        AddPhonetic();
+        if (_found.Count < maxCount)
         {
-            Offer(string.Concat(_base.AsSpan(0, index), _base.AsSpan(index + 1, 1), _base.AsSpan(index, 1), _base.AsSpan(index + SwapSpan)), SwapRank);
-        }
-
-        for (var index = 0; index < _base.Length; index++)
-        {
-            AddReplacementsAt(index, tryCharacters);
-            Offer(string.Concat(_base.AsSpan(0, index), _base.AsSpan(index + 1)), DeleteRank);
-        }
-
-        for (var index = 0; index <= _base.Length; index++)
-        {
-            for (var order = 0; order < tryCharacters.Length; order++)
+            AddScan();
+            if (_found.Count < maxCount)
             {
-                Offer(string.Concat(_base.AsSpan(0, index), tryCharacters.AsSpan(order, 1), _base.AsSpan(index)), InsertRank + order);
-            }
-        }
-    }
-
-    /// <summary>Adds the words in which the letter at one position is replaced.</summary>
-    /// <param name="index">The position.</param>
-    /// <param name="tryCharacters">The characters to try.</param>
-    private void AddReplacementsAt(int index, string tryCharacters)
-    {
-        var neighbours = Neighbours(_affixes.KeyboardRows, _base[index]);
-        for (var order = 0; order < neighbours.Length; order++)
-        {
-            Offer(string.Concat(_base.AsSpan(0, index), neighbours.AsSpan(order, 1), _base.AsSpan(index + 1)), KeyRank + order);
-        }
-
-        for (var order = 0; order < tryCharacters.Length; order++)
-        {
-            Offer(string.Concat(_base.AsSpan(0, index), tryCharacters.AsSpan(order, 1), _base.AsSpan(index + 1)), ReplaceRank + order);
-        }
-    }
-
-    /// <summary>Adds the words that are the misspelled word split in two.</summary>
-    private void AddSplits()
-    {
-        for (var index = 1; index < _base.Length; index++)
-        {
-            var left = _base[..index];
-            var right = _base[index..];
-            if (Math.Max(left.Length, right.Length) <= MinimumSplitPart || !TryUseLookup())
-            {
-                continue;
-            }
-
-            if (_dictionary.IsCorrectConverted(left) && _dictionary.IsCorrectConverted(right))
-            {
-                Record(left + ' ' + right, SplitRank + index);
+                AddNgrams();
             }
         }
     }
@@ -471,9 +410,10 @@ internal sealed class HunspellSuggester
     private void AddPhonetic()
     {
         var words = _dictionary.WordsSounding(_dictionary.PhoneCode(_base));
+        var rank = _sequence++;
         for (var index = 0; index < words.Count; index++)
         {
-            Record(words[index], PhoneticRank);
+            _ = Record(words[index], rank);
         }
     }
 
@@ -497,7 +437,7 @@ internal sealed class HunspellSuggester
             var distance = Distance(_base, stem, MaxDistance);
             if (distance <= MaxDistance)
             {
-                Record(stem, ScanRank + (distance * DistanceWeight) + (Math.Abs(stem.Length - _base.Length) * LengthWeight));
+                _ = Record(stem, ScanRank + (distance * DistanceWeight) + (Math.Abs(stem.Length - _base.Length) * LengthWeight));
             }
         }
     }
@@ -543,15 +483,15 @@ internal sealed class HunspellSuggester
                 return;
             }
 
-            Record(best.WordAt(index), NgramRank + index);
+            _ = Record(best.WordAt(index), NgramRank + index);
         }
     }
 
-    /// <summary>Adds a candidate when it is a correct word.</summary>
+    /// <summary>Adds a candidate when it is a correct word, ranked after the candidates offered before it.</summary>
     /// <param name="candidate">The candidate.</param>
-    /// <param name="rank">The rank of the candidate.</param>
-    private void Offer(string candidate, int rank)
+    private void Offer(string candidate)
     {
+        var rank = _sequence++;
         if (candidate.Length == 0 || !TryUseLookup())
         {
             return;
@@ -562,7 +502,8 @@ internal sealed class HunspellSuggester
 
     /// <summary>Checks a related-character candidate against its independent budget.</summary>
     /// <param name="candidate">The candidate to check.</param>
-    private void OfferRelated(string candidate)
+    /// <param name="rank">The rank, which every related-character candidate shares.</param>
+    private void OfferRelated(string candidate, int rank)
     {
         if (candidate.Length == 0 || _mapLookups <= 0)
         {
@@ -570,7 +511,7 @@ internal sealed class HunspellSuggester
         }
 
         _mapLookups--;
-        OfferChecked(candidate, MapRank);
+        OfferChecked(candidate, rank);
     }
 
     /// <summary>Offers a candidate after its lookup has been budgeted.</summary>
@@ -578,33 +519,40 @@ internal sealed class HunspellSuggester
     /// <param name="rank">The rank of the candidate.</param>
     private void OfferChecked(string candidate, int rank)
     {
-        if (_dictionary.IsCorrectConverted(candidate))
+        if (_dictionary.IsCorrectConverted(candidate, _use))
         {
-            Record(candidate, rank);
+            _ = Record(candidate, rank);
             return;
         }
 
         var title = SpellingCasing.ToTitle(candidate, _affixes.Culture);
-        if (string.Equals(title, candidate, StringComparison.Ordinal) || !_dictionary.IsCorrectConverted(title))
+        if (string.Equals(title, candidate, StringComparison.Ordinal) || !_dictionary.IsCorrectConverted(title, _use))
         {
             return;
         }
 
-        Record(title, rank);
+        _ = Record(title, rank);
     }
 
     /// <summary>Stores a suggestion in the capitalisation of the misspelled word.</summary>
     /// <param name="text">The suggested word.</param>
     /// <param name="rank">The rank of the suggestion.</param>
-    private void Record(string text, int rank)
+    /// <returns>Whether the suggestion is new; a new one of the compound pass counts against <c>MAXCPDSUGS</c>.</returns>
+    private bool Record(string text, int rank)
     {
         var adapted = SpellingCasing.Adapt(text, _kind, _affixes.Culture);
         if (string.Equals(adapted, _word, StringComparison.Ordinal) || !_seen.Add(adapted) || _dictionary.IsNeverSuggested(adapted))
         {
-            return;
+            return false;
         }
 
         _found.Add(new(adapted, rank));
+        if (_use == CompoundUse.Only)
+        {
+            _compoundCount++;
+        }
+
+        return true;
     }
 
     /// <summary>A partial related-character candidate.</summary>

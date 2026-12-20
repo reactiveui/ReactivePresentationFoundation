@@ -5,7 +5,7 @@ using RPF.Text;
 
 namespace RPF.Presentation.Tests;
 
-/// <summary>Verifies the Hunspell options COMPOUNDSYLLABLE, COMPOUNDMORESUFFIXES and FULLSTRIP of affix files.</summary>
+/// <summary>Verifies the Hunspell options COMPOUNDSYLLABLE, SYLLABLENUM, COMPOUNDMORESUFFIXES and FULLSTRIP of affix files.</summary>
 [NotInParallel]
 public sealed class SpellCheckHunspellSyllableTests
 {
@@ -15,26 +15,98 @@ public sealed class SpellCheckHunspellSyllableTests
     /// <summary>The word list of three words that can be parts of a compound word.</summary>
     private const string ThreeCompoundWords = "3\nfoo/X\nbar/X\nbaz/X\n";
 
+    /// <summary>A compound word of four words whose last part has two syllables.</summary>
+    private const string FourWords = "foobarbazfoo";
+
+    /// <summary>A compound word of three words whose last part, <c>bazo</c>, has two syllables.</summary>
+    private const string LongLastPart = "foobarbazo";
+
+    /// <summary>The start of the affix files of the Hungarian tests: two words at most, or four syllables.</summary>
+    private const string HungarianHeader = $"{Header}COMPOUNDFLAG X\nCOMPOUNDWORDMAX 2\nCOMPOUNDSYLLABLE 4 aeiou\nLANG hu_HU\n";
+
     /// <summary>Removes every dictionary.</summary>
     [After(Test)]
     public void AfterTest() => SpellCheckDictionaries.Clear();
 
-    /// <summary>A compound word with more words than <c>COMPOUNDWORDMAX</c> is accepted while its syllables, the vowels of <c>COMPOUNDSYLLABLE</c>, stay within the limit.</summary>
+    /// <summary>
+    /// A compound word with more words than <c>COMPOUNDWORDMAX</c> is accepted while the syllables of its last part, the vowels of <c>COMPOUNDSYLLABLE</c>, stay within the
+    /// limit; the other parts are not counted. The expected errors are the output of <c>hunspell -l</c> 1.7.2.
+    /// </summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task CompoundSyllableLetsMoreWordsPassWithinTheLimit()
     {
-        const string text = "foobarbaz foobarbazfoo foobar";
+        const string text = "foobarbaz foobarbazfoo foobar bazbarfoo";
         Register($"{Header}COMPOUNDFLAG X\nCOMPOUNDWORDMAX 2\n", ThreeCompoundWords);
         var withoutSyllables = ErrorsOf(text);
+        Register($"{Header}COMPOUNDFLAG X\nCOMPOUNDWORDMAX 2\nCOMPOUNDSYLLABLE 1 aeiou\n", ThreeCompoundWords);
+        var withLimitOfOne = ErrorsOf(text);
         Register($"{Header}COMPOUNDFLAG X\nCOMPOUNDWORDMAX 2\nCOMPOUNDSYLLABLE 4 aeiou\n", ThreeCompoundWords);
         var withLimitOfFour = ErrorsOf(text);
-        Register($"{Header}COMPOUNDFLAG X\nCOMPOUNDWORDMAX 2\nCOMPOUNDSYLLABLE 6 aeiou\n", ThreeCompoundWords);
-        var withLimitOfSix = ErrorsOf(text);
 
-        await Assert.That(withoutSyllables).IsEquivalentTo(["foobarbaz", "foobarbazfoo"]);
-        await Assert.That(withLimitOfFour).IsEquivalentTo(["foobarbazfoo"]);
-        await Assert.That(withLimitOfSix).IsEmpty();
+        await Assert.That(withoutSyllables).IsEquivalentTo(["foobarbaz", FourWords, "bazbarfoo"]);
+        await Assert.That(withLimitOfOne).IsEquivalentTo([FourWords, "bazbarfoo"]);
+        await Assert.That(withLimitOfFour).IsEmpty();
+    }
+
+    /// <summary>For Hungarian (<c>LANG hu_HU</c>) the syllables of every part are counted.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task HungarianCountsTheSyllablesOfEveryPart()
+    {
+        Register(HungarianHeader, ThreeCompoundWords);
+
+        await Assert.That(ErrorsOf("foobarbaz foobarbazfoo bazbarfoo")).IsEquivalentTo([FourWords]);
+    }
+
+    /// <summary>
+    /// For Hungarian the vowels a suffix adds are not counted when the suffix allows no further affix, and are when it does; a last part whose stem has the flag <c>I</c>
+    /// and not <c>J</c> counts one syllable less.
+    /// </summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task HungarianSuffixesAndStemFlagsChangeTheCount()
+    {
+        const string suffixedWords = "3\nfoo/X\nbar/X\nbaz/Xc\n";
+        Register($"{HungarianHeader}SFX c Y 1\nSFX c 0 os .\n", suffixedWords);
+        var finalSuffix = ErrorsOf("foobarbazos barbazos");
+        Register($"{HungarianHeader}SFX c Y 1\nSFX c 0 os/Y .\nSFX Y Y 1\nSFX Y 0 t .\n", suffixedWords);
+        var continuedSuffix = ErrorsOf("foobarbazos barbazos");
+        Register(HungarianHeader, "3\nfoo/X\nbar/X\nbazo/X\n");
+        var plainStem = ErrorsOf(LongLastPart);
+        Register(HungarianHeader, "3\nfoo/X\nbar/X\nbazo/XI\n");
+        var stemWithI = ErrorsOf(LongLastPart);
+        Register(HungarianHeader, "3\nfoo/X\nbar/X\nbazo/XIJ\n");
+        var stemWithIAndJ = ErrorsOf(LongLastPart);
+
+        using (Assert.Multiple())
+        {
+            await Assert.That(finalSuffix).IsEmpty();
+            await Assert.That(continuedSuffix).IsEquivalentTo(["foobarbazos"]);
+            await Assert.That(plainStem).IsEquivalentTo([LongLastPart]);
+            await Assert.That(stemWithI).IsEmpty();
+            await Assert.That(stemWithIAndJ).IsEquivalentTo([LongLastPart]);
+        }
+    }
+
+    /// <summary><c>SYLLABLENUM</c> makes a Hungarian suffix of the class <c>c</c> count two syllables more; it changes nothing for another language.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task SyllableNumAddsSyllablesForHungarianSuffixes()
+    {
+        const string suffix = "SFX c Y 1\nSFX c 0 s .\n";
+        const string words = "3\nfoo/X\nbar/X\nbaz/Xc\n";
+        const string text = "foobarbazs barbazs foobarbaz";
+        Register($"{HungarianHeader}{suffix}", words);
+        var without = ErrorsOf(text);
+        Register($"{HungarianHeader}SYLLABLENUM c\n{suffix}", words);
+        var hungarian = ErrorsOf(text);
+        Register($"{Header}COMPOUNDFLAG X\nCOMPOUNDWORDMAX 2\nCOMPOUNDSYLLABLE 4 aeiou\nSYLLABLENUM c\n{suffix}", words);
+        var other = ErrorsOf(text);
+
+        await Assert.That(without).IsEmpty();
+        await Assert.That(hungarian).IsEquivalentTo(["foobarbazs"]);
+        await Assert.That(other).IsEmpty();
     }
 
     /// <summary>Without <c>COMPOUNDMORESUFFIXES</c> a part of a compound word has one suffix at most; with it a part may have two, as a word of its own may.</summary>

@@ -48,11 +48,11 @@ internal sealed unsafe class WindowsComSpellChecker : IWindowsSpellChecker
     internal WindowsComSpellChecker(ComObject checker) => _checker = checker;
 
     /// <inheritdoc/>
-    public IReadOnlyList<WindowsSpellingError> ComprehensiveCheck(string text)
+    public int ComprehensiveCheck(string text, List<WindowsSpellingError> errors)
     {
         if (_checker.IsNull)
         {
-            return [];
+            return ComObject.Ok;
         }
 
         Unsafe.SkipInit(out nint enumerator);
@@ -64,20 +64,21 @@ internal sealed unsafe class WindowsComSpellChecker : IWindowsSpellChecker
 
         if (hr < ComObject.Ok || enumerator == 0)
         {
-            return [];
+            return hr;
         }
 
-        var errors = ReadErrors(new(enumerator));
-        new ComObject(enumerator).Release();
-        return errors;
+        var list = new ComObject(enumerator);
+        hr = ReadErrors(list, errors);
+        list.Release();
+        return hr;
     }
 
     /// <inheritdoc/>
-    public IReadOnlyList<string> Suggest(string word)
+    public int Suggest(string word, List<string> suggestions)
     {
         if (_checker.IsNull)
         {
-            return [];
+            return ComObject.Ok;
         }
 
         Unsafe.SkipInit(out nint enumerator);
@@ -89,25 +90,26 @@ internal sealed unsafe class WindowsComSpellChecker : IWindowsSpellChecker
 
         if (hr < ComObject.Ok || enumerator == 0)
         {
-            return [];
+            return hr;
         }
 
-        var suggestions = ReadStrings(new(enumerator));
-        new ComObject(enumerator).Release();
-        return suggestions;
+        var list = new ComObject(enumerator);
+        hr = ReadStrings(list, suggestions);
+        list.Release();
+        return hr;
     }
 
     /// <inheritdoc/>
-    public void Ignore(string word)
+    public int Ignore(string word)
     {
         if (_checker.IsNull)
         {
-            return;
+            return ComObject.Ok;
         }
 
         fixed (char* chars = word)
         {
-            _ = ((delegate* unmanaged[MemberFunction]<nint, char*, int>)_checker.Method(IgnoreSlot))(_checker.Handle, chars);
+            return ((delegate* unmanaged[MemberFunction]<nint, char*, int>)_checker.Method(IgnoreSlot))(_checker.Handle, chars);
         }
     }
 
@@ -120,69 +122,102 @@ internal sealed unsafe class WindowsComSpellChecker : IWindowsSpellChecker
 
     /// <summary>Reads the errors of an <c>IEnumSpellingError</c> to its end.</summary>
     /// <param name="enumerator">The enumerator.</param>
-    /// <returns>The errors.</returns>
-    private static List<WindowsSpellingError> ReadErrors(ComObject enumerator)
+    /// <param name="errors">The list that receives the errors.</param>
+    /// <returns>The <c>HRESULT</c> of the first failing call, or 0.</returns>
+    private static int ReadErrors(ComObject enumerator, List<WindowsSpellingError> errors)
     {
-        List<WindowsSpellingError> errors = [];
         while (true)
         {
             Unsafe.SkipInit(out nint error);
             var hr = ((delegate* unmanaged[MemberFunction]<nint, nint*, int>)enumerator.Method(NextErrorSlot))(enumerator.Handle, &error);
 
-            // S_OK delivers an error; S_FALSE ends the enumeration.
+            // S_OK delivers an error; S_FALSE ends the enumeration; a failure is reported so that the check can be retried, as WPF does.
             if (hr != ComObject.Ok || error == 0)
             {
-                return errors;
+                return hr < ComObject.Ok ? hr : ComObject.Ok;
             }
 
             var item = new ComObject(error);
-            errors.Add(ReadError(item));
+            hr = ReadError(item, out var read);
             item.Release();
+            if (hr < ComObject.Ok)
+            {
+                return hr;
+            }
+
+            errors.Add(read);
         }
     }
 
     /// <summary>Reads the properties of an <c>ISpellingError</c>.</summary>
     /// <param name="error">The error.</param>
-    /// <returns>The error with its position, action and replacement.</returns>
-    private static WindowsSpellingError ReadError(ComObject error)
+    /// <param name="read">The error with its position, action and replacement.</param>
+    /// <returns>The <c>HRESULT</c> of the first failing property, or 0.</returns>
+    private static int ReadError(ComObject error, out WindowsSpellingError read)
     {
+        read = default;
         uint start = 0;
         uint length = 0;
         var action = 0;
+        var hr = ((delegate* unmanaged[MemberFunction]<nint, uint*, int>)error.Method(StartIndexSlot))(error.Handle, &start);
+        if (hr >= ComObject.Ok)
+        {
+            hr = ((delegate* unmanaged[MemberFunction]<nint, uint*, int>)error.Method(LengthSlot))(error.Handle, &length);
+        }
+
+        if (hr >= ComObject.Ok)
+        {
+            hr = ((delegate* unmanaged[MemberFunction]<nint, int*, int>)error.Method(CorrectiveActionSlot))(error.Handle, &action);
+        }
+
+        if (hr < ComObject.Ok)
+        {
+            return hr;
+        }
+
         char* replacement;
-        _ = ((delegate* unmanaged[MemberFunction]<nint, uint*, int>)error.Method(StartIndexSlot))(error.Handle, &start);
-        _ = ((delegate* unmanaged[MemberFunction]<nint, uint*, int>)error.Method(LengthSlot))(error.Handle, &length);
-        _ = ((delegate* unmanaged[MemberFunction]<nint, int*, int>)error.Method(CorrectiveActionSlot))(error.Handle, &action);
+        hr = ((delegate* unmanaged[MemberFunction]<nint, char**, int>)error.Method(ReplacementSlot))(error.Handle, &replacement);
+        if (hr < ComObject.Ok)
+        {
+            return hr;
+        }
+
         var text = string.Empty;
-        if (((delegate* unmanaged[MemberFunction]<nint, char**, int>)error.Method(ReplacementSlot))(error.Handle, &replacement) >= ComObject.Ok && replacement is not null)
+        if (replacement is not null)
         {
             text = new(replacement);
             Marshal.FreeCoTaskMem((nint)replacement);
         }
 
-        return new((int)start, (int)length, (WindowsSpellingErrorAction)action, text);
+        read = new((int)start, (int)length, (WindowsSpellingErrorAction)action, text);
+        return ComObject.Ok;
     }
 
     /// <summary>Reads the strings of an <c>IEnumString</c> to its end.</summary>
     /// <param name="enumerator">The enumerator.</param>
-    /// <returns>The strings.</returns>
-    private static List<string> ReadStrings(ComObject enumerator)
+    /// <param name="strings">The list that receives the strings.</param>
+    /// <returns>The <c>HRESULT</c> of the first failing call, or 0.</returns>
+    private static int ReadStrings(ComObject enumerator, List<string> strings)
     {
-        List<string> strings = [];
-        while (strings.Count < MostSuggestions)
+        for (var count = 0; count < MostSuggestions; count++)
         {
             char* item;
             Unsafe.SkipInit(out uint fetched);
             var hr = ((delegate* unmanaged[MemberFunction]<nint, uint, char**, uint*, int>)enumerator.Method(NextStringSlot))(enumerator.Handle, 1, &item, &fetched);
+            if (hr < ComObject.Ok)
+            {
+                return hr;
+            }
+
             if (hr != ComObject.Ok || fetched == 0 || item is null)
             {
-                return strings;
+                return ComObject.Ok;
             }
 
             strings.Add(new(item));
             Marshal.FreeCoTaskMem((nint)item);
         }
 
-        return strings;
+        return ComObject.Ok;
     }
 }

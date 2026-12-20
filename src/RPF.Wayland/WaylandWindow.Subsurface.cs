@@ -67,6 +67,9 @@ internal sealed partial class WaylandWindow
     /// <summary>Gets the surface of the hosted child that holds the keyboard focus of this window, or zero.</summary>
     internal uint FocusedChildSurface => _focusedChild;
 
+    /// <summary>Gets the surface of the subsurface that holds the keyboard focus of this window and takes its keys and text input, or zero.</summary>
+    internal uint KeyboardDelegateSurface => _keyboardDelegate?.SurfaceId ?? 0;
+
     /// <summary>
     /// Gets the window that a popup anchored to this window is a child of on the wire: the window itself, or for a subsurface the window it is placed in, because
     /// only an <c>xdg_surface</c> can have a popup. Null for a subsurface that is not placed in a window.
@@ -134,8 +137,9 @@ internal sealed partial class WaylandWindow
 
     /// <summary>Shows or hides a subsurface on its own, without a parent request: a hidden subsurface has no buffer attached and does not take input.</summary>
     /// <remarks>
-    /// A frame that is presented while the subsurface is hidden is kept, and showing the subsurface presents it. A buffer that was committed with
-    /// <see cref="CommitFrame"/> is not kept: it belongs to its caller, so the next frame after showing displays the window again.
+    /// The frame that was shown when the subsurface is hidden, or a newer frame that is presented or committed while it is hidden, is kept, and showing the subsurface
+    /// shows it again. A buffer that was committed with <see cref="CommitFrame"/> is kept as it is, without a copy, and its owner is not told that it was released while
+    /// it is kept; a buffer that its owner destroyed meanwhile is not shown.
     /// </remarks>
     /// <param name="visible">Whether the subsurface is shown.</param>
     internal unsafe void SetSubsurfaceVisible(bool visible)
@@ -147,7 +151,11 @@ internal sealed partial class WaylandWindow
 
         if (!visible)
         {
-            KeepPresentedFrame();
+            if (!KeepShownBuffer())
+            {
+                KeepPresentedFrame();
+            }
+
             _subsurfaceShown = false;
             _surface.Attach(null);
             _surface.Commit();
@@ -156,7 +164,7 @@ internal sealed partial class WaylandWindow
         }
 
         _subsurfaceShown = true;
-        if (_hiddenFrame is not { } frame)
+        if (ShowKeptBuffer() || _hiddenFrame is not { } frame || _hiddenFrameWidth == 0)
         {
             return;
         }
@@ -208,6 +216,7 @@ internal sealed partial class WaylandWindow
             _keyboardDelegate = child;
             _focusedChild = child.SurfaceId;
             _client.GetTextInput()?.Redirect(SurfaceId, child.SurfaceId);
+            _client.KeyFilter?.OnKeyboardRedirect(SurfaceId, child.SurfaceId);
         }
 
         return true;
@@ -385,6 +394,7 @@ internal sealed partial class WaylandWindow
         _keyboardDelegate = null;
         _focusedChild = _focusedChild == current.SurfaceId ? 0 : _focusedChild;
         _client.GetTextInput()?.Redirect(SurfaceId, 0);
+        _client.KeyFilter?.OnKeyboardRedirect(SurfaceId, 0);
     }
 
     /// <summary>Copies the frame that was presented last, which the shared memory still holds, so that showing the subsurface again can present it.</summary>
@@ -412,6 +422,7 @@ internal sealed partial class WaylandWindow
     /// <param name="height">The frame height in buffer pixels.</param>
     private unsafe void KeepHiddenFrame(nint pixels, int width, int height)
     {
+        ReleaseKeptBuffer();
         var size = width * height * ShmFramebuffer.BytesPerPixel;
         if (_hiddenFrame is null || _hiddenFrame.Length != size)
         {
