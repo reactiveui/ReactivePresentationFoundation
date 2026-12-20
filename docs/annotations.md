@@ -69,4 +69,4 @@ The tests of the data model, the XML store, the anchoring of flow documents, `An
 
 The drawing of highlights, pointer selection in fixed documents and the visible pages of paged viewers are checked with RPF's drawing recorder and input dispatch, which WPF does not have; those tests run on RPF only.
 
-Verified on Windows (compared with WPF 11.0.0) and on Linux. Not verified on macOS.
+Verified on Windows (compared with WPF 11.0.0), on Linux (Fedora 45 and Ubuntu 24.04) and on macOS 15 (arm64 and x64, GitHub-hosted runners). The fixed document anchor items above stay open.
