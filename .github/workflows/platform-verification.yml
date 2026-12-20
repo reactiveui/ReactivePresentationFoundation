@@ -1,0 +1,58 @@
+name: Platform verification
+# Runs the test filters listed in .github/platform-verification.txt on macOS (and on Linux and Windows for comparison),
+# so that a pull request can record the macOS evidence of the entries it verifies. Local Windows and Linux runs stay the primary evidence.
+on:
+  pull_request:
+    paths:
+      - '.github/platform-verification.txt'
+      - '.github/workflows/platform-verification.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15, rid: osx-arm64 }
+          - { os: macos-15-intel, rid: osx-x64 }
+          - { os: ubuntu-24.04, rid: linux-x64 }
+          - { os: windows-2025, rid: win-x64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - if: runner.os == 'Windows'
+        run: git config --system core.longpaths true
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - run: dotnet workload restore RPF.slnx
+      # The WPF event API generator builds a file-based app under its root; the default root under the checkout is too deep for Windows paths.
+      - if: runner.os == 'Windows'
+        shell: bash
+        run: echo "RPFWpfGeneratorRoot=${RUNNER_TEMP//\\//}/g" >> "$GITHUB_ENV"
+      - name: Run the listed test filters
+        shell: bash
+        run: |
+          set -uo pipefail
+          status=0
+          while IFS='|' read -r project framework filter || [[ -n "$project" ]]; do
+            [[ -z "$project" || "$project" == \#* ]] && continue
+            name=$(basename "$project")-$framework
+            echo "::group::$project $framework $filter"
+            dotnet test --project "$project" -c Release -f "$framework" --treenode-filter "$filter" --report-trx --results-directory "artifacts/test-results/$name" || status=1
+            echo "::endgroup::"
+          done < .github/platform-verification.txt
+          exit $status
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: platform-verification-${{ matrix.rid }}
+          path: artifacts/test-results/
+          if-no-files-found: ignore

@@ -26,6 +26,7 @@ public sealed class AnnotationParityTests
             store.Flush();
         }
 
+        stream.Position = 0;
         using var reloaded = new XmlStreamStore(stream);
         var loaded = reloaded.GetAnnotation(annotation.Id);
 
@@ -36,6 +37,22 @@ public sealed class AnnotationParityTests
         var loadedLocator = (ContentLocator)loaded.Anchors[0].ContentLocators[0];
         await Assert.That(loadedLocator.Parts[0].NameValuePairs["Count"]).IsEqualTo("3");
         await Assert.That(reloaded.GetAnnotations(loadedLocator).Count).IsEqualTo(1);
+    }
+
+    /// <summary>Verifies a store reads its stream from the current position, as WPF does, so a written stream that is not rewound has no root element.</summary>
+    /// <returns>A task representing the test.</returns>
+    [Test]
+    public async Task XmlStreamStoreReadsFromTheCurrentPosition()
+    {
+        await using var stream = new MemoryStream();
+        using (var store = new XmlStreamStore(stream))
+        {
+            store.AddAnnotation(CreateAnnotation());
+            store.Flush();
+        }
+
+        await Assert.That(stream.Position).IsEqualTo(stream.Length);
+        await Assert.That(() => new XmlStreamStore(stream)).ThrowsExactly<System.Xml.XmlException>();
     }
 
     /// <summary>Verifies deleting an annotation removes it from the store.</summary>

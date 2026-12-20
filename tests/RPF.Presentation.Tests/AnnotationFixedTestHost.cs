@@ -1,8 +1,10 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-#if !NATIVE_WPF
 using System.Globalization;
+#if NATIVE_WPF
+using System.Windows.Controls.Primitives;
+#endif
 using System.Windows.Annotations;
 using System.Windows.Documents;
 using System.Windows.Input;
@@ -111,6 +113,7 @@ internal static class AnnotationFixedTestHost
         }
     }
 
+#if !NATIVE_WPF
     /// <summary>Selects the text of the first line of the first page between two points by dragging the mouse.</summary>
     /// <param name="viewer">The viewer.</param>
     /// <param name="fromX">The distance of the first point from the left edge of the page.</param>
@@ -125,6 +128,7 @@ internal static class AnnotationFixedTestHost
         viewer.DispatchPointerMoved(to);
         viewer.DispatchPointerReleased(to);
     }
+#endif
 
     /// <summary>Selects all text of the document.</summary>
     /// <param name="viewer">The viewer.</param>
@@ -182,6 +186,7 @@ internal static class AnnotationFixedTestHost
     /// <returns>The adorner layer.</returns>
     internal static AdornerLayer PageLayer(FrameworkElement viewer) => AdornerLayer.GetAdornerLayer(FindAll<DocumentPageView>(viewer)[0])!;
 
+#if !NATIVE_WPF
     /// <summary>Records the drawing of a visual and collects the rectangles that are filled with a colour.</summary>
     /// <param name="visual">The visual.</param>
     /// <param name="color">The colour.</param>
@@ -199,6 +204,7 @@ internal static class AnnotationFixedTestHost
 
         return matches;
     }
+#endif
 
     /// <summary>Creates a glyphs element of the fixture font.</summary>
     /// <param name="text">The text.</param>
@@ -212,4 +218,3 @@ internal static class AnnotationFixedTestHost
         return glyphs;
     }
 }
-#endif

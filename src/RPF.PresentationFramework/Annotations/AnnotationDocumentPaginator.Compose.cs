@@ -105,6 +105,13 @@ public sealed partial class AnnotationDocumentPaginator
     {
         foreach (var locator in anchor.ContentLocators)
         {
+            // WPF resolves the locators of a page from its page view with the locators of the page as prefixes. A locator group is resolved without the
+            // prefixes, from the page view, where the data id of the document is not found, so it stays unresolved and its annotation is not shown.
+            if (locator is ContentLocatorGroup)
+            {
+                continue;
+            }
+
             // The anchor is clamped to the text of the page.
             _locatorManager.SetFlowTargetRange(page.Start, page.End);
             object? resolved;

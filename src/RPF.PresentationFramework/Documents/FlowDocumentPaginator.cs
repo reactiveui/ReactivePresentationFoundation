@@ -101,8 +101,12 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
         _document.PresentationChanged += OnDocumentChanged;
     }
 
-    /// <inheritdoc/>
-    public override bool IsPageCountValid => true;
+    /// <summary>
+    /// Gets a value indicating whether the page count is final: as when WPF's break record table is clean, only while the last complete pagination is the one
+    /// of the document and the page size of now.
+    /// </summary>
+    public override bool IsPageCountValid =>
+        _pages.Count > 0 && _paginatedRevision == _document.Revision && _actualSize == ComputePageSize() && _paginatedKey == FlowPageKey.Read(_document);
 
     /// <inheritdoc/>
     public override int PageCount
@@ -224,7 +228,9 @@ internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
 
         var oldActual = ComputePageSize();
         _pageSize = newSize;
-        if (oldActual == ComputePageSize())
+
+        // As WPF's break record table, the pages are reported as changed only when pages were formatted.
+        if (oldActual == ComputePageSize() || _pages.Count == 0)
         {
             return;
         }

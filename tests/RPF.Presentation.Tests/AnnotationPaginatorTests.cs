@@ -1,7 +1,6 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-#if !NATIVE_WPF
 using System.Windows.Annotations;
 using System.Windows.Annotations.Storage;
 using System.Windows.Documents;
@@ -15,6 +14,9 @@ namespace RPF.Presentation.Tests;
 [NotInParallel]
 public sealed class AnnotationPaginatorTests
 {
+    /// <summary>The page count that WPF reports for the pages from a page to the end.</summary>
+    private const int FollowingPages = int.MaxValue / 2;
+
     /// <summary>The width of the pages of the flow document.</summary>
     private const double FlowPageWidth = 300;
 
@@ -36,6 +38,10 @@ public sealed class AnnotationPaginatorTests
     /// <summary>The size of the pages of the flow document.</summary>
     private static readonly Size FlowPageSize = new(FlowPageWidth, FlowPageHeight);
 
+    /// <summary>A smaller page size, which the flow document of the tests still fills on one page.</summary>
+    private static readonly Size SmallPageSize = new(FlowPageWidth / 2, FlowPageHeight / 2);
+
+#if !NATIVE_WPF
     /// <summary>The measurer that was registered before the test.</summary>
     private ITextMeasurer? _previous;
 
@@ -116,6 +122,8 @@ public sealed class AnnotationPaginatorTests
         await Assert.That(Fixed.FindAll<StickyNoteControl>(page.Visual).Count).IsEqualTo(1);
     }
 
+#endif
+
     /// <summary>A sticky note on a page is hosted over the page, on a fixed and on a flow document.</summary>
     /// <returns>The assertions.</returns>
     [Test]
@@ -137,10 +145,13 @@ public sealed class AnnotationPaginatorTests
         await Assert.That(Fixed.FindAll<StickyNoteControl>(flowPage.Visual).Count).IsEqualTo(1);
     }
 
-    /// <summary>A page of a flow document resolves the anchor of a locator group, which is described by a locator for each part of the text.</summary>
+    /// <summary>
+    /// A page of a flow document does not show an annotation whose anchor is a locator group: WPF resolves the locators of a page from its page view, which a
+    /// group does not start with, so the group stays unresolved.
+    /// </summary>
     /// <returns>The assertions.</returns>
     [Test]
-    public async Task AFlowPageResolvesTheAnchorOfALocatorGroup()
+    public async Task AFlowPageDoesNotShowTheAnchorOfALocatorGroup()
     {
         var store = Host.CreateStore();
         Annotation note = new(new System.Xml.XmlQualifiedName(StickyNoteTypeName, Host.BaseNamespace));
@@ -154,10 +165,13 @@ public sealed class AnnotationPaginatorTests
 
         var page = CreateFlow(store).GetPage(0);
 
-        await Assert.That(Fixed.FindAll<StickyNoteControl>(page.Visual).Count).IsEqualTo(1);
+        await Assert.That(Fixed.FindAll<StickyNoteControl>(page.Visual).Count).IsEqualTo(0);
     }
 
-    /// <summary>The page count, the size, the source and the change of the pages of the original paginator are forwarded.</summary>
+    /// <summary>
+    /// The page count, the size, the source and the change of the pages of the original paginator are forwarded: as in WPF 11, a flow document paginator reports
+    /// no change of pages before it has formatted a page, and one change, at once, when the page size changes after it has.
+    /// </summary>
     /// <returns>The assertions.</returns>
     [Test]
     public async Task TheStateAndTheEventsOfTheOriginalPaginatorAreForwarded()
@@ -165,16 +179,39 @@ public sealed class AnnotationPaginatorTests
         var original = ((IDocumentPaginatorSource)Host.CreateDocument()).DocumentPaginator;
         AnnotationDocumentPaginator paginator = new(original, Host.CreateStore());
         var pagesChanged = 0;
-        paginator.PagesChanged += (_, _) => pagesChanged++;
+        PagesChangedEventArgs? lastChange = null;
+        paginator.PagesChanged += (_, e) =>
+        {
+            pagesChanged++;
+            lastChange = e;
+        };
 
         paginator.PageSize = FlowPageSize;
+
+        await Assert.That(paginator.IsPageCountValid).IsFalse();
+
         paginator.ComputePageCount();
+        Host.RunDispatcher();
 
         await Assert.That(paginator.PageCount).IsEqualTo(original.PageCount);
-        await Assert.That(paginator.IsPageCountValid).IsEqualTo(original.IsPageCountValid);
+        await Assert.That(paginator.IsPageCountValid).IsTrue();
         await Assert.That(paginator.Source).IsSameReferenceAs(original.Source);
         await Assert.That(paginator.PageSize).IsEqualTo(FlowPageSize);
+        await Assert.That(pagesChanged).IsEqualTo(0);
+
+        _ = paginator.GetPage(0);
+        paginator.PageSize = SmallPageSize;
+
         await Assert.That(pagesChanged).IsEqualTo(1);
+        await Assert.That(lastChange!.Start).IsEqualTo(0);
+        await Assert.That(lastChange.Count).IsEqualTo(FollowingPages);
+        await Assert.That(paginator.IsPageCountValid).IsFalse();
+
+        paginator.ComputePageCount();
+        Host.RunDispatcher();
+
+        await Assert.That(pagesChanged).IsEqualTo(1);
+        await Assert.That(paginator.PageCount).IsEqualTo(1);
     }
 
     /// <summary>Gets the adorner layer of a composed page of a fixed document, which holds its highlights and notes and not the text of the page.</summary>
@@ -207,4 +244,3 @@ public sealed class AnnotationPaginatorTests
         return new(original, store);
     }
 }
-#endif

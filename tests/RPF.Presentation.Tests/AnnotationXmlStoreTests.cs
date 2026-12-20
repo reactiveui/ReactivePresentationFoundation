@@ -1,7 +1,6 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-#if !NATIVE_WPF
 using System.ComponentModel;
 using System.Globalization;
 using System.Text;
@@ -523,4 +522,3 @@ public sealed class AnnotationXmlStoreTests
     /// <returns>The XML.</returns>
     private static string CargoLocator() => $"<anc:Resource Id=\"c0ffee00-1e11-4f2b-9c3e-3f2b1c3e8c03\">{LocatorXml(DataIdPart(FlowDocumentId))}</anc:Resource>";
 }
-#endif

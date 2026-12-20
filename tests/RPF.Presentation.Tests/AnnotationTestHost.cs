@@ -1,7 +1,6 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-#if !NATIVE_WPF
 using System.Globalization;
 using System.Windows.Annotations;
 using System.Windows.Annotations.Storage;
@@ -86,8 +85,10 @@ internal static class AnnotationTestHost
         _ = host.Children.Add(viewer);
         _ = new AdornerDecorator { Child = host };
 
+#if !NATIVE_WPF
         // The text boxes of sticky notes ask the clipboard whether they can paste.
         _ = InMemoryClipboardBackend.Install();
+#endif
         Layout(viewer);
         return viewer;
     }
@@ -108,6 +109,7 @@ internal static class AnnotationTestHost
     /// <returns>The decorator.</returns>
     internal static DependencyObject Root(FrameworkElement viewer) => ((Grid)viewer.Parent).Parent;
 
+#if !NATIVE_WPF
     /// <summary>Records what a visual and the visuals below it draw, each in its own coordinates.</summary>
     /// <param name="root">The visual.</param>
     /// <returns>The drawing commands, the ones of a visual before those of its children.</returns>
@@ -116,6 +118,32 @@ internal static class AnnotationTestHost
         using DrawingRecorder drawing = new();
         Record(root, drawing);
         return [.. drawing.Commands];
+    }
+#endif
+
+    /// <summary>Finds the first element of a type in the visual tree below an element.</summary>
+    /// <typeparam name="T">The type of the element.</typeparam>
+    /// <param name="root">The root.</param>
+    /// <returns>The element, or null.</returns>
+    internal static T? Find<T>(DependencyObject root)
+        where T : DependencyObject
+    {
+        var count = VisualTreeHelper.GetChildrenCount(root);
+        for (var index = 0; index < count; index++)
+        {
+            var child = VisualTreeHelper.GetChild(root, index);
+            if (child is T found)
+            {
+                return found;
+            }
+
+            if (Find<T>(child) is { } deeper)
+            {
+                return deeper;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>Creates a store over an empty stream.</summary>
@@ -128,6 +156,14 @@ internal static class AnnotationTestHost
     {
         DispatcherFrame frame = new();
         _ = element.Dispatcher.BeginInvoke(() => frame.Continue = false, DispatcherPriority.ContextIdle);
+        Dispatcher.PushFrame(frame);
+    }
+
+    /// <summary>Runs the work of the dispatcher of the current thread that is queued now.</summary>
+    internal static void RunDispatcher()
+    {
+        DispatcherFrame frame = new();
+        _ = Dispatcher.CurrentDispatcher.BeginInvoke(() => frame.Continue = false, DispatcherPriority.ContextIdle);
         Dispatcher.PushFrame(frame);
     }
 
@@ -229,6 +265,7 @@ internal static class AnnotationTestHost
         return annotation;
     }
 
+#if !NATIVE_WPF
     /// <summary>Records a visual and the visuals below it.</summary>
     /// <param name="visual">The visual.</param>
     /// <param name="drawing">The recording.</param>
@@ -241,5 +278,5 @@ internal static class AnnotationTestHost
             Record((Visual)VisualTreeHelper.GetChild(visual, index), drawing);
         }
     }
-}
 #endif
+}

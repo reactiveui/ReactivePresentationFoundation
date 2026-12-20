@@ -55,6 +55,18 @@ The anchoring code of WPF works on `ITextContainer`, `ITextPointer`, `ITextRange
 ## What is not done
 
 * `AnnotationDocumentPaginator`: sticky notes on printed pages are placed by the layout of the page view or text box; the pagination of annotations that are on a page edge is not specially handled.
-* Comparing results with WPF on Windows: the locators and the store were checked against the format and the sources of WPF and against hand-written XML of that format, not against an XPS document or a store that WPF wrote.
+* Fixed documents: `AnnotationHelper.GetAnchorInfo` and the attached annotations of a fixed document give the internal `FixedTextAnchor`, where WPF 11 gives a `TextAnchor` (with `FixedTextPointer` bounds). The points of a `FixedTextRange` part differ too: for all the text of the fixed page of the tests WPF 11 writes `Segment0=10,105,42,15` and RPF `10,15,37,105`, because RPF orders the text of a fixed page and places its caret points differently. `AnnotationFixedContractTests` hold the values of WPF and are skipped on RPF until these are fixed.
 
-Verified on Linux. Not verified on Windows or macOS.
+## Comparison with WPF 11 on Windows
+
+The tests of the data model, the XML store, the anchoring of flow documents, `AnnotationHelper`, `AnnotationService` and `AnnotationDocumentPaginator` (`AnnotationCoreTests`, `AnnotationParityTests`, `AnnotationXmlStoreTests`, `AnnotationStoreParityTests`, `AnnotationAnchoringTests`, `AnnotationHelperTests`, `AnnotationServiceTests`, the portable cases of `AnnotationPaginatorTests` and `AnnotationFixedContractTests`) use only the public API of WPF and run unchanged on genuine WPF 11.0.0 (cohort `AnnotationsWpf11Oracle` in [the validation catalog](../validation/COHORTS.md)); all 92 pass there. The comparison found and fixed these differences:
+
+* `XmlStreamStore` reads its stream from the current position, as WPF does; it no longer rewinds it. A caller that reloads a stream it wrote must set `Position` to 0.
+* `FlowDocumentScrollViewer` disables an enabled annotation service before its text editor changes (a new document, a new template or a change of `IsSelectionEnabled`) and enables it again afterwards, as WPF's `AttachTextEditor` does, so the annotations of a new document are loaded by the background operation of `Enable` and are not attached at once.
+* `AnnotationDocumentPaginator` does not show an annotation whose anchor is a `ContentLocatorGroup` on a page of a flow document: WPF resolves it from the page view, where it stays unresolved.
+* The flow document paginator raises `PagesChanged` for a new page size only after it formatted pages, and reports the pages from a page to the end with the count `int.MaxValue / 2`, as WPF's break record table does.
+* The flow document paginator reports `IsPageCountValid` as false until it paginated the document and page size of now, as WPF does while its break record table is not clean; it reported true always.
+
+The drawing of highlights, pointer selection in fixed documents and the visible pages of paged viewers are checked with RPF's drawing recorder and input dispatch, which WPF does not have; those tests run on RPF only.
+
+Verified on Windows (compared with WPF 11.0.0) and on Linux. Not verified on macOS.

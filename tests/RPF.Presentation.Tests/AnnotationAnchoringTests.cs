@@ -1,7 +1,6 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-#if !NATIVE_WPF
 using System.Windows.Annotations;
 using System.Windows.Documents;
 using System.Windows.Media;
@@ -25,6 +24,7 @@ public sealed class AnnotationAnchoringTests
     /// <summary>An offset that is beyond the text of the document.</summary>
     private const string BeyondSegment = "5000,5010";
 
+#if !NATIVE_WPF
     /// <summary>The measurer that was registered before the test.</summary>
     private ITextMeasurer? _previous;
 
@@ -39,6 +39,7 @@ public sealed class AnnotationAnchoringTests
     /// <summary>Restores the text metrics of the process.</summary>
     [After(Test)]
     public void AfterTest() => TextServices.Measurer = _previous;
+#endif
 
     /// <summary>A selection in a scroll viewer is described by the data id of the viewer and the symbol offsets of the text.</summary>
     /// <returns>A task representing the asynchronous assertions.</returns>
@@ -153,4 +154,3 @@ public sealed class AnnotationAnchoringTests
         await Assert.That(Host.OffsetOf((TextPointer)anchor.BoundingEnd)).IsEqualTo(Host.TextOffset + Host.Alpha.Length);
     }
 }
-#endif

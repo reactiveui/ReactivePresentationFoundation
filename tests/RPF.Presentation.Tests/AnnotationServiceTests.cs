@@ -1,7 +1,6 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-#if !NATIVE_WPF
 using System.Windows.Annotations;
 using System.Windows.Media;
 using Host = RPF.Presentation.Tests.AnnotationTestHost;
@@ -24,6 +23,7 @@ public sealed class AnnotationServiceTests
     /// <summary>The index after the last character of the first paragraph.</summary>
     private const int FirstTextEnd = 16;
 
+#if !NATIVE_WPF
     /// <summary>The measurer that was registered before the test.</summary>
     private ITextMeasurer? _previous;
 
@@ -38,6 +38,7 @@ public sealed class AnnotationServiceTests
     /// <summary>Restores the text metrics of the process.</summary>
     [After(Test)]
     public void AfterTest() => TextServices.Measurer = _previous;
+#endif
 
     /// <summary>Enabling connects the service to the store and the viewer, and disabling removes it from the viewer.</summary>
     /// <returns>A task representing the asynchronous assertions.</returns>
@@ -79,7 +80,7 @@ public sealed class AnnotationServiceTests
     public async Task OnlyOneServiceIsEnabledPerSubtree()
     {
         var reader = Host.Host(new FlowDocumentReader { Document = Host.CreateDocument(), ViewingMode = FlowDocumentReaderViewingMode.Scroll });
-        var inner = FlowDocumentPageViewerStyleTests.Find<FlowDocumentScrollViewer>(reader)!;
+        var inner = Host.Find<FlowDocumentScrollViewer>(reader)!;
         AnnotationService readerService = new(reader);
         AnnotationService second = new(reader);
         AnnotationService innerService = new(inner);
@@ -182,6 +183,13 @@ public sealed class AnnotationServiceTests
         viewer.Document = Host.CreateDocument();
         Host.Layout(viewer);
         _ = Host.SelectText(viewer.Selection!, 0, 0, Host.Alpha.Length);
+
+        // The annotations of the new document are loaded by a background dispatcher operation, so they are not attached yet.
+        AnnotationHelper.ClearHighlightsForSelection(service);
+        await Assert.That(store.GetAnnotation(highlight.Id)).IsSameReferenceAs(highlight);
+
+        Host.RunBackground(viewer);
+        _ = Host.SelectText(viewer.Selection!, 0, 0, Host.Alpha.Length);
         AnnotationHelper.ClearHighlightsForSelection(service);
 
         await Assert.That(store.GetAnnotation(highlight.Id)).IsNull();
@@ -259,4 +267,3 @@ public sealed class AnnotationServiceTests
         await Assert.That(store.GetAnnotations().Count).IsEqualTo(0);
     }
 }
-#endif

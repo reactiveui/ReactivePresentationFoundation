@@ -400,8 +400,13 @@ public partial class FlowDocumentScrollViewer : Control
     /// <summary>Handles a selection enabled change.</summary>
     /// <param name="d">The viewer.</param>
     /// <param name="e">The change.</param>
-    private static void OnIsSelectionEnabledChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
-        ((FlowDocumentScrollViewer)d)._host.SelectionEnabled = e.NewValue is not false;
+    private static void OnIsSelectionEnabledChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        var viewer = (FlowDocumentScrollViewer)d;
+        var service = viewer.SuspendAnnotationService();
+        viewer._host.SelectionEnabled = e.NewValue is not false;
+        ResumeAnnotationService(service);
+    }
 
     /// <summary>Handles a scroll bar visibility change.</summary>
     /// <param name="d">The viewer.</param>
@@ -423,6 +428,7 @@ public partial class FlowDocumentScrollViewer : Control
     /// <param name="newDocument">The new document.</param>
     private void ApplyDocument(FlowDocument? oldDocument, FlowDocument? newDocument)
     {
+        var service = SuspendAnnotationService();
         if (oldDocument is not null)
         {
             RemoveLogicalChild(oldDocument);
@@ -437,6 +443,7 @@ public partial class FlowDocumentScrollViewer : Control
         ApplyPageGeometry(newDocument);
         FindController.CloseIfUnavailable();
         InvalidateMeasure();
+        ResumeAnnotationService(service);
     }
 
     /// <summary>Handles a zoom range change.</summary>

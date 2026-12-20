@@ -1,7 +1,6 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-#if !NATIVE_WPF
 using System.Windows.Annotations;
 using System.Windows.Annotations.Storage;
 using System.Windows.Documents;
@@ -24,6 +23,7 @@ public sealed class AnnotationHelperTests
     /// <summary>The number of annotations that the sticky note test creates.</summary>
     private const int NoteCount = 2;
 
+#if !NATIVE_WPF
     /// <summary>The measurer that was registered before the test.</summary>
     private ITextMeasurer? _previous;
 
@@ -38,6 +38,7 @@ public sealed class AnnotationHelperTests
     /// <summary>Restores the text metrics of the process.</summary>
     [After(Test)]
     public void AfterTest() => TextServices.Measurer = _previous;
+#endif
 
     /// <summary>A highlight has the highlight type, the author, a colour cargo with the opacity applied to the alpha, and is added to the store.</summary>
     /// <returns>A task representing the asynchronous assertions.</returns>
@@ -246,4 +247,3 @@ public sealed class AnnotationHelperTests
         return (viewer, service, store);
     }
 }
-#endif
