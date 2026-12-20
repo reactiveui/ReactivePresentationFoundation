@@ -27,6 +27,12 @@ public class TextBoxTypingBenchmarks
     /// <summary>The typed text.</summary>
     private const string Typed = "x";
 
+    /// <summary>The first of the letters <see cref="TypeNewAndErase"/> types in turn: the Latin Extended-A and B letters, which the fonts of the box cover.</summary>
+    private const char FirstLetter = '\u0100';
+
+    /// <summary>The number of letters <see cref="TypeNewAndErase"/> types in turn, more than a text box keeps formatted lines for, so that every typed line is new.</summary>
+    private const int LetterCount = 320;
+
     /// <summary>The renderer reused for every frame.</summary>
     private readonly SkiaVisualRenderer _renderer = new();
 
@@ -35,6 +41,9 @@ public class TextBoxTypingBenchmarks
 
     /// <summary>The raster surface the frames draw into.</summary>
     private SKSurface _surface = null!;
+
+    /// <summary>The index of the next letter <see cref="TypeNewAndErase"/> types.</summary>
+    private int _letter;
 
     /// <summary>Creates and lays out the text box outside the measured operation.</summary>
     [GlobalSetup]
@@ -64,6 +73,20 @@ public class TextBoxTypingBenchmarks
     public int TypeAndErase()
     {
         _box.RaiseEvent(new TextCompositionEventArgs(Typed) { RoutedEvent = UIElement.TextInputEvent });
+        LayOutAndRender();
+        _box.RaiseEvent(new KeyEventArgs(Key.Back) { RoutedEvent = UIElement.KeyDownEvent });
+        LayOutAndRender();
+        return _box.Text.Length;
+    }
+
+    /// <summary>Types a letter the box has not shown recently and erases it, laying out and rendering after each key, as typing new text does.</summary>
+    /// <returns>The length of the text.</returns>
+    [Benchmark]
+    public int TypeNewAndErase()
+    {
+        var letter = (char)(FirstLetter + _letter);
+        _letter = (_letter + 1) % LetterCount;
+        _box.RaiseEvent(new TextCompositionEventArgs(letter.ToString()) { RoutedEvent = UIElement.TextInputEvent });
         LayOutAndRender();
         _box.RaiseEvent(new KeyEventArgs(Key.Back) { RoutedEvent = UIElement.KeyDownEvent });
         LayOutAndRender();

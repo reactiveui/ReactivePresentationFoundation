@@ -9,21 +9,21 @@ public partial class Border : Decorator
     /// <summary>Identifies the Background dependency property.</summary>
     public static readonly DependencyProperty BackgroundProperty = Panel.BackgroundProperty.AddOwner(
         typeof(Border),
-        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.SubPropertiesDoNotAffectRender));
 
     /// <summary>Identifies the BorderBrush dependency property.</summary>
     public static readonly DependencyProperty BorderBrushProperty = DependencyProperty.Register(
         nameof(BorderBrush),
         typeof(Brush),
         typeof(Border),
-        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.SubPropertiesDoNotAffectRender, OnClearPenCache));
 
     /// <summary>Identifies the BorderThickness dependency property.</summary>
     public static readonly DependencyProperty BorderThicknessProperty = DependencyProperty.Register(
         nameof(BorderThickness),
         typeof(Thickness),
         typeof(Border),
-        new FrameworkPropertyMetadata(default(Thickness), FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender),
+        new FrameworkPropertyMetadata(default(Thickness), FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender, OnClearPenCache),
         static value => value is Thickness thickness && IsValidThickness(thickness));
 
     /// <summary>Identifies the Padding dependency property.</summary>
@@ -88,12 +88,16 @@ public partial class Border : Decorator
 
     /// <summary>Invalidates the visual when a dependency property changes.</summary>
     /// <param name="e">The property change.</param>
+    /// <remarks>
+    /// A brush that changes in place is drawn in its current state by what was recorded, so the border is only painted again, as WPF does for its
+    /// brushes. It is recorded again only when the new color changes whether the border is drawn as lines or as geometry.
+    /// </remarks>
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
-        if (e.Property == BorderBrushProperty || e.Property == BorderThicknessProperty)
+        if (IsChangedInPlace(e) && (e.Property == BackgroundProperty || (e.Property == BorderBrushProperty && DrawsAsGeometry() == _drawnAsGeometry)))
         {
-            _uniformPen = null;
+            return;
         }
 
         _isGeometryCacheValid = false;
@@ -106,15 +110,14 @@ public partial class Border : Decorator
     {
         var radii = CornerRadius;
         var borders = GetLayoutBorderThickness();
-        var uniformCorners = AreUniformCorners(radii);
-        var uniformBorders = IsUniformThickness(BorderThickness);
-        if (!uniformCorners || UsesGeometryForUniformCorners(radii, uniformBorders))
+        _drawnAsGeometry = DrawsAsGeometry();
+        if (_drawnAsGeometry)
         {
             DrawGeometryBorder(drawingContext, borders);
             return;
         }
 
-        if (uniformBorders)
+        if (IsUniformThickness(BorderThickness))
         {
             DrawUniformBorder(drawingContext, radii.TopLeft);
             return;
@@ -122,6 +125,17 @@ public partial class Border : Decorator
 
         DrawSidedBorder(drawingContext, borders);
     }
+
+    /// <summary>Clears the kept pen when the brush or the thickness of the border changes.</summary>
+    /// <param name="d">The border.</param>
+    /// <param name="e">The property change.</param>
+    private static void OnClearPenCache(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((Border)d)._uniformPen = null;
+
+    /// <summary>Gets whether a change reports that a brush changed in place, such as its color, rather than that it was replaced.</summary>
+    /// <param name="e">The property change.</param>
+    /// <returns>Whether the old and new values are the same freezable.</returns>
+    private static bool IsChangedInPlace(DependencyPropertyChangedEventArgs e) =>
+        e.IsValueChange && e.OldValueIdentity is Freezable changed && ReferenceEquals(changed, e.NewValue);
 
     /// <summary>Validates finite nonnegative border and padding values.</summary>
     /// <param name="thickness">The requested thickness.</param>
@@ -141,5 +155,13 @@ public partial class Border : Decorator
         return rounder.IsEnabled
             ? new(rounder.RoundX(thickness.Left), rounder.RoundY(thickness.Top), rounder.RoundX(thickness.Right), rounder.RoundY(thickness.Bottom))
             : thickness;
+    }
+
+    /// <summary>Gets whether the border is drawn as geometry rather than as lines and rectangles.</summary>
+    /// <returns>Whether the corners differ or the brush, the corners and the thickness need geometry.</returns>
+    private bool DrawsAsGeometry()
+    {
+        var radii = CornerRadius;
+        return !AreUniformCorners(radii) || UsesGeometryForUniformCorners(radii, IsUniformThickness(BorderThickness));
     }
 }

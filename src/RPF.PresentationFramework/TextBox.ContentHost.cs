@@ -91,6 +91,7 @@ public partial class TextBox
         drawingContext.PushClip(clip);
         RefreshTextStyle();
         _lineLayout.Update(EditingText, TextWrapping, layoutWidth, TextStyle);
+        TextStyle.BeginDrawing();
         var lineHeight = LineHeight;
         var (firstLine, endLine) = GetVisibleLines(clip, origin.Y, lineHeight);
         for (var lineIndex = firstLine; lineIndex < endLine; lineIndex++)

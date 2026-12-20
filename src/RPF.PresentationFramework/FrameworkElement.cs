@@ -834,8 +834,15 @@ public partial class FrameworkElement : UIElement
             InvalidateArrange();
         }
 
-        if (metadata?.AffectsRender != true)
+        if (metadata is not { AffectsRender: true })
         {
+            return;
+        }
+
+        if (metadata.SubPropertiesDoNotAffectRender && change.OldValueIdentity is Freezable changed && ReferenceEquals(changed, change.NewValue))
+        {
+            // As in WPF, a resource that changed in place, such as the color of a brush, is drawn in its current state by what was recorded, so it is only painted again.
+            InvalidateVisualResource();
             return;
         }
 

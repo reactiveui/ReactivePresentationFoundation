@@ -73,6 +73,9 @@ public partial class TextBlock
 
             text ??= string.Empty;
             _inlines = new(this);
+
+            // The implicit run now owns the text and its effects, so a kept layout formatted from the text of the block is not reused.
+            _inlineLayoutRevision++;
             _inlineSynchronizationDepth++;
             try
             {

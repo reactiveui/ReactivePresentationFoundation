@@ -18,7 +18,7 @@ public partial class TextBox
     {
         if (selected.To <= selected.From || SelectionTextBrush is not { } selectionBrush)
         {
-            TextStyle.Draw(drawingContext, EditingText.Substring(run.Start, run.Length), Foreground, new(origin.X + run.X, origin.Y), Bidi.IsRightToLeft(run.Level), TextDecorations);
+            TextStyle.Draw(drawingContext, EditingText.AsSpan(run.Start, run.Length), Foreground, new(origin.X + run.X, origin.Y), Bidi.IsRightToLeft(run.Level), TextDecorations);
             return;
         }
 
@@ -42,7 +42,7 @@ public partial class TextBox
         }
 
         var left = Math.Min(GetRunEdgeX(runs, run, part.From), GetRunEdgeX(runs, run, part.To));
-        TextStyle.Draw(drawingContext, EditingText.Substring(part.From, part.To - part.From), brush, new(origin.X + left, origin.Y), Bidi.IsRightToLeft(run.Level), TextDecorations);
+        TextStyle.Draw(drawingContext, EditingText.AsSpan(part.From, part.To - part.From), brush, new(origin.X + left, origin.Y), Bidi.IsRightToLeft(run.Level), TextDecorations);
     }
 
     /// <summary>Gets the horizontal position of the edge before a character of a run, which for the end of the run is where its reading ends.</summary>

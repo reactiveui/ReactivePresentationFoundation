@@ -22,6 +22,9 @@ internal sealed class TextBoxTextStyle
     /// <summary>The text that stands for a line without text when the height of a line is measured.</summary>
     private const string LineProbe = " ";
 
+    /// <summary>The formatted texts of the runs drawn recently, which this style keeps until a property it captures changes and the text box replaces it.</summary>
+    private readonly TextBoxDrawnTexts _drawnTexts = new();
+
     /// <summary>Initializes a new instance of the <see cref="TextBoxTextStyle"/> class from the current property values of a text box.</summary>
     /// <param name="box">The text box.</param>
     internal TextBoxTextStyle(TextBox box)
@@ -92,13 +95,31 @@ internal sealed class TextBoxTextStyle
     /// <param name="origin">The top left corner of the text.</param>
     /// <param name="rightToLeft">Whether the run is shaped from right to left, or null to let the backend choose.</param>
     /// <param name="decorations">The decorations, or null.</param>
-    internal void Draw(DrawingContext drawingContext, string text, Brush brush, Point origin, bool? rightToLeft, TextDecorationCollection? decorations)
+    /// <remarks>
+    /// The formatted text of a run is kept and drawn again while the run, its brush, direction and decorations stay the same, so that
+    /// redrawing the unchanged lines of an edited text box formats no line again and the renderer keeps what it built for their glyph runs.
+    /// </remarks>
+    internal void Draw(DrawingContext drawingContext, ReadOnlySpan<char> text, Brush brush, Point origin, bool? rightToLeft, TextDecorationCollection? decorations)
     {
-        if (text.Length == 0)
+        if (text.IsEmpty)
         {
             return;
         }
 
+        drawingContext.DrawText(_drawnTexts.Get(this, text, brush, rightToLeft, decorations, origin), origin);
+    }
+
+    /// <summary>Starts a drawing of the text box: the runs the previous drawing drew and this one does not draw again are dropped.</summary>
+    internal void BeginDrawing() => _drawnTexts.BeginDrawing();
+
+    /// <summary>Creates the formatted text of a run.</summary>
+    /// <param name="text">The text.</param>
+    /// <param name="brush">The foreground brush.</param>
+    /// <param name="rightToLeft">Whether the run is shaped from right to left, or null to let the backend choose.</param>
+    /// <param name="decorations">The decorations, or null.</param>
+    /// <returns>The formatted text.</returns>
+    internal FormattedText CreateFormattedText(string text, Brush brush, bool? rightToLeft, TextDecorationCollection? decorations)
+    {
         var formatted = new FormattedText(Display(text), Culture, FlowDirection.LeftToRight, Typeface, Size, brush)
         {
             ShapingOptions = GetShapingOptions(rightToLeft),
@@ -113,7 +134,7 @@ internal sealed class TextBoxTextStyle
             formatted.SetTextDecorations(decorations);
         }
 
-        drawingContext.DrawText(formatted, origin);
+        return formatted;
     }
 
     /// <summary>Measures the height of a line: the line spacing of the typeface, as the text backend reports it for the size.</summary>

@@ -87,6 +87,13 @@ internal static class Program
                 return () => typing.TypeAndErase();
             }
 
+            case "typing-new":
+            {
+                var typing = new TextBoxTypingBenchmarks();
+                typing.Setup();
+                return () => typing.TypeNewAndErase();
+            }
+
             default:
             {
                 var scene = new SceneBenchmarks { Controls = TraceControls };

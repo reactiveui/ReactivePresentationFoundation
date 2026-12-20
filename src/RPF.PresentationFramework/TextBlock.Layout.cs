@@ -73,6 +73,11 @@ public partial class TextBlock
 
         try
         {
+            if (TryReuseInlineLayout(width, out var kept))
+            {
+                return kept;
+            }
+
             for (var pass = 0; pass < InlineProjectionPassLimit; pass++)
             {
                 if (TryLayoutInlineContent(width, out var size))
@@ -95,6 +100,7 @@ public partial class TextBlock
     /// <returns>Whether the snapshot was published.</returns>
     private bool TryLayoutInlineContent(double width, out Size size)
     {
+        var measurer = TextServices.Measurer;
         var generation = ++_inlineLayoutGeneration;
         var revision = _inlineLayoutRevision;
         var lineHeight = LineHeight;
@@ -142,7 +148,7 @@ public partial class TextBlock
             return false;
         }
 
-        return CommitInlineDrawing(lines, padding, background, revision, generation);
+        return CommitInlineLayout(width, new(lines, padding, background, size), revision, generation, measurer, defaultStyle.DisplayPixelsPerDip);
     }
 
     /// <summary>Publishes accepted drawing state and retires any previously recorded commands.</summary>
@@ -152,12 +158,18 @@ public partial class TextBlock
     /// <param name="revision">The captured source revision.</param>
     /// <param name="generation">The current layout invocation.</param>
     /// <returns>Whether render invalidation callbacks preserved this snapshot.</returns>
+    /// <remarks>Publishing the lines that are already published, with the same inset and fill, changes nothing that was recorded.</remarks>
     private bool CommitInlineDrawing(List<InlineLayoutLine> lines, Thickness padding, Brush? background, ulong revision, ulong generation)
     {
+        var unchanged = ReferenceEquals(lines, _inlineLines) && padding == _inlineContentPadding && ReferenceEquals(background, _inlineContentBackground);
         _inlineLines = lines;
         _inlineContentPadding = padding;
         _inlineContentBackground = background;
-        InvalidateRenderOnly();
+        if (!unchanged)
+        {
+            InvalidateRenderOnly();
+        }
+
         return revision == _inlineLayoutRevision && generation == _inlineLayoutGeneration;
     }
 

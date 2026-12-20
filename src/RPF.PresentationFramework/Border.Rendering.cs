@@ -18,6 +18,9 @@ public partial class Border
     /// <summary>The reusable uniform pen when its brush can be frozen.</summary>
     private Pen? _uniformPen;
 
+    /// <summary>Whether the last recording drew the border as geometry.</summary>
+    private bool _drawnAsGeometry;
+
     /// <summary>Validates finite nonnegative corner radii.</summary>
     /// <param name="radius">The requested corner radius.</param>
     /// <returns>Whether every corner matches WPF's Border validation contract.</returns>

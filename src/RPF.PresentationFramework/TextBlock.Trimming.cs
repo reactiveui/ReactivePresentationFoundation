@@ -263,9 +263,10 @@ public partial class TextBlock
     /// <summary>Clips embedded objects that no longer contribute a displayed fragment.</summary>
     private void UpdateTrimmedInlineVisuals()
     {
-        foreach (var visual in VisualChildren)
+        var children = VisualChildren;
+        for (var index = 0; index < children.Count; index++)
         {
-            if (visual is MS.Internal.Documents.UIElementIsland island)
+            if (children[index] is MS.Internal.Documents.UIElementIsland island)
             {
                 var visible = _inlineLines.Exists(line => line.Fragments.Exists(fragment => ReferenceEquals(fragment.Container, island.Owner)));
                 island.Clip = visible ? null! : new RectangleGeometry(default(Rect));

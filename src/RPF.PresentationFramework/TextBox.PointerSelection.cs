@@ -56,21 +56,21 @@ public partial class TextBox
     {
         if (end <= start || SelectionTextBrush is not { } selectionBrush)
         {
-            TextStyle.Draw(drawingContext, line.ToString(), Foreground, new(x, y), null, TextDecorations);
+            TextStyle.Draw(drawingContext, line, Foreground, new(x, y), null, TextDecorations);
             return;
         }
 
         if (start > 0)
         {
-            TextStyle.Draw(drawingContext, line[..start].ToString(), Foreground, new(x, y), null, TextDecorations);
+            TextStyle.Draw(drawingContext, line[..start], Foreground, new(x, y), null, TextDecorations);
         }
 
-        TextStyle.Draw(drawingContext, line[start..end].ToString(), selectionBrush, new(x + WidthOf(line[..start]), y), null, TextDecorations);
+        TextStyle.Draw(drawingContext, line[start..end], selectionBrush, new(x + WidthOf(line[..start]), y), null, TextDecorations);
         if (end >= line.Length)
         {
             return;
         }
 
-        TextStyle.Draw(drawingContext, line[end..].ToString(), Foreground, new(x + WidthOf(line[..end]), y), null, TextDecorations);
+        TextStyle.Draw(drawingContext, line[end..], Foreground, new(x + WidthOf(line[..end]), y), null, TextDecorations);
     }
 }
