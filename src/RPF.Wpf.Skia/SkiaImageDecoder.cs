@@ -47,6 +47,11 @@ public sealed class SkiaImageDecoder : IImageFrameHeaderDecoder, IImageFrameThum
         if (IcoFrameDecoder.IsIco(encodedBytes) || TiffFrameDecoder.IsTiff(encodedBytes))
         {
             var decodedFrame = IcoFrameDecoder.IsIco(encodedBytes) ? IcoFrameDecoder.DecodeFrames(encodedBytes)[0] : TiffFrameDecoder.DecodeFrames(encodedBytes)[0];
+            if (decodedFrame.Format != PixelFormats.Bgra32 && decodedFrame.Format != PixelFormats.Pbgra32)
+            {
+                decodedFrame = new FormatConvertedBitmap(decodedFrame, PixelFormats.Bgra32, null, 0);
+            }
+
             width = decodedFrame.PixelWidth;
             height = decodedFrame.PixelHeight;
             int stride = checked(width * BytesPerPixel);

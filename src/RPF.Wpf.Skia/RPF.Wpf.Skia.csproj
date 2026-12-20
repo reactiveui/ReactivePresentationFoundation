@@ -14,6 +14,7 @@
     <Using Include="System.Windows" />
     <Using Include="System.Windows.Media" />
     <InternalsVisibleTo Include="RPF.Wpf.Skia.Tests" />
+    <Compile Include="../RPF.PresentationCore/Media/Imaging/TiffCcittCodes.cs" Link="TiffCcittCodes.cs" />
     <Using Include="System.Threading.Lock" Alias="FontCacheLock" />
   </ItemGroup>
   <PropertyGroup>
