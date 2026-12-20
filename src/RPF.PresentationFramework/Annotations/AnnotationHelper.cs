@@ -4,6 +4,7 @@
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Annotations/AnnotationHelper.cs.
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Xml;
@@ -62,7 +63,20 @@ public static partial class AnnotationHelper
     {
         CheckInputs(service);
         ArgumentNullException.ThrowIfNull(annotation);
-        var attachedAnnotations = ResolveAnnotations(service, [annotation]);
+
+        // As WPF does, anchors of a fixed document are resolved from the document, on pages that no view shows too.
+        var isFixed = service.Root is DocumentViewerBase { Document: not null and not FlowDocument };
+        service.LocatorManager.SetUseLogicalTree(isFixed);
+        List<IAttachedAnnotation> attachedAnnotations;
+        try
+        {
+            attachedAnnotations = ResolveAnnotations(service, [annotation]);
+        }
+        finally
+        {
+            service.LocatorManager.SetUseLogicalTree(false);
+        }
+
         return attachedAnnotations.Count > 0 ? attachedAnnotations[0] : null;
     }
 

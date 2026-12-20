@@ -57,8 +57,8 @@ internal sealed class FixedTextSelectionProcessor : SelectionProcessor
         foreach (var segment in anchor.Segments)
         {
             var span = anchor.Container.GetSpan(segment);
-            var start = GetPoint(anchor.Container, span.Start);
-            var end = GetPoint(anchor.Container, span.End);
+            var start = GetPoint(anchor.Container, span.Start, IsContainerEnd(anchor.Container, segment.Start));
+            var end = GetPoint(anchor.Container, span.End, segment.IncludesFlowEnd || IsContainerEnd(anchor.Container, segment.End));
             var firstPage = pages.Count;
             var numberOfPages = span.End.Page - span.Start.Page;
             var i = 0;
@@ -157,13 +157,10 @@ internal sealed class FixedTextSelectionProcessor : SelectionProcessor
         ArgumentNullException.ThrowIfNull(startNode);
         ArgumentNullException.ThrowIfNull(locatorPart);
         attachmentLevel = AttachmentLevel.Unresolved;
-        var view = (startNode as DocumentPageView ?? (startNode is FixedPage page ? FixedAnnotationSupport.GetView(page) : null))
-            ?? throw new ArgumentException("The start node must be a page view or a fixed page.", nameof(startNode));
-
         var count = int.Parse(
             locatorPart.NameValuePairs[TextSelectionProcessor.CountAttribute] ?? throw new ArgumentException($"The locator part has no '{TextSelectionProcessor.CountAttribute}' item."),
             NumberFormatInfo.InvariantInfo);
-        if (FixedAnnotationSupport.GetContainer(view) is not { } container)
+        if (!TryGetPage(startNode, out var view, out var container, out var pageNumber))
         {
             return null;
         }
@@ -172,7 +169,7 @@ internal sealed class FixedTextSelectionProcessor : SelectionProcessor
         for (var i = 0; i < count; i++)
         {
             ReadSegment(locatorPart, i, out var start, out var end);
-            if (ResolveSegment(container, view.PageNumber, start, end) is { IsEmpty: false } range)
+            if (ResolveSegment(container, pageNumber, start, end) is { IsEmpty: false } range)
             {
                 anchor.AddSegment(range);
             }
@@ -190,6 +187,34 @@ internal sealed class FixedTextSelectionProcessor : SelectionProcessor
     /// <summary>Gets the types of the locator parts that the processor handles.</summary>
     /// <returns>A copy of the list of types.</returns>
     internal override XmlQualifiedName[] GetLocatorPartTypes() => (XmlQualifiedName[])LocatorPartTypeNames.Clone();
+
+    /// <summary>
+    /// Finds the page that a locator part is resolved on, from the page view that shows it or, for a page that no view shows, from its document as WPF
+    /// does for AnnotationHelper.GetAnchorInfo.
+    /// </summary>
+    /// <param name="startNode">The page view or the fixed page.</param>
+    /// <param name="view">The page view, or null when no view shows the page.</param>
+    /// <param name="container">The text container of the document.</param>
+    /// <param name="pageNumber">The index of the page.</param>
+    /// <returns>True when the page and its container are found.</returns>
+    private static bool TryGetPage(DependencyObject startNode, out DocumentPageView? view, [NotNullWhen(true)] out FixedTextContainer? container, out int pageNumber)
+    {
+        var page = startNode as FixedPage;
+        view = startNode as DocumentPageView ?? (page is not null ? FixedAnnotationSupport.GetView(page) : null);
+        if (view is not null)
+        {
+            container = FixedAnnotationSupport.GetContainer(view);
+            pageNumber = view.PageNumber;
+            return container is not null;
+        }
+
+        if (page is null)
+        {
+            throw new ArgumentException("The start node must be a page view or a fixed page.", nameof(startNode));
+        }
+
+        return FixedAnnotationSupport.TryGetLogicalPage(page, out container, out pageNumber);
+    }
 
     /// <summary>Gets the text between two points of a page.</summary>
     /// <param name="container">The text container.</param>
@@ -210,17 +235,31 @@ internal sealed class FixedTextSelectionProcessor : SelectionProcessor
         return first is { } begin && last is { } finish ? container.CreateRange(new(begin, finish)) : null;
     }
 
-    /// <summary>Gets the point that stands for a position: the caret at the position, in the middle of its line.</summary>
+    /// <summary>
+    /// Gets the point of a place: the left edge of its caret rectangle at half its height. As WPF's TextSelectionHelper.GetAnchorRectangle does, the
+    /// rectangle at the end of the text container is moved forward by half its height.
+    /// </summary>
     /// <param name="container">The text container.</param>
-    /// <param name="position">The position.</param>
-    /// <returns>The point in the coordinates of the page.</returns>
-    private static Point GetPoint(FixedTextContainer container, FixedTextPosition position)
+    /// <param name="position">The place.</param>
+    /// <param name="atContainerEnd">Whether the place is the end of the text container, which a range that reaches the end of the flow ends at.</param>
+    /// <returns>The point.</returns>
+    private static Point GetPoint(FixedTextContainer container, FixedTextPosition position, bool atContainerEnd)
     {
         var caret = container.GetCaretRectangle(position);
-        return caret.IsEmpty
-            ? throw new ArgumentException($"The position does not resolve to a point of page {position.Page}.")
-            : new(caret.Left, caret.Top + (caret.Height * Half));
+        if (caret.IsEmpty)
+        {
+            throw new ArgumentException($"The position does not resolve to a point of page {position.Page}.");
+        }
+
+        var left = atContainerEnd ? caret.Left + (caret.Height * Half) : caret.Left;
+        return new(left, caret.Top + (caret.Height * Half));
     }
+
+    /// <summary>Determines whether a position is the end of a text container.</summary>
+    /// <param name="container">The text container.</param>
+    /// <param name="pointer">The position.</param>
+    /// <returns>True at the end of the container.</returns>
+    private static bool IsContainerEnd(FixedTextContainer container, ITextPointer pointer) => pointer.CompareTo(((ITextContainer)container).End) == 0;
 
     /// <summary>Writes the start and end point of a segment.</summary>
     /// <param name="segment">The segment.</param>

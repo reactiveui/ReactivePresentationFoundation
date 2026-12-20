@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
 using System.Windows.Annotations;
 using System.Windows.Documents;
 using System.Windows.Media;
@@ -119,6 +120,26 @@ public sealed class AnnotationAnchoringTests
         var anchor = (TextAnchor)info!.ResolvedAnchor!;
         await Assert.That(Host.OffsetOf((TextPointer)anchor.BoundingStart)).IsEqualTo(Host.TextOffset);
         await Assert.That(Host.OffsetOf((TextPointer)anchor.BoundingEnd)).IsEqualTo(Host.TextOffset + FirstTextEnd);
+    }
+
+    /// <summary>Two queries for one stored highlight give equal flow anchors, whose hash code is the identity hash code of the object, as in WPF.</summary>
+    /// <returns>A task representing the asynchronous assertions.</returns>
+    [Test]
+    public async Task TheAnchorsOfOneFlowHighlightAreEqualWithIdentityHashCodes()
+    {
+        var viewer = Host.Host(new FlowDocumentPageViewer { Document = Host.CreateDocument() });
+        AnnotationService service = new(viewer);
+        _ = Host.Enable(service, viewer);
+        var annotation = Host.CreateHighlight(Host.FlowDocumentId, Host.Segment(0, Host.Alpha.Length));
+        service.Store!.AddAnnotation(annotation);
+
+        var first = (TextAnchor)AnnotationHelper.GetAnchorInfo(service, annotation)!.ResolvedAnchor!;
+        var second = (TextAnchor)AnnotationHelper.GetAnchorInfo(service, annotation)!.ResolvedAnchor!;
+
+        await Assert.That(first).IsNotSameReferenceAs(second);
+        await Assert.That(first.Equals(second)).IsTrue();
+        await Assert.That(first.GetHashCode()).IsEqualTo(RuntimeHelpers.GetHashCode(first));
+        await Assert.That(second.GetHashCode()).IsEqualTo(RuntimeHelpers.GetHashCode(second));
     }
 
     /// <summary>A locator that names another data id, or an offset beyond the text, does not resolve.</summary>

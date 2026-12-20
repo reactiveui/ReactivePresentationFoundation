@@ -378,7 +378,7 @@ internal sealed partial class LocatorManager
         }
         else
         {
-            AnnotationTreeWalker.Walk(startNode, skipStartNode, ResolveLocatorPart, TerminateResolve, data);
+            AnnotationTreeWalker.Walk(startNode, skipStartNode, ResolveLocatorPart, TerminateResolve, data, _fixedPageProcessor?.UseLogicalTree == true);
         }
 
         if (data.AttachmentLevel != AttachmentLevel.Full || data.AttachedAnchor is null)

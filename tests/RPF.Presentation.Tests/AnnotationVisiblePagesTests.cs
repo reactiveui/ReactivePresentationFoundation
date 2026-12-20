@@ -56,7 +56,7 @@ public sealed class AnnotationVisiblePagesTests
         await Assert.That(Fixed.Highlighted(Fixed.PageLayer(viewer), DefaultHighlight).Count).IsEqualTo(1);
     }
 
-    /// <summary>Going to the next page loads the annotations of that page and unloads those of the page that left, and going back reverses it.</summary>
+    /// <summary>Going to the next page highlights the annotations of that page and removes those of the page that left, and going back reverses it.</summary>
     /// <returns>The assertions.</returns>
     [Test]
     public async Task AnnotationsAreLoadedAndUnloadedAsThePagesChange()
@@ -76,7 +76,9 @@ public sealed class AnnotationVisiblePagesTests
 
         await Assert.That(Fixed.Highlighted(Fixed.PageLayer(viewer), DefaultHighlight).Count).IsEqualTo(1);
         await Assert.That(AnnotationHelper.GetAnchorInfo(service, second)).IsNotNull();
-        await Assert.That(AnnotationHelper.GetAnchorInfo(service, first)).IsNull();
+
+        // As in WPF, GetAnchorInfo resolves an annotation from the document, on a page that is not shown too.
+        await Assert.That(AnnotationHelper.GetAnchorInfo(service, first)).IsNotNull();
 
         viewer.PreviousPage();
         Fixed.Layout(grid);
@@ -84,7 +86,7 @@ public sealed class AnnotationVisiblePagesTests
 
         await Assert.That(Fixed.Highlighted(Fixed.PageLayer(viewer), DefaultHighlight).Count).IsEqualTo(1);
         await Assert.That(AnnotationHelper.GetAnchorInfo(service, first)).IsNotNull();
-        await Assert.That(AnnotationHelper.GetAnchorInfo(service, second)).IsNull();
+        await Assert.That(AnnotationHelper.GetAnchorInfo(service, second)).IsNotNull();
     }
 
     /// <summary>Disabling the service removes the highlights of the shown page.</summary>

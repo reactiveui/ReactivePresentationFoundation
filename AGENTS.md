@@ -120,6 +120,7 @@ Apply the implementation rules below to production code; tests may favor readabi
 - Commit to `main` until full WPF parity is reached.
 - Use Conventional Commits for commit messages and pull request titles: https://www.conventionalcommits.org/en/v1.0.0/
 - One commit per batch: code, tests, and the updated inventory doc together.
+- Attribute all work to ChrisPulman: commit author and committer are `Chris Pulman`, never `Claude` or `noreply@anthropic.com`. Add no Claude co-author or "Generated with" lines to commits, pull requests or docs.
 
 ## Tools
 
