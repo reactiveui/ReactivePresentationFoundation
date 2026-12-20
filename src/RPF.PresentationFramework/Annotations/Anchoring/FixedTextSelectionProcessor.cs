@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/MS/Internal/Annotations/Anchoring/FixedTextSelectionProcessor.cs.
+using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Windows.Annotations;
 using System.Windows.Controls.Primitives;
@@ -46,23 +47,31 @@ internal sealed class FixedTextSelectionProcessor : SelectionProcessor
         return newSelection is not null;
     }
 
-    /// <summary>Gets a proxy for each page that the anchor is on.</summary>
+    /// <summary>Gets a proxy for each page that the anchor is on, as WPF's <c>FixedTextSelectionProcessor.GetSelectedNodes</c> does.</summary>
     /// <param name="selection">The anchor.</param>
     /// <returns>The proxies, in page order, each with the points of the start and end of the segments on its page.</returns>
+    /// <exception cref="ArgumentException">An end of a segment is on no page.</exception>
     internal override IList<DependencyObject> GetSelectedNodes(object selection)
     {
         var anchor = CheckAnchor(selection);
-        var parent = (DependencyObject)anchor.Container.Source;
+        var container = anchor.Container;
+        var parent = (DependencyObject)container.Source;
         List<FixedPageProxy> pages = [];
         foreach (var segment in anchor.Segments)
         {
-            var span = anchor.Container.GetSpan(segment);
-            var start = GetPoint(anchor.Container, span.Start, IsContainerEnd(anchor.Container, segment.Start));
-            var end = GetPoint(anchor.Container, span.End, segment.IncludesFlowEnd || IsContainerEnd(anchor.Container, segment.End));
+            // The ends look into the segment, and the text view of the page of each end gives its point, as TextSelectionHelper does.
+            var startPointer = segment.Start.CreatePointer(LogicalDirection.Forward);
+            var startPage = GetPage(container, startPointer, "start", selection);
+            var start = GetPointForPointer(container, startPointer);
+            var endPointer = segment.End.CreatePointer(LogicalDirection.Backward);
+            var endPage = GetPage(container, endPointer, "end", selection);
+
+            // A range that reaches the end of the flow ends at the end of the container, whose point WPF moves by half the line height.
+            var end = GetPointForPointer(container, segment.IncludesFlowEnd ? ((ITextContainer)container).End : endPointer);
             var firstPage = pages.Count;
-            var numberOfPages = span.End.Page - span.Start.Page;
+            var numberOfPages = endPage - startPage;
             var i = 0;
-            if (pages.Count > 0 && pages[^1].Page == span.Start.Page)
+            if (pages.Count > 0 && pages[^1].Page == startPage)
             {
                 firstPage--;
                 i++;
@@ -70,7 +79,7 @@ internal sealed class FixedTextSelectionProcessor : SelectionProcessor
 
             for (; i <= numberOfPages; i++)
             {
-                pages.Add(new(parent, span.Start.Page + i));
+                pages.Add(new(parent, startPage + i));
             }
 
             if (numberOfPages == 0)
@@ -98,7 +107,7 @@ internal sealed class FixedTextSelectionProcessor : SelectionProcessor
         }
 
         return anchor.Start is { } start && FixedAnnotationSupport.GetViewer((DependencyObject)anchor.Container.Source) is { } viewer
-            ? FixedAnnotationSupport.FindView(viewer, anchor.Container.GetPageOf(start, false))
+            ? FixedAnnotationSupport.FindView(viewer, anchor.Container.GetPageNumber(start.CreatePointer(LogicalDirection.Forward)))
             : null;
     }
 
@@ -216,50 +225,77 @@ internal sealed class FixedTextSelectionProcessor : SelectionProcessor
         return FixedAnnotationSupport.TryGetLogicalPage(page, out container, out pageNumber);
     }
 
-    /// <summary>Gets the text between two points of a page.</summary>
+    /// <summary>Gets the text between two points of a page, as the text view of the page gives the positions at the points.</summary>
     /// <param name="container">The text container.</param>
     /// <param name="page">The page index.</param>
-    /// <param name="start">The start point, or NaN for the start of the text of the page.</param>
-    /// <param name="end">The end point, or NaN for the end of the text of the page.</param>
+    /// <param name="start">The start point, or NaN for the first insertion position of the page.</param>
+    /// <param name="end">The end point, or NaN for the last insertion position of the page.</param>
     /// <returns>The range, or null when the page has no text.</returns>
     private static FixedTextRange? ResolveSegment(FixedTextContainer container, int page, Point start, Point end)
     {
-        var runs = container.GetRuns(page);
-        if (runs.Count == 0)
+        if (container.GetDocumentPageTextView(page) is not { } textView || textView.TextSegments is not { Count: > 0 } segments)
         {
             return null;
         }
 
-        var first = double.IsNaN(start.X) || double.IsNaN(start.Y) ? new FixedTextPosition(page, 0, 0) : container.GetPosition(page, start);
-        var last = double.IsNaN(end.X) || double.IsNaN(end.Y) ? new FixedTextPosition(page, runs.Count - 1, runs[^1].Text.Length) : container.GetPosition(page, end);
-        return first is { } begin && last is { } finish ? container.CreateRange(new(begin, finish)) : null;
-    }
-
-    /// <summary>
-    /// Gets the point of a place: the left edge of its caret rectangle at half its height. As WPF's TextSelectionHelper.GetAnchorRectangle does, the
-    /// rectangle at the end of the text container is moved forward by half its height.
-    /// </summary>
-    /// <param name="container">The text container.</param>
-    /// <param name="position">The place.</param>
-    /// <param name="atContainerEnd">Whether the place is the end of the text container, which a range that reaches the end of the flow ends at.</param>
-    /// <returns>The point.</returns>
-    private static Point GetPoint(FixedTextContainer container, FixedTextPosition position, bool atContainerEnd)
-    {
-        var caret = container.GetCaretRectangle(position);
-        if (caret.IsEmpty)
+        var first = double.IsNaN(start.X) || double.IsNaN(start.Y) ? FindStartVisibleTextPointer(segments) : textView.GetTextPositionFromPoint(start, true);
+        if (first is null)
         {
-            throw new ArgumentException($"The position does not resolve to a point of page {position.Page}.");
+            return null;
         }
 
-        var left = atContainerEnd ? caret.Left + (caret.Height * Half) : caret.Left;
-        return new(left, caret.Top + (caret.Height * Half));
+        var last = double.IsNaN(end.X) || double.IsNaN(end.Y) ? FindEndVisibleTextPointer(segments) : textView.GetTextPositionFromPoint(end, true);
+        return last is null ? null : new FixedTextRange(first, last);
     }
 
-    /// <summary>Determines whether a position is the end of a text container.</summary>
+    /// <summary>Gets the first insertion position of the text segments of a page, as WPF's <c>FindStartVisibleTextPointer</c> does.</summary>
+    /// <param name="segments">The text segments of the view of the page, which are not empty.</param>
+    /// <returns>The position, or null when the page has no insertion position.</returns>
+    private static ITextPointer? FindStartVisibleTextPointer(ReadOnlyCollection<System.Windows.Documents.TextSegment> segments)
+    {
+        if (segments[0].Start?.CreatePointer(LogicalDirection.Forward) is not { } start || segments[^1].End?.CreatePointer(LogicalDirection.Backward) is not { } end)
+        {
+            return null;
+        }
+
+        return (start.IsAtInsertionPosition || start.MoveToNextInsertionPosition(LogicalDirection.Forward)) && start.CompareTo(end) <= 0 ? start : null;
+    }
+
+    /// <summary>Gets the last insertion position of the text segments of a page, as WPF's <c>FindEndVisibleTextPointer</c> does.</summary>
+    /// <param name="segments">The text segments of the view of the page, which are not empty.</param>
+    /// <returns>The position, or null when the page has no insertion position.</returns>
+    private static ITextPointer? FindEndVisibleTextPointer(ReadOnlyCollection<System.Windows.Documents.TextSegment> segments)
+    {
+        if (segments[0].Start?.CreatePointer(LogicalDirection.Forward) is not { } start || segments[^1].End?.CreatePointer(LogicalDirection.Backward) is not { } end)
+        {
+            return null;
+        }
+
+        return (end.IsAtInsertionPosition || end.MoveToNextInsertionPosition(LogicalDirection.Backward)) && start.CompareTo(end) <= 0 ? end : null;
+    }
+
+    /// <summary>Gets the page of an end of a segment, as WPF's <c>TextSelectionHelper.GetPointerPage</c> asks the paginator.</summary>
+    /// <param name="container">The text container.</param>
+    /// <param name="pointer">The end.</param>
+    /// <param name="end">The name of the end, for the message of the exception.</param>
+    /// <param name="selection">The selection, for the exception.</param>
+    /// <returns>The page index, across the documents of a sequence.</returns>
+    /// <exception cref="ArgumentException">The end is on no page.</exception>
+    private static int GetPage(FixedTextContainer container, ITextPointer pointer, string end, object selection)
+    {
+        var page = container.GetPageNumber(pointer);
+        return page is < 0 or int.MaxValue ? throw new ArgumentException($"The {end} of the selection does not resolve to a page.", nameof(selection)) : page;
+    }
+
+    /// <summary>Gets the point that stands for a position, as WPF's <c>TextSelectionHelper.GetPointForPointer</c>: the left edge of its rectangle, in the middle of its line.</summary>
     /// <param name="container">The text container.</param>
     /// <param name="pointer">The position.</param>
-    /// <returns>True at the end of the container.</returns>
-    private static bool IsContainerEnd(FixedTextContainer container, ITextPointer pointer) => pointer.CompareTo(((ITextContainer)container).End) == 0;
+    /// <returns>The point in the coordinates of the page; the origin when the position has no rectangle.</returns>
+    private static Point GetPointForPointer(FixedTextContainer container, ITextPointer pointer)
+    {
+        var rect = container.GetAnchorRectangle(pointer, out _);
+        return rect != Rect.Empty ? new(rect.Left, rect.Top + (rect.Height * Half)) : new(0, 0);
+    }
 
     /// <summary>Writes the start and end point of a segment.</summary>
     /// <param name="segment">The segment.</param>

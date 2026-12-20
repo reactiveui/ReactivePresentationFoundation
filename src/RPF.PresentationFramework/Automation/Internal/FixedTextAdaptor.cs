@@ -30,8 +30,8 @@ internal sealed class FixedTextAdaptor(DocumentAutomationPeer peer, FixedTextCon
     /// <inheritdoc/>
     public ITextRangeProvider[] GetSelection()
     {
-        var anchor = container.SelectionAnchor ?? container.GetStart() ?? container.GetEmptyRange().Start;
-        var active = container.SelectionActive ?? anchor;
+        var anchor = container.TextSelection.AnchorPosition ?? container.GetStart() ?? container.GetEmptyRange().Start;
+        var active = container.TextSelection.MovingPosition ?? anchor;
         return [new FixedTextRangeAdaptor(this, new(anchor, active))];
     }
 
@@ -83,30 +83,12 @@ internal sealed class FixedTextAdaptor(DocumentAutomationPeer peer, FixedTextCon
     /// <returns>The viewer, or null when the document is not shown by a document viewer.</returns>
     internal DocumentViewer? GetViewer() => (peer.EventsSource as DocumentViewerBaseAutomationPeer)?.Owner as DocumentViewer;
 
-    /// <summary>Finds the position of the text at a point of the screen: over a page the nearest one on it, else the nearest one of the first page with text in view.</summary>
+    /// <summary>
+    /// Finds the position of the text at a point of the screen as WPF's <c>TextAdaptor.RangeFromPoint</c> does: the text view of the viewer gives the position
+    /// of the page under the point, snapped to its text.
+    /// </summary>
     /// <param name="viewer">The viewer.</param>
     /// <param name="screenLocation">The point.</param>
-    /// <returns>The position, or null when no page in view has text.</returns>
-    private ITextPointer? FindPosition(DocumentViewer viewer, Point screenLocation)
-    {
-        ITextPointer? nearest = null;
-        foreach (var page in viewer.GetVisiblePages())
-        {
-            if (viewer.GetFixedPage(page) is not { } element)
-            {
-                continue;
-            }
-
-            var local = element.PointFromScreen(screenLocation);
-            var position = container.GetTextView(page).GetPointerFromPoint(local, true);
-            if (position is not null && new Rect(element.RenderSize).Contains(local))
-            {
-                return position;
-            }
-
-            nearest ??= position;
-        }
-
-        return nearest;
-    }
+    /// <returns>The position, or null when the point is over no page in view.</returns>
+    private static ITextPointer? FindPosition(DocumentViewer viewer, Point screenLocation) => viewer.GetFixedTextPosition(viewer.PointFromScreen(screenLocation), false);
 }

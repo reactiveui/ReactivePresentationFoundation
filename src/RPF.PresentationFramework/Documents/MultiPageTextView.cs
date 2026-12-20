@@ -211,6 +211,20 @@ internal sealed class MultiPageTextView : ITextView
     /// <inheritdoc/>
     public bool Validate(ITextPointer position) => Validate() && Contains(position);
 
+    /// <summary>
+    /// Gets the position at a point that lies outside every page in view from the page nearest to it, as <c>BringPointIntoViewAsync</c> of WPF answers once the
+    /// viewer brought the point into view; RPF answers at once from the pages in view.
+    /// </summary>
+    /// <param name="point">The point, in the coordinates of the render scope.</param>
+    /// <returns>The position snapped to the text of the nearest page, or null when no page is in view.</returns>
+    internal ITextPointer? GetTextPositionFromNearestPage(Point point)
+    {
+        VerifyValid();
+        return GetTextViewFromPoint(point, true) is { } pageTextView
+            ? pageTextView.GetTextPositionFromPoint(TransformToDescendant(pageTextView.RenderScope, point), true)
+            : null;
+    }
+
     /// <summary>Takes the page views that the grid shows now and raises <see cref="Updated"/>.</summary>
     internal void OnPagesUpdated()
     {

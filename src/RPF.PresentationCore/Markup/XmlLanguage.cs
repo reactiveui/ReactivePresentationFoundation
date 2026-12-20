@@ -130,6 +130,37 @@ public class XmlLanguage
         return _specificCulture;
     }
 
+    /// <summary>Finds the culture for the longest registered prefix.</summary>
+    /// <returns>The compatible culture.</returns>
+    internal CultureInfo GetCompatibleCulture()
+    {
+        if (_compatibleCulture is null)
+        {
+            if (!TryGetEquivalentCulture(out var culture))
+            {
+                var tag = _lowerCaseTag;
+                do
+                {
+                    var separator = tag.LastIndexOf('-');
+                    tag = separator < 0 ? string.Empty : tag[..separator];
+                    try
+                    {
+                        culture = CultureInfo.GetCultureInfoByIetfLanguageTag(tag);
+                    }
+                    catch (ArgumentException)
+                    {
+                        // Continue with the next shorter prefix.
+                    }
+                }
+                while (culture is null);
+            }
+
+            _compatibleCulture = culture;
+        }
+
+        return _compatibleCulture;
+    }
+
     /// <summary>Validates a normalized language tag.</summary>
     /// <param name="tag">The normalized tag.</param>
     private static void Validate(string tag)
@@ -212,37 +243,6 @@ public class XmlLanguage
     /// <param name="inner">The underlying culture failure, or null for a missing related culture.</param>
     /// <returns>The culture exception.</returns>
     private InvalidOperationException SpecificCultureFailure(Exception inner = null) => new(string.Format(CultureInfo.CurrentCulture, _specificCultureFailureFormat, _lowerCaseTag), inner);
-
-    /// <summary>Finds the culture for the longest registered prefix.</summary>
-    /// <returns>The compatible culture.</returns>
-    private CultureInfo GetCompatibleCulture()
-    {
-        if (_compatibleCulture is null)
-        {
-            if (!TryGetEquivalentCulture(out var culture))
-            {
-                var tag = _lowerCaseTag;
-                do
-                {
-                    var separator = tag.LastIndexOf('-');
-                    tag = separator < 0 ? string.Empty : tag[..separator];
-                    try
-                    {
-                        culture = CultureInfo.GetCultureInfoByIetfLanguageTag(tag);
-                    }
-                    catch (ArgumentException)
-                    {
-                        // Continue with the next shorter prefix.
-                    }
-                }
-                while (culture is null);
-            }
-
-            _compatibleCulture = culture;
-        }
-
-        return _compatibleCulture;
-    }
 
     /// <summary>Tries the equivalent culture once before compatible-prefix resolution.</summary>
     /// <param name="culture">The cached equivalent culture, or null when unavailable.</param>

@@ -201,7 +201,7 @@ internal sealed class FixedSomTable : IFixedSomBox
         return (delete, nextColumn);
     }
 
-    /// <summary>Moves each row to its cell in the next column, or widens the cell of a row that has no cell there.</summary>
+    /// <summary>Moves each row to its cell in the next column, or widens the cell of a row that has no cell starting exactly there, as WPF compares it.</summary>
     /// <param name="indexInRow">The index of the current cell of each row.</param>
     /// <param name="nextColumn">The left edge of the next column.</param>
     private void AdvanceColumn(int[] indexInRow, double nextColumn)
@@ -210,7 +210,7 @@ internal sealed class FixedSomTable : IFixedSomBox
         {
             var cells = Rows[row].Cells;
             var index = indexInRow[row];
-            if (index + 1 < cells.Count && LayoutTransformMath.AreClose(cells[index + 1].BoundingRect.Left, nextColumn))
+            if (index + 1 < cells.Count && FixedSomCompare.AreExactlyEqual(cells[index + 1].BoundingRect.Left, nextColumn))
             {
                 indexInRow[row] = index + 1;
             }

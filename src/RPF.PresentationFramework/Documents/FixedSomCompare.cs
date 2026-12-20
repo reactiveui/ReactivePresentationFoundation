@@ -13,6 +13,18 @@ internal static class FixedSomCompare
     /// <summary>The share of the smaller height that two boxes must overlap to be on one line.</summary>
     private const double SameLineRatio = 0.5;
 
+    /// <summary>Gets whether two coordinates are exactly equal, as the <c>==</c> comparisons of the page constructor of WPF decide: no tolerance, and NaN equals nothing.</summary>
+    /// <param name="first">The first coordinate.</param>
+    /// <param name="second">The second coordinate.</param>
+    /// <returns>True when the values are the same number.</returns>
+    internal static bool AreExactlyEqual(double first, double second)
+    {
+        // The bits are equal for the same number, and differ only in the sign bit for positive and negative zero, which are equal.
+        var firstBits = BitConverter.DoubleToInt64Bits(first);
+        var secondBits = BitConverter.DoubleToInt64Bits(second);
+        return !double.IsNaN(first) && (firstBits == secondBits || ((firstBits | secondBits) << 1) == 0);
+    }
+
     /// <summary>Compares two boxes along the horizontal axis.</summary>
     /// <param name="thisRect">The bounds of the first box.</param>
     /// <param name="otherRect">The bounds of the second box.</param>

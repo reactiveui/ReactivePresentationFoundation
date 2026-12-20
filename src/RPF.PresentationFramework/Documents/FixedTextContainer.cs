@@ -39,11 +39,8 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
     /// <summary>Gets the selection, or null when nothing is selected.</summary>
     internal FixedTextRange? Selection { get; private set; }
 
-    /// <summary>Gets the end of the selection that stays where it is when the selection is extended, or null when nothing was selected.</summary>
-    internal ITextPointer? SelectionAnchor { get; private set; }
-
-    /// <summary>Gets the end of the selection that moves when the selection is extended, or null when nothing was selected.</summary>
-    internal ITextPointer? SelectionActive { get; private set; }
+    /// <summary>Gets the selection of the text, which keeps the anchor and the moving position, as WPF's <c>ITextContainer.TextSelection</c> holds the selection of its editor.</summary>
+    internal FixedTextSelection TextSelection => field ??= new(this);
 
     /// <summary>Gets the number of pages of the document or of all documents of the sequence.</summary>
     internal int PageCount => source is FixedDocument single ? single.Pages.Count : CountSequencePages();
@@ -155,9 +152,7 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
             return;
         }
 
-        SelectionAnchor = null;
-        SelectionActive = null;
-        SetSelection(null);
+        TextSelection.Clear();
     }
 
     /// <summary>Selects the text between an anchor and the end that moves.</summary>
@@ -169,14 +164,7 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
     /// <param name="anchor">The end that stays where it is when the selection is extended.</param>
     /// <param name="active">The end that moves; it may lie before the anchor.</param>
     /// <param name="includesFlowEnd">Whether the selection reaches the end of the flow of the document, which then holds the leftover hyperlinks of the pages.</param>
-    internal void Select(ITextPointer anchor, ITextPointer active, bool includesFlowEnd)
-    {
-        VerifyOwned(anchor);
-        VerifyOwned(active);
-        SelectionAnchor = anchor.GetFrozenPointer(anchor.LogicalDirection);
-        SelectionActive = active.GetFrozenPointer(active.LogicalDirection);
-        SetSelection(new FixedTextRange(anchor, active) { IncludesFlowEnd = includesFlowEnd });
-    }
+    internal void Select(ITextPointer anchor, ITextPointer active, bool includesFlowEnd) => TextSelection.Select(anchor, active, includesFlowEnd);
 
     /// <summary>Forgets the text that was read, so it is read again when needed.</summary>
     internal void Invalidate()
@@ -194,6 +182,22 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
         _start = null;
         _end = null;
         _containerElement = null;
+    }
+
+    /// <summary>Sets the selected range that <see cref="TextSelection"/> keeps, redraws the highlights and raises the change event.</summary>
+    /// <param name="range">The new selection.</param>
+    internal void SetSelection(FixedTextRange? range)
+    {
+        var old = Selection;
+        var next = range is { IsEmpty: false } value ? value : (FixedTextRange?)null;
+        if (old == next)
+        {
+            return;
+        }
+
+        Selection = next;
+        UpdateSelectionHighlights(next);
+        SelectionChanged?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Loads the root element of a page and lays it out when it was not laid out.</summary>
@@ -420,22 +424,6 @@ internal sealed partial class FixedTextContainer(IDocumentPaginatorSource source
         var text = new PageText(root, document, flow, structure);
         _pages[page] = text;
         return text;
-    }
-
-    /// <summary>Sets the selection, redraws the highlights and raises the change event.</summary>
-    /// <param name="range">The new selection.</param>
-    private void SetSelection(FixedTextRange? range)
-    {
-        var old = Selection;
-        var next = range is { IsEmpty: false } value ? value : (FixedTextRange?)null;
-        if (old == next)
-        {
-            return;
-        }
-
-        Selection = next;
-        UpdateSelectionHighlights(next);
-        SelectionChanged?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>The text of a page that was read.</summary>

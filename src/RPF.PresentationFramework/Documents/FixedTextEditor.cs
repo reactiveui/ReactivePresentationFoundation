@@ -35,12 +35,12 @@ internal sealed partial class FixedTextEditor(DocumentViewer viewer)
     /// <param name="movement">The move.</param>
     internal void ExtendSelection(FixedTextMovement movement)
     {
-        if (viewer.FixedText is not { } container || (container.SelectionAnchor ?? container.GetStart()) is not { } anchor)
+        if (viewer.FixedText is not { } container || (container.TextSelection.AnchorPosition ?? container.GetStart()) is not { } anchor)
         {
             return;
         }
 
-        var moving = container.SelectionActive ?? anchor;
+        var moving = container.TextSelection.MovingPosition ?? anchor;
         if (!ReferenceEquals(moving, _lastLineMovePosition))
         {
             ClearSuggestedX();
@@ -55,6 +55,13 @@ internal sealed partial class FixedTextEditor(DocumentViewer viewer)
         if (movement == FixedTextMovement.PreviousLine)
         {
             SelectUpByLine(container, anchor, moving);
+            return;
+        }
+
+        if (movement == FixedTextMovement.LineEnd)
+        {
+            ClearSuggestedX();
+            SelectToLineEnd(container, anchor, moving);
             return;
         }
 
@@ -107,6 +114,29 @@ internal sealed partial class FixedTextEditor(DocumentViewer viewer)
     /// <returns>The left edge of the rectangle of the position.</returns>
     private static double GetAbsoluteXOffset(ITextView textView, ITextPointer position) => textView.GetRectangleFromTextPosition(position).X;
 
+    /// <summary>Gets where Shift+End moves the selection: the end of the line, or past the break after it when the anchor is at the start of its line or paragraph.</summary>
+    /// <param name="container">The text of the document.</param>
+    /// <param name="textView">The view of the text.</param>
+    /// <param name="anchor">The anchor of the selection.</param>
+    /// <param name="lineEnd">The end of the line of the moving position.</param>
+    /// <returns>The new moving position.</returns>
+    private static ITextPointer GetLineEndDestination(FixedTextContainer container, ITextView textView, ITextPointer anchor, ITextPointer lineEnd)
+    {
+        if (TextPointerBase.IsNextToPlainLineBreak(lineEnd, LogicalDirection.Forward) || TextPointerBase.IsNextToRichLineBreak(lineEnd, LogicalDirection.Forward))
+        {
+            // The line break comes along when the anchor is at the start of its line.
+            return FixedTextContainer.TryGetNormalizedLineRange(textView, anchor, out var anchorLineStart, out _) && anchorLineStart.CompareTo(anchor) == 0
+                ? lineEnd.GetNextInsertionPosition(LogicalDirection.Forward) ?? lineEnd
+                : lineEnd;
+        }
+
+        // The paragraph break comes along when the anchor is at the start of its paragraph; at the end of the container the selection takes the position after
+        // the last paragraph.
+        return TextPointerBase.IsNextToParagraphBreak(lineEnd, LogicalDirection.Forward) && TextPointerBase.IsNextToParagraphBreak(anchor, LogicalDirection.Backward)
+            ? lineEnd.GetNextInsertionPosition(LogicalDirection.Forward) ?? ((ITextContainer)container).End
+            : lineEnd;
+    }
+
     /// <summary>
     /// Gets the horizontal position that a line move goes to, as <c>GetSuggestedX</c> of WPF's editor: the position kept by the line move before, or the position
     /// of the moving position, plus the width of the end of the paragraph when the moving position lies after it.
@@ -133,6 +163,34 @@ internal sealed partial class FixedTextEditor(DocumentViewer viewer)
         return _suggestedX;
     }
 
+    /// <summary>
+    /// Extends the selection to the end of the line of the moving position, as <c>OnSelectToLineEnd</c> of WPF's editor does: a selection whose end lies past
+    /// the line does not move, and the move takes the break after the line along when the anchor is at the start of its line (a line break) or of its
+    /// paragraph (a paragraph break).
+    /// </summary>
+    /// <param name="container">The text of the document.</param>
+    /// <param name="anchor">The anchor of the selection.</param>
+    /// <param name="moving">The moving position.</param>
+    private void SelectToLineEnd(FixedTextContainer container, ITextPointer anchor, ITextPointer moving)
+    {
+        var textView = container.TextView;
+        if (!FixedTextContainer.TryGetNormalizedLineRange(textView, FixedTextContainer.GetPositionInner(moving), out _, out var lineEnd))
+        {
+            return;
+        }
+
+        // The selection end is on the other side of a line break, so it does not move.
+        var selectionEnd = anchor.CompareTo(moving) <= 0 ? moving : anchor;
+        if (lineEnd.CompareTo(selectionEnd) < 0)
+        {
+            return;
+        }
+
+        var destination = GetLineEndDestination(container, textView, anchor, lineEnd).GetFrozenPointer(LogicalDirection.Backward);
+        ExtendSelectionAndBringIntoView(container, anchor, destination, destination.CompareTo(((ITextContainer)container).End) == 0);
+        ClearSuggestedX();
+    }
+
     /// <summary>Extends the selection one line down, as <c>OnSelectDownByLine</c> of WPF's editor does over a view that crosses the pages.</summary>
     /// <param name="container">The text of the document.</param>
     /// <param name="anchor">The anchor of the selection.</param>
@@ -145,7 +203,7 @@ internal sealed partial class FixedTextEditor(DocumentViewer viewer)
         {
             _nextLineAdvanceMovingPosition = null;
             ExtendSelectionAndBringIntoView(container, anchor, back, false);
-            _lastLineMovePosition = container.SelectionActive;
+            _lastLineMovePosition = container.TextSelection.MovingPosition;
             return;
         }
 
@@ -156,7 +214,7 @@ internal sealed partial class FixedTextEditor(DocumentViewer viewer)
         }
 
         AdjustMovingPositionForSelectDownByLine(container, textView, anchor, next, original, newSuggestedX);
-        _lastLineMovePosition = container.SelectionActive;
+        _lastLineMovePosition = container.TextSelection.MovingPosition;
     }
 
     /// <summary>Moves the moving position to the line below, or to the end of its line when there is none, as WPF's editor does.</summary>
@@ -221,7 +279,7 @@ internal sealed partial class FixedTextEditor(DocumentViewer viewer)
         {
             _nextLineAdvanceMovingPosition = null;
             ExtendSelectionAndBringIntoView(container, anchor, back, false);
-            _lastLineMovePosition = container.SelectionActive;
+            _lastLineMovePosition = container.TextSelection.MovingPosition;
             return;
         }
 
@@ -247,7 +305,7 @@ internal sealed partial class FixedTextEditor(DocumentViewer viewer)
             ExtendSelectionAndBringIntoView(container, anchor, GetPositionAtLineStart(textView, original), false);
         }
 
-        _lastLineMovePosition = container.SelectionActive;
+        _lastLineMovePosition = container.TextSelection.MovingPosition;
     }
 
     /// <summary>Moves the moving end of the selection to a position and brings it into view, as <c>ExtendSelectionAndBringIntoView</c> of WPF's editor does.</summary>

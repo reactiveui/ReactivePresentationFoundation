@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Collections.ObjectModel;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using MS.Internal.Annotations;
@@ -72,25 +73,76 @@ internal sealed partial class FixedTextContainer
         return -1;
     }
 
-    /// <summary>Gets the rectangle of the caret at a position in the coordinates of its page.</summary>
-    /// <param name="position">The position.</param>
-    /// <returns>The rectangle, which has no width and the height of the character; empty when the position has no glyph run.</returns>
-    internal Rect GetCaretRectangle(FixedTextPosition position)
+    /// <summary>
+    /// Gets the text view of a page, as WPF's <c>TextSelectionHelper.GetDocumentPageTextView</c> takes it from the page of the paginator: the
+    /// <see cref="FixedTextView"/> of a page of a document, or the <see cref="DocumentSequenceTextView"/> of a page of a sequence.
+    /// </summary>
+    /// <param name="page">The page index, across the documents of a sequence.</param>
+    /// <returns>The text view, or null when the page does not exist.</returns>
+    internal ITextView? GetDocumentPageTextView(int page)
     {
-        var runs = GetRuns(position.Page);
-        return position.Run < 0 || position.Run >= runs.Count || GetPage(position.Page) is not { } page
-            ? Rect.Empty
-            : GetCaretRectangle(runs[position.Run], page, position.Offset);
+        if (page < 0 || page >= PageCount)
+        {
+            return null;
+        }
+
+        return source is FixedDocumentSequence sequence
+            ? (sequence.DocumentPaginator.GetPage(page) as IServiceProvider)?.GetService(typeof(ITextView)) as ITextView
+            : GetTextView(page);
     }
 
-    /// <summary>Gets the rectangle of the caret at a position in the coordinates of an element that shows the page.</summary>
-    /// <param name="position">The position.</param>
-    /// <param name="element">The element, which is the page or one of its ancestors.</param>
-    /// <returns>The rectangle, or an empty rectangle when the page is not shown in the element.</returns>
-    internal Rect GetCaretRectangle(FixedTextPosition position, UIElement element)
+    /// <summary>
+    /// Gets the rectangle of a position in the coordinates of its page, as WPF's <c>TextSelectionHelper.GetAnchorRectangle</c> asks the text view of the page:
+    /// the end of the container takes the last position of the page, moved by half its height.
+    /// </summary>
+    /// <param name="pointer">The position.</param>
+    /// <param name="scope">Receives the element whose coordinates the rectangle is in, the page; null when the position has no rectangle.</param>
+    /// <returns>The rectangle, or an empty rectangle when the page of the position cannot be read.</returns>
+    internal Rect GetAnchorRectangle(ITextPointer pointer, out UIElement? scope)
     {
-        var rectangle = GetCaretRectangle(position);
-        return rectangle.IsEmpty || GetPage(position.Page) is not { } page ? Rect.Empty : ToElement(page, element, rectangle);
+        scope = null;
+        if (GetDocumentPageTextView(GetPageNumber(pointer)) is not { RenderScope: { } renderScope } textView)
+        {
+            return Rect.Empty;
+        }
+
+        var extension = false;
+        if (pointer.CompareTo(pointer.TextContainer.End) == 0)
+        {
+            // The end of the container has no rectangle, so the last position of the page stands for it.
+            if (textView.GetTextPositionFromPoint(new(double.MaxValue, double.MaxValue), true) is not { } last)
+            {
+                return Rect.Empty;
+            }
+
+            pointer = last;
+            extension = true;
+        }
+
+        if (!textView.IsValid || !Contains(textView.TextSegments, pointer))
+        {
+            return Rect.Empty;
+        }
+
+        var rect = textView.GetRectangleFromTextPosition(pointer);
+        if (extension && rect != Rect.Empty)
+        {
+            rect.X += rect.Height * Half;
+        }
+
+        scope = renderScope;
+        return rect;
+    }
+
+    /// <summary>Gets the rectangle of the caret at a position in the coordinates of an element that shows its page.</summary>
+    /// <param name="pointer">The position.</param>
+    /// <param name="element">The element, which is the page or one of its ancestors.</param>
+    /// <param name="atEnd">Whether the position ends a range, so it looks backward into the range, as the end of a text segment does.</param>
+    /// <returns>The rectangle, or an empty rectangle when the page is not shown in the element.</returns>
+    internal Rect GetCaretRectangle(ITextPointer pointer, UIElement element, bool atEnd)
+    {
+        var rectangle = GetAnchorRectangle(pointer.CreatePointer(atEnd ? LogicalDirection.Backward : LogicalDirection.Forward), out var scope);
+        return rectangle.IsEmpty || scope is null ? Rect.Empty : ToElement(scope, element, rectangle);
     }
 
     /// <summary>Adds the rectangles that a range covers on the pages that an element shows.</summary>
@@ -99,8 +151,15 @@ internal sealed partial class FixedTextContainer
     /// <param name="rectangles">The list that receives the rectangles.</param>
     internal void AddRectangles(FixedTextRange range, UIElement element, List<AnchorRectangle> rectangles)
     {
-        var span = GetSpan(range);
-        foreach (var index in GetShownPages(element, span.Start.Page, span.End.Page))
+        // The pages of the range, as WPF's TextSelectionHelper.GetDocumentPageTextViews finds them: the start looks forward and the end backward.
+        var first = GetPageNumber(range.Start.CreatePointer(LogicalDirection.Forward));
+        var last = GetPageNumber(range.End.CreatePointer(LogicalDirection.Backward));
+        if (first == int.MaxValue || last == int.MaxValue)
+        {
+            return;
+        }
+
+        foreach (var index in GetShownPages(element, first, last))
         {
             if (GetPage(index) is not { } page)
             {
@@ -154,36 +213,30 @@ internal sealed partial class FixedTextContainer
         return result;
     }
 
-    /// <summary>Gets the rectangle of the caret at an offset of a run in the coordinates of its page.</summary>
-    /// <param name="run">The run.</param>
-    /// <param name="page">The page.</param>
-    /// <param name="offset">The number of characters before the caret in the run.</param>
-    /// <returns>The rectangle, which has no width; empty when the run has no glyph run.</returns>
-    private static Rect GetCaretRectangle(FixedTextRun run, FixedPage page, int offset)
+    /// <summary>Gets whether a position lies in one of the text segments of a view, ends included, as WPF's <c>TextDocumentView.Contains</c> does.</summary>
+    /// <param name="segments">The text segments.</param>
+    /// <param name="position">The position.</param>
+    /// <returns>True when a segment holds the position.</returns>
+    private static bool Contains(ReadOnlyCollection<TextSegment> segments, ITextPointer position)
     {
-        if (run.Glyphs is not { } glyphs || run.GlyphLength == 0)
+        for (var index = 0; index < segments.Count; index++)
         {
-            var bounds = GetBounds(run, page);
-            return bounds.IsEmpty ? Rect.Empty : new(offset > 0 ? bounds.Right : bounds.Left, bounds.Top, 0, bounds.Height);
+            var segment = segments[index];
+            if (segment.Start is { } start && segment.End is { } end && position.CompareTo(start) >= 0 && position.CompareTo(end) <= 0)
+            {
+                return true;
+            }
         }
 
-        var index = Math.Min(offset, run.GlyphLength);
-        var before = index >= run.GlyphLength;
-        if (GetSpan(glyphs, run.StartIndex + index - (before ? 1 : 0), run.StartIndex + index + (before ? 0 : 1)) is not { } span)
-        {
-            return Rect.Empty;
-        }
-
-        var caret = new Rect(before ? span.Right : span.Left, span.Top, 0, span.Height);
-        return glyphs.TransformToAncestor(page).TransformBounds(caret);
+        return false;
     }
 
     /// <summary>Converts a rectangle of a page to the coordinates of an element that shows it.</summary>
-    /// <param name="page">The page.</param>
+    /// <param name="page">The page, or the element that renders it.</param>
     /// <param name="element">The element, which is the page or one of its ancestors.</param>
     /// <param name="rectangle">The rectangle in the coordinates of the page.</param>
     /// <returns>The rectangle, or an empty rectangle when the page is not shown in the element.</returns>
-    private static Rect ToElement(FixedPage page, UIElement element, Rect rectangle)
+    private static Rect ToElement(UIElement page, UIElement element, Rect rectangle)
     {
         if (ReferenceEquals(page, element))
         {

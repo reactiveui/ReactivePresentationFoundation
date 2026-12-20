@@ -16,7 +16,7 @@ namespace System.Windows.Documents;
 internal sealed class FixedStructureFlow(List<FixedTextRun> markupRuns, FixedPage page)
 {
     /// <summary>The page that receives the runs and the flow elements.</summary>
-    private readonly FixedFlowPage _flow = new();
+    private readonly FixedFlowPage _flow = new() { Language = page.Language };
 
     /// <summary>The first element that has a name and the indices of its runs, by that name.</summary>
     private readonly Dictionary<string, NamedRuns> _names = [with(StringComparer.Ordinal)];
@@ -123,7 +123,8 @@ internal sealed class FixedStructureFlow(List<FixedTextRun> markupRuns, FixedPag
                 }
             }
 
-            var node = parent.Add(new(GetKind(semantic)));
+            // FixedDSBuilder sets the language of the page on the start node of each semantic element.
+            var node = parent.Add(new(GetKind(semantic)) { TakesPageLanguage = true });
             if (semantic is TableCellStructure cell)
             {
                 node.ColumnSpan = cell.ColumnSpan;
@@ -142,6 +143,8 @@ internal sealed class FixedStructureFlow(List<FixedTextRun> markupRuns, FixedPag
     /// <param name="parent">The flow element that holds the paragraph.</param>
     private void AddParagraph(List<BlockElement> elements, FixedFlowNode parent)
     {
+        // The paragraphs of a paragraph structure take the language of the page, as FixedDSBuilder sets it on the start node of each semantic element.
+        var first = parent.Children.Count;
         FixedSomBlock? text = null;
         foreach (var element in elements)
         {
@@ -152,6 +155,10 @@ internal sealed class FixedStructureFlow(List<FixedTextRun> markupRuns, FixedPag
         }
 
         FlushText(parent, ref text);
+        for (var index = first; index < parent.Children.Count; index++)
+        {
+            parent.Children[index].TakesPageLanguage = true;
+        }
     }
 
     /// <summary>Adds the runs that a named element refers to as a paragraph of a flow element.</summary>

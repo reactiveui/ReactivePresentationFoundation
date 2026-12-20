@@ -10,6 +10,20 @@ namespace System.Windows.Documents;
 /// </content>
 internal sealed partial class FixedTextContainer
 {
+    /// <summary>Checks that a position belongs to this container: a position of the container of the sequence for a sequence, else a position of the document.</summary>
+    /// <param name="position">The position.</param>
+    internal void VerifyOwned(ITextPointer position)
+    {
+        if (source is FixedDocumentSequence sequence)
+        {
+            _ = sequence.TextContainer.VerifyPosition(position);
+        }
+        else
+        {
+            _ = VerifyPosition(position);
+        }
+    }
+
     /// <summary>Gets the index across the documents of the first page of the document of a block.</summary>
     /// <param name="sequence">The sequence.</param>
     /// <param name="block">The block of the document.</param>
@@ -119,18 +133,4 @@ internal sealed partial class FixedTextContainer
     /// <returns>The text of the page, or null when the page cannot be read.</returns>
     private PageText? GetSequencePageText(int page) =>
         Locate(page) is { } located ? located.Document.FixedContainer.GetPageText(located.Local) : null;
-
-    /// <summary>Checks that a position belongs to this container: a position of the container of the sequence for a sequence, else a position of the document.</summary>
-    /// <param name="position">The position.</param>
-    private void VerifyOwned(ITextPointer position)
-    {
-        if (source is FixedDocumentSequence sequence)
-        {
-            _ = sequence.TextContainer.VerifyPosition(position);
-        }
-        else
-        {
-            _ = VerifyPosition(position);
-        }
-    }
 }

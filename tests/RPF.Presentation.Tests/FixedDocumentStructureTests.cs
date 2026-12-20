@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 #if !NATIVE_WPF
+using System.Collections;
 using System.IO;
 using System.IO.Packaging;
 using System.Reflection;
@@ -9,6 +10,7 @@ using System.Text;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
+using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Path = System.Windows.Shapes.Path;
@@ -34,8 +36,14 @@ public sealed class FixedDocumentStructureTests
     /// <summary>The name of the method that validates the DocumentStructure part of a document.</summary>
     private const string ValidateMethod = "ValidateDocumentStructure";
 
+    /// <summary>The language of the page of the language test.</summary>
+    private const string German = "de-DE";
+
+    /// <summary>The number of paragraphs of the page of the language test.</summary>
+    private const int TwoParagraphs = 2;
+
     /// <summary>The name of the method of a text view that finds the position at a point.</summary>
-    private const string PositionMethod = "GetPointerFromPoint";
+    private const string PositionMethod = "GetTextPositionFromPoint";
 
     /// <summary>The top of the third line.</summary>
     private const double ThirdLine = FirstLine + (2 * LinePitch);
@@ -306,10 +314,10 @@ public sealed class FixedDocumentStructureTests
         _ = CopyAll(viewer);
         var container = Container(viewer);
         var view = container.GetType().GetMethod("GetTextView", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(container, [0])!;
-        var snapped = Call(view, PositionMethod, new Point(Left + 1, FirstLine + 1), true);
-        var far = Call(view, PositionMethod, new Point(PageWidth - 1, PageHeight - 1), false);
-        var nearest = Call(view, PositionMethod, new Point(PageWidth - 1, PageHeight - 1), true);
         var textView = FrameworkType("System.Windows.Documents.ITextView");
+        var snapped = textView.GetMethod(PositionMethod)!.Invoke(view, [new Point(Left + 1, FirstLine + 1), true]);
+        var far = textView.GetMethod(PositionMethod)!.Invoke(view, [new Point(PageWidth - 1, PageHeight - 1), false]);
+        var nearest = textView.GetMethod(PositionMethod)!.Invoke(view, [new Point(PageWidth - 1, PageHeight - 1), true]);
         var rectangle = (Rect)textView.GetMethod("GetRectangleFromTextPosition")!.Invoke(view, [snapped!])!;
         var line = textView.GetMethod("GetLineRange")!.Invoke(view, [snapped!])!;
 
@@ -319,6 +327,55 @@ public sealed class FixedDocumentStructureTests
         await Assert.That(rectangle.Height).IsGreaterThan(0);
         await Assert.That(line).IsNotNull();
         await Assert.That((bool)line.GetType().GetProperty("IsNull", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(line)!).IsFalse();
+    }
+
+    /// <summary>Each element of a page structure takes the language of the page, as FixedDSBuilder of WPF sets it on the start node of each semantic element.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task TheElementsOfAPageStructureTakeTheLanguageOfThePage()
+    {
+        var viewer = HostInLanguage(
+            XmlLanguage.GetLanguage(German),
+            Fragments("<ParagraphStructure><NamedElement NameReference='B'/></ParagraphStructure><ParagraphStructure><NamedElement NameReference='A'/></ParagraphStructure>"),
+            Text("A", "AAA", FirstLine),
+            Text("B", "BBB", ThirdLine));
+        _ = CopyAll(viewer);
+        var paragraphs = Elements(viewer, "Paragraph");
+
+        await Assert.That(paragraphs.Count).IsEqualTo(TwoParagraphs);
+        await Assert.That((XmlLanguage)paragraphs[0].GetValue(FrameworkElement.LanguageProperty)).IsEqualTo(XmlLanguage.GetLanguage(German));
+        await Assert.That((XmlLanguage)paragraphs[1].GetValue(FrameworkElement.LanguageProperty)).IsEqualTo(XmlLanguage.GetLanguage(German));
+    }
+
+    /// <summary>Gets the elements of a kind of the text of the document of a viewer, in the order they start.</summary>
+    /// <param name="viewer">The viewer.</param>
+    /// <param name="kind">The name of the element type, such as Paragraph.</param>
+    /// <returns>The elements.</returns>
+    private static List<DependencyObject> Elements(DocumentViewer viewer, string kind)
+    {
+        var container = Container(viewer);
+        var root = (DependencyObject)container.GetType().GetProperty("ContainerElement", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(container)!;
+        List<DependencyObject> elements = [];
+        CollectElements(root, kind, elements);
+        return elements;
+    }
+
+    /// <summary>Adds an element of the text and the elements below it that are of a kind.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="kind">The name of the element type.</param>
+    /// <param name="elements">The list that receives the elements.</param>
+    private static void CollectElements(DependencyObject element, string kind, List<DependencyObject> elements)
+    {
+        const BindingFlags Members = BindingFlags.Instance | BindingFlags.NonPublic;
+        if (element.GetType().GetProperty("Kind", Members)!.GetValue(element)!.ToString() == kind)
+        {
+            elements.Add(element);
+        }
+
+        foreach (var child in (IList)element.GetType().GetProperty("Children", Members)!.GetValue(element)!)
+        {
+            CollectElements((DependencyObject)child!, kind, elements);
+        }
     }
 
     /// <summary>Finds a type of the framework assembly.</summary>
@@ -342,14 +399,6 @@ public sealed class FixedDocumentStructureTests
             throw exception.InnerException;
         }
     }
-
-    /// <summary>Calls a non-public instance method.</summary>
-    /// <param name="target">The object.</param>
-    /// <param name="method">The name of the method.</param>
-    /// <param name="arguments">The arguments.</param>
-    /// <returns>The result.</returns>
-    private static object? Call(object target, string method, params object[] arguments) =>
-        target.GetType().GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(target, arguments);
 
     /// <summary>Gets the fixed text container of the document of a viewer.</summary>
     /// <param name="viewer">The viewer.</param>
@@ -440,9 +489,21 @@ public sealed class FixedDocumentStructureTests
     /// <param name="fragments">The markup of the story fragments of the page, or null for a page without structure.</param>
     /// <param name="elements">The elements of the page in markup order.</param>
     /// <returns>The viewer.</returns>
-    private static DocumentViewer Host(string? fragments, params UIElement[] elements)
+    private static DocumentViewer Host(string? fragments, params UIElement[] elements) => HostInLanguage(null, fragments, elements);
+
+    /// <summary>Hosts a viewer of a one page document in a language and lays it out.</summary>
+    /// <param name="language">The language of the page, or null for the default.</param>
+    /// <param name="fragments">The markup of the story fragments of the page, or null for a page without structure.</param>
+    /// <param name="elements">The elements of the page in markup order.</param>
+    /// <returns>The viewer.</returns>
+    private static DocumentViewer HostInLanguage(XmlLanguage? language, string? fragments, params UIElement[] elements)
     {
         var page = new FixedPage { Width = PageWidth, Height = PageHeight };
+        if (language is not null)
+        {
+            page.Language = language;
+        }
+
         foreach (var element in elements)
         {
             _ = page.Children.Add(element);

@@ -2,8 +2,10 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 #if !NATIVE_WPF
+using System.Collections;
 using System.Windows.Documents;
 using System.Windows.Input;
+using System.Windows.Markup;
 using Path = System.Windows.Shapes.Path;
 
 namespace RPF.Presentation.Tests;
@@ -95,6 +97,15 @@ public sealed class FixedTextStructureTests
 
     /// <summary>The top of the text below the test image.</summary>
     private const double BelowImage = 200;
+
+    /// <summary>The number of paragraphs of the page of the direction test.</summary>
+    private const int TwoParagraphs = 2;
+
+    /// <summary>The number of table elements of a table that holds another table.</summary>
+    private const int TableAndNestedTable = 2;
+
+    /// <summary>The number of columns that a cell spans when the next cell of its row does not start exactly at the next column.</summary>
+    private const int SpannedColumns = 2;
 
     /// <summary>The number of layout passes that settle the viewer.</summary>
     private const int LayoutPasses = 4;
@@ -246,6 +257,125 @@ public sealed class FixedTextStructureTests
         await Assert.That(CopyAll(Host(Text("AA", Left, FirstLine), Text("BB", Left, BelowImage)))).IsEqualTo("AA\nBB");
     }
 
+    /// <summary>The section of a page read from its layout takes the language of the page, as FixedSOMPage.SetRTFProperties of WPF sets it.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task TheSectionOfAPageTakesTheLanguageOfThePage()
+    {
+        var viewer = HostInLanguage(XmlLanguage.GetLanguage("fr-FR"), Text("AAA", Left, FirstLine));
+        _ = CopyAll(viewer);
+        var sections = Elements(viewer, "Section");
+
+        await Assert.That(sections.Count).IsGreaterThan(0);
+        await Assert.That((XmlLanguage)sections[0].GetValue(FrameworkElement.LanguageProperty)).IsEqualTo(XmlLanguage.GetLanguage("fr-FR"));
+    }
+
+    /// <summary>A paragraph whose runs are mostly written from right to left flows from right to left, as FixedSOMFixedBlock.SetRTFProperties of WPF sets it.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task AParagraphOfRightToLeftRunsFlowsFromRightToLeft()
+    {
+        var rightToLeft = Text("AAA", Left, FirstLine);
+        rightToLeft.BidiLevel = 1;
+        var leftToRight = Text("BBB", Left, BelowImage);
+        var viewer = Host(rightToLeft, leftToRight);
+        _ = CopyAll(viewer);
+        var paragraphs = Elements(viewer, "Paragraph");
+
+        await Assert.That(paragraphs.Count).IsEqualTo(TwoParagraphs);
+        await Assert.That((FlowDirection)paragraphs[0].GetValue(FrameworkElement.FlowDirectionProperty)).IsEqualTo(FlowDirection.RightToLeft);
+        await Assert.That((FlowDirection)paragraphs[1].GetValue(FrameworkElement.FlowDirectionProperty)).IsEqualTo(FlowDirection.LeftToRight);
+    }
+
+    /// <summary>WPF compares the ends of a line exactly, so a stroked line whose ends differ in height by a rounding error is no rule.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task ALineWhoseEndsDifferByARoundingErrorIsNoRule()
+    {
+        var viewer = Host(
+            Text("AAA", Left, FirstLine),
+            Text("BBB", Left, FirstLine + LinePitch),
+            Rule(0, RuleBetweenLines, TableRight, Math.BitIncrement(RuleBetweenLines)));
+
+        await Assert.That(CopyAll(viewer)).IsEqualTo(Joined);
+    }
+
+    /// <summary>The outline of a path geometry, unlike the walk of a stream geometry, counts its straight segments whether or not they are stroked.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task AStraightSegmentOfAStrokedPathGeometryIsARuleEvenWhenNotStroked()
+    {
+        var figure = new PathFigure { StartPoint = new(0, RuleBetweenLines) };
+        figure.Segments.Add(new LineSegment(new(TableRight, RuleBetweenLines), false));
+        var geometry = new PathGeometry();
+        geometry.Figures.Add(figure);
+        var viewer = Host(Text("AAA", Left, FirstLine), Text("BBB", Left, FirstLine + LinePitch), new Path { Data = geometry, Stroke = Brushes.Black });
+
+        await Assert.That(CopyAll(viewer)).IsEqualTo(Separated);
+    }
+
+    /// <summary>Each figure of a filled path geometry of several figures is a rule when its bounds are those of a thin bar, even when the figure is curved.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task ACurvedThinFigureOfAFilledPathGeometryIsARule()
+    {
+        var bar = new PathFigure { StartPoint = new(0, RuleBetweenLines - 1), IsClosed = true };
+        bar.Segments.Add(new LineSegment(new(TableRight, RuleBetweenLines - 1), true));
+        bar.Segments.Add(new QuadraticBezierSegment(new(TableRight + BarHeight, RuleBetweenLines), new(TableRight, RuleBetweenLines + 1), true));
+        bar.Segments.Add(new LineSegment(new(0, RuleBetweenLines + 1), true));
+        var geometry = new PathGeometry();
+        geometry.Figures.Add(bar);
+        geometry.Figures.Add(Rectangle(FarLeft, BelowImage, FarRight, BelowImage + ImageSize));
+        var viewer = Host(Text("AAA", Left, FirstLine), Text("BBB", Left, FirstLine + LinePitch), new Path { Data = geometry, Fill = Brushes.Black });
+
+        await Assert.That(CopyAll(viewer)).IsEqualTo(Separated);
+    }
+
+    /// <summary>
+    /// The groups of a cell take the place of its boxes, as <c>_CreateGroups</c> of WPF replaces the semantic boxes of the cell, so a table that a later pass puts
+    /// in the cell is read after the groups.
+    /// </summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task ATableThatJoinsAGroupedCellLaterIsRead()
+    {
+        var outer = NewTable(TableLeft, TableTop, TableRight, TableBottom);
+        var block = Activator.CreateInstance(FrameworkType("System.Windows.Documents.FixedSomBlock"), true)!;
+        var cell = FirstCell(outer);
+        _ = cell.GetType().GetMethod("AddContainer", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(cell, [block]);
+        _ = FrameworkType("System.Windows.Documents.FixedSomPageBuilder").GetMethod("GroupCells", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, [outer]);
+        var inner = NewTable(TableMiddle, TableCenter, TableRight - CellPadding, TableBottom - CellPadding);
+        var added = (bool)outer.GetType().GetMethod("AddContainer", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(outer, [inner])!;
+        var flow = Activator.CreateInstance(FrameworkType("System.Windows.Documents.FixedFlowPage"), true)!;
+        var root = flow.GetType().GetProperty("Root", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(flow)!;
+        _ = FrameworkType("System.Windows.Documents.FixedTextFlow").GetMethod("AddTable", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, [outer, flow, root]);
+
+        await Assert.That(added).IsTrue();
+        await Assert.That(CountTables(root)).IsEqualTo(TableAndNestedTable);
+    }
+
+    /// <summary>
+    /// WPF moves a row to its next cell only when the cell starts exactly where the next column starts, so a cell that starts a rounding error later makes the
+    /// cell before it span the column.
+    /// </summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task ACellThatStartsARoundingErrorLaterSpansTheColumnBefore()
+    {
+        var later = Math.BitIncrement(TableMiddle);
+        var table = NewTable(TableLeft, TableTop, TableMiddle, TableCenter);
+        AddTableCell(RowsOf(table)[0]!, TableMiddle, TableTop, TableRight, TableCenter);
+        var row = Activator.CreateInstance(FrameworkType("System.Windows.Documents.FixedSomTableRow"), true)!;
+        AddTableCell(row, TableLeft, TableCenter, later, TableBottom);
+        AddTableCell(row, later, TableCenter, TableRight, TableBottom);
+        _ = table.GetType().GetMethod("AddRow", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(table, [row]);
+
+        _ = table.GetType().GetMethod("DeleteEmptyColumns", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(table, null);
+
+        await Assert.That(ColumnSpanOf(CellsOf(row)[0]!)).IsEqualTo(SpannedColumns);
+        await Assert.That(ColumnSpanOf(CellsOf(RowsOf(table)[0]!)[1]!)).IsEqualTo(SpannedColumns);
+    }
+
     /// <summary>Creates a glyph run element of a test page.</summary>
     /// <param name="text">The text.</param>
     /// <param name="left">The left edge.</param>
@@ -314,6 +444,107 @@ public sealed class FixedTextStructureTests
         return figure;
     }
 
+    /// <summary>Finds a type of the framework assembly.</summary>
+    /// <param name="name">The full name.</param>
+    /// <returns>The type.</returns>
+    private static Type FrameworkType(string name) => typeof(FixedPage).Assembly.GetType(name, true)!;
+
+    /// <summary>Creates a table of the page layout with one row of one cell.</summary>
+    /// <param name="left">The left edge.</param>
+    /// <param name="top">The top edge.</param>
+    /// <param name="right">The right edge.</param>
+    /// <param name="bottom">The bottom edge.</param>
+    /// <returns>The table.</returns>
+    private static object NewTable(double left, double top, double right, double bottom)
+    {
+        const BindingFlags Members = BindingFlags.Instance | BindingFlags.NonPublic;
+        var cell = Activator.CreateInstance(FrameworkType("System.Windows.Documents.FixedSomTableCell"), Members, null, [left, top, right, bottom], null)!;
+        var row = Activator.CreateInstance(FrameworkType("System.Windows.Documents.FixedSomTableRow"), true)!;
+        _ = row.GetType().GetMethod("AddCell", Members)!.Invoke(row, [cell]);
+        var table = Activator.CreateInstance(FrameworkType("System.Windows.Documents.FixedSomTable"), true)!;
+        _ = table.GetType().GetMethod("AddRow", Members)!.Invoke(table, [row]);
+        return table;
+    }
+
+    /// <summary>Adds a cell to a row of a table of the page layout.</summary>
+    /// <param name="row">The row.</param>
+    /// <param name="left">The left edge.</param>
+    /// <param name="top">The top edge.</param>
+    /// <param name="right">The right edge.</param>
+    /// <param name="bottom">The bottom edge.</param>
+    private static void AddTableCell(object row, double left, double top, double right, double bottom)
+    {
+        const BindingFlags Members = BindingFlags.Instance | BindingFlags.NonPublic;
+        var cell = Activator.CreateInstance(FrameworkType("System.Windows.Documents.FixedSomTableCell"), Members, null, [left, top, right, bottom], null)!;
+        _ = row.GetType().GetMethod("AddCell", Members)!.Invoke(row, [cell]);
+    }
+
+    /// <summary>Gets the rows of a table of the page layout.</summary>
+    /// <param name="table">The table.</param>
+    /// <returns>The rows.</returns>
+    private static IList RowsOf(object table) => (IList)table.GetType().GetProperty("Rows", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(table)!;
+
+    /// <summary>Gets the cells of a row of a table of the page layout.</summary>
+    /// <param name="row">The row.</param>
+    /// <returns>The cells.</returns>
+    private static IList CellsOf(object row) => (IList)row.GetType().GetProperty("Cells", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(row)!;
+
+    /// <summary>Gets the number of columns that a cell of the page layout spans.</summary>
+    /// <param name="cell">The cell.</param>
+    /// <returns>The span.</returns>
+    private static int ColumnSpanOf(object cell) => (int)cell.GetType().GetProperty("ColumnSpan", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(cell)!;
+
+    /// <summary>Gets the first cell of the first row of a table of the page layout.</summary>
+    /// <param name="table">The table.</param>
+    /// <returns>The cell.</returns>
+    private static object FirstCell(object table) => CellsOf(RowsOf(table)[0]!)[0]!;
+
+    /// <summary>Counts the table elements of a flow element and of the elements below it.</summary>
+    /// <param name="node">The flow element.</param>
+    /// <returns>The number of tables.</returns>
+    private static int CountTables(object node)
+    {
+        const BindingFlags Members = BindingFlags.Instance | BindingFlags.NonPublic;
+        var count = node.GetType().GetProperty("Kind", Members)!.GetValue(node)!.ToString() == "Table" ? 1 : 0;
+        foreach (var child in (IList)node.GetType().GetProperty("Children", Members)!.GetValue(node)!)
+        {
+            count += CountTables(child!);
+        }
+
+        return count;
+    }
+
+    /// <summary>Gets the elements of a kind of the text of the document of a viewer, in the order they start.</summary>
+    /// <param name="viewer">The viewer.</param>
+    /// <param name="kind">The name of the element type, such as Paragraph.</param>
+    /// <returns>The elements.</returns>
+    private static List<DependencyObject> Elements(DocumentViewer viewer, string kind)
+    {
+        var container = ((IServiceProvider)viewer.Document!).GetService(FrameworkType("System.Windows.Documents.FixedTextContainer"))!;
+        var root = (DependencyObject)container.GetType().GetProperty("ContainerElement", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(container)!;
+        List<DependencyObject> elements = [];
+        CollectElements(root, kind, elements);
+        return elements;
+    }
+
+    /// <summary>Adds an element of the text and the elements below it that are of a kind.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="kind">The name of the element type.</param>
+    /// <param name="elements">The list that receives the elements.</param>
+    private static void CollectElements(DependencyObject element, string kind, List<DependencyObject> elements)
+    {
+        const BindingFlags Members = BindingFlags.Instance | BindingFlags.NonPublic;
+        if (element.GetType().GetProperty("Kind", Members)!.GetValue(element)!.ToString() == kind)
+        {
+            elements.Add(element);
+        }
+
+        foreach (var child in (IList)element.GetType().GetProperty("Children", Members)!.GetValue(element)!)
+        {
+            CollectElements((DependencyObject)child!, kind, elements);
+        }
+    }
+
     /// <summary>Selects all text of a viewer and copies it.</summary>
     /// <param name="viewer">The viewer.</param>
     /// <returns>The text on the clipboard.</returns>
@@ -327,9 +558,20 @@ public sealed class FixedTextStructureTests
     /// <summary>Hosts a viewer of a one page document and lays it out.</summary>
     /// <param name="elements">The elements of the page in markup order.</param>
     /// <returns>The viewer.</returns>
-    private static DocumentViewer Host(params UIElement[] elements)
+    private static DocumentViewer Host(params UIElement[] elements) => HostInLanguage(null, elements);
+
+    /// <summary>Hosts a viewer of a one page document in a language and lays it out.</summary>
+    /// <param name="language">The language of the page, or null for the default.</param>
+    /// <param name="elements">The elements of the page in markup order.</param>
+    /// <returns>The viewer.</returns>
+    private static DocumentViewer HostInLanguage(XmlLanguage? language, params UIElement[] elements)
     {
         var page = new FixedPage { Width = PageWidth, Height = PageHeight };
+        if (language is not null)
+        {
+            page.Language = language;
+        }
+
         foreach (var element in elements)
         {
             _ = page.Children.Add(element);

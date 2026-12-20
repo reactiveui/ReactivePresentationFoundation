@@ -10,6 +10,9 @@ internal sealed class FixedFlowPage
     /// <summary>Gets the text runs in reading order.</summary>
     internal List<FixedTextRun> Runs { get; } = [];
 
+    /// <summary>Gets or sets the language that the elements which take the language of the page are given, or null when they keep the default.</summary>
+    internal Markup.XmlLanguage? Language { get; set; }
+
     /// <summary>Gets the section that holds all elements of the page.</summary>
     internal FixedFlowNode Root { get; } = new(FixedFlowKind.Section);
 
