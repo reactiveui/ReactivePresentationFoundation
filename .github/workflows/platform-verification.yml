@@ -33,6 +33,10 @@ jobs:
             10.0.x
             11.0.x
       - run: dotnet workload restore RPF.slnx
+      # The WPF event API generator builds a file-based app under its root; the default root under the checkout is too deep for Windows paths.
+      - if: runner.os == 'Windows'
+        shell: bash
+        run: echo "RPFWpfGeneratorRoot=${RUNNER_TEMP//\\//}/g" >> "$GITHUB_ENV"
       - name: Run the listed test filters
         shell: bash
         run: |
