@@ -18,6 +18,9 @@ internal sealed partial class FlowDocumentPaginator
     /// <summary>The time in milliseconds that the background repagination waits after the last edit before it starts, so that typing does not start work that the next key makes useless.</summary>
     private const int QuietMilliseconds = 50;
 
+    /// <summary>The page count that WPF reports for the pages from a page to the end, which may be more pages than there were.</summary>
+    private const int FollowingPagesCount = int.MaxValue / 2;
+
     /// <summary>Stores the callback that repaginates in the background after an edit.</summary>
     private Action? _refreshCallback;
 
@@ -103,7 +106,7 @@ internal sealed partial class FlowDocumentPaginator
     {
         if (countChanged)
         {
-            return (first < 0 ? common : first, int.MaxValue);
+            return (first < 0 ? common : first, FollowingPagesCount);
         }
 
         return first < 0 ? null : (first, last - first + 1);
@@ -124,7 +127,7 @@ internal sealed partial class FlowDocumentPaginator
     private void ReportAllPages()
     {
         _allReported = true;
-        OnPagesChanged(new(0, int.MaxValue));
+        OnPagesChanged(new(0, FollowingPagesCount));
     }
 
     /// <summary>
@@ -238,7 +241,7 @@ internal sealed partial class FlowDocumentPaginator
         {
             if (!allReported)
             {
-                OnPagesChanged(new(0, int.MaxValue));
+                OnPagesChanged(new(0, FollowingPagesCount));
             }
 
             return;
@@ -266,7 +269,7 @@ internal sealed partial class FlowDocumentPaginator
         var newPrints = ComputePrints(before, firstBand, kept, keptFrom, out var oldPrints);
         if (oldPrints is null || newPrints is null)
         {
-            return (firstPage, int.MaxValue);
+            return (firstPage, FollowingPagesCount);
         }
 
         var first = -1;

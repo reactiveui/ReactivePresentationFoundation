@@ -14,6 +14,9 @@ namespace RPF.Presentation.Tests;
 [NotInParallel]
 public sealed class FlowPagesChangedTests
 {
+    /// <summary>The page count that WPF reports for the pages from a page to the end.</summary>
+    private const int FollowingPages = int.MaxValue / 2;
+
     /// <summary>The number of paragraphs of the long document.</summary>
     private const int Paragraphs = 30;
 
@@ -119,7 +122,7 @@ public sealed class FlowPagesChangedTests
 
         await Assert.That(changes.Count).IsEqualTo(1);
         await Assert.That(changes[0].Start).IsEqualTo(MiddlePage);
-        await Assert.That(changes[0].Count).IsEqualTo(int.MaxValue);
+        await Assert.That(changes[0].Count).IsEqualTo(FollowingPages);
     }
 
     /// <summary>An edit that leaves the lines as they are but shortens the text moves the document positions of the pages after it, so those pages are reported too.</summary>
@@ -175,7 +178,7 @@ public sealed class FlowPagesChangedTests
 
         await Assert.That(changes.Count).IsEqualTo(1);
         await Assert.That(changes[0].Start).IsEqualTo(0);
-        await Assert.That(changes[0].Count).IsEqualTo(int.MaxValue);
+        await Assert.That(changes[0].Count).IsEqualTo(FollowingPages);
     }
 
     /// <summary>The first pagination of a document raises no event.</summary>
@@ -307,7 +310,7 @@ public sealed class FlowPagesChangedTests
     {
         foreach (var change in changes)
         {
-            if (page >= change.Start && (change.Count == int.MaxValue || page < change.Start + change.Count))
+            if (page >= change.Start && (change.Count == FollowingPages || page < change.Start + change.Count))
             {
                 return true;
             }

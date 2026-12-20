@@ -129,7 +129,7 @@ public sealed partial class XmlStreamStore
         }
         else
         {
-            _stream.Position = 0;
+            // WPF reads the stream from its current position; a caller that reopens a stream it wrote rewinds it first.
             _ignoredNamespaces.Clear();
             using var baseReader = XmlReader.Create(_stream, new() { DtdProcessing = DtdProcessing.Prohibit, CloseInput = false });
             using var reader = new XmlCompatibilityReader(baseReader, IsXmlNamespaceSupported, GetSupportedNamespaces(knownNamespaces));

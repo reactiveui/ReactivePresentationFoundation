@@ -34,7 +34,9 @@ public partial class FlowDocumentScrollViewer
         UpdateToolBarVisibility();
         FindController.SetHost(GetTemplateChild(FindToolBarHostName) as Decorator);
         _contentHost = GetTemplateChild(ContentHostName) as ScrollViewer;
+        var service = SuspendAnnotationService();
         AttachHost();
+        ResumeAnnotationService(service);
     }
 
     /// <summary>Handles a change of the tool bar visibility.</summary>

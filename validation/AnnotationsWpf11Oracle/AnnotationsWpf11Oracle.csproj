@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RuntimeFrameworkVersion>11.0.0</RuntimeFrameworkVersion>
+    <RollForward>Disable</RollForward>
+    <DefineConstants>$(DefineConstants);NATIVE_WPF</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <KnownFrameworkReference Update="Microsoft.NETCore.App;Microsoft.WindowsDesktop.App;Microsoft.WindowsDesktop.App.WPF" TargetingPackVersion="11.0.0" />
+    <Compile Include="../../tests/RPF.Presentation.Tests/AnnotationTestHost.cs" Link="AnnotationTestHost.cs" />
+    <Compile Include="../../tests/RPF.Presentation.Tests/AnnotationCoreTests.cs" Link="AnnotationCoreTests.cs" />
+    <Compile Include="../../tests/RPF.Presentation.Tests/AnnotationParityTests.cs" Link="AnnotationParityTests.cs" />
+    <Compile Include="../../tests/RPF.Presentation.Tests/AnnotationXmlStoreTests.cs" Link="AnnotationXmlStoreTests.cs" />
+    <Compile Include="../../tests/RPF.Presentation.Tests/AnnotationStoreParityTests.cs" Link="AnnotationStoreParityTests.cs" />
+    <Compile Include="../../tests/RPF.Presentation.Tests/AnnotationAnchoringTests.cs" Link="AnnotationAnchoringTests.cs" />
+    <Compile Include="../../tests/RPF.Presentation.Tests/AnnotationFixedTestHost.cs" Link="AnnotationFixedTestHost.cs" />
+    <Compile Include="../../tests/RPF.Presentation.Tests/AnnotationFixedContractTests.cs" Link="AnnotationFixedContractTests.cs" />
+    <Compile Include="../../tests/RPF.Presentation.Tests/AnnotationPaginatorTests.cs" Link="AnnotationPaginatorTests.cs" />
+    <Compile Include="../../tests/RPF.Presentation.Tests/GlyphsFontFixture.cs" Link="GlyphsFontFixture.cs" />
+    <Compile Include="../OpenTypeGeometryOracle/Fixtures/ControlledTrueTypeFont*.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="../../tests/RPF.Presentation.Tests/AnnotationHelperTests.cs" Link="AnnotationHelperTests.cs" />
+    <Compile Include="../../tests/RPF.Presentation.Tests/AnnotationServiceTests.cs" Link="AnnotationServiceTests.cs" />
+    <Using Include="System.IO" />
+    <Using Include="System.Windows" />
+    <Using Include="System.Windows.Controls" />
+    <Using Include="System.Windows.Data" />
+    <Using Include="System.Windows.Media" />
+    <Using Include="System.ComponentModel" />
+    <Using Include="TUnit.Core" />
+    <Using Include="TUnit.Assertions" />
+    <Using Include="TUnit.Assertions.Extensions" />
+    <PackageReference Include="TUnit" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+  </ItemGroup>
+</Project>
