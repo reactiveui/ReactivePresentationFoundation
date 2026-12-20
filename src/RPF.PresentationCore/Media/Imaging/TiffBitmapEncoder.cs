@@ -12,9 +12,17 @@ public sealed class TiffBitmapEncoder : BitmapEncoder
     {
     }
 
-    /// <summary>Gets or sets the requested compression; the encoder always writes uncompressed data.</summary>
+    /// <summary>Gets or sets the compression scheme.</summary>
+    /// <remarks>
+    /// <see cref="TiffCompressOption.Ccitt3"/>, <see cref="TiffCompressOption.Ccitt4"/> and <see cref="TiffCompressOption.Rle"/> apply only to
+    /// <see cref="PixelFormats.BlackWhite"/> frames; other frames are written uncompressed for them, as for <see cref="TiffCompressOption.Default"/>.
+    /// </remarks>
     public TiffCompressOption Compression { get; set; } = TiffCompressOption.Default;
 
     /// <inheritdoc/>
-    internal override byte[] Encode(IReadOnlyList<EncoderFrame> frames) => TiffWriter.Encode(frames);
+    internal override EncoderFrame CreateEncoderFrame(BitmapSource frame) =>
+        frame.Format == PixelFormats.BlackWhite ? EncoderFrame.FromNative(frame, PixelFormats.BlackWhite) : EncoderFrame.From(frame);
+
+    /// <inheritdoc/>
+    internal override byte[] Encode(IReadOnlyList<EncoderFrame> frames) => TiffWriter.Encode(frames, Compression);
 }
