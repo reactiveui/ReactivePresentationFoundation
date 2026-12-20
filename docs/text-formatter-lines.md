@@ -383,10 +383,12 @@ Line services features that are not reproduced, and anything else that differs:
   `clig`, `calt`, `kern`, `mark` or `mkmk` lookups over them or a `locl` form for a major language (Latin English or German,
   ideographic or kana Japanese), and a `locl` form of another language matters for the cultures other than English, German,
   Japanese and the invariant culture; text of ideographs needs a face without such features for the ideographic script; other
-  text needs a face with none for any script. A malformed layout table leaves no typography, as in WPF. What stays an
-  inference is the native character classification table (`MILGetClassificationTables`, no source): a character is complex
-  (never simple) when it is a combining mark from U+0300 to U+036F, from U+0590 up outside the fast text and ideograph
-  ranges, or a surrogate, and a face that supplies a fallback run is not tested apart from its glyphs.
+  text needs a face with none for any script. A malformed layout table leaves no typography, as in WPF. The native
+  character classification table (`MILGetClassificationTables`, no source) was read from WPF 11.0.0 on Windows through
+  `MS.Internal.Classification`: its complex, fast text and ideograph ranges decide which characters keep a line off the
+  simple path, except in a symbol face, which shows complex characters on a simple line as in WPF. The face tested is the
+  glyph typeface of the typeface, as `Typeface.TryGetGlyphTypeface` gives it, so a composite font is never simple and a
+  face that font fallback chose does not make a line simple.
 - The dictionary breakers of Windows and macOS have not been run.
 - Display metrics for a family that has neither explicit composite metrics nor a resolvable font file, and a
   terminator-only line with default layout in `Display` mode, keep the earlier terminal rules (`NotSupportedException`

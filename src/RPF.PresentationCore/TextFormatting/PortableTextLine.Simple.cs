@@ -69,7 +69,7 @@ internal sealed partial class PortableTextLine
     {
         LineSegmentKind.EndOfLine => true,
         LineSegmentKind.Tab => paragraph.Tabs is not { Count: > 0 } && paragraph.DefaultIncrementalTab > 0 && AreRunPropertiesSimple(segment),
-        LineSegmentKind.Text => NominalGlyphs.AreSimple(segment.Text) && AreRunPropertiesSimple(segment) && IsNominal(segment),
+        LineSegmentKind.Text => AreRunPropertiesSimple(segment) && IsNominal(segment),
         _ => false,
     };
 
@@ -95,8 +95,30 @@ internal sealed partial class PortableTextLine
 
     /// <summary>Gets whether a text segment shows its characters with nominal glyphs, as <c>Typeface.CheckFastPathNominalGlyphs</c> decides.</summary>
     /// <param name="segment">The segment.</param>
-    /// <returns>False when the face lacks a glyph or has typography for the text.</returns>
-    private static bool IsNominal(LineSegment segment) => segment.Shaped?.Face is not { } face || NominalGlyphs.Check(face, segment.Text, segment.Properties?.CultureInfo);
+    /// <returns>
+    /// False when a character is complex (unless the face is a symbol face), when the typeface has no glyph typeface of its own (a composite font),
+    /// or when its face lacks a glyph or has typography for the text. As in WPF, the face of the typeface is tested, not the face that font
+    /// fallback chose for the run.
+    /// </returns>
+    private static bool IsNominal(LineSegment segment)
+    {
+        GlyphTypeface? face;
+        if (segment.Properties?.Typeface is { } typeface)
+        {
+            if (!typeface.TryGetGlyphTypeface(out face))
+            {
+                return false;
+            }
+        }
+        else
+        {
+            face = segment.Shaped?.Face;
+        }
+
+        return face is null
+            ? NominalGlyphs.AreSimple(segment.Text)
+            : face.Symbol || (NominalGlyphs.AreSimple(segment.Text) && NominalGlyphs.Check(face, segment.Text, segment.Properties?.CultureInfo));
+    }
 
     /// <summary>Gets whether WPF would format this line as a <c>SimpleTextLine</c>, whose glyph runs all have their origin at the top left of the line.</summary>
     /// <returns>True when the paragraph, line, runs and characters qualify; characters are tested by range and the glyphs by what the sources show.</returns>
