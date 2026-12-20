@@ -33,18 +33,14 @@ jobs:
       # and the clip fixtures require the GPL build's libx264 encoder.
       - name: Install Intel macOS FFmpeg
         if: matrix.rid == 'osx-x64'
-        id: intel-ffmpeg
         timeout-minutes: 10
-        uses: mamba-org/setup-micromamba@add3a49764cedee8ee24e82dfde87f5bc2914462 # v2
-        with:
-          environment-name: media
-          create-args: -c conda-forge ffmpeg=9.1.0=gpl_h7d80a67_102
-          init-shell: none
-      - name: Check Intel macOS FFmpeg
-        if: matrix.rid == 'osx-x64'
-        env:
-          PREFIX: ${{ steps.intel-ffmpeg.outputs.environment-path }}
+        working-directory: ${{ runner.temp }}
         run: |
+          curl -fsSL --retry 3 -o micromamba.tar.bz2 https://conda.anaconda.org/conda-forge/osx-64/micromamba-2.10.0-0.tar.bz2
+          echo "17b20c4271d65c030a5c86788f5ca86eb575187209f626edabdb8c6a875c6838  micromamba.tar.bz2" | shasum -a 256 -c -
+          tar -xjf micromamba.tar.bz2 bin/micromamba
+          PREFIX="$RUNNER_TEMP/media"
+          ./bin/micromamba create -y -p "$PREFIX" --override-channels -c conda-forge ffmpeg=9.1.0=gpl_h7d80a67_102
           "$PREFIX/bin/ffmpeg" -version
           "$PREFIX/bin/ffmpeg" -encoders | grep ' libx264 '
           for lib in avcodec avformat avutil swscale swresample; do
