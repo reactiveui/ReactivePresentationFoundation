@@ -1,0 +1,41 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Windows.Controls;
+using System.Windows.Documents;
+
+using BenchmarkDotNet.Attributes;
+
+namespace RPF.TextLayout.Benchmarks;
+
+/// <summary>Measures local font assignment and desktop default restoration on inline content.</summary>
+public class SystemFontCoercionBenchmarks
+{
+    /// <summary>The registered metadata size.</summary>
+    private const double DefaultSize = 12;
+
+    /// <summary>The inline content receiving the inherited value.</summary>
+    private readonly Run _run = new("RPF");
+
+    /// <summary>The root that receives explicit formatting.</summary>
+    private TextBlock _block = null!;
+
+    /// <summary>Gets or sets the local size, equal to or distinct from the metadata default.</summary>
+    [Params(DefaultSize, 18.0)]
+    public double Size { get; set; }
+
+    /// <summary>Attaches the inline before measurement.</summary>
+    [GlobalSetup]
+    public void Setup() => _block = new(_run);
+
+    /// <summary>Sets and clears a local font size and reads both inherited results.</summary>
+    /// <returns>The sum of the explicit and restored sizes.</returns>
+    [Benchmark]
+    public double AssignAndRestore()
+    {
+        _block.FontSize = Size;
+        var local = _run.FontSize;
+        _block.ClearValue(TextBlock.FontSizeProperty);
+        return local + _run.FontSize;
+    }
+}

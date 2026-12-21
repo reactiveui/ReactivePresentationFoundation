@@ -90,5 +90,5 @@ public partial class FrameworkElement
     /// <returns>Whether current system metrics should supply the default.</returns>
     private static bool UseSystemFont(DependencyObject owner, DependencyProperty property, object? value) => owner is FrameworkElement element &&
         Equals(value, property.DefaultMetadata.DefaultValue) &&
-        element.Parent is null && element.ParentVisual is null && element.ReadValueSource(property, out _) == BaseValueSourceInternal.Default;
+        element.Parent is null && element.ParentVisual is null && element.IsDefaultCoercionBase(property);
 }

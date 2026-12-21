@@ -10,9 +10,6 @@ namespace RPF.Presentation.Tests;
 [NotInParallel]
 public sealed class SystemFontsProviderTests
 {
-    /// <summary>A family the test machines have, which the font collection of the system lists.</summary>
-    private const string InstalledFamily = "DejaVu Sans";
-
     /// <summary>A family no machine has.</summary>
     private const string MissingFamily = "No Such Family For Tests";
 
@@ -30,6 +27,38 @@ public sealed class SystemFontsProviderTests
 
     /// <summary>The size of the message font the tests report.</summary>
     private const double MessageSize = 14;
+
+    /// <summary>Gets a family present in the host catalog without requiring Linux fonts on macOS.</summary>
+    private static string InstalledFamily => OperatingSystem.IsMacOS() ? "Helvetica Neue" : "DejaVu Sans";
+
+    /// <summary>Checks that a local size equal to the metadata default overrides desktop metrics.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ExplicitDefaultSizeOverridesDesktopSizeForInlineContent()
+    {
+        var source = new FakeMetricsSource();
+        source.SetFont(SystemFontRole.Message, new(InstalledFamily, MessageSize, FontWeights.Normal, FontStyles.Normal));
+        try
+        {
+            PresentationRuntime.SystemMetricsSource = source;
+            var run = new System.Windows.Documents.Run("A");
+            var block = new TextBlock(run);
+            var initial = block.FontSize;
+            block.FontSize = DefaultSize;
+            var local = block.FontSize;
+            var inherited = run.FontSize;
+            block.ClearValue(TextBlock.FontSizeProperty);
+            var restored = block.FontSize;
+            await Assert.That(initial).IsEqualTo(MessageSize);
+            await Assert.That(local).IsEqualTo(DefaultSize);
+            await Assert.That(inherited).IsEqualTo(DefaultSize);
+            await Assert.That(restored).IsEqualTo(MessageSize);
+        }
+        finally
+        {
+            PresentationRuntime.SystemMetricsSource = null;
+        }
+    }
 
     /// <summary>Verifies a refresh reports a font only when what a consumer sees of it changed: two families that are not installed are the same font.</summary>
     /// <returns>The asynchronous assertions.</returns>
