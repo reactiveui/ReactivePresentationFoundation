@@ -228,6 +228,9 @@ jobs:
       - name: Ribbon tests
         if: ${{ !cancelled() }}
         run: dotnet test --project tests/RPF.Ribbon.Tests -f net11.0 --results-directory artifacts/test-results/ribbon
+      - name: Offline rights management tests
+        if: ${{ !cancelled() }}
+        run: dotnet test --project tests/RPF.WindowsBase.Tests -f net11.0 --results-directory artifacts/test-results/rights -- --treenode-filter "/*/*/RightsManagement*/*" --report-trx
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:

@@ -35,7 +35,7 @@ public static class LayoutIsolation
     }
 
     /// <summary>Provides uniform glyph measurements for leftover layout work.</summary>
-    private sealed class LeftoverMeasurer : ITextShaper, ITextBaselineProvider, ITextDecorationMetricsProvider
+    internal sealed class LeftoverMeasurer : ITextShaper, ITextBaselineProvider, ITextDecorationMetricsProvider
     {
         /// <summary>The ratio of the underline position to the font size.</summary>
         private const double UnderlineRatio = 0.1;

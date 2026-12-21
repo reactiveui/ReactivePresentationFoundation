@@ -19,6 +19,63 @@ public sealed class RightsManagementEnvelopeTests
     /// <summary>The part name of the test content.</summary>
     private static readonly Uri PartUri = new("/content.txt", UriKind.Relative);
 
+    /// <summary>Signs, acquires, embeds and rebinds a license across independent sessions with the offline client.</summary>
+    /// <param name="silent">Whether to acquire without a user interface.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task SignedEnvelopeReopensWithEmbeddedLicense(bool silent)
+    {
+        const string Content = "Licensed content";
+        await using var storage = new MemoryStream();
+        var user = RightsManagementParityHelpers.WindowsUser();
+        const string Manifest = RightsManagementParityHelpers.ApplicationManifest;
+        var contentId = Guid.Parse(RightsManagementFakeClient.ContentIdText);
+        RightsManagementFakeClient? recorded = null;
+        string? restored = null;
+        Guid? restoredId = null;
+        var removed = false;
+        WithClient(client =>
+        {
+            recorded = client;
+            client.Activated = false;
+            WriteLicensedContent(storage, user, contentId, Content);
+
+            using (var reader = SecureEnvironment.Create(Manifest, user))
+            using (var envelope = EncryptedPackageEnvelope.Open(storage))
+            {
+                var info = envelope.RightsManagementInformation;
+                var publish = info.LoadPublishLicense();
+                restoredId = publish.ContentId;
+                var acquired = silent ? publish.AcquireUseLicenseNoUI(reader) : publish.AcquireUseLicense(reader);
+                info.SaveUseLicense(user, acquired);
+            }
+
+            using (var reader = SecureEnvironment.Create(Manifest, user))
+            using (var envelope = EncryptedPackageEnvelope.Open(storage))
+            {
+                var info = envelope.RightsManagementInformation;
+                using var provider = info.LoadUseLicense(user).Bind(reader);
+                info.CryptoProvider = provider;
+                restored = ReadPart(envelope.GetPackage());
+                info.DeleteUseLicense(user);
+            }
+
+            using var reopened = EncryptedPackageEnvelope.Open(storage);
+            removed = reopened.RightsManagementInformation.LoadUseLicense(user) is null;
+        });
+
+        await Assert.That(restored).IsEqualTo(Content);
+        await Assert.That(restoredId).IsEqualTo(contentId);
+        await Assert.That(removed).IsTrue();
+        await Assert.That(recorded!.Calls).Contains(silent ? "AcquireNoUI" : "Acquire");
+        await Assert.That(recorded.Calls).DoesNotContain(silent ? "Acquire" : "AcquireNoUI");
+        await Assert.That(recorded.Providers.Count).IsEqualTo(ExpectedLicenseCount);
+        await Assert.That(recorded.Providers.TrueForAll(static provider => provider.Disposed)).IsTrue();
+        await Assert.That(recorded.Sessions.TrueForAll(static session => session.Disposed)).IsTrue();
+    }
+
     /// <summary>A created envelope stores the package encrypted and reopens with a crypto provider.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -240,6 +297,27 @@ public sealed class RightsManagementEnvelopeTests
         {
             RightsManagementPlatform.ClientOverride = null;
         }
+    }
+
+    /// <summary>Signs and writes a package for a reader using a separate author session.</summary>
+    /// <param name="storage">The envelope stream.</param>
+    /// <param name="user">The user receiving view rights.</param>
+    /// <param name="contentId">The license content identifier.</param>
+    /// <param name="content">The text of the package part.</param>
+    private static void WriteLicensedContent(Stream storage, ContentUser user, Guid contentId, string content)
+    {
+        using var author = SecureEnvironment.Create(RightsManagementParityHelpers.ApplicationManifest, AuthenticationType.Windows, UserActivationMode.Permanent);
+        var template = new UnsignedPublishLicense
+        {
+            ContentId = contentId,
+            ReferralInfoName = RightsManagementParityHelpers.ReferralName,
+            ReferralInfoUri = new(RightsManagementParityHelpers.ReferralUri),
+        };
+        template.Grants.Add(new(user, ContentRight.View));
+        var publish = template.Sign(author, out var authorLicense);
+        using var writer = authorLicense.Bind(author);
+        using var envelope = EncryptedPackageEnvelope.Create(storage, publish, writer);
+        WritePart(envelope.GetPackage(), content);
     }
 
     /// <summary>Creates the provider and publish license that the envelope tests use.</summary>

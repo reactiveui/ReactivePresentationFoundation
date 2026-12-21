@@ -199,7 +199,7 @@ public sealed class GtkFolderRootProbeTests
             return;
         }
 
-        var directory = Directory.CreateTempSubdirectory("rpf-probe-link-");
+        var directory = GtkFolderTestPaths.CreateTempSubdirectory("rpf-probe-link-");
         try
         {
             var target = Directory.CreateDirectory(Path.Combine(directory.FullName, "target"));
@@ -233,7 +233,7 @@ public sealed class GtkFolderRootProbeTests
     public async Task RelativeRootCapturesWorkingDirectory()
     {
         var previous = Environment.CurrentDirectory;
-        var directory = Directory.CreateTempSubdirectory("rpf-probe-relative-");
+        var directory = GtkFolderTestPaths.CreateTempSubdirectory("rpf-probe-relative-");
         var expected = Directory.CreateDirectory(Path.Combine(directory.FullName, ChildName));
         using var release = new ManualResetEventSlim();
         using var started = new ManualResetEventSlim();
