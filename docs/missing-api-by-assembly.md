@@ -1,5 +1,7 @@
 # Missing WPF API by assembly
 
+Windows font inventory verification (21 December 2026, local Windows x64, Release `net11.0`): the full Media suite passed 4867 tests with 16 skipped and no failures; `GlyphTypefaceSubsetTests.SystemFontsAreConsistent` also passed alone. This does not resolve its duplicate-family failure on the Windows Server 2025 inventory host: the assertion now reports the duplicate source for the next verification. The local installed font directory contains 473 files and no `.compositefont` files. Three unobserved `FakeFtpServer` shutdown task exceptions were reported by the full run. Linux and macOS were not rerun for this diagnostic change. No production behavior, API totals, or work status changes.
+
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
 | PresentationFramework | 0 | 0 |
