@@ -50,7 +50,7 @@ internal sealed partial class SystemFontCatalog
     private SystemFontCatalog(List<string> files, bool includesComposites, Dictionary<string, byte[]>? images = null)
     {
         _includesComposites = includesComposites;
-        _fileComposites = ReadCompositeFiles(files, images, skipUnreadable: includesComposites);
+        _fileComposites = ReadCompositeFiles(files, images, includesComposites);
         _families = Build(files, images);
         foreach (var family in _families)
         {
@@ -257,9 +257,9 @@ internal sealed partial class SystemFontCatalog
     /// <summary>Parses the composite font files among a list of files.</summary>
     /// <param name="files">The files.</param>
     /// <param name="images">The bytes of the sources that are not files, or null.</param>
-    /// <param name="skipUnreadable">Whether a file that cannot be read or parsed is left out; otherwise its exception is thrown.</param>
+    /// <param name="includesComposites">Whether built-in system composites take precedence over installed copies, and unreadable files are left out.</param>
     /// <returns>The composite fonts in file order.</returns>
-    private static SystemCompositeFont[] ReadCompositeFiles(List<string> files, Dictionary<string, byte[]>? images, bool skipUnreadable)
+    private static SystemCompositeFont[] ReadCompositeFiles(List<string> files, Dictionary<string, byte[]>? images, bool includesComposites)
     {
         var result = new List<SystemCompositeFont>();
         foreach (var file in files)
@@ -272,9 +272,13 @@ internal sealed partial class SystemFontCatalog
             try
             {
                 using Stream stream = images is not null && images.TryGetValue(file, out var image) ? new MemoryStream(image, writable: false) : File.OpenRead(file);
-                result.Add(SystemCompositeFont.FromFile(CompositeFontParser.Load(stream, new(file, UriKind.Absolute))));
+                var info = CompositeFontParser.Load(stream, new(file, UriKind.Absolute));
+                if (!includesComposites || SystemCompositeFont.Find(info.PrimaryName.Trim()) is null)
+                {
+                    result.Add(SystemCompositeFont.FromFile(info));
+                }
             }
-            catch (Exception ex) when (skipUnreadable && ex is IOException or UnauthorizedAccessException or FileFormatException)
+            catch (Exception ex) when (includesComposites && ex is IOException or UnauthorizedAccessException or FileFormatException)
             {
                 // A composite font the platform directories hold that cannot be read does not make the other fonts unavailable.
             }
