@@ -47,10 +47,10 @@ public class RowDefinition : DefinitionBase
     public double MaxHeight { get => (double)GetValue(MaxHeightProperty); set => SetValue(MaxHeightProperty, value); }
 
     /// <summary>Gets the arranged height.</summary>
-    public double ActualHeight => Owner is null ? 0 : Owner.GetFinalRowDefinitionHeight(Owner.RowDefinitions.IndexOf(this));
+    public double ActualHeight => Owner is null ? 0 : Owner.GetFinalRowDefinitionHeight(Index);
 
     /// <summary>Gets the arranged vertical offset within the owning grid.</summary>
-    public double Offset => Owner is null || IsFirstRow() ? 0 : FinalOffset;
+    public double Offset => Owner is null || Index == 0 ? 0 : FinalOffset;
 
     /// <inheritdoc/>
     internal override double ActualSize => ActualHeight;
@@ -63,13 +63,5 @@ public class RowDefinition : DefinitionBase
 
     /// <inheritdoc/>
     internal override double Maximum => MaxHeight;
-
-    /// <summary>Checks whether this definition is the first row of its owning grid.</summary>
-    /// <returns>Whether the definition is at index zero.</returns>
-    private bool IsFirstRow()
-    {
-        var rows = Owner.RowDefinitions;
-        return rows.Count != 0 && ReferenceEquals(rows[0], this);
-    }
 }
 #nullable restore annotations
