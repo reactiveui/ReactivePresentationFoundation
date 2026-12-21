@@ -155,7 +155,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
     {
         get => Selection.IsEmpty
             ? Selection.Start.GetPositionAtOffset(0, Selection.Start.LogicalDirection)!
-            : (_caretDirection == Documents.LogicalDirection.Forward ? Selection.Start : Selection.End).GetPositionAtOffset(0, _caretDirection)!;
+            : ActiveSelectionEndpoint.GetPositionAtOffset(0, _caretDirection)!;
         set
         {
             ArgumentNullException.ThrowIfNull(value);

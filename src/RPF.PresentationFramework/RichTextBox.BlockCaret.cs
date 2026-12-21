@@ -8,6 +8,16 @@ namespace System.Windows.Controls;
 /// <summary>Preserves symbol identity around embedded block objects.</summary>
 public partial class RichTextBox
 {
+    /// <summary>Gets the moving endpoint, using gravity only when both symbols project to the same offset.</summary>
+    private TextPointer ActiveSelectionEndpoint
+    {
+        get
+        {
+            var atStart = SelectedLength == 0 ? _caretDirection == LogicalDirection.Forward : _caret == SelectedStart;
+            return atStart ? Selection.Start : Selection.End;
+        }
+    }
+
     /// <summary>Moves through block object caret stops without projecting their symbol identity away.</summary>
     /// <param name="forward">Whether movement is forward.</param>
     /// <param name="extend">Whether to retain the anchor.</param>
@@ -54,11 +64,7 @@ public partial class RichTextBox
     /// <returns>The neighboring position, or null for ordinary text movement.</returns>
     private TextPointer? FindContainerCaretTarget(bool forward)
     {
-        var current = Selection.Start;
-        if (!Selection.IsEmpty && _caretDirection != LogicalDirection.Forward)
-        {
-            current = Selection.End;
-        }
+        var current = Selection.IsEmpty ? Selection.Start : ActiveSelectionEndpoint;
 
         var movement = forward ? LogicalDirection.Forward : LogicalDirection.Backward;
         if (current.GetPointerContext(movement) == TextPointerContext.Text)
