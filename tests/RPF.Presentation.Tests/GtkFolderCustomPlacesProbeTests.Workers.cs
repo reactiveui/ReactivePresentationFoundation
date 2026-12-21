@@ -349,7 +349,7 @@ public sealed partial class GtkFolderCustomPlacesProbeTests
         }
 
         var original = Environment.CurrentDirectory;
-        var root = System.IO.Directory.CreateTempSubdirectory("rpf-places-cwd-");
+        var root = GtkFolderTestPaths.CreateTempSubdirectory("rpf-places-cwd-");
         var firstParent = System.IO.Directory.CreateDirectory(System.IO.Path.Combine(root.FullName, "a"));
         var secondParent = System.IO.Directory.CreateDirectory(System.IO.Path.Combine(root.FullName, "b"));
         var first = System.IO.Directory.CreateDirectory(System.IO.Path.Combine(firstParent.FullName, "current"));
