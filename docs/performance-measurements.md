@@ -436,3 +436,27 @@ Workload: `benchmarks/RPF.RightsManagement.Benchmarks` (`EncryptedStreamBenchmar
 | Write changed content | 1 MB | inconclusive | inconclusive | 1951 ± 21 us | 1785 ± 30 us |
 
 Writing text that the window already holds no longer marks the window dirty, so the flush neither encrypts nor writes. The 1 MB changed case on `net10.0` is inconclusive: three baseline runs in one session ranged from 1.9 to 4.7 ms with error bounds near 1 ms, as did the change. Limits: no EventPipe `CpuSampling` or `GcVerbose` trace was collected, so no allocation claim is made; Linux and macOS were not measured. The benchmark reaches the internal stream through a signed `InternalsVisibleTo` entry for `RPF.RightsManagement.Benchmarks`.
+
+## Centered floater wrapping (20 December 2026)
+
+The owner-approved centered-floater behavior uses the left and right text strips
+on the same row when both are at least one line height wide, otherwise neither.
+`FlowFloaterColumnBenchmarks.BuildEveryPage` now covers left and centered floaters
+at 100 and 500 paragraphs. Windows x64 Release, BenchmarkDotNet in-process,
+3 warmups and 10 measured iterations, changed implementation only (mean +/-
+99.9% error): centered 100/500 paragraphs were 6.142 +/- 0.7334 ms and
+27.633 +/- 1.9454 ms on .NET 10, and 5.565 +/- 0.4078 ms and
+25.633 +/- 1.5593 ms on .NET 11. The machine was also compiling tests;
+these results do not establish a performance improvement or regression.
+An unchanged baseline comparison and separate CPU/allocation trace attribution
+remain outstanding; no allocation or zero-allocation claim is made.
+Raw benchmark output is outside the repository under `C:/Projects/floater-perf`
+and `C:/Projects/floater-perf10`. Linux and macOS execution and native WPF
+comparison have not been performed for this change.
+
+Windows Release Floater and split-piece suites pass 21/21 on both runtimes.
+A broader net11.0 Flow* run was interrupted after 186 passed and zero failures
+when a randomized BlockContainers incremental-pagination case stopped advancing;
+that partial run is not counted as completed verification. MTP inspected the
+focused coverage report: six lines of RichTextBox.Layout.Wrap.cs were missed,
+including the next-fragment failure path; full branch coverage is not claimed.

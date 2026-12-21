@@ -809,6 +809,11 @@ public partial class RichTextBox
 
             AlignLine(justify);
             _maximum = Math.Max(_maximum, _x);
+            if (justify && BeginNextFragment())
+            {
+                return;
+            }
+
             _y += _lineHeight;
             _lineHeight = _baseLineHeight;
             _glyphLineStart = _glyphs.Count;
