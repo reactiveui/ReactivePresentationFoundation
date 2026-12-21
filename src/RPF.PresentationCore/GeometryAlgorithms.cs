@@ -134,6 +134,28 @@ internal static class GeometryAlgorithms
         return path.FillRule == FillRule.Nonzero ? winding != 0 : (winding & 1) != 0;
     }
 
+    /// <summary>Tests a point against an untransformed rectangle without rounded corners exactly as <see cref="Contains"/> tests its flattened contour, without flattening it.</summary>
+    /// <param name="geometry">The rectangle.</param>
+    /// <param name="point">The tested point.</param>
+    /// <param name="contains">Receives whether the fill contains the point.</param>
+    /// <returns>Whether the rectangle has no rounded corners and no transform, so that <paramref name="contains"/> is set.</returns>
+    /// <remarks>
+    /// The flattened contour of such a rectangle repeats its four corners, which adds edges of no length that change neither the winding nor
+    /// the boundary, since a point on a corner lies on the edges that meet there; a contour with a corner that is not finite is dropped.
+    /// </remarks>
+    internal static bool TryContainsSharpRectangle(RectangleGeometry geometry, Point point, out bool contains)
+    {
+        contains = false;
+        if (geometry.RadiusX != 0 || geometry.RadiusY != 0 || geometry.Transform?.Value.IsIdentity == false)
+        {
+            return false;
+        }
+
+        var rect = geometry.Rect;
+        contains = HasFiniteCorners(rect) && ContainsSharpRectangle(rect, point);
+        return true;
+    }
+
     /// <summary>Classifies fill intersection by polygon differences.</summary>
     /// <param name="first">The containing candidate.</param>
     /// <param name="second">The tested region.</param>
@@ -251,26 +273,60 @@ internal static class GeometryAlgorithms
         var winding = 0;
         for (var i = 0; i < polygon.Count; i++)
         {
-            var a = polygon[i];
-            var b = polygon[(i + 1) % polygon.Count];
-            var cross = ((b.x - a.x) * (point.Y - a.y)) - ((point.X - a.x) * (b.y - a.y));
-            if (IsOnEdge(a, b, point, cross))
+            if (AddEdgeWinding(polygon[i], polygon[(i + 1) % polygon.Count], point, ref winding))
             {
                 boundary = true;
                 return 0;
             }
-
-            if (a.y <= point.Y && b.y > point.Y && cross > 0)
-            {
-                winding++;
-            }
-            else if (a.y > point.Y && b.y <= point.Y && cross < 0)
-            {
-                winding--;
-            }
         }
 
         return winding;
+    }
+
+    /// <summary>Checks that a rectangle is not empty and that its corners are finite, as a flattened contour that is not dropped is.</summary>
+    /// <param name="rect">The rectangle.</param>
+    /// <returns>Whether the rectangle has a contour.</returns>
+    private static bool HasFiniteCorners(Rect rect) =>
+        !rect.IsEmpty && double.IsFinite(rect.Left) && double.IsFinite(rect.Top) && double.IsFinite(rect.Right) && double.IsFinite(rect.Bottom);
+
+    /// <summary>Tests a point against the four edges of a rectangle's contour, in the order of its flattened contour.</summary>
+    /// <param name="rect">The rectangle, with finite corners.</param>
+    /// <param name="point">The tested point.</param>
+    /// <returns>Whether the point is on an edge or inside under the even-odd rule of the flattened rectangle.</returns>
+    private static bool ContainsSharpRectangle(Rect rect, Point point)
+    {
+        var winding = 0;
+        return AddEdgeWinding(new(rect.Left, rect.Top), new(rect.Right, rect.Top), point, ref winding) ||
+            AddEdgeWinding(new(rect.Right, rect.Top), new(rect.Right, rect.Bottom), point, ref winding) ||
+            AddEdgeWinding(new(rect.Right, rect.Bottom), new(rect.Left, rect.Bottom), point, ref winding) ||
+            AddEdgeWinding(new(rect.Left, rect.Bottom), new(rect.Left, rect.Top), point, ref winding) ||
+            (winding & 1) != 0;
+    }
+
+    /// <summary>Adds the winding of one contour edge around a point, unless the point lies on the edge.</summary>
+    /// <param name="a">The first endpoint.</param>
+    /// <param name="b">The second endpoint.</param>
+    /// <param name="point">The query point.</param>
+    /// <param name="winding">The winding count to update.</param>
+    /// <returns>Whether the point lies on the edge.</returns>
+    private static bool AddEdgeWinding(PointD a, PointD b, Point point, ref int winding)
+    {
+        var cross = ((b.x - a.x) * (point.Y - a.y)) - ((point.X - a.x) * (b.y - a.y));
+        if (IsOnEdge(a, b, point, cross))
+        {
+            return true;
+        }
+
+        if (a.y <= point.Y && b.y > point.Y && cross > 0)
+        {
+            winding++;
+        }
+        else if (a.y > point.Y && b.y <= point.Y && cross < 0)
+        {
+            winding--;
+        }
+
+        return false;
     }
 
     /// <summary>Tests the boundary of one finite line segment.</summary>
