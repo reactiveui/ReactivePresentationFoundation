@@ -153,7 +153,9 @@ public partial class RichTextBox : Primitives.TextBoxBase
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public Documents.TextPointer CaretPosition
     {
-        get => SelectedLength == 0 ? Selection.Start.GetPositionAtOffset(0, Selection.Start.LogicalDirection)! : Pointer(CaretOffset, _caretDirection);
+        get => Selection.IsEmpty
+            ? Selection.Start.GetPositionAtOffset(0, Selection.Start.LogicalDirection)!
+            : ActiveSelectionEndpoint.GetPositionAtOffset(0, _caretDirection)!;
         set
         {
             ArgumentNullException.ThrowIfNull(value);
@@ -162,7 +164,9 @@ public partial class RichTextBox : Primitives.TextBoxBase
                 throw new ArgumentException("The pointer belongs to a different document.", nameof(value));
             }
 
-            SelectOffsets(value.Utf16Offset, 0, false, value.LogicalDirection);
+            VerifyAccess();
+            Selection.TypingFormatting.Clear();
+            Selection.Select(value, value);
         }
     }
 

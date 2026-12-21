@@ -64,6 +64,8 @@ public sealed class DependencyPropertyConsumerMetadataTests
         _ = panel.Children.Add(block);
         _ = panel.Children.Add(control);
         var owner = new ContentControl { Content = panel };
+        var originalControlValue = control.GetValue(property);
+        var originalBlockValue = block.GetValue(property);
         object value = propertyName switch
         {
             nameof(TextElement.FontFamily) => new FontFamily("Arial"),
@@ -79,8 +81,8 @@ public sealed class DependencyPropertyConsumerMetadataTests
             Equals(block.GetValue(property), value);
         var metadata = property.GetMetadata(typeof(StackPanel)) as FrameworkPropertyMetadata;
         owner.ClearValue(property);
-        var restored = Equals(control.GetValue(property), property.DefaultMetadata.DefaultValue) &&
-            Equals(block.GetValue(property), property.DefaultMetadata.DefaultValue);
+        var restored = Equals(control.GetValue(property), originalControlValue) &&
+            Equals(block.GetValue(property), originalBlockValue);
         await Assert.That(inherited && restored).IsTrue();
         await Assert.That(metadata is { Inherits: true, AffectsRender: true }).IsTrue();
         await Assert.That(metadata!.AffectsMeasure).IsEqualTo(propertyName != nameof(TextElement.Foreground));
