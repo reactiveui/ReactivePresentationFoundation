@@ -33,6 +33,8 @@ The bitmap component assembly test now checks the initially unloaded case in a f
 
 ## Recent verification progress — 21 December 2026
 
+**HwndSource** Hosted Intel macOS intermittently lost the text input backend. Restore the dispatcher fixture before signaling completion. Release net11.0 HwndSourceTextInputTests passed on Windows and Fedora (4 each, no skips). Native macOS child hosting remains open.
+
 **PrintTicketConverter** Release net11.0 exercised the public constructor, landscape settings and DEVMODE private bytes with Microsoft Print to PDF on Windows and a disabled raw CUPS queue on Fedora 45. Windows also returned the expected missing-printer name and HRESULT. The combined Printing candidate passed 271 tests on Windows (8 skipped) and 278 on Fedora (1 skipped), with no failures. Other drivers and macOS remain unverified. Inventory totals are unchanged.
 
 **LocalPrintServer** Resolved and refreshed an installed local queue without changing the default printer. Release net11.0 passed with Microsoft Print to PDF on Windows and CUPS on Fedora 45. macOS remains unverified.
