@@ -10,7 +10,7 @@ using System.Windows.Media.Imaging;
 
 namespace RPF.Ribbon.Tests;
 
-/// <summary>Tests the converter that picks the small icon of a window. The part that reads the color depth of a Windows desktop runs on Windows only and is not tested here.</summary>
+/// <summary>Tests the converter that picks the small icon of a window using the host desktop depth.</summary>
 [NotInParallel]
 public sealed class RibbonWindowSmallIconConverterTests
 {
@@ -107,14 +107,14 @@ public sealed class RibbonWindowSmallIconConverterTests
         await Assert.That(converter.Convert("icon", typeof(ImageSource), null!, CultureInfo.InvariantCulture)).IsNull();
     }
 
-    /// <summary>Verifies converting back is not supported.</summary>
+    /// <summary>Verifies the exact reverse conversion exception exposed by WPF.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]
-    public async Task ConvertBackIsNotSupported()
+    public async Task ConvertBackThrowsNotImplementedException()
     {
         var converter = new RibbonWindowSmallIconConverter();
 
-        await Assert.That(() => converter.ConvertBack(null!, typeof(ImageSource), null!, CultureInfo.InvariantCulture)).Throws<NotSupportedException>();
+        await Assert.That(() => converter.ConvertBack(null!, typeof(ImageSource), null!, CultureInfo.InvariantCulture)).ThrowsExactly<NotImplementedException>();
     }
 
     /// <summary>Verifies a frame of the right size, from a decoder that is not for icons, is returned as it is.</summary>
@@ -289,17 +289,28 @@ public sealed class RibbonWindowSmallIconConverterTests
         await Assert.That(fitSquare).IsEqualTo(expectedSquare);
     }
 
-    /// <summary>Verifies the color depth of a desktop that is not Windows is the portable default.</summary>
+    /// <summary>Checks the host depth and its effect on equally sized frames, including the higher-depth tie break.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]
-    public async Task BitDepthOfADesktopThatIsNotWindowsIsTheDefault()
+    public async Task DesktopDepthSelectsTheClosestFrame()
     {
         var depth = Call<int>("GetBitDepth");
 
-        var expected = OperatingSystem.IsWindows() ? depth : TrueColorDepth;
+        var frames = new ReadOnlyCollection<BitmapFrame>(
+        [
+            BitmapFrame.Create(CreateBitmap(SmallSide, SmallSide, PixelFormats.Gray8)),
+            BitmapFrame.Create(CreateBitmap(SmallSide, SmallSide, PixelFormats.Bgr24)),
+        ]);
+        var selected = Call<BitmapFrame>(BestMatch, frames, new Size(SmallSide, SmallSide), depth);
+        var cached = Call<int>("GetBitDepth");
+        if (!OperatingSystem.IsWindows())
+        {
+            await Assert.That(depth).IsEqualTo(TrueColorDepth);
+        }
 
-        await Assert.That(depth > 0).IsTrue();
-        await Assert.That(depth).IsEqualTo(expected);
+        await Assert.That(depth).IsGreaterThan(0);
+        await Assert.That(cached).IsEqualTo(depth);
+        await Assert.That(selected).IsSameReferenceAs(depth < SixteenBitDepth ? frames[0] : frames[1]);
     }
 
     /// <summary>Calls an internal static method of the converter.</summary>
