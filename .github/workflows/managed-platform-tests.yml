@@ -51,7 +51,7 @@ jobs:
       - if: runner.os == 'Linux'
         run: sudo apt-get update
       - if: runner.os == 'Linux'
-        run: sudo apt-get install -y ffmpeg libpulse0 libvulkan1 mesa-vulkan-drivers libxkbcommon0 libwayland-client0 cups-daemon cups-client
+        run: sudo apt-get install -y ffmpeg libpulse0 libvulkan1 mesa-vulkan-drivers libxkbcommon0 libwayland-client0 cups cups-client
       - if: runner.os == 'Windows'
         run: choco install ffmpeg-shared -y --ignore-checksums
       - name: Gpu tests
@@ -69,7 +69,8 @@ jobs:
           if [ "$RUNNER_OS" = Linux ]; then
             sudo systemctl start cups
           fi
-          sudo lpadmin -p RPF-CI -v socket://127.0.0.1:9 -m raw
+          # Keep the printer offline. No document should leave the runner.
+          sudo lpadmin -p RPF-CI -v ipp://127.0.0.1:9/printers/RPF-CI -P "$GITHUB_WORKSPACE/.github/fixtures/rpf-ci.ppd"
           sudo cupsdisable RPF-CI
           sudo cupsaccept RPF-CI
           lpstat -p RPF-CI
