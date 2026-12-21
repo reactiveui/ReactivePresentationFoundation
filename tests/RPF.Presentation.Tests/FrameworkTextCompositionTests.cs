@@ -10,6 +10,30 @@ namespace RPF.Presentation.Tests;
 [NotInParallel]
 public sealed class FrameworkTextCompositionTests
 {
+    /// <summary>A provider may replace a surrogate pair with one character and then restart at a collapsed range.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RestartAfterCommitUsesTheNewReplacementRange()
+    {
+        const string replaced = "\U0001F642";
+        var run = new Run(replaced);
+        _ = new FlowDocument(new Paragraph(run));
+        var composition = Create();
+        var start = run.ContentStart;
+        var end = run.ContentEnd;
+        SetPositions(composition, "SetResultPositions", start, end, "a");
+        await Assert.That(composition.ResultLength).IsEqualTo(replaced.Length);
+        await Assert.That(composition.ResultOffset).IsEqualTo(start.DocumentStart.GetOffsetToPosition(start));
+
+        SetPositions(composition, "SetCompositionPositions", end, end, "b");
+        await Assert.That(composition.ResultLength).IsEqualTo(-1);
+        await Assert.That(composition.ResultOffset).IsEqualTo(-1);
+        await Assert.That(composition.CompositionLength).IsEqualTo(0);
+        await Assert.That(composition.CompositionOffset).IsEqualTo(end.DocumentStart.GetOffsetToPosition(end));
+        await Assert.That(composition.Text).IsEmpty();
+        await Assert.That(composition.CompositionText).IsEqualTo("b");
+    }
+
     /// <summary>Positions switch from composing to committed text and retain cached integer values.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
