@@ -129,6 +129,31 @@ public sealed class BorderGeometryTests
         await Assert.That(fourth!.Brush).IsSameReferenceAs(Brushes.Blue);
     }
 
+    /// <summary>A border that switches back to its previous frozen brush, as a hovered control does, draws with the pen it drew with before.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ABorderSwitchingBackToItsPreviousBrushReusesItsPen()
+    {
+        var border = CreateBorder(new(0), new(Thin));
+        var normal = border.BorderBrush;
+        var first = ((RectangleDrawCommand)Record(border)[0]).Pen;
+        border.BorderBrush = Brushes.Blue;
+        var hovered = ((RectangleDrawCommand)Record(border)[0]).Pen;
+        border.BorderBrush = normal;
+        var back = ((RectangleDrawCommand)Record(border)[0]).Pen;
+        border.BorderBrush = Brushes.Blue;
+        var again = ((RectangleDrawCommand)Record(border)[0]).Pen;
+        border.BorderThickness = new(Thick);
+        var thicker = ((RectangleDrawCommand)Record(border)[0]).Pen;
+
+        await Assert.That(hovered!.Brush).IsSameReferenceAs(Brushes.Blue);
+        await Assert.That(back).IsSameReferenceAs(first);
+        await Assert.That(again).IsSameReferenceAs(hovered);
+        await Assert.That(thicker).IsNotSameReferenceAs(again);
+        await Assert.That(thicker!.Thickness).IsEqualTo(Thick);
+        await Assert.That(thicker.Brush).IsSameReferenceAs(Brushes.Blue);
+    }
+
     /// <summary>A mutable brush remains attached to an unfrozen pen and can change between redraws.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

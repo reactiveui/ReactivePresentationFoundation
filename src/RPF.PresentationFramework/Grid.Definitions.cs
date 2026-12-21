@@ -46,7 +46,8 @@ public partial class Grid
     /// <summary>The lazily created column definitions.</summary>
     private ColumnDefinitionCollection? _columnDefinitions;
 
-    /// <summary>Gets or sets the row definitions. Setting moves the supplied definitions into this grid.</summary>
+    /// <summary>Gets or sets the row definitions. Setting adopts a collection that belongs to no grid and detaches the previous one, as WPF does.</summary>
+    /// <exception cref="ArgumentException">The collection belongs to another grid.</exception>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2305", Justification = "WPF 11 declares a public setter on the Grid definition collections.")]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
     public RowDefinitionCollection RowDefinitions
@@ -59,23 +60,29 @@ public partial class Grid
 
         set
         {
-            var target = RowDefinitions;
-            if (ReferenceEquals(value, target))
+            var owner = value?.Owner;
+            if (ReferenceEquals(owner, this))
             {
                 return;
             }
 
-            RowDefinition[] moved = value is null ? [] : [.. value];
-            value?.Clear();
-            target.Clear();
-            foreach (var definition in moved)
+            ThrowIfOwned(owner, nameof(value), nameof(RowDefinitionCollection));
+            _data ??= new();
+            if (_rowDefinitions is not null)
             {
-                target.Add(definition);
+                _rowDefinitions.Owner = null;
+            }
+
+            _rowDefinitions = value;
+            if (value is not null)
+            {
+                value.Owner = this;
             }
         }
     }
 
-    /// <summary>Gets or sets the column definitions. Setting moves the supplied definitions into this grid.</summary>
+    /// <summary>Gets or sets the column definitions. Setting adopts a collection that belongs to no grid and detaches the previous one, as WPF does.</summary>
+    /// <exception cref="ArgumentException">The collection belongs to another grid.</exception>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2305", Justification = "WPF 11 declares a public setter on the Grid definition collections.")]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
     public ColumnDefinitionCollection ColumnDefinitions
@@ -88,18 +95,23 @@ public partial class Grid
 
         set
         {
-            var target = ColumnDefinitions;
-            if (ReferenceEquals(value, target))
+            var owner = value?.Owner;
+            if (ReferenceEquals(owner, this))
             {
                 return;
             }
 
-            ColumnDefinition[] moved = value is null ? [] : [.. value];
-            value?.Clear();
-            target.Clear();
-            foreach (var definition in moved)
+            ThrowIfOwned(owner, nameof(value), nameof(ColumnDefinitionCollection));
+            _data ??= new();
+            if (_columnDefinitions is not null)
             {
-                target.Add(definition);
+                _columnDefinitions.Owner = null;
+            }
+
+            _columnDefinitions = value;
+            if (value is not null)
+            {
+                value.Owner = this;
             }
         }
     }
@@ -174,6 +186,20 @@ public partial class Grid
     {
         ArgumentNullException.ThrowIfNull(element);
         element.SetValue(ColumnSpanProperty, value);
+    }
+
+    /// <summary>Rejects a definition collection that belongs to another grid, with the WPF message.</summary>
+    /// <param name="owner">The grid that owns the collection, or null.</param>
+    /// <param name="parameterName">The name of the setter parameter.</param>
+    /// <param name="collectionName">The collection type name.</param>
+    private static void ThrowIfOwned(Grid? owner, string parameterName, string collectionName)
+    {
+        if (owner is null)
+        {
+            return;
+        }
+
+        throw new ArgumentException($"'{parameterName}' already belongs to another '{collectionName}'.");
     }
 
     /// <summary>Invalidates the containing grid when a cell changes.</summary>

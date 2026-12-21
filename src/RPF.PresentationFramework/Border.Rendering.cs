@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 // Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Controls/Border.cs.
+using System.Diagnostics.CodeAnalysis;
 using System.Windows.Media;
 
 namespace System.Windows.Controls;
@@ -17,6 +18,9 @@ public partial class Border
 
     /// <summary>The reusable uniform pen when its brush can be frozen.</summary>
     private Pen? _uniformPen;
+
+    /// <summary>The frozen uniform pen that a brush or thickness change replaced, kept so that a border switching back, as on hover, reuses it.</summary>
+    private Pen? _previousUniformPen;
 
     /// <summary>Whether the last recording drew the border as geometry.</summary>
     private bool _drawnAsGeometry;
@@ -77,6 +81,14 @@ public partial class Border
         }
     }
 
+    /// <summary>Gets whether a pen strokes with a brush at a thickness.</summary>
+    /// <param name="pen">The pen, or null.</param>
+    /// <param name="brush">The border brush.</param>
+    /// <param name="thickness">The stroke thickness.</param>
+    /// <returns>Whether the pen is the one for the brush and thickness.</returns>
+    private static bool IsPenFor([NotNullWhen(true)] Pen? pen, Brush brush, double thickness) =>
+        pen is not null && ReferenceEquals(pen.Brush, brush) && BitConverter.DoubleToInt64Bits(pen.Thickness) == BitConverter.DoubleToInt64Bits(thickness);
+
     /// <summary>Reuses a frozen uniform pen until its brush or thickness changes.</summary>
     /// <param name="brush">The border brush.</param>
     /// <param name="thickness">The stroke thickness.</param>
@@ -89,10 +101,28 @@ public partial class Border
             return CreateSidePen(brush, thickness);
         }
 
-        return _uniformPen is { } pen && ReferenceEquals(pen.Brush, brush) && BitConverter.DoubleToInt64Bits(pen.Thickness) == BitConverter.DoubleToInt64Bits(thickness)
-            ? pen
-            : _uniformPen = CreateSidePen(brush, thickness);
+        if (IsPenFor(_uniformPen, brush, thickness))
+        {
+            return _uniformPen;
+        }
+
+        if (IsPenFor(_previousUniformPen, brush, thickness))
+        {
+            var previous = _previousUniformPen;
+            _previousUniformPen = _uniformPen;
+            return _uniformPen = previous;
+        }
+
+        if (_uniformPen is { } replaced)
+        {
+            _previousUniformPen = replaced;
+        }
+
+        return _uniformPen = CreateSidePen(brush, thickness);
     }
+
+    /// <summary>Swaps the uniform pen with the previous one when the brush or thickness changes, so that a border switching back finds its pen first.</summary>
+    private void RetireUniformPen() => (_uniformPen, _previousUniformPen) = (_previousUniformPen, _uniformPen);
 
     /// <summary>Gets whether a border with the same corner radius everywhere and different thicknesses needs the geometry path.</summary>
     /// <param name="radii">The corner radius.</param>

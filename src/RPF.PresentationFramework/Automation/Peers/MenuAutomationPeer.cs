@@ -3,8 +3,8 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows.Automation.Peers;
 
-/// <summary>Exposes a <see cref="Menu"/> to automation clients.</summary>
-public class MenuAutomationPeer : ItemsControlAutomationPeer
+/// <summary>Exposes a <see cref="Menu"/> to automation clients. Its children are the peers of the elements in its visual tree, which are the peers of its menu items.</summary>
+public class MenuAutomationPeer : FrameworkElementAutomationPeer
 {
     /// <summary>Initializes a new instance of the <see cref="MenuAutomationPeer"/> class.</summary>
     /// <param name="owner">The menu.</param>
@@ -13,17 +13,13 @@ public class MenuAutomationPeer : ItemsControlAutomationPeer
     {
     }
 
-    /// <summary>Creates no item peer: the peers of the item containers are exposed instead.</summary>
-    /// <param name="item">The data item.</param>
-    /// <returns>Always null.</returns>
-    protected override ItemAutomationPeer? CreateItemAutomationPeer(object item) => null;
-
     /// <inheritdoc/>
     protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Menu;
 
     /// <inheritdoc/>
     protected override string GetClassNameCore() => nameof(Menu);
 
-    /// <inheritdoc/>
+    /// <summary>Reports that the menu is not a content element, as UI Automation requires of the menu control type.</summary>
+    /// <returns>Always false.</returns>
     protected override bool IsContentElementCore() => false;
 }
