@@ -150,23 +150,23 @@ public partial class UIElement
 
     /// <summary>Publishes the keyboard focus within state of this element.</summary>
     /// <param name="value">Whether this element or a descendant has keyboard focus.</param>
-    internal void SetKeyboardFocusWithin(bool value) => SetDerivedReadOnlyBoolean(IsKeyboardFocusWithinPropertyKey, _ => value);
+    internal void SetKeyboardFocusWithin(bool value) => SetDerivedReadOnlyBoolean(IsKeyboardFocusWithinPropertyKey, value);
 
     /// <summary>Publishes the direct mouse-over state of this element.</summary>
     /// <param name="value">Whether the pointer is directly over this element.</param>
-    internal void SetMouseDirectlyOver(bool value) => SetDerivedReadOnlyBoolean(IsMouseDirectlyOverPropertyKey, _ => value);
+    internal void SetMouseDirectlyOver(bool value) => SetDerivedReadOnlyBoolean(IsMouseDirectlyOverPropertyKey, value);
 
     /// <summary>Publishes the mouse-over state of this element.</summary>
     /// <param name="value">Whether the pointer is over this element or a descendant.</param>
-    internal void SetMouseOver(bool value) => SetDerivedReadOnlyBoolean(IsMouseOverPropertyKey, _ => value);
+    internal void SetMouseOver(bool value) => SetDerivedReadOnlyBoolean(IsMouseOverPropertyKey, value);
 
     /// <summary>Publishes the mouse capture state of this element.</summary>
     /// <param name="value">Whether this element captured the mouse.</param>
-    internal void SetMouseCaptured(bool value) => SetDerivedReadOnlyBoolean(IsMouseCapturedPropertyKey, _ => value);
+    internal void SetMouseCaptured(bool value) => SetDerivedReadOnlyBoolean(IsMouseCapturedPropertyKey, value);
 
     /// <summary>Publishes the mouse capture-within state of this element.</summary>
     /// <param name="value">Whether the mouse is captured by this element or a descendant.</param>
-    internal void SetMouseCaptureWithin(bool value) => SetDerivedReadOnlyBoolean(IsMouseCaptureWithinPropertyKey, _ => value);
+    internal void SetMouseCaptureWithin(bool value) => SetDerivedReadOnlyBoolean(IsMouseCaptureWithinPropertyKey, value);
 
     /// <summary>Called when the keyboard focus within state changes.</summary>
     /// <param name="e">The committed dependency-property change.</param>
