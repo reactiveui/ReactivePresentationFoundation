@@ -81,9 +81,11 @@ public sealed class DependencyPropertyConsumerMetadataTests
             Equals(block.GetValue(property), value);
         var metadata = property.GetMetadata(typeof(StackPanel)) as FrameworkPropertyMetadata;
         owner.ClearValue(property);
-        var restored = Equals(control.GetValue(property), originalControlValue) &&
-            Equals(block.GetValue(property), originalBlockValue);
-        await Assert.That(inherited && restored).IsTrue();
+        var restoredControlValue = control.GetValue(property);
+        var restoredBlockValue = block.GetValue(property);
+        await Assert.That(inherited).IsTrue();
+        await Assert.That(restoredControlValue).IsEqualTo(originalControlValue);
+        await Assert.That(restoredBlockValue).IsEqualTo(originalBlockValue);
         await Assert.That(metadata is { Inherits: true, AffectsRender: true }).IsTrue();
         await Assert.That(metadata!.AffectsMeasure).IsEqualTo(propertyName != nameof(TextElement.Foreground));
     }

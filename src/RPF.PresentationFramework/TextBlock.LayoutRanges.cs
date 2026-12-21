@@ -74,7 +74,7 @@ public partial class TextBlock
             inline.FontStyle,
             inline.FontWeight,
             inline.FontStretch,
-            inline.FontSize,
+            ResolveInlineFontSize(inline),
             inline.Foreground,
             inline.RenderingBackground,
             alignmentScope ?? inline.BaselineAlignment)
@@ -110,6 +110,15 @@ public partial class TextBlock
 
         effectCapture.Position++;
     }
+
+    /// <summary>Uses the block's desktop size for unformatted text without modifying recovered inline values.</summary>
+    /// <param name="inline">The content being formatted.</param>
+    /// <returns>The size used for layout and drawing.</returns>
+    private static double ResolveInlineFontSize(Inline inline) =>
+        inline.ReadInheritanceContribution(FontSizeProperty) == InheritanceContribution.Absent &&
+        inline.GetDetachedTextRoot().PhysicalParent is TextBlock host
+            ? host.FontSize
+            : inline.FontSize;
 
     /// <summary>Captures a text run while retaining its physical text-effect offsets.</summary>
     /// <param name="run">The source run.</param>

@@ -106,8 +106,20 @@ public sealed partial class TextFormatterTests
         var source = new TerminalSource();
         await Assert.That(() => formatter.FormatLine(source, TerminalIndex, ParagraphWidth, paragraph, null)).Throws<NotSupportedException>();
 
-        // A physical family that the host has installed (Arial on Windows) is read once before the composite check refuses it.
-        var expectedRequests = kind == PhysicalFamilyCase && OperatingSystem.IsWindows() ? 1 : 0;
+        // A locally installed physical family permits one source read before the composite check.
+        var expectedRequests = 0;
+        if (kind == PhysicalFamilyCase)
+        {
+            foreach (var candidate in Fonts.SystemFontFamilies)
+            {
+                if (string.Equals(candidate.Source, family.Source, StringComparison.OrdinalIgnoreCase))
+                {
+                    expectedRequests = 1;
+                    break;
+                }
+            }
+        }
+
         await Assert.That(source.RequestCount).IsEqualTo(expectedRequests);
     }
 

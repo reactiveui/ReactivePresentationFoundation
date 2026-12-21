@@ -183,6 +183,20 @@ public sealed class RichTextBoxCharacterCommandTests
         await Assert.That(size).IsEqualTo(box.FontSize + OnePoint);
     }
 
+    /// <summary>Explicit run formatting and subsequent typing steps take precedence over the editor size.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CaretStepsPreserveRunAndPendingTypingSizes()
+    {
+        var run = new Run(Letters) { FontSize = FontSize };
+        var box = new RichTextBox(new FlowDocument(new Paragraph(run))) { FontSize = LargeSize };
+        box.Selection.Select(box.Document.ContentStart, box.Document.ContentStart);
+        EditingCommands.IncreaseFontSize.Execute(null, box);
+        EditingCommands.IncreaseFontSize.Execute(null, box);
+        await Assert.That(box.Selection.GetPropertyValue(TextElement.FontSizeProperty)).IsEqualTo(FontSize + OnePoint + OnePoint);
+        await Assert.That(run.FontSize).IsEqualTo(FontSize);
+    }
+
     /// <summary>A font size change is one undo unit.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

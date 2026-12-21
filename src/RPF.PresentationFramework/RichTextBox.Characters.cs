@@ -66,7 +66,19 @@ public partial class RichTextBox
     /// <param name="step">The change of the size.</param>
     private void ChangeTypingFontSize(double step)
     {
-        if (Selection.GetPropertyValue(TextElement.FontSizeProperty) is not double size)
+        var property = TextElement.FontSizeProperty;
+        if (!Selection.TypingFormatting.TryGetValue(property, out var value))
+        {
+            var segment = FlowDocument.FindCaretSegment(Document.GetSegments(), Selection.Start.Utf16Offset);
+            var source = segment?.Element ?? Document;
+            value = source.GetValue(property);
+            if (source.ReadInheritanceContribution(property) == InheritanceContribution.Absent)
+            {
+                value = GetValue(FontSizeProperty);
+            }
+        }
+
+        if (value is not double size)
         {
             return;
         }

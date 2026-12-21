@@ -35,6 +35,18 @@ The bitmap component assembly test now checks the initially unloaded case in a f
 
 ## Recent verification progress — 21 December 2026
 
+**SystemFonts local formatting** Release net11.0 reproduced a desktop message size of 14 overriding an explicit 12-DIP TextBlock. Read the candidate source during font coercion so a local metadata-sized assignment propagates to inline content and ClearValue restores the desktop size. Windows and Fedora 45 passed all 201 cases in nine affected Presentation classes without skips. The Fedora scratch checkout includes other candidate changes. Hosted macOS verification remains pending. SystemFontCoercionBenchmarks measures assignment and restoration. No performance claim or inventory reduction.
+
+**SystemFonts attached content** The combined macOS run showed that using the desktop size for detached text changed publication and layout. Restore the registered 12-DIP metadata and read the block size for its attached, unformatted content. Release net11.0 passed 857 tests in 17 classes on Windows and Fedora, without skips. The Fedora candidate included the backward drag fix. Hosted rerun pending.
+
+**SystemFonts recovery** Separate unformatted TextBlock layout from the value returned by recovered inline getters. Coercion checks the metadata of the actual owner. Windows and Fedora Release net11.0 each passed 857 expanded tests without skips after the previous macOS run reported 60 recovery failures and two inheritance failures. Repeat hosted verification pending. Performance evidence for the earlier change does not cover these additional paths.
+
+**Control font defaults** The expanded macOS check passed 855 cases, including all 581 inline publication cases, but two control defaults differed after ClearValue. Initialize the Control family and size owners explicitly from desktop metrics. Windows and Fedora Release net11.0 passed 936 cases without skips. Both macOS checks pending.
+
+**RichTextBox typing size** On both macOS runners an unformatted caret stepped from 12 DIP instead of the editor default of 13 DIP. Read the editor size when the caret has no formatting contribution, preserving explicit run and pending typing sizes. All 937 focused Release net11.0 cases passed on Windows and Fedora 45 with no skips. Hosted retest and StepTypingSize measurements pending.
+
+**Implicit RichTextBox size** The Aero2 test failed on macOS when the editor used 13 DIP and its document used 12. Reproduced on Windows with a 19-DIP editor default. Supply the implicit document with its editor size during inherited property updates. An explicit document size takes precedence and clearing it restores the default. The physical TextFormatter case checks the installed family catalog. All 1,317 cases across 22 Release net11.0 classes passed on Windows and Fedora 45 with no skips. Hosted macOS rerun pending. ReadDocumentSizes measures both host sizes. No inventory reduction.
+
 **SystemFonts** The caption test checks the macOS caption family, point size and semibold weight. AccessText uses the host message font and the inheritance test checks the original effective formatting after clearing a local value. The three focused classes passed 91 tests on Windows and Fedora 45 Release net11.0 with no skips. macOS verification and other desktop settings remain open.
 
 **RichTextBox active selection** The combined Windows and macOS run exposed a backward-drag regression. Choose the active UTF-16 endpoint first and use gravity to distinguish coincident offsets. Windows and Fedora Release net11.0 passed 34 block and pointer cases each without skips. Hosted rerun pending.

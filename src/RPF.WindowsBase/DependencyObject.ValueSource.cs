@@ -70,6 +70,14 @@ public partial class DependencyObject
         return ReadOrdinaryValueSource(property, out modifiers);
     }
 
+    /// <summary>Identifies the base being coerced without exposing an uncommitted source to ordinary readers.</summary>
+    /// <param name="property">The property undergoing coercion.</param>
+    /// <returns>Whether the pending base or, outside publication, the accepted base is the default.</returns>
+    internal bool IsDefaultCoercionBase(DependencyProperty property) =>
+        _activePublicationPhase is { ResolvedSource: { } source } phase && phase.IsOwnedBy(this, property)
+            ? source.Source == BaseValueSourceInternal.Default && !source.IsExpression
+            : ReadValueSource(property, out _) == BaseValueSourceInternal.Default;
+
     /// <summary>Distinguishes actual ancestor contributions from initialized metadata defaults and uncertified providers.</summary>
     /// <param name="property">The inherited identity.</param>
     /// <returns>The structural contribution state, independent of equality with any default.</returns>
