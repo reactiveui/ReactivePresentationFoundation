@@ -24,7 +24,7 @@ public abstract partial class TextElement : FrameworkContentElement
         typeof(double),
         typeof(TextElement),
         new FrameworkPropertyMetadata(
-            SystemFonts.MessageFontSize,
+            DefaultFontSize,
             FrameworkPropertyMetadataOptions.Inherits | FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender),
         static value => value is double size && size >= MinimumFontSize && size <= MaximumFontSize);
 
@@ -80,6 +80,9 @@ public abstract partial class TextElement : FrameworkContentElement
         typeof(TextDecorationCollection),
         typeof(Inline),
         CreateInlineDecorationsMetadata());
+
+    /// <summary>Defines the default font size.</summary>
+    private const double DefaultFontSize = 12;
 
     /// <summary>The smallest font size supported by native text units.</summary>
     private const double MinimumFontSize = 1.0 / 300;
@@ -621,7 +624,16 @@ public abstract partial class TextElement : FrameworkContentElement
             return base.GetValueCore(dp);
         }
 
-        return TryGetDefaultStyleValue(dp, out var value) ? value : ResolveFallbackValue(dp);
+        if (TryGetDefaultStyleValue(dp, out var value))
+        {
+            return value;
+        }
+
+        // An unformatted text block can have a desktop default different from the
+        // detached inline default. Follow its logical owner only while attached.
+        return ReferenceEquals(dp, FontSizeProperty) && Parent is TextBlock block && CanInheritFromParent(dp, block)
+            ? block.GetValue(dp)
+            : ResolveFallbackValue(dp);
     }
 
     /// <summary>Refreshes this element's context-dependent default style values.</summary>
