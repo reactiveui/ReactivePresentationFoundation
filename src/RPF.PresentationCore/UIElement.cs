@@ -770,7 +770,7 @@ public partial class UIElement : Media.Visual, IInputElement, IAnimatable
             return;
         }
 
-        SetDerivedReadOnlyBoolean(IsFocusedPropertyKey, _ => focused);
+        SetDerivedReadOnlyBoolean(IsFocusedPropertyKey, focused);
         RaiseEvent(new(focused ? GotFocusEvent : LostFocusEvent));
     }
 
