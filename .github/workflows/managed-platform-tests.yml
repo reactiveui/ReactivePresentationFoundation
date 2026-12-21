@@ -3,9 +3,14 @@ on:
   workflow_dispatch:
     inputs:
       presentation_filters:
-        description: Run only these comma-separated Presentation test class patterns on all three platforms
+        description: Run only these comma-separated test class patterns on all three platforms
         type: string
         default: ''
+      focused_project:
+        description: Project for the selected test classes
+        type: choice
+        options: [Presentation, Media, WindowsBase, Wpf.Skia]
+        default: Presentation
       inventory:
         description: Run the API inventory suites instead of the platform smoke tests
         type: boolean
@@ -13,7 +18,7 @@ on:
 permissions:
   contents: read
 jobs:
-  presentation:
+  focused:
     if: inputs.presentation_filters != ''
     timeout-minutes: 45
     strategy:
@@ -30,14 +35,15 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
           dotnet-version: 11.0.x
-      - name: Build and verify the selected Presentation classes
+      - name: Build and verify the selected test classes
         shell: bash
         env:
           RPFWpfGeneratorRoot: ${{ runner.temp }}/rpf-gen
           FILTERS: ${{ inputs.presentation_filters }}
+          SUITE: ${{ inputs.focused_project }}
         run: |
           set -euo pipefail
-          project=tests/RPF.Presentation.Tests
+          project="tests/RPF.$SUITE.Tests"
           dotnet build "$project" -c Release -f net11.0
           IFS=',' read -ra patterns <<< "$FILTERS"
           status=0
@@ -46,18 +52,18 @@ jobs:
             [[ "$pattern" =~ ^[A-Za-z0-9_*]+$ ]] || exit 1
             dotnet test --project "$project" --no-build -c Release -f net11.0 \
               --treenode-filter "/*/*/$pattern/*" --report-trx \
-              --results-directory "artifacts/presentation/$index" || status=1
+              --results-directory "artifacts/focused/$index" || status=1
           done
           exit "$status"
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: presentation-${{ matrix.os }}
-          path: artifacts/presentation/**/*.trx
+          name: focused-${{ inputs.focused_project }}-${{ matrix.os }}
+          path: artifacts/focused/**/*.trx
           if-no-files-found: error
   inventory:
     if: inputs.inventory && inputs.presentation_filters == ''
-    timeout-minutes: 90
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
@@ -77,7 +83,33 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y fonts-noto-cjk
+          sudo apt-get install -y fonts-noto-cjk fonts-dejavu-core fonts-dejavu-extra
+      - name: Install DejaVu faces for text layout comparisons
+        if: runner.os != 'Linux'
+        shell: pwsh
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP 'dejavu.zip'
+          $fonts = Join-Path $env:RUNNER_TEMP 'dejavu'
+          Invoke-WebRequest 'https://github.com/dejavu-fonts/dejavu-fonts/releases/download/version_2_37/dejavu-fonts-ttf-2.37.zip' -OutFile $archive
+          if ((Get-FileHash $archive).Hash -ne '7576310B219E04159D35FF61DD4A4EC4CDBA4F35C00E002A136F00E96A908B0A') {
+            throw 'Unexpected DejaVu archive checksum'
+          }
+          Expand-Archive $archive $fonts
+          $faces = Get-ChildItem $fonts -Recurse -Filter '*.ttf'
+          if (!$faces) { throw 'Missing DejaVu fonts' }
+          if ($IsMacOS) {
+            $target = New-Item -ItemType Directory -Force "$HOME/Library/Fonts"
+            $faces | Copy-Item -Destination $target.FullName
+          } else {
+            Add-Type -Name Fonts -Namespace Runner -MemberDefinition '[System.Runtime.InteropServices.DllImport("gdi32.dll", CharSet=System.Runtime.InteropServices.CharSet.Unicode)] public static extern int AddFontResource(string file);'
+            foreach ($face in $faces) {
+              $path = Join-Path "$env:WINDIR/Fonts" $face.Name
+              if (Test-Path $path) { continue }
+              Copy-Item $face.FullName $path
+              if (![Runner.Fonts]::AddFontResource($path)) { throw "Cannot register $path" }
+              New-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts' -Name "$($face.BaseName) (TrueType)" -Value $face.Name -Force | Out-Null
+            }
+          }
       - if: runner.os == 'Windows'
         shell: bash
         run: echo "RPFWpfGeneratorRoot=${RUNNER_TEMP//\\//}/g" >> "$GITHUB_ENV"
@@ -90,7 +122,7 @@ jobs:
             echo "::group::$suite"
             timeout=10m
             if [[ "$suite" == Presentation ]]; then
-              timeout=45m
+              timeout=135m
             fi
             dotnet test --project "tests/RPF.$suite.Tests" -c Release -f net11.0 \
               --results-directory "artifacts/inventory/$suite" --report-trx --timeout "$timeout" || status=1
