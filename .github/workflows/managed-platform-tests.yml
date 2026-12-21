@@ -1,6 +1,11 @@
 name: Managed platform tests
 on:
+  pull_request:
+    types: [opened, synchronize, reopened]
   workflow_dispatch:
+concurrency:
+  group: managed-platform-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
@@ -74,9 +79,6 @@ jobs:
           sudo cupsdisable RPF-CI
           sudo cupsaccept RPF-CI
           lpstat -p RPF-CI
-          if [ "$RUNNER_OS" = Linux ]; then
-            echo "RPF_TEST_DISPOSABLE_QUEUE=RPF-CI" >> "$GITHUB_ENV"
-          fi
           echo "RPF_TEST_PRINTER=RPF-CI" >> "$GITHUB_ENV"
           echo "CUPS_SERVER=localhost:631" >> "$GITHUB_ENV"
       - name: Select the Windows PDF printer

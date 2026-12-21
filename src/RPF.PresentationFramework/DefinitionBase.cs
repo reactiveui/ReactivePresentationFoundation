@@ -34,6 +34,9 @@ public abstract partial class DefinitionBase : FrameworkContentElement
     /// <summary>Gets the owning grid.</summary>
     internal Grid Owner { get; private set; }
 
+    /// <summary>Gets or sets the index of the definition in its collection, or -1 when it is in none.</summary>
+    internal int Index { get; set; } = -1;
+
     /// <summary>Gets or sets the layout time kind of the length, which differs from the kind of the user length when the grid measures to content.</summary>
     internal Grid.LayoutTimeSizeType SizeType { get; set; }
 

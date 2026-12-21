@@ -47,10 +47,10 @@ public class ColumnDefinition : DefinitionBase
     public double MaxWidth { get => (double)GetValue(MaxWidthProperty); set => SetValue(MaxWidthProperty, value); }
 
     /// <summary>Gets the arranged width.</summary>
-    public double ActualWidth => Owner is null ? 0 : Owner.GetFinalColumnDefinitionWidth(Owner.ColumnDefinitions.IndexOf(this));
+    public double ActualWidth => Owner is null ? 0 : Owner.GetFinalColumnDefinitionWidth(Index);
 
     /// <summary>Gets the arranged horizontal offset within the owning grid.</summary>
-    public double Offset => Owner is null || IsFirstColumn() ? 0 : FinalOffset;
+    public double Offset => Owner is null || Index == 0 ? 0 : FinalOffset;
 
     /// <inheritdoc/>
     internal override double ActualSize => ActualWidth;
@@ -63,13 +63,5 @@ public class ColumnDefinition : DefinitionBase
 
     /// <inheritdoc/>
     internal override double Maximum => MaxWidth;
-
-    /// <summary>Checks whether this definition is the first column of its owning grid.</summary>
-    /// <returns>Whether the definition is at index zero.</returns>
-    private bool IsFirstColumn()
-    {
-        var columns = Owner.ColumnDefinitions;
-        return columns.Count != 0 && ReferenceEquals(columns[0], this);
-    }
 }
 #nullable restore annotations

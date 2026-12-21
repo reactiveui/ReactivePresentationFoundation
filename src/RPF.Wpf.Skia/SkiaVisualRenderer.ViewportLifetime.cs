@@ -25,7 +25,14 @@ public sealed partial class SkiaVisualRenderer
     private static void CompleteViewportRender(ViewportRenderScope scope)
     {
         _viewportScope = scope.Parent;
-        scope.Root.Complete(scope);
+        try
+        {
+            scope.Root.Complete(scope);
+        }
+        finally
+        {
+            scope.Root.Release(scope);
+        }
     }
 
     /// <summary>Pushes an independent weak root lifetime scope for this renderer.</summary>
@@ -34,7 +41,7 @@ public sealed partial class SkiaVisualRenderer
     private ViewportRenderScope BeginViewportRender(Visual root)
     {
         var state = _viewportRoots.GetValue(root, static _ => new(Dispatcher.CurrentDispatcher));
-        var scope = new ViewportRenderScope(this, state, state.Begin(), _viewportScope);
+        var scope = state.Begin(this, _viewportScope);
         _viewportScope = scope;
         return scope;
     }
@@ -48,6 +55,6 @@ public sealed partial class SkiaVisualRenderer
             return;
         }
 
-        _ = scope.Sources.TryAdd(source.SourceId, SourceReferences.GetValue(source, static target => new(target)));
+        scope.Add(source.SourceId, SourceReferences.GetValue(source, static target => new(target)));
     }
 }
