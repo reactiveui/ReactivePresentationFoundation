@@ -1,6 +1,11 @@
 name: Managed platform tests
 on:
+  pull_request:
+    types: [opened, synchronize, reopened]
   workflow_dispatch:
+concurrency:
+  group: managed-platform-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:

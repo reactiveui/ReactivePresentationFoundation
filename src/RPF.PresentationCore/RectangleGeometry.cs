@@ -121,5 +121,9 @@ public sealed class RectangleGeometry : Geometry
     }
 
     /// <inheritdoc/>
+    internal override bool TryFillContainsWithoutFlattening(Point hitPoint, out bool contains) =>
+        GeometryAlgorithms.TryContainsSharpRectangle(this, hitPoint, out contains);
+
+    /// <inheritdoc/>
     protected override Freezable CreateInstanceCore() => new RectangleGeometry();
 }

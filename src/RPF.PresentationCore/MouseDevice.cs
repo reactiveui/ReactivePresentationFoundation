@@ -26,6 +26,9 @@ public abstract partial class MouseDevice : InputDevice
     /// <summary>Stores whether a synchronize after layout is queued, so that one layout pass or many cause one hit test.</summary>
     private bool _synchronizePosted;
 
+    /// <summary>Stores the delegate that runs the queued hit test, created once so that each queued hit test does not allocate it.</summary>
+    private Action _runPostedSynchronize;
+
     /// <summary>Stores the element that most recently received mouse input.</summary>
     private IInputElement _target;
 
