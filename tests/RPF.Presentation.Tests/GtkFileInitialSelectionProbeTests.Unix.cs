@@ -59,7 +59,7 @@ public sealed partial class GtkFileInitialSelectionProbeTests
             return;
         }
 
-        var root = Directory.CreateTempSubdirectory("rpf-file-initial-link-");
+        var root = GtkFolderTestPaths.CreateTempSubdirectory("rpf-file-initial-link-");
         try
         {
             var target = Directory.CreateDirectory(Path.Combine(root.FullName, "target"));
