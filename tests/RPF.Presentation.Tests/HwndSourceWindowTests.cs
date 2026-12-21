@@ -201,6 +201,30 @@ public sealed class HwndSourceWindowTests
         await Assert.That(scope.Factory.Window.PumpCount).IsEqualTo(1);
     }
 
+    /// <summary>A warmed pump of the windows of live sources allocates nothing, so a frame of the application does not.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task AWarmedPumpOfTheSourcesAllocatesNothing()
+    {
+        const int Pumps = 256;
+        using var scope = new FakeScope();
+        using var first = new HwndSource(new HwndSourceParameters("first"));
+        using var second = new HwndSource(new HwndSourceParameters("second"));
+        for (var i = 0; i < Pumps; i++)
+        {
+            HwndSourceRuntime.PumpWindows();
+        }
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var i = 0; i < Pumps; i++)
+        {
+            HwndSourceRuntime.PumpWindows();
+        }
+
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        await Assert.That(allocated).IsEqualTo(0L);
+    }
+
     /// <summary>A shown window is presented by an HwndSource that holds the window and its target, and that is found by the handle of the host.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

@@ -25,12 +25,20 @@ public partial class HwndSource
     /// <summary>Handles the waiting native events of every source that owns a native window.</summary>
     internal static void PumpNativeWindows()
     {
-        foreach (var candidate in CurrentSources)
+        var sources = RentLiveSources(out var count);
+        try
         {
-            if (candidate is HwndSource { _isDisposed: false, _nativeWindow: { } window })
+            for (var i = 0; i < count; i++)
             {
-                window.Pump();
+                if (sources[i] is HwndSource { _isDisposed: false, _nativeWindow: { } window })
+                {
+                    window.Pump();
+                }
             }
+        }
+        finally
+        {
+            ReturnLiveSources(sources);
         }
     }
 
