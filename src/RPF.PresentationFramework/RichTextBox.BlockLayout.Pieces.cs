@@ -425,7 +425,14 @@ public partial class RichTextBox
                 ClampRight(piece, piece.Bounds.Right - tall.Border.Right - tall.Padding.Right);
             }
 
-            var area = new FlowExclusion(span.Top, span.Bottom, span.Left, span.Left + span.Width + set.InsetWidth + margin.Left + margin.Right, set.Placement.Wrap, set.Placement.Alignment);
+            var area = new FlowExclusion(
+                span.Top,
+                span.Bottom,
+                span.Left,
+                span.Left + span.Width + set.InsetWidth + margin.Left + margin.Right,
+                set.Placement.Wrap,
+                set.Placement.Alignment,
+                BothSides: set.Placement.Alignment == HorizontalAlignment.Center);
             piece.AnchorArea = area;
             _exclusions.Add(area);
             set.Exclusions.Add(area.Offset(-set.Context.ContentX, -set.Context.ContentY));

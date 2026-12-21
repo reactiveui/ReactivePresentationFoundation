@@ -26,6 +26,12 @@ public sealed class FlowFloaterTests
     /// <summary>The width of the strip beside the floater that is centered: half of what the floater leaves.</summary>
     private const double CenterLeft = (ContentWidth - FloaterWidth) / 2;
 
+    /// <summary>The characters that fit in the left strip beside a centered floater.</summary>
+    private const int CenterCharacters = (int)(CenterLeft / FontSize);
+
+    /// <summary>The editor offset occupied by a character followed by a line break.</summary>
+    private const int CharacterAndBreak = 3;
+
     /// <summary>The height of a floater that holds three lines.</summary>
     private const double ThreeLineHeight = LineHeight * 3;
 
@@ -125,7 +131,7 @@ public sealed class FlowFloaterTests
         await Assert.That(below.Y).IsEqualTo(Inset + LineHeight);
     }
 
-    /// <summary>A centered floater is in the middle of the column and text flows on one side of it.</summary>
+    /// <summary>A centered floater is in the middle of the column and text flows on both sides of it.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task CenteredFloaterIsInTheMiddle()
@@ -138,8 +144,42 @@ public sealed class FlowFloaterTests
         var beside = editor.GetCharacterRect(AfterPair);
 
         await Assert.That(content.X).IsEqualTo(Inset + CenterLeft);
-        await Assert.That(beside.X).IsEqualTo(Inset + CenterLeft + FloaterWidth);
+        await Assert.That(beside.X).IsEqualTo(Inset);
+        var right = editor.GetCharacterRect(AfterPair + CenterCharacters);
+        await Assert.That(right.X).IsEqualTo(Inset + CenterLeft + FloaterWidth);
+        await Assert.That(right.Y).IsEqualTo(beside.Y);
         await Assert.That(beside.Y).IsEqualTo(Inset);
+    }
+
+    /// <summary>A centered floater leaves no wrapping strip when either strip is too narrow.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CenteredFloaterWithoutRoomMovesTextBelow()
+    {
+        var floater = MakeFloater(ContentWidth - PairWidth, "ab");
+        floater.HorizontalAlignment = HorizontalAlignment.Center;
+        var editor = Create(Document(Anchored(floater, "xy")));
+        var text = editor.GetCharacterRect(AfterPair);
+        await Assert.That(text.X).IsEqualTo(Inset);
+        await Assert.That(text.Y).IsEqualTo(Inset + LineHeight);
+    }
+
+    /// <summary>A hard line break skips the remaining strip of the current row.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CenteredFloaterHardBreakStartsNextRow()
+    {
+        var floater = MakeFloater(FloaterWidth, "ab");
+        floater.HorizontalAlignment = HorizontalAlignment.Center;
+        var paragraph = Anchored(floater, "x");
+        paragraph.Inlines.Add(new LineBreak());
+        paragraph.Inlines.Add(new Run("y"));
+        var editor = Create(Document(paragraph));
+        var first = editor.GetCharacterRect(AfterPair);
+        var second = editor.GetCharacterRect(AfterPair + CharacterAndBreak);
+        await Assert.That(first.X).IsEqualTo(Inset);
+        await Assert.That(second.X).IsEqualTo(Inset);
+        await Assert.That(second.Y).IsEqualTo(Inset + LineHeight);
     }
 
     /// <summary>A stretched floater takes the whole width and the text starts below it.</summary>

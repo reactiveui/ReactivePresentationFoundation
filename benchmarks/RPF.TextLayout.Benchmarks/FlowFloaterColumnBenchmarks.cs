@@ -11,7 +11,6 @@ using BenchmarkDotNet.Attributes;
 namespace RPF.TextLayout.Benchmarks;
 
 /// <summary>Measures the pagination of columns with floaters that continue in the next column, with deterministic character measurement.</summary>
-[MemoryDiagnoser]
 public class FlowFloaterColumnBenchmarks
 {
     /// <summary>The number of characters of a paragraph.</summary>
@@ -65,6 +64,10 @@ public class FlowFloaterColumnBenchmarks
     /// <summary>Gets or sets the number of paragraphs of the document.</summary>
     [Params(100, 500)]
     public int Paragraphs { get; set; }
+
+    /// <summary>Gets or sets whether floaters wrap on both sides.</summary>
+    [Params(false, true)]
+    public bool Centered { get; set; }
 
     /// <summary>Creates the document and installs the measurement service.</summary>
     [GlobalSetup]
@@ -128,9 +131,9 @@ public class FlowFloaterColumnBenchmarks
     /// <summary>Creates a floater that is taller than what is left of a column most of the time.</summary>
     /// <param name="index">The index of the paragraph that holds the floater.</param>
     /// <returns>The floater.</returns>
-    private static Floater MakeFloater(int index)
+    private Floater MakeFloater(int index)
     {
-        var floater = new Floater { Width = FloaterWidth, HorizontalAlignment = HorizontalAlignment.Left };
+        var floater = new Floater { Width = FloaterWidth, HorizontalAlignment = Centered ? HorizontalAlignment.Center : HorizontalAlignment.Left };
         for (var line = 0; line < FloaterParagraphs; line++)
         {
             floater.Blocks.Add(new Paragraph(new Run(string.Create(CultureInfo.InvariantCulture, $"Floater {index} line {line}"))) { Margin = default });
