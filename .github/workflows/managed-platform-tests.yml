@@ -191,6 +191,9 @@ jobs:
         run: sudo apt-get install -y ffmpeg libpulse0 libvulkan1 mesa-vulkan-drivers libxkbcommon0 libwayland-client0 cups cups-client
       - if: runner.os == 'Windows'
         run: choco install ffmpeg-shared -y --ignore-checksums
+      - name: WindowsBase signature tests
+        if: ${{ !cancelled() }}
+        run: dotnet test --project tests/RPF.WindowsBase.Tests -f net11.0 --results-directory artifacts/test-results/signatures -- --treenode-filter "/*/*/SignatureAlgorithmsTests/*" --report-trx
       - name: Gpu tests
         if: ${{ !cancelled() }}
         run: dotnet test --project tests/RPF.Gpu.Tests -f net11.0 --results-directory artifacts/test-results/gpu

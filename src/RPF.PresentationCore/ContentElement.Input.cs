@@ -220,7 +220,7 @@ public partial class ContentElement
 
     /// <summary>Publishes the keyboard focus within state of this content element.</summary>
     /// <param name="value">Whether this content element has keyboard focus.</param>
-    internal void SetKeyboardFocusWithin(bool value) => SetDerivedReadOnlyBoolean(UIElement.IsKeyboardFocusWithinPropertyKey, _ => value);
+    internal void SetKeyboardFocusWithin(bool value) => SetDerivedReadOnlyBoolean(UIElement.IsKeyboardFocusWithinPropertyKey, value);
 
     /// <summary>Publishes logical focus and its routed notification.</summary>
     /// <param name="focused">The new logical focus state.</param>
@@ -231,7 +231,7 @@ public partial class ContentElement
             return;
         }
 
-        SetDerivedReadOnlyBoolean(UIElement.IsFocusedPropertyKey, _ => focused);
+        SetDerivedReadOnlyBoolean(UIElement.IsFocusedPropertyKey, focused);
         RaiseEvent(new(focused ? GotFocusEvent : LostFocusEvent));
     }
 

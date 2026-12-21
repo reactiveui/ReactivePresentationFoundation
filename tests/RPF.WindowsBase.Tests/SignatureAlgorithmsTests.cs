@@ -116,6 +116,17 @@ public sealed class SignatureAlgorithmsTests
     [Test]
     public async Task DsaInteroperatesWithSignedXml()
     {
+        if (OperatingSystem.IsMacOS())
+        {
+            // The macOS runtime does not expose a DSA provider. A change in
+            // support should fail this assertion and prompt an interop check.
+            await Assert.That(static () =>
+            {
+                using var provider = DSA.Create(DsaKeySize);
+            }).ThrowsExactly<PlatformNotSupportedException>();
+            return;
+        }
+
         using var key = DSA.Create(DsaKeySize);
         using var wrongKey = DSA.Create(DsaKeySize);
         await CheckInteroperability(key, wrongKey, SignatureAlgorithms.Sha1);
