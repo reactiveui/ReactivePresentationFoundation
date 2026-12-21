@@ -6,6 +6,20 @@ namespace System.Windows;
 /// <summary>Computes trusted framework flags after their ordinary prepublication callouts.</summary>
 public partial class DependencyObject
 {
+    /// <summary>The boxed false and true, at the index of their value, shared so that a flag change allocates no box.</summary>
+    private static readonly object[] BooleanBoxes = [false, true];
+
+    /// <summary>The factory of a flag that is set to true, shared so that the caller allocates no closure.</summary>
+    private static readonly Func<DependencyObject, bool> ReturnsTrue = static _ => true;
+
+    /// <summary>The factory of a flag that is set to false, shared so that the caller allocates no closure.</summary>
+    private static readonly Func<DependencyObject, bool> ReturnsFalse = static _ => false;
+
+    /// <summary>Sets an authorized Boolean local value to a known value.</summary>
+    /// <param name="key">The authorization for a read-only Boolean property.</param>
+    /// <param name="value">The value.</param>
+    internal void SetDerivedReadOnlyBoolean(DependencyPropertyKey key, bool value) => SetDerivedReadOnlyBoolean(key, value ? ReturnsTrue : ReturnsFalse);
+
     /// <summary>Derives an authorized Boolean local value inside its existing effective-publication authority.</summary>
     /// <param name="key">The authorization for a read-only Boolean property.</param>
     /// <param name="valueFactory">The trusted factory, invoked once after mutation and getter callbacks.</param>
@@ -32,7 +46,7 @@ public partial class DependencyObject
 
         using var phase = BeginValuePublication(property);
         var publication = new ValuePublication(Phase: phase);
-        object value = valueFactory(this);
+        object value = BooleanBoxes[valueFactory(this) ? 1 : 0];
         if (!CanPublishValue(property, publication))
         {
             return;
