@@ -51,7 +51,7 @@ jobs:
       - if: runner.os == 'Linux'
         run: sudo apt-get update
       - if: runner.os == 'Linux'
-        run: sudo apt-get install -y ffmpeg libpulse0 libvulkan1 mesa-vulkan-drivers libxkbcommon0 libwayland-client0
+        run: sudo apt-get install -y ffmpeg libpulse0 libvulkan1 mesa-vulkan-drivers libxkbcommon0 libwayland-client0 cups cups-client
       - if: runner.os == 'Windows'
         run: choco install ffmpeg-shared -y --ignore-checksums
       - name: Gpu tests
@@ -63,9 +63,28 @@ jobs:
       - name: Media tests
         if: ${{ !cancelled() }}
         run: dotnet test --project tests/RPF.Media.Decoder.Tests -f net11.0 --results-directory artifacts/test-results/media
+      - name: Configure a local test queue
+        if: runner.os != 'Windows'
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            sudo systemctl start cups
+          fi
+          # Keep the printer offline. No document should leave the runner.
+          sudo lpadmin -p RPF-CI -v ipp://127.0.0.1:9/printers/RPF-CI -P "$GITHUB_WORKSPACE/.github/fixtures/rpf-ci.ppd"
+          sudo cupsdisable RPF-CI
+          sudo cupsaccept RPF-CI
+          lpstat -p RPF-CI
+          echo "RPF_TEST_PRINTER=RPF-CI" >> "$GITHUB_ENV"
+          echo "CUPS_SERVER=localhost:631" >> "$GITHUB_ENV"
+      - name: Select the Windows PDF printer
+        if: runner.os == 'Windows'
+        run: |
+          Get-Printer -Name 'Microsoft Print to PDF' -ErrorAction Stop
+          "RPF_TEST_PRINTER=Microsoft Print to PDF" >> $env:GITHUB_ENV
       - name: Printing and XPS tests
         if: ${{ !cancelled() }}
-        run: dotnet test --project tests/RPF.Printing.Tests -f net11.0 --results-directory artifacts/test-results/printing
+        timeout-minutes: 12
+        run: dotnet test --project tests/RPF.Printing.Tests -f net11.0 --results-directory artifacts/test-results/printing -- --output Detailed --timeout 5m
       - name: Ribbon tests
         if: ${{ !cancelled() }}
         run: dotnet test --project tests/RPF.Ribbon.Tests -f net11.0 --results-directory artifacts/test-results/ribbon
