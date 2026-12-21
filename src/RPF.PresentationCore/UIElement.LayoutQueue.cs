@@ -367,6 +367,9 @@ public partial class UIElement
         /// <summary>Allows input and shutdown to run when callbacks keep requesting more layout.</summary>
         private bool _yielding;
 
+        /// <summary>Whether a measure or arrange did work since LayoutUpdated was last raised, as WPF raises it only after such work.</summary>
+        private bool _firePostLayoutEvents;
+
         /// <summary>Gets the last queue-owned failing element, or null.</summary>
         internal UIElement? RecoveryElement => _recoveryElement;
 
@@ -377,7 +380,11 @@ public partial class UIElement
         private bool HasSizeNotifications => !_notifyingSize && _sizeChanges is not null;
 
         /// <summary>Enters one accepted explicit layout pass.</summary>
-        internal void Enter() => _depth++;
+        internal void Enter()
+        {
+            _depth++;
+            _firePostLayoutEvents = true;
+        }
 
         /// <summary>Releases a pass before posting any remaining work.</summary>
         internal void Exit()
@@ -598,23 +605,41 @@ public partial class UIElement
                 : pendingPriority ?? Threading.DispatcherPriority.ApplicationIdle;
         }
 
-        /// <summary>Raises LayoutUpdated on every live subscribed element after layout settles.</summary>
+        /// <summary>Raises LayoutUpdated on every live subscribed element after layout that did work settles.</summary>
         private void RaiseLayoutUpdated()
         {
-            if (HasLayoutRequests || _layoutUpdatedElements.Count == 0)
+            if (HasLayoutRequests || !_firePostLayoutEvents)
             {
                 return;
             }
 
-            _ = _layoutUpdatedElements.RemoveAll(static weak => !weak.TryGetTarget(out var element) || !element.HasLayoutUpdatedHandlers);
-            var snapshot = _layoutUpdatedElements.ToArray();
-            for (var i = 0; i < snapshot.Length; i++)
+            if (_layoutUpdatedElements.Count == 0)
             {
-                if (snapshot[i].TryGetTarget(out var element))
+                _firePostLayoutEvents = false;
+                return;
+            }
+
+            _ = _layoutUpdatedElements.RemoveAll(static weak => !weak.TryGetTarget(out var element) || !element.HasLayoutUpdatedHandlers);
+            var count = _layoutUpdatedElements.Count;
+            var snapshot = Buffers.ArrayPool<WeakReference<UIElement>>.Shared.Rent(Math.Max(count, 1));
+            try
+            {
+                _layoutUpdatedElements.CopyTo(snapshot);
+                for (var i = 0; i < count; i++)
                 {
-                    element.RaiseLayoutUpdated();
+                    if (snapshot[i].TryGetTarget(out var element))
+                    {
+                        element.RaiseLayoutUpdated();
+                    }
                 }
             }
+            finally
+            {
+                Buffers.ArrayPool<WeakReference<UIElement>>.Shared.Return(snapshot, clearArray: true);
+            }
+
+            // As in WPF, which clears the flag after the handlers run, work they did directly does not raise the event again.
+            _firePostLayoutEvents = false;
         }
 
         /// <summary>Settles layout before each size notification until work is done or the drain must yield.</summary>
@@ -622,16 +647,24 @@ public partial class UIElement
         private void Drain(ref UIElement? currentElement)
         {
             var remaining = IterationLimit;
-            using (dispatcher.DisableProcessing())
+
+            // A clean tree has nothing to recover or drain, so it does not disable processing, which allocates a scope.
+            if (_recoveryElement is not null)
             {
-                RecoverFailedTree();
+                using (dispatcher.DisableProcessing())
+                {
+                    RecoverFailedTree();
+                }
             }
 
             while (remaining > 0)
             {
-                using (dispatcher.DisableProcessing())
+                if (HasLayoutRequests)
                 {
-                    DrainLayoutRequests(ref currentElement, ref remaining);
+                    using (dispatcher.DisableProcessing())
+                    {
+                        DrainLayoutRequests(ref currentElement, ref remaining);
+                    }
                 }
 
                 currentElement = null;

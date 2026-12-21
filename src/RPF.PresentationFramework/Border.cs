@@ -126,10 +126,10 @@ public partial class Border : Decorator
         DrawSidedBorder(drawingContext, borders);
     }
 
-    /// <summary>Clears the kept pen when the brush or the thickness of the border changes.</summary>
+    /// <summary>Moves the kept pen aside when the brush or the thickness of the border changes, so that the next recording does not reuse it unless it still matches.</summary>
     /// <param name="d">The border.</param>
     /// <param name="e">The property change.</param>
-    private static void OnClearPenCache(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((Border)d)._uniformPen = null;
+    private static void OnClearPenCache(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((Border)d).RetireUniformPen();
 
     /// <summary>Gets whether a change reports that a brush changed in place, such as its color, rather than that it was replaced.</summary>
     /// <param name="e">The property change.</param>

@@ -16,7 +16,7 @@ public sealed partial class SkiaVisualRenderer
             return;
         }
 
-        PushDrawingTransform(canvas, new(transform));
+        PushTransform(canvas, transform);
     }
 
     /// <summary>Applies the retained geometry clip before the visual's layers.</summary>
@@ -29,6 +29,6 @@ public sealed partial class SkiaVisualRenderer
             return;
         }
 
-        PushClip(canvas, new(clip.Bounds, clip));
+        PushClip(canvas, clip.Bounds, clip);
     }
 }
