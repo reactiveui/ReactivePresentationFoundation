@@ -5,10 +5,36 @@ using BenchmarkDotNet.Running;
 
 namespace RPF.FontInstance.Benchmarks;
 
-/// <summary>Runs the benchmarks of the instances of variable fonts.</summary>
+/// <summary>Runs the font catalog and variable font instance benchmarks.</summary>
 internal static class Program
 {
     /// <summary>Runs the selected benchmarks.</summary>
     /// <param name="args">BenchmarkDotNet arguments.</param>
-    private static void Main(string[] args) => _ = BenchmarkSwitcher.FromAssembly(typeof(Program).Assembly).Run(args);
+    private static void Main(string[] args)
+    {
+        if (args is ["--catalog-profile", var iterations, var customFamilies])
+        {
+            var workload = new SystemCompositeCatalogBenchmarks { CustomFamilies = int.Parse(customFamilies, System.Globalization.CultureInfo.InvariantCulture) };
+            workload.Setup();
+            try
+            {
+                var count = int.Parse(iterations, System.Globalization.CultureInfo.InvariantCulture);
+                long checksum = 0;
+                for (var i = 0; i < count; i++)
+                {
+                    checksum += workload.EnumerateInstalledComposites();
+                }
+
+                GC.KeepAlive(checksum);
+            }
+            finally
+            {
+                workload.Cleanup();
+            }
+
+            return;
+        }
+
+        _ = BenchmarkSwitcher.FromAssembly(typeof(Program).Assembly).Run(args);
+    }
 }

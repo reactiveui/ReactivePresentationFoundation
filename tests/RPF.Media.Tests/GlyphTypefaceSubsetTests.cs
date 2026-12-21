@@ -62,7 +62,7 @@ public sealed class GlyphTypefaceSubsetTests
 
         foreach (var family in families)
         {
-            await Assert.That(seen.Add(family.Source)).IsTrue();
+            await Assert.That(seen.Add(family.Source)).IsTrue().Because($"The system catalog must list '{family.Source}' only once.");
         }
 
         foreach (var typeface in typefaces)

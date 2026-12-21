@@ -56,17 +56,18 @@ public partial class Grid
         return cell.IsAutoV;
     }
 
-    /// <summary>Copies the definitions of a collection to an array.</summary>
+    /// <summary>Copies the definitions in use of a collection's storage to an array.</summary>
     /// <typeparam name="T">The definition type.</typeparam>
-    /// <param name="definitions">The collection.</param>
+    /// <param name="items">The storage of the collection.</param>
+    /// <param name="count">The number of definitions in use.</param>
     /// <returns>The array.</returns>
-    private static DefinitionBase[] CopyDefinitions<T>(Collection<T> definitions)
+    private static DefinitionBase[] CopyDefinitions<T>(T[] items, int count)
         where T : DefinitionBase
     {
-        var result = new DefinitionBase[definitions.Count];
-        for (var i = 0; i < result.Length; i++)
+        var result = new DefinitionBase[count];
+        for (var i = 0; i < count; i++)
         {
-            result[i] = definitions[i];
+            result[i] = items[i];
         }
 
         return result;
@@ -399,7 +400,7 @@ public partial class Grid
         }
 
         var columns = _columnDefinitions;
-        _data.DefinitionsU = columns is null || columns.Count == 0 ? [new ColumnDefinition()] : CopyDefinitions(columns);
+        _data.DefinitionsU = columns is null || columns.Count == 0 ? [new ColumnDefinition()] : CopyDefinitions(columns.InternalItems, columns.Count);
         ColumnDefinitionCollectionDirty = false;
     }
 
@@ -412,7 +413,7 @@ public partial class Grid
         }
 
         var rows = _rowDefinitions;
-        _data.DefinitionsV = rows is null || rows.Count == 0 ? [new RowDefinition()] : CopyDefinitions(rows);
+        _data.DefinitionsV = rows is null || rows.Count == 0 ? [new RowDefinition()] : CopyDefinitions(rows.InternalItems, rows.Count);
         RowDefinitionCollectionDirty = false;
     }
 

@@ -20,6 +20,9 @@ internal sealed class ViewportRenderRoot(Dispatcher dispatcher)
     /// <summary>Stores revision for the retained viewport.</summary>
     private ulong _revision;
 
+    /// <summary>The completed scope that the next render of this root reuses, or null.</summary>
+    private ViewportRenderScope? _spareScope;
+
     /// <summary>Finalizes an instance of the <see cref="ViewportRenderRoot"/> class.</summary>
     ~ViewportRenderRoot()
     {
@@ -35,8 +38,25 @@ internal sealed class ViewportRenderRoot(Dispatcher dispatcher)
     }
 
     /// <summary>Begins one owner-thread root generation.</summary>
-    /// <returns>The generation fence.</returns>
-    internal ulong Begin() => _revision = checked(_revision + 1);
+    /// <param name="renderer">The renderer.</param>
+    /// <param name="parent">The previous thread's nested render scope.</param>
+    /// <returns>The scope of the generation, reused from the last completed render when there is one.</returns>
+    internal ViewportRenderScope Begin(SkiaVisualRenderer renderer, ViewportRenderScope? parent)
+    {
+        _revision = checked(_revision + 1);
+        var scope = _spareScope ?? new(this);
+        _spareScope = null;
+        scope.Begin(renderer, _revision, parent);
+        return scope;
+    }
+
+    /// <summary>Keeps a completed scope for the next render of this root.</summary>
+    /// <param name="scope">The completed scope, which is no longer used.</param>
+    internal void Release(ViewportRenderScope scope)
+    {
+        scope.End();
+        _spareScope = scope;
+    }
 
     /// <summary>Completes one root generation while preserving newer reentrant observations.</summary>
     /// <param name="scope">The scope.</param>
@@ -44,11 +64,20 @@ internal sealed class ViewportRenderRoot(Dispatcher dispatcher)
     {
         if (scope.Revision != _revision)
         {
-            foreach (var source in scope.Sources)
+            if (scope.Sources is { } observed)
             {
-                _ = _sources.TryAdd(source.Key, source.Value);
+                foreach (var source in observed)
+                {
+                    _ = _sources.TryAdd(source.Key, source.Value);
+                }
             }
 
+            return;
+        }
+
+        // A render that painted no source after renders that painted none has nothing to retire.
+        if (scope.Sources is null && _sources.Count == 0 && _pending.Count == 0)
+        {
             return;
         }
 
@@ -136,7 +165,7 @@ internal sealed class ViewportRenderRoot(Dispatcher dispatcher)
         }
 
         _pending.Clear();
-        _sources = scope.Sources;
+        _sources = scope.Sources ?? [];
         foreach (var source in previous)
         {
             if (!_sources.ContainsKey(source.Key))

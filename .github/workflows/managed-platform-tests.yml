@@ -1,19 +1,29 @@
 name: Managed platform tests
 on:
+  pull_request:
+    types: [opened, synchronize, reopened]
   workflow_dispatch:
     inputs:
       presentation_filters:
-        description: Run only these comma-separated Presentation test class patterns on all three platforms
+        description: Run only these comma-separated test class patterns on all three platforms
         type: string
         default: ''
+      focused_project:
+        description: Project for the selected test classes
+        type: choice
+        options: [Presentation, Media, WindowsBase, Wpf.Skia]
+        default: Presentation
       inventory:
         description: Run the API inventory suites instead of the platform smoke tests
         type: boolean
         default: false
+concurrency:
+  group: managed-platform-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
-  presentation:
+  focused:
     if: inputs.presentation_filters != ''
     timeout-minutes: 45
     strategy:
@@ -30,14 +40,15 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
           dotnet-version: 11.0.x
-      - name: Build and verify the selected Presentation classes
+      - name: Build and verify the selected test classes
         shell: bash
         env:
           RPFWpfGeneratorRoot: ${{ runner.temp }}/rpf-gen
           FILTERS: ${{ inputs.presentation_filters }}
+          SUITE: ${{ inputs.focused_project }}
         run: |
           set -euo pipefail
-          project=tests/RPF.Presentation.Tests
+          project="tests/RPF.$SUITE.Tests"
           dotnet build "$project" -c Release -f net11.0
           IFS=',' read -ra patterns <<< "$FILTERS"
           status=0
@@ -46,14 +57,14 @@ jobs:
             [[ "$pattern" =~ ^[A-Za-z0-9_*]+$ ]] || exit 1
             dotnet test --project "$project" --no-build -c Release -f net11.0 \
               --treenode-filter "/*/*/$pattern/*" --report-trx \
-              --results-directory "artifacts/presentation/$index" || status=1
+              --results-directory "artifacts/focused/$index" || status=1
           done
           exit "$status"
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: presentation-${{ matrix.os }}
-          path: artifacts/presentation/**/*.trx
+          name: focused-${{ inputs.focused_project }}-${{ matrix.os }}
+          path: artifacts/focused/**/*.trx
           if-no-files-found: error
   inventory:
     if: inputs.inventory && inputs.presentation_filters == ''
@@ -130,7 +141,7 @@ jobs:
           path: artifacts/inventory/**/*.trx
           if-no-files-found: error
   tests:
-    if: ${{ !inputs.inventory && inputs.presentation_filters == '' }}
+    if: ${{ github.event_name == 'pull_request' || (!inputs.inventory && inputs.presentation_filters == '') }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -177,7 +188,7 @@ jobs:
       - if: runner.os == 'Linux'
         run: sudo apt-get update
       - if: runner.os == 'Linux'
-        run: sudo apt-get install -y ffmpeg libpulse0 libvulkan1 mesa-vulkan-drivers libxkbcommon0 libwayland-client0
+        run: sudo apt-get install -y ffmpeg libpulse0 libvulkan1 mesa-vulkan-drivers libxkbcommon0 libwayland-client0 cups cups-client
       - if: runner.os == 'Windows'
         run: choco install ffmpeg-shared -y --ignore-checksums
       - name: Gpu tests
@@ -189,9 +200,34 @@ jobs:
       - name: Media tests
         if: ${{ !cancelled() }}
         run: dotnet test --project tests/RPF.Media.Decoder.Tests -f net11.0 --results-directory artifacts/test-results/media
+      - name: Configure a local test queue
+        if: runner.os != 'Windows'
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            sudo systemctl start cups
+          fi
+          # Keep the printer offline. No document should leave the runner.
+          sudo lpadmin -p RPF-CI -v ipp://127.0.0.1:9/printers/RPF-CI -P "$GITHUB_WORKSPACE/.github/fixtures/rpf-ci.ppd"
+          sudo cupsdisable RPF-CI
+          sudo cupsaccept RPF-CI
+          lpstat -p RPF-CI
+          if [ "$RUNNER_OS" = Linux ]; then
+            echo "RPF_TEST_DISPOSABLE_QUEUE=RPF-CI" >> "$GITHUB_ENV"
+          fi
+          echo "RPF_TEST_PRINTER=RPF-CI" >> "$GITHUB_ENV"
+          echo "CUPS_SERVER=localhost:631" >> "$GITHUB_ENV"
+      - name: Select the Windows PDF printer
+        if: runner.os == 'Windows'
+        run: |
+          Get-Printer -Name 'Microsoft Print to PDF' -ErrorAction Stop
+          "RPF_TEST_PRINTER=Microsoft Print to PDF" >> $env:GITHUB_ENV
       - name: Printing and XPS tests
         if: ${{ !cancelled() }}
-        run: dotnet test --project tests/RPF.Printing.Tests -f net11.0 --results-directory artifacts/test-results/printing
+        timeout-minutes: 12
+        run: dotnet test --project tests/RPF.Printing.Tests -f net11.0 --results-directory artifacts/test-results/printing -- --output Detailed --timeout 5m
+      - name: XPS rasterization with Skia
+        if: ${{ !cancelled() }}
+        run: dotnet test --project tests/RPF.Wpf.Skia.Tests -f net11.0 --results-directory artifacts/test-results/xps-skia -- --treenode-filter "/*/*/XpsSkiaRasterizationTests/*"
       - name: Ribbon tests
         if: ${{ !cancelled() }}
         run: dotnet test --project tests/RPF.Ribbon.Tests -f net11.0 --results-directory artifacts/test-results/ribbon

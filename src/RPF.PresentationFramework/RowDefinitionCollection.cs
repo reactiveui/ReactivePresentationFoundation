@@ -1,26 +1,29 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+// Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Controls/RowDefinition.cs.
 using System.Collections;
 
 #nullable disable annotations
 namespace System.Windows.Controls;
 
-/// <summary>Owns the definitions for a grid's rows.</summary>
-public sealed class RowDefinitionCollection : Collection<RowDefinition>, IList<RowDefinition>, IList
+/// <summary>An ordered, strongly typed, non-sparse collection of the row definitions of a grid.</summary>
+/// <remarks>Replacing a definition through the indexer also lays the grid out again, which WPF omits.</remarks>
+public sealed class RowDefinitionCollection : IList<RowDefinition>, IList
 {
-    /// <summary>The WPF diagnostic used as the invalid index parameter name.</summary>
-    private const string InvalidIndex = "Index is out of collection's boundary.";
-
-    /// <summary>The owning grid.</summary>
-    private readonly Grid _owner;
+    /// <summary>The definitions.</summary>
+    private readonly GridDefinitionStore<RowDefinition> _store;
 
     /// <summary>Initializes a new instance of the <see cref="RowDefinitionCollection"/> class.</summary>
     /// <param name="owner">The owning grid.</param>
-    internal RowDefinitionCollection(Grid owner) => _owner = owner;
+    internal RowDefinitionCollection(Grid owner) =>
+        _store = new(owner, columns: false, nameof(RowDefinitionCollection), nameof(RowDefinition));
 
-    /// <summary>Gets whether the owning grid is measuring or arranging.</summary>
-    public bool IsReadOnly => _owner.DefinitionCollectionsReadOnly;
+    /// <summary>Gets the number of definitions.</summary>
+    public int Count => _store.Count;
+
+    /// <summary>Gets whether the owning grid is measuring or arranging, during which the collection cannot change.</summary>
+    public bool IsReadOnly => _store.IsReadOnly;
 
     /// <summary>Gets whether access to the collection is synchronized.</summary>
     public bool IsSynchronized => false;
@@ -28,279 +31,122 @@ public sealed class RowDefinitionCollection : Collection<RowDefinition>, IList<R
     /// <summary>Gets the collection's synchronization root.</summary>
     public object SyncRoot => this;
 
+    /// <summary>Gets whether the collection is fixed-size during layout.</summary>
+    bool IList.IsFixedSize => _store.IsReadOnly;
+
+    /// <summary>Gets the storage array, of which the first <see cref="Count"/> entries are in use.</summary>
+    internal RowDefinition[] InternalItems => _store.Items;
+
+    /// <summary>Gets or sets the owning grid; null while the collection belongs to no grid.</summary>
+    internal Grid Owner { get => _store.Owner; set => _store.Owner = value; }
+
+    /// <summary>Gets the store that holds the definitions.</summary>
+    internal GridDefinitionStore<RowDefinition> Store => _store;
+
     /// <summary>Gets or replaces the definition at an index.</summary>
     /// <param name="index">The definition index.</param>
     /// <returns>The definition at the index.</returns>
-    public new RowDefinition this[int index]
+    public RowDefinition this[int index]
     {
-        get
-        {
-            ValidateExistingIndex(index);
-            return base[index];
-        }
-        set
-        {
-            VerifyWriteAccess();
-            ValidateForAddition(value);
-            ValidateExistingIndex(index);
-            base[index] = value;
-        }
+        get => _store.Get(index);
+        set => _store.Set(index, value);
     }
-
-    /// <summary>Gets whether the collection is fixed-size during layout.</summary>
-    bool IList.IsFixedSize => IsReadOnly;
-
-    /// <summary>Gets whether the collection is read-only during layout.</summary>
-    bool IList.IsReadOnly => IsReadOnly;
-
-    /// <summary>Gets whether the collection is read-only during layout.</summary>
-    bool ICollection<RowDefinition>.IsReadOnly => IsReadOnly;
-
-    /// <summary>Gets whether access to the collection is synchronized.</summary>
-    bool ICollection.IsSynchronized => false;
-
-    /// <summary>Gets the collection's synchronization root.</summary>
-    object ICollection.SyncRoot => this;
 
     /// <summary>Gets or replaces a definition through the non-generic interface.</summary>
     /// <param name="index">The definition index.</param>
     /// <returns>The definition at the index.</returns>
     object IList.this[int index]
     {
-        get => this[index];
-        set
-        {
-            VerifyWriteAccess();
-            var item = RequireDefinition(value);
-            ValidateForAddition(item);
-            ValidateExistingIndex(index);
-            base[index] = item;
-        }
+        get => _store.Get(index);
+        set => _store.Set(index, value);
     }
 
     /// <summary>Adds a definition.</summary>
     /// <param name="value">The definition to add.</param>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1318", Justification = "WPF names this public parameter value.")]
-    public new void Add(RowDefinition value)
-    {
-        VerifyWriteAccess();
-        ValidateForAddition(value);
-        base.Add(value);
-    }
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1318", Justification = "Preserves the WPF 11 parameter name 'value' for callers that use named arguments.")]
+    public void Add(RowDefinition value) => _store.Add(value);
 
     /// <summary>Removes all definitions.</summary>
-    public new void Clear()
-    {
-        VerifyWriteAccess();
-        base.Clear();
-    }
+    public void Clear() => _store.Clear();
+
+    /// <summary>Gets whether a definition belongs to this collection.</summary>
+    /// <param name="value">The definition.</param>
+    /// <returns>Whether the definition is in this collection.</returns>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1318", Justification = "Preserves the WPF 11 parameter name 'value' for callers that use named arguments.")]
+    public bool Contains(RowDefinition value) => _store.Contains(value);
+
+    /// <summary>Copies the definitions to an array.</summary>
+    /// <param name="array">The destination.</param>
+    /// <param name="index">The first destination index.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1318", Justification = "Preserves the WPF 11 parameter name 'index' for callers that use named arguments.")]
+    public void CopyTo(RowDefinition[] array, int index) => _store.CopyTo(array, index);
+
+    /// <summary>Gets the index of a definition.</summary>
+    /// <param name="value">The definition.</param>
+    /// <returns>The index, or -1 when the definition is not in this collection.</returns>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1318", Justification = "Preserves the WPF 11 parameter name 'value' for callers that use named arguments.")]
+    public int IndexOf(RowDefinition value) => _store.IndexOf(value);
 
     /// <summary>Inserts a definition at an index.</summary>
     /// <param name="index">The insertion index.</param>
     /// <param name="value">The definition to insert.</param>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1318", Justification = "WPF names this public parameter value.")]
-    public new void Insert(int index, RowDefinition value)
-    {
-        VerifyWriteAccess();
-        if (index < 0 || index > Count)
-        {
-            throw new ArgumentOutOfRangeException(InvalidIndex);
-        }
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1318", Justification = "Preserves the WPF 11 parameter name 'value' for callers that use named arguments.")]
+    public void Insert(int index, RowDefinition value) => _store.Insert(index, value);
 
-        ValidateForAddition(value);
-        base.Insert(index, value);
-    }
-
-    /// <summary>Removes a definition when it is present.</summary>
+    /// <summary>Removes a definition when it is present, which WPF also allows while the grid lays out.</summary>
     /// <param name="value">The definition to remove.</param>
     /// <returns>Whether the definition was removed.</returns>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1318", Justification = "WPF names this public parameter value.")]
-    public new bool Remove(RowDefinition value)
-    {
-        ArgumentNullException.ThrowIfNull(value);
-        return base.Remove(value);
-    }
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1318", Justification = "Preserves the WPF 11 parameter name 'value' for callers that use named arguments.")]
+    public bool Remove(RowDefinition value) => _store.Remove(value);
 
     /// <summary>Removes the definition at an index.</summary>
     /// <param name="index">The index to remove.</param>
-    public new void RemoveAt(int index)
-    {
-        VerifyWriteAccess();
-        ValidateExistingIndex(index);
-        base.RemoveAt(index);
-    }
+    public void RemoveAt(int index) => _store.RemoveAt(index);
 
     /// <summary>Removes a range of definitions from the collection.</summary>
     /// <param name="index">The zero-based index of the first definition to remove.</param>
     /// <param name="count">The number of definitions to remove.</param>
-    public void RemoveRange(int index, int count)
-    {
-        VerifyWriteAccess();
-        if (index < 0 || index >= Count)
-        {
-            throw new ArgumentOutOfRangeException(InvalidIndex);
-        }
+    public void RemoveRange(int index, int count) => _store.RemoveRange(index, count);
 
-        if (count < 0)
-        {
-            throw new ArgumentOutOfRangeException("Count must be zero or positive.");
-        }
+    /// <summary>Returns an enumerator that fails once the collection changes.</summary>
+    /// <returns>The enumerator.</returns>
+    IEnumerator<RowDefinition> IEnumerable<RowDefinition>.GetEnumerator() => _store.GetEnumerator();
 
-        if (Count - index < count)
-        {
-            throw new ArgumentException("Requested range is out of collection's boundary.");
-        }
+    /// <summary>Returns an enumerator that fails once the collection changes.</summary>
+    /// <returns>The enumerator.</returns>
+    IEnumerator IEnumerable.GetEnumerator() => ((IEnumerable<RowDefinition>)this).GetEnumerator();
 
-        if (count == 0)
-        {
-            base.SetItem(index, this[index]);
-        }
-
-        for (var remaining = count; remaining > 0; remaining--)
-        {
-            RemoveItem(index + remaining - 1);
-        }
-
-        OnModified();
-    }
+    /// <summary>Copies the definitions to an array of any element type.</summary>
+    /// <param name="array">The destination.</param>
+    /// <param name="index">The first destination index.</param>
+    void ICollection.CopyTo(Array array, int index) => _store.CopyTo(array, index);
 
     /// <summary>Adds a definition through the non-generic interface.</summary>
     /// <param name="value">The definition to add.</param>
     /// <returns>The inserted index.</returns>
     int IList.Add(object value)
     {
-        VerifyWriteAccess();
-        var item = RequireDefinition(value);
-        ValidateForAddition(item);
-        base.Add(item);
-        return Count - 1;
+        _store.Add(value);
+        return _store.Count - 1;
     }
+
+    /// <summary>Gets whether a value is a definition of this collection.</summary>
+    /// <param name="value">The value.</param>
+    /// <returns>Whether the value is in this collection.</returns>
+    bool IList.Contains(object value) => _store.Contains(value);
+
+    /// <summary>Gets the index of a value.</summary>
+    /// <param name="value">The value.</param>
+    /// <returns>The index, or -1 when the value is not in this collection.</returns>
+    int IList.IndexOf(object value) => _store.IndexOf(value);
 
     /// <summary>Inserts a definition through the non-generic interface.</summary>
     /// <param name="index">The insertion index.</param>
     /// <param name="value">The definition to insert.</param>
-    void IList.Insert(int index, object value)
-    {
-        VerifyWriteAccess();
-        if (index < 0 || index > Count)
-        {
-            throw new ArgumentOutOfRangeException(InvalidIndex);
-        }
+    void IList.Insert(int index, object value) => _store.Insert(index, value);
 
-        var item = RequireDefinition(value);
-        ValidateForAddition(item);
-        base.Insert(index, item);
-    }
-
-    /// <summary>Removes a definition through the non-generic interface.</summary>
+    /// <summary>Removes a definition through the non-generic interface, which is rejected while the grid lays out.</summary>
     /// <param name="value">The definition to remove.</param>
-    void IList.Remove(object value)
-    {
-        VerifyWriteAccess();
-        _ = base.Remove(RequireDefinition(value));
-    }
-
-    /// <summary>Removes a definition by index through the non-generic interface.</summary>
-    /// <param name="index">The index to remove.</param>
-    void IList.RemoveAt(int index) => RemoveAt(index);
-
-    /// <summary>Removes definitions through the non-generic interface.</summary>
-    void IList.Clear() => Clear();
-
-    /// <inheritdoc/>
-    protected override void InsertItem(int index, RowDefinition item)
-    {
-        VerifyWriteAccess();
-        ValidateForAddition(item);
-        base.InsertItem(index, item);
-        item.Attach(_owner);
-        OnModified();
-    }
-
-    /// <inheritdoc/>
-    protected override void SetItem(int index, RowDefinition item)
-    {
-        VerifyWriteAccess();
-        ValidateForAddition(item);
-        var previous = this[index];
-        base.SetItem(index, item);
-        previous.Attach(null);
-        item.Attach(_owner);
-        OnModified();
-    }
-
-    /// <inheritdoc/>
-    protected override void RemoveItem(int index)
-    {
-        var previous = this[index];
-        base.RemoveItem(index);
-        previous.Attach(null);
-        OnModified();
-    }
-
-    /// <inheritdoc/>
-    protected override void ClearItems()
-    {
-        VerifyWriteAccess();
-        foreach (var item in this)
-        {
-            item.Attach(null);
-        }
-
-        base.ClearItems();
-        OnModified();
-    }
-
-    /// <summary>Checks that a definition can be attached to this collection.</summary>
-    /// <param name="value">The proposed definition.</param>
-    private static void ValidateForAddition(RowDefinition value)
-    {
-        ArgumentNullException.ThrowIfNull(value);
-        if (value.Parent is null)
-        {
-            return;
-        }
-
-        throw new ArgumentException("'value' already belongs to another 'RowDefinitionCollection'.");
-    }
-
-    /// <summary>Converts a non-generic input to a row definition.</summary>
-    /// <param name="value">The proposed value.</param>
-    /// <returns>The row definition.</returns>
-    private static RowDefinition RequireDefinition(object value)
-    {
-        ArgumentNullException.ThrowIfNull(value);
-        return value as RowDefinition ?? throw new ArgumentException("'RowDefinitionCollection' must be type 'RowDefinition'.");
-    }
-
-    /// <summary>Checks an index that must identify an existing definition.</summary>
-    /// <param name="index">The candidate index.</param>
-    private void ValidateExistingIndex(int index)
-    {
-        if (index >= 0 && index < Count)
-        {
-            return;
-        }
-
-        throw new ArgumentOutOfRangeException(InvalidIndex);
-    }
-
-    /// <summary>Marks the row definitions of the owning grid as changed and has the grid measure again.</summary>
-    private void OnModified()
-    {
-        _owner.RowDefinitionCollectionDirty = true;
-        _owner.Invalidate();
-    }
-
-    /// <summary>Rejects guarded writes during the owning grid's layout callbacks.</summary>
-    private void VerifyWriteAccess()
-    {
-        if (!IsReadOnly)
-        {
-            return;
-        }
-
-        throw new InvalidOperationException("Cannot modify 'RowDefinitionCollection' in read-only state.");
-    }
+    void IList.Remove(object value) => _store.RemoveGuarded(value);
 }
 #nullable restore annotations
