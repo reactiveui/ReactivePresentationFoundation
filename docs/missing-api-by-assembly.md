@@ -67,6 +67,8 @@ Verified on Linux. Not verified on Windows or macOS.
 
 **PrintTicketConverter** Release net11.0 exercised the public constructor, landscape settings and DEVMODE private bytes with Microsoft Print to PDF on Windows and a disabled raw CUPS queue on Fedora 45. Windows also returned the expected missing-printer name and HRESULT. The combined Printing candidate passed 271 tests on Windows (8 skipped) and 278 on Fedora (1 skipped), with no failures. Other drivers and macOS remain unverified. Inventory totals are unchanged.
 
+**HwndSource** Hosted Intel macOS intermittently lost the text input backend. Restore the dispatcher fixture before signaling completion. Release net11.0 HwndSourceTextInputTests passed on Windows and Fedora (4 each, no skips). Native macOS child hosting remains open.
+
 **RichTextBox active selection** The combined Windows and macOS run exposed a backward-drag regression. Choose the active UTF-16 endpoint first and use gravity to distinguish coincident offsets. Windows and Fedora Release net11.0 passed 34 block and pointer cases each without skips. Hosted rerun pending.
 
 **SystemFonts** The caption test checks the macOS caption family, point size and semibold weight. AccessText uses the host message font and the inheritance test checks the original effective formatting after clearing a local value. The three focused classes passed 91 tests on Windows and Fedora 45 Release net11.0 with no skips. macOS verification and other desktop settings remain open.
