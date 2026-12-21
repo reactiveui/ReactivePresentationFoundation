@@ -87,6 +87,9 @@ jobs:
         if: ${{ !cancelled() }}
         timeout-minutes: 12
         run: dotnet test --project tests/RPF.Printing.Tests -f net11.0 --results-directory artifacts/test-results/printing -- --output Detailed --timeout 5m
+      - name: XPS rasterization with Skia
+        if: ${{ !cancelled() }}
+        run: dotnet test --project tests/RPF.Wpf.Skia.Tests -f net11.0 --results-directory artifacts/test-results/xps-skia -- --treenode-filter "/*/*/XpsSkiaRasterizationTests/*"
       - name: Ribbon tests
         if: ${{ !cancelled() }}
         run: dotnet test --project tests/RPF.Ribbon.Tests -f net11.0 --results-directory artifacts/test-results/ribbon
