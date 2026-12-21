@@ -26,6 +26,9 @@ public abstract partial class HwndHost
     /// <summary>Records that the element handlers of the hosted window are subscribed.</summary>
     private bool _hasElementHandlers;
 
+    /// <summary>The window being shown whose native window the hosted window waits for, or null.</summary>
+    private Window? _awaitedWindow;
+
     /// <summary>Updates the hosted window to the position, size, clip and visibility of this element.</summary>
     public void UpdateWindowPos()
     {
@@ -267,6 +270,40 @@ public abstract partial class HwndHost
     {
         UpdateKeyboardSite();
         SubscribeElementHandlers();
+        BuildOrReparentWindow();
+        AwaitShownWindow();
+    }
+
+    /// <summary>Waits for a window that is being shown to show its native window, when the source was set before the window had one to build or adopt the hosted window.</summary>
+    /// <remarks>A window lays out its content before it shows its native window, and a settled layout raises no LayoutUpdated, as in WPF.</remarks>
+    private void AwaitShownWindow()
+    {
+        if (_awaitedWindow is { } previous)
+        {
+            _awaitedWindow = null;
+            previous.ContentRendered -= OnAwaitedWindowRendered;
+        }
+
+        if (_isDisposed || (_hwnd != 0 && _site is not null) || !BuildsNativeWindow || PresentationSource.FromVisual(this)?.RootVisual is not Window { HasShownHost: false } window)
+        {
+            return;
+        }
+
+        _awaitedWindow = window;
+        window.ContentRendered += OnAwaitedWindowRendered;
+    }
+
+    /// <summary>Builds the hosted window once the window that was being shown shows its native window.</summary>
+    /// <param name="sender">The window.</param>
+    /// <param name="e">The event data.</param>
+    private void OnAwaitedWindowRendered(object? sender, EventArgs e)
+    {
+        if (_awaitedWindow is { } window)
+        {
+            _awaitedWindow = null;
+            window.ContentRendered -= OnAwaitedWindowRendered;
+        }
+
         BuildOrReparentWindow();
     }
 

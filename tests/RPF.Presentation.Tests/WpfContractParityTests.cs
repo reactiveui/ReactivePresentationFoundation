@@ -223,7 +223,7 @@ public class WpfContractParityTests
         }
     }
 
-    /// <summary>Verifies grid definition collections can be assigned and move their definitions.</summary>
+    /// <summary>Verifies grid definition collections can be assigned: as in WPF, a grid adopts a detached collection and detaches its previous one.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]
     public async Task GridDefinitionCollectionsAreSettable()
@@ -233,15 +233,23 @@ public class WpfContractParityTests
         var row = new RowDefinition();
         source.ColumnDefinitions.Add(column);
         source.RowDefinitions.Add(row);
+        var columns = source.ColumnDefinitions;
+        var rows = source.RowDefinitions;
+        source.ColumnDefinitions = null!;
+        source.RowDefinitions = null!;
 
         var target = new Grid();
-        target.ColumnDefinitions.Add(new());
-        target.ColumnDefinitions = source.ColumnDefinitions;
-        target.RowDefinitions = source.RowDefinitions;
+        var previousColumns = target.ColumnDefinitions;
+        previousColumns.Add(new());
+        target.ColumnDefinitions = columns;
+        target.RowDefinitions = rows;
 
-        await Assert.That(target.ColumnDefinitions.Count).IsEqualTo(1);
+        await Assert.That(target.ColumnDefinitions).IsSameReferenceAs(columns);
+        await Assert.That(target.RowDefinitions).IsSameReferenceAs(rows);
         await Assert.That(target.ColumnDefinitions[0]).IsSameReferenceAs(column);
         await Assert.That(target.RowDefinitions[0]).IsSameReferenceAs(row);
+        await Assert.That(((FrameworkContentElement)column).Parent).IsSameReferenceAs(target);
+        await Assert.That(((FrameworkContentElement)previousColumns[0]).Parent).IsNull();
         await Assert.That(source.ColumnDefinitions.Count).IsEqualTo(0);
         await Assert.That(source.RowDefinitions.Count).IsEqualTo(0);
     }

@@ -59,6 +59,11 @@ internal static partial class SkiaBrushPaintFactory
             return RentSolid(pool, solid);
         }
 
+        if (brush is GradientBrush { IsFrozen: true } gradient)
+        {
+            return new(GetKeptGradientPaint(gradient, bounds), false);
+        }
+
         return brush is TileBrush tile && FindKeptTile(tile, bounds, out var viewport) is { } kept
             ? new(kept.GetPaint(tile, bounds, viewport).Paint, false)
             : new(Create(brush, bounds), true);

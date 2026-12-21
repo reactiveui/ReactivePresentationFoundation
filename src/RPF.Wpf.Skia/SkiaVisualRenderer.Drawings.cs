@@ -343,7 +343,7 @@ public sealed partial class SkiaVisualRenderer
         {
             if (group.ClipGeometry is { } clip)
             {
-                PushClip(canvas, new(clip.Bounds, clip));
+                PushClip(canvas, clip.Bounds, clip);
             }
 
             using var opacity = group.Opacity < 1

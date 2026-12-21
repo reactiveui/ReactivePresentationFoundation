@@ -188,7 +188,7 @@ public partial class UIElement
     public Point TranslatePoint(Point point, UIElement relativeTo)
     {
         ArgumentNullException.ThrowIfNull(relativeTo);
-        return TransformToVisual(relativeTo).Transform(point);
+        return TryTranslateWithinRoot(relativeTo, point, out var result) ? result : TransformToVisual(relativeTo).Transform(point);
     }
 
     /// <summary>Raises the layout updated event.</summary>
@@ -264,11 +264,28 @@ public partial class UIElement
     /// <returns>The commands to retain.</returns>
     private DrawCommand[] CopyRecordedCommands(IReadOnlyList<DrawCommand> recorded)
     {
-        var mirrored = IsMirroredForText;
-        var commands = new List<DrawCommand>(recorded.Count);
-        foreach (var command in recorded)
+        if (!IsMirroredForText)
         {
-            if (mirrored && GetTextBox(command) is { } box)
+            // Most elements keep the recording as it is, so it is copied straight into the retained array.
+            if (recorded.Count == 0)
+            {
+                return [];
+            }
+
+            var copy = new DrawCommand[recorded.Count];
+            for (var index = 0; index < copy.Length; index++)
+            {
+                copy[index] = recorded[index];
+            }
+
+            return copy;
+        }
+
+        var commands = new List<DrawCommand>(recorded.Count);
+        for (var index = 0; index < recorded.Count; index++)
+        {
+            var command = recorded[index];
+            if (GetTextBox(command) is { } box)
             {
                 var flip = new MatrixTransform(-1, 0, 0, 1, (FlipFactor * box.Left) + box.Width, 0);
                 flip.Freeze();
