@@ -33,6 +33,7 @@ jobs:
       - name: Build and verify the selected Presentation classes
         shell: bash
         env:
+          RPFWpfGeneratorRoot: ${{ runner.temp }}/rpf-gen
           FILTERS: ${{ inputs.presentation_filters }}
         run: |
           set -euo pipefail
