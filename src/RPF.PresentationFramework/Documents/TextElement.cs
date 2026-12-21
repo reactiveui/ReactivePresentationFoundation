@@ -624,16 +624,7 @@ public abstract partial class TextElement : FrameworkContentElement
             return base.GetValueCore(dp);
         }
 
-        if (TryGetDefaultStyleValue(dp, out var value))
-        {
-            return value;
-        }
-
-        // An unformatted text block can have a desktop default different from the
-        // detached inline default. Follow its logical owner only while attached.
-        return ReferenceEquals(dp, FontSizeProperty) && Parent is TextBlock block && CanInheritFromParent(dp, block)
-            ? block.GetValue(dp)
-            : ResolveFallbackValue(dp);
+        return TryGetDefaultStyleValue(dp, out var value) ? value : ResolveFormattingFallback(dp);
     }
 
     /// <summary>Refreshes this element's context-dependent default style values.</summary>
@@ -779,6 +770,15 @@ public abstract partial class TextElement : FrameworkContentElement
         metadata.SetDefaultFrom(PropertyMetadata.CreateFreezableDefault(TextEffectCollection.Empty));
         return metadata;
     }
+
+    /// <summary>Reads the attached block size only if the owner contributes a value.</summary>
+    /// <param name="property">The formatting property.</param>
+    /// <returns>The inherited value or the ordinary fallback.</returns>
+    private object? ResolveFormattingFallback(DependencyProperty property) =>
+        ReferenceEquals(property, FontSizeProperty) && Parent is TextBlock block && CanInheritFromParent(property, block) &&
+        block.ReadInheritanceContribution(property) == InheritanceContribution.Present
+            ? block.GetValue(property)
+            : ResolveFallbackValue(property);
 
     /// <summary>Publishes the text of a run whose edit recorded its own spans, which captures no topology again, or leaves a run of a text block to the owner of the block.</summary>
     /// <param name="property">The changed property.</param>

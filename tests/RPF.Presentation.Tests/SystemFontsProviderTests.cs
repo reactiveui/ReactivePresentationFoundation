@@ -41,13 +41,14 @@ public sealed class SystemFontsProviderTests
     [Test]
     public async Task ExplicitDefaultSizeOverridesDesktopSizeForInlineContent()
     {
+        // Initialize metadata under the real desktop before simulating a settings change.
+        var run = new System.Windows.Documents.Run("A");
+        var block = new TextBlock(run);
         var source = new FakeMetricsSource();
         source.SetFont(SystemFontRole.Message, new(InstalledFamily, MessageSize, FontWeights.Normal, FontStyles.Normal));
         try
         {
             PresentationRuntime.SystemMetricsSource = source;
-            var run = new System.Windows.Documents.Run("A");
-            var block = new TextBlock(run);
             block.CoerceValue(TextBlock.FontSizeProperty);
             var initial = block.FontSize;
             var initialInline = run.FontSize;

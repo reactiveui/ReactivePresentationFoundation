@@ -89,6 +89,6 @@ public partial class FrameworkElement
     /// <param name="value">The current effective font value.</param>
     /// <returns>Whether current system metrics should supply the default.</returns>
     private static bool UseSystemFont(DependencyObject owner, DependencyProperty property, object? value) => owner is FrameworkElement element &&
-        Equals(value, property.DefaultMetadata.DefaultValue) &&
-        element.Parent is null && element.ParentVisual is null && element.IsDefaultCoercionBase(property);
+        element.Parent is null && element.ParentVisual is null &&
+        Equals(value, property.GetMetadata(element.GetType()).DefaultValue) && element.IsDefaultCoercionBase(property);
 }
