@@ -24,7 +24,7 @@ public abstract partial class TextElement : FrameworkContentElement
         typeof(double),
         typeof(TextElement),
         new FrameworkPropertyMetadata(
-            DefaultFontSize,
+            SystemFonts.MessageFontSize,
             FrameworkPropertyMetadataOptions.Inherits | FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender),
         static value => value is double size && size >= MinimumFontSize && size <= MaximumFontSize);
 
@@ -80,9 +80,6 @@ public abstract partial class TextElement : FrameworkContentElement
         typeof(TextDecorationCollection),
         typeof(Inline),
         CreateInlineDecorationsMetadata());
-
-    /// <summary>Defines the default font size.</summary>
-    private const double DefaultFontSize = 12;
 
     /// <summary>The smallest font size supported by native text units.</summary>
     private const double MinimumFontSize = 1.0 / 300;

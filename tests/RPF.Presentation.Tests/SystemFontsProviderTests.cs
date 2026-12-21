@@ -29,7 +29,12 @@ public sealed class SystemFontsProviderTests
     private const double MessageSize = 14;
 
     /// <summary>Gets a family present in the host catalog without requiring Linux fonts on macOS.</summary>
-    private static string InstalledFamily => OperatingSystem.IsMacOS() ? "Helvetica Neue" : "DejaVu Sans";
+    private static string InstalledFamily => Environment.OSVersion.Platform switch
+    {
+        PlatformID.Win32NT => "Arial",
+        _ when OperatingSystem.IsMacOS() => "Helvetica Neue",
+        _ => "DejaVu Sans",
+    };
 
     /// <summary>Checks that a local size equal to the metadata default overrides desktop metrics.</summary>
     /// <returns>The asynchronous assertions.</returns>
@@ -43,13 +48,16 @@ public sealed class SystemFontsProviderTests
             PresentationRuntime.SystemMetricsSource = source;
             var run = new System.Windows.Documents.Run("A");
             var block = new TextBlock(run);
+            block.CoerceValue(TextBlock.FontSizeProperty);
             var initial = block.FontSize;
+            var initialInline = run.FontSize;
             block.FontSize = DefaultSize;
             var local = block.FontSize;
             var inherited = run.FontSize;
             block.ClearValue(TextBlock.FontSizeProperty);
             var restored = block.FontSize;
             await Assert.That(initial).IsEqualTo(MessageSize);
+            await Assert.That(initialInline).IsEqualTo(MessageSize);
             await Assert.That(local).IsEqualTo(DefaultSize);
             await Assert.That(inherited).IsEqualTo(DefaultSize);
             await Assert.That(restored).IsEqualTo(MessageSize);
