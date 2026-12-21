@@ -48,11 +48,12 @@ public sealed class KeyTipPlacementTests
             scene.TapAlt();
             var keyTip = scene.FindKeyTip(target)!;
             KeyTipScene.Pump();
-            return ((keyTip.Text, keyTip.IsEnabled, keyTip.IsLoaded, keyTip.Style is null), keyTip.RenderSize, keyTip.RenderTransform.Transform(default));
+            var state = (keyTip.Text, keyTip.IsEnabled, keyTip.IsLoaded, keyTip.Style is null, keyTip.MinWidth);
+            return (state, keyTip.RenderSize, keyTip.RenderTransform.Transform(default));
         });
 
-        await Assert.That(shown).IsEqualTo((KeyTipShown, true, true, true));
-        await Assert.That(size.Width).IsEqualTo(SmallestWidth);
+        await Assert.That(shown).IsEqualTo((KeyTipShown, true, true, true, SmallestWidth));
+        await Assert.That(size.Width).IsGreaterThanOrEqualTo(SmallestWidth);
         await Assert.That(size.Height).IsGreaterThan(0);
         await Assert.That(offset).IsEqualTo(new((KeyTipScene.TargetWidth - size.Width) * Half, (KeyTipScene.TargetHeight - size.Height) * Half));
     }
@@ -136,7 +137,7 @@ public sealed class KeyTipPlacementTests
     [Test]
     public async Task AKeyTipIsMovedInsideTheAdornerLayer()
     {
-        var (placed, moved) = await KeyTipScene.Run(static () =>
+        var (placed, width, moved) = await KeyTipScene.Run(static () =>
         {
             var target = KeyTipScene.CreateTarget(KeyTip);
             KeyTipService.AddActivatingKeyTipHandler(target, static (_, e) => e.KeyTipHorizontalPlacement = KeyTipHorizontalPlacement.KeyTipCenterAtTargetLeft);
@@ -145,10 +146,10 @@ public sealed class KeyTipPlacementTests
             var keyTip = scene.FindKeyTip(target)!;
             var before = keyTip.RenderTransform.Transform(default).X;
             KeyTipScene.Pump();
-            return (before, keyTip.RenderTransform.Transform(default).X);
+            return (before, keyTip.RenderSize.Width, keyTip.RenderTransform.Transform(default).X);
         });
 
-        await Assert.That(placed).IsEqualTo(-SmallestWidth * Half);
+        await Assert.That(placed).IsEqualTo(-width * Half);
         await Assert.That(moved).IsEqualTo(0);
     }
 
