@@ -267,6 +267,8 @@ public sealed class FlowBlockContainerTextTests
         EditingCommands.MoveRightByCharacter.Execute(null, editor);
         var onContainer = editor.CaretPosition;
         EditingCommands.MoveRightByCharacter.Execute(null, editor);
+        await Assert.That(editor.CaretPosition.CompareTo(container.ContentEnd)).IsEqualTo(0);
+        EditingCommands.MoveRightByCharacter.Execute(null, editor);
         EditingCommands.MoveRightByCharacter.Execute(null, editor);
 
         await Assert.That(onContainer.Parent).IsSameReferenceAs(container);
@@ -275,7 +277,7 @@ public sealed class FlowBlockContainerTextTests
         await Assert.That(editor.CaretPosition.GetTextInRun(LogicalDirection.Forward)).IsEqualTo("d");
     }
 
-    /// <summary>The left arrow moves the caret from the text after a container onto the container, in front of its object.</summary>
+    /// <summary>The left arrow moves the caret from the text after a container behind its object.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task TheLeftArrowMovesTheCaretOntoTheContainer()
@@ -289,7 +291,7 @@ public sealed class FlowBlockContainerTextTests
         EditingCommands.MoveLeftByCharacter.Execute(null, editor);
 
         await Assert.That(editor.CaretPosition.Parent).IsSameReferenceAs(container);
-        await Assert.That(editor.CaretPosition.GetPointerContext(LogicalDirection.Forward)).IsEqualTo(TextPointerContext.EmbeddedElement);
+        await Assert.That(editor.CaretPosition.CompareTo(container.ContentEnd)).IsEqualTo(0);
     }
 
     /// <summary>Selecting right from in front of the object selects the container as an embedded object: the selection holds the object and nothing else.</summary>
@@ -324,6 +326,7 @@ public sealed class FlowBlockContainerTextTests
         var start = document.Blocks.LastBlock.ContentStart.GetInsertionPosition(LogicalDirection.Forward);
         editor.Selection.Select(start, start);
 
+        EditingCommands.MoveLeftByCharacter.Execute(null, editor);
         EditingCommands.SelectLeftByCharacter.Execute(null, editor);
         var selectedObject = editor.Selection.Start.GetAdjacentElement(LogicalDirection.Forward);
         var selectedLength = editor.Selection.Start.GetOffsetToPosition(editor.Selection.End);

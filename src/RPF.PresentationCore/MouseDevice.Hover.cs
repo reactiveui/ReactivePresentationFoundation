@@ -48,7 +48,7 @@ public abstract partial class MouseDevice
         }
 
         _synchronizePosted = true;
-        _ = root.Dispatcher.BeginInvoke(Threading.DispatcherPriority.Input, new Action(RunPostedSynchronize));
+        _ = root.Dispatcher.BeginInvoke(Threading.DispatcherPriority.Input, _runPostedSynchronize ??= RunPostedSynchronize);
     }
 
     /// <summary>Publishes whether the pointer is directly over an element.</summary>

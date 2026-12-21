@@ -3814,10 +3814,9 @@ namespace System.Windows.Automation.Peers
         protected override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore() { }
         protected override string GetClassNameCore() { }
     }
-    public class MenuAutomationPeer : System.Windows.Automation.Peers.ItemsControlAutomationPeer
+    public class MenuAutomationPeer : System.Windows.Automation.Peers.FrameworkElementAutomationPeer
     {
         public MenuAutomationPeer(System.Windows.Controls.Menu owner) { }
-        protected override System.Windows.Automation.Peers.ItemAutomationPeer? CreateItemAutomationPeer(object item) { }
         protected override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore() { }
         protected override string GetClassNameCore() { }
         protected override bool IsContentElementCore() { }
@@ -4468,33 +4467,32 @@ namespace System.Windows.Controls
         public double Offset { get; }
         public System.Windows.GridLength Width { get; set; }
     }
-    public sealed class ColumnDefinitionCollection : System.Collections.ObjectModel.Collection<System.Windows.Controls.ColumnDefinition>, System.Collections.Generic.IList<System.Windows.Controls.ColumnDefinition>, System.Collections.IList
+    public sealed class ColumnDefinitionCollection : System.Collections.Generic.IList<System.Windows.Controls.ColumnDefinition>, System.Collections.IList
     {
+        public int Count { get; }
         public bool IsReadOnly { get; }
         public bool IsSynchronized { get; }
         public object SyncRoot { get; }
-        bool System.Collections.Generic.ICollection<System.Windows.Controls.ColumnDefinition>.IsReadOnly { get; }
-        bool System.Collections.ICollection.IsSynchronized { get; }
-        object System.Collections.ICollection.SyncRoot { get; }
         bool System.Collections.IList.IsFixedSize { get; }
-        bool System.Collections.IList.IsReadOnly { get; }
         object this[int index] { get; set; }
         public System.Windows.Controls.ColumnDefinition this[int index] { get; set; }
         public void Add(System.Windows.Controls.ColumnDefinition value) { }
         public void Clear() { }
-        protected override void ClearItems() { }
+        public bool Contains(System.Windows.Controls.ColumnDefinition value) { }
+        public void CopyTo(System.Windows.Controls.ColumnDefinition[] array, int index) { }
+        public int IndexOf(System.Windows.Controls.ColumnDefinition value) { }
         public void Insert(int index, System.Windows.Controls.ColumnDefinition value) { }
-        protected override void InsertItem(int index, System.Windows.Controls.ColumnDefinition item) { }
         public bool Remove(System.Windows.Controls.ColumnDefinition value) { }
         public void RemoveAt(int index) { }
-        protected override void RemoveItem(int index) { }
         public void RemoveRange(int index, int count) { }
-        protected override void SetItem(int index, System.Windows.Controls.ColumnDefinition item) { }
+        System.Collections.Generic.IEnumerator<System.Windows.Controls.ColumnDefinition> System.Collections.Generic.IEnumerable<System.Windows.Controls.ColumnDefinition>.GetEnumerator() { }
+        void System.Collections.ICollection.CopyTo(System.Array array, int index) { }
+        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() { }
         int System.Collections.IList.Add(object value) { }
-        void System.Collections.IList.Clear() { }
+        bool System.Collections.IList.Contains(object value) { }
+        int System.Collections.IList.IndexOf(object value) { }
         void System.Collections.IList.Insert(int index, object value) { }
         void System.Collections.IList.Remove(object value) { }
-        void System.Collections.IList.RemoveAt(int index) { }
     }
     public class ComboBox : System.Windows.Controls.Primitives.Selector
     {
@@ -5884,6 +5882,7 @@ namespace System.Windows.Controls
         public static readonly System.Windows.DependencyProperty ShowGridLinesProperty;
         [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Content)]
         public System.Windows.Controls.ColumnDefinitionCollection ColumnDefinitions { get; set; }
+        protected override System.Collections.IEnumerator LogicalChildren { get; }
         [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Content)]
         public System.Windows.Controls.RowDefinitionCollection RowDefinitions { get; set; }
         public bool ShowGridLines { get; set; }
@@ -7172,33 +7171,32 @@ namespace System.Windows.Controls
         public double MinHeight { get; set; }
         public double Offset { get; }
     }
-    public sealed class RowDefinitionCollection : System.Collections.ObjectModel.Collection<System.Windows.Controls.RowDefinition>, System.Collections.Generic.IList<System.Windows.Controls.RowDefinition>, System.Collections.IList
+    public sealed class RowDefinitionCollection : System.Collections.Generic.IList<System.Windows.Controls.RowDefinition>, System.Collections.IList
     {
+        public int Count { get; }
         public bool IsReadOnly { get; }
         public bool IsSynchronized { get; }
         public object SyncRoot { get; }
-        bool System.Collections.Generic.ICollection<System.Windows.Controls.RowDefinition>.IsReadOnly { get; }
-        bool System.Collections.ICollection.IsSynchronized { get; }
-        object System.Collections.ICollection.SyncRoot { get; }
         bool System.Collections.IList.IsFixedSize { get; }
-        bool System.Collections.IList.IsReadOnly { get; }
         object this[int index] { get; set; }
         public System.Windows.Controls.RowDefinition this[int index] { get; set; }
         public void Add(System.Windows.Controls.RowDefinition value) { }
         public void Clear() { }
-        protected override void ClearItems() { }
+        public bool Contains(System.Windows.Controls.RowDefinition value) { }
+        public void CopyTo(System.Windows.Controls.RowDefinition[] array, int index) { }
+        public int IndexOf(System.Windows.Controls.RowDefinition value) { }
         public void Insert(int index, System.Windows.Controls.RowDefinition value) { }
-        protected override void InsertItem(int index, System.Windows.Controls.RowDefinition item) { }
         public bool Remove(System.Windows.Controls.RowDefinition value) { }
         public void RemoveAt(int index) { }
-        protected override void RemoveItem(int index) { }
         public void RemoveRange(int index, int count) { }
-        protected override void SetItem(int index, System.Windows.Controls.RowDefinition item) { }
+        System.Collections.Generic.IEnumerator<System.Windows.Controls.RowDefinition> System.Collections.Generic.IEnumerable<System.Windows.Controls.RowDefinition>.GetEnumerator() { }
+        void System.Collections.ICollection.CopyTo(System.Array array, int index) { }
+        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() { }
         int System.Collections.IList.Add(object value) { }
-        void System.Collections.IList.Clear() { }
+        bool System.Collections.IList.Contains(object value) { }
+        int System.Collections.IList.IndexOf(object value) { }
         void System.Collections.IList.Insert(int index, object value) { }
         void System.Collections.IList.Remove(object value) { }
-        void System.Collections.IList.RemoveAt(int index) { }
     }
     public enum ScrollBarVisibility
     {
