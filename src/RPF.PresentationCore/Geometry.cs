@@ -103,7 +103,10 @@ public abstract class Geometry : Animatable, IFormattable
     /// <param name="tolerance">The flattening tolerance.</param>
     /// <param name="type">The tolerance interpretation.</param>
     /// <returns>Whether the fill contains the point.</returns>
-    public bool FillContains(Point hitPoint, double tolerance, ToleranceType type) => GeometryAlgorithms.Contains(GetFlattenedPathGeometry(tolerance, type), hitPoint);
+    public bool FillContains(Point hitPoint, double tolerance, ToleranceType type) =>
+        TryFillContainsWithoutFlattening(hitPoint, out var contains)
+            ? contains
+            : GeometryAlgorithms.Contains(GetFlattenedPathGeometry(tolerance, type), hitPoint);
 
     /// <summary>Tests whether this fill contains another fill.</summary>
     /// <param name="geometry">The tested region.</param>
@@ -237,6 +240,16 @@ public abstract class Geometry : Animatable, IFormattable
     /// <param name="provider">The numeric culture.</param>
     /// <returns>The path markup.</returns>
     public string ToString(IFormatProvider? provider) => GeometryAlgorithms.Format(GetSerializationPath(), null, provider);
+
+    /// <summary>Tests a point against the fill exactly as its flattened contour would, when the geometry can do so without flattening.</summary>
+    /// <param name="hitPoint">The point.</param>
+    /// <param name="contains">Receives whether the fill contains the point.</param>
+    /// <returns>Whether the point was tested; when false, the caller tests the flattened contour.</returns>
+    internal virtual bool TryFillContainsWithoutFlattening(Point hitPoint, out bool contains)
+    {
+        contains = false;
+        return false;
+    }
 
     /// <summary>Determines whether this geometry permits scalar path serialization.</summary>
     /// <returns>Whether the figure, stroke, and transform policies allow path text.</returns>
