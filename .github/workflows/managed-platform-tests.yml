@@ -38,6 +38,7 @@ jobs:
       - name: Build and verify the selected test classes
         shell: bash
         env:
+          RPFWpfGeneratorRoot: ${{ runner.temp }}/rpf-gen
           FILTERS: ${{ inputs.presentation_filters }}
           SUITE: ${{ inputs.focused_project }}
         run: |
