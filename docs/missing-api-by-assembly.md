@@ -1,5 +1,7 @@
 # Missing WPF API by assembly
 
+System composite font collision verification (21 December 2026): the Windows Server 2025 diagnostic identified duplicate `Global User Interface` entries. The fix committed with this update gives built-in composite families the same precedence during installed-family enumeration as during lookup, while explicit locations retain their own composite files. Four deterministic installed-copy cases fail on the unchanged source; all five regression cases pass with the fix on Windows x64 and Fedora 45 x64 (`net11.0`). The full local Windows Media suite passes 4872 tests with 16 skipped and no failures; the Fedora font selection passes 235 tests with none skipped. Existing unobserved `FakeFtpServer` shutdown task exceptions remain reported by the passing Windows run. PresentationCore and the benchmark compile in Release for `net10.0` and `net11.0`; macOS was not verified. The hosted installed-font rerun is still pending. See [performance and verification evidence](system-composite-font-collision-evidence.md). No API total or work status changes.
+
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
 | PresentationFramework | 0 | 0 |
