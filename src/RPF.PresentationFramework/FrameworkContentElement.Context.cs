@@ -161,7 +161,7 @@ public partial class FrameworkContentElement
         }
 
         object? value = null;
-        var contributes = CanInheritFromParent(property, parent) && parent.TryReadInheritedValue(property, out value);
+        var contributes = CanInheritFromParent(property, parent) && TryReadContentValue(parent, property, out value);
         if (!IsInheritedValueSourceCurrent(property, context) || !ReferenceEquals(parent, GetContentContextParent()))
         {
             return;
@@ -287,6 +287,23 @@ public partial class FrameworkContentElement
 
         PublishContentInheritedChange(e);
         RefreshThemeStyleAfterKeyChange(e);
+    }
+
+    /// <summary>Reads an inherited value including the editor default for an implicit document.</summary>
+    /// <param name="parent">The current content parent.</param>
+    /// <param name="property">The inherited property.</param>
+    /// <param name="value">The value supplied by the parent.</param>
+    /// <returns>Whether the parent supplies a value.</returns>
+    private bool TryReadContentValue(DependencyObject parent, DependencyProperty property, out object? value)
+    {
+        if (parent is RichTextBox { UsesImplicitDocument: true } editor &&
+            ReferenceEquals(property, Documents.TextElement.FontSizeProperty) && ReferenceEquals(editor.Document, this))
+        {
+            value = editor.GetValue(property);
+            return true;
+        }
+
+        return parent.TryReadInheritedValue(property, out value);
     }
 
     /// <summary>Lets an initialized element find its theme style again after the default style key or the override of the default style changed, which the theme style is a factor of in WPF.</summary>

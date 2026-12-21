@@ -215,6 +215,9 @@ public partial class RichTextBox : Primitives.TextBoxBase
     /// <summary>Gets the active UTF-16 endpoint.</summary>
     internal int CaretOffset => _caret >= SelectedStart && _caret <= SelectedStart + SelectedLength ? _caret : Selection.End.Utf16Offset;
 
+    /// <summary>Gets whether the editor supplied its own default document.</summary>
+    internal bool UsesImplicitDocument => _implicitDocument;
+
     /// <summary>Gets the document exposed through the editor's logical content model.</summary>
 #nullable disable annotations
     protected internal override IEnumerator LogicalChildren

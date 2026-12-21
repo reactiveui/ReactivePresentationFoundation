@@ -113,6 +113,21 @@ public sealed class Aero2RichTextBoxThemeTests
         await Assert.That(box.Document.FontSize).IsEqualTo(box.FontSize);
     }
 
+    /// <summary>The implicit document uses the editor default until a document size is supplied.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task DocumentTracksEditorMetadataWithoutOverridingLocalSize()
+    {
+        const double LocalSize = 12;
+        var editor = HostBox(new SizedEditor());
+        await Assert.That(editor.FontSize).IsEqualTo(SizedEditor.DefaultSize);
+        await Assert.That(editor.Document.FontSize).IsEqualTo(SizedEditor.DefaultSize);
+        editor.Document.FontSize = LocalSize;
+        await Assert.That(editor.Document.FontSize).IsEqualTo(LocalSize);
+        editor.Document.ClearValue(FlowDocument.FontSizeProperty);
+        await Assert.That(editor.Document.FontSize).IsEqualTo(SizedEditor.DefaultSize);
+    }
+
     /// <summary>A disabled rich text box dims its border, and the mouse over state changes the color of its border.</summary>
     /// <returns>The assertions.</returns>
     [Test]
@@ -175,6 +190,18 @@ public sealed class Aero2RichTextBoxThemeTests
         control.Arrange(new(0, 0, Width, Height));
         control.UpdateLayout();
         return control;
+    }
+
+    /// <summary>An editor with a distinct desktop font default.</summary>
+    private sealed class SizedEditor : RichTextBox
+    {
+        /// <summary>The simulated desktop size.</summary>
+        internal const double DefaultSize = 19;
+
+        /// <summary>Initializes static members of the <see cref="SizedEditor"/> class.</summary>
+        static SizedEditor() => FontSizeProperty.OverrideMetadata(
+            typeof(SizedEditor),
+            new FrameworkPropertyMetadata(DefaultSize, FrameworkPropertyMetadataOptions.Inherits, null, static (_, value) => value));
     }
 }
 #endif

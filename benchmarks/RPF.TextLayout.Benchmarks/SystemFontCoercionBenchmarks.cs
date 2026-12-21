@@ -17,6 +17,9 @@ public class SystemFontCoercionBenchmarks
     /// <summary>The inline content receiving the inherited value.</summary>
     private readonly Run _run = new("RPF");
 
+    /// <summary>Editor whose implicit document reads the host default.</summary>
+    private readonly RichTextBox _implicitEditor = new();
+
     /// <summary>The root that receives explicit formatting.</summary>
     private TextBlock _block = null!;
 
@@ -45,6 +48,11 @@ public class SystemFontCoercionBenchmarks
         EditingCommands.IncreaseFontSize.Execute(null, _editor);
         EditingCommands.DecreaseFontSize.Execute(null, _editor);
     }
+
+    /// <summary>Reads both default and explicitly sized document hosts.</summary>
+    /// <returns>The two document font sizes.</returns>
+    [Benchmark]
+    public double ReadDocumentSizes() => _implicitEditor.Document.FontSize + _editor.Document.FontSize;
 
     /// <summary>Sets and clears a local font size and reads both inherited results.</summary>
     /// <returns>The sum of the explicit and restored sizes.</returns>
