@@ -23,9 +23,6 @@ public sealed partial class AccessTextParityTests
     private const int InvalidChild = 42;
 
     /// <summary>Defines the expected oracle value.</summary>
-    private const double DefaultFontSize = 12D;
-
-    /// <summary>Defines the expected oracle value.</summary>
     private const double LayoutExtent = 1000;
 
     /// <summary>Defines the expected oracle value.</summary>
@@ -178,8 +175,8 @@ public sealed partial class AccessTextParityTests
     public async Task FormattingDefaultsAndForwarding()
     {
         var control = new AccessText();
-        await Assert.That(control.FontFamily.Source).IsEqualTo("Segoe UI");
-        await Assert.That(control.FontSize).IsEqualTo(DefaultFontSize);
+        await Assert.That(control.FontFamily.Source).IsEqualTo(SystemFonts.MessageFontFamily.Source);
+        await Assert.That(control.FontSize).IsEqualTo(SystemFonts.MessageFontSize);
         await Assert.That(control.FontStyle).IsEqualTo(FontStyles.Normal);
         await Assert.That(control.FontWeight).IsEqualTo(FontWeights.Normal);
         await Assert.That(control.FontStretch).IsEqualTo(FontStretches.Normal);

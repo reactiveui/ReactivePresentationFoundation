@@ -35,6 +35,8 @@ The bitmap component assembly test now checks the initially unloaded case in a f
 
 ## Recent verification progress — 21 December 2026
 
+**SystemFonts** The caption test checks the macOS caption family, point size and semibold weight. AccessText uses the host message font and the inheritance test checks the original effective formatting after clearing a local value. The three focused classes passed 91 tests on Windows and Fedora 45 Release net11.0 with no skips. macOS verification and other desktop settings remain open.
+
 **RichTextBox active selection** The combined Windows and macOS run exposed a backward-drag regression. Choose the active UTF-16 endpoint first and use gravity to distinguish coincident offsets. Windows and Fedora Release net11.0 passed 34 block and pointer cases each without skips. Hosted rerun pending.
 
 **SystemParameters keyboard repeat** The hosted macOS ARM64 run returned an 80 ms RepeatButton interval. Verify the WPF interval and delay against the active keyboard settings, including their allowed ranges. The original 33 ms expectation assumes maximum speed. Release net11.0 passed all 19 RepeatButton tests on Windows and Fedora 45 with no skips in candidate checkouts that also included the font fix. Desktop icon and frame metrics remain open.
