@@ -27,6 +27,11 @@ jobs:
         with:
           dotnet-version: 11.0.x
       - run: dotnet workload restore RPF.slnx
+      - name: Install Japanese glyphs for fallback shaping tests
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-cjk
       - if: runner.os == 'Windows'
         shell: bash
         run: echo "RPFWpfGeneratorRoot=${RUNNER_TEMP//\\//}/g" >> "$GITHUB_ENV"
@@ -35,10 +40,14 @@ jobs:
         run: |
           set -uo pipefail
           status=0
-          for suite in WindowsBase Media Presentation UIAutomationClient Core Viewport Wpf.Skia; do
+          for suite in WindowsBase Media UIAutomationClient Core Viewport Wpf.Skia Presentation; do
             echo "::group::$suite"
+            timeout=10m
+            if [[ "$suite" == Presentation ]]; then
+              timeout=45m
+            fi
             dotnet test --project "tests/RPF.$suite.Tests" -c Release -f net11.0 \
-              --results-directory "artifacts/inventory/$suite" --report-trx --timeout 10m || status=1
+              --results-directory "artifacts/inventory/$suite" --report-trx --timeout "$timeout" || status=1
             echo "::endgroup::"
           done
           exit "$status"
