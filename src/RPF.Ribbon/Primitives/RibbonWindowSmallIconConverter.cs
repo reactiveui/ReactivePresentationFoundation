@@ -66,8 +66,10 @@ public partial class RibbonWindowSmallIconConverter : IValueConverter
     /// <param name="parameter">The parameter of the converter.</param>
     /// <param name="culture">The culture.</param>
     /// <returns>Nothing.</returns>
-    /// <exception cref="NotSupportedException">Always.</exception>
-    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
+    /// <exception cref="NotImplementedException">Always, as in WPF.</exception>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1079", Justification = "WPF RibbonWindowSmallIconConverter.ConvertBack always throws NotImplementedException.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2485", Justification = "WPF RibbonWindowSmallIconConverter.ConvertBack always throws NotImplementedException.")]
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotImplementedException();
 
     /// <summary>Finds the frame that matches the wanted size best, by the rules Windows uses to pick an icon.</summary>
     /// <param name="frames">The frames of an image.</param>
