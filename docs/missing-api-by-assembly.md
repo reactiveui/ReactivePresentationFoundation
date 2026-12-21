@@ -71,6 +71,11 @@ Verified on Linux. Not verified on Windows or macOS.
 
 **WinSpool handle lifetime** Windows ARM64 observed an earlier enumeration handle disappear during unrelated assertions. A separate fake spooler verifies both open handles, then the remaining server handle and finally zero. All nine WinSpoolPrintSpoolerTests passed on Windows x64 and Fedora 45 Release net11.0 without skips. Hosted rerun pending.
 
+
+**PrintJobInfoCollection** Verified both enumerators include a newly created job on a disabled CUPS queue. Release net11.0 passed on Fedora 45. The disposable job test skips on Windows and macOS.
+
+**PrintSystemJobInfo** Looked up a new CUPS job, refreshed its metadata and checked cancellation status. Release net11.0 passed on Fedora 45. The disposable job test skips on Windows and macOS.
+
 **LocalPrintServer** Resolved and refreshed an installed local queue without changing the default printer. Release net11.0 passed with Microsoft Print to PDF on Windows and CUPS on Fedora 45. macOS remains unverified.
 
 **PasswordBox layout isolation** The Linux ARM64 platform run exposed an underlined TextBlock queued before password input. The fixture now drains the dispatcher with decoration metrics. The regression failed before the fix and all four password tests passed after it on Windows x64 and Fedora 45 x64 (Release net11.0, no skips).
