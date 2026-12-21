@@ -25,11 +25,20 @@ public sealed class RepeatButtonTests
     /// <summary>The expected count after three immediate restart clicks and one repeat.</summary>
     private const int RestartedGestureClicks = 4;
 
-    /// <summary>The initial-delay default WPF computes from the default keyboard delay setting of 1: (1 + 1) * 250 milliseconds.</summary>
-    private const int DefaultDelayMilliseconds = 500;
+    /// <summary>Milliseconds per keyboard delay step.</summary>
+    private const int DelayStepMilliseconds = 250;
 
-    /// <summary>The portable repeated-click interval default.</summary>
-    private const int DefaultIntervalMilliseconds = 33;
+    /// <summary>The maximum keyboard delay setting.</summary>
+    private const int MaximumDelay = 3;
+
+    /// <summary>The highest keyboard speed in the WPF range.</summary>
+    private const int MaximumSpeed = 31;
+
+    /// <summary>The interval at the fastest keyboard speed in milliseconds.</summary>
+    private const int MinimumInterval = 33;
+
+    /// <summary>The interval at the slowest keyboard speed in milliseconds.</summary>
+    private const int MaximumInterval = 400;
 
     /// <summary>The element-local point inside the button.</summary>
     private static readonly Point Inside = new(1, 1);
@@ -426,8 +435,13 @@ public sealed class RepeatButtonTests
         var invalidMode = CaptureMutationError(() => button.ClickMode = (ClickMode)(-1));
         var pressedWrite = CaptureMutationError(() => button.SetValue(ButtonBase.IsPressedProperty, true));
         await Assert.That(mode).IsEqualTo(ClickMode.Press);
-        await Assert.That(defaultDelay).IsEqualTo(DefaultDelayMilliseconds);
-        await Assert.That(defaultInterval).IsEqualTo(DefaultIntervalMilliseconds);
+        var delay = SystemParameters.KeyboardDelay;
+        var speed = SystemParameters.KeyboardSpeed;
+        await Assert.That(delay).IsBetween(0, MaximumDelay);
+        await Assert.That(speed).IsBetween(0, MaximumSpeed);
+        await Assert.That(defaultDelay).IsEqualTo((delay + 1) * DelayStepMilliseconds);
+        var remaining = MaximumSpeed - speed;
+        await Assert.That(defaultInterval).IsEqualTo(MinimumInterval + (remaining * (MaximumInterval - MinimumInterval) / MaximumSpeed));
         await Assert.That(invalidDelay).IsTypeOf<ArgumentException>();
         await Assert.That(zeroInterval).IsTypeOf<ArgumentException>();
         await Assert.That(invalidInterval).IsTypeOf<ArgumentException>();
