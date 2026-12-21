@@ -124,6 +124,9 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
     /// <summary>Stores the bitmap.</summary>
     private SKBitmap? _bitmap;
 
+    /// <summary>The canvas that draws into <see cref="_bitmap"/>, kept with it so that a frame creates no canvas.</summary>
+    private SKCanvas? _bitmapCanvas;
+
     /// <summary>Converts native client pixels to logical screen units.</summary>
     private double _scale = 1;
 
@@ -538,6 +541,9 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
             CaptureDisposeFailure(() => CloseNativeWindow(_backend, handle), ref failure);
         }
 
+        var canvas = _bitmapCanvas;
+        _bitmapCanvas = null;
+        CaptureDisposeFailure(() => canvas?.Dispose(), ref failure);
         var bitmap = _bitmap;
         _bitmap = null;
         CaptureDisposeFailure(() => bitmap?.Dispose(), ref failure);
@@ -1256,8 +1262,7 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
         if (status == NativeGpuFrameStatus.Presented)
         {
             PresentedNativeGpuFrame = true;
-            _bitmap?.Dispose();
-            _bitmap = null;
+            ReleaseBitmap();
             _gpuSurface?.Dispose();
             _gpuSurface = null;
             PresentedFrames++;
@@ -1285,13 +1290,14 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
         PresentedNativeGpuFrame = false;
         if (_bitmap is null || _bitmap.Width != width || _bitmap.Height != height || _bitmap.AlphaType != FrameAlphaType())
         {
-            _bitmap?.Dispose();
+            ReleaseBitmap();
             _bitmap = new(checked((int)width), checked((int)height), SKColorType.Bgra8888, FrameAlphaType());
+            _bitmapCanvas = new(_bitmap);
         }
 
         if (!TryRenderOnGpu(_bitmap))
         {
-            using var canvas = new SKCanvas(_bitmap);
+            var canvas = _bitmapCanvas ??= new(_bitmap);
             RenderFrame(canvas);
             canvas.Flush();
         }
@@ -1303,6 +1309,15 @@ public sealed partial class PlatformWpfWindow : IPopupWindowHost, IWin32WindowHo
 
         PresentedFrames++;
         return true;
+    }
+
+    /// <summary>Disposes the frame bitmap and its canvas.</summary>
+    private void ReleaseBitmap()
+    {
+        _bitmapCanvas?.Dispose();
+        _bitmapCanvas = null;
+        _bitmap?.Dispose();
+        _bitmap = null;
     }
 
     /// <summary>Draws one frame without retaining its scale transform on a reused canvas.</summary>

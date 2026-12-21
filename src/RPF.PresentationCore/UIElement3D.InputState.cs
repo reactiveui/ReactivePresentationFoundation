@@ -265,7 +265,7 @@ public partial class UIElement3D
     /// <summary>Publishes a read-only state value.</summary>
     /// <param name="key">The property key.</param>
     /// <param name="value">The new state.</param>
-    internal void SetState(DependencyPropertyKey key, bool value) => SetDerivedReadOnlyBoolean(key, _ => value);
+    internal void SetState(DependencyPropertyKey key, bool value) => SetDerivedReadOnlyBoolean(key, value);
 
     /// <summary>Invoked when IsMouseDirectlyOver changes.</summary>
     /// <param name="e">The property change data.</param>

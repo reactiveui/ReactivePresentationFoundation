@@ -234,18 +234,18 @@ public partial class ContentElement
 
     /// <summary>Publishes the direct mouse-over state of this content.</summary>
     /// <param name="value">Whether the pointer is directly over this content.</param>
-    internal void SetMouseDirectlyOver(bool value) => SetDerivedReadOnlyBoolean(UIElement.IsMouseDirectlyOverPropertyKey, _ => value);
+    internal void SetMouseDirectlyOver(bool value) => SetDerivedReadOnlyBoolean(UIElement.IsMouseDirectlyOverPropertyKey, value);
 
     /// <summary>Publishes the mouse-over state of this content.</summary>
     /// <param name="value">Whether the pointer is over this content or content inside it.</param>
-    internal void SetMouseOver(bool value) => SetDerivedReadOnlyBoolean(UIElement.IsMouseOverPropertyKey, _ => value);
+    internal void SetMouseOver(bool value) => SetDerivedReadOnlyBoolean(UIElement.IsMouseOverPropertyKey, value);
 
     /// <summary>Publishes the mouse capture state of this content.</summary>
     /// <param name="value">Whether this content has captured the mouse.</param>
-    internal void SetMouseCaptured(bool value) => SetDerivedReadOnlyBoolean(UIElement.IsMouseCapturedPropertyKey, _ => value);
+    internal void SetMouseCaptured(bool value) => SetDerivedReadOnlyBoolean(UIElement.IsMouseCapturedPropertyKey, value);
 
     /// <summary>Publishes whether the mouse is captured by this content or by an element inside it.</summary>
     /// <param name="value">Whether the capture is within this content.</param>
-    internal void SetMouseCaptureWithin(bool value) => SetDerivedReadOnlyBoolean(UIElement.IsMouseCaptureWithinPropertyKey, _ => value);
+    internal void SetMouseCaptureWithin(bool value) => SetDerivedReadOnlyBoolean(UIElement.IsMouseCaptureWithinPropertyKey, value);
 #nullable restore annotations
 }
