@@ -57,6 +57,8 @@
     <Compile Include="../../samples/LayoutControlLab/HeaderedContentLayoutProbe.cs" Link="LayoutControlLab/%(Filename)%(Extension)" />
     <ProjectReference Include="../../src/RPF.Wpf.Skia/RPF.Wpf.Skia.csproj" />
     <ProjectReference Include="../../src/RPF.Viewport/RPF.Viewport.csproj" />
+    <ProjectReference Include="../../src/RPF.ReachFramework.Full/RPF.ReachFramework.Full.csproj" />
+    <ProjectReference Include="../../src/RPF.System.Printing.Full/RPF.System.Printing.Full.csproj" />
     <!-- The controls take their default templates from the theme assembly, as in WPF. -->
     <ProjectReference Include="../../src/RPF.PresentationFramework.Aero2/RPF.PresentationFramework.Aero2.csproj" Aliases="Aero2Theme" />
     <PackageReference Include="TUnit" />

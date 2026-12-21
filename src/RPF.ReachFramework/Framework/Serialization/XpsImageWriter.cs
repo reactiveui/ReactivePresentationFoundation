@@ -117,8 +117,8 @@ internal sealed class XpsImageWriter(BasePackagingPolicy policy)
         {
             var encoder = BitmapEncoder.Create(info.ContainerFormat);
 
-            // The HD Photo encoder cannot save, and a GIF would lose the transparency.
-            if (encoder is JpegBitmapEncoder or PngBitmapEncoder or TiffBitmapEncoder)
+            // A GIF would lose the transparency.
+            if (encoder is JpegBitmapEncoder or PngBitmapEncoder or TiffBitmapEncoder or WmpBitmapEncoder)
             {
                 return encoder;
             }
