@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework /><TargetFrameworks>$(RPFRuntimeTargetFrameworks)</TargetFrameworks><OutputType>Exe</OutputType><IsPackable>false</IsPackable></PropertyGroup>
+  <ItemGroup><PackageReference Include="BenchmarkDotNet" /><ProjectReference Include="../../src/RPF.ReachFramework.Full/RPF.ReachFramework.Full.csproj" /><ProjectReference Include="../../src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" /></ItemGroup>
+</Project>
