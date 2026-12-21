@@ -17,7 +17,7 @@ public partial class Control : FrameworkElement
     /// <summary>Identifies the font family.</summary>
     public static readonly DependencyProperty FontFamilyProperty = Documents.TextElement.FontFamilyProperty.AddOwner(
         typeof(Control),
-        new FrameworkPropertyMetadata { Inherits = true, CoerceValueCallback = FrameworkElement.CoerceSystemFontFamily });
+        new FrameworkPropertyMetadata(SystemFonts.MessageFontFamily) { Inherits = true, CoerceValueCallback = FrameworkElement.CoerceSystemFontFamily });
 
     /// <summary>Identifies the font weight.</summary>
     public static readonly DependencyProperty FontWeightProperty = Documents.TextElement.FontWeightProperty.AddOwner(
@@ -37,7 +37,7 @@ public partial class Control : FrameworkElement
     /// <summary>Identifies the font size.</summary>
     public static readonly DependencyProperty FontSizeProperty = Documents.TextElement.FontSizeProperty.AddOwner(
         typeof(Control),
-        new FrameworkPropertyMetadata { Inherits = true, CoerceValueCallback = FrameworkElement.CoerceSystemFontSize });
+        new FrameworkPropertyMetadata(SystemFonts.MessageFontSize) { Inherits = true, CoerceValueCallback = FrameworkElement.CoerceSystemFontSize });
 
     /// <summary>Identifies the foreground brush.</summary>
     public static readonly DependencyProperty ForegroundProperty = Documents.TextElement.ForegroundProperty.AddOwner(
