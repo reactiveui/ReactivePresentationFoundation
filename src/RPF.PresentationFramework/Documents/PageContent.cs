@@ -16,11 +16,7 @@ namespace System.Windows.Documents;
 /// second, through the installed compiled root loader), loose files (including UNC locations) and HTTP(S) addresses load through
 /// the restrictive XAML reader or the BAML reader, with the WPF content type selection and exception types. Restrictive parsing
 /// blocks MediaElement and WebBrowser by default; the WPF navigation-type switch opts out and trusted types can override the filter.
-/// As in serviced WPF 10.0.13, an outer NullReferenceException from the page XAML loader returns null by default; setting the
-/// AppContext switch <c>Switch.System.Windows.Markup.OptOutOfNavigationTypeRestrictiveXamlBlock</c> before its first use opts out.
-/// The WPF 11.0.0 sources have neither the guard nor the switch, so this one rule is unconfirmed against the 11.0.0 runtime.
-/// Stream acquisition and disposal, and wrapped exceptions, are outside this guard; RPF propagates stream disposal failures even
-/// when WPF's page loader returns null. HTTP requests carry the default user agent, the cookies and, on Windows, the default
+/// For registered package parts, read failures including NullReferenceException propagate as in WPF 11. HTTP requests carry the default user agent, the cookies and, on Windows, the default
 /// credentials for local, intranet and trusted zone hosts; the Windows calls compile but were not run, and the HTTPS runtime is
 /// unverified. Registered package streams are disposed on failed conversion and disposal exceptions propagate, where WPF retains the
 /// streams on the tested failure paths. HTML and XBAP conversion are not part of the loader. The WPF application-level property and

@@ -25,20 +25,5 @@ public class AutomationTextAttribute : AutomationIdentifier
     /// <summary>Finds a registered automation text attribute by its numeric identifier.</summary>
     /// <param name="id">The numeric identifier.</param>
     /// <returns>The text attribute, or null when no text attribute has the identifier.</returns>
-    public static AutomationTextAttribute LookupById(int id)
-    {
-        var found = Find(id);
-        return found is null && AutomationIdentifierInitializer.EnsureInitialized() ? Find(id)! : found!;
-    }
-
-    /// <summary>Finds a registered identifier without triggering registration.</summary>
-    /// <param name="id">The numeric identifier.</param>
-    /// <returns>The identifier, or null when none is registered.</returns>
-    private static AutomationTextAttribute? Find(int id)
-    {
-        lock (Registry)
-        {
-            return Registry.TryGetValue(id, out var attribute) ? attribute : null;
-        }
-    }
+    public static AutomationTextAttribute LookupById(int id) => AutomationIdentifierInitializer.Lookup(Registry, id)!;
 }

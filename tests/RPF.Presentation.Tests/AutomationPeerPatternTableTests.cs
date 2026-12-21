@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 #if !NATIVE_WPF
+using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
 using System.Windows.Documents;
@@ -126,6 +127,12 @@ public sealed class AutomationPeerPatternTableTests
 
         await Assert.That(expand).IsAssignableTo<IExpandCollapseProvider>();
         await Assert.That(((AutomationPeer)expand!).EventsSource).IsSameReferenceAs(peer);
+        var provider = (IExpandCollapseProvider)expand;
+        await Assert.That(provider.ExpandCollapseState).IsEqualTo(ExpandCollapseState.Collapsed);
+        provider.Expand();
+        await Assert.That(provider.ExpandCollapseState).IsEqualTo(ExpandCollapseState.Expanded);
+        provider.Collapse();
+        await Assert.That(provider.ExpandCollapseState).IsEqualTo(ExpandCollapseState.Collapsed);
         await Assert.That(UIElementAutomationPeer.CreatePeerForElement(new GroupItem())!.GetPattern(PatternInterface.ExpandCollapse)).IsNull();
     }
 

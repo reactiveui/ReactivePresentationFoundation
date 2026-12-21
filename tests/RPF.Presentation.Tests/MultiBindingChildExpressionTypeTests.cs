@@ -19,6 +19,31 @@ public sealed class MultiBindingChildExpressionTypeTests
     /// <summary>The number of children of the multi-binding.</summary>
     private const int ChildCount = 2;
 
+    /// <summary>Reads, refreshes and detaches a formatted multi-binding through BindingOperations.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task FormattedBindingFollowsTheChildUntilCleared()
+    {
+        var target = new TextBlock();
+        var left = new TextBlock { Text = "left" };
+        var right = new TextBlock { Text = "right" };
+        var binding = new MultiBinding { StringFormat = "{0}/{1}" };
+        var first = new Binding(nameof(TextBlock.Text)) { Source = left };
+        binding.Bindings.Add(first);
+        binding.Bindings.Add(new Binding(nameof(TextBlock.Text)) { Source = right });
+        var multi = (MultiBindingExpression)BindingOperations.SetBinding(target, TextBlock.TextProperty, binding);
+        await Assert.That(BindingOperations.GetMultiBindingExpression(target, TextBlock.TextProperty)).IsSameReferenceAs(multi);
+        var child = (BindingExpression)multi.BindingExpressions[0];
+        await Assert.That(child.ParentBinding).IsSameReferenceAs(first);
+        await Assert.That(child.ResolvedSource).IsSameReferenceAs(left);
+        await Assert.That(target.Text).IsEqualTo("left/right");
+        left.Text = "updated";
+        await Assert.That(target.Text).IsEqualTo("updated/right");
+        BindingOperations.ClearBinding(target, TextBlock.TextProperty);
+        await Assert.That(BindingOperations.IsDataBound(target, TextBlock.TextProperty)).IsFalse();
+        await Assert.That(target.Text).IsEqualTo(string.Empty);
+    }
+
     /// <summary>Covers MultiBindingExpression.BindingExpressions: each child is a single-source expression with its own definition and source.</summary>
     /// <returns>The assertions.</returns>
     [Test]
