@@ -10,6 +10,34 @@ namespace RPF.Presentation.Tests;
 [NotInParallel]
 public sealed class FrameworkRichTextCompositionIdentityTests
 {
+    /// <summary>The method that records a composition range.</summary>
+    private const string CaptureMethod = "SetCompositionPositions";
+
+    /// <summary>A collapsed composition retains opposite gravity when text is inserted at the tracked position.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task InsertionAtCollapsedRangeSeparatesTheFrozenEndpoints()
+    {
+        var run = new Run("ab");
+        _ = new FlowDocument(new Paragraph(run));
+        var position = run.ContentStart.GetPositionAtOffset(1)!;
+        var composition = (FrameworkRichTextComposition)Activator.CreateInstance(
+            typeof(FrameworkRichTextComposition),
+            BindingFlags.Instance | BindingFlags.NonPublic,
+            null,
+            [InputManager.Current, new Border(), new object()],
+            null)!;
+        var capture = typeof(FrameworkTextComposition).GetMethod(CaptureMethod, BindingFlags.Instance | BindingFlags.NonPublic)!;
+        _ = capture.Invoke(composition, [position, position, string.Empty]);
+        var start = composition.CompositionStart!;
+        var end = composition.CompositionEnd!;
+        position.InsertTextInRun("x");
+        await Assert.That(start.GetOffsetToPosition(end)).IsEqualTo(1);
+        await Assert.That(composition.CompositionStart).IsSameReferenceAs(start);
+        await Assert.That(composition.CompositionEnd).IsSameReferenceAs(end);
+        await Assert.That(composition.CompositionLength).IsEqualTo(0);
+    }
+
     /// <summary>Repeated position reads return the frozen position used by the composition.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -26,7 +54,7 @@ public sealed class FrameworkRichTextCompositionIdentityTests
             [InputManager.Current, new Border(), new object()],
             null)!;
         var type = typeof(FrameworkTextComposition);
-        _ = type.GetMethod("SetCompositionPositions", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(composition, [start, end, "ext"]);
+        _ = type.GetMethod(CaptureMethod, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(composition, [start, end, "ext"]);
         var compositionStart = composition.CompositionStart;
         var compositionEnd = composition.CompositionEnd;
         await Assert.That(compositionStart).IsNotNull();
@@ -62,7 +90,7 @@ public sealed class FrameworkRichTextCompositionIdentityTests
             [InputManager.Current, new Border(), new object()],
             null)!;
         var type = typeof(FrameworkTextComposition);
-        var setComposition = type.GetMethod("SetCompositionPositions", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var setComposition = type.GetMethod(CaptureMethod, BindingFlags.Instance | BindingFlags.NonPublic)!;
         var setResult = type.GetMethod("SetResultPositions", BindingFlags.Instance | BindingFlags.NonPublic)!;
 
         _ = setComposition.Invoke(composition, [backwardStart, forwardEnd, "ext"]);

@@ -78,6 +78,9 @@ internal sealed partial class PlatformHwndSourceWindow : IHwndSourceWindow, INat
     /// <summary>The bitmap a frame is drawn into.</summary>
     private SKBitmap? _bitmap;
 
+    /// <summary>The canvas that draws into <see cref="_bitmap"/>, kept with it so that a frame creates no canvas.</summary>
+    private SKCanvas? _bitmapCanvas;
+
     /// <summary>The graphics processor surface a frame is drawn on, before it is read back into the bitmap.</summary>
     private SKSurface? _gpuSurface;
 
@@ -240,8 +243,7 @@ internal sealed partial class PlatformHwndSourceWindow : IHwndSourceWindow, INat
 
         _disposed = true;
         ReleaseGpu();
-        _bitmap?.Dispose();
-        _bitmap = null;
+        ReleaseBitmap();
         var identity = _identity;
         _identity = 0;
         if (identity != 0)
@@ -435,18 +437,28 @@ internal sealed partial class PlatformHwndSourceWindow : IHwndSourceWindow, INat
         (root as UIElement)?.UpdateLayout();
         if (_bitmap is null || _bitmap.Width != width || _bitmap.Height != height)
         {
-            _bitmap?.Dispose();
+            ReleaseBitmap();
             _bitmap = new(width, height, SKColorType.Bgra8888, SKAlphaType.Premul);
+            _bitmapCanvas = new(_bitmap);
         }
 
         if (!TryRenderOnGpu(root, _bitmap))
         {
-            using var canvas = new SKCanvas(_bitmap);
+            var canvas = _bitmapCanvas ??= new(_bitmap);
             RenderFrame(root, canvas);
             canvas.Flush();
         }
 
         _ = _backend.Present(_identity, _bitmap.GetPixels(), (ulong)width * (ulong)height, (uint)width, (uint)height);
+    }
+
+    /// <summary>Disposes the frame bitmap and its canvas.</summary>
+    private void ReleaseBitmap()
+    {
+        _bitmapCanvas?.Dispose();
+        _bitmapCanvas = null;
+        _bitmap?.Dispose();
+        _bitmap = null;
     }
 
     /// <summary>Draws the root visual on a canvas.</summary>
