@@ -144,6 +144,8 @@ public sealed class PasswordBoxWindowInputTests
                 }
                 finally
                 {
+                    // UpdateLayout drains every root on this dispatcher, including decorated text.
+                    TextServices.Measurer = new LayoutIsolation.LeftoverMeasurer();
                     box.UpdateLayout();
                 }
             }

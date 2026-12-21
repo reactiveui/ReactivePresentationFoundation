@@ -24,7 +24,7 @@ public sealed partial class GtkFolderCustomPlacesProbeTests
             return;
         }
 
-        var root = Directory.CreateTempSubdirectory("rpf-gtk-places-unix-");
+        var root = GtkFolderTestPaths.CreateTempSubdirectory("rpf-gtk-places-unix-");
         var originalDirectory = Environment.CurrentDirectory;
         try
         {

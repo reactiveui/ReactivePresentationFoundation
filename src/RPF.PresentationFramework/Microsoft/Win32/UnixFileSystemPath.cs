@@ -137,6 +137,11 @@ internal static partial class UnixFileSystemPath
         }
 
         var raw = absolute ? name : Path.Combine(currentFolder!, name);
+        if (!CanTraverseParents(raw, isCancelled))
+        {
+            return null;
+        }
+
         var lastParentEnd = FindLastParentEnd(raw);
         if (lastParentEnd == 0)
         {
@@ -237,6 +242,44 @@ internal static partial class UnixFileSystemPath
         return lastParentEnd;
     }
 
+    /// <summary>Checks each parent operand before Darwin realpath can normalize a non-directory away.</summary>
+    /// <param name="raw">The unnormalized absolute path.</param>
+    /// <param name="isCancelled">Reports cancellation between native lookups.</param>
+    /// <returns>Whether each traversed parent operand is an accessible directory.</returns>
+    private static bool CanTraverseParents(string raw, Func<bool> isCancelled)
+    {
+        if (!OperatingSystem.IsMacOS())
+        {
+            return true;
+        }
+
+        var start = 0;
+        for (var index = 0; index <= raw.Length; index++)
+        {
+            if (index != raw.Length && raw[index] != '/')
+            {
+                continue;
+            }
+
+            if (raw.AsSpan(start, index - start).SequenceEqual(".."))
+            {
+                ThrowIfCancelled(isCancelled);
+
+                // The retained trailing slash requires a directory, without requiring read permission.
+                var accessible = NativeMethods.Access(raw[..start], 0) == 0;
+                ThrowIfCancelled(isCancelled);
+                if (!accessible)
+                {
+                    return false;
+                }
+            }
+
+            start = index + 1;
+        }
+
+        return true;
+    }
+
     /// <summary>Removes trailing separators without changing a filesystem root.</summary>
     /// <param name="path">The path used for link lookup.</param>
     /// <returns>The trimmed path.</returns>
@@ -319,6 +362,14 @@ internal static partial class UnixFileSystemPath
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         [LibraryImport("libc", EntryPoint = "realpath", StringMarshalling = StringMarshalling.Utf8, SetLastError = true)]
         internal static partial nint RealPath(string path, nint buffer);
+
+        /// <summary>Checks a raw path without lexical normalization.</summary>
+        /// <param name="path">The path ending in a directory separator.</param>
+        /// <param name="mode">Zero checks existence and directory traversal.</param>
+        /// <returns>Zero when the raw path is accessible.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libc", EntryPoint = "access", StringMarshalling = StringMarshalling.Utf8)]
+        internal static partial int Access(string path, int mode);
 
         /// <summary>Frees a buffer returned by path resolution.</summary>
         /// <param name="buffer">The native buffer.</param>

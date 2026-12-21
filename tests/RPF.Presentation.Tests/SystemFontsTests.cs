@@ -14,6 +14,9 @@ public sealed class SystemFontsTests
     /// <summary>The default system font size, in device-independent units.</summary>
     private const double DefaultFontSize = 12;
 
+    /// <summary>The standard AppKit system font size in points.</summary>
+    private const double MacSystemFontSize = 13;
+
     /// <summary>The number of public static members is the WPF count.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -23,15 +26,16 @@ public sealed class SystemFontsTests
         await Assert.That(count).IsEqualTo(ExpectedMemberCount);
     }
 
-    /// <summary>The caption font is the system UI family at the default size, normal style and weight, with no decorations.</summary>
+    /// <summary>The caption font follows the host defaults, including the semibold AppKit caption.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task CaptionFontHasTheDefaultSettings()
     {
-        await Assert.That(SystemFonts.CaptionFontFamily.Source).IsEqualTo("Segoe UI");
-        await Assert.That(SystemFonts.CaptionFontSize).IsEqualTo(DefaultFontSize);
+        var mac = OperatingSystem.IsMacOS();
+        await Assert.That(SystemFonts.CaptionFontFamily.Source).IsEqualTo(mac ? "Helvetica Neue" : "Segoe UI");
+        await Assert.That(SystemFonts.CaptionFontSize).IsEqualTo(mac ? MacSystemFontSize : DefaultFontSize);
         await Assert.That(SystemFonts.CaptionFontStyle).IsEqualTo(FontStyles.Normal);
-        await Assert.That(SystemFonts.CaptionFontWeight).IsEqualTo(FontWeights.Normal);
+        await Assert.That(SystemFonts.CaptionFontWeight).IsEqualTo(mac ? FontWeights.SemiBold : FontWeights.Normal);
         await Assert.That(SystemFonts.CaptionFontTextDecorations.Count).IsEqualTo(0);
     }
 

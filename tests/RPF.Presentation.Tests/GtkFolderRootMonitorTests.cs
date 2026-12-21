@@ -13,6 +13,12 @@ namespace RPF.Presentation.Tests;
 /// <summary>Checks filesystem monitoring for the GTK folder tree.</summary>
 public sealed class GtkFolderRootMonitorTests
 {
+    /// <summary>File with no visibility policy role.</summary>
+    private const string OrdinaryName = "ordinary";
+
+    /// <summary>File controlling hidden names.</summary>
+    private const string PolicyName = ".hidden";
+
     /// <summary>Prefix for isolated temporary directories.</summary>
     private const string TempPrefix = "rpf-root-monitor-";
 
@@ -31,14 +37,41 @@ public sealed class GtkFolderRootMonitorTests
     /// <summary>Updated test file content.</summary>
     private const string Second = "updated content";
 
-    /// <summary>Editing the hidden-name policy invalidates its parent without reacting to ordinary writes.</summary>
+    /// <summary>Isolates change filtering from operating systems that also report creation.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task FiltersOrdinaryChangesButRefreshesForCreationAndPolicyChanges()
+    {
+        var root = Directory.CreateTempSubdirectory(TempPrefix);
+        var changes = new ConcurrentQueue<string?>();
+        using var watcher = new PolicyWatcher(root.FullName);
+        using var monitor = new Monitor(changes.Enqueue, _ => watcher);
+        try
+        {
+            await Assert.That(monitor.Watch(root.FullName)).IsTrue();
+            watcher.Change(OrdinaryName);
+            await Task.Delay(QuietMilliseconds);
+            await Assert.That(changes.IsEmpty).IsTrue();
+            watcher.CreateOrdinary();
+            await Assert.That(await WaitForAsync(changes, root.FullName)).IsTrue();
+            watcher.Change(PolicyName);
+            await Assert.That(await WaitForAsync(changes, root.FullName)).IsTrue();
+        }
+        finally
+        {
+            monitor.Dispose();
+            root.Delete(true);
+        }
+    }
+
+    /// <summary>Editing the hidden-name policy invalidates its parent.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task WatchesHiddenPolicyContentChangesOnly()
     {
         var root = Directory.CreateTempSubdirectory(TempPrefix);
-        var policy = Path.Combine(root.FullName, ".hidden");
-        var ordinary = Path.Combine(root.FullName, "ordinary");
+        var policy = Path.Combine(root.FullName, PolicyName);
+        var ordinary = Path.Combine(root.FullName, OrdinaryName);
         await File.WriteAllTextAsync(policy, First);
         await File.WriteAllTextAsync(ordinary, First);
         var changes = new ConcurrentQueue<string?>();
@@ -46,9 +79,9 @@ public sealed class GtkFolderRootMonitorTests
         try
         {
             await Assert.That(monitor.Watch(root.FullName)).IsTrue();
+            await EstablishWatchBoundaryAsync(changes, root.FullName);
             await File.WriteAllTextAsync(ordinary, Second);
-            await Task.Delay(QuietMilliseconds);
-            await Assert.That(changes.IsEmpty).IsTrue();
+            await CheckOrdinaryWriteAsync(changes, root.FullName);
             await File.WriteAllTextAsync(policy, Second);
             await Assert.That(await WaitForAsync(changes, root.FullName)).IsTrue();
         }
@@ -59,14 +92,14 @@ public sealed class GtkFolderRootMonitorTests
         }
     }
 
-    /// <summary>Changing policy attributes invalidates its parent while ordinary attribute changes do not.</summary>
+    /// <summary>Changing policy attributes invalidates its parent.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task WatchesHiddenPolicyAttributeChangesOnly()
     {
         var root = Directory.CreateTempSubdirectory(TempPrefix);
-        var policy = Path.Combine(root.FullName, ".hidden");
-        var ordinary = Path.Combine(root.FullName, "ordinary");
+        var policy = Path.Combine(root.FullName, PolicyName);
+        var ordinary = Path.Combine(root.FullName, OrdinaryName);
         await File.WriteAllTextAsync(policy, First);
         await File.WriteAllTextAsync(ordinary, First);
         var changes = new ConcurrentQueue<string?>();
@@ -74,6 +107,7 @@ public sealed class GtkFolderRootMonitorTests
         try
         {
             await Assert.That(monitor.Watch(root.FullName)).IsTrue();
+            await EstablishWatchBoundaryAsync(changes, root.FullName);
             if (OperatingSystem.IsWindows())
             {
                 File.SetAttributes(ordinary, File.GetAttributes(ordinary) | FileAttributes.ReadOnly);
@@ -83,8 +117,7 @@ public sealed class GtkFolderRootMonitorTests
                 File.SetUnixFileMode(ordinary, File.GetUnixFileMode(ordinary) ^ UnixFileMode.UserExecute);
             }
 
-            await Task.Delay(QuietMilliseconds);
-            await Assert.That(changes.IsEmpty).IsTrue();
+            await CheckOrdinaryWriteAsync(changes, root.FullName);
             if (OperatingSystem.IsWindows())
             {
                 File.SetAttributes(policy, File.GetAttributes(policy) | FileAttributes.ReadOnly);
@@ -175,6 +208,7 @@ public sealed class GtkFolderRootMonitorTests
         try
         {
             await Assert.That(monitor.Watch(root.FullName)).IsTrue();
+            await EstablishWatchBoundaryAsync(changes, root.FullName);
             _ = Directory.CreateDirectory(Path.Combine(child.FullName, "nested"));
             await Task.Delay(QuietMilliseconds);
             await Assert.That(changes.IsEmpty).IsTrue();
@@ -690,6 +724,43 @@ public sealed class GtkFolderRootMonitorTests
         }
     }
 
+    /// <summary>Allows a conservative parent refresh for a coalesced macOS creation event.</summary>
+    /// <param name="changes">The callback queue.</param>
+    /// <param name="root">The watched directory.</param>
+    /// <returns>The assertion task.</returns>
+    private static async Task CheckOrdinaryWriteAsync(ConcurrentQueue<string?> changes, string root)
+    {
+        await Task.Delay(QuietMilliseconds);
+        if (OperatingSystem.IsMacOS())
+        {
+            while (changes.TryDequeue(out var path))
+            {
+                await Assert.That(path).IsEqualTo(root);
+            }
+
+            await EstablishWatchBoundaryAsync(changes, root);
+        }
+        else
+        {
+            await Assert.That(changes.IsEmpty).IsTrue();
+        }
+    }
+
+    /// <summary>Observes live notifications before testing the absence of subsequent events.</summary>
+    /// <param name="changes">The callback queue.</param>
+    /// <param name="root">The watched directory.</param>
+    /// <returns>The boundary task.</returns>
+    private static async Task EstablishWatchBoundaryAsync(ConcurrentQueue<string?> changes, string root)
+    {
+        var marker = Path.Combine(root, "watch-boundary");
+        await File.WriteAllTextAsync(marker, string.Empty);
+        await Assert.That(await WaitForAsync(changes, root)).IsTrue();
+        File.Delete(marker);
+        await Assert.That(await WaitForAsync(changes, root)).IsTrue();
+        await Task.Delay(QuietMilliseconds);
+        changes.Clear();
+    }
+
     /// <summary>Waits for the expected notification, discarding unrelated notifications.</summary>
     /// <param name="changes">Pending notifications.</param>
     /// <param name="expected">The expected path, or null for a broad refresh.</param>
@@ -712,6 +783,18 @@ public sealed class GtkFolderRootMonitorTests
         }
 
         return false;
+    }
+
+    /// <summary>Delivers single event kinds independently of native notification coalescing.</summary>
+    /// <param name="path">The watched directory.</param>
+    private sealed class PolicyWatcher(string path) : FileSystemWatcher(path)
+    {
+        /// <summary>Delivers only a change event.</summary>
+        /// <param name="name">The changed file name.</param>
+        internal void Change(string name) => OnChanged(new(WatcherChangeTypes.Changed, Path, name));
+
+        /// <summary>Delivers a creation event for a non-policy file.</summary>
+        internal void CreateOrdinary() => OnCreated(new(WatcherChangeTypes.Created, Path, OrdinaryName));
     }
 
     /// <summary>Counts cleanup of a provisional watcher.</summary>
