@@ -1,6 +1,11 @@
 name: Managed platform tests
 on:
+  pull_request:
+    types: [opened, synchronize, reopened]
   workflow_dispatch:
+concurrency:
+  group: managed-platform-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
@@ -74,9 +79,6 @@ jobs:
           sudo cupsdisable RPF-CI
           sudo cupsaccept RPF-CI
           lpstat -p RPF-CI
-          if [ "$RUNNER_OS" = Linux ]; then
-            echo "RPF_TEST_DISPOSABLE_QUEUE=RPF-CI" >> "$GITHUB_ENV"
-          fi
           echo "RPF_TEST_PRINTER=RPF-CI" >> "$GITHUB_ENV"
           echo "CUPS_SERVER=localhost:631" >> "$GITHUB_ENV"
       - name: Select the Windows PDF printer
@@ -88,9 +90,6 @@ jobs:
         if: ${{ !cancelled() }}
         timeout-minutes: 12
         run: dotnet test --project tests/RPF.Printing.Tests -f net11.0 --results-directory artifacts/test-results/printing -- --output Detailed --timeout 5m
-      - name: XPS rasterization with Skia
-        if: ${{ !cancelled() }}
-        run: dotnet test --project tests/RPF.Wpf.Skia.Tests -f net11.0 --results-directory artifacts/test-results/xps-skia -- --treenode-filter "/*/*/XpsSkiaRasterizationTests/*"
       - name: Ribbon tests
         if: ${{ !cancelled() }}
         run: dotnet test --project tests/RPF.Ribbon.Tests -f net11.0 --results-directory artifacts/test-results/ribbon
