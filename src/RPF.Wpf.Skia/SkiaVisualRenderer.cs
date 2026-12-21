@@ -143,7 +143,7 @@ public sealed partial class SkiaVisualRenderer
             return;
         }
 
-        DrawPathGeometry(canvas, command, GetRenderingPathGeometry(geometry));
+        DrawPathGeometry(canvas, command, geometry);
     }
 
     /// <summary>Identifies the geometry families supported by the portable renderer.</summary>
@@ -187,10 +187,27 @@ public sealed partial class SkiaVisualRenderer
     /// <summary>Draws a geometry's independent fill and stroke paths.</summary>
     /// <param name="canvas">The target canvas.</param>
     /// <param name="command">The live geometry command.</param>
-    /// <param name="geometry">The retained contours and their transform.</param>
-    private static void DrawPathGeometry(SKCanvas canvas, GeometryDrawCommand command, PathGeometry geometry)
+    /// <param name="source">The drawn geometry.</param>
+    private static void DrawPathGeometry(SKCanvas canvas, GeometryDrawCommand command, Geometry source)
     {
-        var bounds = geometry.Bounds;
+        if (GetKeptGeometryPaths(source) is { } kept)
+        {
+            DrawPathGeometry(canvas, command, kept.Path, kept.Bounds, kept);
+            return;
+        }
+
+        var geometry = GetRenderingPathGeometry(source);
+        DrawPathGeometry(canvas, command, geometry, geometry.Bounds, null);
+    }
+
+    /// <summary>Draws the fill and stroke paths of rendering contours.</summary>
+    /// <param name="canvas">The target canvas.</param>
+    /// <param name="command">The live geometry command.</param>
+    /// <param name="geometry">The rendering contours and their transform.</param>
+    /// <param name="bounds">The bounds of the contours.</param>
+    /// <param name="kept">The kept native paths of the contours, or null to build them for this drawing.</param>
+    private static void DrawPathGeometry(SKCanvas canvas, GeometryDrawCommand command, PathGeometry geometry, Rect bounds, GeometryPaths? kept)
+    {
         if (bounds.IsEmpty)
         {
             return;
@@ -199,23 +216,42 @@ public sealed partial class SkiaVisualRenderer
         if (command.Brush is not null && bounds.Width > 0 && bounds.Height > 0)
         {
             using var fill = SkiaBrushPaintFactory.Acquire(command.Brush, bounds);
-            using var fillPath = CreateGeometryPath(geometry, filledFiguresOnly: true);
-            canvas.DrawPath(fillPath, fill.Paint);
+            var fillPath = GetDrawnPath(geometry, kept, filledFiguresOnly: true, out var ownedFill);
+            using (ownedFill)
+            {
+                canvas.DrawPath(fillPath, fill.Paint);
+            }
         }
 
-        if (command.Pen is not { Brush: { } } pen)
-        {
-            return;
-        }
-
-        if (TryDrawWidenedStroke(canvas, geometry, pen, bounds))
+        if (command.Pen is not { Brush: { } } pen || TryDrawWidenedStroke(canvas, geometry, pen, bounds))
         {
             return;
         }
 
         using var stroke = SkiaBrushPaintFactory.AcquireStroke(pen, bounds);
-        using var strokePath = CreateGeometryPath(geometry, filledFiguresOnly: false);
-        canvas.DrawPath(strokePath, stroke.Paint);
+        var strokePath = GetDrawnPath(geometry, kept, filledFiguresOnly: false, out var ownedStroke);
+        using (ownedStroke)
+        {
+            canvas.DrawPath(strokePath, stroke.Paint);
+        }
+    }
+
+    /// <summary>Gets the kept fill or stroke path of rendering contours, or builds one that the caller disposes.</summary>
+    /// <param name="geometry">The rendering contours.</param>
+    /// <param name="kept">The kept native paths, or null.</param>
+    /// <param name="filledFiguresOnly">Whether the fill path, of the filled figures only, is wanted.</param>
+    /// <param name="owned">Receives the built path that the caller disposes, or null when the kept path is returned.</param>
+    /// <returns>The path to draw.</returns>
+    private static SKPath GetDrawnPath(PathGeometry geometry, GeometryPaths? kept, bool filledFiguresOnly, out SKPath? owned)
+    {
+        if (kept is not null)
+        {
+            owned = null;
+            return filledFiguresOnly ? kept.Fill : kept.Stroke;
+        }
+
+        owned = CreateGeometryPath(geometry, filledFiguresOnly);
+        return owned;
     }
 
     /// <summary>Builds a Skia path while preserving supported curve control points.</summary>
@@ -324,10 +360,15 @@ public sealed partial class SkiaVisualRenderer
     /// <summary>Saves a logical scope and applies its current transformation.</summary>
     /// <param name="canvas">The current canvas.</param>
     /// <param name="command">The transformation command.</param>
-    private static void PushDrawingTransform(SKCanvas canvas, TransformDrawCommand command)
+    private static void PushDrawingTransform(SKCanvas canvas, TransformDrawCommand command) => PushTransform(canvas, command.Transform);
+
+    /// <summary>Saves a logical scope and applies a transformation.</summary>
+    /// <param name="canvas">The current canvas.</param>
+    /// <param name="transform">The transformation, or null for none.</param>
+    private static void PushTransform(SKCanvas canvas, Transform? transform)
     {
         _ = canvas.Save();
-        var value = command.Transform?.Value ?? Matrix.Identity;
+        var value = transform?.Value ?? Matrix.Identity;
         if (value.IsIdentity)
         {
             return;
@@ -349,8 +390,33 @@ public sealed partial class SkiaVisualRenderer
             return;
         }
 
-        using var paint = new SKPaint { Color = SKColors.White.WithAlpha((byte)Math.Round((value > 0 ? value : 0) * byte.MaxValue)) };
-        _ = canvas.SaveLayer(paint);
+        SaveOpacityLayer(canvas, (byte)Math.Round((value > 0 ? value : 0) * byte.MaxValue));
+    }
+
+    /// <summary>Saves a layer that composites its content at an opacity, with a paint of the active renderer when one is drawing.</summary>
+    /// <param name="canvas">The current canvas.</param>
+    /// <param name="alpha">The opacity as an alpha channel.</param>
+    /// <remarks>The canvas copies the paint when it saves the layer, so the paint is returned at once.</remarks>
+    private static void SaveOpacityLayer(SKCanvas canvas, byte alpha)
+    {
+        var pool = ActivePaints;
+        var paint = pool?.Rent() ?? new SKPaint();
+        try
+        {
+            paint.Color = SKColors.White.WithAlpha(alpha);
+            _ = canvas.SaveLayer(paint);
+        }
+        finally
+        {
+            if (pool is null)
+            {
+                paint.Dispose();
+            }
+            else
+            {
+                pool.Return(paint);
+            }
+        }
     }
 
     /// <summary>Dispatches a supported geometry shape to Skia.</summary>
@@ -386,9 +452,21 @@ public sealed partial class SkiaVisualRenderer
             return;
         }
 
-        using var ownedBitmap = command.ImageSource is System.Windows.Media.Imaging.BitmapSource source && !SkiaBitmapSourceFactory.CanCache(source)
-            ? CreateBitmapImage(source)
-            : null;
+        SKImage? writeable = null;
+        SKImage? ownedImage = null;
+        if (command.ImageSource is System.Windows.Media.Imaging.BitmapSource source && !SkiaBitmapSourceFactory.CanCache(source))
+        {
+            if (source is System.Windows.Media.Imaging.WriteableBitmap { IsFrozen: false } mutable)
+            {
+                writeable = GetWriteableImage(mutable);
+            }
+            else
+            {
+                ownedImage = CreateBitmapImage(source);
+            }
+        }
+
+        using var ownedBitmap = ownedImage;
         SKImage cached;
         if (command.ImageSource is RgbaBitmapSource rgba)
         {
@@ -396,7 +474,7 @@ public sealed partial class SkiaVisualRenderer
         }
         else if (command.ImageSource is System.Windows.Media.Imaging.BitmapSource bitmap)
         {
-            cached = ownedBitmap ?? Images.GetValue(bitmap, CreateBitmapImage);
+            cached = writeable ?? ownedBitmap ?? Images.GetValue(bitmap, CreateBitmapImage);
         }
         else
         {
@@ -453,21 +531,15 @@ public sealed partial class SkiaVisualRenderer
         canvas.DrawImage(image, new SKRect((float)rectangle.X, (float)rectangle.Y, (float)rectangle.Right, (float)rectangle.Bottom), SkiaHintState.ImageSampling);
     }
 
-    /// <summary>Creates the existing opacity layer paint for one visual.</summary>
-    /// <param name="visual">The visual whose opacity applies to its commands and descendants.</param>
-    /// <returns>The opacity paint, or null when no opacity layer is needed.</returns>
-    private static SKPaint? CreateVisualOpacity(Visual visual)
+    /// <summary>Reads the opacity that applies to a visual's commands and descendants.</summary>
+    /// <param name="visual">The visual.</param>
+    /// <returns>The opacity; a value below one needs an opacity layer.</returns>
+    private static double GetVisualOpacity(Visual visual) => visual switch
     {
-        var opacity = visual switch
-        {
-            UIElement element => element.Opacity,
-            ContainerVisual container => container.Opacity,
-            _ => 1,
-        };
-        return opacity < 1
-            ? new SKPaint { Color = SKColors.White.WithAlpha((byte)Math.Round(Math.Clamp(opacity, 0, 1) * byte.MaxValue)) }
-            : null;
-    }
+        UIElement element => element.Opacity,
+        ContainerVisual container => container.Opacity,
+        _ => 1,
+    };
 
     /// <summary>Draws retained plain text using the direct or shaped path.</summary>
     /// <param name="canvas">The target canvas.</param>
@@ -497,9 +569,14 @@ public sealed partial class SkiaVisualRenderer
     /// <summary>Pushes a live rectangular or rounded-rectangular drawing clip.</summary>
     /// <param name="canvas">The target canvas.</param>
     /// <param name="clip">The retained clip command.</param>
-    private static void PushClip(SKCanvas canvas, ClipDrawCommand clip)
+    private static void PushClip(SKCanvas canvas, ClipDrawCommand clip) => PushClip(canvas, clip.CurrentRect, clip.Geometry);
+
+    /// <summary>Pushes a live rectangular, rounded-rectangular, elliptical or geometry clip.</summary>
+    /// <param name="canvas">The target canvas.</param>
+    /// <param name="clipBounds">The current clip bounds: the bounds of the geometry, or the rectangle when there is no geometry.</param>
+    /// <param name="geometry">The clip geometry, or null for a rectangle.</param>
+    private static void PushClip(SKCanvas canvas, Rect clipBounds, Geometry? geometry)
     {
-        var clipBounds = clip.CurrentRect;
         _ = canvas.Save();
         if (clipBounds.IsEmpty)
         {
@@ -512,15 +589,14 @@ public sealed partial class SkiaVisualRenderer
             (float)clipBounds.Y,
             (float)(clipBounds.X + clipBounds.Width),
             (float)(clipBounds.Y + clipBounds.Height));
-        if (clip.Geometry is { } geometry &&
+        if (geometry is not null &&
             (geometry.Transform?.Value.IsIdentity == false || geometry is not RectangleGeometry and not EllipseGeometry))
         {
-            using var path = CreateGeometryPath(GetRenderingPathGeometry(geometry), filledFiguresOnly: true);
-            canvas.ClipPath(path, antialias: SkiaHintState.Antialias);
+            ClipGeometryPath(canvas, geometry);
             return;
         }
 
-        if (clip.IsEllipse)
+        if (geometry is EllipseGeometry)
         {
             using var ellipseClip = new SKRoundRect(
                 clipRect,
@@ -528,18 +604,33 @@ public sealed partial class SkiaVisualRenderer
                 clipRect.Height / EllipseDiameterScale);
             canvas.ClipRoundRect(ellipseClip, antialias: SkiaHintState.Antialias);
         }
-        else if (clip.CurrentRadiusX > 0 && clip.CurrentRadiusY > 0)
+        else if (geometry is RectangleGeometry { RadiusX: > 0, RadiusY: > 0 } rounded)
         {
             using var roundedClip = new SKRoundRect(
                 clipRect,
-                (float)clip.CurrentRadiusX,
-                (float)clip.CurrentRadiusY);
+                (float)rounded.RadiusX,
+                (float)rounded.RadiusY);
             canvas.ClipRoundRect(roundedClip, antialias: SkiaHintState.Antialias);
         }
         else
         {
             canvas.ClipRect(clipRect);
         }
+    }
+
+    /// <summary>Clips to the fill of a geometry's rendering contours, through its kept path when it has one.</summary>
+    /// <param name="canvas">The target canvas.</param>
+    /// <param name="geometry">The clip geometry.</param>
+    private static void ClipGeometryPath(SKCanvas canvas, Geometry geometry)
+    {
+        if (GetKeptGeometryPaths(geometry) is { } kept)
+        {
+            canvas.ClipPath(kept.Fill, antialias: SkiaHintState.Antialias);
+            return;
+        }
+
+        using var path = CreateGeometryPath(GetRenderingPathGeometry(geometry), filledFiguresOnly: true);
+        canvas.ClipPath(path, antialias: SkiaHintState.Antialias);
     }
 
     /// <summary>Computes a descendant's origin in the root's containing canvas.</summary>
@@ -666,11 +757,15 @@ public sealed partial class SkiaVisualRenderer
                 canvas.ClipRect(new((float)layoutClip.X, (float)layoutClip.Y, (float)layoutClip.Right, (float)layoutClip.Bottom));
             }
 
-            using var opacity = CreateVisualOpacity(visual);
+            var opacity = GetVisualOpacity(visual);
             var mask = VisualTreeHelper.GetOpacityMask(visual);
-            if (opacity is not null || mask is not null)
+            if (opacity < 1)
             {
-                _ = canvas.SaveLayer(opacity);
+                SaveOpacityLayer(canvas, (byte)Math.Round(Math.Clamp(opacity, 0, 1) * byte.MaxValue));
+            }
+            else if (mask is not null)
+            {
+                _ = canvas.SaveLayer();
             }
 
             RenderVisualLayer(visual, canvas, prepared);

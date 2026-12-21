@@ -48,7 +48,15 @@ public partial class RichTextBox
             _previous = Capture();
         }
 
-        MoveCaret(target, false, direction);
+        if (deletePosition.Utf16Offset == target)
+        {
+            CaretPosition = deletePosition.GetPositionAtOffset(0, direction)!;
+        }
+        else
+        {
+            MoveCaret(target, false, direction);
+        }
+
         return true;
     }
 
