@@ -257,7 +257,8 @@ public sealed class GtkFolderEntryResolverTests
         var root = Directory.CreateTempSubdirectory("rpf-entry-parent-");
         try
         {
-            var elsewhere = Directory.CreateDirectory(Path.Combine(root.FullName, "elsewhere")).FullName;
+            var physicalRoot = ResolvePhysicalDirectory(root);
+            var elsewhere = Directory.CreateDirectory(Path.Combine(physicalRoot, "elsewhere")).FullName;
             var deep = Directory.CreateDirectory(Path.Combine(elsewhere, "deep")).FullName;
             var expected = Directory.CreateDirectory(Path.Combine(elsewhere, Child)).FullName;
             _ = Directory.CreateDirectory(Path.Combine(root.FullName, Child));
@@ -306,6 +307,21 @@ public sealed class GtkFolderEntryResolverTests
         }
 
         await Assert.That(() => expand(text, IsCancelled)).Throws<OperationCanceledException>();
+    }
+
+    /// <summary>Resolves fixture ancestors independently of the entry resolver under test.</summary>
+    /// <param name="directory">The existing fixture directory.</param>
+    /// <returns>The physical path with ancestor symbolic links followed.</returns>
+    private static string ResolvePhysicalDirectory(DirectoryInfo directory)
+    {
+        if (directory.ResolveLinkTarget(returnFinalTarget: true) is { } target)
+        {
+            return target.FullName;
+        }
+
+        return directory.Parent is { } parent
+            ? Path.Combine(ResolvePhysicalDirectory(parent), directory.Name)
+            : directory.FullName;
     }
 
     /// <summary>Obtains the internal resolver without exposing a public API.</summary>

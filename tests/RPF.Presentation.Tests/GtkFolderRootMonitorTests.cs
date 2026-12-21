@@ -46,6 +46,7 @@ public sealed class GtkFolderRootMonitorTests
         try
         {
             await Assert.That(monitor.Watch(root.FullName)).IsTrue();
+            await EstablishWatchBoundaryAsync(changes, root.FullName);
             await File.WriteAllTextAsync(ordinary, Second);
             await Task.Delay(QuietMilliseconds);
             await Assert.That(changes.IsEmpty).IsTrue();
@@ -74,6 +75,7 @@ public sealed class GtkFolderRootMonitorTests
         try
         {
             await Assert.That(monitor.Watch(root.FullName)).IsTrue();
+            await EstablishWatchBoundaryAsync(changes, root.FullName);
             if (OperatingSystem.IsWindows())
             {
                 File.SetAttributes(ordinary, File.GetAttributes(ordinary) | FileAttributes.ReadOnly);
@@ -175,6 +177,7 @@ public sealed class GtkFolderRootMonitorTests
         try
         {
             await Assert.That(monitor.Watch(root.FullName)).IsTrue();
+            await EstablishWatchBoundaryAsync(changes, root.FullName);
             _ = Directory.CreateDirectory(Path.Combine(child.FullName, "nested"));
             await Task.Delay(QuietMilliseconds);
             await Assert.That(changes.IsEmpty).IsTrue();
@@ -688,6 +691,21 @@ public sealed class GtkFolderRootMonitorTests
         {
             return false;
         }
+    }
+
+    /// <summary>Observes live notifications before testing the absence of subsequent events.</summary>
+    /// <param name="changes">The callback queue.</param>
+    /// <param name="root">The watched directory.</param>
+    /// <returns>The boundary task.</returns>
+    private static async Task EstablishWatchBoundaryAsync(ConcurrentQueue<string?> changes, string root)
+    {
+        var marker = Path.Combine(root, "watch-boundary");
+        await File.WriteAllTextAsync(marker, string.Empty);
+        await Assert.That(await WaitForAsync(changes, root)).IsTrue();
+        File.Delete(marker);
+        await Assert.That(await WaitForAsync(changes, root)).IsTrue();
+        await Task.Delay(QuietMilliseconds);
+        changes.Clear();
     }
 
     /// <summary>Waits for the expected notification, discarding unrelated notifications.</summary>

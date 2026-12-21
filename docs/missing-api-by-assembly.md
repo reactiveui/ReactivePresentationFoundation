@@ -1,5 +1,7 @@
 # Missing WPF API by assembly
 
+- Folder dialog regression fixtures (21 December 2026): `UnixParentComponentsFollowFilesystemTraversal` now builds its symlink target expectations from independently resolved fixture ancestors, accounting for macOS `/var` to `/private/var`. Three monitor negative assertions establish a live filesystem notification boundary before the measured mutations, keeping the empty-queue assertions and positive hidden-policy notifications. Release net11.0 build: zero warnings/errors. Filter `/*/*/GtkFolder*Tests/*`: Windows x64 273 passed, 51 skipped, zero failed; Fedora 45 x64 323 passed, one skipped (isolated statx-denial environment), zero failed, using the same built assembly. These are test fixture changes only; macOS execution remains unverified and no API totals or work status change.
+
 | Assembly | Missing types | Missing members |
 |---|---:|---:|
 | PresentationFramework | 0 | 0 |
