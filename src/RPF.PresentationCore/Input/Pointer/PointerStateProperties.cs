@@ -42,11 +42,11 @@ internal static class PointerStateProperties
     {
         if (element is UIElement3D visual3D)
         {
-            visual3D.SetDerivedReadOnlyBoolean(Key3D(state), _ => value);
+            visual3D.SetDerivedReadOnlyBoolean(Key3D(state), value);
         }
         else if (element is UIElement or ContentElement)
         {
-            ((DependencyObject)element).SetDerivedReadOnlyBoolean(Key(state), _ => value);
+            ((DependencyObject)element).SetDerivedReadOnlyBoolean(Key(state), value);
         }
     }
 
