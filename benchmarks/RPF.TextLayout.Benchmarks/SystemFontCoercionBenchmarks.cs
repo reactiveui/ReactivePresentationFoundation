@@ -20,13 +20,31 @@ public class SystemFontCoercionBenchmarks
     /// <summary>The root that receives explicit formatting.</summary>
     private TextBlock _block = null!;
 
+    /// <summary>The editor with a collapsed selection.</summary>
+    private RichTextBox _editor = null!;
+
     /// <summary>Gets or sets the local size, equal to or distinct from the metadata default.</summary>
     [Params(DefaultSize, 18.0)]
     public double Size { get; set; }
 
     /// <summary>Attaches the inline before measurement.</summary>
     [GlobalSetup]
-    public void Setup() => _block = new(_run);
+    public void Setup()
+    {
+        _block = new(_run);
+        _editor = new(new FlowDocument(new Paragraph(new Run("Text")))) { FontSize = Size };
+    }
+
+    /// <summary>Moves the caret to clear pending formatting and steps the typing size twice.</summary>
+    [Benchmark]
+    public void StepTypingSize()
+    {
+        var start = _editor.Document.ContentStart;
+        _editor.SelectAll();
+        _editor.Selection.Select(start, start);
+        EditingCommands.IncreaseFontSize.Execute(null, _editor);
+        EditingCommands.DecreaseFontSize.Execute(null, _editor);
+    }
 
     /// <summary>Sets and clears a local font size and reads both inherited results.</summary>
     /// <returns>The sum of the explicit and restored sizes.</returns>
