@@ -69,6 +69,8 @@ The bitmap component assembly test now checks the initially unloaded case in a f
 
 Verified on Linux. Not verified on Windows or macOS.
 
+**WinSpool handle lifetime** Windows ARM64 observed an earlier enumeration handle disappear during unrelated assertions. A separate fake spooler verifies both open handles, then the remaining server handle and finally zero. All nine WinSpoolPrintSpoolerTests passed on Windows x64 and Fedora 45 Release net11.0 without skips. Hosted rerun pending.
+
 **PrintTicketConverter** Release net11.0 exercised the public constructor, landscape settings and DEVMODE private bytes with Microsoft Print to PDF on Windows and a disabled raw CUPS queue on Fedora 45. Windows also returned the expected missing-printer name and HRESULT. The combined Printing candidate passed 271 tests on Windows (8 skipped) and 278 on Fedora (1 skipped), with no failures. Other drivers and macOS remain unverified. Inventory totals are unchanged.
 
 **SystemParameters keyboard repeat** The hosted macOS ARM64 run returned an 80 ms RepeatButton interval. Verify the WPF interval and delay against the active keyboard settings, including their allowed ranges. The original 33 ms expectation assumes maximum speed. Release net11.0 passed all 19 RepeatButton tests on Windows and Fedora 45 with no skips in candidate checkouts that also included the font fix. Desktop icon and frame metrics remain open.
@@ -76,6 +78,8 @@ Verified on Linux. Not verified on Windows or macOS.
 **RichTextBox active selection** The combined Windows and macOS run exposed a backward-drag regression. Choose the active UTF-16 endpoint first and use gravity to distinguish coincident offsets. Windows and Fedora Release net11.0 passed 34 block and pointer cases each without skips. Hosted rerun pending.
 
 **Folder watcher event filtering** A macOS write may also deliver a creation event. Permit a refresh of the watched parent in that case and drain notifications before verifying the policy edit. A separate test injects single events to verify ordinary changes are ignored and both creation and .hidden changes refresh the parent. All 17 monitor tests passed on Windows and Fedora 45 Release net11.0 without skips. macOS rerun pending.
+
+**File dialog physical traversal** The macOS fixture now resolves temporary ancestor aliases independently before checking link/../child and link/../new.txt. All 28 GtkFileInitialSelectionProbeTests passed on Windows and Fedora 45 Release net11.0 with zero skips. Hosted macOS pending.
 
 ## Recent verification progress — 20 December 2026
 

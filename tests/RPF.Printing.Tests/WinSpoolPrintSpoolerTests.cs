@@ -152,13 +152,6 @@ public sealed class WinSpoolPrintSpoolerTests
         var noDefault = PrintSystemProbe.Catch<Win32Exception>(() => _ = spooler.DefaultQueueName);
         spooler.DefaultQueueName = Lab;
         var connected = spooler.Connect($@"{Elsewhere}\{Remote}") && spooler.Disconnect($@"{Elsewhere}\{Remote}");
-        var openBefore = api.OpenHandles;
-        int opened;
-        using (var handle = spooler.OpenServer(null, PrintSystemDesiredAccess.None))
-        {
-            using var queueHandle = handle.OpenQueue(Office, PrintSystemDesiredAccess.None);
-            opened = api.OpenHandles - openBefore;
-        }
 
         await Assert.That(local).IsEquivalentTo([Office, Lab, Office, Elsewhere]);
         await Assert.That(connections).IsEquivalentTo([Remote]);
@@ -168,9 +161,31 @@ public sealed class WinSpoolPrintSpoolerTests
         await Assert.That(spooler.DefaultQueueName).IsEqualTo(Lab);
         await Assert.That(connected).IsTrue();
         await Assert.That(api.Calls).IsEquivalentTo([$@"connect {Elsewhere}\{Remote}", $@"disconnect {Elsewhere}\{Remote}"]);
-        await Assert.That(opened).IsEqualTo(Copies);
-        await Assert.That(api.OpenHandles).IsEqualTo(openBefore);
         await Assert.That(spooler.LocalServerName).IsEqualTo(PrintSystemProbe.ServerName);
+    }
+
+    /// <summary>Checks handle ownership independently of queues finalized after enumeration.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task DisposingQueueAndServerClosesBothHandles()
+    {
+        const int ServerAndQueue = 2;
+        var (api, spooler) = Create();
+        int opened;
+        int serverOnly;
+        using (var handle = spooler.OpenServer(null, PrintSystemDesiredAccess.None))
+        {
+            using (handle.OpenQueue(Office, PrintSystemDesiredAccess.None))
+            {
+                opened = api.OpenHandles;
+            }
+
+            serverOnly = api.OpenHandles;
+        }
+
+        await Assert.That(opened).IsEqualTo(ServerAndQueue);
+        await Assert.That(serverOnly).IsEqualTo(1);
+        await Assert.That(api.OpenHandles).IsEqualTo(0);
     }
 
     /// <summary>Verifies a queue reports the values, the attributes and the status the spooler holds for its printer.</summary>
