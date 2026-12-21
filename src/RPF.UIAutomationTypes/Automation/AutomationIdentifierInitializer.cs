@@ -8,18 +8,9 @@ namespace System.Windows.Automation;
 /// <summary>Runs the static initializers that register every built-in automation identifier.</summary>
 internal static class AutomationIdentifierInitializer
 {
-    /// <summary>Stores whether the identifier classes have been initialized.</summary>
-    private static int _initialized;
-
-    /// <summary>Registers every built-in identifier so that a lookup by numeric identifier can find it.</summary>
-    /// <returns><see langword="true"/> when this call performed the registration and a failed lookup should be retried.</returns>
-    internal static bool EnsureInitialized()
+    /// <summary>Completes registration before any caller can query the shared identifier tables.</summary>
+    static AutomationIdentifierInitializer()
     {
-        if (Interlocked.Exchange(ref _initialized, 1) != 0)
-        {
-            return false;
-        }
-
         RuntimeHelpers.RunClassConstructor(typeof(AutomationElementIdentifiers).TypeHandle);
         RuntimeHelpers.RunClassConstructor(typeof(DockPatternIdentifiers).TypeHandle);
         RuntimeHelpers.RunClassConstructor(typeof(ExpandCollapsePatternIdentifiers).TypeHandle);
@@ -43,6 +34,19 @@ internal static class AutomationIdentifierInitializer
         RuntimeHelpers.RunClassConstructor(typeof(VirtualizedItemPatternIdentifiers).TypeHandle);
         RuntimeHelpers.RunClassConstructor(typeof(WindowPatternIdentifiers).TypeHandle);
         RuntimeHelpers.RunClassConstructor(typeof(ControlType).TypeHandle);
-        return true;
+    }
+
+    /// <summary>Reads a table only after the runtime has finished initializing the built-in identifiers.</summary>
+    /// <typeparam name="T">The registered identifier type.</typeparam>
+    /// <param name="registry">The table shared with the registering constructors.</param>
+    /// <param name="id">The numeric identifier to find.</param>
+    /// <returns>The identifier, or null for an unknown id.</returns>
+    internal static T? Lookup<T>(Dictionary<int, T> registry, int id)
+        where T : AutomationIdentifier
+    {
+        lock (registry)
+        {
+            return registry.TryGetValue(id, out var identifier) ? identifier : null;
+        }
     }
 }

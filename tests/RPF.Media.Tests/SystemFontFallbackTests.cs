@@ -167,6 +167,30 @@ public sealed class SystemFontFallbackTests
         await Assert.That(face.FontUri.LocalPath.EndsWith("beta.ttf", StringComparison.Ordinal)).IsTrue();
     }
 
+    /// <summary>Contrasts the fixed installed collection with the editable maps of an anonymous family.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task FamilyMapsExposeTheWpfListContract()
+    {
+        using var scope = SystemFontScope.CreateSample();
+        var installed = new FontFamily(SystemFontScope.Beta);
+        var map = new FontFamilyMap { Target = SystemFontScope.Beta };
+        var fixedMaps = installed.FamilyMaps;
+        await Assert.That(fixedMaps).IsSameReferenceAs(installed.FamilyMaps);
+        await Assert.That(((System.Collections.IList)fixedMaps).IsFixedSize).IsTrue();
+        await Assert.That(() => fixedMaps.Add(map)).Throws<NotSupportedException>();
+        var composite = new FontFamily();
+        var maps = composite.FamilyMaps;
+        await Assert.That(((System.Collections.IList)maps).IsFixedSize).IsFalse();
+        maps.Add(map);
+        await Assert.That(composite.FamilyMaps[0]).IsSameReferenceAs(map);
+        var spacing = composite.LineSpacing;
+        map.Target = SystemFontScope.Missing;
+        await Assert.That(composite.LineSpacing).IsEqualTo(spacing);
+        maps.Clear();
+        await Assert.That(composite.FamilyMaps.Count).IsEqualTo(0);
+    }
+
     /// <summary>Every system composite font reports its own maps, a family list reports the first family it finds, and an unknown family reports none.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

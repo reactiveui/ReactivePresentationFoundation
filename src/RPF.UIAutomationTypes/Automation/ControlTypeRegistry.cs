@@ -22,11 +22,5 @@ internal static class ControlTypeRegistry
     /// <summary>Finds a registered control type by its numeric identifier.</summary>
     /// <param name="id">The numeric identifier.</param>
     /// <returns>The control type, or null when no control type has the identifier.</returns>
-    internal static ControlType? Lookup(int id)
-    {
-        lock (Registry)
-        {
-            return Registry.TryGetValue(id, out var controlType) ? controlType : null;
-        }
-    }
+    internal static ControlType? Lookup(int id) => AutomationIdentifierInitializer.Lookup(Registry, id);
 }

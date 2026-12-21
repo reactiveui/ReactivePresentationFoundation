@@ -29,10 +29,16 @@ public sealed class InstalledPrintTicketConverterTests
     }
 
     /// <summary>Converts job settings in both directions through the provider selected by the public constructor.</summary>
+    /// <param name="defaults">The DEVMODE defaults to start from.</param>
+    /// <param name="orientation">The orientation to preserve.</param>
     /// <returns>The asynchronous test result.</returns>
     [Test]
+    [Arguments(BaseDevModeType.PrinterDefault, PageOrientation.Landscape)]
+    [Arguments(BaseDevModeType.PrinterDefault, PageOrientation.Portrait)]
+    [Arguments(BaseDevModeType.UserDefault, PageOrientation.Landscape)]
+    [Arguments(BaseDevModeType.UserDefault, PageOrientation.Portrait)]
     [NotInParallel]
-    public async Task InstalledQueueRoundTripsJobSettings()
+    public async Task InstalledQueueRoundTripsJobSettings(BaseDevModeType defaults, PageOrientation orientation)
     {
         var printer = NativePrintingFixture.QueueName();
         using var transport = NativePrintingFixture.CreateTransport();
@@ -40,7 +46,7 @@ public sealed class InstalledPrintTicketConverterTests
         try
         {
             PrintSpooler.Current = NativePrintingFixture.CreateSpooler(transport);
-            await CheckRoundTrip(printer);
+            await CheckRoundTrip(printer, defaults, orientation);
         }
         finally
         {
@@ -50,19 +56,23 @@ public sealed class InstalledPrintTicketConverterTests
 
     /// <summary>Checks both the public settings and the driver data.</summary>
     /// <param name="printer">The installed printer.</param>
+    /// <param name="defaults">The DEVMODE defaults to start from.</param>
+    /// <param name="orientation">The orientation to preserve.</param>
     /// <returns>The asynchronous assertions.</returns>
-    private static async Task CheckRoundTrip(string printer)
+    private static async Task CheckRoundTrip(string printer, BaseDevModeType defaults, PageOrientation orientation)
     {
+        const int copies = 2;
         const int sizeOffset = 68;
         const int privateSizeOffset = 70;
         using var converter = new PrintTicketConverter(printer, PrintTicketConverter.MaxPrintSchemaVersion);
-        var ticket = new PrintTicket { PageOrientation = PageOrientation.Landscape };
-        var mode = converter.ConvertPrintTicketToDevMode(ticket, BaseDevModeType.PrinterDefault);
+        var ticket = new PrintTicket { PageOrientation = orientation, CopyCount = copies };
+        var mode = converter.ConvertPrintTicketToDevMode(ticket, defaults);
         var restored = converter.ConvertDevModeToPrintTicket(mode);
-        var second = converter.ConvertPrintTicketToDevMode(restored, BaseDevModeType.PrinterDefault);
+        var second = converter.ConvertPrintTicketToDevMode(restored, defaults);
         var publicSize = BinaryPrimitives.ReadUInt16LittleEndian(mode.AsSpan(sizeOffset));
         var privateSize = BinaryPrimitives.ReadUInt16LittleEndian(mode.AsSpan(privateSizeOffset));
-        await Assert.That(restored.PageOrientation).IsEqualTo(PageOrientation.Landscape);
+        await Assert.That(restored.PageOrientation).IsEqualTo(orientation);
+        await Assert.That(restored.CopyCount).IsEqualTo(copies);
         await Assert.That(mode.Length).IsEqualTo(publicSize + privateSize);
         await Assert.That(second.Length).IsEqualTo(mode.Length);
         await Assert.That(second.AsSpan(publicSize).SequenceEqual(mode.AsSpan(publicSize))).IsTrue();

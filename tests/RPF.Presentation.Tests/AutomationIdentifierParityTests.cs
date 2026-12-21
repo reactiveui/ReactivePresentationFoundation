@@ -110,6 +110,68 @@ public class AutomationIdentifierParityTests
         await Assert.That(first).IsNotSameReferenceAs(second);
     }
 
+    /// <summary>Checks every built-in control against the WPF 11 pattern alternatives in declaration order.</summary>
+    /// <param name="id">The UI Automation control identifier.</param>
+    /// <param name="name">The programmatic name.</param>
+    /// <param name="required">Comma-separated patterns grouped by semicolon-separated alternatives.</param>
+    /// <param name="never">The patterns excluded by this control.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(50_000, "ControlType.Button", "10000", "")]
+    [Arguments(50_001, "ControlType.Calendar", "10006,10002,10001", "")]
+    [Arguments(50_002, "ControlType.CheckBox", "10015", "")]
+    [Arguments(50_003, "ControlType.ComboBox", "10001,10005", "")]
+    [Arguments(50_004, "ControlType.Edit", "10002", "")]
+    [Arguments(50_005, "ControlType.Hyperlink", "10000", "")]
+    [Arguments(50_006, "ControlType.Image", "", "")]
+    [Arguments(50_007, "ControlType.ListItem", "10010", "")]
+    [Arguments(50_008, "ControlType.List", "10001,10012,10006,10008", "")]
+    [Arguments(50_009, "ControlType.Menu", "", "")]
+    [Arguments(50_010, "ControlType.MenuBar", "", "")]
+    [Arguments(50_011, "ControlType.MenuItem", "10000;10005;10015", "")]
+    [Arguments(50_012, "ControlType.ProgressBar", "10002", "")]
+    [Arguments(50_013, "ControlType.RadioButton", "", "")]
+    [Arguments(50_014, "ControlType.ScrollBar", "", "")]
+    [Arguments(50_015, "ControlType.Slider", "10003;10001", "")]
+    [Arguments(50_016, "ControlType.Spinner", "10003;10001", "")]
+    [Arguments(50_017, "ControlType.StatusBar", "", "")]
+    [Arguments(50_018, "ControlType.Tab", "", "")]
+    [Arguments(50_019, "ControlType.TabItem", "", "")]
+    [Arguments(50_020, "ControlType.Text", "", "")]
+    [Arguments(50_021, "ControlType.ToolBar", "", "")]
+    [Arguments(50_022, "ControlType.ToolTip", "", "")]
+    [Arguments(50_023, "ControlType.Tree", "", "")]
+    [Arguments(50_024, "ControlType.TreeItem", "", "")]
+    [Arguments(50_025, "ControlType.Custom", "", "")]
+    [Arguments(50_026, "ControlType.Group", "", "")]
+    [Arguments(50_027, "ControlType.Thumb", "", "")]
+    [Arguments(50_028, "ControlType.DataGrid", "10006;10001;10012", "")]
+    [Arguments(50_029, "ControlType.DataItem", "10010", "")]
+    [Arguments(50_030, "ControlType.Document", "10004;10014", "10002")]
+    [Arguments(50_031, "ControlType.SplitButton", "10000;10005", "")]
+    [Arguments(50_032, "ControlType.Window", "10016;10009", "")]
+    [Arguments(50_033, "ControlType.Pane", "10016", "")]
+    [Arguments(50_034, "ControlType.Header", "", "")]
+    [Arguments(50_035, "ControlType.HeaderItem", "", "")]
+    [Arguments(50_036, "ControlType.Table", "10006;10001;10012", "")]
+    [Arguments(50_037, "ControlType.TitleBar", "", "")]
+    [Arguments(50_038, "ControlType.Separator", "", "")]
+    public async Task BuiltInControlPatternSetsMatchWpf(int id, string name, string required, string never)
+    {
+        var control = ControlType.LookupById(id);
+        await Assert.That(control.ProgrammaticName).IsEqualTo(name);
+        var sets = control.GetRequiredPatternSets();
+        var alternatives = new string[sets.Length];
+        for (var index = 0; index < sets.Length; index++)
+        {
+            alternatives[index] = FormatPatterns(sets[index]);
+        }
+
+        await Assert.That(string.Join(";", alternatives)).IsEqualTo(required);
+        await Assert.That(FormatPatterns(control.GetNeverSupportedPatterns())).IsEqualTo(never);
+        await Assert.That(control.GetRequiredProperties()).IsEmpty();
+    }
+
     /// <summary>WPF control-type resource descriptions follow the current UI culture.</summary>
     /// <param name="cultureName">The WPF resource culture.</param>
     /// <param name="expected">The localized button description.</param>
@@ -229,6 +291,20 @@ public class AutomationIdentifierParityTests
         var handleError = await Assert.That(static () => AutomationInteropProvider.ReturnRawElementProvider(IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, null!)).Throws<ArgumentException>();
         await Assert.That(handleError!.ParamName).IsNull();
         await Assert.That(handleError.Message).IsEqualTo("hwnd must not be IntPtr.Zero (0) or null.");
+    }
+
+    /// <summary>Formats the ordered UI Automation identifiers in a single pattern set.</summary>
+    /// <param name="patterns">The identifiers exposed by the control type.</param>
+    /// <returns>The comma-separated invariant identifiers.</returns>
+    private static string FormatPatterns(AutomationPattern[] patterns)
+    {
+        var identifiers = new string[patterns.Length];
+        for (var index = 0; index < patterns.Length; index++)
+        {
+            identifiers[index] = patterns[index].Id.ToString(CultureInfo.InvariantCulture);
+        }
+
+        return string.Join(",", identifiers);
     }
 
     /// <summary>A provider used for argument validation before any platform call.</summary>

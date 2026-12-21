@@ -213,11 +213,7 @@ public class ControlType : AutomationIdentifier
     /// <summary>Finds a registered control type by its numeric identifier.</summary>
     /// <param name="id">The numeric identifier.</param>
     /// <returns>The control type, or null when no control type has the identifier.</returns>
-    public static ControlType LookupById(int id)
-    {
-        var found = ControlTypeRegistry.Lookup(id);
-        return found is null && AutomationIdentifierInitializer.EnsureInitialized() ? ControlTypeRegistry.Lookup(id)! : found!;
-    }
+    public static ControlType LookupById(int id) => ControlTypeRegistry.Lookup(id)!;
 
     /// <summary>Gets the patterns a control of this type never supports.</summary>
     /// <returns>A copy of the patterns.</returns>

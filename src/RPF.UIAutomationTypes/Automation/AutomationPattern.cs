@@ -24,20 +24,5 @@ public class AutomationPattern : AutomationIdentifier
     /// <summary>Finds a registered automation control pattern by its numeric identifier.</summary>
     /// <param name="id">The numeric identifier.</param>
     /// <returns>The control pattern, or null when no control pattern has the identifier.</returns>
-    public static AutomationPattern LookupById(int id)
-    {
-        var found = Find(id);
-        return found is null && AutomationIdentifierInitializer.EnsureInitialized() ? Find(id)! : found!;
-    }
-
-    /// <summary>Finds a registered identifier without triggering registration.</summary>
-    /// <param name="id">The numeric identifier.</param>
-    /// <returns>The identifier, or null when none is registered.</returns>
-    private static AutomationPattern? Find(int id)
-    {
-        lock (Registry)
-        {
-            return Registry.TryGetValue(id, out var pattern) ? pattern : null;
-        }
-    }
+    public static AutomationPattern LookupById(int id) => AutomationIdentifierInitializer.Lookup(Registry, id)!;
 }

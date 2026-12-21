@@ -234,6 +234,31 @@ jobs:
       - name: Ribbon tests
         if: ${{ !cancelled() }}
         run: dotnet test --project tests/RPF.Ribbon.Tests -f net11.0 --results-directory artifacts/test-results/ribbon
+      - name: Automation, binding and flow document contracts
+        if: ${{ !cancelled() }}
+        env:
+          RPFWpfGeneratorRoot: ${{ runner.temp }}/rpf-gen
+        run: >-
+          dotnet test --project tests/RPF.Presentation.Tests -f net11.0
+          --results-directory artifacts/test-results/presentation-contracts --
+          --treenode-filter "/*/*/(AutomationIdentifierParityTests|GroupPeerSetMetadataTests|*MultiBinding*|NonElement*BindingTests|BindingMentorTests|FindAncestorInheritanceContextTests|FrameworkMentorPropagationTests|BindingOperationsClearAllTests|FlowFloater*|FlowBlockContainer*|RichTextBoxBlock*|GroupItemAndInkPresenterPeerTests|SystemFonts*|AutomationPeerPatternTableTests|FlowSharedLayoutTests|FlowAnchoredElementTests|FlowBlockLayoutTests|FlowPaginationKeepTests|FlowSplitTests|FixedSourceReadFailureTests|PageContentPackageSourceTests|DocumentReferencePackageSourceTests)/*"
+          --report-trx
+      - name: Peer, control and document verification
+        if: ${{ !cancelled() }}
+        env:
+          RPFWpfGeneratorRoot: ${{ runner.temp }}/rpf-gen
+        run: >-
+          dotnet test --project tests/RPF.Presentation.Tests -f net11.0
+          --results-directory artifacts/test-results/desktop-contracts --
+          --treenode-filter "/*/*/(SynchronizedInputTests|*StickyNote*|GridView*|DataGrid*|FlowTable*|TableCell*|TableStructureTests|RichTextBoxTable*|PasswordBox*|BamlLocalizerTests|DocumentViewerTests|FixedPageBehaviorTests|FixedSequenceTextTests|FixedText*AutomationTests|FlowPageTextGeometryTests|RichTextBoxTextPatternTests|TextBoxTextPatternTests|TextAutomationPeerTests|FlowViewerTextPatternTests|TextEditingCommandTests|TextEditingCanExecuteTests|WpfContractParityTests|TextEditorContextMenuTests|FixedWordParagraphTests|*AutomationPeer*|*BindingGroup*|FindAncestorInheritanceContextTests)/*"
+          --report-trx
+      - name: Font family map contracts
+        if: ${{ !cancelled() }}
+        run: >-
+          dotnet test --project tests/RPF.Media.Tests -f net11.0
+          --results-directory artifacts/test-results/font-contracts --
+          --treenode-filter "/*/*/SystemFontFallbackTests/*"
+          --report-trx
       - name: Offline rights management tests
         if: ${{ !cancelled() }}
         run: dotnet test --project tests/RPF.WindowsBase.Tests -f net11.0 --results-directory artifacts/test-results/rights -- --treenode-filter "/*/*/RightsManagement*/*" --report-trx
