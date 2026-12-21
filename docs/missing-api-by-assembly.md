@@ -73,6 +73,8 @@ Verified on Linux. Not verified on Windows or macOS.
 
 **LocalPrintServer** Resolved and refreshed an installed local queue without changing the default printer. Release net11.0 passed with Microsoft Print to PDF on Windows and CUPS on Fedora 45. macOS remains unverified.
 
+**PasswordBox layout isolation** The Linux ARM64 platform run exposed an underlined TextBlock queued before password input. The fixture now drains the dispatcher with decoration metrics. The regression failed before the fix and all four password tests passed after it on Windows x64 and Fedora 45 x64 (Release net11.0, no skips).
+
 **PrintServer** Compared filtered native server enumeration with direct lookup of the configured queue. Release net11.0 passed with Microsoft Print to PDF on Windows and CUPS on Fedora 45. macOS remains unverified.
 ## Recent verification progress — 20 December 2026
 

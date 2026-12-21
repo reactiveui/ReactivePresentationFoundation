@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Windows.Documents;
 using System.Windows.Threading;
 
 namespace RPF.Platform.Tests;
@@ -79,8 +80,18 @@ public sealed class PasswordBoxLayoutIsolationTests
     {
         try
         {
+            TextServices.Measurer = new LayoutIsolation.LeftoverMeasurer();
+            var decorated = new TextBlock();
+            var run = new Run("first");
+            decorated.Inlines.Add(new Underline(run));
+            decorated.Measure(new(Extent, Extent));
+            decorated.Arrange(new(0, 0, Extent, Extent));
+            run.Text = "second";
+            TextServices.Measurer = null;
+            await Assert.That(decorated.IsMeasureValid).IsFalse();
             await new PasswordBoxWindowInputTests().PointerDragSelectsMaskedCharactersAndEndsOnRelease();
             dispatcher.VerifyAccess();
+            await Assert.That(decorated.IsMeasureValid).IsTrue();
             await Assert.That(TextServices.Measurer).IsNull();
             var successor = new Border();
             successor.Measure(new(Extent, Extent));
