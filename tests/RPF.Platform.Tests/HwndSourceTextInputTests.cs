@@ -179,6 +179,21 @@ public sealed class HwndSourceTextInputTests
         var completion = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
         var thread = new Thread(() =>
         {
+            try
+            {
+                // The next test can install its own factory as soon as the task completes.
+                completion.SetResult(RunWithFactory());
+            }
+            catch (Exception error)
+            {
+                completion.SetException(error);
+            }
+        });
+        thread.Start();
+        return completion.Task;
+
+        T RunWithFactory()
+        {
             var previousFactory = HwndSourceRuntime.WindowFactory;
             var previousMeasurer = TextServices.Measurer;
             try
@@ -187,21 +202,21 @@ public sealed class HwndSourceTextInputTests
                 var windows = new RecordingFactory(new PlatformHwndSourceWindowFactory(backend, backend));
                 HwndSourceRuntime.WindowFactory = windows;
                 TextServices.Measurer = new TestTextMeasurer();
-                completion.SetResult(check(backend, windows));
-            }
-            catch (Exception error)
-            {
-                completion.SetException(error);
+                return check(backend, windows);
             }
             finally
             {
-                _ = Keyboard.Focus(null);
-                HwndSourceRuntime.WindowFactory = previousFactory;
-                TextServices.Measurer = previousMeasurer;
+                try
+                {
+                    _ = Keyboard.Focus(null);
+                }
+                finally
+                {
+                    HwndSourceRuntime.WindowFactory = previousFactory;
+                    TextServices.Measurer = previousMeasurer;
+                }
             }
-        });
-        thread.Start();
-        return completion.Task;
+        }
     }
 
     /// <summary>Creates the windows of the sources through the platform factory and keeps the last one.</summary>
