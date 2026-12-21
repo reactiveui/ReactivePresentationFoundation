@@ -96,6 +96,11 @@ public partial class RichTextBox
         public void MoveByCharacter(bool forward, bool extend)
         {
             var direction = forward ? Documents.LogicalDirection.Backward : Documents.LogicalDirection.Forward;
+            if (_box.TryMoveContainerCaret(forward, extend, direction))
+            {
+                return;
+            }
+
             _box.MoveCaret(_box.HorizontalTarget(extend, forward), extend, direction);
         }
 

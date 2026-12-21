@@ -68,6 +68,9 @@ public abstract partial class Panel : FrameworkElement, Markup.IAddChild
         }
     }
 
+    /// <summary>Gets the children that are logical children: the child collection when the panel is not an items host and has children, otherwise null.</summary>
+    internal UIElementCollection? OwnedLogicalChildren => !IsItemsHost && _children is { Count: > 0 } ? _children : null;
+
     /// <summary>Gets whether the panel hits its own bounds: as in WPF, a panel takes a point that no child takes only where it draws its background.</summary>
     internal override bool HitsOwnBounds => Background is not null;
 
@@ -94,7 +97,7 @@ public abstract partial class Panel : FrameworkElement, Markup.IAddChild
         get
         {
             VerifyAccess();
-            return !IsItemsHost && _children is { Count: > 0 } ? _children.GetEnumerator() : EmptyLogicalChildren;
+            return OwnedLogicalChildren?.GetEnumerator() ?? EmptyLogicalChildren;
         }
     }
 

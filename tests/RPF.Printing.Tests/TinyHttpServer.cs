@@ -18,8 +18,11 @@ internal sealed class TinyHttpServer : IDisposable
     /// <summary>The handler of the requests.</summary>
     private readonly Func<Request, Response> _handler;
 
-    /// <summary>The thread that accepts the connections.</summary>
-    private readonly Thread _thread;
+    /// <summary>Interrupts a pending accept or a client that has only sent part of a request.</summary>
+    private readonly CancellationTokenSource _shutdown = new();
+
+    /// <summary>The loop that accepts connections.</summary>
+    private readonly Task _acceptLoop;
 
     /// <summary>Initializes a new instance of the <see cref="TinyHttpServer"/> class.</summary>
     /// <param name="endPoint">The address to listen on: a loopback TCP address with port zero, or the path of a Unix domain socket.</param>
@@ -30,8 +33,7 @@ internal sealed class TinyHttpServer : IDisposable
         _listener = new(endPoint.AddressFamily, SocketType.Stream, endPoint is IPEndPoint ? ProtocolType.Tcp : ProtocolType.Unspecified);
         _listener.Bind(endPoint);
         _listener.Listen();
-        _thread = new(Accept) { IsBackground = true };
-        _thread.Start();
+        _acceptLoop = AcceptAsync(_shutdown.Token);
     }
 
     /// <summary>Gets the TCP port the server listens on; zero for a Unix domain socket.</summary>
@@ -43,8 +45,10 @@ internal sealed class TinyHttpServer : IDisposable
     /// <inheritdoc/>
     public void Dispose()
     {
+        _shutdown.Cancel();
         _listener.Dispose();
-        _thread.Join();
+        _acceptLoop.GetAwaiter().GetResult();
+        _shutdown.Dispose();
     }
 
     /// <summary>Reads from a connection until a marker has arrived.</summary>
@@ -67,21 +71,24 @@ internal sealed class TinyHttpServer : IDisposable
     }
 
     /// <summary>Accepts connections until the listener is closed, and answers one request on each.</summary>
-    private void Accept()
+    /// <param name="cancellationToken">Cancelled when the server shuts down.</param>
+    /// <returns>The lifetime of the server.</returns>
+    private async Task AcceptAsync(CancellationToken cancellationToken)
     {
         while (true)
         {
             Socket connection;
             try
             {
-                connection = _listener.Accept();
+                connection = await _listener.AcceptAsync(cancellationToken).ConfigureAwait(false);
             }
-            catch (Exception failure) when (failure is SocketException or ObjectDisposedException)
+            catch (Exception failure) when (cancellationToken.IsCancellationRequested && failure is SocketException or ObjectDisposedException or OperationCanceledException)
             {
                 return;
             }
 
-            using var stream = new NetworkStream(connection, true);
+            await using var stream = new NetworkStream(connection, true);
+            await using var registration = cancellationToken.Register(static socket => ((Socket)socket!).Dispose(), connection);
             try
             {
                 Serve(stream);
@@ -89,6 +96,10 @@ internal sealed class TinyHttpServer : IDisposable
             catch (IOException)
             {
                 // A client that got its answer may close the connection before the rest is written.
+            }
+            catch (ObjectDisposedException) when (cancellationToken.IsCancellationRequested)
+            {
+                return;
             }
         }
     }
