@@ -58,9 +58,10 @@ public partial class Grid
     {
         if (_rowDefinitions is not null)
         {
-            foreach (var definition in _rowDefinitions)
+            var rows = _rowDefinitions.InternalItems;
+            for (var index = 0; index < _rowDefinitions.Count; index++)
             {
-                definition.UpdateSharedState(this);
+                rows[index].UpdateSharedState(this);
             }
         }
 
@@ -69,9 +70,10 @@ public partial class Grid
             return;
         }
 
-        foreach (var definition in _columnDefinitions)
+        var columns = _columnDefinitions.InternalItems;
+        for (var index = 0; index < _columnDefinitions.Count; index++)
         {
-            definition.UpdateSharedState(this);
+            columns[index].UpdateSharedState(this);
         }
     }
 

@@ -88,20 +88,9 @@ public partial class Visual
         ArgumentNullException.ThrowIfNull(visual);
         VerifyAccess();
         var root = GetRootVisual();
-        if (!ReferenceEquals(root, visual.GetRootVisual()))
-        {
-            return TransformThroughSurface(visual);
-        }
-
-        var toRoot = ComputeMatrixToAncestor(root);
-        var targetToRoot = visual.ComputeMatrixToAncestor(root);
-        if (!targetToRoot.HasInverse)
-        {
-            throw new InvalidOperationException(NotInvertibleMessage);
-        }
-
-        targetToRoot.Invert();
-        return new MatrixTransform(toRoot * targetToRoot);
+        return ReferenceEquals(root, visual.GetRootVisual())
+            ? new MatrixTransform(ComputeMatrixToVisual(root, visual))
+            : TransformThroughSurface(visual);
     }
 
     /// <summary>Converts a point in this visual's coordinates to screen coordinates.</summary>
@@ -144,6 +133,26 @@ public partial class Visual
 
         matrix.Invert();
         return matrix.Transform(window);
+    }
+
+    /// <summary>Maps a point of this visual to another visual of the same tree without creating a transform.</summary>
+    /// <param name="visual">The target visual.</param>
+    /// <param name="point">The point relative to this visual.</param>
+    /// <param name="result">The point relative to the target visual, when both share a root.</param>
+    /// <returns>Whether both visuals share a root, so that the point was mapped.</returns>
+    /// <exception cref="InvalidOperationException">The transform is not invertible.</exception>
+    internal bool TryTranslateWithinRoot(Visual visual, Point point, out Point result)
+    {
+        VerifyAccess();
+        var root = GetRootVisual();
+        if (!ReferenceEquals(root, visual.GetRootVisual()))
+        {
+            result = default;
+            return false;
+        }
+
+        result = ComputeMatrixToVisual(root, visual).Transform(point);
+        return true;
     }
 
     /// <summary>Maps coordinates of this visual to another visual whose tree is connected to this one through the surface of a hosted visual.</summary>
@@ -201,5 +210,23 @@ public partial class Visual
         }
 
         return result;
+    }
+
+    /// <summary>Computes the matrix that maps coordinates of this visual to another visual below the same root.</summary>
+    /// <param name="root">The root both visuals share.</param>
+    /// <param name="visual">The target visual.</param>
+    /// <returns>The matrix to the target visual.</returns>
+    /// <exception cref="InvalidOperationException">The transform is not invertible.</exception>
+    private Matrix ComputeMatrixToVisual(Visual root, Visual visual)
+    {
+        var toRoot = ComputeMatrixToAncestor(root);
+        var targetToRoot = visual.ComputeMatrixToAncestor(root);
+        if (!targetToRoot.HasInverse)
+        {
+            throw new InvalidOperationException(NotInvertibleMessage);
+        }
+
+        targetToRoot.Invert();
+        return toRoot * targetToRoot;
     }
 }

@@ -130,19 +130,7 @@ public abstract partial class Shape : FrameworkElement
     public PenLineCap StrokeStartLineCap { get => (PenLineCap)GetValue(StrokeStartLineCapProperty)!; set => SetValue(StrokeStartLineCapProperty, value); }
 
     /// <summary>Gets the geometry that is rendered for this shape.</summary>
-    public virtual Geometry RenderedGeometry
-    {
-        get
-        {
-            var geometry = DefiningGeometry.CloneCurrentValue();
-            if (!_stretchMatrix.IsIdentity)
-            {
-                geometry.Transform = new MatrixTransform((geometry.Transform?.Value ?? Matrix.Identity) * _stretchMatrix);
-            }
-
-            return geometry;
-        }
-    }
+    public virtual Geometry RenderedGeometry => CreateRenderedGeometry();
 
     /// <summary>Gets the transformation applied to the defining geometry.</summary>
     public virtual Transform GeometryTransform => _stretchMatrix.IsIdentity ? Transform.Identity : new MatrixTransform(_stretchMatrix);
@@ -173,6 +161,27 @@ public abstract partial class Shape : FrameworkElement
             return;
         }
 
-        drawingContext.DrawGeometry(Fill, pen, RenderedGeometry);
+        // As in WPF, the shape draws its own rendered geometry rather than the virtual property. That geometry is a copy nothing else can
+        // reach, so freezing it changes nothing a caller can see, and a renderer can keep the paths it builds from it between frames.
+        var geometry = CreateRenderedGeometry();
+        if (geometry.CanFreeze)
+        {
+            geometry.Freeze();
+        }
+
+        drawingContext.DrawGeometry(Fill, pen, geometry);
+    }
+
+    /// <summary>Copies the defining geometry with the current values and the stretch transform.</summary>
+    /// <returns>The new copy.</returns>
+    private Geometry CreateRenderedGeometry()
+    {
+        var geometry = DefiningGeometry.CloneCurrentValue();
+        if (!_stretchMatrix.IsIdentity)
+        {
+            geometry.Transform = new MatrixTransform((geometry.Transform?.Value ?? Matrix.Identity) * _stretchMatrix);
+        }
+
+        return geometry;
     }
 }
