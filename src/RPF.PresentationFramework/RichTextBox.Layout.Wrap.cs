@@ -35,6 +35,9 @@ public partial class RichTextBox
         /// <summary>Stores the right edge of the current line.</summary>
         private double _lineRight;
 
+        /// <summary>The next fragment beside a centered floater, or NaN.</summary>
+        private double _nextFragment = double.NaN;
+
         /// <summary>Chooses the side of an area where text flows: the wider of the sides that the wrap direction allows and that are wide enough.</summary>
         /// <param name="wrap">The sides text may flow around.</param>
         /// <param name="leftWidth">The width left of the area.</param>
@@ -56,6 +59,37 @@ public partial class RichTextBox
             }
 
             return useRight ? WrapDirection.Right : WrapDirection.None;
+        }
+
+        /// <summary>Starts the next horizontal fragment after a centered floater, respecting every active obstacle.</summary>
+        /// <returns>Whether another fragment is available on this row.</returns>
+        private bool BeginNextFragment()
+        {
+            if (double.IsNaN(_nextFragment))
+            {
+                return false;
+            }
+
+            var left = _nextFragment;
+            var right = _width;
+            _nextFragment = double.NaN;
+            for (var index = 0; index < _exclusions.Count; index++)
+            {
+                var exclusion = _exclusions[index];
+                if (exclusion.Top < _y + _lineHeight && exclusion.Bottom > _y && !Narrow(exclusion, ref left, ref right))
+                {
+                    _nextFragment = double.NaN;
+                    return false;
+                }
+            }
+
+            _lineLeft = left;
+            _lineRight = right;
+            _lineStart = left;
+            _x = left;
+            _glyphLineStart = _glyphs.Count;
+            _chunkLineStart = _chunks.Count;
+            return true;
         }
 
         /// <summary>Starts a line: it finds the space the line has beside floaters and figures and moves the position to its start.</summary>
@@ -133,6 +167,7 @@ public partial class RichTextBox
         /// <summary>Finds the space of the line at the current position; a line that has no room beside the areas moves below them.</summary>
         private void ResolveLineSpan()
         {
+            _nextFragment = double.NaN;
             _lineLeft = 0;
             _lineRight = _width;
             if (_exclusions.Count == 0 || !double.IsFinite(_width))
@@ -142,6 +177,7 @@ public partial class RichTextBox
 
             for (var pass = 0; pass <= _exclusions.Count; pass++)
             {
+                _nextFragment = double.NaN;
                 if (TryNarrowLine(out var left, out var right))
                 {
                     _lineLeft = left;
@@ -191,6 +227,18 @@ public partial class RichTextBox
 
             var leftWidth = Math.Max(0, Math.Min(exclusion.Left, right) - left);
             var rightWidth = Math.Max(0, right - Math.Max(exclusion.Right, left));
+            if (exclusion.BothSides)
+            {
+                if (leftWidth < _baseLineHeight || rightWidth < _baseLineHeight)
+                {
+                    return false;
+                }
+
+                _nextFragment = Math.Max(double.IsNaN(_nextFragment) ? 0 : _nextFragment, exclusion.Right);
+                right = left + leftWidth;
+                return true;
+            }
+
             var side = ChooseSide(exclusion.Wrap, leftWidth, rightWidth, _baseLineHeight);
             if (side == WrapDirection.Left)
             {

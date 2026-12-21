@@ -146,7 +146,7 @@ public partial class RichTextBox
             context.ParagraphBox.Children.Add(box);
             var bottom = boxTop + height + margin.Bottom;
             _anchoredBottom = Math.Max(_anchoredBottom, bottom);
-            var area = new FlowExclusion(top, bottom, left, left + total, placement.Wrap, placement.Alignment);
+            var area = new FlowExclusion(top, bottom, left, left + total, placement.Wrap, placement.Alignment, BothSides: block is Floater && placement.Alignment == HorizontalAlignment.Center);
             _exclusions.Add(area);
             box.AnchorArea = area;
             box.AnchorColumn = column;
