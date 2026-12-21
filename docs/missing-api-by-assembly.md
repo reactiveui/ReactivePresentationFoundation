@@ -69,6 +69,8 @@ The bitmap component assembly test now checks the initially unloaded case in a f
 
 Verified on Linux. Not verified on Windows or macOS.
 
+**WinSpool handle lifetime** Windows ARM64 observed an earlier enumeration handle disappear during unrelated assertions. A separate fake spooler verifies both open handles, then the remaining server handle and finally zero. All nine WinSpoolPrintSpoolerTests passed on Windows x64 and Fedora 45 Release net11.0 without skips. Hosted rerun pending.
+
 **PrintTicketConverter** Release net11.0 exercised the public constructor, landscape settings and DEVMODE private bytes with Microsoft Print to PDF on Windows and a disabled raw CUPS queue on Fedora 45. Windows also returned the expected missing-printer name and HRESULT. The combined Printing candidate passed 271 tests on Windows (8 skipped) and 278 on Fedora (1 skipped), with no failures. Other drivers and macOS remain unverified. Inventory totals are unchanged.
 
 **RichTextBox active selection** The combined Windows and macOS run exposed a backward-drag regression. Choose the active UTF-16 endpoint first and use gravity to distinguish coincident offsets. Windows and Fedora Release net11.0 passed 34 block and pointer cases each without skips. Hosted rerun pending.
