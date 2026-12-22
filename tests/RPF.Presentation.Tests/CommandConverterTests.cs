@@ -173,10 +173,12 @@ public sealed class CommandConverterTests
             var custom = new CommandConverterContext(null, typeof(CommandConverterOwner));
             var inherited = new CommandConverterContext(null, typeof(CommandConverterDerivedOwner));
             var standard = new CommandConverterContext(null, typeof(EditingCommands));
+            var unregistered = new CommandConverterContext(null, typeof(CommandConverterContext));
             await Assert.That(converter.ConvertFrom(custom, null, "owner.Property")).IsSameReferenceAs(CommandConverterOwner.Property);
             await Assert.That(converter.ConvertFrom(custom, null, "owner.Field")).IsSameReferenceAs(CommandConverterOwner.Field);
             await Assert.That(() => converter.ConvertFrom(inherited, null, "owner.InheritedProperty")).Throws<NotSupportedException>();
             await Assert.That(() => converter.ConvertFrom(standard, null, "owner.Copy")).Throws<NotSupportedException>();
+            await Assert.That(() => converter.ConvertFrom(unregistered, null, "owner.Text")).Throws<NotSupportedException>();
         }
         finally
         {

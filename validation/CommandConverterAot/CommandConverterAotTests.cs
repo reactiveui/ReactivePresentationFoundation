@@ -79,7 +79,7 @@ public sealed class CommandConverterAotTests
         var converter = new CommandConverter();
 
         await Assert.That(() => converter.ConvertFrom(new OwnerContext(typeof(AppCommands)), null, "AppCommands.Missing")).Throws<NotSupportedException>();
-        await Assert.That(() => converter.ConvertFrom(new OwnerContext(typeof(NotCommands)), null, "NotCommands.Text")).Throws<InvalidOperationException>();
+        await Assert.That(() => converter.ConvertFrom(new OwnerContext(typeof(NotCommands)), null, "NotCommands.Text")).Throws<NotSupportedException>();
         await Assert.That(() => converter.ConvertFrom("NoSuchCommand")).Throws<NotSupportedException>();
     }
 

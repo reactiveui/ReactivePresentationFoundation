@@ -180,6 +180,55 @@ jobs:
           path: artifacts/test-results/
           if-no-files-found: ignore
 
+  native-xaml:
+    if: ${{ github.event_name == 'pull_request' || (!inputs.inventory && inputs.presentation_filters == '') }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-2025, rid: win-x64 }
+          - { os: ubuntu-24.04, rid: linux-x64 }
+          - { os: macos-15, rid: osx-arm64 }
+    runs-on: ${{ matrix.os }}
+    env:
+      RPFWithoutAppleTargets: 'true'
+    steps:
+      - if: runner.os == 'Windows'
+        run: git config --system core.longpaths true
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: 11.0.x
+      - name: Publish and run strict Native AOT XAML tests
+        env:
+          RPFWpfGeneratorRoot: ${{ runner.temp }}/rpf-gen
+        shell: pwsh
+        run: |
+          foreach ($framework in 'net10.0', 'net11.0') {
+            $output = Join-Path $env:RUNNER_TEMP "native-xaml/$framework"
+            dotnet publish validation/CommandConverterAot/CommandConverterAot.csproj -r ${{ matrix.rid }} -c Release -f $framework -o $output
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            $program = if ($IsWindows) { 'CommandConverterAot.exe' } else { 'CommandConverterAot' }
+            & (Join-Path $output $program) --report-trx --results-directory "artifacts/test-results/native-xaml/$framework"
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+      - name: Compiled command literals and custom owners
+        env:
+          RPFWpfGeneratorRoot: ${{ runner.temp }}/rpf-gen
+        run: >-
+          dotnet test --project tests/RPF.Sdk.Tests -f net11.0 -c Release
+          --results-directory artifacts/test-results/native-xaml/compiler --
+          --treenode-filter "/*/*/(CustomCommandLiteralCompilerTests|RoutedCommandCompilerTests)/*"
+          --report-trx
+      - name: Upload native XAML test reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: native-xaml-${{ matrix.rid }}
+          path: artifacts/test-results/native-xaml/
+          if-no-files-found: error
+
   tests:
     if: ${{ github.event_name == 'pull_request' || (!inputs.inventory && inputs.presentation_filters == '') }}
     timeout-minutes: 60
@@ -295,7 +344,7 @@ jobs:
         run: >-
           dotnet test --project tests/RPF.Presentation.Tests -f net11.0
           --results-directory artifacts/test-results/presentation-contracts --
-          --treenode-filter "/*/*/(AutomationIdentifierParityTests|GroupPeerSetMetadataTests|*MultiBinding*|NonElement*BindingTests|BindingMentorTests|FindAncestorInheritanceContextTests|FrameworkMentorPropagationTests|BindingOperationsClearAllTests|FlowFloater*|FlowBlockContainer*|RichTextBoxBlock*|GroupItemAndInkPresenterPeerTests|SystemFonts*|AutomationPeerPatternTableTests|FlowSharedLayoutTests|FlowAnchoredElementTests|FlowBlockLayoutTests|FlowPaginationKeepTests|FlowSplitTests|FixedSourceReadFailureTests|PageContentPackageSourceTests|DocumentReferencePackageSourceTests)/*"
+          --treenode-filter "/*/*/(CommandConverter*Tests|CommandAndEventValueSerializerTests|AutomationIdentifierParityTests|GroupPeerSetMetadataTests|*MultiBinding*|NonElement*BindingTests|BindingMentorTests|FindAncestorInheritanceContextTests|FrameworkMentorPropagationTests|BindingOperationsClearAllTests|FlowFloater*|FlowBlockContainer*|RichTextBoxBlock*|GroupItemAndInkPresenterPeerTests|SystemFonts*|AutomationPeerPatternTableTests|FlowSharedLayoutTests|FlowAnchoredElementTests|FlowBlockLayoutTests|FlowPaginationKeepTests|FlowSplitTests|FixedSourceReadFailureTests|PageContentPackageSourceTests|DocumentReferencePackageSourceTests)/*"
           --report-trx
       - name: Peer, control and document verification
         if: ${{ !cancelled() }}
