@@ -153,25 +153,54 @@ public sealed class JpegXrDecoderTests
         await Assert.That(hash).IsEqualTo("7203c9b88f08813691a120ab548442573730570f3fd7eed9d12f3a2a73be340b");
     }
 
-    /// <summary>A BitmapImage of a JPEG XR stream decodes with the managed decoder.</summary>
+    /// <summary>Compares the displayed pixels of a JPEG XR stream with Windows Desktop 11.0.0.</summary>
+    /// <param name="name">The fixture name.</param>
+    /// <param name="width">The expected width.</param>
+    /// <param name="height">The expected height.</param>
+    /// <param name="format">The pixel format selected by WPF.</param>
+    /// <param name="expected">The SHA-256 of the pixels read through WPF BitmapImage.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task BitmapImageDecodesAJpegXrStream()
+    [Arguments("alpha_planar_lossy", LargeWidth, LargeHeight, "Bgra32", "7cc6535df8e662044c760fb1fd9ed84117771ae60f521ec178652ab1d4bb7bda")]
+    [Arguments("fmt0", SmallWidth, SmallHeight, "Bgr32", "326723aba13ee791dd1c756b446b099ef7885920293016a8a08b4246768de38a")]
+    [Arguments("fmt1", SmallWidth, SmallHeight, "BlackWhite", "1a429863e36a02dc831dffab25da4e5dcbaeee1e27026b04cebed83e2251a125")]
+    [Arguments("fmt2", SmallWidth, SmallHeight, "Gray8", "3bf7478ef55f3fec66279407fd7591af5ed48b1ed9158889cee571cf3491ffbd")]
+    [Arguments("fmt22", SmallWidth, SmallHeight, "Bgra32", "b9192dd468e4d197cd48e785a9c4a9af38527e8605ef646cd3db63d02bbb28fc")]
+    [Arguments("fmt3", SmallWidth, SmallHeight, "Bgr32", "7ea4e43157270fdf8fab084611bb741325c9b3f50e7c63cb0b48f3cfe9c3333d")]
+    [Arguments("fmt30", SmallWidth, SmallHeight, "Bgr565", "be63c7bf989eda7c2e8aad4a93eaec931124d4d208c124650433f4edfb1eb930")]
+    [Arguments("lossy_bgr24", LargeWidth, LargeHeight, "Bgr32", "55e8c4aff7e2509d2b045ad51f6fddaf925e6af5b467c4dceb75829747241af1")]
+    [Arguments("overlap2", LargeWidth, LargeHeight, "Bgr32", "114d56ad1962b9352d76b6b365d2ec3f62c8fba724762f77b95f94c545701e97")]
+    [Arguments("tiles_bgr24", LargeWidth, LargeHeight, "Bgr32", "1520e4d2e0bd5a56702df38553469250e6d7ff40816e3b94b312d90b24e37c7a")]
+    public async Task BitmapImageMatchesWpf(string name, int width, int height, string format, string expected)
     {
-        BitmapImage? image = null;
-        BitmapMetadataTestImages.WithHost(1, () =>
-        {
-            image = new();
-            image.BeginInit();
-            image.CacheOption = BitmapCacheOption.OnLoad;
-            image.StreamSource = new MemoryStream(Fixture("fmt22"), false);
-            image.EndInit();
-        });
+        var image = ReadDisplayImage(name);
+        await Assert.That(image.PixelWidth).IsEqualTo(width);
+        await Assert.That(image.PixelHeight).IsEqualTo(height);
+        await Assert.That(image.DpiX).IsEqualTo(ResolutionX);
+        await Assert.That(image.DpiY).IsEqualTo(ResolutionY);
+        await Assert.That(image.Format.ToString()).IsEqualTo(format);
+        await Assert.That(Hash(Pixels(image))).IsEqualTo(expected);
+    }
 
-        await Assert.That(image!.PixelWidth).IsEqualTo(SmallWidth);
-        await Assert.That(image.PixelHeight).IsEqualTo(SmallHeight);
-        await Assert.That(image.Format).IsEqualTo(PixelFormats.Bgra32);
-        await Assert.That(Hash(Pixels(image))).IsEqualTo("b9192dd468e4d197cd48e785a9c4a9af38527e8605ef646cd3db63d02bbb28fc");
+    /// <summary>WPF selects Bgr32 for these sources. Pixel differences are tracked in the inventory.</summary>
+    /// <param name="name">The fixture name.</param>
+    /// <param name="width">The expected width.</param>
+    /// <param name="height">The expected height.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("fmt8", SmallWidth, SmallHeight)]
+    [Arguments("fmt16", SmallWidth, SmallHeight)]
+    [Arguments("fmt17", SmallWidth, SmallHeight)]
+    [Arguments("yuv420", LargeWidth, LargeHeight)]
+    [Arguments("hardtiles_ol2_420", LargeWidth, LargeHeight)]
+    public async Task BitmapImageSelectsWpfDisplayFormat(string name, int width, int height)
+    {
+        var image = ReadDisplayImage(name);
+        await Assert.That(image.PixelWidth).IsEqualTo(width);
+        await Assert.That(image.PixelHeight).IsEqualTo(height);
+        await Assert.That(image.DpiX).IsEqualTo(ResolutionX);
+        await Assert.That(image.DpiY).IsEqualTo(ResolutionY);
+        await Assert.That(image.Format).IsEqualTo(PixelFormats.Bgr32);
     }
 
     /// <summary>A truncated codestream raises <see cref="FileFormatException"/> from the decoder.</summary>
@@ -296,6 +325,25 @@ public sealed class JpegXrDecoderTests
         BitmapSource? frame = null;
         BitmapMetadataTestImages.WithDecoder(Fixture(name), 1, decoder => frame = decoder.Frames[0]);
         return frame!;
+    }
+
+    /// <summary>Loads a fixture with the default WPF display conversion.</summary>
+    /// <param name="name">The fixture name.</param>
+    /// <returns>The fully cached image.</returns>
+    private static BitmapImage ReadDisplayImage(string name)
+    {
+        BitmapImage? image = null;
+        BitmapMetadataTestImages.WithHost(1, () =>
+        {
+            using var stream = new MemoryStream(Fixture(name), false);
+            image = new();
+            image.BeginInit();
+            image.CacheOption = BitmapCacheOption.OnLoad;
+            image.StreamSource = stream;
+            image.EndInit();
+        });
+
+        return image!;
     }
 
     /// <summary>Copies the pixels of a bitmap with a tightly packed stride.</summary>

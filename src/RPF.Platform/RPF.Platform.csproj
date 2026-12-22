@@ -36,6 +36,7 @@
     <InternalsVisibleTo Include="RPF.Platform.Tests" />
     <InternalsVisibleTo Include="RPF.ModalTextInput.Benchmarks" Condition="'$(RPFModalTextInputBenchmark)' == 'true'" />
     <InternalsVisibleTo Include="RPF.UiaInterop.Benchmarks" Condition="'$(RPFUiaInteropBenchmark)' == 'true'" />
+    <InternalsVisibleTo Include="RPF.Platform.MacOS.Benchmarks" Condition="'$(RPFMacDockBenchmark)' == 'true'" />
     <InternalsVisibleTo Include="RPF.IBus.Benchmarks" Condition="'$(RPFIBusBenchmark)' == 'true'" />
     <InternalsVisibleTo Include="RPF.Platform.Linux" />
     <InternalsVisibleTo Include="RPF.Platform.Windows.Tests" />

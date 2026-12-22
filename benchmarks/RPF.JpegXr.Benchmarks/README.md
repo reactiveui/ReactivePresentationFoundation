@@ -254,3 +254,35 @@ dispatcher pumping (`Dispatcher.BeginLegacyDelegate`), which are harness costs.
 EventPipe CPU sampling was not collected for this change: no slower case reproduced, so there was no bottleneck to attribute.
 
 Verified on Linux. Not verified on Windows or macOS.
+
+## Quarter-turn resolution, 22 December 2026
+
+`JpegXrOrientationBenchmarks.Decode` opens a lossless BGR24 stream with 120 × 72 DPI and a
+90-degree orientation through `WmpBitmapDecoder` and reads the first frame's horizontal DPI.
+Setup encodes the source outside the measurement. The Windows x64 Release runs used the same
+machine and default GC settings, in-process BenchmarkDotNet, six warmups and 18 measured
+iterations. Errors are half-widths of the 99.9% confidence intervals in microseconds.
+
+| Runtime | Source | Before (daf25c73) | WPF DPI change |
+| --- | --- | ---: | ---: |
+| .NET 10.0.15 | 64 × 32 | 199.0 ± 3.27 | 192.0 ± 3.42 |
+| .NET 10.0.15 | 512 × 256 | 7540.3 ± 44.74 | 7342.2 ± 96.02 |
+| .NET 11.0.0 | 64 × 32 | 171.0 ± 1.08 | 170.7 ± 1.42 |
+| .NET 11.0.0 | 512 × 256 | 7233.5 ± 19.19 | 7112.0 ± 27.46 |
+
+The .NET 11 small case overlaps and is inconclusive. The other measured times were lower.
+These sequential runs cannot isolate a speed difference from machine drift. The reason for
+the change is the WPF DPI result.
+
+Separate EventPipe profiles ran the small operation 24,000 times per process. Sampled
+thread stacks including `JpegXrDecoder` (self in parentheses) were 2280 (3) and 2458 (1)
+before and after on .NET 10, and 2294 (2) and 2314 (2) on .NET 11. These counts include
+blocked time and do not isolate CPU time for the DPI expression.
+
+GC verbose allocation samples attributed to `JpegXrDecoder.ToBitmapSource` included
+148.7 → 149.0 MB of byte arrays and 73.8 → 75.1 MB of integer arrays on .NET 10,
+and 149.7 → 151.2 MB and 76.8 → 76.5 MB respectively on .NET 11.
+The decoder creates an owned turned pixel buffer and uses integer decoding state.
+These estimates exclude stacks outside the decoder, including the benchmark driver.
+Sampling cannot establish an exact allocation delta or zero allocation. The DPI change
+uses values already read from the container and leaves buffer ownership unchanged.
