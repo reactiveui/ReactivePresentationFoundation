@@ -93,6 +93,17 @@ internal sealed class ClipFixture : IDisposable
         return null;
     }
 
+    /// <summary>Generates a video-only ASF with a timed caption for public player tests.</summary>
+    /// <returns>The path to the clip, owned by this fixture.</returns>
+    internal async Task<string> CreateCaptionedVideoAsync()
+    {
+        var path = Path.Combine(_directory, "captioned.asf");
+        var generated = await RunAsync($"-v error -y {VideoSource} -c:v msmpeg4v2 -pix_fmt yuv420p \"{path}\"");
+        await Assert.That(generated).IsTrue();
+        await AsfScriptCommandTests.AddCaptionAsync(path);
+        return path;
+    }
+
     /// <summary>Runs ffmpeg.</summary>
     /// <param name="arguments">The command line.</param>
     /// <returns>Whether it exited successfully.</returns>

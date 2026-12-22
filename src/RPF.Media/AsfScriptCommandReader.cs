@@ -68,7 +68,7 @@ internal static class AsfScriptCommandReader
     {
         try
         {
-            if (source.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || source.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+            if (FFmpeg.NetworkSource.IsNetwork(source))
             {
                 return await LoadHttpAsync(source, cancellationToken).ConfigureAwait(false);
             }

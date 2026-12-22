@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Windows.Media;
+using System.Windows.Threading;
 using RPF.Media.FFmpeg;
 
 namespace RPF.Media.Decoder.Tests;
@@ -128,6 +130,85 @@ public sealed class MediaDecoderTests
         await Assert.That(() => MediaDecoder.Open(clips.VideoOnlyPath, epoch, epoch.Value, DecoderThreads, OnePicture)).Throws<InvalidOperationException>();
     }
 
+    /// <summary>Checks that a clock bound to the native video provider follows decoded playback.</summary>
+    /// <param name="overHttp">Whether to play the clip over loopback HTTP.</param>
+    /// <returns>Completion of playback and provider shutdown.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    [NotInParallel]
+    public async Task MediaClockAdvancesWithDecodedVideo(bool overHttp)
+    {
+        using var clips = await RequireClipsAsync();
+        var path = await clips.CreateCaptionedVideoAsync();
+        using var server = overHttp ? new ClipServer(path, acceptRanges: true) : null;
+        await using var provider = new FFmpegMediaProvider();
+        var previous = MediaServices.Provider;
+        MediaServices.Provider = provider;
+        try
+        {
+            var observation = await Task.Factory.StartNew(
+                static state => ObservePlayback((string)state!),
+                server?.Address.AbsoluteUri ?? path,
+                CancellationToken.None,
+                TaskCreationOptions.LongRunning,
+                TaskScheduler.Default);
+            await Assert.That(observation.Commands).IsEquivalentTo(new[] { ("TEXT", "video caption") });
+            await Assert.That(observation.VideoWidth).IsEqualTo(ClipFixture.Width);
+            await Assert.That(observation.Position).IsGreaterThan(TimeSpan.Zero);
+            await Assert.That(observation.ClockTime).IsGreaterThan(TimeSpan.Zero);
+            await Assert.That(observation.ClockTime).IsLessThanOrEqualTo(TimeSpan.FromSeconds(ClipFixture.Seconds));
+        }
+        finally
+        {
+            MediaServices.Provider = previous;
+        }
+    }
+
+    /// <summary>Pumps a dedicated owner dispatcher until both playback and its bound clock have advanced.</summary>
+    /// <param name="path">The generated video.</param>
+    /// <returns>Owner-thread observations taken before closing the player.</returns>
+    private static (int VideoWidth, TimeSpan Position, TimeSpan ClockTime, List<(string Type, string Value)> Commands) ObservePlayback(string path)
+    {
+        var dispatcher = Dispatcher.CurrentDispatcher;
+        var player = new MediaPlayer();
+        try
+        {
+            Exception? error = null;
+            List<(string Type, string Value)> commands = [];
+            player.ScriptCommand += (_, args) => commands.Add((args.ParameterType, args.ParameterValue));
+            player.MediaFailed += (_, args) => error = args.ErrorException;
+            var clock = new MediaTimeline(new Uri(path)).CreateClock();
+            player.Clock = clock;
+            const int TimeoutSeconds = 20;
+            const int ProgressMilliseconds = 900;
+            var timeout = TimeSpan.FromSeconds(TimeoutSeconds);
+            var target = TimeSpan.FromMilliseconds(ProgressMilliseconds);
+            if (!SpinWait.SpinUntil(
+                () =>
+                {
+                    dispatcher.Pump();
+                    return error is not null || (player.Position >= target && clock.CurrentTime >= target);
+                },
+                timeout))
+            {
+                throw new TimeoutException($"Video position {player.Position}, clock {clock.CurrentTime}.");
+            }
+
+            if (error is not null)
+            {
+                throw new InvalidOperationException("Video playback failed.", error);
+            }
+
+            return (player.NaturalVideoWidth, player.Position, clock.CurrentTime.GetValueOrDefault(), commands);
+        }
+        finally
+        {
+            player.Close();
+            dispatcher.InvokeShutdown();
+        }
+    }
+
     /// <summary>Creates the clips or skips the test on machines without FFmpeg.</summary>
     /// <returns>The clips.</returns>
     private static async Task<ClipFixture> RequireClipsAsync()
@@ -136,6 +217,11 @@ public sealed class MediaDecoderTests
         if (clips is not null)
         {
             return clips;
+        }
+
+        if (Environment.GetEnvironmentVariable("RPF_REQUIRE_FFMPEG") == "1")
+        {
+            throw new InvalidOperationException("The platform matrix requires shared FFmpeg libraries and the clip encoders.");
         }
 
         Skip.Test("FFmpeg libraries or the ffmpeg command are not available on this machine.");

@@ -2,11 +2,16 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using RPF.Media.FFmpeg;
+
 namespace RPF.Media.Engine;
 
 /// <summary>Session operations after creation.</summary>
 internal static partial class MediaEngine
 {
+    /// <summary>Rejects malformed source bytes before dispatch to a decoder.</summary>
+    private static readonly UTF8Encoding SourceEncoding = new(false, true);
+
     /// <summary>Submits a source to open, replacing any earlier one.</summary>
     /// <param name="handle">The session handle.</param>
     /// <param name="open">The request packet.</param>
@@ -22,15 +27,15 @@ internal static partial class MediaEngine
         string source;
         try
         {
-            source = new UTF8Encoding(false, true).GetString((byte*)request.Source, (int)request.SourceLength);
+            source = SourceEncoding.GetString((byte*)request.Source, (int)request.SourceLength);
         }
         catch (ArgumentException)
         {
             return NativeMethods.Invalid;
         }
 
-        // URI resolution is managed; this contract receives an absolute desktop local path.
-        if (source.Contains('\0') || !Path.IsPathFullyQualified(source))
+        // The provider has resolved the URI and rejected credentials before encoding this packet.
+        if (source.Contains('\0') || (!Path.IsPathFullyQualified(source) && !NetworkSource.IsNetwork(source)))
         {
             return NativeMethods.Unsupported;
         }

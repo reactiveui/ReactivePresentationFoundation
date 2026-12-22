@@ -15,6 +15,7 @@
     <Using Include="System.Text" />
     <Using Include="System.Windows" />
     <Using Include="RPF.Media" />
+    <InternalsVisibleTo Include="RPF.Media.Benchmarks" />
     <InternalsVisibleTo Include="RPF.Media.Decoder.Tests" />
   </ItemGroup>
 </Project>
