@@ -191,8 +191,9 @@ internal sealed partial class JpegXrEncoderPlane : IDisposable
         }
 
         var predictions = channels * width;
-        _predictionDc = new int[predictions];
-        _previousDc = new int[predictions];
+        var predictionLength = settings.Adaptive ? predictions + width : predictions;
+        _predictionDc = new int[predictionLength];
+        _previousDc = new int[predictionLength];
         _predictionAd = new int[predictions * AdLength];
         _previousAd = new int[predictions * AdLength];
         _predictionCbp = new int[predictions];
@@ -270,13 +271,21 @@ internal sealed partial class JpegXrEncoderPlane : IDisposable
         }
 
         WriteDepthParameters(header, bitDepth);
+        if (settings.Adaptive)
+        {
+            // All three quantizer sets are defined in their tile packets.
+            header.Write(0, Number5);
+            header.FillToByte();
+            return;
+        }
+
         header.WriteBit(true);
         WriteQuantizerIndices(header, settings.DcIndices);
         if (settings.Subband != JpegXrSubband.DcOnly)
         {
             header.WriteBit(false);
             header.WriteBit(true);
-            WriteQuantizerIndices(header, settings.LowpassIndices);
+            WriteQuantizerIndices(header, settings.DcIndices, settings.ChromaLowpassIndex);
             if (settings.Subband != JpegXrSubband.NoHighpass)
             {
                 header.WriteBit(false);
@@ -337,7 +346,9 @@ internal sealed partial class JpegXrEncoderPlane : IDisposable
     /// <summary>Writes the quantizer indices of a band with independent channels.</summary>
     /// <param name="header">The header stream.</param>
     /// <param name="indices">The index of each channel.</param>
-    private void WriteQuantizerIndices(JpegXrBitWriter header, int[] indices)
+    /// <param name="chromaIndex">The shared chroma override, or zero for per-channel indices.</param>
+    /// <param name="delta">The adjustment shared by all channels.</param>
+    private void WriteQuantizerIndices(JpegXrBitWriter header, int[] indices, int chromaIndex = 0, int delta = 0)
     {
         var channels = _settings.Channels;
         if (channels > 1)
@@ -345,10 +356,10 @@ internal sealed partial class JpegXrEncoderPlane : IDisposable
             header.Write(Number2, Number2);
         }
 
-        header.Write(indices[0], ByteBits);
+        header.Write(indices[0] + delta, ByteBits);
         for (var i = 1; i < channels; i++)
         {
-            header.Write(indices[i], ByteBits);
+            header.Write((chromaIndex == 0 ? indices[i] : chromaIndex) + delta, ByteBits);
         }
     }
 
@@ -363,7 +374,8 @@ internal sealed partial class JpegXrEncoderPlane : IDisposable
             var dc = QuantizerIndex(0, ch);
             Remap(settings.DcIndices[ch], ch > 0 ? 0 : 1, scaled, dc);
             _quantizers[dc + OffsetField] = _quantizers[dc] >> 1;
-            Remap(settings.LowpassIndices[ch], ch > 0 ? 0 : 1, scaled, QuantizerIndex(1, ch));
+            var lowpass = ch == 0 || settings.ChromaLowpassIndex == 0 ? settings.DcIndices[ch] : settings.ChromaLowpassIndex;
+            Remap(lowpass, ch > 0 ? 0 : 1, scaled, QuantizerIndex(1, ch));
             Remap(settings.HighpassIndices[ch], 1, scaled, QuantizerIndex(Number2, ch));
         }
     }
@@ -461,6 +473,11 @@ internal sealed partial class JpegXrEncoderPlane : IDisposable
         }
 
         var subband = _settings.Subband;
+        if (_settings.Adaptive)
+        {
+            SelectQuantizers();
+        }
+
         EncodeDc(context);
         if (subband != JpegXrSubband.DcOnly)
         {
@@ -490,6 +507,13 @@ internal sealed partial class JpegXrEncoderPlane : IDisposable
         for (var band = 0; band < bands; band++)
         {
             WritePacketHeader(streams.Writer(_tileColumn, band), band + 1, id);
+        }
+
+        if (_settings.Adaptive)
+        {
+            WriteQuantizerIndices(streams.Writer(_tileColumn, JpegXrEncoderStreams.DcBand), _settings.DcIndices);
+            WriteAdaptiveSets(JpegXrEncoderStreams.LowpassBand, _settings.DcIndices, _settings.ChromaLowpassIndex);
+            WriteAdaptiveSets(JpegXrEncoderStreams.HighpassBand, _settings.HighpassIndices, 0);
         }
     }
 

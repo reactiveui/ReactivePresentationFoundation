@@ -12,6 +12,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
+    <Compile Include="../../tests/RPF.Media.Tests/IccSyntheticProfile.cs" Link="IccSyntheticProfile.cs" />
     <PackageReference Include="TUnit" />
     <Using Include="System.Windows.Input" />
     <Using Include="TUnit.Core" />

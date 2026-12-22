@@ -1,0 +1,17 @@
+<Project>
+  <!-- Both NuGet dylibs ship with @rpath IDs. The SDK's expanded executable-relative
+       IDs exceed their Mach-O header space. Use the SDK-provided MonoBundle rpath. -->
+  <Target Name="RetainGraphicsLibraryIds" BeforeTargets="_ComputeDynamicLibrariesToReidentify">
+    <ItemGroup>
+      <_FileNativeReference Update="@(_FileNativeReference)"
+                            Condition="'%(_FileNativeReference.Filename)' == 'libHarfBuzzSharp' Or '%(_FileNativeReference.Filename)' == 'libSkiaSharp'">
+        <DynamicLibraryId>@rpath/%(_FileNativeReference.Filename)%(_FileNativeReference.Extension)</DynamicLibraryId>
+      </_FileNativeReference>
+    </ItemGroup>
+  </Target>
+  <!-- The SDK edits the install name in the staged collector. Clear its now-invalid
+       signature on the build copy before the SDK signs the app and nested libraries. -->
+  <Target Name="PrepareStagedCollectorForSigning" BeforeTargets="_CodesignAppBundle">
+    <Exec Command="codesign --remove-signature &quot;$(AppBundleDir)/Contents/MonoBundle/libclrgc.dylib&quot;" />
+  </Target>
+</Project>

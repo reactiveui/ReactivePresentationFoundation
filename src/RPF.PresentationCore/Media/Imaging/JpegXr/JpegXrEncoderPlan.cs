@@ -45,7 +45,10 @@ internal sealed class JpegXrEncoderPlan
     private const int YHighpass = 3;
 
     /// <summary>The number of quality indices.</summary>
-    private const int QualityIndices = 6;
+    private const int QualityIndices = 7;
+
+    /// <summary>The optional independent chroma lowpass index used by WPF.</summary>
+    private const int ChromaLowpass = 6;
 
     /// <summary>The number of channels of a CMYK image.</summary>
     private const int CmykChannels = 4;
@@ -182,7 +185,9 @@ internal sealed class JpegXrEncoderPlan
             TileColumnStarts = JpegXrEncoder.UniformTiles(options.VerticalTileSlices + 1, macroblockWidth),
             TileRowStarts = JpegXrEncoder.UniformTiles(options.HorizontalTileSlices + 1, macroblockHeight),
             DcIndices = dc,
-            LowpassIndices = dc,
+            ChromaLowpassIndex = quality[ChromaLowpass],
+            Adaptive = quality[ChromaLowpass] != 0 && format.BitDepth == JpegXrBitDepth.Bits16 &&
+                options is { FrequencyOrder: true, InterleavedAlpha: false, ImageDataDiscardLevel: 0 },
             HighpassIndices = hp,
         };
     }
@@ -211,7 +216,6 @@ internal sealed class JpegXrEncoderPlan
             TileColumnStarts = main.TileColumnStarts,
             TileRowStarts = main.TileRowStarts,
             DcIndices = index,
-            LowpassIndices = index,
             HighpassIndices = index,
         };
     }
@@ -287,6 +291,19 @@ internal sealed class JpegXrEncoderPlan
         }
 
         var iq = options.ImageQualityLevel;
+        return options.UseWpfQuality && JpegXrWpfQuality.Supports(format)
+            ? (JpegXrColorFormat.Yuv444, JpegXrWpfQuality.Apply(format, iq, quality))
+            : ReferenceQuality(format, width, iq, quality);
+    }
+
+    /// <summary>Maps the reference encoder application quality to codestream settings.</summary>
+    /// <param name="format">The source pixel format.</param>
+    /// <param name="width">The width in pixels.</param>
+    /// <param name="iq">The normalized quality.</param>
+    /// <param name="quality">The channel indices.</param>
+    /// <returns>The color format and overlap.</returns>
+    private static (JpegXrColorFormat ColorFormat, JpegXrOverlap Overlap) ReferenceQuality(JpegXrNativeFormat format, int width, float iq, Span<int> quality)
+    {
         if (iq >= 1F)
         {
             return (JpegXrColorFormat.Yuv444, JpegXrOverlap.One);

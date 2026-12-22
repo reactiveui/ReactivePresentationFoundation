@@ -170,7 +170,7 @@ internal sealed partial class JpegXrEncoderPlane
     private void PredictMacroblock()
     {
         var modeDc = DcMode(_x);
-        var modeAd = modeDc is FromLeft or FromTop ? modeDc : FromBoth;
+        var modeAd = LowpassMode(modeDc);
         var modeAc = AcPredictionMode();
         _orientation = FromBoth - modeAc;
         UpdatePrediction();

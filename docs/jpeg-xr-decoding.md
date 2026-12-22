@@ -25,7 +25,7 @@ URIs synchronously, as WPF does in `SetupDecoderFromUriOrStream` (`ProcessHttpFi
 ## What is decoded
 
 - The container: every image directory of the file (each is a frame; the chain ends at the first later directory whose entries or image header are invalid or unsupported), the pixel format GUID, the orientation, the resolution (96 dpi when the file has none), and the image and planar alpha streams.
-- The orientation entry (`0xBC02`) of the container, as jxrlib applies it: bit 2 turns the image a quarter clockwise, then bit 0 flips it vertically and bit 1 horizontally. A turned image swaps its width and height and its horizontal and vertical resolution. As in jxrlib ('Vista behaviour'), the orientation in the codestream header is ignored, and a file without the entry is not turned. The raw `DecodeNative` path keeps the stored orientation.
+- The orientation entry (`0xBC02`) of the container, as jxrlib applies it: bit 2 turns the image a quarter clockwise, then bit 0 flips it vertically and bit 1 horizontally. A turned image swaps width and height. WPF 11 reports the stored horizontal DPI on both axes for these quarter-turns. Without a quarter-turn both stored DPI values survive, including after flips. As in jxrlib ('Vista behaviour'), the orientation in the codestream header is ignored, and a file without the entry is not turned. The raw `DecodeNative` path keeps the stored orientation.
 - The frame metadata: `BitmapFrame.Metadata` is a read-only `wmphoto` reader whose `/ifd` block is the image directory, read as a little-endian TIFF directory, with the EXIF and GPS directories and the XMP, IPTC and Photoshop packets as nested blocks, as the WIC metadata query pages list for JPEG-XR (`/ifd/{ushort=271}`, `/ifd/xmp`, `/ifd/exif`, `/ifd/gps`). `new BitmapMetadata("wmphoto")` is accepted.
 - The embedded ICC profile (tag 34675) of a directory is the `ColorContexts` of its frame, and converts the pixels unless the options carry `IgnoreColorProfile`, as for TIFF.
 - The codestream: spatial and frequency mode, one or more tiles, soft and hard tile boundaries, overlap filtering of none, one or two stages, every quantizer mode, the DC, lowpass, highpass and flexbits bands, and 4:2:0, 4:2:2 and 4:4:4 chroma.
@@ -49,13 +49,36 @@ The container formats that WPF has are returned as they are: `BlackWhite`, `Gray
 | 32bppRGBE | `Rgb128Float` (mantissa times 2 to the power of the exponent minus 136) |
 | 64bppCMYK, 40bppCMYKAlpha, 80bppCMYKAlpha | `Cmyk32` (high byte of each ink; alpha dropped) |
 
-Which of these conversions matches the formats that the Windows codec returns to WPF has not been compared on Windows.
+## WPF 11 display comparison
+
+On 22 December 2026, Windows Desktop 11.0.0 on Windows x64 loaded the 16 synthetic
+`Fixtures/JpegXr` streams through `BitmapImage` with `OnLoad` and default creation options.
+The oracle hashed `CopyPixels` with the minimum whole-byte stride. RPF on Windows x64
+and Fedora 45 x64 matched width, height, format and DPI for all 15 files WPF opened.
+Ten matched byte for byte. `JpegXrDecoderTests.BitmapImageMatchesWpf` retains those hashes.
+
+The following WPF SHA-256 values differed on both RPF hosts. Tests for these five
+check display metadata only. The raw jxrlib comparisons remain separate.
+
+| Fixture | WPF display pixel SHA-256 |
+| --- | --- |
+| `fmt16` | `07644c44e2aaed085eec88c2a737c667fbb18f72ec9fe74626e999f6bee243b9` |
+| `fmt17` | `fbc98b9fd30e6b749803e726627ff47a59449a7ecd5b1a923228815e125d71d5` |
+| `fmt8` | `e43cbab186179f292142aa4bb811c874e9eafd632c60bed26f58f5ff8e9442b1` |
+| `hardtiles_ol2_420` | `09f0ed6e975da9cd031f611c1f4302a807caccaa3d1d6c300059c4baafe88239` |
+| `yuv420` | `de5adae7f8492153dfc78ff32ee017ec0deb12b502e4d428b1abdada80a3a539` |
+
+With `PreservePixelFormat`, WPF returned the same raw bytes as the reference hashes
+for `fmt8`, `fmt16` and `fmt17`. Their display conversions differ. WPF also reported
+`Default` and 96 × 96 DPI for preserved RGBE. Both 4:2:0 files already differed before
+display conversion. WPF threw `ArgumentException` on `fmt44` (32bpp RGB) in both modes.
+RPF accepts that fixture. These observations do not establish file or HTTP parity.
 
 ## What is not done
 
 - The N-channel and YUV container formats throw `NotSupportedException`; an unknown pixel format GUID and damaged data throw `FileFormatException`.
 - The photo metadata policies (`System.Title`, `BitmapMetadata.CameraManufacturer` and the others) throw `NotSupportedException` on `wmphoto` metadata: the WIC policy pages list paths for JPEG and TIFF only, and what WIC answers for HD Photo has not been checked on Windows.
-- Whether the Windows codec swaps the resolution of a turned image, reports more than one frame for a file with several image directories, and gives the frame metadata the same block names has not been compared on Windows. Images after the first are decoded when the frames are read, with the first one.
+- The frame count of files with multiple image directories and the frame metadata block names still need Windows comparison. Images after the first are decoded when the frames are read, with the first one.
 - `WmpBitmapDecoder.Preview` is the decoded first frame; `Thumbnail` and `Palette` are `null`.
 - See the encoder section for what `WmpBitmapEncoder` does not do.
 
@@ -73,7 +96,7 @@ The options map to jxrlib parameters as the jxrlib encoder application maps its 
 | --- | --- |
 | `Lossless` | quantizer 1 (lossless), 4:4:4, overlap 1 (or `OverlapLevel` with `UseCodecOptions`), alpha quantizer 1 |
 | `UseCodecOptions` | quantizer `QualityLevel`, chroma from `SubsamplingLevel` (0 gray, 1 4:2:0, 2 4:2:2, 3 4:4:4), overlap `OverlapLevel` |
-| `ImageQualityLevel` (otherwise) | the per-channel quantizers of the jxrlib quality tables; below 0.5, 4:2:0 and overlap 2 (overlap 1 under 32 pixels wide); 1 is lossless |
+| `ImageQualityLevel` (otherwise) | WPF quality curves for the measured formats below, jxrlib tables for other formats, lossless at 1 |
 | `HorizontalTileSlices`, `VerticalTileSlices` | uniform tile rows and columns (one tile when there are more tiles than macroblocks) |
 | `FrequencyOrder` | frequency or spatial order |
 | `InterleavedAlpha` | interleaved alpha plane, otherwise a planar alpha codestream |
@@ -85,13 +108,46 @@ Gray sources are encoded as gray, CMYK as CMYK and RGB with more than 8 bits per
 `IgnoreOverlap` do not change the file. A frame in one of the 19 pixel formats listed above is stored in its own format; `Gray2`
 and `Gray4` are stored as `Gray8`, and indexed formats as `Bgra32`.
 
-The files are byte-identical to the jxrlib encoder for every pixel format and option set of the validation (`validation/COHORTS.md`,
-`JpegXrReferenceEncodeV1`). Not compared with the Windows codec: how WIC maps the options (in particular `ImageQualityLevel`,
-the rotation and the formats WPF converts) is taken from the jxrlib encoder application, not from Windows, and `AlphaQualityLevel` 0
+The internal reference encoder files are byte-identical to the jxrlib encoder for every pixel format and option set of the validation (`validation/COHORTS.md`,
+`JpegXrReferenceEncodeV1`). The public encoder selects its own image quality mapping. An `AlphaQualityLevel` of 0
 is accepted as lossless alpha.
+
+### WPF 11 orientation and encoding comparison
+
+On Windows x64, Windows Desktop 11.0.0 and RPF each encoded 37 × 23 images at 120 × 72 DPI
+using Gray8, Gray16, Bgr24, Bgra32 and Rgb48. For each format the three settings were
+lossless, default, and lossless with Rotate90. Both public decoders opened all 30 streams
+with `PreservePixelFormat` and `OnLoad`. For each stream the two decoders agreed on
+dimensions, format and pixel bytes. All five unturned lossless outputs from each encoder
+reproduced the input pixels. The two encoders produced different decoded pixels at default
+quality in all five formats. The quality comparison below covers the subsequent fix.
+
+Before the fix, the ten rotated streams reported 72 × 120 DPI in RPF and 120 × 120 in WPF.
+A second WPF run at 145 × 82 DPI using Bgr24 and all eight orientation combinations
+confirmed 145 × 145 for the four quarter-turns and 145 × 82 otherwise.
+`JpegXrContainerTests` checks this behavior independently of the pixel orientation.
 
 Not done in the encoder: frame metadata, color contexts and thumbnails are not written, and only one frame is saved (more frames throw
 `NotSupportedException`, as for the other single-frame RPF encoders).
+
+### WPF 11 image quality
+
+Windows Desktop 11.0.0 decoded both the WPF and managed encodings on Windows x64.
+The stored pixel format and decoded pixels agreed for all 220 pairs across BlackWhite,
+Gray8, Gray16, Gray32Float, Bgr24, Rgb24, Bgr32, Bgra32, Rgb48, Rgba64 and Cmyk32.
+Each format used 23 rows, default quality at widths 16, 37, 80 and 256, and 16 explicit
+quality settings at width 37 (0, 10, 25, 40, 50, 60, 70, 75, 80, 85, 89, 90, 91, 95, 99
+and 100 percent). Source byte i was (17 × i + 7 × floor(i / 31)) modulo 256.
+
+The public encoder uses separate chroma lowpass indices and avoids chroma subsampling
+for these quality profiles. At 16 bits per RGB component, full frequency-ordered images
+with no interleaved alpha choose detail quantizers from the luminance of each 16 × 16
+block. Prediction uses neighbors with the same lowpass selector. Ten additional 48 × 23
+Rgb48 patterns matched, including dark and bright ramps, alternating extremes and noise.
+
+The comparison covers decoded pixel values. Container bytes, unmeasured formats and
+combinations of tiling, band discard, spatial order or interleaved alpha need separate checks.
+Explicit codec options and the internal jxrlib reference mapping remain independent.
 
 ## Performance
 

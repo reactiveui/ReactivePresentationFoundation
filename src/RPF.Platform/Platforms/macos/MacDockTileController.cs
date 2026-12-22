@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.InteropServices;
 using AppKit;
 using CoreGraphics;
 using Foundation;
@@ -8,7 +9,7 @@ using Foundation;
 namespace RPF.Platform.MacOS;
 
 /// <summary>Owns what is shown on the dock tile of the application, which all windows share: the content view with the progress bar and the overlay, and the request for attention.</summary>
-internal sealed class MacDockTileController : IDisposable
+internal sealed partial class MacDockTileController : IDisposable
 {
     /// <summary>The side of the content view when the dock tile does not report its size yet.</summary>
     private const double FallbackSize = 128;
@@ -30,7 +31,7 @@ internal sealed class MacDockTileController : IDisposable
     {
         SetAnimated(false);
         SetAttention(false);
-        NSApplication.SharedApplication.DockTile.ContentView = null!;
+        ClearView(NSApplication.SharedApplication.DockTile);
         _view?.Dispose();
         _view = null;
     }
@@ -67,6 +68,16 @@ internal sealed class MacDockTileController : IDisposable
         Refresh();
     }
 
+    /// <summary>Restores the application icon. The managed ContentView setter rejects AppKit’s nil value.</summary>
+    /// <param name="tile">The application dock tile.</param>
+    private static void ClearView(NSDockTile tile)
+    {
+        if (tile.ContentView is not null)
+        {
+            NativeMethods.SetContentView(tile.Handle, ObjCRuntime.Selector.GetHandle("setContentView:"), 0);
+        }
+    }
+
     /// <summary>Creates the content view when something is to be drawn.</summary>
     /// <param name="needed">Whether the view is needed.</param>
     /// <returns>The view, or the existing one, or null when it is not needed and was never created.</returns>
@@ -93,7 +104,15 @@ internal sealed class MacDockTileController : IDisposable
             _view.NeedsDisplay = true;
         }
 
-        tile.ContentView = drawn ? _view! : null!;
+        if (drawn)
+        {
+            tile.ContentView = _view!;
+        }
+        else
+        {
+            ClearView(tile);
+        }
+
         tile.Display();
     }
 
@@ -137,5 +156,16 @@ internal sealed class MacDockTileController : IDisposable
         _timer?.Invalidate();
         _timer?.Dispose();
         _timer = null;
+    }
+
+    /// <summary>AppKit property setters with nullable native arguments.</summary>
+    private static partial class NativeMethods
+    {
+        /// <summary>Assigns the dock tile view, accepting nil to restore the default icon.</summary>
+        /// <param name="receiver">The dock tile.</param>
+        /// <param name="selector">The content view setter.</param>
+        /// <param name="view">The native view or nil.</param>
+        [LibraryImport("/usr/lib/libobjc.A.dylib", EntryPoint = "objc_msgSend")]
+        internal static partial void SetContentView(nint receiver, nint selector, nint view);
     }
 }

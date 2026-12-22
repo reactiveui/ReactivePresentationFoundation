@@ -1,6 +1,6 @@
 # Command conversion in Native AOT
 
-This TUnit executable references `PresentationFramework` the way an application does and publishes with strict Native AOT analysis (`IlcTreatWarningsAsErrors` and `ILLinkTreatWarningsAsErrors`) for `net10.0` and `net11.0`. Its eight cases convert command text with `CommandConverter` while every reflection fallback is off, which is the state of a Native AOT executable:
+This TUnit executable references `PresentationFramework` the way an application does and publishes with strict Native AOT analysis (`IlcTreatWarningsAsErrors` and `ILLinkTreatWarningsAsErrors`) for `net10.0` and `net11.0`. Its eight command cases convert command text with `CommandConverter` while every reflection fallback is off, which is the state of a Native AOT executable:
 
 - standard commands by name and by owner (`Copy`, `ApplicationCommands.Copy`, `BrowseBack`, `ToggleBold`, `Play`) and the string form of a standard command;
 - the public commands of `Slider` and `ScrollBar` through their owner type;
@@ -24,4 +24,20 @@ artifacts/command-converter-aot-net11.0/CommandConverterAot --progress off
 
 Results on Linux x64, SDK `11.0.101`: both publishes succeed without a warning or error and all 8 cases pass (net10.0 and net11.0). Before the `BuildManifest` change the XAML control and custom command case failed on net10.0 (7 of 8 passed).
 
-Verified on Linux. Not verified on Windows or macOS.
+## Windows Desktop 11 comparison and native execution
+
+On Windows x64 the same eight command cases ran against Windows Desktop 11.0.0
+without the RPF registry setup. WPF rejected `NotCommands.Text` with
+`NotSupportedException`. The registered-only converter now throws that exception
+and keeps the registration hint. The other seven cases agreed on the first run.
+All eight passed with the corrected expectation.
+
+Two additional TUnit cases use a lossless JPEG XR image and synthetic ICC profiles.
+They verify URI context resolution, BGRA pixels and the intermediate bitmap for an
+incompatible gray profile through `ColorConvertedBitmapExtension.ProvideValue`.
+
+Windows x64, Fedora 45 x64 and macOS Arm64 passed all ten native cases on both target frameworks
+without skips on 22 December 2026. The Fedora source archive generated MinVer warnings
+about absent Git metadata. Neither linker nor native compiler produced a diagnostic.
+The managed platform workflow publishes and runs this executable for both frameworks
+on Windows x64, Linux x64 and macOS Arm64. Each run uploads its TRX result.
