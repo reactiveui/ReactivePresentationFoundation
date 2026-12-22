@@ -21,9 +21,6 @@ public sealed class RichTextBoxFragmentMergeTests
     /// <summary>The offset after the third character of the first paragraph.</summary>
     private const int InsideBefore = 3;
 
-    /// <summary>The offset after the first character of the first cell of the second row, whose text starts at offset 16.</summary>
-    private const int InsideSecondRowCell = 17;
-
     /// <summary>The offset after the word at the start of the text that receives a paste.</summary>
     private const int AfterHello = 5;
 
@@ -114,7 +111,16 @@ public sealed class RichTextBoxFragmentMergeTests
     [Test]
     public async Task ATextAndATablePasteIntoTheMiddleOfAParagraph()
     {
-        Copy(CreateTableBox(), InsideBefore, InsideSecondRowCell);
+        var source = CreateTableBox();
+        var table = (Table)source.Document.Blocks[1];
+        var cell = table.RowGroups[0].Rows[1].Cells[0];
+        var start = DocumentTextPositions.AtTextOffset(source.Document, InsideBefore);
+
+        // A prefix range reaching this cell now includes the whole row. Locate the character directly.
+        var inside = cell.ContentStart.GetInsertionPosition(LogicalDirection.Forward).GetNextInsertionPosition(LogicalDirection.Forward)!;
+        source.Selection.Select(start, inside);
+        await Assert.That(source.Selection.Text).IsEqualTo("ore\r\na1\tb1\r\na2\tb2\r\n");
+        source.Copy();
         var target = CreateTextBox(Hello + World);
 
         PasteAt(target, AfterHello);

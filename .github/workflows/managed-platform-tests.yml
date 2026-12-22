@@ -367,7 +367,7 @@ jobs:
         run: >-
           dotnet test --project tests/RPF.Presentation.Tests -f net11.0
           --results-directory artifacts/test-results/desktop-contracts --
-          --treenode-filter "/*/*/(SynchronizedInputTests|*StickyNote*|GridView*|DataGrid*|FlowTable*|TableCell*|TableStructureTests|RichTextBoxTable*|PasswordBox*|BamlLocalizerTests|DocumentViewerTests|FixedPageBehaviorTests|FixedSequenceTextTests|FixedText*AutomationTests|FlowPageTextGeometryTests|RichTextBoxTextPatternTests|TextBoxTextPatternTests|TextAutomationPeerTests|FlowViewerTextPatternTests|TextEditingCommandTests|TextEditingCanExecuteTests|WpfContractParityTests|TextEditorContextMenuTests|FixedWordParagraphTests|*AutomationPeer*|*BindingGroup*|FindAncestorInheritanceContextTests)/*"
+          --treenode-filter "/*/*/(SynchronizedInputTests|*StickyNote*|GridView*|DataGrid*|FlowTable*|TableCell*|TextRangeCellRangeParityTests|TableStructureTests|RichTextBoxTable*|RichTextBoxFragmentMergeTests|RichTextBoxPartialStructureCopyTests|RichTextBoxPasteStructureTests|RichTextBoxTypingChangesTests|RichTextBoxKeystrokeLayoutTests|RichTextBoxStructuralKeyTests|PasswordBox*|BamlLocalizerTests|DocumentViewerTests|FixedPageBehaviorTests|FixedSequenceTextTests|FixedText*AutomationTests|FlowPageTextGeometryTests|RichTextBoxTextPatternTests|TextBoxTextPatternTests|TextAutomationPeerTests|FlowViewerTextPatternTests|TextEditingCommandTests|TextEditingCanExecuteTests|WpfContractParityTests|TextEditorContextMenuTests|FixedWordParagraphTests|*AutomationPeer*|*BindingGroup*|FindAncestorInheritanceContextTests)/*"
           --report-trx
       - name: Font family map contracts
         if: ${{ !cancelled() }}

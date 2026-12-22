@@ -67,8 +67,14 @@ internal static partial class TextRangeEditTables
     /// <returns>Whether at least one table element was found.</returns>
     internal static bool IdentifyTableElements(TextPointer anchorPosition, TextPointer movingPosition, bool includeCellAtMovingPosition, out TableElements anchor, out TableElements moving)
     {
-        anchorPosition = anchorPosition.GetInsertionPosition(LogicalDirection.Forward);
-        if (!IsAfterLastParagraph(movingPosition))
+        // A document edge before its first table is outside the table even
+        // though its first insertion position is inside the first cell.
+        if (anchorPosition.GetAdjacentElement(LogicalDirection.Forward) is not Table)
+        {
+            anchorPosition = anchorPosition.GetInsertionPosition(LogicalDirection.Forward);
+        }
+
+        if (!IsAfterLastParagraph(movingPosition) && movingPosition.GetAdjacentElement(LogicalDirection.Backward) is not Table)
         {
             movingPosition = movingPosition.GetInsertionPosition(LogicalDirection.Backward);
         }
@@ -120,7 +126,7 @@ internal static partial class TextRangeEditTables
     /// <summary>Checks whether a position lies inside a table, so that ranges outside tables skip the cell range search.</summary>
     /// <param name="position">The position.</param>
     /// <returns>Whether a table, row group, row or cell contains the position.</returns>
-    private static bool IsInTable(TextPointer position)
+    internal static bool IsInTable(TextPointer position)
     {
         var element = position.Parent as TextElement;
         while (element is not null)

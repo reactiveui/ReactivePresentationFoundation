@@ -194,6 +194,15 @@ internal static partial class TextEditorTables
         return nearest ?? (grid.Cells.Count == 0 ? null : grid.Cells[0].Element);
     }
 
+    /// <summary>Finds the position of an offset of the editor text; at the end of a range it does not enter the next paragraph or cell, which starts at the offset after a paragraph break.</summary>
+    /// <param name="document">The document.</param>
+    /// <param name="offset">The UTF-16 offset.</param>
+    /// <param name="isEnd">Whether the offset is at the end of the range.</param>
+    /// <returns>The position.</returns>
+    internal static TextPointer ResolvePosition(FlowDocument document, int offset, bool isEnd) => isEnd
+        ? TextPointer.FromTextOffset(document, offset, LogicalDirection.Backward).GetInsertionPosition(LogicalDirection.Backward)
+        : TextPointer.FromTextOffset(document, offset);
+
     /// <summary>Builds the rectangle of cells that two cells of a table span.</summary>
     /// <param name="table">The table.</param>
     /// <param name="anchor">The first cell.</param>
@@ -232,15 +241,6 @@ internal static partial class TextEditorTables
 
         return false;
     }
-
-    /// <summary>Finds the position of an offset of the editor text; at the end of a range it does not enter the next paragraph or cell, which starts at the offset after a paragraph break.</summary>
-    /// <param name="document">The document.</param>
-    /// <param name="offset">The UTF-16 offset.</param>
-    /// <param name="isEnd">Whether the offset is at the end of the range.</param>
-    /// <returns>The position.</returns>
-    private static TextPointer ResolvePosition(FlowDocument document, int offset, bool isEnd) => isEnd
-        ? TextPointer.FromTextOffset(document, offset, LogicalDirection.Backward).GetInsertionPosition(LogicalDirection.Backward)
-        : TextPointer.FromTextOffset(document, offset);
 
     /// <summary>A place in the text of a paragraph.</summary>
     /// <param name="Paragraph">The paragraph.</param>

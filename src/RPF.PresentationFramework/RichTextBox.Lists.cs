@@ -141,7 +141,12 @@ public partial class RichTextBox
 
         if (CanIndent(this) && TextEditorTables.TryGetTabTarget(Document, SelectedStart, forward, out var start, out var length))
         {
-            SelectOffsets(start, length);
+            // A trailing paragraph edge shares an offset with the row boundary.
+            // Tab selects only the content of the destination cell.
+            var first = TextEditorTables.ResolvePosition(Document, start, false);
+            var last = length == 0 ? first : TextEditorTables.ResolvePosition(Document, start + length, true);
+            Selection.TypingFormatting.Clear();
+            Selection.Select(first, last);
             return true;
         }
 
@@ -166,7 +171,9 @@ public partial class RichTextBox
         var holder = CurrentParagraphs() is { } range ? TextEditorLists.StartsListItem(range.First) : null;
         var blocks = holder?.Blocks.Count ?? 0;
         var after = SelectedStart + ParagraphBreakLength;
-        _previous = Capture();
+
+        // UTF-16 offsets alone cannot distinguish a block edge from the next insertion position.
+        _previous = Capture(preserveSymbols: true);
         _editingSelection = true;
         try
         {

@@ -40,6 +40,12 @@ public class TableCellRangeBenchmarks
     /// <summary>The position in the last cell of the range.</summary>
     private TextPointer? _last;
 
+    /// <summary>A position in the paragraph preceding the table.</summary>
+    private TextPointer? _outside;
+
+    /// <summary>The editor used for reverse selections.</summary>
+    private System.Windows.Controls.RichTextBox? _editor;
+
     /// <summary>The range over many cells.</summary>
     private TextRange? _range;
 
@@ -47,31 +53,36 @@ public class TableCellRangeBenchmarks
     private TableCell? _toggled;
 
     /// <summary>Builds a table of fifty rows of twenty cells with some cells that span rows or columns.</summary>
-    [GlobalSetup]
-    public void Setup()
-    {
-        var document = new FlowDocument();
-        var table = new Table();
-        for (var column = 0; column < ColumnCount; column++)
-        {
-            table.Columns.Add(new());
-        }
+    [GlobalSetup(Targets = [nameof(CreateRange), nameof(CreateRangeAfterSpanChange), nameof(ReadText), nameof(ApplyFormatting), nameof(EnterTable)])]
+    public void Setup() => BuildTable(new());
 
-        var group = new TableRowGroup();
-        var rows = CreateRows(group);
-        table.RowGroups.Add(group);
-        document.Blocks.Add(table);
-        _toggled = rows[RowCount - 1].Cells[^1];
-        _first = rows[FirstRow].Cells[FirstColumn].ContentStart;
-        _last = rows[FirstRow + RowDistance].Cells[FirstColumn + ColumnDistance].ContentEnd;
-        _range = new(_first, _last);
-        _ = _range.Text;
+    /// <summary>Attaches only the editor workload to a live RichTextBox.</summary>
+    [GlobalSetup(Target = nameof(ReverseSelection))]
+    public void SetupEditor()
+    {
+        _editor = new();
+        _editor.Document.Blocks.Clear();
+        BuildTable(_editor.Document);
     }
 
     /// <summary>Creates the range over many cells.</summary>
     /// <returns>Whether the range holds content.</returns>
     [Benchmark]
     public bool CreateRange() => !new TextRange(_first!, _last!).IsEmpty;
+
+    /// <summary>Creates a range entering a table from the preceding paragraph.</summary>
+    /// <returns>The end of the selected row.</returns>
+    [Benchmark]
+    public TextPointer EnterTable() => new TextRange(_outside!, _last!).End;
+
+    /// <summary>Selects cells from the bottom right towards the top left.</summary>
+    /// <returns>The active edge of the selection.</returns>
+    [Benchmark]
+    public TextPointer ReverseSelection()
+    {
+        _editor!.Selection.Select(_last!, _first!);
+        return _editor.CaretPosition;
+    }
 
     /// <summary>Changes a span in the table and then creates the range, so that the cells of the table are placed on the grid again.</summary>
     /// <returns>Whether the range holds content.</returns>
@@ -137,4 +148,28 @@ public class TableCellRangeBenchmarks
     /// <returns>Whether the cell spans and fits in the table.</returns>
     private static bool StartsSpan(int row, int column) =>
         (uint)row % SpanInterval == 1 && (uint)column % SpanInterval == 1 && row + 1 < RowCount && column + 1 < ColumnCount;
+
+    /// <summary>Creates the same table for the standalone and editor selections.</summary>
+    /// <param name="document">The document receiving the table.</param>
+    private void BuildTable(FlowDocument document)
+    {
+        var lead = new Run("before");
+        document.Blocks.Add(new Paragraph(lead));
+        var table = new Table();
+        for (var column = 0; column < ColumnCount; column++)
+        {
+            table.Columns.Add(new());
+        }
+
+        var group = new TableRowGroup();
+        var rows = CreateRows(group);
+        table.RowGroups.Add(group);
+        document.Blocks.Add(table);
+        _outside = lead.ContentStart;
+        _toggled = rows[RowCount - 1].Cells[^1];
+        _first = rows[FirstRow].Cells[FirstColumn].ContentStart;
+        _last = rows[FirstRow + RowDistance].Cells[FirstColumn + ColumnDistance].ContentEnd;
+        _range = new(_first, _last);
+        _ = _range.Text;
+    }
 }

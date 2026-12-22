@@ -19,12 +19,6 @@ public partial class RichTextBox
     /// <summary>The modifier keys of the gestures of the table commands.</summary>
     private const ModifierKeys TableGestureModifiers = ModifierKeys.Control | ModifierKeys.Alt | ModifierKeys.Shift;
 
-    /// <summary>Stores the cells that the selection selects, as they were found for the document and the selection of the next field.</summary>
-    private TableCellSelection? _cellSelection;
-
-    /// <summary>Stores the document, its layout generation and the anchor and caret offsets for which the cells of the selection were found.</summary>
-    private (FlowDocument? Document, long Generation, int Anchor, int Moving) _cellSelectionKey;
-
     /// <summary>Names a table command.</summary>
     private enum TableCommand
     {
@@ -150,25 +144,7 @@ public partial class RichTextBox
 
     /// <summary>Gets the cells that the selection selects as a table cell range, as they were found for the current document and selection.</summary>
     /// <returns>The cells, or null when the selection is not a table cell range.</returns>
-    private TableCellSelection? GetCellSelection()
-    {
-        var length = SelectedLength;
-        if (length <= 0)
-        {
-            return null;
-        }
-
-        var document = Document;
-        GetSelectionEnds(out var anchor, out var moving);
-        var key = (document, document.LayoutGeneration, anchor, moving);
-        if (_cellSelectionKey != key)
-        {
-            _cellSelectionKey = key;
-            _ = TextEditorTables.TryGetCellRange(document, anchor, moving, out _cellSelection);
-        }
-
-        return _cellSelection;
-    }
+    private TableCellSelection? GetCellSelection() => Selection.GetCellRange();
 
     /// <summary>Gets the offsets of the two ends of the selection, the end that the selection grew from first.</summary>
     /// <param name="anchor">Receives the anchor offset.</param>
@@ -196,7 +172,7 @@ public partial class RichTextBox
         var spans = TextEditorTables.GetSpans(document);
         GetSelectionEnds(out var anchorEnd, out var movingEnd);
         var start = SelectedStart;
-        var target = TextEditorTables.Resolve(document, spans, anchorEnd, movingEnd);
+        var target = GetCellSelection() ?? TextEditorTables.Resolve(document, spans, anchorEnd, movingEnd);
         if (command != TableCommand.InsertTable && target is null)
         {
             return;

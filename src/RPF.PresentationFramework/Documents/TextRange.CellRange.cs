@@ -7,17 +7,20 @@ namespace System.Windows.Documents;
 /// <content>Holds the table cell range of a text range: a range whose ends cross cell boundaries of one table selects the rectangle of cells between them.</content>
 public partial class TextRange
 {
-    /// <summary>The cell at the anchor end of a table cell range of a range that is not an editor selection, which the range keeps when the document changes.</summary>
+    /// <summary>The cell at the anchor end, retained across document changes.</summary>
     private TableCell? _cellAnchor;
 
-    /// <summary>The cell at the moving end of a table cell range of a range that is not an editor selection.</summary>
+    /// <summary>The cell at the moving end, retained across document changes.</summary>
     private TableCell? _cellMoving;
 
     /// <summary>The cells of the table cell range, which are found again when the document changes.</summary>
     private TableCellSelection? _cellRange;
 
-    /// <summary>The document generation, and for an editor selection the symbol offsets of its ends, for which <see cref="_cellRange"/> was found.</summary>
-    private (long Generation, int Start, int End) _cellRangeKey = (-1, -1, -1);
+    /// <summary>Gets the original table corners before expansion to complete cells or rows.</summary>
+    internal (int Anchor, int Moving)? TableCorners { get; private set; }
+
+    /// <summary>Gets whether a table selection extends back toward the start of the document.</summary>
+    internal bool IsBackwardTableSelection => TableCorners is { } corners && corners.Moving < corners.Anchor;
 
     /// <summary>Gets whether the range selects whole cells of a table: its ends cross cell boundaries of one table.</summary>
     internal bool IsTableCellRange => GetCellRange() is not null;
@@ -26,28 +29,7 @@ public partial class TextRange
     /// <returns>The cells, or null when the range is not a table cell range.</returns>
     internal TableCellSelection? GetCellRange()
     {
-        if (!_isEditorSelection)
-        {
-            // The cells are kept up to date when the endpoints are normalized.
-            NormalizeLiveEndpoints();
-            return _cellRange;
-        }
-
-        var container = _start.Container;
-        if (container.Document is not { } document)
-        {
-            return null;
-        }
-
-        var start = Start;
-        var end = End;
-        var key = (container.Generation, start.SymbolOffset, end.SymbolOffset);
-        if (_cellRangeKey != key)
-        {
-            _cellRangeKey = key;
-            _ = TextEditorTables.TryGetCellRange(document, start.Utf16Offset, end.Utf16Offset, out _cellRange);
-        }
-
+        NormalizeLiveEndpoints();
         return _cellRange;
     }
 
@@ -69,29 +51,85 @@ public partial class TextRange
         return false;
     }
 
-    /// <summary>Selects the cells between two positions when their ends cross cell boundaries of one table, as WPF does when a range is built or moved.</summary>
+    /// <summary>Skips table discovery for carets, plain text and ranges outside tables.</summary>
+    /// <param name="first">The anchor position.</param>
+    /// <param name="second">The moving position.</param>
+    /// <returns>Whether the range can cross a table boundary.</returns>
+    private static bool MayCrossTable(TextPointer first, TextPointer second) =>
+        first.Container.Document is not null && !ReferenceEquals(first, second) &&
+        (TextRangeEditTables.IsInTable(first) || TextRangeEditTables.IsInTable(second)) &&
+        first.SymbolOffset != second.SymbolOffset;
+
+    /// <summary>Resolves the selected rows or cells before creating any ordinary live range pointers.</summary>
     /// <param name="position1">The first position, the anchor of the range.</param>
     /// <param name="position2">The second position, the moving end of the range.</param>
-    private void EnterCellRange(TextPointer position1, TextPointer position2)
+    [System.Diagnostics.CodeAnalysis.MemberNotNull(nameof(_start), nameof(_end))]
+    private void SetRangeEndpoints(TextPointer position1, TextPointer position2)
     {
         _cellAnchor = null;
         _cellMoving = null;
         _cellRange = null;
-        if (_isEditorSelection || position1.Container.Document is null)
+        TableCorners = null;
+        if (!MayCrossTable(position1, position2) ||
+            !TextRangeEditTables.IdentifyTableElements(position1, position2, false, out var anchor, out var moving))
+        {
+            (_start, _end) = NormalizeEndpoints(position1, position2);
+            return;
+        }
+
+        TableCorners = (position1.SymbolOffset, position2.SymbolOffset);
+        if (TrySelectCells(anchor.Cell, moving.Cell))
         {
             return;
         }
 
-        if (TextRangeEditTables.BuildCellRange(position1, position2, false) is { } cells && AdoptCellRange(cells))
+        (_start, _end) = NormalizeEndpoints(position1, position2);
+        ExpandToRows(IsBackwardTableSelection ? position2 : position1, anchor.Row, moving.Row);
+    }
+
+    /// <summary>Remembers the original cells of a rectangular selection for subsequent edits.</summary>
+    /// <param name="anchor">The cell at the anchor, if present.</param>
+    /// <param name="moving">The cell at the moving end, if present.</param>
+    /// <returns>Whether both cells belong to a valid rectangle.</returns>
+    [System.Diagnostics.CodeAnalysis.MemberNotNullWhen(true, nameof(_start), nameof(_end))]
+    private bool TrySelectCells(TableCell? anchor, TableCell? moving)
+    {
+        if (anchor is null || moving is null ||
+            TextRangeEditTables.CreateCellRange(anchor, moving) is not { } cells || !AdoptCellRange(cells))
         {
-            _cellAnchor = cells.AnchorCell;
-            _cellMoving = cells.MovingCell;
+            return false;
+        }
+
+        _cellAnchor = anchor;
+        _cellMoving = moving;
+        return true;
+    }
+
+    /// <summary>Includes each touched row in a continuous selection crossing a table boundary.</summary>
+    /// <param name="start">The original ordered start.</param>
+    /// <param name="anchor">The row containing the anchor, if present.</param>
+    /// <param name="moving">The row containing the moving end, if present.</param>
+    private void ExpandToRows(TextPointer start, TableRow? anchor, TableRow? moving)
+    {
+        if ((IsBackwardTableSelection ? moving : anchor) is { } startRow)
+        {
+            _start = startRow.ContentStart.GetInsertionPosition(LogicalDirection.Forward);
+        }
+        else if (start.GetAdjacentElement(LogicalDirection.Forward) is Table)
+        {
+            _start = start.GetPositionAtOffset(0, LogicalDirection.Backward)!;
+        }
+
+        if ((IsBackwardTableSelection ? anchor : moving) is { } endRow)
+        {
+            _end = endRow.ContentEnd;
         }
     }
 
     /// <summary>Takes the cells of a table cell range and moves the ends of the range to the first and last of their segments.</summary>
     /// <param name="cells">The cells.</param>
     /// <returns>Whether the cells have text segments.</returns>
+    [System.Diagnostics.CodeAnalysis.MemberNotNullWhen(true, nameof(_start), nameof(_end))]
     private bool AdoptCellRange(TableCellSelection cells)
     {
         if (cells.FirstSegment is not { } first || cells.LastSegment is not { } last)
@@ -114,7 +152,8 @@ public partial class TextRange
             return false;
         }
 
-        if (TextRangeEditTables.CreateCellRange(_cellAnchor, _cellMoving) is { } cells && AdoptCellRange(cells))
+        if (ReferenceEquals(_cellAnchor.RootDocument, _start.Container.Document) &&
+            TextRangeEditTables.CreateCellRange(_cellAnchor, _cellMoving) is { } cells && AdoptCellRange(cells))
         {
             return true;
         }
@@ -172,18 +211,28 @@ public partial class TextRange
 
     /// <summary>Removes the content of the cells when the range is a table cell range that a text replaces.</summary>
     /// <param name="value">The replacement text.</param>
-    /// <returns>Whether the replacement is complete because the text is empty; false when the range is no cell range or the text still has to be inserted at the caret in the first cell.</returns>
-    private bool TryClearCellRange(string value)
+    /// <returns>Whether the range was a table cell range.</returns>
+    private bool TryReplaceCellRange(string value)
     {
         if (GetCellRange() is not { } cells)
         {
             return false;
         }
 
-        ClearCellRange(cells);
-        if (value.Length != 0)
+        // Clearing the rectangle and inserting into its first cell form one editor undo unit.
+        var editor = value.Length == 0 ? null : Start.Document.EditorOwner;
+        editor?.BeginChange();
+        try
         {
-            return false;
+            ClearCellRange(cells);
+            if (value.Length != 0)
+            {
+                _ = ReplaceContent(value);
+            }
+        }
+        finally
+        {
+            editor?.EndChange();
         }
 
         Changed?.Invoke(this, EventArgs.Empty);
@@ -210,7 +259,7 @@ public partial class TextRange
         _cellAnchor = null;
         _cellMoving = null;
         _cellRange = null;
-        _cellRangeKey = (-1, -1, -1);
+        TableCorners = null;
         _start = (first?.ContentStart ?? Start).GetInsertionPosition(LogicalDirection.Forward);
         _end = _start;
         _normalizedGeneration = _start.Container.Generation;
