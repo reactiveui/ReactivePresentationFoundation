@@ -96,7 +96,7 @@ The options map to jxrlib parameters as the jxrlib encoder application maps its 
 | --- | --- |
 | `Lossless` | quantizer 1 (lossless), 4:4:4, overlap 1 (or `OverlapLevel` with `UseCodecOptions`), alpha quantizer 1 |
 | `UseCodecOptions` | quantizer `QualityLevel`, chroma from `SubsamplingLevel` (0 gray, 1 4:2:0, 2 4:2:2, 3 4:4:4), overlap `OverlapLevel` |
-| `ImageQualityLevel` (otherwise) | the per-channel quantizers of the jxrlib quality tables; below 0.5, 4:2:0 and overlap 2 (overlap 1 under 32 pixels wide); 1 is lossless |
+| `ImageQualityLevel` (otherwise) | WPF quality curves for the measured formats below, jxrlib tables for other formats, lossless at 1 |
 | `HorizontalTileSlices`, `VerticalTileSlices` | uniform tile rows and columns (one tile when there are more tiles than macroblocks) |
 | `FrequencyOrder` | frequency or spatial order |
 | `InterleavedAlpha` | interleaved alpha plane, otherwise a planar alpha codestream |
@@ -108,8 +108,8 @@ Gray sources are encoded as gray, CMYK as CMYK and RGB with more than 8 bits per
 `IgnoreOverlap` do not change the file. A frame in one of the 19 pixel formats listed above is stored in its own format; `Gray2`
 and `Gray4` are stored as `Gray8`, and indexed formats as `Bgra32`.
 
-The files are byte-identical to the jxrlib encoder for every pixel format and option set of the validation (`validation/COHORTS.md`,
-`JpegXrReferenceEncodeV1`). The option mapping follows the jxrlib encoder application. An `AlphaQualityLevel` of 0
+The internal reference encoder files are byte-identical to the jxrlib encoder for every pixel format and option set of the validation (`validation/COHORTS.md`,
+`JpegXrReferenceEncodeV1`). The public encoder selects its own image quality mapping. An `AlphaQualityLevel` of 0
 is accepted as lossless alpha.
 
 ### WPF 11 orientation and encoding comparison
@@ -120,7 +120,7 @@ lossless, default, and lossless with Rotate90. Both public decoders opened all 3
 with `PreservePixelFormat` and `OnLoad`. For each stream the two decoders agreed on
 dimensions, format and pixel bytes. All five unturned lossless outputs from each encoder
 reproduced the input pixels. The two encoders produced different decoded pixels at default
-quality in all five formats. The default quality mapping remains open.
+quality in all five formats. The quality comparison below covers the subsequent fix.
 
 Before the fix, the ten rotated streams reported 72 × 120 DPI in RPF and 120 × 120 in WPF.
 A second WPF run at 145 × 82 DPI using Bgr24 and all eight orientation combinations
@@ -129,6 +129,25 @@ confirmed 145 × 145 for the four quarter-turns and 145 × 82 otherwise.
 
 Not done in the encoder: frame metadata, color contexts and thumbnails are not written, and only one frame is saved (more frames throw
 `NotSupportedException`, as for the other single-frame RPF encoders).
+
+### WPF 11 image quality
+
+Windows Desktop 11.0.0 decoded both the WPF and managed encodings on Windows x64.
+The stored pixel format and decoded pixels agreed for all 220 pairs across BlackWhite,
+Gray8, Gray16, Gray32Float, Bgr24, Rgb24, Bgr32, Bgra32, Rgb48, Rgba64 and Cmyk32.
+Each format used 23 rows, default quality at widths 16, 37, 80 and 256, and 16 explicit
+quality settings at width 37 (0, 10, 25, 40, 50, 60, 70, 75, 80, 85, 89, 90, 91, 95, 99
+and 100 percent). Source byte i was (17 × i + 7 × floor(i / 31)) modulo 256.
+
+The public encoder uses separate chroma lowpass indices and avoids chroma subsampling
+for these quality profiles. At 16 bits per RGB component, full frequency-ordered images
+with no interleaved alpha choose detail quantizers from the luminance of each 16 × 16
+block. Prediction uses neighbors with the same lowpass selector. Ten additional 48 × 23
+Rgb48 patterns matched, including dark and bright ramps, alternating extremes and noise.
+
+The comparison covers decoded pixel values. Container bytes, unmeasured formats and
+combinations of tiling, band discard, spatial order or interleaved alpha need separate checks.
+Explicit codec options and the internal jxrlib reference mapping remain independent.
 
 ## Performance
 

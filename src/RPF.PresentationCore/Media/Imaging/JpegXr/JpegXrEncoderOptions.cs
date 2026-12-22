@@ -9,6 +9,9 @@ internal sealed class JpegXrEncoderOptions
     /// <summary>The default resolution in dots per inch.</summary>
     private const double DefaultDpi = 96;
 
+    /// <summary>Gets a value indicating whether to use the public WPF image quality mapping.</summary>
+    internal bool UseWpfQuality { get; init; }
+
     /// <summary>Gets the image quality from 0 to 1.</summary>
     internal float ImageQualityLevel { get; init; } = 0.9F;
 

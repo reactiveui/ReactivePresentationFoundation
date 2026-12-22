@@ -45,8 +45,11 @@ internal sealed class JpegXrEncoderPlaneSettings
     /// <summary>Gets the DC quantizer index of each channel.</summary>
     internal required int[] DcIndices { get; init; }
 
-    /// <summary>Gets the lowpass quantizer index of each channel.</summary>
-    internal required int[] LowpassIndices { get; init; }
+    /// <summary>Gets the chroma lowpass index, or zero to share the DC indices.</summary>
+    internal int ChromaLowpassIndex { get; init; }
+
+    /// <summary>Gets a value indicating whether the lowpass and highpass quantizers vary with macroblock brightness.</summary>
+    internal bool Adaptive { get; init; }
 
     /// <summary>Gets the highpass quantizer index of each channel.</summary>
     internal required int[] HighpassIndices { get; init; }
