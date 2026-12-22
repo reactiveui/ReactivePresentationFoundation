@@ -102,7 +102,7 @@ public sealed class JpegXrContainerTests
     private const int SecondSeed = 91;
 
     /// <summary>The public decoder turns and flips the image as the orientation entry of the container says:
-    /// a rotation turns it a quarter clockwise, then bit 0 flips it vertically and bit 1 horizontally; a rotation also swaps the resolutions.</summary>
+    /// a rotation turns it a quarter clockwise, then bit 0 flips it vertically and bit 1 horizontally; WPF 11 reports the stored X resolution on both axes after rotation.</summary>
     /// <param name="orientation">The orientation written into the codestream and the container.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -124,7 +124,7 @@ public sealed class JpegXrContainerTests
 
         await Assert.That(frame.PixelWidth).IsEqualTo(expectedWidth);
         await Assert.That(frame.PixelHeight).IsEqualTo(expectedHeight);
-        await Assert.That(frame.DpiX).IsEqualTo(rotated ? DpiY : DpiX);
+        await Assert.That(frame.DpiX).IsEqualTo(DpiX);
         await Assert.That(frame.DpiY).IsEqualTo(rotated ? DpiX : DpiY);
         await Assert.That(Convert.ToHexString(Pixels(frame))).IsEqualTo(Convert.ToHexString(expected));
     }
@@ -184,6 +184,8 @@ public sealed class JpegXrContainerTests
 
         await Assert.That(frame!.PixelWidth).IsEqualTo(Height);
         await Assert.That(frame.PixelHeight).IsEqualTo(Width);
+        await Assert.That(frame.DpiX).IsEqualTo(DpiX);
+        await Assert.That(frame.DpiY).IsEqualTo(DpiX);
         await Assert.That(Convert.ToHexString(Pixels(frame))).IsEqualTo(Convert.ToHexString(expected));
     }
 

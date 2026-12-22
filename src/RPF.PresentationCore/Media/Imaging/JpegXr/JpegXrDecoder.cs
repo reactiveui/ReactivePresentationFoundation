@@ -176,7 +176,9 @@ internal sealed class JpegXrDecoder
             DecodeTarget(stored, stride);
             var rotate = JpegXrOrientation.Rotates(orientation);
             var (width, height) = rotate ? (_image.Height, _image.Width) : (_image.Width, _image.Height);
-            var resolution = rotate ? (_container.DpiY, _container.DpiX) : (_container.DpiX, _container.DpiY);
+
+            // WPF 11 reports the stored horizontal resolution on both axes after a quarter-turn.
+            var resolution = (_container.DpiX, rotate ? _container.DpiX : _container.DpiY);
             var format = Format;
             var turnedStride = (int)TargetRowBytes(width, format);
             var turned = new byte[checked(turnedStride * height)];
