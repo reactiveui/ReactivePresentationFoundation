@@ -90,7 +90,7 @@ public sealed class CommandConverterResolverTests
             await Assert.That(converter.ConvertFrom(context, null, OpenText)).IsSameReferenceAs(CommandConverterUnregisteredOwner.Open);
 
             ReflectionFallbackCacheIsolation.SetSwitch(ReflectionSwitch, false);
-            var refused = await Assert.That(() => converter.ConvertFrom(context, null, OpenText)).Throws<InvalidOperationException>();
+            var refused = await Assert.That(() => converter.ConvertFrom(context, null, OpenText)).Throws<NotSupportedException>();
             await Assert.That(refused!.Message).Contains("XamlStaticMemberRegistry.Register");
 
             RPF.XamlStaticMemberRegistry.Register(typeof(CommandConverterUnregisteredOwner));

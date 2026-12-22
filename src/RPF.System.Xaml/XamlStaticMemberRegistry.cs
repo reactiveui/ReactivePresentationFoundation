@@ -48,7 +48,7 @@ public static class XamlStaticMemberRegistry
     /// <returns>The property, or null when absent.</returns>
     internal static PropertyInfo? GetCommandProperty(Type type, string name) => ReflectionFallbackEnabled
         ? GetCommandPropertyWithReflection(type, name)
-        : GetRegisteredType(type).GetProperty(name, BindingFlags.Public | BindingFlags.Static);
+        : GetCommandOwner(type).GetProperty(name, BindingFlags.Public | BindingFlags.Static);
 
     /// <summary>Finds a static field on exactly the requested command owner.</summary>
     /// <param name="type">The requested command owner.</param>
@@ -56,7 +56,16 @@ public static class XamlStaticMemberRegistry
     /// <returns>The field, or null when absent.</returns>
     internal static FieldInfo? GetCommandField(Type type, string name) => ReflectionFallbackEnabled
         ? GetCommandFieldWithReflection(type, name)
-        : GetRegisteredType(type).GetField(name, BindingFlags.Public | BindingFlags.Static);
+        : GetCommandOwner(type).GetField(name, BindingFlags.Public | BindingFlags.Static);
+
+    /// <summary>Lets the command converter report unsupported input when an owner has no preserved metadata.</summary>
+    /// <param name="type">The requested owner.</param>
+    /// <returns>The registered command owner.</returns>
+    [return: DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicFields | DynamicallyAccessedMemberTypes.PublicProperties)]
+    private static Type GetCommandOwner(Type type) =>
+        Types.TryGetValue(type, out var registration)
+            ? registration.Type
+            : throw new NotSupportedException($"Type '{type}' needs RPF.XamlStaticMemberRegistry.Register(typeof(T)) before registered-only command lookup.");
 
     /// <summary>Finds an exact command property using unrestricted metadata.</summary>
     /// <param name="type">The requested command owner.</param>
