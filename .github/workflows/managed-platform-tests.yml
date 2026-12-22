@@ -142,7 +142,7 @@ jobs:
           if-no-files-found: error
   tests:
     if: ${{ github.event_name == 'pull_request' || (!inputs.inventory && inputs.presentation_filters == '') }}
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -189,8 +189,20 @@ jobs:
         run: sudo apt-get update
       - if: runner.os == 'Linux'
         run: sudo apt-get install -y ffmpeg libpulse0 libvulkan1 mesa-vulkan-drivers libxkbcommon0 libwayland-client0 cups cups-client
-      - if: runner.os == 'Windows'
-        run: choco install ffmpeg-shared -y --ignore-checksums
+      # The Chocolatey shim exposes ffmpeg.exe without its adjacent shared libraries.
+      - name: Install shared FFmpeg for Windows x64
+        if: matrix.rid == 'win-x64'
+        shell: pwsh
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl.exe -fsSL --retry 3 -o ffmpeg.zip https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-full_build-shared.zip
+          if ((Get-FileHash ffmpeg.zip).Hash -ne 'd010a19b78d5eae62dca8d4c7f195acd56dae8ed6fb85f72821edd9437da2898') {
+            throw 'Unexpected FFmpeg archive digest'
+          }
+          tar -xf ffmpeg.zip ffmpeg-9.1-full_build-shared/bin
+          $bin = Join-Path $PWD 'ffmpeg-9.1-full_build-shared/bin'
+          & "$bin/ffmpeg.exe" -version
+          $bin >> $env:GITHUB_PATH
       - name: WindowsBase signature tests
         if: ${{ !cancelled() }}
         run: dotnet test --project tests/RPF.WindowsBase.Tests -f net11.0 --results-directory artifacts/test-results/signatures -- --treenode-filter "/*/*/SignatureAlgorithmsTests/*" --report-trx
@@ -202,7 +214,9 @@ jobs:
         run: dotnet test --project tests/RPF.Platform.Tests -f net11.0 --results-directory artifacts/test-results/platform
       - name: Media tests
         if: ${{ !cancelled() }}
-        run: dotnet test --project tests/RPF.Media.Decoder.Tests -f net11.0 --results-directory artifacts/test-results/media
+        env:
+          RPF_REQUIRE_FFMPEG: ${{ matrix.rid != 'win-arm64' && '1' || '0' }}
+        run: dotnet test --project tests/RPF.Media.Decoder.Tests -f net11.0 --results-directory artifacts/test-results/media -- --output Detailed
       - name: Configure a local test queue
         if: runner.os != 'Windows'
         run: |
@@ -258,6 +272,48 @@ jobs:
           dotnet test --project tests/RPF.Media.Tests -f net11.0
           --results-directory artifacts/test-results/font-contracts --
           --treenode-filter "/*/*/SystemFontFallbackTests/*"
+          --report-trx
+      - name: Fixed documents, text formatting and visual transforms
+        if: ${{ !cancelled() }}
+        env:
+          RPFWpfGeneratorRoot: ${{ runner.temp }}/rpf-gen
+        run: >-
+          dotnet test --project tests/RPF.Presentation.Tests -f net11.0 --no-build
+          --results-directory artifacts/test-results/fixed-and-flow --
+          --treenode-filter "/*/*/(Fixed*Tests|DocumentSequenceTextOmTests|XpsFixed*Tests|GeneralTransform3DTo2DTests|Viewport2DVisual3D*|FlowTable*|TableCell*|RichTextBoxTable*|TableStructureTests|FlowList*|FlowFigure*|FlowLayoutBreakingTests|TextLineContractTests|TextFormatterTests|RenderOptions*|ShaderEffectRegistrationTests|ParagraphPaginationPropertyTests|FlowBlockLayoutTests)/*"
+          --report-trx
+      - name: Shader and hosted visual rendering
+        if: ${{ !cancelled() }}
+        run: >-
+          dotnet test --project tests/RPF.Wpf.Skia.Tests -f net11.0 --no-build
+          --results-directory artifacts/test-results/visual-rendering --
+          --treenode-filter "/*/*/(ShaderEffectRenderingTests|Viewport2DVisual3DRenderingTests|*TileBrush*)/*"
+          --report-trx
+      # PixelShaderPerformanceTests measures elapsed time on the optimized shader machine.
+      - name: Media clock, shader and glyph contracts
+        if: ${{ !cancelled() }}
+        env:
+          RPFWpfGeneratorRoot: ${{ runner.temp }}/rpf-gen
+        run: >-
+          dotnet test --project tests/RPF.Media.Tests -f net11.0 -c Release
+          --results-directory artifacts/test-results/media-contracts --
+          --treenode-filter "/*/*/(IndexedGlyphRunTests|TextLineIndexedGlyphRunTests|NominalGlyphClassificationTests|TextRunCacheStorageTests|TextFormatterFallbackTests|TextRunSpanCacheTests|PixelShader*|ShaderEffect*|MediaClockBindingTests|FormattedText*|MediaSourceResolutionTests|NominalGlyphTypographyTests)/*"
+          --report-trx
+      - name: Bitmap mapping and metadata contracts
+        if: ${{ !cancelled() }}
+        run: >-
+          dotnet test --project tests/RPF.Media.Tests -f net11.0 -c Release --no-build
+          --results-directory artifacts/test-results/bitmap-contracts --
+          --treenode-filter "/*/*/(InteropImagingTests|InteropBitmapLiveSectionTests|InPlaceBitmapMetadataWriterTests|BitmapMetadataInPlace*|BitmapMetadata*Tests|BitmapFrame*Tests|CachedBitmap*|FormatConvertedBitmapMatrixTests|ColorConvertedBitmap*|BitmapDownload*|BitmapImage*|*JpegXr*Tests)/*"
+          --report-trx
+      - name: Windows bitmap, icon and section comparisons
+        if: ${{ !cancelled() && runner.os == 'Windows' }}
+        env:
+          RPFWpfGeneratorRoot: ${{ runner.temp }}/rpf-gen
+        run: >-
+          dotnet test --project tests/RPF.Platform.Windows.Tests -f net11.0
+          --results-directory artifacts/test-results/windows-bitmap --
+          --treenode-filter "/*/*/InteropImagingNativeTests/*"
           --report-trx
       - name: Offline rights management tests
         if: ${{ !cancelled() }}

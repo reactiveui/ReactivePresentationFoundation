@@ -111,6 +111,22 @@ public sealed class MediaAbiTests
         await Assert.That(packet.Position).IsEqualTo(0L);
     }
 
+    /// <summary>Only absolute file paths and the HTTP transports reach session lookup.</summary>
+    /// <param name="source">The packet payload.</param>
+    /// <param name="accepted">Whether an unknown handle should be reported instead of an unsupported source.</param>
+    /// <returns>Completion of the assertion.</returns>
+    [Test]
+    [Arguments("https://example.invalid/clip", true)]
+    [Arguments("HTTP://example.invalid/clip", true)]
+    [Arguments("ftp://example.invalid/clip", false)]
+    [Arguments("relative.asf", false)]
+    [Arguments("https://example.invalid/clip\0other", false)]
+    public async Task SourceValidationPrecedesSessionLookup(string source, bool accepted)
+    {
+        var status = OpenWithoutSession(System.Text.Encoding.UTF8.GetBytes(source));
+        await Assert.That(status).IsEqualTo(accepted ? NativeMethods.Stale : NativeMethods.Unsupported);
+    }
+
     /// <summary>Unsupported protocols fail without disclosing source credentials.</summary>
     /// <returns>Completion of failure-privacy assertions.</returns>
     [Test]
@@ -137,5 +153,26 @@ public sealed class MediaAbiTests
 
         await Assert.That(failure is NotSupportedException).IsTrue();
         await Assert.That(failure!.Message.Contains(SyntheticCredential, StringComparison.Ordinal)).IsFalse();
+    }
+
+    /// <summary>Submits a packet with an unknown handle to test admission without I/O.</summary>
+    /// <param name="bytes">The source bytes.</param>
+    /// <returns>The native status.</returns>
+    private static unsafe uint OpenWithoutSession(byte[] bytes)
+    {
+        fixed (byte* source = bytes)
+        {
+            var open = new NativeOpen
+            {
+                ByteSize = NativeOpen.PacketBytes,
+                AbiVersion = NativeMethods.AbiVersion,
+                SourceGeneration = 1,
+                Source = (nint)source,
+                SourceLength = (ulong)bytes.Length,
+                DesiredState = NativeProtocol.StatePlaying,
+                Rate = 1,
+            };
+            return NativeMethods.Open(0, ref open);
+        }
     }
 }

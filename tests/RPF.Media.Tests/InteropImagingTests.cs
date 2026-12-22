@@ -1,10 +1,11 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-using System.Globalization;
+using System.Runtime.InteropServices.Marshalling;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using Microsoft.Win32.SafeHandles;
 using RPF.Presentation.Native;
 
 namespace RPF.Media.Tests;
@@ -377,12 +378,12 @@ public sealed class InteropImagingTests
         await Assert.That(clone.PixelWidth).IsEqualTo(Side);
     }
 
-    /// <summary>On Linux the system services map a real shared file: the handle is a file descriptor and a write to the file shows after Invalidate.</summary>
+    /// <summary>On Linux and macOS the system services map a real shared file: the handle is a file descriptor and a write to the file shows after Invalidate.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task MemorySectionMapsAFileDescriptorOnLinux()
+    public async Task MemorySectionMapsAFileDescriptorOnPosix()
     {
-        if (!OperatingSystem.IsLinux())
+        if (!OperatingSystem.IsLinux() && !OperatingSystem.IsMacOS())
         {
             return;
         }
@@ -396,9 +397,7 @@ public sealed class InteropImagingTests
             await using var stream = new FileStream(path, FileMode.Create, FileAccess.ReadWrite, FileShare.ReadWrite);
             stream.Write(content);
             stream.Flush();
-            var descriptor = DescriptorOf(path);
-
-            var source = (InteropBitmap)Imaging.CreateBitmapSourceFromMemorySection(descriptor, Side, 1, PixelFormats.Bgra32, RowBytes, 0);
+            var source = MapFile(stream.SafeFileHandle);
             var first = PixelsOf(source);
             stream.Position = 0;
             stream.Write(change);
@@ -419,9 +418,9 @@ public sealed class InteropImagingTests
     /// <summary>A file that is shorter than the pixels is not mapped, so the section is rejected instead of faulting.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task MemorySectionRejectsAShortFileOnLinux()
+    public async Task MemorySectionRejectsAShortFileOnPosix()
     {
-        if (!OperatingSystem.IsLinux())
+        if (!OperatingSystem.IsLinux() && !OperatingSystem.IsMacOS())
         {
             return;
         }
@@ -433,9 +432,7 @@ public sealed class InteropImagingTests
             await File.WriteAllBytesAsync(path, new byte[Pixel]);
             using var handle = File.OpenHandle(path);
             await Assert.That(handle.IsInvalid).IsFalse();
-            var descriptor = DescriptorOf(path);
-
-            await Assert.That(() => Imaging.CreateBitmapSourceFromMemorySection(descriptor, Side, 1, PixelFormats.Bgra32, RowBytes, 0)).Throws<ArgumentException>();
+            await Assert.That(() => MapFile(handle)).Throws<ArgumentException>();
         }
         finally
         {
@@ -443,12 +440,12 @@ public sealed class InteropImagingTests
         }
     }
 
-    /// <summary>On Linux the bitmap and icon handles are GDI objects: they are not supported and the message names Windows.</summary>
+    /// <summary>On Linux and macOS the bitmap and icon handles are GDI objects: they are not supported and the message names Windows.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task NativeBitmapsAndIconsNeedWindows()
     {
-        if (!OperatingSystem.IsLinux())
+        if (!OperatingSystem.IsLinux() && !OperatingSystem.IsMacOS())
         {
             return;
         }
@@ -484,22 +481,21 @@ public sealed class InteropImagingTests
         return fake;
     }
 
-    /// <summary>Finds the number of the file descriptor that this process holds for a file, because a section handle is a descriptor on Linux.</summary>
-    /// <param name="path">The path of the open file.</param>
-    /// <returns>The descriptor, or zero when no descriptor refers to the file.</returns>
-    private static IntPtr DescriptorOf(string path)
+    /// <summary>Borrows the live descriptor only for the synchronous mapping call.</summary>
+    /// <param name="handle">The file that backs one row of pixels.</param>
+    /// <returns>The bitmap backed by the resulting mapping.</returns>
+    private static InteropBitmap MapFile(SafeFileHandle handle)
     {
-        var name = Path.GetFileName(path);
-        foreach (var entry in Directory.EnumerateFileSystemEntries("/proc/self/fd"))
+        SafeHandleMarshaller<SafeFileHandle>.ManagedToUnmanagedIn descriptor = default;
+        try
         {
-            var target = new FileInfo(entry).LinkTarget;
-            if (target is not null && target.EndsWith(name, StringComparison.Ordinal))
-            {
-                return new(int.Parse(Path.GetFileName(entry), CultureInfo.InvariantCulture));
-            }
+            descriptor.FromManaged(handle);
+            return (InteropBitmap)Imaging.CreateBitmapSourceFromMemorySection(descriptor.ToUnmanaged(), Side, 1, PixelFormats.Bgra32, RowBytes, 0);
         }
-
-        return IntPtr.Zero;
+        finally
+        {
+            descriptor.Free();
+        }
     }
 
     /// <summary>Reads the pixels of a bitmap.</summary>

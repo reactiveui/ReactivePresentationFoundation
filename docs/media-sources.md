@@ -37,8 +37,8 @@ Not done: streams as sources, proxy or credential configuration, `ftp`/`mms`/`rt
 
 A relative `MediaTimeline.Source` without a `BaseUri` under a clock resolves against the application directory as `MediaPlayer.Open` does (a test covers it), and a source that the provider cannot find (for example a missing file) raises `MediaFailed` with the exception of the provider; the player then opens the next source.
 
-## Not covered
+## Playback verification
 
-- No real file was played on Windows or macOS, and no ASF file with script commands was read by a test; the reader ran on hand-built headers.
+The engine now accepts the HTTP and HTTPS addresses resolved by the provider, alongside fully qualified paths. The provider rejects URI credentials, and the packet check rejects embedded NULs, relative paths and unsupported schemes. Previously direct network decoder tests passed while the player failed before opening an HTTP stream.
 
-Verified on Linux. Not verified on Windows or macOS.
+MediaClockAdvancesWithDecodedVideo creates an ASF video with FFmpeg, adds a timed TEXT command and plays it through MediaPlayer under a MediaTimeline, both locally and over loopback HTTP. It observes the decoded width, playback position, clock advancement and a single caption. The Windows and Fedora runs passed. HTTPS admission has packet coverage. The loopback test does not perform a TLS exchange or play audio. See [source admission measurements](../benchmarks/RPF.Media.Benchmarks/README.md).

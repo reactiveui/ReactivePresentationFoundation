@@ -17,10 +17,10 @@ public sealed class GeneralTransform3DTo2DTests
     /// <summary>Verifies the oracle uses the pinned native WPF runtime.</summary>
     /// <returns>The asynchronous assertion sequence.</returns>
     [Test]
-    public async Task OracleUsesWindowsDesktopTenPointZeroPointThirteen()
+    public async Task OracleUsesWindowsDesktopElevenPointZeroPointZero()
     {
         await Assert.That(typeof(GeneralTransform3DTo2D).Assembly.Location)
-            .Contains(@"Microsoft.WindowsDesktop.App\10.0.13\PresentationCore.dll");
+            .Contains(@"Microsoft.WindowsDesktop.App\11.0.0\PresentationCore.dll");
     }
 #endif
 
@@ -476,6 +476,62 @@ public sealed class GeneralTransform3DTo2DTests
 
         await Assert.That(Math.Round(current.X, DecimalPlaces)).IsEqualTo(CurrentX);
         await Assert.That(Math.Round(current.Y, DecimalPlaces)).IsEqualTo(CurrentY);
+    }
+
+    /// <summary>Checks a hosted visual across a translated surface and the containing viewport.</summary>
+    /// <returns>The asynchronous assertion sequence.</returns>
+    [Test]
+    public async Task HostedPointsMapToSurfaceAndBackThroughViewport()
+    {
+        const double Scale = 2;
+        const double SurfaceX = -0.5;
+        const double Tolerance = 1e-8;
+        var result = await OnUiThread(static () =>
+        {
+            const double Extent = 100;
+            const double Quarter = 0.25;
+            const double CameraDistance = 2;
+            const int Third = 2;
+            const int Fourth = 3;
+            var panel = new Border { Width = Extent, Height = Extent, Background = Brushes.Red };
+            var material = new DiffuseMaterial(Brushes.White);
+            Viewport2DVisual3D.SetIsVisualHostMaterial(material, true);
+            var surface = new Viewport2DVisual3D
+            {
+                Visual = panel,
+                Material = material,
+                Geometry = new MeshGeometry3D
+                {
+                    Positions = [new(-1, -1, 0), new(1, -1, 0), new(1, 1, 0), new(-1, 1, 0)],
+                    TextureCoordinates = [new(0, 1), new(1, 1), new(1, 0), new(0, 0)],
+                    TriangleIndices = [0, 1, Third, 0, Third, Fourth],
+                },
+                Transform = new TranslateTransform3D(0, 0, 1),
+            };
+            var container = new ModelVisual3D();
+            container.Children.Add(surface);
+            var viewport = new Viewport3D
+            {
+                Camera = new OrthographicCamera(new(0, 0, CameraDistance), new(0, 0, -1), new(0, 1, 0), CameraDistance),
+            };
+            viewport.Children.Add(container);
+            var root = new Border { Child = viewport };
+            var size = new Size(Extent * Scale, Extent * Scale);
+            root.Measure(size);
+            root.Arrange(new(size));
+            var panelSize = new Size(Extent, Extent);
+            panel.Measure(panelSize);
+            panel.Arrange(new(panelSize));
+            var source = new Point(Extent * Quarter, Extent / Scale);
+            var onSurface = panel.TransformToAncestor(container)!.Transform(source);
+            var projected = panel.TransformToAncestor(root)!.Transform(source);
+            var reverse = root.TransformToDescendant(panel)!.Transform(projected);
+            return (source, onSurface, projected, reverse);
+        });
+
+        await Assert.That(result.onSurface).IsEqualTo(new(SurfaceX, 0, 1));
+        await Assert.That(result.projected).IsEqualTo(new(result.source.X * Scale, result.source.Y * Scale));
+        await Assert.That((result.reverse - result.source).Length).IsLessThan(Tolerance);
     }
 
     /// <summary>Creates a viewport with an attached 3D visual.</summary>

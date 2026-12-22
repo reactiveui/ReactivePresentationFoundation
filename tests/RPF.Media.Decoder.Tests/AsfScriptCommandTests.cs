@@ -210,6 +210,30 @@ public sealed class AsfScriptCommandTests
         await Assert.That(due.Count).IsEqualTo(0);
     }
 
+    /// <summary>Appends a script object to a generated ASF header while preserving its media packets.</summary>
+    /// <param name="path">The generated ASF file with file properties as its first child.</param>
+    /// <returns>Completion of the file update.</returns>
+    internal static async Task AddCaptionAsync(string path)
+    {
+        var original = await File.ReadAllBytesAsync(path);
+        await Assert.That(new Guid(original.AsSpan(0, GuidLength))).IsEqualTo(HeaderGuid);
+        await Assert.That(new Guid(original.AsSpan(HeaderLength, GuidLength))).IsEqualTo(FilePropertiesGuid);
+        var script = Object(ScriptGuid, ScriptData(["TEXT"], [(FirstTime, 0, "video caption")]));
+        int headerSize = checked((int)BinaryPrimitives.ReadUInt64LittleEndian(original.AsSpan(GuidLength)));
+        var updated = new byte[original.Length + script.Length];
+        original.AsSpan(0, headerSize).CopyTo(updated);
+        script.CopyTo(updated, headerSize);
+        original.AsSpan(headerSize).CopyTo(updated.AsSpan(headerSize + script.Length));
+        var count = BinaryPrimitives.ReadUInt32LittleEndian(original.AsSpan(ObjectHeaderLength));
+        BinaryPrimitives.WriteUInt32LittleEndian(updated.AsSpan(ObjectHeaderLength), count + 1);
+        BinaryPrimitives.WriteUInt64LittleEndian(updated.AsSpan(GuidLength), (ulong)(headerSize + script.Length));
+
+        // The first File Properties field after the file identifier is the complete file size.
+        const int FileSizeOffset = HeaderLength + ObjectHeaderLength + GuidLength;
+        BinaryPrimitives.WriteUInt64LittleEndian(updated.AsSpan(FileSizeOffset), (ulong)updated.Length);
+        await File.WriteAllBytesAsync(path, updated);
+    }
+
     /// <summary>Builds an ASF Header Object, optionally with a Script Command Object after a File Properties Object.</summary>
     /// <param name="withScript">Whether to add the Script Command Object.</param>
     /// <param name="types">The command type names.</param>
