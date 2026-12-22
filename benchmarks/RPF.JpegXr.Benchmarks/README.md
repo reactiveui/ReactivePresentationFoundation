@@ -286,3 +286,61 @@ The decoder creates an owned turned pixel buffer and uses integer decoding state
 These estimates exclude stacks outside the decoder, including the benchmark driver.
 Sampling cannot establish an exact allocation delta or zero allocation. The DPI change
 uses values already read from the container and leaves buffer ownership unchanged.
+
+## WPF image quality, Windows x64, 22 December 2026
+
+BenchmarkDotNet in-process Release, concurrent workstation GC, six warmups and 18 measured
+iterations per case. The same workload ran at 571d4916 and with the quality change, without
+profilers. Small is 64 × 48 and large is 1024 × 768. Each operation creates a frame and saves
+it through the public encoder to Stream.Null. Values are microseconds with BenchmarkDotNet
+99.9% confidence interval half-widths. Overlap is inconclusive.
+
+| Runtime | Size | Layout | Mode | Baseline | Changed | Time |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| net10.0 | large | Bgr24 | default | 57501.90 ± 433.072 | 50432.53 ± 223.834 | lower |
+| net10.0 | large | Gray16 | default | 20868.44 ± 268.957 | 16468.72 ± 21.033 | lower |
+| net10.0 | large | Rgb48 | default | 59157.37 ± 282.621 | 52113.39 ± 86.231 | lower |
+| net10.0 | large | Bgr24 | lossless | 57467.50 ± 207.397 | 54424.91 ± 93.966 | lower |
+| net10.0 | large | Gray16 | lossless | 20970.50 ± 121.019 | 19901.74 ± 66.928 | lower |
+| net10.0 | large | Rgb48 | lossless | 60045.52 ± 362.531 | 56366.70 ± 112.488 | lower |
+| net10.0 | small | Bgr24 | default | 220.75 ± 1.069 | 149.83 ± 0.920 | lower |
+| net10.0 | small | Gray16 | default | 86.99 ± 0.326 | 86.42 ± 0.337 | inconclusive |
+| net10.0 | small | Rgb48 | default | 342.57 ± 1.284 | 255.67 ± 0.471 | lower |
+| net10.0 | small | Bgr24 | lossless | 250.51 ± 1.414 | 237.37 ± 2.650 | lower |
+| net10.0 | small | Gray16 | lossless | 95.18 ± 0.834 | 99.63 ± 0.276 | higher |
+| net10.0 | small | Rgb48 | lossless | 377.93 ± 3.879 | 377.28 ± 0.843 | inconclusive |
+| net11.0 | large | Bgr24 | default | 53081.79 ± 110.822 | 47808.93 ± 146.995 | lower |
+| net11.0 | large | Gray16 | default | 19684.33 ± 51.337 | 15719.58 ± 45.843 | lower |
+| net11.0 | large | Rgb48 | default | 56211.93 ± 140.167 | 50980.73 ± 80.599 | lower |
+| net11.0 | large | Bgr24 | lossless | 55064.27 ± 97.709 | 53674.04 ± 69.270 | lower |
+| net11.0 | large | Gray16 | lossless | 20152.64 ± 70.612 | 19593.38 ± 37.073 | lower |
+| net11.0 | large | Rgb48 | lossless | 57924.78 ± 55.657 | 56565.30 ± 89.824 | lower |
+| net11.0 | small | Bgr24 | default | 208.40 ± 0.505 | 136.92 ± 0.508 | lower |
+| net11.0 | small | Gray16 | default | 83.88 ± 0.302 | 57.54 ± 0.374 | lower |
+| net11.0 | small | Rgb48 | default | 338.97 ± 2.618 | 249.82 ± 0.990 | lower |
+| net11.0 | small | Bgr24 | lossless | 249.63 ± 0.667 | 239.62 ± 2.049 | lower |
+| net11.0 | small | Gray16 | lossless | 93.93 ± 0.943 | 95.45 ± 0.352 | higher |
+| net11.0 | small | Rgb48 | lossless | 375.57 ± 3.412 | 373.98 ± 1.194 | inconclusive |
+
+The default settings change the output, including its compressed size. Lossless Gray16
+at 64 × 48 took longer on both runtimes. The unchanged lossless mode also showed shifts
+in other cases. These sequential runs cannot isolate the effect of run order or JIT layout.
+The reason to retain the change is WPF pixel compatibility.
+
+Separate EventPipe sampled thread time and GcVerbose runs exercised 10,000 default
+64 × 48 Rgb48 saves per runtime. CPU counts are samples with a JPEG XR encoder or
+WmpBitmapEncoder frame and samples with such a leaf, respectively. Allocation ticks
+are sampled bytes at the nearest matching frame. Setup outside the encoder is excluded.
+
+| Runtime | Version | CPU inclusive / self | WriteContainer byte[] | Plane constructor int[] | Coding context adaptive Huffman |
+| --- | --- | ---: | ---: | ---: | ---: |
+| .NET 10 | baseline | 1898 / 1401 | 137051928 | 39046456 | 31767888 |
+| .NET 10 | changed | 1866 / 1406 | 103642488 | 31842392 | 24089352 |
+| .NET 11 | baseline | 1793 / 1303 | 135428144 | 41666656 | 30608104 |
+| .NET 11 | changed | 1519 / 1099 | 101648720 | 32850184 | 28230688 |
+
+Save retains the existing per-image container and coding state. Adaptive selection uses
+one extra integer per macroblock column in each of the two prediction rows, 32 bytes of
+payload for this width. This keeps the neighboring selectors available for prediction
+without separate arrays or rereading transformed pixels. The quality table initializes once.
+Sampling cannot establish exact allocation rates or exclude small allocations.

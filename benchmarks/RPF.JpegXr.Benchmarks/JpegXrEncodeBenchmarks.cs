@@ -7,12 +7,9 @@ using BenchmarkDotNet.Attributes;
 
 namespace RPF.JpegXr.Benchmarks;
 
-/// <summary>Measures <see cref="BitmapEncoder.Save(Stream)"/> of a <see cref="WmpBitmapEncoder"/> on a synthetic BGR24 image.</summary>
+/// <summary>Measures <see cref="BitmapEncoder.Save(Stream)"/> of a <see cref="WmpBitmapEncoder"/> on synthetic 8-bit and 16-bit images.</summary>
 public class JpegXrEncodeBenchmarks
 {
-    /// <summary>The bytes per BGR24 pixel.</summary>
-    private const int BytesPerPixel = 3;
-
     /// <summary>The resolution of the source.</summary>
     private const double Dpi = 96;
 
@@ -48,12 +45,23 @@ public class JpegXrEncodeBenchmarks
     [Params(true, false)]
     public bool Lossless { get; set; }
 
+    /// <summary>Gets or sets the input pixel layout.</summary>
+    [Params("Bgr24", "Gray16", "Rgb48")]
+    public string Layout { get; set; } = "Bgr24";
+
     /// <summary>Creates the source bitmap.</summary>
     [GlobalSetup]
     public void Setup()
     {
         var (width, height) = Size == "large" ? (LargeWidth, LargeHeight) : (SmallWidth, SmallHeight);
-        var stride = width * BytesPerPixel;
+        var format = Layout switch
+        {
+            "Gray16" => PixelFormats.Gray16,
+            "Rgb48" => PixelFormats.Rgb48,
+            _ => PixelFormats.Bgr24,
+        };
+        const int BitsPerByte = 8;
+        var stride = width * format.BitsPerPixel / BitsPerByte;
         var pixels = new byte[stride * height];
         for (var y = 0; y < height; y++)
         {
@@ -63,7 +71,7 @@ public class JpegXrEncodeBenchmarks
             }
         }
 
-        _source = BitmapSource.Create(width, height, Dpi, Dpi, PixelFormats.Bgr24, null, pixels, stride);
+        _source = BitmapSource.Create(width, height, Dpi, Dpi, format, null, pixels, stride);
     }
 
     /// <summary>Encodes the source; the file is written to <see cref="Stream.Null"/>, so the measurement holds the encoder and its single write.</summary>

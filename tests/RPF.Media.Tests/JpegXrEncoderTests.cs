@@ -201,6 +201,78 @@ public sealed class JpegXrEncoderTests
         await Assert.That(Hash(decoded)).IsEqualTo(Hash(pixels));
     }
 
+    /// <summary>Checks the displayed result of the public encoder against Windows Desktop 11.0.0.</summary>
+    /// <param name="name">The source format.</param>
+    /// <param name="percent">The quality percentage, or minus one for the unmodified default.</param>
+    /// <param name="expected">The digest of WPF's decoded pixels in the original format.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("Bgr24", -1, "ba715d0618f52636cbb04af0af19ea0e2dfdfd89c42d60cc2db5245fa528c703")]
+    [Arguments("Bgr24", 0, "735dab068c37843e445199f40e2c4e4e30b1ef8599aa0f74a49dfd2f9935743a")]
+    [Arguments("Bgr24", 10, "c9e67f21e0ac51bef045ab32ba943a36d235cb85058d8e4444d664a2fb2a9e1f")]
+    [Arguments("Bgr24", 100, "b8f71dec94168fb0c85741630b227bd5e493b99f7c9b36e2ffd064235412bdec")]
+    [Arguments("Bgr24", 25, "1a5613d02df8792f8f85e1e827f8c87c1c7e4bf5ca592b99bacdb38563d800b6")]
+    [Arguments("Bgr24", 40, "4a6ca4926292c206a911eb9206cf70ef0770629e6c1c552f9b70bcf32814ca33")]
+    [Arguments("Bgr24", 50, "3131135d9f4116d72e253570ab550759f2cfb44ba8e30b83e841d530f898f57f")]
+    [Arguments("Bgr24", 80, "6e5381530a5380e189c2e2b26557eb42bc440cd12c521b8981cea726e11e4eee")]
+    [Arguments("Bgr24", 85, "9cc51ed041b2ed21192a953442290c333fc79c28d5fce9c90c80bce00dec6525")]
+    [Arguments("Bgr24", 89, "c2baa72b319ceaa8dff398488d0a8d8525de825ed60c886aa1b464dde0190947")]
+    [Arguments("Bgr24", 90, "ba715d0618f52636cbb04af0af19ea0e2dfdfd89c42d60cc2db5245fa528c703")]
+    [Arguments("Bgr24", 91, "82930bf996a0165bd3b9be9363df3b124150e2c93aea2868ed9b6205e8d65dc8")]
+    [Arguments("Bgr24", 95, "d7c1a679f41ff5c6141601ae9d2f7ac5760d3a7d5a2471973f23544e538e62db")]
+    [Arguments("Bgr24", 99, "98904881646a7dc26a785e8fa34e4cfdbde02b3d277fdcb59cd30b43918159e7")]
+    [Arguments("Bgr32", -1, "46ad8cf21da1c27423e07ffe27a699e1897117d0638f019593ea427defc507f9")]
+    [Arguments("Bgra32", -1, "2d0797448dba23ef90d7f9550f2624c0b5a8df224dfc509800ca3a6e9e937f9a")]
+    [Arguments("BlackWhite", -1, "b5ed67813135121295a46dece7411909b5656cac95ac3c079ae8b1e17744c678")]
+    [Arguments("Cmyk32", -1, "a71acf5e6a5814d014cffe06d49fa9aa1b49c9695f797426db353560c4ff0e1c")]
+    [Arguments("Gray16", -1, "229a13462ec2645db15852ffd8d6bb91f9a21e2e58935090f16db6041addcd7e")]
+    [Arguments("Gray16", 0, "ce3f015e277d54bf40b2f06da81e2f628358c68b439760eabeeae21e5000105d")]
+    [Arguments("Gray16", 100, "9e2be370a7060923a37f794925a4f7bd779971c685a615f0b7119a8e6af1b6bb")]
+    [Arguments("Gray16", 50, "0a2af521a73710c2f7e369b993ece9680a38d0f2aad1d8f93296ec94ec2db955")]
+    [Arguments("Gray16", 95, "4bad25efcac624b583919ff04b2113cc74af10122afbfb929eb737f191080f26")]
+    [Arguments("Gray32Float", -1, "0897ebadafb85597c64c8588ac158bffbe319bc67b38caffa7d656d0e73db9c8")]
+    [Arguments("Gray8", -1, "468f5bb2914196a600633f704d7889272efff5da1858c55b0956afb0eb0ea068")]
+    [Arguments("Rgb24", -1, "08e67ecba69be81ede15e4ec0fdefa10799113e9979ac802f2f13b7148faec95")]
+    [Arguments("Rgb48", -1, "258fe7359852d5a46403b3f1aee3cb16c783105dfd328e089d3d5f8907a5eff3")]
+    [Arguments("Rgb48", 0, "40e12c3fc7c7af64b4465545881be5ef720974ad936abbb0efe04fb4a1d5a194")]
+    [Arguments("Rgb48", 50, "be4b94f16d059c768d740ed4a76c4dbd9f7731ae85cae64f5c652165f38e17b0")]
+    [Arguments("Rgb48", 99, "215681a35f7f305f227f5fc28cd625e3215d8a70fb6286fbefc44dfd355c5cc7")]
+    [Arguments("Rgba64", -1, "67c828e5726cc3a5f3fdd3fff7081edd0a1dd1a6b2f84baea149200366b408d8")]
+    [Arguments("Rgba64", 0, "e43717fb8e451bd6e88c03dfe6c8db2dfbbcf5d5444aae491710ff4b8ae9104f")]
+    [Arguments("Rgba64", 50, "deedc96d9907e4981bfc0abfed925b5adc56571c69879b10fef361ad7dc15ce3")]
+    [Arguments("Rgba64", 99, "69f906fc2f31a6b47a8a8dec40fad6f528d64e017d8d384cd8ea570f6d49a573")]
+    public Task ImageQualityMatchesWindowsCodec(string name, int percent, string expected) => CheckImageQuality(name, percent, expected);
+
+    /// <summary>Lowpass prediction across brightness ranges matches the WPF 11 decoder.</summary>
+    /// <param name="step">The increase in each component per column.</param>
+    /// <param name="expected">The digest of pixels decoded by WPF.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(100, "e63ff966d702d42995ec1ae6233745bf6665a34d441e07a38daddc6708811106")]
+    [Arguments(1300, "ac56a1e01d01b2c97fc4d8d37c74d683a8cc6bc425101b9332d8ebf15cc6f731")]
+    public async Task AdaptiveQualityMatchesWindowsCodec(int step, string expected)
+    {
+        const int RampWidth = 48;
+        const int Channels = 3;
+        const int Stride = RampWidth * Channels * sizeof(ushort);
+        var pixels = new byte[Stride * Height];
+        for (var offset = 0; offset < pixels.Length; offset += sizeof(ushort))
+        {
+            var column = offset % Stride / (Channels * sizeof(ushort));
+            System.Buffers.Binary.BinaryPrimitives.WriteUInt16LittleEndian(pixels.AsSpan(offset), (ushort)(column * step));
+        }
+
+        var source = BitmapSource.Create(RampWidth, Height, SavedDpiX, SavedDpiY, PixelFormats.Rgb48, null, pixels, Stride);
+        var encoder = new WmpBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(source));
+        await using var stream = new MemoryStream();
+        encoder.Save(stream);
+        stream.Position = 0;
+        var decoder = new WmpBitmapDecoder(stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
+        decoder.Frames[0].CopyPixels(pixels, Stride, 0);
+        await Assert.That(Hash(pixels)).IsEqualTo(expected);
+    }
+
     /// <summary>WmpBitmapEncoder stores a gray source in its own format and converts an indexed source to Bgra32.</summary>
     /// <param name="formatName">The source pixel format.</param>
     /// <param name="stored">The last byte of the stored pixel format GUID.</param>
@@ -400,6 +472,59 @@ public sealed class JpegXrEncoderTests
     /// <param name="fallback">The default.</param>
     /// <returns>The value.</returns>
     private static int Int(Dictionary<string, string> values, string key, string fallback) => int.Parse(Value(values, key, fallback), CultureInfo.InvariantCulture);
+
+    /// <summary>Checks the displayed result of the public encoder against Windows Desktop 11.0.0.</summary>
+    /// <param name="name">The source format.</param>
+    /// <param name="percent">The quality percentage, or minus one for the unmodified default.</param>
+    /// <param name="expected">The digest of WPF's decoded pixels in the original format.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    private static async Task CheckImageQuality(string name, int percent, string expected)
+    {
+        const int Multiplier = 17;
+        const int Period = 31;
+        const int Step = 7;
+        const float PercentScale = 100F;
+        var format = name switch
+        {
+            "Bgr24" => PixelFormats.Bgr24,
+            "Bgr32" => PixelFormats.Bgr32,
+            "Bgra32" => PixelFormats.Bgra32,
+            "Rgb24" => PixelFormats.Rgb24,
+            "Gray8" => PixelFormats.Gray8,
+            "Gray16" => PixelFormats.Gray16,
+            "Gray32Float" => PixelFormats.Gray32Float,
+            "BlackWhite" => PixelFormats.BlackWhite,
+            "Cmyk32" => PixelFormats.Cmyk32,
+            "Rgb48" => PixelFormats.Rgb48,
+            "Rgba64" => PixelFormats.Rgba64,
+            _ => throw new ArgumentOutOfRangeException(nameof(name)),
+        };
+        var stride = ((Width * format.BitsPerPixel) + BitsPerByte - 1) / BitsPerByte;
+        var pixels = new byte[stride * Height];
+        for (var index = 0; index < pixels.Length; index++)
+        {
+            pixels[index] = (byte)((index * Multiplier) + ((index / Period) * Step));
+        }
+
+        var source = BitmapSource.Create(Width, Height, SavedDpiX, SavedDpiY, format, null, pixels, stride);
+        var encoder = new WmpBitmapEncoder();
+        if (percent >= 0)
+        {
+            encoder.ImageQualityLevel = percent / PercentScale;
+        }
+
+        encoder.Frames.Add(BitmapFrame.Create(source));
+        await using var stream = new MemoryStream();
+        encoder.Save(stream);
+        stream.Position = 0;
+        var decoder = new WmpBitmapDecoder(stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
+        var frame = decoder.Frames[0];
+        var decoded = new byte[pixels.Length];
+        frame.CopyPixels(decoded, stride, 0);
+
+        await Assert.That(frame.Format).IsEqualTo(format);
+        await Assert.That(Hash(decoded)).IsEqualTo(expected);
+    }
 
     /// <summary>Returns the SHA-256 of bytes as lowercase hexadecimal.</summary>
     /// <param name="bytes">The bytes.</param>
