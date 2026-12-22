@@ -131,8 +131,8 @@ public sealed class RichTextBoxTableTabTests
         box.Selection.Select(position!, position!);
     }
 
-    /// <summary>Gets the selected text without the paragraph breaks.</summary>
+    /// <summary>Gets the exact selection so stray paragraph breaks fail the test.</summary>
     /// <param name="box">The editor.</param>
     /// <returns>The text.</returns>
-    private static string SelectedLetter(RichTextBox box) => box.Selection.Text.TrimEnd('\r', '\n', '\t');
+    private static string SelectedLetter(RichTextBox box) => box.Selection.Text;
 }

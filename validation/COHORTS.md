@@ -26,6 +26,7 @@ This file is the record of the validation work done for RPF. It replaces the har
 | Cohort | Subject | What was checked | Retained record | Files | Receipts | Last change |
 | --- | --- | --- | --- | ---: | ---: | --- |
 | `HostedSurfaceWpf11` | Hosted projection | Native Windows x64 pinned WPF 11 and RPF, including mapped surface, viewport and inverse points. | [Projection results](../docs/projection-verification.md) | 0 | 0 | eeae362f 2026-12-22 |
+| `TableEditingWpf11` | Focused table selection and navigation | Windows x64 Desktop 11.0.0 passed 23 public range cases, 4 command cases and 14 endpoint comparisons. Captured 12 Tab selections and 8 replacement undo results. | [Table results](../docs/table-verification.md) | 0 | 0 | eef39578 2026-12-22 |
 | `TableCellLayoutWpf11` | Cell inheritance and layout | Five property cases and one span geometry case on Windows x64. Standalone keyboard navigation inconclusive. | [Table results](../docs/table-verification.md) | 0 | 0 | eeae362f 2026-12-22 |
 | `DesktopIdentifiersWpf11` | Control types, composite maps, system fonts and printing | Compared 556 control/map observations, six font roles and eight queue and conversion observations on Windows x64. | [Desktop evidence](../docs/desktop-parity-dec21.md) | 0 | 0 | 36cfe573 2026-12-21 |
 | `PeerContractsWpf11` | STA desktop contracts | Group and viewer peers, synchronized input, password commands, data grid, binding and block positions. Virtualized cell realization remains open. | [Desktop evidence](../docs/desktop-parity-dec21.md) | 0 | 0 | 36cfe573 2026-12-21 |

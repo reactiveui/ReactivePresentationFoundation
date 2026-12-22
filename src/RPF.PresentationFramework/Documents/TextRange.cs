@@ -45,8 +45,7 @@ public partial class TextRange
         ArgumentNullException.ThrowIfNull(position2);
         position1.EnsureSameDocument(position2);
         _isEditorSelection = isEditorSelection;
-        (_start, _end) = NormalizeEndpoints(position1, position2);
-        EnterCellRange(position1, position2);
+        SetRangeEndpoints(position1, position2);
         _normalizedGeneration = position1.Container.Generation;
     }
 
@@ -129,8 +128,7 @@ public partial class TextRange
         ArgumentNullException.ThrowIfNull(position2);
         Start.EnsureSameDocument(position1);
         Start.EnsureSameDocument(position2);
-        (_start, _end) = NormalizeEndpoints(position1, position2);
-        EnterCellRange(position1, position2);
+        SetRangeEndpoints(position1, position2);
         _normalizedGeneration = position1.Container.Generation;
         if (_textBlockEditDepth != 0)
         {
@@ -589,6 +587,7 @@ public partial class TextRange
             return;
         }
 
+        TableCorners = null;
         if (RefreshCellRange())
         {
             _normalizedGeneration = container.Generation;
@@ -731,9 +730,8 @@ public partial class TextRange
         var snapshot = container.GetSnapshot();
         start = NormalizeBlockBoundary(snapshot, start, LogicalDirection.Forward);
 
-        // WPF permits the outer document end to include the final paragraph
-        // terminator. Other closing block edges normalize back into content.
-        if (end != snapshot.SymbolCount)
+        // Document and row ends include the last paragraph terminator.
+        if (end != snapshot.SymbolCount && !TextRangeEditTables.IsAtRowEnd(End))
         {
             end = NormalizeBlockBoundary(snapshot, end, LogicalDirection.Backward);
         }
@@ -755,32 +753,31 @@ public partial class TextRange
             return;
         }
 
-        if (TryClearCellRange(value))
+        if (!TryReplaceCellRange(value) && ReplaceContent(value))
         {
-            return;
+            Changed?.Invoke(this, EventArgs.Empty);
         }
+    }
 
+    /// <summary>Replaces a continuous selection or inserts into the first cleared cell.</summary>
+    /// <param name="value">The replacement text.</param>
+    /// <returns>Whether the content changed.</returns>
+    private bool ReplaceContent(string value)
+    {
         var normalized = value.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n').Replace("\n", "\r\n", StringComparison.Ordinal);
         if (TryInsertIntoEmptyCellParagraph(normalized))
         {
-            Changed?.Invoke(this, EventArgs.Empty);
-            return;
+            return true;
         }
 
         var start = Start.Utf16Offset;
         if (!TryReplaceTextStructurally(normalized, out var unchanged))
         {
             ReplaceWithoutStructure(start, normalized);
-            Changed?.Invoke(this, EventArgs.Empty);
-            return;
+            return true;
         }
 
-        if (unchanged)
-        {
-            return;
-        }
-
-        Changed?.Invoke(this, EventArgs.Empty);
+        return !unchanged;
     }
 
     /// <summary>Replaces the text of the range in place, and rebuilds a document without blocks from the flat text.</summary>

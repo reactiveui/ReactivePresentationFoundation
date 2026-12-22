@@ -106,6 +106,9 @@ public partial class FlowDocument : TextElement
     /// <summary>Gets or sets the editor reserving this document independently of logical ownership.</summary>
     internal RichTextBox? EditorOwner { get; set; }
 
+    /// <summary>Gets whether the editor is still waiting for a batched document change.</summary>
+    internal bool HasPendingChange => _changeDepth != 0 && _changePending;
+
     /// <summary>Gets or sets the editor supplying inherited formatting.</summary>
     internal DependencyObject? FormattingOwner
     {

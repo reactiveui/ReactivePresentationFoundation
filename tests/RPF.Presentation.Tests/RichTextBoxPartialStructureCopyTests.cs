@@ -62,12 +62,12 @@ public sealed class RichTextBoxPartialStructureCopyTests
         await Assert.That(html).Contains(">ore<");
         await Assert.That(html).Contains(">a1<");
         await Assert.That(html).Contains(">b1<");
-        await Assert.That(html).Contains(">a<");
-        await Assert.That(html).DoesNotContain("b2");
+        await Assert.That(html).Contains(">a2<");
+        await Assert.That(html).Contains(">b2<");
         await Assert.That(html).DoesNotContain("after");
     }
 
-    /// <summary>The same range written as XAML holds the table, its two rows and the partial cell.</summary>
+    /// <summary>The same range written as XAML holds both complete rows.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task ARangeIntoATableWritesTheTableAsXaml()
@@ -79,8 +79,8 @@ public sealed class RichTextBoxPartialStructureCopyTests
         var xaml = Data(DataFormats.Xaml);
         await Assert.That(xaml).Contains("<Table");
         await Assert.That(CountOf(xaml, "<TableRow ")).IsEqualTo(Rows);
-        await Assert.That(xaml).DoesNotContain("b2");
-        await Assert.That(Data(DataFormats.UnicodeText)).IsEqualTo("ore\r\na1\tb1\r\na");
+        await Assert.That(xaml).Contains("b2");
+        await Assert.That(Data(DataFormats.UnicodeText)).IsEqualTo("ore\r\na1\tb1\r\na2\tb2\r\n");
     }
 
     /// <summary>A range from inside a table to the paragraph after it copies the cells from the start on and the paragraph.</summary>

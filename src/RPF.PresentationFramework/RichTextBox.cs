@@ -605,15 +605,23 @@ public partial class RichTextBox : Primitives.TextBoxBase
     /// <param name="caret">The active endpoint.</param>
     /// <param name="typingFormatting">The future input formatting.</param>
     /// <param name="previous">The snapshot before the edit that is being captured, whose blocks a snapshot shares when the edit named the blocks it changed, or null.</param>
+    /// <param name="selectionSymbols">The original anchor and moving symbols for a structural selection.</param>
     /// <returns>The snapshot.</returns>
-    private static EditorState Snapshot(Documents.FlowDocument source, int start, int length, int caret, Dictionary<DependencyProperty, object?> typingFormatting, EditorState? previous = null)
+    private static EditorState Snapshot(
+        Documents.FlowDocument source,
+        int start,
+        int length,
+        int caret,
+        Dictionary<DependencyProperty, object?> typingFormatting,
+        EditorState? previous = null,
+        (int Anchor, int Moving)? selectionSymbols = null)
     {
         var allocated = GC.GetAllocatedBytesForCurrentThread();
         var generation = source.HasActiveMutation ? -1 : source.LayoutGeneration;
         var blocks = previous is { Source: { } earlier, Generation: >= 0 } && ReferenceEquals(earlier, source) ? source.TryCaptureBlocks(previous.Document, previous.Generation) : null;
         blocks ??= source.CaptureBlocks();
         Documents.FlowDocument.AddCapturedBytes(GC.GetAllocatedBytesForCurrentThread() - allocated);
-        return new(blocks, start, length, caret, typingFormatting, null, source, generation == source.LayoutGeneration ? generation : -1);
+        return new(blocks, start, length, caret, typingFormatting, null, source, generation == source.LayoutGeneration ? generation : -1, selectionSymbols);
     }
 
     /// <summary>Removes the paragraph break that ends the plain text of a document.</summary>
@@ -906,8 +914,9 @@ public partial class RichTextBox : Primitives.TextBoxBase
         _unrecordedState ??= new(Documents.BlockSnapshot.Create(new(), []), 0, 0, 0, _noTypingFormatting);
 
     /// <summary>Captures the document and active selection.</summary>
+    /// <param name="preserveSymbols">Whether to retain structural insertion positions across a paragraph split.</param>
     /// <returns>The formatted editor snapshot.</returns>
-    private EditorState Capture()
+    private EditorState Capture(bool preserveSymbols = false)
     {
         if (!RecordsHistory)
         {
@@ -916,9 +925,15 @@ public partial class RichTextBox : Primitives.TextBoxBase
 
         var document = Document;
         var typing = CaptureTypingFormatting();
+        var symbols = Selection.TableCorners;
+        if (preserveSymbols)
+        {
+            symbols ??= (Selection.Start.SymbolOffset, Selection.End.SymbolOffset);
+        }
+
         return _previous.Shows(document)
-            ? _previous with { Start = SelectedStart, Length = SelectedLength, Caret = CaretOffset, TypingFormatting = typing, Changes = null }
-            : Snapshot(document, SelectedStart, SelectedLength, CaretOffset, typing, _previous);
+            ? _previous with { Start = SelectedStart, Length = SelectedLength, Caret = CaretOffset, TypingFormatting = typing, Changes = null, SelectionSymbols = symbols }
+            : Snapshot(document, SelectedStart, SelectedLength, CaretOffset, typing, _previous, symbols);
     }
 
     /// <summary>Keeps the text of the document for the next read unless a mutation is active or the content changed while it was read.</summary>
@@ -986,9 +1001,6 @@ public partial class RichTextBox : Primitives.TextBoxBase
     /// <returns>Backward when the selection grows forward from its anchor, otherwise Forward.</returns>
     private Documents.LogicalDirection MovingEndDirection() => _anchor < _caret ? Documents.LogicalDirection.Backward : Documents.LogicalDirection.Forward;
 
-    /// <summary>Takes the gravity of the caret from the selection that changed: the gravity of its pointer when it is empty, otherwise the one of the end that is the caret.</summary>
-    private void TrackCaretDirection() => _caretDirection = SelectedLength == 0 ? Selection.End.LogicalDirection : Documents.LogicalDirection.Backward;
-
     /// <summary>Tracks externally changed selection boundaries and typing formatting.</summary>
     /// <param name="sender">The selected range.</param>
     /// <param name="args">The event arguments.</param>
@@ -1001,16 +1013,15 @@ public partial class RichTextBox : Primitives.TextBoxBase
                 Selection.TypingFormatting.Clear();
             }
 
-            _anchor = Boundary(SelectedStart, false);
-            _caret = SelectedLength == 0 ? _anchor : Boundary(Selection.End.Utf16Offset, true);
-            TrackCaretDirection();
-            if (_anchor != SelectedStart || _caret != Selection.End.Utf16Offset)
-            {
-                UpdateSelection();
-            }
+            TrackSelectionEndpoints();
         }
 
-        _previous = _previous with { Start = SelectedStart, Length = SelectedLength, Caret = CaretOffset, TypingFormatting = CaptureTypingFormatting() };
+        // The inserted paragraph break belongs to the new document, not the undo snapshot.
+        if (!_editingSelection || !Document.HasPendingChange)
+        {
+            _previous = _previous with { Start = SelectedStart, Length = SelectedLength, Caret = CaretOffset, TypingFormatting = CaptureTypingFormatting(), SelectionSymbols = Selection.TableCorners };
+        }
+
         EnsureCaretVisible();
         if (!Selection.IsFormattingChange && !_restoringAppendSelection)
         {
@@ -1018,6 +1029,19 @@ public partial class RichTextBox : Primitives.TextBoxBase
         }
 
         InvalidateContent();
+    }
+
+    /// <summary>Projects the ordered range onto editor offsets while preserving the moving table edge.</summary>
+    private void TrackSelectionEndpoints()
+    {
+        var start = Boundary(SelectedStart, false);
+        var end = SelectedLength == 0 ? start : Boundary(Selection.End.Utf16Offset, true);
+        (_anchor, _caret) = Selection.IsBackwardTableSelection ? (end, start) : (start, end);
+        _caretDirection = start == end ? Selection.End.LogicalDirection : MovingEndDirection();
+        if (start != SelectedStart || end != Selection.End.Utf16Offset)
+        {
+            UpdateSelection();
+        }
     }
 
     /// <summary>Records document mutations and publishes the change event.</summary>
@@ -1148,7 +1172,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
             return true;
         }
 
-        SelectOffsets(state.Start, state.Length);
+        RestoreSelection(state);
         if (_documentAttachmentVersion != attachmentVersion)
         {
             return true;
@@ -1170,6 +1194,22 @@ public partial class RichTextBox : Primitives.TextBoxBase
         _previous = previous;
         PublishHistoryChange(source, changes);
         return true;
+    }
+
+    /// <summary>Restores original table corners so an expanded row end cannot enter the next row.</summary>
+    /// <param name="state">The restored editor state.</param>
+    private void RestoreSelection(EditorState state)
+    {
+        if (state.SelectionSymbols is not { } corners)
+        {
+            SelectOffsets(state.Start, state.Length);
+            return;
+        }
+
+        Selection.TypingFormatting.Clear();
+        Selection.Select(
+            Documents.TextPointer.CreateSymbol(Document, corners.Anchor),
+            Documents.TextPointer.CreateSymbol(Document, corners.Moving));
     }
 
     /// <summary>Publishes the direction and spans of a restored history unit.</summary>
@@ -1354,6 +1394,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
     /// <param name="Changes">The edits recorded since this snapshot.</param>
     /// <param name="Source">The document that was cloned, or null when the snapshot was not made from a document of this editor.</param>
     /// <param name="Generation">The generation of the content of the source when it was cloned, or a negative number when the clone cannot stand in for later captures.</param>
+    /// <param name="SelectionSymbols">The original selection in document symbols for structural edits.</param>
     private sealed record EditorState(
         Documents.BlockSnapshot Document,
         int Start,
@@ -1362,7 +1403,8 @@ public partial class RichTextBox : Primitives.TextBoxBase
         Dictionary<DependencyProperty, object?> TypingFormatting,
         TextChange[]? Changes = null,
         Documents.FlowDocument? Source = null,
-        long Generation = -1)
+        long Generation = -1,
+        (int Anchor, int Moving)? SelectionSymbols = null)
     {
         /// <summary>Checks whether the clone of the snapshot still shows the content of a document, so that capturing the document again needs no new clone.</summary>
         /// <param name="document">The document that is captured.</param>

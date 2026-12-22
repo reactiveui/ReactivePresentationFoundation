@@ -11,12 +11,6 @@ namespace RPF.Presentation.Tests;
 [NotInParallel]
 public sealed class RichTextBoxPasteStructureTests
 {
-    /// <summary>The offset where the table of the source box starts: after the text of the first paragraph and its break.</summary>
-    private const int TableStart = 8;
-
-    /// <summary>The offset after the table of the source box.</summary>
-    private const int TableEnd = 22;
-
     /// <summary>The text of the table of the source box.</summary>
     private const string SourceTable = "T[[P(a1),P(b1)],[P(a2),P(b2)]]";
 
@@ -310,7 +304,7 @@ public sealed class RichTextBoxPasteStructureTests
         table.RowGroups.Add(group);
         box.Document.Blocks.Add(table);
         box.Document.Blocks.Add(new Paragraph(new Run("after")));
-        box.Selection.Select(DocumentTextPositions.AtTextOffset(box.Document, TableStart), DocumentTextPositions.AtTextOffset(box.Document, TableEnd));
+        box.Selection.Select(table.ElementStart, table.ElementEnd);
         box.Copy();
     }
 
@@ -419,8 +413,9 @@ public sealed class RichTextBoxPasteStructureTests
     /// <param name="end">The offset after the range.</param>
     private static void EmptyThenPaste(RichTextBox box, int start, int end)
     {
-        new TextRange(AtOffset(box, start), AtOffset(box, end)).Text = string.Empty;
-        var position = AtOffset(box, start);
+        var range = new TextRange(AtOffset(box, start), AtOffset(box, end));
+        range.Text = string.Empty;
+        var position = range.Start;
         box.Selection.Select(position, position);
         box.Paste();
     }

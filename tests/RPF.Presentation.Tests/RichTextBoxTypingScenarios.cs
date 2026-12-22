@@ -117,7 +117,7 @@ internal static partial class RichTextBoxTypingScenarios
     /// <param name="box">The editor.</param>
     /// <param name="position">The position.</param>
     /// <returns>The offset in the text of the document.</returns>
-    internal static int Offset(RichTextBox box, TextPointer position) => new TextRange(box.Document.ContentStart, position).Text.Length;
+    internal static int Offset(RichTextBox box, TextPointer position) => DocumentTextPositions.PrefixLength(box.Document, position);
 
     /// <summary>Gets the position after a number of characters of a paragraph.</summary>
     /// <param name="box">The editor.</param>
