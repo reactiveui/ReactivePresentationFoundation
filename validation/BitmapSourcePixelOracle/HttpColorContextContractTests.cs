@@ -7,6 +7,7 @@ using System.Net;
 using System.Net.Security;
 using System.Net.Sockets;
 using System.Runtime.InteropServices;
+using System.Security.Authentication;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
@@ -51,14 +52,7 @@ public sealed class HttpColorContextContractTests
     public async Task HttpsProfileIsSnapshotAndOriginalUriIsPreserved(bool redirect)
     {
         const int RedirectRequestCount = 2;
-        string? certificatePath = Environment.GetEnvironmentVariable("RPF_HTTPS_TEST_CERTIFICATE");
-        if (string.IsNullOrEmpty(certificatePath))
-        {
-            Skip.Test("An isolated, trusted HTTPS test certificate is required.");
-            return;
-        }
-
-        using var certificate = X509CertificateLoader.LoadPkcs12FromFile(certificatePath, string.Empty, X509KeyStorageFlags.EphemeralKeySet);
+        using var certificate = BitmapTestTls.Load(true);
         byte[] profile = await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, ProfileName));
         await using var server = new ProfileServer(profile, certificate: certificate);
         Uri uri = server.UriFor(redirect ? "redirect" : ProfilePath);
@@ -67,6 +61,30 @@ public sealed class HttpColorContextContractTests
         await Assert.That((await ReadProfileAsync(context)).SequenceEqual(profile)).IsTrue();
         await Assert.That((await ReadProfileAsync(context)).SequenceEqual(profile)).IsTrue();
         await Assert.That(server.RequestCount).IsEqualTo(redirect ? RedirectRequestCount : 1);
+    }
+
+    /// <summary>A rejected server certificate prevents any HTTP profile request.</summary>
+    /// <param name="wrongHost">Whether to use a trusted certificate for the wrong hostname.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task UntrustedHttpsProfileIsFileNotFound(bool wrongHost)
+    {
+        using var certificate = wrongHost ? BitmapTestTls.Load(true) : BitmapTestTls.Untrusted();
+        var accepted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await using var server = new ProfileServer([], clientAccepted: accepted.SetResult, certificate: certificate, expectRejection: true);
+        var uri = server.UriFor(ProfilePath);
+        if (wrongHost)
+        {
+            uri = new UriBuilder(uri) { Host = "localhost" }.Uri;
+        }
+
+        var error = await Assert.That(() => new ColorContext(uri)).ThrowsExactly<FileNotFoundException>();
+        await Assert.That(error!.FileName).IsEqualTo(uri.AbsolutePath);
+        await Assert.That(error.InnerException).IsNull();
+        await Assert.That(accepted.Task.IsCompletedSuccessfully).IsTrue();
+        await Assert.That(server.RequestCount).IsZero();
     }
 
     /// <summary>Checks that HTTP error responses are surfaced as missing profiles.</summary>
@@ -254,6 +272,9 @@ public sealed class HttpColorContextContractTests
         /// <summary>The optional TLS server certificate.</summary>
         private readonly X509Certificate2? _certificate;
 
+        /// <summary>Whether the client should abort TLS before issuing an HTTP request.</summary>
+        private readonly bool _expectRejection;
+
         /// <summary>The number of received requests.</summary>
         private int _requestCount;
 
@@ -262,8 +283,10 @@ public sealed class HttpColorContextContractTests
         /// <param name="beforeAccept">Optional synchronization before entering the accept call.</param>
         /// <param name="clientAccepted">Optional notification after accepting a client.</param>
         /// <param name="certificate">The server certificate, or null for HTTP.</param>
-        internal ProfileServer(byte[] profile, Func<Task>? beforeAccept = null, Action? clientAccepted = null, X509Certificate2? certificate = null)
+        /// <param name="expectRejection">Whether the client is expected to reject the certificate.</param>
+        internal ProfileServer(byte[] profile, Func<Task>? beforeAccept = null, Action? clientAccepted = null, X509Certificate2? certificate = null, bool expectRejection = false)
         {
+            _expectRejection = expectRejection;
             _profile = profile;
             _beforeAccept = beforeAccept;
             _clientAccepted = clientAccepted;
@@ -317,7 +340,15 @@ public sealed class HttpColorContextContractTests
 
                     using TcpClient client = await _listener.AcceptTcpClientAsync(_cancellation.Token);
                     _clientAccepted?.Invoke();
-                    await RespondAsync(client, _cancellation.Token);
+                    try
+                    {
+                        await RespondAsync(client, _cancellation.Token);
+                    }
+                    catch (Exception error) when (_expectRejection && error is AuthenticationException or IOException)
+                    {
+                        // TLS providers can report a peer alert during authentication or the first read.
+                        return;
+                    }
                 }
             }
             finally
@@ -337,7 +368,7 @@ public sealed class HttpColorContextContractTests
             await using var tls = _certificate is null ? null : new SslStream(network, leaveInnerStreamOpen: true);
             if (tls is not null)
             {
-                await tls.AuthenticateAsServerAsync(new SslServerAuthenticationOptions { ServerCertificate = _certificate }, cancellationToken);
+                await tls.AuthenticateAsServerAsync(BitmapTestTls.Options(_certificate), cancellationToken);
             }
 
             Stream stream = tls ?? (Stream)network;

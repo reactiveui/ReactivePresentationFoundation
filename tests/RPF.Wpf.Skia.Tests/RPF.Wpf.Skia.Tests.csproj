@@ -47,6 +47,7 @@
     <None Include="../../validation/BitmapSourcePixelOracle/TiffFixtures/lzw-rgb-predictor.tiff" Link="lzw-rgb-predictor.tiff" CopyToOutputDirectory="PreserveNewest" />
     <None Update="TiffFixtures/*.tiff" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../validation/BitmapSourcePixelOracle/JpegFixtures/*.jpg" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/BitmapTestTls.cs" Link="BitmapTestTls.cs" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/HttpColorContextContractTests.cs" Link="HttpColorContextContractTests.cs" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/StreamColorContextContractTests.cs" Link="StreamColorContextContractTests.cs" />
     <Compile Include="../../validation/BitmapSourcePixelOracle/ColorContextTagTableContractTests.cs" Link="ColorContextTagTableContractTests.cs" />

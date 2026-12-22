@@ -221,6 +221,13 @@ jobs:
           --results-directory artifacts/test-results/native-xaml/compiler --
           --treenode-filter "/*/*/(CustomCommandLiteralCompilerTests|RoutedCommandCompilerTests)/*"
           --report-trx
+      - name: Bitmap and profile HTTP and HTTPS contracts
+        timeout-minutes: 12
+        shell: pwsh
+        env:
+          RPF_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+          RPFWpfGeneratorRoot: ${{ runner.temp }}/rpf-gen
+        run: ./validation/BitmapSourcePixelOracle/Test-BitmapTransport.ps1
       - name: Upload native XAML test reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

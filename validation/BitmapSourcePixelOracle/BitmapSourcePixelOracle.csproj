@@ -3,8 +3,9 @@
     <TargetFramework>net10.0-windows</TargetFramework>
     <OutputType>Exe</OutputType>
     <UseWPF>true</UseWPF>
-    <RuntimeFrameworkVersion>10.0.13</RuntimeFrameworkVersion>
-    <RollForward>Disable</RollForward>
+    <TargetFramework Condition="'$(RPFBitmapWpf11)' == 'true'">net11.0-windows</TargetFramework>
+    <RuntimeFrameworkVersion Condition="'$(RPFBitmapWpf11)' != 'true'">10.0.13</RuntimeFrameworkVersion>
+    <RollForward Condition="'$(RPFBitmapWpf11)' != 'true'">Disable</RollForward>
     <IsPackable>false</IsPackable>
     <DefineConstants>$(DefineConstants);WPF_ORACLE</DefineConstants>
   </PropertyGroup>
