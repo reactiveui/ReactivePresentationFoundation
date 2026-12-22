@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 using System.IO;
 using System.IO.Packaging;
-using System.Security.Cryptography.X509Certificates;
 using System.Windows;
 using System.Windows.Markup;
 using System.Windows.Media;
@@ -319,6 +318,28 @@ public sealed class ColorConvertedBitmapExtensionContractTests
         }
     }
 
+    /// <summary>Rejects an untrusted source or destination profile before loading an image.</summary>
+    /// <param name="destination">Whether to supply a valid local source profile first.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task UntrustedHttpsProfileStopsConversion(bool destination)
+    {
+        using var certificate = BitmapTestTls.Untrusted();
+        var accepted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await using var server = new HttpColorContextContractTests.ProfileServer([], clientAccepted: accepted.SetResult, certificate: certificate, expectRejection: true);
+        var uri = server.UriFor("rejected.icc");
+        var local = new Uri(Path.Combine(AppContext.BaseDirectory, SrgbName));
+        var profiles = destination ? $"{local.AbsoluteUri} {uri.AbsoluteUri}" : uri.AbsoluteUri;
+        var extension = new ColorConvertedBitmapExtension($"unused.bmp {profiles}");
+        var service = new UriServices(new Uri(AppContext.BaseDirectory), true);
+        var error = await Assert.That(() => extension.ProvideValue(service)).ThrowsExactly<FileNotFoundException>();
+        await Assert.That(error!.FileName).IsEqualTo(uri.AbsolutePath);
+        await Assert.That(accepted.Task.IsCompletedSuccessfully).IsTrue();
+        await Assert.That(server.RequestCount).IsZero();
+    }
+
     /// <summary>Loads HTTP or HTTPS profiles while keeping the image source local.</summary>
     /// <param name="https">Whether the test server uses TLS.</param>
     /// <returns>The asynchronous assertions.</returns>
@@ -329,16 +350,7 @@ public sealed class ColorConvertedBitmapExtensionContractTests
     {
         const int Stride = 8;
         const int ProfileRequests = 2;
-        string? certificatePath = Environment.GetEnvironmentVariable("RPF_HTTPS_TEST_CERTIFICATE");
-        if (https && string.IsNullOrEmpty(certificatePath))
-        {
-            Skip.Test("An isolated, trusted HTTPS test certificate is required.");
-            return;
-        }
-
-        using var certificate = https
-            ? X509CertificateLoader.LoadPkcs12FromFile(certificatePath!, string.Empty, X509KeyStorageFlags.EphemeralKeySet)
-            : null;
+        using var certificate = BitmapTestTls.Load(https);
         byte[] profile = await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, SrgbName));
         await using var server = new HttpColorContextContractTests.ProfileServer(profile, certificate: certificate);
         string imagePath = Path.Combine(Path.GetTempPath(), $"rpf-http-color-{Guid.NewGuid():N}.bmp");

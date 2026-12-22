@@ -27,8 +27,14 @@ public sealed class ApplicationBitmapGeneratorTests
             }
 
             _ = process.Start();
+#if NET11_0_OR_GREATER
+            var status = await process.WaitForExitStatusAsync(CancellationToken.None);
+            await Assert.That(status.Signal).IsNull();
+            await Assert.That(status.ExitCode).IsEqualTo(0);
+#else
             await process.WaitForExitAsync();
             await Assert.That(process.ExitCode).IsEqualTo(0);
+#endif
             var actual = await File.ReadAllBytesAsync(output);
             var expected = await File.ReadAllBytesAsync(Path.Combine(sourceDirectory, "ApplicationBitmap.g.resources"));
             await Assert.That(actual.SequenceEqual(expected)).IsTrue();

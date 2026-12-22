@@ -12,6 +12,7 @@ using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using RPF.Media.Tests;
 
 namespace RPF.Wpf.Skia.Tests;
 
@@ -36,14 +37,7 @@ public sealed class BitmapImageHttpContractTests
         const int ExpectedWidth = 2;
         const int Stride = 8;
         const string RedPixels = "0000FFFF0000FFFF";
-        string? certificatePath = Environment.GetEnvironmentVariable("RPF_HTTPS_TEST_CERTIFICATE");
-        if (https && string.IsNullOrEmpty(certificatePath))
-        {
-            Skip.Test("An isolated, trusted HTTPS test certificate is required.");
-            return;
-        }
-
-        using var certificate = https ? X509CertificateLoader.LoadPkcs12FromFile(certificatePath!, string.Empty, X509KeyStorageFlags.EphemeralKeySet) : null;
+        using var certificate = BitmapTestTls.Load(https);
         await using var server = new ImageServer(certificate);
 #if !WPF_ORACLE
         ImageServices.Decoder = new SkiaImageDecoder();
@@ -96,14 +90,7 @@ public sealed class BitmapImageHttpContractTests
     {
         const int ExpectedWidth = 2;
         const int MaximumProgress = 100;
-        string? certificatePath = Environment.GetEnvironmentVariable("RPF_HTTPS_TEST_CERTIFICATE");
-        if (https && string.IsNullOrEmpty(certificatePath))
-        {
-            Skip.Test("An isolated, trusted HTTPS test certificate is required.");
-            return;
-        }
-
-        using var certificate = https ? X509CertificateLoader.LoadPkcs12FromFile(certificatePath!, string.Empty, X509KeyStorageFlags.EphemeralKeySet) : null;
+        using var certificate = BitmapTestTls.Load(https);
         await using var server = new ImageServer(certificate);
 #if !WPF_ORACLE
         ImageServices.Decoder = new SkiaImageDecoder();
@@ -187,6 +174,42 @@ public sealed class BitmapImageHttpContractTests
         await Assert.That(completed).IsEqualTo(ExpectedCompletions);
         await Assert.That(sourceWidth).IsEqualTo(ExpectedWidth);
         await Assert.That(cloneWidth).IsEqualTo(ExpectedWidth);
+    }
+
+    /// <summary>Rejects an untrusted image asynchronously without sending an HTTP request.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task UntrustedHttpsImageFailsAsynchronously()
+    {
+        using var certificate = BitmapTestTls.Untrusted();
+        var accepted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await using var server = new HttpColorContextContractTests.ProfileServer([], clientAccepted: accepted.SetResult, certificate: certificate, expectRejection: true);
+#if !WPF_ORACLE
+        ImageServices.Decoder = new SkiaImageDecoder();
+#endif
+        var bitmap = new BitmapImage(server.UriFor(ImagePath));
+        var frame = new DispatcherFrame();
+        Exception? failure = null;
+        bool completed = false;
+        bitmap.DownloadFailed += (_, args) =>
+        {
+            failure = args.ErrorException;
+            frame.Continue = false;
+        };
+        bitmap.DownloadCompleted += (_, _) =>
+        {
+            completed = true;
+            frame.Continue = false;
+        };
+        Pump(frame);
+        var downloading = bitmap.IsDownloading;
+        var width = bitmap.PixelWidth;
+        await Assert.That(accepted.Task.IsCompletedSuccessfully).IsTrue();
+        await Assert.That(server.RequestCount).IsZero();
+        await Assert.That(failure).IsTypeOf<WebException>();
+        await Assert.That(completed).IsFalse();
+        await Assert.That(downloading).IsFalse();
+        await Assert.That(width).IsEqualTo(1);
     }
 
     /// <summary>Checks a missing or invalid image reports an asynchronous failure.</summary>
@@ -353,7 +376,7 @@ public sealed class BitmapImageHttpContractTests
             await using var tls = _certificate is null ? null : new SslStream(network, leaveInnerStreamOpen: true);
             if (tls is not null)
             {
-                await tls.AuthenticateAsServerAsync(new SslServerAuthenticationOptions { ServerCertificate = _certificate }, _cancellation.Token);
+                await tls.AuthenticateAsServerAsync(BitmapTestTls.Options(_certificate), _cancellation.Token);
             }
 
             Stream stream = tls ?? (Stream)network;
