@@ -86,15 +86,8 @@ public sealed partial class BitmapImage
     {
         var partUri = PackUriHelper.GetPartUri(uri)
             ?? throw new FileNotFoundException("The bitmap URI does not name a package part.", uri.AbsoluteUri);
-        if (!PackApplicationParts.TryOpen(PackApplicationParts.Location.SiteOfOrigin, partUri, out var stream, out _))
-        {
-            throw new FileNotFoundException("The bitmap was not found beside the application.", uri.AbsolutePath);
-        }
-
-        using (stream)
-        {
-            return ReadStreamBytes(stream, readStream);
-        }
+        using var stream = PackApplicationParts.OpenSiteOfOrigin(partUri);
+        return ReadStreamBytes(stream, readStream);
     }
 
     /// <summary>Reads a local file using the optional bounded reader.</summary>

@@ -18,7 +18,13 @@ namespace RPF.Media.Tests;
 /// origin (<c>pack://siteoforigin:,,,/</c>) and FTP, which WPF serves through its pack and FTP web requests.
 /// </summary>
 [NotInParallel]
-public sealed class ColorConvertedBitmapExtensionSchemeTests : IDisposable
+#if WPF_ORACLE
+[TUnit.Core.Executors.STAThreadExecutor]
+#endif
+public sealed class ColorConvertedBitmapExtensionSchemeTests
+#if !WPF_ORACLE
+    : IDisposable
+#endif
 {
     /// <summary>The scheme part of the site of origin package URI.</summary>
     private const string SiteOfOrigin = "siteoforigin://";
@@ -38,8 +44,16 @@ public sealed class ColorConvertedBitmapExtensionSchemeTests : IDisposable
     /// <summary>The reply code of an FTP file that is not available.</summary>
     private const string FileUnavailable = "(550)";
 
+#if WPF_ORACLE
+    /// <summary>Initializes a new instance of the <see cref="ColorConvertedBitmapExtensionSchemeTests"/> class.</summary>
+    public ColorConvertedBitmapExtensionSchemeTests()
+    {
+        _ = Application.Current ?? new Application();
+    }
+#else
     /// <summary>The registration of the host that decodes the uncompressed test bitmap, active during one test.</summary>
     private readonly DecoderRegistration _registration = new(new BmpHost());
+#endif
 
     /// <summary>An image beside the application converts with profiles beside the application, as it does from files.</summary>
     /// <returns>The asynchronous assertions.</returns>
@@ -49,7 +63,7 @@ public sealed class ColorConvertedBitmapExtensionSchemeTests : IDisposable
         var names = (Image: $"{Path.GetRandomFileName()}.bmp", Profile: $"{Path.GetRandomFileName()}.icc");
         var paths = (Image: Path.Combine(AppContext.BaseDirectory, names.Image), Profile: Path.Combine(AppContext.BaseDirectory, names.Profile));
         await File.WriteAllBytesAsync(paths.Image, Convert.FromBase64String(Bmp));
-        await File.WriteAllBytesAsync(paths.Profile, IccSyntheticProfile.StandardMatrix());
+        await File.WriteAllBytesAsync(paths.Profile, await ReadProfileAsync());
         try
         {
             var site = (Image: SiteUri(names.Image), Profile: SiteUri(names.Profile));
@@ -61,8 +75,8 @@ public sealed class ColorConvertedBitmapExtensionSchemeTests : IDisposable
         }
         finally
         {
-            File.Delete(paths.Image);
-            File.Delete(paths.Profile);
+            DeleteFixture(paths.Image);
+            DeleteFixture(paths.Profile);
         }
     }
 
@@ -74,7 +88,7 @@ public sealed class ColorConvertedBitmapExtensionSchemeTests : IDisposable
         var image = $"{Path.GetRandomFileName()}.bmp";
         var profile = $"{Path.GetRandomFileName()}.icc";
         await File.WriteAllBytesAsync(Path.Combine(AppContext.BaseDirectory, image), Convert.FromBase64String(Bmp));
-        await File.WriteAllBytesAsync(Path.Combine(AppContext.BaseDirectory, profile), IccSyntheticProfile.StandardMatrix());
+        await File.WriteAllBytesAsync(Path.Combine(AppContext.BaseDirectory, profile), await ReadProfileAsync());
         try
         {
             var page = SiteUri("page.xaml");
@@ -85,8 +99,8 @@ public sealed class ColorConvertedBitmapExtensionSchemeTests : IDisposable
         }
         finally
         {
-            File.Delete(Path.Combine(AppContext.BaseDirectory, image));
-            File.Delete(Path.Combine(AppContext.BaseDirectory, profile));
+            DeleteFixture(Path.Combine(AppContext.BaseDirectory, image));
+            DeleteFixture(Path.Combine(AppContext.BaseDirectory, profile));
         }
     }
 
@@ -112,11 +126,11 @@ public sealed class ColorConvertedBitmapExtensionSchemeTests : IDisposable
         }
         finally
         {
-            File.Delete(Path.Combine(AppContext.BaseDirectory, name));
+            DeleteFixture(Path.Combine(AppContext.BaseDirectory, name));
         }
     }
 
-    /// <summary>A missing site-of-origin image raises <see cref="FileNotFoundException"/> with the part path.</summary>
+    /// <summary>A missing site-of-origin image raises <see cref="FileNotFoundException"/> with the resolved local path.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task MissingSiteOfOriginImageRaisesFileNotFound()
@@ -124,7 +138,44 @@ public sealed class ColorConvertedBitmapExtensionSchemeTests : IDisposable
         var name = $"{Path.GetRandomFileName()}.bmp";
         var uri = SiteUri(name);
         var failure = await Assert.That(() => BitmapDecoder.Create(uri, BitmapCreateOptions.None, BitmapCacheOption.OnLoad)).Throws<FileNotFoundException>();
-        await Assert.That(failure!.FileName).IsEqualTo($"/{name}");
+        await Assert.That(failure!.FileName).IsEqualTo(Path.Combine(AppContext.BaseDirectory, name));
+    }
+
+    /// <summary>Checks the missing source profile before the extension attempts to load the image.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task MissingSiteOfOriginProfileReportsTheLocalPath()
+    {
+        var name = $"{Path.GetRandomFileName()} profile.icc";
+        var profile = SiteUri(Uri.EscapeDataString(name));
+        var failure = await Assert.That(() => Run($"{SiteUri(RedBitmapName).AbsoluteUri} {profile.AbsoluteUri}")).ThrowsExactly<FileNotFoundException>();
+        await Assert.That(failure!.FileName).IsEqualTo(Path.Combine(AppContext.BaseDirectory, name));
+    }
+
+    /// <summary>Checks the extension's handling of an FTP profile rejected by the server.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task MissingFtpProfileRaisesFileNotFound()
+    {
+        using var server = new FakeFtpServer(new());
+        var failure = await Assert.That(() => Run($"{server.GetUri(RedBitmapName).AbsoluteUri} {server.GetUri("missing.icc").AbsoluteUri}")).ThrowsExactly<FileNotFoundException>();
+        await Assert.That(failure!.FileName).IsEqualTo("/missing.icc");
+        await Assert.That(server.Commands).Contains("RETR missing.icc");
+    }
+
+    /// <summary>Checks a refused connection while loading the source profile.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task UnreachableFtpProfileRaisesFileNotFound()
+    {
+        Uri profile;
+        using (var server = new FakeFtpServer(new()))
+        {
+            profile = server.GetUri("absent.icc");
+        }
+
+        var failure = await Assert.That(() => new ColorContext(profile)).ThrowsExactly<FileNotFoundException>();
+        await Assert.That(failure!.FileName).IsEqualTo(profile.AbsolutePath);
     }
 
     /// <summary>An image and profiles on an FTP server convert as they do from files.</summary>
@@ -133,7 +184,7 @@ public sealed class ColorConvertedBitmapExtensionSchemeTests : IDisposable
     public async Task FtpImageAndProfilesMatchFiles()
     {
         var image = Convert.FromBase64String(Bmp);
-        var profile = IccSyntheticProfile.StandardMatrix();
+        var profile = await ReadProfileAsync();
         using var server = new FakeFtpServer(new() { ["pictures/red.bmp"] = image, ["profiles/source.icc"] = profile });
         var path = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
         _ = Directory.CreateDirectory(path);
@@ -154,7 +205,7 @@ public sealed class ColorConvertedBitmapExtensionSchemeTests : IDisposable
         }
         finally
         {
-            Directory.Delete(path, recursive: true);
+            DeleteFixture(path);
         }
     }
 
@@ -167,7 +218,10 @@ public sealed class ColorConvertedBitmapExtensionSchemeTests : IDisposable
         var decoder = BitmapDecoder.Create(server.GetUri(RedBitmapName), BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
 
         await Assert.That(decoder.Frames[0].PixelWidth).IsEqualTo(Width);
+#if !WPF_ORACLE
+        // RPF tries extended passive mode first. WPF uses PASV directly on IPv4.
         await Assert.That(server.Commands).Contains("EPSV");
+#endif
         await Assert.That(server.Commands).Contains("PASV");
     }
 
@@ -216,8 +270,39 @@ public sealed class ColorConvertedBitmapExtensionSchemeTests : IDisposable
         await Assert.That(failure!.Status).IsEqualTo(WebExceptionStatus.ConnectFailure);
     }
 
+#if !WPF_ORACLE
     /// <summary>Restores the host that was registered before the test.</summary>
     public void Dispose() => _registration.Dispose();
+#endif
+
+    /// <summary>Removes a temporary image, profile or fixture directory.</summary>
+    /// <param name="path">The path created by the test.</param>
+    private static void DeleteFixture(string path)
+    {
+#if WPF_ORACLE
+        try
+        {
+#endif
+            if (Directory.Exists(path))
+            {
+                Directory.Delete(path, recursive: true);
+            }
+            else
+            {
+                File.Delete(path);
+            }
+#if WPF_ORACLE
+        }
+        catch (IOException)
+        {
+            // WIC can retain an on-demand source until its finalizer runs.
+        }
+#endif
+    }
+
+    /// <summary>Reads the shared sRGB fixture accepted by both color management engines.</summary>
+    /// <returns>The profile bytes.</returns>
+    private static Task<byte[]> ReadProfileAsync() => File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, "sRGB-v2-nano.icc"));
 
     /// <summary>Creates the URI of a file beside the application.</summary>
     /// <param name="name">The file name.</param>
@@ -241,6 +326,7 @@ public sealed class ColorConvertedBitmapExtensionSchemeTests : IDisposable
         return pixels;
     }
 
+#if !WPF_ORACLE
     /// <summary>Restores the singleton even when no decoder had previously been registered.</summary>
     private sealed class DecoderRegistration : IDisposable
     {
@@ -314,6 +400,7 @@ public sealed class ColorConvertedBitmapExtensionSchemeTests : IDisposable
         }
     }
 
+#endif
     /// <summary>Supplies the base URI of the markup.</summary>
     /// <param name="baseUri">The base URI.</param>
     private sealed class UriServices(Uri baseUri) : IServiceProvider, IUriContext
