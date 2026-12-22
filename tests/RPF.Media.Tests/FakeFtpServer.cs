@@ -2,16 +2,20 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Globalization;
+using System.IO;
 using System.Net;
 using System.Net.Sockets;
 
 namespace RPF.Media.Tests;
 
-/// <summary>A loopback FTP server that serves a fixed set of files in binary passive mode, one control connection at a time.</summary>
+/// <summary>A loopback FTP server that serves a fixed set of files in binary passive mode with independent control connections.</summary>
 internal sealed class FakeFtpServer : IDisposable
 {
     /// <summary>The number of bits in a byte.</summary>
     private const int BitsPerByte = 8;
+
+    /// <summary>Limits command history during repeated benchmark requests.</summary>
+    private const int HistoryLimit = 128;
 
     /// <summary>The loopback listener of the control connection.</summary>
     private readonly TcpListener _listener = new(IPAddress.Loopback, 0);
@@ -73,8 +77,8 @@ internal sealed class FakeFtpServer : IDisposable
         {
             while (true)
             {
-                using var client = await _listener.AcceptTcpClientAsync().ConfigureAwait(false);
-                await HandleQuietlyAsync(client).ConfigureAwait(false);
+                var client = await _listener.AcceptTcpClientAsync().ConfigureAwait(false);
+                _ = HandleQuietlyAsync(client);
             }
         }
         catch (SocketException)
@@ -100,6 +104,10 @@ internal sealed class FakeFtpServer : IDisposable
         {
             // The client ended the session while a reply was still being written.
         }
+        finally
+        {
+            client.Dispose();
+        }
     }
 
     /// <summary>Answers the commands of one control connection.</summary>
@@ -118,7 +126,10 @@ internal sealed class FakeFtpServer : IDisposable
             {
                 lock (_commands)
                 {
-                    _commands.Add(line);
+                    if (_commands.Count < HistoryLimit)
+                    {
+                        _commands.Add(line);
+                    }
                 }
 
                 var space = line.IndexOf(' ', StringComparison.Ordinal);
@@ -158,10 +169,12 @@ internal sealed class FakeFtpServer : IDisposable
         var reply = verb switch
         {
             "USER" => "331 password please",
+            "PWD" => "257 \"/\"",
             "PASS" => "230 welcome",
             "TYPE" => "200 binary",
             "EPSV" when _extendedPassive => $"229 Entering Extended Passive Mode (|||{port.ToString(CultureInfo.InvariantCulture)}|)",
             "PASV" => $"227 Entering Passive Mode (127,0,0,1,{(port >> BitsPerByte).ToString(CultureInfo.InvariantCulture)},{(port & byte.MaxValue).ToString(CultureInfo.InvariantCulture)})",
+            "OPTS" => "200 UTF8 enabled",
             "RETR" => null,
             _ => "500 not understood",
         };
@@ -171,7 +184,7 @@ internal sealed class FakeFtpServer : IDisposable
             return;
         }
 
-        if (!_files.TryGetValue(argument, out var bytes) || data is null)
+        if (!_files.TryGetValue(argument.TrimStart('/'), out var bytes) || data is null)
         {
             await writer.WriteLineAsync("550 File unavailable").ConfigureAwait(false);
             return;

@@ -180,8 +180,15 @@ public partial class ColorContext
     /// <returns>The source bytes.</returns>
     private static byte[] LoadFtpProfile(Uri uri)
     {
-        using var download = MS.Internal.FtpDownload.Open(uri);
-        return ReadStreamProfile(download);
+        try
+        {
+            using var download = MS.Internal.FtpDownload.Open(uri);
+            return ReadStreamProfile(download);
+        }
+        catch (System.Net.WebException)
+        {
+            throw new FileNotFoundException($"Cannot find file '{uri.AbsolutePath}'.", uri.AbsolutePath);
+        }
     }
 
     /// <summary>Loads a profile from a pack URI: an application resource, the site of origin or a registered package part.</summary>
@@ -220,15 +227,8 @@ public partial class ColorContext
     {
         var partUri = PackUriHelper.GetPartUri(uri)
             ?? throw new FileNotFoundException("The color profile URI does not name a package part.", uri.AbsoluteUri);
-        if (!PackApplicationParts.TryOpen(PackApplicationParts.Location.SiteOfOrigin, partUri, out var stream, out _))
-        {
-            throw new FileNotFoundException("The color profile was not found beside the application.", uri.AbsolutePath);
-        }
-
-        using (stream)
-        {
-            return ReadStreamProfile(stream);
-        }
+        using var stream = PackApplicationParts.OpenSiteOfOrigin(partUri);
+        return ReadStreamProfile(stream);
     }
 
     /// <summary>Reads a profile from a filesystem URI.</summary>

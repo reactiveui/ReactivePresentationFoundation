@@ -64,7 +64,20 @@ internal static class PackApplicationParts
             return true;
         }
 
-        return TryOpenContentFile(path, out stream);
+        return TryOpenContentFile(path, out stream, out _);
+    }
+
+    /// <summary>Opens a site-of-origin image or profile and reports the resolved filename on failure.</summary>
+    /// <param name="partName">The package part beside the application.</param>
+    /// <returns>The readable file stream.</returns>
+    internal static Stream OpenSiteOfOrigin(Uri partName)
+    {
+        if (TryOpenContentFile(RelativePath(partName), out var stream, out var fullPath))
+        {
+            return stream;
+        }
+
+        throw new FileNotFoundException(null, fullPath);
     }
 
     /// <summary>Infers a content type from a file name.</summary>
@@ -132,12 +145,13 @@ internal static class PackApplicationParts
     /// <summary>Opens a file beside the application.</summary>
     /// <param name="path">The relative file path.</param>
     /// <param name="stream">Receives the stream of the file.</param>
+    /// <param name="full">Receives the resolved path even when the file is missing.</param>
     /// <returns>Whether the file exists below the application directory.</returns>
-    private static bool TryOpenContentFile(string path, out Stream stream)
+    private static bool TryOpenContentFile(string path, out Stream stream, out string full)
     {
         stream = Stream.Null;
         var root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(AppContext.BaseDirectory)) + Path.DirectorySeparatorChar;
-        var full = Path.GetFullPath(Path.Combine(root, path));
+        full = Path.GetFullPath(Path.Combine(root, path));
         if (!full.StartsWith(root, StringComparison.Ordinal) || !File.Exists(full))
         {
             return false;

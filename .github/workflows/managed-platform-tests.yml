@@ -228,6 +228,13 @@ jobs:
           RPF_RUNNER_ENVIRONMENT: ${{ runner.environment }}
           RPFWpfGeneratorRoot: ${{ runner.temp }}/rpf-gen
         run: ./validation/BitmapSourcePixelOracle/Test-BitmapTransport.ps1
+      - name: WPF 11 FTP and site-of-origin bitmap contracts
+        if: runner.os == 'Windows'
+        timeout-minutes: 5
+        run: >-
+          dotnet test --project validation/BitmapSourcePixelOracle -c Release -p:RPFBitmapWpf11=true --no-build
+          --results-directory artifacts/test-results/native-xaml/bitmap-schemes --
+          --treenode-filter "/*/*/ColorConvertedBitmapExtensionSchemeTests/*" --report-trx
       - name: Upload native XAML test reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

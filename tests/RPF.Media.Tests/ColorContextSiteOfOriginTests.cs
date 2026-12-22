@@ -65,7 +65,7 @@ public sealed class ColorContextSiteOfOriginTests
         }
     }
 
-    /// <summary>A missing profile beside the application raises <see cref="FileNotFoundException"/> with the part path, as WPF does for an unreadable URI.</summary>
+    /// <summary>A missing profile beside the application reports the resolved local path.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task MissingProfileRaisesFileNotFound()
@@ -73,7 +73,7 @@ public sealed class ColorContextSiteOfOriginTests
         string name = $"{Path.GetRandomFileName()}.icc";
         var uri = PackUriHelper.Create(new(SiteOfOrigin), new($"/{name}", UriKind.Relative));
         var failure = await Assert.That(() => new ColorContext(uri)).Throws<FileNotFoundException>();
-        await Assert.That(failure!.FileName).IsEqualTo($"/{name}");
+        await Assert.That(failure!.FileName).IsEqualTo(Path.Combine(AppContext.BaseDirectory, name));
     }
 
     /// <summary>A file that is not a profile raises the invalid-profile COMException, as WPF does.</summary>
