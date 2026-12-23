@@ -37,6 +37,22 @@ public sealed partial class TextFormatterTests
         await Assert.That(cached).IsEqualTo(widths);
     }
 
+    /// <summary>Native paragraph measurement stops at the first hard line.</summary>
+    /// <param name="separator">The hard line separator.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("\n")]
+    [Arguments("\r\n")]
+    public async Task MinMaxStopsAtFirstHardLine(string separator)
+    {
+        using var formatter = TextFormatter.Create();
+        var source = new ScriptSource().Add($"AA{separator}AAAAAA", new LineRun()).End();
+        var expected = formatter.FormatMinMaxParagraphWidth(new ScriptSource().Add("AA", new LineRun()).End(), 0, new LineParagraph());
+        var actual = formatter.FormatMinMaxParagraphWidth(source, 0, new LineParagraph());
+        await Assert.That(actual.MinWidth).IsEqualTo(expected.MinWidth).Within(LineTolerance);
+        await Assert.That(actual.MaxWidth).IsEqualTo(expected.MaxWidth).Within(LineTolerance);
+    }
+
     /// <summary>The first line indent counts in both widths, whether or not the line starts the paragraph, and the paragraph indent does not.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

@@ -9,7 +9,7 @@ using RPF.Presentation;
 namespace System.Windows;
 
 /// <summary>Maps the metrics to the calls of Windows that answer them, and the answers to the values of WPF. It makes no call itself.</summary>
-internal static class WindowsMetricMapping
+internal static partial class WindowsMetricMapping
 {
     /// <summary>The number of device-independent units per inch.</summary>
     internal const int StandardDpi = 96;
@@ -89,6 +89,25 @@ internal static class WindowsMetricMapping
             SystemMetric.IsMouseWheelPresent => new(WindowsMetricKind.MetricFlag, SM.MouseWheelPresent),
             SystemMetric.IsPenWindows => new(WindowsMetricKind.MetricFlag, SM.PenWindows),
             SystemMetric.IsTabletPC => new(WindowsMetricKind.MetricFlag, SM.TabletPC),
+            SystemMetric.WindowCaptionHeight => new(WindowsMetricKind.Pixels, SM.WindowCaptionHeight),
+            SystemMetric.WindowCaptionButtonWidth => new(WindowsMetricKind.Pixels, SM.WindowCaptionButtonWidth),
+            SystemMetric.WindowCaptionButtonHeight => new(WindowsMetricKind.Pixels, SM.WindowCaptionButtonHeight),
+            SystemMetric.SmallWindowCaptionButtonWidth => new(WindowsMetricKind.Pixels, SM.SmallWindowCaptionButtonWidth),
+            SystemMetric.SmallWindowCaptionButtonHeight => new(WindowsMetricKind.Pixels, SM.SmallWindowCaptionButtonHeight),
+            SystemMetric.FixedFrameHorizontalBorderHeight => new(WindowsMetricKind.Pixels, SM.FixedFrameHorizontalBorderHeight),
+            SystemMetric.FixedFrameVerticalBorderWidth => new(WindowsMetricKind.Pixels, SM.FixedFrameVerticalBorderWidth),
+            SystemMetric.ResizeFrameHorizontalBorderHeight => new(WindowsMetricKind.Pixels, SM.ResizeFrameHorizontalBorderHeight),
+            SystemMetric.ResizeFrameVerticalBorderWidth => new(WindowsMetricKind.Pixels, SM.ResizeFrameVerticalBorderWidth),
+            SystemMetric.ThickHorizontalBorderHeight => new(WindowsMetricKind.Pixels, SM.ThickHorizontalBorderHeight),
+            SystemMetric.ThickVerticalBorderWidth => new(WindowsMetricKind.Pixels, SM.ThickVerticalBorderWidth),
+            SystemMetric.ThinHorizontalBorderHeight => new(WindowsMetricKind.Pixels, SM.ThinHorizontalBorderHeight),
+            SystemMetric.ThinVerticalBorderWidth => new(WindowsMetricKind.Pixels, SM.ThinVerticalBorderWidth),
+            SystemMetric.HorizontalScrollBarButtonWidth => new(WindowsMetricKind.Pixels, SM.HorizontalScrollBarButtonWidth),
+            SystemMetric.HorizontalScrollBarHeight => new(WindowsMetricKind.Pixels, SM.HorizontalScrollBarHeight),
+            SystemMetric.HorizontalScrollBarThumbWidth => new(WindowsMetricKind.Pixels, SM.HorizontalScrollBarThumbWidth),
+            SystemMetric.VerticalScrollBarButtonHeight => new(WindowsMetricKind.Pixels, SM.VerticalScrollBarButtonHeight),
+            SystemMetric.VerticalScrollBarThumbHeight => new(WindowsMetricKind.Pixels, SM.VerticalScrollBarThumbHeight),
+            SystemMetric.VerticalScrollBarWidth => new(WindowsMetricKind.Pixels, SM.VerticalScrollBarWidth),
             _ => GetShellMetricCall(metric),
         };
 
@@ -102,7 +121,7 @@ internal static class WindowsMetricMapping
     /// <returns>The value in the unit the metric names.</returns>
     internal static double ToValue(WindowsMetricKind kind, int raw, int dpi) => kind switch
     {
-        WindowsMetricKind.Pixels or WindowsMetricKind.ParameterPixels => ToDeviceIndependent(raw, dpi),
+        WindowsMetricKind.Pixels or WindowsMetricKind.ParameterPixels or WindowsMetricKind.NonClientPixels => ToDeviceIndependent(raw, dpi),
         WindowsMetricKind.MetricFlag or WindowsMetricKind.ParameterBoolean => raw != 0 ? 1 : 0,
         _ => raw,
     };
@@ -183,7 +202,7 @@ internal static class WindowsMetricMapping
         SystemMetric.IconHeight => new(WindowsMetricKind.Pixels, SM.CYIcon),
         SystemMetric.SmallIconWidth => new(WindowsMetricKind.Pixels, SM.CXSmallIcon),
         SystemMetric.SmallIconHeight => new(WindowsMetricKind.Pixels, SM.CYSmallIcon),
-        _ => GetParameterCall(metric),
+        _ => GetNonClientMetricCall(metric),
     };
 
     /// <summary>Gets the call of a metric that SystemParametersInfo answers.</summary>
@@ -236,6 +255,63 @@ internal static class WindowsMetricMapping
     {
         /// <summary>The index SM_CXSCREEN of GetSystemMetrics.</summary>
         internal const int CXScreen = 0;
+
+        /// <summary>The Win32 system metric index for WindowCaptionHeight.</summary>
+        internal const int WindowCaptionHeight = 4;
+
+        /// <summary>The Win32 system metric index for WindowCaptionButtonWidth.</summary>
+        internal const int WindowCaptionButtonWidth = 30;
+
+        /// <summary>The Win32 system metric index for WindowCaptionButtonHeight.</summary>
+        internal const int WindowCaptionButtonHeight = 31;
+
+        /// <summary>The Win32 system metric index for SmallWindowCaptionButtonWidth.</summary>
+        internal const int SmallWindowCaptionButtonWidth = 52;
+
+        /// <summary>The Win32 system metric index for SmallWindowCaptionButtonHeight.</summary>
+        internal const int SmallWindowCaptionButtonHeight = 53;
+
+        /// <summary>The Win32 system metric index for FixedFrameHorizontalBorderHeight.</summary>
+        internal const int FixedFrameHorizontalBorderHeight = 8;
+
+        /// <summary>The Win32 system metric index for FixedFrameVerticalBorderWidth.</summary>
+        internal const int FixedFrameVerticalBorderWidth = 7;
+
+        /// <summary>The Win32 system metric index for ResizeFrameHorizontalBorderHeight.</summary>
+        internal const int ResizeFrameHorizontalBorderHeight = 33;
+
+        /// <summary>The Win32 system metric index for ResizeFrameVerticalBorderWidth.</summary>
+        internal const int ResizeFrameVerticalBorderWidth = 32;
+
+        /// <summary>The Win32 system metric index for ThickHorizontalBorderHeight.</summary>
+        internal const int ThickHorizontalBorderHeight = 46;
+
+        /// <summary>The Win32 system metric index for ThickVerticalBorderWidth.</summary>
+        internal const int ThickVerticalBorderWidth = 45;
+
+        /// <summary>The Win32 system metric index for ThinHorizontalBorderHeight.</summary>
+        internal const int ThinHorizontalBorderHeight = 6;
+
+        /// <summary>The Win32 system metric index for ThinVerticalBorderWidth.</summary>
+        internal const int ThinVerticalBorderWidth = 5;
+
+        /// <summary>The Win32 system metric index for HorizontalScrollBarButtonWidth.</summary>
+        internal const int HorizontalScrollBarButtonWidth = 21;
+
+        /// <summary>The Win32 system metric index for HorizontalScrollBarHeight.</summary>
+        internal const int HorizontalScrollBarHeight = 3;
+
+        /// <summary>The Win32 system metric index for HorizontalScrollBarThumbWidth.</summary>
+        internal const int HorizontalScrollBarThumbWidth = 10;
+
+        /// <summary>The Win32 system metric index for VerticalScrollBarButtonHeight.</summary>
+        internal const int VerticalScrollBarButtonHeight = 20;
+
+        /// <summary>The Win32 system metric index for VerticalScrollBarThumbHeight.</summary>
+        internal const int VerticalScrollBarThumbHeight = 9;
+
+        /// <summary>The Win32 system metric index for VerticalScrollBarWidth.</summary>
+        internal const int VerticalScrollBarWidth = 2;
 
         /// <summary>The index SM_CYSCREEN of GetSystemMetrics.</summary>
         internal const int CYScreen = 1;

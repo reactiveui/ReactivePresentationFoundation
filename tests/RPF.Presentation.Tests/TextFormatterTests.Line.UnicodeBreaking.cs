@@ -91,15 +91,15 @@ public sealed partial class TextFormatterTests
         await Assert.That(widths.MinWidth).IsEqualTo(LineAdvance(unit)).Within(LineTolerance);
     }
 
-    /// <summary>The minimum and the maximum cover every line of a paragraph, not only the first: the minimum is the widest unbreakable unit of any line and the maximum the widest line.</summary>
+    /// <summary>The native paragraph boundary limits both widths to the first hard line.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task MinMaxCoversEveryLineOfTheParagraph()
+    public async Task MinMaxExcludesFollowingHardLines()
     {
         using var formatter = TextFormatter.Create();
         var source = new ScriptSource().Add("AA\nAAAA BB\nA", new LineRun()).End();
         var widths = formatter.FormatMinMaxParagraphWidth(source, 0, new LineParagraph());
-        await Assert.That(widths.MinWidth).IsEqualTo(LineAdvance("AAAA")).Within(LineTolerance);
-        await Assert.That(widths.MaxWidth).IsEqualTo(LineAdvance("AAAA BB")).Within(LineTolerance);
+        await Assert.That(widths.MinWidth).IsEqualTo(LineAdvance("AA")).Within(LineTolerance);
+        await Assert.That(widths.MaxWidth).IsEqualTo(LineAdvance("AA")).Within(LineTolerance);
     }
 }

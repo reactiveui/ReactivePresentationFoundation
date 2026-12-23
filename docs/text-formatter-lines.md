@@ -88,18 +88,9 @@ lines. A run that has no `GlyphTypeface` is drawn through a `FormattedText`, so 
 
 ## Paragraph measurement
 
-`FormatMinMaxParagraphWidth` (both overloads) formats every line of the paragraph (the text between line breaks) with an unlimited width, as
-`TextFormatterImp.FormatMinMaxParagraphWidth` does. The maximum is the width of the widest line without trailing white space
-(`TextLine.Width` of WPF) and the minimum is the width of the widest unbreakable unit of any line (the stretch between two break
-opportunities of the line breaking rules, without its trailing spaces). Both include the start of the text (`Indent`,
-or where a marker puts the text) and exclude `ParagraphIndent`. Embedded objects are measured without a width limit.
-Alignment, flow direction, wrapping and line height do not matter. The measurement goes on after a line break inside a character run, and after a line end run that follows content, and
-stops at the end of the text, at a paragraph end run and at a source that has no run after the text. A line end run that
-stands alone is the terminal form and measures zero. Later lines have no marker. The native line services compute the
-minimum with their own algorithm that cannot be inspected; the rule above is the one the sources describe
-(`upMinStartTrailing`, "the smallest upStartTrailing possible") and is verified only against its own definition.
-The measurement uses the run cache like `FormatLine`.
+`FormatMinMaxParagraphWidth` (both overloads) measures the first hard line without a width limit. Both widths stop at a newline or line-end run; subsequent hard lines belong to separate measurements. The maximum excludes trailing white space, and the minimum uses the widest unbreakable unit on that first line. Both include the text start (`Indent`, or where a marker places the text) and exclude `ParagraphIndent`. Embedded objects are measured without a width limit. Alignment, flow direction, wrapping and line height do not matter. The run cache is used as in `FormatLine`.
 
+A direct Windows WPF 11 comparison of Arial 10 `aa\nbbbbb` and its CRLF equivalent returns 11.12 for both widths, rather than the second line's 27.8 width. This verifies the hard-line boundary only. The remaining native minimum-width algorithm and total-fit emergency letter expansion remain inventory work; this change does not establish complete formatter parity.
 `TextRunCache.Change(index, addition, removal)` and `Invalidate` are the behavior of `TextRunCacheImp.Change` and
 `TextRunCache.Invalidate`: a change at or after a cached run drops that run and every run after it (WPF does not shift
 or interpret the change), a change after the cached text or at a negative index is ignored, and `Invalidate` drops the

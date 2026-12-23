@@ -89,6 +89,9 @@ internal sealed class OpenTypeFontData
     /// <summary>The frozen outlines of the glyphs that were drawn recently.</summary>
     private readonly OpenTypeGlyphGeometryCache _glyphGeometries = new();
 
+    /// <summary>The outlines with sideways simulation, whose design-point shear differs from upright simulation.</summary>
+    private readonly OpenTypeGlyphGeometryCache _sidewaysGlyphGeometries = new();
+
     /// <summary>The lazily interpreted decoration metrics.</summary>
     private readonly Lazy<OpenTypeFontDecorationMetrics> _decorationMetrics;
 
@@ -326,17 +329,20 @@ internal sealed class OpenTypeFontData
     /// <param name="glyphId">The requested glyph index.</param>
     /// <param name="renderingEmSize">The positive rendering size in device-independent units, which may be infinite for CFF1.</param>
     /// <param name="italicSimulation">Whether to shear the outline before rendering.</param>
+    /// <param name="sideways">Whether TrueType simulation is applied for a sideways run.</param>
     /// <returns>The frozen glyph geometry, which callers share and must not change.</returns>
-    internal StreamGeometry ReadGlyphGeometry(int glyphId, float renderingEmSize, bool italicSimulation = false)
+    internal StreamGeometry ReadGlyphGeometry(int glyphId, float renderingEmSize, bool italicSimulation = false, bool sideways = false)
     {
-        if (_glyphGeometries.TryGet(glyphId, renderingEmSize, italicSimulation, out var cached))
+        sideways = sideways && italicSimulation && _cffFont.Value is null;
+        var cache = sideways ? _sidewaysGlyphGeometries : _glyphGeometries;
+        if (cache.TryGet(glyphId, renderingEmSize, italicSimulation, out var cached))
         {
             return cached;
         }
 
         var geometry = _cffFont.Value?.ReadGlyphGeometry(glyphId, renderingEmSize, italicSimulation)
-            ?? OpenTypeGlyphGeometry.Read(_bytes, GlyphTables, Metrics, glyphId, renderingEmSize, in GlyphGeometryLimits, italicSimulation);
-        return _glyphGeometries.Add(glyphId, renderingEmSize, italicSimulation, geometry);
+            ?? OpenTypeGlyphGeometry.Read(_bytes, GlyphTables, Metrics, glyphId, renderingEmSize, in GlyphGeometryLimits, (italicSimulation, sideways));
+        return cache.Add(glyphId, renderingEmSize, italicSimulation, geometry);
     }
 
     /// <summary>Creates a subset of the selected face with TrueType or CFF outlines.</summary>

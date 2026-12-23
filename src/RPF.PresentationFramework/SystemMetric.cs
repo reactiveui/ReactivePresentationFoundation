@@ -161,4 +161,87 @@ public enum SystemMetric
 
     /// <summary>The height of the small icon of a title bar or a menu.</summary>
     SmallIconHeight,
+
+    /// <summary>The WindowCaptionHeight system dimension.</summary>
+    WindowCaptionHeight,
+
+    /// <summary>The WindowCaptionButtonWidth system dimension.</summary>
+    WindowCaptionButtonWidth,
+
+    /// <summary>The WindowCaptionButtonHeight system dimension.</summary>
+    WindowCaptionButtonHeight,
+
+    /// <summary>The SmallWindowCaptionButtonWidth system dimension.</summary>
+    SmallWindowCaptionButtonWidth,
+
+    /// <summary>The SmallWindowCaptionButtonHeight system dimension.</summary>
+    SmallWindowCaptionButtonHeight,
+
+    /// <summary>The FixedFrameHorizontalBorderHeight system dimension.</summary>
+    FixedFrameHorizontalBorderHeight,
+
+    /// <summary>The FixedFrameVerticalBorderWidth system dimension.</summary>
+    FixedFrameVerticalBorderWidth,
+
+    /// <summary>The ResizeFrameHorizontalBorderHeight system dimension.</summary>
+    ResizeFrameHorizontalBorderHeight,
+
+    /// <summary>The ResizeFrameVerticalBorderWidth system dimension.</summary>
+    ResizeFrameVerticalBorderWidth,
+
+    /// <summary>The ThickHorizontalBorderHeight system dimension.</summary>
+    ThickHorizontalBorderHeight,
+
+    /// <summary>The ThickVerticalBorderWidth system dimension.</summary>
+    ThickVerticalBorderWidth,
+
+    /// <summary>The ThinHorizontalBorderHeight system dimension.</summary>
+    ThinHorizontalBorderHeight,
+
+    /// <summary>The ThinVerticalBorderWidth system dimension.</summary>
+    ThinVerticalBorderWidth,
+
+    /// <summary>The HorizontalScrollBarButtonWidth system dimension.</summary>
+    HorizontalScrollBarButtonWidth,
+
+    /// <summary>The HorizontalScrollBarHeight system dimension.</summary>
+    HorizontalScrollBarHeight,
+
+    /// <summary>The HorizontalScrollBarThumbWidth system dimension.</summary>
+    HorizontalScrollBarThumbWidth,
+
+    /// <summary>The VerticalScrollBarButtonHeight system dimension.</summary>
+    VerticalScrollBarButtonHeight,
+
+    /// <summary>The VerticalScrollBarThumbHeight system dimension.</summary>
+    VerticalScrollBarThumbHeight,
+
+    /// <summary>The VerticalScrollBarWidth system dimension.</summary>
+    VerticalScrollBarWidth,
+    /// <summary>The BorderWidth nonclient dimension.</summary>
+    BorderWidth,
+
+    /// <summary>The ScrollWidth nonclient dimension.</summary>
+    ScrollWidth,
+
+    /// <summary>The ScrollHeight nonclient dimension.</summary>
+    ScrollHeight,
+
+    /// <summary>The CaptionWidth nonclient dimension.</summary>
+    CaptionWidth,
+
+    /// <summary>The CaptionHeight nonclient dimension.</summary>
+    CaptionHeight,
+
+    /// <summary>The SmallCaptionWidth nonclient dimension.</summary>
+    SmallCaptionWidth,
+
+    /// <summary>The SmallCaptionHeight nonclient dimension.</summary>
+    SmallCaptionHeight,
+
+    /// <summary>The MenuWidth nonclient dimension.</summary>
+    MenuWidth,
+
+    /// <summary>The MenuHeight nonclient dimension.</summary>
+    MenuHeight,
 }

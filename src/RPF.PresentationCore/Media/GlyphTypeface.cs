@@ -381,20 +381,7 @@ public class GlyphTypeface : ISupportInitialize
 #pragma warning disable CS3021 // Preserve WPF's CLSCompliant(false) metadata on this public method.
     [CLSCompliant(false)]
     public Geometry GetGlyphOutline(ushort glyphIndex, double renderingEmSize, double hintingEmSize)
-    {
-        var font = Font;
-
-        // WPF passes the size to DirectWrite as a float, which rejects a size that is not positive with E_INVALIDARG.
-        var size = (float)renderingEmSize;
-        if (!(size > 0))
-        {
-            throw new ArgumentException("Value does not fall within the expected range.");
-        }
-
-        var glyphId = glyphIndex < font.Metrics.GlyphCount ? glyphIndex : 0;
-        var outline = PathGeometry.CreateFromGeometry(font.ReadGlyphGeometry(glyphId, size, HasItalicSimulation));
-        return HasBoldSimulation ? OpenTypeBoldSimulation.Apply(outline, renderingEmSize) : outline;
-    }
+        => GetRunGlyphOutline(glyphIndex, renderingEmSize, false);
 #pragma warning restore CS3021
 
     /// <inheritdoc />
@@ -457,6 +444,27 @@ public class GlyphTypeface : ISupportInitialize
         return (horizontal.Advance * scale, horizontal.Left * scale, horizontal.Right * scale,
             vertical.Advance * scale, vertical.Top * scale, vertical.Bottom * scale,
             -(vertical.Origin + vertical.Bottom - vertical.Advance) * scale);
+    }
+
+    /// <summary>Gets the outline prepared for upright or sideways placement.</summary>
+    /// <param name="glyphIndex">The glyph index.</param>
+    /// <param name="renderingEmSize">The rendering size.</param>
+    /// <param name="sideways">Whether the outline will be rotated.</param>
+    /// <returns>The glyph outline.</returns>
+    internal Geometry GetRunGlyphOutline(ushort glyphIndex, double renderingEmSize, bool sideways)
+    {
+        var font = Font;
+
+        // WPF passes the size to DirectWrite as a float, which rejects a size that is not positive with E_INVALIDARG.
+        var size = (float)renderingEmSize;
+        if (!(size > 0))
+        {
+            throw new ArgumentException("Value does not fall within the expected range.");
+        }
+
+        var glyphId = glyphIndex < font.Metrics.GlyphCount ? glyphIndex : 0;
+        var outline = PathGeometry.CreateFromGeometry(font.ReadGlyphGeometry(glyphId, size, HasItalicSimulation, sideways && !HasBoldSimulation));
+        return HasBoldSimulation ? OpenTypeBoldSimulation.Apply(outline, renderingEmSize) : outline;
     }
 
     /// <summary>Reads one entry of <see cref="AdvanceWidths"/> without creating the dictionary view.</summary>

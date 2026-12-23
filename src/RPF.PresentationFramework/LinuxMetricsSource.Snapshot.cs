@@ -12,7 +12,7 @@ namespace System.Windows;
 internal sealed partial class LinuxMetricsSource
 {
     /// <summary>The number of metrics.</summary>
-    private const int MetricCount = (int)SystemMetric.SmallIconHeight + 1;
+    private const int MetricCount = (int)SystemMetric.MenuHeight + 1;
 
     /// <summary>The number of fonts.</summary>
     private const int FontCount = (int)SystemFontRole.Icon + 1;

@@ -9,6 +9,9 @@ internal enum WindowsMetricKind
     /// <summary>Windows has no call for the metric.</summary>
     None,
 
+    /// <summary>SystemParametersInfo answers with a NONCLIENTMETRICSW pixel dimension.</summary>
+    NonClientPixels,
+
     /// <summary>GetSystemMetrics answers with a length in pixels.</summary>
     Pixels,
 

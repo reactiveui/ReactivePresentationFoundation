@@ -65,20 +65,21 @@ internal sealed partial class MacWindow
     /// <param name="scale">The display scale.</param>
     private static void PlaceSource(MacWindow created, NativeHwndSourceCreation creation, MacWindow? parent, double scale)
     {
-        if (creation.X == NativeHwndSourceCreation.UseDefault || creation.Y == NativeHwndSourceCreation.UseDefault)
-        {
-            return;
-        }
-
         if (parent is null)
         {
-            created._window.SetFrameTopLeftPoint(new(creation.X / scale, PrimaryScreenHeight() - (creation.Y / scale)));
+            if (creation.X != NativeHwndSourceCreation.UseDefault && creation.Y != NativeHwndSourceCreation.UseDefault)
+            {
+                created._window.SetFrameTopLeftPoint(new(creation.X / scale, PrimaryScreenHeight() - (creation.Y / scale)));
+            }
+
             return;
         }
 
         // A child is placed in the client area of its parent, whose top-left corner is the origin of the position.
         var origin = parent.ClientOrigin();
-        created._window.SetFrameTopLeftPoint(new(origin.X + (creation.X / scale), PrimaryScreenHeight() - (origin.Y + (creation.Y / scale))));
+        var x = creation.X == NativeHwndSourceCreation.UseDefault ? 0 : creation.X / scale;
+        var y = creation.Y == NativeHwndSourceCreation.UseDefault ? 0 : creation.Y / scale;
+        created._window.SetFrameTopLeftPoint(new(origin.X + x, PrimaryScreenHeight() - (origin.Y + y)));
         parent._window.AddChildWindow(created._window, NSWindowOrderingMode.Above);
     }
 }

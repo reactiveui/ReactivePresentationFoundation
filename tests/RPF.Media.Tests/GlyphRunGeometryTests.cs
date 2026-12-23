@@ -9,6 +9,31 @@ namespace RPF.Media.Tests;
 /// <summary>Checks vector outline extraction and glyph positioning.</summary>
 public sealed class GlyphRunGeometryTests
 {
+    /// <summary>Sideways oblique outlines shear design points around the native integral advance displacement.</summary>
+    /// <param name="bearing">The independently controlled horizontal bearing.</param>
+    /// <param name="left">The native left edge.</param>
+    /// <param name="top">The native top edge.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(50, 116, -150)]
+    [Arguments(120, 139.796875, -220)]
+    public async Task SidewaysItalicUsesNativeDesignPointShear(int bearing, double left, double top)
+    {
+        const double advance = 600;
+        const double width = 735.9375;
+        const double height = 400;
+        const double uprightTop = -600;
+        var fixture = new GlyphTypefaceContractTests.FontFixture(ControlledTrueTypeFont.Create(bearing: bearing));
+        var face = new GlyphTypeface(fixture.Uri, StyleSimulations.ItalicSimulation);
+        var run = new GlyphRun(face, 0, true, ControlledTrueTypeFont.UnitsPerEm, 1, [1], default, [advance], null!, null!, null!, null!, null!, null!);
+        var result = run.BuildGeometry();
+        await Assert.That(result.Bounds).IsEqualTo(new(left, top, width, height));
+
+        // Reading an upright outline must not reuse the sideways entry of the face cache.
+        await Assert.That(face.GetGlyphOutline(1, ControlledTrueTypeFont.UnitsPerEm, 0).Bounds).IsEqualTo(new(bearing, uprightTop, height, advance));
+        await Assert.That(run.BuildGeometry().Bounds).IsEqualTo(result.Bounds);
+    }
+
     /// <summary>Uninitialized runs reject outline access before attempting font work.</summary>
     /// <returns>The asynchronous assertion.</returns>
     [Test]

@@ -53,7 +53,12 @@ public sealed class RibbonToolTipWindowTests
         _ = group.Items.Add(grouped);
         var window = new Window { Content = group, Width = WindowWidth, Height = WindowHeight };
         window.Show();
+        KeyTipScene.Pump();
+        window.UpdateLayout();
+        PopupPresentationRuntime.NotifyPointerMoved(window, new(Pointer, Pointer));
         var toolTip = new RibbonToolTip { Title = Title, PlacementTarget = grouped };
+        toolTip.UpdateDefaultStyle();
+        _ = toolTip.ApplyTemplate();
 
         toolTip.IsOpen = true;
         var host = RibbonTestSetup.Hosts.FindOwned(window)!;

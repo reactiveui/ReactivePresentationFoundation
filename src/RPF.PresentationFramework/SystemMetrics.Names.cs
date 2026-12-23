@@ -30,6 +30,43 @@ internal static partial class SystemMetrics
         names.Add(name);
     }
 
+    /// <summary>Gets the name of a window dimension property.</summary>
+    /// <param name="metric">The metric.</param>
+    /// <returns>The property name, or null.</returns>
+    private static string? DimensionPropertyName(SystemMetric metric) => metric switch
+    {
+        SystemMetric.WindowCaptionHeight => nameof(SystemParameters.WindowCaptionHeight),
+        SystemMetric.WindowCaptionButtonWidth => nameof(SystemParameters.WindowCaptionButtonWidth),
+        SystemMetric.WindowCaptionButtonHeight => nameof(SystemParameters.WindowCaptionButtonHeight),
+        SystemMetric.SmallWindowCaptionButtonWidth => nameof(SystemParameters.SmallWindowCaptionButtonWidth),
+        SystemMetric.SmallWindowCaptionButtonHeight => nameof(SystemParameters.SmallWindowCaptionButtonHeight),
+        SystemMetric.FixedFrameHorizontalBorderHeight => nameof(SystemParameters.FixedFrameHorizontalBorderHeight),
+        SystemMetric.FixedFrameVerticalBorderWidth => nameof(SystemParameters.FixedFrameVerticalBorderWidth),
+        SystemMetric.ResizeFrameHorizontalBorderHeight => nameof(SystemParameters.ResizeFrameHorizontalBorderHeight),
+        SystemMetric.ResizeFrameVerticalBorderWidth => nameof(SystemParameters.ResizeFrameVerticalBorderWidth),
+        SystemMetric.ThickHorizontalBorderHeight => nameof(SystemParameters.ThickHorizontalBorderHeight),
+        SystemMetric.ThickVerticalBorderWidth => nameof(SystemParameters.ThickVerticalBorderWidth),
+        SystemMetric.ThinHorizontalBorderHeight => nameof(SystemParameters.ThinHorizontalBorderHeight),
+        SystemMetric.ThinVerticalBorderWidth => nameof(SystemParameters.ThinVerticalBorderWidth),
+        SystemMetric.HorizontalScrollBarButtonWidth => nameof(SystemParameters.HorizontalScrollBarButtonWidth),
+        SystemMetric.HorizontalScrollBarHeight => nameof(SystemParameters.HorizontalScrollBarHeight),
+        SystemMetric.HorizontalScrollBarThumbWidth => nameof(SystemParameters.HorizontalScrollBarThumbWidth),
+        SystemMetric.VerticalScrollBarButtonHeight => nameof(SystemParameters.VerticalScrollBarButtonHeight),
+        SystemMetric.VerticalScrollBarThumbHeight => nameof(SystemParameters.VerticalScrollBarThumbHeight),
+        SystemMetric.VerticalScrollBarWidth => nameof(SystemParameters.VerticalScrollBarWidth),
+        SystemMetric.BorderWidth => nameof(SystemParameters.BorderWidth),
+        SystemMetric.ScrollWidth => nameof(SystemParameters.ScrollWidth),
+        SystemMetric.ScrollHeight => nameof(SystemParameters.ScrollHeight),
+        SystemMetric.CaptionWidth => nameof(SystemParameters.CaptionWidth),
+        SystemMetric.CaptionHeight => nameof(SystemParameters.CaptionHeight),
+        SystemMetric.SmallCaptionWidth => nameof(SystemParameters.SmallCaptionWidth),
+        SystemMetric.SmallCaptionHeight => nameof(SystemParameters.SmallCaptionHeight),
+        SystemMetric.MenuWidth => nameof(SystemParameters.MenuWidth),
+        SystemMetric.MenuHeight => nameof(SystemParameters.MenuHeight),
+
+        _ => null,
+    };
+
     /// <summary>Gets the property of <see cref="SystemParameters"/> that exposes a metric.</summary>
     /// <param name="metric">The metric.</param>
     /// <returns>The name of the property; null when the metric has none, because WPF does not expose it.</returns>
@@ -79,7 +116,7 @@ internal static partial class SystemMetrics
         SystemMetric.IconHeight => nameof(SystemParameters.IconHeight),
         SystemMetric.SmallIconWidth => nameof(SystemParameters.SmallIconWidth),
         SystemMetric.SmallIconHeight => nameof(SystemParameters.SmallIconHeight),
-        _ => null,
+        _ => DimensionPropertyName(metric),
     };
 
     /// <summary>Gets the property of <see cref="SystemParameters"/> that is computed from a metric as well.</summary>
