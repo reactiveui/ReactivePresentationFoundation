@@ -19,6 +19,9 @@ public class BitmapLoadBenchmarks
     /// <summary>The source encoded PNG.</summary>
     private byte[] _encoded = [];
 
+    /// <summary>The decoder retained for property access.</summary>
+    private BitmapDecoder? _decoder;
+
     /// <summary>Gets or sets the source width and height.</summary>
     [Params(128, 1024)]
     public int Side { get; set; }
@@ -33,7 +36,23 @@ public class BitmapLoadBenchmarks
         using var image = SKImage.FromBitmap(bitmap);
         using var data = image.Encode(SKEncodedImageFormat.Png, PngQuality);
         _encoded = data.ToArray();
+        using var stream = new MemoryStream(_encoded, writable: false);
+        _decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
     }
+
+    /// <summary>Loads a decoder and obtains all installed codec metadata.</summary>
+    /// <returns>The friendly name.</returns>
+    [Benchmark]
+    public string LoadCodecInfo()
+    {
+        using var stream = new MemoryStream(_encoded, writable: false);
+        return BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad).CodecInfo.FriendlyName;
+    }
+
+    /// <summary>Reads a property from the retained metadata snapshot.</summary>
+    /// <returns>The friendly name.</returns>
+    [Benchmark]
+    public string CachedCodecInfo() => _decoder!.CodecInfo.FriendlyName;
 
     /// <summary>Loads the first frame and renders it with the Skia visual renderer.</summary>
     /// <returns>The top-left pixel of the rendered target.</returns>

@@ -41,7 +41,9 @@ public sealed partial class SkiaVisualRenderer
     private static bool TryCreateGrid(Visual visual, double scaleX, double scaleY, out SkiaBitmapCacheEntry.Grid grid)
     {
         grid = default;
-        var bounds = SkiaEffectPaints.GetRenderBounds(VisualTreeHelper.GetEffect(visual), VisualTreeHelper.GetDescendantBounds(visual));
+        var bounds = VisualTreeHelper.GetDescendantBounds(visual);
+        bounds.Union(GetDescendantEffectBounds(visual));
+        bounds = SkiaEffectPaints.GetRenderBounds(VisualTreeHelper.GetEffect(visual), bounds);
         if (bounds.IsEmpty || !HasFiniteCoordinates(bounds))
         {
             return false;
@@ -65,14 +67,14 @@ public sealed partial class SkiaVisualRenderer
     /// <param name="image">The cache image.</param>
     /// <param name="grid">The grid the image covers.</param>
     /// <param name="cache">The cache description.</param>
-    private static void DrawCacheImage(SKCanvas canvas, SKImage image, in SkiaBitmapCacheEntry.Grid grid, BitmapCache cache)
+    private static void DrawCacheImage(SKCanvas canvas, SKImage image, in SkiaBitmapCacheEntry.Grid grid, BitmapCache? cache)
     {
         var saved = canvas.Save();
         try
         {
             canvas.Translate((float)(grid.Left / grid.ScaleX), (float)(grid.Top / grid.ScaleY));
             canvas.Scale((float)(1 / grid.ScaleX), (float)(1 / grid.ScaleY));
-            if (cache.SnapsToDevicePixels)
+            if (cache?.SnapsToDevicePixels == true)
             {
                 var matrix = canvas.TotalMatrix;
                 if (matrix.SkewX == 0 && matrix.SkewY == 0)
@@ -211,6 +213,12 @@ public sealed partial class SkiaVisualRenderer
     {
         var effect = VisualTreeHelper.GetEffect(visual);
         if (effect is ShaderEffect && TryRenderShaderEffect(visual, canvas, effect, prepared))
+        {
+            return;
+        }
+
+        if (effect is BlurEffect { Radius: > 0 } or DropShadowEffect { Opacity: > 0 } &&
+            TryRenderSoftwareLayer(visual, canvas, effect, prepared))
         {
             return;
         }

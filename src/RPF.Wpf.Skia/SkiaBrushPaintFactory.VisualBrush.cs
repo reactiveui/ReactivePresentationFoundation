@@ -41,14 +41,15 @@ internal static partial class SkiaBrushPaintFactory
     private static CachedTile? FindKeptVisualTile(VisualBrush brush, Rect bounds, out Rect viewport)
     {
         viewport = Rect.Empty;
-        if (brush.Visual is not { } visual || !IsVisualTileCacheable(brush))
+        if (brush.Visual is not { } visual || !IsVisualTileCacheable(brush) || !CachedTiles.TryGetValue(brush, out var cached))
         {
             return null;
         }
 
-        var viewbox = ImageBrushRect(brush.Viewbox, brush.ViewboxUnits, SkiaVisualRenderer.GetBrushVisualBounds(visual));
+        // CanServe checks the source identity and invalidation version before this mapping can be reused.
+        var viewbox = ImageBrushRect(brush.Viewbox, brush.ViewboxUnits, cached.ContentBounds);
         viewport = ImageBrushRect(brush.Viewport, brush.ViewportUnits, bounds);
-        return UsableImageRect(viewbox) && UsableImageRect(viewport) ? TryGetCachedTile(brush, viewbox, viewport, visual, GetVisualVersion(visual)) : null;
+        return UsableImageRect(viewbox) && UsableImageRect(viewport) && cached.CanServe(brush, viewbox, viewport, visual, GetVisualVersion(visual)) ? cached : null;
     }
 
     /// <summary>Maps positioned visual bounds and plays the existing visual traversal.</summary>
@@ -90,7 +91,7 @@ internal static partial class SkiaBrushPaintFactory
         try
         {
             var mapping = new TileMapping(viewbox, viewport, bounds);
-            return PaintVisualTile(new(width, height), brush, visual, in mapping, cacheable, version);
+            return PaintVisualTile(new(width, height), brush, visual, in mapping, contentBounds, cacheable, version);
         }
         finally
         {
@@ -103,10 +104,11 @@ internal static partial class SkiaBrushPaintFactory
     /// <param name="brush">The live brush.</param>
     /// <param name="visual">The source visual.</param>
     /// <param name="mapping">The source rectangle, the target rectangle and the painted bounds.</param>
+    /// <param name="contentBounds">The visual bounds used to resolve the viewbox before painting.</param>
     /// <param name="cacheable">Whether the tile is kept for the next frame.</param>
     /// <param name="version">The invalidation version of the visual before painting.</param>
     /// <returns>The owned paint.</returns>
-    private static SKPaint PaintVisualTile(SKSizeI size, VisualBrush brush, Visual visual, in TileMapping mapping, bool cacheable, long version)
+    private static SKPaint PaintVisualTile(SKSizeI size, VisualBrush brush, Visual visual, in TileMapping mapping, Rect contentBounds, bool cacheable, long version)
     {
         SKBitmap? tile = new(size.Width, size.Height, SKColorType.Rgba8888, SKAlphaType.Premul);
         try
@@ -120,7 +122,7 @@ internal static partial class SkiaBrushPaintFactory
 
             var kept = tile;
             tile = null;
-            CacheTile(brush, kept, mapping.Viewbox, mapping.Viewport, visual, version, SkiaVisualRenderer.GetBrushVisualBounds(visual));
+            CacheTile(brush, kept, mapping.Viewbox, mapping.Viewport, visual, version, contentBounds);
             return CreateImageBrushPaint(kept, brush, mapping.Bounds, mapping.Viewport);
         }
         finally

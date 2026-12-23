@@ -22,7 +22,7 @@ internal sealed class BuiltInBitmapCodecInfo : BitmapCodecInfo
     }
 
     /// <inheritdoc/>
-    public override string Author => "Microsoft Corporation";
+    public override string Author => _isEncoder ? "Microsoft Corporation" : "Microsoft";
 
     /// <inheritdoc/>
     public override Guid ContainerFormat => BitmapContainers.GetGuid(_format);
@@ -39,7 +39,7 @@ internal sealed class BuiltInBitmapCodecInfo : BitmapCodecInfo
         BitmapContainerFormat.Png => ".png",
         BitmapContainerFormat.Bmp => ".bmp,.dib,.rle",
         BitmapContainerFormat.Gif => ".gif",
-        BitmapContainerFormat.Jpeg => ".jpg,.jpeg,.jpe,.jfif,.exif",
+        BitmapContainerFormat.Jpeg => _isEncoder ? ".jpg,.jpeg,.jpe,.jfif,.exif" : ".jpeg,.jpe,.jpg,.jfif,.exif",
         BitmapContainerFormat.Tiff => ".tiff,.tif",
         BitmapContainerFormat.Icon => ".ico,.icon",
         _ => ".wdp,.jxr",
@@ -56,7 +56,7 @@ internal sealed class BuiltInBitmapCodecInfo : BitmapCodecInfo
         BitmapContainerFormat.Gif => "image/gif",
         BitmapContainerFormat.Jpeg => "image/jpeg,image/jpe,image/jpg",
         BitmapContainerFormat.Tiff => "image/tiff,image/tif",
-        BitmapContainerFormat.Icon => "image/ico",
+        BitmapContainerFormat.Icon => _isEncoder ? "image/ico" : "image/ico,image/x-icon",
         _ => "image/vnd.ms-photo",
     };
 

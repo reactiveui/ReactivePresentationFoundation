@@ -12,6 +12,9 @@ namespace RPF.Media.Tests;
 [NotInParallel]
 public sealed class BitmapImageImagingCacheTests
 {
+    /// <summary>The loopback image address used for policy requests.</summary>
+    private const string ImageUri = "http://localhost/image.png";
+
     /// <summary>The bytes per row of the fixture bitmaps.</summary>
     private const int PixelStride = 4;
 
@@ -120,7 +123,7 @@ public sealed class BitmapImageImagingCacheTests
     [Arguments(RequestCacheLevel.Revalidate, false, false, true)]
     public async Task PolicyLevelBecomesCacheDirectives(RequestCacheLevel level, bool noCache, bool noStore, bool maxAgeZero)
     {
-        using var request = BitmapRequestPolicy.CreateRequest(new("http://localhost/image.png"), new(level));
+        using var request = BitmapRequestPolicy.CreateRequest(new(ImageUri), new(level));
         var control = request.Headers.CacheControl;
 
         await Assert.That(control?.NoCache ?? false).IsEqualTo(noCache);
@@ -133,12 +136,43 @@ public sealed class BitmapImageImagingCacheTests
     [Test]
     public async Task HttpPolicySendsFreshnessAndCacheOnlyFails()
     {
-        var uri = new Uri("http://localhost/image.png");
+        var uri = new Uri(ImageUri);
         var policy = new HttpRequestCachePolicy(HttpCacheAgeControl.MaxAge, TimeSpan.FromSeconds(FreshSeconds));
         using var request = BitmapRequestPolicy.CreateRequest(uri, policy);
 
         await Assert.That(request.Headers.CacheControl?.MaxAge).IsEqualTo(TimeSpan.FromSeconds(FreshSeconds));
         await Assert.That(() => BitmapRequestPolicy.CreateRequest(uri, new(RequestCacheLevel.CacheOnly))).Throws<WebException>();
+    }
+
+    /// <summary>Cache-only failures preserve the native transport error category.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CacheOnlyReportsMissingEntryWithoutSendingRequest()
+    {
+        var uri = new Uri(ImageUri);
+        WebException? failure = null;
+        try
+        {
+            using var request = BitmapRequestPolicy.CreateRequest(uri, new(RequestCacheLevel.CacheOnly));
+        }
+        catch (WebException exception)
+        {
+            failure = exception;
+        }
+
+        await Assert.That(failure).IsNotNull();
+        await Assert.That(failure!.Status).IsEqualTo(WebExceptionStatus.CacheEntryNotFound);
+    }
+
+    /// <summary>CacheOrNextCacheOnly permits the next HTTP cache to answer, as WPF does.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task NextCachePolicyPermitsRequest()
+    {
+        using var request = BitmapRequestPolicy.CreateRequest(
+            new(ImageUri),
+            new HttpRequestCachePolicy(HttpRequestCacheLevel.CacheOrNextCacheOnly));
+        await Assert.That(request.Method).IsEqualTo(System.Net.Http.HttpMethod.Get);
     }
 
     /// <summary>A snapshot that holds encoded bytes and no pixels.</summary>

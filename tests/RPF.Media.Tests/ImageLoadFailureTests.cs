@@ -100,7 +100,7 @@ public sealed class ImageLoadFailureTests
         string? extensions = null;
         BitmapMetadataTestImages.WithDecoder(BitmapMetadataTestImages.Jpeg(BitmapMetadataTestImages.JfifSegment()), Frames, decoder => extensions = decoder.CodecInfo.FileExtensions);
 
-        await Assert.That(extensions).IsEqualTo(".jpg,.jpeg,.jpe,.jfif,.exif");
+        await Assert.That(extensions).IsEqualTo(".jpeg,.jpe,.jpg,.jfif,.exif");
     }
 
     /// <summary>A failure of the host that carries an HRESULT.</summary>

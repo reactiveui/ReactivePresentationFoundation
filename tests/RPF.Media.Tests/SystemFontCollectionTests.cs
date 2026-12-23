@@ -39,6 +39,9 @@ public sealed class SystemFontCollectionTests
         "Global User Interface", "Global Monospace", "Global Sans Serif", "Global Serif",
     ];
 
+    /// <summary>Native explicit family collection order.</summary>
+    private static readonly string[] ExplicitOrder = ["Z Family", "A Family", "B Family"];
+
     /// <summary>The collection lists the installed families by name and then the four system composite fonts, and skips fonts it cannot read.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -135,6 +138,24 @@ public sealed class SystemFontCollectionTests
         }
 
         await Assert.That(count).IsEqualTo(SampleFaces);
+    }
+
+    /// <summary>Explicit collections retain the file collection order observed in WPF.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ExplicitFamiliesFollowSourceOrder()
+    {
+        using var scope = SystemFontScope.CreateEmpty();
+        scope.WriteRegular("a.ttf", "Z Family");
+        scope.WriteRegular("b.ttf", "A Family");
+        scope.WriteRegular("c.ttf", "B Family");
+        var actual = new List<string>();
+        foreach (var family in Fonts.GetFontFamilies(new Uri(scope.Folder + Path.DirectorySeparatorChar)))
+        {
+            actual.Add(family.Source.Split('#')[^1]);
+        }
+
+        await Assert.That(actual.ToArray()).IsEquivalentTo(ExplicitOrder, CollectionOrdering.Matching);
     }
 
     /// <summary>A directory with several fonts yields every family, and a collection file yields all of its faces.</summary>

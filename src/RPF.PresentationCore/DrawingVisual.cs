@@ -50,9 +50,10 @@ public partial class DrawingVisual : ContainerVisual
     public override void RenderDrawing(DrawingContext context)
     {
         base.RenderDrawing(context);
-        foreach (var command in _drawing)
+        var drawing = _drawing;
+        for (var index = 0; index < drawing.Count; index++)
         {
-            context.Replay(command);
+            context.Replay(drawing[index]);
         }
     }
 

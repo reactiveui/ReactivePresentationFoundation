@@ -64,7 +64,15 @@ public sealed partial class SkiaVisualRenderer
     internal static Rect GetBrushVisualBounds(Visual visual)
     {
         visual.VerifyAccess();
-        var bounds = VisualTreeHelper.GetDescendantBounds(visual);
+        return PositionBounds(visual, VisualTreeHelper.GetDescendantBounds(visual));
+    }
+
+    /// <summary>Transforms local bounds to the containing coordinate space.</summary>
+    /// <param name="visual">The positioned visual.</param>
+    /// <param name="bounds">The local bounds.</param>
+    /// <returns>The clipped bounds in parent coordinates.</returns>
+    private static Rect PositionBounds(Visual visual, Rect bounds)
+    {
         if (VisualTreeHelper.GetClip(visual) is { } clip)
         {
             bounds.Intersect(clip.Bounds);

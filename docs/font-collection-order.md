@@ -1,0 +1,13 @@
+# Explicit font collection order
+
+Windows Desktop 11.0.0 enumerates physical families of an explicit font folder in the order of their first file in the collection. A controlled folder had a.ttf naming Z Family, b.ttf naming A Family, d.ttf naming B Family and z.ttf naming another A Family face. WPF returned Z Family before A Family before B Family. The candidate retains this order in source catalogs. Installed collection ordering remains open.
+
+The same experiment revealed further work. WPF splits an unsupported Duplicate face name into a family named A Family Duplicate and adds simulated bold and oblique typefaces. The candidate does not yet reproduce these behaviors. The Fonts inventory entry stays open.
+
+The public regression creates three families whose names run against their file order. All ten SystemFontCollectionTests passed on Windows x64 and Fedora 45 x64 Release net11.0 with no skips. macOS has not been verified. The class coverage reported by MTP for SystemFontCatalog is 76.71% lines and 58.18% branches.
+
+ExplicitFontCatalogBenchmarks measures Fonts.GetFontFamilies over the controlled five-file folder. Set RPF_FONT_BENCHMARK_DIRECTORY to that folder. It includes catalog construction and the public collection. The baseline is main 936d8536 with the identical benchmark binary.
+
+Separate EventPipe CpuSampling and GcVerbose runs exercised 20,000 enumerations on .NET 10 and .NET 11. Filtered inclusive/self sample counts were 2114/5 baseline and 2162/6 updated on .NET 10, and 2015/13 and 1623/9 on .NET 11. Most cost lies below the resolver. Sampled allocation totals attributed to GetLocationCatalog were approximately 50.9 versus 51.6 MB of String and 35.0 versus 36.7 MB of Char[] on .NET 10, and 51.9 versus 53.6 MB of String and 21.6 versus 21.8 MB of Char[] on .NET 11. These are sampling estimates for the entire workload, not per-call counts. The ordering change retains no new long-lived objects. Paths and font descriptors still allocate during collection construction. No zero-allocation claim is made. Raw traces and scratch comparisons are outside the repository under the task scratch directory.
+
+On the same Windows x64 machine, Release in-process BenchmarkDotNet with six warmups and 18 iterations measured 149.3 ± 2.54 microseconds baseline and 145.3 ± 1.66 updated on .NET 10. On .NET 11 it measured 150.2 ± 2.77 and 154.8 ± 6.05 microseconds. Error is half the 99.9% confidence interval. Intervals overlap on both runtimes. A concurrent Fedora compilation can add host load, so the timings are inconclusive and establish no performance improvement or regression.

@@ -20,6 +20,9 @@ public sealed class EffectRenderingTests
     /// <summary>The alpha of a half opaque pixel.</summary>
     private const int HalfAlpha = 128;
 
+    /// <summary>WPF composites an opaque software shadow with 255 cubed divided by 65536.</summary>
+    private const byte OpaqueShadow = 253;
+
     /// <summary>The half opacity used by the tests.</summary>
     private const double HalfOpacity = 0.5;
 
@@ -228,7 +231,7 @@ public sealed class EffectRenderingTests
         visual.Effect = new DropShadowEffect { Color = Colors.Black, ShadowDepth = Depth, Direction = 0, BlurRadius = 0 };
         visual.Transform = new RotateTransform(QuarterTurn, Pivot, Pivot);
         using var bitmap = RenderTestSurface.Render(visual);
-        await Assert.That(bitmap.GetPixel(Middle, Past + Outside).Alpha).IsEqualTo(byte.MaxValue);
+        await Assert.That(bitmap.GetPixel(Middle, Past + Outside).Alpha).IsEqualTo(OpaqueShadow);
         await Assert.That(bitmap.GetPixel(Past + Outside, Middle).Alpha).IsEqualTo((byte)0);
     }
 
@@ -260,7 +263,7 @@ public sealed class EffectRenderingTests
         using var sharp = RenderTestSurface.Render(sharpParent);
         using var soft = RenderTestSurface.Render(softParent);
         const int ShadowEdge = Past + (int)Depth;
-        await Assert.That(sharp.GetPixel(ShadowEdge - 1, Middle).Alpha).IsEqualTo(byte.MaxValue);
+        await Assert.That(sharp.GetPixel(ShadowEdge - 1, Middle).Alpha).IsEqualTo(OpaqueShadow);
         await Assert.That(sharp.GetPixel(ShadowEdge + 1, Middle).Alpha).IsEqualTo((byte)0);
         await Assert.That(soft.GetPixel(ShadowEdge + 1, Middle).Alpha != 0).IsTrue();
         await Assert.That(soft.GetPixel(ShadowEdge - 1, Middle).Alpha < byte.MaxValue).IsTrue();
