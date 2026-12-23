@@ -20,7 +20,7 @@
     <PackageVersion Include="PerformanceSharp.Analyzers" Version="$(RoslynAnalyserVersion)" />
     <PackageVersion Include="SecuritySharp.Analyzers" Version="$(RoslynAnalyserVersion)" />
     <PackageVersion Include="PublicApiSharp.Analyzers" Version="2.2.0" />
-    <PackageVersion Include="ReactiveUI.Primitives" Version="11.1.0" />
+    <PackageVersion Include="ReactiveUI.Primitives" Version="11.2.0" />
     <PackageVersion Include="AngleSharp" Version="1.11.3" />
     <PackageVersion Include="TUnit" Version="1.95.10" Condition="'$(RPFRelativeSourceOracle)' != 'True'" />
     <PackageVersion Include="TUnit" Version="1.95.10" Condition="'$(RPFRelativeSourceOracle)' == 'True'" />
