@@ -41,7 +41,11 @@ public sealed partial class BitmapImage
         IImageDecoder decoder = ImageServices.Decoder;
         try
         {
-            return FinishDecoded(BuiltInImageDecoding.Decode(decoder, bytes, _createOptions), bytes);
+            var decoded = BuiltInImageDecoding.Decode(decoder, bytes, _createOptions);
+            if (decoded is not null)
+            {
+                return FinishDecoded(decoded, bytes);
+            }
         }
         catch (Exception failure) when (IsRecoverableDecodeFailure(bytes, failure))
         {
@@ -58,6 +62,8 @@ public sealed partial class BitmapImage
 
             throw mapped;
         }
+
+        throw new ArgumentException("The JPEG XR pixel format is not supported by BitmapImage.");
     }
 
     /// <summary>Converts the decoded image to the target pixel format, then through its color profile unless <see cref="BitmapCreateOptions.IgnoreColorProfile"/> is set.</summary>
@@ -69,6 +75,11 @@ public sealed partial class BitmapImage
         _probe = ImageHeaderProbe.TryReadComplete(bytes);
         var context = (_createOptions & BitmapCreateOptions.IgnoreColorProfile) != 0 ? null : ColorProfileConversion.ReadFirstContext(bytes);
         _profileApplied = context is not null;
+        if (JpegXrContainer.IsJpegXr(bytes) && (_profileApplied || !KeepsNativePixelFormat()))
+        {
+            decoded = KeepEncodedBytes(JpegXrDisplayConversion.Convert(decoded), decoded);
+        }
+
         return ColorProfileConversion.Convert(ToTargetFormat(decoded), context);
     }
 

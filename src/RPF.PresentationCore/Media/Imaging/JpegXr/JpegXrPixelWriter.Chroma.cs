@@ -120,6 +120,12 @@ internal sealed partial class JpegXrPixelWriter
             return;
         }
 
+        if (_wpf && _output != JpegXrColorFormat.Yuv422)
+        {
+            InterpolateWpf(primary, row);
+            return;
+        }
+
         var last = row + 1 == primary.MacroblockHeight;
         var shift = _output == JpegXrColorFormat.Yuv422 ? Chroma422Shift : FullShift;
         InterpolateVertical(primary.Row0[1], primary.Row1[1], _fullU!, width, shift, last);

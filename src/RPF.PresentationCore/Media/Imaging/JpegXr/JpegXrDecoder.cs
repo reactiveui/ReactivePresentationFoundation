@@ -138,7 +138,14 @@ internal sealed class JpegXrDecoder
     /// <param name="offset">The offset of the first row.</param>
     /// <param name="stride">The distance between two rows, at least <see cref="NativeStride"/>.</param>
     /// <exception cref="FileFormatException">The codestream is invalid.</exception>
-    internal void DecodeNative(byte[] destination, int offset, int stride)
+    internal void DecodeNative(byte[] destination, int offset, int stride) => DecodeNative(destination, offset, stride, false);
+
+    /// <summary>Decodes samples with the selected reconstruction.</summary>
+    /// <param name="destination">The output buffer.</param>
+    /// <param name="offset">The output offset.</param>
+    /// <param name="stride">The output stride.</param>
+    /// <param name="wpf">Whether to use WPF reconstruction.</param>
+    internal void DecodeNative(byte[] destination, int offset, int stride, bool wpf)
     {
         ArgumentNullException.ThrowIfNull(destination);
         ArgumentOutOfRangeException.ThrowIfLessThan(stride, NativeStride);
@@ -146,7 +153,8 @@ internal sealed class JpegXrDecoder
         ArgumentOutOfRangeException.ThrowIfGreaterThan((long)offset + ((long)stride * (_image.Height - 1)) + NativeStride, destination.Length, nameof(destination));
         var format = _container.Format;
         var codestream = OpenImage();
-        codestream.Decode(new(codestream, format, destination, offset, stride, false));
+        codestream.Image.WpfTileGeometry = wpf && codestream.Primary.ColorFormat == JpegXrColorFormat.Yuv420;
+        codestream.Decode(new(codestream, format, destination, offset, stride, false, wpf));
         if (_container.HasPlanarAlpha)
         {
             var alpha = OpenAlpha();
@@ -232,7 +240,7 @@ internal sealed class JpegXrDecoder
     {
         if (JpegXrPixelConversion.IsDirect(_container.Format))
         {
-            DecodeNative(pixels, 0, stride);
+            DecodeNative(pixels, 0, stride, true);
         }
         else
         {
@@ -251,7 +259,7 @@ internal sealed class JpegXrDecoder
         try
         {
             Array.Clear(native, 0, length);
-            DecodeNative(native, 0, nativeStride);
+            DecodeNative(native, 0, nativeStride, true);
             var format = _container.Format;
             var width = _image.Width;
             for (var y = 0; y < _image.Height; y++)

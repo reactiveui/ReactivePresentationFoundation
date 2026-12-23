@@ -5,7 +5,24 @@
 using BenchmarkDotNet.Running;
 using RPF.UiaInterop.Benchmarks;
 
-if (args is ["--trace", var operation, var countText])
+if (args is ["--trace-child", var iterations] && OperatingSystem.IsWindows())
+{
+    ChildWindowBenchmarks children = new() { Clipped = true };
+    children.Setup();
+    try
+    {
+        var limit = int.Parse(iterations, System.Globalization.CultureInfo.InvariantCulture);
+        for (var i = 0; i < limit; i++)
+        {
+            children.Reparent();
+        }
+    }
+    finally
+    {
+        children.Cleanup();
+    }
+}
+else if (args is ["--trace", var operation, var countText])
 {
     var count = int.Parse(countText, System.Globalization.CultureInfo.InvariantCulture);
     UiaNativeTextBenchmarks fixture = new();

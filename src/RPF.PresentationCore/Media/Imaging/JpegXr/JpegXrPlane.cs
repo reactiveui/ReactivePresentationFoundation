@@ -178,6 +178,9 @@ internal sealed partial class JpegXrPlane : IDisposable
     /// <summary>Gets a value indicating whether tile edges are image edges.</summary>
     internal bool HardTiles => _image.HardTiles;
 
+    /// <summary>Gets whether tile axes follow WPF geometry.</summary>
+    internal bool WpfTileGeometry => _image.WpfTileGeometry;
+
     /// <summary>Gets the first macroblock column of each tile column.</summary>
     internal int[] TileColumnStarts => _image.TileColumnStarts;
 

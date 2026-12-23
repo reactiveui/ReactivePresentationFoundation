@@ -18,3 +18,9 @@ Separate CPU and GC verbose runs wrote one thousand packages per variant and run
 
 The broader Windows XPS selection passed all 103 tests without skips. MTP inspected XpsRasterizer coverage at 31/36 lines and 16/24 branches. The pixel-cap branches remain outside the focused native comparison.
 Fedora also passed all 103 XPS cases without skips on the final candidate.
+
+## Gradient coordinates
+
+On 23 December 2026, a Windows x64 WPF 11.0.0 package serialized linear and radial gradients inside a DrawingVisual with bounds (10, 20, 100, 50). The native linear gradient ran from (10, 20) to (110, 20) with opacity 0.5. The radial gradient had center and origin (60, 45), radii 50 and 25, and Reflect spread. The retained GradientsUseAbsoluteCoordinates test now checks GradientOrigin as well.
+
+The complete Release net11.0 RPF.Printing.Tests project passed on Windows (270 passed, 16 skipped) and Fedora 45 (274 passed, 12 skipped, portable assembly). With the printer integration options enabled, Windows passed 278 with 8 skipped using Microsoft Print to PDF. Fedora passed 285 with 1 skipped using a disabled, accepting local CUPS queue. The temporary queue was removed after the run. The gradient test passed on both. Windows coverage reached 161 of 201 XpsVisualWriter.Brushes lines. A preliminary isolated run lacked a registered text measurer and failed one text case. The complete project registered its dependencies and had no failures. Windows XPS Viewer was unavailable. These checks cover package coordinates, with full rendering and viewer comparisons still open.

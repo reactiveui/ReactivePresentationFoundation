@@ -27,7 +27,10 @@ internal sealed partial class JpegXrInverseTransform
     private bool BeforeRightEdge => _plane.Column == _plane.MacroblockWidth - 1 || _oneLeftOfBoundary;
 
     /// <summary>Updates the tile edge state for the current macroblock.</summary>
-    /// <remarks>The reference decoder compares columns with the tile row starts and rows with the tile column starts; this port keeps that.</remarks>
+    /// <remarks>
+    /// The reference decoder compares columns with tile row starts and rows with tile column starts.
+    /// The raw reference path keeps that; WPF decoding follows the actual tile axes.
+    /// </remarks>
     private void UpdateTileBoundaries()
     {
         var plane = _plane;
@@ -41,9 +44,9 @@ internal sealed partial class JpegXrInverseTransform
             return;
         }
 
-        UpdateVerticalBoundary(plane.Column, plane.TileRowStarts, plane.TileRowsMinus1);
+        UpdateVerticalBoundary(plane.Column, plane.WpfTileGeometry ? plane.TileColumnStarts : plane.TileRowStarts, plane.WpfTileGeometry ? plane.TileColumnsMinus1 : plane.TileRowsMinus1);
         var row = plane.Row;
-        var starts = plane.TileColumnStarts;
+        var starts = plane.WpfTileGeometry ? plane.TileRowStarts : plane.TileColumnStarts;
         if (row == 0)
         {
             _horizontalBoundary = false;
@@ -51,7 +54,7 @@ internal sealed partial class JpegXrInverseTransform
         }
         else if (_lastRow != row)
         {
-            _horizontalBoundary = _tileColumn < plane.TileColumnsMinus1 && row == starts[_tileColumn + 1];
+            _horizontalBoundary = _tileColumn < (plane.WpfTileGeometry ? plane.TileRowsMinus1 : plane.TileColumnsMinus1) && row == starts[_tileColumn + 1];
             if (_horizontalBoundary)
             {
                 _tileColumn++;

@@ -38,6 +38,9 @@ public sealed partial class BamlLocalizerPropertyRecordTests
     /// <summary>The full name of a type that the assembly of the tests does not define.</summary>
     private const string MissingTypeName = "RPF.Baml.Tests.Missing";
 
+    /// <summary>The translated property on the missing owner type.</summary>
+    private const string MissingOwnerProperty = "Title";
+
     /// <summary>The start of the line of the type reference that is written for the content of the button.</summary>
     private const string TypeReferenceStart = "PropertyTypeReference System.Windows.Controls.ContentControl.Content = ";
 
@@ -309,6 +312,21 @@ public sealed partial class BamlLocalizerPropertyRecordTests
         await Assert.That(FindProperty(updated).Type).IsEqualTo(BamlRecordType.PropertyWithExtension);
     }
 
+    /// <summary>WPF 11 retains a plain string when the assembly loads but lacks the owner type.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task MissingTypeInLoadedAssemblyRetainsPlainText()
+    {
+        var bytes = MissingOwnerDocument(typeof(BamlTestPairExtension).Assembly.FullName!, MissingTypeName);
+        var updated = UpdateMissingOwner(bytes, MissingTypeName, "Bonjour");
+
+        await Assert.That(FindProperty(updated).Type).IsEqualTo(BamlRecordType.Property);
+        await using MemoryStream stream = new(updated);
+        var resources = new BamlLocalizer(stream).ExtractResources();
+        var key = new BamlLocalizableResourceKey(ButtonUid, MissingTypeName, MissingOwnerProperty);
+        await Assert.That(resources[key].Content).IsEqualTo("Bonjour");
+    }
+
     /// <summary>Describes the line of a property with a converter.</summary>
     /// <param name="owner">The full name of the owner type.</param>
     /// <param name="name">The name of the property.</param>
@@ -363,7 +381,7 @@ public sealed partial class BamlLocalizerPropertyRecordTests
         var document = Header();
         _ = document.Add(BamlRecordType.AssemblyInfo, [TestAssembly], assemblyName);
         _ = document.Add(BamlRecordType.TypeInfo, [MissingOwnerType, TestAssembly], typeName);
-        _ = document.Add(BamlRecordType.AttributeInfo, [MissingOwnerAttribute, MissingOwnerType, 0], "Title");
+        _ = document.Add(BamlRecordType.AttributeInfo, [MissingOwnerAttribute, MissingOwnerType, 0], MissingOwnerProperty);
         _ = document.Add(BamlRecordType.ElementStart, [MissingOwnerType, 0]);
         _ = document.Add(BamlRecordType.DefAttribute, [BamlMapTable.UidStringId], ButtonUid);
         _ = document.Add(BamlRecordType.Property, [MissingOwnerAttribute], OriginalContent);
@@ -375,5 +393,5 @@ public sealed partial class BamlLocalizerPropertyRecordTests
     /// <param name="owner">The full name of the type of the element.</param>
     /// <param name="text">The changed value.</param>
     /// <returns>The localized BAML.</returns>
-    private static byte[] UpdateMissingOwner(byte[] bytes, string owner, string text) => UpdateProperty(bytes, new(ButtonUid, owner, "Title"), text);
+    private static byte[] UpdateMissingOwner(byte[] bytes, string owner, string text) => UpdateProperty(bytes, new(ButtonUid, owner, MissingOwnerProperty), text);
 }

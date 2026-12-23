@@ -167,10 +167,14 @@ public sealed class JpegXrDecoderTests
     [Arguments("fmt2", SmallWidth, SmallHeight, "Gray8", "3bf7478ef55f3fec66279407fd7591af5ed48b1ed9158889cee571cf3491ffbd")]
     [Arguments("fmt22", SmallWidth, SmallHeight, "Bgra32", "b9192dd468e4d197cd48e785a9c4a9af38527e8605ef646cd3db63d02bbb28fc")]
     [Arguments("fmt3", SmallWidth, SmallHeight, "Bgr32", "7ea4e43157270fdf8fab084611bb741325c9b3f50e7c63cb0b48f3cfe9c3333d")]
+    [Arguments("fmt8", SmallWidth, SmallHeight, "Bgr32", "e43cbab186179f292142aa4bb811c874e9eafd632c60bed26f58f5ff8e9442b1")]
+    [Arguments("fmt16", SmallWidth, SmallHeight, "Bgr32", "07644c44e2aaed085eec88c2a737c667fbb18f72ec9fe74626e999f6bee243b9")]
     [Arguments("fmt30", SmallWidth, SmallHeight, "Bgr565", "be63c7bf989eda7c2e8aad4a93eaec931124d4d208c124650433f4edfb1eb930")]
     [Arguments("lossy_bgr24", LargeWidth, LargeHeight, "Bgr32", "55e8c4aff7e2509d2b045ad51f6fddaf925e6af5b467c4dceb75829747241af1")]
     [Arguments("overlap2", LargeWidth, LargeHeight, "Bgr32", "114d56ad1962b9352d76b6b365d2ec3f62c8fba724762f77b95f94c545701e97")]
     [Arguments("tiles_bgr24", LargeWidth, LargeHeight, "Bgr32", "1520e4d2e0bd5a56702df38553469250e6d7ff40816e3b94b312d90b24e37c7a")]
+    [Arguments("yuv420", LargeWidth, LargeHeight, "Bgr32", "de5adae7f8492153dfc78ff32ee017ec0deb12b502e4d428b1abdada80a3a539")]
+    [Arguments("hardtiles_ol2_420", LargeWidth, LargeHeight, "Bgr32", "09f0ed6e975da9cd031f611c1f4302a807caccaa3d1d6c300059c4baafe88239")]
     public async Task BitmapImageMatchesWpf(string name, int width, int height, string format, string expected)
     {
         var image = ReadDisplayImage(name);
@@ -182,7 +186,20 @@ public sealed class JpegXrDecoderTests
         await Assert.That(Hash(Pixels(image))).IsEqualTo(expected);
     }
 
-    /// <summary>WPF selects Bgr32 for these sources. Pixel differences are tracked in the inventory.</summary>
+    /// <summary>The WPF four tap filter reconstructs every sample of the 4:2:0 fixture.</summary>
+    /// <param name="name">The fixture.</param>
+    /// <param name="expected">The native pixel hash.</param>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    [Arguments("yuv420", "1c8e878388defe6b817a2a6c4dd4006082791d6fa3a8876ae345a7d0f3aeec0a")]
+    [Arguments("hardtiles_ol2_420", "e0cf63cf1b5f091d123312b426e1d834311301de80b6595d4c889ebff28b6df5")]
+    public async Task Subsampled420MatchesWpfNativePixels(string name, string expected)
+    {
+        var image = BitmapSource.Decode(Fixture(name));
+        await Assert.That(Hash(Pixels(image))).IsEqualTo(expected);
+    }
+
+    /// <summary>Checks display dimensions and format for float, CMYK and subsampled sources.</summary>
     /// <param name="name">The fixture name.</param>
     /// <param name="width">The expected width.</param>
     /// <param name="height">The expected height.</param>
@@ -202,6 +219,60 @@ public sealed class JpegXrDecoderTests
         await Assert.That(image.DpiY).IsEqualTo(ResolutionY);
         await Assert.That(image.Format).IsEqualTo(PixelFormats.Bgr32);
     }
+
+    /// <summary>WPF rejects the 32-bit RGB extended format when creating a BitmapImage.</summary>
+    /// <param name="options">The creation options.</param>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    [Arguments(BitmapCreateOptions.None)]
+    [Arguments(BitmapCreateOptions.PreservePixelFormat)]
+    public async Task BitmapImageRejectsExtendedRgb(BitmapCreateOptions options)
+    {
+        Exception? failure = null;
+        BitmapMetadataTestImages.WithHost(1, () =>
+        {
+            using var stream = new MemoryStream(Fixture("fmt44"), false);
+            var image = new BitmapImage();
+            image.BeginInit();
+            image.CacheOption = BitmapCacheOption.OnLoad;
+            image.CreateOptions = options;
+            image.StreamSource = stream;
+            try
+            {
+                image.EndInit();
+            }
+            catch (ArgumentException exception)
+            {
+                failure = exception;
+            }
+        });
+
+        await Assert.That(failure?.GetType()).IsEqualTo(typeof(ArgumentException));
+    }
+
+    /// <summary>Preserving the float format bypasses display quantization.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task BitmapImagePreservesGrayFloatPixels()
+    {
+        var image = ReadDisplayImage("fmt8", BitmapCreateOptions.PreservePixelFormat);
+        await Assert.That(image.Format).IsEqualTo(PixelFormats.Gray32Float);
+        await Assert.That(Hash(Pixels(image))).IsEqualTo("8a216ec0484359e7ba1677318c07a6d46fad397a9ce73cbb5bfe4d4f1eae767c");
+    }
+
+    /// <summary>WIC clamps out-of-range float samples and maps NaN to black.</summary>
+    /// <param name="value">The float sample.</param>
+    /// <param name="expected">The native WIC display byte.</param>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    [Arguments(float.NaN, byte.MinValue)]
+    [Arguments(float.NegativeInfinity, byte.MinValue)]
+    [Arguments(float.PositiveInfinity, byte.MaxValue)]
+    [Arguments(float.Epsilon, byte.MinValue)]
+    [Arguments(0F, byte.MinValue)]
+    [Arguments(1F, byte.MaxValue)]
+    public async Task FloatDisplayClampsLikeWic(float value, byte expected) =>
+        await Assert.That(JpegXrDisplayConversion.Encode(value)).IsEqualTo(expected);
 
     /// <summary>A truncated codestream raises <see cref="FileFormatException"/> from the decoder.</summary>
     /// <returns>The asynchronous assertions.</returns>
@@ -329,8 +400,9 @@ public sealed class JpegXrDecoderTests
 
     /// <summary>Loads a fixture with the default WPF display conversion.</summary>
     /// <param name="name">The fixture name.</param>
+    /// <param name="options">The creation options.</param>
     /// <returns>The fully cached image.</returns>
-    private static BitmapImage ReadDisplayImage(string name)
+    private static BitmapImage ReadDisplayImage(string name, BitmapCreateOptions options = BitmapCreateOptions.None)
     {
         BitmapImage? image = null;
         BitmapMetadataTestImages.WithHost(1, () =>
@@ -339,6 +411,7 @@ public sealed class JpegXrDecoderTests
             image = new();
             image.BeginInit();
             image.CacheOption = BitmapCacheOption.OnLoad;
+            image.CreateOptions = options;
             image.StreamSource = stream;
             image.EndInit();
         });

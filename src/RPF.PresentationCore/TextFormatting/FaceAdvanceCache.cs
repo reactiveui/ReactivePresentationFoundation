@@ -2,6 +2,8 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Collections.Concurrent;
+
 namespace System.Windows.Media.TextFormatting;
 
 /// <summary>Looks up the glyph and advance of code points of one face.</summary>
@@ -13,8 +15,8 @@ internal sealed class FaceAdvanceCache
     /// <summary>The advance widths in em.</summary>
     private readonly IDictionary<ushort, double> _advanceWidths;
 
-    /// <summary>The advances read so far.</summary>
-    private readonly Dictionary<ushort, double> _advances = [];
+    /// <summary>The advances read so far, shared by concurrent formatters. Hits avoid the single cold-write lock.</summary>
+    private readonly ConcurrentDictionary<ushort, double> _advances = new(concurrencyLevel: 1, capacity: 0);
 
     /// <summary>Initializes a new instance of the <see cref="FaceAdvanceCache"/> class.</summary>
     /// <param name="face">The face.</param>
@@ -45,7 +47,8 @@ internal sealed class FaceAdvanceCache
         }
 
         advance = _advanceWidths.TryGetValue(glyph, out var width) ? width : 0;
-        _advances[glyph] = advance;
-        return advance;
+
+        // The metrics are immutable; competing misses may read the same width without a value-factory allocation.
+        return _advances.GetOrAdd(glyph, advance);
     }
 }

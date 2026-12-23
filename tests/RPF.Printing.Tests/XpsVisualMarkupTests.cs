@@ -167,6 +167,7 @@ public sealed class XpsVisualMarkupTests
         await Assert.That(XpsSavedPackage.Attribute(linear, OpacityAttribute)).IsEqualTo("0.5");
         await Assert.That(XpsSavedPackage.CountElements(linear, nameof(GradientStop))).IsEqualTo(TwoPages);
         await Assert.That(XpsSavedPackage.Attribute(radial, "Center")).IsEqualTo("60,45");
+        await Assert.That(XpsSavedPackage.Attribute(radial, "GradientOrigin")).IsEqualTo("60,45");
         await Assert.That(XpsSavedPackage.Attribute(radial, "RadiusX")).IsEqualTo("50");
         await Assert.That(XpsSavedPackage.Attribute(radial, "RadiusY")).IsEqualTo("25");
         await Assert.That(XpsSavedPackage.Attribute(radial, "SpreadMethod")).IsEqualTo("Reflect");
