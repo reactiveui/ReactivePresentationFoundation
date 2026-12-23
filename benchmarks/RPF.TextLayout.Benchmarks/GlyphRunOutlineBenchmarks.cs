@@ -46,11 +46,15 @@ public class GlyphRunOutlineBenchmarks
     [Params(16, 64)]
     public int Glyphs { get; set; }
 
+    /// <summary>Gets or sets whether the run uses sideways oblique outlines.</summary>
+    [Params(false, true)]
+    public bool SidewaysItalic { get; set; }
+
     /// <summary>Loads the font, maps the text to glyphs and creates the run.</summary>
     [GlobalSetup]
     public void Setup()
     {
-        _typeface = new(FindFont());
+        _typeface = new(FindFont(), SidewaysItalic ? StyleSimulations.ItalicSimulation : StyleSimulations.None);
         var map = _typeface.CharacterToGlyphMap;
         _indices = new ushort[Glyphs];
         var advances = new double[Glyphs];
@@ -60,7 +64,7 @@ public class GlyphRunOutlineBenchmarks
             advances[index] = _typeface.AdvanceWidths[_indices[index]] * EmSize;
         }
 
-        _run = new(_typeface, 0, false, EmSize, 1F, _indices, new Point(0, EmSize), advances, null, null, null, null, null, null);
+        _run = new(_typeface, 0, SidewaysItalic, EmSize, 1F, _indices, new Point(0, EmSize), advances, null, null, null, null, null, null);
         _drawing = new();
     }
 

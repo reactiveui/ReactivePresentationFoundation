@@ -400,13 +400,13 @@ public static class SystemParameters
     public static int Border => BorderDefault;
 
     /// <summary>Gets the value of BorderWidth.</summary>
-    public static double BorderWidth => BorderWidthDefault;
+    public static double BorderWidth => SystemMetrics.Get(RPF.Presentation.SystemMetric.BorderWidth, BorderWidthDefault);
 
     /// <summary>Gets the value of CaptionHeight.</summary>
-    public static double CaptionHeight => CaptionHeightDefault;
+    public static double CaptionHeight => SystemMetrics.Get(RPF.Presentation.SystemMetric.CaptionHeight, CaptionHeightDefault);
 
     /// <summary>Gets the value of CaptionWidth.</summary>
-    public static double CaptionWidth => CaptionWidthDefault;
+    public static double CaptionWidth => SystemMetrics.Get(RPF.Presentation.SystemMetric.CaptionWidth, CaptionWidthDefault);
 
     /// <summary>Gets the value of CaretWidth.</summary>
     public static double CaretWidth => SystemMetrics.Get(RPF.Presentation.SystemMetric.CaretWidth, CaretWidthDefault);
@@ -436,10 +436,10 @@ public static class SystemParameters
     public static bool DropShadow => DropShadowDefault;
 
     /// <summary>Gets the value of FixedFrameHorizontalBorderHeight.</summary>
-    public static double FixedFrameHorizontalBorderHeight => FixedFrameHorizontalBorderHeightDefault;
+    public static double FixedFrameHorizontalBorderHeight => SystemMetrics.Get(RPF.Presentation.SystemMetric.FixedFrameHorizontalBorderHeight, FixedFrameHorizontalBorderHeightDefault);
 
     /// <summary>Gets the value of FixedFrameVerticalBorderWidth.</summary>
-    public static double FixedFrameVerticalBorderWidth => FixedFrameVerticalBorderWidthDefault;
+    public static double FixedFrameVerticalBorderWidth => SystemMetrics.Get(RPF.Presentation.SystemMetric.FixedFrameVerticalBorderWidth, FixedFrameVerticalBorderWidthDefault);
 
     /// <summary>Gets the value of FlatMenu.</summary>
     public static bool FlatMenu => FlatMenuDefault;
@@ -472,13 +472,13 @@ public static class SystemParameters
     public static bool HighContrast => SystemHighContrast.Current;
 
     /// <summary>Gets the value of HorizontalScrollBarButtonWidth.</summary>
-    public static double HorizontalScrollBarButtonWidth => HorizontalScrollBarButtonWidthDefault;
+    public static double HorizontalScrollBarButtonWidth => SystemMetrics.Get(RPF.Presentation.SystemMetric.HorizontalScrollBarButtonWidth, HorizontalScrollBarButtonWidthDefault);
 
     /// <summary>Gets the value of HorizontalScrollBarHeight.</summary>
-    public static double HorizontalScrollBarHeight => HorizontalScrollBarHeightDefault;
+    public static double HorizontalScrollBarHeight => SystemMetrics.Get(RPF.Presentation.SystemMetric.HorizontalScrollBarHeight, HorizontalScrollBarHeightDefault);
 
     /// <summary>Gets the value of HorizontalScrollBarThumbWidth.</summary>
-    public static double HorizontalScrollBarThumbWidth => HorizontalScrollBarThumbWidthDefault;
+    public static double HorizontalScrollBarThumbWidth => SystemMetrics.Get(RPF.Presentation.SystemMetric.HorizontalScrollBarThumbWidth, HorizontalScrollBarThumbWidthDefault);
 
     /// <summary>Gets the value of HotTracking.</summary>
     public static bool HotTracking => HotTrackingDefault;
@@ -592,7 +592,7 @@ public static class SystemParameters
     public static bool MenuFade => SystemMetrics.GetBoolean(RPF.Presentation.SystemMetric.MenuFade, MenuFadeDefault);
 
     /// <summary>Gets the value of MenuHeight.</summary>
-    public static double MenuHeight => MenuHeightDefault;
+    public static double MenuHeight => SystemMetrics.Get(RPF.Presentation.SystemMetric.MenuHeight, MenuHeightDefault);
 
     /// <summary>Gets the value of MenuPopupAnimation.</summary>
     public static PopupAnimation MenuPopupAnimation => GetMenuPopupAnimation();
@@ -601,7 +601,7 @@ public static class SystemParameters
     public static int MenuShowDelay => SystemMetrics.GetInt32(RPF.Presentation.SystemMetric.MenuShowDelay, MenuShowDelayDefault);
 
     /// <summary>Gets the value of MenuWidth.</summary>
-    public static double MenuWidth => MenuWidthDefault;
+    public static double MenuWidth => SystemMetrics.Get(RPF.Presentation.SystemMetric.MenuWidth, MenuWidthDefault);
 
     /// <summary>Gets the value of MinimizeAnimation.</summary>
     public static bool MinimizeAnimation => SystemMetrics.GetBoolean(RPF.Presentation.SystemMetric.MinimizeAnimation, MinimizeAnimationDefault);
@@ -655,16 +655,16 @@ public static class SystemParameters
     public static double PrimaryScreenWidth => SystemMetrics.Get(RPF.Presentation.SystemMetric.PrimaryScreenWidth, PrimaryScreenWidthDefault);
 
     /// <summary>Gets the value of ResizeFrameHorizontalBorderHeight.</summary>
-    public static double ResizeFrameHorizontalBorderHeight => ResizeFrameHorizontalBorderHeightDefault;
+    public static double ResizeFrameHorizontalBorderHeight => SystemMetrics.Get(RPF.Presentation.SystemMetric.ResizeFrameHorizontalBorderHeight, ResizeFrameHorizontalBorderHeightDefault);
 
     /// <summary>Gets the value of ResizeFrameVerticalBorderWidth.</summary>
-    public static double ResizeFrameVerticalBorderWidth => ResizeFrameVerticalBorderWidthDefault;
+    public static double ResizeFrameVerticalBorderWidth => SystemMetrics.Get(RPF.Presentation.SystemMetric.ResizeFrameVerticalBorderWidth, ResizeFrameVerticalBorderWidthDefault);
 
     /// <summary>Gets the value of ScrollHeight.</summary>
-    public static double ScrollHeight => ScrollHeightDefault;
+    public static double ScrollHeight => SystemMetrics.Get(RPF.Presentation.SystemMetric.ScrollHeight, ScrollHeightDefault);
 
     /// <summary>Gets the value of ScrollWidth.</summary>
-    public static double ScrollWidth => ScrollWidthDefault;
+    public static double ScrollWidth => SystemMetrics.Get(RPF.Presentation.SystemMetric.ScrollWidth, ScrollWidthDefault);
 
     /// <summary>Gets the value of SelectionFade.</summary>
     public static bool SelectionFade => SystemMetrics.GetBoolean(RPF.Presentation.SystemMetric.SelectionFade, SelectionFadeDefault);
@@ -673,10 +673,10 @@ public static class SystemParameters
     public static bool ShowSounds => ShowSoundsDefault;
 
     /// <summary>Gets the value of SmallCaptionHeight.</summary>
-    public static double SmallCaptionHeight => SmallCaptionHeightDefault;
+    public static double SmallCaptionHeight => SystemMetrics.Get(RPF.Presentation.SystemMetric.SmallCaptionHeight, SmallCaptionHeightDefault);
 
     /// <summary>Gets the value of SmallCaptionWidth.</summary>
-    public static double SmallCaptionWidth => SmallCaptionWidthDefault;
+    public static double SmallCaptionWidth => SystemMetrics.Get(RPF.Presentation.SystemMetric.SmallCaptionWidth, SmallCaptionWidthDefault);
 
     /// <summary>Gets the value of SmallIconHeight.</summary>
     public static double SmallIconHeight => SystemMetrics.Get(RPF.Presentation.SystemMetric.SmallIconHeight, SmallIconHeightDefault);
@@ -685,10 +685,10 @@ public static class SystemParameters
     public static double SmallIconWidth => SystemMetrics.Get(RPF.Presentation.SystemMetric.SmallIconWidth, SmallIconWidthDefault);
 
     /// <summary>Gets the value of SmallWindowCaptionButtonHeight.</summary>
-    public static double SmallWindowCaptionButtonHeight => SmallWindowCaptionButtonHeightDefault;
+    public static double SmallWindowCaptionButtonHeight => SystemMetrics.Get(RPF.Presentation.SystemMetric.SmallWindowCaptionButtonHeight, SmallWindowCaptionButtonHeightDefault);
 
     /// <summary>Gets the value of SmallWindowCaptionButtonWidth.</summary>
-    public static double SmallWindowCaptionButtonWidth => SmallWindowCaptionButtonWidthDefault;
+    public static double SmallWindowCaptionButtonWidth => SystemMetrics.Get(RPF.Presentation.SystemMetric.SmallWindowCaptionButtonWidth, SmallWindowCaptionButtonWidthDefault);
 
     /// <summary>Gets the value of SnapToDefaultButton.</summary>
     public static bool SnapToDefaultButton => SnapToDefaultButtonDefault;
@@ -700,16 +700,16 @@ public static class SystemParameters
     public static bool SwapButtons => SystemMetrics.GetBoolean(RPF.Presentation.SystemMetric.SwapButtons, SwapButtonsDefault);
 
     /// <summary>Gets the value of ThickHorizontalBorderHeight.</summary>
-    public static double ThickHorizontalBorderHeight => ThickHorizontalBorderHeightDefault;
+    public static double ThickHorizontalBorderHeight => SystemMetrics.Get(RPF.Presentation.SystemMetric.ThickHorizontalBorderHeight, ThickHorizontalBorderHeightDefault);
 
     /// <summary>Gets the value of ThickVerticalBorderWidth.</summary>
-    public static double ThickVerticalBorderWidth => ThickVerticalBorderWidthDefault;
+    public static double ThickVerticalBorderWidth => SystemMetrics.Get(RPF.Presentation.SystemMetric.ThickVerticalBorderWidth, ThickVerticalBorderWidthDefault);
 
     /// <summary>Gets the value of ThinHorizontalBorderHeight.</summary>
-    public static double ThinHorizontalBorderHeight => ThinHorizontalBorderHeightDefault;
+    public static double ThinHorizontalBorderHeight => SystemMetrics.Get(RPF.Presentation.SystemMetric.ThinHorizontalBorderHeight, ThinHorizontalBorderHeightDefault);
 
     /// <summary>Gets the value of ThinVerticalBorderWidth.</summary>
-    public static double ThinVerticalBorderWidth => ThinVerticalBorderWidthDefault;
+    public static double ThinVerticalBorderWidth => SystemMetrics.Get(RPF.Presentation.SystemMetric.ThinVerticalBorderWidth, ThinVerticalBorderWidthDefault);
 
     /// <summary>Gets the value of ToolTipAnimation.</summary>
     public static bool ToolTipAnimation => SystemMetrics.GetBoolean(RPF.Presentation.SystemMetric.ToolTipAnimation, ToolTipAnimationDefault);
@@ -730,13 +730,13 @@ public static class SystemParameters
     public static string UxThemeName => UxThemeInfo.Name;
 
     /// <summary>Gets the value of VerticalScrollBarButtonHeight.</summary>
-    public static double VerticalScrollBarButtonHeight => VerticalScrollBarButtonHeightDefault;
+    public static double VerticalScrollBarButtonHeight => SystemMetrics.Get(RPF.Presentation.SystemMetric.VerticalScrollBarButtonHeight, VerticalScrollBarButtonHeightDefault);
 
     /// <summary>Gets the value of VerticalScrollBarThumbHeight.</summary>
-    public static double VerticalScrollBarThumbHeight => VerticalScrollBarThumbHeightDefault;
+    public static double VerticalScrollBarThumbHeight => SystemMetrics.Get(RPF.Presentation.SystemMetric.VerticalScrollBarThumbHeight, VerticalScrollBarThumbHeightDefault);
 
     /// <summary>Gets the value of VerticalScrollBarWidth.</summary>
-    public static double VerticalScrollBarWidth => VerticalScrollBarWidthDefault;
+    public static double VerticalScrollBarWidth => SystemMetrics.Get(RPF.Presentation.SystemMetric.VerticalScrollBarWidth, VerticalScrollBarWidthDefault);
 
     /// <summary>Gets the value of VirtualScreenHeight.</summary>
     public static double VirtualScreenHeight => SystemMetrics.Get(RPF.Presentation.SystemMetric.VirtualScreenHeight, VirtualScreenHeightDefault);
@@ -754,13 +754,13 @@ public static class SystemParameters
     public static int WheelScrollLines => SystemMetrics.GetInt32(RPF.Presentation.SystemMetric.WheelScrollLines, WheelScrollLinesDefault);
 
     /// <summary>Gets the value of WindowCaptionButtonHeight.</summary>
-    public static double WindowCaptionButtonHeight => WindowCaptionButtonHeightDefault;
+    public static double WindowCaptionButtonHeight => SystemMetrics.Get(RPF.Presentation.SystemMetric.WindowCaptionButtonHeight, WindowCaptionButtonHeightDefault);
 
     /// <summary>Gets the value of WindowCaptionButtonWidth.</summary>
-    public static double WindowCaptionButtonWidth => WindowCaptionButtonWidthDefault;
+    public static double WindowCaptionButtonWidth => SystemMetrics.Get(RPF.Presentation.SystemMetric.WindowCaptionButtonWidth, WindowCaptionButtonWidthDefault);
 
     /// <summary>Gets the value of WindowCaptionHeight.</summary>
-    public static double WindowCaptionHeight => WindowCaptionHeightDefault;
+    public static double WindowCaptionHeight => SystemMetrics.Get(RPF.Presentation.SystemMetric.WindowCaptionHeight, WindowCaptionHeightDefault);
 
     /// <summary>Gets the value of WindowCornerRadius.</summary>
     public static CornerRadius WindowCornerRadius { get; } = new(WindowCornerRadiusSize);

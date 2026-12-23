@@ -38,6 +38,32 @@ public sealed class MacWindowNativeTests
         await Assert.That(result.Final).IsEqualTo(result.before);
     }
 
+    /// <summary>Default coordinates must not detach a child source from its native parent.</summary>
+    /// <param name="x">The requested horizontal offset.</param>
+    /// <param name="y">The requested vertical offset.</param>
+    /// <returns>The native assertions.</returns>
+    [Test]
+    [Arguments(NativeHwndSourceCreation.UseDefault, NativeHwndSourceCreation.UseDefault)]
+    [Arguments(NativeHwndSourceCreation.UseDefault, 8)]
+    [Arguments(12, NativeHwndSourceCreation.UseDefault)]
+    [Arguments(12, 8)]
+    public async Task ChildSourceRetainsParentWithDefaultCoordinates(int x, int y)
+    {
+        var result = await AppKitThread.RunAsync(() =>
+        {
+            const int Width = 160;
+            const int Height = 80;
+            using var parent = MacWindow.Create("Source owner", Width, Height, show: false);
+            var request = new NativeHwndSourceCreation(0, NativeHwndSourceCreation.ChildStyle, 0, x, y, Width, Height, "Child", parent.NativeHandle.ToInt64(), false, false);
+            using var child = MacWindow.CreateSource(request);
+            return (Attached: parent.CocoaWindow.Equals(child.CocoaWindow.ParentWindow), Style: child.CocoaWindow.StyleMask);
+        });
+
+        await Assert.That(result.Attached).IsTrue();
+        const NSWindowStyle Chrome = NSWindowStyle.Titled | NSWindowStyle.Resizable;
+        await Assert.That(result.Style & Chrome).IsEqualTo(NSWindowStyle.Borderless);
+    }
+
     /// <summary>Reading keyboard sources under observation leaves the selected input language intact.</summary>
     /// <returns>The native assertions.</returns>
     [Test]

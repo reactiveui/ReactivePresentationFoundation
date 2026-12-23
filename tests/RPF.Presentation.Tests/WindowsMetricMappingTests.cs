@@ -94,6 +94,55 @@ public sealed class WindowsMetricMappingTests
     /// <summary>The time GetCaretBlinkTime answers with, in milliseconds.</summary>
     private const uint BlinkTime = 530;
 
+    /// <summary>Verifies nonclient field offsets and DPI conversion independently of native settings.</summary>
+    /// <param name="metric">The dimension.</param>
+    /// <param name="offset">Its independently specified NONCLIENTMETRICSW byte offset.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(SystemMetric.BorderWidth, 4U)]
+    [Arguments(SystemMetric.ScrollWidth, 8U)]
+    [Arguments(SystemMetric.ScrollHeight, 12U)]
+    [Arguments(SystemMetric.CaptionWidth, 16U)]
+    [Arguments(SystemMetric.CaptionHeight, 20U)]
+    [Arguments(SystemMetric.SmallCaptionWidth, 116U)]
+    [Arguments(SystemMetric.SmallCaptionHeight, 120U)]
+    [Arguments(SystemMetric.MenuWidth, 216U)]
+    [Arguments(SystemMetric.MenuHeight, 220U)]
+    public async Task NonClientDimensionsReadTheirOwnField(SystemMetric metric, uint offset)
+    {
+        var buffer = new byte[WindowsMetricMapping.NonClientMetricsSize];
+        BinaryPrimitives.WriteInt32LittleEndian(buffer.AsSpan((int)offset), ScaledPixels);
+        await Assert.That(WindowsMetricMapping.TryGetCall(metric, out var call)).IsTrue();
+        await Assert.That(call.Kind).IsEqualTo(WindowsMetricKind.NonClientPixels);
+        await Assert.That(call.Code).IsEqualTo(offset);
+        await Assert.That(WindowsMetricMapping.TryReadNonClientDimension(buffer, call.Code, ScaledDpi, out var scaled)).IsTrue();
+        await Assert.That(scaled).IsEqualTo(ScaledUnits);
+        await Assert.That(WindowsMetricMapping.TryReadNonClientDimension(buffer, call.Code, 0, out var unscaled)).IsTrue();
+        await Assert.That(unscaled).IsEqualTo(ScaledPixels);
+        await Assert.That(WindowsMetricMapping.TryReadNonClientDimension(buffer.AsSpan(0, (int)offset), call.Code, ScaledDpi, out _)).IsFalse();
+        await Assert.That(WindowsMetricMapping.TryReadNonClientDimension(buffer, uint.MaxValue, ScaledDpi, out _)).IsFalse();
+    }
+
+    /// <summary>Verifies the window and scroll dimensions use distinct Win32 metrics and DPI conversion.</summary>
+    /// <param name="metric">The metric.</param>
+    /// <param name="code">The expected Win32 index.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(SystemMetric.WindowCaptionHeight, 4U)]
+    [Arguments(SystemMetric.ThickHorizontalBorderHeight, 46U)]
+    [Arguments(SystemMetric.ThickVerticalBorderWidth, 45U)]
+    [Arguments(SystemMetric.ResizeFrameHorizontalBorderHeight, 33U)]
+    [Arguments(SystemMetric.ResizeFrameVerticalBorderWidth, 32U)]
+    [Arguments(SystemMetric.HorizontalScrollBarThumbWidth, 10U)]
+    [Arguments(SystemMetric.VerticalScrollBarWidth, 2U)]
+    public async Task WindowDimensionsUseScaledPixelMetrics(SystemMetric metric, uint code)
+    {
+        await Assert.That(WindowsMetricMapping.TryGetCall(metric, out var call)).IsTrue();
+        await Assert.That(call.Code).IsEqualTo(code);
+        await Assert.That(call.Kind).IsEqualTo(WindowsMetricKind.Pixels);
+        await Assert.That(WindowsMetricMapping.ToValue(call.Kind, ScaledPixels, ScaledDpi)).IsEqualTo(ScaledUnits);
+    }
+
     /// <summary>Verifies the metrics that GetSystemMetrics answers map to lengths in device-independent units or to switches.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

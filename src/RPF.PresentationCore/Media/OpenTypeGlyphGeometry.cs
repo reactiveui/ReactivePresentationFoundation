@@ -70,7 +70,7 @@ internal static partial class OpenTypeGlyphGeometry
         _ = CheckSize(renderingEmSize);
         var metrics = OpenTypeFontMetrics.Parse(data, directoryOffset);
         OpenTypeGlyphGraph.ValidateLimits(limits);
-        return Read(data, OpenTypeGlyphGraph.ReadTables(data, directoryOffset), metrics, glyphId, renderingEmSize, new(limits, expansionLimits), italicSimulation);
+        return Read(data, OpenTypeGlyphGraph.ReadTables(data, directoryOffset), metrics, glyphId, renderingEmSize, new(limits, expansionLimits), (italicSimulation, false));
     }
 
     /// <summary>Creates geometry from the glyph tables and horizontal metrics of a face that were read before.</summary>
@@ -80,7 +80,7 @@ internal static partial class OpenTypeGlyphGeometry
     /// <param name="glyphId">The glyph index.</param>
     /// <param name="renderingEmSize">The rendering size, positive in single precision.</param>
     /// <param name="limits">The raw decoding and the expansion budgets.</param>
-    /// <param name="italicSimulation">Whether to shear the assembled real points.</param>
+    /// <param name="simulation">Whether to shear the assembled real points for an upright or sideways run.</param>
     /// <returns>The complete frozen geometry.</returns>
     /// <exception cref="ArgumentOutOfRangeException">A size, glyph index or limit is unsupported.</exception>
     /// <exception cref="InvalidDataException">Font data or a work/storage budget is invalid.</exception>
@@ -91,7 +91,7 @@ internal static partial class OpenTypeGlyphGeometry
         int glyphId,
         double renderingEmSize,
         in OutlineLimits limits,
-        bool italicSimulation = false)
+        (bool Italic, bool Sideways) simulation = default)
     {
         ArgumentNullException.ThrowIfNull(metrics);
         var scale = GetScale(CheckSize(renderingEmSize), metrics.UnitsPerEm);
@@ -99,15 +99,21 @@ internal static partial class OpenTypeGlyphGeometry
         var (clearsOutline, metricGlyphId) = ValidateGraph(graph);
         var metricGlyph = graph.Glyphs[metricGlyphId];
         var origin = GetOrigin(data, tables.Instance, metricGlyph, metrics);
+        Func<OpenTypeGlyphOutline.OutlinePoint, OpenTypeGlyphOutline.OutlinePoint>? transform = null;
+        if (simulation.Italic)
+        {
+            transform = simulation.Sideways ? CreateSidewaysItalicTransform(origin, metrics.GetAdvanceWidth(glyphId)) : CreateItalicTransform(origin);
+        }
+
         var outline = OpenTypeGlyphOutline.CreateForGeometry(
             graph,
             limits.Expansion,
-            italicSimulation ? CreateItalicTransform(origin) : null);
+            transform);
         var geometry = new StreamGeometry { FillRule = FillRule.Nonzero };
         if (!clearsOutline)
         {
             using var context = geometry.Open();
-            WriteContours(context, outline, italicSimulation ? 0 : origin, scale);
+            WriteContours(context, outline, simulation.Italic && !simulation.Sideways ? 0 : origin, scale);
         }
 
         geometry.Freeze();
@@ -161,6 +167,22 @@ internal static partial class OpenTypeGlyphGeometry
     /// <returns>The real-point transform.</returns>
     private static Func<OpenTypeGlyphOutline.OutlinePoint, OpenTypeGlyphOutline.OutlinePoint> CreateItalicTransform(double origin) =>
         point => SimulateItalicPoint(point, origin);
+
+    /// <summary>Creates the design-point shear for a subsequently rotated outline.</summary>
+    /// <param name="origin">The horizontal metric origin.</param>
+    /// <param name="advance">The horizontal advance.</param>
+    /// <returns>The real-point transform.</returns>
+    private static Func<OpenTypeGlyphOutline.OutlinePoint, OpenTypeGlyphOutline.OutlinePoint> CreateSidewaysItalicTransform(double origin, int advance)
+    {
+        const int precision = 64;
+        const double half = 0.5;
+        var displacement = (Math.Round(OpenTypeItalicSimulation.GetOffset(origin) * precision, MidpointRounding.AwayFromZero) / precision)
+            + Math.Floor(OpenTypeItalicSimulation.GetOffset(advance * half));
+        return point => point with
+        {
+            Y = point.Y - (Math.Round(OpenTypeItalicSimulation.GetOffset(point.X) * precision, MidpointRounding.AwayFromZero) / precision) + displacement,
+        };
+    }
 
     /// <summary>Corrects the baseline origin and shears a real point before constructing implied points.</summary>
     /// <param name="point">The real point in the assembled glyph.</param>

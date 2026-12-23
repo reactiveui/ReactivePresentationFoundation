@@ -89,6 +89,76 @@ public sealed class SystemParametersProviderTests
     /// <summary>The caret width the tests report.</summary>
     private const double ReportedCaretWidth = 3;
 
+    /// <summary>Verifies appended dimension metrics are reachable through the public getters and cache.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task WindowDimensionsFollowTheSource()
+    {
+        var source = new FakeMetricsSource
+        {
+            [SystemMetric.WindowCaptionHeight] = PanelHeight,
+            [SystemMetric.VerticalScrollBarWidth] = ReportedCaretWidth,
+        };
+        double caption;
+        double scroll;
+        try
+        {
+            PresentationRuntime.SystemMetricsSource = source;
+            caption = SystemParameters.WindowCaptionHeight;
+            scroll = SystemParameters.VerticalScrollBarWidth;
+        }
+        finally
+        {
+            PresentationRuntime.SystemMetricsSource = null;
+        }
+
+        await Assert.That(caption).IsEqualTo(PanelHeight);
+        await Assert.That(scroll).IsEqualTo(ReportedCaretWidth);
+    }
+
+    /// <summary>Verifies the real desktop source supplies positive window dimensions.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task WindowDimensionsUseDesktopSource()
+    {
+        PresentationRuntime.SystemMetricsSource = null;
+        double[] dimensions =
+        [
+            SystemParameters.BorderWidth,
+            SystemParameters.ScrollWidth,
+            SystemParameters.ScrollHeight,
+            SystemParameters.CaptionWidth,
+            SystemParameters.CaptionHeight,
+            SystemParameters.SmallCaptionWidth,
+            SystemParameters.SmallCaptionHeight,
+            SystemParameters.MenuWidth,
+            SystemParameters.MenuHeight,
+            SystemParameters.WindowCaptionHeight,
+            SystemParameters.WindowCaptionButtonWidth,
+            SystemParameters.WindowCaptionButtonHeight,
+            SystemParameters.SmallWindowCaptionButtonWidth,
+            SystemParameters.SmallWindowCaptionButtonHeight,
+            SystemParameters.FixedFrameHorizontalBorderHeight,
+            SystemParameters.FixedFrameVerticalBorderWidth,
+            SystemParameters.ResizeFrameHorizontalBorderHeight,
+            SystemParameters.ResizeFrameVerticalBorderWidth,
+            SystemParameters.ThickHorizontalBorderHeight,
+            SystemParameters.ThickVerticalBorderWidth,
+            SystemParameters.ThinHorizontalBorderHeight,
+            SystemParameters.ThinVerticalBorderWidth,
+            SystemParameters.HorizontalScrollBarButtonWidth,
+            SystemParameters.HorizontalScrollBarHeight,
+            SystemParameters.HorizontalScrollBarThumbWidth,
+            SystemParameters.VerticalScrollBarButtonHeight,
+            SystemParameters.VerticalScrollBarThumbHeight,
+            SystemParameters.VerticalScrollBarWidth,
+        ];
+        foreach (var dimension in dimensions)
+        {
+            await Assert.That(dimension).IsGreaterThan(0);
+        }
+    }
+
     /// <summary>Verifies the screen parameters follow the screens of the source and the work area follows its resource key.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

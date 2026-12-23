@@ -13,6 +13,12 @@ internal static class Program
     /// <param name="args">BenchmarkDotNet arguments.</param>
     private static void Main(string[] args)
     {
+        if (args is ["--minmax-profile"])
+        {
+            GC.KeepAlive(MinMaxHardLineBenchmarks.Profile());
+            return;
+        }
+
         if (args is ["--desktop-observation", var size, var output] && int.TryParse(size, out var width))
         {
             ObserveDesktop(width, output);

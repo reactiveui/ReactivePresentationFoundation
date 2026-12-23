@@ -132,6 +132,35 @@ public sealed class RibbonTextBoxTests
         await Assert.That(box.Ribbon).IsNull();
     }
 
+    /// <summary>Checks the theme's ClearType background structure.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    [NotInParallel]
+    public async Task ClearTypeContentTemplateHasTwoBackgroundLayers()
+    {
+        const int expectedCount = 2;
+        var box = Create(new() { Text = "ClearType" });
+        using var scene = new KeyTipScene(box);
+        KeyTipScene.Pump();
+        scene.Window.UpdateLayout();
+        KeyTipScene.Pump();
+        var host = Find<ScrollViewer>(box, ContentHostName);
+        await Assert.That(host.ContentTemplate).IsNotNull();
+        var canvasVisual = FindBackgroundCanvas(host);
+        await Assert.That(canvasVisual).IsNotNull();
+        var grid = (Grid)VisualTreeHelper.GetParent(canvasVisual!)!;
+        var canvas = (Canvas)grid.Children[0];
+        await Assert.That(RenderOptions.GetClearTypeHint(grid)).IsEqualTo(ClearTypeHint.Enabled);
+        await Assert.That(canvas.Width).IsEqualTo(0);
+        await Assert.That(canvas.Height).IsEqualTo(0);
+        await Assert.That(canvas.Children.Count).IsEqualTo(expectedCount);
+        await Assert.That(grid.Children[1] is ContentPresenter).IsTrue();
+        await Assert.That(host.ActualWidth).IsGreaterThan(0D);
+        await Assert.That(host.ActualHeight).IsGreaterThan(0D);
+        await Assert.That(((Rectangle)canvas.Children[0]).Width).IsEqualTo(host.ActualWidth);
+        await Assert.That(((Rectangle)canvas.Children[1]).Height).IsEqualTo(host.ActualHeight);
+    }
+
     /// <summary>Verifies the default style: a translucent white box that takes its brushes from its ribbon, and a label in the quick access toolbar.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]
@@ -559,6 +588,21 @@ public sealed class RibbonTextBoxTests
         await Assert.That(before).IsEqualTo(0);
         await Assert.That(after).IsEqualTo(1);
         await Assert.That(() => provider.Invoke()).Throws<ElementNotEnabledException>();
+    }
+
+    /// <summary>Finds the instantiated background canvas in the actual content host.</summary>
+    /// <param name="visual">The visual to search.</param>
+    /// <returns>The background canvas, or null.</returns>
+    private static Canvas? FindBackgroundCanvas(DependencyObject visual)
+    {
+        if (visual is Canvas canvas && canvas.Name == "BackgroundCanvas") return canvas;
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(visual); i++)
+        {
+            var found = FindBackgroundCanvas(VisualTreeHelper.GetChild(visual, i));
+            if (found is not null) return found;
+        }
+
+        return null;
     }
 
     /// <summary>Raises the event that asks a text box where its key tip goes.</summary>

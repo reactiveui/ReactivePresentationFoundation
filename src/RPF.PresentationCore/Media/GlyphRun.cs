@@ -646,7 +646,7 @@ public class GlyphRun : ISupportInitialize
     /// <summary>Obtains the combined vector outlines of the glyphs at their baseline positions.</summary>
     /// <returns>A nonzero-fill geometry group, or <see cref="Geometry.Empty"/> when the run has no outlines.</returns>
     /// <remarks>
-    /// Glyph outlines are those of <see cref="GlyphTypeface.GetGlyphOutline"/>.
+    /// Upright glyph outlines are those of <see cref="GlyphTypeface.GetGlyphOutline"/>. Sideways TrueType italic simulation uses the rotated design-point shear.
     /// Vector normalization approximates curves and uses finite coordinate precision. Outlines that normalize to empty, such as
     /// degenerate or cancelling contours, add nothing to the geometry.
     /// </remarks>
@@ -666,7 +666,7 @@ public class GlyphRun : ISupportInitialize
             accumulatedAdvance += _advances[i];
             var originY = -GetGeometryGlyphOffset(i).Y;
 
-            var geometry = _typeface.GetGlyphOutline(glyphIndex, _renderingSize, 0);
+            var geometry = _typeface.GetRunGlyphOutline(glyphIndex, _renderingSize, _isSideways);
             if (geometry.IsEmpty())
             {
                 continue;

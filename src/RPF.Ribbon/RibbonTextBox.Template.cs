@@ -15,6 +15,18 @@ namespace System.Windows.Controls.Ribbon;
 /// <content>Builds the default style of the text box, which WPF reads from its theme dictionary.</content>
 public partial class RibbonTextBox
 {
+    /// <summary>The number of background layers in the WPF theme.</summary>
+    private const int BackgroundLayerCount = 2;
+
+    /// <summary>The name of the ribbon background rectangle.</summary>
+    private const string OpaqueRectangleName = "OpaqueRect";
+
+    /// <summary>The name of the text box background rectangle.</summary>
+    private const string OverlayRectangleName = "OverlayRect";
+
+    /// <summary>The scroll viewer name referenced by the WPF theme's offset bindings.</summary>
+    private const string SubMenuScrollViewerName = "PART_SubMenuScrollViewer";
+
     /// <summary>The name of the border around the text box.</summary>
     private const string MainBorderName = "MainBorder";
 
@@ -134,7 +146,59 @@ public partial class RibbonTextBox
             QuickAccessToolBarControlSizeDefinitionProperty,
             RibbonControlSizeDefinition.GetFrozenControlSizeDefinition(RibbonImageSize.Collapsed, true)));
         style.Setters.Add(new Setter(TemplateProperty, CreateDefaultTemplate()));
+        var scrollStyle = new Style(typeof(ScrollViewer));
+        scrollStyle.Setters.Add(new Setter(ContentControl.ContentTemplateProperty, CreateClearTypeTemplate()));
+        style.Resources.Add(typeof(ScrollViewer), scrollStyle);
         return style;
+    }
+
+    /// <summary>Creates the background layers behind the scroll viewer's text.</summary>
+    /// <returns>The theme's ClearType content template.</returns>
+    private static DataTemplate CreateClearTypeTemplate()
+    {
+        var template = new DataTemplate
+        {
+            Factory = static _ =>
+            {
+                var grid = new Grid();
+                RenderOptions.SetClearTypeHint(grid, ClearTypeHint.Enabled);
+                var names = TemplateTree.CreateNames(grid);
+                var canvas = TemplateTree.Named(names, "BackgroundCanvas", new Canvas
+                {
+                    Width = 0,
+                    Height = 0,
+                    HorizontalAlignment = HorizontalAlignment.Left,
+                    VerticalAlignment = VerticalAlignment.Top,
+                });
+                for (var i = 0; i < BackgroundLayerCount; i++)
+                {
+                    var rectangle = TemplateTree.Named(names, i == 0 ? OpaqueRectangleName : OverlayRectangleName, new Rectangle());
+                    _ = rectangle.SetBinding(HeightProperty, new Binding("ActualHeight") { RelativeSource = new(RelativeSourceMode.FindAncestor, typeof(ScrollViewer), 1) });
+                    _ = rectangle.SetBinding(WidthProperty, new Binding("ActualWidth") { RelativeSource = new(RelativeSourceMode.FindAncestor, typeof(ScrollViewer), 1) });
+                    _ = rectangle.SetBinding(Shape.FillProperty, new Binding("Background")
+                    {
+                        RelativeSource = new(RelativeSourceMode.FindAncestor, i == 0 ? typeof(Ribbon) : typeof(RibbonTextBox), 1),
+                    });
+                    _ = canvas.Children.Add(rectangle);
+                }
+
+                _ = grid.Children.Add(canvas);
+                var presenter = new ContentPresenter();
+                _ = presenter.SetBinding(ContentPresenter.ContentProperty, new Binding());
+                _ = grid.Children.Add(presenter);
+                return grid;
+            },
+        };
+        template.Triggers.Add(TemplateTree.CreateHighContrastTrigger(new Setter(VisibilityProperty, Visibility.Collapsed, "BackgroundCanvas")));
+        var offsets = TemplateTree.CreateDataTrigger(
+            new("CanContentScroll") { RelativeSource = new(RelativeSourceMode.FindAncestor, typeof(ScrollViewer), 1) },
+            false,
+            new Setter(Canvas.TopProperty, new Binding("VerticalOffset") { ElementName = SubMenuScrollViewerName }, OpaqueRectangleName),
+            new Setter(Canvas.LeftProperty, new Binding("HorizontalOffset") { ElementName = SubMenuScrollViewerName }, OpaqueRectangleName),
+            new Setter(Canvas.TopProperty, new Binding("VerticalOffset") { ElementName = SubMenuScrollViewerName }, OverlayRectangleName),
+            new Setter(Canvas.LeftProperty, new Binding("HorizontalOffset") { ElementName = SubMenuScrollViewerName }, OverlayRectangleName));
+        template.Triggers.Add(offsets);
+        return template;
     }
 
     /// <summary>Creates the default template with the triggers for the size, the state and the high contrast colors of the text box.</summary>

@@ -55,7 +55,9 @@ internal sealed class WindowsMetricsSource : ISystemMetricsSource
             return true;
         }
 
-        return TryGetParameter(call, dpi, out value);
+        return call.Kind == WindowsMetricKind.NonClientPixels
+            ? TryGetNonClientDimension(call.Code, dpi, out value)
+            : TryGetParameter(call, dpi, out value);
     }
 
     /// <inheritdoc/>
@@ -142,6 +144,21 @@ internal sealed class WindowsMetricsSource : ISystemMetricsSource
         };
         value = WindowsMetricMapping.ToDeviceIndependent(pixels, dpi);
         return true;
+    }
+
+    /// <summary>Reads a dimension from the native nonclient metrics structure.</summary>
+    /// <param name="offset">The byte offset of the dimension.</param>
+    /// <param name="dpi">The system resolution.</param>
+    /// <param name="value">The dimension in device-independent units.</param>
+    /// <returns>True when Windows returned the structure and the field was readable.</returns>
+    private static bool TryGetNonClientDimension(uint offset, int dpi, out double value)
+    {
+        value = 0;
+        Span<byte> buffer = stackalloc byte[WindowsMetricMapping.NonClientMetricsSize];
+        buffer.Clear();
+        BinaryPrimitives.WriteUInt32LittleEndian(buffer, WindowsMetricMapping.NonClientMetricsSize);
+        return NativeMethods.GetHighContrastInfo(WindowsMetricMapping.SPI.GetNonClientMetrics, (uint)buffer.Length, ref MemoryMarshal.GetReference(buffer), 0)
+            && WindowsMetricMapping.TryReadNonClientDimension(buffer, offset, dpi, out value);
     }
 
     /// <summary>Reads a setting that SystemParametersInfo answers with an integer or a switch.</summary>
