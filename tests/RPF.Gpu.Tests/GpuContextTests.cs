@@ -5,6 +5,8 @@
 namespace RPF.Gpu.Tests;
 
 /// <summary>Renders on a real GPU device and reads the pixels back. Tests skip when the machine has no matching device.</summary>
+/// <remarks>Keep device creation, readback and disposal isolated on runners sharing a single adapter.</remarks>
+[NotInParallel]
 public sealed class GpuContextTests
 {
     /// <summary>The surface width and height in pixels.</summary>

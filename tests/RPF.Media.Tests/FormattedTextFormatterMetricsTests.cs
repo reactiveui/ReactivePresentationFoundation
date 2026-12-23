@@ -55,6 +55,47 @@ public sealed class FormattedTextFormatterMetricsTests
     [After(Test)]
     public void AfterTest() => TextServices.Measurer = _previous;
 
+    /// <summary>Empty input has no line metrics.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EmptyTextHasNoMetrics()
+    {
+        var text = Create(string.Empty);
+        await Assert.That(text.Width).IsEqualTo(0.0);
+        await Assert.That(text.WidthIncludingTrailingWhitespace).IsEqualTo(0.0);
+        await Assert.That(text.Height).IsEqualTo(0.0);
+        await Assert.That(text.Baseline).IsEqualTo(0.0);
+    }
+
+    /// <summary>A terminal newline terminates the current line without adding another line.</summary>
+    /// <param name="ending">The terminal break sequence.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("\n")]
+    [Arguments("\r\n")]
+    public async Task TerminalBreakDoesNotAddEmptyLine(string ending)
+    {
+        using var scope = CreateScope();
+        var plain = Create("a");
+        var terminated = Create($"a{ending}");
+        await Assert.That(terminated.Height).IsEqualTo(plain.Height);
+        await Assert.That(terminated.Baseline).IsEqualTo(plain.Baseline);
+        await Assert.That(terminated.Width).IsEqualTo(plain.Width);
+    }
+
+    /// <summary>Trailing spaces contribute only to the whitespace-inclusive width.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task TrailingSpaceIsExcludedFromWidth()
+    {
+        using var scope = CreateScope();
+        var plain = Create("a");
+        var spaced = Create("a ");
+        await Assert.That(spaced.Width).IsEqualTo(plain.Width);
+        await Assert.That(spaced.WidthIncludingTrailingWhitespace).IsGreaterThan(plain.Width);
+        await Assert.That(spaced.Height).IsEqualTo(plain.Height);
+    }
+
     /// <summary>The size metrics of a single line are those of the formatter line.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

@@ -137,6 +137,11 @@ public partial class FormattedText
     private Layout BuildLayout()
     {
         List<Line> lines = [];
+        if (Text.Length == 0)
+        {
+            return new(lines, 0, 0, 0, 0);
+        }
+
         var start = 0;
         while (true)
         {

@@ -26,6 +26,49 @@ public sealed class InkPresenterRenderingTests
     /// <summary>The opacity of a highlighter group.</summary>
     private const double HighlighterOpacity = 0.5;
 
+#if !NATIVE_WPF
+    /// <summary>Repaints existing ink when the platform reports a contrast change.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task PaletteChangesRedrawExistingInk()
+    {
+        var previous = PresentationRuntime.HighContrastSource;
+        var source = new ContrastSource();
+        try
+        {
+            PresentationRuntime.HighContrastSource = source;
+            var stroke = CreateStroke(StrokeRight, StrokeBottom, false);
+            var presenter = new InkPresenter { Strokes = [stroke, CreateStroke(StrokeRight, StrokeBottom, true)] };
+            var root = ArrangedRoot(presenter);
+            var highlighters = (ContainerVisual)VisualTreeHelper.GetChild(root, 0);
+            var group = (ContainerVisual)VisualTreeHelper.GetChild(highlighters, 0);
+            var marker = (DrawingVisual)VisualTreeHelper.GetChild(group, 0);
+            var regular = (ContainerVisual)VisualTreeHelper.GetChild(root, 1);
+            var ink = (DrawingVisual)VisualTreeHelper.GetChild(regular, 0);
+            var original = InkColor(ink);
+            source.IsHighContrast = true;
+            PresentationRuntime.NotifySystemSettingsChanged();
+            var contrast = InkColor(ink);
+            var expected = SystemColors.WindowTextColor;
+            var hidden = marker.Drawing is null;
+            source.IsHighContrast = false;
+            PresentationRuntime.NotifySystemSettingsChanged();
+            var restored = InkColor(ink);
+            var visible = marker.Drawing?.Children.Count > 0;
+            await Assert.That(original).IsEqualTo(Colors.Red);
+            await Assert.That(contrast).IsEqualTo(expected);
+            await Assert.That(hidden).IsTrue();
+            await Assert.That(restored).IsEqualTo(Colors.Red);
+            await Assert.That(visible).IsTrue();
+            await Assert.That(stroke.DrawingAttributes.Color).IsEqualTo(Colors.Red);
+        }
+        finally
+        {
+            PresentationRuntime.HighContrastSource = previous;
+        }
+    }
+#endif
+
     /// <summary>The measured size covers the strokes when the strokes extend beyond the child.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -145,4 +188,18 @@ public sealed class InkPresenterRenderingTests
     /// <returns>The stroke.</returns>
     private static Stroke CreateStroke(double x, double y, bool highlighter) =>
         new(new StylusPointCollection([new Point(0, 0), new Point(x, y)])) { DrawingAttributes = { IsHighlighter = highlighter, Color = Colors.Red } };
+
+#if !NATIVE_WPF
+    /// <summary>Reads the brush used to draw a stroke.</summary>
+    /// <param name="ink">The retained ink visual.</param>
+    /// <returns>The rendered color.</returns>
+    private static Color InkColor(DrawingVisual ink) => ((SolidColorBrush)((GeometryDrawing)ink.Drawing.Children[0]).Brush!).Color;
+
+    /// <summary>Supplies host contrast state without changing the desktop.</summary>
+    private sealed class ContrastSource : IHighContrastSource
+    {
+        /// <inheritdoc/>
+        public bool IsHighContrast { get; set; }
+    }
+#endif
 }

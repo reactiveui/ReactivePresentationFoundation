@@ -56,6 +56,92 @@ public sealed class NativeDialogTests
         await Assert.That(result).IsEqualTo(expected);
     }
 
+    /// <summary>Uses the AppKit English dictionary to check and suggest a word.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EnglishDictionarySuggestsCorrection()
+    {
+        const string Word = "spelling";
+        var result = await AppKitThread.RunAsync(static () =>
+        {
+            const string Language = "en-US";
+            const string Misspelled = "speling";
+            using var checker = new MacSpellCheckBackend(new MacNativeSpellChecker());
+            var supported = checker.CanCheck(Language);
+            var correct = checker.IsCorrect(Language, Word);
+            var incorrect = checker.IsCorrect(Language, Misspelled);
+            var suggestions = checker.Suggest(Language, Misspelled);
+            return (supported, correct, incorrect, suggestions);
+        });
+
+        await Assert.That(result.supported).IsTrue();
+        await Assert.That(result.correct).IsTrue();
+        await Assert.That(result.incorrect).IsFalse();
+        await Assert.That(result.suggestions).Contains(Word);
+    }
+
+    /// <summary>Accepts the native print panel and verifies the ticket returned to the caller without submitting a job.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task AcceptedPrintPanelReturnsTicket()
+    {
+        const int Copies = 2;
+        var result = await AppKitThread.RunAsync(static () =>
+        {
+            var ticket = new System.Printing.PrintTicket { CopyCount = Copies };
+            var request = new PrintDialogRequest { PrintTicket = ticket };
+            using var timer = RespondToModalWindow(1);
+            var outcome = new MacPrintDialogService().Show(null, request);
+            return (outcome, Original: ticket.CopyCount, Returned: request.PrintTicket?.CopyCount, Reused: ReferenceEquals(ticket, request.PrintTicket));
+        });
+
+        await Assert.That(result.outcome).IsEqualTo(PrintDialogOutcome.Print);
+        await Assert.That(result.Reused).IsFalse();
+        await Assert.That(result.Original).IsEqualTo(Copies);
+        await Assert.That(result.Returned).IsEqualTo(Copies);
+    }
+
+    /// <summary>Converts a borrowed AppKit cursor without transferring ownership of the shared NSCursor.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task NativeCursorSurvivesManagedCursorDisposal()
+    {
+        var result = await AppKitThread.RunAsync(static () =>
+        {
+            var previous = NativeCursorHandles.Reader;
+            var reader = new MacCursorHandleReader();
+            NativeCursorHandles.Reader = reader;
+            try
+            {
+                var source = NSCursor.ArrowCursor;
+                var size = source.Image.Size;
+                var hotSpot = source.HotSpot;
+                using var handle = new BorrowedCursorHandle(source.Handle);
+                var read = reader.TryRead(handle, out var width, out var height, out var x, out var y, out var pixels);
+                using var cursor = System.Windows.Interop.CursorInteropHelper.Create(handle);
+                var open = !handle.IsClosed;
+                cursor.Dispose();
+                return (read, open, handle.IsClosed, width, height, x, y, pixels.Length,
+                    ExpectedWidth: (int)Math.Ceiling(size.Width), ExpectedHeight: (int)Math.Ceiling(size.Height),
+                    ExpectedX: (int)hotSpot.X, ExpectedY: (int)hotSpot.Y, Alive: source.Image.Size == size);
+            }
+            finally
+            {
+                NativeCursorHandles.Reader = previous;
+            }
+        });
+
+        await Assert.That(result.read).IsTrue();
+        await Assert.That(result.open).IsTrue();
+        await Assert.That(result.IsClosed).IsTrue();
+        await Assert.That(result.Alive).IsTrue();
+        await Assert.That(result.width).IsEqualTo(result.ExpectedWidth);
+        await Assert.That(result.height).IsEqualTo(result.ExpectedHeight);
+        await Assert.That(result.x).IsEqualTo(result.ExpectedX);
+        await Assert.That(result.y).IsEqualTo(result.ExpectedY);
+        await Assert.That(result.Length).IsEqualTo(result.width * result.height * MacPixels.BytesPerPixel);
+    }
+
     /// <summary>Cancels the real print panel without submitting a job or changing the request.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -122,5 +208,17 @@ public sealed class NativeDialogTests
         });
         NSRunLoop.Main.AddTimer(timer, NSRunLoopMode.ModalPanel);
         return timer;
+    }
+
+    /// <summary>Wraps an Objective-C object pointer without interpreting it as a Unix file descriptor.</summary>
+    private sealed class BorrowedCursorHandle : Microsoft.Win32.SafeHandles.SafeHandleZeroOrMinusOneIsInvalid
+    {
+        /// <summary>Initializes a new instance of the <see cref="BorrowedCursorHandle"/> class.</summary>
+        /// <param name="cursor">The shared AppKit cursor.</param>
+        internal BorrowedCursorHandle(nint cursor)
+            : base(ownsHandle: false) => SetHandle(cursor);
+
+        /// <inheritdoc/>
+        protected override bool ReleaseHandle() => true;
     }
 }

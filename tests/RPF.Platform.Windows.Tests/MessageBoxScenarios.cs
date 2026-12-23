@@ -75,6 +75,22 @@ internal static partial class MessageBoxScenarios
         (MessageBoxButton.YesNoCancel, MessageBoxImage.Information, MessageBoxResult.None, 0, true),
     ];
 
+    /// <summary>Compares physical button and icon placement under both reading directions.</summary>
+    /// <returns>Relative coordinates independent of DPI and language.</returns>
+    internal static List<string> ReadingDirections()
+    {
+        List<string> lines = [];
+        foreach (var options in new[] { MessageBoxOptions.None, MessageBoxOptions.RtlReading | MessageBoxOptions.RightAlign })
+        {
+            Driver driver = new();
+            driver.Start(MeasureDialog);
+            var result = MessageBox.Show(Text, Caption, MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No, options);
+            lines.Add($"{driver.Finish()} result={result}");
+        }
+
+        return lines;
+    }
+
     /// <summary>Runs the scenarios.</summary>
     /// <returns>One line for each observation.</returns>
     internal static List<string> Run()
@@ -94,6 +110,48 @@ internal static partial class MessageBoxScenarios
         lines.Add($"owned: {ownedDriver.Finish()} result={ownedResult}");
         owner.Close();
         return lines;
+    }
+
+    /// <summary>Reads child screen positions and closes only this process's dialog.</summary>
+    /// <returns>The relative positions of the buttons, text and icon.</returns>
+    private static string MeasureDialog()
+    {
+        const int IconId = 20;
+        var dialog = WaitForDialog();
+        if (dialog == 0)
+        {
+            return "missing dialog";
+        }
+
+        const int Yes = (int)MessageBoxResult.Yes;
+        const int No = (int)MessageBoxResult.No;
+        try
+        {
+            var yes = LeftOf(dialog, Yes);
+            var no = LeftOf(dialog, No);
+            var icon = LeftOf(dialog, IconId);
+            var text = LeftOf(dialog, StaticId);
+            return $"yesLeft={yes < no} iconLeft={icon < text}";
+        }
+        finally
+        {
+            _ = NativeMethods.PostMessage(dialog, CommandMessage, No, NativeMethods.GetDlgItem(dialog, No));
+        }
+    }
+
+    /// <summary>Reads the left screen coordinate of a child.</summary>
+    /// <param name="dialog">The message box.</param>
+    /// <param name="id">The child identifier.</param>
+    /// <returns>The physical left coordinate.</returns>
+    private static int LeftOf(nint dialog, int id)
+    {
+        var child = NativeMethods.GetDlgItem(dialog, id);
+        if (child == 0 || NativeMethods.GetWindowRect(child, out var bounds) == 0)
+        {
+            throw new InvalidOperationException($"Missing child {id}.");
+        }
+
+        return bounds.Left;
     }
 
     /// <summary>Starts the thread that drives the next dialog.</summary>
@@ -240,6 +298,14 @@ internal static partial class MessageBoxScenarios
         return Encoding.Unicode.GetString(buffer, 0, read * sizeof(char));
     }
 
+    /// <summary>Physical coordinates of a Win32 RECT.</summary>
+    /// <param name="Left">Left coordinate.</param>
+    /// <param name="Top">Top coordinate.</param>
+    /// <param name="Right">Right coordinate.</param>
+    /// <param name="Bottom">Bottom coordinate.</param>
+    [StructLayout(LayoutKind.Sequential)]
+    private readonly record struct Bounds(int Left, int Top, int Right, int Bottom);
+
     /// <summary>A button of a message box.</summary>
     /// <param name="Id">The identifier of the button.</param>
     /// <param name="Description">The identifier and the text of the button.</param>
@@ -249,6 +315,14 @@ internal static partial class MessageBoxScenarios
     /// <summary>The functions of Windows that the scenarios call.</summary>
     private static partial class NativeMethods
     {
+        /// <summary>Reads the physical window rectangle.</summary>
+        /// <param name="window">The child handle.</param>
+        /// <param name="bounds">The rectangle in screen coordinates.</param>
+        /// <returns>Nonzero on success.</returns>
+        [LibraryImport("user32.dll")]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        internal static partial int GetWindowRect(nint window, out Bounds bounds);
+
         /// <summary>Finds a top level window after another one.</summary>
         /// <param name="parent">The parent, zero for the desktop.</param>
         /// <param name="after">The window after which to look.</param>

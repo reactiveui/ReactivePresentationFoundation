@@ -55,6 +55,7 @@ public sealed class CompositeFontLocationTests
         using var folder = CompositeFolder.Create();
 
         var typefaces = Fonts.GetTypefaces(folder.Uri);
+        var physicalFaces = new List<(FontWeight Weight, FontStyle Style)>();
         var weights = new List<FontWeight>();
         foreach (var typeface in typefaces)
         {
@@ -62,9 +63,21 @@ public sealed class CompositeFontLocationTests
             {
                 weights.Add(typeface.Weight);
             }
+            else if (typeface.FontFamily.Source!.EndsWith($"#{Physical}", StringComparison.Ordinal))
+            {
+                physicalFaces.Add((typeface.Weight, typeface.Style));
+            }
         }
 
-        await Assert.That(typefaces.Count).IsEqualTo(1 + weights.Count);
+        (FontWeight, FontStyle)[] expected =
+        [
+            (FontWeights.Normal, FontStyles.Normal),
+            (FontWeights.Normal, FontStyles.Oblique),
+            (FontWeights.Bold, FontStyles.Normal),
+            (FontWeights.Bold, FontStyles.Oblique),
+        ];
+        await Assert.That(physicalFaces).IsEquivalentTo(expected);
+        await Assert.That(typefaces.Count).IsEqualTo(expected.Length + weights.Count);
         await Assert.That(weights.Count).IsEqualTo(FolderFamilies);
         await Assert.That(weights[1]).IsEqualTo(FontWeights.Bold);
     }
