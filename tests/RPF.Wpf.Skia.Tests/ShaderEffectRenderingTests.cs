@@ -276,6 +276,25 @@ public sealed class ShaderEffectRenderingTests
         await Assert.That(Math.Abs(pixel.Alpha - HalfAlpha)).IsLessThanOrEqualTo(Tolerance);
     }
 
+    /// <summary>Native WPF software rendering preserves fractional coverage through an identity shader.</summary>
+    /// <param name="offset">The fractional origin.</param>
+    /// <param name="cornerAlpha">Native WPF corner coverage.</param>
+    /// <param name="edgeAlpha">Native WPF edge coverage.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(0D, 255, 255)]
+    [Arguments(0.25D, 143, 191)]
+    [Arguments(0.5D, 64, 128)]
+    public async Task IdentityShaderPreservesNativeFractionalCoverage(double offset, int cornerAlpha, int edgeAlpha)
+    {
+        var visual = RenderTestSurface.Rectangle(Brushes.Red, new(Origin + offset, Origin + offset, Extent, Extent));
+        visual.Effect = new TestEffect(PassThrough);
+        using var bitmap = RenderTestSurface.Render(visual);
+        await Assert.That(Math.Abs(bitmap.GetPixel(Origin, Origin).Alpha - cornerAlpha)).IsLessThanOrEqualTo(Tolerance);
+        await Assert.That(Math.Abs(bitmap.GetPixel(Middle, Origin).Alpha - edgeAlpha)).IsLessThanOrEqualTo(Tolerance);
+        await Assert.That(bitmap.GetPixel(Middle, Middle).Red).IsEqualTo(byte.MaxValue);
+    }
+
     /// <summary>Compares two bitmaps channel by channel.</summary>
     /// <param name="left">The first bitmap.</param>
     /// <param name="right">The second bitmap.</param>

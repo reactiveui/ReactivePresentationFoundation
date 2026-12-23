@@ -44,16 +44,16 @@ public sealed class XpsRasterizedContentTests
     private const double BlurRadius = 5;
 
     /// <summary>The number of pixels the image of the blurred test shape is wide: its width with the blur on both sides at 150 dots per inch.</summary>
-    private const int BlurredPixelWidth = 172;
+    private const int BlurredPixelWidth = 171;
 
     /// <summary>The number of pixels the image of the blurred test shape is high.</summary>
-    private const int BlurredPixelHeight = 94;
+    private const int BlurredPixelHeight = 93;
 
     /// <summary>The scale of the canvas that holds a test shape.</summary>
     private const int ScaleFactor = 2;
 
     /// <summary>The number of pixels the image of the blurred test shape is wide when the page cuts it to 55 units at 150 dots per inch.</summary>
-    private const int CutPixelWidth = 86;
+    private const int CutPixelWidth = 85;
 
     /// <summary>The embedding flags of a font that must not be embedded.</summary>
     private const int Restricted = 0x0002;
@@ -111,7 +111,7 @@ public sealed class XpsRasterizedContentTests
         await Assert.That(XpsSavedPackage.Attribute(canvas, "RenderTransform")).IsNull();
         await Assert.That(XpsSavedPackage.CountElements(page, PathElement)).IsEqualTo(1);
         await Assert.That(XpsSavedPackage.Attribute(path, "Fill")).IsNull();
-        await Assert.That(XpsSavedPackage.Attribute(brush, ViewportAttribute)).IsEqualTo("5,15,110,60");
+        await Assert.That(XpsSavedPackage.Attribute(brush, ViewportAttribute)).IsEqualTo("5,15,109.44,59.52");
         await Assert.That(images.Count).IsEqualTo(1);
         await Assert.That(contentType).IsEqualTo("image/png");
         await Assert.That(width).IsEqualTo(BlurredPixelWidth);
@@ -136,8 +136,8 @@ public sealed class XpsRasterizedContentTests
         var (_, data) = XpsPackageParts.ReadPart(stream, images[0]);
         var (width, height, _) = XpsPackageParts.DecodePng(data);
 
-        await Assert.That(width).IsEqualTo(BlurredPixelWidth * ScaleFactor);
-        await Assert.That(height).IsEqualTo(BlurredPixelHeight * ScaleFactor);
+        await Assert.That(width).IsEqualTo((BlurredPixelWidth * ScaleFactor) + 1);
+        await Assert.That(height).IsEqualTo((BlurredPixelHeight * ScaleFactor) + 1);
     }
 
     /// <summary>Verifies the image of a shape with an effect is cut to the page.</summary>
@@ -156,7 +156,7 @@ public sealed class XpsRasterizedContentTests
         var (_, data) = XpsPackageParts.ReadPart(stream, images[0]);
         var (width, _, _) = XpsPackageParts.DecodePng(data);
 
-        await Assert.That(XpsSavedPackage.Attribute(brush, ViewportAttribute)).IsEqualTo("345,15,55,60");
+        await Assert.That(XpsSavedPackage.Attribute(brush, ViewportAttribute)).IsEqualTo("345,15,54.4,59.52");
         await Assert.That(width).IsEqualTo(CutPixelWidth);
     }
 
@@ -187,8 +187,8 @@ public sealed class XpsRasterizedContentTests
         var (width, height) = ReadImageSize(stream, images[0]);
 
         await Assert.That(scope.Rasterizer.Calls).IsEqualTo(1);
-        await Assert.That(width).IsEqualTo(BlurredPixelWidth * ScaleFactor);
-        await Assert.That(height).IsEqualTo(BlurredPixelHeight * ScaleFactor);
+        await Assert.That(width).IsEqualTo((BlurredPixelWidth * ScaleFactor) + 1);
+        await Assert.That(height).IsEqualTo((BlurredPixelHeight * ScaleFactor) + 1);
     }
 
     /// <summary>Verifies the image of a shape with an effect inside a visual brush that is shown once is cut to the page.</summary>

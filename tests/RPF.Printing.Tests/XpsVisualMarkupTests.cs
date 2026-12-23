@@ -16,6 +16,9 @@ public sealed class XpsVisualMarkupTests
     /// <summary>The width of the test pages.</summary>
     private const double PageWidth = 400;
 
+    /// <summary>The native opaque red XPS color.</summary>
+    private const string NativeRed = "#FFFF0000";
+
     /// <summary>The height of the test pages.</summary>
     private const double PageHeight = 300;
 
@@ -58,6 +61,47 @@ public sealed class XpsVisualMarkupTests
     /// <summary>The attribute that holds a geometry.</summary>
     private const string DataAttribute = "Data";
 
+    /// <summary>Checks that native text serialization keeps text, em size, fill and its font part reference.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task TextMatchesNativeFontResourceContract()
+    {
+        const int em = 20;
+        var text = new TextBlock { Text = "AB", FontFamily = new(OperatingSystem.IsLinux() ? "DejaVu Sans" : "Arial"), FontSize = em, Foreground = Brushes.Red };
+        await using var stream = new MemoryStream();
+        XpsSavedPackage.Save(stream, CreatePage(text));
+        var page = XpsSavedPackage.ReadPage(stream, 0, 0);
+        var glyphs = XpsSavedPackage.First(page, nameof(Glyphs));
+        await Assert.That((string?)glyphs.Attribute(nameof(Glyphs.UnicodeString))).IsEqualTo("AB");
+        await Assert.That((string?)glyphs.Attribute("FontRenderingEmSize")).IsEqualTo("20");
+        await Assert.That((string?)glyphs.Attribute("Fill")).IsEqualTo(NativeRed);
+        await Assert.That((string?)glyphs.Attribute("FontUri")).IsNotNull();
+    }
+
+    /// <summary>Checks native WPF fixed-page dimensions and premultiplied-independent solid colors.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task SolidRectangleMatchesNativePageContract()
+    {
+        var shape = new Rectangle
+        {
+            Width = ShapeWidth,
+            Height = ShapeHeight,
+            Fill = Brushes.Red,
+            Stroke = Brushes.Blue,
+            StrokeThickness = StrokeThickness,
+        };
+        await using var stream = new MemoryStream();
+        XpsSavedPackage.Save(stream, CreatePage(shape));
+        var page = XpsSavedPackage.ReadPage(stream, 0, 0);
+        var path = XpsSavedPackage.First(page, PathElement);
+        await Assert.That((string?)page.Attribute("Width")).IsEqualTo("400");
+        await Assert.That((string?)page.Attribute("Height")).IsEqualTo("300");
+        await Assert.That((string?)path.Attribute("Fill")).IsEqualTo(NativeRed);
+        await Assert.That((string?)path.Attribute("Stroke")).IsEqualTo("#FF0000FF");
+        await Assert.That((string?)path.Attribute(nameof(StrokeThickness))).IsEqualTo("2");
+    }
+
     /// <summary>Verifies the position, transform, clip, opacity, name and link of an element become a canvas around its path.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]
@@ -90,7 +134,7 @@ public sealed class XpsVisualMarkupTests
         await Assert.That(XpsSavedPackage.Attribute(canvas, OpacityAttribute)).IsEqualTo("0.5");
         await Assert.That(XpsSavedPackage.Attribute(canvas, "Clip")).IsEqualTo("M0,0L50,0 50,50 0,50z");
         await Assert.That(XpsSavedPackage.Attribute(canvas, "FixedPage.NavigateUri")).IsEqualTo("https://example.org/");
-        await Assert.That(XpsSavedPackage.Attribute(path, "Fill")).IsEqualTo("#FFFF0000");
+        await Assert.That(XpsSavedPackage.Attribute(path, "Fill")).IsEqualTo(NativeRed);
         await Assert.That(XpsSavedPackage.Attribute(path, "Stroke")).IsEqualTo("#FF0000FF");
         await Assert.That(XpsSavedPackage.Attribute(path, nameof(StrokeThickness))).IsEqualTo("2");
         await Assert.That(XpsSavedPackage.Attribute(path, "StrokeDashArray")).IsEqualTo("1 2 1 1 2 1");

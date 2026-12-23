@@ -358,7 +358,7 @@ jobs:
         run: >-
           dotnet test --project tests/RPF.Presentation.Tests -f net11.0
           --results-directory artifacts/test-results/presentation-contracts --
-          --treenode-filter "/*/*/(CommandConverter*Tests|CommandAndEventValueSerializerTests|AutomationIdentifierParityTests|GroupPeerSetMetadataTests|*MultiBinding*|NonElement*BindingTests|BindingMentorTests|FindAncestorInheritanceContextTests|FrameworkMentorPropagationTests|BindingOperationsClearAllTests|FlowFloater*|FlowBlockContainer*|RichTextBoxBlock*|GroupItemAndInkPresenterPeerTests|SystemFonts*|AutomationPeerPatternTableTests|FlowSharedLayoutTests|FlowAnchoredElementTests|FlowBlockLayoutTests|FlowPaginationKeepTests|FlowSplitTests|FixedSourceReadFailureTests|PageContentPackageSourceTests|DocumentReferencePackageSourceTests)/*"
+          --treenode-filter "/*/*/(CommandConverter*Tests|CommandAndEventValueSerializerTests|AutomationIdentifierParityTests|GroupPeerSetMetadataTests|*MultiBinding*|NonElement*BindingTests|BindingMentorTests|FindAncestorInheritanceContextTests|FrameworkMentorPropagationTests|BindingOperationsClearAllTests|FlowFloater*|FlowBlockContainer*|RichTextBoxBlock*|GroupItemAndInkPresenterPeerTests|SystemFonts*|AutomationPeerPatternTableTests|FlowSharedLayoutTests|FlowAnchoredElementTests|FlowBlockLayoutTests|FlowPaginationKeepTests|FlowSplitTests|FixedSourceReadFailureTests|PageContent*|DocumentReference*|HttpFixedSource*)/*"
           --report-trx
       - name: Peer, control and document verification
         if: ${{ !cancelled() }}
@@ -383,7 +383,7 @@ jobs:
         run: >-
           dotnet test --project tests/RPF.Presentation.Tests -f net11.0 --no-build
           --results-directory artifacts/test-results/fixed-and-flow --
-          --treenode-filter "/*/*/(Fixed*Tests|DocumentSequenceTextOmTests|XpsFixed*Tests|GeneralTransform3DTo2DTests|Viewport2DVisual3D*|FlowTable*|TableCell*|RichTextBoxTable*|TableStructureTests|FlowList*|FlowFigure*|FlowLayoutBreakingTests|TextLineContractTests|TextFormatterTests|RenderOptions*|ShaderEffectRegistrationTests|ParagraphPaginationPropertyTests|FlowBlockLayoutTests)/*"
+          --treenode-filter "/*/*/(Fixed*Tests|DocumentSequenceTextOmTests|XpsFixed*Tests|GeneralTransform3DTo2DTests|Viewport2DVisual3D*|FlowTable*|TableCell*|RichTextBoxTable*|TableStructureTests|FlowList*|EmptyListInsertionTests|RichTextBoxList*|RichListFormat*|FlowFigure*|FlowLayoutBreakingTests|TextLineContractTests|TextFormatterTests|RenderOptions*|ShaderEffectRegistrationTests|ParagraphPaginationPropertyTests|FlowBlockLayoutTests)/*"
           --report-trx
       - name: Shader and hosted visual rendering
         if: ${{ !cancelled() }}

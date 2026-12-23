@@ -9,12 +9,6 @@ namespace System.Windows.Documents;
 /// <summary>Produces the marker text of list items and the default indent of a list (ListMarkerSourceInfo of WPF).</summary>
 internal static class FlowListMarkers
 {
-    /// <summary>The width of a symbol marker as a share of the font size; WPF measures a Wingdings glyph, which RPF does not have.</summary>
-    internal const double SymbolWidthShare = 0.5;
-
-    /// <summary>The size of the shape drawn for a symbol marker as a share of the font size.</summary>
-    internal const double SymbolSizeShare = 0.4;
-
     /// <summary>The share of the line height added to the marker width before the indent is rounded up to whole lines.</summary>
     private const double IndentLines = 1.5;
 
@@ -63,7 +57,10 @@ internal static class FlowListMarkers
     /// <summary>The roman letters of the thousands, hundreds, tens and ones, in upper case, as one, five and ten.</summary>
     private static readonly string[] UpperRoman = ["M??", "CDM", "XLC", "IVX"];
 
-    /// <summary>Checks whether a marker style is drawn as a shape.</summary>
+    /// <summary>Retains one marker face per list.</summary>
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<List, SymbolFace> SymbolFaces = new();
+
+    /// <summary>Checks whether a marker style uses a symbol glyph.</summary>
     /// <param name="style">The marker style.</param>
     /// <returns>Whether the style is disc, circle, square or box.</returns>
     internal static bool IsSymbol(TextMarkerStyle style) => style is TextMarkerStyle.Disc or TextMarkerStyle.Circle or TextMarkerStyle.Square or TextMarkerStyle.Box;
@@ -99,6 +96,42 @@ internal static class FlowListMarkers
         return ((int)(indent / lineHeight) + 1) * lineHeight;
     }
 
+    /// <summary>Gets the Wingdings character or its Unicode equivalent when the font is absent.</summary>
+    /// <param name="style">The symbol style.</param>
+    /// <returns>The symbol text.</returns>
+    internal static string GetSymbolText(TextMarkerStyle style) => style switch
+    {
+        TextMarkerStyle.Disc => SymbolFace.HasWingdings ? "\x9f" : "\u25cf",
+        TextMarkerStyle.Circle => SymbolFace.HasWingdings ? "\xa1" : "\u25cb",
+        TextMarkerStyle.Square => SymbolFace.HasWingdings ? "\x71" : "\u25a0",
+        TextMarkerStyle.Box => SymbolFace.HasWingdings ? "\xa7" : "\u25a1",
+        _ => string.Empty,
+    };
+
+    /// <summary>Measures the advance of the Wingdings glyph used by WPF for a symbol marker.</summary>
+    /// <param name="list">The formatted list.</param>
+    /// <returns>The symbol advance, or zero when the style has no symbol.</returns>
+    internal static double GetSymbolWidth(List list)
+    {
+        var symbol = GetSymbolText(list.MarkerStyle);
+        if (symbol.Length == 0)
+        {
+            return 0;
+        }
+
+        var face = GetSymbolTypeface(list);
+        return TextServices.MeasureFormatted(symbol, list.FontSize, face).Width;
+    }
+
+    /// <summary>Gets the symbol face matching the list traits.</summary>
+    /// <param name="list">The list.</param>
+    /// <returns>The retained symbol face.</returns>
+    internal static Typeface GetSymbolTypeface(List list)
+    {
+        var entry = SymbolFaces.GetValue(list, static owner => new SymbolFace(owner));
+        return entry.Get(list);
+    }
+
     /// <summary>Measures the widest marker of a list.</summary>
     /// <param name="list">The list.</param>
     /// <returns>The width of the widest marker.</returns>
@@ -106,7 +139,7 @@ internal static class FlowListMarkers
     {
         if (!IsNumbered(list.MarkerStyle))
         {
-            return list.FontSize * SymbolWidthShare;
+            return GetSymbolWidth(list);
         }
 
         var start = list.StartIndex;
@@ -239,5 +272,32 @@ internal static class FlowListMarkers
         }
 
         return best;
+    }
+
+    /// <summary>Keeps the latest immutable symbol face for its owning list.</summary>
+    /// <param name="list">The owning list.</param>
+    private sealed class SymbolFace(List list)
+    {
+        /// <summary>Whether the platform can interpret the original WPF symbol codes.</summary>
+        internal static readonly bool HasWingdings = SystemMetrics.HasFamily("Wingdings");
+
+        /// <summary>Uses Unicode geometric symbols when the original symbol font is unavailable.</summary>
+        private static readonly FontFamily SymbolFamily = new(HasWingdings ? "Wingdings" : "DejaVu Sans, Apple Symbols, Segoe UI Symbol");
+
+        /// <summary>The last matching face.</summary>
+        private Typeface _face = new(SymbolFamily, list.FontStyle, list.FontWeight, list.FontStretch);
+
+        /// <summary>Refreshes the face when inherited traits change.</summary>
+        /// <param name="owner">The owning list.</param>
+        /// <returns>The current symbol face.</returns>
+        internal Typeface Get(List owner)
+        {
+            if (_face.Style != owner.FontStyle || _face.Weight != owner.FontWeight || _face.Stretch != owner.FontStretch)
+            {
+                _face = new(SymbolFamily, owner.FontStyle, owner.FontWeight, owner.FontStretch);
+            }
+
+            return _face;
+        }
     }
 }

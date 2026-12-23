@@ -334,7 +334,6 @@ public partial class RichTextBox
             var boxWidth = Math.Max(0, width - margin.Left - margin.Right);
             pending = Math.Max(pending, margin.Top);
             y += TakePending(pending);
-            FlushMarker(left, y);
             pending = 0;
             var top = y;
             var size = default(Size);
@@ -359,6 +358,7 @@ public partial class RichTextBox
 
             var outerWidth = double.IsFinite(boxWidth) ? boxWidth : size.Width + inset;
             y += box.Border.Top + box.Padding.Top + size.Height + box.Padding.Bottom + box.Border.Bottom;
+            FlushMarker(left, top, y - top);
             box.Bounds = new(left, top, outerWidth, y - top);
             pending = margin.Bottom;
             _extentWidth = Math.Max(_extentWidth, left + inset + size.Width);
