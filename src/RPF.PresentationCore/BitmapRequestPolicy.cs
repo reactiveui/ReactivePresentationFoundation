@@ -87,11 +87,6 @@ internal static class BitmapRequestPolicy
     /// <param name="policy">The policy.</param>
     private static void ApplyFreshness(CacheControlHeaderValue control, HttpRequestCachePolicy policy)
     {
-        if (policy.Level == HttpRequestCacheLevel.CacheOrNextCacheOnly)
-        {
-            throw new WebException(CacheOnlyMessage, WebExceptionStatus.CacheEntryNotFound);
-        }
-
         if (policy.Level == HttpRequestCacheLevel.Refresh)
         {
             control.MaxAge = TimeSpan.Zero;

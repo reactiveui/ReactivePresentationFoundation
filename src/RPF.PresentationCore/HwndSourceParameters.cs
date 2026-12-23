@@ -294,6 +294,18 @@ public struct HwndSourceParameters
     /// <param name="b">The second parameter block.</param>
     /// <returns><see langword="true"/> when the parameter blocks are unequal.</returns>
     public static bool operator !=(HwndSourceParameters a, HwndSourceParameters b) => !a.Equals(b);
+
+    /// <summary>Resolves modern transparency and legacy opacity for native child windows.</summary>
+    /// <returns>Whether the source uses a layered window.</returns>
+    internal bool GetEffectivePerPixelOpacity()
+    {
+        if (_usesPerPixelTransparency && _usesPerPixelOpacity)
+        {
+            throw new InvalidOperationException("UsesPerPixelOpacity cannot be combined with UsesPerPixelTransparency.");
+        }
+
+        return _usesPerPixelTransparency || (_usesPerPixelOpacity && (WindowStyle & ChildWindowStyle) == 0);
+    }
 }
 
 #nullable restore annotations

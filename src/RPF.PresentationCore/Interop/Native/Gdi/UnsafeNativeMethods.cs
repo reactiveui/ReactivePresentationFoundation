@@ -109,6 +109,11 @@ internal static unsafe partial class UnsafeNativeMethods
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     internal static partial int UnmapViewOfFile(nint view);
 
+    /// <summary>Balances successful COM apartment initialization.</summary>
+    [LibraryImport("ole32.dll")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    internal static partial void CoUninitialize();
+
     /// <summary>Enters a COM apartment on the calling thread.</summary>
     /// <param name="reserved">The reserved value, which is zero.</param>
     /// <param name="model">The apartment model.</param>

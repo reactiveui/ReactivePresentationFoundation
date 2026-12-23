@@ -117,7 +117,7 @@ public partial class HwndSource : PresentationSource, IDisposable, IWin32Window,
     {
         RestoreFocusMode = parameters.RestoreFocusMode;
         AcquireHwndFocusInMenuMode = parameters.AcquireHwndFocusInMenuMode;
-        var perPixelOpacity = parameters.UsesPerPixelOpacity || parameters.UsesPerPixelTransparency;
+        var perPixelOpacity = parameters.GetEffectivePerPixelOpacity();
         UsesPerPixelOpacity = perPixelOpacity;
         _adjustSizingForNonClientArea = parameters.AdjustSizingForNonClientArea;
         if (parameters.HwndSourceHook is { } hook)

@@ -120,6 +120,20 @@ public sealed class TileBrushCachingHintTests
         await Assert.That(SkiaBrushPaintFactory.VisualTileRenders - before).IsEqualTo(Repainted);
     }
 
+    /// <summary>A replacement visual must supply its own content bounds even at the same invalidation version.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ChangingVisualResolvesNewContentBounds()
+    {
+        var brush = CreateVisualBrush(CreateVisual(Colors.Red), CachingHint.Cache);
+        using var first = Render(brush, TileSize);
+        var replacement = RenderTestSurface.Rectangle(Brushes.Blue, new(TileSize, TileSize, TileSize, TileSize));
+        brush.Visual = replacement;
+        using var second = Render(brush, TileSize);
+        await Assert.That(first.GetPixel(Sample, Sample)).IsEqualTo(SKColors.Red);
+        await Assert.That(second.GetPixel(Sample, Sample)).IsEqualTo(SKColors.Blue);
+    }
+
     /// <summary>Without the hint a visual brush paints its tile every frame.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

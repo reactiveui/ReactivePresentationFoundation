@@ -47,11 +47,12 @@ internal sealed partial class SystemFontCatalog
     /// <param name="files">The font files in the order that decides which of two equal faces is kept.</param>
     /// <param name="includesComposites">Whether the four system composite fonts belong to the collection.</param>
     /// <param name="images">The bytes of the sources that are not files, keyed by the absolute location in <paramref name="files"/>, or null when every source is a file.</param>
-    private SystemFontCatalog(List<string> files, bool includesComposites, Dictionary<string, byte[]>? images = null)
+    /// <param name="preserveSourceOrder">Whether explicit collections retain the first occurrence of each family.</param>
+    private SystemFontCatalog(List<string> files, bool includesComposites, Dictionary<string, byte[]>? images = null, bool preserveSourceOrder = false)
     {
         _includesComposites = includesComposites;
         _fileComposites = ReadCompositeFiles(files, images, includesComposites);
-        _families = Build(files, images);
+        _families = Build(files, images, preserveSourceOrder);
         foreach (var family in _families)
         {
             _ = _byName.TryAdd(family.Name, family);
@@ -125,7 +126,7 @@ internal sealed partial class SystemFontCatalog
     /// <param name="sources">The absolute locations of the sources in order, as file paths for files and as absolute URIs for the others.</param>
     /// <param name="images">The bytes of the sources that are not files, keyed by their entry in <paramref name="sources"/>.</param>
     /// <returns>The collection.</returns>
-    internal static SystemFontCatalog FromSources(List<string> sources, Dictionary<string, byte[]> images) => new(sources, includesComposites: false, images);
+    internal static SystemFontCatalog FromSources(List<string> sources, Dictionary<string, byte[]> images) => new(sources, includesComposites: false, images, preserveSourceOrder: true);
 
     /// <summary>Gets the friendly name of a family at a location, as WPF writes it.</summary>
     /// <param name="familyName">The family name.</param>
@@ -350,8 +351,9 @@ internal sealed partial class SystemFontCatalog
     /// <summary>Reads the faces of the files and groups them into families.</summary>
     /// <param name="files">The font files.</param>
     /// <param name="images">The bytes of the sources that are not files, or null.</param>
-    /// <returns>The sealed families ordered by name.</returns>
-    private static SystemFontFamily[] Build(List<string> files, Dictionary<string, byte[]>? images)
+    /// <param name="preserveSourceOrder">Whether to keep the first occurrence order of explicit families.</param>
+    /// <returns>The sealed families in collection order.</returns>
+    private static SystemFontFamily[] Build(List<string> files, Dictionary<string, byte[]>? images, bool preserveSourceOrder)
     {
         var faces = new List<SystemFontFace>();
         var seen = new HashSet<string>(StringComparer.Ordinal);
@@ -381,7 +383,11 @@ internal sealed partial class SystemFontCatalog
 
         var result = new SystemFontFamily[groups.Count];
         groups.Values.CopyTo(result, 0);
-        Array.Sort(result, CompareFamilies);
+        if (!preserveSourceOrder)
+        {
+            Array.Sort(result, CompareFamilies);
+        }
+
         foreach (var family in result)
         {
             family.Seal();

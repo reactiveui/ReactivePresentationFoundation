@@ -245,7 +245,7 @@ jobs:
 
   tests:
     if: ${{ github.event_name == 'pull_request' || (!inputs.inventory && inputs.presentation_filters == '') }}
-    timeout-minutes: 60
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -390,7 +390,7 @@ jobs:
         run: >-
           dotnet test --project tests/RPF.Wpf.Skia.Tests -f net11.0 --no-build
           --results-directory artifacts/test-results/visual-rendering --
-          --treenode-filter "/*/*/(ShaderEffectRenderingTests|Viewport2DVisual3DRenderingTests|*TileBrush*)/*"
+          --treenode-filter "/*/*/(KeptTilePaintAllocationTests|*CachingHintTests|*VisualBrush*|SoftwareEffectPixelTests|EffectRenderingTests|RenderingBiasTests|ShaderEffectRenderingTests|Viewport2DVisual3DRenderingTests|*TileBrush*)/*"
           --report-trx
       # PixelShaderPerformanceTests measures elapsed time on the optimized shader machine.
       - name: Media clock, shader and glyph contracts
@@ -400,14 +400,14 @@ jobs:
         run: >-
           dotnet test --project tests/RPF.Media.Tests -f net11.0 -c Release
           --results-directory artifacts/test-results/media-contracts --
-          --treenode-filter "/*/*/(IndexedGlyphRunTests|TextLineIndexedGlyphRunTests|NominalGlyphClassificationTests|TextRunCacheStorageTests|TextFormatterFallbackTests|TextRunSpanCacheTests|PixelShader*|ShaderEffect*|MediaClockBindingTests|FormattedText*|MediaSourceResolutionTests|NominalGlyphTypographyTests)/*"
+          --treenode-filter "/*/*/(SystemFontCollectionTests|IndexedGlyphRunTests|TextLineIndexedGlyphRunTests|NominalGlyphClassificationTests|TextRunCacheStorageTests|TextFormatterFallbackTests|TextRunSpanCacheTests|PixelShader*|ShaderEffect*|MediaClockBindingTests|FormattedText*|MediaSourceResolutionTests|NominalGlyphTypographyTests)/*"
           --report-trx
       - name: Bitmap mapping and metadata contracts
         if: ${{ !cancelled() }}
         run: >-
           dotnet test --project tests/RPF.Media.Tests -f net11.0 -c Release --no-build
           --results-directory artifacts/test-results/bitmap-contracts --
-          --treenode-filter "/*/*/(InteropImagingTests|InteropBitmapLiveSectionTests|InPlaceBitmapMetadataWriterTests|BitmapMetadataInPlace*|BitmapMetadata*Tests|BitmapFrame*Tests|CachedBitmap*|FormatConvertedBitmapMatrixTests|ColorConvertedBitmap*|BitmapDownload*|BitmapImage*|*JpegXr*Tests)/*"
+          --treenode-filter "/*/*/(BitmapDecoderCodecInfoTests|BitmapDecoderGlobalPropertyTests|BitmapDecoderCreateOptionsTests|BitmapImageImagingCacheTests|ImageLoadFailureTests|JpegXrContainerTests|InteropImagingTests|InteropBitmapLiveSectionTests|InPlaceBitmapMetadataWriterTests|BitmapMetadataInPlace*|BitmapMetadata*Tests|BitmapFrame*Tests|CachedBitmap*|FormatConvertedBitmapMatrixTests|ColorConvertedBitmap*|BitmapDownload*|BitmapImage*|*JpegXr*Tests)/*"
           --report-trx
       - name: Windows bitmap, icon, section and automation comparisons
         if: ${{ !cancelled() && runner.os == 'Windows' }}
@@ -423,7 +423,7 @@ jobs:
         run: >-
           dotnet test --project tests/RPF.Presentation.Tests -f net11.0 --no-build
           --results-directory artifacts/test-results/desktop-dialogs --
-          --treenode-filter "/*/*/(GtkFolder*Tests|*FolderDialog*Tests|*FileDialog*Tests|*OpenFolder*Tests|*CommonDialog*Tests|*MessageBox*Tests|*JumpList*Tests|*Taskbar*Tests|*PopupPlacement*Tests|*WindowChrome*Tests|*SessionEnding*Tests|*ActiveX*Tests|*HwndTarget*Tests|*InputLanguage*Tests)/*"
+          --treenode-filter "/*/*/(HwndSourceWindowTests|GtkFolder*Tests|*FolderDialog*Tests|*FileDialog*Tests|*OpenFolder*Tests|*CommonDialog*Tests|*MessageBox*Tests|*JumpList*Tests|*Taskbar*Tests|*PopupPlacement*Tests|*WindowChrome*Tests|*SessionEnding*Tests|*ActiveX*Tests|*HwndTarget*Tests|*InputLanguage*Tests)/*"
           --report-trx
       - name: Windows automation client contracts
         if: ${{ !cancelled() && runner.os == 'Windows' }}

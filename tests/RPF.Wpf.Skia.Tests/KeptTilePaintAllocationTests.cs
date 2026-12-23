@@ -74,11 +74,39 @@ public sealed class KeptTilePaintAllocationTests
 
         VisualBrush brush = new(visual);
         RenderOptions.SetCachingHint(brush, CachingHint.Cache);
-        _ = MeasureShared(brush, out var first, out var last);
+        var bytes = MeasureShared(brush, out var first, out var last);
+        await Assert.That(bytes).IsEqualTo(0);
         await Assert.That(ReferenceEquals(first, last)).IsTrue();
     }
 
-    /// <summary>A change of the brush opacity builds a new shared paint once; the tile itself is not painted again.</summary>
+    /// <summary>Replaying retained commands for an unchanged visual tile uses no managed frame allocations.</summary>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    public async Task CachedVisualDrawDoesNotAllocate()
+    {
+        var source = RenderTestSurface.Rectangle(Brushes.Red, new(0, 0, TileSize, TileSize));
+        VisualBrush brush = new(source);
+        RenderOptions.SetCachingHint(brush, CachingHint.Cache);
+        var target = RenderTestSurface.Rectangle(brush, new(0, 0, BoundsWidth, TileSize));
+        using SKBitmap bitmap = new(BoundsWidth, TileSize);
+        using SKCanvas canvas = new(bitmap);
+        SkiaVisualRenderer renderer = new();
+        for (var index = 0; index < Draws; index++)
+        {
+            renderer.Render(target, canvas);
+        }
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var index = 0; index < Draws; index++)
+        {
+            renderer.Render(target, canvas);
+        }
+
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        await Assert.That(allocated).IsEqualTo(0);
+    }
+
+    /// <summary>A change of the brush opacity builds a new shared paint once. The tile itself stays unchanged.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task OpacityChangeBuildsANewPaintOnce()

@@ -104,7 +104,7 @@ internal static class SkiaEffectPaints
     /// <summary>Converts depth and direction into the screen offset of a shadow.</summary>
     /// <param name="shadow">The effect.</param>
     /// <returns>The offset, with positive Y pointing down and the direction counter-clockwise from +X.</returns>
-    private static (double X, double Y) GetShadowOffset(DropShadowEffect shadow)
+    internal static (double X, double Y) GetShadowOffset(DropShadowEffect shadow)
     {
         var direction = shadow.Direction * Math.PI / HalfTurnDegrees;
         return (shadow.ShadowDepth * Math.Cos(direction), -shadow.ShadowDepth * Math.Sin(direction));

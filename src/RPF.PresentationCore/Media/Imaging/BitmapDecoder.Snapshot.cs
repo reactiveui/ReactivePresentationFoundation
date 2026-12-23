@@ -228,7 +228,8 @@ public abstract partial class BitmapDecoder
         internal BitmapContainerFormat Format { get; } = BitmapContainers.Detect(bytes);
 
         /// <summary>Gets the codec information of the detected format, or null when the format is unknown.</summary>
-        internal BitmapCodecInfo? CodecInfo => Format == BitmapContainerFormat.Unknown ? null : field ??= new BuiltInBitmapCodecInfo(Format, false);
+        internal BitmapCodecInfo? CodecInfo => Format == BitmapContainerFormat.Unknown ? null : field ??=
+            OperatingSystem.IsWindows() ? NativeBitmapCodecInfo.Create(Format) : new BuiltInBitmapCodecInfo(Format, false);
 
         /// <summary>Gets the source file URI.</summary>
         internal Uri? SourceUri { get; } = sourceUri;

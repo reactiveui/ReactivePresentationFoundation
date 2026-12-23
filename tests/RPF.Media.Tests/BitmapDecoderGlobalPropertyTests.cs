@@ -81,7 +81,25 @@ public sealed class BitmapDecoderGlobalPropertyTests
 
         await Assert.That(jpeg).IsEqualTo("image/jpeg,image/jpe,image/jpg");
         await Assert.That(tiff).IsEqualTo("image/tiff,image/tif");
-        await Assert.That(icon).IsEqualTo("image/ico");
+        await Assert.That(icon).IsEqualTo("image/ico,image/x-icon");
+    }
+
+    /// <summary>The codec descriptor survives its decoder and publishes installed Windows metadata.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DecoderCodecInfoRetainsInstalledMetadata()
+    {
+        BitmapCodecInfo? info = null;
+        BitmapMetadataTestImages.WithDecoder(IconBytes, 1, decoder => info = decoder.CodecInfo);
+        await Assert.That(info).IsNotNull();
+        await Assert.That(info!.Author).IsEqualTo("Microsoft");
+        await Assert.That(info.ContainerFormat).IsEqualTo(new("a3a860c4-338f-4c17-919a-fba4b5628f21"));
+        await Assert.That(info.MimeTypes).IsEqualTo("image/ico,image/x-icon");
+        await Assert.That(info.DeviceManufacturer).IsEqualTo(string.Empty);
+        await Assert.That(info.DeviceModels).IsEqualTo(string.Empty);
+        await Assert.That(info.FriendlyName).IsEqualTo("ICO Decoder");
+        await Assert.That(info.Version.Major).IsGreaterThanOrEqualTo(1);
+        await Assert.That(info.SupportsAnimation).IsFalse();
     }
 
     /// <summary>Reads the global properties of a decoder.</summary>

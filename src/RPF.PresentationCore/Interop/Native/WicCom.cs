@@ -28,10 +28,15 @@ internal static unsafe class WicCom
 
     /// <summary>Creates the imaging factory.</summary>
     /// <returns>The factory, which the caller releases, or zero when the component is not available.</returns>
-    internal static nint CreateFactory()
+    internal static nint CreateFactory() => CreateFactory(out _);
+
+    /// <summary>Creates a factory and reports successful apartment entry.</summary>
+    /// <param name="apartmentEntered">Whether to balance COM initialization.</param>
+    /// <returns>The owned factory.</returns>
+    internal static nint CreateFactory(out bool apartmentEntered)
     {
         // A thread that entered another apartment model already keeps it, which is not a problem for an in-process object.
-        _ = UnsafeNativeMethods.CoInitializeEx(0, SingleThreadedApartment);
+        apartmentEntered = UnsafeNativeMethods.CoInitializeEx(0, SingleThreadedApartment) >= 0;
         nint factory;
         int hr;
         fixed (Guid* clsid = &FactoryClass)

@@ -135,6 +135,39 @@ public sealed class HwndSourceWindowTests
         await Assert.That(scope.Factory.Window.Resizes.Count).IsEqualTo(0);
     }
 
+    /// <summary>Combining obsolete opacity with modern transparency is rejected before native creation.</summary>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    public async Task ConflictingTransparencyFlagsAreRejected()
+    {
+        using var scope = new FakeScope();
+        await Assert.That(static () => new HwndSource(new HwndSourceParameters("conflict")
+        {
+            UsesPerPixelOpacity = true,
+            UsesPerPixelTransparency = true,
+        })).Throws<InvalidOperationException>();
+    }
+
+    /// <summary>Legacy opacity excludes children while modern transparency keeps them layered.</summary>
+    /// <param name="legacy">Whether the obsolete property is requested.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task ChildTransparencyUsesTheModernFlag(bool legacy)
+    {
+        const int childStyle = 0x40000000;
+        using var scope = new FakeScope();
+        using var source = new HwndSource(new HwndSourceParameters("child")
+        {
+            WindowStyle = childStyle,
+            UsesPerPixelOpacity = legacy,
+            UsesPerPixelTransparency = !legacy,
+        });
+        await Assert.That(source.UsesPerPixelOpacity).IsEqualTo(!legacy);
+        await Assert.That(scope.Factory.Parameters.ExtendedWindowStyle & Layered).IsEqualTo(legacy ? 0 : Layered);
+    }
+
     /// <summary>Per-pixel opacity adds the layered style, reaches the target, and leaves a source without it unlayered.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
