@@ -412,13 +412,13 @@ internal sealed partial class TextSymbolSnapshot
             return IsRunCaretBoundary(TextNear(run, offset), local);
         }
 
-        // WPF allows caret stops inside a block container, in front of its object and behind it (TextPointerBase.IsAtSpecialCaretStop).
+        // WPF permits caret stops before and after the embedded object in a block container.
         if (ParentAt(offset) is BlockUIContainer)
         {
             return true;
         }
 
-        if (ParentAt(offset) is LineBreak or InlineUIContainer)
+        if (IsNonTextScope(offset))
         {
             return false;
         }
@@ -853,6 +853,11 @@ internal sealed partial class TextSymbolSnapshot
 
         return null;
     }
+
+    /// <summary>Identifies elements whose own content has no insertion scope.</summary>
+    /// <param name="offset">The structural boundary.</param>
+    /// <returns>Whether insertion requires a descendant text scope.</returns>
+    private bool IsNonTextScope(int offset) => ParentAt(offset) is List or LineBreak or InlineUIContainer;
 
     /// <summary>Captures all four boundaries of an element.</summary>
     /// <param name="ElementStart">The opening edge.</param>

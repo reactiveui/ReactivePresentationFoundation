@@ -46,13 +46,21 @@ public partial class RichTextBox
             var lineHeight = builder.Glyphs[0].Height;
             var lineLeft = rightToLeft ? contentX : contentX + paragraph.TextIndent;
             var lineRight = rightToLeft ? contentX + contentWidth - paragraph.TextIndent : contentX + contentWidth;
-            CreateMarker(_pendingMarker, lineLeft, lineRight, contentY, lineHeight, rightToLeft);
+            var baseline = 0D;
+            for (var index = 0; index < builder.Chunks.Count && builder.Chunks[index].Y == 0; index++)
+            {
+                var chunk = builder.Chunks[index];
+                baseline = Math.Max(baseline, TextServices.MeasureBaseline(chunk.Text, chunk.FontSize, chunk.Face));
+            }
+
+            CreateMarker(_pendingMarker, lineLeft, lineRight, contentY, lineHeight, rightToLeft, baseline > 0 ? baseline : -1);
         }
 
         /// <summary>Places the pending marker at a place that is not on a text line, when the first block of an item is not a paragraph.</summary>
         /// <param name="left">The left edge of the content of the item.</param>
         /// <param name="top">The top of the content of the item.</param>
-        private void FlushMarker(double left, double top)
+        /// <param name="baseline">Distance from the top to the bottom of an embedded block, when present.</param>
+        private void FlushMarker(double left, double top, double baseline = -1)
         {
             if (_pendingMarker is not { } marker)
             {
@@ -61,7 +69,7 @@ public partial class RichTextBox
 
             var lineHeight = FlowBlockMetrics.GetLineHeight(marker.List);
             var rightToLeft = IsRightToLeft(marker.List);
-            CreateMarker(marker, left, double.IsFinite(_width) ? _width : left, top, lineHeight, rightToLeft);
+            CreateMarker(marker, left, double.IsFinite(_width) ? _width : left, top, lineHeight, rightToLeft, baseline);
         }
 
         /// <summary>Creates the marker of a list item.</summary>
@@ -71,7 +79,8 @@ public partial class RichTextBox
         /// <param name="lineY">The top of the first line.</param>
         /// <param name="lineHeight">The height of the first line.</param>
         /// <param name="rightToLeft">Whether the list flows from right to left.</param>
-        private void CreateMarker(PendingMarker marker, double lineLeft, double lineRight, double lineY, double lineHeight, bool rightToLeft)
+        /// <param name="baseline">The baseline of the first text line, when present.</param>
+        private void CreateMarker(PendingMarker marker, double lineLeft, double lineRight, double lineY, double lineHeight, bool rightToLeft, double baseline = -1)
         {
             _pendingMarker = null;
             var list = marker.List;
@@ -83,17 +92,24 @@ public partial class RichTextBox
 
             var offset = double.IsNaN(list.MarkerOffset) ? FlowBlockMetrics.GetLineHeight(list) * DefaultMarkerOffsetShare : list.MarkerOffset;
             var text = FlowListMarkers.GetText(style, marker.Number);
-            var face = new Typeface(list.FontFamily, list.FontStyle, list.FontWeight, list.FontStretch);
-            var width = text.Length == 0 ? list.FontSize * FlowListMarkers.SymbolWidthShare : TextServices.MeasureFormatted(text, list.FontSize, face).Width;
+            var symbol = text.Length == 0;
+            if (symbol)
+            {
+                text = FlowListMarkers.GetSymbolText(style);
+            }
+
+            var face = symbol ? FlowListMarkers.GetSymbolTypeface(list) : new Typeface(list.FontFamily, list.FontStyle, list.FontWeight, list.FontStretch);
+            var width = symbol ? FlowListMarkers.GetSymbolWidth(list) : TextServices.MeasureFormatted(text, list.FontSize, face).Width;
             var markerX = rightToLeft ? AnchorRight(marker, lineRight) + offset : AnchorLeft(marker, lineLeft) - offset - width;
-            var bounds = new Rect(markerX, lineY, width, lineHeight);
+            var markerY = baseline >= 0 ? lineY + baseline - TextServices.MeasureBaseline(text, list.FontSize, face) : lineY;
+            var bounds = new Rect(markerX, markerY, width, lineHeight);
             marker.Placed = new FlowListMarker(style, text, bounds);
             if (text.Length == 0)
             {
                 return;
             }
 
-            _chunks.Add(new(text, markerX, lineY, width, lineHeight, list, face, 0, [], list.FontSize, list.Foreground) { LineOriginX = markerX });
+            _chunks.Add(new(text, markerX, markerY, width, lineHeight, list, face, 0, [], list.FontSize, list.Foreground) { LineOriginX = markerX });
         }
 
         /// <summary>A marker that waits for the first line of its item.</summary>

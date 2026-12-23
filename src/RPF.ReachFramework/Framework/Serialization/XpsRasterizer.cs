@@ -62,7 +62,7 @@ internal static class XpsRasterizer
             return null;
         }
 
-        var (width, height) = PixelSize(region, toPage);
+        var (width, height, dpiFactor) = PixelSize(region, toPage);
         var host = new DrawingVisual();
         using (var context = host.RenderOpen())
         {
@@ -71,8 +71,13 @@ internal static class XpsRasterizer
             context.Pop();
         }
 
-        // The resolution is chosen so the bitmap covers the region exactly.
-        var bitmap = new RenderTargetBitmap(width, height, width * DeviceIndependentDpi / region.Width, height * DeviceIndependentDpi / region.Height, PixelFormats.Pbgra32);
+        // WPF retains the raster DPI after truncating the device extent.
+        var bitmap = new RenderTargetBitmap(
+            width,
+            height,
+            AxisLength(toPage.M11, toPage.M12) * RasterDpi * dpiFactor,
+            AxisLength(toPage.M21, toPage.M22) * RasterDpi * dpiFactor,
+            PixelFormats.Pbgra32);
         bitmap.Render(host);
         return bitmap;
     }
@@ -81,21 +86,23 @@ internal static class XpsRasterizer
     /// <param name="region">The region.</param>
     /// <param name="toPage">The transform from the region to the page.</param>
     /// <returns>The size, at least one pixel in each direction and with at most the pixel limit.</returns>
-    private static (int Width, int Height) PixelSize(Rect region, Matrix toPage)
+    private static (int Width, int Height, double DpiFactor) PixelSize(Rect region, Matrix toPage)
     {
         // The canvases above the content scale and rotate it, so the bitmap has the resolution of the page along the axes the content is drawn on.
         var scaleX = AxisLength(toPage.M11, toPage.M12);
         var scaleY = AxisLength(toPage.M21, toPage.M22);
-        var width = Math.Max(1, Math.Ceiling(region.Width * scaleX * RasterDpi / DeviceIndependentDpi));
-        var height = Math.Max(1, Math.Ceiling(region.Height * scaleY * RasterDpi / DeviceIndependentDpi));
+        var width = Math.Max(1, Math.Floor(region.Width * scaleX * RasterDpi / DeviceIndependentDpi));
+        var height = Math.Max(1, Math.Floor(region.Height * scaleY * RasterDpi / DeviceIndependentDpi));
+        var dpiFactor = 1D;
         if (width * height > MaximumPixels)
         {
             var factor = Math.Sqrt(MaximumPixels / (width * height));
+            dpiFactor = factor;
             width = Math.Max(1, Math.Floor(width * factor));
             height = Math.Max(1, Math.Floor(height * factor));
         }
 
-        return ((int)width, (int)height);
+        return ((int)width, (int)height, dpiFactor);
     }
 
     /// <summary>Gets the length of an axis of a transform.</summary>

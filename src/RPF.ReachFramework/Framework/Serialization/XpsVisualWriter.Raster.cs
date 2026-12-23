@@ -57,9 +57,19 @@ internal sealed partial class XpsVisualWriter
             region.Offset(-visual.Bounds.X, -visual.Bounds.Y);
         }
 
-        WriteImage(bitmap, region);
+        WriteRasterImage(bitmap, region);
         EndElements(canvases);
         return true;
+    }
+
+    /// <summary>Places only the pixels retained after WPF truncates the device extent.</summary>
+    /// <param name="bitmap">The raster result.</param>
+    /// <param name="region">The original local bounds.</param>
+    private void WriteRasterImage(System.Windows.Media.Imaging.BitmapSource bitmap, Rect region)
+    {
+        const double deviceDpi = 96;
+        var rect = new Rect(region.X, region.Y, bitmap.PixelWidth * deviceDpi / bitmap.DpiX, bitmap.PixelHeight * deviceDpi / bitmap.DpiY);
+        WriteImage(bitmap, rect);
     }
 
     /// <summary>Cuts a region of the content to the page, as the transforms of the canvases that are open place it.</summary>
@@ -119,7 +129,7 @@ internal sealed partial class XpsVisualWriter
 
         if (XpsRasterizer.Render(region, _toPage, (run, fill), static (context, source) => context.DrawGlyphRun(source.fill, source.run)) is { } bitmap)
         {
-            WriteImage(bitmap, region);
+            WriteRasterImage(bitmap, region);
             return;
         }
 

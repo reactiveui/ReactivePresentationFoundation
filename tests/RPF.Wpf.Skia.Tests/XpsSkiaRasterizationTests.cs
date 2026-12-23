@@ -42,9 +42,9 @@ public sealed class XpsSkiaRasterizationTests
     /// <param name="expectedHeight">The image height in pixels.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments(1, 10, 172, 94)]
-    [Arguments(2, 10, 344, 188)]
-    [Arguments(1, 350, 86, 94)]
+    [Arguments(1, 10, 171, 93)]
+    [Arguments(2, 10, 343, 187)]
+    [Arguments(1, 350, 85, 93)]
     public async Task EffectImageContainsRenderedPixels(int scale, int left, int expectedWidth, int expectedHeight)
     {
         var previous = ImageServices.VisualRasterizer;

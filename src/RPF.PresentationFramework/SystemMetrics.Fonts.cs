@@ -51,6 +51,17 @@ internal static partial class SystemMetrics
         }
     }
 
+    /// <summary>Checks whether a font family is installed.</summary>
+    /// <param name="family">The name of the family.</param>
+    /// <returns>True when the system font collection has the family.</returns>
+    internal static bool HasFamily(string family)
+    {
+        var style = FontStyles.Normal;
+        var weight = FontWeights.Normal;
+        var stretch = FontStretches.Normal;
+        return SystemFontResolver.ResolveFirst(family, null, ref style, ref weight, ref stretch).IsFound;
+    }
+
     /// <summary>Checks whether two descriptions give the same font once their families are resolved to installed ones.</summary>
     /// <param name="first">The first description.</param>
     /// <param name="second">The second description.</param>
@@ -92,17 +103,6 @@ internal static partial class SystemMetrics
         }
 
         return new(new(family), description.Size, description.Weight, description.Style, decorations);
-    }
-
-    /// <summary>Checks whether a font family is installed.</summary>
-    /// <param name="family">The name of the family.</param>
-    /// <returns>True when the system font collection has the family.</returns>
-    private static bool HasFamily(string family)
-    {
-        var style = FontStyles.Normal;
-        var weight = FontWeights.Normal;
-        var stretch = FontStretches.Normal;
-        return SystemFontResolver.ResolveFirst(family, null, ref style, ref weight, ref stretch).IsFound;
     }
 
     /// <summary>A font of the desktop, resolved to an installed family.</summary>

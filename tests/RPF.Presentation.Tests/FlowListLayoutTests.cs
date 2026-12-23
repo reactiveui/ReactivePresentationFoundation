@@ -13,8 +13,8 @@ public sealed class FlowListLayoutTests
     /// <summary>The indent the tests give lists.</summary>
     private const double Indent = 30;
 
-    /// <summary>The default indent of a list with symbol markers: a half font size and one and a half lines, rounded up to whole lines.</summary>
-    private const double SymbolIndent = 28;
+    /// <summary>The default indent of a list with symbol markers: the measured glyph width and one and a half lines, rounded up to whole lines.</summary>
+    private const double SymbolIndent = 42;
 
     /// <summary>The default indent of a list with numbers of up to three characters.</summary>
     private const double NumberedIndent = 56;
@@ -34,20 +34,8 @@ public sealed class FlowListLayoutTests
     /// <summary>The explicit marker offset.</summary>
     private const double MarkerOffset = 4;
 
-    /// <summary>The size of the shape of a symbol marker: four tenths of the font size.</summary>
-    private const double ShapeSize = 4;
-
-    /// <summary>The width of the space that a symbol marker takes: half the font size.</summary>
-    private const double SymbolWidth = 5;
-
-    /// <summary>The left edge of the shape of a symbol marker: the space of the marker, centered.</summary>
-    private const double ShapeLeft = Indent - HalfLine - SymbolWidth + ((SymbolWidth - ShapeSize) / ShapeCentre);
-
-    /// <summary>The top of the shape of a symbol marker: centered on the first line.</summary>
-    private const double ShapeTop = HalfLine - (ShapeSize / ShapeCentre);
-
-    /// <summary>The divisor that takes the middle of a length.</summary>
-    private const double ShapeCentre = 2;
+    /// <summary>The width of the space that a symbol marker takes: the measured font size.</summary>
+    private const double SymbolWidth = 10;
 
     /// <summary>The number of markers that read 1: one for each list.</summary>
     private const int ListCount = 2;
@@ -104,6 +92,22 @@ public sealed class FlowListLayoutTests
         list.Padding = new(double.NaN);
         var editor = Create(Document(list));
 
+        await Assert.That(editor.GetCharacterRect(0).X).IsEqualTo(Inset + SymbolIndent);
+    }
+
+    /// <summary>All four symbol styles measure the actual glyph advance rather than a fraction of em size.</summary>
+    /// <param name="style">The marker style.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(TextMarkerStyle.Disc)]
+    [Arguments(TextMarkerStyle.Circle)]
+    [Arguments(TextMarkerStyle.Square)]
+    [Arguments(TextMarkerStyle.Box)]
+    public async Task SymbolWidthUsesTheTextBackend(TextMarkerStyle style)
+    {
+        var list = Items(style, "ab");
+        list.Padding = new(double.NaN);
+        var editor = Create(Document(list));
         await Assert.That(editor.GetCharacterRect(0).X).IsEqualTo(Inset + SymbolIndent);
     }
 
@@ -175,35 +179,31 @@ public sealed class FlowListLayoutTests
         await Assert.That(Find(texts, second).X).IsEqualTo(Indent - HalfLine - (second.Length * FontSize));
     }
 
-    /// <summary>A disc and a circle are drawn as an ellipse, a square and a box as a rectangle, left of the first line.</summary>
+    /// <summary>Symbol markers preserve their shapes when the platform lacks Wingdings.</summary>
     /// <param name="style">The marker style.</param>
+    /// <param name="text">The Wingdings character.</param>
+    /// <param name="fallback">The equivalent Unicode symbol.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments(TextMarkerStyle.Disc)]
-    [Arguments(TextMarkerStyle.Circle)]
-    [Arguments(TextMarkerStyle.Square)]
-    [Arguments(TextMarkerStyle.Box)]
-    public async Task SymbolMarkersAreShapesLeftOfTheFirstLine(TextMarkerStyle style)
+    [Arguments(TextMarkerStyle.Disc, "\x9f", "\u25cf")]
+    [Arguments(TextMarkerStyle.Circle, "\xa1", "\u25cb")]
+    [Arguments(TextMarkerStyle.Square, "\x71", "\u25a0")]
+    [Arguments(TextMarkerStyle.Box, "\xa7", "\u25a1")]
+    public async Task SymbolMarkersDrawAvailableGlyph(TextMarkerStyle style, string text, string fallback)
     {
         var editor = Create(Document(Items(style, "ab")));
-
-        var drawn = false;
-        if (style is TextMarkerStyle.Disc or TextMarkerStyle.Circle)
+        var installed = false;
+        foreach (var family in System.Windows.Media.Fonts.SystemFontFamilies)
         {
-            foreach (var bounds in DrawnGeometries(editor))
+            if (string.Equals(family.Source, "Wingdings", StringComparison.OrdinalIgnoreCase))
             {
-                drawn |= Math.Abs(bounds.X - ShapeLeft) < Tolerance && Math.Abs(bounds.Y - ShapeTop) < Tolerance && Math.Abs(bounds.Width - ShapeSize) < Tolerance;
-            }
-        }
-        else
-        {
-            foreach (var item in DrawnRectangles(editor))
-            {
-                drawn |= Math.Abs(item.X - Inset - ShapeLeft) < Tolerance && Math.Abs(item.Y - Inset - ShapeTop) < Tolerance && Math.Abs(item.Width - ShapeSize) < Tolerance;
+                installed = true;
+                break;
             }
         }
 
-        await Assert.That(drawn).IsTrue();
+        var marker = Find(DrawnTexts(editor), installed ? text : fallback);
+        await Assert.That(marker.X).IsEqualTo(Indent - HalfLine - SymbolWidth);
     }
 
     /// <summary>A list without markers draws none.</summary>
@@ -271,6 +271,18 @@ public sealed class FlowListLayoutTests
         await Assert.That(Find(DrawnTexts(editor), "1.").Y).IsEqualTo(ItemTop);
     }
 
+    /// <summary>A larger first-line run moves the marker baseline with the line.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task MarkerBaselineFollowsLargerFirstLineRun()
+    {
+        var list = Items(TextMarkerStyle.Decimal, "ab");
+        var paragraph = (Paragraph)list.ListItems.FirstListItem!.Blocks.FirstBlock!;
+        paragraph.Inlines.Add(new Run("large") { FontSize = FontSize + FontSize });
+        var editor = Create(Document(list));
+        await Assert.That(Find(DrawnTexts(editor), "1.").Y).IsEqualTo(FontSize);
+    }
+
     /// <summary>The marker stands at the edge of the item, whatever the padding of the item and the indent of the first line of its paragraph.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -299,6 +311,37 @@ public sealed class FlowListLayoutTests
 
         const double LineRight = ContentWidth - Indent;
         await Assert.That(Find(DrawnTexts(editor), "1.").X).IsEqualTo(LineRight + HalfLine);
+    }
+
+    /// <summary>WPF aligns the number with the bottom border of the first embedded block.</summary>
+    /// <param name="height">The child height.</param>
+    /// <param name="padding">The padding on each side.</param>
+    /// <param name="border">The border on each side.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(4, 0, 0)]
+    [Arguments(60, 0, 0)]
+    [Arguments(20, 5, 1)]
+    public async Task MarkerUsesEmbeddedBlockBottom(int height, int padding, int border)
+    {
+        var list = Items(TextMarkerStyle.Decimal, "ab", "cd");
+        var item = list.ListItems.FirstListItem!;
+        item.Blocks.Clear();
+        item.Blocks.Add(new BlockUIContainer(new SizedChild(new(PairWidth, height)))
+        {
+            Margin = default,
+            Padding = new(padding),
+            BorderThickness = new(border),
+        });
+
+        var editor = Create(Document(list));
+        var texts = DrawnTexts(editor);
+        var marker = Find(texts, "1.");
+        const int VerticalSides = 2;
+        var bottom = height + (VerticalSides * (padding + border));
+        await Assert.That(marker.X).IsEqualTo(Indent - HalfLine - PairWidth);
+        await Assert.That(marker.Y + FontSize).IsEqualTo((double)bottom);
+        await Assert.That(Find(texts, "2.").Y).IsEqualTo((double)bottom);
     }
 
     /// <summary>Creates a list of items that hold one paragraph each.</summary>

@@ -9,9 +9,6 @@ namespace System.Windows.Controls;
 /// <content>Draws the boxes of the block tree: backgrounds, borders, list markers and the user interface elements of block containers.</content>
 public partial class RichTextBox
 {
-    /// <summary>The thickness of the stroke of a hollow marker symbol.</summary>
-    private const double MarkerStroke = 1;
-
     /// <summary>Gets the background of an inline: its own or that of the inline elements it is in, but not that of a block, which is drawn with the box of the block.</summary>
     /// <param name="element">The element of a glyph.</param>
     /// <returns>The brush, or null.</returns>
@@ -203,32 +200,6 @@ public partial class RichTextBox
         }
 
         DrawBlockBorder(drawingContext, box, bounds);
-        DrawSymbolMarker(drawingContext, box);
-    }
-
-    /// <summary>Draws the symbol of the marker of a list item: a disc, a circle, a square or a box.</summary>
-    /// <param name="drawingContext">The drawing context.</param>
-    /// <param name="box">The box of the list item.</param>
-    private void DrawSymbolMarker(DrawingContext drawingContext, FlowBlockBox box)
-    {
-        if (box.Marker is not { Text.Length: 0 } marker || box.Source is not ListItem { List: { } list })
-        {
-            return;
-        }
-
-        var size = list.FontSize * FlowListMarkers.SymbolSizeShare;
-        var centreX = marker.Bounds.X + (marker.Bounds.Width * HalfLine) - _horizontalOffset;
-        var centreY = marker.Bounds.Y + (marker.Bounds.Height * HalfLine) - _verticalOffset;
-        var filled = marker.Style is TextMarkerStyle.Disc or TextMarkerStyle.Square;
-        var pen = filled ? null : new Pen(list.Foreground, MarkerStroke);
-        var fill = filled ? list.Foreground : null;
-        if (marker.Style is TextMarkerStyle.Disc or TextMarkerStyle.Circle)
-        {
-            drawingContext.DrawEllipse(fill, pen, new(centreX, centreY), size * HalfLine, size * HalfLine);
-            return;
-        }
-
-        drawingContext.DrawRectangle(fill, pen, new(centreX - (size * HalfLine), centreY - (size * HalfLine), size, size));
     }
 
     /// <summary>Draws the user interface elements of block containers.</summary>

@@ -12,6 +12,12 @@ namespace RPF.TextLayout.Benchmarks;
 /// <summary>Measures the list commands of a rich text box over a document with many paragraphs or list items: toggling bullets, changing the marker style, and indenting.</summary>
 public class RichTextBoxListEditingBenchmarks
 {
+    /// <summary>Width of the layout workload.</summary>
+    private const int LayoutWidth = 640;
+
+    /// <summary>Height of the layout workload.</summary>
+    private const int LayoutHeight = 480;
+
     /// <summary>The editor that holds the paragraphs.</summary>
     private RichTextBox _plain = new();
 
@@ -31,6 +37,17 @@ public class RichTextBoxListEditingBenchmarks
         _listed = CreateEditor();
         _listed.SelectAll();
         EditingCommands.ToggleBullets.Execute(null, _listed);
+    }
+
+    /// <summary>Measures default indentation and marker placement when a list is relaid out.</summary>
+    /// <returns>The measured content width.</returns>
+    [Benchmark]
+    public double LayoutSymbolMarkers()
+    {
+        _listed.InvalidateMeasure();
+        _listed.Measure(new(LayoutWidth, LayoutHeight));
+        _listed.Arrange(new(0, 0, LayoutWidth, LayoutHeight));
+        return _listed.ExtentWidth;
     }
 
     /// <summary>Turns every paragraph into a list item and back into a paragraph.</summary>
@@ -81,7 +98,7 @@ public class RichTextBoxListEditingBenchmarks
     }
 
     /// <summary>Measures characters independently of installed fonts.</summary>
-    private sealed class CharacterMeasurer : ITextMeasurer
+    internal sealed class CharacterMeasurer : ITextMeasurer
     {
         /// <summary>The share of the font size that a character is wide.</summary>
         private const double CharacterShare = 0.5;
