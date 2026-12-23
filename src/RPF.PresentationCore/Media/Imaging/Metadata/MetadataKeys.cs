@@ -185,7 +185,6 @@ internal static class MetadataKeys
         "{ushort=34853}" => "gps",
         "{ushort=33723}" => "iptc",
         "{ushort=700}" => "xmp",
-        "{ushort=330}" => "thumb",
         _ => segment,
     };
 

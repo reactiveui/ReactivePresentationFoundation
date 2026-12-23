@@ -46,11 +46,14 @@ public partial class RichTextBox
             var lineHeight = builder.Glyphs[0].Height;
             var lineLeft = rightToLeft ? contentX : contentX + paragraph.TextIndent;
             var lineRight = rightToLeft ? contentX + contentWidth - paragraph.TextIndent : contentX + contentWidth;
-            var baseline = 0D;
-            for (var index = 0; index < builder.Chunks.Count && builder.Chunks[index].Y == 0; index++)
+            var baseline = builder.FirstLineBaseline;
+            if (baseline < 0)
             {
-                var chunk = builder.Chunks[index];
-                baseline = Math.Max(baseline, TextServices.MeasureBaseline(chunk.Text, chunk.FontSize, chunk.Face));
+                for (var index = 0; index < builder.Chunks.Count && builder.Chunks[index].Y == 0; index++)
+                {
+                    var chunk = builder.Chunks[index];
+                    baseline = Math.Max(baseline, TextServices.MeasureBaseline(chunk.Text, chunk.BaselineFontSize, chunk.Face));
+                }
             }
 
             CreateMarker(_pendingMarker, lineLeft, lineRight, contentY, lineHeight, rightToLeft, baseline > 0 ? baseline : -1);

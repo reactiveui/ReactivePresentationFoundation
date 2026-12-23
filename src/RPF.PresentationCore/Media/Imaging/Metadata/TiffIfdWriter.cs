@@ -131,11 +131,12 @@ internal static class TiffIfdWriter
     /// <summary>Writes the value data and sub-directories of a block and returns its directory entries.</summary>
     /// <param name="ifd">The directory block.</param>
     /// <param name="output">The destination, positioned where the data can be appended.</param>
-    /// <param name="extra">Entries supplied by the caller that take precedence over the block's own.</param>
+    /// <param name="extra">Owned buffer to extend. Existing entries take precedence over the block's own.</param>
     /// <returns>The entries, not yet sorted.</returns>
     internal static List<TiffEntry> Prepare(MetadataNode ifd, Stream output, List<TiffEntry> extra)
     {
-        var entries = new List<TiffEntry>(extra);
+        var entries = extra;
+        _ = entries.EnsureCapacity(entries.Count + ifd.Values.Count);
         foreach (var (key, value) in ifd.Values)
         {
             if (value is MetadataNode child)
@@ -162,8 +163,8 @@ internal static class TiffIfdWriter
     {
         PadToWord(output);
         var offset = (int)output.Position;
-        var seen = new HashSet<ushort>();
-        var ordered = new List<TiffEntry>();
+        var seen = new HashSet<ushort>(entries.Count);
+        var ordered = new List<TiffEntry>(entries.Count);
         foreach (var entry in entries)
         {
             if (seen.Add(entry.Tag))

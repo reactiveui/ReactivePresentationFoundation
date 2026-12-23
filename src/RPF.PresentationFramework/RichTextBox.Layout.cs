@@ -412,6 +412,9 @@ public partial class RichTextBox
         /// <summary>Gets the identity of the visual line after the lines that were built.</summary>
         internal int NextLineOrdinal => _glyphs.Count > _glyphLineStart ? _lineOrdinal + 1 : _lineOrdinal;
 
+        /// <summary>Gets the baseline of the first formatted text line.</summary>
+        internal double FirstLineBaseline { get; private set; } = -1;
+
         /// <summary>Sets the device scale of the host, which is the scale of the runs that are measured in display mode.</summary>
         /// <param name="pixelsPerDip">The device scale of the host.</param>
         internal void SetHostPixelsPerDip(double pixelsPerDip) => _hostPixelsPerDip = pixelsPerDip;
@@ -426,7 +429,8 @@ public partial class RichTextBox
         /// <returns>Whether the source of the layout is still current.</returns>
         internal bool BuildRange(List<Documents.FlowDocument.DocumentSegment> segments, int from, int to, double lineHeight, bool exactLineHeight, TextAlignment alignment)
         {
-            if (!double.IsNaN(lineHeight))
+            _hasExplicitLineHeight = !double.IsNaN(lineHeight);
+            if (_hasExplicitLineHeight)
             {
                 _baseLineHeight = lineHeight;
                 _lineHeight = lineHeight;
@@ -524,10 +528,12 @@ public partial class RichTextBox
             edges.Add(offset);
         }
 
-        /// <summary>Provides AlignLine.</summary>
-        /// <param name = "justify">The justify value.</param>
+        /// <summary>Aligns the current line and applies explicit baseline scaling.</summary>
+        /// <param name="justify">Whether to justify the line.</param>
         private void AlignLine(bool justify)
         {
+            var inlineBaseline = PrepareInlineBaseline();
+            var textBaseline = inlineBaseline >= 0 ? inlineBaseline : PrepareTextBaseline();
             var shift = GetLineShift();
             var spacing = GetJustificationSpacing(justify);
             var extra = 0.0;
@@ -536,6 +542,7 @@ public partial class RichTextBox
                 var glyph = _glyphs[index];
                 var space = glyph.IsWhitespace;
                 glyph.Align(shift, extra, _lineHeight, space ? spacing : 0);
+                AlignInlineChild(glyph, inlineBaseline);
                 if (space && glyph.HasText)
                 {
                     extra += spacing;
@@ -546,9 +553,14 @@ public partial class RichTextBox
             for (var index = _chunkLineStart; index < _chunks.Count; index++)
             {
                 var chunk = _chunks[index];
+                var verticalShift = textBaseline >= 0
+                    ? textBaseline - TextServices.MeasureBaseline(chunk.Text, chunk.BaselineFontSize, chunk.Face)
+                    : ExactBaselineShift(chunk);
+
                 _chunks[index] = chunk with
                 {
                     X = chunk.X + shift + extra,
+                    Y = chunk.Y + verticalShift,
                     Height = _lineHeight,
                     LineOriginX = shift,
                 };
@@ -557,6 +569,55 @@ public partial class RichTextBox
                     extra += spacing;
                 }
             }
+        }
+
+        /// <summary>Finds the shared baseline of a normal line containing multiple text runs.</summary>
+        /// <returns>The common baseline, or minus one when individual metrics suffice.</returns>
+        private double PrepareTextBaseline()
+        {
+            if (_exactLineHeight || _chunks.Count - _chunkLineStart <= 1)
+            {
+                return -1;
+            }
+
+            var baseline = 0D;
+            var descent = 0D;
+            for (var index = _chunkLineStart; index < _chunks.Count; index++)
+            {
+                var chunk = _chunks[index];
+                var runBaseline = TextServices.MeasureBaseline(chunk.Text, chunk.BaselineFontSize, chunk.Face);
+                baseline = Math.Max(baseline, runBaseline);
+                descent = Math.Max(descent, TextServices.MeasureFormatted(chunk.Text, chunk.BaselineFontSize, chunk.Face).Height - runBaseline);
+            }
+
+            _lineHeight = Math.Max(_lineHeight, baseline + descent);
+            if (_y == 0)
+            {
+                FirstLineBaseline = baseline;
+            }
+
+            return baseline;
+        }
+
+        /// <summary>Positions an exact-height text baseline within its line box.</summary>
+        /// <param name="chunk">The text partition.</param>
+        /// <returns>The change of the text origin.</returns>
+        private double ExactBaselineShift(RichChunk chunk)
+        {
+            if (!_exactLineHeight)
+            {
+                return 0;
+            }
+
+            var baseline = TextServices.MeasureBaseline(chunk.Text, chunk.BaselineFontSize, chunk.Face);
+            var naturalHeight = TextServices.MeasureFormatted(chunk.Text, chunk.BaselineFontSize, chunk.Face).Height;
+            var shift = naturalHeight > 0 ? baseline * ((_lineHeight / naturalHeight) - 1) : 0;
+            if (_y == 0)
+            {
+                FirstLineBaseline = Math.Max(FirstLineBaseline, baseline + shift);
+            }
+
+            return shift;
         }
 
         /// <summary>Provides AppendLongToken.</summary>
@@ -748,8 +809,9 @@ public partial class RichTextBox
                 _lineHeight = Math.Max(_lineHeight, size.Height);
             }
 
-            if (element is Documents.InlineUIContainer)
+            if (element is Documents.InlineUIContainer container)
             {
+                TrackInlineBaseline(container, face);
                 _glyphs.Add(new(start, text.Length, ClassifyGlyphText(text), _x, _y, size.Width, _lineHeight, element, _lineOrdinal, false));
             }
             else
@@ -977,6 +1039,10 @@ public partial class RichTextBox
         /// <param name="delta">The change of the offsets.</param>
         internal void ShiftText(int delta) => _start += delta;
 
+        /// <summary>Moves an embedded visual within its line.</summary>
+        /// <param name="distance">The vertical displacement.</param>
+        internal void ShiftVertical(double distance) => _y += distance;
+
         /// <summary>Moves the glyph after an edit in front of it changed the number of lines.</summary>
         /// <param name="delta">The change of the visual line identities.</param>
         internal void ShiftLine(int delta) => _lineOrdinal += delta;
@@ -1039,6 +1105,9 @@ public partial class RichTextBox
 
         /// <summary>Gets the absolute document symbol start.</summary>
         public int SymbolStart => _symbolStart;
+
+        /// <summary>Gets the unreduced size for line alignment before script positioning.</summary>
+        internal double BaselineFontSize => Options.IsScript ? Element.FontSize : FontSize;
 
         /// <summary>Gets the language, number substitution and metrics mode of the run the partition belongs to.</summary>
         internal RunTextOptions Options { get; init; } = RunTextOptions.Ideal;

@@ -28,6 +28,14 @@ public class BlockListMarkerBenchmarks
     [Params(10, 100)]
     public int Items { get; set; }
 
+    /// <summary>Gets or sets whether embedded children share a paragraph with text.</summary>
+    [Params(false, true)]
+    public bool Inline { get; set; }
+
+    /// <summary>Gets or sets whether to constrain inline objects to a fixed line height.</summary>
+    [Params(false, true)]
+    public bool FixedHeight { get; set; }
+
     /// <summary>Creates numbered blocks of varying heights.</summary>
     [GlobalSetup]
     public void Setup()
@@ -35,15 +43,38 @@ public class BlockListMarkerBenchmarks
         TextServices.Measurer = new RichTextBoxListEditingBenchmarks.CharacterMeasurer();
         const int MinimumHeight = 12;
         var list = new List { MarkerStyle = TextMarkerStyle.Decimal };
+        if (FixedHeight)
+        {
+            const int LineHeight = 24;
+            list.LineHeight = LineHeight;
+            list.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
+        }
+
         for (var index = 0; index < Items; index++)
         {
             var item = new ListItem();
-            item.Blocks.Add(new BlockUIContainer(new Border { Height = MinimumHeight + index }));
+            var child = new Border { Width = MinimumHeight, Height = MinimumHeight + index };
+            if (Inline)
+            {
+                var paragraph = new Paragraph(new InlineUIContainer(child));
+                paragraph.Inlines.Add(new Run("inline"));
+                item.Blocks.Add(paragraph);
+            }
+            else
+            {
+                item.Blocks.Add(new BlockUIContainer(child));
+            }
+
             list.ListItems.Add(item);
         }
 
         _editor.Document.Blocks.Clear();
         _editor.Document.Blocks.Add(list);
+        _ = _editor.ApplyTemplate();
+        if (_editor.Template is null)
+        {
+            throw new InvalidOperationException("The editor template is required for layout.");
+        }
     }
 
     /// <summary>Changes the viewport width so cached layout cannot satisfy the request.</summary>

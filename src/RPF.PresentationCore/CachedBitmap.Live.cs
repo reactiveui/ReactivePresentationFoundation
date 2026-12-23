@@ -16,6 +16,30 @@ public sealed partial class CachedBitmap
     /// <summary>Whether the live source changed since the snapshot was taken.</summary>
     private volatile bool _liveStale;
 
+    /// <summary>Whether an on-demand writeable source has yet to supply the first pixel read.</summary>
+    private volatile bool _awaitingPixels;
+
+    /// <inheritdoc/>
+    internal override byte[]? GetCopyPixelsOverride(Int32Rect region)
+    {
+        RealizeWriteablePixels();
+        return base.GetCopyPixelsOverride(region);
+    }
+
+    /// <inheritdoc/>
+    internal override byte[]? GetStoredPixels(PixelFormat format)
+    {
+        RealizeWriteablePixels();
+        return base.GetStoredPixels(format);
+    }
+
+    /// <inheritdoc/>
+    internal override void CopyBgraPixelsCore(Span<byte> destination)
+    {
+        RealizeWriteablePixels();
+        base.CopyBgraPixelsCore(destination);
+    }
+
     /// <inheritdoc/>
     internal override void EnsureImageCreated()
     {
@@ -33,6 +57,24 @@ public sealed partial class CachedBitmap
 
             _liveStale = false;
             SetDeferredSnapshot(live);
+        }
+    }
+
+    /// <summary>Captures the current writeable pixels only when a consumer requests pixel data.</summary>
+    private void RealizeWriteablePixels()
+    {
+        if (!_awaitingPixels || _source is not { } source || !source.CheckAccess())
+        {
+            return;
+        }
+
+        lock (_liveGate)
+        {
+            if (_awaitingPixels)
+            {
+                SetDeferredSnapshot(Prepare(source, _createOptions, BitmapCacheOption.OnDemand));
+                _awaitingPixels = false;
+            }
         }
     }
 

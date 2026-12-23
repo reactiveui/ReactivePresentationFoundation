@@ -16,6 +16,12 @@ internal sealed partial class SystemFontCatalog
     /// <summary>The extension of composite font files.</summary>
     private const string CompositeFontExtension = ".compositefont";
 
+    /// <summary>Lowest weight eligible for bold simulation.</summary>
+    private const int MinimumBoldSimulationWeight = 350;
+
+    /// <summary>Highest weight eligible for bold simulation.</summary>
+    private const int MaximumBoldSimulationWeight = 550;
+
     /// <summary>The lock for the lazily created collection of the platform font directories.</summary>
     private static readonly Lazy<SystemFontCatalog> Shared = new(CreateSystem, LazyThreadSafetyMode.ExecutionAndPublication);
 
@@ -149,11 +155,44 @@ internal sealed partial class SystemFontCatalog
     /// <returns>The typefaces ordered by stretch, weight and style.</returns>
     internal static Typeface[] CreateTypefaces(SystemFontFamily family, FontFamily fontFamily)
     {
-        var result = new Typeface[family.Faces.Length];
-        for (var i = 0; i < result.Length; i++)
+        var faces = family.Faces;
+        var result = new Typeface[CountTypefaces(family)];
+        var index = 0;
+        for (var i = 0; i < faces.Length; i++)
         {
-            var face = family.Faces[i];
-            result[i] = new(fontFamily, face.Style, face.Weight, face.Stretch);
+            var face = faces[i];
+            result[index] = new(fontFamily, face.Style, face.Weight, face.Stretch);
+            index++;
+        }
+
+        for (var i = 0; i < faces.Length; i++)
+        {
+            var face = faces[i];
+            if (face.Style == FontStyles.Normal)
+            {
+                result[index] = new(fontFamily, FontStyles.Oblique, face.Weight, face.Stretch);
+                index++;
+            }
+        }
+
+        for (var i = 0; i < faces.Length; i++)
+        {
+            var face = faces[i];
+            if (CanSimulateBold(family, i))
+            {
+                result[index] = new(fontFamily, face.Style, FontWeights.Bold, face.Stretch);
+                index++;
+            }
+        }
+
+        for (var i = 0; i < faces.Length; i++)
+        {
+            var face = faces[i];
+            if (face.Style == FontStyles.Normal && CanSimulateBold(family, i))
+            {
+                result[index] = new(fontFamily, FontStyles.Oblique, FontWeights.Bold, face.Stretch);
+                index++;
+            }
         }
 
         return result;
@@ -253,6 +292,58 @@ internal sealed partial class SystemFontCatalog
         }
 
         return [.. result];
+    }
+
+    /// <summary>Counts physical and simulated faces before allocating the returned array.</summary>
+    /// <param name="family">The physical family.</param>
+    /// <returns>The exact face count.</returns>
+    private static int CountTypefaces(SystemFontFamily family)
+    {
+        var faces = family.Faces;
+        var count = faces.Length;
+        for (var i = 0; i < faces.Length; i++)
+        {
+            var normal = faces[i].Style == FontStyles.Normal;
+            if (normal)
+            {
+                count++;
+            }
+
+            if (CanSimulateBold(family, i))
+            {
+                count++;
+                if (normal)
+                {
+                    count++;
+                }
+            }
+        }
+
+        return count;
+    }
+
+    /// <summary>Checks whether the physical face can receive native bold simulation.</summary>
+    /// <param name="family">The physical family.</param>
+    /// <param name="index">The physical face index.</param>
+    /// <returns>Whether bold simulation is available.</returns>
+    private static bool CanSimulateBold(SystemFontFamily family, int index)
+    {
+        var face = family.Faces[index];
+        if (face.Weight.ToOpenTypeWeight() is < MinimumBoldSimulationWeight or > MaximumBoldSimulationWeight)
+        {
+            return false;
+        }
+
+        for (var i = 0; i < family.Faces.Length; i++)
+        {
+            var other = family.Faces[i];
+            if (other.Weight.ToOpenTypeWeight() > MaximumBoldSimulationWeight && other.Style == face.Style && other.Stretch == face.Stretch)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>Parses the composite font files among a list of files.</summary>

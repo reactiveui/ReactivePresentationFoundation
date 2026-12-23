@@ -87,6 +87,7 @@ internal static partial class TiffWriter
 
         List<TiffEntry> entries =
         [
+            with(capacity: ImageDirectoryCapacity),
             new((ushort)TiffTag.ImageWidth, LongType, 1, (uint)image.Width),
             new((ushort)TiffTag.ImageLength, LongType, 1, (uint)image.Height),
             TiffIfdWriter.StoreValue(output, (ushort)TiffTag.BitsPerSampleTag, ShortType, (uint)samples, bits),

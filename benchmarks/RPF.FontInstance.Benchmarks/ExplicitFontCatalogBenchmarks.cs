@@ -25,4 +25,23 @@ public class ExplicitFontCatalogBenchmarks
     /// <returns>The number of physical families.</returns>
     [Benchmark]
     public int EnumerateFamilies() => Fonts.GetFontFamilies(_directory).Count;
+
+    /// <summary>Enumerates physical and synthetic typefaces through the public entry point.</summary>
+    /// <returns>The number of enumerated typefaces.</returns>
+    [Benchmark]
+    public int EnumerateTypefaces() => Fonts.GetTypefaces(_directory).Count;
+
+    /// <summary>Reads the localized identities after constructing the physical family collection.</summary>
+    /// <returns>The total number of localized family names.</returns>
+    [Benchmark]
+    public int EnumerateFamilyNames()
+    {
+        var count = 0;
+        foreach (var family in Fonts.GetFontFamilies(_directory))
+        {
+            count += family.FamilyNames.Count;
+        }
+
+        return count;
+    }
 }

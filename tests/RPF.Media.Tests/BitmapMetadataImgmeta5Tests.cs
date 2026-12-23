@@ -19,6 +19,24 @@ namespace RPF.Media.Tests;
 [NotInParallel]
 public sealed class BitmapMetadataImgmeta5Tests
 {
+    /// <summary>The TIFF thumbnail query or value used by the native contract.</summary>
+    private const string ThumbnailPath = "/ifd/thumb";
+
+    /// <summary>The TIFF thumbnail query or value used by the native contract.</summary>
+    private const string SubDirectoryPath = "/ifd/{ushort=330}";
+
+    /// <summary>The TIFF thumbnail query or value used by the native contract.</summary>
+    private const string NamedDescriptionPath = "/ifd/thumb/{ushort=270}";
+
+    /// <summary>The TIFF thumbnail query or value used by the native contract.</summary>
+    private const string NumericDescriptionPath = "/ifd/{ushort=330}/{ushort=270}";
+
+    /// <summary>The TIFF thumbnail query or value used by the native contract.</summary>
+    private const string OriginalDescription = "small";
+
+    /// <summary>The TIFF thumbnail query or value used by the native contract.</summary>
+    private const string UpdatedDescription = "changed";
+
     /// <summary>The number of bytes of the PNG signature.</summary>
     private const int SignatureLength = 8;
 
@@ -158,13 +176,19 @@ public sealed class BitmapMetadataImgmeta5Tests
     public async Task TiffThumbnailIsWrittenAsSubDirectory()
     {
         var metadata = new BitmapMetadata("tiff");
-        Fill(metadata, "/ifd/thumb/{ushort=270} <= string:small", "/ifd/thumb/{ushort=256} <= uint32:99");
+        var block = new BitmapMetadata("ifd");
+        Fill(block, "/{ushort=270} <= string:small", "/{ushort=256} <= uint32:99");
+        metadata.SetQuery(ThumbnailPath, block);
         var tiff = EncodeTiff(CreatePixels(), CreatePixels(), metadata);
         var decoded = FirstFrameMetadata(tiff);
-        var mismatches = Check(decoded, "/ifd/thumb/{ushort=270} => string:small", "/ifd/thumb/{ushort=256} => uint32:2", "/ifd/thumb/{ushort=257} => uint32:2");
+        await Assert.That(decoded.GetQuery(ThumbnailPath)).IsNull();
+        var directory = (BitmapMetadata)decoded.GetQuery(SubDirectoryPath);
+        await Assert.That(directory.Format).IsEqualTo("sub");
+        await Assert.That(directory.Location).IsEqualTo(SubDirectoryPath);
+        var mismatches = Check(decoded, "/ifd/{ushort=330}/{ushort=270} => string:small", "/ifd/{ushort=330}/{ushort=256} => uint32:2", "/ifd/{ushort=330}/{ushort=257} => uint32:2");
         await Assert.That(mismatches).IsEqualTo(string.Empty);
-        await Assert.That(decoded.GetQuery("/ifd/thumb/{ushort=273}")).IsNotNull();
-        await Assert.That(decoded.GetQuery("/ifd/thumb/{ushort=279}")).IsNotNull();
+        await Assert.That(decoded.GetQuery("/ifd/{ushort=330}/{ushort=273}")).IsNotNull();
+        await Assert.That(decoded.GetQuery("/ifd/{ushort=330}/{ushort=279}")).IsNotNull();
     }
 
     /// <summary>The tags of a thumbnail block are written even when the frame has no thumbnail image.</summary>
@@ -173,10 +197,14 @@ public sealed class BitmapMetadataImgmeta5Tests
     public async Task TiffThumbnailBlockWithoutImageIsWritten()
     {
         var metadata = new BitmapMetadata("tiff");
-        Fill(metadata, "/ifd/thumb/{ushort=270} <= string:small");
+        var block = new BitmapMetadata("ifd");
+        Fill(block, "/{ushort=270} <= string:small");
+        metadata.SetQuery(ThumbnailPath, block);
         var tiff = EncodeTiff(CreatePixels(), null, metadata);
-        var mismatches = Check(FirstFrameMetadata(tiff), "/ifd/thumb/{ushort=270} => string:small");
+        var mismatches = Check(FirstFrameMetadata(tiff), "/ifd/{ushort=330}/{ushort=270} => string:small");
         await Assert.That(mismatches).IsEqualTo(string.Empty);
+        var encodedAgain = EncodeTiff(CreatePixels(), null, FirstFrameMetadata(tiff));
+        await Assert.That(FirstFrameMetadata(encodedAgain).GetQuery(NumericDescriptionPath)).IsEqualTo(OriginalDescription);
     }
 
     /// <summary>A frame without a thumbnail has no sub-directory.</summary>
@@ -185,7 +213,43 @@ public sealed class BitmapMetadataImgmeta5Tests
     public async Task TiffWithoutThumbnailHasNoSubDirectory()
     {
         var tiff = EncodeTiff(CreatePixels(), null, null);
-        await Assert.That(FirstFrameMetadata(tiff).GetQuery("/ifd/thumb")).IsNull();
+        await Assert.That(FirstFrameMetadata(tiff).GetQuery(ThumbnailPath)).IsNull();
+    }
+
+    /// <summary>The thumbnail name inserts a block but cannot be traversed as a query alias.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task TiffThumbnailNameIsInsertionOnly()
+    {
+        var metadata = new BitmapMetadata("tiff");
+        await Assert.That(() => metadata.SetQuery(NamedDescriptionPath, OriginalDescription)).Throws<NotSupportedException>();
+        await Assert.That(() => metadata.SetQuery(NumericDescriptionPath, OriginalDescription)).Throws<ArgumentException>();
+        var block = new BitmapMetadata("ifd");
+        block.SetQuery("/{ushort=270}", OriginalDescription);
+        metadata.SetQuery(ThumbnailPath, block);
+        await Assert.That(metadata.GetQuery(ThumbnailPath)).IsNull();
+        await Assert.That(metadata.GetQuery(NamedDescriptionPath)).IsNull();
+        await Assert.That(metadata.GetQuery(NumericDescriptionPath)).IsEqualTo(OriginalDescription);
+        await Assert.That(() => metadata.SetQuery(NamedDescriptionPath, UpdatedDescription)).Throws<NotSupportedException>();
+        metadata.SetQuery(NumericDescriptionPath, UpdatedDescription);
+        await Assert.That(metadata.GetQuery(NumericDescriptionPath)).IsEqualTo(UpdatedDescription);
+    }
+
+    /// <summary>A TIFF produced by genuine WPF 11 exposes its thumbnail metadata by numeric tag.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task NativeTiffThumbnailUsesNumericDirectory()
+    {
+        var metadata = FirstFrameMetadata(Convert.FromBase64String("SUkqABIAAACAACBQOCQUAQEAEQD+AAQAAQAAAAAAAAAAAQQAAQAAAAIAAAABAQQAAQAAAAIAAAACAQMABAAAAOQAAAADAQMAAQAA" +
+            "AAUAAAAGAQMAAQAAAAIAAAARAQQAAQAAAAgAAAAVAQMAAQAAAAQAAAAWAQQAAQAAAAIAAAAXAQQAAQAAAAkAAAAaAQUAAQAAAOwA" +
+            "AAAbAQUAAQAAAPQAAAAcAQMAAQAAAAEAAAAoAQMAAQAAAAIAAAA9AQMAAQAAAAIAAABKAQ0AAQAAAPwAAABSAQMAAQAAAAIAAAAA" +
+            "AAAACAAIAAgACAAAdwEA6AMAAAB3AQDoAwAAAQAOAQIABgAAAA4BAAAAAAAAc21hbGwA"));
+        await Assert.That(metadata.GetQuery(ThumbnailPath)).IsNull();
+        await Assert.That(metadata.GetQuery(NamedDescriptionPath)).IsNull();
+        var directory = (BitmapMetadata)metadata.GetQuery(SubDirectoryPath);
+        await Assert.That(directory.Format).IsEqualTo("sub");
+        await Assert.That(directory.Location).IsEqualTo(SubDirectoryPath);
+        await Assert.That(directory.GetQuery("/{ushort=270}")).IsEqualTo(OriginalDescription);
     }
 
     /// <summary>The padding of a directory can only be set as a 32-bit unsigned value.</summary>

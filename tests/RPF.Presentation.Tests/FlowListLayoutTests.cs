@@ -344,6 +344,81 @@ public sealed class FlowListLayoutTests
         await Assert.That(Find(texts, "2.").Y).IsEqualTo((double)bottom);
     }
 
+    /// <summary>Embedded inline children set the marker and following item baseline.</summary>
+    /// <param name="height">The child height.</param>
+    /// <param name="mixed">Whether actual text supplies a descent.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(4, false)]
+    [Arguments(20, false)]
+    [Arguments(60, false)]
+    [Arguments(4, true)]
+    [Arguments(20, true)]
+    [Arguments(60, true)]
+    public async Task MarkerUsesInlineObjectBaseline(int height, bool mixed)
+    {
+        var list = Items(TextMarkerStyle.Decimal, "ab", "cd");
+        var paragraph = (Paragraph)list.ListItems.FirstListItem!.Blocks.FirstBlock!;
+        paragraph.Inlines.Clear();
+        paragraph.Inlines.Add(new InlineUIContainer(new SizedChild(new(PairWidth, height))));
+        if (mixed)
+        {
+            paragraph.Inlines.Add(new Run("A"));
+        }
+
+        var texts = DrawnTexts(Create(Document(list)));
+        var baseline = mixed ? Math.Max(height, FontSize) : height;
+        await Assert.That(Find(texts, "1.").Y + FontSize).IsEqualTo(baseline);
+        await Assert.That(Find(texts, "2.").Y).IsEqualTo(baseline);
+        if (mixed)
+        {
+            await Assert.That(Find(texts, "A").Y + FontSize).IsEqualTo(baseline);
+        }
+    }
+
+    /// <summary>Checks the marker and following line for constrained inline objects.</summary>
+    /// <param name="height">The requested line height.</param>
+    /// <param name="exact">Whether the height is fixed.</param>
+    /// <param name="mixed">Whether the child shares the line with text.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(8, true, true)]
+    [Arguments(8, true, false)]
+    [Arguments(8, false, true)]
+    [Arguments(8, false, false)]
+    [Arguments(24, true, true)]
+    [Arguments(24, true, false)]
+    [Arguments(24, false, true)]
+    [Arguments(24, false, false)]
+    [Arguments(48, true, true)]
+    [Arguments(48, true, false)]
+    [Arguments(48, false, true)]
+    [Arguments(48, false, false)]
+    public async Task InlineObjectRespectsLineStacking(int height, bool exact, bool mixed)
+    {
+        const int ChildHeight = 30;
+        var list = Items(TextMarkerStyle.Decimal, "ab", "cd");
+        list.LineHeight = height;
+        list.LineStackingStrategy = exact ? LineStackingStrategy.BlockLineHeight : LineStackingStrategy.MaxHeight;
+        var paragraph = (Paragraph)list.ListItems.FirstListItem!.Blocks.FirstBlock!;
+        paragraph.Inlines.Clear();
+        paragraph.Inlines.Add(new InlineUIContainer(new SizedChild(new(PairWidth, ChildHeight))));
+        if (mixed)
+        {
+            paragraph.Inlines.Add(new Run("A"));
+        }
+
+        var texts = DrawnTexts(Create(Document(list)));
+        var baseline = exact ? height : ChildHeight;
+        var advance = exact ? height : Math.Max(ChildHeight, height);
+        await Assert.That(Find(texts, "1.").Y + FontSize).IsEqualTo(baseline);
+        await Assert.That(Find(texts, "2.").Y + FontSize).IsEqualTo(advance + (exact ? height : FontSize));
+        if (mixed)
+        {
+            await Assert.That(Find(texts, "A").Y + FontSize).IsEqualTo(baseline);
+        }
+    }
+
     /// <summary>Creates a list of items that hold one paragraph each.</summary>
     /// <param name="style">The marker style.</param>
     /// <param name="texts">The texts of the items.</param>

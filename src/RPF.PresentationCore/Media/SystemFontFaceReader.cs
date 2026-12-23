@@ -7,7 +7,7 @@ using System.Buffers.Binary;
 namespace System.Windows.Media;
 
 /// <summary>Reads the naming and classification tables of every face in a font file without loading the whole file.</summary>
-internal static class SystemFontFaceReader
+internal static partial class SystemFontFaceReader
 {
     /// <summary>The 'ttcf' signature of a font collection.</summary>
     private const uint CollectionSignature = 0x74746366;
@@ -536,7 +536,7 @@ internal static class SystemFontFaceReader
         family = ReadNames(image, TypographicFamilyId);
         return family.Length != 0
             ? (family, FirstNonEmpty(image, TypographicFaceId, LegacyFaceId, LegacyFaceId))
-            : (ReadNames(image, LegacyFamilyId), ReadNames(image, LegacyFaceId));
+            : SelectLegacyNames(image);
     }
 
     /// <summary>Reads the first non-empty name list among three name identifiers.</summary>
