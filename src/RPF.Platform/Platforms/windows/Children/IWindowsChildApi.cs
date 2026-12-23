@@ -47,7 +47,8 @@ internal interface IWindowsChildApi
     /// <param name="y">The top edge.</param>
     /// <param name="width">The width.</param>
     /// <param name="height">The height.</param>
-    void SetRegion(nint window, int x, int y, int width, int height);
+    /// <returns>Whether Windows accepted ownership of the region.</returns>
+    bool SetRegion(nint window, int x, int y, int width, int height);
 
     /// <summary>Removes the limit of the visible part.</summary>
     /// <param name="window">The window.</param>

@@ -383,7 +383,16 @@ jobs:
         run: >-
           dotnet test --project tests/RPF.Presentation.Tests -f net11.0 --no-build
           --results-directory artifacts/test-results/fixed-and-flow --
-          --treenode-filter "/*/*/(Fixed*Tests|DocumentSequenceTextOmTests|XpsFixed*Tests|GeneralTransform3DTo2DTests|Viewport2DVisual3D*|FlowTable*|TableCell*|RichTextBoxTable*|TableStructureTests|FlowList*|ExplicitListLineHeightTests|RichTextBoxKeystrokeLayoutTests|RichTextBoxCharacterCommandTests|RichTextBoxScriptFeatureTests|EmptyListInsertionTests|RichTextBoxList*|RichListFormat*|FlowFigure*|FlowLayoutBreakingTests|TextLineContractTests|TextFormatterTests|RenderOptions*|ShaderEffectRegistrationTests|ParagraphPaginationPropertyTests|FlowBlockLayoutTests)/*"
+          --treenode-filter "/*/*/(Fixed*Tests|DocumentSequenceTextOmTests|XpsFixed*Tests|GeneralTransform3DTo2DTests|Viewport2DVisual3D*|FlowTable*|TableCell*|RichTextBoxTable*|TableStructureTests|FlowList*|ExplicitListLineHeightTests|RichTextBoxKeystrokeLayoutTests|RichTextBoxCharacterCommandTests|RichTextBoxScriptFeatureTests|EmptyListInsertionTests|RichTextBoxList*|RichListFormat*|FlowFigure*|FlowFloater*|FlowLayoutBreakingTests|TextLineContractTests|TextLineBreakStateTests|TextFormatterTests|RenderOptions*|ShaderEffectRegistrationTests|ParagraphPaginationPropertyTests|FlowBlockLayoutTests)/*"
+          --report-trx
+      - name: BAML localization property records
+        if: ${{ !cancelled() }}
+        env:
+          RPFWpfGeneratorRoot: ${{ runner.temp }}/rpf-gen
+        run: >-
+          dotnet test --project tests/RPF.Baml.Tests -f net11.0
+          --results-directory artifacts/test-results/baml-localization --
+          --treenode-filter "/*/*/BamlLocalizerPropertyRecordTests/*"
           --report-trx
       - name: Shader and hosted visual rendering
         if: ${{ !cancelled() }}
@@ -400,7 +409,7 @@ jobs:
         run: >-
           dotnet test --project tests/RPF.Media.Tests -f net11.0 -c Release
           --results-directory artifacts/test-results/media-contracts --
-          --treenode-filter "/*/*/(Fonts*|SystemFontCollectionTests|SystemFontLookupTests|SystemFontVariableInstanceTests|FontFamilyIdentityTests|GlyphRunGeometryTests|IndexedGlyphRunTests|TextLineIndexedGlyphRunTests|NominalGlyphClassificationTests|TextRunCacheStorageTests|TextFormatterFallbackTests|TextRunSpanCacheTests|PixelShader*|ShaderEffect*|MediaClockBindingTests|FormattedText*|MediaSourceResolutionTests|NominalGlyphTypographyTests)/*"
+          --treenode-filter "/*/*/(Fonts*|SystemFontCollectionTests|SystemFontLookupTests|SystemFontVariableInstanceTests|FontFamilyIdentityTests|GlyphRunGeometryTests|IndexedGlyphRunTests|TextLineIndexedGlyphRunTests|NominalGlyphClassificationTests|TextRunCacheStorageTests|TextFormatterFallbackTests|FaceAdvanceCacheTests|TextRunSpanCacheTests|PixelShader*|ShaderEffect*|MediaClockBindingTests|FormattedText*|MediaSourceResolutionTests|NominalGlyphTypographyTests)/*"
           --report-trx
       - name: Bitmap mapping and metadata contracts
         if: ${{ !cancelled() }}
@@ -416,7 +425,7 @@ jobs:
         run: >-
           dotnet test --project tests/RPF.Platform.Windows.Tests -f net11.0
           --results-directory artifacts/test-results/windows-bitmap --
-          --treenode-filter "/*/*/(InteropImagingNativeTests|UiaNativePatternTests|UiaNativeTextTests|UiaTextExtensionTests|UiaTextTests)/*"
+          --treenode-filter "/*/*/(WindowsChildWindowsTests|LayeredChildWindowTests|InteropImagingNativeTests|UiaNativePatternTests|UiaNativeTextTests|UiaTextExtensionTests|UiaTextTests)/*"
           --report-trx
       - name: Desktop dialogs and shell contracts
         if: ${{ !cancelled() }}

@@ -57,15 +57,21 @@ internal sealed unsafe class Win32ChildApi : IWindowsChildApi
         _ = UnsafeNativeMethods.SetWindowPos(window, 0, x, y, width, height, AsyncWindowPos | NoZOrder | NoCopyBits | NoActivate);
 
     /// <inheritdoc/>
-    public void SetRegion(nint window, int x, int y, int width, int height)
+    public bool SetRegion(nint window, int x, int y, int width, int height)
     {
         var region = UnsafeNativeMethods.CreateRectRgn(x, y, x + width, y + height);
         if (region == 0)
         {
-            return;
+            return false;
         }
 
-        _ = UnsafeNativeMethods.SetWindowRgn(window, region, 1);
+        if (UnsafeNativeMethods.SetWindowRgn(window, region, 1) != 0)
+        {
+            return true;
+        }
+
+        _ = UnsafeNativeMethods.DeleteObject(region);
+        return false;
     }
 
     /// <inheritdoc/>

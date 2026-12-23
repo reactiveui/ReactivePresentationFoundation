@@ -28,7 +28,7 @@ public class JpegXrDecodeBenchmarks
     private int _stride;
 
     /// <summary>Gets or sets the name of the input file without its extension.</summary>
-    [Params("small-lossless", "small-lossy", "large-lossless", "large-lossy")]
+    [Params("small-lossless", "small-lossy", "large-lossless", "large-lossy", "yuv420", "hardtiles_ol2_420")]
     public string Image { get; set; } = "small-lossless";
 
     /// <summary>Reads the file and sizes the pixel buffer from a first decode.</summary>

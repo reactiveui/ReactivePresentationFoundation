@@ -79,6 +79,9 @@ internal sealed class JpegXrImageHeader
     /// <summary>Gets a value indicating whether tile edges are coded as image edges.</summary>
     internal bool HardTiles { get; private set; }
 
+    /// <summary>Gets or sets whether WPF tile geometry is requested.</summary>
+    internal bool WpfTileGeometry { get; set; }
+
     /// <summary>Gets a value indicating whether the bitstream is in frequency order.</summary>
     internal bool FrequencyOrder { get; private set; }
 

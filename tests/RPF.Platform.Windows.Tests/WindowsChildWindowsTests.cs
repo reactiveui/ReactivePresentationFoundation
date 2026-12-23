@@ -138,6 +138,22 @@ public sealed class WindowsChildWindowsTests
         await Assert.That(api.Calls[0]).IsEqualTo($"parent:{Child}:{OtherParent}");
     }
 
+    /// <summary>Only regions installed by this host can be released when detaching.</summary>
+    /// <param name="accepted">Whether the clip was installed.</param>
+    /// <returns>The asynchronous assertion.</returns>
+    [Test]
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task DetachClearsOnlyAnInstalledClip(bool accepted)
+    {
+        var manager = Create(out var api);
+        _ = manager.Attach(Parent, Child, null);
+        api.AcceptRegion = accepted;
+        manager.SetClip(Child, ClipX, ClipY, ClipWidth, ClipHeight);
+        manager.Detach(Child);
+        await Assert.That(api.Calls.Contains($"clear:{Child}")).IsEqualTo(accepted);
+    }
+
     /// <summary>The geometry, visibility and focus calls go straight to the window.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -287,6 +303,9 @@ public sealed class WindowsChildWindowsTests
         /// <summary>Gets the calls as text.</summary>
         internal List<string> Calls { get; } = [];
 
+        /// <summary>Gets or sets whether the operating system accepts a new clipping region.</summary>
+        internal bool AcceptRegion { get; set; } = true;
+
         /// <summary>Gets or sets whether the child exists.</summary>
         internal bool Exists { get; set; } = true;
 
@@ -336,7 +355,11 @@ public sealed class WindowsChildWindowsTests
         public void SetBounds(nint window, int x, int y, int width, int height) => Calls.Add($"bounds:{window}:{x},{y},{width},{height}");
 
         /// <inheritdoc/>
-        public void SetRegion(nint window, int x, int y, int width, int height) => Calls.Add($"region:{window}:{x},{y},{width},{height}");
+        public bool SetRegion(nint window, int x, int y, int width, int height)
+        {
+            Calls.Add($"region:{window}:{x},{y},{width},{height}");
+            return AcceptRegion;
+        }
 
         /// <inheritdoc/>
         public void ClearRegion(nint window) => Calls.Add($"clear:{window}");

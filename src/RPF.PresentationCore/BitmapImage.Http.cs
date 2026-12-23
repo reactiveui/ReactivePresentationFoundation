@@ -89,7 +89,10 @@ public sealed partial class BitmapImage
             try
             {
                 IImageDecoder decoder = ImageServices.Decoder;
-                BitmapSource decoded = FinishDecoded(BuiltInImageDecoding.Decode(decoder, bytes!, _createOptions), bytes!);
+                BitmapSource decoded = FinishDecoded(
+                    BuiltInImageDecoding.Decode(decoder, bytes!, _createOptions)
+                        ?? throw new ArgumentException("The JPEG XR pixel format is not supported by BitmapImage."),
+                    bytes!);
                 InstallDownloadedSnapshot(decoded);
             }
             catch (Exception exception) when (IsDownloadDecodeFailure(exception))

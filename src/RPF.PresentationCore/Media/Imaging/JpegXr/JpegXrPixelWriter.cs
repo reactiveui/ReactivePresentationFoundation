@@ -110,8 +110,10 @@ internal sealed partial class JpegXrPixelWriter
     /// <param name="offset">The offset of the first row in the buffer.</param>
     /// <param name="stride">The distance between two rows in the buffer.</param>
     /// <param name="planarAlpha">Whether the codestream is a planar alpha image written into the alpha samples.</param>
-    internal JpegXrPixelWriter(JpegXrCodestream codestream, JpegXrNativeFormat format, byte[] destination, int offset, int stride, bool planarAlpha)
+    /// <param name="wpf">Whether to use WPF chroma reconstruction.</param>
+    internal JpegXrPixelWriter(JpegXrCodestream codestream, JpegXrNativeFormat format, byte[] destination, int offset, int stride, bool planarAlpha, bool wpf = false)
     {
+        _wpf = wpf;
         _image = codestream.Image;
         _format = format;
         _destination = destination;

@@ -24,7 +24,7 @@ internal sealed class WindowsChildWindows(IWindowsChildApi api)
     private const uint NcDestroyMessage = 0x0082;
 
     /// <summary>The children that are attached, by handle.</summary>
-    private readonly Dictionary<nint, ChildEntry> _children = [];
+    private readonly Dictionary<nint, (GCHandle Handle, bool HasHostClip)> _children = [];
 
     /// <summary>The children that were detached and wait for a new parent.</summary>
     private readonly HashSet<nint> _parked = [];
@@ -85,7 +85,7 @@ internal sealed class WindowsChildWindows(IWindowsChildApi api)
         }
 
         Forget(child);
-        _children[child] = Subclass(child, hook);
+        _children[child] = (Subclass(child, hook), false);
         api.Show(child, false);
         return NativeChildAttachResult.Attached;
     }
@@ -94,18 +94,23 @@ internal sealed class WindowsChildWindows(IWindowsChildApi api)
     /// <param name="child">The child window.</param>
     internal void Detach(nint child)
     {
-        if (!_children.ContainsKey(child))
+        if (!_children.Remove(child, out var entry))
         {
             return;
         }
 
-        Forget(child);
+        ReleaseSubclass(child, entry.Handle);
         if (!api.IsWindow(child))
         {
             return;
         }
 
         api.Show(child, false);
+        if (entry.HasHostClip)
+        {
+            api.ClearRegion(child);
+        }
+
         api.SetParent(child, MessageParent);
         _ = _parked.Add(child);
     }
@@ -136,11 +141,24 @@ internal sealed class WindowsChildWindows(IWindowsChildApi api)
     /// <param name="y">The top edge of the visible part, relative to the child.</param>
     /// <param name="width">The width of the visible part.</param>
     /// <param name="height">The height of the visible part.</param>
-    internal void SetClip(nint child, int x, int y, int width, int height) => api.SetRegion(child, x, y, width, height);
+    internal void SetClip(nint child, int x, int y, int width, int height)
+    {
+        if (api.SetRegion(child, x, y, width, height) && _children.TryGetValue(child, out var entry))
+        {
+            _children[child] = (entry.Handle, true);
+        }
+    }
 
     /// <summary>Shows all of a child.</summary>
     /// <param name="child">The child window.</param>
-    internal void ClearClip(nint child) => api.ClearRegion(child);
+    internal void ClearClip(nint child)
+    {
+        api.ClearRegion(child);
+        if (_children.TryGetValue(child, out var entry))
+        {
+            _children[child] = (entry.Handle, false);
+        }
+    }
 
     /// <summary>Shows or hides a child.</summary>
     /// <param name="child">The child window.</param>
@@ -211,43 +229,44 @@ internal sealed class WindowsChildWindows(IWindowsChildApi api)
     /// <summary>Subclasses a child that belongs to this thread, so its messages reach the hook.</summary>
     /// <param name="child">The child window.</param>
     /// <param name="hook">The hook, or null.</param>
-    /// <returns>The entry of the child.</returns>
-    private ChildEntry Subclass(nint child, HwndSourceHook? hook)
+    /// <returns>The handle rooting the callback state, or a default handle without a subclass.</returns>
+    private GCHandle Subclass(nint child, HwndSourceHook? hook)
     {
-        var entry = new ChildEntry(this, hook);
         if (hook is null || !api.IsOwnThread(child))
         {
-            return entry;
+            return default;
         }
 
-        entry.Handle = GCHandle.Alloc(entry);
-        if (api.Subclass(child, (nuint)GCHandle.ToIntPtr(entry.Handle)))
+        var handle = GCHandle.Alloc(new ChildEntry(this, hook));
+        if (api.Subclass(child, (nuint)GCHandle.ToIntPtr(handle)))
         {
-            return entry;
+            return handle;
         }
 
-        entry.Handle.Free();
-        entry.Handle = default;
-        return entry;
+        handle.Free();
+        return default;
     }
 
     /// <summary>Removes the subclass of a child and forgets it.</summary>
     /// <param name="child">The child window.</param>
     private void Forget(nint child)
     {
-        if (!_children.Remove(child, out var entry))
+        if (_children.Remove(child, out var entry))
         {
-            return;
+            ReleaseSubclass(child, entry.Handle);
         }
+    }
 
-        if (!entry.Handle.IsAllocated)
+    /// <summary>Removes an installed subclass before releasing the state used by its callback.</summary>
+    /// <param name="child">The child window.</param>
+    /// <param name="handle">The handle removed from the attachment table.</param>
+    private void ReleaseSubclass(nint child, GCHandle handle)
+    {
+        if (handle.IsAllocated)
         {
-            return;
+            api.RemoveSubclass(child);
+            handle.Free();
         }
-
-        api.RemoveSubclass(child);
-        entry.Handle.Free();
-        entry.Handle = default;
     }
 
     /// <summary>The state of one attached child.</summary>
@@ -260,8 +279,5 @@ internal sealed class WindowsChildWindows(IWindowsChildApi api)
 
         /// <summary>Gets the hook that sees the messages of the child, or null.</summary>
         internal HwndSourceHook? Hook => hook;
-
-        /// <summary>Gets or sets the handle that passes the entry to the subclass procedure, which is not allocated without a subclass.</summary>
-        internal GCHandle Handle { get; set; }
     }
 }

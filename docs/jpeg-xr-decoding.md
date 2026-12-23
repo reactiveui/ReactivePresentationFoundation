@@ -57,8 +57,10 @@ The oracle hashed `CopyPixels` with the minimum whole-byte stride. RPF on Window
 and Fedora 45 x64 matched width, height, format and DPI for all 15 files WPF opened.
 Ten matched byte for byte. `JpegXrDecoderTests.BitmapImageMatchesWpf` retains those hashes.
 
-The following WPF SHA-256 values differed on both RPF hosts. Tests for these five
-check display metadata only. The raw jxrlib comparisons remain separate.
+The following five WPF display hashes originally differed on both RPF hosts.
+Four now match, bringing the display total to 14 of 15 accepted files.
+The remaining [CMYK case](cmyk-display-investigation.md) checks metadata.
+The raw jxrlib comparisons remain separate.
 
 | Fixture | WPF display pixel SHA-256 |
 | --- | --- |
@@ -68,11 +70,139 @@ check display metadata only. The raw jxrlib comparisons remain separate.
 | `hardtiles_ol2_420` | `09f0ed6e975da9cd031f611c1f4302a807caccaa3d1d6c300059c4baafe88239` |
 | `yuv420` | `de5adae7f8492153dfc78ff32ee017ec0deb12b502e4d428b1abdada80a3a539` |
 
+The regression suite compares complete display hashes for the two float
+sources and both 4:2:0 fixtures. The WPF path reconstructs chroma using a
+[four-tap filter](../benchmarks/RPF.JpegXr.Benchmarks/Wpf420Evidence.md) and
+uses [the appropriate tile axis](../benchmarks/RPF.JpegXr.Benchmarks/Wpf420HardTileEvidence.md)
+for each hard boundary. Both preserved samples and display output match on
+the two subsampled fixtures. The corrected reconstruction takes more time
+than the previous bilinear interpolation on both measured runtimes.
+
 With `PreservePixelFormat`, WPF returned the same raw bytes as the reference hashes
-for `fmt8`, `fmt16` and `fmt17`. Their display conversions differ. WPF also reported
-`Default` and 96 × 96 DPI for preserved RGBE. Both 4:2:0 files already differed before
-display conversion. WPF threw `ArgumentException` on `fmt44` (32bpp RGB) in both modes.
-RPF accepts that fixture. These observations do not establish file or HTTP parity.
+for `fmt8`, `fmt16` and `fmt17`. WPF also reported `Default` and 96 × 96 DPI
+for preserved RGBE. WPF threw `ArgumentException` on `fmt44` (32bpp RGB) in both modes.
+`BitmapImage` rejects that extended RGB format with `ArgumentException`, both with
+default options and `PreservePixelFormat`. The raw managed decoder and decoder
+frames continue to accept it. These observations do not establish file or HTTP parity.
+
+### Floating-point display conversion
+
+WPF 11 WIC quantizes linear float samples differently from rounding the analytic
+IEC sRGB curve. For `fmt8`, that formula differs at seven of the 378 gray pixels.
+The managed JPEG XR display path instead uses the exact positive Float32
+transition for every nonzero byte value. Each transition was binary searched
+against genuine Windows Desktop 11.0.0 `FormatConvertedBitmap` conversion with
+roll-forward disabled, then checked at 1,048,576 native gray/RGB sample channels:
+uniform positive float bit patterns, full random bit patterns, and explicit
+NaN, infinities, negative zero, negative values and subnormal values. No sample
+differed. The same transitions reproduce all 378 `fmt8` pixels and all 1,134
+`fmt16` RGBE color channels of the native `BitmapImage` captures. RGBE retains
+the existing mantissa times two-to-the-exponent-minus-136 interpretation.
+
+The thresholds live in immutable embedded data and require no managed table
+allocation. Display conversion reads the existing native snapshot without
+copying it and creates one owned Bgr32 pixel buffer. `PreservePixelFormat` and
+uncached images bypass this conversion. Native `DecodeNative`, `BitmapSource.Decode`
+and decoder-frame pixels keep their existing reference-codec semantics. This
+change does not alter the 4:2:0 reconstruction or CMYK conversion.
+
+The 61 decoder regressions pass without skips on Windows x64 and Fedora 45 x64
+under .NET 11. They include full native display hashes, raw reference hashes,
+preserved float bytes and special floating-point values. macOS was not verified.
+
+The following Release timings use the same Windows host, GC and BenchmarkDotNet
+job settings as the rejection measurements below. The fixture cases are 21 × 18;
+`JpegXrFloatDisplayBenchmarks` additionally encodes gray or RGB float patterns in
+setup and loads them through public `BitmapImage` with `OnLoad`. Encoding is
+outside the measured operation. All values are microseconds with 99.9%
+confidence margins; overlapping results are inconclusive. The shared host
+showed drift in control workloads, so these measurements do not establish a
+general throughput improvement.
+
+| Runtime | Input | Baseline | Changed |
+| --- | --- | --- | --- |
+| .NET 10.0.15 | `fmt8` | 56.72 ± 0.376 | 37.90 ± 1.808 |
+| .NET 10.0.15 | `fmt16` | 95.75 ± 3.100 | 80.10 ± 3.041 |
+| .NET 10.0.15 | Gray 64 × 48 | 205.5 ± 12.89 | 117.7 ± 4.04 |
+| .NET 10.0.15 | RGB 64 × 48 | 244.8 ± 39.97 | 237.1 ± 9.07 |
+| .NET 10.0.15 | Gray 512 × 384 | 9,625.2 ± 1,005.25 | 3,965.2 ± 17.92 |
+| .NET 10.0.15 | RGB 512 × 384 | 13,896.9 ± 357.57 | 12,799.3 ± 83.71 |
+| .NET 11.0.0 | `fmt8` | 58.36 ± 6.263 | 37.44 ± 0.418 |
+| .NET 11.0.0 | `fmt16` | 99.65 ± 2.120 | 83.57 ± 3.398 |
+| .NET 11.0.0 | Gray 64 × 48 | 197.0 ± 8.70 | 131.0 ± 28.10 |
+| .NET 11.0.0 | RGB 64 × 48 | 255.8 ± 11.97 | 270.3 ± 49.33 |
+| .NET 11.0.0 | Gray 512 × 384 | 10,535.1 ± 3,219.02 | 4,160.1 ± 368.46 |
+| .NET 11.0.0 | RGB 512 × 384 | 17,747.9 ± 4,688.22 | 16,849.1 ± 2,705.14 |
+
+Separate .NET 11 SampleProfiler and `GcVerbose` traces loaded `fmt8` and `fmt16`
+200,000 times each after 1,000 warmups per fixture. Baseline had 15,890 sampled
+stacks; `NativeFormatConversion.ToOtherFormat` had one self and 4,097 inclusive
+samples. Changed had 12,690 stacks; `JpegXrDisplayConversion.Convert` had four
+self and 1,414 inclusive samples, and `Encode` had 30 self/inclusive samples.
+These are sampled stack counts including process setup, not exact CPU durations.
+No timed comparison ran with a profiler enabled.
+The two fixture comparisons were repeated with profilers off after trace
+inspection and the encoded-byte preservation guard; their final results are
+the fixture rows above.
+
+The baseline allocation trace attributed 1,241,259,016 sampled bytes (11,645
+events) to byte arrays at `ColorConvertedBitmap.GetStraightPixels` and
+616,514,256 bytes (5,782 events) at `FormatConvertedBitmap.FinalizeSnapshot`.
+The changed trace instead attributed 611,118,984 sampled bytes (5,733 events) to
+the owned output array at `JpegXrDisplayConversion.Convert`. For these fixtures
+that array has 1,512 data bytes plus its object header per load. The call chain
+is `BitmapImage.DecodeBytes` → `FinishDecoded` → display conversion. Reusing
+native storage avoids the generic conversion's input copies; the result must
+own independent bytes because it has a different pixel format. Pooling that
+published buffer would require a lifetime/return contract the bitmap does not
+have. Native decoded arrays remain at `JpegXrDecoder.ToBitmapSource`
+(1,541,243,888 baseline and 1,525,030,112 changed sampled bytes), along with codec,
+stream, snapshot and dependency-property allocations. These are approximate
+whole-process allocation samples; loading is not an allocation-free frame path.
+Raw `float-baseline.nettrace`, `float-changed.nettrace`, allocation summaries and
+timing reports remain outside the repository in `rpf-display180-perf`.
+
+### Extended RGB rejection cost
+
+Windows 11 x64, Core Ultra 9 185H, concurrent workstation GC, Release,
+BenchmarkDotNet 0.15.8 in-process jobs (five warmups, ten measurements, one launch):
+`JpegXrDisplayBenchmarks.Load` includes constructing the stream and `BitmapImage`,
+setting `OnLoad`, and loading the image or catching its rejection.
+The unchanged baseline accepted `fmt44`; the change rejects it, so these are
+different operations rather than an optimization claim. Times are microseconds
+with 99.9% confidence margins.
+
+| Runtime | Fixture | Baseline | Changed |
+| --- | --- | --- | --- |
+| .NET 10.0.15 | `fmt0` | 98.63 ± 32.81 | 76.059 ± 6.228 |
+| .NET 10.0.15 | `fmt44` | 72.39 ± 15.63 | 6.408 ± 1.041 |
+| .NET 11.0.0 | `fmt0` | 79.85 ± 9.229 | 79.393 ± 10.482 |
+| .NET 11.0.0 | `fmt44` | 62.28 ± 0.699 | 6.510 ± 0.525 |
+
+The accepted controls overlap and are inconclusive. Separate .NET 11 EventPipe
+SampleProfiler and `GcVerbose` captures ran 1,000 warmups and 200,000 `fmt44`
+loads. The baseline had 9,355 samples: `JpegXrDecoder.ToBitmapSource` had one self
+and 8,120 inclusive samples. Rejection had 2,148 samples:
+`BitmapImage.DecodeBytes` had 184 self and 797 inclusive samples; exception
+dispatch had 604 self and 610 inclusive samples. These sampled stacks include
+startup and harness work and do not establish exact CPU durations.
+
+Allocation traces retain stream byte arrays, `BitmapImage`, dependency-property
+and Freezable storage, header validation objects and the required public
+`ArgumentException`. The changed trace attributed 45,943,576 sampled bytes over
+431 allocation events to `ArgumentException` at `BitmapImage.DecodeBytes`;
+363,394,360 sampled bytes over 3,409 events were stream byte arrays at
+`LazyImageSource.FromStream`. These are sampling estimates across the complete
+process, not exact per-operation sizes. An internal exception marker was tried
+and removed: returning the unsupported-format result avoids allocating a second
+exception. Header validation remains before rejection so malformed data follows
+the existing failure path. This loading workload is not an allocation-free frame
+path. Raw traces and reports are outside the repository in the task scratch
+directory `rpf-display180-perf`.
+
+The 52 JPEG XR decoder regressions, including both display rejection options and
+the existing raw/frame acceptance hashes, pass on Windows x64 and Fedora 45 x64
+under .NET 11 with no skips. macOS was not verified for this change.
 
 ## What is not done
 
