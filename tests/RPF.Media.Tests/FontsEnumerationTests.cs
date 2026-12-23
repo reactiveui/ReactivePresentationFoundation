@@ -10,6 +10,9 @@ namespace RPF.Media.Tests;
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1486", Justification = "Locale strings remain explicit in the font contract tests.")]
 public sealed class FontsEnumerationTests
 {
+    /// <summary>Number of regular, oblique, bold and bold oblique enumerated faces.</summary>
+    private const int SimulatedFaceCount = 4;
+
     /// <summary>The controlled family name, including characters escaped by WPF.</summary>
     private const string FamilyName = "Example,#%";
 
@@ -347,7 +350,7 @@ public sealed class FontsEnumerationTests
         try
         {
             await Assert.That(Fonts.GetFontFamilies(fixture.Uri).Count).IsEqualTo(1);
-            await Assert.That(Fonts.GetTypefaces(fixture.Uri).Count).IsEqualTo(1);
+            await Assert.That(Fonts.GetTypefaces(fixture.Uri).Count).IsEqualTo(SimulatedFaceCount);
         }
         finally
         {
@@ -363,7 +366,7 @@ public sealed class FontsEnumerationTests
         var bytes = ControlledTrueTypeFont.CreateCollection(false, Guid.NewGuid().ToString("N"));
         var fixture = new GlyphTypefaceContractTests.FontFixture(bytes);
         await Assert.That(Fonts.GetFontFamilies(fixture.Uri.AbsoluteUri).Count).IsEqualTo(CollectionFaceCount);
-        await Assert.That(Fonts.GetTypefaces(fixture.Uri.AbsoluteUri).Count).IsEqualTo(CollectionFaceCount);
+        await Assert.That(Fonts.GetTypefaces(fixture.Uri.AbsoluteUri).Count).IsEqualTo(CollectionFaceCount * SimulatedFaceCount);
     }
 
     /// <summary>A one-face collection can be enumerated by file or directory.</summary>

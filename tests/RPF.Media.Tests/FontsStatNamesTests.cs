@@ -11,6 +11,9 @@ namespace RPF.Media.Tests;
 [NotInParallel]
 public sealed class FontsStatNamesTests
 {
+    /// <summary>Number of upright and oblique styles for each physical face.</summary>
+    private const int StyleCount = 2;
+
     /// <summary>The name of the family of the variable font.</summary>
     private const string Family = "Rpf Stat";
 
@@ -158,7 +161,7 @@ public sealed class FontsStatNamesTests
             names.Add(GetFirst(typeface.FaceNames));
         }
 
-        await Assert.That(names.Count).IsEqualTo(InstanceCount);
+        await Assert.That(names.Count).IsEqualTo(InstanceCount * StyleCount);
         await Assert.That(names).Contains("Light");
         await Assert.That(names).Contains(RegularText);
         await Assert.That(names).Contains("Semibold");

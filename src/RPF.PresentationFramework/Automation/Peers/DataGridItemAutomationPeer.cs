@@ -11,10 +11,25 @@ namespace System.Windows.Automation.Peers;
 
 /// <summary>
 /// Exposes a data item (a row) of a <see cref="DataGrid"/> to automation clients.
-/// <see cref="IItemContainerProvider.FindItemByProperty"/> only supports a property id of 0, which returns the next cell.
+/// <see cref="IItemContainerProvider.FindItemByProperty"/> supports name, automation ID, control type and selection searches, or property ID zero for the next cell.
 /// </summary>
 public sealed class DataGridItemAutomationPeer : ItemAutomationPeer, IInvokeProvider, IScrollItemProvider, ISelectionItemProvider, ISelectionProvider, IItemContainerProvider
 {
+    /// <summary>The supported control type property.</summary>
+    private const int ControlTypePropertyId = 30_003;
+
+    /// <summary>The supported name property.</summary>
+    private const int NamePropertyId = 30_005;
+
+    /// <summary>The supported automation ID property.</summary>
+    private const int AutomationIdPropertyId = 30_011;
+
+    /// <summary>The supported selection property.</summary>
+    private const int IsSelectedPropertyId = 30_079;
+
+    /// <summary>The UI Automation control type identifier base.</summary>
+    private const int ControlTypeBase = 50_000;
+
     /// <summary>Stores the peers of the cells by column.</summary>
     private readonly Dictionary<DataGridColumn, DataGridCellItemAutomationPeer> _cellPeers = [];
 
@@ -64,24 +79,43 @@ public sealed class DataGridItemAutomationPeer : ItemAutomationPeer, IInvokeProv
     /// <inheritdoc/>
     IRawElementProviderSimple? IItemContainerProvider.FindItemByProperty(IRawElementProviderSimple? startAfter, int propertyId, object? value)
     {
-        if (propertyId != 0)
+        ResetChildrenCache();
+        if (!IsSearchPropertySupported(propertyId))
         {
-            throw new ArgumentException("The property is not supported for finding cells.", nameof(propertyId));
+            throw new ArgumentException("The property is not supported for finding cells.");
         }
 
         var columns = OwningDataGrid.Columns;
         var start = 0;
-        if (startAfter is not null)
+        if (startAfter is not null && PeerFromProvider(startAfter) is DataGridCellItemAutomationPeer previous)
         {
-            if (PeerFromProvider(startAfter) is not DataGridCellItemAutomationPeer previous)
-            {
-                throw new InvalidOperationException("The start item is not a cell.");
-            }
-
             start = columns.IndexOf(previous.Column) + 1;
+            if (start == 0 || start == columns.Count)
+            {
+                return null;
+            }
         }
 
-        return (start == 0 && startAfter is not null) || start >= columns.Count ? null : ProviderFromPeer(GetOrCreateCellItemPeer(columns[start]));
+        for (var index = start; index < columns.Count; index++)
+        {
+            var peer = GetOrCreateCellItemPeer(columns[index]);
+            if (propertyId == 0)
+            {
+                return ProviderFromPeer(peer);
+            }
+
+            if (!TryReadSearchProperty(peer, propertyId, out var current))
+            {
+                continue;
+            }
+
+            if (Equals(value, current))
+            {
+                return ProviderFromPeer(peer);
+            }
+        }
+
+        return null;
     }
 
     /// <inheritdoc/>
@@ -195,18 +229,55 @@ public sealed class DataGridItemAutomationPeer : ItemAutomationPeer, IInvokeProv
     /// <inheritdoc/>
     protected override List<AutomationPeer> GetChildrenCore()
     {
-        var children = new List<AutomationPeer>(OwningDataGrid.Columns.Count);
-        foreach (var column in OwningDataGrid.Columns)
+        if (GetWrapperPeer() is not { } wrapper)
         {
-            children.Add(GetOrCreateCellItemPeer(column));
+            return [];
         }
 
-        return children;
+        if (ReferenceEquals(wrapper.EventsSource, this))
+        {
+            wrapper.ResetChildrenCache();
+        }
+
+        return wrapper.GetChildren();
     }
 
     /// <inheritdoc/>
     protected override AutomationPeer? GetPeerFromPointCore(Point point) =>
         !IsOffscreen() && RowHeaderAutomationPeer?.GetPeerFromPoint(point) is { } found ? found : base.GetPeerFromPointCore(point);
+
+    /// <summary>Determines whether the property supports item search.</summary>
+    /// <param name="propertyId">The property identifier.</param>
+    /// <returns>Whether search supports the property.</returns>
+    private static bool IsSearchPropertySupported(int propertyId) =>
+        propertyId is 0 or ControlTypePropertyId or NamePropertyId or AutomationIdPropertyId or IsSelectedPropertyId;
+
+    /// <summary>Reads a searchable property when the cell is available.</summary>
+    /// <param name="peer">The cell peer.</param>
+    /// <param name="propertyId">The property identifier.</param>
+    /// <param name="value">The property value.</param>
+    /// <returns>Whether the property was available.</returns>
+    private static bool TryReadSearchProperty(DataGridCellItemAutomationPeer peer, int propertyId, out object? value)
+    {
+        try
+        {
+            value = propertyId switch
+            {
+                ControlTypePropertyId => ControlTypeBase + (int)peer.GetAutomationControlType(),
+                NamePropertyId => peer.GetName(),
+                AutomationIdPropertyId => peer.GetAutomationId(),
+                IsSelectedPropertyId => (peer.GetPattern(PatternInterface.SelectionItem) as ISelectionItemProvider)?.IsSelected,
+                _ => null,
+            };
+
+            return true;
+        }
+        catch (ElementNotAvailableException)
+        {
+            value = null;
+            return false;
+        }
+    }
 
     /// <summary>Throws when the grid is disabled.</summary>
     private void EnsureEnabled()

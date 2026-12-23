@@ -54,6 +54,9 @@ internal static class TiffIfdReader
     /// <summary>The LONG field type.</summary>
     private const ushort TypeLong = 4;
 
+    /// <summary>The TIFF directory pointer field type emitted by WIC.</summary>
+    private const ushort TypeIfd = 13;
+
     /// <summary>The RATIONAL field type.</summary>
     private const ushort TypeRational = 5;
 
@@ -91,7 +94,7 @@ internal static class TiffIfdReader
     private const ushort SubIfdTag = 330;
 
     /// <summary>The WIC name of the thumbnail directory block.</summary>
-    private const string ThumbnailName = "thumb";
+    private const string ThumbnailName = "{ushort=330}";
 
     /// <summary>The tag of the EXIF user comment.</summary>
     private const ushort UserCommentTag = 37_510;
@@ -304,12 +307,12 @@ internal static class TiffIfdReader
     /// <param name="name">The nested block name.</param>
     private static void AddSubDirectory(ReadOnlySpan<byte> tiff, ushort type, int position, bool bigEndian, int depth, MetadataNode node, string name)
     {
-        if (depth >= MaxDepth || type != TypeLong)
+        if (depth >= MaxDepth || type is not (TypeLong or TypeIfd))
         {
             return;
         }
 
-        var child = ReadDirectory(tiff, SubDirectoryOffset(tiff, position, bigEndian, name == ThumbnailName), bigEndian, name == ThumbnailName ? DirectoryName : name, depth + 1, out _);
+        var child = ReadDirectory(tiff, SubDirectoryOffset(tiff, position, bigEndian, name == ThumbnailName), bigEndian, name == ThumbnailName ? "sub" : name, depth + 1, out _);
         if (child is null)
         {
             return;

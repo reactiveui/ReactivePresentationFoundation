@@ -9,6 +9,12 @@ public sealed partial class CachedBitmap : BitmapSource
     /// <summary>The original bitmap whose dispatcher access applies when cloning the cache.</summary>
     private BitmapSource? _source;
 
+    /// <summary>Conversion options to apply when realizing the source pixels.</summary>
+    private BitmapCreateOptions _createOptions;
+
+    /// <summary>Cache policy to reapply to the downloaded pixels.</summary>
+    private BitmapCacheOption _downloadPolicy;
+
     /// <summary>Initializes a new instance of the <see cref="CachedBitmap"/> class.</summary>
     /// <param name="source">The initialized bitmap to snapshot.</param>
     /// <param name="createOptions">The creation options; without PreservePixelFormat a format the renderer cannot use is converted to the closest rendering format.</param>
@@ -21,6 +27,9 @@ public sealed partial class CachedBitmap : BitmapSource
         source.VerifySnapshotInitialized();
         _source = source;
         InitializeFrom(Prepare(source, createOptions, cacheOption));
+        _createOptions = createOptions;
+        _awaitingPixels = cacheOption == BitmapCacheOption.OnDemand && source is WriteableBitmap { IsFrozen: false };
+        ObserveDownload(source, cacheOption);
         if (cacheOption == BitmapCacheOption.None)
         {
             FollowSource(source);
@@ -104,6 +113,34 @@ public sealed partial class CachedBitmap : BitmapSource
         return (createOptions & BitmapCreateOptions.PreservePixelFormat) == 0 ? ToRenderingFormat(current) : current;
     }
 
+    /// <summary>Forwards the pending download without making the cache itself a downloader.</summary>
+    /// <param name="source">The source holding the placeholder.</param>
+    /// <param name="policy">The requested cache policy.</param>
+    private void ObserveDownload(BitmapSource source, BitmapCacheOption policy)
+    {
+        if (!source.IsDownloading)
+        {
+            return;
+        }
+
+        _downloadPolicy = policy;
+        var link = new BitmapDownloadLink(this, static target => ((CachedBitmap)target).CompleteDownload());
+        link.SetSource(source);
+    }
+
+    /// <summary>Replaces the placeholder before notifying consumers, including on a frozen copy.</summary>
+    private void CompleteDownload()
+    {
+        var pixels = Prepare(_source!, _createOptions, _downloadPolicy);
+        lock (_liveGate)
+        {
+            SetDeferredSnapshot(pixels);
+            _liveStale = false;
+        }
+
+        RaiseDownloadCompleted();
+    }
+
     /// <summary>Retains the original bitmap after verifying its dispatcher access.</summary>
     /// <param name="source">The bitmap cache being cloned.</param>
     /// <param name="follow">Whether a modifiable clone keeps showing the later changes of a live source.</param>
@@ -112,7 +149,18 @@ public sealed partial class CachedBitmap : BitmapSource
         BitmapSource? original = source._source;
         original?.VerifyAccess();
         _source = original;
-        if (follow && source._live is { } live)
+        if (original is not null)
+        {
+            _createOptions = source._createOptions;
+            if (source._awaitingPixels)
+            {
+                SetDeferredSnapshot(Prepare(original, _createOptions, BitmapCacheOption.OnLoad));
+            }
+
+            ObserveDownload(original, source._downloadPolicy);
+        }
+
+        if (source._live is { } live && (follow || live is WriteableBitmap))
         {
             FollowSource(live);
         }

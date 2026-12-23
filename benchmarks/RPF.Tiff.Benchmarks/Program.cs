@@ -19,6 +19,19 @@ internal static class Program
     /// <param name="args">BenchmarkDotNet arguments, or the profiler loop arguments.</param>
     private static void Main(string[] args)
     {
+        if (args.Length == TraceArgumentCount && args[0] == "--trace-metadata")
+        {
+            TiffMetadataBenchmarks metadata = new() { Side = int.Parse(args[1], CultureInfo.InvariantCulture) };
+            metadata.Setup();
+            var iterations = int.Parse(args[TraceArgumentCount - 1], CultureInfo.InvariantCulture);
+            for (var i = 0; i < iterations; i++)
+            {
+                _ = metadata.RoundTrip() ?? throw new InvalidOperationException("Missing TIFF subdirectory.");
+            }
+
+            return;
+        }
+
         if (args.Length == TraceArgumentCount && args[0] == TraceArgument)
         {
             TiffDecodeBenchmarks benchmark = new() { Image = args[1] };

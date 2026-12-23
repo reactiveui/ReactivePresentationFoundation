@@ -6,11 +6,14 @@ namespace System.Windows.Media.Imaging;
 /// <summary>Writes little-endian TIFF files with one IFD per frame.</summary>
 internal static partial class TiffWriter
 {
+    /// <summary>Twelve structural entries plus an alpha channel and a thumbnail pointer.</summary>
+    private const int ImageDirectoryCapacity = 14;
+
     /// <summary>The tag of the sub-directories, whose first directory holds the thumbnail.</summary>
     private const ushort SubIfdsTag = 330;
 
     /// <summary>The name of the thumbnail directory block.</summary>
-    private const string ThumbnailName = "thumb";
+    private const string ThumbnailName = "{ushort=330}";
 
     /// <summary>The XMP packet tag.</summary>
     private const ushort XmpTag = 700;
@@ -163,6 +166,7 @@ internal static partial class TiffWriter
         var bitsAt = start + PixelBytes(frame);
         List<TiffEntry> entries =
         [
+            with(capacity: ImageDirectoryCapacity),
             new((ushort)TiffTag.ImageWidth, LongType, 1, (uint)frame.Width),
             new((ushort)TiffTag.ImageLength, LongType, 1, (uint)frame.Height),
             new((ushort)TiffTag.BitsPerSampleTag, ShortType, (uint)samples, (uint)bitsAt),

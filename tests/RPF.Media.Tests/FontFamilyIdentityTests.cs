@@ -257,13 +257,16 @@ public sealed class FontFamilyIdentityTests
     }
 
     /// <summary>Relative locations resolve against the base URI when comparing families.</summary>
+    /// <param name="source">The relative family reference.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task RelativeLocationsUseBaseUri()
+    [Arguments(RelativeFamily)]
+    [Arguments("./nested/../#Example")]
+    public async Task RelativeLocationsUseBaseUri(string source)
     {
-        var first = new FontFamily(new Uri("file:///first/document.xaml"), RelativeFamily);
+        var first = new FontFamily(new Uri("file:///first/document.xaml"), source);
         var equivalent = new FontFamily("file:///first/#example");
-        var different = new FontFamily(new Uri("file:///second/document.xaml"), RelativeFamily);
+        var different = new FontFamily(new Uri("file:///second/document.xaml"), source);
         await Assert.That(first.Equals(equivalent)).IsTrue();
         await Assert.That(first.GetHashCode()).IsEqualTo(equivalent.GetHashCode());
         await Assert.That(first.Equals(different)).IsFalse();

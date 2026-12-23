@@ -10,6 +10,9 @@ namespace RPF.Media.Tests;
 [NotInParallel]
 public sealed class SystemFontVariableInstanceTests
 {
+    /// <summary>Number of upright and oblique styles for each physical face.</summary>
+    private const int StyleCount = 2;
+
     /// <summary>The name of the family of the variable font.</summary>
     private const string Family = "Rpf Variable";
 
@@ -39,12 +42,12 @@ public sealed class SystemFontVariableInstanceTests
             weights.Add(typeface.Weight.ToOpenTypeWeight());
         }
 
-        await Assert.That(weights.Count).IsEqualTo(InstanceCount);
+        await Assert.That(weights.Count).IsEqualTo(InstanceCount * StyleCount);
         await Assert.That(weights.Contains(VariableFontFixture.LightWeight)).IsTrue();
         await Assert.That(weights.Contains(VariableFontFixture.RegularWeight)).IsTrue();
         await Assert.That(weights.Contains(VariableFontFixture.SemiWeight)).IsTrue();
         await Assert.That(weights.Contains(VariableFontFixture.HeavyWeight)).IsTrue();
-        await Assert.That(new FontFamily(Family).FamilyTypefaces.Count).IsEqualTo(InstanceCount);
+        await Assert.That(new FontFamily(Family).FamilyTypefaces.Count).IsEqualTo(InstanceCount * StyleCount);
     }
 
     /// <summary>The system typefaces list the instances and the face names come from the subfamily names of the instances.</summary>
@@ -66,7 +69,7 @@ public sealed class SystemFontVariableInstanceTests
             names.Add(GetFirst(typeface.FaceNames));
         }
 
-        await Assert.That(count).IsEqualTo(InstanceCount);
+        await Assert.That(count).IsEqualTo(InstanceCount * StyleCount);
         foreach (var name in (string[])[VariableFontFixture.LightFaceName, VariableFontFixture.RegularFaceName, VariableFontFixture.SemiFaceName, VariableFontFixture.HeavyFaceName])
         {
             await Assert.That(names.Contains(name)).IsTrue();
@@ -103,7 +106,7 @@ public sealed class SystemFontVariableInstanceTests
 
         var location = new Uri(Path.Combine(scope.Folder, "variable.ttf")).AbsoluteUri;
 
-        await Assert.That(Fonts.GetTypefaces(location).Count).IsEqualTo(InstanceCount);
+        await Assert.That(Fonts.GetTypefaces(location).Count).IsEqualTo(InstanceCount * StyleCount);
     }
 
     /// <summary>Gets the first text of a localized dictionary.</summary>

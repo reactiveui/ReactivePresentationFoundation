@@ -280,7 +280,7 @@ internal static class FontFamilyIdentity
                 return new(null, location, Uri.UnescapeDataString(family));
             }
 
-            if (Uri.TryCreate(location, UriKind.Absolute, out var absolute))
+            if (Uri.TryCreate(location, UriKind.RelativeOrAbsolute, out var absolute) && absolute.IsAbsoluteUri)
             {
                 return absolute.IsFile ? new(absolute, null, Uri.UnescapeDataString(family)) : new(null, null, string.Empty);
             }

@@ -270,17 +270,66 @@ public sealed class DataGridScrollTests
         var item = ((Person[])grid.ItemsSource!)[0];
         var rowPeer = new DataGridItemAutomationPeer(item, gridPeer);
         var children = rowPeer.GetChildren();
-        var last = children[WideColumnCount - 1];
+        var last = ((IGridProvider)gridPeer.GetPattern(PatternInterface.Grid)!).GetItem(0, WideColumnCount - 1)!;
         var before = RealizedCells(grid, 0).Exists(cell => ReferenceEquals(cell.Column, grid.Columns[WideColumnCount - 1]));
         var first = ((IItemContainerProvider)rowPeer).FindItemByProperty(null, 0, null);
 
-        ((IVirtualizedItemProvider)last.GetPattern(PatternInterface.VirtualizedItem)!).Realize();
+        ((IVirtualizedItemProvider)last.GetPatternProvider(System.Windows.Automation.VirtualizedItemPatternIdentifiers.Pattern.Id)!).Realize();
         var after = RealizedCells(grid, 0).Exists(cell => ReferenceEquals(cell.Column, grid.Columns[WideColumnCount - 1]));
 
-        await Assert.That(children.Count).IsEqualTo(WideColumnCount);
+        await Assert.That(children.Exists(static child => child is DataGridCellItemAutomationPeer)).IsFalse();
         await Assert.That(first).IsNotNull();
         await Assert.That(before).IsFalse();
         await Assert.That(after).IsTrue();
+    }
+
+    /// <summary>Row searches accept the WPF property identifiers independently of provider connectivity.</summary>
+    /// <param name="propertyId">The supported UI Automation property identifier.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(30_003)]
+    [Arguments(30_005)]
+    [Arguments(30_011)]
+    [Arguments(30_079)]
+    public async Task RowItemSearchAcceptsSupportedProperties(int propertyId)
+    {
+        var grid = CreateGrid(WideColumnCount, true);
+        var gridPeer = (DataGridAutomationPeer)UIElementAutomationPeer.CreatePeerForElement(grid)!;
+        var item = ((Person[])grid.ItemsSource!)[0];
+        var search = (IItemContainerProvider)new DataGridItemAutomationPeer(item, gridPeer);
+
+        // An unmatched value verifies property acceptance without requiring a connected provider.
+        await Assert.That(search.FindItemByProperty(null, propertyId, new())).IsNull();
+        _ = search.FindItemByProperty(null, propertyId, null);
+    }
+
+    /// <summary>Unsupported properties retain the WPF exception contract.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task RowItemSearchRejectsUnsupportedProperty()
+    {
+        var grid = CreateGrid(WideColumnCount, true);
+        var gridPeer = (DataGridAutomationPeer)UIElementAutomationPeer.CreatePeerForElement(grid)!;
+        var item = ((Person[])grid.ItemsSource!)[0];
+        var search = (IItemContainerProvider)new DataGridItemAutomationPeer(item, gridPeer);
+
+        await Assert.That(() => search.FindItemByProperty(null, System.Windows.Automation.AutomationElementIdentifiers.RuntimeIdProperty.Id, null)).Throws<ArgumentException>();
+    }
+
+    /// <summary>A provider outside the row restarts the search.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task RowItemSearchIgnoresForeignStart()
+    {
+        var grid = CreateGrid(WideColumnCount, true);
+        var gridPeer = (DataGridAutomationPeer)UIElementAutomationPeer.CreatePeerForElement(grid)!;
+        var item = ((Person[])grid.ItemsSource!)[0];
+        var rowPeer = new DataGridItemAutomationPeer(item, gridPeer);
+        var search = (IItemContainerProvider)rowPeer;
+        var first = search.FindItemByProperty(null, 0, null);
+        var foreign = ((ISelectionItemProvider)rowPeer).SelectionContainer;
+
+        await Assert.That(search.FindItemByProperty(foreign, 0, null)).IsSameReferenceAs(first);
     }
 
     /// <summary>Star columns share the viewport and leave nothing to scroll.</summary>

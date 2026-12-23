@@ -52,6 +52,25 @@ public sealed class DataGridAutomationPeerTests
         await Assert.That(table.RowOrColumnMajor).IsEqualTo(RowOrColumnMajor.RowMajor);
     }
 
+    /// <summary>Rows share realized cell peers through the canonical item peer.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task RowChildrenUseCanonicalRealizedCells()
+    {
+        var grid = CreateGrid();
+        ItemsLayout.Run(grid);
+        var gridPeer = (DataGridAutomationPeer)UIElementAutomationPeer.CreatePeerForElement(grid)!;
+        var manual = new DataGridItemAutomationPeer(grid.Items[0]!, gridPeer);
+        await Assert.That(GetPeers<DataGridCellItemAutomationPeer>(manual).Count).IsEqualTo(0);
+        var canonical = GetPeers<DataGridItemAutomationPeer>(gridPeer)[0];
+        var cells = GetPeers<DataGridCellItemAutomationPeer>(canonical);
+        await Assert.That(cells.Count).IsEqualTo(Two);
+        var laterManual = new DataGridItemAutomationPeer(grid.Items[0]!, gridPeer);
+        var laterCells = GetPeers<DataGridCellItemAutomationPeer>(laterManual);
+        await Assert.That(laterCells.Count).IsEqualTo(Two);
+        await Assert.That(laterCells[0]).IsSameReferenceAs(cells[0]);
+    }
+
     /// <summary>GetItem returns the peer of a cell.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -62,7 +81,9 @@ public sealed class DataGridAutomationPeerTests
 
         await Assert.That(provider.GetItem(1, 1)).IsNotNull();
         var gridPeer = (DataGridAutomationPeer)UIElementAutomationPeer.CreatePeerForElement(grid)!;
-        var item = (IGridItemProvider)new DataGridItemAutomationPeer(grid.Items[1]!, gridPeer).GetChildren()[1];
+        ItemsLayout.Run(grid);
+        var rowPeer = GetPeers<DataGridItemAutomationPeer>(gridPeer)[1];
+        var item = (IGridItemProvider)GetPeers<DataGridCellItemAutomationPeer>(rowPeer)[1];
 
         await Assert.That(item.Row).IsEqualTo(1);
         await Assert.That(item.Column).IsEqualTo(1);
@@ -97,7 +118,9 @@ public sealed class DataGridAutomationPeerTests
         var grid = CreateGrid();
         grid.SelectionUnit = DataGridSelectionUnit.Cell;
         var gridPeer = (DataGridAutomationPeer)UIElementAutomationPeer.CreatePeerForElement(grid)!;
-        var cell = new DataGridItemAutomationPeer(grid.Items[0]!, gridPeer).GetChildren()[1];
+        ItemsLayout.Run(grid);
+        var rowPeer = GetPeers<DataGridItemAutomationPeer>(gridPeer)[0];
+        var cell = GetPeers<DataGridCellItemAutomationPeer>(rowPeer)[1];
         var selection = (ISelectionItemProvider)cell.GetPattern(PatternInterface.SelectionItem)!;
 
         selection.Select();
@@ -181,6 +204,25 @@ public sealed class DataGridAutomationPeerTests
         _ = host.Children.Add(grid);
         ItemsLayout.Run(host);
         return grid;
+    }
+
+    /// <summary>Collects peers of the requested type.</summary>
+    /// <typeparam name="T">The peer type.</typeparam>
+    /// <param name="owner">The parent peer.</param>
+    /// <returns>The matching children.</returns>
+    private static List<T> GetPeers<T>(AutomationPeer owner)
+        where T : AutomationPeer
+    {
+        var peers = new List<T>();
+        foreach (var peer in owner.GetChildren())
+        {
+            if (peer is T matching)
+            {
+                peers.Add(matching);
+            }
+        }
+
+        return peers;
     }
 
     /// <summary>Stores a row of the grid.</summary>

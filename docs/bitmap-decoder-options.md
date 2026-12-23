@@ -45,7 +45,9 @@ The PNG `iCCP` chunk is also exposed as the metadata items `/iCCP/ProfileName` a
 
 ## CachedBitmap
 
-`CachedBitmap(source, createOptions, cacheOption)` takes a snapshot of the pixels of an initialized source at construction. In WPF (`CachedBitmap.cs`) the two options are stored, `IsSourceCached` is derived from the cache option, clones of an `OnDemand` cache become `OnLoad`, and a `BitmapFrame` source is cached through the codec with the creation options. RPF frames and snapshots are always independent copies, so none of these has an observable effect on the public surface and the options are accepted and ignored. The options act as in WPF: `None` returns the source as it is, any other option converts a `BitmapFrame` that was not colour corrected by its decoder through its first colour context (unless `IgnoreColorProfile`), then converts to the closest rendering format unless `PreservePixelFormat`. A `None` cache is a snapshot, not a live link.
+`CachedBitmap(source, createOptions, cacheOption)` follows later changes to a mutable source with `None`. With `OnDemand`, a WriteableBitmap supplies the current pixels on the first read. `OnLoad` takes a snapshot immediately. Cloning an on-demand cache captures the current writeable pixels. For modes other than `None`, a decoded frame that has not yet been color corrected uses its first color context unless `IgnoreColorProfile` is set. Conversion to the closest rendering format also runs unless `PreservePixelFormat` is set.
+
+A cache around a downloading source forwards progress and a terminal event. Completion refreshes the cached image before notifying consumers. See the [native observations and test limits](cached-bitmap-lifecycle.md).
 
 ## Image cache
 

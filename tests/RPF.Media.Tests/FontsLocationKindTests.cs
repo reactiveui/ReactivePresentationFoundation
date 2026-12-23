@@ -16,6 +16,12 @@ namespace RPF.Media.Tests;
 [NotInParallel]
 public sealed class FontsLocationKindTests
 {
+    /// <summary>Number of regular, oblique, bold and bold oblique enumerated faces.</summary>
+    private const int SimulatedFaceCount = 4;
+
+    /// <summary>Total application physical, synthetic and composite typefaces.</summary>
+    private const int ApplicationTypefaceCount = 9;
+
     /// <summary>The name of the family of the first fixture font.</summary>
     private const string First = "Rpf Location First";
 
@@ -135,7 +141,7 @@ public sealed class FontsLocationKindTests
         var typefaces = Fonts.GetTypefaces(baseUri, MultiFolder);
 
         await Assert.That(families.Count).IsEqualTo(ApplicationFonts);
-        await Assert.That(typefaces.Count).IsEqualTo(ApplicationFonts);
+        await Assert.That(typefaces.Count).IsEqualTo(ApplicationTypefaceCount);
         var names = new List<string>();
         foreach (var family in families)
         {
@@ -185,7 +191,7 @@ public sealed class FontsLocationKindTests
         var second = new FontFamily(baseUri, $"multi/#{Second}");
         var composite = new FontFamily(baseUri, $"multi/#{Composite}");
 
-        await Assert.That(second.GetTypefaces().Count).IsEqualTo(1);
+        await Assert.That(second.GetTypefaces().Count).IsEqualTo(SimulatedFaceCount);
         await Assert.That(composite.Baseline).IsEqualTo(CompositeBaseline);
         await Assert.That(composite.LineSpacing).IsEqualTo(CompositeLineSpacing);
     }

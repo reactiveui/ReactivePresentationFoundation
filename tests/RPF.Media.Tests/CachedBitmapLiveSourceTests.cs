@@ -44,6 +44,36 @@ public sealed class CachedBitmapLiveSourceTests
         await Assert.That(Read(cached)).IsEqualTo(Initial);
     }
 
+    /// <summary>Checks when a cache takes ownership of a writeable bitmap's pixels.</summary>
+    /// <param name="mode">The cache policy.</param>
+    /// <param name="first">The expected pixels on first read.</param>
+    /// <param name="second">The expected pixels after a second write.</param>
+    /// <param name="copy">The pixels seen by a clone made before the first change.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(BitmapCacheOption.None, Updated, Initial, Updated)]
+    [Arguments(BitmapCacheOption.OnDemand, Updated, Updated, Initial)]
+    [Arguments(BitmapCacheOption.OnLoad, Initial, Initial, Initial)]
+    public async Task WriteableSourceCachesAtFirstPixelRead(BitmapCacheOption mode, string first, string second, string copy)
+    {
+        const int Dpi = 96;
+        var source = new WriteableBitmap(1, 1, Dpi, Dpi, PixelFormats.Bgra32, null);
+        var region = new Int32Rect(0, 0, 1, 1);
+        var initial = Convert.FromHexString(Initial);
+        source.WritePixels(region, initial, Stride, 0);
+        var cache = new CachedBitmap(source, BitmapCreateOptions.None, mode);
+        var clone = cache.Clone();
+        var frozen = (CachedBitmap)cache.GetAsFrozen();
+        await Assert.That(cache.PixelWidth).IsEqualTo(1);
+        await Assert.That(cache.Format).IsEqualTo(PixelFormats.Bgra32);
+        source.WritePixels(region, Convert.FromHexString(Updated), Stride, 0);
+        await Assert.That(Read(cache)).IsEqualTo(first);
+        await Assert.That(Read(clone)).IsEqualTo(copy);
+        await Assert.That(Read(frozen)).IsEqualTo(copy);
+        source.WritePixels(region, initial, Stride, 0);
+        await Assert.That(Read(cache)).IsEqualTo(second);
+    }
+
     /// <summary>A frozen bitmap cached with the option None is a snapshot of its frozen source.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

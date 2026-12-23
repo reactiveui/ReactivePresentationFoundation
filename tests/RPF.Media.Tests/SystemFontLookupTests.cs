@@ -11,6 +11,9 @@ namespace RPF.Media.Tests;
 [NotInParallel]
 public sealed class SystemFontLookupTests
 {
+    /// <summary>Number of upright and oblique styles for each physical face.</summary>
+    private const int StyleCount = 2;
+
     /// <summary>The baseline of the fixture fonts that use Windows metrics, in em units.</summary>
     private const double SampleBaseline = 0.8;
 
@@ -141,8 +144,8 @@ public sealed class SystemFontLookupTests
         var typefaces = family.GetTypefaces();
         var definitions = family.FamilyTypefaces;
 
-        await Assert.That(typefaces.Count).IsEqualTo(SampleFaces);
-        await Assert.That(definitions.Count).IsEqualTo(SampleFaces);
+        await Assert.That(typefaces.Count).IsEqualTo(SampleFaces * StyleCount);
+        await Assert.That(definitions.Count).IsEqualTo(SampleFaces * StyleCount);
         await Assert.That(definitions[SampleFaces - 1].Weight).IsEqualTo(FontWeights.Bold);
         await Assert.That(definitions[1].Style).IsEqualTo(FontStyles.Italic);
         foreach (var typeface in typefaces)

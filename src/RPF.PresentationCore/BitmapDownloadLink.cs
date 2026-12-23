@@ -15,6 +15,15 @@ internal sealed class BitmapDownloadLink
     /// <summary>The source to which this link is attached.</summary>
     private BitmapSource? _source;
 
+    /// <summary>The completion delegate reused when detaching.</summary>
+    private EventHandler? _onCompleted;
+
+    /// <summary>The progress delegate reused when detaching.</summary>
+    private EventHandler<DownloadProgressEventArgs>? _onProgress;
+
+    /// <summary>The error delegate reused when detaching.</summary>
+    private EventHandler<ExceptionEventArgs>? _onFailed;
+
     /// <summary>Initializes a new instance of the <see cref="BitmapDownloadLink"/> class.</summary>
     /// <param name="target">The receiving bitmap.</param>
     /// <param name="completed">The static completion callback.</param>
@@ -40,9 +49,9 @@ internal sealed class BitmapDownloadLink
         }
 
         _source = source;
-        source.DownloadCompleted += OnCompleted;
-        source.DownloadProgress += OnProgress;
-        source.DownloadFailed += OnFailed;
+        source.DownloadCompleted += _onCompleted ??= OnCompleted;
+        source.DownloadProgress += _onProgress ??= OnProgress;
+        source.DownloadFailed += _onFailed ??= OnFailed;
     }
 
     /// <summary>Removes handlers from the current source.</summary>
@@ -55,9 +64,9 @@ internal sealed class BitmapDownloadLink
             return;
         }
 
-        source.DownloadCompleted -= OnCompleted;
-        source.DownloadProgress -= OnProgress;
-        source.DownloadFailed -= OnFailed;
+        source.DownloadCompleted -= _onCompleted;
+        source.DownloadProgress -= _onProgress;
+        source.DownloadFailed -= _onFailed;
     }
 
     /// <summary>Rebuilds the target once and forwards completion.</summary>

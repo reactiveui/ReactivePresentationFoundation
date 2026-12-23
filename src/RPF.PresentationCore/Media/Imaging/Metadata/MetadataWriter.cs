@@ -150,9 +150,19 @@ internal static class MetadataWriter
     /// <returns>The block.</returns>
     private static MetadataNode GetOrCreateBlock(MetadataNode parent, string name, string next, bool inXmp, string? implied)
     {
+        if (parent.Format == "ifd" && name == "thumb")
+        {
+            throw new NotSupportedException("The thumbnail name cannot be traversed; use its numeric directory tag.");
+        }
+
         if (parent.Values.GetValueOrDefault(name) is MetadataNode existing)
         {
             return existing;
+        }
+
+        if (parent.Format == "ifd" && name == "{ushort=330}")
+        {
+            throw new ArgumentException("The sub-directory must be assigned before its entries can be written.");
         }
 
         var created = new MetadataNode { Format = implied ?? (inXmp ? XmpBlockFormat(parent, name, next) : null) };
@@ -190,6 +200,11 @@ internal static class MetadataWriter
     /// <param name="arrayFormat">The implied array format of the segment, or null.</param>
     private static void Store(MetadataNode node, string name, object value, bool inXmp, string? arrayFormat)
     {
+        if (node.Format == "ifd" && name == "thumb")
+        {
+            name = "{ushort=330}";
+        }
+
         if (arrayFormat is not null && inXmp && value is string or string[])
         {
             node.Values[name] = CreateArray(arrayFormat, value);

@@ -18,16 +18,16 @@ public sealed class SystemFontCollectionTests
     private const double EnumerationBudgetMilliseconds = 5000;
 
     /// <summary>The number of faces of the sample family.</summary>
-    private const int SampleFaces = 3;
+    private const int SampleFaces = 6;
 
     /// <summary>The number of families in the top level of the sample directory.</summary>
     private const int TopLevelFamilies = 5;
 
     /// <summary>The number of faces in the top level of the sample directory.</summary>
-    private const int TopLevelFaces = 6;
+    private const int TopLevelFaces = 18;
 
     /// <summary>The number of faces of a font collection file with two faces.</summary>
-    private const int PairFaces = 2;
+    private const int PairFaces = 4;
 
     /// <summary>The legacy name of the typographic sample family, which must not be listed.</summary>
     private const string LegacyTypoName = "Rpf Typo Light";
@@ -76,7 +76,7 @@ public sealed class SystemFontCollectionTests
             }
         }
 
-        await Assert.That(weights.ToArray()).IsEquivalentTo([SystemFontScope.Regular, SystemFontScope.Bold], CollectionOrdering.Matching);
+        await Assert.That(weights.ToArray()).IsEquivalentTo([SystemFontScope.Regular, SystemFontScope.Bold, SystemFontScope.Regular, SystemFontScope.Bold], CollectionOrdering.Matching);
     }
 
     /// <summary>Weight, style and stretch of each listed typeface come from the OS/2 and head tables.</summary>
@@ -95,7 +95,9 @@ public sealed class SystemFontCollectionTests
             }
         }
 
-        await Assert.That(found.ToArray()).IsEquivalentTo(["400/Normal/Normal", "400/Italic/Normal", "700/Normal/Normal"], CollectionOrdering.Matching);
+        await Assert.That(found.ToArray()).IsEquivalentTo(
+            ["400/Normal/Normal", "400/Italic/Normal", "700/Normal/Normal", "400/Oblique/Normal", "700/Oblique/Normal", "700/Italic/Normal"],
+            CollectionOrdering.Matching);
     }
 
     /// <summary>A typographic family name replaces the legacy family name, and every language of the name table is indexed.</summary>
@@ -138,6 +140,59 @@ public sealed class SystemFontCollectionTests
         }
 
         await Assert.That(count).IsEqualTo(SampleFaces);
+    }
+
+    /// <summary>Native WPF synthesizes bold only within the inclusive 350 through 550 weight range.</summary>
+    /// <param name="weight">The physical weight.</param>
+    /// <param name="expectedCount">The enumerated face count.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(349, 2)]
+    [Arguments(350, 4)]
+    [Arguments(550, 4)]
+    [Arguments(551, 2)]
+    public async Task SyntheticBoldUsesNativeWeightThreshold(int weight, int expectedCount)
+    {
+        using var scope = SystemFontScope.CreateEmpty();
+        scope.Write("face.ttf", RPF.FontOracle.ControlledTrueTypeFont.CreateSystemFace("Threshold Family", "Regular", weight, italic: false));
+        scope.Activate();
+        var faces = new FontFamily("Threshold Family").GetTypefaces();
+        await Assert.That(faces.Count).IsEqualTo(expectedCount);
+        var actual = new List<string>();
+        foreach (var face in faces)
+        {
+            actual.Add($"{face.Weight.ToOpenTypeWeight()}/{face.Style}");
+        }
+
+        var expected = expectedCount == PairFaces
+            ? new[] { $"{weight}/Normal", $"{weight}/Oblique", "700/Normal", "700/Oblique" }
+            : new[] { $"{weight}/Normal", $"{weight}/Oblique" };
+        await Assert.That(actual.ToArray()).IsEquivalentTo(expected, CollectionOrdering.Matching);
+    }
+
+    /// <summary>Exact allocation counts preserve italic-only families at simulation boundaries.</summary>
+    /// <param name="weight">The physical weight.</param>
+    /// <param name="expectedCount">The physical and simulated face count.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(349, 1)]
+    [Arguments(350, 2)]
+    [Arguments(550, 2)]
+    [Arguments(551, 1)]
+    public async Task ItalicSyntheticCountsMatchWeightBoundaries(int weight, int expectedCount)
+    {
+        using var scope = SystemFontScope.CreateEmpty();
+        scope.Write("italic.ttf", RPF.FontOracle.ControlledTrueTypeFont.CreateSystemFace("Boundary Family", "Italic", weight, italic: true));
+        scope.Activate();
+        var faces = new FontFamily("Boundary Family").GetTypefaces();
+        await Assert.That(faces.Count).IsEqualTo(expectedCount);
+        var index = 0;
+        foreach (var face in faces)
+        {
+            await Assert.That(face.Style).IsEqualTo(FontStyles.Italic);
+            await Assert.That(face.Weight.ToOpenTypeWeight()).IsEqualTo(index == 0 ? weight : FontWeights.Bold.ToOpenTypeWeight());
+            index++;
+        }
     }
 
     /// <summary>Explicit collections retain the file collection order observed in WPF.</summary>
