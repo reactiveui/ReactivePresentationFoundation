@@ -34,6 +34,7 @@ public sealed class TiffFillOrderContractTests
         var source = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames[0];
         byte[] pixels = new byte[Width * Height * PixelBytes];
         new FormatConvertedBitmap(source, PixelFormats.Bgra32, null, 0).CopyPixels(pixels, Width * PixelBytes, 0);
+        await Assert.That(source.Format).IsEqualTo(PixelFormats.Gray8);
         await Assert.That(source.PixelWidth).IsEqualTo(Width);
         await Assert.That(source.PixelHeight).IsEqualTo(Height);
         bool matches = true;

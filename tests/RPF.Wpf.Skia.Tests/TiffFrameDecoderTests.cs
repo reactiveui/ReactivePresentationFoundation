@@ -966,7 +966,8 @@ public sealed class TiffFrameDecoderTests
     private static async Task AssertFrame(BitmapSource frame, byte[] expected)
     {
         var pixels = new byte[expected.Length];
-        frame.CopyPixels(pixels, Stride, 0);
+        BitmapSource display = frame.Format == PixelFormats.Gray8 ? new FormatConvertedBitmap(frame, PixelFormats.Bgra32, null, 0) : frame;
+        display.CopyPixels(pixels, Stride, 0);
         await Assert.That(frame.IsFrozen).IsTrue();
         await Assert.That(frame.PixelWidth).IsEqualTo(Side);
         await Assert.That(frame.PixelHeight).IsEqualTo(Side);

@@ -233,7 +233,7 @@ public sealed class TiffCodingTests
         const int RowBase = 9;
         const int ChannelStep = 40;
         var frame = Decode("rgb8-tiled-lzw.tiff");
-        await Assert.That(frame.Format == PixelFormats.Bgra32).IsTrue();
+        await Assert.That(frame.Format == PixelFormats.Bgr32).IsTrue();
         var pixels = new byte[Width * Height * Bgra];
         frame.CopyPixels(pixels, Width * Bgra, 0);
         int mismatches = 0;
@@ -266,11 +266,11 @@ public sealed class TiffCodingTests
     public async Task JpegDecodes(string name, bool gray)
     {
         var frame = Decode(name);
-        await Assert.That(frame.Format == PixelFormats.Bgra32).IsTrue();
+        await Assert.That(frame.Format).IsEqualTo(gray ? PixelFormats.Gray8 : PixelFormats.Bgr32);
         await Assert.That(frame.PixelWidth).IsEqualTo(JpegWidth);
         await Assert.That(frame.PixelHeight).IsEqualTo(JpegHeight);
         var pixels = new byte[JpegWidth * JpegHeight * Bgra];
-        frame.CopyPixels(pixels, JpegWidth * Bgra, 0);
+        new FormatConvertedBitmap(frame, PixelFormats.Bgra32, null, 0).CopyPixels(pixels, JpegWidth * Bgra, 0);
         int worst = 0;
         for (int y = 0; y < JpegHeight; y++)
         {

@@ -23,6 +23,8 @@
     <None Include="JpegFixtures/*.jpg" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../samples/OperationsDashboard/OperationsDashboard.App/Assets/lzw-rgba.tiff" Link="lzw-rgba.tiff" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../samples/OperationsDashboard/OperationsDashboard.App/Assets/palette-lzw.tiff" Link="palette-lzw.tiff" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../tests/RPF.Wpf.Skia.Tests/TiffFixtures/*.tiff" Link="TiffFixtures/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="TiffFixtures/lzw-rgb-predictor.tiff" Link="lzw-rgb-predictor.tiff" CopyToOutputDirectory="PreserveNewest" />
     <None Include="TiffFixtures/palette-lzw-big.tiff" Link="palette-lzw-big.tiff" CopyToOutputDirectory="PreserveNewest" />
     <None Include="TiffFixtures/palette1-lzw.tiff;TiffFixtures/palette2-lzw.tiff" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="TiffFixtures/palette4-packbits.tiff;TiffFixtures/palette4-raw.tiff" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

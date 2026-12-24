@@ -11,7 +11,7 @@ using RPF.Presentation.Native;
 namespace RPF.Media.Tests;
 
 /// <summary>Tests that native bitmaps, icons and memory sections become bitmap sources, with the native calls replaced by a fake.</summary>
-[NotInParallel(nameof(InteropNative))]
+[NotInParallel]
 public sealed class InteropImagingTests
 {
     /// <summary>The bytes in one pixel.</summary>

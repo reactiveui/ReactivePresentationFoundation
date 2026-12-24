@@ -172,11 +172,11 @@ internal static partial class TiffFrameDecoder
     /// <summary>How decoded samples become output pixels.</summary>
     private enum PixelKind
     {
-        /// <summary>8-bit gray, gray and alpha, RGB, RGBA or 8-bit palette indices to BGRA.</summary>
+        /// <summary>8-bit gray, gray and alpha, RGB or RGBA to BGRA.</summary>
         Bgra,
 
-        /// <summary>1-, 2- or 4-bit palette indices to BGRA.</summary>
-        PackedPalette,
+        /// <summary>1-, 2-, 4- or 8-bit palette indices in WIC order.</summary>
+        Indexed,
 
         /// <summary>1-bit gray to <c>BlackWhite</c>.</summary>
         BlackWhite,
@@ -428,8 +428,9 @@ internal static partial class TiffFrameDecoder
     private static bool ClassifyPalette(TiffLayout layout) =>
         layout.Samples == 1 && layout.SampleFormat == UnsignedSamples && layout.Bits switch
         {
-            ByteBits => Select(layout, PixelKind.Bgra, PixelFormats.Bgra32),
-            1 or TwoBits or FourBits => layout.Predictor == 1 && Select(layout, PixelKind.PackedPalette, PixelFormats.Bgra32),
+            ByteBits => Select(layout, PixelKind.Indexed, PixelFormats.Indexed8),
+            1 => layout.Predictor == 1 && Select(layout, PixelKind.Indexed, PixelFormats.Indexed1),
+            TwoBits or FourBits => layout.Predictor == 1 && Select(layout, PixelKind.Indexed, PixelFormats.Indexed4),
             _ => false,
         };
 

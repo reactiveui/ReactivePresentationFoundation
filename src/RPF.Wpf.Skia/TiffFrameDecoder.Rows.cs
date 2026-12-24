@@ -37,7 +37,15 @@ internal static partial class TiffFrameDecoder
         {
             ReadOnlySpan<byte> source = decoded.Slice(row * rowBytes, rowBytes);
             Span<byte> target = pixels.AsSpan((y + row) * layout.Stride, layout.Stride);
-            if (layout.Kind is PixelKind.Bgra or PixelKind.PackedPalette or PixelKind.Cmyk or PixelKind.Jpeg)
+            if (layout.Format == System.Windows.Media.PixelFormats.Gray8)
+            {
+                EmitByteGray(source, target.Slice(x, count), layout);
+            }
+            else if (layout.Palette is not null)
+            {
+                EmitIndices(source, target, layout, x, count);
+            }
+            else if (layout.Kind is PixelKind.Bgra or PixelKind.Cmyk or PixelKind.Jpeg)
             {
                 EmitBgraRow(source, target.Slice(x * BytesPerPixel, count * BytesPerPixel), layout, plane);
             }
@@ -45,6 +53,47 @@ internal static partial class TiffFrameDecoder
             {
                 EmitNativeRow(source, target, layout, plane, x, count);
             }
+        }
+    }
+
+    /// <summary>Copies grayscale samples from either byte or JPEG output.</summary>
+    /// <param name="source">The decoded segment row.</param>
+    /// <param name="target">The visible part of the frame row.</param>
+    /// <param name="layout">The frame layout.</param>
+    private static void EmitByteGray(ReadOnlySpan<byte> source, Span<byte> target, TiffLayout layout)
+    {
+        int step = layout.Kind == PixelKind.Jpeg ? BytesPerPixel : 1;
+        if (step == 1 && layout.Photometric != WhiteIsZero)
+        {
+            source[..target.Length].CopyTo(target);
+            return;
+        }
+
+        for (int column = 0; column < target.Length; column++)
+        {
+            byte value = source[column * step];
+            target[column] = layout.Photometric == WhiteIsZero ? (byte)(byte.MaxValue - value) : value;
+        }
+    }
+
+    /// <summary>Writes palette indices in WIC order, including two-bit expansion.</summary>
+    /// <param name="source">The unpacked segment row bytes.</param>
+    /// <param name="target">The frame row.</param>
+    /// <param name="layout">The frame layout.</param>
+    /// <param name="x">The starting column.</param>
+    /// <param name="count">The visible width.</param>
+    private static void EmitIndices(ReadOnlySpan<byte> source, Span<byte> target, TiffLayout layout, int x, int count)
+    {
+        int outputBits = layout.Format.BitsPerPixel;
+        int mask = (1 << layout.Bits) - 1;
+        var map = layout.Palette!;
+        for (int column = 0; column < count; column++)
+        {
+            int sourceBit = column * layout.Bits;
+            int value = (source[sourceBit / ByteBits] >> (ByteBits - layout.Bits - (sourceBit % ByteBits))) & mask;
+            int targetBit = (x + column) * outputBits;
+            int shift = ByteBits - outputBits - (targetBit % ByteBits);
+            target[targetBit / ByteBits] |= (byte)(map[value] << shift);
         }
     }
 
@@ -58,10 +107,6 @@ internal static partial class TiffFrameDecoder
         if (layout.Kind == PixelKind.Bgra)
         {
             EmitBgra(source, target, layout, plane);
-        }
-        else if (layout.Kind == PixelKind.PackedPalette)
-        {
-            EmitPackedPalette(source, target, layout);
         }
         else if (layout.Kind == PixelKind.Cmyk)
         {
@@ -100,7 +145,7 @@ internal static partial class TiffFrameDecoder
         }
     }
 
-    /// <summary>Converts 8-bit gray, gray and alpha, RGB, RGBA or palette samples to BGRA.</summary>
+    /// <summary>Converts 8-bit gray, gray and alpha, RGB or RGBA samples to BGRA.</summary>
     /// <param name="source">The samples of one row.</param>
     /// <param name="target">The BGRA pixels.</param>
     /// <param name="layout">The layout.</param>
@@ -108,11 +153,7 @@ internal static partial class TiffFrameDecoder
     private static void EmitBgra(ReadOnlySpan<byte> source, Span<byte> target, TiffLayout layout, int plane)
     {
         bool invert = layout.Photometric == WhiteIsZero;
-        if (layout.Palette is { } palette)
-        {
-            EmitPaletteBgra(source, target, palette);
-        }
-        else if (layout.Planar)
+        if (layout.Planar)
         {
             EmitBgraPlane(source, target, layout, plane, invert);
         }
@@ -123,19 +164,6 @@ internal static partial class TiffFrameDecoder
         else
         {
             EmitColorBgra(source, target, layout.Samples);
-        }
-    }
-
-    /// <summary>Looks up 8-bit palette indices.</summary>
-    /// <param name="source">The indices of one row.</param>
-    /// <param name="target">The BGRA pixels.</param>
-    /// <param name="palette">The BGRA palette.</param>
-    private static void EmitPaletteBgra(ReadOnlySpan<byte> source, Span<byte> target, byte[] palette)
-    {
-        int count = target.Length / BytesPerPixel;
-        for (int index = 0; index < count; index++)
-        {
-            palette.AsSpan(source[index] * BytesPerPixel, BytesPerPixel).CopyTo(target[(index * BytesPerPixel)..]);
         }
     }
 
@@ -205,24 +233,6 @@ internal static partial class TiffFrameDecoder
         for (int index = 0; index < count; index++)
         {
             target[(index * BytesPerPixel) + channel] = source[index];
-        }
-    }
-
-    /// <summary>Expands packed 1-, 2- or 4-bit palette indices to BGRA.</summary>
-    /// <param name="source">The packed indices of one row.</param>
-    /// <param name="target">The BGRA pixels.</param>
-    /// <param name="layout">The layout.</param>
-    private static void EmitPackedPalette(ReadOnlySpan<byte> source, Span<byte> target, TiffLayout layout)
-    {
-        int count = target.Length / BytesPerPixel;
-        int bits = layout.Bits;
-        int mask = (1 << bits) - 1;
-        byte[] palette = layout.Palette!;
-        for (int index = 0; index < count; index++)
-        {
-            int bit = index * bits;
-            int entry = (source[bit / ByteBits] >> (ByteBits - bits - (bit % ByteBits))) & mask;
-            palette.AsSpan(entry * BytesPerPixel, BytesPerPixel).CopyTo(target[(index * BytesPerPixel)..]);
         }
     }
 

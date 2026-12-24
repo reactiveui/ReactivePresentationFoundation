@@ -228,14 +228,14 @@ jobs:
           RPF_RUNNER_ENVIRONMENT: ${{ runner.environment }}
           RPFWpfGeneratorRoot: ${{ runner.temp }}/rpf-gen
         run: ./validation/BitmapSourcePixelOracle/Test-BitmapTransport.ps1
-      - name: WPF 11 HTTP bitmap decoder and profile references
+      - name: WPF 11 bitmap decoder, frame and profile references
         if: runner.os == 'Windows'
         env:
           RPF_WPF_ICC_GRID_REFERENCE: "1"
         run: >-
           dotnet test --project validation/BitmapSourcePixelOracle -c Release -p:RPFBitmapWpf11=true --no-build
           --results-directory artifacts/test-results/native-xaml/decoder-http --
-          --treenode-filter "/*/*/(BitmapDecoderHttpContractTests|IccBitmapTransformReferenceTests)/*" --report-trx
+          --treenode-filter "/*/*/(BitmapDecoderHttpContractTests|IccBitmapTransformReferenceTests|BitmapFrameDecodedContractTests|BitmapFrameSourceContractTests|Tiff*ContractTests)/*" --report-trx
       - name: WPF 11 FTP and site-of-origin bitmap contracts
         if: runner.os == 'Windows'
         timeout-minutes: 5
@@ -356,12 +356,12 @@ jobs:
       - name: XPS rasterization with Skia
         if: ${{ !cancelled() }}
         run: dotnet test --project tests/RPF.Wpf.Skia.Tests -f net11.0 --results-directory artifacts/test-results/xps-skia -- --treenode-filter "/*/*/XpsSkiaRasterizationTests/*"
-      - name: HTTP bitmap decoder lifecycle
+      - name: Bitmap decoder URI, frame and TIFF contracts
         if: ${{ !cancelled() }}
         run: >-
           dotnet test --project tests/RPF.Wpf.Skia.Tests -f net11.0 --no-build
           --results-directory artifacts/test-results/decoder-http --
-          --treenode-filter "/*/*/BitmapDecoderHttpContractTests/*" --report-trx
+          --treenode-filter "/*/*/(BitmapDecoderHttpContractTests|BitmapDecoderCustomSchemeTests|BitmapFrameDecodedContractTests|Tiff*Tests)/*" --report-trx
       - name: Ribbon tests
         if: ${{ !cancelled() }}
         run: dotnet test --project tests/RPF.Ribbon.Tests -f net11.0 --results-directory artifacts/test-results/ribbon

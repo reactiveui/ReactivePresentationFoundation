@@ -224,11 +224,6 @@ public abstract partial class BitmapDecoder : DispatcherObject
     public static BitmapDecoder Create(Uri bitmapUri, BitmapCreateOptions createOptions, BitmapCacheOption cacheOption, RequestCachePolicy? uriCachePolicy)
     {
         ArgumentNullException.ThrowIfNull(bitmapUri);
-        if (bitmapUri.IsAbsoluteUri && !bitmapUri.IsFile && !IsHttpUri(bitmapUri) && !IsFtpUri(bitmapUri) &&
-            !string.Equals(bitmapUri.Scheme, System.IO.Packaging.PackUriHelper.UriSchemePack, StringComparison.OrdinalIgnoreCase))
-        {
-            throw new NotSupportedException("BitmapDecoder supports only file, relative, pack, FTP, HTTP and HTTPS URIs.");
-        }
 
         // As in WPF, only an absolute URI is checked against the package boundary here; a relative path is checked when it is read.
         if (bitmapUri.IsAbsoluteUri && !MS.Internal.XpsLoadingContext.IsUriAllowedInCurrentContext(bitmapUri))
@@ -243,7 +238,7 @@ public abstract partial class BitmapDecoder : DispatcherObject
             return new LateBoundBitmapDecoder(bitmapUri, host, createOptions, cacheOption, uriCachePolicy);
         }
 
-        byte[] bytes = BitmapImage.ReadUriBytes(bitmapUri, MS.Internal.XpsLoadingContext.ActivePackageUri, ReadEncodedBytes);
+        byte[] bytes = ReadDecoderUriBytes(bitmapUri);
         return CreateSnapshot(bytes, GetFrameDecoder(bytes), createOptions, cacheOption, bitmapUri, false);
     }
 
